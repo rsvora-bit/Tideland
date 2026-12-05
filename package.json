@@ -11,6 +11,7 @@
     "test": "vitest run --pool=threads --maxWorkers=1 --exclude scripts/verify-version-archive.test.mjs",
     "test:browser": "node scripts/polish-qa.mjs",
     "test:menu-settings": "node scripts/menu-settings-qa.mjs",
+    "test:interface20": "node scripts/interface20-qa.mjs",
     "test:death": "node scripts/death-respawn-qa.mjs",
     "test:combat": "node scripts/combat-qa.mjs",
     "test:deer": "node scripts/deer-qa.mjs",

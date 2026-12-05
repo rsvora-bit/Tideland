@@ -132,6 +132,47 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  interface-browser-qa:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/dev/')
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Run Interface 2.0 QA and capture both desktop resolutions
+        env:
+          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_DIR: test-results/interface20
+        run: |
+          npm run preview -- --port 4173 --strictPort > /tmp/tideland-interface-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          npm run test:interface20
+      - name: Preview server log
+        if: always()
+        run: cat /tmp/tideland-interface-preview.log || true
+      - name: Upload Interface 2.0 gameplay screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-interface20-screenshots
+          path: test-results/interface20/*.png
+          if-no-files-found: warn
+          retention-days: 30
+
   archive-build-qa:
     # Topic branches get fast unit/build + world/save checks. Foundation integration
     # and explicit manual Foundation runs always require the full historical gate.

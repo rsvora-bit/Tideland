@@ -53,13 +53,13 @@ Acceptance: manual, autosave and unload paths respect session save locks; normal
 
 ## Project Renaissance — revised milestone order
 
-The owner requests a complete visual and presentation redesign. Keep original Tideland identity and licensed/original art; Rust is a gameplay and quality reference, not a source of copied assets. Deliver small playable checkpoints. For v0.16, Settings and map stay fully functional while their broader visual redesign follows in the next interface checkpoint.
+The owner requests a complete visual and presentation redesign. Keep original Tideland identity and licensed/original art; Rust is a gameplay and quality reference, not a source of copied assets. Deliver small playable checkpoints while preserving existing save, world and gameplay contracts.
 
 ### v0.15 — Foundation & repository
 Complete lifecycle QA, split narrow GameApp responsibilities and establish repeatable performance baselines. Refresh README, documentation, release presentation and screenshots from actual builds. Keep existing branch history until safe cleanup is possible. Main/Pages stays untouched during development.
 
 ### v0.16 — Interface 2.0
-Redesign main menu, pause/save browser, loading screen, HUD, hotbar, inventory and crafting. Establish reusable type, color, spacing and interaction tokens; retain Czech/English localization, keyboard navigation, responsive layouts and real loading progress. Use the existing live world backdrop. Keep Settings and map behavior intact; defer their broader visual redesign to the next interface checkpoint.
+Redesign main menu, pause/save browser, loading screen, HUD, hotbar, inventory and crafting. Establish reusable type, color, spacing and interaction tokens; retain Czech/English localization, keyboard navigation, responsive layouts and real loading progress. Use the existing live world backdrop. Checkpoint 20 extends this work to Settings, map, Tech Tree and station panels.
 
 ### v0.17 — Graphics Overhaul
 Audit textures and materials; develop original/licensed PBR sets for soil, grass, rock, wood, metal and concrete. Improve lighting, shadows, color grading and atmospheric depth. Benchmark before/after on fixed seed and matched settings. Avoid unbounded texture memory.
@@ -120,6 +120,19 @@ Each patch: scoped feature, regression tests, production build, browser smoke, c
 - [x] Refine HUD survival readability, active hotbar selection and inventory/crafting hierarchy while preserving settings, input and save behavior.
 - [x] Keep settings, map and specialized panels functional; defer their broader visual overhaul to a later checkpoint.
 - [x] Run clean install, unit suite, release metadata validation, production build and isolated menu/settings/gameplay/save browser QA. The headless browser needed explicit pointer-lock synchronization and longer physics waits; no test assertions or project QA files were changed.
-- [ ] Commit one validated checkpoint to `dev/v0.16.0-interface`, push it and inspect its GitHub Actions run. Do not push another commit while that run is active.
+- [x] Technical lead approved the checkpoint; CI #180 passed and the isolated Vercel preview responded at HTTP level. Those results do not imply an in-browser Vercel playtest.
+- [x] Commit and push the checkpoint to `dev/v0.16.0-interface`; CI #180 passed. Do not push another commit while a run is active.
 
 Release gate note: v0.16.0 remains unreleased. The Foundation release is historical context, not a version-metadata bump for this development checkpoint.
+
+## Checkpoint 20 — Interface 2.0 second pass (2026-12-05)
+
+- [x] Rebuild Settings navigation and controls, add a cartographic map with live position/heading and a symbol legend, and distinguish research states in the Tech Tree.
+- [x] Give stations a consistent inventory/process layout without changing station or saved-state mechanics.
+- [x] Improve inventory and HUD readability; verify layout at 1280×720 and 1920×1080 and HUD scales 0.8/1.45.
+- [x] Capture actual production-preview screenshots for Settings, HUD, map, inventory, station and Tech Tree at both supported resolutions. CI uploads the screenshot set as a 30-day artifact.
+- [x] Local npm ci, unit suite (616/616), production build, release metadata validation and 31 production-preview browser assertions passed. Menu/settings QA passed, including persistence through reload.
+- [ ] Re-run the long legacy `test:tech-tree` browser flow: it timed out waiting for its early field-shirt crafting scenario. The new checkpoint browser flow verified inventory/crafting-panel availability, workbench research, research state persistence across viewport changes and station/research transitions, but not a full recipe completion/save-reload path.
+- [ ] Push this single checkpoint commit and verify its CI run. Keep v0.15.0 release metadata until the final v0.16.0 candidate.
+
+The full historical archive CI condition is still bound to the former dev/v0.15.0-foundation branch. Update that condition before final v0.16.0 release validation.

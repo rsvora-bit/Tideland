@@ -26,7 +26,7 @@ For SSH remotes use git@github.com:rsvora-bit/Tideland.git instead. Do not force
 - Existing vite.config.ts uses base './'; no hardcoded asset prefix change is necessary for current builds. Test each historical tag build independently because its own Vite configuration applies.
 - The archive builder rebuilds each immutable vX.Y.Z tag in a detached worktree and injects its existing tag-specific localStorage prefix. Preserve these prefixes and live save keys. With both project paths on the same HTTPS origin, localStorage is origin-scoped rather than path-scoped, so a path-only rename should retain saved data in the same browser profile. Confirm actual slots and archived save isolation; do not clear browser data or change origin/protocol.
 - Current README links and archive release navigation are updated only in development. Old release notes and tag source snapshots remain historical records. Old external Pages links may need manual correction; the old Pages path is not automatically redirected.
-- Once Foundation is fully validated and the owner approves a release, run the existing Pages workflow from main, check site status, asset requests, current game and every archived version. If needed, a manual workflow run from main can rebuild the existing production release, not the development candidate. Do not trigger deployment as part of this checkpoint.
+- For a future release, run the existing Pages workflow from main only after the release gates and explicit owner authorization; then check site status, asset requests, the current game and every archived version. If needed, a manual workflow run from main can rebuild the existing production release, not the development candidate. Do not trigger deployment from a development checkpoint.
 
 ## Immutable releases
 
@@ -61,7 +61,7 @@ Reviewed the 15 actual CI #168 screenshots: loading, menu at three viewport size
 
 Foundation push CI now includes a separate, read-only archive build job: fetch all tags, build current candidate, assemble historical snapshots in detached worktrees, verify manifest and relative entry assets, upload manifest and tag inventory. It has no Pages deployment permission or publishing step. Full archive execution and historical browser playability remain distinct checks. A failed historical build must be investigated without changing its tag.
 
-Keep package.json, package-lock.json and in-game version constants at 0.14.1 until the final approved version-bump checkpoint; draft notes are marked Unreleased. The current commit is a development candidate, not a public release. Remaining gates: full archive CI, actual old-version browser smoke, old-save migration in an isolated profile, matched hardware performance, final release metadata and owner approval.
+v0.15.0 / EA-15.0 Foundation was published on 2026-12-05. Keep package.json, package-lock.json and in-game version constants at 0.15.0 throughout v0.16.0 development; bump to v0.16.0 only on the final release candidate. A checkpoint commit is development-only. Remaining release gates are exact-candidate CI (including the historical archive condition currently tied to the former `dev/v0.15.0-foundation` branch), historical and owner-save browser checks in isolated profiles, matched hardware performance, final release metadata and explicit owner approval before changing main, creating a tag or deploying Pages.
 
 ## Checkpoint 16 — historical browser compatibility
 
