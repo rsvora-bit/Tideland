@@ -136,3 +136,11 @@ Release gate note: v0.16.0 remains unreleased. The Foundation release is histori
 - [ ] Push this single checkpoint commit and verify its CI run. Keep v0.15.0 release metadata until the final v0.16.0 candidate.
 
 The full historical archive CI condition is still bound to the former dev/v0.15.0-foundation branch. Update that condition before final v0.16.0 release validation.
+
+## Checkpoints 22–24 — Repository presentation, website and benchmark (2026-12-05)
+
+- [ ] **Checkpoint 22 — Repository & release presentation.** The immutable archive-ref backup is verified; historical release drafts and real tag-matched screenshots are prepared locally. README and screenshot provenance documentation are refreshed. No public Release, tag or Pages state is changed.
+- [ ] **Checkpoint 23 — Official project website.** Build a static site below `/Tideland/project/`, with source-backed snapshot data and a no-token build-time GitHub sync. Keep the existing game and `/versions/` intact; preview locally only.
+- [ ] **Checkpoint 24 — Benchmark System 1.0.** Extend the existing telemetry, implement reproducible isolated scenes and results/history, and validate cancellation and save/settings preservation. Treat SwiftShader only as functional QA.
+
+Checkpoint implementation and validation outcomes are recorded in `docs/OVERNIGHT-PROGRESS.md` and the final `docs/OVERNIGHT-REPORT.md`.
