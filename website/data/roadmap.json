@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "statuses": ["IDEA", "PLANNED", "IN PROGRESS", "COMPLETED", "REJECTED"],
+  "items": [
+    {"id":"interface-2","title":"Interface 2.0","status":"IN PROGRESS","summary":"Refine the menu, pause flow, settings, map, HUD, inventory, crafting and research interfaces while preserving controls and saves.","source":"docs/ROADMAP-WEB.md"},
+    {"id":"repository-presentation","title":"Repository & release presentation","status":"COMPLETED","summary":"Prepare an archive backup, source-backed release drafts, verified historical captures and project documentation.","source":"docs/OVERNIGHT-PROGRESS.md"},
+    {"id":"official-website","title":"Official project website","status":"IN PROGRESS","summary":"Build an accessible static site with a version archive, gallery, roadmap and sourced development data.","source":"docs/OVERNIGHT-PROGRESS.md"},
+    {"id":"benchmark-system","title":"Benchmark System 1.0","status":"PLANNED","summary":"Add reproducible performance scenarios, transparent metrics, safe cancellation and local result history.","source":"docs/OVERNIGHT-PROGRESS.md"},
+    {"id":"graphics-overhaul","title":"Graphics Overhaul","status":"PLANNED","summary":"Audit original materials, lighting, shadows and performance under comparable conditions.","source":"docs/ROADMAP-WEB.md"},
+    {"id":"living-world","title":"Living World","status":"IDEA","summary":"Continue measured improvements to water, weather, vegetation, landmarks and terrain variety.","source":"docs/ROADMAP-WEB.md"},
+    {"id":"player-overhaul","title":"Player Overhaul","status":"IDEA","summary":"Improve movement, camera response, hand models, gathering feedback and spatial sound.","source":"docs/ROADMAP-WEB.md"},
+    {"id":"building-2","title":"Building 2.0","status":"IDEA","summary":"Explore incremental support, snapping and new structural pieces while preserving existing builds.","source":"docs/ROADMAP-WEB.md"},
+    {"id":"survival-2","title":"Survival 2.0","status":"IDEA","summary":"Strengthen the first-session loop around the starter shore, useful loot and progression pacing.","source":"docs/ROADMAP-WEB.md"},
+    {"id":"multiplayer-prototype","title":"Network prototype","status":"IDEA","summary":"Research a transport-independent command/state boundary while keeping single-player fully playable.","source":"docs/ROADMAP-WEB.md"}
+  ]
+}

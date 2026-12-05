@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "source": "Generated at build time from CHANGELOG.md, immutable semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.",
+  "versions": [
+    {
+      "version": "v0.15.0",
+      "name": "Foundation Overhaul",
+      "summary": "Integrated unreleased water and weather work while retaining historical world generation identities.",
+      "highlights": [
+        "Integrated unreleased water and weather work while retaining historical world generation identities.",
+        "Protected normal saves during Testing Mode, loading and failed world replacement; made slot replacement atomic.",
+        "Refined live-world menu, staged loading, save browser, HUD, inventory, crafting and equipment condition display.",
+        "Separated frame scheduling and improved mineral surface detail, coastal lighting, stable shadows and weather light attenuation."
+      ],
+      "date": "2026-12-05",
+      "commit": "b71f9836f28b34af47ff12284430cd02542dbb51",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.15.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.15.0_b71f9836f28b_menu.jpg",
+          "sourceCommit": "b71f9836f28b34af47ff12284430cd02542dbb51"
+        },
+        {
+          "scene": "gameplay",
+          "file": "assets/screenshots/releases/v0.15.0_b71f9836f28b_gameplay.jpg",
+          "sourceCommit": "b71f9836f28b34af47ff12284430cd02542dbb51"
+        },
+        {
+          "scene": "inventory-crafting",
+          "file": "assets/screenshots/releases/v0.15.0_b71f9836f28b_inventory-crafting.jpg",
+          "sourceCommit": "b71f9836f28b34af47ff12284430cd02542dbb51"
+        }
+      ]
+    },
+    {
+      "version": "v0.14.1",
+      "name": "Physical World & Foliage Stabilization",
+      "summary": "Kept generated collision proxies stable across visual LODs and added live four-side movement checks for every major boulder variant.",
+      "highlights": [
+        "Kept generated collision proxies stable across visual LODs and added live four-side movement checks for every major boulder variant.",
+        "Preserved authored tree material groups during batching so foliage and bark receive the correct shared materials and vertex colors.",
+        "Varied generated meadow grass silhouettes while keeping the geometry budget unchanged; added focused regression tests.",
+        "No save schema, world-generation identity or gameplay resource state changed. Validation: 537 unit tests, production build, world-art/save, collision, tree-culling, Testing Mode and matched Chrome/Metal HIGH performance checks passed."
+      ],
+      "date": "2026-10-07",
+      "commit": "52a2bbcb49cd0a8bfdf1785637f525fd1b583e22",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.14.1/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.14.1",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.14.1_52a2bbcb49cd_menu.jpg",
+          "sourceCommit": "52a2bbcb49cd0a8bfdf1785637f525fd1b583e22"
+        }
+      ]
+    },
+    {
+      "version": "v0.14.0",
+      "name": "Visual Fidelity & Physical World Overhaul",
+      "summary": "Improved weathered PBR detail for wood, metal, rock and terrain, with reduced texture stretch on steep ground and restrained biome-aware moss, mud and snow variation.",
+      "highlights": [
+        "Improved weathered PBR detail for wood, metal, rock and terrain, with reduced texture stretch on steep ground and restrained biome-aware moss, mud and snow variation.",
+        "Aligned major rock, tree, station and shipwreck collision proxies more closely with rendered geometry; added F3 collider, bounds, grounding, nearby-asset and LOD inspection tools.",
+        "Refined instanced tree variants and wind response, fractured outcrop silhouettes, climate-aware decals, distant mountain depth and underwater readability.",
+        "Added gradual surface drying, rain-responsive world materials and batched exhaust/smoke feedback for active generators while preserving existing save and world-generation identities."
+      ],
+      "date": "2026-10-07",
+      "commit": "2b0277ea3a6b1cbf78f10cd5f30a0432b5a11374",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.14.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.14.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.14.0_2b0277ea3a6b_menu.jpg",
+          "sourceCommit": "2b0277ea3a6b1cbf78f10cd5f30a0432b5a11374"
+        }
+      ]
+    },
+    {
+      "version": "v0.13.0",
+      "name": "Gameplay Depth, World Polish & UI 2.0",
+      "summary": "Anchored gathering weak points to real hit surfaces and kept follow-up targets close in height; grounded world props and added collision to rain collectors.",
+      "highlights": [
+        "Anchored gathering weak points to real hit surfaces and kept follow-up targets close in height; grounded world props and added collision to rain collectors.",
+        "Added derived collidable supports below raised floors and clearer snapped/ready building placement feedback without changing saved structure layouts.",
+        "Added selectable, gently animated menu island scenes; grouped F3 developer controls by workflow and replaced the berry-like metal-fragment icon.",
+        "Added restrained sparks and warm work lighting to active Recyclers, a powered generator flywheel, animated relay-cache signals and natural wildlife patrol pauses."
+      ],
+      "date": "2026-10-07",
+      "commit": "959acd137553673e34298a2aaad132eba036dbdb",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.13.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.13.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.13.0_959acd137553_menu.jpg",
+          "sourceCommit": "959acd137553673e34298a2aaad132eba036dbdb"
+        }
+      ]
+    },
+    {
+      "version": "v0.12.0",
+      "name": "Environment Assets, Nature, Icon Fidelity, HUD & Testing Overhaul",
+      "summary": "Added a project-authored Blender world-asset pipeline for modular GLB models, LOD0/1/2 exports and verified collision-proxy metadata.",
+      "highlights": [
+        "Added a project-authored Blender world-asset pipeline for modular GLB models, LOD0/1/2 exports and verified collision-proxy metadata.",
+        "Refined original inventory icon models and added authored, batched environment assets for trees, rocks, shoreline props and Breakwater.",
+        "Improved rain and surface wetness presentation, HUD exposure readability, water/weather graphics controls and developer Testing Mode.",
+        "Preserved historical world generators, existing save layouts, structures, inventory, stations and progression."
+      ],
+      "date": "2026-10-06",
+      "commit": "23a7f8025ee01e7e28160977f021fd3a88b17051",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.12.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.12.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.12.0_23a7f8025ee0_menu.jpg",
+          "sourceCommit": "23a7f8025ee01e7e28160977f021fd3a88b17051"
+        }
+      ]
+    },
+    {
+      "version": "v0.11.0",
+      "name": "UI, Icons & Visual Identity Overhaul",
+      "summary": "Added an original coastal-industrial UI design system across inventory, crafting, equipment, HUD, menus, settings, history and save management.",
+      "highlights": [
+        "Added an original coastal-industrial UI design system across inventory, crafting, equipment, HUD, menus, settings, history and save management.",
+        "Added 53 custom transparent item icons and a deterministic Blender render pipeline that produces optimized WebP runtime assets.",
+        "Improved Czech and English item details and localized Tech Tree, station and island-map interfaces without changing game state or save format.",
+        "Kept inventory and crafting panels usable at short viewport heights, with responsive scrolling, clear focus states and reduced-motion support."
+      ],
+      "date": "2026-10-05",
+      "commit": "d28dfcacb57563d7c631ee20731207356e92ee61",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.11.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.11.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.11.0_d28dfcacb575_menu.jpg",
+          "sourceCommit": "d28dfcacb57563d7c631ee20731207356e92ee61"
+        }
+      ]
+    },
+    {
+      "version": "v0.10.0",
+      "name": "World Revision 6: Visual & Survival Expansion",
+      "summary": "Expanded the deterministic Generation 5 archipelago to 1664 m and introduced a marsh region without changing legacy generators or existing saved layouts.",
+      "highlights": [
+        "Expanded the deterministic Generation 5 archipelago to 1664 m and introduced a marsh region without changing legacy generators or existing saved layouts.",
+        "Refined forest canopies and understory, clustered biome-aware grass, rocks, alpine snow, wet shoreline, ocean swells, storm clouds, rain, lightning and atmospheric mountain layers.",
+        "Added original landmark and POI detail to Breakwater, Tidal Survey Pier, Highland Relay and Stormwatch, with clearer silhouettes, interiors and exploration routes.",
+        "Reduced repeated terrain sampling and unnecessary interaction, foliage and weather work; added targeted geometry, terrain, world-generation and browser QA coverage."
+      ],
+      "date": "2026-10-05",
+      "commit": "ff32de0a3ddcc490f7e488f68ff680f91b8ca044",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.10.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.10.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.10.0_ff32de0a3ddc_menu.jpg",
+          "sourceCommit": "ff32de0a3ddcc490f7e488f68ff680f91b8ca044"
+        }
+      ]
+    },
+    {
+      "version": "v0.9.3",
+      "name": "Combat & Endgame Expansion",
+      "summary": "Expanded combat progression with the Tidal Salvage Shotgun, Dockside Cleaver, Quarry Maul, armor tiers, trauma care, weapon condition, clearer hit feedback and coordinated scavenger threats.",
+      "highlights": [
+        "Expanded combat progression with the Tidal Salvage Shotgun, Dockside Cleaver, Quarry Maul, armor tiers, trauma care, weapon condition, clearer hit feedback and coordinated scavenger threats.",
+        "Added deterministic relay signals and repeatable storm salvage, powered Homestead alarms, structure raiding, passive deer, and a coastal Breakwater Cargo Wreck with guarded, location-specific rewards.",
+        "Added persistent campfire cooking plus contextual English/Czech guidance for salvage caches, access cards and survival food.",
+        "Preserved legacy world generations and existing save data while extending Generation 5 through deterministic additions and existing persistence systems."
+      ],
+      "date": "2026-10-02",
+      "commit": "ba2cbda604d8b88ce85c498c104cbcd7451098a9",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.9.3/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.9.3",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.9.3_ba2cbda604d8_menu.jpg",
+          "sourceCommit": "ba2cbda604d8b88ce85c498c104cbcd7451098a9"
+        }
+      ]
+    },
+    {
+      "version": "v0.9.2",
+      "name": "World Quality & Survival Progression",
+      "summary": "Refined forests, grass cover, terrain blending, distant mountain silhouettes and moonlit readability without changing Generation 5 terrain heights or layout.",
+      "highlights": [
+        "Refined forests, grass cover, terrain blending, distant mountain silhouettes and moonlit readability without changing Generation 5 terrain heights or layout.",
+        "Added persistent melee combat, a recoverable hunting bow, a research-gated salvage revolver, ammunition crafting and tool durability with workbench repair.",
+        "Added craftable field clothing, alpine cold exposure, deterministic hostile scavengers and a dangerous relay salvage cache with access-card progression.",
+        "Added persistent Homestead ownership, door authorization and an overview of owned structures while keeping historical save generations compatible."
+      ],
+      "date": "2026-10-01",
+      "commit": "ecc3197e7ac4eaa02bd37b3b4b341a776a296e93",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.9.2/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.9.2",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.9.2_ecc3197e7ac4_menu.jpg",
+          "sourceCommit": "ecc3197e7ac4eaa02bd37b3b4b341a776a296e93"
+        }
+      ]
+    },
+    {
+      "version": "v0.9.1",
+      "name": "World Art & Stabilization",
+      "summary": "Improved deterministic POI roads with a shared low-resolution terrain-cost grid, water/slope/elevation avoidance, conservative smoothing and terrain-following strips with original dirt/gravel detail and soft edges.",
+      "highlights": [
+        "Improved deterministic POI roads with a shared low-resolution terrain-cost grid, water/slope/elevation avoidance, conservative smoothing and terrain-following strips with original dirt/gravel detail and soft edges.",
+        "Added temperature/moisture/elevation-aware palms and alpine conifers, dedicated procedural palm foliage and trunks, smoother vegetation cover and road/POI clearance in new generation-5 worlds.",
+        "Broadened continuous dry-grass/arid and cold-grass/snow transition bands in terrain and the cached map; terrain heights, physics heightfields and seed-dependent spawn remain unchanged.",
+        "Replaced regular horizon rings with seeded disconnected mountain groups, asymmetric ridges, varied peaks and three atmospheric depth layers totaling 1,344 triangles and three draw calls."
+      ],
+      "date": "2026-09-16",
+      "commit": "19cd35b2a52f6d7929afc1e0bf64b8db322766b4",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.9.1/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.9.1",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.9.1_19cd35b2a52f_menu.jpg",
+          "sourceCommit": "19cd35b2a52f6d7929afc1e0bf64b8db322766b4"
+        }
+      ]
+    },
+    {
+      "version": "v0.9.0",
+      "name": "World Overhaul Part I",
+      "summary": "Added generation 5: a larger 1280-m deterministic island archipelago with irregular coasts, satellite islands, regional ridges and valleys, and a safe starter shelf.",
+      "highlights": [
+        "Added generation 5: a larger 1280-m deterministic island archipelago with irregular coasts, satellite islands, regional ridges and valleys, and a safe starter shelf.",
+        "Added coherent temperate forest, grassland, arid, alpine, rocky-mountain and coastal regions with original procedural ground treatments and biome-aware vegetation.",
+        "Added visible terrain-following roads between existing POIs and a cached topographic map with biome colors, hillshade, coordinate grid, pan/zoom, POIs, Recyclers, Lost Packs, player heading and waypoint markers.",
+        "Expanded the procedural sky, storm palette, ocean response and three-layer distant mountain backdrop without external game assets."
+      ],
+      "date": "2026-09-15",
+      "commit": "1fe75865994886be6be961c0d654e7976e00056c",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.9.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.9.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.9.0_1fe758659948_menu.jpg",
+          "sourceCommit": "1fe75865994886be6be961c0d654e7976e00056c"
+        }
+      ]
+    },
+    {
+      "version": "v0.8.0",
+      "name": "Tech Tree & Workbench Progression",
+      "summary": "Added persistent Workbench research knowledge with atomic Scrap transactions, prerequisites and legacy v0.7.9 migration by highest existing Workbench.",
+      "highlights": [
+        "Added persistent Workbench research knowledge with atomic Scrap transactions, prerequisites and legacy v0.7.9 migration by highest existing Workbench.",
+        "Added the original Tideland Tech Tree UI with readable locked, available and unlocked states plus Workbench tier requirements.",
+        "Added recipe locks for improved tooling, Workbench II/III, Field Medicine, Advanced Fabrication and Workshop Lighting while preserving essential starter recipes.",
+        "Tech knowledge survives save/reload, death and Lost Pack recovery while physical Workbench proximity remains required for advanced crafting."
+      ],
+      "date": "2026-09-14",
+      "commit": "5374f913b73642fa3ca3d9587e4f1a049c4e6986",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.8.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.8.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.8.0_5374f913b736_menu.jpg",
+          "sourceCommit": "5374f913b73642fa3ca3d9587e4f1a049c4e6986"
+        }
+      ]
+    },
+    {
+      "version": "v0.7.9",
+      "name": "Salvage Economy & Recycler",
+      "summary": "Added Scrap, Wiring, Gears, Machine Parts and rare Tech Parts with original Tideland icons and tiered exploration loot.",
+      "highlights": [
+        "Added Scrap, Wiring, Gears, Machine Parts and rare Tech Parts with original Tideland icons and tiered exploration loot.",
+        "Added deterministic world Salvage Recyclers at the Coastal Utility Shack and Quarry Outpost.",
+        "Recycler jobs use protected component inputs, protected Scrap/Metal outputs, atomic capacity checks and persistent remaining time.",
+        "Existing v0.7.8 worlds receive three stable one-time salvage caches without changing previously generated loot."
+      ],
+      "date": "2026-09-14",
+      "commit": "004fb09e9425208d3a817b59fde79763ea983b97",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.7.9/",
+      "release": null,
+      "published": false,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.7.9_004fb09e9425_menu.jpg",
+          "sourceCommit": "004fb09e9425208d3a817b59fde79763ea983b97"
+        }
+      ]
+    },
+    {
+      "version": "v0.7.8",
+      "name": "Death, Respawn & Lost Pack",
+      "summary": "Added a one-shot persistent death transaction and reusable `damagePlayer(amount, cause?)` API.",
+      "highlights": [
+        "Added a one-shot persistent death transaction and reusable `damagePlayer(amount, cause?)` API.",
+        "Carried inventory now remains in an original procedural Lost Pack while crafting queues, world drops and station inventories stay untouched.",
+        "Added collision-aware Sleeping Roll respawn with shore fallback and an exact Rock + Torch starter kit.",
+        "Dead state and Lost Packs survive save/reload without duplication or pre-death inventory rollback."
+      ],
+      "date": "2026-09-14",
+      "commit": "57dcf2960f267273eee249ad289be6a4919b3584",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.7.8/",
+      "release": null,
+      "published": false,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.7.8_57dcf2960f26_menu.jpg",
+          "sourceCommit": "57dcf2960f267273eee249ad289be6a4919b3584"
+        }
+      ]
+    },
+    {
+      "version": "v0.7.7",
+      "name": "Building Grades & Hammer",
+      "summary": "Added Wood, Stone and Metal building grades with 250 / 600 / 1000 durability and piece-specific upgrade costs.",
+      "highlights": [
+        "Added Wood, Stone and Metal building grades with 250 / 600 / 1000 durability and piece-specific upgrade costs.",
+        "Added visually distinct, original procedural stone masonry and weathered metal panel construction while preserving per-piece material batching.",
+        "Added the craftable Builder's Hammer, original inventory icon and procedural first-person held model with existing equip, sway, sprint and inspect behavior.",
+        "Added a compact Hammer + RMB structure HUD/menu for atomic upgrades, proportional repairs, safe door-hinge rotation and one-second hold demolition."
+      ],
+      "date": "2026-09-13",
+      "commit": "b61ad725b5d25d2dee0ec1dfe4ae3d102001868e",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.7.7/",
+      "release": null,
+      "published": false,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.7.7_b61ad725b5d2_menu.jpg",
+          "sourceCommit": "b61ad725b5d25d2dee0ec1dfe4ae3d102001868e"
+        }
+      ]
+    }
+  ]
+}

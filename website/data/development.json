@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "projectStartDate": "2026-06-13",
+  "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
+  "currentPublicVersion": "v0.15.0",
+  "activeBranch": "dev/v0.16.0-interface",
+  "currentCheckpoint": "Checkpoint 22 complete; Checkpoint 23 in progress",
+  "completedCheckpoints": [
+    "Checkpoint 21",
+    "Checkpoint 22"
+  ],
+  "metrics": {
+    "commitCount": 965,
+    "semanticTagCount": 15,
+    "historicalCaptureCount": 17,
+    "releaseDraftCount": 15
+  },
+  "statisticsBasis": "Commit count and tag count are derived from git history at build time. Checkpoint and capture counts refer to committed project records. No estimate of hours worked is made."
+}

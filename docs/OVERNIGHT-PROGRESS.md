@@ -48,3 +48,12 @@ Run the requested final checks after CP22–24. Each checkpoint gets one local c
 - Captured 17 real screenshots: a 1920×1080 menu for each of the 15 exact tag builds, plus v0.15.0 gameplay and inventory/crafting. The script verified manifest commits against local tags; zero capture issues. Selected v0.15.0 screens were visually inspected.
 - Replaced the README with a source-backed project landing page, actual gameplay/menu captures, public play/archive links, technology, current development status, install instructions and documentation links.
 - CP22 report: `docs/CHECKPOINT-22-REPORT.md`. No production source code was changed. Focused metadata integrity and script syntax checks passed. CP22 commit is pending after final review.
+
+## Checkpoint 23 — completed locally
+
+- Implemented the static official project site under `website/` and added Pages artifact assembly to the existing main-only deployment workflow. The new path is `/project/`; production was not deployed and the game root/`/versions/` build path was not changed.
+- Added source-based generation from changelog, exact semantic tags/commits, Release snapshots and screenshot provenance. Public GitHub API synchronization refreshed a token-free local JSON snapshot (12 Releases, 28 tags, 0 stars/forks/open issues at the sync time); the sync keeps the saved snapshot when GitHub is unavailable.
+- Added History (15 versions), Roadmap status filter, Gallery filtering/preview and matched-scene comparison, development data derived from the repository’s earliest authored commit (2026-06-13) and git counts, plus an honest no-benchmark-results state.
+- Preview: `http://127.0.0.1:4175/project/` using `python3 -m http.server 4175 --bind 127.0.0.1 --directory site` after assembly.
+- Node 22 static assembly passed. Desktop 1440×1000 and mobile 390×844 Playwright QA passed: 15 versions, 17 historical captures, roadmap, filters, preview/comparison, working mobile navigation, image/link integrity, keyboard skip link, reduced-motion behavior, empty benchmark view, no localStorage change and zero console/page errors.
+- Actual site screenshots and conditions are recorded at `website/assets/screenshots/site/`; production remains untouched. CP23 local commit is pending review.

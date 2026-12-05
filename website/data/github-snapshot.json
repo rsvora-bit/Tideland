@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "repository": "rsvora-bit/Tideland",
+  "syncedAt": "2026-12-05T22:40:46.951Z",
+  "source": "GitHub REST API, fetched at build time without an access token.",
+  "offlineFallback": true,
+  "repositoryStats": {
+    "stargazers": 0,
+    "forks": 0,
+    "openIssues": 0
+  },
+  "releases": [
+    {
+      "tag": "v0.15.0",
+      "title": "Tideland v0.15.0 / EA-15.0 — Foundation Overhaul",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0",
+      "publishedAt": "2026-12-05T13:05:34Z"
+    },
+    {
+      "tag": "v0.14.1",
+      "title": "Tideland v0.14.1 / EA-14.1 — Physical World & Foliage Stabilization",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.14.1",
+      "publishedAt": "2026-10-07T22:56:10Z"
+    },
+    {
+      "tag": "v0.14.0",
+      "title": "Tideland v0.14.0 / EA-14.0 — Visual Fidelity & Physical World Overhaul",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.14.0",
+      "publishedAt": "2026-10-07T20:42:25Z"
+    },
+    {
+      "tag": "v0.13.0",
+      "title": "Tideland v0.13.0 / EA-13.0 — Gameplay Depth, World Polish & UI 2.0",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.13.0",
+      "publishedAt": "2026-10-07T17:23:13Z"
+    },
+    {
+      "tag": "v0.12.0",
+      "title": "Tideland v0.12.0 / EA-12.0 — Environment Assets, Nature, Icon Fidelity, HUD & Testing Overhaul",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.12.0",
+      "publishedAt": "2026-10-06T22:40:39Z"
+    },
+    {
+      "tag": "v0.11.0",
+      "title": "Tideland v0.11.0 / EA-11.0 — UI, Icons & Visual Identity Overhaul",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.11.0",
+      "publishedAt": "2026-10-05T19:17:58Z"
+    },
+    {
+      "tag": "v0.10.0",
+      "title": "Tideland v0.10.0 / EA-10.0 — World Revision 6: Visual & Survival Expansion",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.10.0",
+      "publishedAt": "2026-10-05T17:28:58Z"
+    },
+    {
+      "tag": "v0.9.3",
+      "title": "Tideland v0.9.3 / EA-09.3 — Combat & Endgame Expansion",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.9.3",
+      "publishedAt": "2026-10-02T18:31:28Z"
+    },
+    {
+      "tag": "v0.9.2",
+      "title": "Tideland v0.9.2 / EA-09.2 — World Quality & Survival Progression",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.9.2",
+      "publishedAt": "2026-10-01T04:27:16Z"
+    },
+    {
+      "tag": "v0.9.1",
+      "title": "Tideland v0.9.1 / EA-09.1 — World Art & Stabilization",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.9.1",
+      "publishedAt": "2026-09-16T16:51:01Z"
+    },
+    {
+      "tag": "v0.9.0",
+      "title": "Tideland v0.9.0 / EA-09.0 — World Overhaul Part I",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.9.0",
+      "publishedAt": "2026-09-15T18:27:49Z"
+    },
+    {
+      "tag": "v0.8.0",
+      "title": "Tideland v0.8.0 / EA-08.0 — Tech Tree & Workbench Progression",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.8.0",
+      "publishedAt": "2026-09-14T18:45:14Z"
+    }
+  ],
+  "tags": [
+    {
+      "name": "v0.15.0",
+      "commit": "b71f9836f28b34af47ff12284430cd02542dbb51"
+    },
+    {
+      "name": "v0.14.1",
+      "commit": "52a2bbcb49cd0a8bfdf1785637f525fd1b583e22"
+    },
+    {
+      "name": "v0.14.0",
+      "commit": "2b0277ea3a6b1cbf78f10cd5f30a0432b5a11374"
+    },
+    {
+      "name": "v0.13.0",
+      "commit": "959acd137553673e34298a2aaad132eba036dbdb"
+    },
+    {
+      "name": "v0.12.0",
+      "commit": "23a7f8025ee01e7e28160977f021fd3a88b17051"
+    },
+    {
+      "name": "v0.11.0",
+      "commit": "d28dfcacb57563d7c631ee20731207356e92ee61"
+    },
+    {
+      "name": "v0.10.0",
+      "commit": "ff32de0a3ddcc490f7e488f68ff680f91b8ca044"
+    },
+    {
+      "name": "v0.9.3",
+      "commit": "ba2cbda604d8b88ce85c498c104cbcd7451098a9"
+    },
+    {
+      "name": "v0.9.2",
+      "commit": "ecc3197e7ac4eaa02bd37b3b4b341a776a296e93"
+    },
+    {
+      "name": "v0.9.1",
+      "commit": "19cd35b2a52f6d7929afc1e0bf64b8db322766b4"
+    },
+    {
+      "name": "v0.9.0",
+      "commit": "1fe75865994886be6be961c0d654e7976e00056c"
+    },
+    {
+      "name": "v0.8.0",
+      "commit": "5374f913b73642fa3ca3d9587e4f1a049c4e6986"
+    },
+    {
+      "name": "v0.7.9",
+      "commit": "004fb09e9425208d3a817b59fde79763ea983b97"
+    },
+    {
+      "name": "v0.7.8",
+      "commit": "57dcf2960f267273eee249ad289be6a4919b3584"
+    },
+    {
+      "name": "v0.7.7",
+      "commit": "b61ad725b5d25d2dee0ec1dfe4ae3d102001868e"
+    },
+    {
+      "name": "archive/branch/release/v0.15.0-publish",
+      "commit": "0f8127a7d1b0880895f758b651869ede745bef86"
+    },
+    {
+      "name": "archive/branch/preview/foundation-0215095",
+      "commit": "4919696911b15a1c7a4288bcf090de63353b2140"
+    },
+    {
+      "name": "archive/branch/fix/v076-loot-tree-interactions",
+      "commit": "d6f4c8a47c69f676fef8c8d9db9b943a1f9fcdd5"
+    },
+    {
+      "name": "archive/branch/fix/v073-small-polish",
+      "commit": "fb65dc646237cf77e6b7bdef8d432de38a10085c"
+    },
+    {
+      "name": "archive/branch/fix/v072-settings-telemetry",
+      "commit": "2677d541289905a3f12416b807e08fb44f2bc6e5"
+    },
+    {
+      "name": "archive/branch/fix/v071-ui-settings-vegetation",
+      "commit": "a5a6cebe5a3bb5a357c3c7f4f50eafc3b11a0e3e"
+    },
+    {
+      "name": "archive/branch/feature/v075-world-shape-ui",
+      "commit": "4feb51b842fb0c9e092b3f27b37203f6e4b20bb2"
+    },
+    {
+      "name": "archive/branch/feature/v074-world-variety",
+      "commit": "18702491b5c0110a1039d4a1144291a4f8ce29e5"
+    },
+    {
+      "name": "archive/branch/feature/menu-settings-i18n-v030",
+      "commit": "44d5a9c636e4fa5fc38c6109a4ef8e0b1a99198c"
+    },
+    {
+      "name": "archive/branch/feature/menu-saves-settings-v070",
+      "commit": "a494da4f6cbeb1c87a4c41f050894122b0182a29"
+    },
+    {
+      "name": "archive/branch/feature/loading-tree-v023",
+      "commit": "75ff61333a4827675d2a9bb16a723f5a5d9055f5"
+    },
+    {
+      "name": "archive/branch/feature/hud-overhaul-v024",
+      "commit": "97a6e32d3530120673dcd32bfda48cb3feb89fee"
+    },
+    {
+      "name": "archive/branch/archive/pre-tideland",
+      "commit": "5f705ef4e99dd373759c0f8fb6df26ad434c51fb"
+    }
+  ],
+  "latestCommit": {
+    "sha": "b71f9836f28b34af47ff12284430cd02542dbb51",
+    "date": "2026-12-05T10:55:55Z",
+    "url": "https://github.com/rsvora-bit/Tideland/commit/b71f9836f28b34af47ff12284430cd02542dbb51"
+  }
+}

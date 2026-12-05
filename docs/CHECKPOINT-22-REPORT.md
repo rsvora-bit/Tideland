@@ -2,6 +2,8 @@
 
 **Status: READY (local checkpoint scope).** Prepared on `dev/v0.16.0-interface` from baseline `1b5ea42c89992dfd28da8d52fc050634b3e2a725`. Public GitHub Releases, tags, Pages and repository refs were not modified.
 
+Commit: `57b2151b89869ce72e50e9dad572d5026d489791` (local only; not yet pushed).
+
 ## Repository preservation
 
 - Inventory: 2 branches, 15 semantic-version tags, 13 `archive/branch/*` refs and 12 published GitHub Releases. Releases for v0.7.7, v0.7.8 and v0.7.9 are absent and have local drafts only.

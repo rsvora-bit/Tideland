@@ -60,7 +60,7 @@ Browser QA and specialized tooling are described in [development documentation](
 
 - [Development roadmap](./docs/ROADMAP-WEB.md)
 - [Changelog](./CHANGELOG.md)
-- [Development and QA documentation](./docs/README.md)
+- [Current development progress](./docs/OVERNIGHT-PROGRESS.md) · [Local project website preview](./docs/WEBSITE.md)
 - [Design direction](./docs/DESIGN-RENAISSANCE.md)
 - [Release and archive policy](./docs/RELEASE-AND-RENAME.md)
 - [Historical release draft index](./docs/releases/README.md) (local preparation; drafts are not published Releases)

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101918">
+  <meta name="description" content="Tideland is a first-person procedural island survival game for the browser. Explore the public game, its history and development roadmap.">
+  <title>Tideland — A world to survive</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="wordmark" href="#home" aria-label="Tideland home"><span class="mark" aria-hidden="true">T</span><span>TIDELAND</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Toggle navigation</span><span></span><span></span></button>
+    <nav id="primary-nav" aria-label="Main navigation">
+      <a href="#about">The game</a><a href="#history">History</a><a href="#development">Development</a><a href="#roadmap">Roadmap</a><a href="#gallery">Gallery</a><a href="#performance">Performance</a>
+      <a class="nav-play" href="https://rsvora-bit.github.io/Tideland/">Play now <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap" id="home" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> BROWSER SURVIVAL · EARLY ACCESS</p>
+        <h1 id="hero-title">A world to<br><em>survive.</em></h1>
+        <p class="hero-lede">A remote shore. A living archipelago. Find your footing, gather what you need, and make a home at the edge of the sea.</p>
+        <div class="hero-actions"><a class="button button-primary" href="https://rsvora-bit.github.io/Tideland/">Play Tideland <span aria-hidden="true">↗</span></a><a class="button button-quiet" href="#history">Explore the archive <span aria-hidden="true">↓</span></a></div>
+        <div class="hero-version"><span class="pulse" aria-hidden="true"></span><span>NOW PLAYING</span><strong id="public-version">v0.15.0 · Foundation</strong><small>Current public build</small></div>
+      </div>
+      <figure class="hero-image"><img src="assets/screenshots/releases/v0.15.0_b71f9836f28b_gameplay.jpg" alt="Gameplay in Tideland v0.15.0: a first-person view across a coastal survival world" width="1920" height="1080"><figcaption><span>FIELD NOTES · 01</span><span>COASTAL EXPLORATION / V0.15.0</span></figcaption><span class="image-index" aria-hidden="true">01 — 03</span></figure>
+      <div class="hero-bottom"><span>EXPLORE · GATHER · BUILD · ENDURE</span><a href="#about" aria-label="Scroll to learn about the game">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a><span>BUILT WITH CARE, ONE SHORE AT A TIME</span></div>
+    </section>
+
+    <section class="intro section-wrap" id="about" aria-labelledby="about-title">
+      <div class="section-label"><span>01</span><span>THE ISLANDS</span></div>
+      <div class="intro-grid"><div><p class="eyebrow">A PLACE TO MAKE YOUR OWN</p><h2 id="about-title">Survival is a<br><em>way of seeing.</em></h2></div><div class="intro-body"><p>Tideland is an original first-person survival sandbox that runs in your browser. Explore a procedurally shaped archipelago, gather materials, learn recipes, build shelter and adapt to the changing coast.</p><p>Every world keeps its own identity. New terrain, weather and systems are added with care for the worlds and progress players already have.</p><a class="text-link" href="https://rsvora-bit.github.io/Tideland/versions/">Step into the version archive <span aria-hidden="true">↗</span></a></div></div>
+      <div class="feature-grid" aria-label="Game features"><article class="feature-card"><span class="feature-number">01 / FIND YOUR WAY</span><span class="feature-icon" aria-hidden="true">⌖</span><h3>Wild coastlines</h3><p>Seeded islands, shifting biomes, distant ridges and paths between places worth finding.</p></article><article class="feature-card"><span class="feature-number">02 / MAKE IT LAST</span><span class="feature-icon" aria-hidden="true">⌁</span><h3>Gather & craft</h3><p>Turn gathered resources into tools, research, useful stations and a life that can hold.</p></article><article class="feature-card"><span class="feature-number">03 / LEAVE A TRACE</span><span class="feature-icon" aria-hidden="true">⌂</span><h3>Build a shelter</h3><p>Shape a homestead, store your progress locally and return to the same world.</p></article></div>
+      <div class="tech-strip"><span>MADE FOR THE WEB</span><strong>TypeScript</strong><i></i><strong>Three.js</strong><i></i><strong>Rapier 3D</strong><i></i><strong>WebGL</strong></div>
+    </section>
+
+    <section class="history-section section-wrap" id="history" aria-labelledby="history-title">
+      <div class="section-heading"><div class="section-label"><span>02</span><span>THE RECORD</span></div><p class="eyebrow">FIFTEEN RELEASES, ONE EVOLVING SHORE</p><h2 id="history-title">Version <em>history</em></h2><p class="section-intro">Each entry points to its preserved playable build and original source. Explore how the island has changed.</p></div>
+      <div id="history-list" class="history-list" aria-live="polite"><p class="loading-copy">Loading release history…</p></div>
+      <div class="section-footer"><a class="button button-outline" href="https://github.com/rsvora-bit/Tideland/releases">All GitHub Releases <span aria-hidden="true">↗</span></a><a class="text-link" href="https://rsvora-bit.github.io/Tideland/versions/">Open playable archive <span aria-hidden="true">↗</span></a></div>
+    </section>
+
+    <section class="development-section section-wrap" id="development" aria-labelledby="development-title">
+      <div class="development-copy"><div class="section-label"><span>03</span><span>IN THE MAKING</span></div><p class="eyebrow">A PROJECT WITH A PAPER TRAIL</p><h2 id="development-title">Made in<br><em>small steps.</em></h2><p>Tideland grows through focused checkpoints: build a feature, keep the worlds safe, test the change and record what happened. Its history includes an early Unity prototype before the browser game took shape.</p><p class="start-date">PROJECT HISTORY BEGINS <strong id="project-start">13 JUN 2026</strong></p><a class="text-link" href="https://github.com/rsvora-bit/Tideland/commits/dev/v0.16.0-interface">Follow the source history <span aria-hidden="true">↗</span></a></div>
+      <div class="stat-panel"><div class="stat-panel-head"><span>VERIFIABLE DEVELOPMENT DATA</span><span class="live-mark">● LOCAL SNAPSHOT</span></div><div class="stats-grid"><div><strong id="days-active">—</strong><span>DAYS SINCE START</span></div><div><strong id="commit-count">—</strong><span>REPOSITORY COMMITS</span></div><div><strong id="tag-count">—</strong><span>VERSION TAGS</span></div><div><strong id="capture-count">—</strong><span>HISTORICAL SCREENS</span></div></div><div class="stat-panel-foot"><span>Snapshot built from the checked-out Git history</span><span id="checkpoint-status">CHECKPOINT 22</span></div></div>
+    </section>
+
+    <section class="roadmap-section section-wrap" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-heading roadmap-heading"><div><div class="section-label"><span>04</span><span>WHAT'S NEXT</span></div><p class="eyebrow">A FLEXIBLE DEVELOPMENT MAP</p><h2 id="roadmap-title">Roadmap & <em>ideas</em></h2><p class="section-intro">A direction for the project, not a promise of release dates. Filter the list by its recorded status.</p></div><label class="filter-label" for="roadmap-filter">FILTER STATUS<select id="roadmap-filter"><option value="ALL">All statuses</option></select></label></div>
+      <div id="roadmap-list" class="roadmap-list" aria-live="polite"><p class="loading-copy">Loading roadmap…</p></div>
+      <p class="roadmap-note">Have a suggestion? See the repository’s <a href="https://github.com/rsvora-bit/Tideland/blob/dev/v0.16.0-interface/docs/ROADMAP-WEB.md">roadmap documentation</a> or open a discussion with the project owner. No public idea tracker is enabled yet.</p>
+    </section>
+
+    <section class="gallery-section section-wrap" id="gallery" aria-labelledby="gallery-title">
+      <div class="section-heading"><div class="section-label"><span>05</span><span>FIELD PHOTOGRAPHS</span></div><p class="eyebrow">CAPTURED FROM REAL RELEASE BUILDS</p><h2 id="gallery-title">Scenes from <em>the shore</em></h2><p class="section-intro">Every image is tagged with the source version and commit. Choose a version or compare matching menu scenes.</p></div>
+      <div class="gallery-controls"><label for="gallery-filter">VERSION<select id="gallery-filter"><option value="ALL">All versions</option></select></label><div class="compare-controls"><label for="compare-a">COMPARE<select id="compare-a"></select></label><span aria-hidden="true">VS</span><label for="compare-b"><span class="sr-only">Second version</span><select id="compare-b"></select></label><button class="button button-small" id="compare-button" type="button">Show comparison</button></div></div>
+      <div id="comparison" class="comparison" hidden aria-live="polite"></div>
+      <div id="gallery-grid" class="gallery-grid" aria-live="polite"><p class="loading-copy">Loading gallery…</p></div>
+    </section>
+
+    <section class="performance-section section-wrap" id="performance" aria-labelledby="performance-title">
+      <div class="section-heading"><div class="section-label"><span>06</span><span>MEASURED, NOT GUESSED</span></div><p class="eyebrow">PERFORMANCE NOTEBOOK</p><h2 id="performance-title">Room to <em>measure.</em></h2><p class="section-intro">Benchmark results will appear here only when there is a compatible run with its protocol, hardware and settings recorded.</p></div>
+      <div id="benchmark-summary" class="benchmark-summary"><div class="empty-chart" aria-label="No benchmark results available"><div class="chart-grid-lines"></div><span class="chart-empty-mark">—</span><span class="chart-label chart-label-top">FPS</span><span class="chart-label chart-label-bottom">FRAME TIME</span></div><div class="benchmark-empty-copy"><span class="empty-badge">NO PUBLISHED RESULTS</span><h3>First, make it repeatable.</h3><p>Functional browser checks prove that a benchmark works; they do not represent the speed of a player’s hardware. This space is waiting for documented, compatible measurements.</p><dl><div><dt>Protocol</dt><dd id="protocol-id">Not yet recorded</dd></div><div><dt>Comparison</dt><dd>Requires matching scenes and settings</dd></div><div><dt>Privacy</dt><dd>Hardware details stay local unless shared</dd></div></dl></div></div>
+    </section>
+
+    <section class="play-section section-wrap" id="play" aria-labelledby="play-title"><div class="play-text"><p class="eyebrow">YOUR SHORE IS WAITING</p><h2 id="play-title">Start at the <em>waterline.</em></h2><p>Play the current public build in your browser, or return to an earlier chapter.</p></div><div class="play-links"><a class="button button-primary" href="https://rsvora-bit.github.io/Tideland/">Play the public build <span aria-hidden="true">↗</span></a><a class="button button-light-outline" href="https://rsvora-bit.github.io/Tideland/versions/">Browse every version <span aria-hidden="true">↗</span></a><a class="button button-light-outline" href="https://github.com/rsvora-bit/Tideland">Source repository <span aria-hidden="true">↗</span></a></div></section>
+  </main>
+
+  <footer class="footer"><a class="wordmark" href="#home"><span class="mark" aria-hidden="true">T</span><span>TIDELAND</span></a><p>A world to survive. A shore to call home.</p><div class="footer-links"><a href="https://github.com/rsvora-bit/Tideland">GitHub</a><a href="https://github.com/rsvora-bit/Tideland/releases">Releases</a><a href="https://rsvora-bit.github.io/Tideland/">Play</a></div><small>© Tideland · Project site preview. Public game and version archive remain at their existing addresses.</small></footer>
+
+  <dialog id="image-dialog" aria-label="Screenshot preview"><button class="dialog-close" type="button" aria-label="Close image preview">×</button><img id="dialog-image" alt=""><div id="dialog-caption" class="dialog-caption"></div></dialog>
+</body>
+</html>

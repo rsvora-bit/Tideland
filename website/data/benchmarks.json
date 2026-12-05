@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "protocol": null,
+  "status": "NO RESULTS",
+  "results": [],
+  "message": "No compatible published benchmark results are available yet. Functional QA runs and software-rendered CI runs are not presented as hardware performance measurements."
+}
