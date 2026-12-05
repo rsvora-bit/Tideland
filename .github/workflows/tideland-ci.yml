@@ -174,10 +174,10 @@ jobs:
           retention-days: 30
 
   archive-build-qa:
-    # Topic branches get fast unit/build + world/save checks. Foundation integration
-    # and explicit manual Foundation runs always require the full historical gate.
+    # Topic branches get fast unit/build + world/save checks. Foundation and the v0.16 interface line
+    # require the full historical gate on pushes and explicit workflow_dispatch runs.
     # Never use a skipped archive job as proof of release compatibility.
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/dev/v0.15.0-foundation'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface')
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 180
