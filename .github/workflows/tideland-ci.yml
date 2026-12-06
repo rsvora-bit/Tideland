@@ -16,7 +16,76 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  changes:
+    # Documentation, website, and workflow-only updates don't need the expensive game QA matrix.
+    runs-on: ubuntu-latest
+    outputs:
+      game: ${{ steps.classify.outputs.game }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed paths
+        id: classify
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "game=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git diff --name-only "$PR_BASE_SHA...$PR_HEAD_SHA" > changed-files.txt
+            git diff --check "$PR_BASE_SHA...$PR_HEAD_SHA"
+          else
+            if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
+              git diff-tree --root --no-commit-id --name-only -r "$CURRENT_SHA" > changed-files.txt
+              git diff --check --root "$CURRENT_SHA"
+            else
+              git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA" > changed-files.txt
+              git diff --check "$BEFORE_SHA" "$CURRENT_SHA"
+            fi
+          fi
+
+          echo "Changed paths:"
+          cat changed-files.txt
+
+          game_change=false
+          while IFS= read -r path; do
+            [[ -z "$path" ]] && continue
+            case "$path" in
+              docs/*|website/*|README.md|CHANGELOG.md|AGENTS.md|.github/workflows/*)
+                ;;
+              *)
+                game_change=true
+                break
+                ;;
+            esac
+          done < changed-files.txt
+
+          if [[ "$game_change" == "false" ]]; then
+            while IFS= read -r path; do
+              [[ "$path" == *.json && -f "$path" ]] || continue
+              python3 -m json.tool "$path" > /dev/null
+            done < changed-files.txt
+          fi
+
+          echo "game=$game_change" >> "$GITHUB_OUTPUT"
+          echo "Full browser/archive QA required: $game_change"
+
   validate:
+    needs: changes
+    if: needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -86,8 +155,8 @@ jobs:
 
   browser-save-qa:
     # Keep software WebGL tests off release deployment; hardware FPS is measured separately.
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/dev/')
-    needs: validate
+    if: needs.changes.outputs.game == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/dev/')
+    needs: [changes, validate]
     strategy:
       fail-fast: false
       matrix:
@@ -133,8 +202,8 @@ jobs:
           retention-days: 14
 
   interface-browser-qa:
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/dev/')
-    needs: validate
+    if: needs.changes.outputs.game == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/dev/')
+    needs: [changes, validate]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -177,8 +246,8 @@ jobs:
     # Topic branches get fast unit/build + world/save checks. Foundation and the v0.16 interface line
     # require the full historical gate on pushes and explicit workflow_dispatch runs.
     # Never use a skipped archive job as proof of release compatibility.
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface')
-    needs: validate
+    if: needs.changes.outputs.game == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface')
+    needs: [changes, validate]
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
