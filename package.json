@@ -42,7 +42,8 @@
     "test:cooking": "node scripts/cooking-qa.mjs",
     "assets:world": "node scripts/export-world-assets.mjs",
     "test:assets:world": "node scripts/verify-world-assets.mjs",
-    "test:testing-mode": "node scripts/testing-mode-qa.mjs"
+    "test:testing-mode": "node scripts/testing-mode-qa.mjs",
+    "test:benchmark": "node scripts/benchmark-qa.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

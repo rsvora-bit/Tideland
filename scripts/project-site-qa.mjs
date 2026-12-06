@@ -18,7 +18,7 @@ async function verify(viewport,name){
  await page.waitForFunction(()=>document.querySelectorAll('.gallery-card img').length===17);
  rows.push(`${name}: loaded 15 versions, roadmap, and 17 real screenshots`);
  const visiblePlay=await page.locator('#history-list a').filter({hasText:'PLAY'}).count();if(visiblePlay!==15)throw new Error(`${name}: expected 15 play links, got ${visiblePlay}`);
- await page.locator('#roadmap-filter').selectOption('COMPLETED');if(await page.locator('.roadmap-card').count()!==1)throw new Error(`${name}: completed-status filter did not return one record`);
+ await page.locator('#roadmap-filter').selectOption('COMPLETED');if(await page.locator('.roadmap-card').count()<1||await page.locator('.roadmap-card .status:not([data-status="COMPLETED"])').count()!==0)throw new Error(`${name}: completed-status filter returned an empty set or a non-completed record`);
  await page.locator('#roadmap-filter').selectOption('ALL');
  await page.locator('#gallery-filter').selectOption('v0.15.0');if(await page.locator('.gallery-card').count()!==3)throw new Error(`${name}: gallery version filter should show 3 v0.15.0 scenes`);
  const card=page.locator('.gallery-card').first();await card.click();if(!(await page.locator('#image-dialog').evaluate(el=>el.open)))throw new Error(`${name}: screenshot preview dialog did not open`);await page.keyboard.press('Escape');

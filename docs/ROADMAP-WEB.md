@@ -141,6 +141,6 @@ The full historical archive CI condition is still bound to the former dev/v0.15.
 
 - [x] **Checkpoint 22 — Repository & release presentation.** The immutable archive-ref backup is verified; historical release drafts and real tag-matched screenshots are prepared locally. README and screenshot provenance documentation are refreshed. No public Release, tag or Pages state is changed.
 - [x] **Checkpoint 23 — Official project website.** Build a static site below `/Tideland/project/`, with source-backed snapshot data and a no-token build-time GitHub sync. Keep the existing game and `/versions/` intact; preview locally only.
-- [ ] **Checkpoint 24 — Benchmark System 1.0.** Extend the existing telemetry, implement reproducible isolated scenes and results/history, and validate cancellation and save/settings preservation. Treat SwiftShader only as functional QA.
+- [x] **Checkpoint 24 — Benchmark System 1.0.** Extended existing telemetry, added five fixed-seed isolated camera scenes, transparent results, local history and JSON exchange; cancellation and save/settings isolation validated. SwiftShader is functional QA only; no hardware results are published.
 
 Checkpoint implementation and validation outcomes are recorded in `docs/OVERNIGHT-PROGRESS.md` and the final `docs/OVERNIGHT-REPORT.md`.

@@ -4,13 +4,15 @@
   "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
   "currentPublicVersion": "v0.15.0",
   "activeBranch": "dev/v0.16.0-interface",
-  "currentCheckpoint": "Checkpoint 22 complete; Checkpoint 23 in progress",
+  "currentCheckpoint": "Checkpoint 24 complete; final local validation passed",
   "completedCheckpoints": [
     "Checkpoint 21",
-    "Checkpoint 22"
+    "Checkpoint 22",
+    "Checkpoint 23",
+    "Checkpoint 24"
   ],
   "metrics": {
-    "commitCount": 965,
+    "commitCount": 966,
     "semanticTagCount": 15,
     "historicalCaptureCount": 17,
     "releaseDraftCount": 15

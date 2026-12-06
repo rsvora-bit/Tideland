@@ -36,6 +36,8 @@ The project is built with TypeScript, Three.js, Rapier 3D and Vite. Its custom D
 
 The active branch is [`dev/v0.16.0-interface`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.16.0-interface), focused on Interface 2.0. The v0.15.0 Foundation release remains the current public version. See the [roadmap](./docs/ROADMAP-WEB.md) for project direction and checkpoint records.
 
+**Source version:** v0.15.0 / EA-15.0
+
 ## Run locally
 
 Requirements: Node.js 22 and npm.
