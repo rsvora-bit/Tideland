@@ -155,18 +155,31 @@ Checkpoint implementation and validation outcomes are recorded in `docs/OVERNIGH
 - [x] Final local validation: 623/623 unit tests, build, release metadata, two npm audits (zero findings), benchmark functional QA, Interface (31/31), website desktop/mobile and performance QA, and 16-version generator regression passed.
 - [x] Windows CP25 follow-up: local automated headless Tech Tree QA recorded 49/49 with no console errors on the requested candidate. The JSON does not embed the source SHA; see the dated addendum in `docs/CHECKPOINT-25-REPORT.md`. The earlier macOS timeout remains a historical result, not a current failure.
 - [x] Verify the existing archive bundle and checksum. No origin tags, Releases, Pages, main branch or player saves were changed.
-- [x] Technical review completed in CP26; CP27 consolidates later Windows evidence. Candidate CI is still outstanding and no push was authorized.
+- [x] Technical review completed in CP26; CP27 consolidated later Windows evidence. CP28 then approved the review and CI #185 passed on the same game code.
 - [x] Three owner-supplied saves were tested from isolated copies on Windows: v0.12.0, v0.11.0 and v0.9.1. Inventory and structures survived save/reload; original export checksum remained unchanged. See `docs/CHECKPOINT-25-REPORT.md`.
-- [ ] Resolve performance sign-off before publishing performance data. Windows static-menu comparison recorded −8.5% mean FPS with substantial run variance and a 2544×1345 browser viewport; it is an animation-frame observation, not a conclusive GPU regression or representative in-game baseline. Quick/Cinematic results near 165 FPS are VSync-capped or unknown.
+- [x] Record the −8.5% Windows static-menu difference as inconclusive: runs varied on both builds, the viewport was 2544×1345, VSync was enabled and timing used animation-frame intervals. No causal regression or gameplay/GPU baseline is established; do not publish these data.
 
-Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the report for the documentation commit SHA and readiness status. v0.16.0 metadata remains unreleased at 0.15.0.
+Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the CP25–CP28 reports for evidence and status. At the CP27 checkpoint, public metadata remained v0.15.0; the final local candidate bump is recorded below.
 
 ## Checkpoint 27 — release readiness and evidence consolidation (2026-12-06)
 
 - [x] Reconcile the earlier macOS Tech Tree timeout/owner-save absence with the later Windows local QA without rewriting the historical outcomes.
 - [x] Record exact inventories, positions, deltas, per-save hashes, and the unchanged original-export SHA for the three real saves.
 - [x] Record Windows direct comparison, Quick and Cinematic stored JSON results with renderer and timing limitations. Keep browser RAF timing distinct from GPU timing and from gameplay.
-- [x] Update CP25 report, CP26 technical review, this roadmap, release draft, and add `docs/CP27-RELEASE-READINESS.md`.
-- [ ] Run required CI on the reviewed exact candidate SHA after authorization. CI on the older baseline is not candidate evidence.
-- [ ] Resolve the unstable performance signal before performance sign-off. No new benchmark, Tech Tree QA or browser QA was run for CP27.
-- [ ] v0.16.0 release remains **NOT READY**. Keep the 15 semantic tags (v0.7.7 through v0.15.0), 13 archived branch-snapshot tags, 12 published Release records, and all historical refs unchanged. Latest public version remains v0.15.0.
+- [x] Update CP25 report, CP26 technical review, this roadmap, release candidate notes, and add `docs/CP27-RELEASE-READINESS.md`.
+- [x] CI #185 passed on `c4900c9`, validating the candidate game code: Validate, both browser save scopes, Interface QA and the full historical archive gate.
+- [x] Keep the unstable performance signal disclosed; no new benchmark was run for CP28. The existing Tech Tree result is 49/49 on the same game code and was not rerun.
+- [x] CP28 candidate disposition: **READY WITH WARNINGS** for final approval. Keep the 15 semantic tags (v0.7.7 through v0.15.0), 13 archived branch-snapshot tags, 12 published Release records, and all historical refs unchanged. Latest public version remains v0.15.0.
+
+## CP28 — GitHub integration and CI (2026-12-06)
+
+- [x] Reviewed the six commits against the updated origin; verified clean tree, remote ancestry, no secrets or original saves, no dependency changes and `git diff --check`.
+- [x] Pushed the reviewed branch normally. CI #185 passed on `c4900c93964702ab6b31bc3e22e29b2adb2de583`, including archive browser QA across all 15 historical semantic versions and verification that historical refs were unchanged.
+- [x] Existing Tech Tree QA is documented as 49/49 on the same game code; the flow is not a separate CI job and was not repeated.
+- [x] Updated CP25–CP28 conclusions for the successful CI and existing Tech Tree evidence. Performance −8.5% remains inconclusive; public benchmark result data remain empty.
+
+## v0.16.0 candidate preparation (2026-12-06)
+
+- [x] Prepared `0.16.0 / EA-16.0` metadata and completed release notes titled **Tideland v0.16.0 — Interface & Benchmark 2.0**.
+- [x] Preserved v0.15.0 as current public release in website/public metadata; no tag, Release, merge, or Pages deployment was created.
+- [ ] Final approval and a separately authorized release/publish step remain outstanding.

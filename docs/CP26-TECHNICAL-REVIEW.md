@@ -3,7 +3,7 @@
 **Review date:** 2026-12-06
 **Candidate:** `f8c33733fa02ed6dd4cb9eecaabc0b447b2995cb`
 **Baseline:** `5b6de90707c85cd0309538f16ebcb3dd2e807a03`
-**Recommendation:** **NOT READY** for v0.16.0 release sign-off.
+**Recommendation at CP26 review time:** **NOT READY** for v0.16.0 release sign-off. This historical decision is superseded by the CP28 disposition below.
 
 This review is read-only except for this report. No tests, browser QA, benchmarks, builds, dependency audits, or game sessions were launched for the review. No source files, commits, remotes, release metadata, tags, Pages deployments, or player saves were changed.
 
@@ -152,7 +152,7 @@ The display was nominally 165 Hz and VSync was enabled. Quick and Cinematic resu
 - **Recommendation:** Remove the duplicate assignment.
 - **Blocks v0.16.0 release?** No.
 
-## Release decision
+## Release decision at CP26 review time
 
 The exact candidate has successful documented unit/build/security evidence, later Windows Tech Tree and three-save results, and good benchmark-history/state-isolation safeguards. However, the checked-in CP25 report still describes those later gates as blocked/missing, no CI result is recorded for the exact five-commit candidate, and the Windows comparison is too unstable and constrained to sign off performance. The website trend chart also needs compatibility-aware grouping before real performance records are published.
 
@@ -166,4 +166,12 @@ This addendum updates the CP26 findings from later saved Windows evidence and st
 - **Real saves:** `../../outputs/player-saves/migration-results.json` records candidate `f8c3373…`; all three owner saves passed isolated load/save/reload with inventory and structures preserved. The source manifest records per-save hashes; the original export was reported hash-identical before/after. Exact totals and position deltas are in the CP25 Windows addendum.
 - **Performance:** The saved common-scene JSON reports 158.30 FPS mean across three v0.15.0 run averages and 144.88 across CP25, −8.5%. The static menu scene does not execute the Cinematic route interpolation or the benchmark’s periodic live UI update. CP25 adds route preparation before measurement, weather-state snapshot/restore, render-stat sampling and camera-curve evaluation only while a benchmark is active; it does not change world generation, world meshes/materials, render passes, or the normal weather update path. These code changes cannot explain the static-menu result via the active route path. The source diff does not establish a cause for the observed variance or FPS difference. `requestAnimationFrame` timing, VSync, viewport mismatch, and run-to-run drops in both builds prevent a GPU-regression conclusion.
 - **Current finding disposition:** CP26-01 (compatibility grouping in website charts), CP26-03 (no CI on candidate), CP26-05 (tracked QA images contrary to `AGENTS.md`), CP26-06 (site generation rewrites tracked input JSON), CP26-07 (benchmark chooser focus handling), and CP26-08 (duplicate release-count assignment) remain as recorded. CP26-02 remains a performance-signoff warning/blocker, not proven regression. CP26-04’s documentation mismatch is reconciled by the Windows addendum, with the Tech Tree SHA traceability caveat above.
-- **Readiness remains NOT READY.** Candidate CI is still not recorded, and the stored performance data does not resolve sign-off.
+- **Readiness at the CP27 evidence update: NOT READY.** Candidate CI had not yet been recorded at that point, and the stored performance data did not resolve sign-off. Superseded by the dated CP28 disposition below.
+
+## CP28 disposition — 2026-12-06
+
+The CP26 finding that candidate CI was missing is resolved: automated GitHub Actions run #185 completed successfully on `c4900c93964702ab6b31bc3e22e29b2adb2de583`. It passed validation, unit tests, production build, both browser-save QA scopes, Interface QA at both desktop resolutions, and the complete 15-version historical archive gate. The existing Tech Tree result records 49/49 on the same game code; the specialized route was not rerun and is not a separate job in CI #185.
+
+The performance finding remains a warning, not a demonstrated candidate regression. The −8.5% comparison is a small, VSync-on `requestAnimationFrame` sample of the static menu preview at 2544×1345 content size; both builds had run-to-run drops and no GPU timer was used. The cause remains unknown, and the values must not be published as representative gameplay or GPU performance.
+
+The current candidate is **READY WITH WARNINGS** for final approval. CI is complete; performance remains inconclusive. Keep public benchmark data empty and do not treat this report as authorization to merge, tag, publish, or deploy.

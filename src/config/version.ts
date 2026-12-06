@@ -1,9 +1,15 @@
-export const GAME_VERSION='0.15.0';
-export const GAME_BUILD='EA-15.0';
-export const GAME_RELEASE_DATE='2026-12-05';
+export const GAME_VERSION='0.16.0';
+export const GAME_BUILD='EA-16.0';
+export const GAME_RELEASE_DATE='2026-12-06';
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
+  {version:'0.16.0',date:'2026-12-06',title:'Interface & Benchmark 2.0',changes:[
+    'Rebuilt Settings, map, Tech Tree, workstations, HUD, inventory, crafting and saved-world browsing with clearer navigation and responsive layouts.',
+    'Added Quick and Cinematic benchmark modes with six deterministic island routes, frame-interval reporting, isolated history and JSON exchange.',
+    'Improved keyboard focus, reduced-motion behavior, small-window readability, save compatibility and historical archive validation.',
+    'Documented the uncertain Windows frame-time comparison; no unrepresentative benchmark values are published as public performance data.'
+  ]},
   {version:'0.15.0',date:'2026-12-05',title:'Foundation Overhaul',changes:[
     'Integrated unreleased water and weather work while retaining historical world generation identities.',
     'Protected normal saves during Testing Mode, loading and failed world replacement; made slot replacement atomic.',

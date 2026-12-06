@@ -21,6 +21,7 @@ Tideland is an original browser survival sandbox built around exploration, resou
 - **Current public game:** [Play Tideland](https://rsvora-bit.github.io/Tideland/)
 - **Historical builds:** [Version archive](https://rsvora-bit.github.io/Tideland/versions/)
 - **Release notes:** [Published GitHub Releases](https://github.com/rsvora-bit/Tideland/releases)
+- **Unpublished release candidate:** [Tideland v0.16.0 — Interface & Benchmark 2.0](./docs/releases/v0.16.0.md)
 
 The development branch contains work beyond the public release. Development checkpoints are not public builds, and no v0.16.0 release is claimed here.
 
@@ -36,7 +37,7 @@ The project is built with TypeScript, Three.js, Rapier 3D and Vite. Its custom D
 
 The active branch is [`dev/v0.16.0-interface`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.16.0-interface), focused on Interface 2.0. The v0.15.0 Foundation release remains the current public version. See the [roadmap](./docs/ROADMAP-WEB.md) for project direction and checkpoint records.
 
-**Source version:** v0.15.0 / EA-15.0
+**Source version:** v0.16.0 / EA-16.0 (prepared candidate; current public release: v0.15.0)
 
 ## Run locally
 

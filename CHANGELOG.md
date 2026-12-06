@@ -1,3 +1,22 @@
+## v0.16.0 / EA-16.0 — Interface & Benchmark 2.0 (2026-12-06)
+
+- Reworked Settings, map, Tech Tree, workstations, HUD, inventory, crafting, save browser, pause menu and main menu with clearer hierarchy, navigation and responsive layouts.
+- Added Quick and Cinematic benchmarks with six repeatable seeded-island camera routes, scene timing and weather, frame-interval statistics, isolated local history, and bounded JSON import/export.
+- Improved benchmark route safety, cancellation and state restoration while preserving the existing world generator, gameplay balance, save schema, save slots and localStorage keys.
+- Preserved English and Czech localization, keyboard/mouse controls, pointer lock and reduced-motion behavior.
+- CI #185 passed on the candidate: unit validation, production build, browser save QA, Interface QA and historical archive QA (15 semantic releases). Existing Tech Tree QA recorded 49/49 on the same game code; that specialized flow was not rerun for release preparation.
+- Three real player saves (v0.12.0, v0.11.0 and v0.9.1) passed isolated load/save/reload checks with inventory and structures preserved; tiny position shifts are recorded in the CP25 report.
+
+### Performance evidence and limitation
+
+- The stored v0.15.0 versus candidate static menu-preview comparison showed 158.30 versus 144.88 average FPS (−8.5%) across three measured runs per version. Run-to-run variance affected both versions, and the candidate’s later runs dropped more. This is a warning, not proof that the candidate caused a performance regression.
+- Measurements used browser `requestAnimationFrame` intervals with VSync enabled and a 2544×1345 content viewport on a 2560×1440, 165 Hz display. They are not GPU timer measurements and do not establish uncapped throughput or representative in-game performance. The cause remains unknown.
+- The six Cinematic routes are distinct from the static preview and from v0.15.0 gameplay; their near-165 FPS values are likely capped or scheduler-limited. They are not a direct performance comparison.
+- No unstable benchmark measurements are included in public website benchmark data.
+
+### Release status
+
+This is the prepared v0.16.0 / EA-16.0 candidate. CI #185 passed; technical review approved; the previous Tech Tree 49/49 result covers the same game code. Performance evidence remains inconclusive. The public release, tag and Pages deployment have not been created.
 ## v0.15.0 / EA-15.0 — Foundation Overhaul (2026-12-05)
 
 - Integrated unreleased water and weather work while retaining historical world generation identities.

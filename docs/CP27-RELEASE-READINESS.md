@@ -1,9 +1,9 @@
 # CP27 — v0.16.0 Release Readiness
 
-**Date:** 2026-12-06
+**Date:** 2026-12-06`r`n**Decision scope:** Status at the CP27 review point; current disposition is recorded in the CP28 addendum below.
 **Candidate:** `f8c33733fa02ed6dd4cb9eecaabc0b447b2995cb`
 **Development branch:** `dev/v0.16.0-interface`
-**Decision:** **NOT READY**
+**Decision at CP27 review time:** **NOT READY** (superseded by the CP28 disposition below)
 
 This report consolidates existing CP25 records and Windows output files for a release decision. No test, browser QA, build, npm audit, or benchmark was run for CP27. No game code, dependencies, save, tag, Release, or public deployment was changed.
 
@@ -11,7 +11,7 @@ This report consolidates existing CP25 records and Windows output files for a re
 
 - The five CP25 commits remain unchanged and reachable from the exact candidate SHA. They cover the Cinematic benchmark, metrics/history validation, website performance/future-version support, CP25 reporting/artifacts, and report formatting.
 - The CP25 candidate was fast-forwarded locally onto `dev/v0.16.0-interface` in an isolated clean checkout. The pre-existing no-checkout worktree and its staged deletions were left untouched. The only commit created for CP27 is a documentation commit; nothing was pushed.
-- No CI run is recorded for `f8c3373`. CP25 documentation says CI #184 validated the prior baseline only. Local evidence below does not replace CI on the exact candidate SHA.
+- As of the CP27 review point, no CI run was recorded for `f8c3373`; CI #184 covered only the prior baseline. This was later superseded by CI #185 on the same game code, as documented below.
 - Release metadata remains `0.15.0 / EA-15.0`; there is no v0.16.0 tag, GitHub Release, or Pages deployment. Website `benchmarks.json` remains empty of public performance results.
 
 ## Evidence status
@@ -100,6 +100,14 @@ The CP25 code changes add benchmark route generation, camera-curve evaluation, s
 
 ## Decision
 
-Save compatibility and local browser functional QA are positive. The known audit found no vulnerabilities; metadata and public state remain safely at v0.15.0. However, CI has not validated the candidate SHA and the unstable, capped RAF data cannot sign off performance or establish regression cause. Historical archive CI on an earlier SHA is not current candidate evidence.
+Save compatibility and local browser functional QA are positive. The known audit found no vulnerabilities; metadata and public state remain safely at v0.15.0. At the CP27 review point, CI had not yet validated the candidate. The unstable, capped RAF data did not sign off performance or establish regression cause. The dated CP28 addendum records the later successful candidate-code CI.
 
-**NOT READY.** Keep v0.16.0 unpublished until candidate CI passes and the performance risk receives an explicit technical-lead decision. Do not publish the Windows animation-frame values as definitive GPU benchmarks.
+**NOT READY at CP27.** At that review point CI was outstanding. This historical recommendation is superseded by the CP28 addendum; keep the performance warning and do not publish its measurements as definitive GPU benchmarks. Do not publish the Windows animation-frame values as definitive GPU benchmarks.
+
+## CP28 disposition — 2026-12-06
+
+The CP27 readiness decision reflected the state before CP28 integration. The final candidate code has since passed CI #185 on `c4900c93964702ab6b31bc3e22e29b2adb2de583`: validate/unit/build, browser save QA for world and save, Interface QA, archive build/browser QA across all 15 semantic versions, and unchanged historical refs. CI did not define a separate Tech Tree job; the already documented 49/49 Tech Tree run covers the same game code and was not rerun.
+
+The measured −8.5% static menu-preview difference remains inconclusive. It uses three runs per version, VSync, a 2544×1345 browser content viewport, and browser `requestAnimationFrame` timing. Both versions vary between repetitions, the later candidate runs are lower, the Cinematic data is a separate protocol near the 165 Hz cap, and no causal or GPU-timer evidence exists. No benchmark results have been published on the website.
+
+**Current candidate status: READY WITH WARNINGS for final approval.** Technical review and CI are complete; the uncertain performance signal remains disclosed. This does not publish v0.16.0 or authorize merge, tag, Release, or Pages deployment.

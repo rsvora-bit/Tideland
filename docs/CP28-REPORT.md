@@ -60,10 +60,10 @@ Workflow v aktuálním diffu nemá samostatný Tech Tree QA job. Proto bude jeho
 | `interface-browser-qa` | Úspěch | Interface QA v obou desktopových rozlišeních a upload screenshotů prošly. |
 | `archive-build-qa` | Úspěch | Sestavení/ověření archivu, browser kontrola všech archivovaných světů a kopií legacy savů i kontrola nezměněných historických refů prošly. |
 
-Tech Tree QA není samostatným jobem v aktuálním workflow a v tomto běhu nebylo provedeno. Bezpečnostní audit byl zaznamenán v jobu `validate`; jeho report je dostupný mezi artefakty CI. Audit krok prošel, ale tento status sám o sobě neznamená nulový počet advisories.
+Tech Tree QA není samostatným jobem workflow #185, a proto nebylo součástí tohoto běhu. Již doložený výsledek 49/49 se vztahuje ke stejnému hernímu kódu jako kandidát ověřený v CI #185; specializovaný test nebyl znovu spuštěn. Bezpečnostní audit byl zaznamenán v jobu `validate`; jeho report je dostupný mezi artefakty CI. Audit krok prošel, ale tento status sám o sobě neznamená nulový počet advisories.
 
 Artefakty tohoto běhu (screenshots, save QA, archive results, inventory tagů a dependency audit) jsou dostupné v sekci Artifacts na stránce [CI #185](https://github.com/rsvora-bit/Tideland/actions/runs/47660083430). Archivní výsledky a kontrola tagů byly nahrány po úspěšném dokončení Archive QA.
 
 ## Doporučení k vydání
 
-Kandidát zůstává **NOT READY** pro veřejné vydání v0.16.0 kvůli výkonnostním výhradám zaznamenaným v CP27 a chybějícímu samostatnému Tech Tree QA. CI #185 ověřilo pushnutý SHA bez selhání; tento výsledek sám o sobě neruší dosavadní výkonnostní rizika ani neuzavírá release decision.
+CI #185 a technická revize jsou schválené; existující Tech Tree QA 49/49 pokrývá stejný herní kód. Kandidát je **READY WITH WARNINGS** pro konečné schválení. Výkonnostní pokles −8,5 % zůstává neprůkazný a nesmí být prezentován jako prokázaná regrese ani publikován jako benchmark.

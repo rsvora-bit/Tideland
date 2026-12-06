@@ -6,7 +6,7 @@
 - **Local CP25 implementation:** `4d48056`, `e05b91e`, `bec5f3c`
 - **Publication:** No push, new CI run, release, tag, or Pages deployment was performed. The owner requested technical review before pushing.
 
-## Readiness
+## Readiness at CP25 report time (superseded by CP28 addendum)
 
 - **CP25 local implementation: WAITING.** Core, website, benchmark, unit and build checks passed, but the final Tech Tree save/reload replay timed out under headless SwiftShader. Diagnose and rerun that browser gate before calling CP25 ready for technical review.
 - **Remote CI on CP25: WAITING.** CI #184 is the verified baseline only; it does not cover the CP25 commits. CI must run after owner/technical-lead review and a later authorized push.
@@ -27,7 +27,7 @@
 
 - Removed the exact-15-version build assumption. Isolated future-version regression used 16 semantic tags including simulated v0.16.0, confirmed its exact source SHA and historical links, selected it as the latest tag, kept v0.15.0 as latest published Release, and preserved the root game, `/versions/` and `/project/` paths in Pages assembly.
 - Completed the Performance section with FPS, 1% low and p95 charts; compatible scene comparisons; protocol, hardware and settings filters; percentage changes and comparable screenshot links. Synthetic points are visibly QA-only fixtures. `website/data/benchmarks.json` remains empty until reviewed representative results exist.
-- Prepared unreleased v0.16.0 notes at [docs/releases/v0.16.0-draft.md](releases/v0.16.0-draft.md). Source metadata remains `0.15.0 / EA-15.0`.
+- Prepared unreleased v0.16.0 notes at [docs/releases/v0.16.0.md](releases/v0.16.0.md). Source metadata remains `0.15.0 / EA-15.0`.
 
 ## Validation results
 
@@ -197,4 +197,12 @@ The Windows artifacts contain 13 benchmark run records: two warmups plus six mea
 
 ### Updated readiness
 
-Windows local functional QA resolves the previously open Tech Tree replay and owner-save migration checks for this session. The required candidate CI is still absent. The Windows performance comparison remains an animation-frame observation in a smaller browser viewport, with substantial run variance, and is not sufficient for a representative hardware-performance sign-off. The public release therefore remains **NOT READY**.
+Windows local functional QA resolves the previously open Tech Tree replay and owner-save migration checks for this session. At the CP25 report date, candidate CI was absent. CP28 later ran CI #185 successfully on the same game code and the technical review approved the candidate. The Windows performance comparison remains an animation-frame observation in a smaller browser viewport, with substantial run variance, and is not a proven regression or a representative gameplay/GPU baseline.
+
+## CP28 release-preparation disposition — 2026-12-06
+
+The opening readiness bullets and the CP25-time conclusion above are historical snapshots, superseded for the current candidate by this dated disposition. The successful CP28 integration push was verified by CI #185 on `c4900c93964702ab6b31bc3e22e29b2adb2de583`; CP28, CP27 and CP26 after that push changed documentation only. The validated game code is therefore the same code used by the already documented Windows Tech Tree route.
+
+The existing Tech Tree run recorded **49/49 assertions**. It was not repeated for final release preparation and is not a separate CI #185 job. The three actual saves and prior local interface checks remain documented above; CI #185 separately passed unit/build validation, both browser save scopes, Interface QA, and all 15 historical semantic versions.
+
+**Current candidate status: READY WITH WARNINGS.** The −8.5% static-menu comparison remains inconclusive due to run variance, VSync, the smaller viewport, and animation-frame rather than GPU timing. It does not establish a regression. Do not publish those results on the public website. The candidate is prepared for final approval; no v0.16.0 tag, public Release, merge, or Pages deployment has been created.
