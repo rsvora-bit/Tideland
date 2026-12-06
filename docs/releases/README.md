@@ -1,0 +1,16 @@
+# Local historical release drafts
+
+These 15 source-backed files prepare consistent metadata for the published semantic releases from v0.7.7 through v0.15.0. The v0.16.0 file is a separate unpublished candidate note. They are local review drafts only: published GitHub Releases have not been changed. The three earliest tags (v0.7.7, v0.7.8 and v0.7.9) do not currently have a GitHub Release object; their files are drafts for possible future review.
+
+Each version includes its source commit and tag, publication/commit date where available, verified canonical play URL, source link, summary, highlights, fixes and known limitations drawn from the historical changelog or existing Release. Screenshots are actual captures of the deployed historical build, recorded with the matching tag commit in `website/assets/screenshots/releases/index.json`.
+
+## Versions
+
+- [v0.7.7](v0.7.7.md) · [v0.7.8](v0.7.8.md) · [v0.7.9](v0.7.9.md)
+- [v0.8.0](v0.8.0.md) · [v0.9.0](v0.9.0.md) · [v0.9.1](v0.9.1.md) · [v0.9.2](v0.9.2.md) · [v0.9.3](v0.9.3.md)
+- [v0.10.0](v0.10.0.md) · [v0.11.0](v0.11.0.md) · [v0.12.0](v0.12.0.md) · [v0.13.0](v0.13.0.md)
+- [v0.14.0](v0.14.0.md) · [v0.14.1](v0.14.1.md) · [v0.15.0](v0.15.0.md) · [v0.16.0 candidate](v0.16.0.md)
+
+## Screenshot provenance
+
+The repeatable capture command is `node scripts/capture-historical-screenshots.mjs`. It verifies each deployed archive-manifest commit against the local immutable tag before opening the historical build in Playwright. Captures use isolated browser contexts and a 1920×1080 viewport. See `website/assets/screenshots/releases/index.json` for each captured scene, URL, source commit, browser and file size. The current set has a menu capture for every version and additional gameplay and inventory/crafting captures for v0.15.0.

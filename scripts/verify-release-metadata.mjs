@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const read=p=>fs.readFileSync(p,'utf8');
+const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n');
 const pkg=JSON.parse(read('package.json')),lock=JSON.parse(read('package-lock.json'));
 const version=pkg.version;
 assert.match(version,/^\d+\.\d+\.\d+$/);

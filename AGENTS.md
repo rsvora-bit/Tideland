@@ -1,24 +1,28 @@
-# Tideland Release Protocol
+# Tideland development and release policy
 
-Tideland releases are immutable snapshots. A version bump is not complete until:
+## Active development
 
-1. `main` contains the release commit.
-2. Tests and production build pass.
-3. The matching immutable annotated tag exists remotely.
-4. A GitHub Release exists for the tag and links to the playable snapshot.
-5. The archived Pages URL is generated at `/versions/vX.Y.Z/`.
-6. The latest Pages deployment is healthy at `/RUST---clon/`.
+- Follow the branch and commit scope requested for the active checkpoint. The current v0.16.0 interface work belongs on `dev/v0.16.0-interface`.
+- Keep `main`, published tags, GitHub Releases and public Pages deployments unchanged during checkpoint development.
+- Keep release metadata at the most recently published version until the final release candidate is validated. The current baseline is v0.15.0 Foundation.
+- Preserve existing save compatibility, localStorage keys, the five protected save slots, world generation and gameplay balance unless a scoped request explicitly changes them.
+- Do not commit generated `site/`, `dist/`, `node_modules/`, screenshots or QA artifacts. Keep review screenshots and local test output under ignored `test-results/` or the task's designated outputs folder.
 
-For every future release version update:
+## Release protocol
 
-- update `package.json`, `src/config/version.ts`, in-game history, `CHANGELOG.md` and `README.md`;
-- run `npm test` and `npm run build`;
-- commit and push the release commit to `main`;
-- create an annotated tag matching `GAME_VERSION` and push it normally;
-- never move an existing tag and never use force push;
-- verify the GitHub Release, latest Pages URL and archived Pages URL;
-- include those URLs and the commit/tag SHAs in the final report.
+Run release steps only when the user requests a release. A direct release instruction is authorization; do not add a separate confirmation step.
 
-The Pages workflow builds the current `main` release into the root site and builds every valid `vX.Y.Z` tag into its own archived path. Archived builds use a deployment-time localStorage namespace shim so their saves cannot collide with latest or with another archived release.
+1. Validate the exact candidate commit with tests, a production build, browser QA and save-compatibility checks.
+2. Integrate the validated commit into `main` without rewriting history.
+3. Create and push a new annotated version tag normally. Never move or delete an existing tag; never force push.
+4. Verify the GitHub Release, the latest Pages site at `https://rsvora-bit.github.io/Tideland/`, and its version archive at `https://rsvora-bit.github.io/Tideland/versions/vX.Y.Z/`.
+5. Report the verified URLs and commit/tag SHAs. Development branches must not trigger Pages publishing.
 
-Do not commit generated `site/`, `dist/`, `node_modules/`, historical bundles, screenshots or QA artifacts.
+The Pages workflow publishes `main` to the latest site and builds valid `vX.Y.Z` tags into immutable archive paths. Archive builds use an isolated localStorage namespace so historical saves cannot collide with latest or other releases.
+
+## Validation and performance
+
+- Preserve existing tests and selectors. Never weaken a test to make an implementation pass.
+- Use actual screenshots from a running game for visual review. Mark software-rendered CI as a functional check, not as a hardware performance benchmark.
+- Claim before/after performance only from comparable hardware, fixed seed, settings and viewpoint. Otherwise report that no matched hardware measurement was made.
+- Keep development-dependency security updates separate from visual redesign checkpoints unless the user scopes them in.

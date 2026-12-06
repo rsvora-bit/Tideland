@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "protocol": "tideland-cinematic",
+  "protocolVersion": 2,
+  "status": "QA FIXTURE ONLY",
+  "qaFixture": true,
+  "results": [
+    {
+      "id": "fixture-0141",
+      "protocol": "tideland-cinematic",
+      "protocolVersion": 2,
+      "mode": "cinematic",
+      "routeVersion": "2.0.0",
+      "sceneIds": "coastal-awakening,into-the-wilderness,forgotten-settlement,after-dark,against-the-storm,the-island",
+      "hardwareSignature": "QA FIXTURE DEVICE",
+      "hardwareLabel": "QA fixture hardware",
+      "renderer": "Fixture renderer (synthetic data)",
+      "measurementType": "animation-frame",
+      "width": 1920,
+      "height": 1080,
+      "pixelRatio": 1,
+      "settings": "Fixture settings",
+      "gameVersion": "v0.14.1",
+      "commit": "fixture-0141-sha",
+      "createdAt": "2026-01-01T12:00:00Z",
+      "validity": "FIXTURE",
+      "classification": "fixture",
+      "summary": {
+        "averageFps": 58,
+        "onePercentLow": 42,
+        "p95FrameMs": 21
+      },
+      "results": [
+        {
+          "id": "coastal-awakening",
+          "name": "Coastal Awakening",
+          "metrics": {
+            "averageFps": 58,
+            "onePercentLow": 42,
+            "p95FrameMs": 21.0
+          }
+        },
+        {
+          "id": "into-the-wilderness",
+          "name": "Into The Wilderness",
+          "metrics": {
+            "averageFps": 56,
+            "onePercentLow": 41,
+            "p95FrameMs": 21.2
+          }
+        },
+        {
+          "id": "forgotten-settlement",
+          "name": "Forgotten Settlement",
+          "metrics": {
+            "averageFps": 54,
+            "onePercentLow": 40,
+            "p95FrameMs": 21.4
+          }
+        },
+        {
+          "id": "after-dark",
+          "name": "After Dark",
+          "metrics": {
+            "averageFps": 52,
+            "onePercentLow": 39,
+            "p95FrameMs": 21.6
+          }
+        },
+        {
+          "id": "against-the-storm",
+          "name": "Against The Storm",
+          "metrics": {
+            "averageFps": 50,
+            "onePercentLow": 38,
+            "p95FrameMs": 21.8
+          }
+        },
+        {
+          "id": "the-island",
+          "name": "The Island",
+          "metrics": {
+            "averageFps": 48,
+            "onePercentLow": 37,
+            "p95FrameMs": 22.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixture-0150",
+      "protocol": "tideland-cinematic",
+      "protocolVersion": 2,
+      "mode": "cinematic",
+      "routeVersion": "2.0.0",
+      "sceneIds": "coastal-awakening,into-the-wilderness,forgotten-settlement,after-dark,against-the-storm,the-island",
+      "hardwareSignature": "QA FIXTURE DEVICE",
+      "hardwareLabel": "QA fixture hardware",
+      "renderer": "Fixture renderer (synthetic data)",
+      "measurementType": "animation-frame",
+      "width": 1920,
+      "height": 1080,
+      "pixelRatio": 1,
+      "settings": "Fixture settings",
+      "gameVersion": "v0.15.0",
+      "commit": "fixture-0150-sha",
+      "createdAt": "2026-02-01T12:00:00Z",
+      "validity": "FIXTURE",
+      "classification": "fixture",
+      "summary": {
+        "averageFps": 64,
+        "onePercentLow": 48,
+        "p95FrameMs": 18
+      },
+      "results": [
+        {
+          "id": "coastal-awakening",
+          "name": "Coastal Awakening",
+          "metrics": {
+            "averageFps": 64,
+            "onePercentLow": 48,
+            "p95FrameMs": 18.0
+          }
+        },
+        {
+          "id": "into-the-wilderness",
+          "name": "Into The Wilderness",
+          "metrics": {
+            "averageFps": 62,
+            "onePercentLow": 47,
+            "p95FrameMs": 18.2
+          }
+        },
+        {
+          "id": "forgotten-settlement",
+          "name": "Forgotten Settlement",
+          "metrics": {
+            "averageFps": 60,
+            "onePercentLow": 46,
+            "p95FrameMs": 18.4
+          }
+        },
+        {
+          "id": "after-dark",
+          "name": "After Dark",
+          "metrics": {
+            "averageFps": 58,
+            "onePercentLow": 45,
+            "p95FrameMs": 18.6
+          }
+        },
+        {
+          "id": "against-the-storm",
+          "name": "Against The Storm",
+          "metrics": {
+            "averageFps": 56,
+            "onePercentLow": 44,
+            "p95FrameMs": 18.8
+          }
+        },
+        {
+          "id": "the-island",
+          "name": "The Island",
+          "metrics": {
+            "averageFps": 54,
+            "onePercentLow": 43,
+            "p95FrameMs": 19.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixture-candidate",
+      "protocol": "tideland-cinematic",
+      "protocolVersion": 2,
+      "mode": "cinematic",
+      "routeVersion": "2.0.0",
+      "sceneIds": "coastal-awakening,into-the-wilderness,forgotten-settlement,after-dark,against-the-storm,the-island",
+      "hardwareSignature": "QA FIXTURE DEVICE B",
+      "hardwareLabel": "QA alternate fixture device",
+      "renderer": "Fixture renderer (synthetic data)",
+      "measurementType": "animation-frame",
+      "width": 1920,
+      "height": 1080,
+      "pixelRatio": 1,
+      "settings": "Alternate fixture settings",
+      "gameVersion": "v0.16.0",
+      "commit": "fixture-candidate-sha",
+      "createdAt": "2026-03-01T12:00:00Z",
+      "validity": "FIXTURE",
+      "classification": "fixture",
+      "summary": {
+        "averageFps": 49,
+        "onePercentLow": 36,
+        "p95FrameMs": 28
+      },
+      "results": [
+        {
+          "id": "coastal-awakening",
+          "name": "Coastal Awakening",
+          "metrics": {
+            "averageFps": 49,
+            "onePercentLow": 36,
+            "p95FrameMs": 28.0
+          }
+        },
+        {
+          "id": "into-the-wilderness",
+          "name": "Into The Wilderness",
+          "metrics": {
+            "averageFps": 47,
+            "onePercentLow": 35,
+            "p95FrameMs": 28.2
+          }
+        },
+        {
+          "id": "forgotten-settlement",
+          "name": "Forgotten Settlement",
+          "metrics": {
+            "averageFps": 45,
+            "onePercentLow": 34,
+            "p95FrameMs": 28.4
+          }
+        },
+        {
+          "id": "after-dark",
+          "name": "After Dark",
+          "metrics": {
+            "averageFps": 43,
+            "onePercentLow": 33,
+            "p95FrameMs": 28.6
+          }
+        },
+        {
+          "id": "against-the-storm",
+          "name": "Against The Storm",
+          "metrics": {
+            "averageFps": 41,
+            "onePercentLow": 32,
+            "p95FrameMs": 28.8
+          }
+        },
+        {
+          "id": "the-island",
+          "name": "The Island",
+          "metrics": {
+            "averageFps": 39,
+            "onePercentLow": 31,
+            "p95FrameMs": 29.0
+          }
+        }
+      ]
+    }
+  ],
+  "message": "Synthetic values used only for automated chart rendering checks; never publish or describe as measured performance."
+}

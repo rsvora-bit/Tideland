@@ -1,3 +1,24 @@
+## v0.16.0 / EA-16.0 — Interface & Benchmark 2.0 (2026-12-06)
+
+- Reworked Settings, map, Tech Tree, workstations, HUD, inventory, crafting, save browser, pause menu and main menu with clearer hierarchy, navigation and responsive layouts.
+- Added Quick and Cinematic benchmarks with six repeatable seeded-island camera routes, scene timing and weather, frame-interval statistics, isolated local history, and bounded JSON import/export.
+- Improved benchmark route safety, cancellation and state restoration while preserving the existing world generator, gameplay balance, save schema, save slots and localStorage keys.
+- Preserved English and Czech localization, keyboard/mouse controls, pointer lock and reduced-motion behavior.
+- GitHub Actions CI #186 passed on exact candidate `238a3fd805c5b4589a8c6efb0a7a985016e33d41` (5/5 jobs); historical archive QA covered all 15 semantic versions.
+- CP29 targeted Tech Tree QA passed 49/49 in Chrome 158 on the candidate, using WebGL 2 ANGLE / NVIDIA RTX 5060 / Direct3D 11.
+- Three real player saves (v0.12.0, v0.11.0 and v0.9.1) passed isolated load/save/reload checks with inventory and structures preserved; small position shifts are recorded in the CP25 report.
+
+### Performance evidence and limitation
+
+- CP29 repeated the static menu-preview comparison with VSync off and five 15-second measured runs per version in alternating A/B order. Mean callback FPS was 242.12 for v0.15.0 and 242.41 for v0.16.0 (+0.12%); p95 callback interval was 19.28 ms for both, and mean 1% lows were 45.78 and 45.30 FPS.
+- The run order had a pronounced effect: the first build measured in a pair generally scored about 248 FPS and the second about 238 FPS, regardless of version. CP29 therefore does not establish a performance gain. The earlier −8.48% VSync-on result was not reproduced as a stable version-specific regression; its cause remains unknown.
+- These are browser `requestAnimationFrame` intervals from a static main-menu island, not GPU timer queries, physical display-presentation counts, or active-gameplay measurements. The result cannot rule out gameplay-specific performance risks. Raw CP29 data are retained in `docs/evidence/cp29/ab-benchmark.json`; screenshots and context are linked from `docs/CP29-REPORT.md`.
+- CP25 and CP29 benchmark results remain unpublished in the public website data.
+
+### Release status
+
+This is the prepared v0.16.0 / EA-16.0 release candidate. CI #186 passed on the exact candidate; CP29 Tech Tree QA passed 49/49 on the NVIDIA renderer. The candidate is **READY WITH WARNINGS** because the A/B order effect limits performance conclusions and active-gameplay GPU timing is not available. v0.16.0 has not been merged, tagged, published, or deployed to Pages. v0.15.0 remains the current public release.
+
 ## v0.15.0 / EA-15.0 — Foundation Overhaul (2026-12-05)
 
 - Integrated unreleased water and weather work while retaining historical world generation identities.
@@ -6,7 +27,7 @@
 - Separated frame scheduling and improved mineral surface detail, coastal lighting, stable shadows and weather light attenuation.
 - Added full historical archive validation and browser compatibility checks; preserved previous tagged releases.
 - Baseline 0215095: 616 unit tests across 64 files, build, World QA, Save QA, all 14 historical browser worlds, both copied v0.14.1 fixture saves and unchanged historical refs (CI #174 / 47490061831).
-- The owner confirmed the separate pre-bump Foundation preview is playable. Final versioned CI, advisory review, actual owner-save migration, matched hardware performance and release approval remain gates. Prepared metadata is not evidence of publication.
+- Published as v0.15.0 on 2026-12-05: https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0. The separate pre-bump preview was playable; historical archive compatibility passed on CI #174. Matched hardware performance and actual owner-save migration were not measured as part of this checkpoint.
 
 ## v0.14.1 / EA-14.1 — Physical World & Foliage Stabilization (2026-10-08)
 

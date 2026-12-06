@@ -43,6 +43,11 @@ jobs:
       - name: Build latest and version archive
         run: node scripts/build-version-archive.mjs site
 
+      - name: Refresh and assemble project website
+        run: |
+          node scripts/sync-project-site-github.mjs
+          node scripts/assemble-project-site.mjs site
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

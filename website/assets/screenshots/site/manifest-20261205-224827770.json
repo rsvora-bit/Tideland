@@ -1,0 +1,31 @@
+{
+  "capturedAt": "2026-12-05T22:48:29.379Z",
+  "source": "Local assembled website at http://127.0.0.1:4175/project/",
+  "scenes": [
+    {
+      "file": "project-site-desktop-20261205-224827770.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "format": "JPEG",
+      "quality": 87,
+      "fullPage": false
+    },
+    {
+      "file": "project-site-mobile-20261205-224827770.jpg",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "format": "JPEG",
+      "quality": 87,
+      "fullPage": false
+    }
+  ],
+  "checks": [
+    "desktop: loaded 15 versions, roadmap, and 17 real screenshots",
+    "mobile: loaded 15 versions, roadmap, and 17 real screenshots"
+  ],
+  "errors": []
+}

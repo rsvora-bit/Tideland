@@ -2,6 +2,8 @@
 
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
+Release status (2026-12-05): v0.15.0 Foundation was published on GitHub as [release v0.15.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0). Keep development metadata at 0.15.0 throughout v0.16.0 checkpoints; bump it only for the final v0.16.0 candidate.
+
 ## v0.15.0 — Foundation Overhaul
 - [x] Establish a dedicated development branch from main.
 - [x] Inspect GameApp, GameSimulation, save storage, core state, terrain and CI.
@@ -51,13 +53,13 @@ Acceptance: manual, autosave and unload paths respect session save locks; normal
 
 ## Project Renaissance — revised milestone order
 
-The owner requests a complete visual and presentation redesign. Keep original Tideland identity and licensed/original art; Rust is a gameplay and quality reference, not a source of copied assets. Deliver small playable checkpoints.
+The owner requests a complete visual and presentation redesign. Keep original Tideland identity and licensed/original art; Rust is a gameplay and quality reference, not a source of copied assets. Deliver small playable checkpoints while preserving existing save, world and gameplay contracts.
 
 ### v0.15 — Foundation & repository
 Complete lifecycle QA, split narrow GameApp responsibilities and establish repeatable performance baselines. Refresh README, documentation, release presentation and screenshots from actual builds. Keep existing branch history until safe cleanup is possible. Main/Pages stays untouched during development.
 
 ### v0.16 — Interface 2.0
-Redesign main menu, save browser, settings, loading screen, HUD, hotbar, inventory, crafting and map. Establish reusable type, color, spacing and interaction tokens; retain Czech/English localization, keyboard navigation, responsive layouts and real loading progress. Use the existing live world backdrop.
+Redesign main menu, pause/save browser, loading screen, HUD, hotbar, inventory and crafting. Establish reusable type, color, spacing and interaction tokens; retain Czech/English localization, keyboard navigation, responsive layouts and real loading progress. Use the existing live world backdrop. Checkpoint 20 extends this work to Settings, map, Tech Tree and station panels.
 
 ### v0.17 — Graphics Overhaul
 Audit textures and materials; develop original/licensed PBR sets for soil, grass, rock, wood, metal and concrete. Improve lighting, shadows, color grading and atmospheric depth. Benchmark before/after on fixed seed and matched settings. Avoid unbounded texture memory.
@@ -106,5 +108,96 @@ Each patch: scoped feature, regression tests, production build, browser smoke, c
 - [ ] Final CI on versioned candidate, including dependency audit, version metadata, World QA, Save QA and the full 14-tag archive suite.
 - [ ] Review actual npm advisory report; resolve or explicitly document remaining risk before release. Do not force-upgrade dependencies blindly.
 - [ ] Complete actual owner-save load/save/reload on isolated copies, and matched hardware performance comparison.
-- [ ] Confirm owner approval; integrate exact validated SHA into main, create only new v0.15.0 tag, verify release and Pages including the new fifteenth archived release. No public release yet.
-- [ ] Begin v0.16.0 Interface 2.0 after Foundation release approval and publication; use visible playable checkpoints.
+- [ ] Historical release checklist: confirm the exact integration/Pages verification record for v0.15.0. Publication itself is recorded below; do not infer candidate-specific CI, owner-save migration or matched hardware performance from the release record.
+- [x] Publish v0.15.0 Foundation on 2026-12-05; release record: https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0.
+- [x] Begin v0.16.0 Interface 2.0 on `dev/v0.16.0-interface` from `b71f9836f28b34af47ff12284430cd02542dbb51`; preserve 0.15.0 metadata during checkpoints.
+- [x] CP21 updated `.github/workflows/tideland-ci.yml` so the full historical archive gate also runs on `dev/v0.16.0-interface`; CI #186 subsequently passed that gate on the exact candidate.
+
+## Checkpoint 19 — Interface 2.0 first pass (2026-12-05)
+
+- [x] Inspect the UI contracts, design notes, roadmap, five-slot save workflow, English/Czech text and existing HUD/inventory operations before changing presentation.
+- [x] Redesign the live-world main menu, save browser and pause surfaces as one coastal-industrial interface; capture real before/after screenshots.
+- [x] Refine HUD survival readability, active hotbar selection and inventory/crafting hierarchy while preserving settings, input and save behavior.
+- [x] Keep settings, map and specialized panels functional; defer their broader visual overhaul to a later checkpoint.
+- [x] Run clean install, unit suite, release metadata validation, production build and isolated menu/settings/gameplay/save browser QA. The headless browser needed explicit pointer-lock synchronization and longer physics waits; no test assertions or project QA files were changed.
+- [x] Technical lead approved the checkpoint; CI #180 passed and the isolated Vercel preview responded at HTTP level. Those results do not imply an in-browser Vercel playtest.
+- [x] Commit and push the checkpoint to `dev/v0.16.0-interface`; CI #180 passed. Do not push another commit while a run is active.
+
+Release gate note: v0.16.0 remains unreleased. The Foundation release is historical context, not a version-metadata bump for this development checkpoint.
+
+## Checkpoint 20 — Interface 2.0 second pass (2026-12-05)
+
+- [x] Rebuild Settings navigation and controls, add a cartographic map with live position/heading and a symbol legend, and distinguish research states in the Tech Tree.
+- [x] Give stations a consistent inventory/process layout without changing station or saved-state mechanics.
+- [x] Improve inventory and HUD readability; verify layout at 1280×720 and 1920×1080 and HUD scales 0.8/1.45.
+- [x] Capture actual production-preview screenshots for Settings, HUD, map, inventory, station and Tech Tree at both supported resolutions. CI uploads the screenshot set as a 30-day artifact.
+- [x] Local npm ci, unit suite (616/616), production build, release metadata validation and 31 production-preview browser assertions passed. Menu/settings QA passed, including persistence through reload.
+- [ ] Re-run the long legacy `test:tech-tree` browser flow: it timed out waiting for its early field-shirt crafting scenario. The new checkpoint browser flow verified inventory/crafting-panel availability, workbench research, research state persistence across viewport changes and station/research transitions, but not a full recipe completion/save-reload path.
+- [ ] Push this single checkpoint commit and verify its CI run. Keep v0.15.0 release metadata until the final v0.16.0 candidate.
+
+The archive-trigger limitation recorded at CP18/CP20 was fixed in CP21. CI #186 confirms the current development branch runs the historical archive gate successfully.
+
+## Checkpoints 22–24 — Repository presentation, website and benchmark (2026-12-05)
+
+- [x] **Checkpoint 22 — Repository & release presentation.** The immutable archive-ref backup is verified; historical release drafts and real tag-matched screenshots are prepared locally. README and screenshot provenance documentation are refreshed. No public Release, tag or Pages state is changed.
+- [x] **Checkpoint 23 — Official project website.** Build a static site below `/Tideland/project/`, with source-backed snapshot data and a no-token build-time GitHub sync. Keep the existing game and `/versions/` intact; preview locally only.
+- [x] **Checkpoint 24 — Benchmark System 1.0.** Extended existing telemetry, added five fixed-seed isolated camera scenes, transparent results, local history and JSON exchange; cancellation and save/settings isolation validated. SwiftShader is functional QA only; no hardware results are published.
+
+Checkpoint implementation and validation outcomes are recorded in `docs/OVERNIGHT-PROGRESS.md` and the final `docs/OVERNIGHT-REPORT.md`.
+
+## Checkpoint 25 — Cinematic Benchmark 2.0 & release-candidate hardening (2026-12-06)
+
+- [x] Add separate Quick and six-scene Cinematic protocols using fixed-seed routes through the actual island, with deterministic spline camera movement, per-scene time/weather, and localized benchmark overlay.
+- [x] Use unclamped animation-frame intervals for measurement, retain slow frames, invalidate severe interruption, and report renderer/timing/VSync classification without GPU-time claims.
+- [x] Harden comparison compatibility, per-scene aggregation/graphs, legacy history reads, JSON import bounds and QA-only rejection. Keep results local and preserve save/settings/time/weather/camera/FOV/capture state through completion and cancellation.
+- [x] Remove the website generator's exact-15-version requirement; an isolated 16-tag fixture confirms v0.16.0 resolves as newest tag, while v0.15.0 remains the newest public Release and the existing Pages paths are preserved.
+- [x] Add working website Performance charts and compatibility/hardware/settings/protocol filters. Clearly label synthetic QA fixtures; public benchmark result data remains empty pending reviewed representative hardware runs.
+- [x] Final local validation: 623/623 unit tests, build, release metadata, two npm audits (zero findings), benchmark functional QA, Interface (31/31), website desktop/mobile and performance QA, and 16-version generator regression passed.
+- [x] Windows CP25 follow-up: local automated headless Tech Tree QA recorded 49/49 with no console errors on the requested candidate. The JSON does not embed the source SHA; see the dated addendum in `docs/CHECKPOINT-25-REPORT.md`. The earlier macOS timeout remains a historical result, not a current failure.
+- [x] Verify the existing archive bundle and checksum. No origin tags, Releases, Pages, main branch or player saves were changed.
+- [x] Technical review completed in CP26; CP27 consolidated later Windows evidence. CP28 then approved the review and CI #185 passed on the same game code.
+- [x] Three owner-supplied saves were tested from isolated copies on Windows: v0.12.0, v0.11.0 and v0.9.1. Inventory and structures survived save/reload; original export checksum remained unchanged. See `docs/CHECKPOINT-25-REPORT.md`.
+- [x] Record the −8.5% Windows static-menu difference as inconclusive: runs varied on both builds, the viewport was 2544×1345, VSync was enabled and timing used animation-frame intervals. No causal regression or gameplay/GPU baseline is established; do not publish these data.
+
+Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the CP25–CP28 reports for evidence and status. At the CP27 checkpoint, public metadata remained v0.15.0; the final local candidate bump is recorded below.
+
+## Checkpoint 27 — release readiness and evidence consolidation (2026-12-06)
+
+- [x] Reconcile the earlier macOS Tech Tree timeout/owner-save absence with the later Windows local QA without rewriting the historical outcomes.
+- [x] Record exact inventories, positions, deltas, per-save hashes, and the unchanged original-export SHA for the three real saves.
+- [x] Record Windows direct comparison, Quick and Cinematic stored JSON results with renderer and timing limitations. Keep browser RAF timing distinct from GPU timing and from gameplay.
+- [x] Update CP25 report, CP26 technical review, this roadmap, release candidate notes, and add `docs/CP27-RELEASE-READINESS.md`.
+- [x] CI #185 passed on `c4900c9`, validating the candidate game code: Validate, both browser save scopes, Interface QA and the full historical archive gate.
+- [x] Keep the unstable performance signal disclosed; no new benchmark was run for CP28. The existing Tech Tree result is 49/49 on the same game code and was not rerun.
+- [x] CP28 candidate disposition: **READY WITH WARNINGS** for final approval. Keep the 15 semantic tags (v0.7.7 through v0.15.0), 13 archived branch-snapshot tags, 12 published Release records, and all historical refs unchanged. Latest public version remains v0.15.0.
+
+## CP28 — GitHub integration and CI (2026-12-06)
+
+- [x] Reviewed the six commits against the updated origin; verified clean tree, remote ancestry, no secrets or original saves, no dependency changes and `git diff --check`.
+- [x] Pushed the reviewed branch normally. CI #185 passed on `c4900c93964702ab6b31bc3e22e29b2adb2de583`, including archive browser QA across all 15 historical semantic versions and verification that historical refs were unchanged.
+- [x] Existing Tech Tree QA is documented as 49/49 on the same game code; the flow is not a separate CI job and was not repeated.
+- [x] Updated CP25–CP28 conclusions for the successful CI and existing Tech Tree evidence. Performance −8.5% remains inconclusive; public benchmark result data remain empty.
+
+## v0.16.0 candidate preparation (2026-12-06)
+
+- [x] Prepared `0.16.0 / EA-16.0` metadata and completed release notes titled **Tideland v0.16.0 — Interface & Benchmark 2.0**.
+- [x] Preserved v0.15.0 as current public release in website/public metadata; no tag, Release, merge, or Pages deployment was created.
+- [ ] Final approval and a separately authorized release/publish step remain outstanding.
+
+## CP29 — final pre-release QA (2026-12-06)
+
+- [x] Verify exact candidate SHA `238a3fd805c5b4589a8c6efb0a7a985016e33d41` on `dev/v0.16.0-interface` and confirm exact-SHA CI #186 succeeded (5/5 jobs). The checkpoint did not rerun CI.
+- [x] Run targeted Tech Tree QA on the exact candidate: 49/49 assertions, no application console errors; the headed Chrome game canvas reported WebGL 2 ANGLE / NVIDIA RTX 5060 / Direct3D 11. Preserve raw results and context under `docs/evidence/cp29/`.
+- [x] Repeat v0.15.0/candidate static menu A/B on RTX 5060 with VSync off, matched seed/camera/settings, one warm-up and five 15-second measured runs per version in alternating order.
+- [x] Record 242.12 vs 242.41 average callback FPS (+0.12%), 19.28 ms p95 for both, and mean 1% lows of 45.78 vs 45.30 FPS. Preserve all frame intervals and actual screenshots; do not publish these unstable benchmark results on the public site.
+- [x] Disclose the strong order effect and lack of active-gameplay/GPU-timestamp measurements. The earlier −8.48% VSync-on difference was not reproduced as a stable version-specific regression; cause remains unknown.
+- [x] Current candidate disposition: **READY WITH WARNINGS**. This supersedes older CP25–CP28 release-readiness snapshots; historical CI #185 records remain accurate for the earlier checkpoint.
+
+## CP30 — release documentation and PR preparation (2026-12-06)
+
+- [x] Update candidate release notes and changelog for CI #186, exact candidate SHA, CP29 Tech Tree hardware evidence and the qualified A/B result.
+- [x] Add CP29 report plus raw QA JSON, renderer context, and actual v0.15.0/v0.16.0 game screenshots to the reviewable documentation diff.
+- [x] Update release checklist and roadmap; keep v0.15.0 identified as current public release and v0.16.0 as an unpublished candidate.
+- [x] Review the complete branch diff against `origin/main` for expected files, secrets, original save exports, caches/build output, and accidental metadata/publication changes. `git diff --check` passes.
+- [ ] Create and review a pull request from `dev/v0.16.0-interface` to `main`; no PR or merge was performed by CP30.
+- [ ] After PR review/approval, separately authorize merge, v0.16.0 tag/release, and Pages deployment. Do not treat this documentation checkpoint as authorization to publish.

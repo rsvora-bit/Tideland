@@ -1,0 +1,38 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {join} from 'node:path';
+
+const url=new URL(process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173/');url.searchParams.set('qa-benchmark','1');
+const browser=await chromium.launch({headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1}),page=await context.newPage(),errors=[],passes=[];page.setDefaultTimeout(360000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+const pass=(label,condition)=>{assert.ok(condition,label);passes.push(label);console.log('PASS',label);};
+const sceneIds=['coastal-awakening','into-the-wilderness','forgotten-settlement','after-dark','against-the-storm','the-island'];
+const screenshotDir=process.env.TIDELAND_CP25_SCREENSHOT_DIR||'docs/screenshots/cp25',manifest=[];
+await mkdir(screenshotDir,{recursive:true});
+try{
+ await page.addInitScript(()=>localStorage.setItem('tideland:qa-preservation-sentinel','keep-this-value'));
+ await page.goto(url.href);await page.waitForFunction(()=>window.__TIDELAND);await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});await page.waitForFunction(()=>window.__TIDELAND.stats().drawCalls>0,undefined,{timeout:90000});
+ const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))),sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+ const world=await page.evaluate(()=>window.__TIDELAND.benchmarkStateForTest());pass('Benchmark starts in isolated fixed-seed preview world',!world.activeWorld&&world.seed===731942&&world.fixedSeed===731942);
+ for(const sceneId of sceneIds){const route=await page.evaluate(id=>window.__TIDELAND.previewBenchmarkSceneForTest(id),sceneId);await page.waitForTimeout(250);const cameraPosition=await page.evaluate(()=>window.__TIDELAND.cameraState().world.position),file=`scene-${sceneId}.png`;assert.ok(cameraPosition.every((value,index)=>Math.abs(value-route.cameraPosition[index])<.01),`${sceneId} preview camera must stay on the selected route`);await page.locator('.tide-ui').evaluate(element=>{element.dataset.qaPreviousVisibility=element.style.visibility;element.style.visibility='hidden';});await page.locator('#game-canvas').screenshot({path:join(screenshotDir,file),animations:'disabled'});await page.locator('.tide-ui').evaluate(element=>{element.style.visibility=element.dataset.qaPreviousVisibility??'';delete element.dataset.qaPreviousVisibility;});manifest.push({file,sceneId,seed:route.seed,sourceCommit,routeVersion:route.routeVersion,viewport:'1280x720 · SwiftShader functional QA',timeOfDay:route.timeOfDay,weather:route.weather,routeLength:route.routeLength,cameraSpeed:route.cameraSpeed,cameraPosition,minimumTerrainClearance:route.minimumTerrainClearance,minimumObstacleClearance:route.minimumObstacleClearance,correctedSamples:route.correctedSamples});assert.equal(route.seed,731942);assert.equal(route.routeVersion,'2.0.1');assert.ok(route.routeLength>0&&route.cameraSpeed>0);assert.ok(route.minimumTerrainClearance>=3.5);assert.ok(route.minimumObstacleClearance>=1);}
+ const uniquePositions=new Set(manifest.map(scene=>scene.cameraPosition.map(value=>value.toFixed(2)).join(',')));assert.equal(uniquePositions.size,6,'Each scene screenshot must use a distinct camera route');
+ await page.evaluate(()=>window.__TIDELAND.restoreBenchmarkPreviewForTest());pass('Six actual seeded-world scene routes use distinct cameras and clear terrain/obstacles',manifest.length===6&&uniquePositions.size===6&&manifest.every(scene=>scene.weather&&scene.minimumObstacleClearance>=1));
+ const beforeCancellation=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
+ await page.evaluate(()=>window.__TIDELAND.setBenchmarkQaModeForTest(false));await page.locator('[data-action="benchmark"]').click();await page.locator('[data-action="benchmarkMode"][data-mode="quick"]').click();await page.locator('[data-action="cancelBenchmark"]').waitFor();await page.locator('[data-action="cancelBenchmark"]').click();await page.locator('.benchmark-result-card').waitFor();
+ pass('Cancellation marks a normal-duration run invalid and restores menu presentation',await page.locator('.benchmark-result-card .eyebrow').innerText().then(text=>text.includes('INVALID'))&&await page.locator('.menu-screen').evaluate(element=>getComputedStyle(element).opacity)==='1');
+ pass('Cancelled benchmark did not write player saves, settings, or benchmark history',await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())))===beforeCancellation);
+ await page.locator('[data-action="benchmarkClose"]').click();await page.evaluate(()=>window.__TIDELAND.setBenchmarkQaModeForTest(true));
+ await page.locator('[data-action="benchmark"]').click();await page.locator('[data-action="benchmarkMode"][data-mode="quick"]').click();await page.locator('.benchmark-result-card').waitFor({timeout:60000});
+ const renderedRows=await page.locator('.benchmark-result-card tbody tr').count(),resultEyebrow=await page.locator('.benchmark-result-card .eyebrow').innerText();console.log('QA RESULT',resultEyebrow,'rows',renderedRows);
+ pass('Quick functional run completed six scenes and kept QA-only classification',renderedRows===6&&resultEyebrow.includes('tideland-quick v1')&&resultEyebrow.includes('QA ONLY'));
+ const resultShot=`benchmark-results-quick-qa.png`;await page.screenshot({path:join(screenshotDir,resultShot),animations:'disabled'});
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-action="benchmarkExport"]').click()]);const exported=JSON.parse(await readFile(await download.path(),'utf8'));
+ pass('Export preserves all six scene metrics and marks accelerated QA non-representative',Array.isArray(exported)&&exported.length===1&&exported[0].results.length===6&&exported[0].qaOnly===true&&exported[0].validity.includes('QA ONLY'));
+ await page.locator('[data-action="benchmarkImport"]').click();await page.locator('[data-benchmark-file]').setInputFiles({name:'benchmark-qa.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(exported))});await page.waitForFunction(()=>document.querySelector('.benchmark-result-card')?.textContent?.includes('Import failed'));
+ pass('QA-only JSON import is rejected instead of entering the comparable history',await page.evaluate(()=>localStorage.getItem('tideland:benchmark-history:v1')===null));
+ pass('Completed QA run changed only the isolated sentinel key',await page.evaluate(before=>{const entries=Object.fromEntries(Object.entries(localStorage).sort()),baseline=JSON.parse(before);delete entries['tideland:qa-preservation-sentinel'];delete baseline['tideland:qa-preservation-sentinel'];return JSON.stringify(entries)===JSON.stringify(baseline);},beforeCancellation));
+ assert.deepEqual(errors,[],`unexpected page or console errors:\n${errors.join('\n')}`);passes.push('No unexpected page or console errors');
+ const report={status:'PASS · SOFTWARE-RENDERED FUNCTIONAL QA ONLY',mode:'Quick Benchmark accelerated by explicit development QA flag',sourceCommit,screenshots:manifest,benchmarkResultScreenshot:resultShot,checks:passes,errors};await writeFile(join(screenshotDir,'benchmark-qa-manifest.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+}finally{await context.close();await browser.close();}

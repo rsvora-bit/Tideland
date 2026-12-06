@@ -1,6 +1,6 @@
 {
   "name": "tideland-survival",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
     "test": "vitest run --pool=threads --maxWorkers=1 --exclude scripts/verify-version-archive.test.mjs",
     "test:browser": "node scripts/polish-qa.mjs",
     "test:menu-settings": "node scripts/menu-settings-qa.mjs",
+    "test:interface20": "node scripts/interface20-qa.mjs",
     "test:death": "node scripts/death-respawn-qa.mjs",
     "test:combat": "node scripts/combat-qa.mjs",
     "test:deer": "node scripts/deer-qa.mjs",
@@ -41,7 +42,10 @@
     "test:cooking": "node scripts/cooking-qa.mjs",
     "assets:world": "node scripts/export-world-assets.mjs",
     "test:assets:world": "node scripts/verify-world-assets.mjs",
-    "test:testing-mode": "node scripts/testing-mode-qa.mjs"
+    "test:testing-mode": "node scripts/testing-mode-qa.mjs",
+    "test:benchmark": "node scripts/benchmark-qa.mjs",
+    "test:website-performance": "node scripts/performance-site-qa.mjs",
+    "test:future-version-site": "node scripts/future-version-site-qa.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

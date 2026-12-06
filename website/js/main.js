@@ -1,0 +1,81 @@
+const $=(selector,root=document)=>root.querySelector(selector);
+const make=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
+const safeLink=(href,label,className)=>{const a=make('a',className,label);a.href=href;a.rel='noopener noreferrer';return a;};
+const asDate=date=>new Date(`${date}T00:00:00Z`);
+const formatDate=date=>new Intl.DateTimeFormat('en',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).format(asDate(date)).toUpperCase();
+const navToggle=$('.nav-toggle'),nav=$('#primary-nav');
+navToggle.addEventListener('click',()=>{const open=navToggle.getAttribute('aria-expanded')!=='true';navToggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open);});
+nav.addEventListener('click',event=>{if(event.target.closest('a')){nav.classList.remove('open');navToggle.setAttribute('aria-expanded','false');}});
+const revealError=(target,message)=>{const host=$(target);if(host)host.replaceChildren(make('p','history-empty',message));};
+let versionData=null;
+try{
+ const [versions,dev,roadmap,bench,github]=await Promise.all(['versions','development','roadmap','benchmarks','github-snapshot'].map(name=>fetch(`data/${name}.json`).then(r=>{if(!r.ok)throw Error(`${name}: HTTP ${r.status}`);return r.json();})));
+ versionData=versions.versions;
+ if(versions.publicRelease){const current=$('#public-version');current.textContent=`${versions.publicRelease.version} · ${versions.publicRelease.name}`;}
+ $('#release-count').textContent=`${versions.versions.length} RELEASES, ONE EVOLVING SHORE`;
+ $('#release-count').textContent=`${versions.versions.length} RELEASES, ONE EVOLVING SHORE`;
+ renderHistory(versionData);
+ renderGallery(versionData);
+ renderDevelopment(dev,github);
+ renderRoadmap(roadmap);
+ renderBenchmarks(bench);
+}catch(error){console.error('Project data could not be loaded',error);revealError('#history-list','Release data could not be loaded. The public game and archive remain available from the links above.');revealError('#roadmap-list','Roadmap data could not be loaded. See the repository roadmap documentation.');revealError('#gallery-grid','Gallery data could not be loaded.');}
+function renderHistory(versions){
+ const host=$('#history-list');host.replaceChildren();
+ for(const item of versions){
+  const row=make('article','history-row');row.dataset.version=item.version;
+  row.append(make('div','history-version',item.version));row.append(make('h3','history-name',item.name));
+  row.append(make('p','history-summary',item.summary));
+  const actions=make('div','history-actions');
+  if(item.published)actions.append(safeLink(item.release,'RELEASE ↗'));else actions.append(make('span','draft-pill','DRAFT ONLY'));
+  actions.append(safeLink(item.play,'PLAY ↗'));actions.append(safeLink(`https://github.com/rsvora-bit/Tideland/commit/${item.commit}`,'SOURCE ↗'));
+  row.append(actions);host.append(row);
+ }
+}
+function renderDevelopment(dev,github){
+ const start=asDate(dev.projectStartDate),today=new Date();const days=Math.max(0,Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-start.getTime())/86400000));
+ $('#project-start').textContent=formatDate(dev.projectStartDate);$('#days-active').textContent=String(days);$('#commit-count').textContent=Number(dev.metrics.commitCount).toLocaleString('en');$('#tag-count').textContent=String(dev.metrics.semanticTagCount);$('#capture-count').textContent=String(dev.metrics.historicalCaptureCount);$('#checkpoint-status').textContent=dev.currentCheckpoint.toUpperCase();
+ const stats=github.repositoryStats||{};const foot=$('.stat-panel-foot');const live=make('span','reduced-data',github.syncedAt?`GitHub snapshot ${formatDate(github.syncedAt.slice(0,10))}`:'GitHub stats not cached');foot.append(live);
+ if(stats.stargazers!==null&&stats.stargazers!==undefined){const ext=make('span','reduced-data',`${stats.stargazers} stars · ${stats.forks} forks`);foot.append(ext);}
+}
+function renderRoadmap(data){
+ const filter=$('#roadmap-filter'),host=$('#roadmap-list');
+ for(const status of data.statuses){const option=make('option','',status);option.value=status;filter.append(option);}
+ const render=()=>{host.replaceChildren();for(const item of data.items){if(filter.value!=='ALL'&&item.status!==filter.value)continue;const card=make('article','roadmap-card');const head=make('div','roadmap-card-head');head.append(make('h3','',item.title));const status=make('span','status',item.status);status.dataset.status=item.status;head.append(status);card.append(head,make('p','',item.summary));host.append(card);}if(!host.childElementCount)host.append(make('p','history-empty','No roadmap items use this status yet.'));};
+ filter.addEventListener('change',render);render();
+}
+function renderGallery(versions){
+ const host=$('#gallery-grid'),filter=$('#gallery-filter'),a=$('#compare-a'),b=$('#compare-b');host.replaceChildren();
+ const shots=versions.flatMap(v=>v.screenshots.map(s=>({...s,version:v.version,name:v.name,commit:v.commit,date:v.date}))).sort((x,y)=>y.date.localeCompare(x.date)||x.version.localeCompare(y.version));
+ const shotFor=(version,scene='menu')=>shots.find(x=>x.version===version&&x.scene===scene);
+ for(const v of versions){const o=make('option','',`${v.version} · ${v.name}`);o.value=v.version;filter.append(o);}
+ for(const v of versions.filter(x=>shotFor(x.version))){for(const select of [a,b]){const opt=make('option','',v.version);opt.value=v.version;select.append(opt);}}
+ a.value='v0.15.0';b.value='v0.14.1';
+ const draw=()=>{host.replaceChildren();for(const item of shots){if(filter.value!=='ALL'&&filter.value!==item.version)continue;const fig=make('figure','gallery-card');fig.tabIndex=0;fig.setAttribute('role','button');fig.setAttribute('aria-label',`Open ${item.version} ${item.scene} screenshot`);const img=make('img');img.src=item.file;img.alt=`${item.version} ${item.scene} from source commit ${item.commit}`;img.loading='lazy';const label=make('span','scene-label',item.scene.replaceAll('-',' ').toUpperCase());const cap=make('figcaption');cap.append(make('strong','',item.version),make('span','',item.name));fig.append(img,label,cap);const open=()=>showDialog(item);fig.addEventListener('click',open);fig.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});host.append(fig);}if(!host.childElementCount)host.append(make('p','history-empty','No verified screenshots for this selection yet.'));};
+ filter.addEventListener('change',()=>{$('#comparison').hidden=true;draw();});draw();
+ $('#compare-button').addEventListener('click',()=>{const left=shotFor(a.value),right=shotFor(b.value),box=$('#comparison');box.replaceChildren();if(!left||!right){box.append(make('p','history-empty','This pair does not have matching menu captures at the shared 1920×1080 viewport.'));box.hidden=false;return;}for(const item of [left,right]){const figure=make('figure');const img=make('img');img.src=item.file;img.alt=`${item.version} menu comparison screenshot`;const cap=make('figcaption');cap.append(make('strong','',item.version),make('span','',item.commit.slice(0,12)));figure.append(img,cap);box.append(figure);}box.hidden=false;box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});});
+}
+function showDialog(item){const dialog=$('#image-dialog'),img=$('#dialog-image');img.src=item.file;img.alt=`${item.version} ${item.scene} from source commit ${item.commit}`;$('#dialog-caption').textContent=`${item.version} · ${item.scene} · source ${item.commit} · ${item.date}`;dialog.showModal();}
+$('#image-dialog').addEventListener('click',event=>{if(event.target===event.currentTarget)event.currentTarget.close();});$('.dialog-close').addEventListener('click',()=>$('#image-dialog').close());
+function renderBenchmarks(data){
+ const host=$('#benchmark-summary');if(data.protocol)$('#protocol-id').textContent=data.protocol;
+ const fixture=data.qaFixture===true,records=Array.isArray(data.results)?data.results.filter(run=>validPublicRun(run,fixture)):[];if(!records.length)return;
+ host.classList.add('has-results');host.replaceChildren();if(fixture)host.append(make('p','fixture-watermark','QA FIXTURE DATA · NOT A PERFORMANCE RESULT'));
+ const controls=make('div','performance-filters');
+ const select=(labelText,attribute,values)=>{const label=make('label','',labelText),field=make('select');field.dataset.filter=attribute;field.append(make('option','','All'));for(const value of values){const option=make('option','',value.label);option.value=value.value;field.append(option);}label.append(field);controls.append(label);return field;};
+ const hardware=select('HARDWARE','hardware',[...new Map(records.map(run=>[run.hardwareSignature??run.renderer,run.hardwareLabel??run.renderer])).entries()].map(([value,label])=>({value,label}))),settings=select('SETTINGS','settings',[...new Map(records.map(run=>[run.settings,typeof run.settings==='string'?run.settings:JSON.stringify(run.settings)])).entries()].map(([value,label])=>({value,label:String(label).slice(0,72)}))),protocol=select('PROTOCOL','protocol',[...new Map(records.map(run=>[`${run.protocol}@${run.protocolVersion}`,`${run.protocol} v${run.protocolVersion}`])).entries()].map(([value,label])=>({value,label})));
+ host.append(controls);const charts=make('div','performance-charts');host.append(charts);const comparisons=make('section','performance-compare');host.append(comparisons);
+ const render=()=>{const filtered=records.filter(run=>(hardware.value==='All'||(run.hardwareSignature??run.renderer)===hardware.value)&&(settings.value==='All'||run.settings===settings.value)&&(protocol.value==='All'||`${run.protocol}@${run.protocolVersion}`===protocol.value));charts.replaceChildren();comparisons.replaceChildren();
+  if(!filtered.length){charts.append(make('p','history-empty','No compatible measurements match these filters.'));return;}
+  for(const [key,title,field,unit] of [['averageFps','Average FPS','averageFps','FPS'],['onePercentLow','1% lows','onePercentLow','FPS'],['p95FrameMs','p95 frametime','p95FrameMs','ms']])charts.append(performanceChart(title,latestRunsByVersion(filtered),field,unit,key));
+  const compatible=filtered.filter(run=>fixture?(run.classification==='fixture'&&run.validity==='FIXTURE'):(run.classification==='representative-hardware'&&run.validity==='VALID'));
+  if(compatible.length>=2){const controls=make('div','performance-compare-controls');const left=make('select'),right=make('select');for(const run of compatible){const option=make('option','',`${run.gameVersion} · ${new Date(run.createdAt).toLocaleDateString('en')}`);option.value=run.id;left.append(option);const second=option.cloneNode(true);right.append(second);}if(right.options.length>1)right.selectedIndex=right.options.length-1;controls.append(make('label','','Run A'),left,make('label','','Run B'),right);comparisons.append(make('h3','','Compatible scene comparison'),controls);const draw=()=>renderSceneComparison(comparisons,compatible.find(run=>run.id===left.value),compatible.find(run=>run.id===right.value));left.addEventListener('change',draw);right.addEventListener('change',draw);draw();}else comparisons.append(make('p','history-empty','Scene comparisons require two explicitly validated, representative hardware runs with matching protocol and capture conditions.'));
+ };
+ for(const field of [hardware,settings,protocol])field.addEventListener('change',render);render();
+}
+function validPublicRun(run,allowFixture=false){const isFixture=allowFixture&&run?.classification==='fixture'&&run?.validity==='FIXTURE';return !!run&&(isFixture||(run.validity==='VALID'&&run.classification==='representative-hardware'))&&run.measurementType==='animation-frame'&&typeof run.protocol==='string'&&Number.isInteger(run.protocolVersion)&&typeof run.gameVersion==='string'&&typeof run.commit==='string'&&Array.isArray(run.results)&&run.results.length===6&&run.summary&&['averageFps','onePercentLow','p95FrameMs'].every(key=>Number.isFinite(run.summary[key])&&run.summary[key]>0)&&run.results.every(scene=>scene&&typeof scene.id==='string'&&scene.metrics&&['averageFps','onePercentLow','p95FrameMs'].every(key=>Number.isFinite(scene.metrics[key])&&scene.metrics[key]>0));}
+function latestRunsByVersion(records){const grouped=new Map();for(const run of records){const before=grouped.get(run.gameVersion);if(!before||run.createdAt>before.createdAt)grouped.set(run.gameVersion,run);}return [...grouped.values()].sort((a,b)=>a.createdAt.localeCompare(b.createdAt));}
+function performanceChart(title,runs,field,unit,key){const section=make('section','performance-chart');section.append(make('h3','',title));const values=runs.map(run=>run.summary[field]),min=Math.min(...values),max=Math.max(...values),span=Math.max(1e-6,max-min),points=values.map((value,index)=>`${runs.length<2?300:index*560/(runs.length-1)+20},${88-(value-min)/span*68}`).join(' '),svg=make('svg','performance-line-chart');svg.setAttribute('viewBox','0 0 600 120');svg.setAttribute('role','img');svg.setAttribute('aria-label',`${title} across ${runs.length} published versions`);const grid=make('path');grid.setAttribute('d','M20 20H580 M20 54H580 M20 88H580');grid.setAttribute('class','chart-grid');const line=make('polyline');line.setAttribute('points',points);line.setAttribute('class','chart-line');svg.append(grid,line);runs.forEach((run,index)=>{const circle=make('circle');circle.setAttribute('cx',String(runs.length<2?300:index*560/(runs.length-1)+20));circle.setAttribute('cy',String(88-(values[index]-min)/span*68));circle.setAttribute('r','3');circle.setAttribute('class','chart-point');const titleNode=make('title','',`${run.gameVersion}: ${values[index].toFixed(2)} ${unit} · ${run.commit.slice(0,12)}`);circle.append(titleNode);svg.append(circle);});section.append(svg);const labels=make('div','chart-version-labels');for(const run of runs)labels.append(make('span','',run.gameVersion));section.append(labels);section.append(make('p','chart-unit',`${unit} · ${runs.length} version${runs.length===1?'':'s'} · ${runs.at(-1)?.protocol} v${runs.at(-1)?.protocolVersion}`));section.dataset.metric=key;return section;}
+function renderSceneComparison(host,a,b){host.querySelector('.scene-comparison')?.remove();const result=make('div','scene-comparison');if(!a||!b||!samePublicCapture(a,b)){result.append(make('p','history-empty','Selected runs are not comparable: protocol, hardware, renderer, route, scenes, resolution or settings differ.'));host.append(result);return;}const before=new Map(a.results.map(scene=>[scene.id,scene]));const table=make('table','');table.innerHTML='<thead><tr><th>Scene</th><th>FPS Δ</th><th>1% low Δ</th><th>p95 Δ</th></tr></thead>';const body=make('tbody');for(const scene of b.results){const old=before.get(scene.id);if(!old)continue;const row=make('tr'),name=make('th','',scene.name),fps=make('td','',`${percent(scene.metrics.averageFps,old.metrics.averageFps)}%`),low=make('td','',`${percent(scene.metrics.onePercentLow,old.metrics.onePercentLow)}%`),p95=make('td','',`${percent(scene.metrics.p95FrameMs,old.metrics.p95FrameMs)}%`);row.append(name,fps,low,p95);body.append(row);}table.append(body);result.append(table);const shotsA=new Map((a.screenshots??[]).map(shot=>[shot.sceneId,shot]));const pairs=b.screenshots??[];const same=pairs.find(shot=>shotsA.has(shot.sceneId)&&shot.width===shotsA.get(shot.sceneId).width&&shot.height===shotsA.get(shot.sceneId).height);if(same){const imageComparison=make('div','performance-shot-comparison');for(const [run,shot] of [[a,shotsA.get(same.sceneId)],[b,same]]){const figure=make('figure'),img=make('img');img.src=shot.file;img.alt=`${run.gameVersion} ${same.name}`;figure.append(img,make('figcaption','',`${run.gameVersion} · ${run.commit.slice(0,12)}`));imageComparison.append(figure);}result.append(imageComparison);}host.append(result);}
+function samePublicCapture(a,b){return ['protocol','protocolVersion','routeVersion','sceneIds','hardwareSignature','renderer','measurementType','width','height','pixelRatio','settings'].every(key=>JSON.stringify(a[key])===JSON.stringify(b[key]));}
+function percent(next,previous){return previous>0?Number(((next-previous)/previous*100).toFixed(2)):0;}

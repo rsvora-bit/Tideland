@@ -1,0 +1,140 @@
+{
+  "status": "PASS · SOFTWARE-RENDERED FUNCTIONAL QA ONLY",
+  "mode": "Quick Benchmark accelerated by explicit development QA flag",
+  "sourceCommit": "bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929",
+  "screenshots": [
+    {
+      "file": "scene-coastal-awakening.png",
+      "sceneId": "coastal-awakening",
+      "seed": 731942,
+      "sourceCommit": "bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929",
+      "routeVersion": "2.0.1",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 6.15,
+      "weather": "clear",
+      "routeLength": 189.23521584865833,
+      "cameraSpeed": 9.461760792432916,
+      "cameraPosition": [
+        225.76848868881663,
+        9.287830432334387,
+        550.6554851893022
+      ],
+      "minimumTerrainClearance": 6.252201417633031,
+      "minimumObstacleClearance": 1.25,
+      "correctedSamples": 3
+    },
+    {
+      "file": "scene-into-the-wilderness.png",
+      "sceneId": "into-the-wilderness",
+      "seed": 731942,
+      "sourceCommit": "bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929",
+      "routeVersion": "2.0.1",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 11.2,
+      "weather": "clear",
+      "routeLength": 136.36628969653412,
+      "cameraSpeed": 6.818314484826706,
+      "cameraPosition": [
+        -136.97200483135276,
+        29.92412776086506,
+        36.377048887112934
+      ],
+      "minimumTerrainClearance": 17.630384221762316,
+      "minimumObstacleClearance": 1.25,
+      "correctedSamples": 27
+    },
+    {
+      "file": "scene-forgotten-settlement.png",
+      "sceneId": "forgotten-settlement",
+      "seed": 731942,
+      "sourceCommit": "bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929",
+      "routeVersion": "2.0.1",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 18.35,
+      "weather": "clear",
+      "routeLength": 115.6574477428286,
+      "cameraSpeed": 5.782872387141429,
+      "cameraPosition": [
+        385.5254811355495,
+        26.598013221201626,
+        9.649414170100586
+      ],
+      "minimumTerrainClearance": 8.935163514132096,
+      "minimumObstacleClearance": 2.581739129617837,
+      "correctedSamples": 0
+    },
+    {
+      "file": "scene-after-dark.png",
+      "sceneId": "after-dark",
+      "seed": 731942,
+      "sourceCommit": "bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929",
+      "routeVersion": "2.0.1",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 23.1,
+      "weather": "clear",
+      "routeLength": 126.11175406190114,
+      "cameraSpeed": 6.305587703095057,
+      "cameraPosition": [
+        364.88371260011985,
+        20.5352297982207,
+        -13.293352115006947
+      ],
+      "minimumTerrainClearance": 7.6793318138143265,
+      "minimumObstacleClearance": 1.25,
+      "correctedSamples": 2
+    },
+    {
+      "file": "scene-against-the-storm.png",
+      "sceneId": "against-the-storm",
+      "seed": 731942,
+      "sourceCommit": "bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929",
+      "routeVersion": "2.0.1",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 16.05,
+      "weather": "storm",
+      "routeLength": 161.4362013050305,
+      "cameraSpeed": 8.071810065251524,
+      "cameraPosition": [
+        244.81415883698278,
+        11.325431160771808,
+        534.970069713628
+      ],
+      "minimumTerrainClearance": 5.985675440814082,
+      "minimumObstacleClearance": 1.25,
+      "correctedSamples": 1
+    },
+    {
+      "file": "scene-the-island.png",
+      "sceneId": "the-island",
+      "seed": 731942,
+      "sourceCommit": "bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929",
+      "routeVersion": "2.0.1",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 9.55,
+      "weather": "clear",
+      "routeLength": 251.81521684649806,
+      "cameraSpeed": 12.590760842324903,
+      "cameraPosition": [
+        -109.33341507798418,
+        109.72123310898492,
+        -216.39299419298177
+      ],
+      "minimumTerrainClearance": 67.2042046343733,
+      "minimumObstacleClearance": 67.2042046343733,
+      "correctedSamples": 0
+    }
+  ],
+  "benchmarkResultScreenshot": "benchmark-results-quick-qa.png",
+  "checks": [
+    "Benchmark starts in isolated fixed-seed preview world",
+    "Six actual seeded-world scene routes use distinct cameras and clear terrain/obstacles",
+    "Cancellation marks a normal-duration run invalid and restores menu presentation",
+    "Cancelled benchmark did not write player saves, settings, or benchmark history",
+    "Quick functional run completed six scenes and kept QA-only classification",
+    "Export preserves all six scene metrics and marks accelerated QA non-representative",
+    "QA-only JSON import is rejected instead of entering the comparable history",
+    "Completed QA run changed only the isolated sentinel key",
+    "No unexpected page or console errors"
+  ],
+  "errors": []
+}
