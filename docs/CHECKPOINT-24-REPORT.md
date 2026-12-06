@@ -1,6 +1,6 @@
 # Checkpoint 24 — Tideland Benchmark System 1.0
 
-Status: implementation complete; final validation and CI are pending.
+Status: **READY locally**. Focused QA and full local validation passed; final CI is **WAITING** until the authorized branch push.
 
 ## Implementation
 
@@ -28,6 +28,6 @@ Open the main menu with no active saved world, choose **Cinematic Benchmark**, a
 
 `README.md`, `scripts/tech-tree-qa.mjs`, `src/app/GameApp.ts`, `src/core/types.ts`, `src/ui/UI.ts`, `src/ui/style.css`, `src/benchmark/`, `src/vite-env.d.ts`, `tests/benchmark.test.ts`, `scripts/benchmark-qa.mjs`, `package.json`, `vite.config.ts`, `website/data/benchmarks.json`, `website/data/development.json`, `website/data/roadmap.json`, `website/assets/screenshots/site/` (fresh desktop/mobile capture and provenance), `docs/ROADMAP-WEB.md`, `docs/OVERNIGHT-PROGRESS.md`, `docs/screenshots/cp24/benchmark-progress.png`.
 
-## Remaining
+## CI and release boundary
 
-Full suite, dependency audits, release metadata validation, Tech Tree and Interface regressions, website QA, final save/tag integrity checks, CP24 commit and final CI are tracked in `docs/OVERNIGHT-PROGRESS.md` and the final `docs/OVERNIGHT-REPORT.md`.
+Final CI will be triggered by the normal push to `dev/v0.16.0-interface` and must be checked against the exact pushed SHA. No public Release, version tag, Pages deployment, v0.16.0 release metadata or player save was changed. The MacBook hardware benchmark was not run, so there are no representative performance numbers to publish.

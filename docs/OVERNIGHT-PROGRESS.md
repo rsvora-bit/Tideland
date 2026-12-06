@@ -65,4 +65,4 @@ Final local validation is recorded in `docs/OVERNIGHT-REPORT.md`. CP22/CP23 are 
 - `npm run test:interface20`: PASS, 31/31 assertions at 1280×720 and 1920×1080 with no console errors.
 - `node scripts/assemble-project-site.mjs site`: PASS, 15 versions and 15 semantic tags. `node scripts/project-site-qa.mjs`: PASS on 1440×1000 and 390×844; 15 versions, 17 real screenshots and roadmap; no console/page errors. New browser screenshots and provenance are under `website/assets/screenshots/site/`.
 - Actual benchmark progress capture (1280×800) is `docs/screenshots/cp24/benchmark-progress.png`. Hardware benchmark: not performed; software-rendered functional results are not performance evidence. `website/data/benchmarks.json` remains `NO RESULTS`.
-- CP24 source commit and final documentation commit are pending. No remote state has been modified.
+- CP24 commit is `10c98e2288b20694d1cc9741080ef33db77bb757`. Final report and handoff are being committed separately; the branch remains local and the remote has not been changed.
