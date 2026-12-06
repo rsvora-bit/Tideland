@@ -112,3 +112,89 @@ This report commit also updates `docs/ROADMAP-WEB.md`, `docs/OVERNIGHT-PROGRESS.
 4. Review release notes and CI branch conditions before separately approving any v0.16.0 release. Public release readiness remains **NOT READY**.
 
 No v0.17.0 Graphics Overhaul work was started.
+
+## Windows CP25 follow-up — 2026-12-06
+
+This addendum records later Windows validation of the exact candidate `f8c33733fa02ed6dd4cb9eecaabc0b447b2995cb`. The preceding macOS results and their original limitations remain historical observations; this follow-up supersedes the earlier outstanding Tech Tree and owner-save gates only. It does not supply CI on this candidate or a conclusive GPU performance comparison.
+
+### Windows environment and provenance
+
+- Hardware: Intel Core i5-11400F, NVIDIA GeForce RTX 5060, 32 GB RAM, Windows 11 Pro build 26200. Supplied display setup: 2560×1440 at 165 Hz. Chrome 158.0.8127.108; NVIDIA driver reported as 32.0.16.2140 in the handoff (Windows WMI gave 621.40). Node.js 22.23.5 and npm 10.9.9.
+- The handoff ZIP SHA-256 matched the expected value; all 15 listed handoff files matched `SHA256SUMS.txt`. The Git bundle verified, and its isolated candidate checkout resolved to the exact SHA above with a clean tree before QA.
+- WebGL renderer was directly queried in the visible Chrome benchmark session: `ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)`. No SwiftShader or WARP was reported by that probe. This proves the WebGL renderer used for that visible session, but not GPU execution time.
+- Browser content viewport was 2544×1345 at DPR 1 while the physical display was 2560×1440. Results below must not be described as a full 2560×1440 content-viewport run.
+- Automated Tech Tree and owner-save QA ran in headless Playwright Chromium with `TIDELAND_QA_ANGLE=d3d11`. The Tech Tree result JSON does not embed the source SHA or renderer string. The separate visible-Chrome RTX renderer probe does not retroactively prove the renderer of each headless QA context. Treat those as local automated browser QA, not as hardware performance tests.
+- The performance measurements use `requestAnimationFrame` intervals. They were recorded while a visible Chrome WebGL context reported the RTX 5060, but they are not direct GPU timer-query measurements and remain refresh-capped or unknown with VSync enabled.
+
+### Tech Tree and build
+
+- Windows local Tech Tree QA: **49/49 assertions passed**, zero recorded application console errors. The route covers field-shirt crafting, research costs/unlocks, Workbench I–III progression, crafting queues and durability, combat/item effects, death, and save/reload persistence. This resolves the earlier functional replay timeout for the Windows run, but its result file does not self-identify the tested SHA; keep that provenance caveat visible.
+- Exact CP25 candidate `npm ci` and production build completed successfully on Node 22. The build retains the existing large-chunk advisory (~3.60 MB / ~1.23 MB gzip). No source change was made during this QA.
+- The 623/623 unit suite, 31/31 Interface QA and zero-vulnerability `npm audit` results remain documented in the macOS CP25 report. They were not rerun on Windows. The CP25 audit itself reports zero findings for both `npm audit` and `npm audit --omit=dev`; the CP25 diff changes package scripts but does not change dependency versions or `package-lock.json`.
+
+### Real owner-save copy migration
+
+Each source save was imported from a copy into an isolated browser context, loaded, saved to the test slot, and reloaded. Inventories and structures matched before/after. Position values reflect the loaded world after simulation initialization and differ slightly from the exported coordinates; this does not establish a migration defect.
+
+| Source | Seed | Export position (X, Y, Z) | Position delta after reload (ΔX, ΔY, ΔZ) | Exact item totals | Structures |
+|---|---:|---|---|---|---|
+| v0.12.0 | 552955253 | (−369.268473, 43.736441, 267.589074) | (+0.000010, −0.005278, +0.000007) | `plan` ×2; `wood` 1060; `stone` 2000; `fiber` 2000; `metal` 2000; `campfire` ×1; `rock` ×1; `torch` ×1 | 4 wooden foundations + 1 wooden wall; all 250/250 HP before and after |
+| v0.11.0 | 676767 | (−319.745638, 54.080186, 220.587719) | (+0.000002, −0.005281, +0.000004) | `rock` ×1; `torch` ×1; `stone` 240 | none before or after |
+| v0.9.1 | 590690170 | (−63.641348, 4.452650, −465.925976) | (+0.000002, −0.005278, +0.000012) | `rock` ×1; `torch` ×1; `wood` 300 | none before or after |
+
+All three saves had health, hunger and thirst at 100; these values were preserved. The position delta is primarily a ~5.3 mm vertical shift, with sub-0.02 mm X/Z differences. No inventory or structure migration changes were observed.
+
+The original export at `C:\Users\rcz97\Downloads\tideland-saves.json` had SHA-256 `F3736F2113921AD3B5B09432200BC7A85DE8A7B398CAD81EE56632EF08ECC905` before and after the Windows QA according to the test-session record. Its working copy has the same SHA. Per-save input hashes are in `../../outputs/player-saves/source-manifest.json`; load/save/reload results, including candidate SHA, are in `../../outputs/player-saves/migration-results.json`. The source export and working copy were not edited.
+
+### Windows performance data — separate protocols
+
+All values below are read from the saved JSON in `../../outputs/performance/`. They are not new CP27 measurements. Setup was High, render scale 1×, VSync on, seed `731942`, Chrome 158, RTX 5060 ANGLE D3D11 reported by the separate visible-session WebGL probe, and a 2544×1345 browser content viewport. The supplied display refresh was 165 Hz.
+
+#### Direct common-scene observation: v0.15.0 vs CP25
+
+The only common scene available in both versions was the static Coast main-menu island preview, with menu camera motion off. Each build had one warmup followed by three measured repeats. It is not a gameplay camera route.
+
+| Build | Run | Average FPS | P95 interval | 1% low |
+|---|---|---:|---:|---:|
+| v0.15.0 | warmup | 163.05 | 6.2 ms | 82.31 |
+| CP25 | warmup | 160.75 | 6.2 ms | 80.57 |
+| v0.15.0 | measured 1 | 162.43 | 6.2 ms | 82.12 |
+| CP25 | measured 1 | 162.93 | 6.2 ms | 82.13 |
+| v0.15.0 | measured 2 | 162.77 | 6.2 ms | 82.13 |
+| CP25 | measured 2 | 142.50 | 12.2 ms | 47.18 |
+| v0.15.0 | measured 3 | 149.70 | 12.1 ms | 54.51 |
+| CP25 | measured 3 | 129.20 | 12.2 ms | 44.91 |
+
+Mean of the three run-level average FPS values: v0.15.0 **158.30 FPS**, CP25 **144.88 FPS**, a **−8.5%** difference. The first pair is effectively tied. Both builds slow substantially in later repetitions; CP25 also has a much lower second measured run. This indicates possible frame-pacing trouble but does not prove a candidate regression. P95 rose from 6.2 to about 12.1–12.2 ms in the affected repeats. Animation-frame timing and VSync cannot separate GPU limits from browser/OS scheduling or other system interference.
+
+#### CP25 Quick Benchmark
+
+Single six-scene run: **164.47 average FPS**, **123.76 1% low**, **6.20 ms P95**, 6.08 ms average frame interval. Per-scene values (average FPS / 1% low / P95): Coastal Awakening 164.84 / 147.28 / 6.20 ms; Into the Wilderness 163.16 / 82.24 / 6.20 ms; Forgotten Settlement 164.67 / 135.69 / 6.20 ms; After Dark 164.67 / 135.50 / 6.20 ms; Against the Storm 165.00 / 161.03 / 6.10 ms; The Island 164.50 / 125.31 / 6.20 ms.
+
+#### CP25 Cinematic Benchmark
+
+One warmup was **164.52 FPS**, 1% low 125.42, P95 6.20 ms. The three measured whole-protocol results were:
+
+| Run | Average FPS | 1% low | P95 | Average frame interval |
+|---|---:|---:|---:|---:|
+| measured 1 | 164.99 | 158.07 | 6.20 ms | 6.061 ms |
+| measured 2 | 165.00 | 159.16 | 6.20 ms | 6.061 ms |
+| measured 3 | 164.98 | 157.87 | 6.20 ms | 6.061 ms |
+
+Mean per-scene results across the three measured runs (average FPS / mean scene 1% low / mean P95): Coastal Awakening 164.98 / 158.04 / 6.20 ms; Into the Wilderness 164.97 / 156.08 / 6.20 ms; Forgotten Settlement 165.00 / 159.00 / 6.20 ms; After Dark 165.00 / 159.31 / 6.20 ms; Against the Storm 165.00 / 158.88 / 6.20 ms; The Island 165.00 / 159.27 / 6.20 ms. These six cinematic routes use moving cameras and varied time/weather in the actual seeded island; they are not directly comparable to the static menu preview or to v0.15.0.
+
+All observed Cinematic averages sit at the nominal 165 FPS refresh boundary with VSync on, so they are likely capped or scheduler-limited. They are not evidence of uncapped throughput or GPU headroom. The low 1% values in Quick also show that a high mean does not imply uniformly smooth frames.
+
+The Windows artifacts contain 13 benchmark run records: two warmups plus six measured common-scene runs; one Quick run; and one Cinematic warmup plus three measured Cinematic runs. The separate CP25 Mac Cinematic observations in the main report used another machine and are not combined with or compared against this Windows series.
+
+### Local previews and remaining limits
+
+- Prepared CP25 production preview: `http://127.0.0.1:4174/`.
+- Prepared official-site preview: `http://127.0.0.1:4175/project/`.
+- The Windows screenshots and JSON are local artifacts, not CI artifacts and not committed with this addendum.
+- The visible Chrome profile was temporarily set to disable menu motion on the local comparison origins, and the old-version seed field was set to `731942`. Restoration was not confirmed after the browser automation debugger detached. These are local site settings only; no player save was affected.
+- No CI was run on CP25. The report's earlier statement that CI #184 only validated the baseline remains current. v0.16.0 metadata, tags, Releases, public benchmark data and Pages remain unchanged at v0.15.0 / empty results.
+
+### Updated readiness
+
+Windows local functional QA resolves the previously open Tech Tree replay and owner-save migration checks for this session. The required candidate CI is still absent. The Windows performance comparison remains an animation-frame observation in a smaller browser viewport, with substantial run variance, and is not sufficient for a representative hardware-performance sign-off. The public release therefore remains **NOT READY**.

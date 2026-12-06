@@ -153,10 +153,20 @@ Checkpoint implementation and validation outcomes are recorded in `docs/OVERNIGH
 - [x] Remove the website generator's exact-15-version requirement; an isolated 16-tag fixture confirms v0.16.0 resolves as newest tag, while v0.15.0 remains the newest public Release and the existing Pages paths are preserved.
 - [x] Add working website Performance charts and compatibility/hardware/settings/protocol filters. Clearly label synthetic QA fixtures; public benchmark result data remains empty pending reviewed representative hardware runs.
 - [x] Final local validation: 623/623 unit tests, build, release metadata, two npm audits (zero findings), benchmark functional QA, Interface (31/31), website desktop/mobile and performance QA, and 16-version generator regression passed.
-- [ ] Current-SHA Tech Tree browser replay. Playwright Chromium passed 11 assertions but the saved-world reload did not return to `playing` before the bounded wait; diagnose loading state and rerun. Earlier CP24 49/49 does not substitute for this regression gate.
+- [x] Windows CP25 follow-up: local automated headless Tech Tree QA recorded 49/49 with no console errors on the requested candidate. The JSON does not embed the source SHA; see the dated addendum in `docs/CHECKPOINT-25-REPORT.md`. The earlier macOS timeout remains a historical result, not a current failure.
 - [x] Verify the existing archive bundle and checksum. No origin tags, Releases, Pages, main branch or player saves were changed.
-- [ ] Technical-lead review and CI on the final reviewed CP25 SHA; CP25 changes are local and unpushed by owner instruction. Review follows the unresolved Tech Tree replay.
-- [ ] Obtain isolated copies of owner-supplied saves for a real load/save/reload check; do not request or modify originals.
-- [ ] Collect stable, matched, representative hardware baselines before publishing performance data. Three visible local Cinematic runs completed, but animation-frame/VSync-capped-or-unknown readings varied during shader/cache warmup and are not published as a baseline.
+- [x] Technical review completed in CP26; CP27 consolidates later Windows evidence. Candidate CI is still outstanding and no push was authorized.
+- [x] Three owner-supplied saves were tested from isolated copies on Windows: v0.12.0, v0.11.0 and v0.9.1. Inventory and structures survived save/reload; original export checksum remained unchanged. See `docs/CHECKPOINT-25-REPORT.md`.
+- [ ] Resolve performance sign-off before publishing performance data. Windows static-menu comparison recorded −8.5% mean FPS with substantial run variance and a 2544×1345 browser viewport; it is an animation-frame observation, not a conclusive GPU regression or representative in-game baseline. Quick/Cinematic results near 165 FPS are VSync-capped or unknown.
 
 Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the report for the documentation commit SHA and readiness status. v0.16.0 metadata remains unreleased at 0.15.0.
+
+## Checkpoint 27 — release readiness and evidence consolidation (2026-12-06)
+
+- [x] Reconcile the earlier macOS Tech Tree timeout/owner-save absence with the later Windows local QA without rewriting the historical outcomes.
+- [x] Record exact inventories, positions, deltas, per-save hashes, and the unchanged original-export SHA for the three real saves.
+- [x] Record Windows direct comparison, Quick and Cinematic stored JSON results with renderer and timing limitations. Keep browser RAF timing distinct from GPU timing and from gameplay.
+- [x] Update CP25 report, CP26 technical review, this roadmap, release draft, and add `docs/CP27-RELEASE-READINESS.md`.
+- [ ] Run required CI on the reviewed exact candidate SHA after authorization. CI on the older baseline is not candidate evidence.
+- [ ] Resolve the unstable performance signal before performance sign-off. No new benchmark, Tech Tree QA or browser QA was run for CP27.
+- [ ] v0.16.0 release remains **NOT READY**. Keep the 15 semantic tags (v0.7.7 through v0.15.0), 13 archived branch-snapshot tags, 12 published Release records, and all historical refs unchanged. Latest public version remains v0.15.0.
