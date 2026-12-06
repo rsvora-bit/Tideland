@@ -45,15 +45,25 @@ Aktuální workflow `tideland-ci.yml` zahrnuje Validate (včetně unit tests a b
 
 Workflow v aktuálním diffu nemá samostatný Tech Tree QA job. Proto bude jeho stav po pushi uveden jako **nenakonfigurováno / neběželo**, nikoli jako úspěch či selhání. Bezpečnostní audit je součástí validačního jobu; zaznamená se jeho výstup. Pages workflow cílí na `main` a vydané semver tagy, nikoli na tuto vývojovou větev.
 
-## Push a CI výsledek
+## Push a výsledek CI
 
-- Push: **čeká na dokončení dokumentačního commitu**.
-- Výsledný remote SHA: **čeká na push**.
-- Automatický CI běh a výsledky jobů: **čekají na push**.
-- Odkaz na CI: **bude doplněn po ověření běhu**.
+- Běžný push na `origin/dev/v0.16.0-interface` proběhl úspěšně.
+- CI ověřovalo přesný pushnutý SHA `c4900c93964702ab6b31bc3e22e29b2adb2de583`.
+- Automatický běh **Tideland CI #185** dokončil se závěrem **success**: [GitHub Actions #185](https://github.com/rsvora-bit/Tideland/actions/runs/47660083430).
+- Žádný další CI běh nebyl vyvolán.
 
-Push je povolen pouze standardním `git push origin dev/v0.16.0-interface`; žádný force push, změna `main`, tagů, Releases, Pages ani savů není součástí tohoto kroku.
+| Job | Výsledek | Důkaz |
+|---|---|---|
+| `validate` | Úspěch | npm ci, archive verifier, release metadata, historický tag inventory, dependency audit artifact, unit tests a produkční build prošly. |
+| `browser-save-qa (world)` | Úspěch | Browser QA nad produkčním bundelem a nahrání screenshotů prošlo. |
+| `browser-save-qa (save)` | Úspěch | Browser QA pro save flow nad produkčním bundelem a screenshoty prošly. |
+| `interface-browser-qa` | Úspěch | Interface QA v obou desktopových rozlišeních a upload screenshotů prošly. |
+| `archive-build-qa` | Úspěch | Sestavení/ověření archivu, browser kontrola všech archivovaných světů a kopií legacy savů i kontrola nezměněných historických refů prošly. |
+
+Tech Tree QA není samostatným jobem v aktuálním workflow a v tomto běhu nebylo provedeno. Bezpečnostní audit byl zaznamenán v jobu `validate`; jeho report je dostupný mezi artefakty CI. Audit krok prošel, ale tento status sám o sobě neznamená nulový počet advisories.
+
+Artefakty tohoto běhu (screenshots, save QA, archive results, inventory tagů a dependency audit) jsou dostupné v sekci Artifacts na stránce [CI #185](https://github.com/rsvora-bit/Tideland/actions/runs/47660083430). Archivní výsledky a kontrola tagů byly nahrány po úspěšném dokončení Archive QA.
 
 ## Doporučení k vydání
 
-Kandidát zůstává **NOT READY** pro veřejné vydání v0.16.0, dokud není ověřen CI běh na přesném pushnutém SHA a vyřešeny výkonnostní výhrady v CP27. Tento stav nebrání samotnému pushi vývojové větve.
+Kandidát zůstává **NOT READY** pro veřejné vydání v0.16.0 kvůli výkonnostním výhradám zaznamenaným v CP27 a chybějícímu samostatnému Tech Tree QA. CI #185 ověřilo pushnutý SHA bez selhání; tento výsledek sám o sobě neruší dosavadní výkonnostní rizika ani neuzavírá release decision.
