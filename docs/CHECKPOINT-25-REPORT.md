@@ -1,10 +1,10 @@
 # Tideland Checkpoint 25 — Cinematic Benchmark 2.0
 
-**Date:** 2026-12-06 (Europe/Prague)  
-**Branch:** `dev/v0.16.0-interface`  
-**Baseline:** `5b6de90707c85cd0309538f16ebcb3dd2e807a03`  
-**Local CP25 implementation:** `4d48056`, `e05b91e`, `bec5f3c`  
-**Publication:** No push, new CI run, release, tag, or Pages deployment was performed. The owner requested technical review before pushing.
+- **Date:** 2026-12-06 (Europe/Prague)
+- **Branch:** `dev/v0.16.0-interface`
+- **Baseline:** `5b6de90707c85cd0309538f16ebcb3dd2e807a03`
+- **Local CP25 implementation:** `4d48056`, `e05b91e`, `bec5f3c`
+- **Publication:** No push, new CI run, release, tag, or Pages deployment was performed. The owner requested technical review before pushing.
 
 ## Readiness
 
