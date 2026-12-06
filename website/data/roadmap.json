@@ -77,6 +77,12 @@
       "status": "IDEA",
       "summary": "Research a transport-independent command/state boundary while keeping single-player fully playable.",
       "source": "docs/ROADMAP-WEB.md"
+    },
+    {
+      "id": "cinematic-benchmark-2",
+      "title": "Cinematic Benchmark 2.0",
+      "status": "COMPLETED",
+      "summary": "Six seeded real-world camera routes, Quick and Cinematic protocols, frame timing, safe local history and website performance charts. Public results remain empty until representative measurements are reviewed."
     }
   ]
 }

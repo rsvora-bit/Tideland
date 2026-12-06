@@ -4,12 +4,13 @@
   "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
   "currentPublicVersion": "v0.15.0",
   "activeBranch": "dev/v0.16.0-interface",
-  "currentCheckpoint": "Checkpoint 24 complete; final local validation passed",
+  "currentCheckpoint": "Checkpoint 25 — local release-candidate hardening; not published",
   "completedCheckpoints": [
     "Checkpoint 21",
     "Checkpoint 22",
     "Checkpoint 23",
-    "Checkpoint 24"
+    "Checkpoint 24",
+    "Checkpoint 25 — Cinematic Benchmark 2.0 & release-candidate hardening (local)"
   ],
   "metrics": {
     "commitCount": 968,

@@ -1,6 +1,13 @@
 {
-  "schema": 1,
-  "source": "Generated at build time from CHANGELOG.md, immutable semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.",
+  "schema": 2,
+  "source": "Generated at build time from CHANGELOG.md, semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.",
+  "publicRelease": {
+    "version": "v0.15.0",
+    "name": "Foundation Overhaul",
+    "commit": "b71f9836f28b34af47ff12284430cd02542dbb51",
+    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.15.0/",
+    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0"
+  },
   "versions": [
     {
       "version": "v0.15.0",

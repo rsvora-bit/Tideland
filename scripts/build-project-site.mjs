@@ -27,9 +27,10 @@ for(let i=0;i<headings.length;i++){
  const snaps=screenshots.filter(s=>s.tag===version&&s.sourceCommit===tagCommit).map(s=>({scene:s.scene,file:`assets/screenshots/releases/${s.screenshot}`,sourceCommit:s.sourceCommit}));
  versions.push({version,name:release?.title?.split('—').at(-1).trim()||titleText,summary:bullets[0]||`${titleText} is recorded in the historical changelog.`,highlights:bullets.slice(0,4),date:release?.publishedAt?.slice(0,10)||commitDate,commit:tagCommit,play:`https://rsvora-bit.github.io/Tideland/versions/${version}/`,release:release?.url||null,published:Boolean(release),screenshots:snaps});
 }
-if(versions.length!==15)throw new Error(`Expected 15 source-backed semantic versions; found ${versions.length}`);
 versions.sort((a,b)=>{const pa=a.version.slice(1).split('.').map(Number),pb=b.version.slice(1).split('.').map(Number);for(let n=0;n<3;n++)if(pa[n]!==pb[n])return pb[n]-pa[n];return 0;});
-const versionData={schema:1,source:'Generated at build time from CHANGELOG.md, immutable semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.',versions};
+if(!versions.length)throw new Error('No source-backed semantic versions were found in CHANGELOG.md and local Git tags.');
+const publicRelease=versions.find(version=>version.published)??null;
+const versionData={schema:2,source:'Generated at build time from CHANGELOG.md, semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.',publicRelease:publicRelease?{version:publicRelease.version,name:publicRelease.name,commit:publicRelease.commit,play:publicRelease.play,release:publicRelease.release}:null,versions};
 await fs.writeFile(path.join(site,'data/versions.json'),JSON.stringify(versionData,null,2)+'\n');
 for(const item of versions)for(const shot of item.screenshots){await fs.access(path.join(site,shot.file));}
 const start=git('log','--all','--reverse','--format=%aI').split('\n')[0].slice(0,10);

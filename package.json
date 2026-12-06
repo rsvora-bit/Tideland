@@ -43,7 +43,9 @@
     "assets:world": "node scripts/export-world-assets.mjs",
     "test:assets:world": "node scripts/verify-world-assets.mjs",
     "test:testing-mode": "node scripts/testing-mode-qa.mjs",
-    "test:benchmark": "node scripts/benchmark-qa.mjs"
+    "test:benchmark": "node scripts/benchmark-qa.mjs",
+    "test:website-performance": "node scripts/performance-site-qa.mjs",
+    "test:future-version-site": "node scripts/future-version-site-qa.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

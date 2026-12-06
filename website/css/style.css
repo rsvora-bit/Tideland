@@ -284,3 +284,19 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(
   .hero-bottom>span:first-child,.hero-bottom>a{flex:1 1 43%}
 
 }
+
+/* CP25 public performance notebook */
+.benchmark-summary.has-results{display:grid;grid-template-columns:1fr;gap:14px}
+.performance-filters{display:flex;flex-wrap:wrap;gap:12px;padding:14px;background:var(--panel,#121b18);border:1px solid rgba(196,216,165,.13)}
+.performance-filters label,.performance-compare-controls label{display:grid;gap:5px;font:600 9px var(--title-font);letter-spacing:.1em;color:#9da996}
+.performance-filters select,.performance-compare-controls select{min-width:190px;height:36px;padding:0 10px;background:#0d1512;border:1px solid #dce5d526;color:#e4eadc;font:500 11px var(--body-font)}
+.performance-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.performance-chart{min-width:0;padding:16px;background:linear-gradient(145deg,#17231f,#0c1311);border:1px solid #dce5d515}
+.performance-chart h3,.performance-compare h3{margin:0 0 12px;color:#dfe7d8;font:600 15px var(--title-font);letter-spacing:.05em}
+.performance-line-chart{display:block;width:100%;height:auto;overflow:visible;background:linear-gradient(#111c17,#0b1210)}
+.chart-grid{fill:none;stroke:#e5eddb15;stroke-width:1}.chart-line{fill:none;stroke:#d69a67;stroke-width:2}.chart-point{fill:#e2c29b}.chart-point title{font:10px sans-serif}
+.chart-version-labels{display:flex;justify-content:space-between;gap:5px;margin-top:8px;color:#aab8a2;font:600 8px var(--title-font)}.chart-version-labels span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chart-unit{margin:10px 0 0;color:#849487;font:500 9px var(--body-font)}
+.performance-compare{padding:18px;background:#0f1814;border:1px solid #dce5d51c}.performance-compare-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}.performance-compare table{width:100%;border-collapse:collapse;font:500 11px var(--body-font)}.performance-compare th,.performance-compare td{padding:9px 7px;text-align:right;border-bottom:1px solid #dce5d51c;font-variant-numeric:tabular-nums}.performance-compare th:first-child{text-align:left}.scene-comparison{overflow:auto}.performance-shot-comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.performance-shot-comparison figure{margin:0}.performance-shot-comparison img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #dce5d51c}.performance-shot-comparison figcaption{padding:6px;color:#aab8a2;font:600 9px var(--title-font)}
+@media(max-width:850px){.performance-charts{grid-template-columns:1fr}.performance-chart{padding:12px}.performance-filters select,.performance-compare-controls select{min-width:150px}}
+@media(max-width:520px){.performance-shot-comparison{grid-template-columns:1fr}.performance-filters{display:grid}.performance-filters select{width:100%}}
+.fixture-watermark{margin:0;padding:10px 14px;background:#563b1e;color:#ffe0aa;text-align:center;font:700 10px var(--title-font);letter-spacing:.16em}

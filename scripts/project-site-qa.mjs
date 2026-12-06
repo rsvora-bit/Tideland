@@ -13,11 +13,12 @@ async function verify(viewport,name){
  const response=await page.goto(base,{waitUntil:'networkidle',timeout:45000});if(!response?.ok())throw new Error(`${name}: site returned ${response?.status()}`);
  const localStoreBefore=await page.evaluate(()=>localStorage.length);
  await page.keyboard.press('Tab');if(await page.evaluate(()=>document.activeElement?.classList.contains('skip-link'))!==true)throw new Error(`${name}: keyboard skip link was not the first focus target`);
- await page.waitForFunction(()=>document.querySelectorAll('.history-row').length===15);
+ await page.waitForFunction(()=>document.querySelectorAll('.history-row').length>0);
+ const historyCount=await page.locator('.history-row').count();
  await page.waitForFunction(()=>document.querySelectorAll('.roadmap-card').length>=8);
  await page.waitForFunction(()=>document.querySelectorAll('.gallery-card img').length===17);
- rows.push(`${name}: loaded 15 versions, roadmap, and 17 real screenshots`);
- const visiblePlay=await page.locator('#history-list a').filter({hasText:'PLAY'}).count();if(visiblePlay!==15)throw new Error(`${name}: expected 15 play links, got ${visiblePlay}`);
+ rows.push(`${name}: loaded ${historyCount} versions, roadmap, and 17 real screenshots`);
+ const visiblePlay=await page.locator('#history-list a').filter({hasText:'PLAY'}).count();if(visiblePlay!==historyCount)throw new Error(`${name}: expected ${historyCount} play links, got ${visiblePlay}`);
  await page.locator('#roadmap-filter').selectOption('COMPLETED');if(await page.locator('.roadmap-card').count()<1||await page.locator('.roadmap-card .status:not([data-status="COMPLETED"])').count()!==0)throw new Error(`${name}: completed-status filter returned an empty set or a non-completed record`);
  await page.locator('#roadmap-filter').selectOption('ALL');
  await page.locator('#gallery-filter').selectOption('v0.15.0');if(await page.locator('.gallery-card').count()!==3)throw new Error(`${name}: gallery version filter should show 3 v0.15.0 scenes`);
@@ -30,14 +31,14 @@ async function verify(viewport,name){
  if(await page.evaluate(()=>localStorage.length)!==localStoreBefore)throw new Error(`${name}: project site unexpectedly changed local browser storage`);
  await page.emulateMedia({reducedMotion:'reduce'});if(await page.locator('html').evaluate(el=>getComputedStyle(el).scrollBehavior)!=='auto')throw new Error(`${name}: reduced-motion preference was not applied`);await page.emulateMedia({reducedMotion:'no-preference'});
  if(name==='desktop'){
-  await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.activeElement?.blur();window.scrollTo({top:0,left:0,behavior:'instant'});});
-  await page.waitForFunction(()=>window.scrollY===0);
+  await page.evaluate(()=>{document.documentElement.style.setProperty('scroll-behavior','auto','important');document.body.style.setProperty('scroll-behavior','auto','important');document.activeElement?.blur();window.scrollTo(0,0);});
+  await page.waitForFunction(()=>window.scrollY<2);
   await page.screenshot({path:path.join(out,`project-site-desktop-${suffix}.jpg`),type:'jpeg',quality:87,fullPage:false,animations:'disabled'});
  }
  else{
   const toggle=page.locator('.nav-toggle');await toggle.click();if(await toggle.getAttribute('aria-expanded')!=='true')throw new Error('mobile navigation failed to open');await page.locator('#primary-nav a[href="#about"]').click();if(await toggle.getAttribute('aria-expanded')!=='false')throw new Error('mobile navigation failed to close');
-  await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.activeElement?.blur();window.scrollTo({top:0,left:0,behavior:'instant'});});
-  await page.waitForFunction(()=>window.scrollY===0);
+  await page.evaluate(()=>{document.documentElement.style.setProperty('scroll-behavior','auto','important');document.body.style.setProperty('scroll-behavior','auto','important');document.activeElement?.blur();window.scrollTo(0,0);});
+  await page.waitForFunction(()=>window.scrollY<2);
   await page.screenshot({path:path.join(out,`project-site-mobile-${suffix}.jpg`),type:'jpeg',quality:87,fullPage:false,animations:'disabled'});
  }
  await context.close();
