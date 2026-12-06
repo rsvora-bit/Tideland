@@ -144,7 +144,7 @@ Each source save was imported from a copy into an isolated browser context, load
 
 All three saves had health, hunger and thirst at 100; these values were preserved. The position delta is primarily a ~5.3 mm vertical shift, with sub-0.02 mm X/Z differences. No inventory or structure migration changes were observed.
 
-The original export at `C:\Users\rcz97\Downloads\tideland-saves.json` had SHA-256 `F3736F2113921AD3B5B09432200BC7A85DE8A7B398CAD81EE56632EF08ECC905` before and after the Windows QA according to the test-session record. Its working copy has the same SHA. Per-save input hashes are in `../../outputs/player-saves/source-manifest.json`; load/save/reload results, including candidate SHA, are in `../../outputs/player-saves/migration-results.json`. The source export and working copy were not edited.
+The original `Downloads/tideland-saves.json` export had SHA-256 `F3736F2113921AD3B5B09432200BC7A85DE8A7B398CAD81EE56632EF08ECC905` before and after the Windows QA according to the test-session record. Its working copy has the same SHA. Per-save input hashes are in `../../outputs/player-saves/source-manifest.json`; load/save/reload results, including candidate SHA, are in `../../outputs/player-saves/migration-results.json`. The source export and working copy were not edited.
 
 ### Windows performance data — separate protocols
 

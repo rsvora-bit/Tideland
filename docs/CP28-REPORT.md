@@ -1,0 +1,59 @@
+# CP28 — GitHub Integration and CI Report
+
+**Datum kontroly:** 2026-12-06
+**Větev:** `dev/v0.16.0-interface`
+**Výchozí kandidát:** `720e1d322ec3b16990cea5d2f98e9674169ba116`
+**Remote před push:** `5b6de90707c85cd0309538f16ebcb3dd2e807a03`
+
+## Předběžná kontrola
+
+- Aktuální větev a HEAD odpovídají zadání: `dev/v0.16.0-interface` / `720e1d322ec3b16990cea5d2f98e9674169ba116`.
+- Po `git fetch origin` je remote předkem lokálního HEAD. `git rev-list --left-right --count origin/dev/v0.16.0-interface...HEAD` vrací `0 6`: žádný remote-only commit, šest lokálních commitů.
+- Kontrolní strom obsahoval pouze dvě dokumentační položky: úpravu CP25 reportu kvůli odstranění absolutní cesty profilu Windows a nový tento CP28 report. Nebyl nalezen zdrojový ani hráčský save soubor.
+- Kontrola byla provedena proti novému remote SHA, nikoli proti původnímu zastaralému remote-tracking stavu CP28.
+
+## Šest commitů zkontrolovaných před push
+
+| SHA | Předmět | Rozsah |
+|---|---|---|
+| `4d48056c80cf90e97b4cc80bd5898ccee9fc6f59` | `feat: add cinematic benchmark routes and overlay` | Herní benchmarkové trasy a UI |
+| `e05b91e8263bd0ab701ae25178354b828d0a9885` | `fix: validate benchmark metrics and safe history` | Validace metrik a historie benchmarku |
+| `bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929` | `feat: add performance charts and future version site support` | Webové grafy, budoucí verze a QA skripty |
+| `3cd7343809383399ea0931d5f84b18b7c2aa7bb3` | `docs: report checkpoint 25 validation` | CP25 dokumentace a QA artefakty |
+| `f8c33733fa02ed6dd4cb9eecaabc0b447b2995cb` | `docs: clean checkpoint 25 report formatting` | Formátování CP25 reportu |
+| `720e1d322ec3b16990cea5d2f98e9674169ba116` | `docs: consolidate CP25 release readiness evidence` | CP27, roadmap a release draft |
+
+Souhrn diffu proti remote: 40 cest, 1 355 přidaných a 132 odstraněných řádků. Změny kódu se týkají benchmarkového systému, jeho QA a webové prezentace. Nebyla nalezena změna save schema, generování světa ani gameplay balance. `package.json` pouze doplňuje QA skripty; `package-lock.json` se nemění a verze závislostí nejsou aktualizovány.
+
+## Bezpečnostní a obsahová kontrola
+
+- Cílené hledání GitHub tokenů, AWS klíčů, privátních klíčů, Slack tokenů a absolutních cest `C:\Users\...` v textovém diffu: bez nálezů.
+- Podezřelé cesty či lokální konfigurace (`.env`, `.npmrc`, `.vercel`, `.vscode`, `.idea`, cache, node_modules, save soubory): bez nálezů.
+- V diffu nejsou originální hráčské savy. Jejich inventáře a měřicí údaje jsou popsány v dokumentaci, ale soubor `tideland-saves.json` není commitnut.
+- Release metadata zůstávají na veřejné verzi v0.15.0. Je přítomen pouze označený draft v0.16.0; žádný tag ani veřejné vydání se nevytváří.
+- Screenshoty a benchmark QA manifesty v `docs/screenshots/` jsou záměrně přiložené důkazy CP25, nikoli build/cache soubory. Jejich přítomnost je zaznamenána jako dokumentační výjimka oproti obecnému pravidlu AGENTS.md pro screenshoty.
+- `git diff --check origin/dev/v0.16.0-interface..HEAD` prošel bez chyb.
+- CP25 report uváděl absolutní lokální cestu k exportu savů. Byla nahrazena obecnou cestou `Downloads/tideland-saves.json`; SHA a tvrzení o integritě kopie zůstaly beze změny.
+
+**Výsledek předběžné kontroly:** nebyl zjištěn závažný bezpečnostní problém ani důvod blokovat běžný push.
+
+## CI plán a omezení workflow
+
+Po pushi bude zaznamenán automatický běh GitHub Actions pro výsledný SHA. Duplicitní CI běh se nebude spouštět.
+
+Aktuální workflow `tideland-ci.yml` zahrnuje Validate (včetně unit tests a build), Browser Save QA (world/save matice), Interface Browser QA a Archive Build QA. Archive QA obsahuje současnou větev `dev/v0.16.0-interface` a ověřuje archivní verze.
+
+Workflow v aktuálním diffu nemá samostatný Tech Tree QA job. Proto bude jeho stav po pushi uveden jako **nenakonfigurováno / neběželo**, nikoli jako úspěch či selhání. Bezpečnostní audit je součástí validačního jobu; zaznamená se jeho výstup. Pages workflow cílí na `main` a vydané semver tagy, nikoli na tuto vývojovou větev.
+
+## Push a CI výsledek
+
+- Push: **čeká na dokončení dokumentačního commitu**.
+- Výsledný remote SHA: **čeká na push**.
+- Automatický CI běh a výsledky jobů: **čekají na push**.
+- Odkaz na CI: **bude doplněn po ověření běhu**.
+
+Push je povolen pouze standardním `git push origin dev/v0.16.0-interface`; žádný force push, změna `main`, tagů, Releases, Pages ani savů není součástí tohoto kroku.
+
+## Doporučení k vydání
+
+Kandidát zůstává **NOT READY** pro veřejné vydání v0.16.0, dokud není ověřen CI běh na přesném pushnutém SHA a vyřešeny výkonnostní výhrady v CP27. Tento stav nebrání samotnému pushi vývojové větve.
