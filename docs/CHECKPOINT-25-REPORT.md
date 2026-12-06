@@ -1,0 +1,114 @@
+# Tideland Checkpoint 25 — Cinematic Benchmark 2.0
+
+**Date:** 2026-12-06 (Europe/Prague)  
+**Branch:** `dev/v0.16.0-interface`  
+**Baseline:** `5b6de90707c85cd0309538f16ebcb3dd2e807a03`  
+**Local CP25 implementation:** `4d48056`, `e05b91e`, `bec5f3c`  
+**Publication:** No push, new CI run, release, tag, or Pages deployment was performed. The owner requested technical review before pushing.
+
+## Readiness
+
+- **CP25 local implementation: WAITING.** Core, website, benchmark, unit and build checks passed, but the final Tech Tree save/reload replay timed out under headless SwiftShader. Diagnose and rerun that browser gate before calling CP25 ready for technical review.
+- **Remote CI on CP25: WAITING.** CI #184 is the verified baseline only; it does not cover the CP25 commits. CI must run after owner/technical-lead review and a later authorized push.
+- **Public v0.16.0 release: NOT READY.** Metadata, public release data and website benchmark results remain at v0.15.0 / empty results. Matched representative performance baselines and isolated owner-save validation are still outstanding.
+
+## Implemented
+
+### Cinematic Benchmark 2.0
+
+- Added separate Quick and Cinematic protocols. Quick traverses the six representative scenes in approximately 40 seconds; Cinematic measures six 20-second scenes (120 seconds total) plus warmup and transitions. Protocol IDs are distinct and old result records remain readable without allowing incompatible comparisons.
+- Added deterministic Catmull–Rom camera routes in the actual seeded island (seed `731942`), route version `2.0.1`, fixed scene time/weather and terrain/obstacle clearances. The benchmark uses the existing terrain, foliage, materials, ocean, structures/POIs, weather and day/night systems. It does not create an alternate rendered benchmark world or use pre-rendered video.
+- Added a localized, low-obstruction benchmark overlay, scene number/title, FPS/average/frametime, progress, remaining time and ESC cancellation. Standard survival HUD is hidden for the run.
+- Measurements use raw browser animation-frame timestamps; game `dt` clamping does not hide slow frames. Warmup, transitions and pauses are excluded from measured intervals. Severe interruption invalidates the run and stores a reason. Metrics include average/minimum/maximum FPS, 1% lows, p95 and average frametime, scene-level aggregation, calls, triangles and the full interval graph.
+- Hardened comparison compatibility and percentages, history validation, old-format reads, size/range/scene checks, QA-only import rejection, optional scene captures outside measurement, JSON import/export and local-only history.
+- Cancellation/completion restore time, weather, camera, FOV, capture pause and app presentation; benchmark execution does not write saves/settings or upload hardware information.
+
+### Website and release hardening
+
+- Removed the exact-15-version build assumption. Isolated future-version regression used 16 semantic tags including simulated v0.16.0, confirmed its exact source SHA and historical links, selected it as the latest tag, kept v0.15.0 as latest published Release, and preserved the root game, `/versions/` and `/project/` paths in Pages assembly.
+- Completed the Performance section with FPS, 1% low and p95 charts; compatible scene comparisons; protocol, hardware and settings filters; percentage changes and comparable screenshot links. Synthetic points are visibly QA-only fixtures. `website/data/benchmarks.json` remains empty until reviewed representative results exist.
+- Prepared unreleased v0.16.0 notes at [docs/releases/v0.16.0-draft.md](releases/v0.16.0-draft.md). Source metadata remains `0.15.0 / EA-15.0`.
+
+## Validation results
+
+All commands ran on macOS Apple Silicon with Node.js `22.23.5`, npm and Playwright Chromium. Unit tests ran alone, without browser QA.
+
+| Check | Result |
+|---|---|
+| `npm ci` | PASS; native macOS install, 58 packages installed, 59 audited, 0 vulnerabilities |
+| `npm test` (final CP25 tree) | PASS; 623/623 tests across 65/65 files; 150.59 s, one worker |
+| `npm run build` (final CP25 tree) | PASS; TypeScript and Vite production build. Existing large main chunk advisory remains (~3.60 MB / 1.23 MB gzip). |
+| `node scripts/verify-release-metadata.mjs` | PASS; `0.15.0 / EA-15.0 / 2026-12-05` |
+| `npm audit` | PASS; 0 vulnerabilities |
+| `npm audit --omit=dev` | PASS; 0 vulnerabilities |
+| Benchmark unit tests | PASS; 7/7 (`npx vitest run tests/benchmark.test.ts`) |
+| Quick/Cinematic functional browser QA | PASS; six distinct routes, route clearance, cancellation/state restoration, save/settings isolation, JSON export/import validation, QA-only rejection, no unexpected page/console errors |
+| Tech Tree QA | BLOCKED on final CP25 replay. The first system Chrome replay lost its page context under SwiftShader. Playwright Chromium retry passed 11 assertions through Workbench II research, then timed out waiting for the saved world to return to `playing` during the save/reload stage. After closing the visible benchmark browser, another replay timed out during initial browser-state startup before assertions. The earlier CP24 run passed 49/49, but that is not a pass on the current CP25 SHA. |
+| Interface 2.0 QA | PASS; 31/31 assertions at 1280×720 and 1920×1080; no console errors |
+| Website Performance QA | PASS; all three charts, labelled fixtures, six compatible scene rows, public empty state and no JS errors |
+| Website desktop/mobile QA | PASS; 1440×1000 and 390×844, links/navigation/data/gallery/filters and no page/console errors |
+| Future-version site regression | PASS; simulated 16th release, exact tag SHA, latest tag vs published Release, Pages path preservation |
+| Archive backup | PASS; `git bundle verify` and SHA-256 confirmed; see below |
+
+Checkpoint 25 browser screenshots in `docs/screenshots/cp25-verified/` were captured by the automated route QA with SwiftShader. They are **functional QA images**, not hardware performance evidence. Their manifest records each scene, seed, route version, exact source commit, camera clearance and environment. The actual Mac browser run was visually checked, but its screen captures were not exported to files.
+
+### Screenshot index
+
+- Scene 01, Coastal Awakening: [scene-coastal-awakening.png](screenshots/cp25-verified/scene-coastal-awakening.png)
+- Scene 02, Into the Wilderness: [scene-into-the-wilderness.png](screenshots/cp25-verified/scene-into-the-wilderness.png)
+- Scene 03, Forgotten Settlement: [scene-forgotten-settlement.png](screenshots/cp25-verified/scene-forgotten-settlement.png)
+- Scene 04, After Dark: [scene-after-dark.png](screenshots/cp25-verified/scene-after-dark.png)
+- Scene 05, Against the Storm: [scene-against-the-storm.png](screenshots/cp25-verified/scene-against-the-storm.png)
+- Scene 06, The Island: [scene-the-island.png](screenshots/cp25-verified/scene-the-island.png)
+- Quick results screen: [benchmark-results-quick-qa.png](screenshots/cp25-verified/benchmark-results-quick-qa.png)
+- Website Performance public empty state: [website-performance-empty.png](screenshots/cp25-final2/website-performance-empty.png)
+- Website labelled fixture chart QA: [website-performance-fixture-qa.png](screenshots/cp25-final2/website-performance-fixture-qa.png)
+
+The site fixture screenshot is explicitly a QA fixture and must not be used as a public performance result. Actual Mac screenshots shown in the browser could not be saved to the report directory through the available browser download surface.
+
+## Visible Mac browser benchmark observations
+
+All runs completed all six production-duration routes at route `2.0.1`, seed `731942`, on the same visible browser profile and settings. The app still identifies itself as v0.15.0 because release metadata was intentionally not bumped. Run provenance therefore reports source `5b6de90707c8-dirty`; the checked-out CP25 implementation SHA is recorded separately in this report and the screenshot QA manifest.
+
+| Run | Average FPS | Min / max FPS | 1% low | p95 frame interval | Average interval |
+|---|---:|---:|---:|---:|---:|
+| Quick | 42.6 | 29.1 / 64.1 | 29.1 | 33.9 ms | 23.46 ms |
+| Cinematic 1 | 38.8 | 29.1 / 64.5 | 29.1 | 34.2 ms | 25.74 ms |
+| Cinematic 2 | 46.8 | 28.3 / 68.5 | 28.5 | 33.4 ms | 21.36 ms |
+| Cinematic 3 | 47.2 | 28.3 / 68.5 | 28.6 | 33.4 ms | 21.19 ms |
+
+Conditions reported by the application: canvas `2048×1152`, DPR `1.6`, High preset, render scale `1×`, VSync ON, Chrome `158.0.0.0`, ANGLE Metal renderer string `Apple M5`, WebGL browser animation-frame timing. The result is correctly labelled **refresh-capped or unknown / hardware-unverified**; the renderer string alone does not establish hardware, and these are not GPU timer-query measurements. The first Cinematic pass ran substantially slower than the later two, consistent with shader/cache warmup; therefore the observations are not a representative stable baseline and were not inserted into the public website data. The Quick and Cinematic protocols are not compared against one another.
+
+No v0.15.0 matched comparison was possible: the old build does not implement route/protocol 2.0.1, and no comparable fixed-scene capture protocol was available in both builds. Do not interpret these numbers as a version regression or publish them as benchmark hardware results.
+
+## Files changed
+
+The three implementation commits changed these files:
+
+- Benchmark runtime and UI: `src/app/GameApp.ts`, `src/benchmark/protocol.ts`, `src/benchmark/routes.ts`, `src/benchmark/history.ts`, `src/benchmark/metrics.ts`, `src/core/types.ts`, `src/survival/Weather.ts`, `src/ui/UI.ts`, `src/ui/style.css`.
+- Benchmark QA and unit coverage: `scripts/benchmark-qa.mjs`, `scripts/tech-tree-qa.mjs`, `tests/benchmark.test.ts`.
+- Website semver/Performance: `scripts/build-project-site.mjs`, `scripts/future-version-site-qa.mjs`, `scripts/performance-site-qa.mjs`, `scripts/project-site-qa.mjs`, `package.json`, `tests/fixtures/website-performance.json`, `website/css/style.css`, `website/data/development.json`, `website/data/roadmap.json`, `website/data/versions.json`, `website/index.html`, `website/js/main.js`.
+
+Implementation commits:
+
+1. `4d48056c80cf90e97b4cc80bd5898ccee9fc6f59` — cinematic protocols, route system, overlay, scene capture and benchmark QA.
+2. `e05b91e8263bd0ab701ae25178354b828d0a9885` — measurement/history validation and isolation.
+3. `bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929` — future-semver site generation and Performance section.
+
+This report commit also updates `docs/ROADMAP-WEB.md`, `docs/OVERNIGHT-PROGRESS.md`, adds this report and the v0.16.0 release-notes draft, and retains the documented QA screenshots. The final report commit SHA is shown in Git history after it is created.
+
+## Preservation, saves and backup
+
+- No changes to `main`, historical tags, branches, published Releases, production Pages or public v0.15.0 metadata. No deployment occurred.
+- Automated save-isolation and cancellation checks passed in a disposable browser profile. A real owner-supplied save copy was not available for a manual load/save/reload check; no original player saves were opened or changed. Keep this as an outstanding release gate.
+- Existing archive bundle: `../../outputs/Tideland-archive-refs-2026-12-05.bundle` (outside repository work tree). `git bundle verify` confirms complete history and refs. SHA-256: `43f4d41d996ca1e9d75d7e739104b693c0ae3e9dccc892505101785320cdf674`. Its isolated restore was previously verified with all 13 archive refs and `git fsck --full`. No suitable independent off-device destination was available for a second backup.
+- Local site preview (when the existing local server is running): `http://127.0.0.1:4175/project/`. Rebuild site files with `node scripts/assemble-project-site.mjs site`, then serve `site/` locally with `python3 -m http.server 4175 --bind 127.0.0.1 --directory site`. This is not a production deployment.
+
+## Remaining work and next steps
+
+1. Diagnose the headless Tech Tree save/reload state timeout. Retry with loading-screen diagnostics under isolated Playwright Chromium; keep all existing crafting, research, cost, persistence and save assertions. Technical lead should review once that browser gate is resolved; then schedule an authorized ordinary push and CI on the exact final SHA. Do not push before review.
+2. If a stable public benchmark baseline is desired, perform at least three matched runs after warmup under a documented uncapped, comparable hardware setup and a future protocol/version source. Preserve raw runs and screenshots; add reviewed data to the website only after the hardware and test conditions are substantiated.
+3. Test a supplied owner save only from an isolated copy and verify load/save/reload, inventory, position and structures without changing the original.
+4. Review release notes and CI branch conditions before separately approving any v0.16.0 release. Public release readiness remains **NOT READY**.
+
+No v0.17.0 Graphics Overhaul work was started.

@@ -144,3 +144,19 @@ The full historical archive CI condition is still bound to the former dev/v0.15.
 - [x] **Checkpoint 24 — Benchmark System 1.0.** Extended existing telemetry, added five fixed-seed isolated camera scenes, transparent results, local history and JSON exchange; cancellation and save/settings isolation validated. SwiftShader is functional QA only; no hardware results are published.
 
 Checkpoint implementation and validation outcomes are recorded in `docs/OVERNIGHT-PROGRESS.md` and the final `docs/OVERNIGHT-REPORT.md`.
+
+## Checkpoint 25 — Cinematic Benchmark 2.0 & release-candidate hardening (2026-12-06)
+
+- [x] Add separate Quick and six-scene Cinematic protocols using fixed-seed routes through the actual island, with deterministic spline camera movement, per-scene time/weather, and localized benchmark overlay.
+- [x] Use unclamped animation-frame intervals for measurement, retain slow frames, invalidate severe interruption, and report renderer/timing/VSync classification without GPU-time claims.
+- [x] Harden comparison compatibility, per-scene aggregation/graphs, legacy history reads, JSON import bounds and QA-only rejection. Keep results local and preserve save/settings/time/weather/camera/FOV/capture state through completion and cancellation.
+- [x] Remove the website generator's exact-15-version requirement; an isolated 16-tag fixture confirms v0.16.0 resolves as newest tag, while v0.15.0 remains the newest public Release and the existing Pages paths are preserved.
+- [x] Add working website Performance charts and compatibility/hardware/settings/protocol filters. Clearly label synthetic QA fixtures; public benchmark result data remains empty pending reviewed representative hardware runs.
+- [x] Final local validation: 623/623 unit tests, build, release metadata, two npm audits (zero findings), benchmark functional QA, Interface (31/31), website desktop/mobile and performance QA, and 16-version generator regression passed.
+- [ ] Current-SHA Tech Tree browser replay. Playwright Chromium passed 11 assertions but the saved-world reload did not return to `playing` before the bounded wait; diagnose loading state and rerun. Earlier CP24 49/49 does not substitute for this regression gate.
+- [x] Verify the existing archive bundle and checksum. No origin tags, Releases, Pages, main branch or player saves were changed.
+- [ ] Technical-lead review and CI on the final reviewed CP25 SHA; CP25 changes are local and unpushed by owner instruction. Review follows the unresolved Tech Tree replay.
+- [ ] Obtain isolated copies of owner-supplied saves for a real load/save/reload check; do not request or modify originals.
+- [ ] Collect stable, matched, representative hardware baselines before publishing performance data. Three visible local Cinematic runs completed, but animation-frame/VSync-capped-or-unknown readings varied during shader/cache warmup and are not published as a baseline.
+
+Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the report for the documentation commit SHA and readiness status. v0.16.0 metadata remains unreleased at 0.15.0.

@@ -32,7 +32,7 @@ Extend existing telemetry, add five fixed benchmark scenes, safe cancellation/st
 
 ## Final validation and push
 
-Final local validation is recorded in `docs/OVERNIGHT-REPORT.md`. CP22/CP23 are committed; CP24 and the final report are being committed locally before one normal branch push. After push, verify the remote SHA and final CI; do not make source changes in that run.
+CP22–24 outcomes are recorded in `docs/OVERNIGHT-REPORT.md`; Checkpoint 25 is recorded in `docs/CHECKPOINT-25-REPORT.md`. All work remains local. The owner requested no push during Checkpoint 25; wait for technical-lead review and coordinate a later CI run on the reviewed final SHA.
 
 ### CP22 status update
 
@@ -66,3 +66,13 @@ Final local validation is recorded in `docs/OVERNIGHT-REPORT.md`. CP22/CP23 are 
 - `node scripts/assemble-project-site.mjs site`: PASS, 15 versions and 15 semantic tags. `node scripts/project-site-qa.mjs`: PASS on 1440×1000 and 390×844; 15 versions, 17 real screenshots and roadmap; no console/page errors. New browser screenshots and provenance are under `website/assets/screenshots/site/`.
 - Actual benchmark progress capture (1280×800) is `docs/screenshots/cp24/benchmark-progress.png`. Hardware benchmark: not performed; software-rendered functional results are not performance evidence. `website/data/benchmarks.json` remains `NO RESULTS`.
 - CP24 commit is `10c98e2288b20694d1cc9741080ef33db77bb757`. Final report and handoff are being committed separately; the branch remains local and the remote has not been changed.
+
+## Checkpoint 25 — completed locally; review and CI pending (2026-12-06)
+
+- Cinematic Benchmark 2.0 adds Quick and six-scene Cinematic protocols, seeded at 731942, route version 2.0.1, real-world Catmull–Rom camera routes, per-scene times/weather, overlay and safe state restoration. Website semver generation now accepts future tags; the isolated 16-version simulation resolves v0.16.0 as the latest tag while preserving v0.15.0 as the latest published Release and keeps `/`, `/versions/` and `/project/` assembled.
+- Benchmark data correctness/history, cancellation, save/settings isolation, JSON validation and site Performance charts were covered by focused automated QA. Performance web fixture points are marked QA-only and no fake results remain in public data.
+- Three final visible-browser Cinematic runs completed all six scenes: 38.8, 46.8 and 47.2 average FPS. A final Quick run completed at 42.6 FPS. Browser reported ANGLE Metal Renderer Apple M5, 2048×1152 canvas, DPR 1.6, High, 1× render scale and VSync ON; measurement is animation-frame timing, refresh-capped or unknown, and hardware-unverified. First-run shader/cache warmup makes the three cinematic values variable. These are local observations, not representative published GPU baselines; no 0.15.0 comparison was made.
+- Six actual seeded-world scene captures and a Quick results capture from functional SwiftShader QA are in `docs/screenshots/cp25-verified/`; their manifest identifies the exact source SHA and labels them software-rendered QA. The actual Mac result screen and scene appearances were visually checked in the visible browser but not exported as files. Website empty-state and fixture-QA captures are in `docs/screenshots/cp25-final2/`.
+- Final `npm test`: PASS, 623/623 across 65 files. `npm run build`: PASS (existing large-bundle advisory remains). Release metadata PASS for 0.15.0/EA-15.0; both npm audits report zero vulnerabilities. Focused benchmark, Interface (31/31), site performance, desktop/mobile website and 16-version generator QA passed. **Latest CP25 Tech Tree browser replay is unresolved:** the first system-Chrome attempt lost its context; the Playwright Chromium retry passed 11 assertions and then timed out waiting for the saved world to return to `playing` at the save/reload checkpoint. The earlier CP24 49/49 pass is not current-SHA evidence. See the CP25 report.
+- The archive Git bundle still verifies and retains its recorded SHA-256. No safe second independent/off-device backup destination was available. No real owner-supplied saves were present for isolated runtime migration QA; no origin saves were accessed or changed.
+- Local CP25 code commits: `4d48056c80cf90e97b4cc80bd5898ccee9fc6f59`, `e05b91e8263bd0ab701ae25178354b828d0a9885`, `bec5f3c2c0d3aaf92e58f31af4a57b43bfe61929`. Report/docs commit follows. Nothing was pushed; CI has not run on these CP25 commits. CP25 is **WAITING** on the Tech Tree replay diagnosis; public release is separately **NOT READY**. See `docs/CHECKPOINT-25-REPORT.md`.
