@@ -61,7 +61,7 @@ Reviewed the 15 actual CI #168 screenshots: loading, menu at three viewport size
 
 Foundation push CI now includes a separate, read-only archive build job: fetch all tags, build current candidate, assemble historical snapshots in detached worktrees, verify manifest and relative entry assets, upload manifest and tag inventory. It has no Pages deployment permission or publishing step. Full archive execution and historical browser playability remain distinct checks. A failed historical build must be investigated without changing its tag.
 
-v0.15.0 / EA-15.0 Foundation was published on 2026-12-05. Keep package.json, package-lock.json and in-game version constants at 0.15.0 throughout v0.16.0 development; bump to v0.16.0 only on the final release candidate. A checkpoint commit is development-only. Remaining release gates are exact-candidate CI (including the historical archive condition currently tied to the former `dev/v0.15.0-foundation` branch), historical and owner-save browser checks in isolated profiles, matched hardware performance, final release metadata and explicit owner approval before changing main, creating a tag or deploying Pages.
+v0.15.0 / EA-15.0 Foundation was published on 2026-12-05 and remains the current public version. The checkpoint-18 release-gate list below is a historical snapshot; the v0.16.0 candidate now has prepared metadata, exact-SHA CI #186 success, CP29 Tech Tree QA and qualified A/B evidence. See the current v0.16.0 release checklist at the end of this file and the detailed CP29 report. A development candidate is not a public release.
 
 ## Checkpoint 16 — historical browser compatibility
 
@@ -80,3 +80,17 @@ For everyday features use dev topic branches, where unit/build, World QA and Sav
 CI #174 / 47490061831 passed all four jobs at 0215095, including all 14 historical worlds and both copied baseline fixture saves. Historical refs remained identical. Owner confirmed the separate Vercel preview works; no hardware FPS was measured. Three real historical saves were parsed privately, but actual runtime migration remains unverified. Never publish owner-save data in source, artifacts or releases.
 
 The candidate is now versioned 0.15.0 / EA-15.0, with prepared release metadata. Final CI must pass on the exact candidate SHA before any publication. The Vercel build reported three npm advisories (two moderate, one high), without package attribution in the log. Collect full and runtime-only npm audit reports in CI; review findings before approval. Do not confuse a successful build with security clearance. No main, tag, branch deletion or save changes are authorized by this checkpoint. The date 2026-12-05 is the candidate metadata date; actual GitHub release publication time is authoritative.
+
+## v0.16.0 / EA-16.0 — final release checklist (CP30, 2026-12-06)
+
+**Candidate:** `238a3fd805c5b4589a8c6efb0a7a985016e33d41` on `dev/v0.16.0-interface`. **Current public release:** v0.15.0 / EA-15.0. **Candidate disposition:** READY WITH WARNINGS.
+
+- [x] Candidate metadata and release-note draft prepared; public website/version data continue to identify v0.15.0 as the latest published release.
+- [x] Exact-candidate CI #186 succeeded, 5/5 jobs: validation, archive build/browser QA, save/world browser QA, and Interface QA. The archive gate verified all 15 historical semantic versions and unchanged historical refs.
+- [x] CP29 targeted Tech Tree QA passed 49/49 on the candidate in headed Chrome using ANGLE / NVIDIA RTX 5060 / Direct3D 11. No application console errors.
+- [x] CP25 isolated owner-save checks covered copies of v0.12.0, v0.11.0 and v0.9.1; original export remained unchanged. CI #186 also passed the ordinary world/save browser gates.
+- [x] CP29 matched static menu-preview A/B completed: five measured runs per version, VSync off, alternating order. Difference +0.12% candidate average callback FPS; report order effect, p95 and 1% lows without presenting it as GPU or active-gameplay performance.
+- [x] Keep benchmark results private/internal; website public benchmark data remain empty.
+- [ ] Pull request review from `dev/v0.16.0-interface` into `main`, then obtain explicit owner approval for merge.
+- [ ] Before publication, confirm the required release/security policy and resolve whether a dedicated active-gameplay performance sign-off is required. CP29 did not measure GPU timestamps or an active gameplay route.
+- [ ] Only after separate authorization: merge the reviewed exact candidate, create the previously absent v0.16.0 tag and GitHub Release, and deploy Pages. Preserve every existing tag and release; validate public and archived URLs after deployment.

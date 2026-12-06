@@ -111,7 +111,7 @@ Each patch: scoped feature, regression tests, production build, browser smoke, c
 - [ ] Historical release checklist: confirm the exact integration/Pages verification record for v0.15.0. Publication itself is recorded below; do not infer candidate-specific CI, owner-save migration or matched hardware performance from the release record.
 - [x] Publish v0.15.0 Foundation on 2026-12-05; release record: https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0.
 - [x] Begin v0.16.0 Interface 2.0 on `dev/v0.16.0-interface` from `b71f9836f28b34af47ff12284430cd02542dbb51`; preserve 0.15.0 metadata during checkpoints.
-- [ ] Before the final v0.16.0 release, update `.github/workflows/tideland-ci.yml`: the full historical archive gate is still hard-coded to the former `dev/v0.15.0-foundation` branch.
+- [x] CP21 updated `.github/workflows/tideland-ci.yml` so the full historical archive gate also runs on `dev/v0.16.0-interface`; CI #186 subsequently passed that gate on the exact candidate.
 
 ## Checkpoint 19 — Interface 2.0 first pass (2026-12-05)
 
@@ -135,7 +135,7 @@ Release gate note: v0.16.0 remains unreleased. The Foundation release is histori
 - [ ] Re-run the long legacy `test:tech-tree` browser flow: it timed out waiting for its early field-shirt crafting scenario. The new checkpoint browser flow verified inventory/crafting-panel availability, workbench research, research state persistence across viewport changes and station/research transitions, but not a full recipe completion/save-reload path.
 - [ ] Push this single checkpoint commit and verify its CI run. Keep v0.15.0 release metadata until the final v0.16.0 candidate.
 
-The full historical archive CI condition is still bound to the former dev/v0.15.0-foundation branch. Update that condition before final v0.16.0 release validation.
+The archive-trigger limitation recorded at CP18/CP20 was fixed in CP21. CI #186 confirms the current development branch runs the historical archive gate successfully.
 
 ## Checkpoints 22–24 — Repository presentation, website and benchmark (2026-12-05)
 
@@ -183,3 +183,21 @@ Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the C
 - [x] Prepared `0.16.0 / EA-16.0` metadata and completed release notes titled **Tideland v0.16.0 — Interface & Benchmark 2.0**.
 - [x] Preserved v0.15.0 as current public release in website/public metadata; no tag, Release, merge, or Pages deployment was created.
 - [ ] Final approval and a separately authorized release/publish step remain outstanding.
+
+## CP29 — final pre-release QA (2026-12-06)
+
+- [x] Verify exact candidate SHA `238a3fd805c5b4589a8c6efb0a7a985016e33d41` on `dev/v0.16.0-interface` and confirm exact-SHA CI #186 succeeded (5/5 jobs). The checkpoint did not rerun CI.
+- [x] Run targeted Tech Tree QA on the exact candidate: 49/49 assertions, no application console errors; the headed Chrome game canvas reported WebGL 2 ANGLE / NVIDIA RTX 5060 / Direct3D 11. Preserve raw results and context under `docs/evidence/cp29/`.
+- [x] Repeat v0.15.0/candidate static menu A/B on RTX 5060 with VSync off, matched seed/camera/settings, one warm-up and five 15-second measured runs per version in alternating order.
+- [x] Record 242.12 vs 242.41 average callback FPS (+0.12%), 19.28 ms p95 for both, and mean 1% lows of 45.78 vs 45.30 FPS. Preserve all frame intervals and actual screenshots; do not publish these unstable benchmark results on the public site.
+- [x] Disclose the strong order effect and lack of active-gameplay/GPU-timestamp measurements. The earlier −8.48% VSync-on difference was not reproduced as a stable version-specific regression; cause remains unknown.
+- [x] Current candidate disposition: **READY WITH WARNINGS**. This supersedes older CP25–CP28 release-readiness snapshots; historical CI #185 records remain accurate for the earlier checkpoint.
+
+## CP30 — release documentation and PR preparation (2026-12-06)
+
+- [x] Update candidate release notes and changelog for CI #186, exact candidate SHA, CP29 Tech Tree hardware evidence and the qualified A/B result.
+- [x] Add CP29 report plus raw QA JSON, renderer context, and actual v0.15.0/v0.16.0 game screenshots to the reviewable documentation diff.
+- [x] Update release checklist and roadmap; keep v0.15.0 identified as current public release and v0.16.0 as an unpublished candidate.
+- [x] Review the complete branch diff against `origin/main` for expected files, secrets, original save exports, caches/build output, and accidental metadata/publication changes. `git diff --check` passes.
+- [ ] Create and review a pull request from `dev/v0.16.0-interface` to `main`; no PR or merge was performed by CP30.
+- [ ] After PR review/approval, separately authorize merge, v0.16.0 tag/release, and Pages deployment. Do not treat this documentation checkpoint as authorization to publish.

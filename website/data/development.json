@@ -4,13 +4,18 @@
   "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
   "currentPublicVersion": "v0.15.0",
   "activeBranch": "dev/v0.16.0-interface",
-  "currentCheckpoint": "Checkpoint 25 — local release-candidate hardening; not published",
+  "currentCheckpoint": "Checkpoint 30 — release documentation and PR preparation (local; v0.16.0 candidate unpublished)",
   "completedCheckpoints": [
     "Checkpoint 21",
     "Checkpoint 22",
     "Checkpoint 23",
     "Checkpoint 24",
-    "Checkpoint 25 — Cinematic Benchmark 2.0 & release-candidate hardening (local)"
+    "Checkpoint 25 — Cinematic Benchmark 2.0 & release-candidate hardening (local)",
+    "Checkpoint 26 — technical review (superseded by CP29 disposition)",
+    "Checkpoint 27 — release readiness and evidence consolidation",
+    "Checkpoint 28 — GitHub integration; CI #185 passed at that checkpoint",
+    "Checkpoint 29 — final pre-release QA; CI #186 and hardware Tech Tree QA recorded",
+    "Checkpoint 30 — release documentation and PR preparation; not published"
   ],
   "metrics": {
     "commitCount": 968,

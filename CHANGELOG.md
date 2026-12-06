@@ -4,19 +4,21 @@
 - Added Quick and Cinematic benchmarks with six repeatable seeded-island camera routes, scene timing and weather, frame-interval statistics, isolated local history, and bounded JSON import/export.
 - Improved benchmark route safety, cancellation and state restoration while preserving the existing world generator, gameplay balance, save schema, save slots and localStorage keys.
 - Preserved English and Czech localization, keyboard/mouse controls, pointer lock and reduced-motion behavior.
-- CI #185 passed on the candidate: unit validation, production build, browser save QA, Interface QA and historical archive QA (15 semantic releases). Existing Tech Tree QA recorded 49/49 on the same game code; that specialized flow was not rerun for release preparation.
-- Three real player saves (v0.12.0, v0.11.0 and v0.9.1) passed isolated load/save/reload checks with inventory and structures preserved; tiny position shifts are recorded in the CP25 report.
+- GitHub Actions CI #186 passed on exact candidate `238a3fd805c5b4589a8c6efb0a7a985016e33d41` (5/5 jobs); historical archive QA covered all 15 semantic versions.
+- CP29 targeted Tech Tree QA passed 49/49 in Chrome 158 on the candidate, using WebGL 2 ANGLE / NVIDIA RTX 5060 / Direct3D 11.
+- Three real player saves (v0.12.0, v0.11.0 and v0.9.1) passed isolated load/save/reload checks with inventory and structures preserved; small position shifts are recorded in the CP25 report.
 
 ### Performance evidence and limitation
 
-- The stored v0.15.0 versus candidate static menu-preview comparison showed 158.30 versus 144.88 average FPS (−8.5%) across three measured runs per version. Run-to-run variance affected both versions, and the candidate’s later runs dropped more. This is a warning, not proof that the candidate caused a performance regression.
-- Measurements used browser `requestAnimationFrame` intervals with VSync enabled and a 2544×1345 content viewport on a 2560×1440, 165 Hz display. They are not GPU timer measurements and do not establish uncapped throughput or representative in-game performance. The cause remains unknown.
-- The six Cinematic routes are distinct from the static preview and from v0.15.0 gameplay; their near-165 FPS values are likely capped or scheduler-limited. They are not a direct performance comparison.
-- No unstable benchmark measurements are included in public website benchmark data.
+- CP29 repeated the static menu-preview comparison with VSync off and five 15-second measured runs per version in alternating A/B order. Mean callback FPS was 242.12 for v0.15.0 and 242.41 for v0.16.0 (+0.12%); p95 callback interval was 19.28 ms for both, and mean 1% lows were 45.78 and 45.30 FPS.
+- The run order had a pronounced effect: the first build measured in a pair generally scored about 248 FPS and the second about 238 FPS, regardless of version. CP29 therefore does not establish a performance gain. The earlier −8.48% VSync-on result was not reproduced as a stable version-specific regression; its cause remains unknown.
+- These are browser `requestAnimationFrame` intervals from a static main-menu island, not GPU timer queries, physical display-presentation counts, or active-gameplay measurements. The result cannot rule out gameplay-specific performance risks. Raw CP29 data are retained in `docs/evidence/cp29/ab-benchmark.json`; screenshots and context are linked from `docs/CP29-REPORT.md`.
+- CP25 and CP29 benchmark results remain unpublished in the public website data.
 
 ### Release status
 
-This is the prepared v0.16.0 / EA-16.0 candidate. CI #185 passed; technical review approved; the previous Tech Tree 49/49 result covers the same game code. Performance evidence remains inconclusive. The public release, tag and Pages deployment have not been created.
+This is the prepared v0.16.0 / EA-16.0 release candidate. CI #186 passed on the exact candidate; CP29 Tech Tree QA passed 49/49 on the NVIDIA renderer. The candidate is **READY WITH WARNINGS** because the A/B order effect limits performance conclusions and active-gameplay GPU timing is not available. v0.16.0 has not been merged, tagged, published, or deployed to Pages. v0.15.0 remains the current public release.
+
 ## v0.15.0 / EA-15.0 — Foundation Overhaul (2026-12-05)
 
 - Integrated unreleased water and weather work while retaining historical world generation identities.

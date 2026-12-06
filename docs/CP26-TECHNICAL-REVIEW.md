@@ -175,3 +175,7 @@ The CP26 finding that candidate CI was missing is resolved: automated GitHub Act
 The performance finding remains a warning, not a demonstrated candidate regression. The −8.5% comparison is a small, VSync-on `requestAnimationFrame` sample of the static menu preview at 2544×1345 content size; both builds had run-to-run drops and no GPU timer was used. The cause remains unknown, and the values must not be published as representative gameplay or GPU performance.
 
 The current candidate is **READY WITH WARNINGS** for final approval. CI is complete; performance remains inconclusive. Keep public benchmark data empty and do not treat this report as authorization to merge, tag, publish, or deploy.
+
+## CP29 superseding disposition (2026-12-06)
+
+The conclusions above are historical to their respective checkpoints. The exact v0.16.0 candidate `238a3fd805c5b4589a8c6efb0a7a985016e33d41` subsequently passed GitHub Actions CI #186 (5/5 jobs). A fresh CP29 Tech Tree run passed 49/49 on headed Chrome with ANGLE / NVIDIA RTX 5060 / Direct3D 11. The controlled five-run-per-version comparison measured 242.12 FPS (v0.15.0) versus 242.41 FPS (candidate, +0.12%), with 19.28 ms average p95 interval for both. Order effect limits the comparison; this does not prove a gain or rule out gameplay-specific regression. Current disposition: **READY WITH WARNINGS**. See [CP29 report](CP29-REPORT.md), which supersedes earlier release-readiness statements while retaining their historical outcomes.

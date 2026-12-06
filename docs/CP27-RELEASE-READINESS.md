@@ -111,3 +111,7 @@ The CP27 readiness decision reflected the state before CP28 integration. The fin
 The measured −8.5% static menu-preview difference remains inconclusive. It uses three runs per version, VSync, a 2544×1345 browser content viewport, and browser `requestAnimationFrame` timing. Both versions vary between repetitions, the later candidate runs are lower, the Cinematic data is a separate protocol near the 165 Hz cap, and no causal or GPU-timer evidence exists. No benchmark results have been published on the website.
 
 **Current candidate status: READY WITH WARNINGS for final approval.** Technical review and CI are complete; the uncertain performance signal remains disclosed. This does not publish v0.16.0 or authorize merge, tag, Release, or Pages deployment.
+
+## CP29 superseding disposition (2026-12-06)
+
+The conclusions above are historical to their respective checkpoints. The exact v0.16.0 candidate `238a3fd805c5b4589a8c6efb0a7a985016e33d41` subsequently passed GitHub Actions CI #186 (5/5 jobs). A fresh CP29 Tech Tree run passed 49/49 on headed Chrome with ANGLE / NVIDIA RTX 5060 / Direct3D 11. The controlled five-run-per-version comparison measured 242.12 FPS (v0.15.0) versus 242.41 FPS (candidate, +0.12%), with 19.28 ms average p95 interval for both. Order effect limits the comparison; this does not prove a gain or rule out gameplay-specific regression. Current disposition: **READY WITH WARNINGS**. See [CP29 report](CP29-REPORT.md), which supersedes earlier release-readiness statements while retaining their historical outcomes.

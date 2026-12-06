@@ -1,0 +1,20 @@
+{
+  "candidateSha": "238a3fd805c5b4589a8c6efb0a7a985016e33d41",
+  "packageVersion": "0.16.0",
+  "url": "http://127.0.0.1:5184",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "capturedAt": "2026-12-06T18:38:33.137Z",
+  "rendererContext": {
+    "canvasWidth": 1280,
+    "canvasHeight": 720,
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "vendor": "Google Inc. (NVIDIA)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "debugExtension": true
+  }
+}
