@@ -159,6 +159,8 @@ export class UI {
 
   private organizeTestingControls():void{
     const panel=this.root.querySelector<HTMLElement>('.testing-controls');if(!panel)return;
+    const islandControls=panel.querySelector<HTMLElement>('.development-island-controls'),materialTools=islandControls?.querySelector<HTMLElement>('.development-material-tools'),materialStatus=islandControls?.querySelector<HTMLElement>('[data-development-material-status]');
+    if(islandControls&&materialTools&&materialStatus){const dock=document.createElement('section');dock.className='development-material-dock';dock.hidden=true;const title=document.createElement('h4');title.dataset.i18n='developmentMaterialDock';title.textContent=this.tx('developmentMaterialDock');dock.append(title,materialTools,materialStatus);panel.parentElement?.insertBefore(dock,panel);}
     const definitions=[
       {id:'items',en:'INVENTORY / PROGRESSION',cz:'INVENTÁŘ / PROGRESE',matches:(node:Element)=>node.matches('label')&&!!node.querySelector('[data-test-item],[data-test-count]')||node.matches('button')&&['give-one','give-stack','give-count','max-condition','equip','weapon-kit','unlock'].includes(node.getAttribute('data-test-action')??'')},
       {id:'player',en:'PLAYER / VITALS',cz:'HRÁČ / STAVY',matches:(node:Element)=>node.matches('button')&&['health','food','water','stamina'].includes(node.getAttribute('data-test-action')??'')},
@@ -174,6 +176,8 @@ export class UI {
       // Development Island map and its local controls).
     }
   }
+
+  setDevelopmentIslandActive(active:boolean):void{const dock=this.root.querySelector<HTMLElement>('.development-material-dock');if(dock)dock.hidden=!active;}
 
   private find<T extends HTMLElement = HTMLElement>(selector: string): T { return this.root.querySelector<T>(selector)!; }
 

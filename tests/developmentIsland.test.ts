@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {DEVELOPMENT_ISLAND,DEVELOPMENT_ZONES,developmentIslandLayout,developmentTerrainHeight,developmentZone} from '../src/world/developmentIsland';
+import {DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,developmentIslandLayout,developmentTerrainHeight,developmentZone} from '../src/world/developmentIsland';
 import {IslandTerrain} from '../src/terrain/island';
 
 describe('Development Island fixture',()=>{
@@ -25,6 +25,13 @@ describe('Development Island fixture',()=>{
       expect(zone.name.cs.length).toBeGreaterThan(0);
     }
     expect(developmentZone('unregistered-zone')).toBeUndefined();
+  });
+
+  it('keeps the Ground085 test surface at a stable, metre-scaled Terrain-zone coordinate',()=>{
+    const surface=DEVELOPMENT_MATERIAL_SURFACES.ground085,terrain=DEVELOPMENT_ZONES.find(zone=>zone.id==='terrain')!;
+    expect(surface).toEqual({x:-46,z:-58,sizeMeters:16,uvMetersPerRepeat:2});
+    expect(Math.hypot(surface.x-terrain.position.x,surface.z-terrain.position.z)).toBeLessThan(40);
+    expect(surface.sizeMeters).toBeGreaterThan(0);expect(surface.uvMetersPerRepeat).toBeGreaterThan(0);
   });
 
   it('uses deterministic island height samples with a lower coastal edge',()=>{

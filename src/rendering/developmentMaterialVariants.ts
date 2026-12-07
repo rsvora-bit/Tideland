@@ -30,7 +30,7 @@ export class MaterialVariantCache {
       for(const [index,key] of keys.entries()){let entry=this.entries.get(key);if(!entry){entry={promise:this.loadTexture(developmentTextureVariantUrl(id,channels[index]!,resolution,this.baseUrl)),refs:0};this.entries.set(key,entry);}entry.refs++;acquired.push(key);textures.push(await entry.promise);}
     }catch(error){for(const key of acquired)this.releaseKey(key);throw error;}
     const [albedo,normal,roughness]=textures as [THREE.Texture,THREE.Texture,THREE.Texture];
-    for(const texture of textures){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,3);texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=anisotropy;texture.needsUpdate=true;}
+    for(const texture of textures){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(id==='rock-01'?4/3:1,id==='rock-01'?4/3:1);texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=anisotropy;texture.needsUpdate=true;}
     albedo.colorSpace=THREE.SRGBColorSpace;normal.colorSpace=THREE.NoColorSpace;roughness.colorSpace=THREE.NoColorSpace;
     let disposed=false;
     return{id,quality:resolution,anisotropy,albedo,normal,roughness,memoryEstimateBytes:Math.ceil(resolution*resolution*4*4/3*3),dispose:()=>{if(disposed)return;disposed=true;keys.forEach(key=>this.releaseKey(key));}};
@@ -41,6 +41,6 @@ export class MaterialVariantCache {
 }
 
 export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStandardMaterial{
-  const material=new THREE.MeshStandardMaterial({name:`${DEVELOPMENT_MATERIAL_VARIANTS[textures.id].label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,normalScale:new THREE.Vector2(.65,.65)});
+  const material=new THREE.MeshStandardMaterial({name:`${DEVELOPMENT_MATERIAL_VARIANTS[textures.id].label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,normalScale:new THREE.Vector2(.65,.65),vertexColors:true});
   material.userData.developmentTextureSet=textures;return material;
 }

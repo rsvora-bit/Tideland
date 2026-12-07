@@ -8,6 +8,8 @@ export const DEVELOPMENT_ISLAND = Object.freeze({
   terrainResolution: 128,
   routeVersion: 'development-island-layout-v1',
 });
+/** Fixed Ground085 surface target on the readable temperate side of the Terrain zone. */
+export const DEVELOPMENT_MATERIAL_SURFACES=Object.freeze({ground085:Object.freeze({x:-46,z:-58,sizeMeters:16,uvMetersPerRepeat:2})});
 
 export interface DevelopmentZone {
   id: 'hub'|'terrain'|'forest'|'rock'|'construction'|'coast';

@@ -45,4 +45,10 @@ describe('approved Development Island texture variants',()=>{
     expect(material.roughness).toBe(1);expect(material.normalScale.y).toBeGreaterThan(0);
     material.dispose();
   });
+  it('uses explicit fixture tiling that matches each material test surface scale',async()=>{
+    const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer,cache=new MaterialVariantCache(renderer,'./',async()=>new THREE.Texture());
+    const rock=await cache.acquire('rock-01',512,2),ground=await cache.acquire('ground-085',512,2);
+    expect(rock.albedo.repeat.toArray()).toEqual([4/3,4/3]);expect(ground.albedo.repeat.toArray()).toEqual([1,1]);
+    rock.dispose();ground.dispose();cache.dispose();
+  });
 });

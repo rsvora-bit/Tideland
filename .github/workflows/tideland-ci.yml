@@ -201,8 +201,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tideland-renaissance-browser-qa-${{ matrix.scope }}
-          path: test-results/renaissance/*.png
+          name: tideland-development-island-visual-review-${{ matrix.scope }}
+          path: |
+            test-results/renaissance/*.png
+            test-results/renaissance/*.json
           if-no-files-found: warn
           retention-days: 14
 
