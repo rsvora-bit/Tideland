@@ -178,6 +178,7 @@ jobs:
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_SCREENSHOTS: '0'
           TIDELAND_QA_SCOPE: ${{ matrix.scope }}
+          TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/renaissance
         run: |
           npm run preview -- --port 4173 --strictPort > /tmp/tideland-preview.log 2>&1 &
@@ -189,8 +190,10 @@ jobs:
           done
           curl -fsS "$TIDELAND_QA_URL" >/dev/null
           npm run test:testing-mode
-          npm run test:development-material-assets
-          npm run test:development-island
+          if [ "$TIDELAND_QA_SCOPE" = "world" ]; then
+            npm run test:development-material-assets
+            npm run test:development-island
+          fi
       - name: Preview server log
         if: always()
         run: cat /tmp/tideland-preview.log || true

@@ -3,6 +3,7 @@ import {MouseLookFilter} from './MouseLookFilter';
 export class Input {
   readonly keys = new Set<string>();
   locked = false;
+  lastLockError:string|null=null;
   onLook: (x:number,y:number)=>void = ()=>{};
   onKey: (code:string)=>void = ()=>{};
   onClick: (button:number)=>void = ()=>{};
@@ -46,7 +47,7 @@ export class Input {
     if(this.lookFrame){cancelAnimationFrame(this.lookFrame);this.lookFrame=0;}
   }
   down(...keys:string[]) {return keys.some(k=>this.keys.has(k));}
-  async lock() {try {await this.canvas.requestPointerLock();}catch { /* Browser may reject while another lock request is leaving. A click retries. */ }}
+  async lock() {try {await this.canvas.requestPointerLock();this.lastLockError=null;}catch(error) {this.lastLockError=error instanceof Error?`${error.name}: ${error.message}`:String(error);console.warn('[Tideland] Pointer Lock request failed',this.lastLockError);}}
   release(){if(document.pointerLockElement)document.exitPointerLock();this.keys.clear();this.resetLook();}
   dispose(){this.resetLook();this.handlers.forEach(fn=>fn());}
 }
