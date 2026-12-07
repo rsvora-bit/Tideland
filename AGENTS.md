@@ -26,3 +26,7 @@ The Pages workflow publishes `main` to the latest site and builds valid `vX.Y.Z`
 - Use actual screenshots from a running game for visual review. Mark software-rendered CI as a functional check, not as a hardware performance benchmark.
 - Claim before/after performance only from comparable hardware, fixed seed, settings and viewpoint. Otherwise report that no matched hardware measurement was made.
 - Keep development-dependency security updates separate from visual redesign checkpoints unless the user scopes them in.
+
+## Operating rules — proposed additions for owner review
+
+Read [Tideland workflow rules](docs/WORKFLOW-RULES.md) and [release checklist](docs/RELEASE-CHECKLIST.md) before acting. These rules supplement the existing policy; use the stricter rule if they conflict. Treat historical checkpoint reports as snapshots, not current state. Do not claim a release is verified until live game and archived URL, website and metadata have been checked. Use connected GitHub tools directly when supported; use local Codex only when local execution or hardware is actually required. Never represent a queued or skipped check as a successful execution.
