@@ -50,7 +50,7 @@ Do not use owner player saves for QA. The browser test creates its own ordinary 
 - The two owner-approved CC0 materials are enabled as Development Island-only visual samples. They are not production-world defaults and do not change geometry, collisions, or gameplay.
 - Current controls provide fixed day/night choices and the existing Testing Mode weather selector, not a new time/weather editor.
 - The 320 m island is a visual and functional fixture. Its performance is not representative of the full game world.
-- Low preset currently does not change texture-map dimensions, as explained above.
+- Low selects actual 512 px variants for the approved pilot maps; procedural production-world maps are not yet variant-managed.
 
 ## QA evidence
 
@@ -85,3 +85,7 @@ Owner selects an exact asset ID → verify license and file hashes → evaluate 
 ## Next implementation dependency
 
 See [Graphics Settings 3.0](GRAPHICS-SETTINGS-3.md) for implemented independent texture/model settings and the current Development Island material-variant scope. Owner visual acceptance and any production-world promotion remain separate decisions.
+
+## Permanent main-menu entry (owner-approved requirement, implementation pending)
+
+From v0.17.0 onward the main menu must expose a dedicated Development Island / Vývojový ostrov entry in all supported languages and graphics presets. It launches the existing deterministic island directly through the normal loading flow with a null save slot and sticky testing guard set before any mutation. No ordinary-world creation, save picker, or F3 prerequisite. Keep the existing F3 launch and Testing Mode paths functional; do not introduce a second fixture implementation. Exit / Reload returns to the main menu and resets temporary settings. Cover direct menu launch, reset, normal exit, failed load, unchanged seeded test-slot/settings bytes and existing F3/Pointer Lock behavior in browser QA. Keep the entry visible and accessible at supported desktop resolutions. Do not edit historical tags or releases. CI #203 at `73754ad4ecc4d7e4eb5e0e46586ec1ccfc44aed4` passed the existing World/Save/Interface and validation gates, including the Linux Pointer Lock and eight material/preset upload checks; archive was skipped. This evidence predates the new main-menu feature and does not verify it.

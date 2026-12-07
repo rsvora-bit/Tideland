@@ -10,6 +10,7 @@ Copy this checklist into the release review; mark only verified facts. A publish
 - [ ] Unit tests and production build pass; security audit reviewed (not just successful audit upload).
 - [ ] Relevant browser world/save/interface and Tech Tree QA pass; full historical archive QA and copied-save migration evidence recorded. Verify release branch routing before accepting the gate.
 - [ ] Exact SHA or documented unchanged-code evidence; no skipped test represented as pass.
+- [ ] For v0.17.0 and every later release: dedicated Development Island main-menu entry launches the isolated fixture without a save slot; F3 route, reset, exit/reload, failed-launch safety, and normal save/settings isolation verified. Historical versions remain immutable.
 - [ ] Performance limitations disclosed; only representative approved results published.
 
 ## B. Repository and website preparation
