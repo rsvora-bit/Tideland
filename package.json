@@ -45,7 +45,8 @@
     "test:testing-mode": "node scripts/testing-mode-qa.mjs",
     "test:benchmark": "node scripts/benchmark-qa.mjs",
     "test:website-performance": "node scripts/performance-site-qa.mjs",
-    "test:future-version-site": "node scripts/future-version-site-qa.mjs"
+    "test:future-version-site": "node scripts/future-version-site-qa.mjs",
+    "test:development-island": "node scripts/development-island-qa.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

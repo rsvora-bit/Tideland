@@ -3,6 +3,7 @@ import {WORLD,WORLD_GENERATION_5,WORLD_REVISION_6} from '../config/balance';
 import type {WorldGeneration,WorldRevision} from '../core/types';
 import {Noise,randomSource,smoothstep} from '../world/noise';
 import {surfaceClimate} from '../world/climate';
+import {DEVELOPMENT_ISLAND,developmentTerrainHeight} from '../world/developmentIsland';
 
 export type TerrainBiome='COAST'|'TEMPERATE FOREST'|'TEMPERATE GRASSLAND'|'WETLAND / MARSH'|'ARID'|'SNOW / ALPINE'|'ROCKY MOUNTAIN';
 export interface ClimateSample{temperature:number;moisture:number;continentalness:number}
@@ -22,12 +23,13 @@ export class IslandTerrain {
   readonly spawn:{x:number;y:number;z:number};
   readonly size:number;readonly halfSize:number;readonly resolution:number;readonly bounds:{minX:number;maxX:number;minZ:number;maxZ:number};readonly satellites:SatelliteIsland[]=[];
   private readonly step:number;
-  constructor(seed:number,readonly generation:WorldGeneration=5,readonly revision:WorldRevision=5){
+  constructor(seed:number,readonly generation:WorldGeneration=5,readonly revision:WorldRevision=5,readonly developmentIsland=false){
     this.noise=new Noise(seed);
     const expanded=generation===5&&revision>=6,scale=expanded?WORLD_REVISION_6.HORIZONTAL_SCALE:1;
-    this.size=expanded?WORLD_REVISION_6.SIZE:generation===5?WORLD_GENERATION_5.SIZE:WORLD.SIZE;this.resolution=expanded?WORLD_REVISION_6.RESOLUTION:generation===5?WORLD_GENERATION_5.RESOLUTION:WORLD.RESOLUTION;this.halfSize=this.size/2;this.step=this.size/this.resolution;this.bounds={minX:-this.halfSize,maxX:this.halfSize,minZ:-this.halfSize,maxZ:this.halfSize};
+    this.size=developmentIsland?DEVELOPMENT_ISLAND.sizeMeters:expanded?WORLD_REVISION_6.SIZE:generation===5?WORLD_GENERATION_5.SIZE:WORLD.SIZE;this.resolution=developmentIsland?DEVELOPMENT_ISLAND.terrainResolution:expanded?WORLD_REVISION_6.RESOLUTION:generation===5?WORLD_GENERATION_5.RESOLUTION:WORLD.RESOLUTION;this.halfSize=this.size/2;this.step=this.size/this.resolution;this.bounds={minX:-this.halfSize,maxX:this.halfSize,minZ:-this.halfSize,maxZ:this.halfSize};
     const rand=randomSource(seed+0x31a7);
-    if(generation===5){const count=3+Math.floor(rand()*5);for(let i=0;i<count;i++){const a=i/count*Math.PI*2+(rand()-.5)*.32,r=(525+rand()*62)*scale,base=(34+rand()*34)*scale;this.satellites.push({x:Math.cos(a)*r,z:Math.sin(a)*r,radiusX:base*(.78+rand()*.48),radiusZ:base*(.72+rand()*.5),height:7+rand()*10});}const angle=2.25+rand()*.34,radius=(414+rand()*18)*scale;this.spawn={x:Math.cos(angle)*radius,y:6.1,z:Math.sin(angle)*radius};}
+    if(developmentIsland)this.spawn={x:0,y:8,z:0};
+    else if(generation===5){const count=3+Math.floor(rand()*5);for(let i=0;i<count;i++){const a=i/count*Math.PI*2+(rand()-.5)*.32,r=(525+rand()*62)*scale,base=(34+rand()*34)*scale;this.satellites.push({x:Math.cos(a)*r,z:Math.sin(a)*r,radiusX:base*(.78+rand()*.48),radiusZ:base*(.72+rand()*.5),height:7+rand()*10});}const angle=2.25+rand()*.34,radius=(414+rand()*18)*scale;this.spawn={x:Math.cos(angle)*radius,y:6.1,z:Math.sin(angle)*radius};}
     else if(generation>=3){const angle=rand()*Math.PI*2,radius=generation>=4?238+rand()*28:174+rand()*34;this.spawn={x:Math.cos(angle)*radius,y:6.1,z:Math.sin(angle)*radius};}
     else this.spawn={x:28,y:6.1,z:212};
     const n=this.resolution;
@@ -49,6 +51,7 @@ export class IslandTerrain {
     this.spawn.y=this.heightAt(this.spawn.x,this.spawn.z)+2;
   }
   private rawHeight(x:number,z:number):number {
+    if(this.developmentIsland)return developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z);
     if(this.generation===1)return this.legacyHeight(x,z);
     const base=this.generation===5?(this.revision>=6?this.generation5Height(x/WORLD_REVISION_6.HORIZONTAL_SCALE,z/WORLD_REVISION_6.HORIZONTAL_SCALE):this.generation5Height(x,z)):this.generation>=4?this.expandedHeight(x,z):this.geologicalHeight(x,z);
     if(this.generation===2)return base;
