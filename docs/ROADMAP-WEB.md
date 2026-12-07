@@ -204,7 +204,7 @@ Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the C
 
 ## v0.16.0 publication follow-up (2026-12-07)
 
-Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Archive publication is being repaired; a new Pages run and URL verification are required. The CP29 performance limitations remain applicable.
+Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Pages #65 subsequently succeeded; Dot reported HTTP 200 for latest and v0.16.0 archive. Archived gameplay was not separately verified. The CP29 performance limitations remain applicable.
 
 ## v0.17.0 — World Overhaul (planned)
 
@@ -213,3 +213,7 @@ Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd
 - [ ] Owner selects specific asset IDs before integration. No automatic substitution.
 - [ ] Prototype a small area with approved terrain, rock and vegetation materials; preserve saves, world identity and collision proxies.
 - [ ] Review water, coast, atmosphere and rendering performance in focused iterations.
+
+### v0.17.0 delivery sequence
+
+The detailed [delivery plan](V0.17.0-OVERHAUL-PLAN.md) and permanent [Development Island](DEVELOPMENT-ISLAND.md) specification define ownership, gates, testing and promotion into the full world. Next: source/asset audit, baseline and CI routing. Then island and catalog, approved material-family pilots, production integration across multiple seeds and save revisions, hardware optimization, final release and website checks. No external assets selected yet.
