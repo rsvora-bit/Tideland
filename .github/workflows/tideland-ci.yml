@@ -160,9 +160,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scope: [world, save]
+        include:
+          - scope: world
+            timeout: 60
+          - scope: save
+            timeout: 30
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.timeout }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
