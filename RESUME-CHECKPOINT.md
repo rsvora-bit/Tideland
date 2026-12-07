@@ -1,3 +1,11 @@
+# CURRENT STATUS — 2026-12-07
+
+Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Archive publication is being repaired; a new Pages run and URL verification are required. The CP29 performance limitations remain applicable.
+
+Active development: `dev/v0.17.0-world-overhaul`. See `docs/ROADMAP-WEB.md` and `docs/RELEASE-AND-RENAME.md`. The entries below are historical checkpoints, not the current release status.
+
+---
+
 # RELEASE CHECKPOINT — 2026-10-05 — v0.10.0 published; archive deployment in progress
 
 - Release: `v0.10.0 / EA-10.0`, `World Revision 6 — Visual & Survival Expansion`.

@@ -2,7 +2,7 @@
   "schema": 1,
   "repository": "rsvora-bit/Tideland",
   "syncedAt": "2026-12-05T22:40:46.951Z",
-  "source": "GitHub REST API, fetched at build time without an access token.",
+  "source": "Saved GitHub REST API snapshot with individually verified v0.16.0 Release and tag appended; other entries retain their original snapshot date. Refreshed at build time.",
   "offlineFallback": true,
   "repositoryStats": {
     "stargazers": 0,
@@ -10,6 +10,12 @@
     "openIssues": 0
   },
   "releases": [
+    {
+      "tag": "v0.16.0",
+      "title": "v0.16.0 – Interface & Benchmark 2.0",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0",
+      "publishedAt": "2026-12-06T20:36:59Z"
+    },
     {
       "tag": "v0.15.0",
       "title": "Tideland v0.15.0 / EA-15.0 — Foundation Overhaul",
@@ -84,6 +90,10 @@
     }
   ],
   "tags": [
+    {
+      "name": "v0.16.0",
+      "commit": "6a8b66efd501abdfd157e0f6843e33960fa7e595"
+    },
     {
       "name": "v0.15.0",
       "commit": "b71f9836f28b34af47ff12284430cd02542dbb51"

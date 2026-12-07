@@ -2,13 +2,30 @@
   "schema": 2,
   "source": "Generated at build time from CHANGELOG.md, semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.",
   "publicRelease": {
-    "version": "v0.15.0",
-    "name": "Foundation Overhaul",
-    "commit": "b71f9836f28b34af47ff12284430cd02542dbb51",
-    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.15.0/",
-    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0"
+    "version": "v0.16.0",
+    "name": "Interface & Benchmark 2.0",
+    "commit": "6a8b66efd501abdfd157e0f6843e33960fa7e595",
+    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.16.0/",
+    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0"
   },
   "versions": [
+    {
+      "version": "v0.16.0",
+      "name": "Interface & Benchmark 2.0",
+      "summary": "Reworked Settings, map, Tech Tree, workstations, HUD, inventory, crafting, save browser, pause menu and main menu with clearer hierarchy, navigation and responsive layouts.",
+      "highlights": [
+        "Reworked the game interface while preserving controls and saves.",
+        "Added Quick and six-scene Cinematic benchmarks with local history and JSON exchange.",
+        "Improved benchmark cancellation and state restoration.",
+        "Preserved English/Czech localization and existing world and save identity."
+      ],
+      "date": "2026-12-06",
+      "commit": "6a8b66efd501abdfd157e0f6843e33960fa7e595",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.16.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0",
+      "published": true,
+      "screenshots": []
+    },
     {
       "version": "v0.15.0",
       "name": "Foundation Overhaul",

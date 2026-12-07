@@ -32,7 +32,7 @@ For SSH remotes use git@github.com:rsvora-bit/Tideland.git instead. Do not force
 
 1. Keep all existing vX.Y.Z tags, releases and commits. Never retag, force-push, or delete historical refs.
 2. Develop and validate on dev; a checkpoint is not a release. Complete unit tests, TypeScript build, World QA, Save QA, visual review and matched hardware performance checks.
-3. Prepare version metadata on the development candidate before final CI. Only after required gates and explicit owner approval, integrate the exact validated candidate into main without introducing unvalidated content, then create a new semantic-version tag pointing to that commit. Confirm tag does not exist first. Verify Pages includes the new archive once main and tag exist; manually rerun the main Pages workflow if the initial main push raced the tag. Never retag.
+3. Prepare version metadata on the development candidate before final CI. Only after required gates and explicit owner approval, integrate the exact validated candidate into main without introducing unvalidated content, then create a new semantic-version tag pointing to that commit. Confirm tag does not exist first. Verify Pages includes the new archive once main and tag exist; start a fresh main Pages workflow if the initial main push raced the tag. Never retag.
 4. Publish release metadata with screenshots and actual test results. Build the site and archive from all tags. Compare the generated manifest against the remote tag inventory, confirm each tag resolves to the same commit, and smoke-test each archived URL.
 5. For a release defect create a new patch version, never modify an existing tag. Document rollback options without erasing any previous release.
 
@@ -61,7 +61,7 @@ Reviewed the 15 actual CI #168 screenshots: loading, menu at three viewport size
 
 Foundation push CI now includes a separate, read-only archive build job: fetch all tags, build current candidate, assemble historical snapshots in detached worktrees, verify manifest and relative entry assets, upload manifest and tag inventory. It has no Pages deployment permission or publishing step. Full archive execution and historical browser playability remain distinct checks. A failed historical build must be investigated without changing its tag.
 
-v0.15.0 / EA-15.0 Foundation was published on 2026-12-05 and remains the current public version. The checkpoint-18 release-gate list below is a historical snapshot; the v0.16.0 candidate now has prepared metadata, exact-SHA CI #186 success, CP29 Tech Tree QA and qualified A/B evidence. See the current v0.16.0 release checklist at the end of this file and the detailed CP29 report. A development candidate is not a public release.
+v0.15.0 / EA-15.0 Foundation was published on 2026-12-05; v0.16.0 superseded it on 2026-12-06. The checkpoint-18 release-gate list below is a historical snapshot; the v0.16.0 candidate now has prepared metadata, exact-SHA CI #186 success, CP29 Tech Tree QA and qualified A/B evidence. See the current v0.16.0 release checklist at the end of this file and the detailed CP29 report. A development candidate is not a public release.
 
 ## Checkpoint 16 — historical browser compatibility
 
@@ -81,7 +81,7 @@ CI #174 / 47490061831 passed all four jobs at 0215095, including all 14 historic
 
 The candidate is now versioned 0.15.0 / EA-15.0, with prepared release metadata. Final CI must pass on the exact candidate SHA before any publication. The Vercel build reported three npm advisories (two moderate, one high), without package attribution in the log. Collect full and runtime-only npm audit reports in CI; review findings before approval. Do not confuse a successful build with security clearance. No main, tag, branch deletion or save changes are authorized by this checkpoint. The date 2026-12-05 is the candidate metadata date; actual GitHub release publication time is authoritative.
 
-## v0.16.0 / EA-16.0 — final release checklist (CP30, 2026-12-06)
+## v0.16.0 / EA-16.0 — final release checklist (CP30 historical snapshot, 2026-12-06)
 
 **Candidate:** `238a3fd805c5b4589a8c6efb0a7a985016e33d41` on `dev/v0.16.0-interface`. **Current public release:** v0.15.0 / EA-15.0. **Candidate disposition:** READY WITH WARNINGS.
 
@@ -94,3 +94,14 @@ The candidate is now versioned 0.15.0 / EA-15.0, with prepared release metadata.
 - [ ] Pull request review from `dev/v0.16.0-interface` into `main`, then obtain explicit owner approval for merge.
 - [ ] Before publication, confirm the required release/security policy and resolve whether a dedicated active-gameplay performance sign-off is required. CP29 did not measure GPU timestamps or an active gameplay route.
 - [ ] Only after separate authorization: merge the reviewed exact candidate, create the previously absent v0.16.0 tag and GitHub Release, and deploy Pages. Preserve every existing tag and release; validate public and archived URLs after deployment.
+
+## Publication and archive follow-up (2026-12-07)
+
+Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Archive publication is being repaired; a new Pages run and URL verification are required. The CP29 performance limitations remain applicable.
+
+- [x] PR #23 reviewed and merged under owner authorization; release and tag exist.
+- [x] Latest game loads on the owner's PC.
+- [ ] Verify standalone archive URL after a fresh Pages deployment.
+- [x] Development branch `dev/v0.17.0-world-overhaul` created from the published baseline.
+
+Pages upload and deploy use an attempt-specific artifact name to prevent duplicate `github-pages` artifacts on build retries. Full archive assembly validates exact tag inventory. Historical tags and published release objects remain immutable.

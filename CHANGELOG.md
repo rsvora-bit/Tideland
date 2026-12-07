@@ -17,7 +17,7 @@
 
 ### Release status
 
-This is the prepared v0.16.0 / EA-16.0 release candidate. CI #186 passed on the exact candidate; CP29 Tech Tree QA passed 49/49 on the NVIDIA renderer. The candidate is **READY WITH WARNINGS** because the A/B order effect limits performance conclusions and active-gameplay GPU timing is not available. v0.16.0 has not been merged, tagged, published, or deployed to Pages. v0.15.0 remains the current public release.
+Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Archive publication is being repaired; a new Pages run and URL verification are required. The CP29 performance limitations remain applicable.
 
 ## v0.15.0 / EA-15.0 — Foundation Overhaul (2026-12-05)
 

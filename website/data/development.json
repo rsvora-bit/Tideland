@@ -2,9 +2,9 @@
   "schema": 1,
   "projectStartDate": "2026-06-13",
   "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
-  "currentPublicVersion": "v0.15.0",
-  "activeBranch": "dev/v0.16.0-interface",
-  "currentCheckpoint": "Checkpoint 30 — release documentation and PR preparation (local; v0.16.0 candidate unpublished)",
+  "currentPublicVersion": "v0.16.0",
+  "activeBranch": "dev/v0.17.0-world-overhaul",
+  "currentCheckpoint": "v0.17.0 — World Overhaul preparation; v0.16.0 published, archive redeployment pending",
   "completedCheckpoints": [
     "Checkpoint 21",
     "Checkpoint 22",
@@ -15,13 +15,13 @@
     "Checkpoint 27 — release readiness and evidence consolidation",
     "Checkpoint 28 — GitHub integration; CI #185 passed at that checkpoint",
     "Checkpoint 29 — final pre-release QA; CI #186 and hardware Tech Tree QA recorded",
-    "Checkpoint 30 — release documentation and PR preparation; not published"
+    "Checkpoint 30 — release documentation and PR preparation (completed before publication)"
   ],
   "metrics": {
     "commitCount": 968,
-    "semanticTagCount": 15,
+    "semanticTagCount": 16,
     "historicalCaptureCount": 17,
-    "releaseDraftCount": 15
+    "releaseDraftCount": 16
   },
   "statisticsBasis": "Commit count and tag count are derived from git history at build time. Checkpoint and capture counts refer to committed project records. No estimate of hours worked is made."
 }

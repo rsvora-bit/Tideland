@@ -2,9 +2,9 @@
 
 ## Active development
 
-- Follow the branch and commit scope requested for the active checkpoint. The current v0.16.0 interface work belongs on `dev/v0.16.0-interface`.
+- Follow the branch and commit scope requested for the active checkpoint. The current v0.17.0 world overhaul belongs on `dev/v0.17.0-world-overhaul`. The owner approves specific asset IDs before integration; preserve the selected IDs and record source/license.
 - Keep `main`, published tags, GitHub Releases and public Pages deployments unchanged during checkpoint development.
-- Keep release metadata at the most recently published version until the final release candidate is validated. The current baseline is v0.15.0 Foundation.
+- Keep release metadata at the most recently published version until the final release candidate is validated. The current baseline is v0.16.0 Interface & Benchmark 2.0.
 - Preserve existing save compatibility, localStorage keys, the five protected save slots, world generation and gameplay balance unless a scoped request explicitly changes them.
 - Do not commit generated `site/`, `dist/`, `node_modules/`, screenshots or QA artifacts. Keep review screenshots and local test output under ignored `test-results/` or the task's designated outputs folder.
 
@@ -14,8 +14,8 @@ Run release steps only when the user requests a release. A direct release instru
 
 1. Validate the exact candidate commit with tests, a production build, browser QA and save-compatibility checks.
 2. Integrate the validated commit into `main` without rewriting history.
-3. Create and push a new annotated version tag normally. Never move or delete an existing tag; never force push.
-4. Verify the GitHub Release, the latest Pages site at `https://rsvora-bit.github.io/Tideland/`, and its version archive at `https://rsvora-bit.github.io/Tideland/versions/vX.Y.Z/`.
+3. Create and push a new version tag normally (prefer annotated tags). Never move or delete an existing tag; never force push.
+4. Verify the GitHub Release, then start a fresh Pages workflow from main if the initial main push preceded tag creation. Do not retry an old build with ambiguous artifacts. Verify the latest site at `https://rsvora-bit.github.io/Tideland/` and its version archive at `https://rsvora-bit.github.io/Tideland/versions/vX.Y.Z/`.
 5. Report the verified URLs and commit/tag SHAs. Development branches must not trigger Pages publishing.
 
 The Pages workflow publishes `main` to the latest site and builds valid `vX.Y.Z` tags into immutable archive paths. Archive builds use an isolated localStorage namespace so historical saves cannot collide with latest or other releases.

@@ -2,7 +2,7 @@
 
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
-Release status (2026-12-05): v0.15.0 Foundation was published on GitHub as [release v0.15.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.15.0). Keep development metadata at 0.15.0 throughout v0.16.0 checkpoints; bump it only for the final v0.16.0 candidate.
+Release status (2026-12-07): [v0.16.0 Interface & Benchmark 2.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) is published; latest game loads, standalone archive redeployment is pending. Active development: `dev/v0.17.0-world-overhaul`. Keep source version 0.16.0 until the next validated release candidate.
 
 ## v0.15.0 — Foundation Overhaul
 - [x] Establish a dedicated development branch from main.
@@ -201,3 +201,15 @@ Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the C
 - [x] Review the complete branch diff against `origin/main` for expected files, secrets, original save exports, caches/build output, and accidental metadata/publication changes. `git diff --check` passes.
 - [ ] Create and review a pull request from `dev/v0.16.0-interface` to `main`; no PR or merge was performed by CP30.
 - [ ] After PR review/approval, separately authorize merge, v0.16.0 tag/release, and Pages deployment. Do not treat this documentation checkpoint as authorization to publish.
+
+## v0.16.0 publication follow-up (2026-12-07)
+
+Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Archive publication is being repaired; a new Pages run and URL verification are required. The CP29 performance limitations remain applicable.
+
+## v0.17.0 — World Overhaul (planned)
+
+- [x] Create the development branch from the published v0.16.0 baseline.
+- [ ] Audit current materials and models; document asset IDs, previews, licenses and intended uses.
+- [ ] Owner selects specific asset IDs before integration. No automatic substitution.
+- [ ] Prototype a small area with approved terrain, rock and vegetation materials; preserve saves, world identity and collision proxies.
+- [ ] Review water, coast, atmosphere and rendering performance in focused iterations.

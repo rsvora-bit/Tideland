@@ -21,9 +21,9 @@ Tideland is an original browser survival sandbox built around exploration, resou
 - **Current public game:** [Play Tideland](https://rsvora-bit.github.io/Tideland/)
 - **Historical builds:** [Version archive](https://rsvora-bit.github.io/Tideland/versions/)
 - **Release notes:** [Published GitHub Releases](https://github.com/rsvora-bit/Tideland/releases)
-- **Unpublished release candidate:** [Tideland v0.16.0 — Interface & Benchmark 2.0](./docs/releases/v0.16.0.md)
+- **Latest release:** [Tideland v0.16.0 — Interface & Benchmark 2.0](./docs/releases/v0.16.0.md)
 
-The development branch contains work beyond the public release. Development checkpoints are not public builds, and no v0.16.0 release is claimed here.
+v0.16.0 is the latest published release. The latest game is playable; publication of its standalone archive is being repaired. Development checkpoints are not public builds.
 
 ## The game
 
@@ -35,9 +35,9 @@ The project is built with TypeScript, Three.js, Rapier 3D and Vite. Its custom D
 
 ## Development status
 
-The active branch is [`dev/v0.16.0-interface`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.16.0-interface), focused on Interface 2.0. The v0.15.0 Foundation release remains the current public version. See the [roadmap](./docs/ROADMAP-WEB.md) for project direction and checkpoint records.
+The active branch is [`dev/v0.17.0-world-overhaul`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.17.0-world-overhaul), focused on world visuals and owner-approved assets. v0.16.0 Interface & Benchmark 2.0 is the current public release. See the [roadmap](./docs/ROADMAP-WEB.md) for project direction and checkpoint records.
 
-**Source version:** v0.16.0 / EA-16.0 (prepared candidate; current public release: v0.15.0)
+**Source version:** v0.16.0 / EA-16.0 (published baseline; v0.17.0 in development)
 
 ## Run locally
 
@@ -57,7 +57,7 @@ npm test
 npm run build
 ```
 
-Browser QA and specialized tooling are described in [development documentation](./docs/README.md) and each tool's README. Do not copy `node_modules` between operating systems; install dependencies on the target platform.
+Browser QA and specialized tooling are described in [development roadmap](./docs/ROADMAP-WEB.md) and each tool's README. Do not copy `node_modules` between operating systems; install dependencies on the target platform.
 
 ## Documentation
 
@@ -66,7 +66,7 @@ Browser QA and specialized tooling are described in [development documentation](
 - [Current development progress](./docs/OVERNIGHT-PROGRESS.md) · [Local project website preview](./docs/WEBSITE.md)
 - [Design direction](./docs/DESIGN-RENAISSANCE.md)
 - [Release and archive policy](./docs/RELEASE-AND-RENAME.md)
-- [Historical release draft index](./docs/releases/README.md) (local preparation; drafts are not published Releases)
+- [Release documentation index](./docs/releases/README.md) (published release records and clearly identified historical drafts)
 
 ## Technology
 

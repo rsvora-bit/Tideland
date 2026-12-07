@@ -11,7 +11,7 @@
     {
       "id": "interface-2",
       "title": "Interface 2.0",
-      "status": "IN PROGRESS",
+      "status": "COMPLETED",
       "summary": "Refine the menu, pause flow, settings, map, HUD, inventory, crafting and research interfaces while preserving controls and saves.",
       "source": "docs/ROADMAP-WEB.md"
     },
@@ -38,9 +38,9 @@
     },
     {
       "id": "graphics-overhaul",
-      "title": "Graphics Overhaul",
-      "status": "PLANNED",
-      "summary": "Audit original materials, lighting, shadows and performance under comparable conditions.",
+      "title": "World Overhaul (v0.17.0)",
+      "status": "IN PROGRESS",
+      "summary": "Prepare asset audit and owner-approved texture/model catalog; prototype visual improvements without changing world identity or saves.",
       "source": "docs/ROADMAP-WEB.md"
     },
     {
