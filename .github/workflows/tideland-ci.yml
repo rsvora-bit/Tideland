@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   changes:
-    # Documentation, website, and workflow-only updates don't need the expensive game QA matrix.
+    # Documentation and website-only updates don't need the expensive game QA matrix.
     runs-on: ubuntu-latest
     outputs:
       game: ${{ steps.classify.outputs.game }}
@@ -64,7 +64,7 @@ jobs:
           while IFS= read -r path; do
             [[ -z "$path" ]] && continue
             case "$path" in
-              docs/*|website/*|README.md|CHANGELOG.md|AGENTS.md|RESUME-CHECKPOINT.md|.github/workflows/*)
+              docs/*|website/*|README.md|CHANGELOG.md|AGENTS.md|RESUME-CHECKPOINT.md)
                 ;;
               *)
                 game_change=true
