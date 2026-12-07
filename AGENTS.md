@@ -34,3 +34,5 @@ Read [Tideland workflow rules](docs/WORKFLOW-RULES.md) and [release checklist](d
 ## Active World Overhaul execution
 
 Read [the delivery plan](docs/V0.17.0-OVERHAUL-PLAN.md) and [Development Island specification](docs/DEVELOPMENT-ISLAND.md) for all v0.17.0 work. The island is a permanent reusable isolated QA fixture using real shared game materials. Do not select or substitute asset IDs for the owner. Never treat island approval as full-world approval: promote each family through the same shared production path only after owner visual review, technical checks and full-world verification. Follow the role split; no release or main edits under ordinary development authorization.
+
+For v0.17.0 material quality, read [Graphics Settings 3.0](docs/GRAPHICS-SETTINGS-3.md). Texture resolution and render scale are separate; never claim Low saves texture memory unless actual map variants and ownership are verified. No candidate asset import before explicit owner ID selection.

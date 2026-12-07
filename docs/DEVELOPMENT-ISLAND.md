@@ -67,3 +67,7 @@ Unit coverage is in `tests/developmentIsland.test.ts`; the browser isolation flo
 ## Future material promotion contract
 
 Owner selects an exact asset ID → verify license and file hashes → evaluate it on this island with the shared production material path at Low and higher presets → owner visual/technical approval → integrate the same asset/material path into the normal world → validate full-world seeds, saves, performance, collisions and LOD → final owner approval. Do not create a fake candidate variant or promote a material because it only looks good on the fixture.
+
+## Next implementation dependency
+
+See [Graphics Settings 3.0](GRAPHICS-SETTINGS-3.md) for actual preset-dependent material map variants and independent filtering. It is a design, not an implemented feature. Before the first approved material pilot, add automated island QA with stronger camera/exit/failure assertions and validate shared profile switching without settings writes.

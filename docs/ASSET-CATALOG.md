@@ -1,11 +1,11 @@
 # World Overhaul — candidate asset catalog
 
-No external asset selected, downloaded or approved yet.
+First rock/soil shortlist verified on provider pages, 2026-12-07. No external asset selected, downloaded or approved yet. All entries are candidates only.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
-| Terrain | Soil, mud, grass, sand, forest ground | Awaiting search |
-| Stone | Rock, cliffs, boulders, moss | Awaiting search |
+| Terrain | Soil, mud, grass, sand, forest ground | First soil shortlist collected |
+| Stone | Rock, cliffs, boulders, moss | First shortlist collected |
 | Vegetation | Bark, leaves, needles, grass, bushes | Awaiting search |
 | Built surfaces | Wood, weathered metal, concrete | Awaiting search |
 | Coast / atmosphere | Water surface details, coast, sky references | Awaiting search |
@@ -16,3 +16,21 @@ Each real candidate: provider and exact asset ID, name/preview, source URL, auth
 ## Candidate workflow
 
 Status per family: collected → license checked → owner selected → island pilot → island approved → full-world integration → full-world accepted (or rejected/fallback). Add only actual provider IDs with verified links and previews. Capture map-channel convention, texel scale, compressed download size and GPU memory estimate, planned graphics presets, model LOD/triangle/alpha/collider requirements as applicable. Refer to [Development Island](DEVELOPMENT-ISLAND.md) and [delivery plan](V0.17.0-OVERHAUL-PLAN.md). No imported files until owner selection.
+
+## Pilot shortlist — rock and soil
+
+Provider previews are available at the linked asset pages. Source resolutions are provider maxima, not game targets. No file downloaded; exact runtime file sizes/hashes and channel conversion remain pending.
+
+| Provider / exact ID | Author / source credit | Material and intended use | Source max | Available channels (page evidence) |
+| --- | --- | --- | --- | --- |
+| [Poly Haven / rock_01](https://polyhaven.com/a/rock_01) | Rob Tuytel | Grey weathered solid rock; boulder/rock face pilot, 1.5 m source width | 8K | Diffuse, Normal GL, Rough, AO |
+| [Poly Haven / rock_surface](https://polyhaven.com/a/rock_surface) | Amal Kumar | Brown coarse eroded rock; alternative boulder surface, 2 m | 16K | Diffuse, Normal GL, Rough, AO |
+| [Poly Haven / rock_ground](https://polyhaven.com/a/rock_ground) | Rob Tuytel | Broken gravel/stone ground; rocky terrain blend, 1.5 m | 8K | Diffuse, Normal GL, Rough, AO |
+| [Poly Haven / rock_ground_02](https://polyhaven.com/a/rock_ground_02) | Rob Tuytel | Rocky soil with small moss patches; coastal transition, 3 m | 8K | Diffuse, Normal GL, Rough, AO |
+| [Poly Haven / dirt](https://polyhaven.com/a/dirt) | Charlotte Baglioni | Compact dusty soil with gravel; bare soil pilot, 2 m | 8K | Diffuse, Normal GL, Rough, AO |
+| [ambientCG / Ground085](https://ambientcg.com/view?id=Ground085) | ambientCG (individual author not shown) | Brown rocky forest soil; alternative ground | 8K | PBR archive; exact channel list verify before import |
+| [ambientCG / Ground024](https://ambientcg.com/view?id=Ground024) | ambientCG (individual author not shown) | Mossy muddy forest floor; wet ground transition | 8K | PBR archive; exact channel list verify before import |
+
+License evidence: [Poly Haven CC0](https://polyhaven.com/license) and [ambientCG CC0](https://docs.ambientcg.com/license/). Source credit retained even where attribution is not required. Do not copy website-only renders/logos into repository; use source-page links for preview. Both ambientCG candidates list full 1K JPG packages around 10 MB, 2K packages 35/33 MB respectively; these are source ZIPs, not optimized runtime transfer sizes. Poly Haven pages provide individual channel downloads. For game runtime use only needed maps and selected variants (see [graphics specification](GRAPHICS-SETTINGS-3.md)).
+
+Suggested decision sequence: choose one solid rock and one soil candidate first; rocky ground transition is optional after initial pilot. No IDs are approved here.
