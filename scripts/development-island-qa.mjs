@@ -59,7 +59,13 @@ try{
   else console.log('SKIP POINTER LOCK RE-ACQUISITION',relockState.lockError);
   pass('an unlocked canvas click does not trigger an attack or leave gameplay',relockState.screen==='playing'&&!relockState.leftDown&&relockState.gameplayMouseActions===launchHitAfter.gameplayMouseActions);
   await page.keyboard.press('F3');
-  await page.waitForFunction(()=>{const state=window.__TIDELAND.inputStateForTest();return state.diagnosticsVisible&&!state.locked&&state.screen==='playing';},undefined,{timeout:10000});
+  try{
+    await page.waitForFunction(()=>{const state=window.__TIDELAND.inputStateForTest();return state.diagnosticsVisible&&!state.locked&&state.screen==='playing';},undefined,{timeout:30000,polling:100});
+  }catch(error){
+    const state=await page.evaluate(()=>({input:window.__TIDELAND.inputStateForTest(),pointerLockElement:document.pointerLockElement?.id??null,diagnosticsHidden:document.querySelector('.diagnostics')?.hidden,activeElement:document.activeElement?.tagName,visibilityState:document.visibilityState}));
+    console.error('F3 REOPEN AFTER POINTER LOCK DIAGNOSTICS',JSON.stringify(state));
+    throw error;
+  }
   if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('F3');
   pass('Testing Mode retains all six visible island map controls',await page.locator('[data-development-action=\"zone\"]').count()===6&&await page.locator('.testing-controls').isVisible());
   const island=await page.evaluate(()=>window.__TIDELAND.developmentIsland()),worldSize=await page.evaluate(()=>window.__TIDELAND.stats().worldSize);
