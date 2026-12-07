@@ -25,7 +25,7 @@ The fixture uses the normal Three.js renderer, terrain/material code, atmosphere
 
 ## Controls
 
-From a loaded world, press **F3**, enable Testing Mode if needed, then select **Launch Development Island**. Testing Mode's existing **Launch Test World** remains available.
+From the main menu, choose **Development Island** to enter the fixture directly without starting a normal world or selecting a save slot. This starts the same isolated Testing Mode session used by the existing **F3 → Launch Development Island** path; both entry points remain available. Testing Mode's existing **Launch Test World** remains available.
 
 - Use the numbered map buttons to teleport to a zone. Camera yaw and pitch are calculated from each fixed view point and focus target. Construction uses a separate view position so the player does not spawn inside the sample building.
 - Zone marker plinths are compact and offset 3.1 m from each landing point. Large pads overlapped uneven terrain and caused a black near-camera polygon at the Coast landing; the smaller raised marker and post remove that overlap while retaining visible zone markers.
@@ -40,7 +40,7 @@ The Low preset applies the current actual game configuration: render scale 0.70,
 
 ## Save and settings safety
 
-Development Island starts with a null save slot and the existing sticky `testingSessionDirty` guard. Manual and automatic game-save paths, beforeunload save behavior, normal save slots and existing localStorage keys remain protected. `GameApp.applySettings` now separates runtime application from persistence; settings changes during a testing session are not saved. Exit uses a full page reload so Testing Mode cannot be disabled while the session's save lock is still active.
+Development Island starts with a null save slot and the existing sticky `testingSessionDirty` guard. Manual and automatic game-save paths, beforeunload save behavior, normal save slots and existing localStorage keys remain protected. `GameApp.applySettings` now separates runtime application from persistence; settings changes during a testing session are not saved. The direct menu entry uses this same guarded launch; browser QA verifies blocked saves and byte-identical local storage through direct entry and exit. Exit uses a full page reload so Testing Mode cannot be disabled while the session's save lock is still active.
 
 Do not use owner player saves for QA. The browser test creates its own ordinary slot in an isolated temporary browser profile, snapshots localStorage, and verifies byte-for-byte equality after island entry, preset changes, reset and reload.
 

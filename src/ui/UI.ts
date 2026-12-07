@@ -76,10 +76,11 @@ export class UI {
           <nav class="main-nav" aria-label="Game navigation">
             <button class="menu-link continue-game" data-action="continue" disabled><span class="nav-index">01</span><strong data-i18n="continue">CONTINUE</strong><small class="menu-meta continue-meta" data-i18n="noSave">NO SAVED WORLD</small>${chevron}</button>
             <button class="menu-link new-game" data-action="new"><span class="nav-index">02</span><strong data-i18n="newGame">NEW GAME</strong><small class="menu-meta" data-i18n="chooseSlot">CHOOSE SLOT</small>${chevron}</button>
-            <button class="menu-link load-game" data-action="load" disabled><span class="nav-index">03</span><strong data-i18n="load">LOAD</strong><small class="menu-meta save-count">0 / 5 SAVES</small>${chevron}</button>
-            <button class="menu-link" data-action="settings"><span class="nav-index">04</span><strong data-i18n="settings">SETTINGS</strong><small class="menu-meta" data-i18n="menuSettingsMeta">GAME / UI / AUDIO</small>${chevron}</button>
-            <button class="menu-link" data-action="history"><span class="nav-index">05</span><strong data-i18n="history">HISTORY</strong><small class="menu-meta">v${GAME_VERSION}</small>${chevron}</button>
-            <button class="menu-link" data-action="benchmark"><span class="nav-index">06</span><strong data-benchmark-menu-title>CINEMATIC BENCHMARK</strong><small class="menu-meta" data-benchmark-menu-meta>QUICK · CINEMATIC · 6 SCENES</small>${chevron}</button>
+            <button class="menu-link development-island-entry" data-action="developmentIsland"><span class="nav-index">03</span><strong data-i18n="developmentIsland">DEVELOPMENT ISLAND</strong><small class="menu-meta" data-i18n="developmentIslandMeta">TEST WORLD · 6 ZONES</small>${chevron}</button>
+            <button class="menu-link load-game" data-action="load" disabled><span class="nav-index">04</span><strong data-i18n="load">LOAD</strong><small class="menu-meta save-count">0 / 5 SAVES</small>${chevron}</button>
+            <button class="menu-link" data-action="settings"><span class="nav-index">05</span><strong data-i18n="settings">SETTINGS</strong><small class="menu-meta" data-i18n="menuSettingsMeta">GAME / UI / AUDIO</small>${chevron}</button>
+            <button class="menu-link" data-action="history"><span class="nav-index">06</span><strong data-i18n="history">HISTORY</strong><small class="menu-meta">v${GAME_VERSION}</small>${chevron}</button>
+            <button class="menu-link" data-action="benchmark"><span class="nav-index">07</span><strong data-benchmark-menu-title>CINEMATIC BENCHMARK</strong><small class="menu-meta" data-benchmark-menu-meta>QUICK · CINEMATIC · 6 SCENES</small>${chevron}</button>
           </nav>
           <div class="seed-control"><label for="world-seed" data-i18n="worldSeed">WORLD SEED</label><input id="world-seed" type="text" inputmode="numeric" maxlength="10" placeholder="731942" aria-label="World seed"><span data-i18n="menuSeedHint">Leave empty for a random island</span></div>
         </main>
@@ -521,6 +522,7 @@ export class UI {
       case 'respawn':this.actions.respawn();break;
       case 'play':case 'continue':{const latest=[...this.saveSlots].filter(slot=>slot.exists).sort((a,b)=>(b.savedAt??0)-(a.savedAt??0))[0];if(latest)this.actions.continueGame(latest.slot);break;}
       case 'new':this.openSaveBrowser('new');break;
+      case 'developmentIsland':this.actions.startDevelopmentIsland();break;
       case 'load':this.openSaveBrowser('load');break;
       case 'manageSaves':this.openSaveBrowser('manage');break;
       case 'saveBrowserClose':this.closeSaveBrowser();break;

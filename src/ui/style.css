@@ -101,6 +101,7 @@
 .menu-classic-v7 .menu-content{top:21.5%;width:470px}.menu-classic-v7 .menu-content h1{margin-bottom:18px}.menu-classic-v7 .menu-description{max-width:390px}
 .menu-classic-v7 .main-nav{max-width:365px;margin-top:28px}.menu-classic-v7 .menu-link{height:49px;border:1px solid transparent;border-bottom-color:#d3ddca1e;padding-right:10px;backdrop-filter:blur(3px)}
 .menu-classic-v7 .menu-link:hover:not(:disabled){border-color:#dce7d327;background:#e7eddc12;transform:translateX(3px)}.menu-classic-v7 .menu-link.new-game{box-shadow:0 12px 34px #3c120c2a}
+.menu-classic-v7 .menu-content{max-height:calc(100vh - 195px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.menu-classic-v7 .menu-link.development-island-entry{border-left:2px solid #aebd8d;background:linear-gradient(90deg,#aebd8d14,transparent 72%);padding-left:12px}.menu-classic-v7 .menu-link.development-island-entry .nav-index{color:#d2dfb6}.menu-classic-v7 .menu-link.development-island-entry:hover{background:#aebd8d24}
 .menu-classic-v7 .menu-meta{font-size:8px;opacity:.72}.menu-classic-v7 .seed-control{margin-top:15px}.menu-classic-v7 .seed-control input{width:92px;height:28px;background:#0d1915a6}
 .menu-classic-v7 .menu-footer{pointer-events:auto}.menu-classic-v7 .menu-footer .text-button{background:transparent}
 .save-browser{position:fixed;inset:0;z-index:700;display:grid;place-items:center;padding:28px;background:rgba(2,8,7,.76);backdrop-filter:blur(14px);pointer-events:auto}.save-browser[hidden]{display:none}
@@ -114,6 +115,7 @@
 .crosshair{scale:var(--crosshair-scale);opacity:var(--crosshair-opacity,1)}.hide-tutorials .onboarding{display:none!important}.fps-counter{position:absolute;left:20px;top:18px;padding:5px 8px;background:#0b1511a8;border:1px solid #e0ead31b;font:600 10px var(--title-font);letter-spacing:.08em;color:#e7eadcba;text-shadow:0 1px 3px #0008;scale:var(--hud-scale);transform-origin:top left;opacity:var(--hud-opacity)}
 @media(max-width:1100px){.save-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-classic-v7 .menu-location{display:none}}
 @media(max-width:640px){.menu-classic-v7 .menu-content{left:5%;top:19%;width:90%}.menu-classic-v7 .menu-content h1{font-size:92px}.menu-classic-v7 .menu-masthead{left:5%;right:5%}.menu-classic-v7 .edition{display:none}.save-browser{padding:12px}.save-browser-shell{padding:18px}.save-slot-grid{grid-template-columns:1fr}.save-slot-card{min-height:180px}}
+@media(max-width:640px){.menu-classic-v7 .main-nav{margin-top:16px}.menu-classic-v7 .menu-link{height:41px}.menu-classic-v7 .menu-link strong{font-size:19px}}
 
 
 /* Tideland v0.7.1 — UI reliability, pause-menu polish and stable vegetation controls */

@@ -77,5 +77,18 @@ try{
   await page.reload();await page.waitForFunction(()=>window.__TIDELAND);await page.locator('.loading-screen').waitFor({state:'hidden'});await waitForMenu();
   const persisted=await page.evaluate(()=>({language:document.documentElement.lang,compass:window.__TIDELAND.cameraState().settings.showCompass,water:window.__TIDELAND.cameraState().settings.waterQuality,weather:window.__TIDELAND.cameraState().settings.weatherEffectsQuality,foliageDistance:window.__TIDELAND.cameraState().settings.foliageDistance,menuBackdrop:window.__TIDELAND.cameraState().settings.menuBackdrop,menuMotion:window.__TIDELAND.cameraState().settings.menuMotion}));
   pass('Language, graphics and menu scene Settings survive reload',persisted.language==='cs'&&persisted.compass===false&&persisted.water==='high'&&persisted.weather==='medium'&&persisted.foliageDistance===1.35&&persisted.menuBackdrop==='forest'&&persisted.menuMotion===false);
+  const islandEntry=page.locator('[data-action="developmentIsland"]');
+  pass('Main Menu exposes a localized, enabled Development Island entry',await islandEntry.isVisible()&&!(await islandEntry.isDisabled())&&(await islandEntry.innerText()).includes('VÝVOJOVÝ OSTROV'));
+  const beforeDirectEntry=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
+  await islandEntry.click();
+  await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});
+  const directEntryState=await page.evaluate(()=>({island:window.__TIDELAND.developmentIsland(),testing:window.__TIDELAND.sim().testingMode,saveResult:window.__TIDELAND.save(),storage:JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))}));
+  pass('Direct menu launch starts the fixed Development Island as an isolated Testing Mode session',directEntryState.island.id==='tideland-development-island'&&directEntryState.island.seed===731942&&directEntryState.island.environmentFlag&&directEntryState.testing&&directEntryState.saveResult===false);
+  pass('Direct menu launch leaves all existing save slots and saved settings unchanged',directEntryState.storage===beforeDirectEntry);
+  await page.keyboard.press('F3');
+  await page.waitForFunction(()=>window.__TIDELAND.inputStateForTest().diagnosticsVisible,undefined,{timeout:10000});
+  await page.locator('[data-development-action="exit"]').click();
+  await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});await waitForMenu();
+  pass('Directly launched island exits through the retained F3 control without writing saves or settings',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,beforeDirectEntry));
   assert.deepEqual(errors,[],`Browser console/page errors:\n${errors.join('\n')}`);console.log('PASS no browser console or page errors');
 }finally{await context.close();await browser.close();}
