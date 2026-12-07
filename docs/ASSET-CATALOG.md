@@ -1,6 +1,6 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. No external asset selected, downloaded or approved yet. All entries are candidates only.
+First rock/soil shortlist verified on provider pages, 2026-12-07. Two exact IDs are owner-selected for the isolated first pilot: `rock_01` and `Ground085`. Other entries remain unapproved candidates. No asset files downloaded or integrated.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
@@ -33,4 +33,4 @@ Provider previews are available at the linked asset pages. Source resolutions ar
 
 License evidence: [Poly Haven CC0](https://polyhaven.com/license) and [ambientCG CC0](https://docs.ambientcg.com/license/). Source credit retained even where attribution is not required. Do not copy website-only renders/logos into repository; use source-page links for preview. Both ambientCG candidates list full 1K JPG packages around 10 MB, 2K packages 35/33 MB respectively; these are source ZIPs, not optimized runtime transfer sizes. Poly Haven pages provide individual channel downloads. For game runtime use only needed maps and selected variants (see [graphics specification](GRAPHICS-SETTINGS-3.md)).
 
-Suggested decision sequence: choose one solid rock and one soil candidate first; rocky ground transition is optional after initial pilot. No IDs are approved here.
+Owner selection (2026-12-07): Poly Haven `rock_01` and ambientCG `Ground085`, approved only for the first Development Island pilot. All other candidates remain unapproved. See [selection register](ASSET-SELECTION.md) for scope and pending evidence.
