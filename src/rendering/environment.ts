@@ -13,6 +13,7 @@ import {randomSource,smoothstep} from '../world/noise';
 import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as makeLeafMassTexture,liftFoliageBaseColor,stoneMaterial,rockMaterialStyle,rockInstanceTint,terrainMaterial,groundDecalTexture,groundTexture} from '../world/materials';
 import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
 import {DEVELOPMENT_ISLAND,DEVELOPMENT_ZONES} from '../world/developmentIsland';
+import type {ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 
 type InstanceRef={mesh:THREE.InstancedMesh;index:number;matrix:THREE.Matrix4};
 type NaturalCollider={position:Vec3;halfExtents:Vec3;rotation?:number;nodeId?:string;rainSurface?:boolean};
@@ -112,6 +113,9 @@ export class Environment {
   private readonly detailMeshes:{mesh:THREE.InstancedMesh;fullCount:number;minimum:'low'|'medium'|'high'}[]=[];
   private readonly decalMeshes:THREE.InstancedMesh[]=[];
   private readonly materials=new Set<THREE.Material>();
+  private readonly developmentPreviewMeshes=new Map<string,{original:THREE.Mesh;candidate:THREE.Mesh}>();
+  private readonly developmentPreviewMaterials=new Set<THREE.Material>();
+  private readonly developmentPreviewTextures=new Set<THREE.Texture>();
   private readonly geometries=new Set<THREE.BufferGeometry>();
   windStrength=1;
   private readonly windUniform={value:0};
@@ -150,7 +154,7 @@ export class Environment {
   private readonly berries:THREE.MeshStandardMaterial;
   private readonly invisible=new THREE.MeshBasicMaterial({visible:false});
   private cullClock=0;
-  private quality:'low'|'medium'|'high'|'ultra'='high';
+  private quality:'low'|'medium'|'high'|'ultra'='high';private renderQuality:'low'|'medium'|'high'|'ultra'='high';
   private foliageDensity=.72;
   private foliageDistance=1;
   get renderedTreeCount():number{return this.treeBatches.reduce((n,b)=>n+b.instances.filter(t=>t.visible).length,0);}
@@ -215,9 +219,31 @@ export class Environment {
     const rockStyle=rockMaterialStyle(this.worldRevision),rockWetness=this.worldRevision>=6?this.surfaceWetness:undefined;this.stone=stoneMaterial(rockStyle.resourceTint,rockStyle.vertexColors,rockWetness);this.outcrop=stoneMaterial(rockStyle.outcropTint,rockStyle.vertexColors,rockWetness);this.metal=stoneMaterial(0x8b7567,rockStyle.vertexColors,rockWetness);this.sulfur=stoneMaterial(0xb7a74a,rockStyle.vertexColors,rockWetness);this.hqmetal=stoneMaterial(0x65757d,rockStyle.vertexColors,rockWetness);
     this.fiber=new THREE.MeshStandardMaterial({color:0x5e753e,roughness:.85,side:THREE.DoubleSide});this.berries=new THREE.MeshStandardMaterial({color:0x98383c,roughness:.7});
     [this.bark,this.shoreWood,this.leaves,this.leafMass,this.pineMass,this.pine,this.palm,this.stone,this.outcrop,this.metal,this.sulfur,this.hqmetal,this.fiber,this.berries,this.invisible].forEach(m=>this.materials.add(m));
-    if(developmentIsland){this.addDevelopmentZoneMarkers();this.addDevelopmentPaths();}
+    if(developmentIsland){this.addDevelopmentZoneMarkers();this.addDevelopmentPaths();this.addDevelopmentMaterialPreviews();}
     if(!deferPopulation)this.populateNow();
   }
+  private addDevelopmentMaterialPreviews():void {
+    const centerX=this.spawn.x+10,centerZ=this.spawn.z+12,groundY=this.heightAt(centerX,centerZ)+.16,groundGeometry=this.own(new THREE.PlaneGeometry(3.2,3.2)),rockGeometry=this.own(new THREE.IcosahedronGeometry(1.25,2));
+    groundGeometry.rotateX(-Math.PI/2);rockGeometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(rockGeometry.getAttribute('position').count*3).fill(1),3));
+    const originalGroundMap=groundTexture('dirt',DEVELOPMENT_ISLAND.seed),originalGround=new THREE.MeshStandardMaterial({name:'Development Island original soil sample',map:originalGroundMap,color:0xffffff,roughness:.96});this.developmentPreviewTextures.add(originalGroundMap);this.developmentPreviewMaterials.add(originalGround);
+    const originalRock=this.stone.clone();originalRock.name='Development Island original rock sample';this.developmentPreviewMaterials.add(originalRock);
+    for(const id of ['ground-085','rock-01'] as const){
+      const isGround=id==='ground-085',x=centerX+(isGround?-2.25:2.25),z=centerZ;
+      const geometry=isGround?groundGeometry:rockGeometry,originalMaterial=isGround?originalGround:originalRock;
+      const candidateMaterial=new THREE.MeshStandardMaterial({name:`${id} candidate sample`,color:0xffffff,roughness:1});this.developmentPreviewMaterials.add(candidateMaterial);
+      const original=new THREE.Mesh(geometry,originalMaterial),candidate=new THREE.Mesh(geometry,candidateMaterial);
+      original.name=`Development material ${id} original`;candidate.name=`Development material ${id} candidate`;
+      original.position.set(x,groundY,z);candidate.position.copy(original.position);original.castShadow=candidate.castShadow=true;original.receiveShadow=candidate.receiveShadow=true;
+      original.userData.developmentMaterialPreview={id,mode:'original'};candidate.userData.developmentMaterialPreview={id,mode:'candidate'};
+      original.visible=id==='ground-085';candidate.visible=false;this.root.add(original,candidate);this.developmentPreviewMeshes.set(id,{original,candidate});
+    }
+  }
+  setDevelopmentMaterialPreview(id:ApprovedDevelopmentMaterial,mode:'original'|'candidate',candidate:THREE.Material|null):void {
+    if(!this.developmentIsland)return;const pair=this.developmentPreviewMeshes.get(id);if(!pair)return;
+    const next=candidate??new THREE.MeshStandardMaterial({name:`${id} unloaded candidate fallback`,color:0xffffff,roughness:1}),previous=Array.isArray(pair.candidate.material)?pair.candidate.material[0]:pair.candidate.material;if(previous!==next){pair.candidate.material=next;if(previous&&this.developmentPreviewMaterials.has(previous)){this.developmentPreviewMaterials.delete(previous);previous.dispose();}this.developmentPreviewMaterials.add(next);}
+    for(const [key,meshes] of this.developmentPreviewMeshes){meshes.original.visible=key===id&&mode==='original';meshes.candidate.visible=key===id&&mode==='candidate'&&!!candidate;}
+  }
+  clearDevelopmentMaterialPreview():void {for(const material of this.developmentPreviewMaterials)material.dispose();for(const texture of this.developmentPreviewTextures)texture.dispose();this.developmentPreviewMaterials.clear();this.developmentPreviewTextures.clear();this.developmentPreviewMeshes.clear();}
   private addDevelopmentZoneMarkers():void {
     for(const zone of DEVELOPMENT_ZONES){
       // Keep the marker plinth clear of the teleport landing point and small
@@ -740,15 +766,15 @@ export class Environment {
       for(const ref of fall.refs){this.matrixDummy.matrix.copy(ref.matrix);this.matrixDummy.matrix.decompose(this.matrixDummy.position,this.matrixDummy.quaternion,this.matrixDummy.scale);this.matrixDummy.quaternion.premultiply(this.fallRotation);this.matrixDummy.position.y-=sink;this.matrixDummy.scale.multiplyScalar(scale);this.matrixDummy.updateMatrix();ref.mesh.setMatrixAt(ref.index,this.matrixDummy.matrix);ref.mesh.instanceMatrix.needsUpdate=true;}
     }
   }
-  setQuality(quality:'low'|'medium'|'high'|'ultra'):void {
-    this.quality=quality;this.atmosphere.setQuality(quality);this.grassDistanceUniform.value=scaledFoliageDistance(quality==='low'?62:quality==='medium'?86:quality==='high'?112:128,this.foliageDistance);
-    const treeLod=quality==='ultra'?0:quality==='high'?1:2,rockLod=quality==='low'?2:quality==='medium'?1:0;for(const batch of this.treeBatches){const level=batch.generatedLods?.[treeLod];if(level){batch.trunks.geometry=level.trunk;batch.crowns.geometry=level.foliage;batch.trunks.userData.generatedWorldLod=treeLod;batch.crowns.userData.generatedWorldLod=treeLod;}}for(const batch of [...this.outcropBatches,...this.cliffBatches]){const level=batch.generatedLods?.[rockLod];if(level){batch.mesh.geometry=level;batch.mesh.userData.generatedWorldLod=rockLod;}}if(this.brokenStoneDebris){this.brokenStoneDebris.mesh.geometry=this.brokenStoneDebris.generatedLods[rockLod]!;this.brokenStoneDebris.mesh.userData.generatedWorldLod=rockLod;}const shoreLod=this.shoreDriftwoodBatch?.generatedLods?.[rockLod];if(shoreLod&&this.shoreDriftwoodBatch){this.shoreDriftwoodBatch.mesh.geometry=shoreLod;this.shoreDriftwoodBatch.mesh.userData.generatedWorldLod=rockLod;}for(const batch of this.shorePebbleBatches){const level=batch.generatedLods?.[rockLod];if(level){batch.mesh.geometry=level;batch.mesh.userData.generatedWorldLod=rockLod;}}for(const batch of this.resourceRockMeshes){batch.mesh.geometry=batch.generatedLods[rockLod]!;batch.mesh.userData.generatedWorldLod=rockLod;}
-    const fraction=(quality==='low'?.30:quality==='medium'?.58:quality==='high'?.82:1)*this.foliageDensity;for(const c of this.grassChunks)c.mesh.count=Math.floor(c.fullCount*fraction);
-    const rank={low:0,medium:1,high:2,ultra:3} as const;for(const d of this.detailMeshes){const allowed=rank[quality]>=rank[d.minimum],f=quality==='low'?.25:quality==='medium'?.55:quality==='high'?.82:1;d.mesh.count=allowed?Math.floor(d.fullCount*f):0;}
-    this.root.traverse(o=>{if(o instanceof THREE.InstancedMesh&&(o.name==='Oak canopy'||o.name==='Pine canopy'||o.name==='Oak canopy masses'))o.castShadow=quality==='ultra'||(this.worldRevision<6&&quality==='high');});this.cullClock=0;
+  setQuality(quality:'low'|'medium'|'high'|'ultra',modelQuality:'low'|'medium'|'high'|'ultra'=quality):void {
+    this.renderQuality=quality;this.quality=modelQuality;this.atmosphere.setQuality(quality);this.grassDistanceUniform.value=scaledFoliageDistance(modelQuality==='low'?62:modelQuality==='medium'?86:modelQuality==='high'?112:128,this.foliageDistance);
+    const treeLod=modelQuality==='ultra'?0:modelQuality==='high'?1:2,rockLod=modelQuality==='low'?2:modelQuality==='medium'?1:0;for(const batch of this.treeBatches){const level=batch.generatedLods?.[treeLod];if(level){batch.trunks.geometry=level.trunk;batch.crowns.geometry=level.foliage;batch.trunks.userData.generatedWorldLod=treeLod;batch.crowns.userData.generatedWorldLod=treeLod;}}for(const batch of [...this.outcropBatches,...this.cliffBatches]){const level=batch.generatedLods?.[rockLod];if(level){batch.mesh.geometry=level;batch.mesh.userData.generatedWorldLod=rockLod;}}if(this.brokenStoneDebris){this.brokenStoneDebris.mesh.geometry=this.brokenStoneDebris.generatedLods[rockLod]!;this.brokenStoneDebris.mesh.userData.generatedWorldLod=rockLod;}const shoreLod=this.shoreDriftwoodBatch?.generatedLods?.[rockLod];if(shoreLod&&this.shoreDriftwoodBatch){this.shoreDriftwoodBatch.mesh.geometry=shoreLod;this.shoreDriftwoodBatch.mesh.userData.generatedWorldLod=rockLod;}for(const batch of this.shorePebbleBatches){const level=batch.generatedLods?.[rockLod];if(level){batch.mesh.geometry=level;batch.mesh.userData.generatedWorldLod=rockLod;}}for(const batch of this.resourceRockMeshes){batch.mesh.geometry=batch.generatedLods[rockLod]!;batch.mesh.userData.generatedWorldLod=rockLod;}
+    const fraction=(modelQuality==='low'?.30:modelQuality==='medium'?.58:modelQuality==='high'?.82:1)*this.foliageDensity;for(const c of this.grassChunks)c.mesh.count=Math.floor(c.fullCount*fraction);
+    const rank={low:0,medium:1,high:2,ultra:3} as const;for(const d of this.detailMeshes){const allowed=rank[modelQuality]>=rank[d.minimum],f=modelQuality==='low'?.25:modelQuality==='medium'?.55:modelQuality==='high'?.82:1;d.mesh.count=allowed?Math.floor(d.fullCount*f):0;}
+    this.root.traverse(o=>{if(o instanceof THREE.InstancedMesh&&(o.name==='Oak canopy'||o.name==='Pine canopy'||o.name==='Oak canopy masses'))o.castShadow=modelQuality==='ultra'||(this.worldRevision<6&&modelQuality==='high');});this.cullClock=0;
   }
-  setFoliageDensity(value:number):void {this.foliageDensity=Math.max(.25,Math.min(1,value));this.setQuality(this.quality);}
-  setFoliageDistance(value:number):void {this.foliageDistance=Math.max(.5,Math.min(1.5,value));this.setQuality(this.quality);}
+  setFoliageDensity(value:number):void {this.foliageDensity=Math.max(.25,Math.min(1,value));this.setQuality(this.renderQuality,this.quality);}
+  setFoliageDistance(value:number):void {this.foliageDistance=Math.max(.5,Math.min(1.5,value));this.setQuality(this.renderQuality,this.quality);}
   setWeatherWetness(rain:number,storm=0):void {this.surfaceWetness.value=THREE.MathUtils.clamp(rain*.58+storm*.42,0,1);if(this.rainPuddleMaterial)this.rainPuddleMaterial.opacity=rainPuddleOpacity(this.surfaceWetness.value);}
   syncNodes(nodeChanges:Record<string,number>):void {
     for(const node of this.nodes){
@@ -786,7 +812,7 @@ export class Environment {
     }
   }
   dispose():void {
-    this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();for(const g of this.geometries)g.dispose();
+    this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();for(const g of this.geometries)g.dispose();
     const textures=new Set<THREE.Texture>();for(const mat of this.materials){const textured=mat as THREE.MeshStandardMaterial;for(const key of ['map','normalMap','roughnessMap','metalnessMap','bumpMap','alphaMap','aoMap','emissiveMap','lightMap','displacementMap'] as const){const tex=textured[key];if(tex instanceof THREE.Texture)textures.add(tex);}if(Array.isArray(mat.userData.textures))for(const tex of mat.userData.textures)if(tex instanceof THREE.Texture)textures.add(tex);mat.dispose();}for(const tex of textures)tex.dispose();this.root.clear();
   }
 }

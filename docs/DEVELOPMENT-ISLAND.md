@@ -36,7 +36,7 @@ From a loaded world, press **F3**, enable Testing Mode if needed, then select **
 
 The Low preset applies the current actual game configuration: render scale 0.70, no shadows or post-processing, reduced foliage density/distance, and Low water/weather quality. Changes made on the island are not written to the user's normal settings.
 
-**Texture-resolution note:** the current settings system has no texture-resolution preset. Low reduces render resolution and selected rendering features; it does not downsample material maps. Selected future textures must be reviewed at Low as well as higher presets. If the owner wants Low to use smaller source maps or a capped texture size, add and benchmark that as a separate graphics-setting change before integrating high-resolution candidates. Keep the approved high-quality source maps so the other presets are not degraded.
+**Texture-resolution note:** Graphics Settings 3.0 now keeps texture resolution, filtering, model quality, and render scale independent. The Development Island pilot directly requests 512/1024/2048 px files for Low/Medium/High; Ultra caps to the approved 2048 px source while retaining its 16× filtering request (clamped to hardware). The pilot does not yet convert procedural/authored production-world maps into this variant system.
 
 ## Save and settings safety
 
@@ -47,7 +47,7 @@ Do not use owner player saves for QA. The browser test creates its own ordinary 
 ## Current scope and known limits
 
 - The six existing zones and repeatable camera views are in place, with four original wooden construction pieces.
-- There is no material A/B profile or external candidate asset. No external asset was searched for, downloaded or integrated; the owner selects IDs and licenses later.
+- The two owner-approved CC0 materials are enabled as Development Island-only visual samples. They are not production-world defaults and do not change geometry, collisions, or gameplay.
 - Current controls provide fixed day/night choices and the existing Testing Mode weather selector, not a new time/weather editor.
 - The 320 m island is a visual and functional fixture. Its performance is not representative of the full game world.
 - Low preset currently does not change texture-map dimensions, as explained above.
@@ -60,9 +60,17 @@ Run `npm run test:development-island` with the development server available. A v
 TIDELAND_QA_HEADED=1 npm run test:development-island
 ```
 
-The script captures actual gameplay at 1920 × 1080 under `test-results/development-island/`: overview, hub, terrain, forest, rock, construction, coast, a night-water comparison and Low preset. It checks deterministic identity/markers, all zone teleports, real time/weather/preset controls, blocked manual save, storage immutability, fixture reset, reload exit and browser console errors. The night comparison uses the game's real dark deep-water response; the daytime Low capture returns to daylight and clear weather. Screenshot captures are local test artifacts and are not release screenshots until reviewed and copied with provenance.
+The latest local run passed in headed Chrome 158 using `ANGLE Metal Renderer: Apple M5`, at a 1920 × 1080 viewport and DPR 1. It checked the fixed identity/markers, six zone teleports, daylight/night/weather, four preset mappings, exact downloaded image dimensions and network URLs, candidate visibility and renderer texture disposal, expected failure fallback, blocked manual save, byte-identical save/settings storage, reset/reload exit, and zero unexpected browser console/page errors. The browser test also captured overview, zones, night water, preset controls and 16 matched original/candidate material screenshots (two materials × four quality choices × two views). All 34 PNGs and `material-performance.json` are local, ignored test artifacts under `test-results/development-island/`; they are not release screenshots until owner-reviewed and copied with provenance.
+
+The material QA FPS values are short-run animation-frame intervals on the small fixture (32.8–44.5 FPS, 35.73 average across eight capture points in this run), not GPU frametime and not representative of the full world. The QA paused simulation during the material matrix and asserted camera position, rotation, FOV, time, and weather were identical for each A/B pair. It held the Low preset/render scale and 2× anisotropy constant while comparing texture resolutions. The estimated decoded memory was 4 MiB / 16 MiB / 64 MiB per three-map set at 512 / 1024 / 2048 px; these are estimates, not measured VRAM.
 
 Unit coverage is in `tests/developmentIsland.test.ts`; the browser isolation flow is `scripts/development-island-qa.mjs`.
+
+## Approved material A/B prototype
+
+The Hub has matched no-collider sample meshes for the original and candidate soil and rock. Use F3 → Testing Mode → Launch Development Island, then the **Test Material**, **View**, and **Texture Variant** controls. Candidate mode loads only the selected 512, 1024, or 2048 px files and reports decoded dimensions, map count, estimated memory, anisotropy, and recent RAF FPS/frame interval. Original mode releases candidate maps and restores the original material. Texture Quality and Model Quality can also be edited in Graphics Settings; changes are temporary while Testing Mode is dirty.
+
+The preview meshes share geometry per A/B pair and use the actual Development Island scene renderer, weather, lighting and camera. They are visual test fixtures only; they add no physics or gameplay changes. The two approved sources, processing details, per-file hashes and sizes are in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). `npm run test:development-material-assets` validates all shipped variant files, and `npm run test:development-island` verifies direct network selection, actual image dimensions, preset mapping, fallback, resource release, and save/settings isolation. The QA script captures actual local game images in `test-results/development-island/`; those artifacts are not committed.
 
 ## Future material promotion contract
 
@@ -70,4 +78,4 @@ Owner selects an exact asset ID → verify license and file hashes → evaluate 
 
 ## Next implementation dependency
 
-See [Graphics Settings 3.0](GRAPHICS-SETTINGS-3.md) for actual preset-dependent material map variants and independent filtering. It is a design, not an implemented feature. Before the first approved material pilot, add automated island QA with stronger camera/exit/failure assertions and validate shared profile switching without settings writes.
+See [Graphics Settings 3.0](GRAPHICS-SETTINGS-3.md) for implemented independent texture/model settings and the current Development Island material-variant scope. Owner visual acceptance and any production-world promotion remain separate decisions.

@@ -1,11 +1,11 @@
 # Owner asset selections and license register
 
-Roman explicitly selected the following two exact IDs on 2026-12-07 for the first Development Island prototype only. This authorizes preparation/import for the isolated pilot, not production promotion. No files imported or visual acceptance recorded yet.
+Roman explicitly selected the following two exact IDs on 2026-12-07 for the first Development Island prototype only. This authorizes preparation/import for the isolated pilot, not production promotion. Pilot files are prepared and locally QA-captured; owner visual acceptance and production promotion remain pending.
 
 | Provider / asset ID | Source / license evidence | Intended use | Owner approval | Integration commit |
 | --- | --- | --- | --- | --- |
-| Poly Haven / `rock_01` | [Asset](https://polyhaven.com/a/rock_01), [CC0](https://polyhaven.com/license), Rob Tuytel | Rock/boulder surface, preserve existing mesh/collision | Roman — 2026-12-07 — island pilot only | Pending |
-| ambientCG / `Ground085` | [Asset](https://ambientcg.com/view?id=Ground085), [CC0](https://docs.ambientcg.com/license/), ambientCG source credit; individual author not recorded | Soil/rocky forest ground material | Roman — 2026-12-07 — island pilot only | Pending |
+| Poly Haven / `rock_01` | [Asset](https://polyhaven.com/a/rock_01), [CC0](https://polyhaven.com/license), Rob Tuytel | Rock/boulder surface, preserve existing mesh/collision | Roman — 2026-12-07 — island pilot only | CP26 candidate; commit pending |
+| ambientCG / `Ground085` | [Asset](https://ambientcg.com/view?id=Ground085), [CC0](https://docs.ambientcg.com/license/), ambientCG source credit; individual author not recorded | Soil/rocky forest ground material | Roman — 2026-12-07 — island pilot only | CP26 candidate; commit pending |
 
 No automatic substitution, download or integration of unapproved assets. Record author, license, source, modifications and exact map files for each approved asset.
 
@@ -15,4 +15,8 @@ Record source-file hashes, map/channel conversions, license/attribution, owner s
 
 ## First pilot preparation
 
-Follow [Graphics Settings 3.0](GRAPHICS-SETTINGS-3.md). Verify source license and exact downloaded filenames, channel availability, physical scale, hashes and source resolution before integration. Prepare 512/1024/2048 maximum-edge variants without upscaling; Ultra initially uses the highest approved available variant (at most 2048). Use OpenGL +Y normal, sRGB albedo, linear scalar maps; retain old procedural material fallback. Use only needed channels, no displacement/collider changes. Record transfer sizes and estimated memory, and verify actual selected map sizes. No unapproved rock_ground or other substitutions. Island visual acceptance and normal-world acceptance are separate gates; neither has occurred. Runtime work remains subject to CI #196 validation and island review.
+The pilot record is in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). Source hashes, exact selected channels, CC0 evidence, transformations and all output hashes are recorded in the manifest. Development Island QA proved the 512/1024/2048 direct file requests and decoded dimensions, with original fallback. No unapproved `rock_ground` or other material was substituted. Island owner visual acceptance and normal-world acceptance are separate gates; neither has occurred.
+
+## Checkpoint 26 implementation record — 2026-12-07
+
+The owner-approved pilot is implemented only in Development Island preview fixtures. Exact source filenames, dimensions, byte counts, SHA-256 values, variants and output hashes are recorded in [`public/assets/development-island/materials/manifest.json`](../public/assets/development-island/materials/manifest.json) and summarized in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). Only albedo/color, OpenGL +Y normal, and roughness maps are retained in the runtime prototype. No full-world promotion or owner visual acceptance is claimed.

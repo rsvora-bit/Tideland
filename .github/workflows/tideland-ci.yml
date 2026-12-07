@@ -189,6 +189,8 @@ jobs:
           done
           curl -fsS "$TIDELAND_QA_URL" >/dev/null
           npm run test:testing-mode
+          npm run test:development-material-assets
+          npm run test:development-island
       - name: Preview server log
         if: always()
         run: cat /tmp/tideland-preview.log || true

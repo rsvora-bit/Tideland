@@ -1,6 +1,6 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. Two exact IDs are owner-selected for the isolated first pilot: `rock_01` and `Ground085`. Other entries remain unapproved candidates. No asset files downloaded or integrated.
+First rock/soil shortlist verified on provider pages, 2026-12-07. Two exact IDs are owner-selected for the isolated first pilot: `rock_01` and `Ground085`. Other entries remain unapproved candidates. Only these two IDs have runtime pilot files; see the implementation record below.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Status per family: collected → license checked → owner selected → island p
 
 ## Pilot shortlist — rock and soil
 
-Provider previews are available at the linked asset pages. Source resolutions are provider maxima, not game targets. No file downloaded; exact runtime file sizes/hashes and channel conversion remain pending.
+Provider previews are available at the linked asset pages. Source resolutions are provider maxima, not game targets. Exact runtime file sizes/hashes and channel conversion are recorded for the selected pilot; other candidates are only shortlist references.
 
 | Provider / exact ID | Author / source credit | Material and intended use | Source max | Available channels (page evidence) |
 | --- | --- | --- | --- | --- |
@@ -34,3 +34,7 @@ Provider previews are available at the linked asset pages. Source resolutions ar
 License evidence: [Poly Haven CC0](https://polyhaven.com/license) and [ambientCG CC0](https://docs.ambientcg.com/license/). Source credit retained even where attribution is not required. Do not copy website-only renders/logos into repository; use source-page links for preview. Both ambientCG candidates list full 1K JPG packages around 10 MB, 2K packages 35/33 MB respectively; these are source ZIPs, not optimized runtime transfer sizes. Poly Haven pages provide individual channel downloads. For game runtime use only needed maps and selected variants (see [graphics specification](GRAPHICS-SETTINGS-3.md)).
 
 Owner selection (2026-12-07): Poly Haven `rock_01` and ambientCG `Ground085`, approved only for the first Development Island pilot. All other candidates remain unapproved. See [selection register](ASSET-SELECTION.md) for scope and pending evidence.
+
+## Selected pilot implementation status — 2026-12-07
+
+Only the owner-selected `rock_01` and `Ground085` are included in the Development Island prototype. Runtime variants and provenance are tracked in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md) and its hash manifest. Other shortlist materials remain unselected and are neither downloaded nor integrated by this work.

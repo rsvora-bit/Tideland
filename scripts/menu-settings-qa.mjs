@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 
 const url=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173';
 const executablePath=process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const browser=await chromium.launch({headless:true,executablePath,args:['--enable-webgl','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
+const headed=process.env.TIDELAND_QA_HEADED==='1';
+const browser=await chromium.launch({headless:!headed,executablePath,args:headed?['--enable-webgl']:['--enable-webgl','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
 const context=await browser.newContext({viewport:{width:1280,height:720}}),page=await context.newPage(),errors=[];
 page.setDefaultTimeout(180000);
 page.on('pageerror',error=>errors.push(error.message));
@@ -34,9 +35,22 @@ try{
   const motionOff=page.locator('[data-toggle="menuMotion"][data-value="false"]');await motionOff.click();
   pass('Menu background motion toggle is saved immediately',await motionOff.getAttribute('aria-pressed')==='true'&&await page.evaluate(()=>JSON.parse(localStorage.getItem('tideland:settings:v1'))?.menuMotion===false));
   await page.locator('[data-settings-tab="graphics"]').click();
+  const materialControls=await page.locator('[data-graphics-setting]').evaluateAll(selects=>Object.fromEntries(selects.map(select=>[select.dataset.graphicsSetting,select.value])));
+  pass('Graphics Settings expose independent texture resolution, filtering and model quality',Object.keys(materialControls).sort().join(',')==='modelQuality,textureFiltering,textureQuality'&&materialControls.textureQuality==='2048'&&materialControls.textureFiltering==='8'&&materialControls.modelQuality==='high');
   await page.locator('[data-preset="low"]').click();
-  const lowPreset=await page.evaluate(()=>{const value=JSON.parse(localStorage.getItem('tideland:settings:v1'));return{water:value.waterQuality,weather:value.weatherEffectsQuality};});
+  const lowPreset=await page.evaluate(()=>{const value=JSON.parse(localStorage.getItem('tideland:settings:v1'));return{water:value.waterQuality,weather:value.weatherEffectsQuality,texture:value.textureQuality,filter:value.textureFiltering,model:value.modelQuality,scale:value.renderScale};});
   pass('LOW preset selects genuinely reduced water and weather effects',lowPreset.water==='low'&&lowPreset.weather==='low');
+  pass('LOW preset selects 512 px textures, 2× filtering and low model quality independently of render scale',lowPreset.texture===512&&lowPreset.filter===2&&lowPreset.model==='low'&&lowPreset.scale===.7);
+  for(const [preset,texture,filter,model] of [['medium',1024,4,'medium'],['high',2048,8,'high'],['ultra',2048,16,'ultra']]){
+    await page.locator(`[data-preset="${preset}"]`).click();
+    const mapped=await page.evaluate(()=>{const value=JSON.parse(localStorage.getItem('tideland:settings:v1'));return{texture:value.textureQuality,filter:value.textureFiltering,model:value.modelQuality};});
+    pass(`${preset.toUpperCase()} preset maps to its independent material and model settings`,mapped.texture===texture&&mapped.filter===filter&&mapped.model===model);
+  }
+  await page.locator('[data-graphics-setting="textureQuality"]').selectOption('512');
+  await page.locator('[data-graphics-setting="textureFiltering"]').selectOption('4');
+  await page.locator('[data-graphics-setting="modelQuality"]').selectOption('high');
+  const customMaterials=await page.evaluate(()=>{const value=JSON.parse(localStorage.getItem('tideland:settings:v1'));return{texture:value.textureQuality,filter:value.textureFiltering,model:value.modelQuality,preset:document.querySelector('[data-preset-state]').textContent.trim()};});
+  pass('Material and model controls persist independent custom values',customMaterials.texture===512&&customMaterials.filter===4&&customMaterials.model==='high'&&customMaterials.preset==='VLASTNÍ');
   const foliageDistance=page.locator('input[data-setting="foliageDistance"]');
   await foliageDistance.evaluate(input=>{input.value='1.35';input.dispatchEvent(new Event('input',{bubbles:true}));});
   const foliage=await page.evaluate(()=>({value:JSON.parse(localStorage.getItem('tideland:settings:v1'))?.foliageDistance,live:window.__TIDELAND.cameraState().settings.foliageDistance,label:document.querySelector('[data-setting-value="foliageDistance"]')?.textContent,preset:document.querySelector('[data-preset-state]')?.textContent.trim()}));

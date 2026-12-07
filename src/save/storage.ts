@@ -150,6 +150,8 @@ function normalizeSettings(value: unknown): Settings {
   const legacySensitivity=finite(value.sensitivity,0.05,3)?value.sensitivity:1;
   const source=record(value.keybinds)?value.keybinds:{};
   const graphicsQuality=['low','medium','high','ultra'].includes(String(value.quality))?value.quality as Settings['quality']:DEFAULT_SETTINGS.quality;
+  const legacyTextureQuality:Settings['textureQuality']=graphicsQuality==='low'?512:graphicsQuality==='medium'?1024:2048;
+  const legacyTextureFiltering:Settings['textureFiltering']=graphicsQuality==='low'?2:graphicsQuality==='medium'?4:graphicsQuality==='ultra'?16:8;
   const presetEffectQuality=graphicsQuality==='low'?'low':graphicsQuality==='medium'?'medium':'high';
   const presetFoliageDistance=graphicsQuality==='low'?.65:graphicsQuality==='medium'?.8:graphicsQuality==='ultra'?1.2:1;
   const keybinds={...DEFAULT_KEYBINDS} as Settings['keybinds'];
@@ -174,6 +176,9 @@ function normalizeSettings(value: unknown): Settings {
     effectsVolume: finite(value.effectsVolume, 0, 1) ? value.effectsVolume : DEFAULT_SETTINGS.effectsVolume,
     ambientVolume: finite(value.ambientVolume, 0, 1) ? value.ambientVolume : DEFAULT_SETTINGS.ambientVolume,
     quality: graphicsQuality,
+    textureQuality: [512,1024,2048].includes(Number(value.textureQuality)) ? Number(value.textureQuality) as Settings['textureQuality'] : legacyTextureQuality,
+    textureFiltering: [2,4,8,16].includes(Number(value.textureFiltering)) ? Number(value.textureFiltering) as Settings['textureFiltering'] : legacyTextureFiltering,
+    modelQuality: ['low','medium','high','ultra'].includes(String(value.modelQuality)) ? value.modelQuality as Settings['modelQuality'] : graphicsQuality,
     renderScale: finite(value.renderScale, 0.5, 1) ? value.renderScale : DEFAULT_SETTINGS.renderScale,
     vsync: typeof value.vsync === 'boolean' ? value.vsync : DEFAULT_SETTINGS.vsync,
     shadows: typeof value.shadows === 'boolean' ? value.shadows : DEFAULT_SETTINGS.shadows,

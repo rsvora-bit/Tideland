@@ -1,6 +1,6 @@
 # Graphics Settings 3.0 — material quality and profiles
 
-Implementation specification, 2026-12-07. Source audit: `a6a8ed414fbaadda15d0568bbe4994307a1bd1c6`. Development Island exists; CI #196 validation is separate. This specification is not implemented. Owner requested actual preset-dependent texture resolution and allowed graphics settings redesign as needed.
+Implementation record, 2026-12-07. Source audit: `a6a8ed414fbaadda15d0568bbe4994307a1bd1c6`; implementation is limited to the approved Development Island pilot. The whole-world migration of authored/procedural maps is not part of this first pass.
 
 ## Existing contracts
 
@@ -17,20 +17,20 @@ Retain existing Tideland visual language, Czech/English localization, keyboard f
 | Control | Low | Medium | High | Ultra |
 | --- | --- | --- | --- | --- |
 | Global preset render scale (existing) | 0.70 | 0.85 | 1.00 | 1.00 |
-| Material texture maximum edge (proposed) | 512 | 1024 | 2048 | 4096 conditional |
-| Anisotropic filtering requested (proposed) | 2 | 4 | 8 | 16 |
-| Model detail (proposed control) | Low | Medium | High | Ultra |
+| Material texture maximum edge (implemented for pilot variants) | 512 | 1024 | 2048 | 2048 source cap |
+| Anisotropic filtering requested | 2 | 4 | 8 | 16 |
+| Model detail | Low | Medium | High | Ultra |
 
 These are caps, not required source sizes. Do not upscale existing maps. For first rock/soil pilot use 512/1024/2048 variants only; Ultra selects the highest approved available variant (initially <=2048). A 4096 variant requires explicit evidence and memory/transfer budget. Clamp filtering and size to real renderer capabilities. Existing foliage, water, weather and shadows controls remain independent. Manual changes set Custom without hiding last preset; reselect preset restores mapped values. Group Display, Materials & Models, World & Vegetation, Lighting & Effects. Display actual effective texture sizes/filtering when hardware or asset caps apply. Do not label render scale as texture resolution.
 
 ## Implementation stages
 
-1. Shared pure graphics policy module; add textureQuality and textureFiltering, then modelQuality in separately testable step. Normalize older settings using last saved global quality for missing fields, preserve explicitly saved existing options. Same settings key, no game-save schema change. Unit tests for migration, invalid values, preset/custom transitions and capability clamps.
-2. Material manifest and variant resolver. Stable provider asset ID, source hash, color/normal/roughness/AO channels, sizes, relative URLs, scale, license and fallback. Pick largest available approved variant not exceeding policy and GPU cap (or explicitly safe smaller fallback). No external candidate import until owner selection. Use synthetic/project-authored test maps to prove downsampling/resolution selection; do not pretend they are approved external variants.
-3. Build-time channel-aware variants, preserve aspect ratio and normal orientation. Albedo sRGB; linear scalar maps; renormalize filtered tangent-space normals (OpenGL +Y); preserve alpha coverage for foliage. Generate mipmaps correctly; use only required channels; do not introduce displacement geometry or physics changes. Keep masters outside shipped runtime where practical. Consider compressed KTX2 only after separate browser compatibility and loader validation; no forced compression migration.
-4. Shared texture ownership/cache keyed by asset/map/variant (and sampler policy if needed), reference-count or equivalent explicit lifecycle. Load selected variant directly, not full resolution followed by downsample on Low. Await candidate readiness, atomically bind all material maps, retain original fallback on failure, ignore stale async requests, release obsolete textures once no consumers remain. Dispose on teardown, reset and failed load. No permanent simultaneous residency of every quality level; document transient peak.
-5. Apply same shared registry/factories to Development Island and normal-world consumers. Preserve shader uniforms, repeat, anisotropy, material group, vertex colors, LODs, collider/resource identity and old world paths. Do not change settings persistence during testing. Add A/B profile API, show only real available variants; no fake candidate.
-6. Independent model quality: audit tree/rock/prop LOD mappings before decoupling; no collider changes. Keep density/distance independent. Do not silently turn up model detail when user changes texture quality.
+1. Implemented independent settings and legacy normalization using the same settings key, without changing save schema. Older settings derive missing material values from their saved global preset; explicit existing settings are preserved.
+2. Implemented a provenance manifest and resolver for the two exact owner-approved sources, direct variant URLs, color/data channel profiles, original fallback and renderer ownership.
+3. Implemented channel-aware 512/1024/2048 WebP variants; albedo/roughness use quality 92 and normal maps are renormalized before lossless encoding. Three.js generates mipmaps and applies supported anisotropic filtering.
+4. Implemented a reference-counted `MaterialVariantCache` for the pilot maps. It loads the selected variant directly, binds candidate maps after successful load, retains the original on failure, ignores stale loads and disposes released textures.
+5. Implemented A/B profiles only on Development Island, with matched sample geometry/camera/time/weather and no colliders. Production-world authored/procedural maps remain unchanged and are not yet routed through these profiles.
+6. Model quality is a separate setting used for world LOD selection. Existing density and distance controls remain separate; this pilot does not redefine global LOD assets.
 
 ## Performance budgeting
 
@@ -45,6 +45,21 @@ Illustrative RGBA8 full mip-chain estimate per 3-map material set (albedo/normal
 - Unit/build and targeted browser QA; no weakened existing checks. Before release, full world/save/interface/Tech Tree and archive gates plus owner acceptance. Current graphics settings are not automatically replaced until verified.
 - First implementation work package: texture policy + settings migration + real test material variant switching and automated island QA. Keep model-detail extraction and visual redesign scoped to follow-up as needed. No external downloads without exact approved ID; no main/tag/Pages edits.
 
-## Open decisions
+## First approved pilot implementation
 
-Proposed caps and filtering defaults need measured review, not owner approval of specific assets. Exact image packing, variant sizes and texture budgets depend on pilot maps and hardware. No production performance improvement claimed yet.
+The first implementation adds independent Texture Quality (512/1024/2048 px), Texture Filtering (2×/4×/8×/16×), and Model Quality controls. Presets populate these fields; custom values remain independent of render scale. Legacy settings use the existing `tideland:settings:v1` key and derive missing values from the legacy preset. The owner-approved pilot has no 4096 px source, so Ultra uses 2048 px textures and 16× filtering, clamped to device capability.
+
+Only the Development Island material samples load the two approved external variant families. Existing production world textures are left on their current procedural/authored path; this pilot does not claim that those existing maps become smaller under Low. `DevelopmentTextureCache` requests the selected URL directly, applies channel color spaces/mipmaps/filtering, holds maps while referenced, and disposes them after switching back to Original. See [approved material provenance and manifest](APPROVED-DEVELOPMENT-MATERIALS.md).
+
+The model-quality value is now passed separately from the legacy graphics preset for world LOD selection. Anisotropic filtering applies globally to currently resident compatible Three.js maps. These controls are runtime-only while Testing Mode is active and do not write user settings.
+
+## Local validation record
+
+- `npm test`: 633/633 tests in 68 files passed under Node.js 22.
+- `npm run build`: TypeScript and Vite production build passed.
+- `node scripts/verify-release-metadata.mjs`: passed for v0.16.0 / EA-16.0.
+- `npm run test:development-material-assets`: all 18 variant files matched expected dimensions and manifest hashes.
+- `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities each.
+- Headed Chrome menu QA passed all four preset mappings and independent material/model controls. The headless SwiftShader attempt timed out before the initial game-menu assertion and is not counted as a pass.
+- Headed Development Island QA passed; it verified direct URL selection, actual 512/1024/2048 decoded dimensions, map release/fallback, save/settings isolation, and captured all 16 A/B material views.
+- Device: MacBook Air Apple Silicon; WebGL renderer reports ANGLE Metal / Apple M5, Chrome 158, 1920×1080, DPR 1. This is hardware-rendered browser QA, not an RTX 5060 comparison or full-world performance benchmark. Measured values are RAF intervals only.

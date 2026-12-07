@@ -41,6 +41,8 @@
     "test:cpu-profile": "node scripts/world-cpu-profile.mjs",
     "test:cooking": "node scripts/cooking-qa.mjs",
     "assets:world": "node scripts/export-world-assets.mjs",
+    "prepare:development-materials": "node scripts/prepare-development-island-textures.mjs",
+    "test:development-material-assets": "node scripts/verify-development-materials.mjs",
     "test:assets:world": "node scripts/verify-world-assets.mjs",
     "test:testing-mode": "node scripts/testing-mode-qa.mjs",
     "test:benchmark": "node scripts/benchmark-qa.mjs",
@@ -49,16 +51,17 @@
     "test:development-island": "node scripts/development-island-qa.mjs"
   },
   "dependencies": {
-    "three": "^0.180.0",
     "@dimforge/rapier3d-compat": "^0.19.0",
+    "@fontsource/barlow": "^5.2.6",
     "@fontsource/barlow-condensed": "^5.2.6",
-    "@fontsource/barlow": "^5.2.6"
+    "three": "^0.180.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/three": "^0.180.0",
+    "sharp": "^0.35.6",
     "typescript": "~5.9.3",
     "vite": "^7.1.5",
-    "@types/three": "^0.180.0",
-    "vitest": "^4.1.11",
-    "@playwright/test": "^1.55.0"
+    "vitest": "^4.1.11"
   }
 }

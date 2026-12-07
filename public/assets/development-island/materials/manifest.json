@@ -1,0 +1,48 @@
+{
+  "license": "CC0-1.0",
+  "sourceDimensions": "2048x2048",
+  "generatedAt": "2026-12-07",
+  "materials": {
+    "rock-01": {
+      "source": "https://polyhaven.com/a/rock_01",
+      "license": "CC0",
+      "author": "Rob Tuytel",
+      "maps": {
+        "albedo": {"sourceFile": "rock_01_diff_2k.jpg", "bytes": 3020379, "sha256": "fe9013368539b5604602e64bfa48bef1a2a4c452fcb6894868fb556d0b14501c"},
+        "normal": {"sourceFile": "rock_01_nor_gl_2k.jpg", "bytes": 2989093, "sha256": "70427a2c81f85c0e1ee4a147e273d028c3d0188bad2583f2509d6df9a3d55b89"},
+        "roughness": {"sourceFile": "rock_01_rough_2k.jpg", "bytes": 1772336, "sha256": "fad2e7353b9af032a36d394d33b23154ec7bce3371f9e9436cf318c5f863d64d"}
+      },
+      "variants": {
+        "albedo-512": {"bytes": 102414, "sha256": "fdbcf5d87217c99999aeb4fdef97a89eb41700d58b8e05ef78d709fe1714edfc"},
+        "albedo-1024": {"bytes": 491710, "sha256": "5d272b2ee4749259c470977c1260e11f8e77de60dc60e4740bb4f2ba0fbc8f64"},
+        "albedo-2048": {"bytes": 2127694, "sha256": "90e9b6de41577058e0130765e660c2fc03b4dff9fb0a193fc4007afbaf0542e7"},
+        "normal-512": {"bytes": 361494, "sha256": "82da372605846d289861caef128aae7068d0472995a581072267afecc5119bbf"},
+        "normal-1024": {"bytes": 1657220, "sha256": "26130a04dcc9ce674910f86349788d37edcfaa6bd6a17c48287db5ab3b4f6c0d"},
+        "normal-2048": {"bytes": 6556098, "sha256": "9c6e7a69cadecc4331ea540e08aa3b94b37018116e2ec16e1dbf3fa9324d7bc4"},
+        "roughness-512": {"bytes": 64484, "sha256": "9f94e60fda1b94322079ce3898bea580c43c8a10b876890a61c0ff101f5a85c8"},
+        "roughness-1024": {"bytes": 331044, "sha256": "e44e88ccc55181b941075986a18faa56f283c875ef0e46557cfd81d821c04887"},
+        "roughness-2048": {"bytes": 1348986, "sha256": "51314b3a67e15f3b4f76d65e8ac84cdbc8f028f5d12df0d3fbfc199f6e694046"}
+      }
+    },
+    "ground-085": {
+      "source": "https://ambientcg.com/view?id=Ground085",
+      "license": "CC0-1.0",
+      "maps": {
+        "albedo": {"sourceFile": "Ground085_2K-JPG_Color.jpg", "bytes": 7136741, "sha256": "4affadb6806139f8191c8a4f8f55769c77759be20e784979b5a6efa4bc944452"},
+        "normal": {"sourceFile": "Ground085_2K-JPG_NormalGL.jpg", "bytes": 9453717, "sha256": "19c76eac638b1e7e802f83a882e84c07a9ba727ca73ac74889d1ee344c4b3b86"},
+        "roughness": {"sourceFile": "Ground085_2K-JPG_Roughness.jpg", "bytes": 3238961, "sha256": "b5f26a034808796329eb1e53ab3b23154ec7bce3371f9e9436cf318c5f863d64d"}
+      },
+      "variants": {
+        "albedo-512": {"bytes": 137426, "sha256": "7f1dc8ed6cde09ea1b1aa52723b3a902aa87d311b03496f438b72b46c307c7c7"},
+        "albedo-1024": {"bytes": 546840, "sha256": "24167b5f56bb316b89bf78d891c90bbd63ccad4dbfd3ca76ce97f37cb93429d5"},
+        "albedo-2048": {"bytes": 2019966, "sha256": "c005e0f911664e82d8cc6c2386781678d0e1e0ced758b70cc1e1989087b65a25"},
+        "normal-512": {"bytes": 536070, "sha256": "bc98998d57518bf32c100d12430725140f97b066686451fc0e3a09936a6e4c34"},
+        "normal-1024": {"bytes": 2390192, "sha256": "b585198499816865adf6efe94f8cb5b6381cb43ff70ea555d257128cd7eae035"},
+        "normal-2048": {"bytes": 9669502, "sha256": "4d36b59ee0e71831de55c782874561e8dd5bb6edc1fa86fc1116e6e8b57300d2"},
+        "roughness-512": {"bytes": 104830, "sha256": "4845bedb82f5862aed6592535b674444990cf051d885d276bb1af1e53ab72a95"},
+        "roughness-1024": {"bytes": 453532, "sha256": "d1290c150ef9029834ed93d31c7869e85eaec5cfd4f96fc2503eedfb5c695944"},
+        "roughness-2048": {"bytes": 1763418, "sha256": "bb088baaf90fe6c87c514d90e15fc1e0d644f8286c8d99c7a5a64e5cb7fe55e7"}
+      }
+    }
+  }
+}

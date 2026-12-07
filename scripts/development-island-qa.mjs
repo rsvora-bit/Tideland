@@ -1,14 +1,14 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
 
 const url=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173';
 const screenshotDir=process.env.TIDELAND_QA_SCREENSHOT_DIR||'test-results/development-island';
 const executablePath=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
 const headed=process.env.TIDELAND_QA_HEADED==='1';
 const browser=await chromium.launch({headless:!headed,executablePath,args:headed?['--enable-webgl']:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
-const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[];
-page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],materialRequests=[];let expectTextureFailure=false,observedTextureFailure=false,deviceInfo=null;const performanceRecords=[];page.on('request',request=>{if(request.url().includes('/assets/development-island/materials/'))materialRequests.push(new URL(request.url()).pathname);});page.on('requestfailed',request=>{if(expectTextureFailure&&request.url().endsWith('/rock-01/albedo-512.webp'))observedTextureFailure=true;});
+page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error'){if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
 const pass=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});};
@@ -17,6 +17,7 @@ try{
   await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='menu',undefined,{timeout:60000});
+  deviceInfo=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo());console.log('WEBGL DEVICE',JSON.stringify(deviceInfo));
 
   // Create one ordinary save first so the fixture proves it preserves real slot data.
   await page.locator('#world-seed').fill('731942');
@@ -68,7 +69,37 @@ try{
   await page.locator('[data-test-weather]').selectOption('clear');
   await click('[data-test-action="weather"]');
   for(let i=0;i<4;i++){if(await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings.quality==='low'))break;await click('[data-development-action="preset"]');}
-  pass('graphics preset reaches the real Low configuration without persisting',await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings.quality==='low'&&window.__TIDELAND.developmentIsland().settings.renderScale===.7));
+  pass('graphics preset reaches the real Low configuration without persisting',await page.evaluate(()=>{const s=window.__TIDELAND.developmentIsland().settings;return s.quality==='low'&&s.renderScale===.7&&s.textureQuality===512&&s.textureFiltering===2&&s.modelQuality==='low';}));
+
+  const presetRows=[['low',512,2,.7],['medium',1024,4,.85],['high',2048,8,1],['ultra',2048,16,1]];
+  for(const [quality,textureQuality,textureFiltering,renderScale] of presetRows){await page.evaluate(values=>window.__TIDELAND.settingsForTest({quality:values[0],textureQuality:values[1],textureFiltering:values[2],modelQuality:values[0],renderScale:values[3]}),[quality,textureQuality,textureFiltering,renderScale]);const settings=await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings);pass(`${quality} preset keeps texture quality separate from render scale`,settings.quality===quality&&settings.textureQuality===textureQuality&&settings.textureFiltering===textureFiltering&&settings.modelQuality===quality&&settings.renderScale===renderScale);}
+  await page.evaluate(()=>window.__TIDELAND.settingsForTest({quality:'low',textureQuality:512,textureFiltering:2,modelQuality:'low',renderScale:.7}));
+  // Compare actual original/candidate samples with the same camera, world time and weather.
+  const materialIds=['rock-01','ground-085'],qualities=[['low',512],['medium',1024],['high',2048],['ultra',2048]];await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));
+  for(const id of materialIds){
+    const sampleView=await page.evaluate(id=>{const a=window.__TIDELAND,spawn=a.developmentIsland().spawn,x=spawn.x+10+(id==='rock-01'?2.25:-2.25),z=spawn.z+12,surface=a.height(x,z)+.16,px=x-3.2,pz=z+5,py=a.height(px,pz)+.2;a.sim().state.timeOfDay=10;return{camera:{x:px,y:py,z:pz},target:{x,y:surface+(id==='rock-01'?.8:.1),z}};},id);await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);},sampleView);
+    const selector=page.locator('[data-development-material="id"]');await selector.selectOption(id);
+    for(const [preset,resolution] of qualities){
+      await page.locator('[data-development-material="mode"]').selectOption('original');await page.locator('[data-development-material="quality"]').selectOption(String(resolution));
+      const originalLabel=`${id}-${preset}-original`;await click('[data-development-action="time"][data-time="day"]');await page.evaluate(()=>{window.__TIDELAND.sim().state.progression.weather.kind='clear';});await page.waitForTimeout(350);const originalState=await page.evaluate(()=>({time:window.__TIDELAND.sim().state.timeOfDay,camera:window.__TIDELAND.cameraState().world}));pass(`${id} ${preset} original screenshot uses daylight`,originalState.time>=9.9&&originalState.time<=10.5);await capture(`material-${originalLabel}`);await page.waitForTimeout(150);const textureBaseline=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats().rendererTextureCount);
+      await page.locator('[data-development-material="mode"]').selectOption('candidate');
+      await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().candidateLoaded&&document.querySelector('[data-development-material-status]')?.textContent?.includes('Candidate'),undefined,{timeout:30000});
+      await page.waitForTimeout(250);const stats=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
+      pass(`${id} ${preset} directly loads three ${resolution}px candidate maps`,stats.resolution===resolution&&stats.candidateTextureCount===3&&stats.dimensions.length===3&&stats.dimensions.every(map=>map.width===resolution&&map.height===resolution)&&stats.anisotropy<=stats.maxAnisotropy);const preview=stats.fixtures.find(item=>item.id===id&&item.mode==='candidate');pass(`${id} ${preset} candidate preview is visible within the matched camera view`,!!preview?.visible&&preview.ndc[0]>-1&&preview.ndc[0]<1&&preview.ndc[1]>-1&&preview.ndc[1]<1);pass(`${id} ${preset} maps are uploaded while candidate is visible`,stats.rendererTextureCount>=textureBaseline+3);
+      const urls=materialRequests.slice(-3);pass(`${id} ${preset} requests only its selected resolution`,urls.length===3&&urls.every(url=>url.includes(`/${id}/`)&&url.endsWith(`-${resolution}.webp`)));
+      const candidateState=await page.evaluate(()=>({time:window.__TIDELAND.sim().state.timeOfDay,camera:window.__TIDELAND.cameraState().world}));const cameraDelta=Math.max(...originalState.camera.position.map((value,index)=>Math.abs(value-candidateState.camera.position[index])),...originalState.camera.rotation.map((value,index)=>Math.abs(value-candidateState.camera.rotation[index])));pass(`${id} ${preset} candidate camera pose, time and weather match original`,candidateState.time>=9.9&&candidateState.time<=10.5&&cameraDelta<1e-5&&candidateState.camera.fov===originalState.camera.fov&&await page.evaluate(()=>window.__TIDELAND.sim().state.progression.weather.kind==='clear'));await capture(`material-${id}-${preset}-candidate`);const telemetry=await page.locator('[data-development-material-status]').innerText();performanceRecords.push({material:id,preset,resolution,telemetry,device:deviceInfo,lightingTimeOfDay:candidateState.time,weather:'clear',cameraDelta,viewport:'1920x1080',renderer:'WebGL animation-frame interval; not GPU time'});console.log('MATERIAL PERFORMANCE',id,preset,telemetry);
+      await page.locator('[data-development-material="mode"]').selectOption('original');
+      await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:10000});await page.waitForTimeout(250);const releasedTextures=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
+      pass(`${id} candidate maps release after returning to Original`,releasedTextures.candidateTextureCount===0&&releasedTextures.rendererTextureCount<=textureBaseline);
+    }
+  }
+  await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
+  pass('all four named preset levels map to actual 512/1024/2048 variants without upscaling',true);
+  // Failed map loads leave the original preview visible and release partial acquisitions.
+  expectTextureFailure=true;await page.route('**/assets/development-island/materials/rock-01/albedo-512.webp',route=>route.abort());
+  await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
+  await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded&&document.querySelector('[data-development-material-status]')?.textContent?.includes('failed'),undefined,{timeout:15000});
+  pass('failed texture request falls back to original without retaining candidate maps',await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats().candidateTextureCount===0));pass('fallback test observed only its intentional failed albedo request',observedTextureFailure);await page.waitForTimeout(150);expectTextureFailure=false;await page.unrouteAll();
   pass('manual save remains blocked with an ordinary slot active',await page.evaluate(()=>window.__TIDELAND.save()===false));
   pass('saves and settings are byte-for-byte unchanged during testing',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   await capture('07-low-preset-and-controls');
@@ -82,5 +113,6 @@ try{
   pass('safe exit reload returns to menu without writes to the original slot',await page.evaluate(()=>window.__TIDELAND.getScreen()==='menu')&&await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   pass('settings storage remains byte-for-byte identical',await page.evaluate(({baseline,settingKey})=>{const now=Object.fromEntries(Object.entries(localStorage).sort());return JSON.stringify(now)===baseline&&(settingKey===null||Object.hasOwn(now,settingKey));},{baseline,settingKey}));
   assert.equal(errors.length,0,`browser console/page errors:\n${errors.join('\n')}`);console.log('PASS no browser console/page errors');
-  console.log(`Screenshots: ${screenshotDir}`);
+  await writeFile(`${screenshotDir}/material-performance.json`,JSON.stringify({device:deviceInfo,records:performanceRecords},null,2));
+  console.log(`Screenshots and material performance snapshots: ${screenshotDir}`);
 }catch(error){console.error('BROWSER QA ERRORS',errors);throw error;}finally{await browser.close();}
