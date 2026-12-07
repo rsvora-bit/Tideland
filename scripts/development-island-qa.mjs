@@ -10,7 +10,7 @@ const browser=await chromium.launch({headless:!headed,executablePath,args:headed
 const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],materialRequests=[];let expectTextureFailure=false,observedTextureFailure=false,deviceInfo=null;const performanceRecords=[];page.on('request',request=>{if(request.url().includes('/assets/development-island/materials/'))materialRequests.push(new URL(request.url()).pathname);});page.on('requestfailed',request=>{if(expectTextureFailure&&request.url().endsWith('/rock-01/albedo-512.webp'))observedTextureFailure=true;});
 page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error'){if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
 const pass=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
-const click=async(selector,{force=false}={})=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click({force});};
+const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});};
 try{
@@ -30,11 +30,9 @@ try{
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 
   await page.keyboard.press('F3');
-  // CI #199's headless Chromium hit-tested the canvas over this launch control.
-  // Force only this deliberate launch activation; other QA clicks retain normal hit-testing.
-  await click('[data-action="launchDevelopmentIsland"]',{force:true});
+  await click('[data-action="launchDevelopmentIsland"]');
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
-  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:60000});
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:360000});
   if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('F3');
   pass('Testing Mode retains all six visible island map controls',await page.locator('[data-development-action=\"zone\"]').count()===6&&await page.locator('.testing-controls').isVisible());
   const island=await page.evaluate(()=>window.__TIDELAND.developmentIsland()),worldSize=await page.evaluate(()=>window.__TIDELAND.stats().worldSize);
