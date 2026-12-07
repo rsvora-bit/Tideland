@@ -1,6 +1,7 @@
-import {describe,expect,it} from 'vitest';
+import {describe,expect,it,vi} from 'vitest';
 import * as THREE from 'three';
-import {candidateMaterial,developmentTextureVariantUrl,resolveTextureVariantQuality} from './developmentMaterialVariants';
+import {candidateMaterial,developmentTextureVariantUrl,MaterialVariantCache,resolveTextureVariantQuality} from './developmentMaterialVariants';
+import {applyAnisotropicFiltering} from './textureFiltering';
 
 describe('approved Development Island texture variants',()=>{
   it('caps the prototype at the largest available approved map without upscaling',()=>{
@@ -10,6 +11,31 @@ describe('approved Development Island texture variants',()=>{
     expect(developmentTextureVariantUrl('rock-01','albedo',512)).toContain('/rock-01/albedo-512.webp');
     expect(developmentTextureVariantUrl('ground-085','normal',1024)).toContain('/ground-085/normal-1024.webp');
     expect(developmentTextureVariantUrl('rock-01','roughness',4096)).toContain('/rock-01/roughness-2048.webp');
+  });
+  it('resolves variant requests relative to nested GitHub Pages and archive URLs',()=>{
+    const url=developmentTextureVariantUrl('rock-01','albedo',512,'./');
+    expect(url).toBe('./assets/development-island/materials/rock-01/albedo-512.webp');
+    expect(new URL(url,'https://owner.github.io/Tideland/').pathname).toBe('/Tideland/assets/development-island/materials/rock-01/albedo-512.webp');
+    expect(new URL(url,'https://owner.github.io/versions/v0.15.0/').pathname).toBe('/versions/v0.15.0/assets/development-island/materials/rock-01/albedo-512.webp');
+  });
+  it('shares textures with equal filtering, but isolates the sampler for concurrent filtering profiles',async()=>{
+    const loaded:THREE.Texture[]=[],requested:string[]=[],load=vi.fn(async(url:string)=>{requested.push(url);const texture=new THREE.Texture();vi.spyOn(texture,'dispose');loaded.push(texture);return texture;});
+    const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer,cache=new MaterialVariantCache(renderer,'./',load);
+    const low=cache.acquire('rock-01',512,2),lowShared=cache.acquire('rock-01',512,2),highFilter=cache.acquire('rock-01',512,16),[a,b,c]=await Promise.all([low,lowShared,highFilter]);
+    expect(load).toHaveBeenCalledTimes(6);
+    expect(requested[0]).toBe('./assets/development-island/materials/rock-01/albedo-512.webp');
+    expect(a.albedo).toBe(b.albedo);expect(a.albedo).not.toBe(c.albedo);
+    expect(a.albedo.anisotropy).toBe(2);expect(c.albedo.anisotropy).toBe(16);
+    a.dispose();expect(loaded.every(texture=>(texture.dispose as ReturnType<typeof vi.fn>).mock.calls.length===0)).toBe(true);
+    b.dispose();c.dispose();await new Promise(resolve=>setTimeout(resolve,0));
+    expect(cache.textureCount).toBe(0);expect(loaded.every(texture=>(texture.dispose as ReturnType<typeof vi.fn>).mock.calls.length===1)).toBe(true);
+  });
+  it('applies unchanged filtering to a newly-created world scene',()=>{
+    const makeScene=()=>{const scene=new THREE.Scene(),texture=new THREE.Texture();texture.anisotropy=1;scene.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({map:texture})));return{scene,texture};};
+    const first=makeScene(),nextWorld=makeScene();
+    expect(applyAnisotropicFiltering(first.scene,8,16)).toBe(8);expect(first.texture.anisotropy).toBe(8);
+    expect(applyAnisotropicFiltering(nextWorld.scene,8,16)).toBe(8);expect(nextWorld.texture.anisotropy).toBe(8);
+    expect(nextWorld.texture.version).toBe(1);
   });
   it('uses sRGB only for color and linear data for normal and roughness maps',()=>{
     const albedo=new THREE.Texture(),normal=new THREE.Texture(),roughness=new THREE.Texture();

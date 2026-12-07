@@ -17,6 +17,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {FirstPersonProjection,horizontalFov} from '../camera/FirstPersonProjection';
 import {Environment} from '../rendering/environment';
 import {MaterialVariantCache,candidateMaterial,type ApprovedDevelopmentMaterial,type DevelopmentTextureSet} from '../rendering/developmentMaterialVariants';
+import {applyAnisotropicFiltering} from '../rendering/textureFiltering';
 import {PhysicsWorld,initPhysics,type CollisionBox} from '../physics/PhysicsWorld';
 import {PlayerController} from '../player/PlayerController';
 import {Input} from '../input/Input';
@@ -589,8 +590,7 @@ export class GameApp {
       return this.settings.language==='cs'?`Kandidát · načteno ${textures.quality} px · anizotropie ${textures.anisotropy}× · 3 kandidátní mapy / ${this.renderer.info.memory.textures} textur rendereru · odhad ~${mb} MiB · FPS/frame ${frameMs?`${(1000/frameMs).toFixed(1)} / ${frameMs.toFixed(1)} ms`:'měření…'}`:`Candidate · ${textures.quality} px actually loaded · ${textures.anisotropy}× anisotropy · 3 candidate maps / ${this.renderer.info.memory.textures} renderer textures · ~${mb} MiB estimate · FPS/frame ${frameMs?`${(1000/frameMs).toFixed(1)} / ${frameMs.toFixed(1)} ms`:'warming up'}`;
     }catch(error){if(token===this.developmentTextureLoadToken){this.environment.setDevelopmentMaterialPreview(id,'original',null);this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;}throw error;}
   }
-  private lastTextureFiltering=0;
-  private applyTextureFiltering(filtering:Settings['textureFiltering']):void{if(this.lastTextureFiltering===filtering)return;this.lastTextureFiltering=filtering;const anisotropy=Math.min(filtering,this.renderer.capabilities.getMaxAnisotropy());this.scene.traverse(object=>{const materials=object instanceof THREE.Mesh?(Array.isArray(object.material)?object.material:[object.material]):[];for(const material of materials){for(const key of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','bumpMap'] as const){const texture=(material as THREE.MeshStandardMaterial)[key];if(texture&&texture.anisotropy!==anisotropy){texture.anisotropy=anisotropy;texture.needsUpdate=true;}}}});}
+  private applyTextureFiltering(filtering:Settings['textureFiltering']):void{applyAnisotropicFiltering(this.scene,filtering,this.renderer.capabilities.getMaxAnisotropy());}
   private releaseDevelopmentTextures():void{this.developmentTextureLoadToken++;this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;}
   private installDevAPI(){
     // The bridge is intentionally tiny and local-only. It powers deterministic browser smoke tests

@@ -30,7 +30,7 @@
       "maps": {
         "albedo": {"sourceFile": "Ground085_2K-JPG_Color.jpg", "bytes": 7136741, "sha256": "4affadb6806139f8191c8a4f8f55769c77759be20e784979b5a6efa4bc944452"},
         "normal": {"sourceFile": "Ground085_2K-JPG_NormalGL.jpg", "bytes": 9453717, "sha256": "19c76eac638b1e7e802f83a882e84c07a9ba727ca73ac74889d1ee344c4b3b86"},
-        "roughness": {"sourceFile": "Ground085_2K-JPG_Roughness.jpg", "bytes": 3238961, "sha256": "b5f26a034808796329eb1e53ab3b23154ec7bce3371f9e9436cf318c5f863d64d"}
+        "roughness": {"sourceFile": "Ground085_2K-JPG_Roughness.jpg", "bytes": 3238961, "sha256": "b5f26a034808796329eb1ee7419d6d267e48a0f960a37409999fea55efbbf075"}
       },
       "variants": {
         "albedo-512": {"bytes": 137426, "sha256": "7f1dc8ed6cde09ea1b1aa52723b3a902aa87d311b03496f438b72b46c307c7c7"},

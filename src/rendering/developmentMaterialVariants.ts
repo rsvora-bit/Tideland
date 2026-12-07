@@ -4,25 +4,30 @@ import type {TextureFiltering,TextureQuality} from '../core/types';
 export type ApprovedDevelopmentMaterial='rock-01'|'ground-085';
 export interface MaterialVariantProfile {id:string;label:string;directory:string;availableResolutions:readonly (512|1024|2048|4096)[]}
 export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;dispose:()=>void};
+const channels=['albedo','normal','roughness'] as const;
+const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
 export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,MaterialVariantProfile>={
   'rock-01':{id:'rock-01',label:'Poly Haven · rock_01',directory:'rock-01',availableResolutions:[512,1024,2048]},
   'ground-085':{id:'ground-085',label:'ambientCG · Ground085',directory:'ground-085',availableResolutions:[512,1024,2048]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 export const resolveTextureVariantQuality=(requested:TextureQuality,maximum=2048):512|1024|2048=>{const limit=Math.min(2048,requested,maximum);return limit>=2048?2048:limit>=1024?1024:512;};
-export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:'albedo'|'normal'|'roughness',quality:TextureQuality,baseUrl='/assets/development-island/materials'):string=>`${baseUrl}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality)}.webp`;
+export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:typeof channels[number],quality:TextureQuality,baseUrl=import.meta.env.BASE_URL):string=>`${materialAssetRoot(baseUrl)}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality)}.webp`;
 
 /** Shared direct-file variant cache. Each quality resolves a distinct URL; no full-size source is downloaded then scaled at runtime. */
 export class MaterialVariantCache {
   private readonly entries=new Map<string,Entry>();
   private readonly loader=new THREE.TextureLoader();
-  constructor(private readonly renderer:THREE.WebGLRenderer,private readonly baseUrl='/assets/development-island/materials'){}
+  private readonly loadTexture:(url:string)=>Promise<THREE.Texture>;
+  constructor(private readonly renderer:THREE.WebGLRenderer,private readonly baseUrl=import.meta.env.BASE_URL,loadTexture?:(url:string)=>Promise<THREE.Texture>){this.loadTexture=loadTexture??(url=>this.loader.loadAsync(url));}
   async acquire(id:ApprovedDevelopmentMaterial,quality:TextureQuality,filtering:TextureFiltering):Promise<DevelopmentTextureSet>{
     const resolution=resolveTextureVariantQuality(quality),anisotropy=Math.min(filtering,this.renderer.capabilities.getMaxAnisotropy());
-    const keys=(['albedo','normal','roughness'] as const).map(channel=>`${id}/${channel}-${resolution}`);
+    // Sampler state belongs to the THREE.Texture instance. Include effective anisotropy
+    // so concurrent profiles cannot mutate each other's texture filtering.
+    const keys=channels.map(channel=>`${id}/${channel}-${resolution}@${anisotropy}`);
     const textures:THREE.Texture[]=[],acquired:string[]=[];
     try{
-      for(const key of keys){let entry=this.entries.get(key);if(!entry){const [folder,file]=key.split('/');const [channel]=file!.split('-');const url=developmentTextureVariantUrl(id,channel as 'albedo'|'normal'|'roughness',resolution,this.baseUrl);entry={promise:this.loader.loadAsync(url),refs:0};this.entries.set(key,entry);}entry.refs++;acquired.push(key);textures.push(await entry.promise);}
+      for(const [index,key] of keys.entries()){let entry=this.entries.get(key);if(!entry){entry={promise:this.loadTexture(developmentTextureVariantUrl(id,channels[index]!,resolution,this.baseUrl)),refs:0};this.entries.set(key,entry);}entry.refs++;acquired.push(key);textures.push(await entry.promise);}
     }catch(error){for(const key of acquired)this.releaseKey(key);throw error;}
     const [albedo,normal,roughness]=textures as [THREE.Texture,THREE.Texture,THREE.Texture];
     for(const texture of textures){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,3);texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=anisotropy;texture.needsUpdate=true;}

@@ -10,7 +10,8 @@ const browser=await chromium.launch({headless:!headed,executablePath,args:headed
 const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],materialRequests=[];let expectTextureFailure=false,observedTextureFailure=false,deviceInfo=null;const performanceRecords=[];page.on('request',request=>{if(request.url().includes('/assets/development-island/materials/'))materialRequests.push(new URL(request.url()).pathname);});page.on('requestfailed',request=>{if(expectTextureFailure&&request.url().endsWith('/rock-01/albedo-512.webp'))observedTextureFailure=true;});
 page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error'){if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
 const pass=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
-const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
+const click=async(selector,{force=false}={})=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click({force});};
+const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});};
 try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -29,7 +30,9 @@ try{
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 
   await page.keyboard.press('F3');
-  await click('[data-action="launchDevelopmentIsland"]');
+  // CI #199's headless Chromium hit-tested the canvas over this launch control.
+  // Force only this deliberate launch activation; other QA clicks retain normal hit-testing.
+  await click('[data-action="launchDevelopmentIsland"]',{force:true});
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:60000});
   if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('F3');
@@ -95,6 +98,20 @@ try{
   }
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
   pass('all four named preset levels map to actual 512/1024/2048 variants without upscaling',true);
+  // A slow stale request must not replace the most recent A/B selection or leak its maps.
+  const beforeRapidSwitch=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats().rendererTextureCount);
+  await page.route('**/rock-01/*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,900));await continueIfPending(route);});
+  await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
+  await page.locator('[data-development-material="id"]').selectOption('ground-085');await page.locator('[data-development-material="quality"]').selectOption('1024');
+  await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='ground-085'&&s.resolution===1024;},undefined,{timeout:30000});await page.waitForTimeout(1300);
+  pass('rapid variant switching keeps only the last async candidate selected',await page.evaluate(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.material==='ground-085'&&s.resolution===1024&&s.candidateTextureCount===3;}));
+  await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:10000});await page.waitForTimeout(250);
+  pass('superseded async maps and current candidate maps release after returning to Original',await page.evaluate(before=>window.__TIDELAND.developmentMaterialStats().rendererTextureCount<=before,beforeRapidSwitch));await page.unroute('**/rock-01/*.webp');
+  // Reset during an outstanding request invalidates its token; a late completion must be disposed.
+  await page.route('**/rock-01/*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,1200));await continueIfPending(route);});
+  await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
+  await click('[data-development-action="reset"]');await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});await page.waitForTimeout(1600);
+  pass('reset during an asynchronous texture load invalidates and releases the late candidate',await page.evaluate(()=>window.__TIDELAND.developmentIsland().active&&!window.__TIDELAND.developmentMaterialStats().candidateLoaded&&window.__TIDELAND.developmentMaterialStats().candidateTextureCount===0));await page.unroute('**/rock-01/*.webp');
   // Failed map loads leave the original preview visible and release partial acquisitions.
   expectTextureFailure=true;await page.route('**/assets/development-island/materials/rock-01/albedo-512.webp',route=>route.abort());
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');

@@ -4,6 +4,8 @@ import {readFile,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 
 const root='public/assets/development-island/materials',manifest=JSON.parse(await readFile(join(root,'manifest.json'),'utf8'));
+const sourceRoughnessHashes=['rock-01','ground-085'].map(id=>manifest.materials[id].maps.roughness.sha256);
+if(sourceRoughnessHashes.some(hash=>!/^[a-f0-9]{64}$/.test(hash))||new Set(sourceRoughnessHashes).size!==2)throw Error('Approved roughness source hashes must be valid and distinct');
 let verified=0;
 for(const [id,material] of Object.entries(manifest.materials))for(const [name,expected] of Object.entries(material.variants)){
   const [channel,sizeText]=name.split('-'),size=Number(sizeText),path=join(root,id,`${name}.webp`),bytes=await readFile(path),metadata=await sharp(bytes).metadata(),file=await stat(path),sha256=createHash('sha256').update(bytes).digest('hex');

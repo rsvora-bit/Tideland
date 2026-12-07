@@ -55,11 +55,12 @@ The model-quality value is now passed separately from the legacy graphics preset
 
 ## Local validation record
 
-- `npm test`: 633/633 tests in 68 files passed under Node.js 22.
+- `npm test`: 637/637 tests in 69 files passed under Node.js 22 after the focused CP26 regressions.
 - `npm run build`: TypeScript and Vite production build passed.
 - `node scripts/verify-release-metadata.mjs`: passed for v0.16.0 / EA-16.0.
 - `npm run test:development-material-assets`: all 18 variant files matched expected dimensions and manifest hashes.
 - `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities each.
 - Headed Chrome menu QA passed all four preset mappings and independent material/model controls. The headless SwiftShader attempt timed out before the initial game-menu assertion and is not counted as a pass.
 - Headed Development Island QA passed; it verified direct URL selection, actual 512/1024/2048 decoded dimensions, map release/fallback, save/settings isolation, and captured all 16 A/B material views.
+- Follow-up cache tests verify Vite `BASE_URL` resolution below `/Tideland/` and `/versions/v0.15.0/`, sharing only when effective anisotropy matches, and applying unchanged filtering to a newly-created scene. Headed browser QA also verified stale-load switching and reset disposal. Ground085 roughness source SHA-256 was corrected in the provenance manifest.
 - Device: MacBook Air Apple Silicon; WebGL renderer reports ANGLE Metal / Apple M5, Chrome 158, 1920×1080, DPR 1. This is hardware-rendered browser QA, not an RTX 5060 comparison or full-world performance benchmark. Measured values are RAF intervals only.

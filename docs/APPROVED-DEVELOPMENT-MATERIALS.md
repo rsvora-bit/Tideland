@@ -41,3 +41,13 @@ npm run prepare:development-materials
 ```
 
 The prototype accepts texture quality up to 2048 px; 4096 px is not offered until a separately approved 4K source is available.
+
+## Focused CP26 technical review — 2026-12-07
+
+The runtime material URL now uses Vite's `BASE_URL` (`./` in this project), so it resolves below both `/Tideland/` and an archive path such as `/versions/v0.15.0/`. A unit regression resolves both nested paths. Texture cache identity includes the effective anisotropy because sampler state lives on the Three.js texture object; equal profiles share maps, while different filtering profiles cannot mutate each other. Filtering is applied to each current scene even when the numeric setting did not change between world loads.
+
+The source roughness records were rechecked against the downloaded source files. `rock_01_rough_2k.jpg` is 1,772,336 bytes with SHA-256 `fad2e7353b9af032a36d394d33b23154ec7bce3371f9e9436cf318c5f863d64d`; `Ground085_2K-JPG_Roughness.jpg` is 3,238,961 bytes with SHA-256 `b5f26a034808796329eb1ee7419d6d267e48a0f960a37409999fea55efbbf075`. The manifest had incorrectly repeated the rock hash for Ground085; it is corrected, and a regression prevents identical source roughness records.
+
+Headed Development Island QA on Chrome 158 / Apple M5 ANGLE Metal passed all 16 material/resolution comparisons and asynchronous switch/reset/fallback checks. Actual paired gameplay captures are in the local, ignored QA output `test-results/development-island/material-ab-comparison.png` (source captures are `material-{rock-01,ground-085}-{low,medium,high,ultra}-{original,candidate}.png`). This contact sheet is local evidence and is not included in the repository commit. Measured values are browser animation-frame timing from a small fixture only, not GPU timing or full-world performance.
+
+The two approved candidates remain confined to Development Island preview tiles. After owner visual approval, the next bounded evaluation is to apply them to existing rock geometry and terrain in the Development Island, including wet-surface conditions. Production world materials remain unchanged.
