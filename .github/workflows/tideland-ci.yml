@@ -64,7 +64,7 @@ jobs:
           while IFS= read -r path; do
             [[ -z "$path" ]] && continue
             case "$path" in
-              docs/*|website/*|README.md|CHANGELOG.md|AGENTS.md|.github/workflows/*)
+              docs/*|website/*|README.md|CHANGELOG.md|AGENTS.md|RESUME-CHECKPOINT.md|.github/workflows/*)
                 ;;
               *)
                 game_change=true
@@ -243,10 +243,10 @@ jobs:
           retention-days: 30
 
   archive-build-qa:
-    # Topic branches get fast unit/build + world/save checks. Foundation and the v0.16 interface line
-    # require the full historical gate on pushes and explicit workflow_dispatch runs.
+    # Preserve the older release-line push gates. Ordinary new dev pushes use focused QA;
+    # an explicit workflow_dispatch on ANY dev branch runs the full historical gate.
     # Never use a skipped archive job as proof of release compatibility.
-    if: needs.changes.outputs.game == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface')
+    if: needs.changes.outputs.game == 'true' && ((github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/dev/')) || (github.event_name == 'push' && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface')))
     needs: [changes, validate]
     runs-on: ubuntu-latest
     timeout-minutes: 180

@@ -40,3 +40,7 @@ For each asset family: exact selected ID → license and file hashes → sandbox
 
 ## Definition of done
 Permanent entry and deterministic reset work; six zones and marker manifest exist; same real game materials render baseline/candidate; controls work; all isolation/lifecycle tests pass; no normal saves/settings changed; actual screenshots/evidence captured; production integration separately validated.
+
+## Source audit implementation constraints
+
+See [source audit](WORLD-OVERHAUL-SOURCE-AUDIT.md). Current same-seed preview reuse must also check world kind; current applySettings persists normal settings, so a non-persisting runtime settings path is required. Keep sticky save isolation through reload or validated teardown. Reuse existing terrain/height texture and Atmosphere contracts rather than resizing normal IslandTerrain or changing saved revisions. Maintain current generated-tree UV/material batching contracts when introducing leaf maps.

@@ -19,7 +19,7 @@ Draft for joint owner review, 2026-12-07. Existing AGENTS.md guardrails still ap
 | Graphics / world / saves | Unit/build, relevant browser/world/save QA, preservation of world identity, matched visual/performance evidence when making performance claims |
 | Release | Full required unit/build, browser world/save/interface, historical archive QA, dependency review, website checks and explicit performance caveats |
 
-- Ensure the actual release branch is eligible for the archive job: the existing workflow names older branches, so do not assume v0.17.0 receives full archive QA automatically. Fix routing before relying on it; test both docs-only and runtime classifications. Changes to CI cannot be treated as proof of the CI itself.
+- Ensure the actual release branch is eligible for the archive job. The v0.17 workflow permits explicit workflow_dispatch on any dev branch for the full historical gate; ordinary v0.17 pushes intentionally skip it. Verify the manual run and both docs-only and runtime classifications before release. Changes to CI cannot be treated as proof of the CI itself.
 - Record SHA and scope. A skipped job is not a pass. Reuse earlier evidence only when the intervening diff proves the relevant code is unchanged and the required policy allows it.
 - Unknown or ambiguous changes default to the more conservative relevant checks. Do not suppress failures or weaken tests to get green.
 - Keep source version at the last published release until the next candidate is ready.

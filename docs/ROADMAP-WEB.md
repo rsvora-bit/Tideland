@@ -217,3 +217,5 @@ Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd
 ### v0.17.0 delivery sequence
 
 The detailed [delivery plan](V0.17.0-OVERHAUL-PLAN.md) and permanent [Development Island](DEVELOPMENT-ISLAND.md) specification define ownership, gates, testing and promotion into the full world. Next: source/asset audit, baseline and CI routing. Then island and catalog, approved material-family pilots, production integration across multiple seeds and save revisions, hardware optimization, final release and website checks. No external assets selected yet.
+
+Static core source audit recorded in [WORLD-OVERHAUL-SOURCE-AUDIT.md](WORLD-OVERHAUL-SOURCE-AUDIT.md). Full hardware baseline and remaining inventory pending. Explicit manual archive QA routing expanded to all dev branches (execution pending). Next implementation: isolated Development Island session and deterministic fixture.
