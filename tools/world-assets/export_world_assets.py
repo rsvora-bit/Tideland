@@ -22,6 +22,11 @@ CLIFF_PROXY_BOUNDS={
     "cliff_slab_a":((-0.2308,1.967,-0.0506),(2.6826,2.1765,.9728)),
     "cliff_slab_b":((.0164,1.8176,-.0918),(3.4398,2.0668,1.3379)),
 }
+# The detail-only large_boulder_a LOD0 must not move its established coarse
+# authoring envelope when the mesh is regenerated at a higher subdivision.
+ROCK_PROXY_BOUNDS={
+    "large_boulder_a":((-.3437,1.2696,-.0394),(2.0276,1.506,2.0292)),
+}
 
 def reset():
     bpy.ops.object.select_all(action="SELECT")
@@ -350,6 +355,7 @@ def rock(name):
     rng=random.Random(seed)
     if name.startswith("small_rock"): dimensions=(.82,.66,.72);subdivisions=2
     elif name.startswith("medium_rock"): dimensions=(1.45,1.18,1.12);subdivisions=2
+    elif name=="large_boulder_a": dimensions=(2.35,1.86,1.72);subdivisions=4
     elif name.startswith("large_boulder"): dimensions=(2.35,1.86,1.72);subdivisions=3
     elif name=="broken_stone": dimensions=(.94,.52,.43);subdivisions=2
     elif name=="coastal_rock": dimensions=(1.8,1.20,1.10);subdivisions=2
@@ -510,6 +516,9 @@ def export_collision_proxy(name, lod_objects):
         radius=.34 if name in ("alpine_conifer","palm_tree_a") else .38
         height=TREE_HEIGHTS[name]
         proxy={"type":"capsule","axis":"y","center":[0,round(height*.5,4),0],"radius":radius,"halfHeight":round((height-2*radius)*.5,4)}
+    elif name in ROCK_PROXY_BOUNDS:
+        center,half=ROCK_PROXY_BOUNDS[name]
+        proxy={"type":"box","center":list(center),"halfExtents":list(half)}
     else:
         vertices=[vertex.co for obj in lod_objects for vertex in obj.data.vertices]
         minimum=[min(vertex[axis] for vertex in vertices) for axis in range(3)]
@@ -523,6 +532,22 @@ def export_collision_proxy(name, lod_objects):
     with open(os.path.join(COLLISION_OUT,name+".json"),"w",encoding="utf8") as file:
         json.dump(payload,file,separators=(",",":"),sort_keys=True)
         file.write("\n")
+
+def fit_rock_geometry_to_proxy(obj,name):
+    """Keep the detail pilot inside its pre-existing GLB-space envelope."""
+    if name not in ROCK_PROXY_BOUNDS:return
+    center,half=ROCK_PROXY_BOUNDS[name]
+    target_center=(center[0],-center[2],center[1])
+    target_half=(half[0],half[2],half[1])
+    vertices=obj.data.vertices
+    minimum=[min(vertex.co[axis] for vertex in vertices) for axis in range(3)]
+    maximum=[max(vertex.co[axis] for vertex in vertices) for axis in range(3)]
+    source_center=[(minimum[axis]+maximum[axis])*.5 for axis in range(3)]
+    source_size=[max(maximum[axis]-minimum[axis],1e-6) for axis in range(3)]
+    for vertex in vertices:
+        for axis in range(3):
+            vertex.co[axis]=target_center[axis]+(vertex.co[axis]-source_center[axis])*(target_half[axis]*2/source_size[axis])
+    obj.data.update()
 
 def fit_cliff_lod_to_compatibility_bounds(obj,name):
     """Keep every cliff LOD inside the exact pre-overhaul world-space envelope."""
@@ -574,13 +599,14 @@ def create(name):
     source.data.validate(verbose=False,clean_customdata=True)
     source.data.update()
     source.location=(0,0,0);source.rotation_euler=(0,0,0);source.scale=(1,1,1)
+    fit_rock_geometry_to_proxy(source,name)
     root=bpy.data.objects.new(name,None);bpy.context.scene.collection.objects.link(root)
     conifer=name in ("conifer_a","conifer_b","conifer_c","alpine_conifer")
     # Conifer LOD0 keeps its close-up branch detail. The medium-distance
     # version is more aggressively reduced so the denser crown does not
     # inflate the visible forest's upload or frame cost.
     rock_asset=name in ("coastal_boulder_a","small_rock_a","small_rock_b","small_rock_c","medium_rock_a","medium_rock_b","medium_rock_c","large_boulder_a","large_boulder_b","large_boulder_c","coastal_rock","alpine_rock","cliff_slab_a","cliff_slab_b","broken_stone")
-    levels=(1.0,.30 if conifer else .64 if rock_asset else .48,.34 if rock_asset else .16)
+    levels=(.75,.16,.085) if name=="large_boulder_a" else (1.0,.30 if conifer else .64 if rock_asset else .48,.34 if rock_asset else .16)
     lod_objects=[]
     for index,ratio in enumerate(levels):
         obj=source if index==0 else source.copy()
@@ -595,6 +621,7 @@ def create(name):
             bpy.ops.object.modifier_apply(modifier=mod.name);obj.select_set(False)
             obj.data.validate(verbose=False,clean_customdata=True);obj.data.update()
         if name in CLIFF_PROXY_BOUNDS:fit_cliff_lod_to_compatibility_bounds(obj,name)
+        fit_rock_geometry_to_proxy(obj,name)
         obj.location=(0,0,0);obj.rotation_euler=(0,0,0);obj.scale=(1,1,1)
         lod_objects.append(obj)
     export_collision_proxy(name,lod_objects)
