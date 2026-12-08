@@ -59,5 +59,5 @@ export class WorldPostFX {
   render():void{if(this.enabled)this.composer.render();else this.renderer.render(this.renderPass.scene,this.renderPass.camera);}
   resize(width:number,height:number,pixelRatio:number):void{this.composer.setPixelRatio(Math.max(.5,pixelRatio));this.composer.setSize(Math.max(1,width),Math.max(1,height));this.antialias.uniforms.resolution.value.set(1/Math.max(1,width*pixelRatio),1/Math.max(1,height*pixelRatio));}
   dispose():void{for(const pass of this.composer.passes)pass.dispose();this.composer.dispose();}
-  diagnostics(){return {enabled:this.enabled,quality:this.quality,ssao:this.ssao.enabled,bloom:this.bloom.enabled,bloomStrength:this.bloom.strength,userEnabled:this.userEnabled};}
+  diagnostics(){return {enabled:this.enabled,quality:this.quality,ssao:this.ssao.enabled,bloom:this.bloom.enabled,bloomStrength:this.bloom.strength,userEnabled:this.userEnabled,renderPath:this.enabled?'composer':'direct',grading:this.enabled&&this.grade.enabled,outputPass:this.enabled&&this.output.enabled,fxaa:this.enabled&&this.antialias.enabled};}
 }

@@ -1,4 +1,6 @@
 import {describe,it,expect} from 'vitest';
+import {DEFAULT_SETTINGS} from '../src/config/balance';
+import {graphicsSignature} from '../src/benchmark/graphicsSignature';
 import {summarizeFrames,compatibleBenchmark,compareBenchmarks} from '../src/benchmark/metrics';
 import {BENCHMARK_HISTORY_KEY,importBenchmarkRecords,readBenchmarkHistory,storeBenchmarkRecord,isRecord} from '../src/benchmark/history';
 import {FrameIntervalMonitor} from '../src/benchmark/FrameIntervalMonitor';
@@ -11,6 +13,15 @@ const record=(id:string,protocol='tideland-cinematic',protocolVersion=2)=>({id,p
 const route=(sceneIndex:number)=>createWorldCameraRoute({scene:CINEMATIC_SCENES[sceneIndex]!,anchor:{x:20,y:12,z:-30},direction:{x:1,z:.2},durationSeconds:20,halfSize:360,heightAt:(x,z)=>Math.sin(x/35)*4+Math.cos(z/41)*5+3,trees:Array.from({length:24},(_,index)=>({position:{x:18+index%6*2,y:10,z:-34+Math.floor(index/6)*3},scale:1})),colliders:[]});
 
 describe('benchmark protocol, metrics and local result history',()=>{
+  it('includes independent visual settings and callback source in benchmark compatibility without changing history schema',()=>{
+    const base=graphicsSignature(DEFAULT_SETTINGS),a={...record('a'),settings:JSON.stringify(base)};
+    const changes=[{textureQuality:base.textureQuality===512?2048:512},{textureFiltering:base.textureFiltering===2?16:2},{modelQuality:base.modelQuality==='low'?'ultra':'low'},{brightness:base.brightness+.1},{fov:base.fov+1},{motionBlur:!base.motionBlur},{vsync:!base.vsync}] as const;
+    for(const patch of changes){const b={...record('b'),settings:JSON.stringify(graphicsSignature({...DEFAULT_SETTINGS,...patch}))};expect(compatibleBenchmark(a,b)).toBe(false);}
+    expect(graphicsSignature({...DEFAULT_SETTINGS,vsync:false}).callbackSource).toBe('message-channel');
+    expect(graphicsSignature({...DEFAULT_SETTINGS,vsync:true}).callbackSource).toBe('animation-frame');
+    expect(compatibleBenchmark(a,{...record('b'),settings:JSON.stringify(base)})).toBe(true);
+    expect(isRecord(a)).toBe(true);
+  });
   it('defines a 40 second Quick pass and two minute Cinematic measurement across six stable scene IDs',()=>{expect(BENCHMARK_MODES.quick.measurementSeconds*6+BENCHMARK_MODES.quick.warmupSeconds*6+BENCHMARK_MODES.quick.transitionSeconds*6).toBeCloseTo(41.1);expect(BENCHMARK_MODES.cinematic.measurementSeconds*6).toBe(120);expect(CINEMATIC_SCENES).toHaveLength(6);expect(new Set(CINEMATIC_SCENES.map(scene=>scene.id)).size).toBe(6);expect(BENCHMARK_SEED).toBe(731942);});
   it('keeps every ordinary and severe frame interval instead of hiding slow frames',()=>{const result=summarizeFrames([10,10,10,10,50,1200,Number.NaN],3);expect(result.frames).toBe(6);expect(result.averageFps).toBeCloseTo(1000/(1290/6));expect(result.minimumFps).toBeCloseTo(1000/1200);expect(result.maximumFps).toBe(100);expect(result.onePercentLow).toBeCloseTo(1000/1200);expect(result.p95FrameMs).toBe(1200);expect(result.graph).toHaveLength(3);expect(isSevereFrameGap(1000)).toBe(false);expect(isSevereFrameGap(1000.1)).toBe(true);expect(isSevereFrameGap(1417,10_000)).toBe(false);expect(isSevereFrameGap(10_001,10_000)).toBe(true);expect(isSevereFrameGap(Number.NaN)).toBe(true);});
   it('matches only identical protocols and capture configuration, keeping protocol v1 readable but distinct',()=>{const a=record('a'),b=record('b');expect(isRecord(a)).toBe(true);expect(compatibleBenchmark(a,b)).toBe(true);expect(compatibleBenchmark(a,{...b,pixelRatio:1})).toBe(false);expect(compatibleBenchmark(a,{...b,protocolVersion:1})).toBe(false);expect(compatibleBenchmark({...a,classification:'software-qa'},b)).toBe(false);const legacyScenes=record('legacy').results.slice(0,5),legacy={...record('legacy','tideland-cinematic',1),sceneIds:legacyScenes.map(scene=>scene.id).join(','),mode:undefined,protocolVersion:1,results:legacyScenes.map((scene,index)=>({...scene,id:undefined,name:CINEMATIC_SCENES[index]!.id.replaceAll('-',' ')}))};expect(isRecord(legacy)).toBe(true);expect(compatibleBenchmark(legacy,a)).toBe(false);});

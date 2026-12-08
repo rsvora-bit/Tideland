@@ -33,3 +33,7 @@
 
 ## Coordination
 ChatGPT owns design, source review, evidence, and direct supported repository changes. Mac Codex implements and previews game code when a local renderer is required. Windows Codex owns offline asset processing, compression/LOD and hardware benchmark, with no overlapping edits. Dot monitors read-only. Work in coherent family packages, not one CI per effect or asset. No simultaneous writes or production release without owner authorization.
+
+## Cloud R0 implementation — 2026-12-08
+
+The new read-only renderingSnapshotForTest records actual build SHA, viewport/drawing buffer, configured and allocated shadow size, effective post-FX path, light/fog/water, requested settings, material variant and renderer counters with every pre-capture snapshot. GPU timer extension availability is not a GPU timing measurement. Existing screenshot counts are reused. The two real-rock Low/Ultra captures now explicitly apply full presets, and preset QA checks shadow configuration, water detail and composer/AO/bloom state. Earlier texture-only captures remain useful as texture-only evidence, not full preset comparisons. New benchmark signatures include material/model/filtering, brightness/FOV and callback source; old records remain readable but are not automatically comparable when signatures differ. The legacy measurementType field remains unchanged for history compatibility; distinguish MessageChannel callback cadence from displayed FPS. Build and CI on the exact new SHA are required; no visual acceptance or hardware benchmark is claimed.
