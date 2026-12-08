@@ -3,6 +3,21 @@ import * as THREE from 'three';
 import {Atmosphere} from '../src/world/atmosphere';
 
 describe('world atmosphere coordinates',()=>{
+  it('keeps the original light profile as default and permits reversible candidate light only on revision-six fixtures',()=>{
+    const height=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat),camera=new THREE.Vector3(3,14,2);
+    const ordinary=new Atmosphere(new THREE.Scene(),height,720,731942,6),island=new Atmosphere(new THREE.Scene(),height,320,731942,6,true),legacy=new Atmosphere(new THREE.Scene(),height,320,731942,5,true);
+    const sample=(a:Atmosphere)=>({sun:a.sun.intensity,fill:a.fill.intensity,sunColor:a.sun.color.toArray(),fillColor:a.fill.color.toArray(),groundColor:a.fill.groundColor.toArray(),fog:a.fog.density,direction:a.sunDirection.toArray()});
+    try{
+      ordinary.update(0,12,camera);island.update(0,12,camera);
+      const original=sample(ordinary);expect(sample(island)).toEqual(original);
+      expect(ordinary.setLightingPreview('candidate')).toBe(false);expect(legacy.setLightingPreview('candidate')).toBe(false);
+      expect(island.lightingPreview).toBe('original');expect(island.setLightingPreview('candidate')).toBe(true);island.update(0,12,camera);
+      expect(island.appliedLightingPreview).toBe('candidate');expect(island.sun.intensity).not.toBe(original.sun);expect(island.fill.intensity).toBeLessThan(original.fill);
+      expect(island.fog.density).toBe(original.fog);expect(island.sunDirection.toArray()).toEqual(original.direction);
+      expect(island.setLightingPreview('original')).toBe(true);island.update(0,12,camera);expect(sample(island)).toEqual(original);expect(island.appliedLightingPreview).toBe('original');
+      ordinary.update(0,12,camera);expect(sample(ordinary)).toEqual(original);
+    }finally{ordinary.dispose();island.dispose();legacy.dispose();height.dispose();}
+  });
   it('evaluates the water height and camera distance in world space',()=>{
     const heightMap=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat),atmosphere=new Atmosphere(new THREE.Scene(),heightMap,720,731942,6);
     try{

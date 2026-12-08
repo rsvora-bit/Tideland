@@ -29,6 +29,7 @@ try{
   await click('[data-save-action="new"][data-save-slot="1"]');
   if(await page.locator('.new-game-confirm:not([hidden])').count())await click('.new-game-confirm [data-action="confirmNew"]');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});
+  pass('ordinary world refuses experimental lighting',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'));
   const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 
@@ -158,6 +159,36 @@ try{
   }
   await page.locator('[data-development-material="id"]').selectOption('ground-085');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().material==='ground-085',undefined,{timeout:30000});await page.keyboard.press('F3');await capture('20-material-controls-candidate-resolution');await page.keyboard.press('F3');await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
+  // Lighting-only A/B. No asset, preset, camera or world-generation change between each pair.
+  await page.locator('[data-development-material="mode"]').selectOption('original');
+  await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:30000});
+  await applyFullPreset('high');
+  const lightingSelect=page.locator('[data-development-lighting]');
+  pass('lighting A/B selector is visible and defaults to Original',await lightingSelect.isVisible()&&await lightingSelect.inputValue()==='original');
+  await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));
+  const selectLighting=async profile=>{
+    await lightingSelect.selectOption(profile);
+    await page.waitForFunction(profile=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile===profile&&s.light.appliedProfile===profile;},profile,{timeout:30000,polling:100});
+  };
+  for(const [label,hour,kind,view] of [['noon',12,'clear','rock'],['dusk',17.5,'clear','rock'],['night',0,'clear','rock'],['storm',12,'storm','ground']]){
+    await page.evaluate(({pose,hour,kind})=>{const a=window.__TIDELAND;a.teleport(pose.camera);a.lookAt(pose.target);a.sim().state.timeOfDay=hour;const storm=kind==='storm'?1:0;Object.assign(a.sim().state.progression.weather,{kind,blend:storm,rain:storm,storm,mist:0,remaining:600});},{pose:actualViews[view],hour,kind});
+    await selectLighting('original');
+    // Wait for the light/sky to observe the new hour and weather, including the previous-frame weather uniforms.
+    await page.waitForFunction(({hour,kind})=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.timeOfDay===hour&&s.weather.kind===kind&&s.weather.blend===(kind==='storm'?1:0)&&s.light.inputs.weather===(kind==='storm'?1:0)&&s.light.inputs.storm===(kind==='storm'?1:0)&&((hour===0)?s.light.daylight===0:(hour===12?s.light.daylight===1:s.light.sunDirection[1]>0&&s.light.sunDirection[1]<.3));},{hour,kind},{timeout:30000,polling:100});
+    await page.keyboard.press('F3');await capture(`lighting-${label}-original`);await page.keyboard.press('F3');
+    const before=captureStates.at(-1).state;
+    await selectLighting('candidate');
+    await page.keyboard.press('F3');await capture(`lighting-${label}-candidate`);await page.keyboard.press('F3');
+    const after=captureStates.at(-1).state;
+    const delta=Math.max(...before.camera.position.map((v,i)=>Math.abs(v-after.camera.position[i])),...before.camera.quaternion.map((v,i)=>Math.abs(v-after.camera.quaternion[i])));
+    pass(`R1 ${label} light profile changes real sun/fill with matching camera, time, weather and preset`,before.light.appliedProfile==='original'&&after.light.appliedProfile==='candidate'&&Math.abs(before.light.sunIntensity-after.light.sunIntensity)>.01&&Math.abs(before.light.fillIntensity-after.light.fillIntensity)>.01&&delta<1e-5&&before.camera.fov===after.camera.fov&&before.timeOfDay===after.timeOfDay&&before.weather.kind===after.weather.kind&&before.weather.blend===after.weather.blend&&before.weather.rain===after.weather.rain&&before.weather.storm===after.weather.storm&&JSON.stringify(before.light.inputs)===JSON.stringify(after.light.inputs)&&JSON.stringify(before.settings)===JSON.stringify(after.settings)&&before.material.id===null&&after.material.id===null&&JSON.stringify(before.shadow.configuredSize)===JSON.stringify(after.shadow.configuredSize));
+    await selectLighting('original');
+    const restored=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());
+    pass(`R1 ${label} Original restores the prior light colors`,JSON.stringify(restored.light.sunColor)===JSON.stringify(before.light.sunColor)&&JSON.stringify(restored.light.fillColor)===JSON.stringify(before.light.fillColor)&&JSON.stringify(restored.light.groundColor)===JSON.stringify(before.light.groundColor));
+  }
+  await page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});a.setCapturePaused(false);});
+  await applyFullPreset('ultra');
+  pass('R1 lighting changes do not write normal saves or settings',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   // Preset mappings and actual candidate resolutions were asserted above.
   // A slow stale request must not replace the most recent A/B selection or leak its maps.
   const beforeRapidSwitch=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats().rendererTextureCount);
@@ -169,10 +200,12 @@ try{
   await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:10000});await page.waitForTimeout(250);
   pass('superseded async maps and current candidate maps release after returning to Original',await page.evaluate(before=>window.__TIDELAND.developmentMaterialStats().rendererTextureCount<=before,beforeRapidSwitch));await page.unroute('**/rock-01/*.webp');
   // Reset during an outstanding request invalidates its token; a late completion must be disposed.
+  await selectLighting('candidate');
   await page.route('**/rock-01/*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,1200));await continueIfPending(route);});
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
   await click('[data-development-action="reset"]');await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});await page.waitForTimeout(1600);
   pass('reset during an asynchronous texture load invalidates and releases the late candidate',await page.evaluate(()=>window.__TIDELAND.developmentIsland().active&&!window.__TIDELAND.developmentMaterialStats().candidateLoaded&&window.__TIDELAND.developmentMaterialStats().candidateTextureCount===0));await page.unroute('**/rock-01/*.webp');
+  pass('reset restores the Original lighting profile and selector',await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().light.appliedProfile==='original')&&await lightingSelect.inputValue()==='original');
   // Failed map loads leave the original preview visible and release partial acquisitions.
   expectTextureFailure=true;await page.route('**/assets/development-island/materials/rock-01/albedo-512.webp',route=>route.abort());
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
@@ -189,6 +222,7 @@ try{
   pass('existing save slot and settings remain unchanged after reset',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   await page.reload();await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   pass('safe exit reload returns to menu without writes to the original slot',await page.evaluate(()=>window.__TIDELAND.getScreen()==='menu')&&await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
+  pass('ordinary menu after exit cannot enable candidate lighting',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'));
   pass('settings storage remains byte-for-byte identical',await page.evaluate(({baseline,settingKey})=>{const now=Object.fromEntries(Object.entries(localStorage).sort());return JSON.stringify(now)===baseline&&(settingKey===null||Object.hasOwn(now,settingKey));},{baseline,settingKey}));
   assert.equal(errors.length,0,`browser console/page errors:\n${errors.join('\n')}`);console.log('PASS no browser console/page errors');
   const columns=4,tileWidth=480,tileHeight=270,labelHeight=34,rows=Math.ceil(captureNames.length/columns),layers=[];

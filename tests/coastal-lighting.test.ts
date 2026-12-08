@@ -1,9 +1,24 @@
 import {describe,expect,it} from 'vitest';
 import * as THREE from 'three';
-import {coastalLighting,snapShadowTarget} from '../src/world/coastalLighting';
+import {coastalLighting,naturalCoastalLighting,snapShadowTarget} from '../src/world/coastalLighting';
 import {mineralTerrainNormalTexture} from '../src/world/materials';
 
 describe('Renaissance coastal lighting',()=>{
+  it('gives the isolated R1 candidate more directional daylight, warm low sun, and bounded night fill',()=>{
+    const original=coastalLighting(1,.8,0,0),noon=naturalCoastalLighting(1,.8,0,0),dusk=naturalCoastalLighting(1,.14,0,0),night=naturalCoastalLighting(0,-.8,0,0),storm=naturalCoastalLighting(1,.8,1,1);
+    expect(noon.sunIntensity/noon.fillIntensity).toBeGreaterThan(original.sunIntensity/original.fillIntensity);
+    expect(dusk.sunColor[2]).toBeLessThan(noon.sunColor[2]);
+    expect(night.fillIntensity).toBeGreaterThan(.5);expect(night.sunIntensity).toBeLessThan(noon.sunIntensity);
+    expect(storm.sunIntensity).toBeLessThan(noon.sunIntensity*.3);expect(storm.fillIntensity).toBeGreaterThan(1);
+    for(const day of [0,.5,1,NaN])for(const height of [-1,0,.2,1,NaN])for(const weather of [0,.5,1,NaN])for(const heavy of [0,.5,1,NaN]){
+      const p=naturalCoastalLighting(day,height,weather,heavy);
+      expect([p.sunIntensity,p.fillIntensity,p.fogDensity,...p.sunColor,...p.fillColor,...p.groundColor].every(Number.isFinite)).toBe(true);
+      expect([...p.sunColor,...p.fillColor,...p.groundColor].every(v=>v>=0&&v<=1)).toBe(true);
+      expect(p.fogDensity).toBeGreaterThan(0);
+    }
+    expect(noon.fogDensity).toBe(original.fogDensity);
+    expect(storm.fogDensity).toBe(coastalLighting(1,.8,1,1).fogDensity);
+  });
   it('reduces direct light in storm conditions while retaining ambient visibility',()=>{
     const clear=coastalLighting(1,.8,0,0),storm=coastalLighting(1,.8,1,1);
     expect(storm.sunIntensity).toBeLessThan(clear.sunIntensity*.5);
