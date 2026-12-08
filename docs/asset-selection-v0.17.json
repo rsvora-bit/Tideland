@@ -1,0 +1,980 @@
+{
+  "schemaVersion": 1,
+  "ownerSelectionDate": "2026-12-07",
+  "recordDate": "2026-12-08",
+  "scope": "Development Island preparation and evaluation only; separate visual approval and production promotion required",
+  "evidence": "Exact owner selections from conversation, catalog availability and pilot summaries reported by Windows Codex; original approved-catalog.json, provider metadata, file hashes and scripts not yet transferred. This is a selection register, not independently verified source-file manifest.",
+  "counts": {
+    "materials": 81,
+    "models": 16,
+    "families": 14,
+    "modelDerived": 15,
+    "ambientCG": 17,
+    "blocked": 1
+  },
+  "providers": {
+    "poly-haven": {
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "catalogApi": "https://github.com/Poly-Haven/Public-API"
+    },
+    "ambientcg": {
+      "license": "CC0 1.0",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "catalogApi": "https://docs.ambientcg.com/api/v2/full_json/"
+    }
+  },
+  "materials": [
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "pilot-ci-verified-owner-review-pending",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_boulder_dry",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_boulder_dry",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_face",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_face",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "mossy_rock",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/mossy_rock",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "seaside_rock",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/seaside_rock",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_boulder_cracked",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_boulder_cracked",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_ground",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_ground",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "aerial_rocks_02",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/aerial_rocks_02",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "dirt",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/dirt",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "mud_forest",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/mud_forest",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "forest_floor",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/forest_floor",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "rock_path",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_path",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "gravel_ground_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/gravel_ground_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "dirt_aerial_03",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/dirt_aerial_03",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "soil",
+      "provider": "ambientcg",
+      "id": "Ground085",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground085",
+      "availability": "catalog-match-reported",
+      "islandStatus": "pilot-ci-verified-owner-review-pending",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "soil",
+      "provider": "ambientcg",
+      "id": "Ground025",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground025",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "sparse_grass",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/sparse_grass",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "withered_grass",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/withered_grass",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "grass_path_2",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/grass_path_2",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "aerial_grass_rock",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/aerial_grass_rock",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "forrest_ground_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/forrest_ground_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "grass",
+      "provider": "ambientcg",
+      "id": "Grass001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Grass001",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "coast",
+      "provider": "poly-haven",
+      "id": "sand_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/sand_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "coast",
+      "provider": "poly-haven",
+      "id": "coast_sand_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/coast_sand_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "coast",
+      "provider": "poly-haven",
+      "id": "aerial_beach_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/aerial_beach_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "coast",
+      "provider": "ambientcg",
+      "id": "Ground061",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground061",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "coast",
+      "provider": "ambientcg",
+      "id": "Ground056",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground056",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "snow-ice",
+      "provider": "poly-haven",
+      "id": "snow_02",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/snow_02",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "snow-ice",
+      "provider": "poly-haven",
+      "id": "snow_03",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/snow_03",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "snow-ice",
+      "provider": "poly-haven",
+      "id": "snow_field_aerial",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/snow_field_aerial",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "snow-ice",
+      "provider": "ambientcg",
+      "id": "Ice002",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ice002",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "bark",
+      "provider": "poly-haven",
+      "id": "pine_bark",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/pine_bark",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "bark",
+      "provider": "poly-haven",
+      "id": "knotted_pine_bark",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/knotted_pine_bark",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "bark",
+      "provider": "poly-haven",
+      "id": "jolcham_oak_bark_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/jolcham_oak_bark_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "bark",
+      "provider": "poly-haven",
+      "id": "tree_bark_03",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/tree_bark_03",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "bark",
+      "provider": "ambientcg",
+      "id": "Bark014",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Bark014",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "bark",
+      "provider": "ambientcg",
+      "id": "Bark004",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Bark004",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "foliage",
+      "provider": "poly-haven",
+      "id": "pine_tree_01",
+      "materialGroup": "twig",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/pine_tree_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "foliage",
+      "provider": "poly-haven",
+      "id": "fir_tree_01",
+      "materialGroup": "twig",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/fir_tree_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "foliage",
+      "provider": "poly-haven",
+      "id": "tree_small_02",
+      "materialGroup": "leaves",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/tree_small_02",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "foliage",
+      "provider": "poly-haven",
+      "id": "island_tree_01",
+      "materialGroup": "leaves",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/island_tree_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "foliage",
+      "provider": "ambientcg",
+      "id": "LeafSet005",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=LeafSet005",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "foliage",
+      "provider": "ambientcg",
+      "id": "LeafSet023",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=LeafSet023",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "shrub_01",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/shrub_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "shrub_02",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/shrub_02",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "fern_02",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/fern_02",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "celandine_01",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/celandine_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "periwinkle_plant",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/periwinkle_plant",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved",
+      "restriction": "atlas only; model not approved"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "searsia_lucida",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/searsia_lucida",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "wood_planks",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/wood_planks",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "raw_wooden_floor_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/raw_wooden_floor_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "wooden_rough_planks",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/wooden_rough_planks",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "rough_wood",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rough_wood",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "medieval_wood",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/medieval_wood",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "worn_planks",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/worn_planks",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "corrugated_iron",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/corrugated_iron",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "rusty_metal_sheet",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rusty_metal_sheet",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "rusty_corrugated_iron",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rusty_corrugated_iron",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "metal_plate_03",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate_03",
+      "availability": "blocked-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved",
+      "blocker": "Windows report: provider lists as upcoming; no substitution"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "blue_metal_plate",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/blue_metal_plate",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "metal",
+      "provider": "ambientcg",
+      "id": "Metal037",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal037",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "concrete",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/concrete",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "concrete_floor",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/concrete_floor",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "damaged_concrete_floor",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/damaged_concrete_floor",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "brick_wall_09",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/brick_wall_09",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "stone_brick_wall_001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/stone_brick_wall_001",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "equipment",
+      "provider": "poly-haven",
+      "id": "rough_linen",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rough_linen",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "equipment",
+      "provider": "poly-haven",
+      "id": "fabric_leather_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/fabric_leather_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "equipment",
+      "provider": "ambientcg",
+      "id": "Fabric001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Fabric001",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "equipment",
+      "provider": "ambientcg",
+      "id": "Rope003",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Rope003",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "equipment",
+      "provider": "ambientcg",
+      "id": "Plastic018B",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Plastic018B",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "rust_coarse_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rust_coarse_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "green_metal_rust",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/green_metal_rust",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "barrel_03",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/barrel_03",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "wooden_crate_01",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "old_military_crate",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "plastic_crate_01",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/plastic_crate_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "metal_jerrycan",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "water",
+      "provider": "ambientcg",
+      "id": "Foam001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Foam001",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "water",
+      "provider": "ambientcg",
+      "id": "Foam003",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Foam003",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "family": "water",
+      "provider": "ambientcg",
+      "id": "SurfaceImperfections001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=SurfaceImperfections001",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved"
+    }
+  ],
+  "models": [
+    {
+      "provider": "poly-haven",
+      "id": "grass_medium_01",
+      "sourceUrl": "https://polyhaven.com/a/grass_medium_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "sand_rocks_small_01",
+      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "pine_tree_01",
+      "sourceUrl": "https://polyhaven.com/a/pine_tree_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "fir_tree_01",
+      "sourceUrl": "https://polyhaven.com/a/fir_tree_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "tree_small_02",
+      "sourceUrl": "https://polyhaven.com/a/tree_small_02",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "island_tree_01",
+      "sourceUrl": "https://polyhaven.com/a/island_tree_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "shrub_01",
+      "sourceUrl": "https://polyhaven.com/a/shrub_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "shrub_02",
+      "sourceUrl": "https://polyhaven.com/a/shrub_02",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "fern_02",
+      "sourceUrl": "https://polyhaven.com/a/fern_02",
+      "availability": "catalog-match-reported",
+      "status": "offline-lod-pilot-reported",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "celandine_01",
+      "sourceUrl": "https://polyhaven.com/a/celandine_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "searsia_lucida",
+      "sourceUrl": "https://polyhaven.com/a/searsia_lucida",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "barrel_03",
+      "sourceUrl": "https://polyhaven.com/a/barrel_03",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "wooden_crate_01",
+      "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "old_military_crate",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "plastic_crate_01",
+      "sourceUrl": "https://polyhaven.com/a/plastic_crate_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "metal_jerrycan",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Owner asset selections and license register
 
-Roman explicitly selected the following two exact IDs on 2026-12-07 for the first Development Island prototype only. This authorizes preparation/import for the isolated pilot, not production promotion. Pilot files are prepared and locally QA-captured; owner visual acceptance and production promotion remain pending.
+For the historical first pilot, Roman explicitly selected the following two exact IDs on 2026-12-07 for the first Development Island prototype only. This authorizes preparation/import for the isolated pilot, not production promotion. Pilot files are prepared and locally QA-captured; owner visual acceptance and production promotion remain pending.
 
 | Provider / asset ID | Source / license evidence | Intended use | Owner approval | Integration commit |
 | --- | --- | --- | --- | --- |
@@ -15,10 +15,33 @@ Record source-file hashes, map/channel conversions, license/attribution, owner s
 
 ## First pilot preparation
 
-The pilot record is in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). Source hashes, exact selected channels, CC0 evidence, transformations and all output hashes are recorded in the manifest. Development Island QA proved the 512/1024/2048 direct file requests and decoded dimensions, with original fallback. No unapproved `rock_ground` or other material was substituted. Island owner visual acceptance and normal-world acceptance are separate gates; neither has occurred.
+The pilot record is in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). Source hashes, exact selected channels, CC0 evidence, transformations and all output hashes are recorded in the manifest. Development Island QA proved the 512/1024/2048 direct file requests and decoded dimensions, with original fallback. No other material was substituted in that pilot; rock_ground was subsequently selected for the expanded scope. Island owner visual acceptance and normal-world acceptance are separate gates; neither has occurred.
 
 ## Checkpoint 26 implementation record — 2026-12-07
 
 The owner-approved pilot is isolated to Development Island. Exact source filenames, dimensions, byte counts, SHA-256 values, variants and output hashes are recorded in [`public/assets/development-island/materials/manifest.json`](../public/assets/development-island/materials/manifest.json) and summarized in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). Only albedo/color, OpenGL +Y normal, and roughness maps are retained in the runtime prototype. No full-world promotion or owner visual acceptance is claimed.
 
 The focused CP26 follow-up corrected the Ground085 roughness source SHA-256 and added nested-base URL, sampler-cache, and new-world filtering regressions. CP27 applies the candidates to 46 real UV-bearing island rock meshes and a 16 × 16 m real-terrain patch, including dry/storm screenshot pairs. Production world remains on original materials. Screenshot artifacts are locally ignored during QA and uploaded by the Development Island CI job for review.
+
+## Expanded owner selection — 2026-12-07, recorded 2026-12-08
+
+The authoritative exact selection register is [asset-selection-v0.17.json](asset-selection-v0.17.json): 81 entries in 14 material families and 16 source models. This is an island-preparation approval only, not visual acceptance or production promotion. Provider availability and the one blocker are reported by Windows Codex; the full raw catalog, authors, scale, files, hashes and offline scripts await transfer. No fabricated hashes or substituted IDs. Periwinkle is atlas-only. Model-derived groups after # are symbolic requests, not provider IDs. Preserve the historical pilot record above. CP27 passed CI #209; full archive and owner acceptance remain open.
+
+| Family | Entries |
+| --- | ---: |
+| rocks | 8 |
+| soil | 8 |
+| grass | 6 |
+| coast | 5 |
+| snow-ice | 4 |
+| bark | 6 |
+| foliage | 6 |
+| understory | 6 |
+| wood | 6 |
+| metal | 6 |
+| masonry | 5 |
+| equipment | 5 |
+| industrial | 7 |
+| water | 3 |
+
+Blocked: Poly Haven `metal_plate_03` (reported upcoming). Keep existing fallback or defer pending owner decision. Source/model count is not runtime unique texture count.

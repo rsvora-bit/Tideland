@@ -64,3 +64,7 @@ The model-quality value is now passed separately from the legacy graphics preset
 - Headed Development Island QA passed; it verified direct URL selection, actual 512/1024/2048 decoded dimensions, map release/fallback, save/settings isolation, and captured all 16 A/B material views.
 - Follow-up cache tests verify Vite `BASE_URL` resolution below `/Tideland/` and `/versions/v0.15.0/`, sharing only when effective anisotropy matches, and applying unchanged filtering to a newly-created scene. Headed browser QA also verified stale-load switching and reset disposal. Ground085 roughness source SHA-256 was corrected in the provenance manifest.
 - Device: MacBook Air Apple Silicon; WebGL renderer reports ANGLE Metal / Apple M5, Chrome 158, 1920×1080, DPR 1. This is hardware-rendered browser QA, not an RTX 5060 comparison or full-world performance benchmark. Measured values are RAF intervals only.
+
+## 2026-12-08 rendering extension
+
+See [RENDERING-OVERHAUL.md](RENDERING-OVERHAUL.md) for audited current lighting/shadow/postFX/atmosphere controls and staged improvements. Earlier source audit statements above are historical. The current Settings already has textureQuality/filtering/modelQuality; CP27 now applies both pilot materials to real island surfaces. CI #209 passed. New effect tiers are proposals pending measured runtime benefit; preserve existing defaults and migration until implemented and tested. KTX2 is an offline pilot only.

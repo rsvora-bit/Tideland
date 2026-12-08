@@ -12,6 +12,7 @@ Copy this checklist into the release review; mark only verified facts. A publish
 - [ ] Exact SHA or documented unchanged-code evidence; no skipped test represented as pass.
 - [ ] For v0.17.0 and every later release: dedicated Development Island main-menu entry launches the isolated fixture without a save slot; F3 route, reset, exit/reload, failed-launch safety, and normal save/settings isolation verified. Historical versions remain immutable.
 - [ ] Performance limitations disclosed; only representative approved results published.
+- [ ] For v0.17.0: approved asset provenance and blockers/fallbacks recorded; actual full-world lighting, shadows, materials, vegetation, atmosphere/weather and water reviewed; matched hardware evidence, effective preset settings and owner visual acceptance recorded. See RENDERING-OVERHAUL.md. No island-only acceptance used as release approval.
 
 ## B. Repository and website preparation
 - [ ] README: correct version, actual development branch, links and screenshot provenance.
