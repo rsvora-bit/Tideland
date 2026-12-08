@@ -132,6 +132,7 @@ try{
   const lightingSelect=page.locator('[data-development-lighting]');
   const shadowSelect=page.locator('[data-development-shadow]');
   const aoSelect=page.locator('[data-development-ao]'),colorSelect=page.locator('[data-development-color]');
+  const atmosphereSelect=page.locator('[data-development-atmosphere]'),waterSelect=page.locator('[data-development-water]');
   const selectLighting=async profile=>{
     await lightingSelect.selectOption(profile);
     await page.waitForFunction(profile=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile===profile&&s.light.appliedProfile===profile;},profile,{timeout:30000,polling:100});
@@ -241,6 +242,37 @@ try{
   await applyFullPreset('high');
   await selectPost('ao','original');await selectPost('color','original');
   pass('R3 Original restores existing AO and bloom settings',await page.evaluate(before=>{const p=window.__TIDELAND.renderingSnapshotForTest().postFX;return JSON.stringify(p.aoParameters)===JSON.stringify(before.aoParameters)&&JSON.stringify(p.colorParameters)===JSON.stringify(before.colorParameters);},postBefore.postFX));
+  // R4 / R5 independent and combined coastal review.
+  pass('R4/R5 selectors default to Original',await atmosphereSelect.isVisible()&&await waterSelect.isVisible()&&await atmosphereSelect.inputValue()==='original'&&await waterSelect.inputValue()==='original');
+  const selectCoastal=async(kind,profile)=>{
+    const selector=kind==='atmosphere'?atmosphereSelect:waterSelect;
+    await selector.selectOption(profile);
+    await page.waitForFunction(({kind,profile})=>{const s=window.__TIDELAND.renderingSnapshotForTest()[kind];return s.profile===profile&&s.appliedProfile===profile&&s.shaderEnabled===(profile==='candidate');},{kind,profile},{timeout:30000,polling:200});
+  };
+  await click('[data-development-action="zone"][data-zone="coast"]');
+  const coast=await page.evaluate(()=>window.__TIDELAND.renderProbeForTest());
+  pass('R4/R5 coastal review uses a camera above water and terrain',coast.camera[1]>coast.waterHeight&&coast.camera[1]>coast.terrainHeight+1.5);
+  const coastalWeather=async(kind,hour)=>{
+    await page.evaluate(({kind,hour})=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=hour;const storm=kind==='storm'?1:0;Object.assign(a.sim().state.progression.weather,{kind,blend:storm,rain:storm,storm,mist:0,remaining:600});},{kind,hour});
+    await page.waitForFunction(({kind,hour})=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.timeOfDay===hour&&s.weather.kind===kind&&s.light.inputs.weather===(kind==='storm'?1:0)&&s.light.inputs.storm===(kind==='storm'?1:0)&&s.light.daylight===1;},{kind,hour},{timeout:30000,polling:200});
+  };
+  const captureCoastal=async name=>{await page.keyboard.press('F3');await capture(name);await page.keyboard.press('F3');return captureStates.at(-1).state;};
+  const matchCoastal=(a,b)=>a.timeOfDay===b.timeOfDay&&a.weather.kind===b.weather.kind&&JSON.stringify(a.light.inputs)===JSON.stringify(b.light.inputs)&&a.light.sunIntensity===b.light.sunIntensity&&a.light.fillIntensity===b.light.fillIntensity&&a.light.appliedProfile===b.light.appliedProfile&&a.shadow.profile===b.shadow.profile&&a.postFX.aoProfile===b.postFX.aoProfile&&a.postFX.colorProfile===b.postFX.colorProfile&&JSON.stringify(a.settings)===JSON.stringify(b.settings)&&a.water.level===b.water.level&&a.water.detail===b.water.detail&&a.camera.fov===b.camera.fov&&Math.max(...a.camera.position.map((v,i)=>Math.abs(v-b.camera.position[i])),...a.camera.quaternion.map((v,i)=>Math.abs(v-b.camera.quaternion[i])))<1e-5;
+  await coastalWeather('clear',12);
+  const coastalOriginal=await captureCoastal('r4-r5-coast-original');
+  await selectCoastal('atmosphere','candidate');
+  const coastalAtmosphere=await captureCoastal('r4-coast-candidate');
+  pass('R4 changes fog/sky with matched camera, weather, light and original water',matchCoastal(coastalOriginal,coastalAtmosphere)&&coastalAtmosphere.atmosphere.shaderEnabled&&!coastalAtmosphere.water.shaderEnabled&&coastalAtmosphere.light.fogDensity<coastalOriginal.light.fogDensity&&JSON.stringify(coastalAtmosphere.light.fogColor)!==JSON.stringify(coastalOriginal.light.fogColor));
+  await selectCoastal('atmosphere','original');await selectCoastal('water','candidate');
+  const coastalWater=await captureCoastal('r5-coast-candidate');
+  pass('R5 water candidate is independent and preserves water height and quality',matchCoastal(coastalOriginal,coastalWater)&&!coastalWater.atmosphere.shaderEnabled&&coastalWater.water.shaderEnabled&&coastalWater.water.reflectionModel==='schlick-sky-approximation'&&JSON.stringify(coastalWater.light.fogColor)===JSON.stringify(coastalOriginal.light.fogColor)&&coastalWater.light.fogDensity===coastalOriginal.light.fogDensity);
+  await selectCoastal('water','original');await coastalWeather('storm',12);
+  const stormOriginal=await captureCoastal('r4-r5-storm-original');
+  await selectCoastal('atmosphere','candidate');await selectCoastal('water','candidate');
+  const stormCandidate=await captureCoastal('r4-r5-storm-candidate');
+  pass('R4/R5 combined storm uses coherent sky palette with reduced sun visibility',matchCoastal(stormOriginal,stormCandidate)&&stormCandidate.atmosphere.shaderEnabled&&stormCandidate.water.shaderEnabled&&stormCandidate.atmosphere.sunVisibility<.2&&stormCandidate.light.fogDensity>stormOriginal.light.fogDensity);
+  await selectCoastal('atmosphere','original');await selectCoastal('water','original');
+  pass('R4/R5 Original restores storm fog, water profile and level',await page.evaluate(before=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.atmosphere.appliedProfile==='original'&&s.water.appliedProfile==='original'&&s.light.fogDensity===before.light.fogDensity&&JSON.stringify(s.light.fogColor)===JSON.stringify(before.light.fogColor)&&s.water.level===before.water.level;},stormOriginal));
   await page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});a.setCapturePaused(false);});
   await applyFullPreset('ultra');
   pass('R1 lighting changes do not write normal saves or settings',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
@@ -284,17 +316,19 @@ try{
   pass('saves and settings are byte-for-byte unchanged during testing',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   if(materialScope||worldScope)await capture('07-low-preset-and-controls');
   // Rendering-only also verifies active candidates are cleared by a real fixture reset.
-  if(renderingScope&&!materialScope){await selectLighting('candidate');await selectShadow('candidate');await aoSelect.selectOption('candidate');await colorSelect.selectOption('candidate');}
+  if(renderingScope&&!materialScope){await selectLighting('candidate');await selectShadow('candidate');await aoSelect.selectOption('candidate');await colorSelect.selectOption('candidate');await atmosphereSelect.selectOption('candidate');await waterSelect.selectOption('candidate');}
 
   await click('[data-development-action="reset"]');
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.sim().state.structures.filter(item=>item.id.startsWith('development-island-fixture-')).length===4,undefined,{timeout:360000});
   pass('reset rebuilds the isolated fixture and its construction pieces',true);
   pass('reset restores both Original rendering profiles',await page.evaluate(()=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile==='original'&&s.light.appliedProfile==='original'&&s.shadow.profile==='original'&&s.shadow.bias===-.00016&&s.shadow.normalBias===.055;})&&await lightingSelect.inputValue()==='original'&&await shadowSelect.inputValue()==='original');
+  pass('reset restores Original atmosphere and water profiles',await page.evaluate(()=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.atmosphere.profile==='original'&&s.atmosphere.appliedProfile==='original'&&s.water.profile==='original'&&s.water.appliedProfile==='original';})&&await atmosphereSelect.inputValue()==='original'&&await waterSelect.inputValue()==='original');
   pass('reset restores both Original post profiles',await page.evaluate(()=>{const p=window.__TIDELAND.renderingSnapshotForTest().postFX;return p.aoProfile==='original'&&p.colorProfile==='original';})&&await aoSelect.inputValue()==='original'&&await colorSelect.inputValue()==='original');
   pass('existing save slot and settings remain unchanged after reset',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   await page.reload();await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   pass('safe exit reload returns to menu without writes to the original slot',await page.evaluate(()=>window.__TIDELAND.getScreen()==='menu')&&await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
+  pass('ordinary menu refuses experimental atmosphere and water',await page.evaluate(()=>window.__TIDELAND.developmentAtmosphereProfileForTest('atmosphere','candidate')===false&&window.__TIDELAND.developmentAtmosphereProfileForTest('water','candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().atmosphere.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().water.profile==='original'));
   pass('ordinary menu refuses candidate post profiles',await page.evaluate(()=>window.__TIDELAND.developmentPostProfileForTest('ao','candidate')===false&&window.__TIDELAND.developmentPostProfileForTest('color','candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().postFX.aoProfile==='original'&&window.__TIDELAND.renderingSnapshotForTest().postFX.colorProfile==='original'));
   pass('ordinary menu after exit cannot enable candidate lighting or shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));
   pass('settings storage remains byte-for-byte identical',await page.evaluate(({baseline,settingKey})=>{const now=Object.fromEntries(Object.entries(localStorage).sort());return JSON.stringify(now)===baseline&&(settingKey===null||Object.hasOwn(now,settingKey));},{baseline,settingKey}));

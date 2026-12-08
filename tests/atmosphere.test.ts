@@ -1,8 +1,38 @@
 import {describe,it,expect} from 'vitest';
 import * as THREE from 'three';
 import {Atmosphere} from '../src/world/atmosphere';
+import {coastalAtmospherePalette} from '../src/world/coastalAtmospherePalette';
 
 describe('world atmosphere coordinates',()=>{
+  it('uses a bounded shared coastal palette across day, dusk, night and storms',()=>{
+    for(const day of [0,.5,1,NaN])for(const elevation of [-1,0,.2,1,NaN])for(const weather of [0,.5,1,NaN])for(const storm of [0,.5,1,NaN]){
+      const p=coastalAtmospherePalette(day,elevation,weather,storm);
+      expect([...p.horizon,...p.zenith,p.sunVisibility,p.dusk].every(v=>Number.isFinite(v)&&v>=0&&v<=1)).toBe(true);
+      expect(p.fogScale).toBeGreaterThanOrEqual(.92);expect(p.fogScale).toBeLessThanOrEqual(1.15);
+    }
+    const clear=coastalAtmospherePalette(1,.8,0,0),storm=coastalAtmospherePalette(1,.8,1,1);
+    expect(storm.fogScale).toBeGreaterThan(clear.fogScale);expect(storm.sunVisibility).toBeLessThan(.2);
+  });
+  it('isolates R4/R5, shares palette uniforms, keeps lighting and water geometry and restores Original',()=>{
+    const h=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat),camera=new THREE.Vector3(2,14,3);
+    const ordinary=new Atmosphere(new THREE.Scene(),h,720,731942,6),island=new Atmosphere(new THREE.Scene(),h,320,731942,6,true),legacy=new Atmosphere(new THREE.Scene(),h,320,731942,5,true);
+    const sample=(a:Atmosphere)=>({fog:a.fog.density,tint:a.fog.color.toArray(),sun:a.sun.intensity,fill:a.fill.intensity,water:a.ocean.position.y});
+    try{
+      ordinary.update(0,12,camera);island.update(0,12,camera);
+      const original=sample(island),geo=island.ocean.geometry,vertex=island.ocean.material.vertexShader;
+      expect(sample(ordinary)).toEqual(original);
+      expect(ordinary.setAtmospherePreview('candidate')).toBe(false);expect(ordinary.setWaterPreview('candidate')).toBe(false);expect(legacy.setAtmospherePreview('candidate')).toBe(false);expect(legacy.setWaterPreview('candidate')).toBe(false);
+      expect(island.setAtmospherePreview('candidate')).toBe(true);island.update(0,12,camera);
+      expect(island.fog.density).toBeLessThan(original.fog);expect(island.sun.intensity).toBe(original.sun);expect(island.fill.intensity).toBe(original.fill);
+      expect(island.sky.material.uniforms.atmosphereHorizon).toBe(island.ocean.material.uniforms.atmosphereHorizon);
+      expect(island.previewDiagnostics().water.shaderEnabled).toBe(false);
+      expect(island.setWaterPreview('candidate')).toBe(true);island.update(0,12,camera);
+      expect(island.previewDiagnostics().water.shaderEnabled).toBe(true);expect(island.ocean.geometry).toBe(geo);expect(island.ocean.material.vertexShader).toBe(vertex);
+      island.setWaterQuality('low');expect(island.previewDiagnostics().water.detail).toBe(.35);expect(island.ocean.position.y).toBe(original.water);
+      expect(island.setAtmospherePreview('original')).toBe(true);island.update(0,12,camera);expect(sample(island)).toEqual(original);
+      expect(island.setWaterPreview('original')).toBe(true);island.update(0,12,camera);expect(island.previewDiagnostics().water.shaderEnabled).toBe(false);expect(sample(island)).toEqual(original);
+    }finally{ordinary.dispose();island.dispose();legacy.dispose();h.dispose();}
+  });
   it('keeps the original light profile as default and permits reversible candidate light only on revision-six fixtures',()=>{
     const height=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat),camera=new THREE.Vector3(3,14,2);
     const ordinary=new Atmosphere(new THREE.Scene(),height,720,731942,6),island=new Atmosphere(new THREE.Scene(),height,320,731942,6,true),legacy=new Atmosphere(new THREE.Scene(),height,320,731942,5,true);
