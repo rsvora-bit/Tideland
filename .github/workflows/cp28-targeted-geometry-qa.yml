@@ -1,0 +1,60 @@
+name: CP28 targeted geometry QA
+on:
+  push:
+    branches: ['qa-check/cp28-geometry-fdb914e']
+permissions:
+  contents: read
+jobs:
+  geometry-and-collision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TIDELAND_QA_URL: http://127.0.0.1:4173
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'fdb914e0c34b348a470250e2e7df8bfb244fcc6b'
+          persist-credentials: false
+      - name: Verify the exact candidate
+        run: test "$(git rev-parse HEAD)" = "fdb914e0c34b348a470250e2e7df8bfb244fcc6b"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start isolated production preview
+        run: |
+          mkdir -p test-results/cp28-geometry
+          nohup npm run preview -- --host 127.0.0.1 --port 4173 --strictPort >test-results/cp28-geometry/preview.log 2>&1 &
+          for wait in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat test-results/cp28-geometry/preview.log
+          exit 1
+      - name: Check model assets and collision proxies
+        id: assets
+        run: |
+          set -o pipefail
+          npm run test:assets:world 2>&1 | tee test-results/cp28-geometry/assets.log
+      - name: Run development geometry QA
+        if: ${{ !cancelled() && (steps.assets.outcome == 'success' || steps.assets.outcome == 'failure') }}
+        run: |
+          set -o pipefail
+          npm run test:development-geometry 2>&1 | tee test-results/cp28-geometry/geometry.log
+      - name: Run live rock collision QA
+        if: ${{ !cancelled() && (steps.assets.outcome == 'success' || steps.assets.outcome == 'failure') }}
+        run: |
+          set -o pipefail
+          npm run test:rock-collision 2>&1 | tee test-results/cp28-geometry/collision.log
+      - name: Upload geometry and collision evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp28-geometry-fdb914e
+          path: |
+            test-results/cp28-geometry/
+            test-results/development-geometry/
+          if-no-files-found: warn
