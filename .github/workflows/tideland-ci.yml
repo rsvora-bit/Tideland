@@ -103,6 +103,7 @@ jobs:
       - name: Check save lifecycle QA script syntax
         run: |
           node --check scripts/testing-mode-qa.mjs
+          node --check scripts/development-island-qa.mjs
           node --check scripts/build-version-archive.mjs
           node --check scripts/archive-browser-qa.mjs
 
@@ -194,10 +195,6 @@ jobs:
           done
           curl -fsS "$TIDELAND_QA_URL" >/dev/null
           npm run test:testing-mode
-          if [ "$TIDELAND_QA_SCOPE" = "world" ]; then
-            npm run test:development-material-assets
-            npm run test:development-island
-          fi
       - name: Preview server log
         if: always()
         run: cat /tmp/tideland-preview.log || true
@@ -209,6 +206,66 @@ jobs:
           path: |
             test-results/renaissance/*.png
             test-results/renaissance/*.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  development-island-qa:
+    # Each shard uses an independent Chromium session and the same production SHA.
+    # No shard is optional for game changes. The default local script still runs all checks.
+    if: needs.changes.outputs.game == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/dev/')
+    needs: [changes, validate]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scope: world
+            timeout: 45
+          - scope: material
+            timeout: 60
+          - scope: rendering
+            timeout: 45
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Run isolated Development Island QA
+        env:
+          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_ISLAND_QA_SCOPE: ${{ matrix.scope }}
+          TIDELAND_REQUIRE_POINTER_LOCK: '1'
+          TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
+        run: |
+          npm run preview -- --port 4173 --strictPort > /tmp/tideland-island-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          if [ "$TIDELAND_ISLAND_QA_SCOPE" = "material" ]; then
+            npm run test:development-material-assets
+          fi
+          npm run test:development-island
+      - name: Preview server log
+        if: always()
+        run: cat /tmp/tideland-island-preview.log || true
+      - name: Upload scoped real browser screenshots and metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-development-island-${{ matrix.scope }}
+          path: |
+            test-results/development-island/*.png
+            test-results/development-island/*.json
           if-no-files-found: warn
           retention-days: 14
 

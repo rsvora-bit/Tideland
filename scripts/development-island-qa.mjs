@@ -4,7 +4,11 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import sharp from 'sharp';
 
 const url=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173';
-const screenshotDir=process.env.TIDELAND_QA_SCREENSHOT_DIR||'test-results/development-island';
+const scope=process.env.TIDELAND_ISLAND_QA_SCOPE||'all';
+assert.ok(['all','world','material','rendering'].includes(scope),`Unknown Development Island QA scope: ${scope}`);
+const worldScope=scope==='all'||scope==='world',materialScope=scope==='all'||scope==='material',renderingScope=scope==='all'||scope==='rendering';
+const screenshotDir=process.env.TIDELAND_QA_SCREENSHOT_DIR||(scope==='all'?'test-results/development-island':`test-results/development-island-${scope}`);
+console.log('DEVELOPMENT ISLAND QA SCOPE',scope);
 const executablePath=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
 const headed=process.env.TIDELAND_QA_HEADED==='1';
 const requirePointerLock=process.env.TIDELAND_REQUIRE_POINTER_LOCK==='1';
@@ -14,7 +18,7 @@ page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.messa
 const pass=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
-const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});captureNames.push(name);captureStates.push({name,state});};
+const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});captureNames.push(name);captureStates.push({name,state});await writeFile(`${screenshotDir}/capture-progress.json`,JSON.stringify({complete:false,scope,build:captureStates[0]?.state.build??null,captures:captureNames,captureStates},null,2));};
 try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});
@@ -75,6 +79,7 @@ try{
   pass('zone marker stone uses its dedicated lit PBR material without incompatible instanced maps',await page.evaluate(()=>{const target=window.__TIDELAND.developmentMaterialStats().targets;return !target.markersUseVertexColors&&!target.markerUsesInstancedShader&&!target.markerHasWorldDetailMaps;}));
   const fixtureStructures=await page.evaluate(()=>window.__TIDELAND.sim().state.structures.filter(item=>item.id.startsWith('development-island-fixture-')));pass('construction zone contains original renderable building pieces',fixtureStructures.length===4);
   const applyFullPreset=async quality=>pass(`apply full ${quality} preset in isolated fixture`,await page.evaluate(quality=>window.__TIDELAND.developmentPresetForTest(quality),quality));
+  if(worldScope){
   await applyFullPreset('ultra');
   await page.evaluate(()=>{window.__TIDELAND.teleport({x:0,y:190,z:0});window.__TIDELAND.lookAt({x:0,y:0,z:0});});
   await page.waitForTimeout(300);
@@ -121,6 +126,17 @@ try{
     pass(`${quality} preset keeps texture quality separate from render scale`,settings.quality===quality&&settings.textureQuality===textureQuality&&settings.textureFiltering===textureFiltering&&settings.modelQuality===quality&&settings.renderScale===renderScale);
     pass(`${quality} preset applies actual shadows, post FX and water detail`,state.shadow.enabled===shadows&&state.shadow.configuredSize.every(size=>size===shadowSize)&&state.shadow.extent[0]===-shadowDistance&&state.shadow.extent[1]===shadowDistance&&state.postFX.renderPath===renderPath&&state.postFX.ssao===(renderPath==='composer')&&state.postFX.bloom===(renderPath==='composer')&&state.waterDetail===waterDetail);
   }
+  }
+  const getActualViews=async()=>({rock:await page.evaluate(()=>{const a=window.__TIDELAND,points=a.developmentMaterialStats().surfaces,center={x:-72,z:66};if(!points.length)throw new Error('Fixture exposes no actual rock mesh positions');const target=points.reduce((best,p)=>Math.hypot(p.x-center.x,p.z-center.z)<Math.hypot(best.x-center.x,best.z-center.z)?p:best,points[0]);a.sim().state.timeOfDay=10;return{camera:{x:target.x+5,y:target.y+4,z:target.z+8},target:{x:target.x,y:target.y+.2,z:target.z}};}),ground:await page.evaluate(()=>{const a=window.__TIDELAND,{x,z,sizeMeters}=a.developmentIsland().materialSurfaces.ground085;a.sim().state.timeOfDay=10;return{camera:{x:x+sizeMeters*1.1,y:a.height(x+sizeMeters*1.1,z+sizeMeters*1.3)+7,z:z+sizeMeters*1.3},target:{x,y:a.height(x,z)+.28,z}};})});
+  let actualViews;
+  const lightingSelect=page.locator('[data-development-lighting]');
+  const shadowSelect=page.locator('[data-development-shadow]');
+  const selectLighting=async profile=>{
+    await lightingSelect.selectOption(profile);
+    await page.waitForFunction(profile=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile===profile&&s.light.appliedProfile===profile;},profile,{timeout:30000,polling:100});
+  };
+  const selectShadow=async profile=>{await shadowSelect.selectOption(profile);await page.waitForFunction(profile=>window.__TIDELAND.renderingSnapshotForTest().shadow.profile===profile,profile,{timeout:30000,polling:200});};
+  if(materialScope){
   await applyFullPreset('low');
   // Compare actual original/candidate samples with the same camera, world time and weather.
   const materialIds=['rock-01','ground-085'],qualities=[['low',512],['medium',1024],['high',2048],['ultra',2048]];await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));
@@ -143,7 +159,7 @@ try{
   }
   // Capture matched material changes on real Development Island surfaces, not only the Hub sample meshes.
   await applyFullPreset('ultra');
-  const actualViews={rock:await page.evaluate(()=>{const a=window.__TIDELAND,points=a.developmentMaterialStats().surfaces,center={x:-72,z:66};if(!points.length)throw new Error('Fixture exposes no actual rock mesh positions');const target=points.reduce((best,p)=>Math.hypot(p.x-center.x,p.z-center.z)<Math.hypot(best.x-center.x,best.z-center.z)?p:best,points[0]);a.sim().state.timeOfDay=10;return{camera:{x:target.x+5,y:target.y+4,z:target.z+8},target:{x:target.x,y:target.y+.2,z:target.z}};}),ground:await page.evaluate(()=>{const a=window.__TIDELAND,{x,z,sizeMeters}=a.developmentIsland().materialSurfaces.ground085;a.sim().state.timeOfDay=10;return{camera:{x:x+sizeMeters*1.1,y:a.height(x+sizeMeters*1.1,z+sizeMeters*1.3)+7,z:z+sizeMeters*1.3},target:{x,y:a.height(x,z)+.28,z}};})};
+  actualViews=await getActualViews();
   const matchedCapture=async(id,viewName,filePrefix)=>{const pose=actualViews[viewName];await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);},pose);await page.locator('[data-development-material="id"]').selectOption(id);await page.locator('[data-development-material="quality"]').selectOption('2048');await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForTimeout(300);const original=await page.evaluate(()=>({camera:window.__TIDELAND.cameraState().world,time:window.__TIDELAND.sim().state.timeOfDay,weather:window.__TIDELAND.sim().state.progression.weather.kind,quality:window.__TIDELAND.developmentIsland().settings.quality}));await page.keyboard.press('F3');await capture(`${filePrefix}-original`);await page.keyboard.press('F3');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:30000});await page.waitForTimeout(300);const candidate=await page.evaluate(()=>({camera:window.__TIDELAND.cameraState().world,time:window.__TIDELAND.sim().state.timeOfDay,weather:window.__TIDELAND.sim().state.progression.weather.kind,quality:window.__TIDELAND.developmentIsland().settings.quality,targets:window.__TIDELAND.developmentMaterialStats().targets}));const delta=Math.max(...original.camera.position.map((v,i)=>Math.abs(v-candidate.camera.position[i])),...original.camera.rotation.map((v,i)=>Math.abs(v-candidate.camera.rotation[i])));pass(`${id} actual surface A/B shares camera, FOV, time, weather and preset`,delta<1e-5&&original.camera.fov===candidate.camera.fov&&original.time===candidate.time&&original.weather===candidate.weather&&original.quality===candidate.quality);pass(`${id} candidate affects real ${viewName==='rock'?'rock meshes':'terrain patch'}`,viewName==='rock'?candidate.targets.rockMeshes>0&&!candidate.targets.terrainPatch:candidate.targets.terrainPatch);await page.keyboard.press('F3');await capture(`${filePrefix}-candidate-ultra`);await page.keyboard.press('F3');};
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));await page.locator('[data-test-weather]').selectOption('clear');await click('[data-test-action="weather"]');await page.locator('[data-development-material="quality"]').selectOption('2048');
   await matchedCapture('rock-01','rock','12-real-rock');await matchedCapture('ground-085','ground','13-real-ground');
@@ -159,17 +175,15 @@ try{
   }
   await page.locator('[data-development-material="id"]').selectOption('ground-085');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().material==='ground-085',undefined,{timeout:30000});await page.keyboard.press('F3');await capture('20-material-controls-candidate-resolution');await page.keyboard.press('F3');await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
+  }
+  if(renderingScope){
+  actualViews??=await getActualViews();
   // Lighting-only A/B. No asset, preset, camera or world-generation change between each pair.
   await page.locator('[data-development-material="mode"]').selectOption('original');
   await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:30000});
   await applyFullPreset('high');
-  const lightingSelect=page.locator('[data-development-lighting]');
   pass('lighting A/B selector is visible and defaults to Original',await lightingSelect.isVisible()&&await lightingSelect.inputValue()==='original');
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));
-  const selectLighting=async profile=>{
-    await lightingSelect.selectOption(profile);
-    await page.waitForFunction(profile=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile===profile&&s.light.appliedProfile===profile;},profile,{timeout:30000,polling:100});
-  };
   for(const [label,hour,kind,view] of [['noon',12,'clear','rock'],['dusk',17.5,'clear','rock'],['night',0,'clear','rock'],['storm',12,'storm','ground']]){
     await page.evaluate(({pose,hour,kind})=>{const a=window.__TIDELAND;a.teleport(pose.camera);a.lookAt(pose.target);a.sim().state.timeOfDay=hour;const storm=kind==='storm'?1:0;Object.assign(a.sim().state.progression.weather,{kind,blend:storm,rain:storm,storm,mist:0,remaining:600});},{pose:actualViews[view],hour,kind});
     await selectLighting('original');
@@ -187,11 +201,9 @@ try{
     pass(`R1 ${label} Original restores the prior light colors`,JSON.stringify(restored.light.sunColor)===JSON.stringify(before.light.sunColor)&&JSON.stringify(restored.light.fillColor)===JSON.stringify(before.light.fillColor)&&JSON.stringify(restored.light.groundColor)===JSON.stringify(before.light.groundColor));
   }
   // Independent R2 contact-bias A/B; preserve R1 Original, maps and preset.
-  const shadowSelect=page.locator('[data-development-shadow]');
   pass('R2 selector defaults to Original',await shadowSelect.isVisible()&&await shadowSelect.inputValue()==='original');
   await page.evaluate(pose=>{const a=window.__TIDELAND;a.teleport(pose.camera);a.lookAt(pose.target);a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});},actualViews.rock);
   await page.waitForFunction(()=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.timeOfDay===12&&s.light.daylight===1&&s.light.inputs.weather===0&&s.light.inputs.storm===0&&s.light.appliedProfile==='original'&&s.shadow.enabled&&s.shadow.allocatedSize?.every(size=>size===2048);},undefined,{timeout:30000,polling:200});
-  const selectShadow=async profile=>{await shadowSelect.selectOption(profile);await page.waitForFunction(profile=>window.__TIDELAND.renderingSnapshotForTest().shadow.profile===profile,profile,{timeout:30000,polling:200});};
   await page.keyboard.press('F3');await capture('shadow-contact-original');await page.keyboard.press('F3');
   const shadowBefore=captureStates.at(-1).state;
   await selectShadow('candidate');
@@ -204,7 +216,11 @@ try{
   await page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});a.setCapturePaused(false);});
   await applyFullPreset('ultra');
   pass('R1 lighting changes do not write normal saves or settings',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
-  // Preset mappings and actual candidate resolutions were asserted above.
+  }
+  if(materialScope){
+  // The material-only shard must reach the same idle Original state as the full suite.
+  await page.locator('[data-development-material="mode"]').selectOption('original');
+  await applyFullPreset('ultra');
   // A slow stale request must not replace the most recent A/B selection or leak its maps.
   const lifecycleIdle=()=>{const s=window.__TIDELAND.developmentTextureLifecycleForTest();return !s.active&&s.requests===0&&s.cache.entries===0&&s.cache.references===0&&s.cache.pendingLoads===0&&s.cache.liveTextures===0&&s.cache.createdTextures===s.cache.disposedTextures&&s.sceneMaterialReferences===0;};
   // Serialize the predicate because Playwright evaluates it in the browser, not Node.
@@ -235,24 +251,29 @@ try{
   await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded&&document.querySelector('[data-development-material-status]')?.textContent?.includes('failed'),undefined,{timeout:15000});
   pass('failed texture request falls back to original without retaining candidate maps',await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats().candidateTextureCount===0));pass('fallback test observed only its intentional failed albedo request',observedTextureFailure);await page.waitForTimeout(150);expectTextureFailure=false;await page.unrouteAll();
   await waitForLifecycleIdle('after failed request');
+  }
   pass('manual save remains blocked with an ordinary slot active',await page.evaluate(()=>window.__TIDELAND.save()===false));
   pass('saves and settings are byte-for-byte unchanged during testing',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
-  await capture('07-low-preset-and-controls');
+  if(materialScope||worldScope)await capture('07-low-preset-and-controls');
+  // Rendering-only also verifies active candidates are cleared by a real fixture reset.
+  if(renderingScope&&!materialScope){await selectLighting('candidate');await selectShadow('candidate');}
 
   await click('[data-development-action="reset"]');
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.sim().state.structures.filter(item=>item.id.startsWith('development-island-fixture-')).length===4,undefined,{timeout:360000});
   pass('reset rebuilds the isolated fixture and its construction pieces',true);
+  pass('reset restores both Original rendering profiles',await page.evaluate(()=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile==='original'&&s.light.appliedProfile==='original'&&s.shadow.profile==='original'&&s.shadow.bias===-.00016&&s.shadow.normalBias===.055;})&&await lightingSelect.inputValue()==='original'&&await shadowSelect.inputValue()==='original');
   pass('existing save slot and settings remain unchanged after reset',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   await page.reload();await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   pass('safe exit reload returns to menu without writes to the original slot',await page.evaluate(()=>window.__TIDELAND.getScreen()==='menu')&&await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   pass('ordinary menu after exit cannot enable candidate lighting or shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));
   pass('settings storage remains byte-for-byte identical',await page.evaluate(({baseline,settingKey})=>{const now=Object.fromEntries(Object.entries(localStorage).sort());return JSON.stringify(now)===baseline&&(settingKey===null||Object.hasOwn(now,settingKey));},{baseline,settingKey}));
   assert.equal(errors.length,0,`browser console/page errors:\n${errors.join('\n')}`);console.log('PASS no browser console/page errors');
+  assert.ok(captureNames.length>0,`No captures generated for ${scope}`);
   const columns=4,tileWidth=480,tileHeight=270,labelHeight=34,rows=Math.ceil(captureNames.length/columns),layers=[];
   for(const [index,name] of captureNames.entries()){const left=(index%columns)*tileWidth,top=Math.floor(index/columns)*(tileHeight+labelHeight),image=await sharp(`${screenshotDir}/${name}.png`).resize(tileWidth,tileHeight,{fit:'cover'}).png().toBuffer(),label=Buffer.from(`<svg width="${tileWidth}" height="${labelHeight}"><rect width="100%" height="100%" fill="#101913"/><text x="12" y="23" fill="#e2e8d8" font-family="Arial,sans-serif" font-size="15">${name}</text></svg>`);layers.push({input:image,left,top},{input:label,left,top:top+tileHeight});}
   await sharp({create:{width:columns*tileWidth,height:rows*(tileHeight+labelHeight),channels:3,background:'#080d0a'}}).composite(layers).png().toFile(`${screenshotDir}/contact-sheet.png`);
-  await writeFile(`${screenshotDir}/capture-manifest.json`,JSON.stringify({capturedAt:new Date().toISOString(),build:captureStates[0]?.state.build??null,device:deviceInfo,viewport:'1920x1080',conditions:'Observed pre-capture renderer state; matched material A/B uses fixed render settings; 18/19 use actual full presets. Renderer counters are instantaneous snapshots, not whole-frame aggregate or GPU timing.',captures:captureNames,captureStates},null,2));
+  await writeFile(`${screenshotDir}/capture-manifest.json`,JSON.stringify({complete:true,scope,capturedAt:new Date().toISOString(),build:captureStates[0]?.state.build??null,device:deviceInfo,viewport:'1920x1080',conditions:'Observed pre-capture renderer state; matched material A/B uses fixed render settings; 18/19 use actual full presets. Renderer counters are instantaneous snapshots, not whole-frame aggregate or GPU timing.',captures:captureNames,captureStates},null,2));
   await writeFile(`${screenshotDir}/material-performance.json`,JSON.stringify({device:deviceInfo,records:performanceRecords},null,2));
   console.log(`Screenshots and material performance snapshots: ${screenshotDir}`);
-}catch(error){console.error('BROWSER QA ERRORS',errors);await mkdir(screenshotDir,{recursive:true});await writeFile(`${screenshotDir}/partial-capture-manifest.json`,JSON.stringify({complete:false,error:String(error),captures:captureNames,captureStates},null,2));throw error;}finally{await browser.close();}
+}catch(error){console.error('BROWSER QA ERRORS',errors);await mkdir(screenshotDir,{recursive:true});await writeFile(`${screenshotDir}/partial-capture-manifest.json`,JSON.stringify({complete:false,scope,error:String(error),captures:captureNames,captureStates},null,2));throw error;}finally{await browser.close();}

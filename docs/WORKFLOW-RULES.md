@@ -44,3 +44,7 @@ Follow the separate [release checklist](RELEASE-CHECKLIST.md), not a memory-base
 
 ## 5. Monitoring
 Dot's default role is read-only. A one-time write authorization is limited to the explicit SHA, operations and conditions. Stop on conflicts or insufficient permissions. Report event and detection times in Europe/Prague. Do not duplicate another agent's active release job.
+
+## Scoped Development Island QA (2026-12-08)
+
+For game changes, require all development-island-qa matrix scopes (world, material, rendering) plus existing browser-save-qa world/save, interface and validate. Treat cancelled, missing or failed scopes as not ready. Preserve the full local all-scope command and final manual archive gate. Dot should report these independently and use the scoped artifacts; do not treat a successful old World subjob alone as full Development Island coverage. No automatic release or threshold relaxation.
