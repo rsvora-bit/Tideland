@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type {EffectQuality,GraphicsQuality,ShadowQuality} from '../core/types';
 import {mountainLayer} from './horizon';
-import {coastalLighting,naturalCoastalLighting,snapShadowTarget} from './coastalLighting';
+import {coastalLighting,naturalCoastalLighting,contactShadowBias,snapShadowTarget} from './coastalLighting';
 import type {DevelopmentLightingProfile} from '../core/types';
 
 export class Atmosphere {
@@ -26,6 +26,18 @@ export class Atmosphere {
   setLightingPreview(profile:DevelopmentLightingProfile):boolean{
     if(!this.allowLightingPreview||this.worldRevision<6||(profile!=='original'&&profile!=='candidate'))return false;
     this.lightingSelection=profile;return true;
+  }
+  private shadowSelection:DevelopmentLightingProfile='original';
+  get shadowPreview(){return this.shadowSelection;}
+  setShadowPreview(profile:DevelopmentLightingProfile):boolean{
+    if(!this.allowLightingPreview||this.worldRevision<6||(profile!=='original'&&profile!=='candidate'))return false;
+    this.shadowSelection=profile;this.applyShadowPreview();return true;
+  }
+  private applyShadowPreview():void{
+    if(!this.allowLightingPreview||this.worldRevision<6)return;
+    const shadow=this.sun.shadow,c=shadow.camera;
+    const profile=this.shadowSelection==='candidate'?contactShadowBias(c.right-c.left,shadow.mapSize.x,c.far-c.near):{bias:-.00016,normalBias:.055};
+    shadow.bias=profile.bias;shadow.normalBias=profile.normalBias;
   }
   get daylightAmount(){return this.daylight;}
   /** Revision 6 already applies weather attenuation in its coastal light profile. */
@@ -87,11 +99,13 @@ export class Atmosphere {
   setQuality(q:GraphicsQuality):void{
     this.sun.castShadow=q!=='low';const size=q==='ultra'?3072:q==='high'?2048:q==='medium'?1024:768;this.sun.shadow.radius=q==='ultra'?4:q==='high'?3:2;
     if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.mapSize.set(size,size);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}
+    this.applyShadowPreview();
   }
   setShadowSettings(enabled:boolean,quality:ShadowQuality,distance:number):void{
     this.sun.castShadow=enabled;const size=quality==='high'?3072:quality==='medium'?2048:1024,d=Math.max(35,Math.min(120,distance));this.sun.shadow.radius=quality==='high'?4:quality==='medium'?3:2;
     this.sun.shadow.camera.left=this.sun.shadow.camera.bottom=-d;this.sun.shadow.camera.right=this.sun.shadow.camera.top=d;this.sun.shadow.camera.far=Math.max(150,d*3.1);this.sun.shadow.camera.updateProjectionMatrix();
     if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.mapSize.set(size,size);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}
+    this.applyShadowPreview();
   }
   dispose():void{this.sky.geometry.dispose();this.sky.material.dispose();this.ocean.geometry.dispose();this.ocean.material.dispose();for(const g of this.horizonGeometries)g.dispose();for(const m of this.horizonMaterials)m.dispose();this.scene.remove(this.sky,this.horizon,this.ocean,this.sun,this.sun.target,this.fill);this.sun.shadow.map?.dispose();}
 }

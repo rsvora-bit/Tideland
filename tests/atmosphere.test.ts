@@ -18,6 +18,18 @@ describe('world atmosphere coordinates',()=>{
       ordinary.update(0,12,camera);expect(sample(ordinary)).toEqual(original);
     }finally{ordinary.dispose();island.dispose();legacy.dispose();height.dispose();}
   });
+  it('isolates R2 contact bias, respects shadow-off and preserves map allocation and projection',()=>{
+    const height=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat),ordinary=new Atmosphere(new THREE.Scene(),height,720,731942,6),island=new Atmosphere(new THREE.Scene(),height,320,731942,6,true);
+    const shadow=island.sun.shadow,projection=()=>({size:shadow.mapSize.toArray(),left:shadow.camera.left,right:shadow.camera.right,near:shadow.camera.near,far:shadow.camera.far});
+    try{
+      island.setShadowSettings(true,'medium',72);const original=projection();
+      expect(ordinary.setShadowPreview('candidate')).toBe(false);expect(island.setShadowPreview('candidate')).toBe(true);
+      expect(shadow.normalBias).toBeLessThan(.055);expect(Math.abs(shadow.bias)).toBeLessThan(.00016);expect(projection()).toEqual(original);expect(shadow.map).toBeNull();
+      island.setShadowSettings(false,'low',45);expect(island.sun.castShadow).toBe(false);expect(island.shadowPreview).toBe('candidate');
+      expect(island.setShadowPreview('original')).toBe(true);expect(shadow.bias).toBe(-.00016);expect(shadow.normalBias).toBe(.055);expect(island.sun.castShadow).toBe(false);
+      expect(ordinary.sun.shadow.normalBias).toBe(.055);
+    }finally{ordinary.dispose();island.dispose();height.dispose();}
+  });
   it('evaluates the water height and camera distance in world space',()=>{
     const heightMap=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat),atmosphere=new Atmosphere(new THREE.Scene(),heightMap,720,731942,6);
     try{

@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import * as THREE from 'three';
-import {coastalLighting,naturalCoastalLighting,snapShadowTarget} from '../src/world/coastalLighting';
+import {coastalLighting,naturalCoastalLighting,contactShadowBias,snapShadowTarget} from '../src/world/coastalLighting';
 import {mineralTerrainNormalTexture} from '../src/world/materials';
 
 describe('Renaissance coastal lighting',()=>{
@@ -8,7 +8,7 @@ describe('Renaissance coastal lighting',()=>{
     const original=coastalLighting(1,.8,0,0),noon=naturalCoastalLighting(1,.8,0,0),dusk=naturalCoastalLighting(1,.14,0,0),night=naturalCoastalLighting(0,-.8,0,0),storm=naturalCoastalLighting(1,.8,1,1);
     expect(noon.sunIntensity/noon.fillIntensity).toBeGreaterThan(original.sunIntensity/original.fillIntensity);
     expect(dusk.sunColor[2]).toBeLessThan(noon.sunColor[2]);
-    expect(night.fillIntensity).toBeGreaterThan(.5);expect(night.sunIntensity).toBeLessThan(noon.sunIntensity);
+    expect(night.fillIntensity).toBeCloseTo(.90);expect(night.fillIntensity).toBeLessThan(coastalLighting(0,-.8,0,0).fillIntensity);night.groundColor.forEach((value,i)=>expect(value).toBeCloseTo([.33,.35,.35][i]!));expect(night.sunIntensity).toBeLessThan(noon.sunIntensity);
     expect(storm.sunIntensity).toBeLessThan(noon.sunIntensity*.3);expect(storm.fillIntensity).toBeGreaterThan(1);
     for(const day of [0,.5,1,NaN])for(const height of [-1,0,.2,1,NaN])for(const weather of [0,.5,1,NaN])for(const heavy of [0,.5,1,NaN]){
       const p=naturalCoastalLighting(day,height,weather,heavy);
@@ -18,6 +18,15 @@ describe('Renaissance coastal lighting',()=>{
     }
     expect(noon.fogDensity).toBe(original.fogDensity);
     expect(storm.fogDensity).toBe(coastalLighting(1,.8,1,1).fogDensity);
+  });
+  it('adapts contact offsets to the shadow texel footprint and depth span with bounded fallback',()=>{
+    const fine=contactShadowBias(144,2048,222.7),coarse=contactShadowBias(144,1024,222.7);
+    expect(fine.normalBias).toBeLessThan(.055);expect(coarse.normalBias).toBeGreaterThan(fine.normalBias);
+    expect(Math.abs(fine.bias)).toBeLessThan(.00016);
+    for(const width of [70,144,240])for(const size of [1024,2048,3072]){
+      const p=contactShadowBias(width,size,222.7);expect(p.bias).toBeGreaterThanOrEqual(-.00016);expect(p.bias).toBeLessThanOrEqual(-.000035);expect(p.normalBias).toBeGreaterThanOrEqual(.020);expect(p.normalBias).toBeLessThanOrEqual(.080);
+    }
+    expect(contactShadowBias(0,NaN,0)).toEqual({bias:-.00016,normalBias:.055});
   });
   it('reduces direct light in storm conditions while retaining ambient visibility',()=>{
     const clear=coastalLighting(1,.8,0,0),storm=coastalLighting(1,.8,1,1);

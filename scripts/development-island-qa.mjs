@@ -29,7 +29,7 @@ try{
   await click('[data-save-action="new"][data-save-slot="1"]');
   if(await page.locator('.new-game-confirm:not([hidden])').count())await click('.new-game-confirm [data-action="confirmNew"]');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});
-  pass('ordinary world refuses experimental lighting',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'));
+  pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));
   const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 
@@ -186,6 +186,21 @@ try{
     const restored=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());
     pass(`R1 ${label} Original restores the prior light colors`,JSON.stringify(restored.light.sunColor)===JSON.stringify(before.light.sunColor)&&JSON.stringify(restored.light.fillColor)===JSON.stringify(before.light.fillColor)&&JSON.stringify(restored.light.groundColor)===JSON.stringify(before.light.groundColor));
   }
+  // Independent R2 contact-bias A/B; preserve R1 Original, maps and preset.
+  const shadowSelect=page.locator('[data-development-shadow]');
+  pass('R2 selector defaults to Original',await shadowSelect.isVisible()&&await shadowSelect.inputValue()==='original');
+  await page.evaluate(pose=>{const a=window.__TIDELAND;a.teleport(pose.camera);a.lookAt(pose.target);a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});},actualViews.rock);
+  await page.waitForFunction(()=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.timeOfDay===12&&s.light.daylight===1&&s.light.inputs.weather===0&&s.light.inputs.storm===0&&s.light.appliedProfile==='original'&&s.shadow.enabled&&s.shadow.allocatedSize?.every(size=>size===2048);},undefined,{timeout:30000,polling:200});
+  const selectShadow=async profile=>{await shadowSelect.selectOption(profile);await page.waitForFunction(profile=>window.__TIDELAND.renderingSnapshotForTest().shadow.profile===profile,profile,{timeout:30000,polling:200});};
+  await page.keyboard.press('F3');await capture('shadow-contact-original');await page.keyboard.press('F3');
+  const shadowBefore=captureStates.at(-1).state;
+  await selectShadow('candidate');
+  await page.keyboard.press('F3');await capture('shadow-contact-candidate');await page.keyboard.press('F3');
+  const shadowAfter=captureStates.at(-1).state;
+  const shadowDelta=Math.max(...shadowBefore.camera.position.map((v,i)=>Math.abs(v-shadowAfter.camera.position[i])),...shadowBefore.camera.quaternion.map((v,i)=>Math.abs(v-shadowAfter.camera.quaternion[i])));
+  pass('R2 changes contact bias only, preserves map size, projection, lighting, camera and settings',shadowAfter.shadow.profile==='candidate'&&shadowAfter.shadow.normalBias<shadowBefore.shadow.normalBias&&Math.abs(shadowAfter.shadow.bias)<Math.abs(shadowBefore.shadow.bias)&&shadowAfter.shadow.enabled&&JSON.stringify(shadowBefore.shadow.configuredSize)===JSON.stringify(shadowAfter.shadow.configuredSize)&&JSON.stringify(shadowBefore.shadow.allocatedSize)===JSON.stringify(shadowAfter.shadow.allocatedSize)&&JSON.stringify(shadowBefore.shadow.extent)===JSON.stringify(shadowAfter.shadow.extent)&&shadowBefore.shadow.near===shadowAfter.shadow.near&&shadowBefore.shadow.far===shadowAfter.shadow.far&&shadowBefore.light.appliedProfile===shadowAfter.light.appliedProfile&&shadowBefore.light.sunIntensity===shadowAfter.light.sunIntensity&&shadowBefore.light.fillIntensity===shadowAfter.light.fillIntensity&&shadowBefore.timeOfDay===shadowAfter.timeOfDay&&shadowBefore.weather.kind===shadowAfter.weather.kind&&shadowDelta<1e-5&&shadowBefore.camera.fov===shadowAfter.camera.fov&&JSON.stringify(shadowBefore.settings)===JSON.stringify(shadowAfter.settings)&&shadowBefore.material.id===null&&shadowAfter.material.id===null);
+  await selectShadow('original');
+  pass('R2 Original restores exact shadow offsets',await page.evaluate(before=>{const s=window.__TIDELAND.renderingSnapshotForTest().shadow;return s.bias===before.bias&&s.normalBias===before.normalBias;},shadowBefore.shadow));
   await page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});a.setCapturePaused(false);});
   await applyFullPreset('ultra');
   pass('R1 lighting changes do not write normal saves or settings',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
@@ -206,13 +221,14 @@ try{
   console.log('RENDERER TEXTURE COUNT (includes non-candidate render targets)',beforeRapidSwitch.rendererTextures,afterRapidSwitch.rendererTextures);
   await page.unroute('**/rock-01/*.webp');
   // Reset during an outstanding request invalidates its token; a late completion must be disposed.
-  await selectLighting('candidate');
+  await selectLighting('candidate');await selectShadow('candidate');
   await page.route('**/rock-01/*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,1200));await continueIfPending(route);});
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
   await click('[data-development-action="reset"]');await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});await page.waitForTimeout(1600);
   pass('reset during an asynchronous texture load invalidates and releases the late candidate',await page.evaluate(()=>window.__TIDELAND.developmentIsland().active&&!window.__TIDELAND.developmentMaterialStats().candidateLoaded&&window.__TIDELAND.developmentMaterialStats().candidateTextureCount===0));await page.unroute('**/rock-01/*.webp');
   await waitForLifecycleIdle('after reset with stale request');
   pass('reset restores the Original lighting profile and selector',await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().light.appliedProfile==='original')&&await lightingSelect.inputValue()==='original');
+  pass('reset restores Original shadow profile and offsets',await page.evaluate(()=>{const s=window.__TIDELAND.renderingSnapshotForTest().shadow;return s.profile==='original'&&s.bias===-.00016&&s.normalBias===.055;})&&await shadowSelect.inputValue()==='original');
   // Failed map loads leave the original preview visible and release partial acquisitions.
   expectTextureFailure=true;await page.route('**/assets/development-island/materials/rock-01/albedo-512.webp',route=>route.abort());
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
@@ -230,7 +246,7 @@ try{
   pass('existing save slot and settings remain unchanged after reset',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   await page.reload();await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   pass('safe exit reload returns to menu without writes to the original slot',await page.evaluate(()=>window.__TIDELAND.getScreen()==='menu')&&await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
-  pass('ordinary menu after exit cannot enable candidate lighting',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'));
+  pass('ordinary menu after exit cannot enable candidate lighting or shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));
   pass('settings storage remains byte-for-byte identical',await page.evaluate(({baseline,settingKey})=>{const now=Object.fromEntries(Object.entries(localStorage).sort());return JSON.stringify(now)===baseline&&(settingKey===null||Object.hasOwn(now,settingKey));},{baseline,settingKey}));
   assert.equal(errors.length,0,`browser console/page errors:\n${errors.join('\n')}`);console.log('PASS no browser console/page errors');
   const columns=4,tileWidth=480,tileHeight=270,labelHeight=34,rows=Math.ceil(captureNames.length/columns),layers=[];
