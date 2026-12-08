@@ -11,6 +11,22 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'ground-085':{id:'ground-085',label:'ambientCG · Ground085',directory:'ground-085',availableResolutions:[512,1024,2048]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
+
+// TextureLoader completion is not a GPU upload. Track the renderer's public
+// Texture.onUpdate callback for each cache-owned texture and its current version.
+const uploadedVersions=new WeakMap<THREE.Texture,number>();
+const trackedUploads=new WeakSet<THREE.Texture>();
+export function observeDevelopmentTextureUpload(texture:THREE.Texture):void{
+  if(trackedUploads.has(texture))return;
+  trackedUploads.add(texture);
+  const previous=texture.onUpdate;
+  texture.onUpdate=()=>{uploadedVersions.set(texture,texture.version);if(previous)Reflect.apply(previous,texture,[texture]);};
+  texture.addEventListener('dispose',()=>{uploadedVersions.delete(texture);});
+}
+export function developmentTextureUploadStatus(texture:THREE.Texture){
+  const uploadedVersion=uploadedVersions.get(texture)??null;
+  return {version:texture.version,uploadedVersion,uploaded:uploadedVersion===texture.version};
+}
 export const resolveTextureVariantQuality=(requested:TextureQuality,maximum=2048):512|1024|2048=>{const limit=Math.min(2048,requested,maximum);return limit>=2048?2048:limit>=1024?1024:512;};
 export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:typeof channels[number],quality:TextureQuality,baseUrl=import.meta.env.BASE_URL):string=>`${materialAssetRoot(baseUrl)}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality)}.webp`;
 
@@ -30,7 +46,7 @@ export class MaterialVariantCache {
       for(const [index,key] of keys.entries()){let entry=this.entries.get(key);if(!entry){entry={promise:this.loadTexture(developmentTextureVariantUrl(id,channels[index]!,resolution,this.baseUrl)),refs:0};this.entries.set(key,entry);}entry.refs++;acquired.push(key);textures.push(await entry.promise);}
     }catch(error){for(const key of acquired)this.releaseKey(key);throw error;}
     const [albedo,normal,roughness]=textures as [THREE.Texture,THREE.Texture,THREE.Texture];
-    for(const texture of textures){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(id==='rock-01'?4/3:1,id==='rock-01'?4/3:1);texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=anisotropy;texture.needsUpdate=true;}
+    for(const texture of textures){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(id==='rock-01'?4/3:1,id==='rock-01'?4/3:1);texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=anisotropy;observeDevelopmentTextureUpload(texture);texture.needsUpdate=true;}
     albedo.colorSpace=THREE.SRGBColorSpace;normal.colorSpace=THREE.NoColorSpace;roughness.colorSpace=THREE.NoColorSpace;
     let disposed=false;
     return{id,quality:resolution,anisotropy,albedo,normal,roughness,memoryEstimateBytes:Math.ceil(resolution*resolution*4*4/3*3),dispose:()=>{if(disposed)return;disposed=true;keys.forEach(key=>this.releaseKey(key));}};
