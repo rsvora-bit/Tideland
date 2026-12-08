@@ -33,6 +33,18 @@ export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channe
 /** Shared direct-file variant cache. Each quality resolves a distinct URL; no full-size source is downloaded then scaled at runtime. */
 export class MaterialVariantCache {
   private readonly entries=new Map<string,Entry>();
+  private readonly liveTextures=new Set<THREE.Texture>();
+  private pendingLoads=0;private createdTextures=0;private disposedTextures=0;
+  /** Cache-owned resource accounting, separate from unrelated renderer render targets. */
+  diagnostics(){return {entries:this.entries.size,references:[...this.entries.values()].reduce((sum,entry)=>sum+entry.refs,0),pendingLoads:this.pendingLoads,liveTextures:this.liveTextures.size,createdTextures:this.createdTextures,disposedTextures:this.disposedTextures};}
+  private trackedLoad(url:string):Promise<THREE.Texture>{
+    this.pendingLoads++;
+    return Promise.resolve().then(()=>this.loadTexture(url)).then(texture=>{
+      this.liveTextures.add(texture);this.createdTextures++;
+      const onDispose=()=>{texture.removeEventListener('dispose',onDispose);if(this.liveTextures.delete(texture))this.disposedTextures++;};
+      texture.addEventListener('dispose',onDispose);return texture;
+    }).finally(()=>{this.pendingLoads--;});
+  }
   private readonly loader=new THREE.TextureLoader();
   private readonly loadTexture:(url:string)=>Promise<THREE.Texture>;
   constructor(private readonly renderer:THREE.WebGLRenderer,private readonly baseUrl=import.meta.env.BASE_URL,loadTexture?:(url:string)=>Promise<THREE.Texture>){this.loadTexture=loadTexture??(url=>this.loader.loadAsync(url));}
@@ -43,7 +55,7 @@ export class MaterialVariantCache {
     const keys=channels.map(channel=>`${id}/${channel}-${resolution}@${anisotropy}`);
     const textures:THREE.Texture[]=[],acquired:string[]=[];
     try{
-      for(const [index,key] of keys.entries()){let entry=this.entries.get(key);if(!entry){entry={promise:this.loadTexture(developmentTextureVariantUrl(id,channels[index]!,resolution,this.baseUrl)),refs:0};this.entries.set(key,entry);}entry.refs++;acquired.push(key);textures.push(await entry.promise);}
+      for(const [index,key] of keys.entries()){let entry=this.entries.get(key);if(!entry){entry={promise:this.trackedLoad(developmentTextureVariantUrl(id,channels[index]!,resolution,this.baseUrl)),refs:0};this.entries.set(key,entry);}entry.refs++;acquired.push(key);textures.push(await entry.promise);}
     }catch(error){for(const key of acquired)this.releaseKey(key);throw error;}
     const [albedo,normal,roughness]=textures as [THREE.Texture,THREE.Texture,THREE.Texture];
     for(const texture of textures){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(id==='rock-01'?4/3:1,id==='rock-01'?4/3:1);texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=anisotropy;observeDevelopmentTextureUpload(texture);texture.needsUpdate=true;}

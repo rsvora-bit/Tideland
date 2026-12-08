@@ -252,9 +252,20 @@ export class Environment {
     const mesh=new THREE.Mesh(geometry,material);mesh.name='Development Island Ground085 conforming terrain candidate';mesh.visible=false;mesh.receiveShadow=true;mesh.userData.developmentMaterialTarget='ground-085';this.root.add(mesh);this.developmentGroundPatch=mesh;
   }
   setDevelopmentMaterialPreview(id:ApprovedDevelopmentMaterial,mode:'original'|'candidate',candidate:THREE.Material|null):void {
-    if(!this.developmentIsland)return;const pair=this.developmentPreviewMeshes.get(id);if(!pair)return;
-    const next=candidate??new THREE.MeshStandardMaterial({name:`${id} unloaded candidate fallback`,color:0xffffff,roughness:1}),previous=Array.isArray(pair.candidate.material)?pair.candidate.material[0]:pair.candidate.material;if(previous!==next){pair.candidate.material=next;if(previous&&this.developmentPreviewMaterials.has(previous)){this.developmentPreviewMaterials.delete(previous);previous.dispose();}this.developmentPreviewMaterials.add(next);}
-    for(const [key,meshes] of this.developmentPreviewMeshes){meshes.original.visible=key===id&&mode==='original';meshes.candidate.visible=key===id&&mode==='candidate'&&!!candidate;}
+    if(!this.developmentIsland||!this.developmentPreviewMeshes.has(id))return;
+    for(const [key,meshes] of this.developmentPreviewMeshes){
+      const active=key===id&&mode==='candidate'&&!!candidate;
+      const previous=Array.isArray(meshes.candidate.material)?meshes.candidate.material[0]:meshes.candidate.material;
+      // Inactive samples must not retain a material whose cache-owned maps have been released.
+      const next=active?candidate!:previous?.userData.developmentTextureSet?new THREE.MeshStandardMaterial({name:`${key} unloaded candidate fallback`,color:0xffffff,roughness:1}):previous;
+      if(next&&previous!==next){
+        meshes.candidate.material=next;
+        if(this.developmentGroundPatch?.material===previous)this.developmentGroundPatch.material=next;
+        if(previous&&this.developmentPreviewMaterials.has(previous)){this.developmentPreviewMaterials.delete(previous);previous.dispose();}
+        this.developmentPreviewMaterials.add(next);
+      }
+      meshes.original.visible=key===id&&mode==='original';meshes.candidate.visible=active;
+    }
   }
   setDevelopmentMaterialCandidate(id:ApprovedDevelopmentMaterial,material:THREE.Material|null):{rockMeshes:number;terrainPatch:boolean}{
     if(!this.developmentIsland)return{rockMeshes:0,terrainPatch:false};

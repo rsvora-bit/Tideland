@@ -75,7 +75,7 @@ export class GameApp {
   private bowDrawStarted:number|null=null;private arrows:LiveArrow[]=[];
   private readonly arrowShaftGeometry=new THREE.CylinderGeometry(.012,.018,.72,6);private readonly arrowHeadGeometry=new THREE.ConeGeometry(.045,.14,6);
   private readonly arrowShaftMaterial=new THREE.MeshStandardMaterial({color:0x8e7957,roughness:.9});private readonly arrowHeadMaterial=new THREE.MeshStandardMaterial({color:0x858b83,roughness:.75,metalness:.35});
-  private capturePaused=false;private testingSessionDirty=false;private diagnosticsUnlockPending=false;private worldStartFailed=false;private developmentIslandActive=false;private developmentTextureCache?:MaterialVariantCache;private developmentTextureSet?:DevelopmentTextureSet;private developmentTextureLoadToken=0;
+  private capturePaused=false;private testingSessionDirty=false;private diagnosticsUnlockPending=false;private worldStartFailed=false;private developmentIslandActive=false;private developmentTextureCache?:MaterialVariantCache;private developmentTextureSet?:DevelopmentTextureSet;private developmentTextureLoadToken=0;private developmentMaterialRequests=0;
   private readonly performanceMonitor=new FrameIntervalMonitor(600);
   private qaBenchmarkMode=import.meta.env.DEV&&new URLSearchParams(location.search).get('qa-benchmark')==='1';
   private benchmarkRun:BenchmarkRun|null=null;
@@ -592,13 +592,14 @@ export class GameApp {
     if(!this.developmentIslandActive||!this.environment?.developmentIsland)return this.settings.language==='cs'?'Testovací ostrov není aktivní.':'Development Island is not active.';
     const token=++this.developmentTextureLoadToken;
     if(mode==='original'){this.environment.setDevelopmentMaterialPreview(id,'original',null);const targets=this.environment.setDevelopmentMaterialCandidate(id,null);this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;return this.settings.language==='cs'?`Original · ${id==='rock-01'?'rock_01':'Ground085'} · vybráno ${quality} px; původní povrchy aktivní, kandidátní mapy nenačteny`:`Original · ${id==='rock-01'?'rock_01':'Ground085'} · ${quality} px selected; original surfaces active, candidate maps unloaded`;}
+    this.developmentMaterialRequests++;
     try{
       const textures=await this.developmentTextureCache!.acquire(id,Math.min(2048,quality) as Settings['textureQuality'],this.settings.textureFiltering);
       if(token!==this.developmentTextureLoadToken||!this.developmentIslandActive){textures.dispose();return 'Candidate load superseded';}
       const previous=this.developmentTextureSet,material=candidateMaterial(textures),targets=this.environment.setDevelopmentMaterialCandidate(id,material);this.environment.setDevelopmentMaterialPreview(id,'candidate',material);this.developmentTextureSet=textures;previous?.dispose();
       const mb=(textures.memoryEstimateBytes/1024/1024).toFixed(1),intervals=this.performanceMonitor.snapshot().slice(-60),frameMs=intervals.length?intervals.reduce((sum,value)=>sum+value,0)/intervals.length:0;
       return this.settings.language==='cs'?`Candidate · ${id==='rock-01'?'rock_01':'Ground085'} · ${textures.quality} × ${textures.quality} px skutečně načteno · ${targets.rockMeshes} skalních meshů${targets.terrainPatch?' · terénní patch':''} · ${textures.anisotropy}× filtrování · 3 mapy / ${this.renderer.info.memory.textures} textur · ~${mb} MiB · FPS/frame ${frameMs?`${(1000/frameMs).toFixed(1)} / ${frameMs.toFixed(1)} ms`:'měření…'}`:`Candidate · ${id==='rock-01'?'rock_01':'Ground085'} · ${textures.quality} × ${textures.quality} px loaded · ${targets.rockMeshes} rock meshes${targets.terrainPatch?' · terrain patch':''} · ${textures.anisotropy}× filtering · 3 maps / ${this.renderer.info.memory.textures} textures · ~${mb} MiB · FPS/frame ${frameMs?`${(1000/frameMs).toFixed(1)} / ${frameMs.toFixed(1)} ms`:'warming up'}`;
-    }catch(error){if(token===this.developmentTextureLoadToken){this.environment.setDevelopmentMaterialPreview(id,'original',null);this.environment.setDevelopmentMaterialCandidate(id,null);this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;}throw error;}
+    }catch(error){if(token===this.developmentTextureLoadToken){this.environment.setDevelopmentMaterialPreview(id,'original',null);this.environment.setDevelopmentMaterialCandidate(id,null);this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;}throw error;}finally{this.developmentMaterialRequests--;}
   }
   private applyTextureFiltering(filtering:Settings['textureFiltering']):void{applyAnisotropicFiltering(this.scene,filtering,this.renderer.capabilities.getMaxAnisotropy());}
   private releaseDevelopmentTextures():void{this.developmentTextureLoadToken++;this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;}
@@ -608,6 +609,11 @@ export class GameApp {
     (window as unknown as {__TIDELAND:unknown}).__TIDELAND={
       setCapturePaused:(paused:boolean)=>{this.capturePaused=paused;},
       developmentLightingForTest:(profile:import('../core/types').DevelopmentLightingProfile)=>this.setDevelopmentLighting(profile),
+      developmentTextureLifecycleForTest:()=>{
+        let sceneMaterialReferences=0;
+        this.environment.root.traverse(object=>{if(object instanceof THREE.Mesh)for(const material of Array.isArray(object.material)?object.material:[object.material])if(material.userData.developmentTextureSet)sceneMaterialReferences++;});
+        return {requests:this.developmentMaterialRequests,cache:this.developmentTextureCache!.diagnostics(),sceneMaterialReferences,active:!!this.developmentTextureSet,rendererTextures:this.renderer.info.memory.textures};
+      },
       developmentPresetForTest:(quality:Settings['quality'])=>{if(!this.developmentIslandActive)return false;if(!Object.hasOwn(GRAPHICS_PRESETS,quality))return false;this.applySettings({...this.settings,quality,...GRAPHICS_PRESETS[quality],keybinds:{...this.settings.keybinds}},false);return true;},
       renderingSnapshotForTest:()=>{
         const a=this.environment.atmosphere,shadow=a.sun.shadow,c=shadow.camera,gl=this.renderer.getContext(),info=this.renderer.info;

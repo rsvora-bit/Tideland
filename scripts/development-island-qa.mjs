@@ -191,26 +191,34 @@ try{
   pass('R1 lighting changes do not write normal saves or settings',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   // Preset mappings and actual candidate resolutions were asserted above.
   // A slow stale request must not replace the most recent A/B selection or leak its maps.
-  const beforeRapidSwitch=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats().rendererTextureCount);
+  const lifecycleIdle=()=>{const s=window.__TIDELAND.developmentTextureLifecycleForTest();return !s.active&&s.requests===0&&s.cache.entries===0&&s.cache.references===0&&s.cache.pendingLoads===0&&s.cache.liveTextures===0&&s.cache.createdTextures===s.cache.disposedTextures&&s.sceneMaterialReferences===0;};
+  // Serialize the predicate because Playwright evaluates it in the browser, not Node.
+  const waitForLifecycleIdle=async label=>{try{await page.waitForFunction(lifecycleIdle,undefined,{timeout:30000,polling:200});}catch(error){console.error('CANDIDATE LIFECYCLE TIMEOUT',label,JSON.stringify(await page.evaluate(()=>window.__TIDELAND.developmentTextureLifecycleForTest())));throw error;}const snapshot=await page.evaluate(()=>window.__TIDELAND.developmentTextureLifecycleForTest());console.log('CANDIDATE LIFECYCLE',label,JSON.stringify(snapshot));return snapshot;};
+  const beforeRapidSwitch=await waitForLifecycleIdle('before rapid switch');
   await page.route('**/rock-01/*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,900));await continueIfPending(route);});
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
   await page.locator('[data-development-material="id"]').selectOption('ground-085');await page.locator('[data-development-material="quality"]').selectOption('1024');
   await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='ground-085'&&s.resolution===1024;},undefined,{timeout:30000});await page.waitForTimeout(1300);
   pass('rapid variant switching keeps only the last async candidate selected',await page.evaluate(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.material==='ground-085'&&s.resolution===1024&&s.candidateTextureCount===3;}));
   await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:10000});await page.waitForTimeout(250);
-  pass('superseded async maps and current candidate maps release after returning to Original',await page.evaluate(before=>window.__TIDELAND.developmentMaterialStats().rendererTextureCount<=before,beforeRapidSwitch));await page.unroute('**/rock-01/*.webp');
+  const afterRapidSwitch=await waitForLifecycleIdle('after rapid switch');
+  pass('superseded async maps and current candidate maps release after returning to Original',afterRapidSwitch.cache.createdTextures>beforeRapidSwitch.cache.createdTextures&&afterRapidSwitch.cache.createdTextures-beforeRapidSwitch.cache.createdTextures===afterRapidSwitch.cache.disposedTextures-beforeRapidSwitch.cache.disposedTextures&&afterRapidSwitch.sceneMaterialReferences===0);
+  console.log('RENDERER TEXTURE COUNT (includes non-candidate render targets)',beforeRapidSwitch.rendererTextures,afterRapidSwitch.rendererTextures);
+  await page.unroute('**/rock-01/*.webp');
   // Reset during an outstanding request invalidates its token; a late completion must be disposed.
   await selectLighting('candidate');
   await page.route('**/rock-01/*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,1200));await continueIfPending(route);});
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
   await click('[data-development-action="reset"]');await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});await page.waitForTimeout(1600);
   pass('reset during an asynchronous texture load invalidates and releases the late candidate',await page.evaluate(()=>window.__TIDELAND.developmentIsland().active&&!window.__TIDELAND.developmentMaterialStats().candidateLoaded&&window.__TIDELAND.developmentMaterialStats().candidateTextureCount===0));await page.unroute('**/rock-01/*.webp');
+  await waitForLifecycleIdle('after reset with stale request');
   pass('reset restores the Original lighting profile and selector',await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().light.appliedProfile==='original')&&await lightingSelect.inputValue()==='original');
   // Failed map loads leave the original preview visible and release partial acquisitions.
   expectTextureFailure=true;await page.route('**/assets/development-island/materials/rock-01/albedo-512.webp',route=>route.abort());
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
   await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded&&document.querySelector('[data-development-material-status]')?.textContent?.includes('failed'),undefined,{timeout:15000});
   pass('failed texture request falls back to original without retaining candidate maps',await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats().candidateTextureCount===0));pass('fallback test observed only its intentional failed albedo request',observedTextureFailure);await page.waitForTimeout(150);expectTextureFailure=false;await page.unrouteAll();
+  await waitForLifecycleIdle('after failed request');
   pass('manual save remains blocked with an ordinary slot active',await page.evaluate(()=>window.__TIDELAND.save()===false));
   pass('saves and settings are byte-for-byte unchanged during testing',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   await capture('07-low-preset-and-controls');
@@ -231,4 +239,4 @@ try{
   await writeFile(`${screenshotDir}/capture-manifest.json`,JSON.stringify({capturedAt:new Date().toISOString(),build:captureStates[0]?.state.build??null,device:deviceInfo,viewport:'1920x1080',conditions:'Observed pre-capture renderer state; matched material A/B uses fixed render settings; 18/19 use actual full presets. Renderer counters are instantaneous snapshots, not whole-frame aggregate or GPU timing.',captures:captureNames,captureStates},null,2));
   await writeFile(`${screenshotDir}/material-performance.json`,JSON.stringify({device:deviceInfo,records:performanceRecords},null,2));
   console.log(`Screenshots and material performance snapshots: ${screenshotDir}`);
-}catch(error){console.error('BROWSER QA ERRORS',errors);throw error;}finally{await browser.close();}
+}catch(error){console.error('BROWSER QA ERRORS',errors);await mkdir(screenshotDir,{recursive:true});await writeFile(`${screenshotDir}/partial-capture-manifest.json`,JSON.stringify({complete:false,error:String(error),captures:captureNames,captureStates},null,2));throw error;}finally{await browser.close();}
