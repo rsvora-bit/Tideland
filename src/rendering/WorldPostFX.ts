@@ -6,13 +6,26 @@ import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import type {GraphicsQuality} from '../core/types';
+import type {DevelopmentLightingProfile,GraphicsQuality} from '../core/types';
+
+export function postColorProfile(quality:GraphicsQuality,profile:DevelopmentLightingProfile){
+  const candidate=profile==='candidate',ultra=quality==='ultra';
+  return {profile,bloomStrength:candidate?(ultra?.065:.045):(ultra?.09:.055),bloomRadius:candidate?(ultra?.40:.32):(ultra?.46:.34),bloomThreshold:candidate?(ultra?1.02:1.08):(ultra?.91:.95)};
+}
 
 const gradingShader={
-  uniforms:{tDiffuse:{value:null},night:{value:0},storm:{value:0},dusk:{value:0}},
+  uniforms:{tDiffuse:{value:null},night:{value:0},storm:{value:0},dusk:{value:0},candidateProfile:{value:0}},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float night;uniform float storm;uniform float dusk;varying vec2 vUv;
-    void main(){vec4 src=texture2D(tDiffuse,vUv);vec3 c=src.rgb;float l=dot(c,vec3(.2126,.7152,.0722));float saturation=1.025-storm*.16;c=mix(vec3(l),c,saturation);float contrast=1.04-storm*.035;c=max(vec3(0.),(c-.18)*contrast+.18);c*=vec3(1.005+dusk*.035,1.-night*.018,1.-night*.025);c+=vec3(.006,.002,-.003)*dusk;c=mix(c,vec3(l*.87,l*.94,l),night*.065);gl_FragColor=vec4(max(c,0.),src.a);}`
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float night;uniform float storm;uniform float dusk;uniform float candidateProfile;varying vec2 vUv;
+    void main(){vec4 src=texture2D(tDiffuse,vUv);vec3 c=src.rgb;float l=dot(c,vec3(.2126,.7152,.0722));if(candidateProfile>.5){
+      // Keep HDR highlights, avoid an additive black-level lift or another tone map.
+      float saturation=1.015-storm*.12;vec3 graded=mix(vec3(l),c,saturation);
+      float midtoneWeight=1.-smoothstep(.15,1.2,l);
+      graded*=1.+.035*midtoneWeight*(1.-night);
+      graded*=vec3(1.+dusk*.025,1.+dusk*.008,1.-dusk*.012);
+      graded=mix(graded,vec3(l*.94,l*.98,l*1.03),night*.035);
+      gl_FragColor=vec4(max(graded,0.),src.a);return;
+    }float saturation=1.025-storm*.16;c=mix(vec3(l),c,saturation);float contrast=1.04-storm*.035;c=max(vec3(0.),(c-.18)*contrast+.18);c*=vec3(1.005+dusk*.035,1.-night*.018,1.-night*.025);c+=vec3(.006,.002,-.003)*dusk;c=mix(c,vec3(l*.87,l*.94,l),night*.065);gl_FragColor=vec4(max(c,0.),src.a);}`
 };
 
 /** Optional world-only post processing. LOW/MEDIUM stay on the direct renderer path. */
@@ -29,6 +42,15 @@ export class WorldPostFX {
   private userEnabled=true;
   private userSsao=true;
   private userBloom=true;
+  private aoPreview:DevelopmentLightingProfile='original';
+  private colorPreview:DevelopmentLightingProfile='original';
+  private renderedProfiles:{ao:DevelopmentLightingProfile|null;color:DevelopmentLightingProfile|null}={ao:null,color:null};
+  private renderedFrames=0;
+  setDevelopmentProfiles(ao:DevelopmentLightingProfile,color:DevelopmentLightingProfile):void{
+    this.aoPreview=ao;this.colorPreview=color;this.setQuality(this.quality);
+  }
+  setAOProfile(profile:DevelopmentLightingProfile):void{this.setDevelopmentProfiles(profile,this.colorPreview);}
+  setColorProfile(profile:DevelopmentLightingProfile):void{this.setDevelopmentProfiles(this.aoPreview,profile);}
 
   constructor(private readonly renderer:THREE.WebGLRenderer,scene:THREE.Scene,camera:THREE.PerspectiveCamera){
     const target=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType)});
@@ -46,7 +68,9 @@ export class WorldPostFX {
     const qualityAllows=this.quality==='high'||this.quality==='ultra';this.enabled=this.userEnabled&&qualityAllows;this.ssao.enabled=this.enabled&&this.userSsao;this.bloom.enabled=this.enabled&&this.userBloom;this.grade.enabled=this.enabled;this.output.enabled=this.enabled;
   }
   setQuality(q:GraphicsQuality):void{
-    this.quality=q;this.ssao.uniforms.strength.value=q==='ultra'?.8:.65;this.bloom.strength=q==='ultra'?.09:.055;this.bloom.radius=q==='ultra'?.46:.34;this.bloom.threshold=q==='ultra'?.91:.95;this.syncPasses();
+    this.quality=q;this.ssao.setProfile(q,this.aoPreview);const color=postColorProfile(q,this.colorPreview);
+    this.grade.uniforms.candidateProfile.value=this.colorPreview==='candidate'?1:0;
+    this.bloom.strength=color.bloomStrength;this.bloom.radius=color.bloomRadius;this.bloom.threshold=color.bloomThreshold;this.syncPasses();
   }
   setUserSettings(enabled:boolean,ssao:boolean,bloom:boolean):void{this.userEnabled=enabled;this.userSsao=ssao;this.userBloom=bloom;this.syncPasses();}
 
@@ -56,8 +80,12 @@ export class WorldPostFX {
     this.grade.uniforms.night.value=THREE.MathUtils.clamp(night,0,1);this.grade.uniforms.storm.value=THREE.MathUtils.clamp(Math.max(weatherBlend*.45,storm),0,1);this.grade.uniforms.dusk.value=THREE.MathUtils.clamp(dusk,0,1);
   }
 
-  render():void{if(this.enabled)this.composer.render();else this.renderer.render(this.renderPass.scene,this.renderPass.camera);}
+  render():void{
+    if(this.enabled){this.composer.render();this.renderedProfiles.ao=this.ssao.enabled?this.aoPreview:null;this.renderedProfiles.color=this.grade.enabled?this.colorPreview:null;}
+    else{this.renderer.render(this.renderPass.scene,this.renderPass.camera);this.renderedProfiles.ao=null;this.renderedProfiles.color=null;}
+    this.renderedFrames++;
+  }
   resize(width:number,height:number,pixelRatio:number):void{this.composer.setPixelRatio(Math.max(.5,pixelRatio));this.composer.setSize(Math.max(1,width),Math.max(1,height));this.antialias.uniforms.resolution.value.set(1/Math.max(1,width*pixelRatio),1/Math.max(1,height*pixelRatio));}
   dispose():void{for(const pass of this.composer.passes)pass.dispose();this.composer.dispose();}
-  diagnostics(){return {enabled:this.enabled,quality:this.quality,ssao:this.ssao.enabled,bloom:this.bloom.enabled,bloomStrength:this.bloom.strength,userEnabled:this.userEnabled,renderPath:this.enabled?'composer':'direct',grading:this.enabled&&this.grade.enabled,outputPass:this.enabled&&this.output.enabled,fxaa:this.enabled&&this.antialias.enabled};}
+  diagnostics(){return {enabled:this.enabled,quality:this.quality,ssao:this.ssao.enabled,bloom:this.bloom.enabled,bloomStrength:this.bloom.strength,userEnabled:this.userEnabled,renderPath:this.enabled?'composer':'direct',grading:this.enabled&&this.grade.enabled,outputPass:this.enabled&&this.output.enabled,fxaa:this.enabled&&this.antialias.enabled,aoProfile:this.aoPreview,colorProfile:this.colorPreview,aoParameters:this.ssao.diagnostics(),colorParameters:postColorProfile(this.quality,this.colorPreview),renderedProfiles:{...this.renderedProfiles},renderedFrames:this.renderedFrames};}
 }

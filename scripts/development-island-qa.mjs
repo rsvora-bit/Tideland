@@ -131,6 +131,7 @@ try{
   let actualViews;
   const lightingSelect=page.locator('[data-development-lighting]');
   const shadowSelect=page.locator('[data-development-shadow]');
+  const aoSelect=page.locator('[data-development-ao]'),colorSelect=page.locator('[data-development-color]');
   const selectLighting=async profile=>{
     await lightingSelect.selectOption(profile);
     await page.waitForFunction(profile=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile===profile&&s.light.appliedProfile===profile;},profile,{timeout:30000,polling:100});
@@ -213,6 +214,33 @@ try{
   pass('R2 changes contact bias only, preserves map size, projection, lighting, camera and settings',shadowAfter.shadow.profile==='candidate'&&shadowAfter.shadow.normalBias<shadowBefore.shadow.normalBias&&Math.abs(shadowAfter.shadow.bias)<Math.abs(shadowBefore.shadow.bias)&&shadowAfter.shadow.enabled&&JSON.stringify(shadowBefore.shadow.configuredSize)===JSON.stringify(shadowAfter.shadow.configuredSize)&&JSON.stringify(shadowBefore.shadow.allocatedSize)===JSON.stringify(shadowAfter.shadow.allocatedSize)&&JSON.stringify(shadowBefore.shadow.extent)===JSON.stringify(shadowAfter.shadow.extent)&&shadowBefore.shadow.near===shadowAfter.shadow.near&&shadowBefore.shadow.far===shadowAfter.shadow.far&&shadowBefore.light.appliedProfile===shadowAfter.light.appliedProfile&&shadowBefore.light.sunIntensity===shadowAfter.light.sunIntensity&&shadowBefore.light.fillIntensity===shadowAfter.light.fillIntensity&&shadowBefore.timeOfDay===shadowAfter.timeOfDay&&shadowBefore.weather.kind===shadowAfter.weather.kind&&shadowDelta<1e-5&&shadowBefore.camera.fov===shadowAfter.camera.fov&&JSON.stringify(shadowBefore.settings)===JSON.stringify(shadowAfter.settings)&&shadowBefore.material.id===null&&shadowAfter.material.id===null);
   await selectShadow('original');
   pass('R2 Original restores exact shadow offsets',await page.evaluate(before=>{const s=window.__TIDELAND.renderingSnapshotForTest().shadow;return s.bias===before.bias&&s.normalBias===before.normalBias;},shadowBefore.shadow));
+  // Independent R3 AO and color/bloom candidates, using existing render passes.
+  pass('R3 selectors default to Original',await aoSelect.isVisible()&&await colorSelect.isVisible()&&await aoSelect.inputValue()==='original'&&await colorSelect.inputValue()==='original');
+  const selectPost=async(kind,profile)=>{
+    const selector=kind==='ao'?aoSelect:colorSelect;
+    const frame=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().postFX.renderedFrames);
+    await selector.selectOption(profile);
+    await page.waitForFunction(({kind,profile,frame})=>{const p=window.__TIDELAND.renderingSnapshotForTest().postFX;return p.renderedFrames>frame&&p[kind+'Profile']===profile&&p.renderedProfiles[kind]===profile;},{kind,profile,frame},{timeout:30000,polling:200});
+  };
+  // Same real-rock pose and frozen noon as R2. Only the selected R3 effect changes.
+  await page.keyboard.press('F3');await capture('r3-post-original');await page.keyboard.press('F3');
+  const postBefore=captureStates.at(-1).state;
+  await selectPost('ao','candidate');
+  await page.keyboard.press('F3');await capture('r3-ao-candidate');await page.keyboard.press('F3');
+  const aoAfter=captureStates.at(-1).state;
+  await selectPost('ao','original');await selectPost('color','candidate');
+  await page.keyboard.press('F3');await capture('r3-color-candidate');await page.keyboard.press('F3');
+  const colorAfter=captureStates.at(-1).state;
+  const matchedPost=s=>JSON.stringify(s.settings)===JSON.stringify(postBefore.settings)&&s.timeOfDay===postBefore.timeOfDay&&s.weather.kind===postBefore.weather.kind&&JSON.stringify(s.light.inputs)===JSON.stringify(postBefore.light.inputs)&&s.light.appliedProfile===postBefore.light.appliedProfile&&s.shadow.profile===postBefore.shadow.profile&&s.material.id===null&&s.camera.fov===postBefore.camera.fov&&Math.max(...s.camera.position.map((v,i)=>Math.abs(v-postBefore.camera.position[i])),...s.camera.quaternion.map((v,i)=>Math.abs(v-postBefore.camera.quaternion[i])))<1e-5;
+  pass('R3 AO renders the candidate with matched scene and eight samples',matchedPost(aoAfter)&&aoAfter.postFX.ssao&&aoAfter.postFX.renderedProfiles.ao==='candidate'&&aoAfter.postFX.aoParameters.samples===8&&aoAfter.postFX.aoParameters.strength>postBefore.postFX.aoParameters.strength&&aoAfter.postFX.colorProfile==='original');
+  pass('R3 color renders independently with bounded bloom and matched scene',matchedPost(colorAfter)&&colorAfter.postFX.renderedProfiles.color==='candidate'&&colorAfter.postFX.renderedProfiles.ao==='original'&&colorAfter.postFX.bloomStrength<postBefore.postFX.bloomStrength&&colorAfter.postFX.colorParameters.bloomThreshold>postBefore.postFX.colorParameters.bloomThreshold);
+  await selectPost('ao','candidate');
+  await applyFullPreset('low');
+  await page.waitForFunction(()=>{const p=window.__TIDELAND.renderingSnapshotForTest().postFX;return p.renderPath==='direct'&&p.renderedProfiles.ao===null&&p.renderedProfiles.color===null;},undefined,{timeout:30000,polling:200});
+  pass('R3 candidates respect Low direct rendering and disabled effects',await page.evaluate(()=>{const p=window.__TIDELAND.renderingSnapshotForTest().postFX;return !p.ssao&&!p.bloom&&p.aoProfile==='candidate'&&p.colorProfile==='candidate';}));
+  await applyFullPreset('high');
+  await selectPost('ao','original');await selectPost('color','original');
+  pass('R3 Original restores existing AO and bloom settings',await page.evaluate(before=>{const p=window.__TIDELAND.renderingSnapshotForTest().postFX;return JSON.stringify(p.aoParameters)===JSON.stringify(before.aoParameters)&&JSON.stringify(p.colorParameters)===JSON.stringify(before.colorParameters);},postBefore.postFX));
   await page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});a.setCapturePaused(false);});
   await applyFullPreset('ultra');
   pass('R1 lighting changes do not write normal saves or settings',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
@@ -256,16 +284,18 @@ try{
   pass('saves and settings are byte-for-byte unchanged during testing',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   if(materialScope||worldScope)await capture('07-low-preset-and-controls');
   // Rendering-only also verifies active candidates are cleared by a real fixture reset.
-  if(renderingScope&&!materialScope){await selectLighting('candidate');await selectShadow('candidate');}
+  if(renderingScope&&!materialScope){await selectLighting('candidate');await selectShadow('candidate');await aoSelect.selectOption('candidate');await colorSelect.selectOption('candidate');}
 
   await click('[data-development-action="reset"]');
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.sim().state.structures.filter(item=>item.id.startsWith('development-island-fixture-')).length===4,undefined,{timeout:360000});
   pass('reset rebuilds the isolated fixture and its construction pieces',true);
   pass('reset restores both Original rendering profiles',await page.evaluate(()=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile==='original'&&s.light.appliedProfile==='original'&&s.shadow.profile==='original'&&s.shadow.bias===-.00016&&s.shadow.normalBias===.055;})&&await lightingSelect.inputValue()==='original'&&await shadowSelect.inputValue()==='original');
+  pass('reset restores both Original post profiles',await page.evaluate(()=>{const p=window.__TIDELAND.renderingSnapshotForTest().postFX;return p.aoProfile==='original'&&p.colorProfile==='original';})&&await aoSelect.inputValue()==='original'&&await colorSelect.inputValue()==='original');
   pass('existing save slot and settings remain unchanged after reset',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   await page.reload();await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   pass('safe exit reload returns to menu without writes to the original slot',await page.evaluate(()=>window.__TIDELAND.getScreen()==='menu')&&await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
+  pass('ordinary menu refuses candidate post profiles',await page.evaluate(()=>window.__TIDELAND.developmentPostProfileForTest('ao','candidate')===false&&window.__TIDELAND.developmentPostProfileForTest('color','candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().postFX.aoProfile==='original'&&window.__TIDELAND.renderingSnapshotForTest().postFX.colorProfile==='original'));
   pass('ordinary menu after exit cannot enable candidate lighting or shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));
   pass('settings storage remains byte-for-byte identical',await page.evaluate(({baseline,settingKey})=>{const now=Object.fromEntries(Object.entries(localStorage).sort());return JSON.stringify(now)===baseline&&(settingKey===null||Object.hasOwn(now,settingKey));},{baseline,settingKey}));
   assert.equal(errors.length,0,`browser console/page errors:\n${errors.join('\n')}`);console.log('PASS no browser console/page errors');
