@@ -250,13 +250,17 @@ try{
     await page.waitForFunction(({kind,profile})=>{const s=window.__TIDELAND.renderingSnapshotForTest()[kind];return s.profile===profile&&s.appliedProfile===profile&&s.shaderEnabled===(profile==='candidate');},{kind,profile},{timeout:30000,polling:200});
   };
   await click('[data-development-action="zone"][data-zone="coast"]');
+  // Zone navigation sets the player's pose, but a paused simulation can leave the rendered camera stale.
+  const coastPose=await page.evaluate(()=>{const a=window.__TIDELAND,island=a.developmentIsland(),zone=island.cameraTargets.find(z=>z.id==='coast');return {position:island.playerView.position,focus:zone.focus};});
+  const applyCoastPose=()=>page.evaluate(({position,focus})=>{const a=window.__TIDELAND;a.teleport(position);a.lookAt(focus);},coastPose);
+  await applyCoastPose();
   const coast=await page.evaluate(()=>window.__TIDELAND.renderProbeForTest());
   pass('R4/R5 coastal review uses a camera above water and terrain',coast.camera[1]>coast.waterHeight&&coast.camera[1]>coast.terrainHeight+1.5);
   const coastalWeather=async(kind,hour)=>{
     await page.evaluate(({kind,hour})=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=hour;const storm=kind==='storm'?1:0;Object.assign(a.sim().state.progression.weather,{kind,blend:storm,rain:storm,storm,mist:0,remaining:600});},{kind,hour});
     await page.waitForFunction(({kind,hour})=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.timeOfDay===hour&&s.weather.kind===kind&&s.light.inputs.weather===(kind==='storm'?1:0)&&s.light.inputs.storm===(kind==='storm'?1:0)&&s.light.daylight===1;},{kind,hour},{timeout:30000,polling:200});
   };
-  const captureCoastal=async name=>{await page.keyboard.press('F3');await capture(name);await page.keyboard.press('F3');return captureStates.at(-1).state;};
+  const captureCoastal=async name=>{await page.keyboard.press('F3');await applyCoastPose();await capture(name);await page.keyboard.press('F3');return captureStates.at(-1).state;};
   const matchCoastal=(a,b)=>a.timeOfDay===b.timeOfDay&&a.weather.kind===b.weather.kind&&JSON.stringify(a.light.inputs)===JSON.stringify(b.light.inputs)&&a.light.sunIntensity===b.light.sunIntensity&&a.light.fillIntensity===b.light.fillIntensity&&a.light.appliedProfile===b.light.appliedProfile&&a.shadow.profile===b.shadow.profile&&a.postFX.aoProfile===b.postFX.aoProfile&&a.postFX.colorProfile===b.postFX.colorProfile&&JSON.stringify(a.settings)===JSON.stringify(b.settings)&&a.water.level===b.water.level&&a.water.detail===b.water.detail&&a.camera.fov===b.camera.fov&&Math.max(...a.camera.position.map((v,i)=>Math.abs(v-b.camera.position[i])),...a.camera.quaternion.map((v,i)=>Math.abs(v-b.camera.quaternion[i])))<1e-5;
   await coastalWeather('clear',12);
   const coastalOriginal=await captureCoastal('r4-r5-coast-original');
