@@ -16,6 +16,12 @@ OUT = os.path.join(ROOT, "public/assets/world")
 COLLISION_OUT = os.path.join(OUT, "collision-proxies")
 CATALOG = json.load(open(os.path.join(os.path.dirname(__file__), "catalog.json"), encoding="utf8"))
 TREE_HEIGHTS = {"broadleaf_a":9.3,"broadleaf_b":10.7,"broadleaf_c":8.5,"conifer_a":11.6,"conifer_b":13.1,"conifer_c":10.2,"alpine_conifer":8.4,"marsh_tree":7.8,"coastal_tree":9.1,"palm_tree_a":9.6}
+# Preserve the published cliff collision-envelope dimensions while reshaping
+# their visible faces. Values are the established v0.16/CP27 GLB-space bounds.
+CLIFF_PROXY_BOUNDS={
+    "cliff_slab_a":((-0.2308,1.967,-0.0506),(2.6826,2.1765,.9728)),
+    "cliff_slab_b":((.0164,1.8176,-.0918),(3.4398,2.0668,1.3379)),
+}
 
 def reset():
     bpy.ops.object.select_all(action="SELECT")
@@ -345,46 +351,63 @@ def rock(name):
     if name.startswith("small_rock"): dimensions=(.82,.66,.72);subdivisions=2
     elif name.startswith("medium_rock"): dimensions=(1.45,1.18,1.12);subdivisions=2
     elif name.startswith("large_boulder"): dimensions=(2.35,1.86,1.72);subdivisions=3
-    elif name=="broken_stone": dimensions=(.94,.52,.43);subdivisions=1
+    elif name=="broken_stone": dimensions=(.94,.52,.43);subdivisions=2
     elif name=="coastal_rock": dimensions=(1.8,1.20,1.10);subdivisions=2
     elif name=="alpine_rock": dimensions=(1.65,1.22,2.0);subdivisions=2
     elif name=="coastal_boulder_a": dimensions=(1.8,1.38,1.05);subdivisions=2
     else: dimensions=(1.25,1.0,.8);subdivisions=2
     if name.startswith("cliff_slab"):
-        # A chipped, stratified ledge block built as a faceted rock face rather
-        # than a stretched primitive; one broad sloped face reads from afar.
-        verts=[];sides=10;phase=rng.uniform(-.25,.25)
-        for level in range(3):
+        # A broad, irregular ledge with a stable grounded foot. The former
+        # three-ring / ten-sided mesh collapsed to only three triangles at LOD2.
+        verts=[];sides=16;phase=rng.uniform(-.25,.25)
+        rings=((3.0,1.10,.12),(2.72,.99,.34),(2.48,.91,1.12),(2.26,.79,2.1),(2.02,.68,3.0))
+        for level,(radius,depth,base_height) in enumerate(rings):
             for i in range(sides):
                 angle=math.tau*i/sides+phase
-                jag=rng.uniform(.68,1.27)
-                x=math.cos(angle)*(3.0 if level==0 else 2.55 if level==1 else 2.05)*jag
-                y=math.sin(angle)*(1.10 if level==0 else .88 if level==1 else .67)*jag
+                jag=rng.uniform(.82,1.18)
+                x=math.cos(angle)*radius*jag
+                y=math.sin(angle)*depth*jag
                 peak=max(0,math.cos(angle*1.15+(0 if name.endswith("a") else 1.1)))
-                z=(0 if level==0 else 1.25 if level==1 else 3.0+peak*rng.uniform(.25,1.25))+rng.uniform(-.24,.24)
-                if name.endswith("b") and level==2:x+=.92*math.sin(angle*1.3)
+                z=base_height+(peak*rng.uniform(.2,.72) if level==4 else 0)+rng.uniform(-.10,.10)
+                if level==0:z=max(.015,z)
+                if name.endswith("b") and level>=3:x+=.52*math.sin(angle*1.3)
                 verts.append((x,y,z))
         faces=[]
-        for level in range(2):
+        for level in range(len(rings)-1):
             for i in range(sides):
                 a=level*sides+i;b=level*sides+(i+1)%sides
                 c=(level+1)*sides+(i+1)%sides;d=(level+1)*sides+i
                 if (i+level)%2:faces.extend(((a,b,c),(a,c,d)))
                 else:faces.extend(((a,b,d),(b,c,d)))
-        faces.append(tuple(range(2*sides,3*sides)))
+        faces.append(tuple(range((len(rings)-1)*sides,len(rings)*sides)))
+        faces.append(tuple(reversed(range(sides))))
         mesh=bpy.data.meshes.new("broken stratified cliff mesh");mesh.from_pydata(verts,[],faces);mesh.update()
         obj=bpy.data.objects.new(name+" fractured ledge",mesh);bpy.context.collection.objects.link(obj)
         materials=[STONE_COLD if name.endswith("b") else STONE,STONE_LIGHT,MOSS]
         for material in materials:mesh.materials.append(material)
         for face in mesh.polygons:
             face.material_index=2 if face.normal.z>.72 and rng.random()<.22 else 1 if rng.random()<.32 else 0
+        uv_layer=mesh.uv_layers.new(name="Tideland rock planar UV")
+        for polygon in mesh.polygons:
+            axis=max(range(3),key=lambda component:abs(polygon.normal[component]))
+            for loop_index in polygon.loop_indices:
+                co=mesh.vertices[mesh.loops[loop_index].vertex_index].co
+                if axis==2:uv=(co.x/1.35,co.y/1.35)
+                elif axis==1:uv=(co.x/1.35,co.z/1.35)
+                else:uv=(co.y/1.35,co.z/1.35)
+                uv_layer.data[loop_index].uv=uv
         return obj
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=subdivisions,radius=1,location=(0,0,0))
     obj=bpy.context.object;obj.name="chipped stratified stone mass"
     cold=name=="alpine_rock";coastal=name.startswith("coastal")
     for vertex in obj.data.vertices:
         co=vertex.co.copy()
-        noise=1+.12*math.sin(co.x*7.1+co.y*3.2+seed*.003)*math.sin(co.z*6.4-co.x*2.1)+rng.uniform(-.065,.065)
+        # Break the ico-sphere read with weathered shoulders and flatten its
+        # lower ring so it sits on terrain instead of balancing on one vertex.
+        if co.z<-.52:co.z=-.52+rng.uniform(-.012,.012)
+        stratum=1+.035*math.sin(co.z*18+co.x*2.4+seed*.01)
+        noise=(1+.105*math.sin(co.x*7.1+co.y*3.2+seed*.003)*math.sin(co.z*6.4-co.x*2.1)
+               +.052*math.sin(co.y*11.3+co.z*5.7+seed*.019)+rng.uniform(-.052,.052))*stratum
         # Flatten one or more planes into chipped facets and skew the crown;
         # scale variation remains in vertex positions for clean GLB transforms.
         x=co.x*dimensions[0]*noise;y=co.y*dimensions[1]*noise;z=co.z*dimensions[2]*noise
@@ -398,7 +421,8 @@ def rock(name):
         if name=="broken_stone":z*=.72
         if coastal:x+=.18*co.z;y*=.92
         if cold:z+=.16*co.x
-        vertex.co=(x,y,z+dimensions[2]*.99)
+        crownLean=.075*math.sin(co.x*2.7+co.y*1.9+seed*.005)
+        vertex.co=(x+crownLean,y+.045*math.sin(co.x*3.2+seed*.002),z+dimensions[2]*.54)
     obj.data.materials.append(STONE_COLD if cold else STONE);obj.data.materials.append(STONE_LIGHT);obj.data.materials.append(MOSS)
     for face in obj.data.polygons:
         centroid=face.center
@@ -408,7 +432,22 @@ def rock(name):
         moss_chance=.025 if name.startswith("large_boulder") else .12 if coastal else .07
         if face.normal.z>moss_slope and rng.random()<moss_chance:face.material_index=2
         elif fractured:face.material_index=1
-    obj.data.update();return obj
+        # Smooth lighting across the chipped stone surface while keeping the
+        # authored polygon silhouette and deliberately planar cliff strata.
+        face.use_smooth=not name.startswith("cliff_slab")
+    obj.data.update()
+    # Dominant-axis projection keeps rock_01 near a meter-scale repeat and
+    # provides usable UVs for the previously unmapped cliff slabs.
+    uv_layer=obj.data.uv_layers.new(name="Tideland rock planar UV")
+    for polygon in obj.data.polygons:
+        axis=max(range(3),key=lambda component:abs(polygon.normal[component]))
+        for loop_index in polygon.loop_indices:
+            co=obj.data.vertices[obj.data.loops[loop_index].vertex_index].co
+            if axis==2:uv=(co.x/1.35,co.y/1.35)
+            elif axis==1:uv=(co.x/1.35,co.z/1.35)
+            else:uv=(co.y/1.35,co.z/1.35)
+            uv_layer.data[loop_index].uv=uv
+    return obj
 
 def driftwood():
     rng=random.Random(123)
@@ -485,6 +524,21 @@ def export_collision_proxy(name, lod_objects):
         json.dump(payload,file,separators=(",",":"),sort_keys=True)
         file.write("\n")
 
+def fit_cliff_lod_to_compatibility_bounds(obj,name):
+    """Keep every cliff LOD inside the exact pre-overhaul world-space envelope."""
+    center,half=CLIFF_PROXY_BOUNDS[name]
+    # Blender Z-up to glTF Y-up; glTF Z is the negated Blender Y axis.
+    target_center=(center[0],-center[2],center[1]);target_half=(half[0],half[2],half[1])
+    vertices=obj.data.vertices
+    minimum=[min(vertex.co[axis] for vertex in vertices) for axis in range(3)]
+    maximum=[max(vertex.co[axis] for vertex in vertices) for axis in range(3)]
+    for vertex in vertices:
+        for axis in range(3):
+            source_size=max(maximum[axis]-minimum[axis],1e-6)
+            target_min=target_center[axis]-target_half[axis];target_size=target_half[axis]*2
+            vertex.co[axis]=target_min+(vertex.co[axis]-minimum[axis])*target_size/source_size
+    obj.data.update()
+
 def create(name):
     reset()
     if name in ("shipwreck_hull_a","shipwreck_hull_b"):shipwreck(0 if name.endswith("_a") else 1)
@@ -525,7 +579,8 @@ def create(name):
     # Conifer LOD0 keeps its close-up branch detail. The medium-distance
     # version is more aggressively reduced so the denser crown does not
     # inflate the visible forest's upload or frame cost.
-    levels=(1.0,.30 if conifer else .48,.16)
+    rock_asset=name in ("coastal_boulder_a","small_rock_a","small_rock_b","small_rock_c","medium_rock_a","medium_rock_b","medium_rock_c","large_boulder_a","large_boulder_b","large_boulder_c","coastal_rock","alpine_rock","cliff_slab_a","cliff_slab_b","broken_stone")
+    levels=(1.0,.30 if conifer else .64 if rock_asset else .48,.34 if rock_asset else .16)
     lod_objects=[]
     for index,ratio in enumerate(levels):
         obj=source if index==0 else source.copy()
@@ -539,6 +594,7 @@ def create(name):
             mod=obj.modifiers.new("browser LOD reduction","DECIMATE");mod.ratio=ratio
             bpy.ops.object.modifier_apply(modifier=mod.name);obj.select_set(False)
             obj.data.validate(verbose=False,clean_customdata=True);obj.data.update()
+        if name in CLIFF_PROXY_BOUNDS:fit_cliff_lod_to_compatibility_bounds(obj,name)
         obj.location=(0,0,0);obj.rotation_euler=(0,0,0);obj.scale=(1,1,1)
         lod_objects.append(obj)
     export_collision_proxy(name,lod_objects)
