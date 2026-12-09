@@ -42,7 +42,11 @@ export interface MaterialVariantCacheOptions {
   loadKtx2?:(url:string)=>Promise<THREE.Texture>;
 }
 export function validateCompressedDevelopmentTexture(texture:THREE.Texture,variant:Ktx2Variant):number{
-  if(!(texture instanceof THREE.CompressedTexture)||[THREE.RGBAFormat,THREE.RGBFormat,THREE.RedFormat,THREE.RGFormat].some(format=>texture.format===format))throw new Error('GPU compressed format unavailable');
+  if(!(texture instanceof THREE.CompressedTexture))throw new Error('GPU compressed format unavailable');
+  // Three's transcoder can return RGBAFormat at runtime even though the
+  // CompressedTexture declaration narrows format to CompressedPixelFormat.
+  const actualFormat:number=texture.format;
+  if([THREE.RGBAFormat,THREE.RGBFormat,THREE.RedFormat,THREE.RGFormat].some(format=>actualFormat===format))throw new Error('GPU compressed format unavailable');
   if(texture.image.width!==variant.resolution||texture.image.height!==variant.resolution||texture.mipmaps.length!==variant.mipCount)throw new Error('KTX2 dimensions or mip count mismatch');
   if(variant.colorSpace==='srgb'?texture.colorSpace!==THREE.SRGBColorSpace:(texture.colorSpace!==THREE.NoColorSpace&&texture.colorSpace!==THREE.LinearSRGBColorSpace))throw new Error('KTX2 color space mismatch');
   let bytes=0;
