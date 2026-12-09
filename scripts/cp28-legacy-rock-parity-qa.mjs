@@ -10,7 +10,7 @@ await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
 const records=[];
 async function capture(url,seed,candidate){
-  const context=await browser.newContext({viewport:{width:1280,height:720}}),page=await context.newPage(),errors=[],requests=[];
+  const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage(),errors=[],requests=[];
   page.setDefaultTimeout(60000);
   page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
   page.on('response',response=>{if(response.url().includes('/assets/world/')&&response.url().endsWith('.glb'))requests.push({path:new URL(response.url()).pathname,status:response.status()});});
@@ -19,12 +19,32 @@ async function capture(url,seed,candidate){
     await page.waitForFunction(()=>!!window.__TIDELAND,undefined,{timeout,polling:200});
     await page.locator('.loading-screen').waitFor({state:'hidden',timeout});
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='menu',undefined,{timeout,polling:200});
-    await page.locator('#world-seed').fill(String(seed));
-    await page.locator('[data-action="new"]').click();
-    await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
-    if(await page.locator('.new-game-confirm:not([hidden])').count())await page.locator('.new-game-confirm [data-action="confirmNew"]').click();
+    // This is a world-data comparison, not pointer hit-testing QA. Activate the
+    // real menu actions without Playwright's animation-stability sampling;
+    // software WebGL can starve those samples even when the button is available.
+    const activate=async selector=>{
+      const button=page.locator(selector);
+      await button.waitFor({state:'visible',timeout});
+      await page.waitForFunction(selector=>{
+        const element=document.querySelector(selector);
+        return element instanceof HTMLButtonElement&&!element.disabled&&element.getClientRects().length>0;
+      },selector,{timeout,polling:200});
+      await button.evaluate(element=>{
+        if(!(element instanceof HTMLButtonElement)||element.disabled||!element.getClientRects().length)throw Error('Menu button unavailable');
+        element.click();
+      },undefined,{timeout});
+      console.log('MENU ACTION',seed,candidate?'candidate':'baseline',selector);
+    };
+    await page.locator('#world-seed').fill(String(seed),{timeout});
+    assert.equal(await page.locator('#world-seed').inputValue(),String(seed));
+    await activate('[data-action="new"]');
+    await activate('[data-save-action="new"][data-save-slot="1"]');
+    if(await page.locator('.new-game-confirm:not([hidden])').count())await activate('.new-game-confirm [data-action="confirmNew"]');
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout,polling:200});
     await page.locator('.loading-screen').waitFor({state:'hidden',timeout});
+    await page.waitForFunction(()=>window.__TIDELAND.stats().drawCalls>0,undefined,{timeout,polling:200});
+    const elapsed=await page.evaluate(()=>window.__TIDELAND.snapshot().elapsed);
+    await page.waitForFunction(value=>window.__TIDELAND.snapshot().elapsed>value,elapsed,{timeout,polling:250});
     const snapshot=await page.evaluate(()=>{
       const api=window.__TIDELAND;api.setCapturePaused(true);
       const state=api.snapshot(),art=api.worldArt(),world=api.world();
@@ -44,6 +64,11 @@ async function capture(url,seed,candidate){
       }
     }
     return snapshot;
+  }catch(error){
+    console.error('PARITY FAILURE',seed,candidate?'candidate':'baseline',String(error),JSON.stringify(errors));
+    await writeFile(output+'/'+seed+'-'+(candidate?'candidate':'baseline')+'-failure.json',JSON.stringify({error:String(error),requests,errors},null,2));
+    await page.screenshot({path:output+'/'+seed+'-'+(candidate?'candidate':'baseline')+'-failure.png',timeout:15000}).catch(()=>{});
+    throw error;
   }finally{await context.close();}
 }
 try{
