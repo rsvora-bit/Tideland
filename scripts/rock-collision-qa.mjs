@@ -130,11 +130,27 @@ try{
     api.teleport({x:plan.start.x,y:api.height(plan.start.x,plan.start.z)+.08,z:plan.start.z});
     for(let i=0;i<10;i++)api.physicsMoveForTest({x:0,y:-.04,z:0});
     const initial=inspect(api.physics().position),trace=[];
-    // Gravity-like downward component; slope climb and autostep belong to Rapier.
-    const delta={x:plan.direction.x*step,y:-.04,z:plan.direction.z*step};
+    // Track the intended face centerline, rather than allowing terrain-normal
+    // deflection to steer the capsule around the slab. All inputs are relative
+    // to the actual position and bounded; no unfulfilled movement is accumulated.
+    const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+    let maxHorizontalRequest=0,maxVerticalRequest=0;
     for(let i=1;i<=100;i++){
-      const before=inspect(api.physics().position);
-      const desired=inspect({x:before.position.x+delta.x,y:before.position.y+delta.y,z:before.position.z+delta.z});
+      const before=inspect(api.physics().position),p=before.position;
+      const signedLateral=(p.x-plan.center.x)*plan.direction.z-(p.z-plan.center.z)*plan.direction.x;
+      const correction=clamp(signedLateral,-step,step);
+      let dx=plan.direction.x*step-plan.direction.z*correction;
+      let dz=plan.direction.z*step+plan.direction.x*correction;
+      const length=Math.hypot(dx,dz),scale=Math.min(1,step/length);
+      dx*=scale;dz*=scale;
+      // Only sample ground under the NEXT bounded input, never a distant target.
+      // At contact, this keeps the feet near local terrain rather than lifting
+      // the player along an imaginary path through the obstruction.
+      const targetY=api.height(p.x+dx,p.z+dz)+.08;
+      const delta={x:dx,y:clamp(targetY-p.y,-.10,.10),z:dz};
+      maxHorizontalRequest=Math.max(maxHorizontalRequest,Math.hypot(dx,dz));
+      maxVerticalRequest=Math.max(maxVerticalRequest,Math.abs(delta.y));
+      const desired=inspect({x:p.x+delta.x,y:p.y+delta.y,z:p.z+delta.z});
       const grounded=api.physicsMoveForTest(delta);
       const actual=inspect(api.physics().position);
       const forward=actual.depth-before.depth;
@@ -146,12 +162,13 @@ try{
     const final=inspect(api.physics().position);
     const minClearance=Math.min(initial.capsuleBoxClearance,...trace.map(t=>t.actual.capsuleBoxClearance));
     let longest=0,streak=0;for(const t of trace){streak=t.blocked?streak+1:0;longest=Math.max(longest,streak);}
-    return {asset:plan.asset,seed:api.snapshot().seed,box,plan,initial,final,minClearance,longestBlockedStreak:longest,blockedSteps:trace.filter(t=>t.blocked).map(t=>t.step),maxHorizontalRequest:step,trace};
+    return {asset:plan.asset,seed:api.snapshot().seed,box,plan,initial,final,minClearance,longestBlockedStreak:longest,blockedSteps:trace.filter(t=>t.blocked).map(t=>t.step),maxHorizontalRequest,maxVerticalRequest,trace};
   },{plan:approach.cliffPlan,box:approach.cliffBoxes[approach.cliffPlan.index]});
   const {trace:cliffTrace,...cliffSummary}=cliffResult;
   console.log('CLIFF CONTACT SUMMARY '+JSON.stringify(cliffSummary));
   for(const sample of cliffTrace)console.log('CLIFF CONTACT STEP '+JSON.stringify(sample));
   const evidence=JSON.stringify(cliffSummary);
+  assert.ok(cliffResult.maxHorizontalRequest<=.120001&&cliffResult.maxVerticalRequest<=.100001,'Cliff movement exceeded bounded input: '+evidence);
   assert.ok(cliffResult.initial.capsuleBoxClearance>.25,'Cliff approach must begin clear: '+evidence);
   assert.ok(cliffResult.minClearance>=-.015,'Player capsule penetrated cliff during approach: '+evidence);
   assert.ok(cliffResult.longestBlockedStreak>=10,'No sustained positive cliff-contact witness: '+evidence);
