@@ -1,0 +1,70 @@
+name: CP28 integration archive compatibility QA
+on:
+  push:
+    branches: ['qa-check/cp28-integration-archive']
+permissions:
+  contents: read
+jobs:
+  archive-build-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: a9c4b498b3fc3788fd9dc30114798b8f4184159f
+          persist-credentials: false
+      - name: Verify exact candidate SHA
+        run: |
+          test "$(git rev-parse HEAD)" = "a9c4b498b3fc3788fd9dc30114798b8f4184159f"
+          test -z "$(git status --porcelain)"
+          echo "Archive candidate: $(git rev-parse HEAD)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: GITHUB_SHA=a9c4b498b3fc3788fd9dc30114798b8f4184159f npm run build
+      - name: Record tag inventory before archive assembly
+        run: git ls-remote --tags --refs origin | sort -k2 > archive-tags-before.txt
+      - name: Build and verify all historical releases locally
+        run: |
+          node scripts/build-version-archive.mjs site
+          node scripts/verify-version-archive.mjs site
+      - name: Install Chromium for historical world QA
+        run: npx playwright install --with-deps chromium
+      - name: Exercise all archived worlds and copied legacy saves
+        run: |
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory site > /tmp/tideland-archive-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4174/versions/manifest.json >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4174/versions/manifest.json >/dev/null
+          GITHUB_SHA=a9c4b498b3fc3788fd9dc30114798b8f4184159f node scripts/archive-browser-qa.mjs site
+      - name: Upload compatibility results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-archive-browser-qa
+          path: test-results/archive-browser/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Confirm historical refs were not modified
+        if: always()
+        run: |
+          git ls-remote --tags --refs origin | sort -k2 > archive-tags-after.txt
+          diff -u archive-tags-before.txt archive-tags-after.txt
+      - name: Upload archive verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-archive-verification
+          path: |
+            site/versions/manifest.json
+            archive-tags-before.txt
+            archive-tags-after.txt
+          if-no-files-found: error
+          retention-days: 30
