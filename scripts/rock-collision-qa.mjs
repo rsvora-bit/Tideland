@@ -112,11 +112,12 @@ try{
     assert.ok(result.depth>-(result.extent+1.35),`Player did not stop near ${result.asset} ${result.side}: ${JSON.stringify(result)}`);
     assert.ok(result.lateral<result.lateralExtent+.45,`Player moved beyond the tested collider face on ${result.asset} ${result.side}: ${JSON.stringify(result)}`);
   }
-  // Diagnostic replay: preserve the original route, movement requests and assertions.
-  // PhysicsWorld.position() reports feet; PLAYER.HEIGHT=1.78, PLAYER.RADIUS=0.30
-  // on the pinned runtime. The capsule's internal segment is [feet+.30, feet+1.48].
+  // Retest the original deterministic approach with bounded, relative walking inputs.
+  // Never accumulate blocked displacement or follow the height of an unreached target.
+  // The pinned runtime exposes feet position; capsule height=1.78, radius=.30,
+  // and Rapier controller offset=.025 (config/balance.ts, PhysicsWorld.ts).
   const cliffResult=await page.evaluate(({plan,box})=>{
-    const api=window.__TIDELAND,step=.12,groundOffset=.08,height=1.78,radius=.30;
+    const api=window.__TIDELAND,step=.12,height=1.78,radius=.30;
     const minY=box.position.y-box.halfExtents.y,maxY=box.position.y+box.halfExtents.y;
     const inspect=p=>{
       const dx=p.x-plan.center.x,dz=p.z-plan.center.z;
@@ -124,32 +125,41 @@ try{
       const verticalOverlap=Math.min(p.y+height,maxY)-Math.max(p.y,minY);
       const segmentGap=Math.max(minY-(p.y+height-radius),p.y+radius-maxY,0);
       const clearance=Math.hypot(Math.max(Math.abs(depth)-plan.extent,0),Math.max(lateral-plan.lateralExtent,0),segmentGap)-radius;
-      return {position:p,depth,lateral,feetY:p.y,topY:p.y+height,verticalOverlap,capsuleBoxClearance:clearance,terrainY:api.height(p.x,p.z)};
+      return {position:p,depth,lateral,verticalOverlap,capsuleBoxClearance:clearance,terrainY:api.height(p.x,p.z)};
     };
-    let position={x:plan.start.x,y:api.height(plan.start.x,plan.start.z)+groundOffset,z:plan.start.z};
-    api.teleport(position);
-    const trace=[{step:0,actual:inspect(api.physics().position)}];
+    api.teleport({x:plan.start.x,y:api.height(plan.start.x,plan.start.z)+.08,z:plan.start.z});
+    for(let i=0;i<10;i++)api.physicsMoveForTest({x:0,y:-.04,z:0});
+    const initial=inspect(api.physics().position),trace=[];
+    // Gravity-like downward component; slope climb and autostep belong to Rapier.
+    const delta={x:plan.direction.x*step,y:-.04,z:plan.direction.z*step};
     for(let i=1;i<=100;i++){
-      const next={x:plan.start.x+plan.direction.x*step*i,z:plan.start.z+plan.direction.z*step*i};
-      const targetY=api.height(next.x,next.z)+groundOffset;
-      const delta={x:next.x-position.x,y:targetY-position.y,z:next.z-position.z};
       const before=inspect(api.physics().position);
+      const desired=inspect({x:before.position.x+delta.x,y:before.position.y+delta.y,z:before.position.z+delta.z});
       const grounded=api.physicsMoveForTest(delta);
-      position=api.physics().position;
-      trace.push({step:i,before,requested:delta,target:{...next,y:targetY},grounded,actual:inspect(position)});
+      const actual=inspect(api.physics().position);
+      const forward=actual.depth-before.depth;
+      // Witness: the requested capsule would penetrate the target face, but the
+      // actual capsule remains at its contact offset with overlapping Y intervals.
+      const blocked=desired.capsuleBoxClearance<-.035&&actual.verticalOverlap>.25&&actual.depth<0&&actual.lateral<plan.lateralExtent&&actual.capsuleBoxClearance>=-.015&&actual.capsuleBoxClearance<=.07&&forward<.03;
+      trace.push({step:i,before,requested:delta,desired,grounded,actual,forward,blocked});
     }
-    const final=inspect(position);
-    const faceBand=trace.filter(t=>Math.abs(t.actual.depth)<=plan.extent+radius&&t.actual.lateral<=plan.lateralExtent+radius);
-    const overlaps=faceBand.filter(t=>t.actual.capsuleBoxClearance<-.025);
-    return {asset:plan.asset,position,center:plan.center,start:plan.start,direction:plan.direction,depth:final.depth,lateral:final.lateral,extent:plan.extent,lateralExtent:plan.lateralExtent,seed:api.snapshot().seed,box,player:{height,radius},minY,maxY,faceBandSteps:faceBand.map(t=>t.step),overlapSteps:overlaps.map(t=>t.step),trace};
+    const final=inspect(api.physics().position);
+    const minClearance=Math.min(initial.capsuleBoxClearance,...trace.map(t=>t.actual.capsuleBoxClearance));
+    let longest=0,streak=0;for(const t of trace){streak=t.blocked?streak+1:0;longest=Math.max(longest,streak);}
+    return {asset:plan.asset,seed:api.snapshot().seed,box,plan,initial,final,minClearance,longestBlockedStreak:longest,blockedSteps:trace.filter(t=>t.blocked).map(t=>t.step),maxHorizontalRequest:step,trace};
   },{plan:approach.cliffPlan,box:approach.cliffBoxes[approach.cliffPlan.index]});
   const {trace:cliffTrace,...cliffSummary}=cliffResult;
-  console.log('CLIFF Y SUMMARY '+JSON.stringify(cliffSummary));
-  for(const sample of cliffTrace)console.log('CLIFF Y STEP '+JSON.stringify(sample));
-  assert.ok(cliffResult.depth<-(cliffResult.extent+.1),`Player passed into authored ${cliffResult.asset} collider: ${JSON.stringify(cliffSummary)}`);
-  assert.ok(cliffResult.depth>-(cliffResult.extent+1.35),`Player stopped too far from authored ${cliffResult.asset} collider: ${JSON.stringify(cliffSummary)}`);
-  assert.ok(cliffResult.lateral<cliffResult.lateralExtent+.45,`Player moved beyond tested authored ${cliffResult.asset} collider face: ${JSON.stringify(cliffSummary)}`);
-  console.log(`PASS live player movement is blocked by an authored ${cliffResult.asset} cliff slab`);
+  console.log('CLIFF CONTACT SUMMARY '+JSON.stringify(cliffSummary));
+  for(const sample of cliffTrace)console.log('CLIFF CONTACT STEP '+JSON.stringify(sample));
+  const evidence=JSON.stringify(cliffSummary);
+  assert.ok(cliffResult.initial.capsuleBoxClearance>.25,'Cliff approach must begin clear: '+evidence);
+  assert.ok(cliffResult.minClearance>=-.015,'Player capsule penetrated cliff during approach: '+evidence);
+  assert.ok(cliffResult.longestBlockedStreak>=10,'No sustained positive cliff-contact witness: '+evidence);
+  assert.ok(cliffResult.final.depth<-(cliffResult.plan.extent+.1),'Player passed the cliff face: '+evidence);
+  assert.ok(cliffResult.final.capsuleBoxClearance<=.07&&cliffResult.final.verticalOverlap>.25,'Final capsule must remain at real 3D contact: '+evidence);
+  assert.ok(cliffResult.final.lateral<cliffResult.plan.lateralExtent+.45,'Player moved beyond tested cliff face: '+evidence);
+  assert.ok(cliffTrace.slice(-10).every(t=>t.blocked),'Player must remain blocked under continued bounded input: '+evidence);
+  console.log('PASS live player movement is blocked by an authored '+cliffResult.asset+' cliff slab (positive 3D contact, no penetration)');
   const resourceResults=await page.evaluate(plans=>plans.map(plan=>{const api=window.__TIDELAND,y=api.height(plan.start.x,plan.start.z);api.teleport({x:plan.start.x,y:y+.08,z:plan.start.z});for(let i=0;i<12;i++)api.physicsMoveForTest({x:0,y:-.04,z:0});for(let i=0;i<100;i++)api.physicsMoveForTest({x:plan.direction.x*.10,y:0,z:plan.direction.z*.10});const position=api.physics().position,dx=position.x-plan.center.x,dz=position.z-plan.center.z;return{asset:plan.asset,nodeId:plan.nodeId,position,depth:dx*plan.direction.x+dz*plan.direction.z,lateral:Math.abs(dx*plan.direction.z-dz*plan.direction.x),extent:plan.extent,lateralExtent:plan.lateralExtent};}),approach.resourcePlans);
   for(const result of resourceResults){assert.ok(result.depth<-(result.extent+.06),`Player passed into ${result.asset} resource node collider: ${JSON.stringify(result)}`);assert.ok(result.depth>-(result.extent+1.25),`Player stopped too far from ${result.asset} resource node: ${JSON.stringify(result)}`);assert.ok(result.lateral<result.lateralExtent+.45,`Player moved outside the tested ${result.asset} resource collider face: ${JSON.stringify(result)}`);}
   console.log(`PASS live player collision for rock resource nodes · ${resourceResults.map(result=>result.asset).join(', ')}`);
