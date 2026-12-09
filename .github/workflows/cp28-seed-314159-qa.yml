@@ -1,0 +1,79 @@
+name: CP28 exact second-seed parity diagnostic
+on:
+  push:
+    branches: ['qa-check/cp28-seed-314159']
+permissions:
+  contents: read
+jobs:
+  legacy-parity:
+    name: CP28 exact v0.16 parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      TIDELAND_BASELINE_SHA: 6a8b66efd501abdfd157e0f6843e33960fa7e595
+      TIDELAND_BASELINE_URL: http://127.0.0.1:4175/
+      TIDELAND_QA_URL: http://127.0.0.1:4173/
+      TIDELAND_PARITY_SEEDS: '314159'
+      TIDELAND_CANDIDATE_SHA: b5116951cb3407468e170a0e21a8de12d90f2ee7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin previously tested runtime and retain diagnostic harness
+        run: |
+          set -euo pipefail
+          cp scripts/cp28-legacy-rock-parity-qa.mjs "$RUNNER_TEMP/parity.mjs"
+          git diff --name-only "$TIDELAND_CANDIDATE_SHA" HEAD | sort > "$RUNNER_TEMP/actual.txt"
+          printf '%s\n' .github/workflows/cp28-seed-314159-qa.yml scripts/cp28-legacy-rock-parity-qa.mjs | sort > "$RUNNER_TEMP/expected.txt"
+          diff -u "$RUNNER_TEMP/expected.txt" "$RUNNER_TEMP/actual.txt"
+          git checkout --detach "$TIDELAND_CANDIDATE_SHA"
+          test "$(git rev-parse HEAD)" = "$TIDELAND_CANDIDATE_SHA"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify immutable legacy GLB blobs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse v0.16.0^{commit})" = "$TIDELAND_BASELINE_SHA"
+          node --input-type=module -e 'import fs from "node:fs";import {execFileSync} from "node:child_process";import assert from "node:assert/strict";const m=JSON.parse(fs.readFileSync("public/assets/world/legacy-v0.16/manifest.json","utf8"));assert.equal(m.assets.length,14);assert.equal(m.baselineCommit,process.env.TIDELAND_BASELINE_SHA);const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();for(const a of m.assets){assert.equal(git("rev-parse",m.baselineCommit+":"+a.originalPath),a.sha);assert.equal(git("hash-object",a.legacyPath),a.sha);assert.equal(fs.statSync(a.legacyPath).size,a.bytes);console.log("PASS immutable",a.id,a.sha);}'
+      - run: npm ci
+      - name: Validate candidate
+        run: |
+          GITHUB_SHA="$TIDELAND_CANDIDATE_SHA" npm run build
+          grep -Fq -- "$TIDELAND_CANDIDATE_SHA" dist/assets/*.js
+          cp "$RUNNER_TEMP/parity.mjs" scripts/cp28-legacy-rock-parity-qa.mjs
+          node --check scripts/cp28-legacy-rock-parity-qa.mjs
+      - name: Build exact historical baseline
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/tideland-v016" "$TIDELAND_BASELINE_SHA"
+          cd "$RUNNER_TEMP/tideland-v016"
+          npm ci
+          GITHUB_SHA="$TIDELAND_BASELINE_SHA" npm run build
+          grep -Fq -- "$TIDELAND_BASELINE_SHA" dist/assets/*.js
+      - run: npx playwright install --with-deps chromium
+      - name: Compare ordinary world snapshots across real builds
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/cp28-legacy-parity
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort >test-results/cp28-legacy-parity/candidate-server.log 2>&1 &
+          candidate=$!
+          (cd "$RUNNER_TEMP/tideland-v016" && exec npm run preview -- --host 127.0.0.1 --port 4175 --strictPort) >test-results/cp28-legacy-parity/baseline-server.log 2>&1 &
+          baseline=$!
+          trap 'kill "$candidate" "$baseline" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null && curl -fsS "$TIDELAND_BASELINE_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          curl -fsS "$TIDELAND_BASELINE_URL" >/dev/null
+          GITHUB_SHA="$TIDELAND_CANDIDATE_SHA" node scripts/cp28-legacy-rock-parity-qa.mjs
+      - name: Upload parity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp28-legacy-parity
+          path: test-results/cp28-legacy-parity/
+          if-no-files-found: warn
