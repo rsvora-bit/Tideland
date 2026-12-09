@@ -1,65 +1,80 @@
-name: CP28 targeted geometry QA
+name: CP28 targeted geometry QA day 2
 on:
   push:
-    branches: ['qa-check/cp28-geometry-fdb914e']
+    branches: ['qa-check/cp28-geometry-day2']
 permissions:
   contents: read
 jobs:
   geometry-and-collision:
+    name: CP28 ${{ matrix.scope }}
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [geometry, collision]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       TIDELAND_QA_URL: http://127.0.0.1:4173
+      TIDELAND_EXPECTED_SHA: fdb914e0c34b348a470250e2e7df8bfb244fcc6b
+      TIDELAND_QA_ANGLE: swiftshader
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'fdb914e0c34b348a470250e2e7df8bfb244fcc6b'
+          fetch-depth: 0
           persist-credentials: false
-      - name: Verify the exact candidate
-        run: test "$(git rev-parse HEAD)" = "fdb914e0c34b348a470250e2e7df8bfb244fcc6b"
+      - name: Pin unmodified runtime and preserve test-only harness
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cp28-harness"
+          cp scripts/development-geometry-qa.mjs scripts/rock-collision-qa.mjs "$RUNNER_TEMP/cp28-harness/"
+          printf 'Harness commit: %s\nRuntime commit: %s\n' "$(git rev-parse HEAD)" "$TIDELAND_EXPECTED_SHA"
+          git diff --name-only "$TIDELAND_EXPECTED_SHA" HEAD | sort > "$RUNNER_TEMP/cp28-harness/diff.txt"
+          printf '%s\n' .github/workflows/cp28-targeted-geometry-qa.yml scripts/development-geometry-qa.mjs scripts/rock-collision-qa.mjs | sort > "$RUNNER_TEMP/cp28-harness/expected.txt"
+          diff -u "$RUNNER_TEMP/cp28-harness/expected.txt" "$RUNNER_TEMP/cp28-harness/diff.txt"
+          git checkout --detach "$TIDELAND_EXPECTED_SHA"
+          test "$(git rev-parse HEAD)" = "$TIDELAND_EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build and verify the candidate's embedded SHA
+      - name: Build exact runtime and verify embedded SHA
         run: |
           set -euo pipefail
-          candidate="$(git rev-parse HEAD)"
-          echo "Building tested commit: $candidate"
-          GITHUB_SHA="$candidate" npm run build
-          grep -Fq -- "$candidate" dist/assets/*.js
+          GITHUB_SHA="$TIDELAND_EXPECTED_SHA" npm run build
+          grep -Fq -- "$TIDELAND_EXPECTED_SHA" dist/assets/*.js
+          npm run test:assets:world
+          cp "$RUNNER_TEMP/cp28-harness/"*.mjs scripts/
+          node --check scripts/development-geometry-qa.mjs
+          node --check scripts/rock-collision-qa.mjs
       - run: npx playwright install --with-deps chromium
-      - name: Start isolated production preview
-        id: preview
+      - name: Run independent browser scope
+        env:
+          CP28_SCOPE: ${{ matrix.scope }}
+          DEBUG: pw:browser
         run: |
+          set -euo pipefail
           mkdir -p test-results/cp28-geometry
-          nohup npm run preview -- --host 127.0.0.1 --port 4173 --strictPort >test-results/cp28-geometry/preview.log 2>&1 &
-          for wait in $(seq 1 60); do
-            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then exit 0; fi
+          printf 'Runtime %s\nScope %s\n' "$TIDELAND_EXPECTED_SHA" "$CP28_SCOPE" > test-results/cp28-geometry/provenance.txt
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort >test-results/cp28-geometry/preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
             sleep 1
           done
-          cat test-results/cp28-geometry/preview.log
-          exit 1
-      - name: Run development geometry QA
-        if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
-        env:
-          DEBUG: pw:browser
-        run: |
-          set -o pipefail
-          npm run test:development-geometry 2>&1 | tee test-results/cp28-geometry/geometry.log
-      - name: Run live rock collision QA
-        if: ${{ !cancelled() && steps.preview.outcome == 'success' }}
-        env:
-          DEBUG: pw:browser
-        run: |
-          set -o pipefail
-          npm run test:rock-collision 2>&1 | tee test-results/cp28-geometry/collision.log
-      - name: Upload geometry and collision evidence
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          if [ "$CP28_SCOPE" = geometry ]; then
+            npm run test:development-geometry 2>&1 | tee test-results/cp28-geometry/geometry.log
+          else
+            npm run test:rock-collision 2>&1 | tee test-results/cp28-geometry/collision.log
+          fi
+      - name: Upload independent evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cp28-geometry-fdb914e
+          name: cp28-day2-${{ matrix.scope }}-${{ github.run_attempt }}
           path: |
             test-results/cp28-geometry/
             test-results/development-geometry/
