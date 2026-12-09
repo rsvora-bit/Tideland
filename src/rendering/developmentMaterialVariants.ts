@@ -44,7 +44,7 @@ export interface MaterialVariantCacheOptions {
 export function validateCompressedDevelopmentTexture(texture:THREE.Texture,variant:Ktx2Variant):number{
   if(!(texture instanceof THREE.CompressedTexture)||[THREE.RGBAFormat,THREE.RGBFormat,THREE.RedFormat,THREE.RGFormat].some(format=>texture.format===format))throw new Error('GPU compressed format unavailable');
   if(texture.image.width!==variant.resolution||texture.image.height!==variant.resolution||texture.mipmaps.length!==variant.mipCount)throw new Error('KTX2 dimensions or mip count mismatch');
-  if(variant.colorSpace==='srgb'?texture.colorSpace!==THREE.SRGBColorSpace:![THREE.NoColorSpace,THREE.LinearSRGBColorSpace].includes(texture.colorSpace))throw new Error('KTX2 color space mismatch');
+  if(variant.colorSpace==='srgb'?texture.colorSpace!==THREE.SRGBColorSpace:(texture.colorSpace!==THREE.NoColorSpace&&texture.colorSpace!==THREE.LinearSRGBColorSpace))throw new Error('KTX2 color space mismatch');
   let bytes=0;
   for(const [index,mip] of texture.mipmaps.entries()){
     const size=Math.max(1,variant.resolution>>index);
