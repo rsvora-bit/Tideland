@@ -44,11 +44,11 @@ try{
 
   const approach=await page.evaluate(()=>{
     const api=window.__TIDELAND,art=api.worldArt(),boxes=art.generatedRockColliderBounds??[],cliffs=art.cliffInstances??[],cliffBoxes=art.generatedCliffColliderBounds??[],trees=api.nodes().filter(n=>n.kind==='tree').map(n=>n.position);
-    // Ordinary worlds must not load the CP28 candidate models. The runtime collider
-    // records retain the five rock/two cliff variant IDs independently of GLB loading.
+    // Ordinary worlds must retain the exact v0.16 authored library and must
+    // never load or activate the island-only CP28 candidates.
     const rockAssets=[...new Set(boxes.map(box=>box.asset))].sort(),cliffAssets=[...new Set(cliffBoxes.map(box=>box.asset))].sort();
     const geometryBefore=api.developmentGeometrySnapshotForTest();
-    if(geometryBefore.enabled||geometryBefore.mode!=='original'||geometryBefore.candidateApplied||geometryBefore.candidateInstances!==0||art.generatedRockModels.batches!==0||art.generatedCliffModels.batches!==0)throw Error('Ordinary test world must use original geometry, without loaded CP28 rock/cliff candidates');
+    if(geometryBefore.library!=='legacy-v0.16'||geometryBefore.enabled||geometryBefore.mode!=='original'||geometryBefore.candidateApplied||geometryBefore.candidateInstances!==0||art.generatedRockModels.batches!==5||art.generatedCliffModels.batches!==2)throw Error('Ordinary test world must use all legacy v0.16 authored rock/cliff batches, without CP28 candidates');
     api.developmentGeometryForTest('candidate');
     if(JSON.stringify(api.developmentGeometrySnapshotForTest())!==JSON.stringify(geometryBefore))throw Error('Ordinary world accepted a candidate geometry request');
     if(api.world().revision<6||rockAssets.join(',')!=='alpine_rock,coastal_rock,large_boulder_a,large_boulder_b,large_boulder_c'||!boxes.length)throw Error('Revision-6 original rock collider variants are missing: '+JSON.stringify(rockAssets));
