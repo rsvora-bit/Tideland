@@ -1,0 +1,72 @@
+name: CP28 integration F3 world QA
+on:
+  push:
+    branches: ['qa-check/cp28-integration-f3']
+permissions:
+  contents: read
+jobs:
+  development-island-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin unchanged integration runtime and retain test-only harness
+        run: |
+          set -euo pipefail
+          cp scripts/development-island-qa.mjs "$RUNNER_TEMP/development-island-qa.mjs"
+          git diff --name-only c4052416c90069e15787b4570b24b07e15735aaa HEAD | sort > "$RUNNER_TEMP/actual.txt"
+          printf '%s\n' .github/workflows/cp28-integration-f3-qa.yml scripts/development-island-qa.mjs | sort > "$RUNNER_TEMP/expected.txt"
+          diff -u "$RUNNER_TEMP/expected.txt" "$RUNNER_TEMP/actual.txt"
+          git checkout --detach c4052416c90069e15787b4570b24b07e15735aaa
+          test "$(git rev-parse HEAD)" = "c4052416c90069e15787b4570b24b07e15735aaa"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build exact runtime and restore harness
+        run: |
+          set -euo pipefail
+          GITHUB_SHA=c4052416c90069e15787b4570b24b07e15735aaa npm run build
+          grep -Fq -- 'c4052416c90069e15787b4570b24b07e15735aaa' dist/assets/*.js
+          cp "$RUNNER_TEMP/development-island-qa.mjs" scripts/development-island-qa.mjs
+          node --check scripts/development-island-qa.mjs
+      - name: Run isolated Development Island QA
+        env:
+          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_ISLAND_QA_SCOPE: world
+          TIDELAND_REQUIRE_POINTER_LOCK: '1'
+          TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
+        run: |
+          npm run preview -- --port 4173 --strictPort > /tmp/tideland-island-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          if [ "$TIDELAND_ISLAND_QA_SCOPE" = "material" ]; then
+            npm run test:development-material-assets
+          fi
+          npm run test:development-island
+      - name: Preview server log
+        if: always()
+        run: cat /tmp/tideland-island-preview.log || true
+      - name: Upload scoped real browser screenshots and metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-development-island-world-f3
+          path: |
+            test-results/development-island/*.png
+            test-results/development-island/*.json
+          if-no-files-found: warn
+          retention-days: 14
+
