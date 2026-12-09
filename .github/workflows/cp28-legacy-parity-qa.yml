@@ -1,0 +1,133 @@
+name: CP28 legacy rock parity and island regression
+on:
+  push:
+    branches: ['qa-check/cp28-legacy-rock-parity']
+permissions:
+  contents: read
+jobs:
+  geometry-and-collision:
+    name: CP28 ${{ matrix.scope }}
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [geometry, collision]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TIDELAND_QA_URL: http://127.0.0.1:4173
+      TIDELAND_EXPECTED_SHA: ${{ github.sha }}
+      TIDELAND_QA_ANGLE: swiftshader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify integration candidate SHA
+        run: |
+          test "$(git rev-parse HEAD)" = "$TIDELAND_EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build exact runtime and verify embedded SHA
+        run: |
+          set -euo pipefail
+          GITHUB_SHA="$TIDELAND_EXPECTED_SHA" npm run build
+          grep -Fq -- "$TIDELAND_EXPECTED_SHA" dist/assets/*.js
+          npm run test:assets:world
+          node --check scripts/development-geometry-qa.mjs
+          node --check scripts/rock-collision-qa.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Run independent browser scope
+        env:
+          CP28_SCOPE: ${{ matrix.scope }}
+          DEBUG: pw:browser
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/cp28-geometry
+          printf 'Runtime %s\nScope %s\n' "$TIDELAND_EXPECTED_SHA" "$CP28_SCOPE" > test-results/cp28-geometry/provenance.txt
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort >test-results/cp28-geometry/preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          if [ "$CP28_SCOPE" = geometry ]; then
+            npm run test:development-geometry 2>&1 | tee test-results/cp28-geometry/geometry.log
+          else
+            npm run test:rock-collision 2>&1 | tee test-results/cp28-geometry/collision.log
+          fi
+      - name: Upload independent evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp28-integration-${{ matrix.scope }}-${{ github.run_attempt }}
+          path: |
+            test-results/cp28-geometry/
+            test-results/development-geometry/
+          if-no-files-found: warn
+
+  legacy-parity:
+    name: CP28 exact v0.16 parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      TIDELAND_BASELINE_SHA: 6a8b66efd501abdfd157e0f6843e33960fa7e595
+      TIDELAND_BASELINE_URL: http://127.0.0.1:4175/
+      TIDELAND_QA_URL: http://127.0.0.1:4173/
+      TIDELAND_PARITY_SEEDS: '731942,314159'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify immutable legacy GLB blobs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse v0.16.0^{commit})" = "$TIDELAND_BASELINE_SHA"
+          node --input-type=module -e 'import fs from "node:fs";import {execFileSync} from "node:child_process";import assert from "node:assert/strict";const m=JSON.parse(fs.readFileSync("public/assets/world/legacy-v0.16/manifest.json","utf8"));assert.equal(m.assets.length,14);assert.equal(m.baselineCommit,process.env.TIDELAND_BASELINE_SHA);const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();for(const a of m.assets){assert.equal(git("rev-parse",m.baselineCommit+":"+a.originalPath),a.sha);assert.equal(git("hash-object",a.legacyPath),a.sha);assert.equal(fs.statSync(a.legacyPath).size,a.bytes);console.log("PASS immutable",a.id,a.sha);}'
+      - run: npm ci
+      - name: Validate candidate
+        run: |
+          npm run build
+          npm run test:assets:world
+          npm test
+      - name: Build exact historical baseline
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/tideland-v016" "$TIDELAND_BASELINE_SHA"
+          cd "$RUNNER_TEMP/tideland-v016"
+          npm ci
+          GITHUB_SHA="$TIDELAND_BASELINE_SHA" npm run build
+          grep -Fq -- "$TIDELAND_BASELINE_SHA" dist/assets/*.js
+      - run: npx playwright install --with-deps chromium
+      - name: Compare ordinary world snapshots across real builds
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/cp28-legacy-parity
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort >test-results/cp28-legacy-parity/candidate-server.log 2>&1 &
+          candidate=$!
+          (cd "$RUNNER_TEMP/tideland-v016" && exec npm run preview -- --host 127.0.0.1 --port 4175 --strictPort) >test-results/cp28-legacy-parity/baseline-server.log 2>&1 &
+          baseline=$!
+          trap 'kill "$candidate" "$baseline" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null && curl -fsS "$TIDELAND_BASELINE_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          curl -fsS "$TIDELAND_BASELINE_URL" >/dev/null
+          node scripts/cp28-legacy-rock-parity-qa.mjs
+      - name: Upload parity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp28-legacy-parity
+          path: test-results/cp28-legacy-parity/
+          if-no-files-found: warn

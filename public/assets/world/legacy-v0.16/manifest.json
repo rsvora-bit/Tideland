@@ -1,0 +1,104 @@
+{
+  "baselineTag": "v0.16.0",
+  "baselineCommit": "6a8b66efd501abdfd157e0f6843e33960fa7e595",
+  "assets": [
+    {
+      "id": "large_boulder_a",
+      "originalPath": "public/assets/world/large_boulder_a.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/large_boulder_a.glb",
+      "sha": "a08b89b404ac56f20c8c5a2dc2e5053d7bf9a66f",
+      "bytes": 57844
+    },
+    {
+      "id": "large_boulder_b",
+      "originalPath": "public/assets/world/large_boulder_b.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/large_boulder_b.glb",
+      "sha": "3ceca55777371ca121aab3251c8f8d8a0263122a",
+      "bytes": 54936
+    },
+    {
+      "id": "large_boulder_c",
+      "originalPath": "public/assets/world/large_boulder_c.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/large_boulder_c.glb",
+      "sha": "216084d7529bca04b18d63779ee3baadffc5b99c",
+      "bytes": 57932
+    },
+    {
+      "id": "coastal_rock",
+      "originalPath": "public/assets/world/coastal_rock.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/coastal_rock.glb",
+      "sha": "145c23572eb1a0080b04ee2afaec6c34e0006888",
+      "bytes": 21096
+    },
+    {
+      "id": "alpine_rock",
+      "originalPath": "public/assets/world/alpine_rock.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/alpine_rock.glb",
+      "sha": "0d661b364b894915242a84962a3a942e54f6c4f7",
+      "bytes": 18904
+    },
+    {
+      "id": "cliff_slab_a",
+      "originalPath": "public/assets/world/cliff_slab_a.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/cliff_slab_a.glb",
+      "sha": "525e07f408314f37cab7f612b7f569cac4b585f6",
+      "bytes": 10232
+    },
+    {
+      "id": "cliff_slab_b",
+      "originalPath": "public/assets/world/cliff_slab_b.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/cliff_slab_b.glb",
+      "sha": "f930d139a8a2ae4f0e8f070dc2018c78292c6b5c",
+      "bytes": 10264
+    },
+    {
+      "id": "small_rock_a",
+      "originalPath": "public/assets/world/small_rock_a.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/small_rock_a.glb",
+      "sha": "0a11ba557a53f1a1523c8d9227efe8a8b7b5ae92",
+      "bytes": 20364
+    },
+    {
+      "id": "small_rock_b",
+      "originalPath": "public/assets/world/small_rock_b.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/small_rock_b.glb",
+      "sha": "394038b9fe430038d1a0ac96d4a42b5384cdc2ff",
+      "bytes": 20376
+    },
+    {
+      "id": "small_rock_c",
+      "originalPath": "public/assets/world/small_rock_c.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/small_rock_c.glb",
+      "sha": "252b60e00197ceda1f9dec25772d5004417761ea",
+      "bytes": 20388
+    },
+    {
+      "id": "medium_rock_a",
+      "originalPath": "public/assets/world/medium_rock_a.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/medium_rock_a.glb",
+      "sha": "50b2613c5590e44e381deccb8210a2a2a9279fa9",
+      "bytes": 20352
+    },
+    {
+      "id": "medium_rock_b",
+      "originalPath": "public/assets/world/medium_rock_b.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/medium_rock_b.glb",
+      "sha": "cf5f0fe2dc1dd4154133ccd02de96e5450296859",
+      "bytes": 19640
+    },
+    {
+      "id": "medium_rock_c",
+      "originalPath": "public/assets/world/medium_rock_c.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/medium_rock_c.glb",
+      "sha": "53e06e5f3232eb4284deec6c0ea00c29b6d29b38",
+      "bytes": 18716
+    },
+    {
+      "id": "broken_stone",
+      "originalPath": "public/assets/world/broken_stone.glb",
+      "legacyPath": "public/assets/world/legacy-v0.16/broken_stone.glb",
+      "sha": "25a94075035853a3fe1705dd6ac2cbd88de67e7f",
+      "bytes": 7648
+    }
+  ]
+}

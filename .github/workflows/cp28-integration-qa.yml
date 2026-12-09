@@ -1,7 +1,7 @@
 name: CP28 integration geometry and collision
 on:
   push:
-    branches: ['dev/qa-cp28-integration']
+    branches: ['dev/qa-cp28-integration', 'dev/v0.17.0-world-overhaul']
 permissions:
   contents: read
 jobs:

@@ -44,11 +44,11 @@ try{
 
   const approach=await page.evaluate(()=>{
     const api=window.__TIDELAND,art=api.worldArt(),boxes=art.generatedRockColliderBounds??[],cliffs=art.cliffInstances??[],cliffBoxes=art.generatedCliffColliderBounds??[],trees=api.nodes().filter(n=>n.kind==='tree').map(n=>n.position);
-    // Ordinary worlds must not load the CP28 candidate models. The runtime collider
-    // records retain the five rock/two cliff variant IDs independently of GLB loading.
+    // Ordinary worlds must retain the exact v0.16 authored library and must
+    // never load or activate the island-only CP28 candidates.
     const rockAssets=[...new Set(boxes.map(box=>box.asset))].sort(),cliffAssets=[...new Set(cliffBoxes.map(box=>box.asset))].sort();
     const geometryBefore=api.developmentGeometrySnapshotForTest();
-    if(geometryBefore.enabled||geometryBefore.mode!=='original'||geometryBefore.candidateApplied||geometryBefore.candidateInstances!==0||art.generatedRockModels.batches!==0||art.generatedCliffModels.batches!==0)throw Error('Ordinary test world must use original geometry, without loaded CP28 rock/cliff candidates');
+    if(geometryBefore.library!=='legacy-v0.16'||geometryBefore.enabled||geometryBefore.mode!=='original'||geometryBefore.candidateApplied||geometryBefore.candidateInstances!==0||art.generatedRockModels.batches!==5||art.generatedCliffModels.batches!==2)throw Error('Ordinary test world must use all legacy v0.16 authored rock/cliff batches, without CP28 candidates');
     api.developmentGeometryForTest('candidate');
     if(JSON.stringify(api.developmentGeometrySnapshotForTest())!==JSON.stringify(geometryBefore))throw Error('Ordinary world accepted a candidate geometry request');
     if(api.world().revision<6||rockAssets.join(',')!=='alpine_rock,coastal_rock,large_boulder_a,large_boulder_b,large_boulder_c'||!boxes.length)throw Error('Revision-6 original rock collider variants are missing: '+JSON.stringify(rockAssets));
@@ -78,10 +78,25 @@ try{
         for(const obstacle of [...boxes,...cliffBoxes.filter((_,other)=>other!==index),...(art.resourceRockColliderBounds??[])]){const radius=Math.hypot(obstacle.halfExtents.x,obstacle.halfExtents.z)+.5,approach=distanceToSegment(obstacle.position,start,direction,distance);if(approach.along>-radius&&approach.along<distance+radius&&approach.lateral<radius){valid=false;break;}}
         if(!valid)continue;
         for(const tree of trees){const approach=distanceToSegment(tree,start,direction,distance);if(approach.along>-.5&&approach.along<distance+.5&&approach.lateral<1){valid=false;break;}}
-        if(valid)cliffPlans.push({asset:box.asset,index,center:box.position,extent:axis.extent,lateralExtent:axis.lateralExtent,start,direction});
+        if(valid){
+          // Choose a face whose local walkable ground reaches the SIDE of the
+          // 3D envelope, not just its bottom corner. Use terrain and bounds only,
+          // before any player movement or knowledge of a collision test result.
+          const minY=box.position.y-box.halfExtents.y,maxY=box.position.y+box.halfExtents.y;
+          const samples=[.24,.325,.45].map(gap=>{
+            const x=box.position.x-direction.x*(axis.extent+gap),z=box.position.z-direction.z*(axis.extent+gap);
+            const feet=api.height(x,z)+.08;
+            return Math.min(feet+1.78,maxY)-Math.max(feet,minY);
+          });
+          const predictedOverlap=Math.min(...samples);
+          cliffPlans.push({asset:box.asset,index,center:box.position,extent:axis.extent,lateralExtent:axis.lateralExtent,start,direction,predictedOverlap});
+        }
       }
     });
     if(!cliffPlans.length)throw Error('No clear, walkable approach to any authored cliff slab collider');
+    const rankedCliffPlans=[...cliffPlans].sort((a,b)=>b.predictedOverlap-a.predictedOverlap||a.index-b.index);
+    const cliffPlan=rankedCliffPlans[0];
+    if(cliffPlan.predictedOverlap<=.55)throw Error('No geometrically eligible side-face approach: '+JSON.stringify(rankedCliffPlans));
     const resourceBoxes=art.resourceRockColliderBounds??[],resourcePlans=[];
     for(const kind of ['stone','metal','sulfur','hqmetal']){
       let found;
@@ -102,7 +117,7 @@ try{
     }
     const plan=selected[0],y=api.height(plan.start.x,plan.start.z);
     api.dev('testing');api.dev('god');api.teleport({x:plan.start.x,y:y+.08,z:plan.start.z});api.lookAt({x:plan.start.x+plan.axis.x,y:y+1.72,z:plan.start.z+plan.axis.z});api.setCapturePaused(false);
-    return{plans:selected.map(({index,asset,side,axis,distance,start,extent,lateralExtent,box})=>({index,asset,side,axis,distance,start,extent,lateralExtent,center:box.position})),cliffPlan:cliffPlans[0],resourcePlans,assets:rockAssets,cliffs,cliffBoxes,rockBoxes:boxes,resourceBoxes};
+    return{plans:selected.map(({index,asset,side,axis,distance,start,extent,lateralExtent,box})=>({index,asset,side,axis,distance,start,extent,lateralExtent,center:box.position})),cliffPlan,cliffPlanRanking:rankedCliffPlans.map(({asset,index,predictedOverlap,direction})=>({asset,index,predictedOverlap,direction})),resourcePlans,assets:rockAssets,cliffs,cliffBoxes,rockBoxes:boxes,resourceBoxes};
   });
   console.log('PASS ordinary world rejects CP28 candidate geometry');
   console.log(`PASS ${approach.cliffs.length} cliff slabs on rocky high slopes with ${approach.cliffBoxes.length} live collider bounds`);
@@ -112,7 +127,8 @@ try{
     assert.ok(result.depth>-(result.extent+1.35),`Player did not stop near ${result.asset} ${result.side}: ${JSON.stringify(result)}`);
     assert.ok(result.lateral<result.lateralExtent+.45,`Player moved beyond the tested collider face on ${result.asset} ${result.side}: ${JSON.stringify(result)}`);
   }
-  // Retest the original deterministic approach with bounded, relative walking inputs.
+  console.log('CLIFF PRESELECTED GEOMETRIC APPROACH '+JSON.stringify({selected:approach.cliffPlan,ranked:approach.cliffPlanRanking}));
+  // Retest the geometrically preselected approach with bounded, relative walking inputs.
   // Never accumulate blocked displacement or follow the height of an unreached target.
   // The pinned runtime exposes feet position; capsule height=1.78, radius=.30,
   // and Rapier controller offset=.025 (config/balance.ts, PhysicsWorld.ts).
@@ -183,7 +199,7 @@ try{
   const lods=await page.evaluate(()=>{const api=window.__TIDELAND,previous=api.cameraState().settings,result={};for(const preset of ['low','medium','high','ultra']){api.settingsForTest({quality:preset,modelQuality:preset});const art=api.worldArt();result[preset]={rockModels:art.generatedRockModels,cliffModels:art.generatedCliffModels,colliders:{rocks:art.generatedRockColliderBounds,cliffs:art.generatedCliffColliderBounds,resources:art.resourceRockColliderBounds},geometry:api.developmentGeometrySnapshotForTest()};}api.settingsForTest({quality:previous.quality,modelQuality:previous.modelQuality});return result;});
   for(const preset of ['low','medium','high','ultra']){
     assert.deepEqual(lods[preset].colliders,{rocks:approach.rockBoxes,cliffs:approach.cliffBoxes,resources:approach.resourceBoxes},`all ordinary-world colliders must stay fixed at ${preset.toUpperCase()}`);
-    assert.equal(lods[preset].rockModels.batches,0);assert.equal(lods[preset].cliffModels.batches,0);assert.equal(lods[preset].geometry.candidateApplied,false);
+    assert.equal(lods[preset].rockModels.batches,5);assert.equal(lods[preset].cliffModels.batches,2);assert.equal(lods[preset].geometry.library,'legacy-v0.16');assert.equal(lods[preset].geometry.candidateInstances,0);assert.equal(lods[preset].geometry.candidateApplied,false);
   }
   console.log('PASS ordinary-world rock, cliff and resource colliders remain fixed across all model presets; candidate LODs are tested separately on Development Island');
   assert.equal(errors.length,0,errors.join('\n'));
