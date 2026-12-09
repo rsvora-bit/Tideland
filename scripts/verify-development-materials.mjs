@@ -14,3 +14,30 @@ for(const [id,material] of Object.entries(manifest.materials))for(const [name,ex
 }
 if(verified!==18)throw Error(`Expected 18 approved variants, verified ${verified}`);
 console.log(`Verified ${verified} approved Development Island texture maps`);
+
+/* CP29: empty is valid until exact approved source-derived files arrive.
+ * Verify provenance, actual KTX2 header/mip chain, channel semantics and output hash.
+ * Never confuse packed ARM with scalar roughness. */
+const ktxManifest=JSON.parse(await readFile('src/rendering/developmentKtx2Manifest.json','utf8'));
+if(ktxManifest.schemaVersion!==1||!Array.isArray(ktxManifest.variants))throw Error('Invalid KTX2 manifest');
+const ktxSeen=new Set(),ktxGroups=new Map();
+for(const v of ktxManifest.variants){
+  const {id,channel,resolution,encoding,colorSpace,semantic,sourceSha256,sha256,bytes,mipCount}=v;
+  if(!['rock-01','ground-085'].includes(id)||!['albedo','normal','roughness'].includes(channel)||![512,1024,2048].includes(resolution)||!['etc1s','uastc'].includes(encoding))throw Error('Unapproved KTX2 identity');
+  if(semantic!=={albedo:'color',normal:'normal-rgb-gl',roughness:'roughness-scalar'}[channel]||colorSpace!==(channel==='albedo'?'srgb':'linear')||(channel==='normal'&&encoding!=='uastc'))throw Error('Invalid KTX2 semantics');
+  if(sourceSha256!==manifest.materials[id].maps[channel].sha256||!/^([a-f0-9]{64})$/.test(sha256)||!Number.isSafeInteger(bytes)||bytes<=0||mipCount!==Math.log2(resolution)+1)throw Error('KTX2 source/output provenance mismatch');
+  const key=id+'/'+resolution+'/'+channel,group=id+'/'+resolution;
+  if(ktxSeen.has(key))throw Error('Duplicate KTX2 variant '+key);
+  ktxSeen.add(key);ktxGroups.set(group,(ktxGroups.get(group)||0)+1);
+  const path=join(root,id,'ktx2',channel+'-'+resolution+'-'+encoding+'.ktx2'),file=await readFile(path);
+  const u32=offset=>file.readUInt32LE(offset);
+  if(file.length!==bytes||createHash('sha256').update(file).digest('hex')!==sha256||file.length<80||file.subarray(0,12).toString('hex')!=='ab4b5458203230bb0d0a1a0a')throw Error('KTX2 file or hash mismatch '+path);
+  const scheme=u32(44),dfd=u32(48),dfdLength=u32(52);
+  if(u32(12)!==0||u32(20)!==resolution||u32(24)!==resolution||u32(28)!==0||u32(32)!==0||u32(36)!==1||u32(40)!==mipCount||!(encoding==='etc1s'?scheme===1:scheme===0||scheme===2))throw Error('KTX2 header mismatch '+path);
+  if(dfdLength<16||dfd+dfdLength>file.length||file[dfd+12]!==(encoding==='etc1s'?163:166)||file[dfd+14]!==(colorSpace==='srgb'?2:1)||(colorSpace==='srgb'&&file[dfd+13]!==1))throw Error('KTX2 DFD format/color mismatch '+path);
+  if(80+24*mipCount>file.length)throw Error('KTX2 level index truncated '+path);
+  for(let i=0;i<mipCount;i++){const o=file.readBigUInt64LE(80+24*i),n=file.readBigUInt64LE(88+24*i);if(n===0n||o+n>BigInt(file.length))throw Error('KTX2 invalid level payload '+path);}
+  console.log('PASS KTX2',key,encoding,bytes,sha256);
+}
+for(const [group,count] of ktxGroups)if(count!==3)throw Error('Incomplete KTX2 set '+group);
+console.log('Verified '+ktxSeen.size+' registered KTX2 variants; absent sets stay WebP-only');

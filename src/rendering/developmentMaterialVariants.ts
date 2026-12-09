@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 import type {TextureFiltering,TextureQuality} from '../core/types';
+import {DEVELOPMENT_KTX2_VARIANTS,developmentKtx2Set,developmentKtx2Url,type Ktx2Variant} from './developmentKtx2Manifest';
+import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
+
+export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
 
 export type ApprovedDevelopmentMaterial='rock-01'|'ground-085';
 export interface MaterialVariantProfile {id:string;label:string;directory:string;availableResolutions:readonly (512|1024|2048|4096)[]}
-export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;dispose:()=>void};
+export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
 export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,MaterialVariantProfile>={
@@ -30,42 +34,112 @@ export function developmentTextureUploadStatus(texture:THREE.Texture){
 export const resolveTextureVariantQuality=(requested:TextureQuality,maximum=2048):512|1024|2048=>{const limit=Math.min(2048,requested,maximum);return limit>=2048?2048:limit>=1024?1024:512;};
 export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:typeof channels[number],quality:TextureQuality,baseUrl=import.meta.env.BASE_URL):string=>`${materialAssetRoot(baseUrl)}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality)}.webp`;
 
-/** Shared direct-file variant cache. Each quality resolves a distinct URL; no full-size source is downloaded then scaled at runtime. */
+/** KTX2 is explicitly opt-in and only complete, approved sets are eligible.
+ * A failing or unsupported compressed map releases its whole set before WebP
+ * fallback. No silent mixing of source encodings or GPU memory claims. */
+export interface MaterialVariantCacheOptions {
+  variants?:readonly Ktx2Variant[];
+  loadKtx2?:(url:string)=>Promise<THREE.Texture>;
+}
+export function validateCompressedDevelopmentTexture(texture:THREE.Texture,variant:Ktx2Variant):number{
+  if(!(texture instanceof THREE.CompressedTexture)||[THREE.RGBAFormat,THREE.RGBFormat,THREE.RedFormat,THREE.RGFormat].some(format=>texture.format===format))throw new Error('GPU compressed format unavailable');
+  if(texture.image.width!==variant.resolution||texture.image.height!==variant.resolution||texture.mipmaps.length!==variant.mipCount)throw new Error('KTX2 dimensions or mip count mismatch');
+  if(variant.colorSpace==='srgb'?texture.colorSpace!==THREE.SRGBColorSpace:![THREE.NoColorSpace,THREE.LinearSRGBColorSpace].includes(texture.colorSpace))throw new Error('KTX2 color space mismatch');
+  let bytes=0;
+  for(const [index,mip] of texture.mipmaps.entries()){
+    const size=Math.max(1,variant.resolution>>index);
+    if(mip.width!==size||mip.height!==size||!mip.data?.byteLength)throw new Error('Invalid KTX2 mip payload');
+    bytes+=mip.data.byteLength;
+  }
+  return bytes;
+}
 export class MaterialVariantCache {
   private readonly entries=new Map<string,Entry>();
   private readonly liveTextures=new Set<THREE.Texture>();
+  private readonly compressedBytes=new WeakMap<THREE.Texture,number>();
   private pendingLoads=0;private createdTextures=0;private disposedTextures=0;
-  /** Cache-owned resource accounting, separate from unrelated renderer render targets. */
-  diagnostics(){return {entries:this.entries.size,references:[...this.entries.values()].reduce((sum,entry)=>sum+entry.refs,0),pendingLoads:this.pendingLoads,liveTextures:this.liveTextures.size,createdTextures:this.createdTextures,disposedTextures:this.disposedTextures};}
-  private trackedLoad(url:string):Promise<THREE.Texture>{
-    this.pendingLoads++;
-    return Promise.resolve().then(()=>this.loadTexture(url)).then(texture=>{
-      this.liveTextures.add(texture);this.createdTextures++;
-      const onDispose=()=>{texture.removeEventListener('dispose',onDispose);if(this.liveTextures.delete(texture))this.disposedTextures++;};
-      texture.addEventListener('dispose',onDispose);return texture;
-    }).finally(()=>{this.pendingLoads--;});
-  }
+  private closed=false;
+  private ktx2Loader?:Promise<DevelopmentKtx2Loader>;
   private readonly loader=new THREE.TextureLoader();
   private readonly loadTexture:(url:string)=>Promise<THREE.Texture>;
-  constructor(private readonly renderer:THREE.WebGLRenderer,private readonly baseUrl=import.meta.env.BASE_URL,loadTexture?:(url:string)=>Promise<THREE.Texture>){this.loadTexture=loadTexture??(url=>this.loader.loadAsync(url));}
-  async acquire(id:ApprovedDevelopmentMaterial,quality:TextureQuality,filtering:TextureFiltering):Promise<DevelopmentTextureSet>{
+  private readonly variants:readonly Ktx2Variant[];
+  /** Existing accounting remains separate from unrelated renderer render targets. */
+  diagnostics(){return {entries:this.entries.size,references:[...this.entries.values()].reduce((sum,entry)=>sum+entry.refs,0),pendingLoads:this.pendingLoads,liveTextures:this.liveTextures.size,createdTextures:this.createdTextures,disposedTextures:this.disposedTextures};}
+  constructor(private readonly renderer:THREE.WebGLRenderer,private readonly baseUrl=import.meta.env.BASE_URL,loadTexture?:(url:string)=>Promise<THREE.Texture>,private readonly options:MaterialVariantCacheOptions={}){
+    this.loadTexture=loadTexture??(url=>this.loader.loadAsync(url));this.variants=options.variants??DEVELOPMENT_KTX2_VARIANTS;
+  }
+  private async loadCompressed(url:string):Promise<THREE.Texture>{
+    if(this.options.loadKtx2)return this.options.loadKtx2(url);
+    this.ktx2Loader??=import('./developmentKtx2Loader').then(({DevelopmentKtx2Loader})=>new DevelopmentKtx2Loader(this.renderer));
+    return (await this.ktx2Loader).load(url);
+  }
+  private finishDispose():void{
+    if(!this.closed||this.pendingLoads!==0||!this.ktx2Loader)return;
+    const loader=this.ktx2Loader;this.ktx2Loader=undefined;
+    void loader.then(value=>value.dispose()).catch(()=>{});
+  }
+  private trackedLoad(url:string,id:ApprovedDevelopmentMaterial,channel:typeof channels[number],anisotropy:number,variant:Ktx2Variant|null):Promise<THREE.Texture>{
+    this.pendingLoads++;
+    return Promise.resolve().then(()=>variant?this.loadCompressed(url):this.loadTexture(url)).then(texture=>{
+      this.liveTextures.add(texture);this.createdTextures++;
+      const onDispose=()=>{texture.removeEventListener('dispose',onDispose);if(this.liveTextures.delete(texture))this.disposedTextures++;};
+      texture.addEventListener('dispose',onDispose);
+      try{
+        if(this.closed)throw new Error('Material cache disposed');
+        if(variant)this.compressedBytes.set(texture,validateCompressedDevelopmentTexture(texture,variant));
+        texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+        texture.repeat.set(id==='rock-01'?4/3:1,id==='rock-01'?4/3:1);
+        texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
+        texture.generateMipmaps=!variant;texture.anisotropy=anisotropy;
+        texture.colorSpace=channel==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace;
+        observeDevelopmentTextureUpload(texture);texture.needsUpdate=true;
+        return texture;
+      }catch(error){texture.dispose();throw error;}
+    }).finally(()=>{this.pendingLoads--;this.finishDispose();});
+  }
+  async acquire(id:ApprovedDevelopmentMaterial,quality:TextureQuality,filtering:TextureFiltering,requestedEncoding:DevelopmentMaterialEncoding='webp'):Promise<DevelopmentTextureSet>{
+    if(this.closed)throw new Error('Material cache disposed');
     const resolution=resolveTextureVariantQuality(quality),anisotropy=Math.min(filtering,this.renderer.capabilities.getMaxAnisotropy());
-    // Sampler state belongs to the THREE.Texture instance. Include effective anisotropy
-    // so concurrent profiles cannot mutate each other's texture filtering.
-    const keys=channels.map(channel=>`${id}/${channel}-${resolution}@${anisotropy}`);
-    const textures:THREE.Texture[]=[],acquired:string[]=[];
+    let fallbackReason:string|null=null;
+    if(requestedEncoding==='prefer-ktx2'){
+      const variants=developmentKtx2Set(this.variants,id,resolution);
+      if(variants){
+        try{return await this.acquireSet(id,resolution,anisotropy,requestedEncoding,variants,null);}
+        catch(error){if(this.closed)throw error;fallbackReason=error instanceof Error?error.message:String(error);}
+      }else fallbackReason='No complete approved KTX2 set at this resolution';
+    }
+    return this.acquireSet(id,resolution,anisotropy,requestedEncoding,null,fallbackReason);
+  }
+  private async acquireSet(id:ApprovedDevelopmentMaterial,resolution:512|1024|2048,anisotropy:number,requestedEncoding:DevelopmentMaterialEncoding,variants:Ktx2Variant[]|null,fallbackReason:string|null):Promise<DevelopmentTextureSet>{
+    const textures:THREE.Texture[]=[],acquired:{key:string;entry:Entry}[]=[];
     try{
-      for(const [index,key] of keys.entries()){let entry=this.entries.get(key);if(!entry){entry={promise:this.trackedLoad(developmentTextureVariantUrl(id,channels[index]!,resolution,this.baseUrl)),refs:0};this.entries.set(key,entry);}entry.refs++;acquired.push(key);textures.push(await entry.promise);}
-    }catch(error){for(const key of acquired)this.releaseKey(key);throw error;}
+      for(const [index,channel] of channels.entries()){
+        if(this.closed)throw new Error('Material cache disposed');
+        const variant=variants?.[index]??null;
+        const url=variant?developmentKtx2Url(variant,this.baseUrl):developmentTextureVariantUrl(id,channel,resolution,this.baseUrl);
+        const key=`${url}@${anisotropy}`;
+        let entry=this.entries.get(key);
+        if(!entry){entry={promise:this.trackedLoad(url,id,channel,anisotropy,variant),refs:0};this.entries.set(key,entry);}
+        entry.refs++;acquired.push({key,entry});textures.push(await entry.promise);
+      }
+      if(this.closed)throw new Error('Material cache disposed');
+    }catch(error){for(const {key,entry} of acquired)this.releaseEntry(key,entry);throw error;}
     const [albedo,normal,roughness]=textures as [THREE.Texture,THREE.Texture,THREE.Texture];
-    for(const texture of textures){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(id==='rock-01'?4/3:1,id==='rock-01'?4/3:1);texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=anisotropy;observeDevelopmentTextureUpload(texture);texture.needsUpdate=true;}
-    albedo.colorSpace=THREE.SRGBColorSpace;normal.colorSpace=THREE.NoColorSpace;roughness.colorSpace=THREE.NoColorSpace;
+    const compressedPayloadBytes=variants?textures.reduce((sum,texture)=>sum+(this.compressedBytes.get(texture)??0),0):0;
     let disposed=false;
-    return{id,quality:resolution,anisotropy,albedo,normal,roughness,memoryEstimateBytes:Math.ceil(resolution*resolution*4*4/3*3),dispose:()=>{if(disposed)return;disposed=true;keys.forEach(key=>this.releaseKey(key));}};
+    return{id,quality:resolution,anisotropy,albedo,normal,roughness,encoding:variants?'ktx2':'webp',requestedEncoding,fallbackReason,compressedPayloadBytes,memoryEstimateBytes:variants?compressedPayloadBytes:Math.ceil(resolution*resolution*4*4/3*3),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
   }
   get textureCount():number{return this.entries.size;}
-  private releaseKey(key:string):void{const entry=this.entries.get(key);if(!entry)return;entry.refs=Math.max(0,entry.refs-1);if(entry.refs===0){this.entries.delete(key);void entry.promise.then(texture=>texture.dispose()).catch(()=>{});}}
-  dispose():void{for(const entry of this.entries.values())void entry.promise.then(texture=>texture.dispose()).catch(()=>{});this.entries.clear();}
+  private releaseEntry(key:string,entry:Entry):void{
+    if(this.entries.get(key)!==entry)return;
+    entry.refs=Math.max(0,entry.refs-1);
+    if(entry.refs===0){this.entries.delete(key);void entry.promise.then(texture=>texture.dispose()).catch(()=>{});}
+  }
+  dispose():void{
+    if(this.closed)return;this.closed=true;
+    for(const entry of this.entries.values())void entry.promise.then(texture=>{if(this.liveTextures.has(texture))texture.dispose();}).catch(()=>{});
+    this.entries.clear();this.finishDispose();
+  }
 }
 
 export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStandardMaterial{

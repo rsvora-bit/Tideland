@@ -151,8 +151,14 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Verify approved material files and CP29 registry
+        run: npm run test:development-material-assets
+
       - name: Production build
         run: npm run build
+
+      - name: Verify bundled Basis transcoder matches locked Three.js
+        run: node scripts/verify-ktx2-bundle.mjs
 
   browser-save-qa:
     # Keep software WebGL tests off release deployment; hardware FPS is measured separately.
