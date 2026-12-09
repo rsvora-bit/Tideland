@@ -1,0 +1,72 @@
+name: CP28 integration geometry and collision
+on:
+  push:
+    branches: ['dev/qa-cp28-integration']
+permissions:
+  contents: read
+jobs:
+  geometry-and-collision:
+    name: CP28 ${{ matrix.scope }}
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [geometry, collision]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TIDELAND_QA_URL: http://127.0.0.1:4173
+      TIDELAND_EXPECTED_SHA: ${{ github.sha }}
+      TIDELAND_QA_ANGLE: swiftshader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify integration candidate SHA
+        run: |
+          test "$(git rev-parse HEAD)" = "$TIDELAND_EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build exact runtime and verify embedded SHA
+        run: |
+          set -euo pipefail
+          GITHUB_SHA="$TIDELAND_EXPECTED_SHA" npm run build
+          grep -Fq -- "$TIDELAND_EXPECTED_SHA" dist/assets/*.js
+          npm run test:assets:world
+          node --check scripts/development-geometry-qa.mjs
+          node --check scripts/rock-collision-qa.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Run independent browser scope
+        env:
+          CP28_SCOPE: ${{ matrix.scope }}
+          DEBUG: pw:browser
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/cp28-geometry
+          printf 'Runtime %s\nScope %s\n' "$TIDELAND_EXPECTED_SHA" "$CP28_SCOPE" > test-results/cp28-geometry/provenance.txt
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort >test-results/cp28-geometry/preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          if [ "$CP28_SCOPE" = geometry ]; then
+            npm run test:development-geometry 2>&1 | tee test-results/cp28-geometry/geometry.log
+          else
+            npm run test:rock-collision 2>&1 | tee test-results/cp28-geometry/collision.log
+          fi
+      - name: Upload independent evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp28-integration-${{ matrix.scope }}-${{ github.run_attempt }}
+          path: |
+            test-results/cp28-geometry/
+            test-results/development-geometry/
+          if-no-files-found: warn
