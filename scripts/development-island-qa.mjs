@@ -19,6 +19,32 @@ const pass=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});captureNames.push(name);captureStates.push({name,state});await writeFile(`${screenshotDir}/capture-progress.json`,JSON.stringify({complete:false,scope,build:captureStates[0]?.state.build??null,captures:captureNames,captureStates},null,2));};
+// Observe real browser input without intercepting it or calling game handlers.
+await page.addInitScript(()=>{
+  window.__qaF3Events=[];
+  window.addEventListener('keydown',event=>{
+    if(event.code==='F3')window.__qaF3Events.push({time:performance.now(),trusted:event.isTrusted,repeat:event.repeat,target:event.target instanceof HTMLElement?{tag:event.target.tagName,id:event.target.id,editable:event.target.matches('input,select,textarea')}:null});
+  },true);
+});
+const f3State=()=>page.evaluate(()=>({input:window.__TIDELAND.inputStateForTest(),pointerLockElement:document.pointerLockElement?.id??null,diagnosticsHidden:document.querySelector('.diagnostics')?.hidden,focus:{tag:document.activeElement?.tagName,id:document.activeElement?.id},visibilityState:document.visibilityState,hasFocus:document.hasFocus(),events:window.__qaF3Events.slice()}));
+const pressF3=async(expected,label)=>{
+  const before=await f3State(),started=Date.now();
+  assert.equal(before.input.diagnosticsVisible,!expected,'F3 precondition: '+label);
+  try{
+    await page.keyboard.press('F3');
+    await page.waitForFunction(({expected,count})=>{
+      const state=window.__TIDELAND.inputStateForTest(),events=window.__qaF3Events;
+      return events.length===count+1&&events.at(-1).trusted&&!events.at(-1).repeat&&state.diagnosticsVisible===expected&&!state.locked&&!state.pointerLocked&&document.pointerLockElement===null&&state.screen==='playing'&&document.querySelector('.diagnostics')?.hidden===!expected;
+    },{expected,count:before.events.length},{timeout:60000,polling:100});
+  }catch(error){
+    const after=await f3State();
+    console.error('F3 TRANSITION FAILURE',JSON.stringify({label,expected,elapsedMs:Date.now()-started,before,after}));
+    await mkdir(screenshotDir,{recursive:true});
+    await writeFile(screenshotDir+'/f3-transition-failure.json',JSON.stringify({label,before,after},null,2));
+    throw error;
+  }
+  console.log('F3 TRANSITION PASS',JSON.stringify({label,elapsedMs:Date.now()-started,before,after:await f3State()}));
+};
 try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});
@@ -41,8 +67,7 @@ try{
   console.log('INPUT STATE BEFORE F3',JSON.stringify(lockBeforeF3));
   if(requirePointerLock)pass('browser QA host acquired Pointer Lock in the normal world',lockBeforeF3.locked&&lockBeforeF3.pointerLocked&&lockBeforeF3.pointerLockElement==='game-canvas');
   else if(!lockBeforeF3.locked)console.log('SKIP POINTER LOCK RELEASE CHECK',lockBeforeF3.lockError||'Pointer Lock was not active in this browser session');
-  await page.keyboard.press('F3');
-  await page.waitForFunction(()=>window.__TIDELAND.inputStateForTest().diagnosticsVisible,undefined,{timeout:10000});
+  await pressF3(true,'initial ordinary-world pointer-lock release');
   await page.locator('[data-action="launchDevelopmentIsland"]').scrollIntoViewIfNeeded();
   const launchHitAfter=await page.locator('[data-action="launchDevelopmentIsland"]').evaluate(button=>{const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return{x,y,pointerLockElement:document.pointerLockElement?.id??null,elementsFromPoint:document.elementsFromPoint(x,y).slice(0,6).map(element=>({tag:element.tagName,id:element.id,className:typeof element.className==='string'?element.className:'',action:element.getAttribute('data-action')})),hitButton:document.elementsFromPoint(x,y).some(element=>element===button||button.contains(element)),screen:window.__TIDELAND.getScreen(),diagnosticsVisible:!document.querySelector('.diagnostics').hidden,inputLocked:window.__TIDELAND.inputStateForTest().locked,gameplayMouseActions:window.__TIDELAND.inputStateForTest().gameplayMouseActions};});
   console.log('POINTER LOCK BEFORE TESTING PANEL CLICK',JSON.stringify(launchHitAfter));
@@ -51,7 +76,7 @@ try{
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:360000});
   pass('Development Island launches from a normal mouse click without relocking or triggering gameplay input',await page.evaluate(expected=>{const state=window.__TIDELAND.inputStateForTest();return state.screen==='playing'&&state.diagnosticsVisible&&!state.locked&&!state.pointerLocked&&!state.leftDown&&state.gameplayMouseActions===expected;},launchHitAfter.gameplayMouseActions));
-  await page.keyboard.press('F3');
+  await pressF3(false,'close after fixture launch');
   pass('closing F3 leaves gameplay active and mouse unlocked',await page.evaluate(()=>{const state=window.__TIDELAND.inputStateForTest();return state.screen==='playing'&&!state.diagnosticsVisible&&!state.locked;}));
   const canvasHit=await page.evaluate(()=>{for(let y=80;y<innerHeight-60;y+=80){for(let x=460;x<innerWidth-40;x+=80){const elements=document.elementsFromPoint(x,y);if(elements[0]?.id==='game-canvas')return{x,y,elements:elements.slice(0,5).map(element=>({tag:element.tagName,id:element.id,className:typeof element.className==='string'?element.className:''}))};}}return null;});
   console.log('UNLOCKED CANVAS HIT TARGET',JSON.stringify(canvasHit));
@@ -63,15 +88,7 @@ try{
   else if(requirePointerLock){console.error('POINTER LOCK RETURN DIAGNOSTICS',JSON.stringify({state:relockState,hit:canvasHit}));assert.fail(`CI requires Pointer Lock re-acquisition; browser returned ${relockState.lockError||'no lock state'}`);}
   else console.log('SKIP POINTER LOCK RE-ACQUISITION',relockState.lockError);
   pass('an unlocked canvas click does not trigger an attack or leave gameplay',relockState.screen==='playing'&&!relockState.leftDown&&relockState.gameplayMouseActions===launchHitAfter.gameplayMouseActions);
-  await page.keyboard.press('F3');
-  try{
-    await page.waitForFunction(()=>{const state=window.__TIDELAND.inputStateForTest();return state.diagnosticsVisible&&!state.locked&&state.screen==='playing';},undefined,{timeout:30000,polling:100});
-  }catch(error){
-    const state=await page.evaluate(()=>({input:window.__TIDELAND.inputStateForTest(),pointerLockElement:document.pointerLockElement?.id??null,diagnosticsHidden:document.querySelector('.diagnostics')?.hidden,activeElement:document.activeElement?.tagName,visibilityState:document.visibilityState}));
-    console.error('F3 REOPEN AFTER POINTER LOCK DIAGNOSTICS',JSON.stringify(state));
-    throw error;
-  }
-  if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('F3');
+  await pressF3(true,'reopen after deliberate pointer-lock acquisition');
   pass('Testing Mode retains all six visible island map controls',await page.locator('[data-development-action=\"zone\"]').count()===6&&await page.locator('.testing-controls').isVisible());
   const island=await page.evaluate(()=>window.__TIDELAND.developmentIsland()),worldSize=await page.evaluate(()=>window.__TIDELAND.stats().worldSize);
   pass('dedicated Development Island launches with fixed identity, seed and 320 m terrain',island.id==='tideland-development-island'&&island.seed===731942&&island.sizeMeters===320&&worldSize===320);
