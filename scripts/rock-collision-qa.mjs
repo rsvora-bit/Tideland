@@ -112,7 +112,38 @@ try{
     assert.ok(result.depth>-(result.extent+1.35),`Player did not stop near ${result.asset} ${result.side}: ${JSON.stringify(result)}`);
     assert.ok(result.lateral<result.lateralExtent+.45,`Player moved beyond the tested collider face on ${result.asset} ${result.side}: ${JSON.stringify(result)}`);
   }
-  const cliffResult=await page.evaluate(plan=>{const api=window.__TIDELAND,step=.12,groundOffset=.08;let position={x:plan.start.x,y:api.height(plan.start.x,plan.start.z)+groundOffset,z:plan.start.z};api.teleport(position);for(let i=1;i<=100;i++){const next={x:plan.start.x+plan.direction.x*step*i,z:plan.start.z+plan.direction.z*step*i};const targetY=api.height(next.x,next.z)+groundOffset;api.physicsMoveForTest({x:next.x-position.x,y:targetY-position.y,z:next.z-position.z});position=api.physics().position;}const dx=position.x-plan.center.x,dz=position.z-plan.center.z;return{asset:plan.asset,position,center:plan.center,start:plan.start,direction:plan.direction,depth:dx*plan.direction.x+dz*plan.direction.z,lateral:Math.abs(dx*plan.direction.z-dz*plan.direction.x),extent:plan.extent,lateralExtent:plan.lateralExtent};},approach.cliffPlan);
+  // Diagnostic replay: preserve the original route, movement requests and assertions.
+  // PhysicsWorld.position() reports feet; PLAYER.HEIGHT=1.78, PLAYER.RADIUS=0.30
+  // on the pinned runtime. The capsule's internal segment is [feet+.30, feet+1.48].
+  const cliffResult=await page.evaluate(({plan,box})=>{
+    const api=window.__TIDELAND,step=.12,groundOffset=.08,height=1.78,radius=.30;
+    const minY=box.position.y-box.halfExtents.y,maxY=box.position.y+box.halfExtents.y;
+    const inspect=p=>{
+      const dx=p.x-plan.center.x,dz=p.z-plan.center.z;
+      const depth=dx*plan.direction.x+dz*plan.direction.z,lateral=Math.abs(dx*plan.direction.z-dz*plan.direction.x);
+      const verticalOverlap=Math.min(p.y+height,maxY)-Math.max(p.y,minY);
+      const segmentGap=Math.max(minY-(p.y+height-radius),p.y+radius-maxY,0);
+      const clearance=Math.hypot(Math.max(Math.abs(depth)-plan.extent,0),Math.max(lateral-plan.lateralExtent,0),segmentGap)-radius;
+      return {position:p,depth,lateral,feetY:p.y,topY:p.y+height,verticalOverlap,capsuleBoxClearance:clearance,terrainY:api.height(p.x,p.z)};
+    };
+    let position={x:plan.start.x,y:api.height(plan.start.x,plan.start.z)+groundOffset,z:plan.start.z};
+    api.teleport(position);
+    const trace=[{step:0,actual:inspect(api.physics().position)}];
+    for(let i=1;i<=100;i++){
+      const next={x:plan.start.x+plan.direction.x*step*i,z:plan.start.z+plan.direction.z*step*i};
+      const targetY=api.height(next.x,next.z)+groundOffset;
+      const delta={x:next.x-position.x,y:targetY-position.y,z:next.z-position.z};
+      const before=inspect(api.physics().position);
+      const grounded=api.physicsMoveForTest(delta);
+      position=api.physics().position;
+      trace.push({step:i,before,requested:delta,target:{...next,y:targetY},grounded,actual:inspect(position)});
+    }
+    const final=inspect(position);
+    const faceBand=trace.filter(t=>Math.abs(t.actual.depth)<=plan.extent+radius&&t.actual.lateral<=plan.lateralExtent+radius);
+    const overlaps=faceBand.filter(t=>t.actual.capsuleBoxClearance<-.025);
+    return {asset:plan.asset,position,center:plan.center,start:plan.start,direction:plan.direction,depth:final.depth,lateral:final.lateral,extent:plan.extent,lateralExtent:plan.lateralExtent,seed:api.snapshot().seed,box,player:{height,radius},minY,maxY,faceBandSteps:faceBand.map(t=>t.step),overlapSteps:overlaps.map(t=>t.step),trace};
+  },{plan:approach.cliffPlan,box:approach.cliffBoxes[approach.cliffPlan.index]});
+  console.log('CLIFF Y DIAGNOSTIC '+JSON.stringify(cliffResult));
   assert.ok(cliffResult.depth<-(cliffResult.extent+.1),`Player passed into authored ${cliffResult.asset} collider: ${JSON.stringify(cliffResult)}`);
   assert.ok(cliffResult.depth>-(cliffResult.extent+1.35),`Player stopped too far from authored ${cliffResult.asset} collider: ${JSON.stringify(cliffResult)}`);
   assert.ok(cliffResult.lateral<cliffResult.lateralExtent+.45,`Player moved beyond tested authored ${cliffResult.asset} collider face: ${JSON.stringify(cliffResult)}`);
