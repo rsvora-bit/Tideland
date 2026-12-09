@@ -143,10 +143,12 @@ try{
     const overlaps=faceBand.filter(t=>t.actual.capsuleBoxClearance<-.025);
     return {asset:plan.asset,position,center:plan.center,start:plan.start,direction:plan.direction,depth:final.depth,lateral:final.lateral,extent:plan.extent,lateralExtent:plan.lateralExtent,seed:api.snapshot().seed,box,player:{height,radius},minY,maxY,faceBandSteps:faceBand.map(t=>t.step),overlapSteps:overlaps.map(t=>t.step),trace};
   },{plan:approach.cliffPlan,box:approach.cliffBoxes[approach.cliffPlan.index]});
-  console.log('CLIFF Y DIAGNOSTIC '+JSON.stringify(cliffResult));
-  assert.ok(cliffResult.depth<-(cliffResult.extent+.1),`Player passed into authored ${cliffResult.asset} collider: ${JSON.stringify(cliffResult)}`);
-  assert.ok(cliffResult.depth>-(cliffResult.extent+1.35),`Player stopped too far from authored ${cliffResult.asset} collider: ${JSON.stringify(cliffResult)}`);
-  assert.ok(cliffResult.lateral<cliffResult.lateralExtent+.45,`Player moved beyond tested authored ${cliffResult.asset} collider face: ${JSON.stringify(cliffResult)}`);
+  const {trace:cliffTrace,...cliffSummary}=cliffResult;
+  console.log('CLIFF Y SUMMARY '+JSON.stringify(cliffSummary));
+  for(const sample of cliffTrace)console.log('CLIFF Y STEP '+JSON.stringify(sample));
+  assert.ok(cliffResult.depth<-(cliffResult.extent+.1),`Player passed into authored ${cliffResult.asset} collider: ${JSON.stringify(cliffSummary)}`);
+  assert.ok(cliffResult.depth>-(cliffResult.extent+1.35),`Player stopped too far from authored ${cliffResult.asset} collider: ${JSON.stringify(cliffSummary)}`);
+  assert.ok(cliffResult.lateral<cliffResult.lateralExtent+.45,`Player moved beyond tested authored ${cliffResult.asset} collider face: ${JSON.stringify(cliffSummary)}`);
   console.log(`PASS live player movement is blocked by an authored ${cliffResult.asset} cliff slab`);
   const resourceResults=await page.evaluate(plans=>plans.map(plan=>{const api=window.__TIDELAND,y=api.height(plan.start.x,plan.start.z);api.teleport({x:plan.start.x,y:y+.08,z:plan.start.z});for(let i=0;i<12;i++)api.physicsMoveForTest({x:0,y:-.04,z:0});for(let i=0;i<100;i++)api.physicsMoveForTest({x:plan.direction.x*.10,y:0,z:plan.direction.z*.10});const position=api.physics().position,dx=position.x-plan.center.x,dz=position.z-plan.center.z;return{asset:plan.asset,nodeId:plan.nodeId,position,depth:dx*plan.direction.x+dz*plan.direction.z,lateral:Math.abs(dx*plan.direction.z-dz*plan.direction.x),extent:plan.extent,lateralExtent:plan.lateralExtent};}),approach.resourcePlans);
   for(const result of resourceResults){assert.ok(result.depth<-(result.extent+.06),`Player passed into ${result.asset} resource node collider: ${JSON.stringify(result)}`);assert.ok(result.depth>-(result.extent+1.25),`Player stopped too far from ${result.asset} resource node: ${JSON.stringify(result)}`);assert.ok(result.lateral<result.lateralExtent+.45,`Player moved outside the tested ${result.asset} resource collider face: ${JSON.stringify(result)}`);}
