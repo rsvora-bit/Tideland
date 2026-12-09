@@ -2,7 +2,7 @@
 
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
-Release status (2026-12-08): [v0.16.0 Interface & Benchmark 2.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) is published; latest game and standalone archive redeployed; Dot reported loading both on 2026-12-07. Active development: `dev/v0.17.0-world-overhaul`. Keep source version 0.16.0 until the next validated release candidate. Current CP27 technical evidence: CI #209 success; archive/visual gates pending. See [current overhaul plan](V0.17.0-OVERHAUL-PLAN.md), [owner asset register](asset-selection-v0.17.json) and [rendering overhaul](RENDERING-OVERHAUL.md).
+Release status (2026-12-09): [v0.16.0 Interface & Benchmark 2.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) is published; latest game and standalone archive redeployed; Dot reported loading both on 2026-12-07. Active development: `dev/v0.17.0-world-overhaul`. Keep source version 0.16.0 until the next validated release candidate. CP27 historical evidence: CI #209 success. Rendering R1–R5 functional QA passed on 41222fd (CI #220); candidate geometry CP28 remains isolated on fdb914e with full CI #223 and archive 16/16 reported, but dedicated geometry/collision QA is still blocked pending retest. See [December 9 integration handoff](V0.17.0-INTEGRATION-HANDOFF.md). See [current overhaul plan](V0.17.0-OVERHAUL-PLAN.md), [owner asset register](asset-selection-v0.17.json) and [rendering overhaul](RENDERING-OVERHAUL.md).
 
 ## v0.15.0 — Foundation Overhaul
 - [x] Establish a dedicated development branch from main.
