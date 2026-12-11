@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 
 const base=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173';
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--enable-webgl','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
+const headed=process.env.TIDELAND_QA_HEADED==='1';
+const angle=process.env.TIDELAND_QA_ANGLE||(process.platform==='darwin'?'metal':'swiftshader');
+const browser=await chromium.launch({headless:!headed,executablePath:process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined),args:['--enable-webgl','--use-gl=angle',`--use-angle=${angle}`]});
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];
 page.setDefaultTimeout(180000);
 page.on('pageerror',error=>errors.push(error.message));
@@ -33,6 +35,7 @@ const ready=async()=>{
 
 try{
   await page.goto(base,{waitUntil:'domcontentloaded'});await ready();
+  if(headed){const gpu=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo());console.log('COLLISION QA GPU',JSON.stringify(gpu));assert.match(`${gpu.vendor} ${gpu.renderer}`,/apple|metal/i,'headed collision QA requires Apple hardware rendering');assert.doesNotMatch(`${gpu.vendor} ${gpu.renderer}`,/swiftshader/i,'SwiftShader is not accepted as Mac hardware evidence');}
   if(process.env.TIDELAND_EXPECTED_SHA)assert.equal(await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().build.commit),process.env.TIDELAND_EXPECTED_SHA,'Embedded build must match the pinned runtime source');
   // The menu already owns a prepared Revision-6 preview world. Launch it in
   // temporary Testing Mode instead of generating a second random world; this
