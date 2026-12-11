@@ -29,7 +29,7 @@ export function observeDevelopmentTextureUpload(texture:THREE.Texture):void{
 }
 export function developmentTextureUploadStatus(texture:THREE.Texture){
   const uploadedVersion=uploadedVersions.get(texture)??null;
-  return {version:texture.version,uploadedVersion,uploaded:uploadedVersion===texture.version};
+  return {version:texture.version,uploadedVersion,uploaded:uploadedVersion===texture.version,gpuCompressed:texture instanceof THREE.CompressedTexture,gpuFormat:texture.format,mipCount:texture instanceof THREE.CompressedTexture?texture.mipmaps.length:0};
 }
 export const resolveTextureVariantQuality=(requested:TextureQuality,maximum=2048):512|1024|2048=>{const limit=Math.min(2048,requested,maximum);return limit>=2048?2048:limit>=1024?1024:512;};
 export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:typeof channels[number],quality:TextureQuality,baseUrl=import.meta.env.BASE_URL):string=>`${materialAssetRoot(baseUrl)}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality)}.webp`;

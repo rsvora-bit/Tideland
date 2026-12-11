@@ -13,8 +13,8 @@ const executablePath=process.env.CHROME_BIN||(process.platform==='darwin'?'/Appl
 const headed=process.env.TIDELAND_QA_HEADED==='1';
 const requirePointerLock=process.env.TIDELAND_REQUIRE_POINTER_LOCK==='1';
 const browser=await chromium.launch({headless:!headed,executablePath,args:headed?['--enable-webgl']:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
-const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],materialRequests=[],captureNames=[];let expectTextureFailure=false,observedTextureFailure=false,deviceInfo=null;const performanceRecords=[],captureStates=[];page.on('request',request=>{if(request.url().includes('/assets/development-island/materials/'))materialRequests.push(new URL(request.url()).pathname);});page.on('requestfailed',request=>{if(expectTextureFailure&&request.url().endsWith('/rock-01/albedo-512.webp'))observedTextureFailure=true;});
-page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error'){if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
+const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],materialRequests=[],captureNames=[];let expectTextureFailure=false,observedTextureFailure=false,expectKtxFailure=false,observedKtxFailure=false,deviceInfo=null;const performanceRecords=[],captureStates=[];page.on('request',request=>{if(request.url().includes('/assets/development-island/materials/'))materialRequests.push(new URL(request.url()).pathname);});page.on('requestfailed',request=>{if(expectKtxFailure&&request.url().endsWith('/normal-512-uastc.ktx2'))observedKtxFailure=true;if(expectTextureFailure&&request.url().endsWith('/rock-01/albedo-512.webp'))observedTextureFailure=true;});page.on('response',response=>{if(expectKtxFailure&&response.status()===404&&response.url().endsWith('/normal-512-uastc.ktx2'))observedKtxFailure=true;});
+page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error'){if(expectKtxFailure&&(message.text().includes('ERR_FAILED')||message.text().includes('404')))observedKtxFailure=true;else if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
 const pass=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
@@ -175,6 +175,38 @@ try{
       await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:10000});await page.waitForTimeout(250);const releasedTextures=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
       pass(`${id} candidate maps release and real surfaces restore after returning to Original`,releasedTextures.candidateTextureCount===0&&releasedTextures.rendererTextureCount<=textureBaseline&&releasedTextures.targets.material===null&&releasedTextures.targets.rockMeshes===0&&!releasedTextures.targets.terrainPatch);
     }
+  }
+  const encodingControl=page.locator('[data-development-material="encoding"]');
+  if(await encodingControl.count()){
+    actualViews??=await getActualViews();
+    await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});},{camera:actualViews.rock.camera,target:actualViews.rock.target});
+    const materialSelector=page.locator('[data-development-material="id"]'),modeSelector=page.locator('[data-development-material="mode"]'),qualitySelector=page.locator('[data-development-material="quality"]');
+    await materialSelector.selectOption('rock-01');await qualitySelector.selectOption('512');await encodingControl.selectOption('webp');await modeSelector.selectOption('candidate');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.encoding==='webp'&&s.material==='rock-01'&&s.resolution===512&&s.candidateUploads.every(map=>map.uploaded);},undefined,{timeout:30000,polling:200});
+    const diagWasVisible=!(await page.locator('.diagnostics').isHidden());if(diagWasVisible)await page.keyboard.press('F3');await capture('21-rock-01-real-512-webp');if(diagWasVisible)await page.keyboard.press('F3');
+    await modeSelector.selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:15000});
+    await encodingControl.selectOption('prefer-ktx2');
+    const ktxEntries=[['rock-01',512],['rock-01',1024],['rock-01',2048],['ground-085',512],['ground-085',1024],['ground-085',2048]];let realKtxAvailable=false;
+    for(let index=0;index<ktxEntries.length;index++){
+      const [id,resolution]=ktxEntries[index];await materialSelector.selectOption(id);await qualitySelector.selectOption(String(resolution));await modeSelector.selectOption('candidate');
+      await page.waitForFunction(({id,resolution})=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material===id&&s.resolution===resolution&&s.candidateUploads.length===3&&s.candidateUploads.every(map=>map.uploaded);},{id,resolution},{timeout:60000,polling:200});
+      const ktxStats=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
+      if(ktxStats.encoding==='ktx2'){realKtxAvailable=true;pass(`${id} ${resolution} KTX2 transcodes to GPU-compressed maps with complete mip chains`,ktxStats.requestedEncoding==='prefer-ktx2'&&ktxStats.candidateUploads.every(map=>map.gpuCompressed&&map.gpuFormat>0&&map.mipCount===Math.log2(resolution)+1));}
+      else pass(`${id} ${resolution} unsupported KTX2 format uses complete uploaded WebP fallback`,ktxStats.requestedEncoding==='prefer-ktx2'&&!!ktxStats.fallbackReason&&ktxStats.candidateUploads.every(map=>!map.gpuCompressed&&map.uploaded));
+      pass(`${id} ${resolution} loads exactly three maps at the requested dimensions`,ktxStats.dimensions.length===3&&ktxStats.dimensions.every(map=>map.width===resolution&&map.height===resolution));
+      console.log('KTX2 MATERIAL QA',JSON.stringify({id,resolution,encoding:ktxStats.encoding,requestedEncoding:ktxStats.requestedEncoding,fallbackReason:ktxStats.fallbackReason,uploads:ktxStats.candidateUploads,compressedPayloadBytes:ktxStats.compressedPayloadBytes,device:deviceInfo}));
+      if(index===0&&ktxStats.encoding==='ktx2'){const wasVisible=!(await page.locator('.diagnostics').isHidden());if(wasVisible)await page.keyboard.press('F3');await capture('22-rock-01-real-512-ktx2');if(wasVisible)await page.keyboard.press('F3');}
+      await modeSelector.selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:15000});
+    }
+    if(realKtxAvailable){
+      const routePattern='**/assets/development-island/materials/rock-01/ktx2/normal-512-uastc.ktx2';await page.route(routePattern,route=>route.fulfill({status:404,contentType:'text/plain',body:'Intentional KTX2 missing-map QA'}));expectKtxFailure=true;
+      await materialSelector.selectOption('rock-01');await qualitySelector.selectOption('512');await modeSelector.selectOption('candidate');
+      await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.encoding==='webp'&&s.requestedEncoding==='prefer-ktx2'&&!!s.fallbackReason&&s.candidateUploads.length===3&&s.candidateUploads.every(map=>map.uploaded);},undefined,{timeout:60000,polling:200});
+      const missingKtxStats=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());pass('missing KTX2 channel releases partial compressed maps and atomically restores the complete WebP set',observedKtxFailure&&missingKtxStats.candidateTextureCount===3&&missingKtxStats.candidateUploads.every(map=>!map.gpuCompressed&&map.uploaded));
+      console.log('KTX2 MISSING-MAP FALLBACK',JSON.stringify({observedKtxFailure,fallbackReason:missingKtxStats.fallbackReason,uploads:missingKtxStats.candidateUploads}));
+      await page.unroute(routePattern);expectKtxFailure=false;await modeSelector.selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:15000});
+    }
+    await encodingControl.selectOption('webp');
   }
   // Capture matched material changes on real Development Island surfaces, not only the Hub sample meshes.
   await applyFullPreset('ultra');

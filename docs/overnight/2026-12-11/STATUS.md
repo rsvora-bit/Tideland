@@ -19,7 +19,7 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 | --- | --- | --- | --- |
 | 00 baseline | PASS | `1747697` | Checkout, instructions and CI reviewed |
 | 01 rock parity | PASS | `8aaa698` | Exact v0.16.0 parity passed on 3 seeds using headed Chrome / Apple M5 Metal; matched A/B screenshots and collision QA passed on `d7dd9b1` |
-| 02 KTX2 pilot | IN PROGRESS | `d7dd9b1` | Checking local approved sources and exact provenance; no KTX2 assets registered yet |
+| 02 KTX2 pilot | PASS (owner review pending) | `5e1f022` | 18 provenance-checked KTX2 maps; all 6 sets transcode/upload on Apple M5 ASTC; browser fallback, disposal, save/settings isolation pass |
 | 03 rock materials | PLANNED | — | Owner-selected list only |
 | 04 terrain materials | PLANNED | — | Owner-selected list only |
 | 05 vegetation | PLANNED | — | Owner-selected list only |
@@ -34,6 +34,12 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 - Repository reports: `docs/overnight/2026-12-11/`.
 - Large local QA output: `../../outputs/overnight/2026-12-11/` relative to this repository; raw captures stay outside Git.
 
+## Latest commits and CI
+
+- CP28 geometry parity and collision workflow: [run 48875286416](https://github.com/rsvora-bit/Tideland/actions/runs/48875286416) — PASS.
+- General CI for `5e1f022d5c1a8974f1eeea99ab25ffc8c47cc2d4`: [run 48875286446](https://github.com/rsvora-bit/Tideland/actions/runs/48875286446) — was still running when CP29 local work proceeded. CI results remain tied to that SHA and do not include CP29 changes.
+- CP29 local validation passed on the working tree; commit/push and its CI result are pending.
+
 ## Next action
 
-Verify whether the approved source textures and prior Windows exports are available locally; encode only provenance-matched material maps, otherwise record the blocker and continue with independent selected materials/rendering checks.
+Commit CP29 after final diff review, fetch and verify remote HEAD, push fast-forward, then continue with the highest-value independently feasible selected material/rendering work while the exact-SHA CI runs. No material is approved for ordinary-world rollout.

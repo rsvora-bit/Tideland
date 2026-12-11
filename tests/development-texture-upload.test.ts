@@ -12,7 +12,7 @@ describe('Development Island per-texture upload evidence',()=>{
     expect(developmentTextureUploadStatus(texture)).toMatchObject({uploaded:false,uploadedVersion:null});
     // Simulate the renderer notification; browser QA verifies actual callbacks.
     Reflect.apply(texture.onUpdate!,texture,[texture]);
-    expect(developmentTextureUploadStatus(texture)).toEqual({version:texture.version,uploadedVersion:texture.version,uploaded:true});
+    expect(developmentTextureUploadStatus(texture)).toMatchObject({version:texture.version,uploadedVersion:texture.version,uploaded:true,gpuCompressed:false,gpuFormat:texture.format,mipCount:0});
     expect(prior).toHaveBeenCalledTimes(1);
     texture.needsUpdate=true;
     expect(developmentTextureUploadStatus(texture).uploaded).toBe(false);

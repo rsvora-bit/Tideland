@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest';
 import * as THREE from 'three';
-import {MaterialVariantCache,validateCompressedDevelopmentTexture} from './developmentMaterialVariants';
+import {developmentTextureUploadStatus,MaterialVariantCache,validateCompressedDevelopmentTexture} from './developmentMaterialVariants';
 import {parseDevelopmentKtx2Manifest,developmentKtx2Url,DEVELOPMENT_KTX2_VARIANTS,type Ktx2Variant} from './developmentKtx2Manifest';
 
 const renderer={capabilities:{getMaxAnisotropy:()=>16}} as THREE.WebGLRenderer;
@@ -61,7 +61,7 @@ describe('CP29 KTX2 registry and cache',()=>{
   });
   it('rejects uncompressed transcoder fallback and wrong mip metadata',()=>{
     expect(()=>validateCompressedDevelopmentTexture(new THREE.Texture(),variants[0]!)).toThrow('compressed format');
-    const t=compressed('albedo');t.mipmaps.pop();expect(()=>validateCompressedDevelopmentTexture(t,variants[0]!)).toThrow('mip count');t.dispose();
+    const t=compressed('albedo');expect(developmentTextureUploadStatus(t)).toMatchObject({gpuCompressed:true,gpuFormat:THREE.RGBA_BPTC_Format,mipCount:10});t.mipmaps.pop();expect(()=>validateCompressedDevelopmentTexture(t,variants[0]!)).toThrow('mip count');t.dispose();
   });
   it('rejects and disposes a pending texture when the cache is closed',async()=>{
     let resolve!:(t:THREE.Texture)=>void;const load=vi.fn(()=>new Promise<THREE.Texture>(r=>{resolve=r;}));
