@@ -12,6 +12,13 @@ describe('approved Development Island texture variants',()=>{
     expect(developmentTextureVariantUrl('ground-085','normal',1024)).toContain('/ground-085/normal-1024.webp');
     expect(developmentTextureVariantUrl('rock-01','roughness',4096)).toContain('/rock-01/roughness-2048.webp');
   });
+  it('caps owner-selected 1K rock maps at their real source resolution for High and Ultra',async()=>{
+    expect([512,1024,2048,4096].map(value=>resolveTextureVariantQuality(value as 512|1024|2048|4096,1024))).toEqual([512,1024,1024,1024]);
+    expect(developmentTextureVariantUrl('rock-face','normal',2048)).toContain('/rock-face/normal-1024.webp');
+    const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer;
+    const cache=new MaterialVariantCache(renderer,'./',async url=>{expect(url).toContain('-1024.webp');const texture=new THREE.Texture();texture.image={width:1024,height:1024};return texture;});
+    const set=await cache.acquire('rock-face',2048,8);expect(set.quality).toBe(1024);expect(set.albedo.image.width).toBe(1024);set.dispose();cache.dispose();
+  });
   it('resolves variant requests relative to nested GitHub Pages and archive URLs',()=>{
     const url=developmentTextureVariantUrl('rock-01','albedo',512,'./');
     expect(url).toBe('./assets/development-island/materials/rock-01/albedo-512.webp');

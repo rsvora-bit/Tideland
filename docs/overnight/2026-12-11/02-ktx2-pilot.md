@@ -4,7 +4,7 @@ Status: PASS — isolated Development Island pilot only
 Started: 2026-12-11 22:05 CET
 Completed: 2026-12-11 22:22 CET
 Starting SHA: `5e1f022d5c1a8974f1eeea99ab25ffc8c47cc2d4`
-Result SHA before commit: same source base plus the working-tree changes listed below; CP29 commit is recorded in `STATUS.md` after push.
+Result/source commit: `401876419fb15853c102a6bd16a4617ff2ad50fd`.
 
 ## Source and licenses
 
@@ -28,6 +28,7 @@ The manifest records hashes, byte size, color space and 10/11/12 mip levels for 
 - `npm run build` — PASS (TypeScript + production Vite build). Existing main JS chunk size advisory remains.
 - `npm run test:development-material-assets` — PASS, 18/18 WebP and 18/18 KTX2 maps verified, KTX2 headers and full mip indices checked; all 18 transcode-tested by `ktx2check`.
 - Headed production-browser `TIDELAND_ISLAND_QA_SCOPE=material` — PASS on Chrome 158, 1920×1080, DPR 1, `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`. All six KTX2 sets transcoded to ASTC 4×4 (`gpuFormat: 37808`) with exact requested dimensions and complete 10/11/12 mips. Missing KTX2 normal produced the expected 404, released partial KTX2 and atomically restored uploaded WebP maps. Material switching/disposal, reset during async load, save/settings byte integrity, and no console/page errors passed.
+- CP29 source commit pushed to `dev/v0.17.0-world-overhaul`. Actions for exact SHA are pending/running: [Tideland CI #48878786191](https://github.com/rsvora-bit/Tideland/actions/runs/48878786191) and [CP28 integration geometry and collision #48878786256](https://github.com/rsvora-bit/Tideland/actions/runs/48878786256).
 - The visible browser refuses Pointer Lock with `WrongDocumentError`; the established QA explicitly logged/skipped only physical pointer-lock acquire/release checks. Normal trusted F3 actions and actual button hit-testing/click behavior passed. This is a browser harness limitation, not evidence that Pointer Lock passed.
 
 ## Evidence

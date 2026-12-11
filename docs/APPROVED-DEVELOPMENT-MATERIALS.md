@@ -1,6 +1,6 @@
 # Approved Development Island material prototype
 
-This catalog records the two owner-approved CC0 materials for the isolated Development Island prototype. Neither is assigned to the normal generated world.
+The original pilot contains two owner-approved CC0 materials. CP30 adds five more owner-selected CC0 rock surfaces as candidates on the isolated Development Island. No candidate is assigned to the normal generated world.
 
 ## Sources and license
 
@@ -57,3 +57,11 @@ The two approved candidates remain confined to Development Island. After owner v
 The Candidate control now updates 46 existing UV-bearing island rock/cliff/pebble/resource meshes for `rock_01`, or a feathered 16 × 16 m patch over existing island terrain for `Ground085`. The latter samples the deterministic fixture height at (-46, -58), uses two world metres per UV repeat and sits slightly above the original surface to avoid z-fighting. Both candidates use the shared cache/material path, selected direct-resolution maps and existing weather response. Geometry, collision and ordinary-world materials are unchanged.
 
 The production-build headed browser run on 2026-12-07 passed the 639 unit tests separately, the full Development Island QA, and screenshot inspection. It captured 39 1920 × 1080 game screenshots plus a labeled contact sheet, capture manifest and material-performance JSON in `test-results/development-island-owner-review/`; the `development-island` workflow uploads the same PNG/JSON set as `tideland-development-island-visual-review-world`. The Mac runner reported Chrome 158 / `ANGLE Metal Renderer: Apple M5`, viewport 1920 × 1080, DPR 1 and maximum anisotropy 16. Pointer Lock acquisition was skipped locally because headed Chrome returned `WrongDocumentError`; CI keeps this a required check. RAF readings from the small fixture are diagnostics only and are not GPU timing or full-world performance claims.
+
+## CP30 — five additional selected rock surface candidates
+
+The owner-selected Poly Haven IDs `rock_boulder_dry`, `rock_face`, `mossy_rock`, `seaside_rock`, and `rock_boulder_cracked` are now available on the Development Island's same Original/Candidate controls and shared material cache. The existing original procedural rock material remains available. Candidate textures replace materials on the island's real UV-mapped rock, cliff, pebble and resource-rock meshes; authored geometry, positions, collision proxies, resource IDs, normal-world rendering and save data are not changed.
+
+Each source is the provider's 1K JPG diffuse, OpenGL `nor_gl`, and roughness map. Official API URLs, authors, provider file-group hash, physical tile width, byte size, MD5, SHA-256 and exact 1024 × 1024 source dimensions are in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json). The generated manifest [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json) records every 512/1024 output hash and processing step. 512 is downsampled; 1024 retains the provider source dimensions; High/Ultra requests are capped to the actual 1024 source and displayed as 1024 px. Normal maps are downsampled and vector-renormalized before lossless WebP. No 2K map was fabricated or upscaled.
+
+Tile repeat is derived from each Poly Haven physical tile width and the current 1.5 m reference test scale; `rock_01` and `Ground085` keep their earlier repeat values. Wet response comes from the existing shared surface response. Visual comparisons and all five-source QA are in the overnight evidence record at `outputs/overnight/2026-12-11/03-rock-materials/` outside Git. Owner visual acceptance remains pending; these new candidates are not production defaults.

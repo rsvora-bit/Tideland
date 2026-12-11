@@ -15,6 +15,22 @@ for(const [id,material] of Object.entries(manifest.materials))for(const [name,ex
 if(verified!==18)throw Error(`Expected 18 approved variants, verified ${verified}`);
 console.log(`Verified ${verified} approved Development Island texture maps`);
 
+const rockFamily=JSON.parse(await readFile(join(root,'approved-rock-family.json'),'utf8'));
+const sourceFamily=JSON.parse(await readFile('src/rendering/approvedRockFamilySources.json','utf8'));
+if(rockFamily.schemaVersion!==1||rockFamily.license!=='CC0'||rockFamily.assets.length!==5||sourceFamily.license!=='CC0')throw Error('Invalid approved rock family manifest');
+const sourceAssets=new Map(sourceFamily.assets.map(asset=>[asset.id,asset]));let rockVariants=0;
+for(const asset of rockFamily.assets){
+  const source=sourceAssets.get(asset.id);if(!source||asset.sourceUrl!==source.sourceUrl||asset.filesHash!==source.filesHash||asset.physicalWidthMeters!==source.physicalWidthMeters)throw Error(`Rock source provenance mismatch: ${asset.id}`);
+  for(const [name,variant] of Object.entries(asset.variants)){
+    const [channel,sizeText]=name.split('-'),size=Number(sizeText),map=source.maps[channel],bytes=await readFile(`public/${variant.path}`),metadata=await sharp(bytes).metadata(),sha256=createHash('sha256').update(bytes).digest('hex');
+    if(!map||![512,1024].includes(size)||variant.width!==size||variant.height!==size||metadata.width!==size||metadata.height!==size||variant.sourceSha256!==map.sourceSha256||sha256!==variant.sha256||bytes.length!==variant.bytes)throw Error(`Approved rock variant mismatch: ${asset.id}/${name}`);
+    rockVariants++;console.log(`PASS approved rock ${asset.id} ${name} · ${bytes.length} B · ${sha256}`);
+  }
+  if(Object.keys(asset.variants).length!==6)throw Error(`Incomplete approved rock variants: ${asset.id}`);
+}
+if(rockVariants!==30)throw Error(`Expected 30 approved rock family variants, verified ${rockVariants}`);
+console.log(`Verified ${rockVariants} selected rock family variants`);
+
 /* CP29: empty is valid until exact approved source-derived files arrive.
  * Verify provenance, actual KTX2 header/mip chain, channel semantics and output hash.
  * Never confuse packed ARM with scalar roughness. */

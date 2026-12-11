@@ -6,6 +6,11 @@ For the historical first pilot, Roman explicitly selected the following two exac
 | --- | --- | --- | --- | --- |
 | Poly Haven / `rock_01` | [Asset](https://polyhaven.com/a/rock_01), [CC0](https://polyhaven.com/license), Rob Tuytel | Rock/boulder surface, preserve existing mesh/collision | Roman — 2026-12-07 — isolated Development Island pilot | CP27 Candidate applies to real island rock meshes; production promotion not approved |
 | ambientCG / `Ground085` | [Asset](https://ambientcg.com/view?id=Ground085), [CC0](https://docs.ambientcg.com/license/), ambientCG source credit; individual author not recorded | Soil/rocky forest ground material | Roman — 2026-12-07 — isolated Development Island pilot | CP27 Candidate applies to a conforming patch of real island terrain; production promotion not approved |
+| Poly Haven / `rock_boulder_dry` | [Asset](https://polyhaven.com/a/rock_boulder_dry), [CC0](https://polyhaven.com/license), Dimitrios Savva / Rico Cilliers | Dry boulder texture test on existing island rock meshes | Roman — selected in the v0.17 owner register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
+| Poly Haven / `rock_face` | [Asset](https://polyhaven.com/a/rock_face), [CC0](https://polyhaven.com/license), Greg Zaal / Dario Barresi | Rock face texture test on existing island rock meshes | Roman — selected in the v0.17 owner register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
+| Poly Haven / `mossy_rock` | [Asset](https://polyhaven.com/a/mossy_rock), [CC0](https://polyhaven.com/license), Rob Tuytel | Moss-covered rock test on existing island rock meshes | Roman — selected in the v0.17 owner register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
+| Poly Haven / `seaside_rock` | [Asset](https://polyhaven.com/a/seaside_rock), [CC0](https://polyhaven.com/license), Dimitrios Savva | Coastal rock test on existing island rock meshes | Roman — selected in the v0.17 owner register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
+| Poly Haven / `rock_boulder_cracked` | [Asset](https://polyhaven.com/a/rock_boulder_cracked), [CC0](https://polyhaven.com/license), Dimitrios Savva / Dario Barresi | Cracked boulder test on existing island rock meshes | Roman — selected in the v0.17 owner register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
 
 No automatic substitution, download or integration of unapproved assets. Record author, license, source, modifications and exact map files for each approved asset.
 
@@ -15,7 +20,7 @@ Record source-file hashes, map/channel conversions, license/attribution, owner s
 
 ## First pilot preparation
 
-The pilot record is in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). Source hashes, exact selected channels, CC0 evidence, transformations and all output hashes are recorded in the manifest. Development Island QA proved the 512/1024/2048 direct file requests and decoded dimensions, with original fallback. No other material was substituted in that pilot; rock_ground was subsequently selected for the expanded scope. Island owner visual acceptance and normal-world acceptance are separate gates; neither has occurred.
+The original two-material pilot record is in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). CP30 adds only the five specifically listed owner-selected Poly Haven rock surfaces to the same Development Island material cache. Official source API SHA-256, MD5, size, author and output hashes are recorded in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json) and [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json). None is approved for ordinary-world rollout. Island owner visual acceptance and normal-world acceptance are separate gates.
 
 ## Checkpoint 26 implementation record — 2026-12-07
 

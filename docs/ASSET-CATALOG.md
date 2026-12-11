@@ -37,4 +37,4 @@ Owner selection (2026-12-07): Poly Haven `rock_01` and ambientCG `Ground085`, ap
 
 ## Selected pilot implementation status — 2026-12-07
 
-Only the owner-selected `rock_01` and `Ground085` are included in the Development Island prototype. Runtime variants and provenance are tracked in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md) and its hash manifest. Other shortlist materials remain unselected and are neither downloaded nor integrated by this work.
+The first prototype used owner-selected `rock_01` and `Ground085`. CP30 adds the owner-selected `rock_boulder_dry`, `rock_face`, `mossy_rock`, `seaside_rock`, and `rock_boulder_cracked` as opt-in rock-surface candidates on the Development Island. Their source/output provenance and 512/1024 variants are recorded in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json) and [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json). All other shortlist entries remain unintegrated. None of these materials is enabled in ordinary worlds.

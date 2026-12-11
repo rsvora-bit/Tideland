@@ -13,7 +13,7 @@ import {randomSource,smoothstep} from '../world/noise';
 import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as makeLeafMassTexture,liftFoliageBaseColor,stoneMaterial,rockMaterialStyle,rockInstanceTint,terrainMaterial,groundDecalTexture,groundTexture} from '../world/materials';
 import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
 import {DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES} from '../world/developmentIsland';
-import type {ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
+import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 
 type InstanceRef={mesh:THREE.InstancedMesh;index:number;matrix:THREE.Matrix4};
 type NaturalCollider={position:Vec3;halfExtents:Vec3;rotation?:number;nodeId?:string;rainSurface?:boolean};
@@ -250,15 +250,16 @@ export class Environment {
     groundGeometry.rotateX(-Math.PI/2);rockGeometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(rockGeometry.getAttribute('position').count*3).fill(1),3));
     const originalGroundMap=groundTexture('dirt',DEVELOPMENT_ISLAND.seed),originalGround=new THREE.MeshStandardMaterial({name:'Development Island original soil sample',map:originalGroundMap,color:0xffffff,roughness:.96});this.developmentPreviewTextures.add(originalGroundMap);this.developmentPreviewMaterials.add(originalGround);
     const originalRock=this.stone.clone();originalRock.name='Development Island original rock sample';this.developmentPreviewMaterials.add(originalRock);
-    for(const id of ['ground-085','rock-01'] as const){
-      const isGround=id==='ground-085',x=centerX+(isGround?-2.25:2.25),z=centerZ;
+    const rockIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='rock').map(profile=>profile.id);
+    for(const id of ['ground-085',...rockIds] as ApprovedDevelopmentMaterial[]){
+      const isGround=DEVELOPMENT_MATERIAL_VARIANTS[id].surface==='terrain',rockIndex=rockIds.indexOf(id),x=isGround?centerX-2.25:centerX-6+(rockIndex%5)*2.4,z=centerZ+(isGround?0:3.4+Math.floor(rockIndex/5)*2.4);
       const geometry=isGround?groundGeometry:rockGeometry,originalMaterial=isGround?originalGround:originalRock;
       const candidateMaterial=new THREE.MeshStandardMaterial({name:`${id} candidate sample`,color:0xffffff,roughness:1});this.developmentPreviewMaterials.add(candidateMaterial);
       const original=new THREE.Mesh(geometry,originalMaterial),candidate=new THREE.Mesh(geometry,candidateMaterial);
       original.name=`Development material ${id} original`;candidate.name=`Development material ${id} candidate`;
       original.position.set(x,groundY,z);candidate.position.copy(original.position);original.castShadow=candidate.castShadow=true;original.receiveShadow=candidate.receiveShadow=true;
       original.userData.developmentMaterialPreview={id,mode:'original'};candidate.userData.developmentMaterialPreview={id,mode:'candidate'};
-      original.visible=id==='ground-085';candidate.visible=false;this.root.add(original,candidate);this.developmentPreviewMeshes.set(id,{original,candidate});
+      original.visible=isGround;candidate.visible=false;this.root.add(original,candidate);this.developmentPreviewMeshes.set(id,{original,candidate});
     }
   }
   private addDevelopmentGroundPatch():void {
@@ -289,14 +290,15 @@ export class Environment {
     if(!this.developmentIsland)return{rockMeshes:0,terrainPatch:false};
     if(material)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);
     for(const [mesh,original] of this.developmentOriginalMaterials)mesh.material=original;this.developmentOriginalMaterials.clear();
-    this.developmentCandidate=material?{id,material}:undefined;if(material instanceof THREE.MeshStandardMaterial){material.transparent=id==='ground-085';material.depthWrite=id!=='ground-085';material.needsUpdate=true;}const candidateMeshes:(THREE.Mesh|THREE.InstancedMesh)[]=[];
-    if(material&&id==='rock-01'){
+    const surface=DEVELOPMENT_MATERIAL_VARIANTS[id].surface;
+    this.developmentCandidate=material?{id,material}:undefined;if(material instanceof THREE.MeshStandardMaterial){material.transparent=surface==='terrain';material.depthWrite=surface!=='terrain';material.needsUpdate=true;}const candidateMeshes:(THREE.Mesh|THREE.InstancedMesh)[]=[];
+    if(material&&surface==='rock'){
       candidateMeshes.push(...this.outcropBatches.map(batch=>batch.mesh),...this.cliffBatches.map(batch=>batch.mesh),...this.shorePebbleBatches.map(batch=>batch.mesh),...this.resourceRockMeshes.flatMap(batch=>[batch.mesh,...batch.originalMeshes]));
       if(this.brokenStoneDebris)candidateMeshes.push(this.brokenStoneDebris.mesh);
       for(const mesh of candidateMeshes){if(!mesh.geometry.getAttribute('uv'))continue;this.developmentOriginalMaterials.set(mesh,mesh.material);mesh.material=material;}
     }
-    const groundPatch=this.developmentGroundPatch;if(groundPatch){groundPatch.visible=!!material&&id==='ground-085';if(material&&id==='ground-085')groundPatch.material=material;else groundPatch.material=this.developmentPreviewMeshes.get('ground-085')!.candidate.material;}
-    return{rockMeshes:this.developmentOriginalMaterials.size,terrainPatch:!!material&&id==='ground-085'};
+    const groundPatch=this.developmentGroundPatch;if(groundPatch){groundPatch.visible=!!material&&surface==='terrain';if(material&&surface==='terrain')groundPatch.material=material;else groundPatch.material=this.developmentPreviewMeshes.get('ground-085')!.candidate.material;}
+    return{rockMeshes:this.developmentOriginalMaterials.size,terrainPatch:!!material&&surface==='terrain'};
   }
   setDevelopmentGeometryMode(mode:'original'|'candidate'):{mode:'original'|'candidate';instances:number;triangles:number}{
     if(!this.developmentIsland)return{mode:'original',instances:0,triangles:0};this.developmentGeometryMode=mode;const lod=this.quality==='low'?2:this.quality==='medium'?1:0;let instances=0,triangles=0;

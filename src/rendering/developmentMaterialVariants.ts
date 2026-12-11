@@ -1,18 +1,23 @@
 import * as THREE from 'three';
-import type {TextureFiltering,TextureQuality} from '../core/types';
+import type {DevelopmentMaterialId,TextureFiltering,TextureQuality} from '../core/types';
 import {DEVELOPMENT_KTX2_VARIANTS,developmentKtx2Set,developmentKtx2Url,type Ktx2Variant} from './developmentKtx2Manifest';
 import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
 
 export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
 
-export type ApprovedDevelopmentMaterial='rock-01'|'ground-085';
-export interface MaterialVariantProfile {id:string;label:string;directory:string;availableResolutions:readonly (512|1024|2048|4096)[]}
+export type ApprovedDevelopmentMaterial=DevelopmentMaterialId;
+export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain';tileWidthMeters:number;availableResolutions:readonly (512|1024|2048|4096)[]}
 export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
 export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,MaterialVariantProfile>={
-  'rock-01':{id:'rock-01',label:'Poly Haven · rock_01',directory:'rock-01',availableResolutions:[512,1024,2048]},
-  'ground-085':{id:'ground-085',label:'ambientCG · Ground085',directory:'ground-085',availableResolutions:[512,1024,2048]}
+  'rock-01':{id:'rock-01',label:'Poly Haven · rock_01',directory:'rock-01',surface:'rock',tileWidthMeters:1.5,availableResolutions:[512,1024,2048]},
+  'ground-085':{id:'ground-085',label:'ambientCG · Ground085',directory:'ground-085',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024,2048]},
+  'rock-boulder-dry':{id:'rock-boulder-dry',label:'Poly Haven · rock_boulder_dry',directory:'rock-boulder-dry',surface:'rock',tileWidthMeters:1.8,availableResolutions:[512,1024]},
+  'rock-face':{id:'rock-face',label:'Poly Haven · rock_face',directory:'rock-face',surface:'rock',tileWidthMeters:2.38,availableResolutions:[512,1024]},
+  'mossy-rock':{id:'mossy-rock',label:'Poly Haven · mossy_rock',directory:'mossy-rock',surface:'rock',tileWidthMeters:3,availableResolutions:[512,1024]},
+  'seaside-rock':{id:'seaside-rock',label:'Poly Haven · seaside_rock',directory:'seaside-rock',surface:'rock',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'rock-boulder-cracked':{id:'rock-boulder-cracked',label:'Poly Haven · rock_boulder_cracked',directory:'rock-boulder-cracked',surface:'rock',tileWidthMeters:1.39,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
@@ -32,7 +37,7 @@ export function developmentTextureUploadStatus(texture:THREE.Texture){
   return {version:texture.version,uploadedVersion,uploaded:uploadedVersion===texture.version,gpuCompressed:texture instanceof THREE.CompressedTexture,gpuFormat:texture.format,mipCount:texture instanceof THREE.CompressedTexture?texture.mipmaps.length:0};
 }
 export const resolveTextureVariantQuality=(requested:TextureQuality,maximum=2048):512|1024|2048=>{const limit=Math.min(2048,requested,maximum);return limit>=2048?2048:limit>=1024?1024:512;};
-export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:typeof channels[number],quality:TextureQuality,baseUrl=import.meta.env.BASE_URL):string=>`${materialAssetRoot(baseUrl)}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality)}.webp`;
+export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:typeof channels[number],quality:TextureQuality,baseUrl=import.meta.env.BASE_URL):string=>`${materialAssetRoot(baseUrl)}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality,Math.max(...DEVELOPMENT_MATERIAL_VARIANTS[id].availableResolutions))}.webp`;
 
 /** KTX2 is explicitly opt-in and only complete, approved sets are eligible.
  * A failing or unsupported compressed map releases its whole set before WebP
@@ -92,7 +97,7 @@ export class MaterialVariantCache {
         if(this.closed)throw new Error('Material cache disposed');
         if(variant)this.compressedBytes.set(texture,validateCompressedDevelopmentTexture(texture,variant));
         texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-        texture.repeat.set(id==='rock-01'?4/3:1,id==='rock-01'?4/3:1);
+        const repeat=id==='rock-01'?4/3:id==='ground-085'?1:1.5/DEVELOPMENT_MATERIAL_VARIANTS[id].tileWidthMeters;texture.repeat.set(repeat,repeat);
         texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
         texture.generateMipmaps=!variant;texture.anisotropy=anisotropy;
         texture.colorSpace=channel==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace;
@@ -103,10 +108,10 @@ export class MaterialVariantCache {
   }
   async acquire(id:ApprovedDevelopmentMaterial,quality:TextureQuality,filtering:TextureFiltering,requestedEncoding:DevelopmentMaterialEncoding='webp'):Promise<DevelopmentTextureSet>{
     if(this.closed)throw new Error('Material cache disposed');
-    const resolution=resolveTextureVariantQuality(quality),anisotropy=Math.min(filtering,this.renderer.capabilities.getMaxAnisotropy());
+    const resolution=resolveTextureVariantQuality(quality,Math.max(...DEVELOPMENT_MATERIAL_VARIANTS[id].availableResolutions)),anisotropy=Math.min(filtering,this.renderer.capabilities.getMaxAnisotropy());
     let fallbackReason:string|null=null;
     if(requestedEncoding==='prefer-ktx2'){
-      const variants=developmentKtx2Set(this.variants,id,resolution);
+      const variants=id==='rock-01'||id==='ground-085'?developmentKtx2Set(this.variants,id,resolution):null;
       if(variants){
         try{return await this.acquireSet(id,resolution,anisotropy,requestedEncoding,variants,null);}
         catch(error){if(this.closed)throw error;fallbackReason=error instanceof Error?error.message:String(error);}

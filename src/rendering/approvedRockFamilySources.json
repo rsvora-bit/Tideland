@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "rock_boulder_dry",
+      "slug": "rock_boulder_dry",
+      "label": "rock boulder dry",
+      "sourceUrl": "https://polyhaven.com/a/rock_boulder_dry",
+      "filesHash": "d0ca2468d0a2b2453c93e504016641249b400e4d",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "physicalWidthMeters": 1.7999999523162842,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_diff_1k.jpg",
+          "sourceFilename": "rock_boulder_dry_diff_1k.jpg",
+          "sourceBytes": 859211,
+          "sourceMd5": "da794cd9be3db91e3160cf081109f322",
+          "sourceSha256": "20f653a42fb24f42aa40641663070d578678da49af18cc1049dbdd4ed8679f3c",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_nor_gl_1k.jpg",
+          "sourceFilename": "rock_boulder_dry_nor_gl_1k.jpg",
+          "sourceBytes": 802497,
+          "sourceMd5": "6f1c575ceed560ae253f65518cf748e2",
+          "sourceSha256": "5915fea28a97357c78a04fb31c2516f1f7ed1b3a9cef4ae25aa93e4655e6c595",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_rough_1k.jpg",
+          "sourceFilename": "rock_boulder_dry_rough_1k.jpg",
+          "sourceBytes": 668127,
+          "sourceMd5": "0c8b15df3e31c15256da5f8e1b0d0759",
+          "sourceSha256": "cc5229dd6bbdc4e817cb647e60242224b8e4f0237473ac018861ea243f2e8130",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "rock_face",
+      "slug": "rock_face",
+      "label": "rock face",
+      "sourceUrl": "https://polyhaven.com/a/rock_face",
+      "filesHash": "99a9a8ad19728556cbd1a53440087998ae007697",
+      "authors": {
+        "Greg Zaal": "Photography",
+        "Dario Barresi": "Processing"
+      },
+      "physicalWidthMeters": 2.380000114440918,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_diff_1k.jpg",
+          "sourceFilename": "rock_face_diff_1k.jpg",
+          "sourceBytes": 732721,
+          "sourceMd5": "220c637db6056b45e7c0a17e6ed8514e",
+          "sourceSha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_nor_gl_1k.jpg",
+          "sourceFilename": "rock_face_nor_gl_1k.jpg",
+          "sourceBytes": 1139857,
+          "sourceMd5": "0d244b69a346db78f06c7b76510bb640",
+          "sourceSha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_rough_1k.jpg",
+          "sourceFilename": "rock_face_rough_1k.jpg",
+          "sourceBytes": 224371,
+          "sourceMd5": "9c0ebb95db6ce5ec16abca0899e506a2",
+          "sourceSha256": "70ddfc5d7f292909d18ad56dbb1ff7c3a65809dc031854356c7a6978cb446219",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "mossy_rock",
+      "slug": "mossy_rock",
+      "label": "mossy rock",
+      "sourceUrl": "https://polyhaven.com/a/mossy_rock",
+      "filesHash": "75980c1e8b690dab1cad640407c18eac16307869",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 3,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+          "sourceFilename": "mossy_rock_diff_1k.jpg",
+          "sourceBytes": 1124438,
+          "sourceMd5": "a57fbbf55269eb64f8d40708fe3af26c",
+          "sourceSha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg",
+          "sourceFilename": "mossy_rock_nor_gl_1k.jpg",
+          "sourceBytes": 995727,
+          "sourceMd5": "59370f9b3d068271c2bccfb414dc325b",
+          "sourceSha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_rough_1k.jpg",
+          "sourceFilename": "mossy_rock_rough_1k.jpg",
+          "sourceBytes": 780918,
+          "sourceMd5": "7eadb38815ad2569104d827ad8ac1572",
+          "sourceSha256": "0a18bdeb08444b730170b0477f13940ce6cd4d82d06137df661f96d1e2a6a66e",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "seaside_rock",
+      "slug": "seaside_rock",
+      "label": "seaside rock",
+      "sourceUrl": "https://polyhaven.com/a/seaside_rock",
+      "filesHash": "082462866f0a2ea55ca59eabd69e7e9a6027be3a",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaside_rock/seaside_rock_diff_1k.jpg",
+          "sourceFilename": "seaside_rock_diff_1k.jpg",
+          "sourceBytes": 954872,
+          "sourceMd5": "d719765f07b7e5ec40ef7acb9b718df5",
+          "sourceSha256": "7e1f1ce252c30d36fe442fcc529183b87cad112d26f6f656705172128efd936e",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaside_rock/seaside_rock_nor_gl_1k.jpg",
+          "sourceFilename": "seaside_rock_nor_gl_1k.jpg",
+          "sourceBytes": 1158486,
+          "sourceMd5": "6a4f25d9acbf0376611f5e4c33a779d2",
+          "sourceSha256": "a08c85d5c5b57484892ecfc0569512ecfd75d4e499a15bc142779aaf61d8d6a7",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaside_rock/seaside_rock_rough_1k.jpg",
+          "sourceFilename": "seaside_rock_rough_1k.jpg",
+          "sourceBytes": 379230,
+          "sourceMd5": "675e6f434f2261d91a21fa7dd621b116",
+          "sourceSha256": "308e154e8b68c79e119609bfc6a724299b1454e52c68b90fa9f5814cff5b18dc",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "rock_boulder_cracked",
+      "slug": "rock_boulder_cracked",
+      "label": "rock boulder cracked",
+      "sourceUrl": "https://polyhaven.com/a/rock_boulder_cracked",
+      "filesHash": "afaff23585ab95f9855387acb02172479b293417",
+      "authors": {
+        "Dario Barresi": "Processing",
+        "Dimitrios Savva": "Photography"
+      },
+      "physicalWidthMeters": 1.3899999856948853,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_diff_1k.jpg",
+          "sourceFilename": "rock_boulder_cracked_diff_1k.jpg",
+          "sourceBytes": 998110,
+          "sourceMd5": "2eee29ef1257ce79569e4be0b76cd1ad",
+          "sourceSha256": "e88c9e50109c7f610bc380a00b9bdac5954c392bb02134dedeea3358da57276a",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_nor_gl_1k.jpg",
+          "sourceFilename": "rock_boulder_cracked_nor_gl_1k.jpg",
+          "sourceBytes": 1079683,
+          "sourceMd5": "1185717651f6fa2db0face12425d0a74",
+          "sourceSha256": "022000a37cb91457de2e0c738baebbc1b0b8eb864ba99321d07c248d5c0741bc",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_rough_1k.jpg",
+          "sourceFilename": "rock_boulder_cracked_rough_1k.jpg",
+          "sourceBytes": 379850,
+          "sourceMd5": "8610432e3011c02abb70433f050cf651",
+          "sourceSha256": "47e6c4b43c9cc5331d0392e3f74777f9a6712edda141dd148586b404c6c30e73",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ]
+}

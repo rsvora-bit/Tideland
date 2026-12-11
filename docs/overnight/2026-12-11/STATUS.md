@@ -19,8 +19,8 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 | --- | --- | --- | --- |
 | 00 baseline | PASS | `1747697` | Checkout, instructions and CI reviewed |
 | 01 rock parity | PASS | `8aaa698` | Exact v0.16.0 parity passed on 3 seeds using headed Chrome / Apple M5 Metal; matched A/B screenshots and collision QA passed on `d7dd9b1` |
-| 02 KTX2 pilot | PASS (owner review pending) | `5e1f022` | 18 provenance-checked KTX2 maps; all 6 sets transcode/upload on Apple M5 ASTC; browser fallback, disposal, save/settings isolation pass |
-| 03 rock materials | PLANNED | — | Owner-selected list only |
+| 02 KTX2 pilot | PASS (owner review pending) | `4018764` | 18 provenance-checked KTX2 maps; all 6 sets transcode/upload on Apple M5 ASTC; browser fallback, disposal, save/settings isolation pass |
+| 03 rock materials | PASS locally; push pending | `fae607a` | Five owner-selected rock IDs; 30 WebP variants; all 28 requested preset combinations plus matched actual-surface A/B passed on Chrome/Apple M5 |
 | 04 terrain materials | PLANNED | — | Owner-selected list only |
 | 05 vegetation | PLANNED | — | Owner-selected list only |
 | 06 structures and props | PLANNED | — | Owner-selected list only |
@@ -37,9 +37,11 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 ## Latest commits and CI
 
 - CP28 geometry parity and collision workflow: [run 48875286416](https://github.com/rsvora-bit/Tideland/actions/runs/48875286416) — PASS.
-- General CI for `5e1f022d5c1a8974f1eeea99ab25ffc8c47cc2d4`: [run 48875286446](https://github.com/rsvora-bit/Tideland/actions/runs/48875286446) — was still running when CP29 local work proceeded. CI results remain tied to that SHA and do not include CP29 changes.
-- CP29 local validation passed on the working tree; commit/push and its CI result are pending.
+- CP28 integration geometry and collision for exact SHA `5e1f022d5c1a8974f1eeea99ab25ffc8c47cc2d4`: [run 48875286416](https://github.com/rsvora-bit/Tideland/actions/runs/48875286416) — PASS.
+- General CI for `5e1f022d5c1a8974f1eeea99ab25ffc8c47cc2d4`: [run 48875286446](https://github.com/rsvora-bit/Tideland/actions/runs/48875286446) — still in progress at last check.
+- CP29 source commit `401876419fb15853c102a6bd16a4617ff2ad50fd` is pushed. Its exact-SHA [Tideland CI #48878786191](https://github.com/rsvora-bit/Tideland/actions/runs/48878786191) is pending; [CP28 integration geometry and collision #48878786256](https://github.com/rsvora-bit/Tideland/actions/runs/48878786256) passed.
+- CP30 rock-material source and browser QA pass locally; implementation and report are committed as `fae607a`. Push is pending a final fetch/remote verification.
 
 ## Next action
 
-Commit CP29 after final diff review, fetch and verify remote HEAD, push fast-forward, then continue with the highest-value independently feasible selected material/rendering work while the exact-SHA CI runs. No material is approved for ordinary-world rollout.
+Fetch and verify remote HEAD, push CP30 fast-forward, then continue with the exact selected terrain/soil group while CI runs. No new material is approved for ordinary-world rollout.

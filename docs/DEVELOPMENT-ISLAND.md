@@ -89,3 +89,9 @@ See [Graphics Settings 3.0](GRAPHICS-SETTINGS-3.md) for implemented independent 
 ## Permanent main-menu entry
 
 The menu's **Development Island / Vývojový ostrov** entry launches the existing deterministic island through the normal loading flow with a null save slot and sticky testing guard. F3 and Testing Mode entry points remain available. Exit / Reload returns to the menu and resets temporary settings. The previous menu-entry commit is `43b679322e5f7dd9d1ddea40eccddc39f1fb5150`; this follow-up keeps it and adds zone marker/material review behavior.
+
+## CP30 selected rock family candidates
+
+The material selector now includes `rock_boulder_dry`, `rock_face`, `mossy_rock`, `seaside_rock`, and `rock_boulder_cracked` from the exact owner selection register. They use the existing shared cache, surface weather response and Original/Candidate path. Candidate mode targets all UV-bearing rock/cliff/pebble/resource meshes on the island; no ordinary generated world uses these materials.
+
+Their provider source maps are native 1K JPGs. Low loads 512 px and all larger requested presets load the maximum genuine 1024 px source. The HUD/status string reports the actual loaded size. Per-material physical tile width and input/output hashes are in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json) and [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json). Derived normal maps are renormalized and lossless; albedo and roughness are WebP quality 92. The all-material headed QA includes four preset variants per family, real surface A/B at Ultra, reset/stale-load/disposal and storage isolation.

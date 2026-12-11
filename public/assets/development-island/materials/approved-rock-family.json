@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "rock_boulder_dry",
+      "slug": "rock_boulder_dry",
+      "label": "rock boulder dry",
+      "sourceUrl": "https://polyhaven.com/a/rock_boulder_dry",
+      "filesHash": "d0ca2468d0a2b2453c93e504016641249b400e4d",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "physicalWidthMeters": 1.7999999523162842,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_diff_1k.jpg",
+          "sourceFilename": "rock_boulder_dry_diff_1k.jpg",
+          "sourceBytes": 859211,
+          "sourceMd5": "da794cd9be3db91e3160cf081109f322",
+          "sourceSha256": "20f653a42fb24f42aa40641663070d578678da49af18cc1049dbdd4ed8679f3c",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_nor_gl_1k.jpg",
+          "sourceFilename": "rock_boulder_dry_nor_gl_1k.jpg",
+          "sourceBytes": 802497,
+          "sourceMd5": "6f1c575ceed560ae253f65518cf748e2",
+          "sourceSha256": "5915fea28a97357c78a04fb31c2516f1f7ed1b3a9cef4ae25aa93e4655e6c595",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_rough_1k.jpg",
+          "sourceFilename": "rock_boulder_dry_rough_1k.jpg",
+          "sourceBytes": 668127,
+          "sourceMd5": "0c8b15df3e31c15256da5f8e1b0d0759",
+          "sourceSha256": "cc5229dd6bbdc4e817cb647e60242224b8e4f0237473ac018861ea243f2e8130",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "rock-boulder-dry",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rock-boulder-dry/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 93862,
+          "sha256": "eed09039fb16391508f8c492828e4c740cf6bdf051c7b5088560dd10117b310c",
+          "sourceSha256": "20f653a42fb24f42aa40641663070d578678da49af18cc1049dbdd4ed8679f3c",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rock-boulder-dry/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 367722,
+          "sha256": "019b65b1ac11436f0f9c57c0964be96ec908777249fcdf42060ba71e5e66a4ce",
+          "sourceSha256": "20f653a42fb24f42aa40641663070d578678da49af18cc1049dbdd4ed8679f3c",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rock-boulder-dry/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 336222,
+          "sha256": "86b52ab7b73338971d4bc2359d3b0089b8cfc41691daa417fcfffc8589150fe3",
+          "sourceSha256": "5915fea28a97357c78a04fb31c2516f1f7ed1b3a9cef4ae25aa93e4655e6c595",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rock-boulder-dry/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1259472,
+          "sha256": "276920382907671293c8af4e878c72ac2bbd1f0779826420bd853e6362474164",
+          "sourceSha256": "5915fea28a97357c78a04fb31c2516f1f7ed1b3a9cef4ae25aa93e4655e6c595",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rock-boulder-dry/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 71552,
+          "sha256": "57f6dd80cc91087c6ab4269ae748725a325be0a93335c64e11ee38103654c13e",
+          "sourceSha256": "cc5229dd6bbdc4e817cb647e60242224b8e4f0237473ac018861ea243f2e8130",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rock-boulder-dry/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 285234,
+          "sha256": "4dbed79e8ca3dd7fe72b97245988477033fb8fbfd123504d792bdd1c92c4faed",
+          "sourceSha256": "cc5229dd6bbdc4e817cb647e60242224b8e4f0237473ac018861ea243f2e8130",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "rock_face",
+      "slug": "rock_face",
+      "label": "rock face",
+      "sourceUrl": "https://polyhaven.com/a/rock_face",
+      "filesHash": "99a9a8ad19728556cbd1a53440087998ae007697",
+      "authors": {
+        "Greg Zaal": "Photography",
+        "Dario Barresi": "Processing"
+      },
+      "physicalWidthMeters": 2.380000114440918,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_diff_1k.jpg",
+          "sourceFilename": "rock_face_diff_1k.jpg",
+          "sourceBytes": 732721,
+          "sourceMd5": "220c637db6056b45e7c0a17e6ed8514e",
+          "sourceSha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_nor_gl_1k.jpg",
+          "sourceFilename": "rock_face_nor_gl_1k.jpg",
+          "sourceBytes": 1139857,
+          "sourceMd5": "0d244b69a346db78f06c7b76510bb640",
+          "sourceSha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_rough_1k.jpg",
+          "sourceFilename": "rock_face_rough_1k.jpg",
+          "sourceBytes": 224371,
+          "sourceMd5": "9c0ebb95db6ce5ec16abca0899e506a2",
+          "sourceSha256": "70ddfc5d7f292909d18ad56dbb1ff7c3a65809dc031854356c7a6978cb446219",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "rock-face",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rock-face/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 56278,
+          "sha256": "f41f6842ca138d1e15be3544057a68c6e1d77a3d6ceb2a4265581633ede9c59e",
+          "sourceSha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rock-face/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 232352,
+          "sha256": "f494877202cbc7d38389388a91b09db5c5845610c2fdeabbb6be4735eba92a5e",
+          "sourceSha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rock-face/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 483152,
+          "sha256": "5e8b9ebffe86420af68b007f7dd7178429eb4e877d567812d4ee731420070d88",
+          "sourceSha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rock-face/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1790142,
+          "sha256": "a7b374f5f5dbc25516d164dad5dbe7aef9c493196e539bd36fad6cc165ff683e",
+          "sourceSha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rock-face/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 2764,
+          "sha256": "94e653461309d38cc5c278503715091016ca8e6bd3fd21d21bada75d946c38a1",
+          "sourceSha256": "70ddfc5d7f292909d18ad56dbb1ff7c3a65809dc031854356c7a6978cb446219",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rock-face/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 11578,
+          "sha256": "e761058f4a7c691d79f03b8e806b4c86e51cd622625ee00d857a04a0902cb31c",
+          "sourceSha256": "70ddfc5d7f292909d18ad56dbb1ff7c3a65809dc031854356c7a6978cb446219",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "mossy_rock",
+      "slug": "mossy_rock",
+      "label": "mossy rock",
+      "sourceUrl": "https://polyhaven.com/a/mossy_rock",
+      "filesHash": "75980c1e8b690dab1cad640407c18eac16307869",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 3,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+          "sourceFilename": "mossy_rock_diff_1k.jpg",
+          "sourceBytes": 1124438,
+          "sourceMd5": "a57fbbf55269eb64f8d40708fe3af26c",
+          "sourceSha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg",
+          "sourceFilename": "mossy_rock_nor_gl_1k.jpg",
+          "sourceBytes": 995727,
+          "sourceMd5": "59370f9b3d068271c2bccfb414dc325b",
+          "sourceSha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_rough_1k.jpg",
+          "sourceFilename": "mossy_rock_rough_1k.jpg",
+          "sourceBytes": 780918,
+          "sourceMd5": "7eadb38815ad2569104d827ad8ac1572",
+          "sourceSha256": "0a18bdeb08444b730170b0477f13940ce6cd4d82d06137df661f96d1e2a6a66e",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "mossy-rock",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/mossy-rock/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 127280,
+          "sha256": "1aed6351b0ef85fc046132f26c803c5533e55c987421890e6e441185cf576a2b",
+          "sourceSha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/mossy-rock/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 494410,
+          "sha256": "eea19e8c29bde57fa1a02361a6e96b1e6a109c1538839abdc42ce72549b0c96c",
+          "sourceSha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/mossy-rock/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 417254,
+          "sha256": "9277d630d214d46fef9d43528b101e04f6e81f71949716243af83375dac150e8",
+          "sourceSha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/mossy-rock/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1551208,
+          "sha256": "a3cd063c0bcca49c8757ca74a61e9534364224cde51f3a28fc293acac6dee2f6",
+          "sourceSha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/mossy-rock/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 89942,
+          "sha256": "16602a376d8b702579d5381a2a6763caa1be5692e715fd1a9c63ac4d2bfd31dd",
+          "sourceSha256": "0a18bdeb08444b730170b0477f13940ce6cd4d82d06137df661f96d1e2a6a66e",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/mossy-rock/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 367794,
+          "sha256": "c3b85ab9f3958b179e48d137a676b8d2d79d76073d821ef85a60039b7354f9b3",
+          "sourceSha256": "0a18bdeb08444b730170b0477f13940ce6cd4d82d06137df661f96d1e2a6a66e",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "seaside_rock",
+      "slug": "seaside_rock",
+      "label": "seaside rock",
+      "sourceUrl": "https://polyhaven.com/a/seaside_rock",
+      "filesHash": "082462866f0a2ea55ca59eabd69e7e9a6027be3a",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaside_rock/seaside_rock_diff_1k.jpg",
+          "sourceFilename": "seaside_rock_diff_1k.jpg",
+          "sourceBytes": 954872,
+          "sourceMd5": "d719765f07b7e5ec40ef7acb9b718df5",
+          "sourceSha256": "7e1f1ce252c30d36fe442fcc529183b87cad112d26f6f656705172128efd936e",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaside_rock/seaside_rock_nor_gl_1k.jpg",
+          "sourceFilename": "seaside_rock_nor_gl_1k.jpg",
+          "sourceBytes": 1158486,
+          "sourceMd5": "6a4f25d9acbf0376611f5e4c33a779d2",
+          "sourceSha256": "a08c85d5c5b57484892ecfc0569512ecfd75d4e499a15bc142779aaf61d8d6a7",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/seaside_rock/seaside_rock_rough_1k.jpg",
+          "sourceFilename": "seaside_rock_rough_1k.jpg",
+          "sourceBytes": 379230,
+          "sourceMd5": "675e6f434f2261d91a21fa7dd621b116",
+          "sourceSha256": "308e154e8b68c79e119609bfc6a724299b1454e52c68b90fa9f5814cff5b18dc",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "seaside-rock",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/seaside-rock/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 97724,
+          "sha256": "1b250b734eeadfa30ee22a006736f2bb1c4a60c2ed3f42d11ddb2e30919f8e60",
+          "sourceSha256": "7e1f1ce252c30d36fe442fcc529183b87cad112d26f6f656705172128efd936e",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/seaside-rock/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 419536,
+          "sha256": "489c00727e912703705bad1a0609977fa409b6e5910169817a274fc7e0397b5f",
+          "sourceSha256": "7e1f1ce252c30d36fe442fcc529183b87cad112d26f6f656705172128efd936e",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/seaside-rock/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 469796,
+          "sha256": "98337d3dee42cbf85c9d8d7c5f9618701ea2df311bbd0d4d3e60652253c34c84",
+          "sourceSha256": "a08c85d5c5b57484892ecfc0569512ecfd75d4e499a15bc142779aaf61d8d6a7",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/seaside-rock/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1797650,
+          "sha256": "a78e3d95d2df601a529c50fe2724b423c720f9057bf5195eee65a2302f30b178",
+          "sourceSha256": "a08c85d5c5b57484892ecfc0569512ecfd75d4e499a15bc142779aaf61d8d6a7",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/seaside-rock/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 3812,
+          "sha256": "876eb972d248064c90125c77438f1ba67231b3937c45d408c8b350f04495e8b9",
+          "sourceSha256": "308e154e8b68c79e119609bfc6a724299b1454e52c68b90fa9f5814cff5b18dc",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/seaside-rock/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 27556,
+          "sha256": "80e1dadce495308697b78c353726beb62d90db4cb9567d32d4bd1e20eaf69ba9",
+          "sourceSha256": "308e154e8b68c79e119609bfc6a724299b1454e52c68b90fa9f5814cff5b18dc",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "rock_boulder_cracked",
+      "slug": "rock_boulder_cracked",
+      "label": "rock boulder cracked",
+      "sourceUrl": "https://polyhaven.com/a/rock_boulder_cracked",
+      "filesHash": "afaff23585ab95f9855387acb02172479b293417",
+      "authors": {
+        "Dario Barresi": "Processing",
+        "Dimitrios Savva": "Photography"
+      },
+      "physicalWidthMeters": 1.3899999856948853,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_diff_1k.jpg",
+          "sourceFilename": "rock_boulder_cracked_diff_1k.jpg",
+          "sourceBytes": 998110,
+          "sourceMd5": "2eee29ef1257ce79569e4be0b76cd1ad",
+          "sourceSha256": "e88c9e50109c7f610bc380a00b9bdac5954c392bb02134dedeea3358da57276a",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_nor_gl_1k.jpg",
+          "sourceFilename": "rock_boulder_cracked_nor_gl_1k.jpg",
+          "sourceBytes": 1079683,
+          "sourceMd5": "1185717651f6fa2db0face12425d0a74",
+          "sourceSha256": "022000a37cb91457de2e0c738baebbc1b0b8eb864ba99321d07c248d5c0741bc",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_cracked/rock_boulder_cracked_rough_1k.jpg",
+          "sourceFilename": "rock_boulder_cracked_rough_1k.jpg",
+          "sourceBytes": 379850,
+          "sourceMd5": "8610432e3011c02abb70433f050cf651",
+          "sourceSha256": "47e6c4b43c9cc5331d0392e3f74777f9a6712edda141dd148586b404c6c30e73",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "rock-boulder-cracked",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rock-boulder-cracked/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 111286,
+          "sha256": "aa788be6769071b0db7cc8a62d8dafa304bf3cec7fdc514cf3f26e8fef1ef256",
+          "sourceSha256": "e88c9e50109c7f610bc380a00b9bdac5954c392bb02134dedeea3358da57276a",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rock-boulder-cracked/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 423160,
+          "sha256": "dcf1ff9a28defeb5d1dbbcb5e0f497ba69a313d24235f6a0eb7fe5c1028627fa",
+          "sourceSha256": "e88c9e50109c7f610bc380a00b9bdac5954c392bb02134dedeea3358da57276a",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rock-boulder-cracked/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 501340,
+          "sha256": "f6e194e666689860a7e49cb396581c8cb45fdfbf27fa393a2d7f914d1ed6d216",
+          "sourceSha256": "022000a37cb91457de2e0c738baebbc1b0b8eb864ba99321d07c248d5c0741bc",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rock-boulder-cracked/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1751510,
+          "sha256": "88c8f49daf08b271e83fbc126ca4341c794c4f1bf7f8589095cbe4278fe2d18b",
+          "sourceSha256": "022000a37cb91457de2e0c738baebbc1b0b8eb864ba99321d07c248d5c0741bc",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rock-boulder-cracked/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 9916,
+          "sha256": "91a27bcd82bad4d23fb5e37f72da81f0f5a64b1a167486e66eb8a0cd67f0baff",
+          "sourceSha256": "47e6c4b43c9cc5331d0392e3f74777f9a6712edda141dd148586b404c6c30e73",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rock-boulder-cracked/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 44776,
+          "sha256": "52af279d3cbf788362d2da352cc16039641700d9731ec19619cdecc0d6222691",
+          "sourceSha256": "47e6c4b43c9cc5331d0392e3f74777f9a6712edda141dd148586b404c6c30e73",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}
