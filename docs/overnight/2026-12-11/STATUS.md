@@ -18,8 +18,8 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 | Report | Status | Started SHA | Current result |
 | --- | --- | --- | --- |
 | 00 baseline | PASS | `1747697` | Checkout, instructions and CI reviewed |
-| 01 rock parity | IN PROGRESS | `8aaa698` | Multi-seed hardware run pending |
-| 02 KTX2 pilot | PLANNED | — | Registry foundation exists; real assets pending |
+| 01 rock parity | PASS | `8aaa698` | Exact v0.16.0 parity passed on 3 seeds using headed Chrome / Apple M5 Metal; matched A/B screenshots and collision QA passed on `d7dd9b1` |
+| 02 KTX2 pilot | IN PROGRESS | `d7dd9b1` | Checking local approved sources and exact provenance; no KTX2 assets registered yet |
 | 03 rock materials | PLANNED | — | Owner-selected list only |
 | 04 terrain materials | PLANNED | — | Owner-selected list only |
 | 05 vegetation | PLANNED | — | Owner-selected list only |
@@ -36,4 +36,4 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 
 ## Next action
 
-Finish exact v0.16.0 parity checks on multiple fixed seeds using headed Chrome and the verified Apple GPU backend; diagnose any mismatch before moving on.
+Verify whether the approved source textures and prior Windows exports are available locally; encode only provenance-matched material maps, otherwise record the blocker and continue with independent selected materials/rendering checks.
