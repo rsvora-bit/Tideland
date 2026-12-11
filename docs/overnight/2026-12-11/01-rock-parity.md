@@ -1,8 +1,9 @@
 # 01 — CP28 legacy rock parity
 
 Status: IN PROGRESS  
-Started: 2026-12-11 23:55 CET  
-Starting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40`  
+Started: 2026-12-11 21:50 CET
+
+Starting SHA: `8aaa698d82dfb45b87f73e262a32d9150c8a8293`
 Completed/result SHA: pending.
 
 ## Scope and gate
@@ -11,7 +12,7 @@ Compare the immutable v0.16.0 build with the current candidate at identical seed
 
 ## Commands and results
 
-Pending. Record every seed and exact browser backend here.
+Harness update in progress: `scripts/cp28-legacy-rock-parity-qa.mjs` supports optional headed Chrome/Metal with a hard assertion against SwiftShader. Default CI remains headless SwiftShader. Results pending.
 
 ## Changed files and evidence
 

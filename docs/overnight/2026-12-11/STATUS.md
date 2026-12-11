@@ -6,19 +6,19 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 
 ## Current state
 
-- Starting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40`.
+- Starting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40`; baseline tracking commit: `8aaa698d82dfb45b87f73e262a32d9150c8a8293`.
 - Local checkout fast-forwarded from a clean ancestor (`1bd7b6587253d53079edb3a5fe63c1c64101db93`), 0 local-only commits and 21 remote commits; working tree was clean before update.
 - CI #230 (`48354860574`) passed Validate, World/Save, Interface and all three Development Island scopes. `archive-build-qa` was skipped by the normal development-branch route; it is not counted as passed.
 - CP28 integration geometry and collision run `48354860531` passed both jobs.
 - `qa-fix/v0.17-overnight-ci` was not present at baseline. Existing QA branches were preserved.
-- Initial machine report: arm64, macOS 27.2.1, Chrome 158.0.8127.108, system Node 24/npm 12; project toolchain Node 22.21.1 is available under `/tmp/node-v22.21.1-darwin-arm64` and will be used. Actual WebGL backend will be recorded from the browser before hardware claims.
+- Initial machine report: arm64, macOS 27.2.1, Chrome 158.0.8127.108. Project commands use Node 22.21.1/npm 10.9.4 at `/tmp/node-v22.21.1-darwin-arm64`; system Node 24/npm 12 are not used. Actual WebGL backend will be recorded from the browser before hardware claims.
 
 ## Work packages
 
 | Report | Status | Started SHA | Current result |
 | --- | --- | --- | --- |
 | 00 baseline | PASS | `1747697` | Checkout, instructions and CI reviewed |
-| 01 rock parity | IN PROGRESS | `1747697` | Multi-seed hardware run pending |
+| 01 rock parity | IN PROGRESS | `8aaa698` | Multi-seed hardware run pending |
 | 02 KTX2 pilot | PLANNED | — | Registry foundation exists; real assets pending |
 | 03 rock materials | PLANNED | — | Owner-selected list only |
 | 04 terrain materials | PLANNED | — | Owner-selected list only |
@@ -32,7 +32,7 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 ## Evidence locations
 
 - Repository reports: `docs/overnight/2026-12-11/`.
-- Large local QA output: `../outputs/overnight/2026-12-11/` relative to the repository workspace parent; raw captures stay outside Git.
+- Large local QA output: `../../outputs/overnight/2026-12-11/` relative to this repository; raw captures stay outside Git.
 
 ## Next action
 

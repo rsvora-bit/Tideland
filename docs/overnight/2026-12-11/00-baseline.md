@@ -4,7 +4,9 @@ Status: PASS
 Started: 2026-12-11 21:47 CET  
 Completed: 2026-12-11 21:50 CET  
 Starting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40`  
-Resulting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40` before this documentation commit.
+Baseline inspection SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40`
+
+Tracking report commit: `8aaa698d82dfb45b87f73e262a32d9150c8a8293`.
 
 ## Work performed
 
@@ -14,7 +16,7 @@ Resulting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40` before this documentat
 - Confirmed public release, tags, main and save paths are outside scope. Kept all auxiliary branches and isolated historic worktrees unchanged.
 - Checked live Actions on the requested SHA: CI #230 succeeded (validate, unit/build/metadata, browser world/save, interface, Development Island world/material/rendering); archive was skipped. CP28 integration workflow `48354860531` passed both `CP28 collision` and `CP28 geometry` jobs.
 - Queried `qa-fix/v0.17-overnight-ci`; no such branch existed. No changes were imported from other QA branches.
-- Confirmed Node 22.21.1 toolchain path and Chrome 158 installation; system defaults are newer and will not be used for project commands.
+- Confirmed and ran Node 22.21.1/npm 10.9.4 from `/tmp/node-v22.21.1-darwin-arm64`; Chrome 158 is installed. System Node 24/npm 12 are not used for project commands.
 
 ## Commands and outcomes
 
@@ -24,11 +26,13 @@ Resulting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40` before this documentat
 - `git rev-list --left-right --count HEAD...origin/dev/v0.17.0-world-overhaul` — `0 21`.
 - `git merge --ff-only origin/dev/v0.17.0-world-overhaul` — PASS; now exactly at `1747697…`.
 - GitHub Actions read-only queries — CI #230 and CP28 integration success as above; no new run started.
-- Machine probe — `arm64`, macOS 27.2.1, Chrome 158.0.8127.108; system Node/npm are 24.18.0/12.0.1, so use pinned Node 22.21.1/npm 10.9.4.
+- Machine probe — `arm64`, macOS 27.2.1, Chrome 158.0.8127.108; Node22 probe — v22.21.1/npm 10.9.4.
+- `npm ci` on the v0.16.0 detached worktree — PASS, 0 vulnerabilities; clean tagged release production build — PASS.
+- `npm ci` on the current candidate — PASS, 0 vulnerabilities.
 
 ## Changed files
 
-- Added `docs/overnight/2026-12-11/STATUS.md` and this baseline report; other stage reports created as PLANNED placeholders.
+- Added `docs/overnight/2026-12-11/STATUS.md` and this baseline report; other stage reports created as PLANNED placeholders in `8aaa698`.
 
 ## Limitations and next step
 

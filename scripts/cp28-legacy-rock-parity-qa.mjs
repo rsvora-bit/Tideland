@@ -4,10 +4,12 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const baselineUrl=process.env.TIDELAND_BASELINE_URL||'http://127.0.0.1:4175/';
 const candidateUrl=process.env.TIDELAND_QA_URL||'http://127.0.0.1:4173/';
 const seeds=(process.env.TIDELAND_PARITY_SEEDS||'731942,314159').split(',').map(Number);
-const output='test-results/cp28-legacy-parity',timeout=360000;
+const output=process.env.TIDELAND_PARITY_OUTPUT||'test-results/cp28-legacy-parity',timeout=360000;
+const headed=process.env.TIDELAND_PARITY_HEADED==='1';
+const angle=process.env.TIDELAND_QA_ANGLE||(process.platform==='darwin'?'metal':'swiftshader');
 const legacyManifest=JSON.parse(await readFile('public/assets/world/legacy-v0.16/manifest.json','utf8'));
 await mkdir(output,{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+const browser=await chromium.launch({headless:!headed,executablePath:process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined),args:['--enable-webgl',...(!headed?['--enable-unsafe-swiftshader']:[]),'--use-gl=angle',`--use-angle=${angle}`]});
 const records=[];
 async function capture(url,seed,candidate){
   const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage(),errors=[],requests=[];
@@ -48,13 +50,16 @@ async function capture(url,seed,candidate){
     const snapshot=await page.evaluate(()=>{
       const api=window.__TIDELAND;api.setCapturePaused(true);
       const state=api.snapshot(),art=api.worldArt(),world=api.world();
+      const canvas=document.querySelector('#game-canvas'),gl=canvas?.getContext('webgl2')??canvas?.getContext('webgl'),debug=gl?.getExtension('WEBGL_debug_renderer_info');
+      const gpu=gl?{vendor:String(gl.getParameter(debug?.UNMASKED_VENDOR_WEBGL??gl.VENDOR)),renderer:String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER))}:null;
       const nodes=api.nodes().map(({id,kind,position})=>({id,kind,position}));
       const getModels=m=>({instances:m.instances,batches:m.batches,assets:m.assets});
-      return {seed:state.seed,generation:state.worldGeneration,revision:world.revision,nodes,outcrops:art.outcropInstances,cliffs:art.cliffInstances,rockColliders:art.generatedRockColliderBounds,cliffColliders:art.generatedCliffColliderBounds,resourceColliders:art.resourceRockColliderBounds,rockModels:getModels(art.generatedRockModels),cliffModels:getModels(art.generatedCliffModels),geometry:api.developmentGeometrySnapshotForTest?.()??null,build:api.renderingSnapshotForTest?.().build??null};
+      return {seed:state.seed,generation:state.worldGeneration,revision:world.revision,gpu,nodes,outcrops:art.outcropInstances,cliffs:art.cliffInstances,rockColliders:art.generatedRockColliderBounds,cliffColliders:art.generatedCliffColliderBounds,resourceColliders:art.resourceRockColliderBounds,rockModels:getModels(art.generatedRockModels),cliffModels:getModels(art.generatedCliffModels),geometry:api.developmentGeometrySnapshotForTest?.()??null,build:api.renderingSnapshotForTest?.().build??null};
     });
     const data={snapshot,requests,errors};await writeFile(output+'/'+seed+'-'+(candidate?'candidate':'baseline')+'.json',JSON.stringify(data,null,2));
     assert.deepEqual(errors,[],'unexpected browser errors');
     assert.equal(snapshot.seed,seed);assert.equal(snapshot.generation,5);assert.equal(snapshot.revision,6);
+    if(headed){assert.ok(snapshot.gpu,'headed parity requires a readable WebGL renderer');assert.match(`${snapshot.gpu.vendor} ${snapshot.gpu.renderer}`,/apple|metal/i,'headed parity requires Apple hardware rendering');assert.doesNotMatch(`${snapshot.gpu.vendor} ${snapshot.gpu.renderer}`,/swiftshader/i,'SwiftShader is not accepted as Mac hardware evidence');}
     if(candidate){
       assert.equal(snapshot.build.commit,process.env.GITHUB_SHA,'candidate SHA');
       assert.equal(snapshot.geometry.library,'legacy-v0.16');assert.equal(snapshot.geometry.candidateInstances,0);assert.equal(snapshot.geometry.candidateApplied,false);
@@ -74,6 +79,7 @@ async function capture(url,seed,candidate){
 try{
   for(const seed of seeds){
     const original=await capture(baselineUrl,seed,false),candidate=await capture(candidateUrl,seed,true);
+    if(headed)assert.equal(original.gpu.renderer,candidate.gpu.renderer,'baseline and candidate use the same reported GPU renderer');
     const keys=['nodes','outcrops','cliffs','rockColliders','cliffColliders','resourceColliders','rockModels','cliffModels'];
     for(const key of keys){
       assert.deepEqual(candidate[key],original[key],seed+' '+key+' must match immutable v0.16 exactly');
