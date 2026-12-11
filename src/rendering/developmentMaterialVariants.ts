@@ -17,7 +17,10 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'rock-face':{id:'rock-face',label:'Poly Haven · rock_face',directory:'rock-face',surface:'rock',tileWidthMeters:2.38,availableResolutions:[512,1024]},
   'mossy-rock':{id:'mossy-rock',label:'Poly Haven · mossy_rock',directory:'mossy-rock',surface:'rock',tileWidthMeters:3,availableResolutions:[512,1024]},
   'seaside-rock':{id:'seaside-rock',label:'Poly Haven · seaside_rock',directory:'seaside-rock',surface:'rock',tileWidthMeters:2,availableResolutions:[512,1024]},
-  'rock-boulder-cracked':{id:'rock-boulder-cracked',label:'Poly Haven · rock_boulder_cracked',directory:'rock-boulder-cracked',surface:'rock',tileWidthMeters:1.39,availableResolutions:[512,1024]}
+  'rock-boulder-cracked':{id:'rock-boulder-cracked',label:'Poly Haven · rock_boulder_cracked',directory:'rock-boulder-cracked',surface:'rock',tileWidthMeters:1.39,availableResolutions:[512,1024]},
+  'soil-dirt':{id:'soil-dirt',label:'Poly Haven · dirt',directory:'soil-dirt',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'mud-forest':{id:'mud-forest',label:'Poly Haven · mud_forest',directory:'mud-forest',surface:'terrain',tileWidthMeters:2.35,availableResolutions:[512,1024]},
+  'forest-floor':{id:'forest-floor',label:'Poly Haven · forest_floor',directory:'forest-floor',surface:'terrain',tileWidthMeters:2.14,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
@@ -97,7 +100,7 @@ export class MaterialVariantCache {
         if(this.closed)throw new Error('Material cache disposed');
         if(variant)this.compressedBytes.set(texture,validateCompressedDevelopmentTexture(texture,variant));
         texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-        const repeat=id==='rock-01'?4/3:id==='ground-085'?1:1.5/DEVELOPMENT_MATERIAL_VARIANTS[id].tileWidthMeters;texture.repeat.set(repeat,repeat);
+        const profile=DEVELOPMENT_MATERIAL_VARIANTS[id],repeat=id==='rock-01'?4/3:profile.surface==='terrain'?2/profile.tileWidthMeters:1.5/profile.tileWidthMeters;texture.repeat.set(repeat,repeat);
         texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
         texture.generateMipmaps=!variant;texture.anisotropy=anisotropy;
         texture.colorSpace=channel==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace;

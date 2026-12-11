@@ -14,13 +14,17 @@ For the historical first pilot, Roman explicitly selected the following two exac
 
 No automatic substitution, download or integration of unapproved assets. Record author, license, source, modifications and exact map files for each approved asset.
 
+| Poly Haven / `dirt` | [Asset](https://polyhaven.com/a/dirt), [CC0](https://polyhaven.com/license), Charlotte Baglioni | Soil test on conforming Development Island terrain patch | Roman — exact ID in the v0.17 owner selection register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
+| Poly Haven / `mud_forest` | [Asset](https://polyhaven.com/a/mud_forest), [CC0](https://polyhaven.com/license), eye-candy.xyz | Wet forest soil test on conforming Development Island terrain patch | Roman — exact ID in the v0.17 owner selection register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
+| Poly Haven / `forest_floor` | [Asset](https://polyhaven.com/a/forest_floor), [CC0](https://polyhaven.com/license), eye-candy.xyz | Leaf litter/forest floor test on conforming Development Island terrain patch | Roman — exact ID in the v0.17 owner selection register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
+
 ## Acceptance evidence per selected asset
 
 Record source-file hashes, map/channel conversions, license/attribution, owner selection, sandbox fixture version and screenshot/evidence links, island acceptance, full-world integration SHA, multi-seed/legacy-save and performance evidence, separate full-world acceptance, final default/fallback state. An accepted ID cannot be substituted without a new owner decision. Keep source records even if a candidate is rejected or reverted.
 
 ## First pilot preparation
 
-The original two-material pilot record is in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). CP30 adds only the five specifically listed owner-selected Poly Haven rock surfaces to the same Development Island material cache. Official source API SHA-256, MD5, size, author and output hashes are recorded in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json) and [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json). None is approved for ordinary-world rollout. Island owner visual acceptance and normal-world acceptance are separate gates.
+The original two-material pilot record is in [APPROVED-DEVELOPMENT-MATERIALS.md](APPROVED-DEVELOPMENT-MATERIALS.md). CP30 adds only the five specifically listed owner-selected Poly Haven rock surfaces to the shared Development Island material cache. CP31 adds the three selected Poly Haven soil surfaces (`dirt`, `mud_forest`, `forest_floor`) to that same reversible Candidate path. Official source API SHA-256, MD5, size, author, tile scale and output hashes are recorded in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json), [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json), [`approvedSoilFamilySources.json`](../src/rendering/approvedSoilFamilySources.json), and [`approved-soil-family.json`](../public/assets/development-island/materials/approved-soil-family.json). None is approved for ordinary-world rollout. Island owner visual acceptance and normal-world acceptance are separate gates.
 
 ## Checkpoint 26 implementation record — 2026-12-07
 

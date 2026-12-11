@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "dirt",
+      "slug": "dirt",
+      "label": "Dirt",
+      "sourceUrl": "https://polyhaven.com/a/dirt",
+      "filesHash": "fe7ab433626bec3f3bdc5a478b06eed2eb12572e",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt/dirt_diff_1k.jpg",
+          "sourceFilename": "dirt-albedo.jpg",
+          "sourceBytes": 730425,
+          "sourceMd5": "cb37e24797597b1dd1ae3819fa80f076",
+          "sourceSha256": "6ce6ca7e28ed046f7f93fa60dcb29f8cf42cd5a539adc5676675acccfa34efd3",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt/dirt_nor_gl_1k.jpg",
+          "sourceFilename": "dirt-normal.jpg",
+          "sourceBytes": 1202783,
+          "sourceMd5": "362610edf09fd31735958eecec823a84",
+          "sourceSha256": "5a5f97d920fdcdf352b350b95558bf48bb306be1fe61a47418aadc60b7deb0ce",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt/dirt_rough_1k.jpg",
+          "sourceFilename": "dirt-roughness.jpg",
+          "sourceBytes": 253549,
+          "sourceMd5": "d936d6760ce0f899b131d30626d52ce9",
+          "sourceSha256": "eff62d5ae7bf0c46b84173bc46f07528dd164aa39f5d550c93a805b36f54b704",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "soil-dirt",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/soil-dirt/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 53642,
+          "sha256": "e552b62b52a6cc05eef76539187f0c97d371cd8876c8f1d2c019be8fafac3c12",
+          "sourceSha256": "6ce6ca7e28ed046f7f93fa60dcb29f8cf42cd5a539adc5676675acccfa34efd3",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/soil-dirt/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 256400,
+          "sha256": "7c5aa6105d4900f10b65244060defad7687031572ed051ea7eec59f4ba8b3fee",
+          "sourceSha256": "6ce6ca7e28ed046f7f93fa60dcb29f8cf42cd5a539adc5676675acccfa34efd3",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/soil-dirt/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 471860,
+          "sha256": "4f37ddcb2ddb8afdc7865b77c89e10c9b6fb4786afcc622ce44f22fc70674826",
+          "sourceSha256": "5a5f97d920fdcdf352b350b95558bf48bb306be1fe61a47418aadc60b7deb0ce",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/soil-dirt/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2016828,
+          "sha256": "d4f67536c8b9eeddff231a1197201049b502e19f9bc8f2993a6a34f232aa2b15",
+          "sourceSha256": "5a5f97d920fdcdf352b350b95558bf48bb306be1fe61a47418aadc60b7deb0ce",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/soil-dirt/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8616,
+          "sha256": "85ccb6dff38ba459d32fc71787c3cb2d5b72a2304e0c0f6783d1e62646f3837f",
+          "sourceSha256": "eff62d5ae7bf0c46b84173bc46f07528dd164aa39f5d550c93a805b36f54b704",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/soil-dirt/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 25292,
+          "sha256": "ae889ab9995523a5a062b5441527051274fa33625a7e7d86f79e9d7607279186",
+          "sourceSha256": "eff62d5ae7bf0c46b84173bc46f07528dd164aa39f5d550c93a805b36f54b704",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "mud_forest",
+      "slug": "mud_forest",
+      "label": "Mud Forest",
+      "sourceUrl": "https://polyhaven.com/a/mud_forest",
+      "filesHash": "c09133c4536ecd3111be89c1d7122d8b96e36e60",
+      "authors": {
+        "eye-candy.xyz": "All"
+      },
+      "physicalWidthMeters": 2.3499999046325684,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_forest/mud_forest_diff_1k.jpg",
+          "sourceFilename": "mud_forest-albedo.jpg",
+          "sourceBytes": 952076,
+          "sourceMd5": "d3ea8fc962bbf54d66fc5723cd0096c1",
+          "sourceSha256": "6b874ef298dd06671624032311e0dd1456251a92e396883852bf5ec75cd099eb",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_forest/mud_forest_nor_gl_1k.jpg",
+          "sourceFilename": "mud_forest-normal.jpg",
+          "sourceBytes": 1480930,
+          "sourceMd5": "6e2f0d15fdf402ca5221f63d0bfbeb60",
+          "sourceSha256": "7ccce706a05d804ecf961c4c6be2ab5f496e717e05b13bd87fa086c9e082c3cf",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_forest/mud_forest_rough_1k.jpg",
+          "sourceFilename": "mud_forest-roughness.jpg",
+          "sourceBytes": 251645,
+          "sourceMd5": "7e8295bca2f2e7fe13c09b9ab0d6f67d",
+          "sourceSha256": "311356ce27ac527a429184145a5939c015b6f1671886e6f6370591cb03331861",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "mud-forest",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/mud-forest/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 101544,
+          "sha256": "1e2d1e3e6eefa493893438690ac334057af5d7cb6b4bf3769fac1110ede50b61",
+          "sourceSha256": "6b874ef298dd06671624032311e0dd1456251a92e396883852bf5ec75cd099eb",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/mud-forest/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 384898,
+          "sha256": "d81c2644b30280cc37012c23c7e6d51aa85308ff5707a7dd0fdd4afd2f76c493",
+          "sourceSha256": "6b874ef298dd06671624032311e0dd1456251a92e396883852bf5ec75cd099eb",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/mud-forest/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 601360,
+          "sha256": "6e8c7df23df9fb5dc945089fafecbbf156741655bceb5bc4c24132be94c1a7cf",
+          "sourceSha256": "7ccce706a05d804ecf961c4c6be2ab5f496e717e05b13bd87fa086c9e082c3cf",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/mud-forest/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2516730,
+          "sha256": "1639f5d08a1446dd4df261f832e58ec492a6f71d7445eb34b334c9c0635cc0c7",
+          "sourceSha256": "7ccce706a05d804ecf961c4c6be2ab5f496e717e05b13bd87fa086c9e082c3cf",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/mud-forest/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 4106,
+          "sha256": "6103ec69727f4441f569481c9132a2f43a22640945fdd404890d117022a949a9",
+          "sourceSha256": "311356ce27ac527a429184145a5939c015b6f1671886e6f6370591cb03331861",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/mud-forest/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 16048,
+          "sha256": "b6660d0ebea651f5b058373bcd5cc44fc490ed3321b9dab92e8f965d0493cb48",
+          "sourceSha256": "311356ce27ac527a429184145a5939c015b6f1671886e6f6370591cb03331861",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "forest_floor",
+      "slug": "forest_floor",
+      "label": "Forest Floor",
+      "sourceUrl": "https://polyhaven.com/a/forest_floor",
+      "filesHash": "7723fe51fafe4f43d1242eff1dd06f34560ec921",
+      "authors": {
+        "eye-candy.xyz": "All"
+      },
+      "physicalWidthMeters": 2.1399996280670166,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_diff_1k.jpg",
+          "sourceFilename": "forest_floor-albedo.jpg",
+          "sourceBytes": 1329853,
+          "sourceMd5": "d67f308e4b8be6a65989e8dc76ec40fe",
+          "sourceSha256": "f12e5adea1741f9eb7a528bfc621f8267885b9530b74c3a8afdb823899bdbf0b",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_nor_gl_1k.jpg",
+          "sourceFilename": "forest_floor-normal.jpg",
+          "sourceBytes": 1380104,
+          "sourceMd5": "7cb480d082527766acdf3b6c8cba50f4",
+          "sourceSha256": "681f3de8c756c4d19bcda33039f953295498f38b1425ce9d56b37d6f97f6e518",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_rough_1k.jpg",
+          "sourceFilename": "forest_floor-roughness.jpg",
+          "sourceBytes": 736353,
+          "sourceMd5": "446092b42424c7bcf15994d651949546",
+          "sourceSha256": "ece0b331f08c03f3edcd8ab6815b74a5ae20768beef64cd4f96a5b2fa26e116e",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "forest-floor",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/forest-floor/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 148032,
+          "sha256": "c1ff7d8d84d57364efda43a24d96935c476aa887cf1a7caee492c3ba861c2c7a",
+          "sourceSha256": "f12e5adea1741f9eb7a528bfc621f8267885b9530b74c3a8afdb823899bdbf0b",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/forest-floor/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 595572,
+          "sha256": "0796377d48e5a7cf510c31b6cbb0115cbd6094259bf30db9263a7aacb9912d1b",
+          "sourceSha256": "f12e5adea1741f9eb7a528bfc621f8267885b9530b74c3a8afdb823899bdbf0b",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/forest-floor/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 551760,
+          "sha256": "918f070fbf700f3b9a46576d74f3bdc0ed5471425fd088e8fd525ac12e669ca5",
+          "sourceSha256": "681f3de8c756c4d19bcda33039f953295498f38b1425ce9d56b37d6f97f6e518",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/forest-floor/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2345060,
+          "sha256": "1e99e0dfdd7d83581de2edf4336d799d6ccdc3c37849c589608bdc3c9341169b",
+          "sourceSha256": "681f3de8c756c4d19bcda33039f953295498f38b1425ce9d56b37d6f97f6e518",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/forest-floor/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 74148,
+          "sha256": "320e00821afb85c9c9fd478a0d29bd07f9e5819300bac8e7ede57319eafccdd2",
+          "sourceSha256": "ece0b331f08c03f3edcd8ab6815b74a5ae20768beef64cd4f96a5b2fa26e116e",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/forest-floor/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 345296,
+          "sha256": "ea305a995a5db70cbd14ba56705e788baa41c6c8b33058d3bb556336d0a99b91",
+          "sourceSha256": "ece0b331f08c03f3edcd8ab6815b74a5ae20768beef64cd4f96a5b2fa26e116e",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}

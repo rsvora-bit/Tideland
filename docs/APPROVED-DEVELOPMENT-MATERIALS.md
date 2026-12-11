@@ -1,6 +1,6 @@
 # Approved Development Island material prototype
 
-The original pilot contains two owner-approved CC0 materials. CP30 adds five more owner-selected CC0 rock surfaces as candidates on the isolated Development Island. No candidate is assigned to the normal generated world.
+The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. No candidate is assigned to the normal generated world.
 
 ## Sources and license
 
@@ -65,3 +65,12 @@ The owner-selected Poly Haven IDs `rock_boulder_dry`, `rock_face`, `mossy_rock`,
 Each source is the provider's 1K JPG diffuse, OpenGL `nor_gl`, and roughness map. Official API URLs, authors, provider file-group hash, physical tile width, byte size, MD5, SHA-256 and exact 1024 × 1024 source dimensions are in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json). The generated manifest [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json) records every 512/1024 output hash and processing step. 512 is downsampled; 1024 retains the provider source dimensions; High/Ultra requests are capped to the actual 1024 source and displayed as 1024 px. Normal maps are downsampled and vector-renormalized before lossless WebP. No 2K map was fabricated or upscaled.
 
 Tile repeat is derived from each Poly Haven physical tile width and the current 1.5 m reference test scale; `rock_01` and `Ground085` keep their earlier repeat values. Wet response comes from the existing shared surface response. Visual comparisons and all five-source QA are in the overnight evidence record at `outputs/overnight/2026-12-11/03-rock-materials/` outside Git. Owner visual acceptance remains pending; these new candidates are not production defaults.
+
+
+## CP31 — selected soil materials
+
+The three exact selected Poly Haven IDs `dirt`, `mud_forest` and `forest_floor` are applied to the existing feathered terrain patch, with unchanged terrain heights and colliders. Their official 1K diffuse, OpenGL +Y normal and roughness JPG maps were downloaded from provider URLs only; provider API MD5/byte counts and locally computed SHA-256 are verified. No AO, displacement or external asset outside the selection register was downloaded.
+
+The variants are genuine 512 px downscales and original 1024 px sources; High and Ultra cap to 1024 px. Normal maps are downsampled and vector-renormalized to lossless WebP; albedo and roughness use WebP quality 92. Physical tile widths from Poly Haven metadata drive repeat at two world metres per UV unit. Complete source and output provenance is in [`approvedSoilFamilySources.json`](../src/rendering/approvedSoilFamilySources.json) and [`approved-soil-family.json`](../public/assets/development-island/materials/approved-soil-family.json).
+
+Production-build headed Development Island QA on Chrome 158 / Apple M5 Metal passed the 10 material IDs × four requested quality levels, verified exact loaded dimensions and URLs, candidate texture upload/disposal, real terrain-patch targeting, matched camera/time/weather/preset A/B, save/settings isolation, reset, failed-load fallback and zero unexpected browser errors. It captured 111 images plus manifest/contact sheet under `../../outputs/overnight/2026-12-11/04-terrain-materials/material-qa/` relative to the repository. The capture identifies the browser build as the `15969ed…-dirty` worktree, containing the CP31 source changes later committed. Reported FPS is RAF timing, not GPU timing; the estimated texture allocation is not physical VRAM. All candidates remain Development Island only pending owner visual review.

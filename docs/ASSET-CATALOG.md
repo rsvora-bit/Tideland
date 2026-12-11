@@ -1,10 +1,10 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. Two exact IDs are owner-selected for the isolated first pilot: `rock_01` and `Ground085`. Other entries remain unapproved candidates. Only these two IDs have runtime pilot files; see the implementation record below.
+First rock/soil shortlist verified on provider pages, 2026-12-07. Two exact IDs are owner-selected for the isolated first pilot: `rock_01` and `Ground085`. Other entries remain unapproved candidates. CP27–CP31 now exercise ten selected IDs on the isolated Development Island: the original rock_01/Ground085 pair, five selected rock materials, and three selected soil materials. The remaining selection register entries have no runtime binaries. Production promotion remains unapproved.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
-| Terrain | Soil, mud, grass, sand, forest ground | First soil shortlist collected |
+| Terrain | Soil, mud, grass, sand, forest ground | Three selected soil IDs verified and on Development Island; remaining IDs pending |
 | Stone | Rock, cliffs, boulders, moss | First shortlist collected |
 | Vegetation | Bark, leaves, needles, grass, bushes | Awaiting search |
 | Built surfaces | Wood, weathered metal, concrete | Awaiting search |

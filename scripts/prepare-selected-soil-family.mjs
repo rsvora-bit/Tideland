@@ -1,0 +1,35 @@
+import sharp from 'sharp';
+import {createHash} from 'node:crypto';
+import {mkdir,readFile,stat,writeFile} from 'node:fs/promises';
+import {dirname,join} from 'node:path';
+
+const sourceRoot=process.env.TIDELAND_SELECTED_SOIL_SOURCE||'/tmp/tideland-selected-soil/source';
+const sourceManifest=JSON.parse(await readFile('src/rendering/approvedSoilFamilySources.json','utf8'));
+if(sourceManifest.license!=='CC0'||sourceManifest.provider!=='Poly Haven'||sourceManifest.assets.length!==3)throw new Error('Unexpected owner-selected soil source manifest');
+const outputRoot='public/assets/development-island/materials';
+const outputManifest={schemaVersion:1,provider:sourceManifest.provider,license:sourceManifest.license,licenseUrl:sourceManifest.licenseUrl,assets:[]};
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const sizes=[512,1024];
+
+for(const asset of sourceManifest.assets){
+  const directory=asset.id==='dirt'?'soil-dirt':asset.id.replaceAll('_','-'),output={...asset,directory,variants:{}};
+  for(const [channel,source] of Object.entries(asset.maps)){
+    const input=join(sourceRoot,`${asset.id}-${channel}.jpg`),inputBytes=await readFile(input),sourceMeta=await sharp(inputBytes).metadata();
+    if(inputBytes.length!==source.sourceBytes||hash(inputBytes)!==source.sourceSha256||sourceMeta.width!==source.width||sourceMeta.height!==source.height||source.width!==1024||source.height!==1024)throw new Error(`${asset.id}/${channel}: source provenance or dimensions mismatch`);
+    for(const size of sizes){
+      const path=join(outputRoot,directory,`${channel}-${size}.webp`);await mkdir(dirname(path),{recursive:true});
+      if(channel==='normal'){
+        const {data,info}=await sharp(inputBytes).resize(size,size,{fit:'fill',kernel:'lanczos3'}).removeAlpha().raw().toBuffer({resolveWithObject:true});
+        if(info.channels<3)throw new Error(`${asset.id}/${channel}: expected RGB tangent-space normal`);
+        for(let i=0;i<data.length;i+=info.channels){let x=data[i]/127.5-1,y=data[i+1]/127.5-1,z=data[i+2]/127.5-1;const length=Math.hypot(x,y,z)||1;x/=length;y/=length;z/=length;data[i]=Math.round((x*.5+.5)*255);data[i+1]=Math.round((y*.5+.5)*255);data[i+2]=Math.round((z*.5+.5)*255);}
+        await sharp(data,{raw:{width:info.width,height:info.height,channels:info.channels}}).webp({lossless:true}).toFile(path);
+      }else await sharp(inputBytes).resize(size,size,{fit:'fill',kernel:'lanczos3'}).webp({quality:92,effort:6}).toFile(path);
+      const bytes=await readFile(path),metadata=await sharp(bytes).metadata(),file=await stat(path);
+      if(metadata.width!==size||metadata.height!==size)throw new Error(`${path}: unexpected dimensions`);
+      output.variants[`${channel}-${size}`]={path:path.replace('public/',''),width:size,height:size,bytes:file.size,sha256:hash(bytes),sourceSha256:source.sourceSha256,processing:channel==='normal'?'Lanczos3 downsample + per-pixel vector renormalization + lossless WebP':'Lanczos3 downsample + WebP quality 92'};
+    }
+  }
+  outputManifest.assets.push(output);
+}
+await writeFile(join(outputRoot,'approved-soil-family.json'),JSON.stringify(outputManifest,null,2)+'\n');
+console.log(`Prepared ${outputManifest.assets.length} approved soil materials at ${sizes.join('/')} px; no source was upscaled.`);

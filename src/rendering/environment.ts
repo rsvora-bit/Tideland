@@ -250,9 +250,9 @@ export class Environment {
     groundGeometry.rotateX(-Math.PI/2);rockGeometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(rockGeometry.getAttribute('position').count*3).fill(1),3));
     const originalGroundMap=groundTexture('dirt',DEVELOPMENT_ISLAND.seed),originalGround=new THREE.MeshStandardMaterial({name:'Development Island original soil sample',map:originalGroundMap,color:0xffffff,roughness:.96});this.developmentPreviewTextures.add(originalGroundMap);this.developmentPreviewMaterials.add(originalGround);
     const originalRock=this.stone.clone();originalRock.name='Development Island original rock sample';this.developmentPreviewMaterials.add(originalRock);
-    const rockIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='rock').map(profile=>profile.id);
-    for(const id of ['ground-085',...rockIds] as ApprovedDevelopmentMaterial[]){
-      const isGround=DEVELOPMENT_MATERIAL_VARIANTS[id].surface==='terrain',rockIndex=rockIds.indexOf(id),x=isGround?centerX-2.25:centerX-6+(rockIndex%5)*2.4,z=centerZ+(isGround?0:3.4+Math.floor(rockIndex/5)*2.4);
+    const terrainIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='terrain').map(profile=>profile.id),rockIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='rock').map(profile=>profile.id);
+    for(const id of [...terrainIds,...rockIds]){
+      const isGround=DEVELOPMENT_MATERIAL_VARIANTS[id].surface==='terrain',index=isGround?terrainIds.indexOf(id):rockIds.indexOf(id),x=isGround?centerX-7+index*3.5:centerX-6+(index%5)*2.4,z=centerZ+(isGround?0:3.4+Math.floor(index/5)*2.4);
       const geometry=isGround?groundGeometry:rockGeometry,originalMaterial=isGround?originalGround:originalRock;
       const candidateMaterial=new THREE.MeshStandardMaterial({name:`${id} candidate sample`,color:0xffffff,roughness:1});this.developmentPreviewMaterials.add(candidateMaterial);
       const original=new THREE.Mesh(geometry,originalMaterial),candidate=new THREE.Mesh(geometry,candidateMaterial);
