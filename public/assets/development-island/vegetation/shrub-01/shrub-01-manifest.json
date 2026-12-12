@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "shrub_01",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/shrub_01",
+  "filesHash": "b962e00abd51cece23b2878ce436f9a5b3c36729",
+  "dimensionsMeters": [
+    2.586938261985779,
+    0.21897432953119278,
+    0.39597428869456053
+  ],
+  "source": {
+    "local": "shrub_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_01/shrub_01_1k.gltf",
+    "bytes": 2895,
+    "md5": "4ac1312e5ea687b321b78382f5f209c8",
+    "sha256": "c3bb3340687d46c684b9dab82f5b2f92b7b0fe761842423d3c9e19f59a839393"
+  },
+  "files": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_nor_gl_1k.jpg",
+      "bytes": 746497,
+      "md5": "985fa065ed411dc49e07d564330555ac",
+      "sha256": "076870a39a4e21a364cf94566e6dd1852a29045fdf1f23393637235b19d1c2e8"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_01/shrub_01.bin",
+      "bytes": 5239664,
+      "md5": "baf77d162f397f43fa4737b545d73e1a",
+      "sha256": "a8646f51386c84b12a6be8324dd0c2357c393c9108aac911847a203cf490b426"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_arm_1k.jpg",
+      "bytes": 386309,
+      "md5": "1682705926a9fc60ab34d079564f1a9e",
+      "sha256": "8faecdc28d8f03ba0ac139be16e617e8bfd0778780ec1d7850812230378b89be"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_diff_1k.jpg",
+      "bytes": 502162,
+      "md5": "c5ac2665a0e2b4f11fd20b3296d62fe2",
+      "sha256": "fe60e639d694e1807c0a3ae97dd1d5a7e7b3f84e5fc32d0610b868ce48f36331"
+    }
+  ],
+  "triangleCounts": [
+    156012,
+    85806,
+    43682,
+    21840
+  ],
+  "outputs": [
+    {
+      "path": "assets/development-island/vegetation/shrub-01/shrub_01_lods.gltf",
+      "bytes": 6275,
+      "sha256": "f4a499a2cd2ff4065582d218593adda857a3853c0b8654a70149b13b9fc32059"
+    },
+    {
+      "path": "assets/development-island/vegetation/shrub-01/shrub_01_lods.bin",
+      "bytes": 7055600,
+      "sha256": "82571736d348c0b045be01ac06b5727fc690976abd1b7bcf1cbed5f315570099"
+    },
+    {
+      "path": "assets/development-island/vegetation/shrub-01/textures/shrub_01_nor_gl_1k.jpg",
+      "bytes": 746497,
+      "sha256": "076870a39a4e21a364cf94566e6dd1852a29045fdf1f23393637235b19d1c2e8"
+    },
+    {
+      "path": "assets/development-island/vegetation/shrub-01/textures/shrub_01_diff_1k.jpg",
+      "bytes": 502162,
+      "sha256": "fe60e639d694e1807c0a3ae97dd1d5a7e7b3f84e5fc32d0610b868ce48f36331"
+    },
+    {
+      "path": "assets/development-island/vegetation/shrub-01/textures/shrub_01_arm_1k.jpg",
+      "bytes": 386309,
+      "sha256": "8faecdc28d8f03ba0ac139be16e617e8bfd0778780ec1d7850812230378b89be"
+    }
+  ],
+  "lodRatios": [
+    1,
+    0.55,
+    0.28,
+    0.14
+  ],
+  "processing": "meshoptimizer 0.22.0 simplifier, LockBorder except final LOD, maximum relative error 0.08"
+}

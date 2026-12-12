@@ -1027,9 +1027,12 @@
       "id": "shrub_01",
       "sourceUrl": "https://polyhaven.com/a/shrub_01",
       "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",
+      "sourceFilesHash": "b962e00abd51cece23b2878ce436f9a5b3c36729",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/shrub-01/shrub_01_lods.gltf"
     },
     {
       "provider": "poly-haven",

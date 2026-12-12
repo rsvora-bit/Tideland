@@ -54,7 +54,7 @@ function accessor(index){
 }
 function appendIndices(values){
   const max=values.reduce((result,value)=>Math.max(result,value),0),compact=max<=65535?Uint16Array.from(values):Uint32Array.from(values),bytes=Buffer.from(compact.buffer,compact.byteOffset,compact.byteLength),view=appendBuffer(bytes,34963),index=gltf.accessors.length;
-  gltf.accessors.push({bufferView:view,componentType:max<=65535?5123:5125,count:compact.length,type:'SCALAR',min:[Math.min(...values)],max:[max]});return index;
+  const min=values.reduce((result,value)=>Math.min(result,value),Infinity);gltf.accessors.push({bufferView:view,componentType:max<=65535?5123:5125,count:compact.length,type:'SCALAR',min:[min],max:[max]});return index;
 }
 const sourceMeshes=gltf.meshes.slice(),lodMeshIndices=sourceMeshes.map((_,index)=>[index]),triangleCounts=[0,0,0,0];
 for(const [meshIndex,mesh] of sourceMeshes.entries()){
@@ -78,7 +78,7 @@ const outputGltf=`${id}_lods.gltf`,outputBinary=`${id}_lods.bin`;gltf.scenes[glt
 gltf.asset.extras={...(gltf.asset.extras??{}),tidelandAsset:`Poly Haven ${id}`,sourceFilesHash:manifest.filesHash,license:'CC0',lodAlgorithm:'meshoptimizer 0.22.0 simplifier, LockBorder except final LOD, maximum relative error 0.08',lodTriangleCounts:triangleCounts};
 const outputBin=Buffer.concat(parts,binaryLength);await mkdir(join(base,'textures'),{recursive:true});
 await writeFile(join(base,outputGltf),JSON.stringify(gltf,null,2)+'\n');await writeFile(join(base,outputBinary),outputBin);
-for(const image of gltf.images??[]){const local=image.uri.split('/').pop(),file=manifest.files.find(entry=>entry.local===local);if(!file)throw new Error(`${id} image missing approved provenance: ${image.uri}`);const output=join(base,image.uri);await mkdir(dirname(output),{recursive:true});await writeFile(output,await readFile(join(sourceRoot,file.local)));}
+for(const image of gltf.images??[]){const local=image.uri.split('/').pop(),file=manifest.files.find(entry=>entry.local===image.uri||entry.local===local);if(!file)throw new Error(`${id} image missing approved provenance: ${image.uri}`);const output=join(base,image.uri);await mkdir(dirname(output),{recursive:true});await writeFile(output,await readFile(join(sourceRoot,file.local)));}
 const runtimeFiles=[outputGltf,outputBinary,...(gltf.images??[]).map(image=>image.uri)],outputs=[];for(const relative of runtimeFiles){const bytes=await readFile(join(base,relative));outputs.push({path:`${base.replace('public/','')}/${relative}`,bytes:bytes.length,sha256:sha256(bytes)});}
 const outputManifest={schemaVersion:1,provider:manifest.provider,asset:id,license:manifest.license,licenseUrl:manifest.licenseUrl,assetPage:manifest.assetPage,filesHash:manifest.filesHash,dimensionsMeters:manifest.dimensionsMeters,source:manifest.source,files:manifest.files.map(({local,...file})=>file),triangleCounts,outputs,lodRatios:[1,.55,.28,.14],processing:gltf.asset.extras.lodAlgorithm};
 await writeFile(join(base,`${slug}-manifest.json`),JSON.stringify(outputManifest,null,2)+'\n');

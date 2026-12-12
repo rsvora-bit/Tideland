@@ -59,7 +59,7 @@ try{
   await click('[data-save-action="new"][data-save-slot="1"]');
   if(await page.locator('.new-game-confirm:not([hidden])').count())await click('.new-game-confirm [data-action="confirmNew"]');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});
-  pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));pass('ordinary world never loads Development Island vegetation candidates',await page.evaluate(()=>!window.__TIDELAND.developmentVegetationStatsForTest().available&&!window.__TIDELAND.developmentShrubStatsForTest().available&&!window.__TIDELAND.developmentCelandineStatsForTest().available));
+  pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));pass('ordinary world never loads Development Island vegetation candidates',await page.evaluate(()=>!window.__TIDELAND.developmentVegetationStatsForTest().available&&!window.__TIDELAND.developmentShrub01StatsForTest().available&&!window.__TIDELAND.developmentShrubStatsForTest().available&&!window.__TIDELAND.developmentCelandineStatsForTest().available));
   pass('ordinary saved world does not expose the temporary world material dock',await page.locator('.development-material-dock').isHidden());
   const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
@@ -171,6 +171,15 @@ try{
     for(const [distance,lod] of [[6,0],[18,1],[30,2],[48,3]]){await page.evaluate(({zone,distance})=>{const a=window.__TIDELAND,cx=zone.focus.x,cz=zone.focus.z,x=cx+distance,z=cz,y=a.height(x,z)+3;a.teleport({x,y,z});a.lookAt({x:cx,y:a.height(cx,cz)+1,z:cz});},{zone,distance});await page.waitForFunction(lod=>window.__TIDELAND.developmentVegetationStatsForTest().lod===lod,lod);const state=await page.evaluate(()=>window.__TIDELAND.developmentVegetationStatsForTest());pass(`camera distance selects fern_02 LOD${lod} and its triangle budget`,state.lod===lod&&state.visibleCandidateMeshes>0&&state.triangleCounts[lod]>0);await capture(`fern-02-lod${lod}`);}
     await page.locator('[data-development-vegetation]').selectOption('original');
     pass('Original restores procedural vegetation and hides candidate models',await page.evaluate(()=>{const s=window.__TIDELAND.developmentVegetationStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0;}));
+    await page.evaluate(()=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),x=z.focus.x,zz=z.focus.z+15,y=a.height(x,zz)+3;a.teleport({x,y,z:zz});a.lookAt({x,y:a.height(x,z.focus.z+11)+.6,z:z.focus.z+11});});
+    await capture('shrub-01-forest-original');
+    await page.locator('[data-development-vegetation]').selectOption('candidate-shrub-01');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentShrub01StatsForTest();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;});
+    const shrub01State=await page.evaluate(()=>window.__TIDELAND.developmentShrub01StatsForTest());
+    pass('selected shrub_01 glTF candidate loads real normal/ARM maps and four decreasing LOD budgets',shrub01State.available&&shrub01State.instances===3&&shrub01State.normalMap&&shrub01State.wind&&shrub01State.triangleCounts.length===4&&shrub01State.triangleCounts[0]>shrub01State.triangleCounts[1]&&shrub01State.triangleCounts[1]>shrub01State.triangleCounts[2]&&shrub01State.triangleCounts[2]>shrub01State.triangleCounts[3]);
+    await capture('shrub-01-forest-candidate');
+    await page.locator('[data-development-vegetation]').selectOption('original');
+    pass('Original selection hides shrub_01 candidates and restores procedural shrub instances',await page.evaluate(()=>{const s=window.__TIDELAND.developmentShrub01StatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0&&s.instances===0;}));
     await page.evaluate(()=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),x=z.focus.x,zz=z.focus.z+12,y=a.height(x,zz)+3;a.teleport({x,y,z:zz});a.lookAt({x,y:a.height(x,z.focus.z+8)+.6,z:z.focus.z+8});});
     await capture('shrub-02-forest-original');
     await page.locator('[data-development-vegetation]').selectOption('candidate-shrub-02');
