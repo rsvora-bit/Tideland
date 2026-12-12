@@ -22,7 +22,7 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 | 02 KTX2 pilot | PASS (owner review pending) | `4018764` | 18 provenance-checked KTX2 maps; all 6 sets transcode/upload on Apple M5 ASTC; fallback, disposal and save/settings isolation pass |
 | 03 rock materials | PASS locally; owner review pending | `4018764` | Five owner-selected rock IDs / 30 WebP outputs; actual-surface A/B and all 4 requested quality levels passed; CP30 general CI had a material-scope failure, then CP31 general CI passed the full material scope |
 | 04 terrain materials | PASS locally; owner review pending | `15969ed` | Three selected soil IDs / 18 WebP outputs; full browser material scope and 662 unit tests passed; commit `d5ef588` |
-| 05 vegetation | PASS locally; owner review pending | `d5ef588` | Commit `27e6700`; selected fern_02 source with 4 deterministic LODs, real cutout/PBR maps, island-only selector, headed Chrome M5 QA and save/settings isolation; unit suite 662/662 |
+| 05 vegetation | PASS locally; owner review pending | `d5ef588` | Commit `d4c23e7`; selected fern_02 source with 4 deterministic LODs, real cutout/PBR maps, island-only selector, headed Chrome M5 QA and save/settings isolation; unit suite 662/662 |
 | 06 structures and props | PLANNED | — | No approved structure/prop source group integrated tonight |
 | 07 ocean and rendering | REVIEW REQUIRED | — | Existing R1–R5 available; no new rendering profiles enabled; full combination QA still pending |
 | 08 world integration | REVIEW REQUIRED | — | Candidate material families remain Development Island only; production-world promotion requires owner review |
