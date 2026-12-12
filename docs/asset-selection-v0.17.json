@@ -802,10 +802,10 @@
       "id": "rough_linen",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/rough_linen",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "test-world-candidate-implemented",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "equipment",
@@ -813,10 +813,10 @@
       "id": "fabric_leather_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/fabric_leather_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "test-world-candidate-implemented",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "equipment",

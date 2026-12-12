@@ -15,6 +15,17 @@ describe('approved Development Island texture variants',()=>{
     expect(developmentTextureVariantUrl('bark-014','albedo',2048)).toContain('/bark-014/albedo-1024.webp');
     expect(developmentTextureVariantUrl('rock-01','roughness',4096)).toContain('/rock-01/roughness-2048.webp');
   });
+  it('resolves approved equipment variants at source-derived dimensions and disables unavailable vertex colors',async()=>{
+    expect(developmentTextureVariantUrl('rough-linen','albedo',512,'./')).toBe('./assets/development-island/materials/rough-linen/albedo-512.webp');
+    expect(developmentTextureVariantUrl('fabric-leather-01','normal',1024,'./')).toBe('./assets/development-island/materials/fabric-leather-01/normal-1024.webp');
+    const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer;
+    const cache=new MaterialVariantCache(renderer,'./',async url=>{const texture=new THREE.Texture();texture.image={width:url.includes('512')?512:1024,height:url.includes('512')?512:1024};return texture;});
+    const [linen,leather]=await Promise.all([cache.acquire('rough-linen',1024,8),cache.acquire('fabric-leather-01',512,8)]);
+    expect(linen.quality).toBe(1024);expect(leather.quality).toBe(512);
+    expect(linen.albedo.repeat.x).toBeCloseTo(1.5/.2707081392676629);expect(leather.albedo.repeat.x).toBeCloseTo(1.5/.4000000059604645);
+    expect(candidateMaterial(linen).vertexColors).toBe(false);expect(candidateMaterial(leather).vertexColors).toBe(false);
+    linen.dispose();leather.dispose();cache.dispose();
+  });
   it('caps owner-selected 1K rock maps at their real source resolution for High and Ultra',async()=>{
     expect([512,1024,2048,4096].map(value=>resolveTextureVariantQuality(value as 512|1024|2048|4096,1024))).toEqual([512,1024,1024,1024]);
     expect(developmentTextureVariantUrl('rock-face','normal',2048)).toContain('/rock-face/normal-1024.webp');

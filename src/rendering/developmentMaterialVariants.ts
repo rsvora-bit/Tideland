@@ -6,7 +6,7 @@ import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
 export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
 
 export type ApprovedDevelopmentMaterial=DevelopmentMaterialId;
-export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure';structureSlot?:'wood'|'stone'|'metal';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[]}
+export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure'|'equipment';structureSlot?:'wood'|'stone'|'metal';equipmentSlot?:'bedroll'|'lost-pack';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[]}
 export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
@@ -60,7 +60,9 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'rusty-corrugated-iron':{id:'rusty-corrugated-iron',label:'Poly Haven · rusty_corrugated_iron',directory:'rusty-corrugated-iron',surface:'structure',structureSlot:'metal',tileWidthMeters:2,availableResolutions:[512,1024]},
   'blue-metal-plate':{id:'blue-metal-plate',label:'Poly Haven · blue_metal_plate',directory:'blue-metal-plate',surface:'structure',structureSlot:'metal',tileWidthMeters:2.5,availableResolutions:[512,1024]},
   'rust-coarse-01':{id:'rust-coarse-01',label:'Poly Haven · rust_coarse_01',directory:'rust-coarse-01',surface:'structure',structureSlot:'metal',tileWidthMeters:2.2,availableResolutions:[512,1024]},
-  'green-metal-rust':{id:'green-metal-rust',label:'Poly Haven · green_metal_rust',directory:'green-metal-rust',surface:'structure',structureSlot:'metal',tileWidthMeters:1,availableResolutions:[512,1024]}
+  'green-metal-rust':{id:'green-metal-rust',label:'Poly Haven · green_metal_rust',directory:'green-metal-rust',surface:'structure',structureSlot:'metal',tileWidthMeters:1,availableResolutions:[512,1024]},
+  'rough-linen':{id:'rough-linen',label:'Poly Haven · rough_linen',directory:'rough-linen',surface:'equipment',equipmentSlot:'bedroll',tileWidthMeters:.2707081392676629,tileHeightMeters:.27129998803138733,availableResolutions:[512,1024]},
+  'fabric-leather-01':{id:'fabric-leather-01',label:'Poly Haven · fabric_leather_01',directory:'fabric-leather-01',surface:'equipment',equipmentSlot:'lost-pack',tileWidthMeters:.4000000059604645,tileHeightMeters:.40000003576278687,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
@@ -199,6 +201,6 @@ export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStan
   // Construction meshes do not carry vertex/instance colors. Enabling USE_COLOR
   // without a color attribute compiles a black surface in WebGL. World rock,
   // terrain alpha and instanced bark use those attributes and retain them.
-  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,metalness:profile.structureSlot==='metal'?.78:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,metalness:profile.structureSlot==='metal'?.78:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure'&&profile.surface!=='equipment',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   material.userData.developmentTextureSet=textures;return material;
 }

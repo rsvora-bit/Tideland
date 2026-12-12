@@ -80,7 +80,7 @@ try{
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&!window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});
     await page.locator('.development-material-dock').waitFor({state:'visible'});
     pass('ordinary Test World exposes the reversible whole-world material dock while keeping island-only tools hidden',await page.locator('.development-material-dock').isVisible()&&await page.locator('.development-island-controls').evaluate(element=>element.hidden));
-    pass('whole-world material preview only enables rock, bark and structure profiles',await page.locator('[data-development-material="id"] option:enabled').evaluateAll(options=>options.length>0&&options.every(option=>['rock','bark','structure'].includes(option.dataset.materialSurface))));
+    pass('whole-world material preview only enables supported rock, bark, structure and equipment profiles',await page.locator('[data-development-material="id"] option:enabled').evaluateAll(options=>options.length>0&&options.every(option=>['rock','bark','structure','equipment'].includes(option.dataset.materialSurface))));
     await page.locator('[data-development-material="id"]').selectOption('rock-01');
     await page.locator('[data-development-material="mode"]').selectOption('candidate');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='rock-01'&&s.targets.rockMeshes>0;},undefined,{timeout:60000});
@@ -104,6 +104,16 @@ try{
     pass('candidate wood material is applied to an actual generated Test World structure',structurePreview.targets.structureMeshes>0&&structurePreview.candidateLoaded);
     await page.locator('[data-development-material="mode"]').selectOption('original');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&s.targets.structureMeshes===0;},undefined,{timeout:30000});
+    await page.locator('[data-test-station]').selectOption('bedroll');
+    await page.locator('[data-test-action="station"]').click();
+    await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().targets.equipmentMeshes===0,undefined,{timeout:10000});
+    await page.locator('[data-development-material="id"]').selectOption('rough-linen');
+    await page.locator('[data-development-material="mode"]').selectOption('candidate');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='rough-linen'&&s.targets.equipmentMeshes>0;},undefined,{timeout:60000});
+    const equipmentPreview=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
+    pass('candidate linen material is applied to an actual disposable Test World bedroll',equipmentPreview.targets.equipmentMeshes>0&&equipmentPreview.candidateLoaded);
+    await page.locator('[data-development-material="mode"]').selectOption('original');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&s.targets.equipmentMeshes===0;},undefined,{timeout:30000});
     pass('temporary whole-world preview leaves every save and settings key unchanged',await page.evaluate(before=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===before,storedBeforeTestWorld));
   }
   await click('[data-action="launchDevelopmentIsland"]');

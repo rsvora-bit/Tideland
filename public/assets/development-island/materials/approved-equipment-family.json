@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "rough_linen",
+      "slug": "rough_linen",
+      "label": "Rough Linen",
+      "sourceUrl": "https://polyhaven.com/a/rough_linen",
+      "filesHash": "4e637f8a844f5100c96dc1b33d4d63fd7309797a",
+      "authors": {
+        "colormass": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "physicalWidthMeters": 0.2707081392676629,
+      "physicalHeightMeters": 0.27129998803138733,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+          "sourceFilename": "rough_linen-albedo.jpg",
+          "sourceBytes": 835801,
+          "sourceMd5": "663db789fb075462b685c1f740e58930",
+          "sourceSha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57",
+          "width": 1024,
+          "height": 1026
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+          "sourceFilename": "rough_linen-normal.jpg",
+          "sourceBytes": 916843,
+          "sourceMd5": "3350269a2e9c472aa406bd3cc1eaf2c8",
+          "sourceSha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53",
+          "width": 1024,
+          "height": 1026
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_rough_1k.jpg",
+          "sourceFilename": "rough_linen-roughness.jpg",
+          "sourceBytes": 1083725,
+          "sourceMd5": "a380b24cc43cff88c39510305ebf0020",
+          "sourceSha256": "734ad6718841a6e296aacaa6e9ee2e1686eed5f62bb8d71c915c5605e162bcb4",
+          "width": 1024,
+          "height": 1026
+        }
+      },
+      "providerId": "rough_linen",
+      "directory": "rough-linen",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rough-linen/albedo-512.webp",
+          "width": 511,
+          "height": 512,
+          "bytes": 42004,
+          "sha256": "284d938e5bfad4b4398e2f62a616dc96cca6b1a920ecc1b49e562056e9458ec6",
+          "sourceSha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rough-linen/albedo-1024.webp",
+          "width": 1022,
+          "height": 1024,
+          "bytes": 346158,
+          "sha256": "e5075673b8097cb7ff310e926d3ce79cfe8c0986ce8df67b54273b0aebccb288",
+          "sourceSha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rough-linen/normal-512.webp",
+          "width": 511,
+          "height": 512,
+          "bytes": 294604,
+          "sha256": "3070c036fd0554deaabcec97196e329f51c2498dedd3f3ad73b164439a2733f4",
+          "sourceSha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rough-linen/normal-1024.webp",
+          "width": 1022,
+          "height": 1024,
+          "bytes": 1444840,
+          "sha256": "94d912b4c3bd317fbe3066e87803c89a6bc1a82a17705ca03e1951e9b8fc275f",
+          "sourceSha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rough-linen/roughness-512.webp",
+          "width": 511,
+          "height": 512,
+          "bytes": 113752,
+          "sha256": "4336b278a7e51b746f27fb7815f80c392095642fad79342ccdf5c9b91e218f81",
+          "sourceSha256": "734ad6718841a6e296aacaa6e9ee2e1686eed5f62bb8d71c915c5605e162bcb4",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rough-linen/roughness-1024.webp",
+          "width": 1022,
+          "height": 1024,
+          "bytes": 543634,
+          "sha256": "b3aaf2956754ec6c1698dde561ca9096ebc9f809435b2f627f9e03a2901f779e",
+          "sourceSha256": "734ad6718841a6e296aacaa6e9ee2e1686eed5f62bb8d71c915c5605e162bcb4",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "fabric_leather_01",
+      "slug": "fabric_leather_01",
+      "label": "Fabric Leather 01",
+      "sourceUrl": "https://polyhaven.com/a/fabric_leather_01",
+      "filesHash": "1ffb69f738b865a70bcff2bb110ea9b3814883c5",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 0.4000000059604645,
+      "physicalHeightMeters": 0.40000003576278687,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_01/fabric_leather_01_diff_1k.jpg",
+          "sourceFilename": "fabric_leather_01-albedo.jpg",
+          "sourceBytes": 510537,
+          "sourceMd5": "54ef2a19a00d35a9cd374e419fb75912",
+          "sourceSha256": "19d8935e5f9ece35b422290b1a0333cc438fabab88990d8217ee37408bc33c64",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_01/fabric_leather_01_nor_gl_1k.jpg",
+          "sourceFilename": "fabric_leather_01-normal.jpg",
+          "sourceBytes": 679548,
+          "sourceMd5": "1846424108d23c79a3e46a3e5fd3c6bc",
+          "sourceSha256": "a6ce4658c551d6c1576b9e0253791322ac02fc1ccf5c836d7e7e8d168ea30e51",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_01/fabric_leather_01_rough_1k.jpg",
+          "sourceFilename": "fabric_leather_01-roughness.jpg",
+          "sourceBytes": 577850,
+          "sourceMd5": "8984afb0139f961a4a05d58f3c9403df",
+          "sourceSha256": "e86b189a48f0de9ea7e6abb6a0a45220ee199b1228335952e1e130a16778d1e4",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "providerId": "fabric_leather_01",
+      "directory": "fabric-leather-01",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/fabric-leather-01/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 53436,
+          "sha256": "c5a7f26b0f15e8dcc79439779555050b9c2d4d6ae87204b56c432eca7d43f33b",
+          "sourceSha256": "19d8935e5f9ece35b422290b1a0333cc438fabab88990d8217ee37408bc33c64",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/fabric-leather-01/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 388008,
+          "sha256": "7bd2f63a3f852269dd6997660f6c2077af2c5b21b3f824800871cb8a3270efa9",
+          "sourceSha256": "19d8935e5f9ece35b422290b1a0333cc438fabab88990d8217ee37408bc33c64",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/fabric-leather-01/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 302888,
+          "sha256": "2e9414c21cf3ed100ab69ff5cda3efcd3826908f13c7f77db52f64776558b270",
+          "sourceSha256": "a6ce4658c551d6c1576b9e0253791322ac02fc1ccf5c836d7e7e8d168ea30e51",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/fabric-leather-01/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1517348,
+          "sha256": "a0c6f577779dc5710a7207f1d4bb7242a9d7c26c47385e0e05a9c5862a81343f",
+          "sourceSha256": "a6ce4658c551d6c1576b9e0253791322ac02fc1ccf5c836d7e7e8d168ea30e51",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/fabric-leather-01/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 95806,
+          "sha256": "69fb9762e34f06c0f73248538fd79725e3df7f1a8dc9f65228f8d66e1dbf07dd",
+          "sourceSha256": "e86b189a48f0de9ea7e6abb6a0a45220ee199b1228335952e1e130a16778d1e4",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/fabric-leather-01/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 465328,
+          "sha256": "b95ec5fb69ad8e6504c8daed1ed1cbf5daebefd1e6e999451e3b3bc7decd0c43",
+          "sourceSha256": "e86b189a48f0de9ea7e6abb6a0a45220ee199b1228335952e1e130a16778d1e4",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}
