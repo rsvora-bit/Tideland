@@ -47,5 +47,6 @@
       "md5": "c5ac2665a0e2b4f11fd20b3296d62fe2",
       "sha256": "fe60e639d694e1807c0a3ae97dd1d5a7e7b3f84e5fc32d0610b868ce48f36331"
     }
-  ]
+  ],
+  "meshoptCompression": true
 }

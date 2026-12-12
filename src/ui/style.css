@@ -240,5 +240,5 @@
 .development-static-props-control{width:100%;margin:5px 0 2px;padding:8px 10px;color:#e1ead5;background:#1a2a20;border:1px solid rgba(188,211,197,.36);border-radius:4px;font:700 9px var(--title-font);letter-spacing:.08em}.development-static-props-control:hover{background:#263b2b;border-color:#c5d6a5}.development-static-props-control:focus-visible{outline:2px solid #c5d6a5;outline-offset:2px}[data-development-static-props-status]{display:block;min-height:1.5em;margin:2px 0 8px;color:#d4dfca;font-size:10px;line-height:1.4}
 
 /* Keep the separated material dock outside the scrollable F3 panel's hit area. */
-.development-material-dock:not([hidden]){position:fixed;inset:14px 14px auto auto;z-index:31;width:min(430px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:contain}
+.development-material-dock:not([hidden]){position:fixed;inset:14px 14px auto auto;z-index:31;width:min(430px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
 @media(max-width:960px){.development-material-dock:not([hidden]){inset:auto 14px 14px;max-height:calc(42vh - 14px);width:auto}.development-material-dock:not([hidden])+.diagnostics.telemetry-panel{height:calc(54vh - 14px);max-height:calc(54vh - 14px)}}
