@@ -1,0 +1,1169 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v3.5.30",
+    "version": "2.0",
+    "extras": {
+      "tidelandAsset": "Poly Haven shrub_02",
+      "sourceFilesHash": "b8a0252030e27a0d209db5e564cd6aa62e2bb9db",
+      "license": "CC0",
+      "lodAlgorithm": "meshoptimizer 0.22.0 simplifier, LockBorder, maximum relative error 0.08",
+      "lodTriangleCounts": [
+        27254,
+        14984,
+        7926,
+        3690
+      ]
+    }
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        8,
+        13,
+        18,
+        23
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "shrub_02_a",
+      "rotation": [
+        0.12589912116527557,
+        -0.6947680711746216,
+        0.006097283214330673,
+        0.708102822303772
+      ],
+      "translation": [
+        -1.5478131771087646,
+        -0.005240630358457565,
+        -0.02073405683040619
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "shrub_02_b",
+      "rotation": [
+        0.08358937501907349,
+        -0.746630847454071,
+        0.26227879524230957,
+        0.6056113243103027
+      ],
+      "translation": [
+        0.0007123738760128617,
+        -0.006340932101011276,
+        -0.01680799387395382
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "shrub_02_c",
+      "rotation": [
+        0.12648986279964447,
+        -0.7129753232002258,
+        0.3943961560726166,
+        0.5657898783683777
+      ],
+      "translation": [
+        1.5559492111206055,
+        -0.005484403111040592,
+        -0.006101916544139385
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "shrub_02_d",
+      "rotation": [
+        0.047377295792102814,
+        -0.7383221983909607,
+        -0.300414502620697,
+        0.60198575258255
+      ],
+      "translation": [
+        3.258664131164551,
+        -0.004767145495861769,
+        -0.005447957664728165
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "shrub_02_a · LOD0",
+      "rotation": [
+        0.12589912116527557,
+        -0.6947680711746216,
+        0.006097283214330673,
+        0.708102822303772
+      ],
+      "translation": [
+        -1.5478131771087646,
+        -0.005240630358457565,
+        -0.02073405683040619
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "shrub_02_b · LOD0",
+      "rotation": [
+        0.08358937501907349,
+        -0.746630847454071,
+        0.26227879524230957,
+        0.6056113243103027
+      ],
+      "translation": [
+        0.0007123738760128617,
+        -0.006340932101011276,
+        -0.01680799387395382
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "shrub_02_c · LOD0",
+      "rotation": [
+        0.12648986279964447,
+        -0.7129753232002258,
+        0.3943961560726166,
+        0.5657898783683777
+      ],
+      "translation": [
+        1.5559492111206055,
+        -0.005484403111040592,
+        -0.006101916544139385
+      ]
+    },
+    {
+      "mesh": 3,
+      "name": "shrub_02_d · LOD0",
+      "rotation": [
+        0.047377295792102814,
+        -0.7383221983909607,
+        -0.300414502620697,
+        0.60198575258255
+      ],
+      "translation": [
+        3.258664131164551,
+        -0.004767145495861769,
+        -0.005447957664728165
+      ]
+    },
+    {
+      "name": "LOD0",
+      "children": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "mesh": 4,
+      "name": "shrub_02_a · LOD1",
+      "rotation": [
+        0.12589912116527557,
+        -0.6947680711746216,
+        0.006097283214330673,
+        0.708102822303772
+      ],
+      "translation": [
+        -1.5478131771087646,
+        -0.005240630358457565,
+        -0.02073405683040619
+      ]
+    },
+    {
+      "mesh": 7,
+      "name": "shrub_02_b · LOD1",
+      "rotation": [
+        0.08358937501907349,
+        -0.746630847454071,
+        0.26227879524230957,
+        0.6056113243103027
+      ],
+      "translation": [
+        0.0007123738760128617,
+        -0.006340932101011276,
+        -0.01680799387395382
+      ]
+    },
+    {
+      "mesh": 10,
+      "name": "shrub_02_c · LOD1",
+      "rotation": [
+        0.12648986279964447,
+        -0.7129753232002258,
+        0.3943961560726166,
+        0.5657898783683777
+      ],
+      "translation": [
+        1.5559492111206055,
+        -0.005484403111040592,
+        -0.006101916544139385
+      ]
+    },
+    {
+      "mesh": 13,
+      "name": "shrub_02_d · LOD1",
+      "rotation": [
+        0.047377295792102814,
+        -0.7383221983909607,
+        -0.300414502620697,
+        0.60198575258255
+      ],
+      "translation": [
+        3.258664131164551,
+        -0.004767145495861769,
+        -0.005447957664728165
+      ]
+    },
+    {
+      "name": "LOD1",
+      "children": [
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "mesh": 5,
+      "name": "shrub_02_a · LOD2",
+      "rotation": [
+        0.12589912116527557,
+        -0.6947680711746216,
+        0.006097283214330673,
+        0.708102822303772
+      ],
+      "translation": [
+        -1.5478131771087646,
+        -0.005240630358457565,
+        -0.02073405683040619
+      ]
+    },
+    {
+      "mesh": 8,
+      "name": "shrub_02_b · LOD2",
+      "rotation": [
+        0.08358937501907349,
+        -0.746630847454071,
+        0.26227879524230957,
+        0.6056113243103027
+      ],
+      "translation": [
+        0.0007123738760128617,
+        -0.006340932101011276,
+        -0.01680799387395382
+      ]
+    },
+    {
+      "mesh": 11,
+      "name": "shrub_02_c · LOD2",
+      "rotation": [
+        0.12648986279964447,
+        -0.7129753232002258,
+        0.3943961560726166,
+        0.5657898783683777
+      ],
+      "translation": [
+        1.5559492111206055,
+        -0.005484403111040592,
+        -0.006101916544139385
+      ]
+    },
+    {
+      "mesh": 14,
+      "name": "shrub_02_d · LOD2",
+      "rotation": [
+        0.047377295792102814,
+        -0.7383221983909607,
+        -0.300414502620697,
+        0.60198575258255
+      ],
+      "translation": [
+        3.258664131164551,
+        -0.004767145495861769,
+        -0.005447957664728165
+      ]
+    },
+    {
+      "name": "LOD2",
+      "children": [
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "mesh": 6,
+      "name": "shrub_02_a · LOD3",
+      "rotation": [
+        0.12589912116527557,
+        -0.6947680711746216,
+        0.006097283214330673,
+        0.708102822303772
+      ],
+      "translation": [
+        -1.5478131771087646,
+        -0.005240630358457565,
+        -0.02073405683040619
+      ]
+    },
+    {
+      "mesh": 9,
+      "name": "shrub_02_b · LOD3",
+      "rotation": [
+        0.08358937501907349,
+        -0.746630847454071,
+        0.26227879524230957,
+        0.6056113243103027
+      ],
+      "translation": [
+        0.0007123738760128617,
+        -0.006340932101011276,
+        -0.01680799387395382
+      ]
+    },
+    {
+      "mesh": 12,
+      "name": "shrub_02_c · LOD3",
+      "rotation": [
+        0.12648986279964447,
+        -0.7129753232002258,
+        0.3943961560726166,
+        0.5657898783683777
+      ],
+      "translation": [
+        1.5559492111206055,
+        -0.005484403111040592,
+        -0.006101916544139385
+      ]
+    },
+    {
+      "mesh": 15,
+      "name": "shrub_02_d · LOD3",
+      "rotation": [
+        0.047377295792102814,
+        -0.7383221983909607,
+        -0.300414502620697,
+        0.60198575258255
+      ],
+      "translation": [
+        3.258664131164551,
+        -0.004767145495861769,
+        -0.005447957664728165
+      ]
+    },
+    {
+      "name": "LOD3",
+      "children": [
+        19,
+        20,
+        21,
+        22
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "alphaCutoff": 0.5,
+      "alphaMode": "MASK",
+      "doubleSided": true,
+      "name": "shrub_02",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Plane.024",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "TEXCOORD_0": 1,
+            "NORMAL": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Plane.029",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "TEXCOORD_0": 5,
+            "NORMAL": 6
+          },
+          "indices": 7,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Plane.041",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "TEXCOORD_0": 9,
+            "NORMAL": 10
+          },
+          "indices": 11,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Plane.036",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 12,
+            "TEXCOORD_0": 13,
+            "NORMAL": 14
+          },
+          "indices": 15,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Plane.024 · LOD1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "TEXCOORD_0": 1,
+            "NORMAL": 2
+          },
+          "indices": 16,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 7590,
+        "triangles": 4174,
+        "meshoptError": 0.0008596411789767444
+      }
+    },
+    {
+      "name": "Plane.024 · LOD2",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "TEXCOORD_0": 1,
+            "NORMAL": 2
+          },
+          "indices": 17,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 7590,
+        "triangles": 2108,
+        "meshoptError": 0.004481340758502483
+      }
+    },
+    {
+      "name": "Plane.024 · LOD3",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "TEXCOORD_0": 1,
+            "NORMAL": 2
+          },
+          "indices": 18,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 7590,
+        "triangles": 1017,
+        "meshoptError": 0.0029214508831501007
+      }
+    },
+    {
+      "name": "Plane.029 · LOD1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "TEXCOORD_0": 5,
+            "NORMAL": 6
+          },
+          "indices": 19,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 5242,
+        "triangles": 2882,
+        "meshoptError": 0.0012176819145679474
+      }
+    },
+    {
+      "name": "Plane.029 · LOD2",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "TEXCOORD_0": 5,
+            "NORMAL": 6
+          },
+          "indices": 20,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 5242,
+        "triangles": 1568,
+        "meshoptError": 0.008654472418129444
+      }
+    },
+    {
+      "name": "Plane.029 · LOD3",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "TEXCOORD_0": 5,
+            "NORMAL": 6
+          },
+          "indices": 21,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 5242,
+        "triangles": 720,
+        "meshoptError": 0.0036964828614145517
+      }
+    },
+    {
+      "name": "Plane.041 · LOD1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "TEXCOORD_0": 9,
+            "NORMAL": 10
+          },
+          "indices": 22,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 9234,
+        "triangles": 5076,
+        "meshoptError": 0.0006681872182525694
+      }
+    },
+    {
+      "name": "Plane.041 · LOD2",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "TEXCOORD_0": 9,
+            "NORMAL": 10
+          },
+          "indices": 23,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 9234,
+        "triangles": 2762,
+        "meshoptError": 0.006753277964890003
+      }
+    },
+    {
+      "name": "Plane.041 · LOD3",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "TEXCOORD_0": 9,
+            "NORMAL": 10
+          },
+          "indices": 24,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 9234,
+        "triangles": 1257,
+        "meshoptError": 0.0020105470903217793
+      }
+    },
+    {
+      "name": "Plane.036 · LOD1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 12,
+            "TEXCOORD_0": 13,
+            "NORMAL": 14
+          },
+          "indices": 25,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 5188,
+        "triangles": 2852,
+        "meshoptError": 0.0010638682870194316
+      }
+    },
+    {
+      "name": "Plane.036 · LOD2",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 12,
+            "TEXCOORD_0": 13,
+            "NORMAL": 14
+          },
+          "indices": 26,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 5188,
+        "triangles": 1488,
+        "meshoptError": 0.011503943242132664
+      }
+    },
+    {
+      "name": "Plane.036 · LOD3",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 12,
+            "TEXCOORD_0": 13,
+            "NORMAL": 14
+          },
+          "indices": 27,
+          "material": 0
+        }
+      ],
+      "extras": {
+        "sourceTriangles": 5188,
+        "triangles": 696,
+        "meshoptError": 0.0033095197286456823
+      }
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "shrub_02_nor_gl",
+      "uri": "textures/shrub_02_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "shrub_02_diff",
+      "uri": "textures/shrub_02_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "shrub_02_rough",
+      "uri": "textures/shrub_02_arm_1k.jpg"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 5125,
+      "max": [
+        0.6156559586524963,
+        1.6821810007095337,
+        0.42684367299079895
+      ],
+      "min": [
+        -0.9439988136291504,
+        -0.03012576885521412,
+        -0.863244354724884
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 5125,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 5125,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 22770,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 3600,
+      "max": [
+        0.9647624492645264,
+        1.0844767093658447,
+        0.30848613381385803
+      ],
+      "min": [
+        -0.4038015305995941,
+        -0.10226154327392578,
+        -1.0773800611495972
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 3600,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 3600,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 15726,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 6346,
+      "max": [
+        1.287977695465088,
+        0.8719967007637024,
+        0.24143657088279724
+      ],
+      "min": [
+        -0.8910231590270996,
+        -0.2947101294994354,
+        -1.22649085521698
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 6346,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 6346,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 27702,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 3528,
+      "max": [
+        0.22877177596092224,
+        1.153072476387024,
+        0.5660104751586914
+      ],
+      "min": [
+        -1.051486849784851,
+        -0.09016040712594986,
+        -0.41910019516944885
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 3528,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 3528,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5123,
+      "count": 15564,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5123,
+      "count": 12522,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        5124
+      ]
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5123,
+      "count": 6324,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        5123
+      ]
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5123,
+      "count": 3051,
+      "type": "SCALAR",
+      "min": [
+        21
+      ],
+      "max": [
+        5113
+      ]
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5123,
+      "count": 8646,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        3598
+      ]
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5123,
+      "count": 4704,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        3598
+      ]
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5123,
+      "count": 2160,
+      "type": "SCALAR",
+      "min": [
+        7
+      ],
+      "max": [
+        3571
+      ]
+    },
+    {
+      "bufferView": 22,
+      "componentType": 5123,
+      "count": 15228,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        6345
+      ]
+    },
+    {
+      "bufferView": 23,
+      "componentType": 5123,
+      "count": 8286,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        6345
+      ]
+    },
+    {
+      "bufferView": 24,
+      "componentType": 5123,
+      "count": 3771,
+      "type": "SCALAR",
+      "min": [
+        15
+      ],
+      "max": [
+        6345
+      ]
+    },
+    {
+      "bufferView": 25,
+      "componentType": 5123,
+      "count": 8556,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        3526
+      ]
+    },
+    {
+      "bufferView": 26,
+      "componentType": 5123,
+      "count": 4464,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        3526
+      ]
+    },
+    {
+      "bufferView": 27,
+      "componentType": 5123,
+      "count": 2088,
+      "type": "SCALAR",
+      "min": [
+        2
+      ],
+      "max": [
+        3445
+      ]
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 61500,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 41000,
+      "byteOffset": 61500,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 61500,
+      "byteOffset": 102500,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 45540,
+      "byteOffset": 164000,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 43200,
+      "byteOffset": 209540,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 28800,
+      "byteOffset": 252740,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 43200,
+      "byteOffset": 281540,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 31452,
+      "byteOffset": 324740,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 76152,
+      "byteOffset": 356192,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 50768,
+      "byteOffset": 432344,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 76152,
+      "byteOffset": 483112,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 55404,
+      "byteOffset": 559264,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 42336,
+      "byteOffset": 614668,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 28224,
+      "byteOffset": 657004,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 42336,
+      "byteOffset": 685228,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 31128,
+      "byteOffset": 727564,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 758692,
+      "byteLength": 25044,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 783736,
+      "byteLength": 12648,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 796384,
+      "byteLength": 6102,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 802488,
+      "byteLength": 17292,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 819780,
+      "byteLength": 9408,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 829188,
+      "byteLength": 4320,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 833508,
+      "byteLength": 30456,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 863964,
+      "byteLength": 16572,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 880536,
+      "byteLength": 7542,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 888080,
+      "byteLength": 17112,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 905192,
+      "byteLength": 8928,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 914120,
+      "byteLength": 4176,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 918296,
+      "uri": "shrub_02_lods.bin"
+    }
+  ]
+}
