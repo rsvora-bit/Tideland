@@ -1,6 +1,6 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December the shared Development Island preview/cache was extended through rock, terrain, coast, grass, snow, bark, wood, masonry and metal/industrial. Forty-seven selected material IDs are now represented as isolated candidates; all remain unapproved for ordinary-world promotion. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
+First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December the shared Development Island preview/cache was extended through rock, terrain, coast, grass, snow, bark, wood, masonry and metal/industrial. Fifty selected material IDs are now represented as isolated candidates; all remain unapproved for ordinary-world promotion. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
@@ -53,3 +53,13 @@ Owner selection (2026-12-07): Poly Haven `rock_01` and ambientCG `Ground085`, ap
 ## Selected pilot implementation status — 2026-12-07
 
 The first prototype used owner-selected `rock_01` and `Ground085`. CP30 adds the owner-selected `rock_boulder_dry`, `rock_face`, `mossy_rock`, `seaside_rock`, and `rock_boulder_cracked` as opt-in rock-surface candidates on the Development Island. Their source/output provenance and 512/1024 variants are recorded in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json) and [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json). All other shortlist entries remain unintegrated. None of these materials is enabled in ordinary worlds.
+
+## Newly processed ambientCG terrain candidates (2026-12-12)
+
+- [Grass001](https://ambientcg.com/view?id=Grass001): official 1K-JPG source, CC0 1.0, provider dimension 140 cm (1.4 m tile); Color, OpenGL Normal, and Roughness converted to 512/1024 WebP.
+- [Ground056](https://ambientcg.com/view?id=Ground056): official 1K-JPG source, CC0 1.0, provider dimension 160 cm (1.6 m tile); wet beach sand; Color, OpenGL Normal, and Roughness converted to 512/1024 WebP.
+- The source packages also contain Ambient Occlusion and Displacement. They are inventoried in source-package map metadata, but current shared runtime material sets only consume Color, NormalGL, and Roughness; neither AO nor height/displacement is falsely represented as active. No ordinary-world material changed.
+- Source archive and individual map SHA-256 values are recorded in `src/rendering/approvedAmbientCGFamilySources.json`; output SHA-256, actual dimensions, bytes, and source hashes are in `public/assets/development-island/materials/approved-ambient-terrain-family.json`.
+- Both use CC0 as published by [ambientCG](https://docs.ambientcg.com/license/).
+
+- [Bark014](https://ambientcg.com/view?id=Bark014): official 1K-JPG source, CC0 1.0, provider dimension 1.2 m; Color, OpenGL Normal, and Roughness converted to 512/1024 WebP and assigned only to Development Island tree-trunk instances. Source/output hashes are in the Bark source/output manifests. AO and displacement are not consumed by the current runtime shader.

@@ -262,10 +262,23 @@
       "id": "Grass001",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Grass001",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-and-license-verified",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-sha-verified-webp-512-and-1024; candidate-island-only",
+      "physicalTileWidthMeters": 1.4,
+      "sourceManifest": "src/rendering/approvedAmbientCGFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-terrain-family.json",
+      "integratedMaps": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "availableButUnusedMaps": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "notes": "Original 1K JPG only; 512/1024 outputs; no upscaling; AO and displacement are retained only as provider package evidence and are not applied by current shared shader."
     },
     {
       "family": "coast",
@@ -317,10 +330,23 @@
       "id": "Ground056",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Ground056",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-and-license-verified",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-sha-verified-webp-512-and-1024; candidate-island-only",
+      "physicalTileWidthMeters": 1.6,
+      "sourceManifest": "src/rendering/approvedAmbientCGFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-terrain-family.json",
+      "integratedMaps": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "availableButUnusedMaps": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "notes": "Original 1K JPG only; 512/1024 outputs; no upscaling; AO and displacement are retained only as provider package evidence and are not applied by current shared shader."
     },
     {
       "family": "snow-ice",
@@ -416,10 +442,23 @@
       "id": "Bark014",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Bark014",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-and-license-verified",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-sha-verified-webp-512-and-1024; candidate-island-only",
+      "physicalTileWidthMeters": 1.2,
+      "sourceManifest": "src/rendering/approvedAmbientCGBarkSources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-bark-family.json",
+      "integratedMaps": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "availableButUnusedMaps": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "notes": "Official 1K JPG only; 512/1024 outputs; no upscaling; AO and displacement are not applied by current shared shader."
     },
     {
       "family": "bark",
@@ -1317,6 +1356,68 @@
       "sourceManifest": "src/rendering/approvedMetalFamilySources.json",
       "outputManifest": "public/assets/development-island/materials/approved-metal-family.json",
       "target": "metal-grade construction meshes on isolated Development Island",
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "ambientCGTerrainBatch": {
+      "date": "2026-12-12",
+      "provider": "ambientCG",
+      "license": "CC0 1.0",
+      "ids": [
+        "Grass001",
+        "Ground056"
+      ],
+      "verifiedSourceMaps": 6,
+      "outputs": 12,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalTileWidthMeters": {
+        "Grass001": 1.4,
+        "Ground056": 1.6
+      },
+      "sourceManifest": "src/rendering/approvedAmbientCGFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-terrain-family.json",
+      "target": "isolated Development Island terrain material preview; original terrain and ordinary worlds unchanged",
+      "mapsApplied": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "mapsNotApplied": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "ambientCGBarkBatch": {
+      "date": "2026-12-12",
+      "provider": "ambientCG",
+      "license": "CC0 1.0",
+      "ids": [
+        "Bark014"
+      ],
+      "verifiedSourceMaps": 3,
+      "outputs": 6,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalTileWidthMeters": {
+        "Bark014": 1.2
+      },
+      "sourceManifest": "src/rendering/approvedAmbientCGBarkSources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-bark-family.json",
+      "target": "existing instanced tree trunks on isolated Development Island",
+      "mapsApplied": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "mapsNotApplied": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
       "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
     }
   }

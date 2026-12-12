@@ -124,3 +124,9 @@ Four exact Poly Haven CC0 bark assets are integrated into the shared material se
 ## Selected construction wood candidates — 2026-12-12
 
 Six exact selected Poly Haven CC0 wood maps can be previewed on actual wood slots of the existing island construction fixtures. The material path preserves the fixture geometry and original material references for reset; `StructureRenderer` reapplies an active candidate after a legitimate structure sync and restores on reset/exit. Candidate setting is gated by the isolated Development Island session; regular worlds never receive the candidate. To check only these wood profiles, run `TIDELAND_QA_MATERIALS=wood-planks,raw-wooden-floor-01,wooden-rough-planks,rough-wood,medieval-wood,worn-planks npm run test:development-island`.
+
+### AmbientCG terrain candidates
+
+The material selector includes two additional isolated terrain previews: Grass001 (1.4 m physical tile) and Ground056 wet beach sand (1.6 m). Each has source-derived 512 px and 1024 px Color, OpenGL Normal, and Roughness maps. High/Ultra resolve to the highest available 1024 px map without upscaling. The previews use the shared material variant cache and weather response and do not alter normal-world terrain. Ambient Occlusion and displacement maps are present in the official packages but are not consumed by the current runtime shader.
+
+The material selector also includes ambientCG Bark014 as an island-only candidate on the existing instanced trunk geometry. The physical tile is 1.2 m, with 512/1024 source-derived variants; geometry, placement, resource identity and normal-world bark remain unchanged.

@@ -7,14 +7,14 @@ const sourceRoot=process.env.TIDELAND_SELECTED_SURFACE_SOURCE||'/tmp/tideland-se
 const sourceManifestPath=process.env.TIDELAND_SELECTED_SURFACE_MANIFEST||'src/rendering/approvedSoilFamilySources.json';
 const outputManifestPath=process.env.TIDELAND_SELECTED_SURFACE_OUTPUT||'public/assets/development-island/materials/approved-soil-family.json';
 const sourceManifest=JSON.parse(await readFile(sourceManifestPath,'utf8'));
-if(sourceManifest.license!=='CC0'||sourceManifest.provider!=='Poly Haven'||sourceManifest.assets.length<3)throw new Error('Unexpected owner-selected surface source manifest');
+if(!['CC0','CC0 1.0'].includes(sourceManifest.license)||!['Poly Haven','ambientCG'].includes(sourceManifest.provider)||sourceManifest.assets.length<1)throw new Error('Unexpected owner-selected surface source manifest');
 const outputRoot='public/assets/development-island/materials';
 const outputManifest={schemaVersion:1,provider:sourceManifest.provider,license:sourceManifest.license,licenseUrl:sourceManifest.licenseUrl,assets:[]};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const sizes=[512,1024];
 
 for(const asset of sourceManifest.assets){
-  const directory=asset.id==='dirt'?'soil-dirt':asset.id.replaceAll('_','-'),output={...asset,directory,variants:{}};
+  const directory=asset.id==='dirt'?'soil-dirt':asset.slug?.replaceAll('_','-')??asset.id.replaceAll('_','-'),output={...asset,id:asset.slug??(asset.id==='dirt'?'soil-dirt':asset.id.replaceAll('_','-')),providerId:asset.id,directory,variants:{}};
   for(const [channel,source] of Object.entries(asset.maps)){
     const input=join(sourceRoot,`${asset.id}-${channel}.jpg`),inputBytes=await readFile(input),sourceMeta=await sharp(inputBytes).metadata();
     if(inputBytes.length!==source.sourceBytes||hash(inputBytes)!==source.sourceSha256||sourceMeta.width!==source.width||sourceMeta.height!==source.height||!source.width||!source.height||Math.max(source.width,source.height)>2048)throw new Error(`${asset.id}/${channel}: source provenance or dimensions mismatch`);

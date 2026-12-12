@@ -13,6 +13,9 @@ const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${ba
 export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,MaterialVariantProfile>={
   'rock-01':{id:'rock-01',label:'Poly Haven · rock_01',directory:'rock-01',surface:'rock',tileWidthMeters:1.5,availableResolutions:[512,1024,2048]},
   'ground-085':{id:'ground-085',label:'ambientCG · Ground085',directory:'ground-085',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024,2048]},
+  'grass-001':{id:'grass-001',label:'ambientCG · Grass001',directory:'grass-001',surface:'terrain',tileWidthMeters:1.4,availableResolutions:[512,1024]},
+  'ground-056':{id:'ground-056',label:'ambientCG · Ground056 (wet beach sand)',directory:'ground-056',surface:'terrain',tileWidthMeters:1.6,availableResolutions:[512,1024]},
+  'bark-014':{id:'bark-014',label:'ambientCG · Bark014',directory:'bark-014',surface:'bark',tileWidthMeters:1.2,tileHeightMeters:1.2,availableResolutions:[512,1024]},
   'rock-boulder-dry':{id:'rock-boulder-dry',label:'Poly Haven · rock_boulder_dry',directory:'rock-boulder-dry',surface:'rock',tileWidthMeters:1.8,availableResolutions:[512,1024]},
   'rock-face':{id:'rock-face',label:'Poly Haven · rock_face',directory:'rock-face',surface:'rock',tileWidthMeters:2.38,availableResolutions:[512,1024]},
   'mossy-rock':{id:'mossy-rock',label:'Poly Haven · mossy_rock',directory:'mossy-rock',surface:'rock',tileWidthMeters:3,availableResolutions:[512,1024]},
@@ -196,6 +199,6 @@ export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStan
   // Construction meshes do not carry vertex/instance colors. Enabling USE_COLOR
   // without a color attribute compiles a black surface in WebGL. World rock,
   // terrain alpha and instanced bark use those attributes and retain them.
-  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure'});
+  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   material.userData.developmentTextureSet=textures;return material;
 }

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "provider": "ambientCG",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://docs.ambientcg.com/license/",
+  "apiUrl": "https://ambientcg.com/api/v3/assets?id=Grass001%2CGround056&type=material&include=maps,downloads,dimensions,releaseDate,url,title",
+  "assets": [
+    {
+      "id": "Grass001",
+      "slug": "grass-001",
+      "label": "Grass 001",
+      "sourceUrl": "https://ambientcg.com/view?id=Grass001",
+      "pageUrl": "https://ambientcg.com/a/Grass001",
+      "releaseDate": "2021-03-28",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 140,
+        "height": 140,
+        "depth": 0
+      },
+      "physicalWidthMeters": 1.4,
+      "zipUrl": "https://ambientcg.com/get?file=Grass001_1K-JPG.zip",
+      "zipFilename": "Grass001_1K-JPG.zip",
+      "zipBytes": 10710313,
+      "zipSha256": "902f447a64171c8099589642d5bf2d1d6e52c40e94d957eb78eae722084b0cfb",
+      "maps": {
+        "albedo": {
+          "sourceFilename": "Grass001-albedo.jpg",
+          "sourceBytes": 1764300,
+          "sourceSha256": "b9b6d61bc3b6137b868a3447eef18737896acd26d58fe2f4b83ce8c0e9d3f8ad",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceFilename": "Grass001-normal.jpg",
+          "sourceBytes": 2338245,
+          "sourceSha256": "eef0b56db5f00a6fcb3d0e0f8463e4e141e88aa85b26527a04d617b75a4ab5d2",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceFilename": "Grass001-roughness.jpg",
+          "sourceBytes": 823623,
+          "sourceSha256": "8810effd44756341170d551501b7d0c645dc2395dbce46a8c7f1e61045258a06",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "Ground056",
+      "slug": "ground-056",
+      "label": "Ground 056",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground056",
+      "pageUrl": "https://ambientcg.com/a/Ground056",
+      "releaseDate": "2022-10-11",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 160,
+        "height": 160,
+        "depth": 0
+      },
+      "physicalWidthMeters": 1.6,
+      "zipUrl": "https://ambientcg.com/get?file=Ground056_1K-JPG.zip",
+      "zipFilename": "Ground056_1K-JPG.zip",
+      "zipBytes": 7451092,
+      "zipSha256": "733c2ead13b68585cb4c28578e8a37d1b14fad7481acb4440bec13a34faffeef",
+      "maps": {
+        "albedo": {
+          "sourceFilename": "Ground056-albedo.jpg",
+          "sourceBytes": 1260762,
+          "sourceSha256": "5b78f2d106cc1195deff84cbc1cc1cd4b49acfa0fbc367c4afcd3cec2a9ffce2",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceFilename": "Ground056-normal.jpg",
+          "sourceBytes": 1662099,
+          "sourceSha256": "27b6cdfbb6060e1654a2d590c3c6a8093649a2cfc694191de40aa3171ed7d56e",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceFilename": "Ground056-roughness.jpg",
+          "sourceBytes": 565475,
+          "sourceSha256": "4dcb3ee1b23d63c47b43fadbdc6675c2f18b2e256d6aa98bbed350d82eb59518",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ]
+}

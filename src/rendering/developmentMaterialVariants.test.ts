@@ -10,6 +10,9 @@ describe('approved Development Island texture variants',()=>{
   it('resolves each quality to its own file so Low never requests a 2K map',()=>{
     expect(developmentTextureVariantUrl('rock-01','albedo',512)).toContain('/rock-01/albedo-512.webp');
     expect(developmentTextureVariantUrl('ground-085','normal',1024)).toContain('/ground-085/normal-1024.webp');
+    expect(developmentTextureVariantUrl('grass-001','albedo',2048)).toContain('/grass-001/albedo-1024.webp');
+    expect(developmentTextureVariantUrl('ground-056','normal',512)).toContain('/ground-056/normal-512.webp');
+    expect(developmentTextureVariantUrl('bark-014','albedo',2048)).toContain('/bark-014/albedo-1024.webp');
     expect(developmentTextureVariantUrl('rock-01','roughness',4096)).toContain('/rock-01/roughness-2048.webp');
   });
   it('caps owner-selected 1K rock maps at their real source resolution for High and Ultra',async()=>{
@@ -109,7 +112,7 @@ describe('approved Development Island texture variants',()=>{
   });
   it('preserves vertex color modulation for terrain alpha and instanced material families',()=>{
     const textures=(id:'ground-085'|'pine-bark')=>({id,quality:512 as const,anisotropy:2,albedo:new THREE.Texture(),normal:new THREE.Texture(),roughness:new THREE.Texture(),memoryEstimateBytes:1,dispose(){}});
-    const terrain=candidateMaterial(textures('ground-085')),bark=candidateMaterial(textures('pine-bark'));expect(terrain.vertexColors).toBe(true);expect(bark.vertexColors).toBe(true);terrain.dispose();bark.dispose();
+    const terrain=candidateMaterial(textures('ground-085')),bark=candidateMaterial(textures('pine-bark'));expect(terrain.vertexColors).toBe(true);expect(terrain.side).toBe(THREE.DoubleSide);expect(terrain.polygonOffset).toBe(true);expect(terrain.polygonOffsetFactor).toBe(-1);expect(bark.vertexColors).toBe(true);terrain.dispose();bark.dispose();
   });
   it('uses explicit fixture tiling that matches each material test surface scale',async()=>{
     const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer,cache=new MaterialVariantCache(renderer,'./',async()=>new THREE.Texture());
