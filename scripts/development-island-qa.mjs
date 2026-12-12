@@ -96,15 +96,22 @@ try{
   pass('zone marker stone uses its dedicated lit PBR material without incompatible instanced maps',await page.evaluate(()=>{const target=window.__TIDELAND.developmentMaterialStats().targets;return !target.markersUseVertexColors&&!target.markerUsesInstancedShader&&!target.markerHasWorldDetailMaps;}));
   const fixtureStructures=await page.evaluate(()=>window.__TIDELAND.sim().state.structures.filter(item=>item.id.startsWith('development-island-fixture-')));pass('construction zone contains original renderable building pieces',fixtureStructures.length===4);
   if(vegetationScope){
+    await page.locator('[data-development-action="zone"][data-zone="forest"]').click();
+    const forestProbe=await page.evaluate(()=>{const a=window.__TIDELAND,p=a.developmentIsland().playerView.position;return{...a.renderProbeForTest(),biome:a.biome(p.x,p.z)};});
+    pass('forest test zone and fern samples stand on dry temperate-forest terrain',forestProbe.terrainHeight>forestProbe.waterHeight+3&&forestProbe.camera[1]>forestProbe.waterHeight+3&&forestProbe.biome==='TEMPERATE FOREST');
     const initial=await page.evaluate(()=>window.__TIDELAND.developmentVegetationStatsForTest());console.log('FERN INITIAL STATE',JSON.stringify(initial));
     pass('fern_02 candidate exposes source-derived LODs, cutout, normal map and wind',initial.available&&initial.triangleCounts.join(',')==='18696,9348,6822,3726'&&initial.alphaTest>=.5&&initial.normalMap&&initial.wind&&initial.albedoWidth===1024);
     await page.locator('.development-material-dock').waitFor({state:'visible'});
+    await page.locator('[data-development-vegetation]').selectOption('original');
+    await page.waitForFunction(()=>window.__TIDELAND.developmentVegetationStatsForTest().mode==='original');
+    await capture('fern-02-forest-original');
     await page.locator('[data-development-vegetation]').selectOption('candidate');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentVegetationStatsForTest();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;});
     pass('vegetation selector enables candidate fern instances',await page.evaluate(()=>{const s=window.__TIDELAND.developmentVegetationStatsForTest();return s.instances===3&&s.visibleCandidateMeshes>0;}));
+    await capture('fern-02-forest-candidate');
     await capture('fern-02-candidate-close');
     const zone=await page.evaluate(()=>window.__TIDELAND.developmentIsland().cameraTargets.find(z=>z.id==='forest'));
-    for(const [distance,lod] of [[6,0],[18,1],[30,2],[48,3]]){await page.evaluate(({zone,distance})=>{const a=window.__TIDELAND,cx=zone.view.x,cz=zone.view.z+7,x=cx+distance,z=cz,y=a.height(x,z)+3;a.teleport({x,y,z});a.lookAt({x:cx,y:a.height(cx,cz)+1,z:cz});},{zone,distance});await page.waitForFunction(lod=>window.__TIDELAND.developmentVegetationStatsForTest().lod===lod,lod);const state=await page.evaluate(()=>window.__TIDELAND.developmentVegetationStatsForTest());pass(`camera distance selects fern_02 LOD${lod} and its triangle budget`,state.lod===lod&&state.visibleCandidateMeshes>0&&state.triangleCounts[lod]>0);await capture(`fern-02-lod${lod}`);}
+    for(const [distance,lod] of [[6,0],[18,1],[30,2],[48,3]]){await page.evaluate(({zone,distance})=>{const a=window.__TIDELAND,cx=zone.focus.x,cz=zone.focus.z,x=cx+distance,z=cz,y=a.height(x,z)+3;a.teleport({x,y,z});a.lookAt({x:cx,y:a.height(cx,cz)+1,z:cz});},{zone,distance});await page.waitForFunction(lod=>window.__TIDELAND.developmentVegetationStatsForTest().lod===lod,lod);const state=await page.evaluate(()=>window.__TIDELAND.developmentVegetationStatsForTest());pass(`camera distance selects fern_02 LOD${lod} and its triangle budget`,state.lod===lod&&state.visibleCandidateMeshes>0&&state.triangleCounts[lod]>0);await capture(`fern-02-lod${lod}`);}
     await page.locator('[data-development-vegetation]').selectOption('original');
     pass('Original restores procedural vegetation and hides candidate models',await page.evaluate(()=>{const s=window.__TIDELAND.developmentVegetationStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0;}));
   }

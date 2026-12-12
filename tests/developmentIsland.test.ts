@@ -4,7 +4,7 @@ import {IslandTerrain} from '../src/terrain/island';
 
 describe('Development Island fixture',()=>{
   it('keeps its runtime identity, seed, size and layout version stable',()=>{
-    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:320,layoutVersion:1});
+    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:320,layoutVersion:2});
     expect(developmentIslandLayout()).toEqual(developmentIslandLayout());
   });
 
@@ -25,6 +25,14 @@ describe('Development Island fixture',()=>{
       expect(zone.name.cs.length).toBeGreaterThan(0);
     }
     expect(developmentZone('unregistered-zone')).toBeUndefined();
+  });
+
+  it('keeps the forest material and vegetation fixture above water at its authored and camera positions',()=>{
+    const forest=developmentZone('forest')!,view=forest.viewPosition!;
+    expect(developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,forest.position.x,forest.position.z)).toBeGreaterThan(3);
+    expect(developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,view.x,view.z)).toBeGreaterThan(3);
+    expect(developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,forest.position.x,forest.position.z+7)).toBeGreaterThan(3);
+    expect(forest.focus.y).toBeGreaterThan(5);
   });
 
   it('keeps the Ground085 test surface at a stable, metre-scaled Terrain-zone coordinate',()=>{
