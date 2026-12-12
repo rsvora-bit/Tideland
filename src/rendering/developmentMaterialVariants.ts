@@ -6,7 +6,7 @@ import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
 export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
 
 export type ApprovedDevelopmentMaterial=DevelopmentMaterialId;
-export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[]}
+export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure';structureSlot?:'wood'|'stone'|'metal';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[]}
 export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
@@ -41,12 +41,23 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'knotted-pine-bark':{id:'knotted-pine-bark',label:'Poly Haven · knotted_pine_bark',directory:'knotted-pine-bark',surface:'bark',tileWidthMeters:1.7,tileHeightMeters:1.7,sourceAspectRatio:1,availableResolutions:[512,1024]},
   'jolcham-oak-bark-01':{id:'jolcham-oak-bark-01',label:'Poly Haven · jolcham_oak_bark_01',directory:'jolcham-oak-bark-01',surface:'bark',tileWidthMeters:1,tileHeightMeters:2,sourceAspectRatio:.5,availableResolutions:[512,1024]},
   'tree-bark-03':{id:'tree-bark-03',label:'Poly Haven · tree_bark_03',directory:'tree-bark-03',surface:'bark',tileWidthMeters:1,tileHeightMeters:1,sourceAspectRatio:1,availableResolutions:[512,1024]},
-  'wood-planks':{id:'wood-planks',label:'Poly Haven · wood_planks',directory:'wood-planks',surface:'structure',tileWidthMeters:1.5,availableResolutions:[512,1024]},
-  'raw-wooden-floor-01':{id:'raw-wooden-floor-01',label:'Poly Haven · raw_wooden_floor_01',directory:'raw-wooden-floor-01',surface:'structure',tileWidthMeters:2,availableResolutions:[512,1024]},
-  'wooden-rough-planks':{id:'wooden-rough-planks',label:'Poly Haven · wooden_rough_planks',directory:'wooden-rough-planks',surface:'structure',tileWidthMeters:2,availableResolutions:[512,1024]},
-  'rough-wood':{id:'rough-wood',label:'Poly Haven · rough_wood',directory:'rough-wood',surface:'structure',tileWidthMeters:.5,availableResolutions:[512,1024]},
-  'medieval-wood':{id:'medieval-wood',label:'Poly Haven · medieval_wood',directory:'medieval-wood',surface:'structure',tileWidthMeters:2,availableResolutions:[512,1024]},
-  'worn-planks':{id:'worn-planks',label:'Poly Haven · worn_planks',directory:'worn-planks',surface:'structure',tileWidthMeters:1.4,availableResolutions:[512,1024]}
+  'wood-planks':{id:'wood-planks',label:'Poly Haven · wood_planks',directory:'wood-planks',surface:'structure',structureSlot:'wood',tileWidthMeters:1.5,availableResolutions:[512,1024]},
+  'raw-wooden-floor-01':{id:'raw-wooden-floor-01',label:'Poly Haven · raw_wooden_floor_01',directory:'raw-wooden-floor-01',surface:'structure',structureSlot:'wood',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'wooden-rough-planks':{id:'wooden-rough-planks',label:'Poly Haven · wooden_rough_planks',directory:'wooden-rough-planks',surface:'structure',structureSlot:'wood',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'rough-wood':{id:'rough-wood',label:'Poly Haven · rough_wood',directory:'rough-wood',surface:'structure',structureSlot:'wood',tileWidthMeters:.5,availableResolutions:[512,1024]},
+  'medieval-wood':{id:'medieval-wood',label:'Poly Haven · medieval_wood',directory:'medieval-wood',surface:'structure',structureSlot:'wood',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'worn-planks':{id:'worn-planks',label:'Poly Haven · worn_planks',directory:'worn-planks',surface:'structure',structureSlot:'wood',tileWidthMeters:1.4,availableResolutions:[512,1024]},
+  'concrete':{id:'concrete',label:'Poly Haven · concrete',directory:'concrete',surface:'structure',structureSlot:'stone',tileWidthMeters:4,availableResolutions:[512,1024]},
+  'concrete-floor':{id:'concrete-floor',label:'Poly Haven · concrete_floor',directory:'concrete-floor',surface:'structure',structureSlot:'stone',tileWidthMeters:2.08,availableResolutions:[512,1024]},
+  'damaged-concrete-floor':{id:'damaged-concrete-floor',label:'Poly Haven · damaged_concrete_floor',directory:'damaged-concrete-floor',surface:'structure',structureSlot:'stone',tileWidthMeters:4.5,availableResolutions:[512,1024]},
+  'brick-wall-09':{id:'brick-wall-09',label:'Poly Haven · brick_wall_09',directory:'brick-wall-09',surface:'structure',structureSlot:'stone',tileWidthMeters:2.01,availableResolutions:[512,1024]},
+  'stone-brick-wall-001':{id:'stone-brick-wall-001',label:'Poly Haven · stone_brick_wall_001',directory:'stone-brick-wall-001',surface:'structure',structureSlot:'stone',tileWidthMeters:2.5,availableResolutions:[512,1024]},
+  'corrugated-iron':{id:'corrugated-iron',label:'Poly Haven · corrugated_iron',directory:'corrugated-iron',surface:'structure',structureSlot:'metal',tileWidthMeters:1.12,availableResolutions:[512,1024]},
+  'rusty-metal-sheet':{id:'rusty-metal-sheet',label:'Poly Haven · rusty_metal_sheet',directory:'rusty-metal-sheet',surface:'structure',structureSlot:'metal',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'rusty-corrugated-iron':{id:'rusty-corrugated-iron',label:'Poly Haven · rusty_corrugated_iron',directory:'rusty-corrugated-iron',surface:'structure',structureSlot:'metal',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'blue-metal-plate':{id:'blue-metal-plate',label:'Poly Haven · blue_metal_plate',directory:'blue-metal-plate',surface:'structure',structureSlot:'metal',tileWidthMeters:2.5,availableResolutions:[512,1024]},
+  'rust-coarse-01':{id:'rust-coarse-01',label:'Poly Haven · rust_coarse_01',directory:'rust-coarse-01',surface:'structure',structureSlot:'metal',tileWidthMeters:2.2,availableResolutions:[512,1024]},
+  'green-metal-rust':{id:'green-metal-rust',label:'Poly Haven · green_metal_rust',directory:'green-metal-rust',surface:'structure',structureSlot:'metal',tileWidthMeters:1,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
@@ -181,6 +192,10 @@ export class MaterialVariantCache {
 }
 
 export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStandardMaterial{
-  const material=new THREE.MeshStandardMaterial({name:`${DEVELOPMENT_MATERIAL_VARIANTS[textures.id].label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,normalScale:new THREE.Vector2(.65,.65),vertexColors:true});
+  const profile=DEVELOPMENT_MATERIAL_VARIANTS[textures.id];
+  // Construction meshes do not carry vertex/instance colors. Enabling USE_COLOR
+  // without a color attribute compiles a black surface in WebGL. World rock,
+  // terrain alpha and instanced bark use those attributes and retain them.
+  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure'});
   material.userData.developmentTextureSet=textures;return material;
 }

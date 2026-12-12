@@ -1,6 +1,6 @@
 # Approved Development Island material prototype
 
-The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the shared pipeline added twenty-six exact selected IDs across rock, terrain, coast, grass, snow, bark, and wood. Thirty-six total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
+The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the shared pipeline added thirty-seven further exact selected IDs across rock, terrain, coast, grass, snow, bark, wood, masonry and metal. Forty-seven total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
 
 ## 12 December — two additional selected rock/terrain candidates
 
@@ -17,6 +17,12 @@ The shared manifest verifier now checks 36 soil variants across six soil IDs. Th
 ## 12 December — selected coast sand batch
 
 Added exact selected Poly Haven IDs `sand_01`, `coast_sand_01`, and `aerial_beach_01`. Official provider 1K JPG diffuse, OpenGL normal and scalar roughness sources passed byte-count/MD5 checks, with provider file-group hash, author, source SHA-256 and exact URLs in [`approvedCoastFamilySources.json`](../src/rendering/approvedCoastFamilySources.json). Physical tile widths are 1.5 m, 15 m, and 30 m. Each genuine 1K source produced 512/1024 WebP maps without upscaling. Output provenance is in [`approved-coast-family.json`](../public/assets/development-island/materials/approved-coast-family.json). They share the existing terrain-surface candidate preview, wetness, async cache and reset path; ordinary world remains unchanged.
+
+## 12 December — masonry and industrial metal batch
+
+Added the exact selected Poly Haven CC0 IDs `concrete`, `concrete_floor`, `damaged_concrete_floor`, `brick_wall_09`, `stone_brick_wall_001`, `corrugated_iron`, `rusty_metal_sheet`, `rusty_corrugated_iron`, `blue_metal_plate`, `rust_coarse_01`, and `green_metal_rust`. The reusable intake retrieved the provider's 1K JPG diffuse, OpenGL normal, and scalar roughness maps and checked source bytes and MD5 before calculating SHA-256. Physical source dimensions, authors, file-group hashes and map provenance are in `approvedMasonryFamilySources.json` and `approvedMetalFamilySources.json`; outputs are 512/1024 WebP with no upscaling.
+
+Construction material profiles now select a wood, stone, or metal slot in the common `StructureRenderer` candidate path. The isolated island adds one stone and one metal wall beside the original four wood fixtures. Geometry, collision boxes, construction IDs outside the test fixture, and ordinary-world materials are unchanged. The focused browser run is `TIDELAND_QA_MATERIALS=concrete,concrete-floor,damaged-concrete-floor,brick-wall-09,stone-brick-wall-001,corrugated-iron,rusty-metal-sheet,rusty-corrugated-iron,blue-metal-plate,rust-coarse-01,green-metal-rust npm run test:development-island`.
 
 ## Sources and license
 

@@ -3,10 +3,10 @@ import type {Vec3} from '../core/types';
 export const DEVELOPMENT_ISLAND = Object.freeze({
   id: 'tideland-development-island',
   seed: 731942,
-  layoutVersion: 3,
+  layoutVersion: 4,
   sizeMeters: 320,
   terrainResolution: 128,
-  routeVersion: 'development-island-layout-v3',
+  routeVersion: 'development-island-layout-v4',
 });
 /** Fixed Ground085 surface target on the readable temperate side of the Terrain zone. */
 export const DEVELOPMENT_MATERIAL_SURFACES=Object.freeze({ground085:Object.freeze({x:-46,z:-58,sizeMeters:16,uvMetersPerRepeat:2})});

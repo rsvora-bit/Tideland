@@ -103,6 +103,14 @@ describe('approved Development Island texture variants',()=>{
     expect(material.roughness).toBe(1);expect(material.normalScale.y).toBeGreaterThan(0);
     material.dispose();
   });
+  it('does not require missing vertex colors on construction material geometries',()=>{
+    const albedo=new THREE.Texture(),normal=new THREE.Texture(),roughness=new THREE.Texture(),set={id:'wood-planks' as const,quality:512 as const,anisotropy:2,albedo,normal,roughness,memoryEstimateBytes:1,dispose(){}};
+    const material=candidateMaterial(set);expect(material.vertexColors).toBe(false);material.dispose();
+  });
+  it('preserves vertex color modulation for terrain alpha and instanced material families',()=>{
+    const textures=(id:'ground-085'|'pine-bark')=>({id,quality:512 as const,anisotropy:2,albedo:new THREE.Texture(),normal:new THREE.Texture(),roughness:new THREE.Texture(),memoryEstimateBytes:1,dispose(){}});
+    const terrain=candidateMaterial(textures('ground-085')),bark=candidateMaterial(textures('pine-bark'));expect(terrain.vertexColors).toBe(true);expect(bark.vertexColors).toBe(true);terrain.dispose();bark.dispose();
+  });
   it('uses explicit fixture tiling that matches each material test surface scale',async()=>{
     const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer,cache=new MaterialVariantCache(renderer,'./',async()=>new THREE.Texture());
     const rock=await cache.acquire('rock-01',512,2),ground=await cache.acquire('ground-085',512,2);

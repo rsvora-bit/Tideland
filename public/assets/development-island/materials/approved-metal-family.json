@@ -1,0 +1,598 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "corrugated_iron",
+      "slug": "corrugated_iron",
+      "label": "Corrugated Iron",
+      "sourceUrl": "https://polyhaven.com/a/corrugated_iron",
+      "filesHash": "32412884f4522418b4598d9631610b2331e8ca58",
+      "authors": {
+        "Jenelle van Heerden": "Processing",
+        "Dimitrios Savva": "Photography"
+      },
+      "physicalWidthMeters": 1.1200000047683716,
+      "physicalHeightMeters": 1.1200000047683716,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_diff_1k.jpg",
+          "sourceFilename": "corrugated_iron-albedo.jpg",
+          "sourceBytes": 719557,
+          "sourceMd5": "fabb629c5ad6f427e6862bb4043564bd",
+          "sourceSha256": "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_nor_gl_1k.jpg",
+          "sourceFilename": "corrugated_iron-normal.jpg",
+          "sourceBytes": 755185,
+          "sourceMd5": "02249d61a2b1839552938f35a20d075a",
+          "sourceSha256": "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_rough_1k.jpg",
+          "sourceFilename": "corrugated_iron-roughness.jpg",
+          "sourceBytes": 455677,
+          "sourceMd5": "7c14b728587586e74be45a67cfe44160",
+          "sourceSha256": "1addcfc0210fc101f9f12c8e4dbd7a7d2642a5ef76699a8a485f00b5476af357",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "corrugated-iron",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/corrugated-iron/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 83130,
+          "sha256": "8608aef8f4cf84849721d1b2960eefd6bd6bcdd50d3aaf83202c8dfe40a33861",
+          "sourceSha256": "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/corrugated-iron/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 279136,
+          "sha256": "369c93bad8e37358dd5c8340ae1c97ec149a2be1a78e571a2e25f70a521753fb",
+          "sourceSha256": "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/corrugated-iron/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 286388,
+          "sha256": "02183e27050eb395d34f3afa690693bf23f340a78e1819114e90683604aa1724",
+          "sourceSha256": "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/corrugated-iron/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1284930,
+          "sha256": "db66d8fcd1378762a3fe9656c380f937097fbeb14b959550072dead26fd6551b",
+          "sourceSha256": "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/corrugated-iron/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 32456,
+          "sha256": "78a4a4149b1f91e991cdc59ef685e421358352f2f325f62dcc59e9599b6df4e7",
+          "sourceSha256": "1addcfc0210fc101f9f12c8e4dbd7a7d2642a5ef76699a8a485f00b5476af357",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/corrugated-iron/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 110692,
+          "sha256": "a311d6051b8a43c5271f4f2cd9a5ae3bef190910ca24025f17a8452090606e05",
+          "sourceSha256": "1addcfc0210fc101f9f12c8e4dbd7a7d2642a5ef76699a8a485f00b5476af357",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "rusty_metal_sheet",
+      "slug": "rusty_metal_sheet",
+      "label": "Rusty Metal Sheet",
+      "sourceUrl": "https://polyhaven.com/a/rusty_metal_sheet",
+      "filesHash": "a0dd37953e936efe4bfe73bd73c4602e596d0be3",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "physicalWidthMeters": 1.9999996423721313,
+      "physicalHeightMeters": 1.9999996423721313,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_diff_1k.jpg",
+          "sourceFilename": "rusty_metal_sheet-albedo.jpg",
+          "sourceBytes": 793031,
+          "sourceMd5": "ccbfebdd62b6d021d1b3f890ab0e5a6d",
+          "sourceSha256": "ecfacdea466b43162b63867b419576b7d35d34ea37c96969cf05e5a07faeb705",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_nor_gl_1k.jpg",
+          "sourceFilename": "rusty_metal_sheet-normal.jpg",
+          "sourceBytes": 409291,
+          "sourceMd5": "ace5dbc3f612ed8f46e70a0bef3c162e",
+          "sourceSha256": "473e8ec4079a8be8c9bef59df8d95f61fd43f9961f4ec42421f21dee07713a5d",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_rough_1k.jpg",
+          "sourceFilename": "rusty_metal_sheet-roughness.jpg",
+          "sourceBytes": 626838,
+          "sourceMd5": "91bd71b5e125d6a1a0143ed84bb7acb6",
+          "sourceSha256": "8d40e8422a234ecc036ad17be6669f9544e66c9a80816e159b9a5a7ac06a4a65",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "rusty-metal-sheet",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rusty-metal-sheet/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 68656,
+          "sha256": "14c3f5fb8294696dcb48db7d91edcc5838466ba648ca58eb70a6b2933285bab0",
+          "sourceSha256": "ecfacdea466b43162b63867b419576b7d35d34ea37c96969cf05e5a07faeb705",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rusty-metal-sheet/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 259780,
+          "sha256": "667db370651febc64da15ed4fa17f471dc8fe24a32f3f326a7ae3e7fbde08f8f",
+          "sourceSha256": "ecfacdea466b43162b63867b419576b7d35d34ea37c96969cf05e5a07faeb705",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rusty-metal-sheet/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 124430,
+          "sha256": "f3f4d2a51059ea5f962a3ba7d91e131a17160682a254c5b9aa1ef491f6d73909",
+          "sourceSha256": "473e8ec4079a8be8c9bef59df8d95f61fd43f9961f4ec42421f21dee07713a5d",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rusty-metal-sheet/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 530490,
+          "sha256": "095b4585fcc7364d214c8fd63b7d63cd6b63d55523c79aa4772e7818eaf7cb52",
+          "sourceSha256": "473e8ec4079a8be8c9bef59df8d95f61fd43f9961f4ec42421f21dee07713a5d",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rusty-metal-sheet/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 73792,
+          "sha256": "aa9998ae1eb8cc41ec79cb4216f060fe9481e1e0fa8c29c5050b9055df063845",
+          "sourceSha256": "8d40e8422a234ecc036ad17be6669f9544e66c9a80816e159b9a5a7ac06a4a65",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rusty-metal-sheet/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 250492,
+          "sha256": "857719535340995dfef611da9bcb77a1e7f52bee612a93fc5a811b403dfd7b14",
+          "sourceSha256": "8d40e8422a234ecc036ad17be6669f9544e66c9a80816e159b9a5a7ac06a4a65",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "rusty_corrugated_iron",
+      "slug": "rusty_corrugated_iron",
+      "label": "Rusty Corrugated Iron",
+      "sourceUrl": "https://polyhaven.com/a/rusty_corrugated_iron",
+      "filesHash": "97bc0d11ea7e5d919b47f2c287639afd5332ce69",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "physicalWidthMeters": 2,
+      "physicalHeightMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_diff_1k.jpg",
+          "sourceFilename": "rusty_corrugated_iron-albedo.jpg",
+          "sourceBytes": 619706,
+          "sourceMd5": "6e30158f4ff9f8492cfc800803b484dd",
+          "sourceSha256": "2525deb17323eefe39e8a90c6384033e31832b6aa9736bea27f81f4148508087",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_nor_gl_1k.jpg",
+          "sourceFilename": "rusty_corrugated_iron-normal.jpg",
+          "sourceBytes": 631058,
+          "sourceMd5": "b4effdfcd2ec71faa91bb6c92f531f48",
+          "sourceSha256": "09f015ab44ff5e5a2f8e3f4718f2848df9eaa1ce42f184d361a5b902f200a216",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_rough_1k.jpg",
+          "sourceFilename": "rusty_corrugated_iron-roughness.jpg",
+          "sourceBytes": 322973,
+          "sourceMd5": "dda9d483f1326a56a1b70671b1a1f53b",
+          "sourceSha256": "dfb122cf86a75c33087ef5e6f727b68cb6e1cf5d388f8d10c9bf36822ab36afb",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "rusty-corrugated-iron",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rusty-corrugated-iron/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 38084,
+          "sha256": "a427a4cfb7940f498269825abc1688d647d788a5e46a634266f7ae6e5fefee8e",
+          "sourceSha256": "2525deb17323eefe39e8a90c6384033e31832b6aa9736bea27f81f4148508087",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rusty-corrugated-iron/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 166878,
+          "sha256": "dd8c7e8593d95a05dc52a2bb12b570a0fb2c1c7f50c6add33ed23c1e4f8b0d75",
+          "sourceSha256": "2525deb17323eefe39e8a90c6384033e31832b6aa9736bea27f81f4148508087",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rusty-corrugated-iron/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 378284,
+          "sha256": "4966576398151a8f70c96b34bf855fc63e3accc6bd84ab2f5d9de7a00727a7d4",
+          "sourceSha256": "09f015ab44ff5e5a2f8e3f4718f2848df9eaa1ce42f184d361a5b902f200a216",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rusty-corrugated-iron/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1037936,
+          "sha256": "2e56742ecb64f765b8f62483092e41f1c2467e199a09a2185da2cd6df923e732",
+          "sourceSha256": "09f015ab44ff5e5a2f8e3f4718f2848df9eaa1ce42f184d361a5b902f200a216",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rusty-corrugated-iron/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8888,
+          "sha256": "f073beb907b8e4c652d58532337613350d868f1899f64647a212299fcec782be",
+          "sourceSha256": "dfb122cf86a75c33087ef5e6f727b68cb6e1cf5d388f8d10c9bf36822ab36afb",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rusty-corrugated-iron/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 30424,
+          "sha256": "c3f9a47f67a84ca7dfa4493d8e4bfea110634caa7911d4de74a80e576fe30691",
+          "sourceSha256": "dfb122cf86a75c33087ef5e6f727b68cb6e1cf5d388f8d10c9bf36822ab36afb",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "blue_metal_plate",
+      "slug": "blue_metal_plate",
+      "label": "Blue Metal Plate",
+      "sourceUrl": "https://polyhaven.com/a/blue_metal_plate",
+      "filesHash": "37d120553f33bcc1db86a58a32f9159f06dfe329",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2.5,
+      "physicalHeightMeters": 2.5,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg",
+          "sourceFilename": "blue_metal_plate-albedo.jpg",
+          "sourceBytes": 395923,
+          "sourceMd5": "a906d0e554596fb76c6969f2f644c5e6",
+          "sourceSha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg",
+          "sourceFilename": "blue_metal_plate-normal.jpg",
+          "sourceBytes": 238025,
+          "sourceMd5": "f14c0f01832f8b18c39f07e4b5d6f749",
+          "sourceSha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg",
+          "sourceFilename": "blue_metal_plate-roughness.jpg",
+          "sourceBytes": 402450,
+          "sourceMd5": "76c3911d8ad2416e4db3104a2ef831c7",
+          "sourceSha256": "37168cf57144db28dd0743dab47fbebc09147fac919d5e2b5610b069c0b13a46",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "blue-metal-plate",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/blue-metal-plate/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 16810,
+          "sha256": "b50ec6d5e5aa46aa26c2c453b58cf703ec3d97b7f563e6b9cc691e23d66e6ccb",
+          "sourceSha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/blue-metal-plate/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 61278,
+          "sha256": "1fc2fe9a5bad4dd30c0692f833448b8da49b1b3bd95095067b8f047c6119dfd2",
+          "sourceSha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/blue-metal-plate/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 107472,
+          "sha256": "e5cf6fa876432b06cee03e62f35c000dde7ea4d947aa745e4b23200d27168dc6",
+          "sourceSha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/blue-metal-plate/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 362584,
+          "sha256": "cd8f7ca9cf03ead3d6cda610a3d9f62809eb3dd2e4f7715d8b50eff1085714d4",
+          "sourceSha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/blue-metal-plate/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 21112,
+          "sha256": "0ebd875f68e58d84ebac30fb6125170379b52f755fad856a0ced390e7f1f9349",
+          "sourceSha256": "37168cf57144db28dd0743dab47fbebc09147fac919d5e2b5610b069c0b13a46",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/blue-metal-plate/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 77894,
+          "sha256": "b579dd7b253bc632a685d9501af28d31f408df199d00e52ca9de89740be7d7df",
+          "sourceSha256": "37168cf57144db28dd0743dab47fbebc09147fac919d5e2b5610b069c0b13a46",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "rust_coarse_01",
+      "slug": "rust_coarse_01",
+      "label": "Rust Coarse 01",
+      "sourceUrl": "https://polyhaven.com/a/rust_coarse_01",
+      "filesHash": "c20faac0db66a29d5b52f5c45a4ca333e5d6471d",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "physicalWidthMeters": 2.1999998092651367,
+      "physicalHeightMeters": 2.200000286102295,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_diff_1k.jpg",
+          "sourceFilename": "rust_coarse_01-albedo.jpg",
+          "sourceBytes": 845196,
+          "sourceMd5": "c2d2facc7184f216d15a8f9957d3aa4c",
+          "sourceSha256": "369f69eb86a7dcc4e5b6e30b1f3a4da5ce6ba50cf417de937efb4f09101f88d4",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_nor_gl_1k.jpg",
+          "sourceFilename": "rust_coarse_01-normal.jpg",
+          "sourceBytes": 763053,
+          "sourceMd5": "77f701cbbf5042f6531e7a5af3a4d171",
+          "sourceSha256": "08ae69576b453b0970f5982d359897f09aae41c7cb18c19c02de37324160625c",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_rough_1k.jpg",
+          "sourceFilename": "rust_coarse_01-roughness.jpg",
+          "sourceBytes": 712003,
+          "sourceMd5": "5c06aa68ed5f0d597ef92198050c0c6a",
+          "sourceSha256": "f5b4a23044af1b49284e6adb082f49e6ea1a33c3753d5641e36f72de1ebf323e",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "rust-coarse-01",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rust-coarse-01/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 70204,
+          "sha256": "bb7280a3ca431f24a045f8a4a0c81103bd602d2f835548ee2dc616a9c2519814",
+          "sourceSha256": "369f69eb86a7dcc4e5b6e30b1f3a4da5ce6ba50cf417de937efb4f09101f88d4",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rust-coarse-01/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 361606,
+          "sha256": "80f29b0587581262af433d23464c580e75f53be3e3fa18e51fcd3481ad81d417",
+          "sourceSha256": "369f69eb86a7dcc4e5b6e30b1f3a4da5ce6ba50cf417de937efb4f09101f88d4",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rust-coarse-01/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 226554,
+          "sha256": "a7b2473b976248619f9b7a354a13707bfaf8c4785a7fae70d4bce39cec3734cd",
+          "sourceSha256": "08ae69576b453b0970f5982d359897f09aae41c7cb18c19c02de37324160625c",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rust-coarse-01/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1063458,
+          "sha256": "d5ed25f3d20e209da084efc1f6d0846cd77db3069c00e5b79e7fe89e26a7826a",
+          "sourceSha256": "08ae69576b453b0970f5982d359897f09aae41c7cb18c19c02de37324160625c",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rust-coarse-01/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 68194,
+          "sha256": "9aba1f80f2990d58fd6684ed65d788e34988375ac2e85f4e5308ed6ea9b73164",
+          "sourceSha256": "f5b4a23044af1b49284e6adb082f49e6ea1a33c3753d5641e36f72de1ebf323e",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rust-coarse-01/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 334708,
+          "sha256": "3282a8a3f8fcc88861d947b48bdb95351b76fe1265f967b5d085e8a4c93b462b",
+          "sourceSha256": "f5b4a23044af1b49284e6adb082f49e6ea1a33c3753d5641e36f72de1ebf323e",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "green_metal_rust",
+      "slug": "green_metal_rust",
+      "label": "Green Metal Rust",
+      "sourceUrl": "https://polyhaven.com/a/green_metal_rust",
+      "filesHash": "fd6cc162a0eb0eb8e0e2fb4d7f1b977dda4626b3",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 1,
+      "physicalHeightMeters": 1,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_diff_1k.jpg",
+          "sourceFilename": "green_metal_rust-albedo.jpg",
+          "sourceBytes": 212088,
+          "sourceMd5": "f69d8c507961f0629019652162090917",
+          "sourceSha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_nor_gl_1k.jpg",
+          "sourceFilename": "green_metal_rust-normal.jpg",
+          "sourceBytes": 121379,
+          "sourceMd5": "a6cefc436aa41f73f15347dcf7a791d0",
+          "sourceSha256": "8ecb28b0ea4026b740ce492e3f606f61a76bdce1f78cb2e29287bf9a56c54a80",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_rough_1k.jpg",
+          "sourceFilename": "green_metal_rust-roughness.jpg",
+          "sourceBytes": 124360,
+          "sourceMd5": "22cb8ebbd84cd90667a2734114fc4732",
+          "sourceSha256": "f214f22608dd75aa3e7b4da8bffac97c344cbacbc50f49ba0beb0236701a622c",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "green-metal-rust",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/green-metal-rust/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 16742,
+          "sha256": "1730bbec09517b1389fb1cdfbd0c0ec117914066e37da4dd17dd30acb050dbd9",
+          "sourceSha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/green-metal-rust/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 67652,
+          "sha256": "302652c37b1691a1f9ffd6b7f8cfd31e9b270c7e3ead473d858ea8da821ade5c",
+          "sourceSha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/green-metal-rust/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 107752,
+          "sha256": "9fa769243d7873653a4da53dc9e9047632752ad56dfb9e77581dfb94c2585f73",
+          "sourceSha256": "8ecb28b0ea4026b740ce492e3f606f61a76bdce1f78cb2e29287bf9a56c54a80",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/green-metal-rust/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 305838,
+          "sha256": "52035a690256b81350e67d2221d2f281fff900a3eb4ee421919335d6fd7b087e",
+          "sourceSha256": "8ecb28b0ea4026b740ce492e3f606f61a76bdce1f78cb2e29287bf9a56c54a80",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/green-metal-rust/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 10440,
+          "sha256": "d3b5fe9975b0559a713f32027d8d24dd03d58404d9a6827525007b40f0c6675e",
+          "sourceSha256": "f214f22608dd75aa3e7b4da8bffac97c344cbacbc50f49ba0beb0236701a622c",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/green-metal-rust/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 37652,
+          "sha256": "5ef32713f1bb19a4289e81d83510ad15262c916fe61246199f7d1bf2bbe5462f",
+          "sourceSha256": "f214f22608dd75aa3e7b4da8bffac97c344cbacbc50f49ba0beb0236701a622c",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}

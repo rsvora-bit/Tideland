@@ -641,10 +641,10 @@
       "id": "corrugated_iron",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/corrugated_iron",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "metal",
@@ -652,10 +652,10 @@
       "id": "rusty_metal_sheet",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/rusty_metal_sheet",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "metal",
@@ -663,10 +663,10 @@
       "id": "rusty_corrugated_iron",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/rusty_corrugated_iron",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "metal",
@@ -686,10 +686,10 @@
       "id": "blue_metal_plate",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/blue_metal_plate",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "metal",
@@ -708,10 +708,10 @@
       "id": "concrete",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/concrete",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "masonry",
@@ -719,10 +719,10 @@
       "id": "concrete_floor",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/concrete_floor",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "masonry",
@@ -730,10 +730,10 @@
       "id": "damaged_concrete_floor",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/damaged_concrete_floor",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "masonry",
@@ -741,10 +741,10 @@
       "id": "brick_wall_09",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/brick_wall_09",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "masonry",
@@ -752,10 +752,10 @@
       "id": "stone_brick_wall_001",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/stone_brick_wall_001",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "equipment",
@@ -818,10 +818,10 @@
       "id": "rust_coarse_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/rust_coarse_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "industrial",
@@ -829,10 +829,10 @@
       "id": "green_metal_rust",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/green_metal_rust",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
     },
     {
       "family": "industrial",
@@ -1272,6 +1272,51 @@
       "sourceManifest": "src/rendering/approvedWoodFamilySources.json",
       "outputManifest": "public/assets/development-island/materials/approved-wood-family.json",
       "target": "existing wooden build-structure meshes in the isolated Development Island construction zone",
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "masonryBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "concrete",
+        "concrete_floor",
+        "damaged_concrete_floor",
+        "brick_wall_09",
+        "stone_brick_wall_001"
+      ],
+      "verifiedSourceMaps": 15,
+      "outputs": 30,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "sourceManifest": "src/rendering/approvedMasonryFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-masonry-family.json",
+      "target": "stone-grade construction meshes on isolated Development Island",
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "metalBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "corrugated_iron",
+        "rusty_metal_sheet",
+        "rusty_corrugated_iron",
+        "blue_metal_plate",
+        "rust_coarse_01",
+        "green_metal_rust"
+      ],
+      "verifiedSourceMaps": 18,
+      "outputs": 36,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "sourceManifest": "src/rendering/approvedMetalFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-metal-family.json",
+      "target": "metal-grade construction meshes on isolated Development Island",
       "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
     }
   }

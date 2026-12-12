@@ -4,7 +4,7 @@ import {IslandTerrain} from '../src/terrain/island';
 
 describe('Development Island fixture',()=>{
   it('keeps its runtime identity, seed, size and layout version stable',()=>{
-    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:320,layoutVersion:3,routeVersion:'development-island-layout-v3'});
+    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:320,layoutVersion:4,routeVersion:'development-island-layout-v4'});
     expect(developmentIslandLayout()).toEqual(developmentIslandLayout());
   });
 

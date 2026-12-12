@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPages": [
+    "https://polyhaven.com/a/corrugated_iron",
+    "https://polyhaven.com/a/rusty_metal_sheet",
+    "https://polyhaven.com/a/rusty_corrugated_iron",
+    "https://polyhaven.com/a/blue_metal_plate",
+    "https://polyhaven.com/a/rust_coarse_01",
+    "https://polyhaven.com/a/green_metal_rust"
+  ],
+  "assets": [
+    {
+      "id": "corrugated_iron",
+      "slug": "corrugated_iron",
+      "label": "Corrugated Iron",
+      "sourceUrl": "https://polyhaven.com/a/corrugated_iron",
+      "filesHash": "32412884f4522418b4598d9631610b2331e8ca58",
+      "authors": {
+        "Jenelle van Heerden": "Processing",
+        "Dimitrios Savva": "Photography"
+      },
+      "physicalWidthMeters": 1.1200000047683716,
+      "physicalHeightMeters": 1.1200000047683716,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_diff_1k.jpg",
+          "sourceFilename": "corrugated_iron-albedo.jpg",
+          "sourceBytes": 719557,
+          "sourceMd5": "fabb629c5ad6f427e6862bb4043564bd",
+          "sourceSha256": "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_nor_gl_1k.jpg",
+          "sourceFilename": "corrugated_iron-normal.jpg",
+          "sourceBytes": 755185,
+          "sourceMd5": "02249d61a2b1839552938f35a20d075a",
+          "sourceSha256": "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_rough_1k.jpg",
+          "sourceFilename": "corrugated_iron-roughness.jpg",
+          "sourceBytes": 455677,
+          "sourceMd5": "7c14b728587586e74be45a67cfe44160",
+          "sourceSha256": "1addcfc0210fc101f9f12c8e4dbd7a7d2642a5ef76699a8a485f00b5476af357",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "rusty_metal_sheet",
+      "slug": "rusty_metal_sheet",
+      "label": "Rusty Metal Sheet",
+      "sourceUrl": "https://polyhaven.com/a/rusty_metal_sheet",
+      "filesHash": "a0dd37953e936efe4bfe73bd73c4602e596d0be3",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "physicalWidthMeters": 1.9999996423721313,
+      "physicalHeightMeters": 1.9999996423721313,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_diff_1k.jpg",
+          "sourceFilename": "rusty_metal_sheet-albedo.jpg",
+          "sourceBytes": 793031,
+          "sourceMd5": "ccbfebdd62b6d021d1b3f890ab0e5a6d",
+          "sourceSha256": "ecfacdea466b43162b63867b419576b7d35d34ea37c96969cf05e5a07faeb705",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_nor_gl_1k.jpg",
+          "sourceFilename": "rusty_metal_sheet-normal.jpg",
+          "sourceBytes": 409291,
+          "sourceMd5": "ace5dbc3f612ed8f46e70a0bef3c162e",
+          "sourceSha256": "473e8ec4079a8be8c9bef59df8d95f61fd43f9961f4ec42421f21dee07713a5d",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_rough_1k.jpg",
+          "sourceFilename": "rusty_metal_sheet-roughness.jpg",
+          "sourceBytes": 626838,
+          "sourceMd5": "91bd71b5e125d6a1a0143ed84bb7acb6",
+          "sourceSha256": "8d40e8422a234ecc036ad17be6669f9544e66c9a80816e159b9a5a7ac06a4a65",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "rusty_corrugated_iron",
+      "slug": "rusty_corrugated_iron",
+      "label": "Rusty Corrugated Iron",
+      "sourceUrl": "https://polyhaven.com/a/rusty_corrugated_iron",
+      "filesHash": "97bc0d11ea7e5d919b47f2c287639afd5332ce69",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "physicalWidthMeters": 2,
+      "physicalHeightMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_diff_1k.jpg",
+          "sourceFilename": "rusty_corrugated_iron-albedo.jpg",
+          "sourceBytes": 619706,
+          "sourceMd5": "6e30158f4ff9f8492cfc800803b484dd",
+          "sourceSha256": "2525deb17323eefe39e8a90c6384033e31832b6aa9736bea27f81f4148508087",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_nor_gl_1k.jpg",
+          "sourceFilename": "rusty_corrugated_iron-normal.jpg",
+          "sourceBytes": 631058,
+          "sourceMd5": "b4effdfcd2ec71faa91bb6c92f531f48",
+          "sourceSha256": "09f015ab44ff5e5a2f8e3f4718f2848df9eaa1ce42f184d361a5b902f200a216",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_corrugated_iron/rusty_corrugated_iron_rough_1k.jpg",
+          "sourceFilename": "rusty_corrugated_iron-roughness.jpg",
+          "sourceBytes": 322973,
+          "sourceMd5": "dda9d483f1326a56a1b70671b1a1f53b",
+          "sourceSha256": "dfb122cf86a75c33087ef5e6f727b68cb6e1cf5d388f8d10c9bf36822ab36afb",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "blue_metal_plate",
+      "slug": "blue_metal_plate",
+      "label": "Blue Metal Plate",
+      "sourceUrl": "https://polyhaven.com/a/blue_metal_plate",
+      "filesHash": "37d120553f33bcc1db86a58a32f9159f06dfe329",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2.5,
+      "physicalHeightMeters": 2.5,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg",
+          "sourceFilename": "blue_metal_plate-albedo.jpg",
+          "sourceBytes": 395923,
+          "sourceMd5": "a906d0e554596fb76c6969f2f644c5e6",
+          "sourceSha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg",
+          "sourceFilename": "blue_metal_plate-normal.jpg",
+          "sourceBytes": 238025,
+          "sourceMd5": "f14c0f01832f8b18c39f07e4b5d6f749",
+          "sourceSha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg",
+          "sourceFilename": "blue_metal_plate-roughness.jpg",
+          "sourceBytes": 402450,
+          "sourceMd5": "76c3911d8ad2416e4db3104a2ef831c7",
+          "sourceSha256": "37168cf57144db28dd0743dab47fbebc09147fac919d5e2b5610b069c0b13a46",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "rust_coarse_01",
+      "slug": "rust_coarse_01",
+      "label": "Rust Coarse 01",
+      "sourceUrl": "https://polyhaven.com/a/rust_coarse_01",
+      "filesHash": "c20faac0db66a29d5b52f5c45a4ca333e5d6471d",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "physicalWidthMeters": 2.1999998092651367,
+      "physicalHeightMeters": 2.200000286102295,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_diff_1k.jpg",
+          "sourceFilename": "rust_coarse_01-albedo.jpg",
+          "sourceBytes": 845196,
+          "sourceMd5": "c2d2facc7184f216d15a8f9957d3aa4c",
+          "sourceSha256": "369f69eb86a7dcc4e5b6e30b1f3a4da5ce6ba50cf417de937efb4f09101f88d4",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_nor_gl_1k.jpg",
+          "sourceFilename": "rust_coarse_01-normal.jpg",
+          "sourceBytes": 763053,
+          "sourceMd5": "77f701cbbf5042f6531e7a5af3a4d171",
+          "sourceSha256": "08ae69576b453b0970f5982d359897f09aae41c7cb18c19c02de37324160625c",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_rough_1k.jpg",
+          "sourceFilename": "rust_coarse_01-roughness.jpg",
+          "sourceBytes": 712003,
+          "sourceMd5": "5c06aa68ed5f0d597ef92198050c0c6a",
+          "sourceSha256": "f5b4a23044af1b49284e6adb082f49e6ea1a33c3753d5641e36f72de1ebf323e",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "green_metal_rust",
+      "slug": "green_metal_rust",
+      "label": "Green Metal Rust",
+      "sourceUrl": "https://polyhaven.com/a/green_metal_rust",
+      "filesHash": "fd6cc162a0eb0eb8e0e2fb4d7f1b977dda4626b3",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 1,
+      "physicalHeightMeters": 1,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_diff_1k.jpg",
+          "sourceFilename": "green_metal_rust-albedo.jpg",
+          "sourceBytes": 212088,
+          "sourceMd5": "f69d8c507961f0629019652162090917",
+          "sourceSha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_nor_gl_1k.jpg",
+          "sourceFilename": "green_metal_rust-normal.jpg",
+          "sourceBytes": 121379,
+          "sourceMd5": "a6cefc436aa41f73f15347dcf7a791d0",
+          "sourceSha256": "8ecb28b0ea4026b740ce492e3f606f61a76bdce1f78cb2e29287bf9a56c54a80",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_rough_1k.jpg",
+          "sourceFilename": "green_metal_rust-roughness.jpg",
+          "sourceBytes": 124360,
+          "sourceMd5": "22cb8ebbd84cd90667a2734114fc4732",
+          "sourceSha256": "f214f22608dd75aa3e7b4da8bffac97c344cbacbc50f49ba0beb0236701a622c",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ]
+}

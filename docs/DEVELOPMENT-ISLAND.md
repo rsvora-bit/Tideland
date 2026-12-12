@@ -6,8 +6,8 @@ Status: implemented on `dev/v0.17.0-world-overhaul`; candidate work is not relea
 
 - ID: `tideland-development-island`
 - Seed: `731942`
-- Layout version: `3`
-- Route version: `development-island-layout-v3`
+- Layout version: `4`
+- Route version: `development-island-layout-v4`
 - Footprint: `320 × 320 m`, at 128 terrain intervals.
 - The footprint is larger than the initial 256 m sketch so the existing 5th-generation terrain, shoreline shelf, elevation transitions and all six stable test areas fit without changing ordinary world dimensions or generation.
 - The in-game map follows the owner-provided concept: terrain northwest, forest northeast, rock southwest, construction southeast, hub in the middle, coast near the southeast shore, with paths branching from the hub. The map is a navigation aid and is not to scale.
@@ -18,15 +18,15 @@ Status: implemented on `dev/v0.17.0-world-overhaul`; candidate work is not relea
 | terrain | Existing blended terrain materials, coast-to-highland slope and surface transitions |
 | forest | Existing trees, foliage, ground cover, density and LOD |
 | rock | Existing outcrops, boulders, rock/soil transitions and collisions |
-| construction | Existing StructureRenderer wood foundation, wall, doorway and roof samples |
+| construction | Existing StructureRenderer wood foundation, wall, doorway and roof, plus stone and metal wall targets |
 | hub | Repeatable central spawn and the island controls |
 | coast | Existing shoreline, shallow water, wet sand, water rendering and weather |
 
 The fixture uses the normal Three.js renderer, terrain/material code, atmosphere/water, weather, lighting and Rapier setup. It skips normal world POIs, loot and the large procedural layout. The regular world constructor and save-generation identity are unchanged.
 
-Layout v3 reserves a deterministic 19 m clearance around the three matched fern Original/Candidate samples at `(12, 37)`, `(20, 37)` and `(28, 37)`. Development Island trees, bushes, grass, shrubs and ground-cover instances are excluded from this showcase patch so the tested silhouettes remain visible. This exclusion is fixture-only; ordinary world placement is unchanged.
+Layout v4 retains layout v3's deterministic 19 m clearance around the three matched fern Original/Candidate samples at `(12, 37)`, `(20, 37)` and `(28, 37)`, and adds isolated stone and metal construction walls. Development Island trees, bushes, grass, shrubs and ground-cover instances are excluded from this showcase patch so the tested silhouettes remain visible. This exclusion is fixture-only; ordinary world placement is unchanged.
 
-The current material selector includes thirty-six selected IDs: the original pilots, rock, soil/gravel, coast-sand, grass/forest-ground, snow/ice, bark and construction-wood groups. `rock_ground` previews on actual island rocks; bark candidates apply to real UV-bearing tree trunk instances; terrain and coast surfaces preview through the existing conforming terrain patch. All are exact selected CC0 sources, capped at genuine source resolution with physical tile scales and reproducible provenance in source/output manifests. They are reversible Development Island candidates, not ordinary-world defaults.
+The current material selector includes forty-seven selected IDs: the original pilots, rock, soil/gravel, coast-sand, grass/forest-ground, snow/ice, bark, wood, masonry and metal/industrial groups. `rock_ground` previews on actual island rocks; bark candidates apply to real UV-bearing tree trunk instances; wood, masonry and metal candidates target actual structure-grade meshes; terrain and coast surfaces preview through the existing conforming terrain patch. All are exact selected CC0 sources, capped at genuine source resolution with physical tile scales and reproducible provenance in source/output manifests. They are reversible Development Island candidates, not ordinary-world defaults.
 
 ## Controls
 
@@ -51,7 +51,8 @@ Do not use owner player saves for QA. The browser test creates its own ordinary 
 
 ## Current scope and known limits
 
-- The six existing zones and repeatable camera views are in place, with four original wooden construction pieces.
+- The six existing zones and repeatable camera views are in place. Construction contains four wooden samples plus stone and metal wall fixtures so the shared selector can target each grade independently.
+- The 11 selected masonry/metal/industrial candidates share the same source-hash-verifying 1K intake and the existing 512/1024 WebP cache. In the construction selector, stone and metal materials change only the corresponding grade material slots on the island fixtures; the authored test walls use the existing grade models and colliders. There is no ordinary-world rollout.
 - The two owner-approved CC0 materials are enabled only on the Development Island. `rock_01` switches actual UV-bearing rock, cliff, pebble and resource meshes; `Ground085` overlays a feathered, terrain-conforming 16 × 16 m patch in the temperate part of the Terrain zone at (-46, -58). The original terrain/rock geometry, colliders and ordinary-world materials remain unchanged. Hub sample meshes remain as convenient close-up controls.
 - Current controls provide fixed day/night choices and the existing Testing Mode weather selector, not a new time/weather editor.
 - The 320 m island is a visual and functional fixture. Its performance is not representative of the full game world.

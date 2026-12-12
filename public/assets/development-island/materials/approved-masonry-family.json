@@ -1,0 +1,500 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "concrete",
+      "slug": "concrete",
+      "label": "Concrete",
+      "sourceUrl": "https://polyhaven.com/a/concrete",
+      "filesHash": "3bb59b6818bb5d9bd9134368b6647a6f60173723",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 4,
+      "physicalHeightMeters": 4,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete/concrete_diff_1k.jpg",
+          "sourceFilename": "concrete-albedo.jpg",
+          "sourceBytes": 543902,
+          "sourceMd5": "795b1fbb460fb38d29c5859ff2c4b5d4",
+          "sourceSha256": "046c0e2aebe31e6043a6bc074e779f6a345f1d823d0ca1c69446c5cabadefa8a",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete/concrete_nor_gl_1k.jpg",
+          "sourceFilename": "concrete-normal.jpg",
+          "sourceBytes": 114447,
+          "sourceMd5": "17d4bd534e153db3ff469fdfc4484355",
+          "sourceSha256": "298a0e93040c9d76d239a894bdf28a9787755ea5f22baa068ffa8075369ee428",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete/concrete_rough_1k.jpg",
+          "sourceFilename": "concrete-roughness.jpg",
+          "sourceBytes": 215714,
+          "sourceMd5": "2e491629157a6d2a2c915d2b2753798c",
+          "sourceSha256": "0dc74e17295160cf2fc214bf22a57fddc68f261e2cbacebb706f5b3fa5d07458",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "concrete",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/concrete/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 85658,
+          "sha256": "7632f696f6ffb623f4dc3453be19fcebb9d0fa3bbb0ac10bd299c29de218a4cc",
+          "sourceSha256": "046c0e2aebe31e6043a6bc074e779f6a345f1d823d0ca1c69446c5cabadefa8a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/concrete/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 386834,
+          "sha256": "72c982397a1865a9bde7bf039f7a3de46c14087951cfb9f0393b755c7252c305",
+          "sourceSha256": "046c0e2aebe31e6043a6bc074e779f6a345f1d823d0ca1c69446c5cabadefa8a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/concrete/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 197208,
+          "sha256": "04bf4e9fcb414392f494bb6d22e8587a4db2b3f9a65f1a4a1c74587fb55bd9b0",
+          "sourceSha256": "298a0e93040c9d76d239a894bdf28a9787755ea5f22baa068ffa8075369ee428",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/concrete/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 610620,
+          "sha256": "9506e3b73b6129538ea100531091fcfd346a740db0b96de906ea51dd4d28e7ea",
+          "sourceSha256": "298a0e93040c9d76d239a894bdf28a9787755ea5f22baa068ffa8075369ee428",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/concrete/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 24066,
+          "sha256": "7fe63654cdba593ea096cdbce2f734912474a3640480dfb537e8d0277189c3f2",
+          "sourceSha256": "0dc74e17295160cf2fc214bf22a57fddc68f261e2cbacebb706f5b3fa5d07458",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/concrete/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 94128,
+          "sha256": "e064ef61eb9b44ceb5d845b7aa14c78b3ca1cbe106c221769506c386299facb8",
+          "sourceSha256": "0dc74e17295160cf2fc214bf22a57fddc68f261e2cbacebb706f5b3fa5d07458",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "concrete_floor",
+      "slug": "concrete_floor",
+      "label": "Concrete Floor",
+      "sourceUrl": "https://polyhaven.com/a/concrete_floor",
+      "filesHash": "3e24caf1e8e1de5b0cb430b92215d9809422c9be",
+      "authors": {
+        "eye-candy.xyz": "All"
+      },
+      "physicalWidthMeters": 2.0799996852874756,
+      "physicalHeightMeters": 2.0799996852874756,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor/concrete_floor_diff_1k.jpg",
+          "sourceFilename": "concrete_floor-albedo.jpg",
+          "sourceBytes": 927975,
+          "sourceMd5": "99b94da291a4f038fa6af93c3993cbec",
+          "sourceSha256": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor/concrete_floor_nor_gl_1k.jpg",
+          "sourceFilename": "concrete_floor-normal.jpg",
+          "sourceBytes": 883889,
+          "sourceMd5": "d77c5c5de3f58adcb00f93caeb4c5a73",
+          "sourceSha256": "5a403c176361193b785198ab363d3dc3755773ca5b023f19e05874e50caea302",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor/concrete_floor_rough_1k.jpg",
+          "sourceFilename": "concrete_floor-roughness.jpg",
+          "sourceBytes": 503981,
+          "sourceMd5": "5d9bd1bfd18e5d32a3217e8275dd8271",
+          "sourceSha256": "342110e685c07af2c56194662a796b2ab4f2a4d992a9745b8fc55943414faead",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "concrete-floor",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/concrete-floor/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 88780,
+          "sha256": "6d96c30f5b6f51a9fc474df0b2b7702220d5ce1fc22711060f25dfe2093f8fc4",
+          "sourceSha256": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/concrete-floor/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 421666,
+          "sha256": "699556be8f8d53757fcf86dd8e24187d64cdeaa78e9c2741bb6a8ca606d65335",
+          "sourceSha256": "5e06d0fb226f671470f59bf7798954b6965c9ed56dd45084dfd012e15737e444",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/concrete-floor/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 284238,
+          "sha256": "3f65cb8c18b740b4751c6cd05f4f9ce30860d9aa2bc2f7bfe85be84ffd374670",
+          "sourceSha256": "5a403c176361193b785198ab363d3dc3755773ca5b023f19e05874e50caea302",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/concrete-floor/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1264954,
+          "sha256": "97856a701e7028f663664f4458988e7c2ccbf78b985dda2a2ae59f01622b0237",
+          "sourceSha256": "5a403c176361193b785198ab363d3dc3755773ca5b023f19e05874e50caea302",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/concrete-floor/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 15818,
+          "sha256": "095e536547040f7b89aa756638f1b45beaf3ea15b9266cde4f5bf269282c6ea7",
+          "sourceSha256": "342110e685c07af2c56194662a796b2ab4f2a4d992a9745b8fc55943414faead",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/concrete-floor/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 139480,
+          "sha256": "7fe6b2353082e39339703c8e2ff4a3934730a2e0872e5fd96b201fc1f03309c2",
+          "sourceSha256": "342110e685c07af2c56194662a796b2ab4f2a4d992a9745b8fc55943414faead",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "damaged_concrete_floor",
+      "slug": "damaged_concrete_floor",
+      "label": "Damaged Concrete Floor",
+      "sourceUrl": "https://polyhaven.com/a/damaged_concrete_floor",
+      "filesHash": "265b5d69e8dd9fb1f7c65d37554eb4f98f230ab9",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 4.5,
+      "physicalHeightMeters": 4.5,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damaged_concrete_floor/damaged_concrete_floor_diff_1k.jpg",
+          "sourceFilename": "damaged_concrete_floor-albedo.jpg",
+          "sourceBytes": 615238,
+          "sourceMd5": "80346c4e2ebd9e4cf114450b5b02e4b7",
+          "sourceSha256": "799ab477b6459fed3efd12e02a5410be5d4b5e858995c55a6b5f6b21419d39d2",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damaged_concrete_floor/damaged_concrete_floor_nor_gl_1k.jpg",
+          "sourceFilename": "damaged_concrete_floor-normal.jpg",
+          "sourceBytes": 596012,
+          "sourceMd5": "e3bd0e102859624753b2f7e694a71148",
+          "sourceSha256": "856fbdc90e202ef342374cfbc2649319366d82e01a6e53e91994f8099e9fe7ac",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/damaged_concrete_floor/damaged_concrete_floor_rough_1k.jpg",
+          "sourceFilename": "damaged_concrete_floor-roughness.jpg",
+          "sourceBytes": 586613,
+          "sourceMd5": "3359a1edf58a6723da093aaa1d7f8b31",
+          "sourceSha256": "a672a0075b7bf5342d030d4ea9a567ca46232e2a2a65f486244ee54e5be5292d",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "damaged-concrete-floor",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/damaged-concrete-floor/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 37694,
+          "sha256": "25be765c56c3d08b4ee541d183512ac24f568c41602285940dcb432b3c15dd5d",
+          "sourceSha256": "799ab477b6459fed3efd12e02a5410be5d4b5e858995c55a6b5f6b21419d39d2",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/damaged-concrete-floor/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 193120,
+          "sha256": "b40cfb4f5174e62f0ebed94c037d2c86fe5e5ff923a27dfb43b8188faa4e32c4",
+          "sourceSha256": "799ab477b6459fed3efd12e02a5410be5d4b5e858995c55a6b5f6b21419d39d2",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/damaged-concrete-floor/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 215868,
+          "sha256": "8161dcf841fee1bd5f2f0b5f8ba21adb4cafa123695e0728dedd628faf2deb6d",
+          "sourceSha256": "856fbdc90e202ef342374cfbc2649319366d82e01a6e53e91994f8099e9fe7ac",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/damaged-concrete-floor/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 861216,
+          "sha256": "b0066a33ab13927368cb4d84fee4ddaa7880c13984ca1f5cbfac0dedc5724e27",
+          "sourceSha256": "856fbdc90e202ef342374cfbc2649319366d82e01a6e53e91994f8099e9fe7ac",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/damaged-concrete-floor/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 44238,
+          "sha256": "5e65cbd98e6dacb1a7c5fc17d459fc8fa67a4c57ce69408b8154e257b8401607",
+          "sourceSha256": "a672a0075b7bf5342d030d4ea9a567ca46232e2a2a65f486244ee54e5be5292d",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/damaged-concrete-floor/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 214262,
+          "sha256": "47d4f7022e0113920af33306a353e2722c22d67f3bb8255185dc4496a654784f",
+          "sourceSha256": "a672a0075b7bf5342d030d4ea9a567ca46232e2a2a65f486244ee54e5be5292d",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "brick_wall_09",
+      "slug": "brick_wall_09",
+      "label": "Brick Wall 09",
+      "sourceUrl": "https://polyhaven.com/a/brick_wall_09",
+      "filesHash": "4b47d5f06e0f690dbd61605bbf17a5a5ca5d7c75",
+      "authors": {
+        "Rob Tuytel": "Processing",
+        "Matterfield": "Processing"
+      },
+      "physicalWidthMeters": 2.009999990463257,
+      "physicalHeightMeters": 2.009999990463257,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_09/brick_wall_09_diff_1k.jpg",
+          "sourceFilename": "brick_wall_09-albedo.jpg",
+          "sourceBytes": 777371,
+          "sourceMd5": "d08a1a4be611135d174f051189e00156",
+          "sourceSha256": "7d42d3c1de8cd5c37cae15644e733040e7165ec7ee961fc9a8656271409d6e4b",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_09/brick_wall_09_nor_gl_1k.jpg",
+          "sourceFilename": "brick_wall_09-normal.jpg",
+          "sourceBytes": 1039733,
+          "sourceMd5": "dabdbe435f6880f41dc7bbdc3f02840a",
+          "sourceSha256": "5c66ecb5e97204ae81a5080c3550cf40f4ac8ea5c7566690b15986522f0fc2ce",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_09/brick_wall_09_rough_1k.jpg",
+          "sourceFilename": "brick_wall_09-roughness.jpg",
+          "sourceBytes": 433465,
+          "sourceMd5": "fc3b03d624d30064e5f78c82b5b6c0cc",
+          "sourceSha256": "d933f5a4915a4422f9953bed32f26d3f498283585608fafecc1b94a80df1850b",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "brick-wall-09",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/brick-wall-09/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 73872,
+          "sha256": "775a23e6afba350206501dd45da68e4c059b6d5f452600228070ed95d6aba51d",
+          "sourceSha256": "7d42d3c1de8cd5c37cae15644e733040e7165ec7ee961fc9a8656271409d6e4b",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/brick-wall-09/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 270458,
+          "sha256": "afe8ca40096ed62aa27aa2311d5d2603de45a32be7e5759590ad2f4e9c3abe59",
+          "sourceSha256": "7d42d3c1de8cd5c37cae15644e733040e7165ec7ee961fc9a8656271409d6e4b",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/brick-wall-09/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 394660,
+          "sha256": "2f8ba5cca5810dce29d25fa06b5d4dbfb1afd321a3fd3b2ca551d870a329c1fb",
+          "sourceSha256": "5c66ecb5e97204ae81a5080c3550cf40f4ac8ea5c7566690b15986522f0fc2ce",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/brick-wall-09/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1649980,
+          "sha256": "e913d29b7908cad7f4d4158cf014c57139ee145a08beff2eee0af9dca64ec447",
+          "sourceSha256": "5c66ecb5e97204ae81a5080c3550cf40f4ac8ea5c7566690b15986522f0fc2ce",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/brick-wall-09/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 22868,
+          "sha256": "41ac66eec21d57fe2f6e5eeed0e00bd744757bd9fb9179b5118c6f3ef6df58fb",
+          "sourceSha256": "d933f5a4915a4422f9953bed32f26d3f498283585608fafecc1b94a80df1850b",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/brick-wall-09/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 83034,
+          "sha256": "134495bdd32c6b490211c128fa7c90485a8e017f618f76f83d12125fb8c691de",
+          "sourceSha256": "d933f5a4915a4422f9953bed32f26d3f498283585608fafecc1b94a80df1850b",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "stone_brick_wall_001",
+      "slug": "stone_brick_wall_001",
+      "label": "Stone Brick Wall 001",
+      "sourceUrl": "https://polyhaven.com/a/stone_brick_wall_001",
+      "filesHash": "47f7ec5ea40d1c4a247f45adf2e0c83cca72eee6",
+      "authors": {
+        "Dimitrios Savva": "Photography",
+        "Rico Cilliers": "Processing"
+      },
+      "physicalWidthMeters": 2.5,
+      "physicalHeightMeters": 2.5,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_brick_wall_001/stone_brick_wall_001_diff_1k.jpg",
+          "sourceFilename": "stone_brick_wall_001-albedo.jpg",
+          "sourceBytes": 259947,
+          "sourceMd5": "fe05d5a4be3e01e7d922e7e935d8dfd9",
+          "sourceSha256": "15fb31a178401eda2a2b86da539fa39021a08c7a43e902af785f99e18cba6311",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_brick_wall_001/stone_brick_wall_001_nor_gl_1k.jpg",
+          "sourceFilename": "stone_brick_wall_001-normal.jpg",
+          "sourceBytes": 355904,
+          "sourceMd5": "a389d00861e02eef39967dde975a8af4",
+          "sourceSha256": "7223aa10c71d38f313b63da8493a889208b020824ca691da5066c6c86125cc51",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_brick_wall_001/stone_brick_wall_001_rough_1k.jpg",
+          "sourceFilename": "stone_brick_wall_001-roughness.jpg",
+          "sourceBytes": 197026,
+          "sourceMd5": "dac1157e3105f9cd63df26d72873d538",
+          "sourceSha256": "a3c5e22f46d32652a93ed1e4de15e7d307cb338ab96c9fc746cfb1620b7950a7",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "stone-brick-wall-001",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/stone-brick-wall-001/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 89882,
+          "sha256": "60a169785e347c6bd99af7a0c6cf288f11ccc6084973a29adaa69f3c530fcca2",
+          "sourceSha256": "15fb31a178401eda2a2b86da539fa39021a08c7a43e902af785f99e18cba6311",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/stone-brick-wall-001/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 336950,
+          "sha256": "33fb71b5eb661f6e2766d161ffb712393f07266a7496daec3eb1930956174c59",
+          "sourceSha256": "15fb31a178401eda2a2b86da539fa39021a08c7a43e902af785f99e18cba6311",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/stone-brick-wall-001/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 487258,
+          "sha256": "e362812fbfd0e1788a781da13485ebd1fdfd7d29b67c7bad0653162571248e3d",
+          "sourceSha256": "7223aa10c71d38f313b63da8493a889208b020824ca691da5066c6c86125cc51",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/stone-brick-wall-001/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1808880,
+          "sha256": "07c6e9bba161acd94eb4b7334c4d82d8e9c83998fb1197a62e888257792c8101",
+          "sourceSha256": "7223aa10c71d38f313b63da8493a889208b020824ca691da5066c6c86125cc51",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/stone-brick-wall-001/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 64324,
+          "sha256": "909a674dbcd37f0b879ea761a1f73eabec89b8d8c3864998c528a4093c49f2af",
+          "sourceSha256": "a3c5e22f46d32652a93ed1e4de15e7d307cb338ab96c9fc746cfb1620b7950a7",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/stone-brick-wall-001/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 217482,
+          "sha256": "997db2e90959caeac21db31c53d7ce84866bc0516c868787e378c3dff73f93f0",
+          "sourceSha256": "a3c5e22f46d32652a93ed1e4de15e7d307cb338ab96c9fc746cfb1620b7950a7",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}
