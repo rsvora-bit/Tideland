@@ -91,5 +91,6 @@
     "outputUri": "textures/grass_medium_01_diff_alpha_1k.png",
     "operation": "preserve provider diffuse RGB; attach source Alpha map as PNG alpha channel; switch GLTF alphaMode from BLEND to MASK",
     "alphaCutoff": 0.5
-  }
+  },
+  "meshoptCompression": true
 }

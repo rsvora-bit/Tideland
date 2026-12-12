@@ -6,12 +6,28 @@
   "licenseUrl": "https://polyhaven.com/license",
   "assetPage": "https://polyhaven.com/a/grass_medium_01",
   "filesHash": "3566804217f7a9f53740e97bea507f573795af61",
+  "sourceFileManifestSha256": null,
+  "providerFileHashAvailable": true,
   "dimensionsMeters": [
     7.266327619552612,
     1.2592098712921143,
     1.1770583391189575
   ],
   "lod0TriangleBudget": 45000,
+  "lod0TargetRatio": null,
+  "lod0MaximumError": 0.08,
+  "lod0LockBorders": true,
+  "geometryCompacted": true,
+  "uvAttributesLimitedToMaterialUsage": true,
+  "meshoptCompression": {
+    "extension": "EXT_meshopt_compression",
+    "lossless": true,
+    "compressedBytes": 1662807,
+    "uncompressedBytes": 2246186,
+    "uncompressedBinaryBytes": 2246258
+  },
+  "sourceBinaryBytes": 1006632,
+  "runtimeBinaryBytes": 1663261,
   "source": {
     "local": "grass_medium_01_1k.gltf",
     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_01/grass_medium_01_1k.gltf",
@@ -70,13 +86,13 @@
   "outputs": [
     {
       "path": "assets/development-island/vegetation/grass-medium-01/grass_medium_01_lods.gltf",
-      "bytes": 74308,
-      "sha256": "f112363e5bb2700b800c0b27ededa42615927a2760390e214c04a5f52608cf27"
+      "bytes": 187358,
+      "sha256": "8f5f6cf66c835138ca7bc09874e92251c4cbdd7af40338c585f0db3a216a81f8"
     },
     {
       "path": "assets/development-island/vegetation/grass-medium-01/grass_medium_01_lods.bin",
-      "bytes": 1169778,
-      "sha256": "b1622e3cda5b4a27da043c49d142166e8d571213827d031351a3986e9b3beb29"
+      "bytes": 1663261,
+      "sha256": "2c3d1ab5ba4c091bd61c884c298868a3b66bb0b4ff35c1ac2b59bba954810324"
     },
     {
       "path": "assets/development-island/vegetation/grass-medium-01/textures/grass_medium_01_nor_gl_1k.jpg",
