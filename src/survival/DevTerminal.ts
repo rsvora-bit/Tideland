@@ -1,7 +1,76 @@
+import {terminalAccessAllowed,terminalSuggestions,type TerminalCommandOptions,type TerminalSession,type TerminalSuggestion} from './terminalSuggestions';
+
+type Command=TerminalCommandOptions & {name:string;help:string;run:(args:string[])=>string|void|Promise<string|void>};
 export class DevTerminal {
- private commands=new Map<string,{help:string;run:(args:string[])=>string|void|Promise<string|void>}>();readonly root=document.createElement('section');private input=document.createElement('input');private log=document.createElement('pre');
- constructor(parent:HTMLElement,private onOpen:(open:boolean)=>void){this.root.className='dev-terminal';this.root.hidden=true;this.input.placeholder='help';this.root.append(this.log,this.input);parent.append(this.root);this.register('help','List commands',()=>[...this.commands].map(([n,v])=>`${n}  ${v.help}`).join('\n'));this.input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){this.close();return;}if(e.key==='Enter'){void this.execute(this.input.value);this.input.value='';}});}
- register(name:string,help:string,run:(args:string[])=>string|void|Promise<string|void>){this.commands.set(name,{help,run});}
- async execute(line:string){const [name,...args]=line.trim().split(/\s+/);try{const c=this.commands.get(name);const result=c?await c.run(args):'Unknown command. Enter help.';this.log.textContent+=`\n> ${line}\n${result??'OK'}`;this.log.scrollTop=this.log.scrollHeight;return result;}catch(e){const message=e instanceof Error?e.message:String(e);this.log.textContent+=`\n${message}`;return message;}}
- get isOpen(){return !this.root.hidden;}toggle(){if(this.isOpen)this.close();else{this.root.hidden=false;this.onOpen(true);this.input.focus();}}close(){this.root.hidden=true;this.onOpen(false);}
+  private commands=new Map<string,Command>();
+  readonly root=document.createElement('section');
+  private input=document.createElement('input');
+  private log=document.createElement('div');
+  private panel=document.createElement('div');
+  private heading=document.createElement('h3');
+  private executeButton=document.createElement('button');
+  private history:string[]=[];
+  private historyIndex=0;
+  private historyDraft='';
+  private suggestions:TerminalSuggestion[]=[];
+  private selected=0;
+  private busy=false;
+  constructor(parent:HTMLElement,private onOpen:(open:boolean)=>void,private session:()=>TerminalSession=()=>({testing:false,saveLocked:false}),private language:()=>string=()=> 'en'){
+    this.root.className='dev-terminal';this.root.hidden=true;
+    this.root.setAttribute('role','dialog');this.root.setAttribute('aria-label','Tideland Developer Console');
+    this.heading.textContent='TIDELAND · CONSOLE / F1';
+    this.log.className='dev-terminal-log';this.log.setAttribute('role','log');this.log.setAttribute('aria-live','polite');
+    this.panel.className='dev-terminal-suggestions';this.panel.hidden=true;this.panel.setAttribute('role','listbox');this.panel.id='tideland-console-suggestions';
+    const form=document.createElement('form');form.className='dev-terminal-input';
+    this.input.placeholder='help';this.input.autocomplete='off';this.input.spellcheck=false;this.input.setAttribute('aria-label','Command');this.input.setAttribute('aria-autocomplete','list');this.input.setAttribute('aria-controls',this.panel.id);
+    this.executeButton.type='submit';this.executeButton.textContent='EXECUTE';form.append(this.input,this.executeButton);
+    const hint=document.createElement('small');hint.className='dev-terminal-hint';hint.textContent='↑ ↓ · TAB autocomplete · ENTER execute · ESC';
+    this.root.append(this.heading,this.log,this.panel,form,hint);parent.append(this.root);
+    this.register('help','List available commands',()=>[...this.commands.values()].filter(c=>terminalAccessAllowed(c.access,this.session())).map(c=>`${c.name}  ${c.help}`).join('\n'));
+    this.register('clear','Clear console',()=>{this.log.replaceChildren();});
+    this.register('history','Command history',()=>this.history.join('\n'));
+    this.input.addEventListener('input',()=>{this.historyIndex=this.history.length;this.refreshSuggestions();});
+    form.addEventListener('submit',e=>{e.preventDefault();void this.submit();});
+    this.input.addEventListener('keydown',e=>{
+      e.stopPropagation();
+      if(e.code==='F1'||e.code==='F10'){e.preventDefault();this.close();return;}
+      if(e.key==='Escape'){e.preventDefault();if(this.suggestions.length)this.dismissSuggestions();else this.close();return;}
+      if(e.key==='Tab'&&this.suggestions.length){e.preventDefault();this.complete(this.selected);return;}
+      if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+        e.preventDefault();const delta=e.key==='ArrowUp'?-1:1;
+        if(this.suggestions.length){this.selected=(this.selected+delta+this.suggestions.length)%this.suggestions.length;this.renderSuggestions();}
+        else{if(this.historyIndex===this.history.length)this.historyDraft=this.input.value;this.historyIndex=Math.max(0,Math.min(this.history.length,this.historyIndex+delta));this.input.value=this.historyIndex===this.history.length?this.historyDraft:this.history[this.historyIndex]??'';}
+      }
+    });
+  }
+  register(name:string,help:string,run:Command['run'],options:TerminalCommandOptions={}){this.commands.set(name,{name,help,run,...options});}
+  private refreshSuggestions(){this.selected=0;this.suggestions=terminalSuggestions(this.input.value,[...this.commands.values()],this.session());this.renderSuggestions();}
+  private dismissSuggestions(){this.suggestions=[];this.selected=0;this.renderSuggestions();}
+  private renderSuggestions(){
+    this.panel.replaceChildren();this.panel.hidden=!this.suggestions.length;this.input.setAttribute('aria-expanded',String(!this.panel.hidden));
+    this.suggestions.forEach((suggestion,index)=>{
+      const button=document.createElement('button');button.type='button';button.className='dev-terminal-option';button.setAttribute('role','option');button.setAttribute('aria-selected',String(index===this.selected));button.tabIndex=-1;
+      const name=document.createElement('strong');name.textContent=suggestion.label;const description=document.createElement('span');description.textContent=suggestion.description;button.append(name,description);
+      button.addEventListener('pointerdown',e=>e.preventDefault());button.addEventListener('click',()=>this.complete(index));this.panel.append(button);
+      if(index===this.selected)button.scrollIntoView({block:'nearest'});
+    });
+  }
+  private complete(index:number){const suggestion=this.suggestions[index];if(!suggestion)return;this.input.value=suggestion.value;this.input.focus();this.refreshSuggestions();}
+  private write(text:string,kind:'input'|'ok'|'error'){const row=document.createElement('div');row.className='dev-terminal-'+kind;row.textContent=text;this.log.append(row);while(this.log.childElementCount>200)this.log.firstElementChild?.remove();this.log.scrollTop=this.log.scrollHeight;}
+  private async submit(){const line=this.input.value.trim();if(!line||this.busy)return;this.busy=true;this.executeButton.disabled=true;if(this.history.at(-1)!==line)this.history.push(line);if(this.history.length>100)this.history.shift();this.historyIndex=this.history.length;this.historyDraft='';this.input.value='';this.dismissSuggestions();try{await this.execute(line);}finally{this.busy=false;this.executeButton.disabled=false;if(this.isOpen)this.input.focus();}}
+  async execute(line:string){return this.run(line,false);}
+  /** The pre-existing browser QA bridge may exercise its legacy fixture commands. Not an interactive permission grant. */
+  async executeForTest(line:string){return this.run(line,true);}
+  private async run(line:string,qa:boolean){
+    const [name,...args]=line.trim().split(/\s+/);if(!name)return;
+    const c=this.commands.get(name.toLowerCase());this.write('> '+line,'input');
+    try{
+      if(!c)throw Error(this.language()==='cs'?'Neznámý příkaz. Napiš help.':'Unknown command. Type help.');
+      if(!terminalAccessAllowed(c.access,this.session())&&!(qa&&c.qaFixture))throw Error(this.language()==='cs'?'Příkaz v tomto režimu není povolen. Použij join test.':'Command unavailable in this session. Use join test.');
+      const result=await c.run(args);this.write(result??'OK','ok');return result;
+    }catch(error){const message=error instanceof Error?error.message:String(error);this.write('[ERROR] '+message,'error');return message;}
+  }
+  get isOpen(){return !this.root.hidden;}
+  toggle(){if(this.isOpen)this.close();else{this.root.hidden=false;this.executeButton.textContent=this.language()==='cs'?'SPUSTIT':'EXECUTE';this.input.placeholder=this.language()==='cs'?'Zadej příkaz…':'Enter command…';this.onOpen(true);this.refreshSuggestions();this.input.focus();}}
+  close(){if(!this.isOpen)return;this.dismissSuggestions();this.root.hidden=true;this.onOpen(false);}
 }

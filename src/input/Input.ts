@@ -18,7 +18,7 @@ export class Input {
     bind(window,'keydown',((e:KeyboardEvent)=>{
       const target=e.target;
       if (target instanceof HTMLElement && target.matches('input,select,textarea')) return;
-      if (['Tab','Space','ArrowUp','ArrowDown','F3'].includes(e.code)) e.preventDefault();
+      if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F10'].includes(e.code)) e.preventDefault();
       this.keys.add(e.code); if (!e.repeat) this.onKey(e.code);
     }) as EventListener);
     bind(window,'keyup',((e:KeyboardEvent)=>{this.keys.delete(e.code);}) as EventListener);

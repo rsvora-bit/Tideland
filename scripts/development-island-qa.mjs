@@ -64,6 +64,15 @@ try{
   pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));pass('ordinary world refuses the test-only AgX profile',await page.evaluate(()=>window.__TIDELAND.developmentToneMappingForTest('agx')===false&&window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='aces'));pass('ordinary saved world refuses the temporary water/foam preview',await page.evaluate(()=>window.__TIDELAND.developmentAtmosphereProfileForTest('water','candidate')===false&&!window.__TIDELAND.renderingSnapshotForTest().water.shaderEnabled));pass('ordinary world never loads Development Island vegetation candidates',await page.evaluate(()=>!window.__TIDELAND.developmentVegetationStatsForTest().available&&!window.__TIDELAND.developmentShrub01StatsForTest().available&&!window.__TIDELAND.developmentShrubStatsForTest().available&&!window.__TIDELAND.developmentCelandineStatsForTest().available&&!window.__TIDELAND.developmentSearsiaStatsForTest().available&&!window.__TIDELAND.developmentGrassMediumStatsForTest().available&&!window.__TIDELAND.developmentTreeSmallStatsForTest().available&&!window.__TIDELAND.developmentIslandTreeStatsForTest().available&&!window.__TIDELAND.developmentStaticPropsForTest().assets));
   pass('ordinary saved world does not expose the temporary world material dock',await page.locator('.development-material-dock').isHidden());
   const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
+  const woodBefore=await page.evaluate(()=>window.__TIDELAND.sim().count('wood'));
+  await page.keyboard.press('F1');
+  const consoleInput=page.locator('.dev-terminal input');await consoleInput.waitFor({state:'visible'});
+  await consoleInput.fill('j');pass('F1 offers dynamic join suggestions above its input',await page.locator('.dev-terminal-suggestions [role="option"]').count()===3);
+  await consoleInput.fill('give wood 100');await consoleInput.press('Enter');
+  await page.locator('.dev-terminal-error').waitFor({state:'visible'});
+  pass('F1 refuses give in a normal saved world',await page.evaluate(before=>window.__TIDELAND.sim().count('wood')===before,woodBefore));
+  await consoleInput.press('F1');await page.locator('.dev-terminal').waitFor({state:'hidden'});
+  pass('F1 cannot change saved-world storage',await page.evaluate(before=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===before,baseline));
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 
   const lockBeforeF3=await page.evaluate(()=>({pointerLockElement:document.pointerLockElement?.id??null,...window.__TIDELAND.inputStateForTest()}));
