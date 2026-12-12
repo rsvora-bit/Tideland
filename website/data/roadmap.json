@@ -40,7 +40,7 @@
       "id": "graphics-overhaul",
       "title": "World Overhaul (v0.17.0)",
       "status": "IN PROGRESS",
-      "summary": "Prepare asset audit and owner-approved texture/model catalog; prototype visual improvements without changing world identity or saves.",
+      "summary": "Development-only candidates: 61 source-backed material sets, 60 runtime material profiles and 14 selected model candidates. Original-world defaults remain unchanged; owner visual approval and several unavailable/oversized selected sources remain release gates.",
       "source": "docs/ROADMAP-WEB.md"
     },
     {
