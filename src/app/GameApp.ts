@@ -732,7 +732,7 @@ export class GameApp {
     const allowed=!this.developmentIslandActive&&!!this.developmentWorldPreviewMaterials&&this.testingSessionDirty&&this.activeSaveSlot===null&&this.simulation.testingMode;
     if(!allowed)return this.settings.language==='cs'?'Přechod terénu lze měnit jen v aktivním náhledu dočasného světa.':'Terrain pair can only change while the temporary world preview is active.';
     if(!(pair in DEVELOPMENT_TERRAIN_PREVIEW_PAIRS))return 'Unknown terrain preview pair';
-    this.developmentWorldTerrainPair=pair;const targets=this.environment.setTestWorldMaterialCandidates(this.developmentWorldPreviewMaterials!,DEVELOPMENT_TERRAIN_PREVIEW_PAIRS[pair]);
+    this.developmentWorldTerrainPair=pair;const targets=this.environment.setTestWorldTerrainMaterialPair(this.developmentWorldPreviewMaterials!,DEVELOPMENT_TERRAIN_PREVIEW_PAIRS[pair]);
     if(this.developmentWorldPreviewTargets)this.developmentWorldPreviewTargets={...this.developmentWorldPreviewTargets,...targets};
     const labels:Record<DevelopmentTerrainPreviewPair,string>={'forest-coast':'forest floor + coastal sand','grass-mud':'grass + forest mud','snow-rock':'snow + rocky ground'};
     return this.settings.language==='cs'?`Náhled terénu · ${labels[pair]} · skutečný svět, beze změny geometrie a ukládání`:`Terrain preview · ${labels[pair]} · live world; geometry and saves unchanged`;

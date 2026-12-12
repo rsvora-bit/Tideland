@@ -466,6 +466,11 @@ export class Environment {
     this.testWorldTerrain=ground;this.testWorldTerrainOriginal??=ground.material as THREE.Material;
     setTerrainCandidateLayers(this.testWorldTerrainOriginal as THREE.MeshStandardMaterial,layers);return 1;
   }
+  setTestWorldTerrainMaterialPair(candidates:ReadonlyMap<ApprovedDevelopmentMaterial,THREE.Material>,pair:readonly [ApprovedDevelopmentMaterial,ApprovedDevelopmentMaterial]):{terrainMeshes:number;terrainCandidateLayers:{id:string;blend:string}[]}{
+    if(this.developmentIsland)return{terrainMeshes:0,terrainCandidateLayers:[]};
+    const layers=pair.flatMap(id=>{const material=candidates.get(id),layer=material?terrainCandidateLayerFor(id,material):null;return layer?[layer]:[]}).slice(0,2);
+    return{terrainMeshes:this.setTestWorldTerrainMaterialLayers(layers),terrainCandidateLayers:layers.map(({id,blend})=>({id,blend}))};
+  }
   prepareTestWorldPreviewMaterial(material:THREE.Material):void{if(!material.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);}
   setTestWorldMaterialCandidates(candidates:ReadonlyMap<ApprovedDevelopmentMaterial,THREE.Material>,terrainPair:readonly [ApprovedDevelopmentMaterial,ApprovedDevelopmentMaterial]=['forest-floor','coast-sand-01']):{rockMeshes:number;trunkInstances:number;terrainMeshes:number;terrainCandidateLayers:{id:string;blend:string}[];rockTargets:{outcrop:number;cliff:number;shore:number;resource:number;resourceVariants:{0:number;1:number;2:number}}}{
     if(this.developmentIsland)return{rockMeshes:0,trunkInstances:0,terrainMeshes:0,terrainCandidateLayers:[],rockTargets:{outcrop:0,cliff:0,shore:0,resource:0,resourceVariants:{0:0,1:0,2:0}}};
