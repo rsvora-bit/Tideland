@@ -124,6 +124,13 @@ try{
     pass('candidate linen material is applied to an actual disposable Test World bedroll',equipmentPreview.targets.equipmentMeshes>0&&equipmentPreview.candidateLoaded);
     await page.locator('[data-development-material="mode"]').selectOption('original');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&s.targets.equipmentMeshes===0;},undefined,{timeout:30000});
+    const worldPreviewButton=page.locator('[data-action="developmentWorldMaterialPreview"]');pass('temporary Test World offers one reversible control for the prepared material families',await worldPreviewButton.isVisible()&&await worldPreviewButton.isEnabled());
+    await worldPreviewButton.click();await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentWorldMaterialPreviewStats();return s.active&&s.materials.length===8;},undefined,{timeout:90000,polling:150});
+    const combinedPreview=await page.evaluate(()=>window.__TIDELAND.developmentWorldMaterialPreviewStats());console.log('WHOLE WORLD COMBINED MATERIAL PREVIEW',JSON.stringify(combinedPreview));
+    pass('combined preview applies representative rock, bark, terrain, construction and equipment candidates to live Test World objects',combinedPreview.materials.length===8&&combinedPreview.targets?.rockMeshes>0&&combinedPreview.targets?.trunkInstances>0&&combinedPreview.targets?.terrainMeshes===1&&combinedPreview.targets?.structures>0&&combinedPreview.targets?.equipment>0&&combinedPreview.memoryEstimateBytes>0);
+    await capture('test-world-combined-material-preview');
+    await worldPreviewButton.click();await page.waitForFunction(()=>!window.__TIDELAND.developmentWorldMaterialPreviewStats().active,undefined,{timeout:30000});
+    const restoredPreview=await page.evaluate(()=>window.__TIDELAND.developmentWorldMaterialPreviewStats());pass('hiding combined preview restores original world materials and releases all candidate references',restoredPreview.materials.length===0&&restoredPreview.targets===null&&restoredPreview.memoryEstimateBytes===0);
     pass('temporary whole-world preview leaves every save and settings key unchanged',await page.evaluate(before=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===before,storedBeforeTestWorld));
   }
   await click('[data-action="launchDevelopmentIsland"]');

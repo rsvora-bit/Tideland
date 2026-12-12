@@ -35,7 +35,7 @@ describe('Development Island construction material slots',()=>{
     expect(renderer.setDevelopmentConstructionMaterialCandidate('stone',stoneCandidate)).toBeGreaterThan(0);
     expect(stone.some(mesh=>mesh.material===stoneCandidate)).toBe(true);expect([...wood,...metal].every(mesh=>mesh.material!==stoneCandidate)).toBe(true);
     expect(renderer.setDevelopmentConstructionMaterialCandidate('metal',metalCandidate)).toBeGreaterThan(0);
-    expect(metal.some(mesh=>mesh.material===metalCandidate)).toBe(true);expect([...wood,...stone].every(mesh=>mesh.material!==metalCandidate)).toBe(true);
+    expect(metal.some(mesh=>mesh.material===metalCandidate)).toBe(true);expect(stone.some(mesh=>mesh.material===stoneCandidate)).toBe(true);expect([...wood,...stone].every(mesh=>mesh.material!==metalCandidate)).toBe(true);
     renderer.setDevelopmentConstructionMaterialCandidate(null,null);
     expect([...wood,...stone,...metal].every(mesh=>mesh.material!==stoneCandidate&&mesh.material!==metalCandidate)).toBe(true);
     expect(renderer.developmentStructureMeshCount).toBe(0);renderer.dispose();stoneCandidate.dispose();metalCandidate.dispose();
