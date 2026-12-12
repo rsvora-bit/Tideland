@@ -105,5 +105,6 @@
     true,
     true,
     true
-  ]
+  ],
+  "meshoptCompression": true
 }

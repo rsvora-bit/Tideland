@@ -19,9 +19,15 @@
   "lod0LockBorders": true,
   "geometryCompacted": true,
   "uvAttributesLimitedToMaterialUsage": true,
-  "meshoptCompression": null,
+  "meshoptCompression": {
+    "extension": "EXT_meshopt_compression",
+    "lossless": true,
+    "compressedBytes": 4507495,
+    "uncompressedBytes": 6842466,
+    "uncompressedBinaryBytes": 6842470
+  },
   "sourceBinaryBytes": 21253052,
-  "runtimeBinaryBytes": 6842470,
+  "runtimeBinaryBytes": 4507512,
   "source": {
     "local": "sand_rocks_small_01_1k.gltf",
     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
@@ -65,13 +71,13 @@
   "outputs": [
     {
       "path": "assets/development-island/props/sand-rocks-small-01/sand_rocks_small_01_lods.gltf",
-      "bytes": 9072,
-      "sha256": "b2723cf34d4cfa4c1263fc4237eb4053ba3f0487fa84bb9b8610b799ea9cb208"
+      "bytes": 13098,
+      "sha256": "842e66c9f0f0425ee9e0f1be28374fe5c8a5848f18403e953e306f948f33fb4e"
     },
     {
       "path": "assets/development-island/props/sand-rocks-small-01/sand_rocks_small_01_lods.bin",
-      "bytes": 6842470,
-      "sha256": "26003455f09d789f4310c354c3dcfe2ae6cb194d1488a01f9dd94ef91df1f3e0"
+      "bytes": 4507512,
+      "sha256": "fdc3aa8d74e429a7f0b74f795b0cc594e2e3536681a1a091dece5d27ebb42362"
     },
     {
       "path": "assets/development-island/props/sand-rocks-small-01/textures/sand_rocks_small_01_nor_gl_1k.jpg",
