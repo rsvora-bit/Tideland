@@ -143,6 +143,8 @@ The material selector also includes ambientCG Bark014 as an island-only candidat
 
 The Forest teleport now frames the fern showcase from approximately 7 m away. The three matched Original/Candidate instances are grouped across an 8 m row within the existing 19 m vegetation-free clearing, so nearby foliage does not block the A/B view. This adjusts only the Development Island camera/sample layout; it does not affect ordinary-world forests or save data.
 
+All Development Island GLTF vegetation candidates with alpha-tested base-color maps now use shared coverage-preserving RGBA mip chains. This keeps masked leaf and grass silhouettes from thinning as they move into lower mip levels. The texture is cached per source map and is released through the island's existing reset/exit resource cleanup. Browser QA checks every candidate cutout map and verifies the 11 levels down to 1 × 1; the ordinary-world foliage path is unchanged.
+
 ### Poly Haven shrub_02 model candidate
 
 The vegetation selector adds **Candidate · shrub_02 LOD** beside the procedural Original and existing fern_02 candidate. It uses the exact selected Poly Haven CC0 model, its native 1K albedo, OpenGL normal and packed AO/roughness/metallic map, and four source-geometry LODs. Three instanced samples appear in the cleared Forest showcase; wind and weather response use the existing vegetation/material hooks. LOD selection follows the existing near-to-far camera thresholds. Returning to Original hides the model candidates and restores the procedural shrub samples. All imported model geometry and materials are tracked by the existing environment disposal path. This asset remains a Development Island preview; there is no normal-world placement, collider, save-schema or resource-ID change.
