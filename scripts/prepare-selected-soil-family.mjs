@@ -5,7 +5,7 @@ import {dirname,join} from 'node:path';
 
 const sourceRoot=process.env.TIDELAND_SELECTED_SOIL_SOURCE||'/tmp/tideland-selected-soil/source';
 const sourceManifest=JSON.parse(await readFile('src/rendering/approvedSoilFamilySources.json','utf8'));
-if(sourceManifest.license!=='CC0'||sourceManifest.provider!=='Poly Haven'||sourceManifest.assets.length!==3)throw new Error('Unexpected owner-selected soil source manifest');
+if(sourceManifest.license!=='CC0'||sourceManifest.provider!=='Poly Haven'||sourceManifest.assets.length<3)throw new Error('Unexpected owner-selected soil source manifest');
 const outputRoot='public/assets/development-island/materials';
 const outputManifest={schemaVersion:1,provider:sourceManifest.provider,license:sourceManifest.license,licenseUrl:sourceManifest.licenseUrl,assets:[]};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');

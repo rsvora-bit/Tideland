@@ -1,6 +1,18 @@
 # Approved Development Island material prototype
 
-The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. No candidate is assigned to the normal generated world.
+The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the same shared pipeline added five exact selected IDs: two rocky/terrain surfaces and three soil/gravel surfaces. Fifteen total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
+
+## 12 December — two additional selected rock/terrain candidates
+
+Added the exact selected Poly Haven IDs `rock_ground` and `aerial_rocks_02` to the same source manifest, converter, WebP cache and Development Island A/B controls. The official files API identified CC0 source assets by their selected IDs; the 1K JPG diffuse, OpenGL `nor_gl`, and scalar roughness maps were downloaded individually and checked against provider byte counts and MD5 values. SHA-256 and exact source URLs are in [`approvedRockFamilySources.json`](../src/rendering/approvedRockFamilySources.json). `rock_ground` uses its provider 2 m tile scale on actual rock surfaces; `aerial_rocks_02` uses its 50 m source tile scale on the existing terrain patch. Both remain capped at 1024 px; the 512 px variant is a downsample, and no 2K map was fabricated. WebP output hashes and processing are in [`approved-rock-family.json`](../public/assets/development-island/materials/approved-rock-family.json).
+
+The focused material browser QA accepts `TIDELAND_QA_MATERIALS=rock-ground,aerial-rocks-02` to validate only a requested family subset while retaining all assertions for each chosen material across Low/Medium/High/Ultra settings. Both candidates use the real shared preview/cache path and remain Development Island only. This import does not enable them in ordinary worlds.
+
+## 12 December — selected rocky path and soil batch
+
+Added exact selected Poly Haven IDs `rock_path`, `gravel_ground_01`, and `dirt_aerial_03` using the same source manifest, converter, material cache, wetness, and terrain-patch preview path. Official provider metadata/files APIs supplied CC0 asset IDs, source authors, file hashes, 1K JPG diffuse, OpenGL `nor_gl`, and scalar roughness. The three source maps per asset were checked against provider byte counts and MD5, then SHA-256 recorded. Provider physical widths are 2 m, 3 m, and 25 m. Each genuine 1K source produced 512 and 1024 WebP outputs; no map was upscaled. AO/ARM files were not imported because current preview contract uses albedo, tangent-space normal and scalar roughness; the source catalog records their existence.
+
+The shared manifest verifier now checks 36 soil variants across six soil IDs. The UI lists each exact ID and runtime tiles respect its physical width. The ordinary-world renderer remains unchanged.
 
 ## Sources and license
 

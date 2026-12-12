@@ -17,7 +17,7 @@ console.log(`Verified ${verified} approved Development Island texture maps`);
 
 const rockFamily=JSON.parse(await readFile(join(root,'approved-rock-family.json'),'utf8'));
 const sourceFamily=JSON.parse(await readFile('src/rendering/approvedRockFamilySources.json','utf8'));
-if(rockFamily.schemaVersion!==1||rockFamily.license!=='CC0'||rockFamily.assets.length!==5||sourceFamily.license!=='CC0')throw Error('Invalid approved rock family manifest');
+if(rockFamily.schemaVersion!==1||rockFamily.license!=='CC0'||rockFamily.assets.length!==7||sourceFamily.license!=='CC0')throw Error('Invalid approved rock family manifest');
 const sourceAssets=new Map(sourceFamily.assets.map(asset=>[asset.id,asset]));let rockVariants=0;
 for(const asset of rockFamily.assets){
   const source=sourceAssets.get(asset.id);if(!source||asset.sourceUrl!==source.sourceUrl||asset.filesHash!==source.filesHash||asset.physicalWidthMeters!==source.physicalWidthMeters)throw Error(`Rock source provenance mismatch: ${asset.id}`);
@@ -28,12 +28,12 @@ for(const asset of rockFamily.assets){
   }
   if(Object.keys(asset.variants).length!==6)throw Error(`Incomplete approved rock variants: ${asset.id}`);
 }
-if(rockVariants!==30)throw Error(`Expected 30 approved rock family variants, verified ${rockVariants}`);
+if(rockVariants!==42)throw Error(`Expected 42 approved rock family variants, verified ${rockVariants}`);
 console.log(`Verified ${rockVariants} selected rock family variants`);
 
 const soilFamily=JSON.parse(await readFile(join(root,'approved-soil-family.json'),'utf8'));
 const sourceSoilFamily=JSON.parse(await readFile('src/rendering/approvedSoilFamilySources.json','utf8'));
-if(soilFamily.schemaVersion!==1||soilFamily.license!=='CC0'||soilFamily.assets.length!==3||sourceSoilFamily.license!=='CC0')throw Error('Invalid approved soil family manifest');
+if(soilFamily.schemaVersion!==1||soilFamily.license!=='CC0'||soilFamily.assets.length!==6||sourceSoilFamily.license!=='CC0')throw Error('Invalid approved soil family manifest');
 const soilSources=new Map(sourceSoilFamily.assets.map(asset=>[asset.id,asset]));let soilVariants=0;
 for(const asset of soilFamily.assets){
   const source=soilSources.get(asset.id);if(!source||asset.sourceUrl!==source.sourceUrl||asset.filesHash!==source.filesHash||asset.physicalWidthMeters!==source.physicalWidthMeters)throw Error(`Soil source provenance mismatch: ${asset.id}`);
@@ -44,7 +44,7 @@ for(const asset of soilFamily.assets){
   }
   if(Object.keys(asset.variants).length!==6)throw Error(`Incomplete approved soil variants: ${asset.id}`);
 }
-if(soilVariants!==18)throw Error(`Expected 18 approved soil family variants, verified ${soilVariants}`);
+if(soilVariants!==36)throw Error(`Expected 36 approved soil family variants, verified ${soilVariants}`);
 console.log(`Verified ${soilVariants} selected soil family variants`);
 
 /* CP29: empty is valid until exact approved source-derived files arrive.

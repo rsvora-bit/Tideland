@@ -491,6 +491,200 @@
           "processing": "Lanczos3 downsample + WebP quality 92"
         }
       }
+    },
+    {
+      "id": "rock_ground",
+      "slug": "rock_ground",
+      "label": "Rock Ground",
+      "sourceUrl": "https://polyhaven.com/a/rock_ground",
+      "filesHash": "0e449fd639850aa6bb168e968142de0d061a36d3",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_ground/rock_ground_diff_1k.jpg",
+          "sourceFilename": "rock_ground-albedo.jpg",
+          "sourceBytes": 817925,
+          "sourceMd5": "5e897f7e2bcf857250bf74be878584b2",
+          "sourceSha256": "bec2573bc8aa9c714b690df753730e41f2077a1f0bbca83b13e055c86b4d5626",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_ground/rock_ground_nor_gl_1k.jpg",
+          "sourceFilename": "rock_ground-normal.jpg",
+          "sourceBytes": 1430284,
+          "sourceMd5": "f0831bc095636c0019e44adbacdc09e7",
+          "sourceSha256": "eea3e980653ff19938326fe6416c717f69c1493d16caec54ce2797460157efbf",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_ground/rock_ground_rough_1k.jpg",
+          "sourceFilename": "rock_ground-roughness.jpg",
+          "sourceBytes": 521080,
+          "sourceMd5": "67be099b9edb59d2fcb3377c5fccbf88",
+          "sourceSha256": "2585e6eda380d10b081448fd98bc4e8c37b3e8947a26ec7d95d361920d36b2e7",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "rock-ground",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rock-ground/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 153244,
+          "sha256": "56b86e5a938f7a03e52fd1981896cc043bafd714c63a6e4da52acaba09bd9bfc",
+          "sourceSha256": "bec2573bc8aa9c714b690df753730e41f2077a1f0bbca83b13e055c86b4d5626",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rock-ground/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 582302,
+          "sha256": "456f1e07632a38097c22a07029f665ee9e590c772f39526b87cc2642ac58e161",
+          "sourceSha256": "bec2573bc8aa9c714b690df753730e41f2077a1f0bbca83b13e055c86b4d5626",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rock-ground/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 648294,
+          "sha256": "206280c96e2bae1da7c705a58c99bb9e73d25bcdfd60e65b9fdfc18dca747854",
+          "sourceSha256": "eea3e980653ff19938326fe6416c717f69c1493d16caec54ce2797460157efbf",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rock-ground/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2540778,
+          "sha256": "3003ab7aa6a094cf561e14ac0b7f34df4492285f4c84fcfa7ba8e7d4e8121062",
+          "sourceSha256": "eea3e980653ff19938326fe6416c717f69c1493d16caec54ce2797460157efbf",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rock-ground/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 113226,
+          "sha256": "dca6cc0f76ca4e49453d116ed7ab42bafb4dee1dcbb49978ea487132237aa7d9",
+          "sourceSha256": "2585e6eda380d10b081448fd98bc4e8c37b3e8947a26ec7d95d361920d36b2e7",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rock-ground/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 400316,
+          "sha256": "4d0f122816c8ab43b7b939872b5de3801f41a257db1049c90f0da256b512aa78",
+          "sourceSha256": "2585e6eda380d10b081448fd98bc4e8c37b3e8947a26ec7d95d361920d36b2e7",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "aerial_rocks_02",
+      "slug": "aerial_rocks_02",
+      "label": "Aerial Rocks 02",
+      "sourceUrl": "https://polyhaven.com/a/aerial_rocks_02",
+      "filesHash": "76c3c2d202e28839b72e336a5b1839e58e2da2e3",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 50,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_diff_1k.jpg",
+          "sourceFilename": "aerial_rocks_02-albedo.jpg",
+          "sourceBytes": 785923,
+          "sourceMd5": "b5795e9b9e43d718ace73448c97d57ab",
+          "sourceSha256": "708373b2af7fd07ac8de1500556006aaf904c41a99985a849cacc78874f38eac",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_nor_gl_1k.jpg",
+          "sourceFilename": "aerial_rocks_02-normal.jpg",
+          "sourceBytes": 1177932,
+          "sourceMd5": "66fcad0f6a7c2ac99bc978685195420b",
+          "sourceSha256": "6df5263ba6c30e9343ee324d87078b926024d710b0b349025083600369df8d25",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_rough_1k.jpg",
+          "sourceFilename": "aerial_rocks_02-roughness.jpg",
+          "sourceBytes": 381745,
+          "sourceMd5": "327899ac752a79de880fc00510b6a304",
+          "sourceSha256": "07e842a9c9f128fb2afc2655cb09db914b5ec7c7657dcff4dcfce9c487ee0aae",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "aerial-rocks-02",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/aerial-rocks-02/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 124610,
+          "sha256": "46f7f9901d7e8dc8c45faef70c90373ebbebe1031dd537b533fc1bbdaeca6b81",
+          "sourceSha256": "708373b2af7fd07ac8de1500556006aaf904c41a99985a849cacc78874f38eac",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/aerial-rocks-02/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 489722,
+          "sha256": "de48bbaffb1631dda7c7d7af1720c6b23f5436f4858d3ad6dc2b8d5c25eab5d1",
+          "sourceSha256": "708373b2af7fd07ac8de1500556006aaf904c41a99985a849cacc78874f38eac",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/aerial-rocks-02/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 541818,
+          "sha256": "57a9aca363576ea21ae7be633fb1293980cee9b04646658179952dd59533d261",
+          "sourceSha256": "6df5263ba6c30e9343ee324d87078b926024d710b0b349025083600369df8d25",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/aerial-rocks-02/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2176590,
+          "sha256": "8f40f32702411ed17d74d22faad14d807cecb5b5432ffd5338aa9742c3f61b2b",
+          "sourceSha256": "6df5263ba6c30e9343ee324d87078b926024d710b0b349025083600369df8d25",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/aerial-rocks-02/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 77924,
+          "sha256": "ebab5b560e338ab79f8021bb52c3ed46a09ba3c83a50f53b9d32368efa5b7fd4",
+          "sourceSha256": "07e842a9c9f128fb2afc2655cb09db914b5ec7c7657dcff4dcfce9c487ee0aae",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/aerial-rocks-02/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 259754,
+          "sha256": "d65251ab28ede5628fa0cddfc064dc4c8ac193379d285d18ae19203110e73bf3",
+          "sourceSha256": "07e842a9c9f128fb2afc2655cb09db914b5ec7c7657dcff4dcfce9c487ee0aae",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
     }
   ]
 }

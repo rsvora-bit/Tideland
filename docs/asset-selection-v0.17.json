@@ -97,10 +97,10 @@
       "id": "rock_ground",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/rock_ground",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "rocks",
@@ -108,10 +108,10 @@
       "id": "aerial_rocks_02",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/aerial_rocks_02",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "soil",
@@ -152,10 +152,10 @@
       "id": "rock_path",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/rock_path",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "soil",
@@ -163,10 +163,10 @@
       "id": "gravel_ground_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/gravel_ground_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "soil",
@@ -174,10 +174,10 @@
       "id": "dirt_aerial_03",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/dirt_aerial_03",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "soil",
@@ -1089,5 +1089,54 @@
     "modelPilot": "fern_02",
     "pilotModelFilesIncluded": true,
     "productionStatus": "not-approved"
+  },
+  "macBatchIntake": {
+    "date": "2026-12-12",
+    "provider": "Poly Haven",
+    "license": "CC0",
+    "sourceResolution": 1024,
+    "assets": [
+      "rock_ground",
+      "aerial_rocks_02"
+    ],
+    "mapsPerAsset": [
+      "albedo-diffuse",
+      "normal-OpenGL-nor_gl",
+      "roughness-scalar"
+    ],
+    "verifiedSourceMaps": 6,
+    "verifiedOutputs": 12,
+    "outputResolutions": [
+      512,
+      1024
+    ],
+    "physicalTileWidthMeters": {
+      "rock_ground": 2,
+      "aerial_rocks_02": 50
+    },
+    "sourceManifest": "src/rendering/approvedRockFamilySources.json",
+    "outputManifest": "public/assets/development-island/materials/approved-rock-family.json",
+    "status": "development-island-candidate-only; owner visual approval pending; ordinary world remains unchanged",
+    "soilSurfaceBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "rock_path",
+        "gravel_ground_01",
+        "dirt_aerial_03"
+      ],
+      "verifiedSourceMaps": 9,
+      "outputs": 18,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalWidthMeters": {
+        "rock_path": 2,
+        "gravel_ground_01": 3,
+        "dirt_aerial_03": 25
+      }
+    }
   }
 }

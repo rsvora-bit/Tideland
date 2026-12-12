@@ -123,6 +123,126 @@
           "height": 1024
         }
       }
+    },
+    {
+      "id": "rock_path",
+      "slug": "rock_path",
+      "label": "Rock Path",
+      "sourceUrl": "https://polyhaven.com/a/rock_path",
+      "filesHash": "b4af52db9875272af92ec9915ca03e3bfcce0b30",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_path/rock_path_diff_1k.jpg",
+          "sourceFilename": "rock_path-albedo.jpg",
+          "sourceBytes": 905736,
+          "sourceMd5": "a5959ba76b70266a8abc1f6a5f6a45f4",
+          "sourceSha256": "6e5e805b8a40d49f516919a256be246fea2ed46707e3f9ff124140774508180e",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_path/rock_path_nor_gl_1k.jpg",
+          "sourceFilename": "rock_path-normal.jpg",
+          "sourceBytes": 1286638,
+          "sourceMd5": "297904619ebbcf26b38cc1412595a617",
+          "sourceSha256": "4a9b260df57d70b564a8f65a6584546f4bf6f439fd5863964b2226ed9d54a17c",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_path/rock_path_rough_1k.jpg",
+          "sourceFilename": "rock_path-roughness.jpg",
+          "sourceBytes": 573762,
+          "sourceMd5": "fc33a7a0aaaf41e08c7a3cfbc033f6bf",
+          "sourceSha256": "2155182f95da50dc6c3b065f46d6435968c7932b300b1764b1e5f0267908f6ab",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "gravel_ground_01",
+      "slug": "gravel_ground_01",
+      "label": "Gravel Ground 01",
+      "sourceUrl": "https://polyhaven.com/a/gravel_ground_01",
+      "filesHash": "1172e523db8f69e48d18c399dd8d9eac9be73c17",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 3,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_diff_1k.jpg",
+          "sourceFilename": "gravel_ground_01-albedo.jpg",
+          "sourceBytes": 954257,
+          "sourceMd5": "ee99ef89fb50cfeb198db369bb7151f0",
+          "sourceSha256": "c3a12b0e3a9399913158dd5cfa1d67ede066970acd1f99e5b89969ac13f89089",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_nor_gl_1k.jpg",
+          "sourceFilename": "gravel_ground_01-normal.jpg",
+          "sourceBytes": 1314248,
+          "sourceMd5": "8a54072ce38665da29081d57dc10cb69",
+          "sourceSha256": "3a832b27276d1457031b164147434558bd245469dc27fd1ff6ae075bde0b12b2",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_ground_01/gravel_ground_01_rough_1k.jpg",
+          "sourceFilename": "gravel_ground_01-roughness.jpg",
+          "sourceBytes": 379669,
+          "sourceMd5": "65bfe11a3fa71c9ac3f07ca09a4dbd88",
+          "sourceSha256": "49030879da62c9fe5def030e33be2262c8b68c7c50cd189c4bab0f16c229e410",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "dirt_aerial_03",
+      "slug": "dirt_aerial_03",
+      "label": "Dirt Aerial 03",
+      "sourceUrl": "https://polyhaven.com/a/dirt_aerial_03",
+      "filesHash": "7ee5aa54f512a538d232697564d70d3a4da1f844",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 25,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_diff_1k.jpg",
+          "sourceFilename": "dirt_aerial_03-albedo.jpg",
+          "sourceBytes": 284273,
+          "sourceMd5": "98228536c825f1aa0ceda0ebe8c98d6d",
+          "sourceSha256": "963ae022dcc8af3e2c3c7ba0e055b761e3855ecd7a224e0bbd9434bc22532b58",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_nor_gl_1k.jpg",
+          "sourceFilename": "dirt_aerial_03-normal.jpg",
+          "sourceBytes": 295302,
+          "sourceMd5": "ad73f4b81af66b0ab0a75aad7e1b9409",
+          "sourceSha256": "eba2aec73ace64160fe51f23b299fed7d619e600d1c0241c42d464dffb010c86",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_rough_1k.jpg",
+          "sourceFilename": "dirt_aerial_03-roughness.jpg",
+          "sourceBytes": 200426,
+          "sourceMd5": "66ec3adc31d19abe4130c5366580fa7c",
+          "sourceSha256": "1399513b2983430914225ba3a63368952f7e1bdb8962f06c29a5817fd4ef808e",
+          "width": 1024,
+          "height": 1024
+        }
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. Two exact IDs are owner-selected for the isolated first pilot: `rock_01` and `Ground085`. Other entries remain unapproved candidates. CP27–CP31 now exercise ten selected IDs on the isolated Development Island: the original rock_01/Ground085 pair, five selected rock materials, and three selected soil materials. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries. Production promotion remains unapproved.
+First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December three more exact selected IDs (`rock_ground`, `aerial_rocks_02`, `rock_path`, `gravel_ground_01`, `dirt_aerial_03`) were added as isolated candidates. Fifteen material IDs now use the shared Development Island preview/cache; all remain candidates and ordinary-world promotion remains unapproved. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
@@ -25,7 +25,11 @@ Provider previews are available at the linked asset pages. Source resolutions ar
 | --- | --- | --- | --- | --- |
 | [Poly Haven / rock_01](https://polyhaven.com/a/rock_01) | Rob Tuytel | Grey weathered solid rock; boulder/rock face pilot, 1.5 m source width | 8K | Diffuse, Normal GL, Rough, AO |
 | [Poly Haven / rock_surface](https://polyhaven.com/a/rock_surface) | Amal Kumar | Brown coarse eroded rock; alternative boulder surface, 2 m | 16K | Diffuse, Normal GL, Rough, AO |
-| [Poly Haven / rock_ground](https://polyhaven.com/a/rock_ground) | Rob Tuytel | Broken gravel/stone ground; rocky terrain blend, 1.5 m | 8K | Diffuse, Normal GL, Rough, AO |
+| [Poly Haven / rock_ground](https://polyhaven.com/a/rock_ground) | Rob Tuytel | Broken gravel/stone for boulder geometry, 2 m | 8K | Diffuse, Normal GL, Rough, AO |
+| [Poly Haven / aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) | Rob Tuytel | Large-scale rocky aerial terrain patch, 50 m | 8K | Diffuse, Normal GL, Rough |
+| [Poly Haven / rock_path](https://polyhaven.com/a/rock_path) | Amal Kumar | Rocky path with compacted dirt and leaves, 2 m | 16K | Diffuse, Normal GL, Rough, AO, ARM |
+| [Poly Haven / gravel_ground_01](https://polyhaven.com/a/gravel_ground_01) | Rob Tuytel | Compacted gravel and sandy soil, 3 m | 8K | Diffuse, Normal GL, Rough, AO, ARM |
+| [Poly Haven / dirt_aerial_03](https://polyhaven.com/a/dirt_aerial_03) | Rob Tuytel | Broad aerial dirt terrain, 25 m | 8K | Diffuse, Normal GL, Rough, AO, ARM |
 | [Poly Haven / rock_ground_02](https://polyhaven.com/a/rock_ground_02) | Rob Tuytel | Rocky soil with small moss patches; coastal transition, 3 m | 8K | Diffuse, Normal GL, Rough, AO |
 | [Poly Haven / dirt](https://polyhaven.com/a/dirt) | Charlotte Baglioni | Compact dusty soil with gravel; bare soil pilot, 2 m | 8K | Diffuse, Normal GL, Rough, AO |
 | [ambientCG / Ground085](https://ambientcg.com/view?id=Ground085) | ambientCG (individual author not shown) | Brown rocky forest soil; alternative ground | 8K | PBR archive; exact channel list verify before import |

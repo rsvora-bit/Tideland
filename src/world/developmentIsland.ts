@@ -3,13 +3,21 @@ import type {Vec3} from '../core/types';
 export const DEVELOPMENT_ISLAND = Object.freeze({
   id: 'tideland-development-island',
   seed: 731942,
-  layoutVersion: 2,
+  layoutVersion: 3,
   sizeMeters: 320,
   terrainResolution: 128,
-  routeVersion: 'development-island-layout-v2',
+  routeVersion: 'development-island-layout-v3',
 });
 /** Fixed Ground085 surface target on the readable temperate side of the Terrain zone. */
 export const DEVELOPMENT_MATERIAL_SURFACES=Object.freeze({ground085:Object.freeze({x:-46,z:-58,sizeMeters:16,uvMetersPerRepeat:2})});
+/** Reserved dry clearing around the matched fern Original/Candidate display.
+ * It only affects deterministic Development Island decoration placement. */
+export const DEVELOPMENT_FERN_SHOWCASE=Object.freeze({x:20,z:37,radiusMeters:19});
+
+export function isInsideDevelopmentFernShowcase(x:number,z:number,marginMeters=0):boolean {
+  const radius=DEVELOPMENT_FERN_SHOWCASE.radiusMeters+Math.max(0,marginMeters);
+  return Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x-DEVELOPMENT_FERN_SHOWCASE.x,z-DEVELOPMENT_FERN_SHOWCASE.z)<radius;
+}
 
 export interface DevelopmentZone {
   id: 'hub'|'terrain'|'forest'|'rock'|'construction'|'coast';

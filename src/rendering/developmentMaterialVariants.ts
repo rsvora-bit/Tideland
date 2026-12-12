@@ -18,9 +18,14 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'mossy-rock':{id:'mossy-rock',label:'Poly Haven · mossy_rock',directory:'mossy-rock',surface:'rock',tileWidthMeters:3,availableResolutions:[512,1024]},
   'seaside-rock':{id:'seaside-rock',label:'Poly Haven · seaside_rock',directory:'seaside-rock',surface:'rock',tileWidthMeters:2,availableResolutions:[512,1024]},
   'rock-boulder-cracked':{id:'rock-boulder-cracked',label:'Poly Haven · rock_boulder_cracked',directory:'rock-boulder-cracked',surface:'rock',tileWidthMeters:1.39,availableResolutions:[512,1024]},
+  'rock-ground':{id:'rock-ground',label:'Poly Haven · rock_ground',directory:'rock-ground',surface:'rock',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'aerial-rocks-02':{id:'aerial-rocks-02',label:'Poly Haven · aerial_rocks_02',directory:'aerial-rocks-02',surface:'terrain',tileWidthMeters:50,availableResolutions:[512,1024]},
   'soil-dirt':{id:'soil-dirt',label:'Poly Haven · dirt',directory:'soil-dirt',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
   'mud-forest':{id:'mud-forest',label:'Poly Haven · mud_forest',directory:'mud-forest',surface:'terrain',tileWidthMeters:2.35,availableResolutions:[512,1024]},
-  'forest-floor':{id:'forest-floor',label:'Poly Haven · forest_floor',directory:'forest-floor',surface:'terrain',tileWidthMeters:2.14,availableResolutions:[512,1024]}
+  'forest-floor':{id:'forest-floor',label:'Poly Haven · forest_floor',directory:'forest-floor',surface:'terrain',tileWidthMeters:2.14,availableResolutions:[512,1024]},
+  'rock-path':{id:'rock-path',label:'Poly Haven · rock_path',directory:'rock-path',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'gravel-ground-01':{id:'gravel-ground-01',label:'Poly Haven · gravel_ground_01',directory:'gravel-ground-01',surface:'terrain',tileWidthMeters:3,availableResolutions:[512,1024]},
+  'dirt-aerial-03':{id:'dirt-aerial-03',label:'Poly Haven · dirt_aerial_03',directory:'dirt-aerial-03',surface:'terrain',tileWidthMeters:25,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
