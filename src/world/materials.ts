@@ -261,7 +261,8 @@ export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,la
   let original=terrainPreviewOriginals.get(material);
   if(!original){original={compile:material.onBeforeCompile,cacheKey:material.customProgramCacheKey.bind(material)};terrainPreviewOriginals.set(material,original);}
   if(!layers.length){material.onBeforeCompile=original.compile;material.customProgramCacheKey=original.cacheKey;material.userData.terrainCandidateLayers=[];material.needsUpdate=true;terrainPreviewOriginals.delete(material);return;}
-  const entries=layers.slice(0,4);
+  if(layers.length>2)throw new RangeError('Temporary terrain preview is limited to two PBR layers to bound fragment texture samplers');
+  const entries=layers;
   material.onBeforeCompile=function(shader,renderer){
     Reflect.apply(original!.compile,this,[shader,renderer]);
     const declarations=entries.map((_,i)=>`uniform sampler2D tidelandCandidateAlbedo${i};uniform sampler2D tidelandCandidateNormal${i};uniform sampler2D tidelandCandidateRoughness${i};uniform vec2 tidelandCandidateScale${i};`).join('');
