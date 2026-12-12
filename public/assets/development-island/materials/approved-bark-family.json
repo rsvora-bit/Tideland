@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "pine_bark",
+      "slug": "pine_bark",
+      "label": "Pine Bark",
+      "sourceUrl": "https://polyhaven.com/a/pine_bark",
+      "filesHash": "7ba41402f7e7c628e8c9a619dde40d97ba0eb2d4",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "physicalWidthMeters": 1.9999996423721313,
+      "physicalHeightMeters": 1.9999996423721313,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_diff_1k.jpg",
+          "sourceFilename": "pine_bark-albedo.jpg",
+          "sourceBytes": 837641,
+          "sourceMd5": "7bb38cccfc647aeaf2f5b6488c815e75",
+          "sourceSha256": "89ddfbff0388d30caff902ba600cdf75eb1e651ca71ece6594b5a9b27abb47ab",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_nor_gl_1k.jpg",
+          "sourceFilename": "pine_bark-normal.jpg",
+          "sourceBytes": 1178440,
+          "sourceMd5": "7b971070fc986e517b5d2795cec0f4e0",
+          "sourceSha256": "666e5f175a010f12577687dd8029125bff99110e6a97958afb295b34266437db",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_rough_1k.jpg",
+          "sourceFilename": "pine_bark-roughness.jpg",
+          "sourceBytes": 506697,
+          "sourceMd5": "f5ba950ee648056809153e0506f8a2e2",
+          "sourceSha256": "04f466447098d0b6d3d4abdc69ce5766d5da67eedfa076e4a3f22fe6996a60a8",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "pine-bark",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/pine-bark/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 86730,
+          "sha256": "10698ed72bbf5f5c7210bf220f6f39575851e7cf71e4983c8540425d9102f9e8",
+          "sourceSha256": "89ddfbff0388d30caff902ba600cdf75eb1e651ca71ece6594b5a9b27abb47ab",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/pine-bark/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 306346,
+          "sha256": "a5f17b2da9ae1f53c2379f9c1a5ca40452d2ed2267e263bd7e05a295409bf2b5",
+          "sourceSha256": "89ddfbff0388d30caff902ba600cdf75eb1e651ca71ece6594b5a9b27abb47ab",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/pine-bark/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 498678,
+          "sha256": "d9719f0010baef6a0dd39805ab6e834fea56bb3e8264d4d9ed6885560bc4c98b",
+          "sourceSha256": "666e5f175a010f12577687dd8029125bff99110e6a97958afb295b34266437db",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/pine-bark/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1885066,
+          "sha256": "b7fab617580fe757b8fc0b5e1cc27cbb0633a45fa006d77ddfff120fbb89601b",
+          "sourceSha256": "666e5f175a010f12577687dd8029125bff99110e6a97958afb295b34266437db",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/pine-bark/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 32536,
+          "sha256": "236030eb56c6fb6d6fcbea3c3f0072cccaf3111d67ade5ef3a42cb186ce32712",
+          "sourceSha256": "04f466447098d0b6d3d4abdc69ce5766d5da67eedfa076e4a3f22fe6996a60a8",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/pine-bark/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 138336,
+          "sha256": "bc257247096f046249b1b660e278f626f5bef440488d9164a8e46e9e38b17c2b",
+          "sourceSha256": "04f466447098d0b6d3d4abdc69ce5766d5da67eedfa076e4a3f22fe6996a60a8",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "knotted_pine_bark",
+      "slug": "knotted_pine_bark",
+      "label": "Knotted Pine Bark",
+      "sourceUrl": "https://polyhaven.com/a/knotted_pine_bark",
+      "filesHash": "b031095c327fa640cf754df5c87be023a24d8def",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "physicalWidthMeters": 1.7000000476837158,
+      "physicalHeightMeters": 1.7000000476837158,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/knotted_pine_bark/knotted_pine_bark_diff_1k.jpg",
+          "sourceFilename": "knotted_pine_bark-albedo.jpg",
+          "sourceBytes": 835164,
+          "sourceMd5": "17c1ed021dd1363b0dd0f9dbc0655063",
+          "sourceSha256": "e90289609b11ddb4741c8879e2eed96bb31889e238412ba0053ca3b8935be377",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/knotted_pine_bark/knotted_pine_bark_nor_gl_1k.jpg",
+          "sourceFilename": "knotted_pine_bark-normal.jpg",
+          "sourceBytes": 1374619,
+          "sourceMd5": "3ef7e8efda7ff66a50224d9ef0f86649",
+          "sourceSha256": "f1689951fc97fe3f7aee781d6692c5aa81084cc851655450782ea34991887608",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/knotted_pine_bark/knotted_pine_bark_rough_1k.jpg",
+          "sourceFilename": "knotted_pine_bark-roughness.jpg",
+          "sourceBytes": 529370,
+          "sourceMd5": "d004fbf8e7482a728c574ea1be0c118d",
+          "sourceSha256": "cbbe9b51ade60897042cc0aee186893e96e614697e9d90cfc5b0fb36a73106cc",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "knotted-pine-bark",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/knotted-pine-bark/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 81166,
+          "sha256": "24f3e9968eb83d2cca6c4820aecc3ec37fd20361654378f723647e7059c65f61",
+          "sourceSha256": "e90289609b11ddb4741c8879e2eed96bb31889e238412ba0053ca3b8935be377",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/knotted-pine-bark/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 316350,
+          "sha256": "a140f36f251fe89de5d61e14a0907658f52f5c35ddbac7e176dfe1989aa1a1e0",
+          "sourceSha256": "e90289609b11ddb4741c8879e2eed96bb31889e238412ba0053ca3b8935be377",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/knotted-pine-bark/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 597946,
+          "sha256": "6a2f61cfba1ff0aeee5b7633a084980f1f695f9219d83c5fb165f5285055e9f6",
+          "sourceSha256": "f1689951fc97fe3f7aee781d6692c5aa81084cc851655450782ea34991887608",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/knotted-pine-bark/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2220254,
+          "sha256": "cab3c6484c173a418574267e4616b20358f96fdf48145f11806675b1c509038a",
+          "sourceSha256": "f1689951fc97fe3f7aee781d6692c5aa81084cc851655450782ea34991887608",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/knotted-pine-bark/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 34220,
+          "sha256": "0d05e54b4fb39acb62bc4f08b5ff69a2795379d154d920d2cfd154045c443fbe",
+          "sourceSha256": "cbbe9b51ade60897042cc0aee186893e96e614697e9d90cfc5b0fb36a73106cc",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/knotted-pine-bark/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 162160,
+          "sha256": "40cab86c695ad0c613bf8c45357efd50575f654569764cb9b745aa5117d4eb93",
+          "sourceSha256": "cbbe9b51ade60897042cc0aee186893e96e614697e9d90cfc5b0fb36a73106cc",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "jolcham_oak_bark_01",
+      "slug": "jolcham_oak_bark_01",
+      "label": "Jolcham Oak Bark 01",
+      "sourceUrl": "https://polyhaven.com/a/jolcham_oak_bark_01",
+      "filesHash": "0a79f73d58cae8285349ccab52becc63ba56456e",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "physicalWidthMeters": 1,
+      "physicalHeightMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/jolcham_oak_bark_01/jolcham_oak_bark_01_diff_1k.jpg",
+          "sourceFilename": "jolcham_oak_bark_01-albedo.jpg",
+          "sourceBytes": 1936622,
+          "sourceMd5": "a74acddb27c17674d94498c1be7f0495",
+          "sourceSha256": "08c26b3ea38718dfc3902d0889ac06e2ce0ae9cddb31d8988723eee1780a71c8",
+          "width": 1024,
+          "height": 2048
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/jolcham_oak_bark_01/jolcham_oak_bark_01_nor_gl_1k.jpg",
+          "sourceFilename": "jolcham_oak_bark_01-normal.jpg",
+          "sourceBytes": 2691523,
+          "sourceMd5": "3a61a7a22aeee8482e915eab7810b64d",
+          "sourceSha256": "bdc5a310b183fdb3dee4c2c8871b15f57f2fbbaf68253a73303d8320976b1826",
+          "width": 1024,
+          "height": 2048
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/jolcham_oak_bark_01/jolcham_oak_bark_01_rough_1k.jpg",
+          "sourceFilename": "jolcham_oak_bark_01-roughness.jpg",
+          "sourceBytes": 799081,
+          "sourceMd5": "24680673158b325898d67ded4116c5f5",
+          "sourceSha256": "070f859c0c86dbb9d75d53cb885e07e9c3d8a0385fe82ab1c3083032aff7f31a",
+          "width": 1024,
+          "height": 2048
+        }
+      },
+      "directory": "jolcham-oak-bark-01",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/jolcham-oak-bark-01/albedo-512.webp",
+          "width": 256,
+          "height": 512,
+          "bytes": 59334,
+          "sha256": "6146aba6d29eb245a82348ace174515052d1ce4c882f77e6363138265c638b49",
+          "sourceSha256": "08c26b3ea38718dfc3902d0889ac06e2ce0ae9cddb31d8988723eee1780a71c8",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/jolcham-oak-bark-01/albedo-1024.webp",
+          "width": 512,
+          "height": 1024,
+          "bytes": 220198,
+          "sha256": "3f4d70c082619982520bcd0ea4a1f463e5bbffd04dbf10081fddbed0e3fba2a9",
+          "sourceSha256": "08c26b3ea38718dfc3902d0889ac06e2ce0ae9cddb31d8988723eee1780a71c8",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/jolcham-oak-bark-01/normal-512.webp",
+          "width": 256,
+          "height": 512,
+          "bytes": 282614,
+          "sha256": "f86b8e836c5079af419bc3b134aeda6e525299e01bae86516f463d7ee0dbde4c",
+          "sourceSha256": "bdc5a310b183fdb3dee4c2c8871b15f57f2fbbaf68253a73303d8320976b1826",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/jolcham-oak-bark-01/normal-1024.webp",
+          "width": 512,
+          "height": 1024,
+          "bytes": 1189682,
+          "sha256": "b3bbdeddf1a9912f73f39c970e71992069cbb43c1961264c098ef102ff2343e2",
+          "sourceSha256": "bdc5a310b183fdb3dee4c2c8871b15f57f2fbbaf68253a73303d8320976b1826",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/jolcham-oak-bark-01/roughness-512.webp",
+          "width": 256,
+          "height": 512,
+          "bytes": 9668,
+          "sha256": "c38066866f06db5926f7838534efbce4bad55a10519c932a9630ec6856aeb227",
+          "sourceSha256": "070f859c0c86dbb9d75d53cb885e07e9c3d8a0385fe82ab1c3083032aff7f31a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/jolcham-oak-bark-01/roughness-1024.webp",
+          "width": 512,
+          "height": 1024,
+          "bytes": 33658,
+          "sha256": "f874dbd25997157b2292dd89a55eda8eac9308c6e969164264fb553fd001cc2c",
+          "sourceSha256": "070f859c0c86dbb9d75d53cb885e07e9c3d8a0385fe82ab1c3083032aff7f31a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "tree_bark_03",
+      "slug": "tree_bark_03",
+      "label": "Tree Bark 03",
+      "sourceUrl": "https://polyhaven.com/a/tree_bark_03",
+      "filesHash": "8fcb8cfa68b0965fe8914b1ffa5b90e922d4d239",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 1,
+      "physicalHeightMeters": 1,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/tree_bark_03/tree_bark_03_diff_1k.jpg",
+          "sourceFilename": "tree_bark_03-albedo.jpg",
+          "sourceBytes": 1046404,
+          "sourceMd5": "7f09750a7529c52977f79dae90f1d713",
+          "sourceSha256": "2b48c669a1787d708b1c10b3c726fddf9007099d5eb8873e316d388a8079a12b",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/tree_bark_03/tree_bark_03_nor_gl_1k.jpg",
+          "sourceFilename": "tree_bark_03-normal.jpg",
+          "sourceBytes": 1255491,
+          "sourceMd5": "1cd06150599a6202807f71f34ce8fe41",
+          "sourceSha256": "36d355a7cb1d5158aa4ae8d36792ec1a4e47434063d7d13d0c56dfeb805c237f",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/tree_bark_03/tree_bark_03_rough_1k.jpg",
+          "sourceFilename": "tree_bark_03-roughness.jpg",
+          "sourceBytes": 464563,
+          "sourceMd5": "47a0470b02a4aa3f73b9a88dd75e77f0",
+          "sourceSha256": "109a881a79323e6b66311880884d4b6a2001dfb0ec3a6c51d107dd109a655d9a",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "tree-bark-03",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/tree-bark-03/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 126474,
+          "sha256": "ef0f3824b25448d1d41b594ecd59fbd079e3e5ab05a0ebeae6833d1fedf49663",
+          "sourceSha256": "2b48c669a1787d708b1c10b3c726fddf9007099d5eb8873e316d388a8079a12b",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/tree-bark-03/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 475778,
+          "sha256": "8eff591579a6b29311373e114dbdde61890b70a8e6002de89480b34e34cdb8f0",
+          "sourceSha256": "2b48c669a1787d708b1c10b3c726fddf9007099d5eb8873e316d388a8079a12b",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/tree-bark-03/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 576270,
+          "sha256": "dafbaa04a5c69c3b363c91e638ef691661d5492988a75bf492834fe9710e1367",
+          "sourceSha256": "36d355a7cb1d5158aa4ae8d36792ec1a4e47434063d7d13d0c56dfeb805c237f",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/tree-bark-03/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2077972,
+          "sha256": "44613c6b3a2c0ea9b5a2b7090de8e1b35d1eb9ab940d42ae8ecf289ef62a7da1",
+          "sourceSha256": "36d355a7cb1d5158aa4ae8d36792ec1a4e47434063d7d13d0c56dfeb805c237f",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/tree-bark-03/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 19110,
+          "sha256": "79105cf8527842137045377f0a3bb2c896955998090e8213c89dab4492323e7e",
+          "sourceSha256": "109a881a79323e6b66311880884d4b6a2001dfb0ec3a6c51d107dd109a655d9a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/tree-bark-03/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 107982,
+          "sha256": "3620129b116725d4555b572dc863be786fe0413c93923b16e45151e813f93057",
+          "sourceSha256": "109a881a79323e6b66311880884d4b6a2001dfb0ec3a6c51d107dd109a655d9a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}

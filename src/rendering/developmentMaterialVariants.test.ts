@@ -60,6 +60,16 @@ describe('approved Development Island texture variants',()=>{
     expect(aerial.quality).toBe(1024);expect(aerial.albedo.repeat.x).toBeCloseTo(.04);
     rock.dispose();aerial.dispose();cache.dispose();
   });
+  it('preserves selected bark map aspect ratios and physical vertical tiling on real trunk candidates',async()=>{
+    expect(developmentTextureVariantUrl('jolcham-oak-bark-01','normal',1024,'./')).toBe('./assets/development-island/materials/jolcham-oak-bark-01/normal-1024.webp');
+    const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer;
+    const cache=new MaterialVariantCache(renderer,'./',async url=>{const texture=new THREE.Texture();texture.image=url.includes('jolcham-oak-bark-01')?{width:512,height:1024}:{width:1024,height:1024};return texture;});
+    const [pine,jolcham]=await Promise.all([cache.acquire('pine-bark',1024,8),cache.acquire('jolcham-oak-bark-01',1024,8)]);
+    expect(pine.albedo.repeat.x).toBeCloseTo(.75);expect(pine.albedo.repeat.y).toBeCloseTo(6.4);
+    expect(jolcham.albedo.repeat.x).toBeCloseTo(1.5);expect(jolcham.albedo.repeat.y).toBeCloseTo(6.4);
+    expect(jolcham.albedo.image.width).toBe(512);expect(jolcham.albedo.image.height).toBe(1024);
+    pine.dispose();jolcham.dispose();cache.dispose();
+  });
   it('resolves variant requests relative to nested GitHub Pages and archive URLs',()=>{
     const url=developmentTextureVariantUrl('rock-01','albedo',512,'./');
     expect(url).toBe('./assets/development-island/materials/rock-01/albedo-512.webp');

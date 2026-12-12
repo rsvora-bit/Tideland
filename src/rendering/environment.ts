@@ -222,7 +222,12 @@ export class Environment {
   get proceduralFoliageWeatherResponse():boolean{return this.worldRevision<6||this.weatherResponsiveFoliage.length>=8&&this.weatherResponsiveFoliage.every(material=>material.userData.tidelandWeatherResponse===true);}
   get proceduralFoliageWindResponse():boolean{return this.worldRevision<6||this.windResponsiveFoliage.length>=8&&this.windResponsiveFoliage.every(material=>material.userData.tidelandWindResponse===true);}
   get developmentRockSurfacePositions():Vec3[]{if(!this.developmentIsland)return[];const matrix=new THREE.Matrix4(),point=new THREE.Vector3();return this.outcropBatches.flatMap(batch=>Array.from({length:batch.mesh.count},(_,index)=>{batch.mesh.getMatrixAt(index,matrix);point.setFromMatrixPosition(matrix);return{x:point.x,y:point.y,z:point.z};}));}
-  get developmentMaterialTargets():{material:ApprovedDevelopmentMaterial|null;rockMeshes:number;terrainPatch:boolean;rockMaterialSignature:{uuid:string;name:string;map:string|null;normalMap:string|null;roughnessMap:string|null;vertexColors:boolean}|null;markersUseVertexColors:boolean;markerUsesInstancedShader:boolean;markerHasWorldDetailMaps:boolean}{const marker=this.root.children.find(object=>object.name==='Development Island marker · hub'),markerMaterial=marker instanceof THREE.Mesh?(Array.isArray(marker.material)?marker.material[0]:marker.material):null,rockMesh=this.developmentOriginalMaterials.keys().next().value as THREE.Mesh|undefined,rockMaterial=rockMesh?(Array.isArray(rockMesh.material)?rockMesh.material[0]:rockMesh.material):null,textureId=(texture:THREE.Texture|null)=>texture?.uuid??null;return{material:this.developmentCandidate?.id??null,rockMeshes:this.developmentOriginalMaterials.size,terrainPatch:!!this.developmentGroundPatch?.visible,rockMaterialSignature:rockMaterial instanceof THREE.MeshStandardMaterial?{uuid:rockMaterial.uuid,name:rockMaterial.name,map:textureId(rockMaterial.map),normalMap:textureId(rockMaterial.normalMap),roughnessMap:textureId(rockMaterial.roughnessMap),vertexColors:rockMaterial.vertexColors}:null,markersUseVertexColors:markerMaterial?.vertexColors===true,markerUsesInstancedShader:!!markerMaterial&&markerMaterial.customProgramCacheKey()===this.stone.customProgramCacheKey(),markerHasWorldDetailMaps:!!markerMaterial&&(!!markerMaterial.map||!!markerMaterial.normalMap||!!markerMaterial.roughnessMap)};}
+  get developmentMaterialTargets():{material:ApprovedDevelopmentMaterial|null;rockMeshes:number;terrainPatch:boolean;barkInstances:number;rockMaterialSignature:{uuid:string;name:string;map:string|null;normalMap:string|null;roughnessMap:string|null;vertexColors:boolean}|null;markersUseVertexColors:boolean;markerUsesInstancedShader:boolean;markerHasWorldDetailMaps:boolean}{
+    const surface=this.developmentCandidate?DEVELOPMENT_MATERIAL_VARIANTS[this.developmentCandidate.id].surface:null,marker=this.root.children.find(object=>object.name==='Development Island marker · hub'),markerMaterial=marker instanceof THREE.Mesh?(Array.isArray(marker.material)?marker.material[0]:marker.material):null;
+    const rockMesh=surface==='rock'?this.developmentOriginalMaterials.keys().next().value as THREE.Mesh|undefined:undefined,rockMaterial=rockMesh?(Array.isArray(rockMesh.material)?rockMesh.material[0]:rockMesh.material):null,textureId=(texture:THREE.Texture|null)=>texture?.uuid??null;
+    return{material:this.developmentCandidate?.id??null,rockMeshes:surface==='rock'?this.developmentOriginalMaterials.size:0,terrainPatch:!!this.developmentGroundPatch?.visible,barkInstances:surface==='bark'?this.treeBatches.reduce((count,batch)=>count+batch.fullCount,0):0,rockMaterialSignature:rockMaterial instanceof THREE.MeshStandardMaterial?{uuid:rockMaterial.uuid,name:rockMaterial.name,map:textureId(rockMaterial.map),normalMap:textureId(rockMaterial.normalMap),roughnessMap:textureId(rockMaterial.roughnessMap),vertexColors:rockMaterial.vertexColors}:null,markersUseVertexColors:markerMaterial?.vertexColors===true,markerUsesInstancedShader:!!markerMaterial&&markerMaterial.customProgramCacheKey()===this.stone.customProgramCacheKey(),markerHasWorldDetailMaps:!!markerMaterial&&(!!markerMaterial.map||!!markerMaterial.normalMap||!!markerMaterial.roughnessMap)};
+  }
+  get developmentTreePositions():Vec3[]{return this.developmentIsland?this.treeBatches.flatMap(batch=>batch.instances.filter(tree=>tree.visible).map(tree=>({x:tree.x,y:this.heightAt(tree.x,tree.z),z:tree.z}))):[];}
   get grassWeatherResponse():boolean{return this.grassMaterials.length>0&&this.grassMaterials.every(material=>material.userData.tidelandWeatherResponse===true);}
   get understoryLocations():{name:string;positions:Vec3[];visiblePositions:Vec3[]}[]{
     const matrix=new THREE.Matrix4(),position=new THREE.Vector3();
@@ -247,18 +252,18 @@ export class Environment {
     if(!deferPopulation)this.populateNow();
   }
   private addDevelopmentMaterialPreviews():void {
-    const centerX=this.spawn.x+10,centerZ=this.spawn.z+12,groundY=this.heightAt(centerX,centerZ)+.16,groundGeometry=this.own(new THREE.PlaneGeometry(3.2,3.2)),rockGeometry=this.own(new THREE.IcosahedronGeometry(1.25,2));
+    const centerX=this.spawn.x+10,centerZ=this.spawn.z+12,groundY=this.heightAt(centerX,centerZ)+.16,groundGeometry=this.own(new THREE.PlaneGeometry(3.2,3.2)),rockGeometry=this.own(new THREE.IcosahedronGeometry(1.25,2)),barkGeometry=this.own(new THREE.CylinderGeometry(.34,.48,3.2,16,8));
     groundGeometry.rotateX(-Math.PI/2);rockGeometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(rockGeometry.getAttribute('position').count*3).fill(1),3));
     const originalGroundMap=groundTexture('dirt',DEVELOPMENT_ISLAND.seed),originalGround=new THREE.MeshStandardMaterial({name:'Development Island original soil sample',map:originalGroundMap,color:0xffffff,roughness:.96});this.developmentPreviewTextures.add(originalGroundMap);this.developmentPreviewMaterials.add(originalGround);
-    const originalRock=this.stone.clone();originalRock.name='Development Island original rock sample';this.developmentPreviewMaterials.add(originalRock);
-    const terrainIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='terrain').map(profile=>profile.id),rockIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='rock').map(profile=>profile.id);
-    for(const id of [...terrainIds,...rockIds]){
-      const isGround=DEVELOPMENT_MATERIAL_VARIANTS[id].surface==='terrain',index=isGround?terrainIds.indexOf(id):rockIds.indexOf(id),x=isGround?centerX-7+index*3.5:centerX-6+(index%5)*2.4,z=centerZ+(isGround?0:3.4+Math.floor(index/5)*2.4);
-      const geometry=isGround?groundGeometry:rockGeometry,originalMaterial=isGround?originalGround:originalRock;
+    const originalRock=this.stone.clone();originalRock.name='Development Island original rock sample';this.developmentPreviewMaterials.add(originalRock);const originalBark=this.bark.clone();originalBark.name='Development Island original bark sample';this.developmentPreviewMaterials.add(originalBark);
+    const terrainIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='terrain').map(profile=>profile.id),rockIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='rock').map(profile=>profile.id),barkIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='bark').map(profile=>profile.id);
+    for(const id of [...terrainIds,...rockIds,...barkIds]){
+      const surface=DEVELOPMENT_MATERIAL_VARIANTS[id].surface,isGround=surface==='terrain',isBark=surface==='bark',index=isGround?terrainIds.indexOf(id):isBark?barkIds.indexOf(id):rockIds.indexOf(id),x=isGround?centerX-7+index*3.5:isBark?centerX-7+index*3.8:centerX-6+(index%5)*2.4,z=centerZ+(isGround?0:isBark?-5:3.4+Math.floor(index/5)*2.4);
+      const geometry=isGround?groundGeometry:isBark?barkGeometry:rockGeometry,originalMaterial=isGround?originalGround:isBark?originalBark:originalRock;
       const candidateMaterial=new THREE.MeshStandardMaterial({name:`${id} candidate sample`,color:0xffffff,roughness:1});this.developmentPreviewMaterials.add(candidateMaterial);
       const original=new THREE.Mesh(geometry,originalMaterial),candidate=new THREE.Mesh(geometry,candidateMaterial);
       original.name=`Development material ${id} original`;candidate.name=`Development material ${id} candidate`;
-      original.position.set(x,groundY,z);candidate.position.copy(original.position);original.castShadow=candidate.castShadow=true;original.receiveShadow=candidate.receiveShadow=true;
+      original.position.set(x,groundY+(isBark?1.6:0),z);candidate.position.copy(original.position);original.castShadow=candidate.castShadow=true;original.receiveShadow=candidate.receiveShadow=true;
       original.userData.developmentMaterialPreview={id,mode:'original'};candidate.userData.developmentMaterialPreview={id,mode:'candidate'};
       original.visible=isGround;candidate.visible=false;this.root.add(original,candidate);this.developmentPreviewMeshes.set(id,{original,candidate});
     }
@@ -317,8 +322,8 @@ export class Environment {
     const showcaseClearance={trees:blockingTrees,groundCover:blockingGroundCover,shrubs:blockingShrubs,total:blockingTrees+blockingGroundCover+blockingShrubs};
     return{available:!!fern,mode:fern?.mode??'original',lod:fern?.currentLod??0,triangleCounts:fern?.triangleCounts??[],instances:fern?.mode==='candidate'?3:0,alphaTest:material instanceof THREE.Material?material.alphaTest:0,normalMap:material instanceof THREE.MeshStandardMaterial?!!material.normalMap:false,wind:material instanceof THREE.Material?!!material.userData.tidelandWindResponse:false,visibleCandidateMeshes:fern?.lods[fern.currentLod]?.filter(mesh=>mesh.visible).length??0,albedoWidth:map?.image&&'width'in map.image?Number(map.image.width):0,showcaseClearanceMeters:DEVELOPMENT_FERN_SHOWCASE.radiusMeters,showcaseClearance};
   }
-  setDevelopmentMaterialCandidate(id:ApprovedDevelopmentMaterial,material:THREE.Material|null):{rockMeshes:number;terrainPatch:boolean}{
-    if(!this.developmentIsland)return{rockMeshes:0,terrainPatch:false};
+  setDevelopmentMaterialCandidate(id:ApprovedDevelopmentMaterial,material:THREE.Material|null):{rockMeshes:number;terrainPatch:boolean;barkInstances:number}{
+    if(!this.developmentIsland)return{rockMeshes:0,terrainPatch:false,barkInstances:0};
     if(material)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);
     for(const [mesh,original] of this.developmentOriginalMaterials)mesh.material=original;this.developmentOriginalMaterials.clear();
     const surface=DEVELOPMENT_MATERIAL_VARIANTS[id].surface;
@@ -328,8 +333,9 @@ export class Environment {
       if(this.brokenStoneDebris)candidateMeshes.push(this.brokenStoneDebris.mesh);
       for(const mesh of candidateMeshes){if(!mesh.geometry.getAttribute('uv'))continue;this.developmentOriginalMaterials.set(mesh,mesh.material);mesh.material=material;}
     }
+    if(material&&surface==='bark')for(const batch of this.treeBatches){const mesh=batch.trunks;if(!mesh.geometry.getAttribute('uv'))continue;this.developmentOriginalMaterials.set(mesh,mesh.material);mesh.material=material;}
     const groundPatch=this.developmentGroundPatch;if(groundPatch){groundPatch.visible=!!material&&surface==='terrain';if(material&&surface==='terrain')groundPatch.material=material;else groundPatch.material=this.developmentPreviewMeshes.get('ground-085')!.candidate.material;}
-    return{rockMeshes:this.developmentOriginalMaterials.size,terrainPatch:!!material&&surface==='terrain'};
+    return{rockMeshes:surface==='rock'?this.developmentOriginalMaterials.size:0,terrainPatch:!!material&&surface==='terrain',barkInstances:surface==='bark'?this.treeBatches.reduce((count,batch)=>count+batch.fullCount,0):0};
   }
   setDevelopmentGeometryMode(mode:'original'|'candidate'):{mode:'original'|'candidate';instances:number;triangles:number}{
     if(!this.developmentIsland)return{mode:'original',instances:0,triangles:0};this.developmentGeometryMode=mode;const lod=this.quality==='low'?2:this.quality==='medium'?1:0;let instances=0,triangles=0;

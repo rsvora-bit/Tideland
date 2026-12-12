@@ -6,7 +6,7 @@ import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
 export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
 
 export type ApprovedDevelopmentMaterial=DevelopmentMaterialId;
-export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain';tileWidthMeters:number;availableResolutions:readonly (512|1024|2048|4096)[]}
+export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[]}
 export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
@@ -36,7 +36,11 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'forrest-ground-01':{id:'forrest-ground-01',label:'Poly Haven · forrest_ground_01',directory:'forrest-ground-01',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
   'snow-02':{id:'snow-02',label:'Poly Haven · snow_02',directory:'snow-02',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
   'snow-03':{id:'snow-03',label:'Poly Haven · snow_03',directory:'snow-03',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
-  'snow-field-aerial':{id:'snow-field-aerial',label:'Poly Haven · snow_field_aerial',directory:'snow-field-aerial',surface:'terrain',tileWidthMeters:80,availableResolutions:[512,1024]}
+  'snow-field-aerial':{id:'snow-field-aerial',label:'Poly Haven · snow_field_aerial',directory:'snow-field-aerial',surface:'terrain',tileWidthMeters:80,availableResolutions:[512,1024]},
+  'pine-bark':{id:'pine-bark',label:'Poly Haven · pine_bark',directory:'pine-bark',surface:'bark',tileWidthMeters:2,tileHeightMeters:2,sourceAspectRatio:1,availableResolutions:[512,1024]},
+  'knotted-pine-bark':{id:'knotted-pine-bark',label:'Poly Haven · knotted_pine_bark',directory:'knotted-pine-bark',surface:'bark',tileWidthMeters:1.7,tileHeightMeters:1.7,sourceAspectRatio:1,availableResolutions:[512,1024]},
+  'jolcham-oak-bark-01':{id:'jolcham-oak-bark-01',label:'Poly Haven · jolcham_oak_bark_01',directory:'jolcham-oak-bark-01',surface:'bark',tileWidthMeters:1,tileHeightMeters:2,sourceAspectRatio:.5,availableResolutions:[512,1024]},
+  'tree-bark-03':{id:'tree-bark-03',label:'Poly Haven · tree_bark_03',directory:'tree-bark-03',surface:'bark',tileWidthMeters:1,tileHeightMeters:1,sourceAspectRatio:1,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
@@ -116,7 +120,7 @@ export class MaterialVariantCache {
         if(this.closed)throw new Error('Material cache disposed');
         if(variant)this.compressedBytes.set(texture,validateCompressedDevelopmentTexture(texture,variant));
         texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-        const profile=DEVELOPMENT_MATERIAL_VARIANTS[id],repeat=id==='rock-01'?4/3:profile.surface==='terrain'?2/profile.tileWidthMeters:1.5/profile.tileWidthMeters;texture.repeat.set(repeat,repeat);
+        const profile=DEVELOPMENT_MATERIAL_VARIANTS[id],repeatU=id==='rock-01'?4/3:profile.surface==='terrain'?2/profile.tileWidthMeters:1.5/profile.tileWidthMeters,repeatV=profile.surface==='bark'?12.8/(profile.tileHeightMeters??profile.tileWidthMeters):repeatU;texture.repeat.set(repeatU,repeatV);
         texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
         texture.generateMipmaps=!variant;texture.anisotropy=anisotropy;
         texture.colorSpace=channel==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace;

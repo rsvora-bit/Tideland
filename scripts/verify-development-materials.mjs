@@ -32,15 +32,16 @@ if(rockVariants!==42)throw Error(`Expected 42 approved rock family variants, ver
 console.log(`Verified ${rockVariants} selected rock family variants`);
 
 let terrainVariants=0,terrainMaterialCount=0;
-for(const [familyPath,sourcePath] of [['approved-soil-family.json','src/rendering/approvedSoilFamilySources.json'],['approved-coast-family.json','src/rendering/approvedCoastFamilySources.json'],['approved-grass-family.json','src/rendering/approvedGrassFamilySources.json'],['approved-snow-family.json','src/rendering/approvedSnowFamilySources.json']]){
+for(const [familyPath,sourcePath] of [['approved-soil-family.json','src/rendering/approvedSoilFamilySources.json'],['approved-coast-family.json','src/rendering/approvedCoastFamilySources.json'],['approved-grass-family.json','src/rendering/approvedGrassFamilySources.json'],['approved-snow-family.json','src/rendering/approvedSnowFamilySources.json'],['approved-bark-family.json','src/rendering/approvedBarkFamilySources.json']]){
   const family=JSON.parse(await readFile(join(root,familyPath),'utf8')),sourceManifest=JSON.parse(await readFile(sourcePath,'utf8'));
   if(family.schemaVersion!==1||family.license!=='CC0'||family.assets.length!==sourceManifest.assets.length||sourceManifest.license!=='CC0')throw Error(`Invalid approved surface family manifest: ${familyPath}`);
   const sources=new Map(sourceManifest.assets.map(asset=>[asset.id,asset]));terrainMaterialCount+=family.assets.length;
   for(const asset of family.assets){
-    const source=sources.get(asset.id);if(!source||asset.sourceUrl!==source.sourceUrl||asset.filesHash!==source.filesHash||asset.physicalWidthMeters!==source.physicalWidthMeters)throw Error(`Surface source provenance mismatch: ${asset.id}`);
+    const source=sources.get(asset.id);if(!source||asset.sourceUrl!==source.sourceUrl||asset.filesHash!==source.filesHash||asset.physicalWidthMeters!==source.physicalWidthMeters||(source.physicalHeightMeters!==undefined&&asset.physicalHeightMeters!==source.physicalHeightMeters))throw Error(`Surface source provenance mismatch: ${asset.id}`);
     for(const [name,variant] of Object.entries(asset.variants)){
       const [channel,sizeText]=name.split('-'),size=Number(sizeText),map=source.maps[channel],bytes=await readFile(`public/${variant.path}`),metadata=await sharp(bytes).metadata(),sha256=createHash('sha256').update(bytes).digest('hex');
-      if(!map||![512,1024].includes(size)||variant.width!==size||variant.height!==size||metadata.width!==size||metadata.height!==size||variant.sourceSha256!==map.sourceSha256||sha256!==variant.sha256||bytes.length!==variant.bytes)throw Error(`Approved surface variant mismatch: ${asset.id}/${name}`);
+      const scale=map?size/Math.max(map.width,map.height):0,expectedWidth=map?Math.max(1,Math.round(map.width*scale)):0,expectedHeight=map?Math.max(1,Math.round(map.height*scale)):0;
+      if(!map||![512,1024].includes(size)||variant.width!==expectedWidth||variant.height!==expectedHeight||metadata.width!==expectedWidth||metadata.height!==expectedHeight||variant.sourceSha256!==map.sourceSha256||sha256!==variant.sha256||bytes.length!==variant.bytes)throw Error(`Approved surface variant mismatch: ${asset.id}/${name}`);
       terrainVariants++;console.log(`PASS approved surface ${asset.id} ${name} · ${bytes.length} B · ${sha256}`);
     }
     if(Object.keys(asset.variants).length!==6)throw Error(`Incomplete approved surface variants: ${asset.id}`);

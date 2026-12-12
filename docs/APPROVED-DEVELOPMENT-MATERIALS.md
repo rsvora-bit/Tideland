@@ -1,6 +1,6 @@
 # Approved Development Island material prototype
 
-The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the same shared pipeline added sixteen exact selected IDs: two rocky/terrain surfaces, three soil/gravel surfaces, three coastal sands, and five grass/forest-ground surfaces. Twenty-six total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
+The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the shared pipeline added twenty exact selected IDs across rock, terrain, coast, grass, snow, and bark. Thirty total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
 
 ## 12 December — two additional selected rock/terrain candidates
 
@@ -100,3 +100,7 @@ Added exact selected Poly Haven IDs `sparse_grass`, `withered_grass`, `grass_pat
 ## 12 December — selected snow surfaces
 
 Added exact selected Poly Haven IDs `snow_02`, `snow_03`, and `snow_field_aerial`, with native physical widths of 2 m, 2 m and 80 m. The 1K JPG diffuse, OpenGL normal and scalar roughness maps passed provider byte-count/MD5 and decoded dimension checks. Source SHA-256, file-group hash, author, URLs and widths are in [`approvedSnowFamilySources.json`](../src/rendering/approvedSnowFamilySources.json); 512/1024 WebP outputs are in [`approved-snow-family.json`](../public/assets/development-island/materials/approved-snow-family.json). Snow maps currently run through the shared terrain patch for isolated visual comparisons. No snow biome, terrain height or ordinary-world rendering was changed.
+
+## 12 December — selected tree bark candidates
+
+Added the exact selected Poly Haven CC0 IDs `pine_bark`, `knotted_pine_bark`, `jolcham_oak_bark_01`, and `tree_bark_03`. Official 1K diffuse, OpenGL normal and scalar roughness maps passed provider byte-count/MD5 checks; SHA-256, source dimensions, source URLs, authors and physical tile dimensions are recorded in [`approvedBarkFamilySources.json`](../src/rendering/approvedBarkFamilySources.json). They produce 512/1024 px WebP variants without upscaling. The Jolcham Oak maps are 1024 × 2048 and preserve that portrait aspect ratio (512 × 1024 / 1024 × 2048) instead of stretching. Candidate mode applies the same shared material to UV-bearing tree trunk instances on the Development Island; tree geometry, instance transforms and colliders stay unchanged. These remain review candidates, not ordinary-world materials.

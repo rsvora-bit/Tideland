@@ -372,10 +372,10 @@
       "id": "pine_bark",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/pine_bark",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "bark",
@@ -383,10 +383,10 @@
       "id": "knotted_pine_bark",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/knotted_pine_bark",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "bark",
@@ -394,10 +394,10 @@
       "id": "jolcham_oak_bark_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/jolcham_oak_bark_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "bark",
@@ -405,10 +405,10 @@
       "id": "tree_bark_03",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/tree_bark_03",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "bark",
@@ -1204,6 +1204,44 @@
         "snow_03": 2,
         "snow_field_aerial": 80
       }
+    },
+    "barkBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "pine_bark",
+        "knotted_pine_bark",
+        "jolcham_oak_bark_01",
+        "tree_bark_03"
+      ],
+      "verifiedSourceMaps": 12,
+      "outputs": 24,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalTileMeters": {
+        "pine_bark": [
+          2,
+          2
+        ],
+        "knotted_pine_bark": [
+          1.7,
+          1.7
+        ],
+        "jolcham_oak_bark_01": [
+          1,
+          2
+        ],
+        "tree_bark_03": [
+          1,
+          1
+        ]
+      },
+      "sourceManifest": "src/rendering/approvedBarkFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-bark-family.json",
+      "status": "development-island-tree-trunk-candidate-only; owner visual approval pending; ordinary world unchanged"
     }
   }
 }
