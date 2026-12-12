@@ -72,7 +72,31 @@ try{
   const launchHitAfter=await page.locator('[data-action="launchDevelopmentIsland"]').evaluate(button=>{const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return{x,y,pointerLockElement:document.pointerLockElement?.id??null,elementsFromPoint:document.elementsFromPoint(x,y).slice(0,6).map(element=>({tag:element.tagName,id:element.id,className:typeof element.className==='string'?element.className:'',action:element.getAttribute('data-action')})),hitButton:document.elementsFromPoint(x,y).some(element=>element===button||button.contains(element)),screen:window.__TIDELAND.getScreen(),diagnosticsVisible:!document.querySelector('.diagnostics').hidden,inputLocked:window.__TIDELAND.inputStateForTest().locked,gameplayMouseActions:window.__TIDELAND.inputStateForTest().gameplayMouseActions};});
   console.log('POINTER LOCK BEFORE TESTING PANEL CLICK',JSON.stringify(launchHitAfter));
   pass('F3 keeps gameplay active, releases any active Pointer Lock and exposes the real button hit target',launchHitAfter.pointerLockElement===null&&!launchHitAfter.inputLocked&&launchHitAfter.screen==='playing'&&launchHitAfter.diagnosticsVisible&&launchHitAfter.hitButton&&launchHitAfter.elementsFromPoint[0]?.action==='launchDevelopmentIsland'&&(!lockBeforeF3.locked||!launchHitAfter.inputLocked));
-  await page.mouse.click(launchHitAfter.x,launchHitAfter.y);
+  if(worldScope){
+    const storedBeforeTestWorld=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
+    await click('[data-action="launchTestWorld"]');
+    await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
+    await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&!window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});
+    await page.locator('.development-material-dock').waitFor({state:'visible'});
+    pass('ordinary Test World exposes the reversible whole-world material dock while keeping island-only tools hidden',await page.locator('.development-material-dock').isVisible()&&await page.locator('.development-island-controls').evaluate(element=>element.hidden));
+    pass('whole-world material preview only enables rock and bark profiles',await page.locator('[data-development-material="id"] option:enabled').evaluateAll(options=>options.length>0&&options.every(option=>['rock','bark'].includes(option.dataset.materialSurface))));
+    await page.locator('[data-development-material="id"]').selectOption('rock-01');
+    await page.locator('[data-development-material="mode"]').selectOption('candidate');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='rock-01'&&s.targets.rockMeshes>0;},undefined,{timeout:60000});
+    const rockPreview=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
+    pass('candidate rock material is applied to real generated-world rock meshes',rockPreview.targets.rockMeshes>0&&rockPreview.candidateLoaded);
+    await page.locator('[data-development-material="mode"]').selectOption('original');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&s.targets.rockMeshes===0;},undefined,{timeout:30000});
+    await page.locator('[data-development-material="id"]').selectOption('bark-014');
+    await page.locator('[data-development-material="mode"]').selectOption('candidate');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='bark-014'&&s.targets.barkInstances>0;},undefined,{timeout:60000});
+    const barkPreview=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
+    pass('candidate bark material is applied to instanced trunks in the real generated world',barkPreview.targets.barkInstances>0&&barkPreview.candidateLoaded);
+    await page.locator('[data-development-material="mode"]').selectOption('original');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&s.targets.barkInstances===0;},undefined,{timeout:30000});
+    pass('temporary whole-world preview leaves every save and settings key unchanged',await page.evaluate(before=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===before,storedBeforeTestWorld));
+  }
+  await click('[data-action="launchDevelopmentIsland"]');
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:360000});
   pass('Development Island launches from a normal mouse click without relocking or triggering gameplay input',await page.evaluate(expected=>{const state=window.__TIDELAND.inputStateForTest();return state.screen==='playing'&&state.diagnosticsVisible&&!state.locked&&!state.pointerLocked&&!state.leftDown&&state.gameplayMouseActions===expected;},launchHitAfter.gameplayMouseActions));

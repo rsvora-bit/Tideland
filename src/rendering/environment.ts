@@ -323,7 +323,6 @@ export class Environment {
     return{available:!!fern,mode:fern?.mode??'original',lod:fern?.currentLod??0,triangleCounts:fern?.triangleCounts??[],instances:fern?.mode==='candidate'?3:0,alphaTest:material instanceof THREE.Material?material.alphaTest:0,normalMap:material instanceof THREE.MeshStandardMaterial?!!material.normalMap:false,wind:material instanceof THREE.Material?!!material.userData.tidelandWindResponse:false,visibleCandidateMeshes:fern?.lods[fern.currentLod]?.filter(mesh=>mesh.visible).length??0,albedoWidth:map?.image&&'width'in map.image?Number(map.image.width):0,showcaseClearanceMeters:DEVELOPMENT_FERN_SHOWCASE.radiusMeters,showcaseClearance};
   }
   setDevelopmentMaterialCandidate(id:ApprovedDevelopmentMaterial,material:THREE.Material|null):{rockMeshes:number;terrainPatch:boolean;barkInstances:number}{
-    if(!this.developmentIsland)return{rockMeshes:0,terrainPatch:false,barkInstances:0};
     if(material)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);
     for(const [mesh,original] of this.developmentOriginalMaterials)mesh.material=original;this.developmentOriginalMaterials.clear();
     const surface=DEVELOPMENT_MATERIAL_VARIANTS[id].surface;
