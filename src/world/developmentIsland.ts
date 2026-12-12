@@ -32,7 +32,7 @@ export const DEVELOPMENT_ZONES: readonly DevelopmentZone[] = Object.freeze([
   {id:'hub',name:{en:'Hub',cs:'Centrum'},position:{x:0,y:0,z:0},focus:{x:0,y:4,z:-24}},
   {id:'terrain',name:{en:'Terrain',cs:'Terén'},position:{x:-76,y:0,z:-70},focus:{x:-57,y:12,z:-42}},
   // Keep the fern/material test point in the dry temperate forest instead of the submerged east shelf.
-  {id:'forest',name:{en:'Forest',cs:'Les'},position:{x:20,y:0,z:30},viewPosition:{x:20,z:14},focus:{x:20,y:7,z:37}},
+  {id:'forest',name:{en:'Forest',cs:'Les'},position:{x:20,y:0,z:30},viewPosition:{x:20,z:30},focus:{x:20,y:8,z:37}},
   {id:'rock',name:{en:'Rock',cs:'Skály'},position:{x:-72,y:0,z:66},focus:{x:-88,y:12,z:84}},
   {id:'construction',name:{en:'Construction',cs:'Stavby'},position:{x:64,y:0,z:61},viewPosition:{x:50,z:76},focus:{x:64,y:8,z:61}},
   {id:'coast',name:{en:'Coast',cs:'Pobřeží'},position:{x:91,y:0,z:82},focus:{x:115,y:3,z:82}},

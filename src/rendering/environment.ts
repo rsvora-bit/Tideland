@@ -296,7 +296,7 @@ export class Environment {
     if(!this.developmentIsland||this.developmentFern)return this.developmentFern?.triangleCounts[0]??0;
     const levels=['LOD0','LOD1','LOD2','LOD3'].map(name=>asset.getObjectByName(name));if(levels.some(level=>!level))return 0;asset.updateMatrixWorld(true);
     const source=this.detailMeshes.find(detail=>detail.mesh.name==='Forest fern understory')?.mesh;if(!source)return 0;
-    const zone=DEVELOPMENT_ZONES.find(item=>item.id==='forest')!,placements=[-8,0,8].map((offset,index)=>({x:DEVELOPMENT_FERN_SHOWCASE.x+offset,y:0,z:DEVELOPMENT_FERN_SHOWCASE.z,rotation:index*Math.PI*.72,scale:1}));
+    const zone=DEVELOPMENT_ZONES.find(item=>item.id==='forest')!,placements=[-4,0,4].map((offset,index)=>({x:DEVELOPMENT_FERN_SHOWCASE.x+offset,y:0,z:DEVELOPMENT_FERN_SHOWCASE.z,rotation:index*Math.PI*.72,scale:1}));
     const original=new THREE.InstancedMesh(source.geometry,Array.isArray(source.material)?source.material[0]!:source.material,placements.length);original.name='Development fern procedural Original samples';original.castShadow=original.receiveShadow=true;
     placements.forEach((point,index)=>{this.matrixDummy.position.set(point.x,this.heightAt(point.x,point.z),point.z);this.matrixDummy.rotation.set(0,point.rotation,0);this.matrixDummy.scale.setScalar(point.scale);this.matrixDummy.updateMatrix();original.setMatrixAt(index,this.matrixDummy.matrix);});original.computeBoundingSphere();this.root.add(original);
     const lodMeshes:THREE.InstancedMesh[][]=[],triangleCounts:number[]=[];

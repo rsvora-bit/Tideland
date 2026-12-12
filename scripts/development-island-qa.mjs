@@ -99,6 +99,8 @@ try{
     await page.locator('[data-development-action="zone"][data-zone="forest"]').click();
     const forestProbe=await page.evaluate(()=>{const a=window.__TIDELAND,p=a.developmentIsland().playerView.position;return{...a.renderProbeForTest(),biome:a.biome(p.x,p.z)};});
     pass('forest test zone and fern samples stand on dry temperate-forest terrain',forestProbe.terrainHeight>forestProbe.waterHeight+3&&forestProbe.camera[1]>forestProbe.waterHeight+3&&forestProbe.biome==='TEMPERATE FOREST');
+    const fernFraming=await page.evaluate(()=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest');return{distance:Math.hypot(z.focus.x-z.view.x,z.focus.z-z.view.z),targetHeightAboveGround:z.focus.y-a.height(z.focus.x,z.focus.z)};});
+    pass('forest teleport frames the fern clearing from a close, above-ground camera',fernFraming.distance<=8&&fernFraming.targetHeightAboveGround>=.8&&fernFraming.targetHeightAboveGround<=2);
     const initial=await page.evaluate(()=>window.__TIDELAND.developmentVegetationStatsForTest());console.log('FERN INITIAL STATE',JSON.stringify(initial));
     pass('fern_02 candidate exposes source-derived LODs, cutout, normal map and wind',initial.available&&initial.triangleCounts.join(',')==='18696,9348,6822,3726'&&initial.alphaTest>=.5&&initial.normalMap&&initial.wind&&initial.albedoWidth===1024);
     pass('fern Original/Candidate samples have a clear deterministic showcase area',initial.showcaseClearanceMeters===19&&initial.showcaseClearance?.total===0);
