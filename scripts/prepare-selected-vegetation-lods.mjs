@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import sharp from 'sharp';
-import {MeshoptSimplifier} from 'meshoptimizer';
+import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';
 
 const [id,sourceManifestPath]=process.argv.slice(2),slug=id?.replaceAll('_','-');
 if(!id||!/^[a-z0-9_]+$/.test(id)||!sourceManifestPath)throw new Error('Usage: node scripts/prepare-selected-vegetation-lods.mjs <exact-selected-model-id> <approved-source-manifest>');
@@ -39,7 +39,7 @@ const gltf=JSON.parse(sourceBytes.toString('utf8')),binaryName=gltf.buffers?.[0]
 if(!binaryName||binaryName.includes('/')||!binSource)throw new Error('Source GLTF geometry binary is not in the approved file manifest');
 const binary=await readFile(join(sourceRoot,binaryName));
 if(binary.length!==binSource.bytes||sha256(binary)!==binSource.sha256)throw new Error(`${id} source geometry binary mismatch`);
-await MeshoptSimplifier.ready;
+await Promise.all([MeshoptSimplifier.ready,...(manifest.meshoptCompression?[MeshoptEncoder.ready,MeshoptDecoder.ready]:[])]);
 let binaryLength=0;const parts=[];
 function appendBuffer(data,target){
   const bytes=Buffer.from(data.buffer,data.byteOffset,data.byteLength),padding=(4-binaryLength%4)%4;
@@ -54,6 +54,10 @@ function accessor(index){
   const stride=view.byteStride??componentBytes*components,values=new Float32Array(value.count*components);
   for(let i=0;i<value.count;i++)for(let c=0;c<components;c++){const p=offset+i*stride+c*componentBytes;values[i*components+c]=componentBytes===1?binary.readUInt8(p):componentBytes===2?binary.readUInt16LE(p):value.componentType===5125?binary.readUInt32LE(p):binary.readFloatLE(p);}
   return{values,count:value.count,components,componentType:value.componentType,componentBytes,byteOffset:offset,stride};
+}
+function sameOrientedTriangles(left,right,componentBytes){
+  if(left.length!==right.length||left.length% (componentBytes*3)!==0)return false;
+  const counts=bytes=>{const result=new Map(),read=componentBytes===2?(offset)=>bytes.readUInt16LE(offset):(offset)=>bytes.readUInt32LE(offset);for(let offset=0;offset<bytes.length;offset+=componentBytes*3){const a=read(offset),b=read(offset+componentBytes),c=read(offset+componentBytes*2),keys=[`${a},${b},${c}`,`${b},${c},${a}`,`${c},${a},${b}`],key=keys.sort()[0];result.set(key,(result.get(key)??0)+1);}return result;},a=counts(left),b=counts(right);return a.size===b.size&&[...a].every(([key,count])=>b.get(key)===count);
 }
 function appendIndices(values){
   const max=values.reduce((result,value)=>Math.max(result,value),0),compact=max<=65535?Uint16Array.from(values):Uint32Array.from(values),bytes=Buffer.from(compact.buffer,compact.byteOffset,compact.byteLength),view=appendBuffer(bytes,34963),index=gltf.accessors.length;
@@ -103,9 +107,24 @@ for(let lod=0;lod<4;lod++){
   for(const nodeIndex of sourceNodeIndices){const source=gltf.nodes[nodeIndex],copy=structuredClone(source);copy.name=`${source.name??id} · LOD${lod}`;copy.mesh=lodMeshIndices[source.mesh][lod]-sourceMeshes.length;const index=gltf.nodes.length;gltf.nodes.push(copy);children.push(index);}
   const index=gltf.nodes.length;gltf.nodes.push({name:`LOD${lod}`,children});levels.push(index);
 }
-const outputGltf=`${id}_lods.gltf`,outputBinary=`${id}_lods.bin`;gltf.scenes[gltf.scene??0].nodes=levels;for(const nodeIndex of sourceNodeIndices)delete gltf.nodes[nodeIndex].mesh;gltf.meshes=gltf.meshes.slice(sourceMeshes.length);const usedAccessors=[...new Set(gltf.meshes.flatMap(mesh=>mesh.primitives.flatMap(primitive=>[primitive.indices,...Object.values(primitive.attributes)])))],accessorMap=new Map(usedAccessors.map((old,index)=>[old,index]));for(const mesh of gltf.meshes)for(const primitive of mesh.primitives){primitive.indices=accessorMap.get(primitive.indices);for(const [name,index]of Object.entries(primitive.attributes))primitive.attributes[name]=accessorMap.get(index);}gltf.accessors=usedAccessors.map(index=>gltf.accessors[index]);const usedViews=[...new Set(gltf.accessors.map(value=>value.bufferView))],viewMap=new Map(usedViews.map((old,index)=>[old,index]));for(const value of gltf.accessors)value.bufferView=viewMap.get(value.bufferView);gltf.bufferViews=usedViews.map(index=>gltf.bufferViews[index]);gltf.buffers[0].uri=outputBinary;gltf.buffers[0].byteLength=binaryLength;
+const outputGltf=`${id}_lods.gltf`,outputBinary=`${id}_lods.bin`;gltf.scenes[gltf.scene??0].nodes=levels;for(const nodeIndex of sourceNodeIndices)delete gltf.nodes[nodeIndex].mesh;gltf.meshes=gltf.meshes.slice(sourceMeshes.length);const usedAccessors=[...new Set(gltf.meshes.flatMap(mesh=>mesh.primitives.flatMap(primitive=>[primitive.indices,...Object.values(primitive.attributes)])))],accessorMap=new Map(usedAccessors.map((old,index)=>[old,index]));for(const mesh of gltf.meshes)for(const primitive of mesh.primitives){primitive.indices=accessorMap.get(primitive.indices);for(const [name,index]of Object.entries(primitive.attributes))primitive.attributes[name]=accessorMap.get(index);}gltf.accessors=usedAccessors.map(index=>gltf.accessors[index]);const usedViews=[...new Set(gltf.accessors.map(value=>value.bufferView))],viewMap=new Map(usedViews.map((old,index)=>[old,index]));for(const value of gltf.accessors)value.bufferView=viewMap.get(value.bufferView);gltf.bufferViews=usedViews.map(index=>gltf.bufferViews[index]);gltf.buffers[0].uri=outputBinary;
+let outputBin=Buffer.concat(parts,binaryLength),meshoptCompressedBytes=0;
+if(manifest.meshoptCompression){
+  const viewAccessors=gltf.bufferViews.map((_,viewIndex)=>gltf.accessors.map((value,index)=>({value,index})).filter(({value})=>value.bufferView===viewIndex));let compressedLength=0;const compressedParts=[];
+  for(const [viewIndex,view]of gltf.bufferViews.entries()){
+    const referenced=viewAccessors[viewIndex];if(referenced.length!==1)throw new Error(`${id} meshopt view ${viewIndex} must have exactly one accessor`);
+    const {value}=referenced[0],isIndices=view.target===34963,components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[value.type],componentBytes=value.componentType===5126||value.componentType===5125?4:value.componentType===5123?2:value.componentType===5121?1:0,stride=components*componentBytes;
+    if(!components||!componentBytes||(!isIndices&&stride%4!==0)||((isIndices)&&(value.type!=='SCALAR'||![2,4].includes(componentBytes)||value.count%3!==0)))throw new Error(`${id} meshopt view ${viewIndex} has an unsupported glTF stream layout`);
+    const raw=outputBin.subarray(view.byteOffset,view.byteOffset+view.byteLength);if(raw.length!==value.count*stride)throw new Error(`${id} meshopt view ${viewIndex} is not tightly packed`);
+    const mode=isIndices?'TRIANGLES':'ATTRIBUTES',encoded=MeshoptEncoder.encodeGltfBuffer(raw,value.count,stride,mode),decoded=Buffer.from(await MeshoptDecoder.decodeGltfBufferAsync(value.count,stride,encoded,mode)),same=isIndices?sameOrientedTriangles(raw,decoded,componentBytes):Buffer.compare(raw,decoded)===0;if(!same)throw new Error(`${id} meshopt view ${viewIndex} failed semantic ${mode} round trip`);
+    const padding=(4-compressedLength%4)%4;if(padding){compressedParts.push(Buffer.alloc(padding));compressedLength+=padding;}const byteOffset=compressedLength;compressedParts.push(Buffer.from(encoded));compressedLength+=encoded.length;meshoptCompressedBytes+=encoded.length;
+    view.byteOffset=0;view.extensions={...(view.extensions??{}),EXT_meshopt_compression:{buffer:0,byteOffset,byteLength:encoded.length,byteStride:stride,count:value.count,mode:isIndices?'TRIANGLES':'ATTRIBUTES'}};
+  }
+  outputBin=Buffer.concat(compressedParts,compressedLength);gltf.extensionsUsed=[...new Set([...(gltf.extensionsUsed??[]),'EXT_meshopt_compression'])];gltf.extensionsRequired=[...new Set([...(gltf.extensionsRequired??[]),'EXT_meshopt_compression'])];
+}
+gltf.buffers[0].byteLength=outputBin.length;
 gltf.asset.extras={...(gltf.asset.extras??{}),tidelandAsset:`Poly Haven ${id}`,sourceFilesHash:manifest.filesHash??null,sourceFileManifestSha256:manifest.sourceFileManifestSha256??null,license:'CC0',lodAlgorithm:`meshoptimizer 0.22.0 simplifier, optional LOD0 budget ${lod0Budget}, per-level relative-error and boundary policy recorded in source manifest`,lodTriangleCounts:triangleCounts,geometryCompacted:true,uvAttributesLimitedToMaterialUsage:true};
-const outputBin=Buffer.concat(parts,binaryLength);await mkdir(join(base,'textures'),{recursive:true});
+await mkdir(join(base,'textures'),{recursive:true});
 await writeFile(join(base,outputBinary),outputBin);
 for(const image of gltf.images??[]){
   if(manifest.alphaComposite?.colorImage===image.name){
@@ -116,6 +135,6 @@ for(const image of gltf.images??[]){
 }
 await writeFile(join(base,outputGltf),JSON.stringify(gltf,null,2)+'\n');
 const runtimeFiles=[outputGltf,outputBinary,...(gltf.images??[]).map(image=>image.uri)],outputs=[];for(const relative of runtimeFiles){const bytes=await readFile(join(base,relative));outputs.push({path:`${base.replace('public/','')}/${relative}`,bytes:bytes.length,sha256:sha256(bytes)});}
-const outputManifest={schemaVersion:1,provider:manifest.provider,asset:id,license:manifest.license,licenseUrl:manifest.licenseUrl,assetPage:manifest.assetPage,filesHash:manifest.filesHash??null,sourceFileManifestSha256:manifest.sourceFileManifestSha256??null,providerFileHashAvailable:typeof manifest.filesHash==='string',dimensionsMeters:manifest.dimensionsMeters,lod0TriangleBudget:manifest.lod0TriangleBudget??null,lod0TargetRatio:manifest.lod0TargetRatio??null,lod0MaximumError, lod0LockBorders,geometryCompacted:true,uvAttributesLimitedToMaterialUsage:true,sourceBinaryBytes:binSource.bytes,runtimeBinaryBytes:outputBin.length,source:manifest.source,files:verifiedSourceFiles.map(({local,...file})=>file),alphaComposite:manifest.alphaComposite?{...manifest.alphaComposite,derivedSha256:sha256(await readFile(join(base,manifest.alphaComposite.outputUri)))}:null,triangleCounts,outputs,lodRatios:[1,...(manifest.lodRatios??[.55,.28,.14])],lodMaximumErrors:[.08,...(manifest.lodMaximumErrors??[.08,.08,.08])],processing:gltf.asset.extras.lodAlgorithm};
+const outputManifest={schemaVersion:1,provider:manifest.provider,asset:id,license:manifest.license,licenseUrl:manifest.licenseUrl,assetPage:manifest.assetPage,filesHash:manifest.filesHash??null,sourceFileManifestSha256:manifest.sourceFileManifestSha256??null,providerFileHashAvailable:typeof manifest.filesHash==='string',dimensionsMeters:manifest.dimensionsMeters,lod0TriangleBudget:manifest.lod0TriangleBudget??null,lod0TargetRatio:manifest.lod0TargetRatio??null,lod0MaximumError, lod0LockBorders,geometryCompacted:true,uvAttributesLimitedToMaterialUsage:true,meshoptCompression:manifest.meshoptCompression?{extension:'EXT_meshopt_compression',lossless:true,compressedBytes:meshoptCompressedBytes,uncompressedBytes:gltf.bufferViews.reduce((sum,view)=>sum+view.byteLength,0),uncompressedBinaryBytes:binaryLength}:null,sourceBinaryBytes:binSource.bytes,runtimeBinaryBytes:outputBin.length,source:manifest.source,files:verifiedSourceFiles.map(({local,...file})=>file),alphaComposite:manifest.alphaComposite?{...manifest.alphaComposite,derivedSha256:sha256(await readFile(join(base,manifest.alphaComposite.outputUri)))}:null,triangleCounts,outputs,lodRatios:[1,...(manifest.lodRatios??[.55,.28,.14])],lodMaximumErrors:[.08,...(manifest.lodMaximumErrors??[.08,.08,.08])],processing:gltf.asset.extras.lodAlgorithm};
 await writeFile(join(base,`${slug}-manifest.json`),JSON.stringify(outputManifest,null,2)+'\n');
 console.log(`PASS ${id} · ${triangleCounts.join('/')} triangles LOD0–LOD3 · ${outputs.length} files · source provenance verified`);

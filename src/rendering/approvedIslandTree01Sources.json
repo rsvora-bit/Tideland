@@ -138,5 +138,6 @@
     "alphaCutoff": 0.5
   },
   "sourceFileManifestAlgorithm": "SHA-256 over JSON.stringify([source,files,supportingFiles]) in the recorded array/property order",
-  "sourceFileManifestSha256": "2a8bb8c43f672ef88b227ac47d852cae99c30b03b1877b19b164cd8144119092"
+  "sourceFileManifestSha256": "2a8bb8c43f672ef88b227ac47d852cae99c30b03b1877b19b164cd8144119092",
+  "meshoptCompression": true
 }

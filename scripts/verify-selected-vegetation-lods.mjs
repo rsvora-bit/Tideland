@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import sharp from 'sharp';
+import {MeshoptDecoder} from 'meshoptimizer';
 
 const [id,sourceManifestPath]=process.argv.slice(2),slug=id?.replaceAll('_','-');
 if(!id||!/^[a-z0-9_]+$/.test(id)||!sourceManifestPath)throw new Error('Usage: node scripts/verify-selected-vegetation-lods.mjs <exact-selected-model-id> <approved-source-manifest>');
@@ -29,6 +30,16 @@ for(const [index,name]of ['LOD0','LOD1','LOD2','LOD3'].entries()){
 for(const output of manifest.outputs){const path=join('public',output.path),bytes=await readFile(path);assert.equal(bytes.length,output.bytes,path);assert.equal(hash(bytes),output.sha256,path);}
 for(const image of gltf.images??[]){const metadata=await sharp(join(root,image.uri)).metadata();assert.ok(metadata.width>=512&&metadata.width<=1024&&metadata.height>=512&&metadata.height<=1024,image.uri);}
 assert.ok((gltf.images??[]).length>=3,`${id} should include the source PBR maps`);
+if(manifest.meshoptCompression){
+  assert.equal(manifest.meshoptCompression.extension,'EXT_meshopt_compression');assert.equal(manifest.meshoptCompression.lossless,true);assert.ok(gltf.extensionsRequired?.includes('EXT_meshopt_compression'),`${id} must require its meshopt decoder`);await MeshoptDecoder.ready;
+  let decodedBytes=0,compressedBytes=0;
+  for(const [viewIndex,view]of gltf.bufferViews.entries()){
+    const extension=view.extensions?.EXT_meshopt_compression;assert.ok(extension,`${id} buffer view ${viewIndex} lacks meshopt data`);assert.equal(extension.buffer,0);assert.equal(extension.count*extension.byteStride,view.byteLength);assert.ok(extension.byteLength>0&&extension.byteOffset>=0&&extension.byteOffset+extension.byteLength<=binary.length);
+    const accessor=gltf.accessors.find(value=>value.bufferView===viewIndex);assert.ok(accessor,`${id} compressed view ${viewIndex} is unused`);const indices=view.target===34963,stride=extension.byteStride,mode=indices?'TRIANGLES':'ATTRIBUTES';assert.equal(extension.mode,mode);assert.equal(accessor.count*({SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[accessor.type])*({5126:4,5125:4,5123:2,5121:1}[accessor.componentType]),view.byteLength);
+    const decoded=await MeshoptDecoder.decodeGltfBufferAsync(extension.count,stride,binary.subarray(extension.byteOffset,extension.byteOffset+extension.byteLength),mode);assert.equal(decoded.byteLength,view.byteLength,`${id} view ${viewIndex} decoded byte length`);decodedBytes+=decoded.byteLength;compressedBytes+=extension.byteLength;
+  }
+  assert.equal(decodedBytes,manifest.meshoptCompression.uncompressedBytes);assert.equal(compressedBytes,manifest.meshoptCompression.compressedBytes);assert.ok(binary.length<manifest.meshoptCompression.uncompressedBytes,`${id} compression did not reduce the runtime binary`);assert.ok(gltf.extensionsUsed?.includes('EXT_meshopt_compression'));
+}else assert.ok(!gltf.extensionsRequired?.includes('EXT_meshopt_compression'),`${id} requires undeclared meshopt compression`);
 if(source.alphaComposite){
   const composite=source.alphaComposite,derived=manifest.alphaComposite;
   assert.ok(derived,`${id} generated alpha map is missing from output manifest`);

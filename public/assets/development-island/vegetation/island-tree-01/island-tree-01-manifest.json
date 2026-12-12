@@ -19,8 +19,15 @@
   "lod0LockBorders": true,
   "geometryCompacted": true,
   "uvAttributesLimitedToMaterialUsage": true,
+  "meshoptCompression": {
+    "extension": "EXT_meshopt_compression",
+    "lossless": true,
+    "compressedBytes": 43435682,
+    "uncompressedBytes": 69112122,
+    "uncompressedBinaryBytes": 69112128
+  },
   "sourceBinaryBytes": 60709812,
-  "runtimeBinaryBytes": 69112128,
+  "runtimeBinaryBytes": 43435746,
   "source": {
     "local": "island_tree_01_1k.gltf",
     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_01/island_tree_01_1k.gltf",
@@ -115,13 +122,13 @@
   "outputs": [
     {
       "path": "assets/development-island/vegetation/island-tree-01/island_tree_01_lods.gltf",
-      "bytes": 23107,
-      "sha256": "28f214566349b0ec53cb255bf3de0b9bf342306fd124b747e1f18e9dacfea76a"
+      "bytes": 34880,
+      "sha256": "7342bf4a3661f03a4060d674729d589b52dffdf684f23c3ec09d8beab1e0d528"
     },
     {
       "path": "assets/development-island/vegetation/island-tree-01/island_tree_01_lods.bin",
-      "bytes": 69112128,
-      "sha256": "d50776bbb79956611b6979833fd8928aee9ce4dbd2b8f3c63c1c2e51e972f2fa"
+      "bytes": 43435746,
+      "sha256": "a1e77fcbc17db2dc3bd12fbf92245f0aa9f5814cb98f3e0e39559d8c2903d7a8"
     },
     {
       "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_nor_gl_1k.jpg",
