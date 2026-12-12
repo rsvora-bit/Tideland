@@ -22,6 +22,7 @@ Report status at 2026-12-12 09:06 CET: **REVIEW REQUIRED**. This report does not
   - `c3a80c1c0d857c794f2822a59561a31a5da21cbf` — CP32 evidence/docs.
   - `58798f92d216b5ea5c337b03ba360bd3f930086a` — model inventory and integration gates (local docs commit).
   - `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad` — dry temperate Development Island Forest fixture (local source commit).
+  - `51ea968687e3ae3a6721a564a2d7fdcc0b3e0ebb` — overnight report, draft release notes and QA stage documentation (local docs commit); clean production screenshot build fingerprint.
 
 ## Work completed by area
 
@@ -41,7 +42,7 @@ Ten selected CC0 surface IDs are available through the shared Development Island
 
 Integrated only the selected Poly Haven `fern_02` CC0 model as an isolated Development Island pilot. The model has four deterministic LODs (6,232 / 3,116 / 2,274 / 1,242 triangles per instance), source-derived alpha and PBR maps, and three matched test placements. No ordinary-world foliage, tree IDs, colliders, resource behavior, saves, world generation or gameplay balance changed.
 
-Visual QA exposed a submerged Forest zone. Commit `db00689` moved only the Development Island's Forest sample/camera to dry `TEMPERATE FOREST` terrain, bumped the fixture/camera layout version to 2, updated the map marker, and added terrain/biome and browser regressions. Seed 731942 and the terrain generator are unchanged. The clean-browser QA passes; however, surrounding legacy tree/grass meshes still overlap the small fern sample, so owner-quality visual acceptance remains pending. Matched captures and the manifest are outside Git at `../../outputs/overnight/2026-12-11/05-vegetation/material-qa/clean-db00689/`.
+Visual QA exposed a submerged Forest zone. Commit `db00689` moved only the Development Island's Forest sample/camera to dry `TEMPERATE FOREST` terrain, bumped the fixture/camera layout version to 2, updated the map marker, and added terrain/biome and browser regressions. Seed 731942 and the terrain generator are unchanged. The clean-browser QA passes; however, surrounding legacy tree/grass meshes still overlap the small fern sample, so owner-quality visual acceptance remains pending. A clean production build at report commit `51ea968` produced matched screenshots and a labeled contact sheet outside Git at `../../outputs/overnight/2026-12-11/05-vegetation/material-qa/clean-51ea968/`.
 
 ### Structures, rendering and integration
 
@@ -85,7 +86,7 @@ Required next steps:
 
 1. Recheck CI #236 to completion and document whether the material job passed. Do not count the skipped archive job as passing.
 2. Verify remote HEAD is still `c3a80c1`; if so, push the reviewed local follow-up/report as a normal fast-forward and inspect the new exact-SHA CI. If the remote advanced, stop and inspect before integrating anything.
-3. Give Roman the clean-db00689 fern A/B sheet and obtain visual feedback; the current samples need more exposure from surrounding grass/trees before approval.
+3. Give Roman the clean-51ea968 fern A/B sheet and obtain visual feedback; the current samples need more exposure from surrounding grass/trees before approval.
 4. Continue only exact IDs already selected in the asset register, keep all candidate families disabled in ordinary worlds, and fill remaining report packages with actual work/evidence.
 5. Before any v0.17.0 release, run full Archive & Compatibility QA, isolated real-save-copy migration/load/save/reload, multi-seed world QA, final exact-SHA mandatory CI, and all owner/technical lead approval gates.
 

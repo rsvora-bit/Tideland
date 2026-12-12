@@ -28,7 +28,7 @@ Each run contained six completed scenes. The cinematic capture logs also retain 
 
 These are requestAnimationFrame interval measurements, not GPU frametimes. With VSync on, the results cluster around the 60 Hz presentation interval and the app labels the cap “Refresh-capped or unknown”; therefore they establish that the normal-length protocols run to completion on the M5, but do not reveal uncapped headroom or prove a performance gain. The renderer string is evidence that this Chrome context used Apple's ANGLE Metal backend, but the benchmark's persisted hardware class remains `hardware-unverified`. The runs used the normal generated world with Original world materials; they are not a benchmark of the Development Island fern/material candidates. No matched v0.16.0 run with this protocol was made, and no RTX 5060 comparison is claimed.
 
-During follow-up visual QA, the original forest-zone point was found to be at the submerged east shelf; a summit alternative was also rejected because it was in the snow/alpine biome. A separate local correction moved the Development Island forest fixture to dry temperate terrain and verified it with a new clean production-browser run on exact code commit `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad`. This does not alter the six benchmark runs or their source SHA. The matched fern screenshots from the corrected layout are in `../../outputs/overnight/2026-12-11/05-vegetation/material-qa/clean-db00689/`; they show the model in temperate forest, though surrounding vegetation overlaps the small samples, so owner-quality visual acceptance remains pending.
+During follow-up visual QA, the original forest-zone point was found to be at the submerged east shelf; a summit alternative was also rejected because it was in the snow/alpine biome. A separate local correction moved the Development Island forest fixture to dry temperate terrain and verified it with a focused production-browser QA on source code `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad`. A clean production build at report commit `51ea968687e3ae3a6721a564a2d7fdcc0b3e0ebb` produced the matched screenshots at `../../outputs/overnight/2026-12-11/05-vegetation/material-qa/clean-51ea968/`. This does not alter the six benchmark runs or their source SHA. The samples show the model in temperate forest, though surrounding vegetation overlaps the small samples, so owner-quality visual acceptance remains pending.
 
 ## Evidence
 
@@ -37,7 +37,7 @@ Raw data and captures are kept outside Git at `../../outputs/overnight/2026-12-1
 - `mac-m5-benchmark-results.json` — six complete run records and device/settings metadata.
 - `quick-1-results.png` through `quick-3-results.png`, `cinematic-1-results.png` through `cinematic-3-results.png` — actual result screens.
 - `contact-sheet.png` — labeled overview of all six result screens.
-- Fern diagnostic A/B and manifest from the corrected layout: `../../outputs/overnight/2026-12-11/05-vegetation/material-qa/clean-db00689/fern-02-matched-*.png` and `fern-02-matched-manifest.json`.
+- Fern diagnostic A/B and manifest from the corrected layout: `../../outputs/overnight/2026-12-11/05-vegetation/material-qa/clean-51ea968/fern-02-original.png`, `fern-02-candidate.png`, `contact-sheet.png` and `manifest.json`.
 
 ## Next step
 

@@ -1,6 +1,6 @@
 # 10 — Final QA
 
-Status at 2026-12-12 09:10 CET: **REVIEW REQUIRED**. Local follow-up SHA `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad`; no CI run yet applies to that SHA.
+Status at 2026-12-12 09:12 CET: **REVIEW REQUIRED**. Source follow-up SHA `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad`; clean report/build commit `51ea968687e3ae3a6721a564a2d7fdcc0b3e0ebb`; no CI run yet applies to the source follow-up.
 
 ## Required checks completed locally
 
@@ -35,7 +35,7 @@ All large captures remain outside Git under `../../outputs/overnight/2026-12-11/
 - `01-rock-parity/` — matched legacy/candidate geometry and seed/collider evidence.
 - `02-ktx2-pilot/` — KTX2/WebP captures and transcode manifests.
 - `03-rock-materials/material-qa/` and `04-terrain-materials/` — selected surface family A/B captures.
-- `05-vegetation/material-qa/clean-db00689/` — clean-build fern Original/Candidate pair, contact sheet, island control view, LOD views and QA manifests.
+- `05-vegetation/material-qa/clean-51ea968/` — clean-build matched fern Original/Candidate pair, labeled contact sheet and manifest. Full focused LOD QA captures and manifests are in sibling `clean-db00689/`.
 - `09-mac-performance/` — six M5 benchmark result screens, full JSON and labeled contact sheet.
 
 ## Next step
