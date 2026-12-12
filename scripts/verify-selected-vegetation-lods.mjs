@@ -7,7 +7,7 @@ import {MeshoptDecoder} from 'meshoptimizer';
 
 const [id,sourceManifestPath]=process.argv.slice(2),slug=id?.replaceAll('_','-');
 if(!id||!/^[a-z0-9_]+$/.test(id)||!sourceManifestPath)throw new Error('Usage: node scripts/verify-selected-vegetation-lods.mjs <exact-selected-model-id> <approved-source-manifest>');
-const root=`public/assets/development-island/vegetation/${slug}`,hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const root=process.env.TIDELAND_MODEL_BASE??(id==='sand_rocks_small_01'?'public/assets/development-island/props/sand-rocks-small-01':`public/assets/development-island/vegetation/${slug}`),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const selection=JSON.parse(await readFile('docs/asset-selection-v0.17.json','utf8')),selected=selection.models.find(value=>value.id===id&&value.provider==='poly-haven');
 const source=JSON.parse(await readFile(sourceManifestPath,'utf8')),manifest=JSON.parse(await readFile(join(root,`${slug}-manifest.json`),'utf8'));
 assert.equal(selected?.status,'integrated-development-island-candidate');assert.equal(selected?.productionStatus,'not-approved');

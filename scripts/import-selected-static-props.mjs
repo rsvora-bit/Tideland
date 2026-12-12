@@ -3,7 +3,7 @@ import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 
 const ids=process.argv.slice(2).length?process.argv.slice(2):['barrel_03','wooden_crate_01','old_military_crate','plastic_crate_01','metal_jerrycan'];
-const allowed=new Set(['barrel_03','wooden_crate_01','old_military_crate','plastic_crate_01','metal_jerrycan']);
+const allowed=new Set(['barrel_03','wooden_crate_01','old_military_crate','plastic_crate_01','metal_jerrycan','sand_rocks_small_01']);
 const registry=JSON.parse(await readFile('docs/asset-selection-v0.17.json','utf8'));
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex'),md5=bytes=>createHash('md5').update(bytes).digest('hex');
 for(const id of ids){
@@ -14,7 +14,7 @@ for(const id of ids){
   if(!infoResponse.ok||!filesResponse.ok)throw new Error(`${id} Poly Haven API lookup failed`);
   const info=await infoResponse.json(),filesApi=await filesResponse.json(),format=filesApi.gltf?.['1k']?.gltf;
   if(!format||!info.files_hash||!Array.isArray(info.dimensions)||info.dimensions.length!==3)throw new Error(`${id} has no official 1K glTF, provider hash, or dimensions`);
-  const sourceRoot=process.env.TIDELAND_PROP_SOURCE??`/tmp/tideland-${id}-source`,runtimeRoot=`public/assets/development-island/props/${id.replaceAll('_','-')}`;
+  const sourceRoot=process.env.TIDELAND_PROP_SOURCE??`/tmp/tideland-${id}-source`,runtimeSlug=id==='sand_rocks_small_01'?'sand-rocks-small-01':id.replaceAll('_','-'),runtimeRoot=`public/assets/development-island/props/${runtimeSlug}`;
   const sourceEntry=await download(format,`${id}_1k.gltf`);
   const includes=Object.entries(format.include??{});
   if(!includes.some(([name])=>name.endsWith('.bin')))throw new Error(`${id} glTF has no provider geometry binary`);
@@ -29,7 +29,7 @@ for(const id of ids){
   const outputs=[];
   for(const entry of entries){
     const bytes=await readFile(join(sourceRoot,entry.local));await mkdir(dirname(join(runtimeRoot,entry.local)),{recursive:true});await copyFile(join(sourceRoot,entry.local),join(runtimeRoot,entry.local));
-    outputs.push({path:`assets/development-island/props/${id.replaceAll('_','-')}/${entry.local}`,bytes:bytes.length,sha256:sha256(bytes)});
+    outputs.push({path:`assets/development-island/props/${runtimeSlug}/${entry.local}`,bytes:bytes.length,sha256:sha256(bytes)});
   }
   const manifest={schemaVersion:1,provider:'Poly Haven',asset:id,license:'CC0',licenseUrl:'https://polyhaven.com/license',assetPage:selected.sourceUrl,api:{info:`https://api.polyhaven.com/info/${id}`,files:`https://api.polyhaven.com/files/${id}`},filesHash:info.files_hash,providerDimensionsMillimeters:info.dimensions,dimensionsMeters:info.dimensions.map(value=>value/1000),providerTriangleCount:info.polycount,source:sourceEntry,files:entries.slice(1),mapRoles:{baseColor:'sRGB',normal:'OpenGL +Y, linear',metallicRoughness:'linear; glTF green=roughness, blue=metalness'},outputs};
   const manifestPath=`src/rendering/approved${id.split('_').map(part=>part[0].toUpperCase()+part.slice(1)).join('')}Sources.json`;

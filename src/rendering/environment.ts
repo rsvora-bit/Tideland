@@ -89,7 +89,7 @@ export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4):TreeA
 
 /** The render adapter for deterministic island data; gameplay mutations arrive through syncNodes. */
 type DevelopmentPlantId='shrub_01'|'shrub_02'|'celandine_01'|'searsia_lucida'|'grass_medium_01'|'tree_small_02'|'island_tree_01';
-export type DevelopmentStaticPropId='barrel_03'|'wooden_crate_01'|'old_military_crate'|'plastic_crate_01'|'metal_jerrycan';
+export type DevelopmentStaticPropId='barrel_03'|'wooden_crate_01'|'old_military_crate'|'plastic_crate_01'|'metal_jerrycan'|'sand_rocks_small_01';
 type DevelopmentPlantPreview={original:THREE.Group;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[]};
 
 export class Environment {
@@ -417,7 +417,7 @@ export class Environment {
     // Poly Haven glTF models are meter-scaled; normalize only unusually unit-scaled exports before fitting the review row.
     const unitScale=rawMaximum>100?0.001:1,targetScale=Math.min(1,2.4/(rawMaximum*unitScale));model.scale.setScalar(unitScale*targetScale);model.updateMatrixWorld(true);
     const scaledBounds=new THREE.Box3().setFromObject(model),scaledCenter=scaledBounds.getCenter(new THREE.Vector3()),zone=DEVELOPMENT_ZONES.find(item=>item.id==='construction')!,placement=new THREE.Group();placement.name=`Development prop placement · ${id}`;placement.add(model);
-    const order:DevelopmentStaticPropId[]=['barrel_03','wooden_crate_01','old_military_crate','plastic_crate_01','metal_jerrycan'],index=order.indexOf(id),spacing=2.5;
+    const order:DevelopmentStaticPropId[]=['barrel_03','wooden_crate_01','old_military_crate','plastic_crate_01','metal_jerrycan','sand_rocks_small_01'],index=order.indexOf(id),spacing=2.5;
     placement.position.set(zone.position.x+(index-(order.length-1)/2)*spacing-scaledCenter.x, this.heightAt(zone.position.x+(index-(order.length-1)/2)*spacing,zone.position.z+24)-scaledBounds.min.y,zone.position.z+24-scaledCenter.z);
     placement.rotation.y=(index%2===0?1:-1)*.12;let triangles=0;
     model.traverse(object=>{if(!(object instanceof THREE.Mesh))return;object.geometry=object.geometry.clone();this.geometries.add(object.geometry);object.castShadow=true;object.receiveShadow=true;triangles+=(object.geometry.index?.count??object.geometry.getAttribute('position').count)/3;const sources=Array.isArray(object.material)?object.material:[object.material],materials=sources.map(source=>{const material=source.clone();if(material instanceof THREE.MeshStandardMaterial){material.side=THREE.DoubleSide;addWeatherSurfaceResponse(material,this.surfaceWetness,.58,.52);}this.materials.add(material);return material;});object.material=Array.isArray(object.material)?materials:materials[0]!;});

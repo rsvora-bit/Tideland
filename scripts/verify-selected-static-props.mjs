@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
-const ids=['barrel_03','wooden_crate_01','old_military_crate','plastic_crate_01','metal_jerrycan'];
+const ids=['barrel_03','wooden_crate_01','old_military_crate','plastic_crate_01','metal_jerrycan','sand_rocks_small_01'];
 const selected=JSON.parse(await readFile('docs/asset-selection-v0.17.json','utf8')).models;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 for(const id of ids){

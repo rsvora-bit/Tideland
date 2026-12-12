@@ -6,7 +6,7 @@ import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';
 
 const [id,sourceManifestPath]=process.argv.slice(2),slug=id?.replaceAll('_','-');
 if(!id||!/^[a-z0-9_]+$/.test(id)||!sourceManifestPath)throw new Error('Usage: node scripts/prepare-selected-vegetation-lods.mjs <exact-selected-model-id> <approved-source-manifest>');
-const base=`public/assets/development-island/vegetation/${slug}`;
+const base=process.env.TIDELAND_MODEL_BASE??(id==='sand_rocks_small_01'?'public/assets/development-island/props/sand-rocks-small-01':`public/assets/development-island/vegetation/${slug}`);
 const sourceRoot=process.env.TIDELAND_VEGETATION_SOURCE||`/tmp/tideland-${slug}-source`;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex'),md5=bytes=>createHash('md5').update(bytes).digest('hex');
 const selected=JSON.parse(await readFile('docs/asset-selection-v0.17.json','utf8')).models.find(item=>item.provider==='poly-haven'&&item.id===id);

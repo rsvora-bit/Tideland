@@ -1007,10 +1007,19 @@
       "provider": "poly-haven",
       "id": "sand_rocks_small_01",
       "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-1k-gltf-source-maps-hashes-verified; compact-bounded-120k-four-lod-development-island-candidate",
+      "sourceFilesHash": "5d404c75371a10afa765713fdfb963816447e175",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/sand-rocks-small-01/sand_rocks_small_01_lods.gltf",
+      "lodTriangleCounts": [
+        119991,
+        71981,
+        35997,
+        17987
+      ]
     },
     {
       "provider": "poly-haven",
