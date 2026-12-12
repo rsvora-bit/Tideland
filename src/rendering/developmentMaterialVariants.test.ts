@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest';
 import * as THREE from 'three';
-import {candidateMaterial,developmentTextureVariantUrl,MaterialVariantCache,resolveTextureVariantQuality} from './developmentMaterialVariants';
+import {applyDevelopmentSurfaceDetailOverlay,candidateMaterial,developmentTextureVariantUrl,MaterialVariantCache,resolveTextureVariantQuality} from './developmentMaterialVariants';
 import {applyAnisotropicFiltering} from './textureFiltering';
 
 describe('approved Development Island texture variants',()=>{
@@ -86,6 +86,22 @@ describe('approved Development Island texture variants',()=>{
     const groundMaterial=candidateMaterial(ground),metalMaterial=candidateMaterial(metal);
     expect(groundMaterial.aoMap).toBe(ground.ao);expect(metalMaterial.metalnessMap).toBe(metal.metalness);expect(metalMaterial.metalness).toBe(1);
     expect(ground.memoryEstimateBytes).toBeGreaterThan(1024*1024*4*4/3*3);groundMaterial.dispose();metalMaterial.dispose();ground.dispose();metal.dispose();cache.dispose();
+  });
+  it('loads both approved foam mask sets through the shared ref-counted cache',async()=>{
+    const requested:string[]=[],renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer;
+    const cache=new MaterialVariantCache(renderer,'./',async url=>{requested.push(url);const texture=new THREE.Texture();texture.image={width:url.includes('512')?512:1024,height:url.includes('512')?512:1024};return texture;});
+    const [primary,secondary]=await Promise.all([cache.acquireWaterFoam('foam-001',2048,16),cache.acquireWaterFoam('foam-003',512,4)]);
+    expect(primary.quality).toBe(1024);expect(primary.tileMeters).toBe(3);expect(secondary.quality).toBe(512);expect(secondary.tileMeters).toBe(5);
+    expect(requested.slice().sort()).toEqual(['./assets/development-island/materials/foam-001/albedo-1024.webp','./assets/development-island/materials/foam-001/opacity-1024.webp','./assets/development-island/materials/foam-003/albedo-512.webp','./assets/development-island/materials/foam-003/opacity-512.webp'].sort());
+    expect(primary.albedo.colorSpace).toBe(THREE.SRGBColorSpace);expect(primary.mask.colorSpace).toBe(THREE.NoColorSpace);expect(cache.diagnostics().entries).toBe(4);
+    primary.dispose();secondary.dispose();await new Promise(resolve=>setTimeout(resolve,0));expect(cache.diagnostics().entries).toBe(0);cache.dispose();
+  });
+  it('uses SurfaceImperfections as a bounded detail overlay on a selected PBR material',async()=>{
+    const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer,cache=new MaterialVariantCache(renderer,'./',async url=>{const texture=new THREE.Texture();texture.image={width:url.includes('512')?512:1024,height:url.includes('512')?512:1024};return texture;}),overlay=await cache.acquireSurfaceDetailOverlay(2048,8);
+    expect(overlay.id).toBe('surface-imperfections-001');expect(overlay.quality).toBe(1024);expect(overlay.tileMeters).toBe(.5);
+    const base={id:'ground-085' as const,quality:512 as const,anisotropy:2,albedo:new THREE.Texture(),normal:new THREE.Texture(),roughness:new THREE.Texture(),memoryEstimateBytes:1,dispose(){}};const material=candidateMaterial(base);
+    applyDevelopmentSurfaceDetailOverlay(material,base.id,overlay);expect(material.userData.developmentSurfaceDetailOverlay).toBe(overlay.id);const shader={uniforms:{},vertexShader:'',fragmentShader:'#include <common>\n#include <map_fragment>\n#include <normal_fragment_maps>\n#include <roughnessmap_fragment>'};material.onBeforeCompile(shader as never,renderer);expect(shader.fragmentShader).toContain('tidelandDetailMask');expect(shader.fragmentShader).toContain('tbn*tidelandDetailN');expect(shader.fragmentShader).toContain('roughnessFactor=mix');
+    applyDevelopmentSurfaceDetailOverlay(material,base.id,null);expect(material.userData.developmentSurfaceDetailOverlay).toBeNull();material.dispose();overlay.dispose();await new Promise(resolve=>setTimeout(resolve,0));expect(cache.diagnostics().entries).toBe(0);cache.dispose();
   });
   it('preserves selected bark map aspect ratios and physical vertical tiling on real trunk candidates',async()=>{
     expect(developmentTextureVariantUrl('jolcham-oak-bark-01','normal',1024,'./')).toBe('./assets/development-island/materials/jolcham-oak-bark-01/normal-1024.webp');

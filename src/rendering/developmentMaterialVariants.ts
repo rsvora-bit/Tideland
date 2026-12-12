@@ -10,6 +10,9 @@ export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:st
 export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;ao?:THREE.Texture;metalness?:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
 type MaterialChannel=typeof channels[number]|'ao'|'metalness';
+export type DevelopmentWaterFoamId='foam-001'|'foam-003';
+export type DevelopmentWaterFoamSet={id:DevelopmentWaterFoamId;quality:512|1024;anisotropy:number;albedo:THREE.Texture;mask:THREE.Texture;tileMeters:3|5;memoryEstimateBytes:number;dispose:()=>void};
+export type DevelopmentSurfaceDetailOverlaySet={id:'surface-imperfections-001';quality:512|1024;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;mask:THREE.Texture;tileMeters:.5;memoryEstimateBytes:number;dispose:()=>void};
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
 export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,MaterialVariantProfile>={
   'rock-01':{id:'rock-01',label:'Poly Haven · rock_01',directory:'rock-01',surface:'rock',tileWidthMeters:1.5,availableResolutions:[512,1024,2048]},
@@ -141,7 +144,7 @@ export class MaterialVariantCache {
     const loader=this.ktx2Loader;this.ktx2Loader=undefined;
     void loader.then(value=>value.dispose()).catch(()=>{});
   }
-  private trackedLoad(url:string,id:ApprovedDevelopmentMaterial,channel:MaterialChannel,anisotropy:number,variant:Ktx2Variant|null):Promise<THREE.Texture>{
+  private trackedLoad(url:string,id:ApprovedDevelopmentMaterial|null,channel:MaterialChannel|'opacity',anisotropy:number,variant:Ktx2Variant|null):Promise<THREE.Texture>{
     this.pendingLoads++;
     return Promise.resolve().then(()=>variant?this.loadCompressed(url):this.loadTexture(url)).then(texture=>{
       this.liveTextures.add(texture);this.createdTextures++;
@@ -151,7 +154,7 @@ export class MaterialVariantCache {
         if(this.closed)throw new Error('Material cache disposed');
         if(variant)this.compressedBytes.set(texture,validateCompressedDevelopmentTexture(texture,variant));
         texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-        const profile=DEVELOPMENT_MATERIAL_VARIANTS[id],repeatU=id==='rock-01'?4/3:profile.surface==='terrain'?2/profile.tileWidthMeters:profile.surface==='structure'?1/profile.tileWidthMeters:1.5/profile.tileWidthMeters,repeatV=profile.surface==='bark'?12.8/(profile.tileHeightMeters??profile.tileWidthMeters):repeatU;texture.repeat.set(repeatU,repeatV);
+        const profile=id?DEVELOPMENT_MATERIAL_VARIANTS[id]:null,repeatU=profile?(id==='rock-01'?4/3:profile.surface==='terrain'?2/profile.tileWidthMeters:profile.surface==='structure'?1/profile.tileWidthMeters:1.5/profile.tileWidthMeters):1,repeatV=profile?.surface==='bark'?12.8/(profile.tileHeightMeters??profile.tileWidthMeters):repeatU;texture.repeat.set(repeatU,repeatV);
         texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
         texture.generateMipmaps=!variant;texture.anisotropy=anisotropy;
         texture.colorSpace=channel==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace;
@@ -172,6 +175,37 @@ export class MaterialVariantCache {
       }else fallbackReason='No complete approved KTX2 set at this resolution';
     }
     return this.acquireSet(id,resolution,anisotropy,requestedEncoding,null,fallbackReason);
+  }
+  async acquireWaterFoam(id:DevelopmentWaterFoamId,quality:TextureQuality,filtering:TextureFiltering):Promise<DevelopmentWaterFoamSet>{
+    if(this.closed)throw new Error('Material cache disposed');
+    const tileMeters=id==='foam-001'?3:5,resolution=resolveTextureVariantQuality(quality,1024) as 512|1024,anisotropy=Math.min(filtering,this.renderer.capabilities.getMaxAnisotropy()),directory=id;
+    const textures:THREE.Texture[]=[],acquired:{key:string;entry:Entry}[]=[];
+    try{
+      for(const channel of ['albedo','opacity'] as const){
+        if(this.closed)throw new Error('Material cache disposed');
+        const url=`${materialAssetRoot(this.baseUrl)}/${directory}/${channel}-${resolution}.webp`,key=`${url}@${anisotropy}`;
+        let entry=this.entries.get(key);if(!entry){entry={promise:this.trackedLoad(url,null,channel,anisotropy,null),refs:0};this.entries.set(key,entry);}
+        entry.refs++;acquired.push({key,entry});textures.push(await entry.promise);
+      }
+      if(this.closed)throw new Error('Material cache disposed');
+    }catch(error){for(const {key,entry} of acquired)this.releaseEntry(key,entry);throw error;}
+    const [albedo,mask]=textures as [THREE.Texture,THREE.Texture];let disposed=false;
+    return{id,quality:resolution,anisotropy,albedo,mask,tileMeters,memoryEstimateBytes:Math.ceil(resolution*resolution*4*4/3*2),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
+  }
+  async acquireSurfaceDetailOverlay(quality:TextureQuality,filtering:TextureFiltering):Promise<DevelopmentSurfaceDetailOverlaySet>{
+    if(this.closed)throw new Error('Material cache disposed');
+    const id='surface-imperfections-001',resolution=resolveTextureVariantQuality(quality,1024) as 512|1024,anisotropy=Math.min(filtering,this.renderer.capabilities.getMaxAnisotropy()),textures:THREE.Texture[]=[],acquired:{key:string;entry:Entry}[]=[];
+    try{
+      for(const channel of ['albedo','normal','opacity'] as const){
+        if(this.closed)throw new Error('Material cache disposed');
+        const url=`${materialAssetRoot(this.baseUrl)}/${id}/${channel}-${resolution}.webp`,key=`${url}@${anisotropy}`;
+        let entry=this.entries.get(key);if(!entry){entry={promise:this.trackedLoad(url,null,channel,anisotropy,null),refs:0};this.entries.set(key,entry);}
+        entry.refs++;acquired.push({key,entry});textures.push(await entry.promise);
+      }
+      if(this.closed)throw new Error('Material cache disposed');
+    }catch(error){for(const {key,entry} of acquired)this.releaseEntry(key,entry);throw error;}
+    const [albedo,normal,mask]=textures as [THREE.Texture,THREE.Texture,THREE.Texture];let disposed=false;
+    return{id,quality:resolution,anisotropy,albedo,normal,mask,tileMeters:.5,memoryEstimateBytes:Math.ceil(resolution*resolution*4*4/3*3),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
   }
   private async acquireSet(id:ApprovedDevelopmentMaterial,resolution:512|1024|2048,anisotropy:number,requestedEncoding:DevelopmentMaterialEncoding,variants:Ktx2Variant[]|null,fallbackReason:string|null):Promise<DevelopmentTextureSet>{
     const textures:THREE.Texture[]=[],acquired:{key:string;entry:Entry}[]=[],requestedChannels:readonly MaterialChannel[]=variants?channels:[...channels,...(DEVELOPMENT_MATERIAL_VARIANTS[id].extraChannels??[])];
@@ -212,4 +246,21 @@ export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStan
   // terrain alpha and instanced bark use those attributes and retain them.
   const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,aoMap:textures.ao,aoMapIntensity:textures.ao ? .5 : 1,metalnessMap:textures.metalness,roughness:1,metalness:textures.metalness?1:profile.structureSlot==='metal'?.78:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure'&&profile.surface!=='equipment',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   material.userData.developmentTextureSet=textures;return material;
+}
+
+const detailOverlayOriginals=new WeakMap<THREE.MeshStandardMaterial,{compile:THREE.Material['onBeforeCompile'];cacheKey:()=>string}>();
+export function applyDevelopmentSurfaceDetailOverlay(material:THREE.MeshStandardMaterial,baseId:ApprovedDevelopmentMaterial,overlay:DevelopmentSurfaceDetailOverlaySet|null):void{
+  let original=detailOverlayOriginals.get(material);
+  if(!original){original={compile:material.onBeforeCompile,cacheKey:material.customProgramCacheKey.bind(material)};detailOverlayOriginals.set(material,original);}
+  if(!overlay){material.onBeforeCompile=original.compile;material.customProgramCacheKey=original.cacheKey;material.userData.developmentSurfaceDetailOverlay=null;material.needsUpdate=true;detailOverlayOriginals.delete(material);return;}
+  const repeat=DEVELOPMENT_MATERIAL_VARIANTS[baseId].tileWidthMeters/overlay.tileMeters,previousCompile=original.compile;
+  material.onBeforeCompile=function(shader,renderer){
+    Reflect.apply(previousCompile,this,[shader,renderer]);
+    shader.uniforms.tidelandDetailAlbedo={value:overlay.albedo};shader.uniforms.tidelandDetailNormal={value:overlay.normal};shader.uniforms.tidelandDetailMask={value:overlay.mask};
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tidelandDetailAlbedo;uniform sampler2D tidelandDetailNormal;uniform sampler2D tidelandDetailMask;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>\nfloat tidelandDetailWeight=texture2D(tidelandDetailMask,vMapUv*${repeat.toFixed(5)}).r*.12;vec3 tidelandDetailColor=texture2D(tidelandDetailAlbedo,vMapUv*${repeat.toFixed(5)}).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*tidelandDetailColor,tidelandDetailWeight);`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nvec3 tidelandDetailN=texture2D(tidelandDetailNormal,vNormalMapUv*${repeat.toFixed(5)}).xyz*2.-1.;normal=normalize(normal+(tbn*tidelandDetailN-normal)*texture2D(tidelandDetailMask,vNormalMapUv*${repeat.toFixed(5)}).r*.10);`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,max(.28,roughnessFactor*.84),texture2D(tidelandDetailMask,vMapUv*${repeat.toFixed(5)}).r*.12);`);
+  };
+  material.customProgramCacheKey=()=>`${original!.cacheKey()}|tideland-detail-overlay-v1-${baseId}`;material.userData.developmentSurfaceDetailOverlay=overlay.id;material.needsUpdate=true;
 }
