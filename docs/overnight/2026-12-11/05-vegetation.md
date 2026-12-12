@@ -1,6 +1,6 @@
 # 05 — Vegetation: fern_02 pilot
 
-Status: PASS locally; owner visual review pending. This is a Development Island candidate only.
+Status: PASS for model loading/LOD/isolation locally; REVIEW REQUIRED for visual placement and owner review. This is a Development Island candidate only.
 
 - Started: 2026-12-12 08:27 CET
 - Completed: 2026-12-12 08:35 CET
@@ -35,4 +35,17 @@ Four candidate LODs are 6,232 / 3,116 / 2,274 / 1,242 triangles per fern. Three 
 
 ## Limits and next step
 
-This pilot covers one approved fern model and three instances; it does not prove forest-scale batching, culling, wind quality, or whole-game performance. The source GLTF carries the packed ARM image as a metallic/roughness texture; AO is not separately declared in its material. Do not treat this pilot as Roman's visual approval. Continue only with exact IDs already in the selection register, preserve all candidates behind the island selector, finish the unit suite, then commit and push after verifying remote HEAD.
+This pilot covers one approved fern model and three instances; it does not prove forest-scale batching, culling, wind quality, or whole-game performance. The source GLTF carries the packed ARM image as a metallic/roughness texture; AO is not separately declared in its material. Do not treat this pilot as Roman's visual approval.
+
+## Follow-up — Development Island forest placement
+
+The diagnostic above identified that the original fixture coordinates placed the forest selector at the submerged east shelf. A second summit location was dry but classified `SNOW / ALPINE`, so it was rejected. The final v2 fixture moves the sample to `(20, 30)`, confirms the runtime biome is `TEMPERATE FOREST`, and positions the camera at `(20, 14)` looking toward `(20, 37)`. This changes only the Development Island layout and its map marker; the island seed, terrain generation algorithm and all ordinary worlds are unchanged. The fixture version and camera route version are now 2.
+
+- Follow-up commit: `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad`.
+- `npx vitest run tests/developmentIsland.test.ts` — PASS, 6/6.
+- `npm test` — PASS, 71 files / 663 tests.
+- `npm run build` — PASS; existing main-chunk size advisory remains.
+- Clean production build `test:development-vegetation` on Apple M5 / Chrome — PASS. Forest teleport probe confirmed dry `TEMPERATE FOREST`; candidate model loaded, LOD0–LOD3 selection passed, Original restored, save/settings isolation, reset, safe exit and no unexpected browser errors passed. The host still rejects Pointer Lock (`WrongDocumentError`), so the existing optional local QA skips physical lock acquisition; trusted F3/click checks run.
+- Clean-build screenshots and manifest: `../../outputs/overnight/2026-12-11/05-vegetation/material-qa/clean-db00689/`. They include matched fixed-camera Original/Candidate samples, the forest selector view and all four LOD distances. The samples are now on dry temperate terrain, but surrounding tree/grass meshes visually overlap the small fern fixture; Roman's visual acceptance remains pending.
+
+This does not validate wind animation at forest scale, broad alpha quality, or ordinary-world rollout. Keep fern_02 isolated until owner review and further forest-scale visual QA.

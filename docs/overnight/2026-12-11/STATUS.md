@@ -22,11 +22,11 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 | 02 KTX2 pilot | PASS (owner review pending) | `4018764` | 18 provenance-checked KTX2 maps; all 6 sets transcode/upload on Apple M5 ASTC; fallback, disposal and save/settings isolation pass |
 | 03 rock materials | PASS locally; owner review pending | `4018764` | Five owner-selected rock IDs / 30 WebP outputs; actual-surface A/B and all 4 requested quality levels passed; CP30 general CI had a material-scope failure, then CP31 general CI passed the full material scope |
 | 04 terrain materials | PASS locally; owner review pending | `15969ed` | Three selected soil IDs / 18 WebP outputs; full browser material scope and 662 unit tests passed; commit `d5ef588` |
-| 05 vegetation | PASS locally; owner review pending | `d5ef588` | Commit `d4c23e7`; selected fern_02 source with 4 deterministic LODs, real cutout/PBR maps, island-only selector, headed Chrome M5 QA and save/settings isolation; unit suite 662/662 |
+| 05 vegetation | REVIEW REQUIRED | `d5ef588` | CP32 fern_02 candidate on island; follow-up `db00689` corrects forest teleport from submerged shore to dry temperate biome, updates layout v2, adds deterministic/biome QA; 663 unit tests + clean M5 vegetation QA pass; owner visual approval still pending because surrounding foliage overlaps sample |
 | 06 structures and props | REVIEW REQUIRED | `c3a80c1` | Source commit `c3a80c1`; inventoried 31 GLBs and 31 collision proxies; remaining model candidates are catalog-only; no new sources integrated |
 | 07 ocean and rendering | REVIEW REQUIRED | `c3a80c1` | Existing R1–R5 remain reversible; owner visual approval and M5 whole-world profiling pending |
 | 08 world integration | REVIEW REQUIRED | `c3a80c1` | CP29–CP32 externally sourced variants remain Development Island only; production-world promotion requires owner review |
-| 09 Mac performance | PLANNED | — | No matched whole-world v0.16.0 baseline study yet |
+| 09 Mac performance | REVIEW REQUIRED | `58798f9` | 3 Quick + 3 Cinematic runs completed at normal six-scene durations on Apple M5 / Chrome; all valid but RAF/VSync 60 Hz capped and recorded as hardware-unverified; no comparative baseline claim |
 | 10 final QA | IN PROGRESS | — | Final exact-SHA validation pending; historical archive checks not repeated |
 
 ## Confirmed CI since baseline
@@ -41,7 +41,17 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 
 ## Latest exact-SHA CI
 
-- CP32 code/report candidate SHA `c3a80c1c0d857c794f2822a59561a31a5da21cbf`: Tideland CI [#48948035969](https://github.com/rsvora-bit/Tideland/actions/runs/48948035969) and CP28 geometry/collision [#48948035911](https://github.com/rsvora-bit/Tideland/actions/runs/48948035911) — both IN PROGRESS at 2026-12-12 08:40 CET. Check GitHub before final report.
+- CP32 pushed SHA `c3a80c1c0d857c794f2822a59561a31a5da21cbf`: Tideland CI [#48948035969](https://github.com/rsvora-bit/Tideland/actions/runs/48948035969) — Validate, Interface, Browser Save (both matrix jobs), and World Island QA PASS; rendering and material Development Island jobs still IN PROGRESS at 2026-12-12 09:05 CET. `archive-build-qa` is SKIPPED on this branch route, not passed.
+- CP28 geometry/collision [#48948035911](https://github.com/rsvora-bit/Tideland/actions/runs/48948035911) — geometry and collision both PASS.
+
+- Local follow-up `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad` corrects the Development Island forest placement and adds a dry-temperate-biome assertion. It is not yet pushed while CI #236 is still running; after that run finishes, evaluate it and push only if the remote HEAD is still `c3a80c1c0d857c794f2822a59561a31a5da21cbf`.
+
+## Remaining verification
+
+- The clean-production forest A/B diagnostic uncovered and locally corrected the submerged-zone issue. New captures use the corrected dry temperate forest, but the current legacy trees/grasses overlap the small fern samples; owner visual acceptance remains pending. Ordinary-world generation is unaffected.
+- `npm run verify:fern-02`, release metadata verification, `git diff --check`, the focused archive-identity unit test, CP32 662-test unit suite, build, audits, material/world assets checks, and headed M5 vegetation QA passed locally as recorded in stage reports.
+- Full Historical Archive & Compatibility QA and original player-save copy migration/load/save/reload remain not run in this overnight window; CI archive scope was skipped. No original player saves were available in the repository/profile.
+- Draft v0.17.0 notes are under `docs/overnight/2026-12-11/release-drafts/`; this is not approved release metadata.
 
 ## Evidence locations
 
@@ -50,4 +60,4 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 
 ## Next action
 
-Finish the fern_02 candidate package, run final local validations, recheck remote HEAD, and push only a fast-forward commit. Then continue the highest-value independent work before the 09:30 CET deadline. No new candidate is approved for ordinary-world rollout.
+Recheck CP32 CI and remote HEAD, finish the overnight report, and push the report-only fast-forward commit before 09:30 CET. No new candidate is approved for ordinary-world rollout.
