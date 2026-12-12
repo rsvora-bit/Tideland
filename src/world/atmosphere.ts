@@ -49,6 +49,8 @@ export class Atmosphere {
   private readonly atmosphereCandidate={value:0};
   private readonly waterCandidate={value:0};
   private readonly sunVisibility={value:1};
+  private readonly developmentIslandPreviewAllowed:boolean;
+  private allowLightingPreview:boolean;
   setAtmospherePreview(profile:DevelopmentLightingProfile):boolean{
     if(!this.allowLightingPreview||this.worldRevision<6||(profile!=='original'&&profile!=='candidate'))return false;
     this.atmosphereSelection=profile;return true;
@@ -57,6 +59,7 @@ export class Atmosphere {
     if(!this.allowLightingPreview||this.worldRevision<6||(profile!=='original'&&profile!=='candidate'))return false;
     this.waterSelection=profile;return true;
   }
+  setTemporaryWorldPreviewAllowed(allowed:boolean):void{this.allowLightingPreview=this.developmentIslandPreviewAllowed||(allowed&&this.worldRevision>=6);if(!this.allowLightingPreview){this.atmosphereSelection='original';this.waterSelection='original';}}
   setDevelopmentWaterFoam(primary:THREE.Texture|null,primaryMask:THREE.Texture|null,secondary:THREE.Texture|null,secondaryMask:THREE.Texture|null):boolean{
     if(!this.allowLightingPreview||this.worldRevision<6)return false;
     const uniforms=this.ocean.material.uniforms;uniforms.waterFoamPrimary.value=primary;uniforms.waterFoamPrimaryMask.value=primaryMask;uniforms.waterFoamSecondary.value=secondary;uniforms.waterFoamSecondaryMask.value=secondaryMask;uniforms.waterFoamEnabled.value=primary&&primaryMask&&secondary&&secondaryMask?1:0;return true;
@@ -69,7 +72,8 @@ export class Atmosphere {
   /** Revision 6 already applies weather attenuation in its coastal light profile. */
   get usesCoastalLighting(){return this.worldRevision>=6;}
 
-  constructor(readonly scene:THREE.Scene,heightTexture:THREE.DataTexture,readonly terrainSize=720,private readonly seed=731942,private readonly worldRevision=5,private readonly allowLightingPreview=false){
+  constructor(readonly scene:THREE.Scene,heightTexture:THREE.DataTexture,readonly terrainSize=720,private readonly seed=731942,private readonly worldRevision=5,allowLightingPreview=false){
+    this.developmentIslandPreviewAllowed=allowLightingPreview;this.allowLightingPreview=allowLightingPreview;
     this.sky=new THREE.Mesh(new THREE.SphereGeometry(1600,40,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{sunDir:{value:this.sunDirection},daylight:{value:1},clock:{value:0},weather:{value:0},storm:{value:0},lightning:{value:0},mist:this.mist,mistTint:{value:this.fog.color},atmosphereCandidate:this.atmosphereCandidate,atmosphereHorizon:this.atmosphereHorizon,atmosphereZenith:this.atmosphereZenith,sunVisibility:this.sunVisibility},vertexShader:`varying vec3 vDirection;void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
       varying vec3 vDirection;uniform vec3 sunDir;uniform float daylight;uniform float clock;uniform float weather;uniform float storm;uniform float lightning;uniform float mist;uniform vec3 mistTint;uniform float atmosphereCandidate,sunVisibility;uniform vec3 atmosphereHorizon,atmosphereZenith;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float f=0.;f+=.5*noise(p);p=p*2.03+17.2;f+=.25*noise(p);p=p*2.01-12.7;f+=.125*noise(p);p=p*2.04+8.2;f+=.0625*noise(p);return f;}
