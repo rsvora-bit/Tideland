@@ -6,18 +6,28 @@
   "licenseUrl": "https://polyhaven.com/license",
   "assetPage": "https://polyhaven.com/a/tree_small_02",
   "filesHash": "037f0625ac1eb363f3b1e2ff75813f248496c67b",
+  "sourceFileManifestSha256": null,
+  "providerFileHashAvailable": true,
   "dimensionsMeters": [
     2.921434998512268,
     4.292873501777649,
     4.649933725595474
   ],
   "lod0TriangleBudget": 300000,
+  "lod0TargetRatio": null,
   "lod0MaximumError": 0.25,
   "lod0LockBorders": false,
   "geometryCompacted": true,
   "uvAttributesLimitedToMaterialUsage": true,
+  "meshoptCompression": {
+    "extension": "EXT_meshopt_compression",
+    "lossless": true,
+    "compressedBytes": 20488418,
+    "uncompressedBytes": 32627240,
+    "uncompressedBinaryBytes": 32627248
+  },
   "sourceBinaryBytes": 95102324,
-  "runtimeBinaryBytes": 32627248,
+  "runtimeBinaryBytes": 20488491,
   "source": {
     "local": "tree_small_02_1k.gltf",
     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_small_02/tree_small_02_1k.gltf",
@@ -112,13 +122,13 @@
   "outputs": [
     {
       "path": "assets/development-island/vegetation/tree-small-02/tree_small_02_lods.gltf",
-      "bytes": 22716,
-      "sha256": "f0b8a3c9e8362d4de7091e12e9aa04514f4c2d8da8722f99557a4f6b45d80468"
+      "bytes": 34481,
+      "sha256": "6022b505141e53c936bb369189d846f8ead7e4f6ada11d44b692fa049e8d5778"
     },
     {
       "path": "assets/development-island/vegetation/tree-small-02/tree_small_02_lods.bin",
-      "bytes": 32627248,
-      "sha256": "5bb3c135af92331baaa4ffb409d13f4a45670eb6d671678a92bb704714500ad6"
+      "bytes": 20488491,
+      "sha256": "cee56c0c5deb43a0f3f42e0424d908675f1e02c2fab1a9fc92efd2ed379528a2"
     },
     {
       "path": "assets/development-island/vegetation/tree-small-02/textures/tree_small_02_branch_nor_gl_1k.jpg",

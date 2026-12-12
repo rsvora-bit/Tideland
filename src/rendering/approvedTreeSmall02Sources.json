@@ -135,5 +135,6 @@
     "alphaCutoff": 0.5
   },
   "lod0MaximumError": 0.25,
-  "lod0LockBorders": false
+  "lod0LockBorders": false,
+  "meshoptCompression": true
 }
