@@ -520,3 +520,9 @@
 ## Combined unit suite after current work — PASS locally
 
 - 12 Dec 2026 21:54 CET; working tree was `bc686ba` plus worklog-only experiment/test notes. `npm test`: 74/74 files and 686/686 tests passed in 45.00 s on local Node 24.18.0. This verifies unit coverage on the current code/assets; Node 22 remains covered by the exact GitHub CI, which is still pending. No browser QA ran concurrently with this unit suite.
+
+## Clean exact-SHA World preview QA — PASS locally
+
+- 12 Dec 2026 21:56–21:58 CET; exact build commit `2b88bba2187c903c6a7bc2356b41d7254767cd79` (no dirty suffix). Clean `npm run build`: PASS (existing ~3.8 MB JavaScript chunk advisory). Headed production-browser `--scope=world` QA PASS on Chrome 158 / ANGLE Metal Apple M5, DPR 1, anisotropy 16. It verified Test World whole-family materials, Development Island main-menu and F3 access, all six zone teleport headings, actual material dock pointer hit target, construction props and LOD transition, Low/Medium/High/Ultra application, day/night and weather, no-save session, reset/exit, byte-identical save/settings storage, and no page/console errors. Browser Pointer Lock acquire/reacquire is still skipped because host Playwright throws `WrongDocumentError`; that is not claimed as passed.
+- The earlier run against `9a62fb7-dirty` was discarded as evidence; this rerun used the rebuilt exact local commit. Screenshot/contact-sheet/metadata evidence is in `outputs/day-sprint/2026-12-12/clean-world-preview-qa/`; `capture-manifest.json` says `complete: true` and records the exact SHA and Apple M5 renderer. Full world preview was not treated as an RTX 5060 performance benchmark.
+- On this same source tree, `npm test` PASS (686/686, 74/74); `node scripts/verify-release-metadata.mjs` PASS for unchanged v0.16.0 / EA-16.0; `npm audit` and `npm audit --omit=dev` both report 0 vulnerabilities. This does not replace Windows RTX 5060, archive/history, or owner save checks.
