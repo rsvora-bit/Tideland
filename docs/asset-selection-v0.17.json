@@ -207,10 +207,10 @@
       "id": "sparse_grass",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/sparse_grass",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "grass",
@@ -218,10 +218,10 @@
       "id": "withered_grass",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/withered_grass",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "grass",
@@ -229,10 +229,10 @@
       "id": "grass_path_2",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/grass_path_2",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "grass",
@@ -240,10 +240,10 @@
       "id": "aerial_grass_rock",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/aerial_grass_rock",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "grass",
@@ -251,10 +251,10 @@
       "id": "forrest_ground_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/forrest_ground_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "grass",
@@ -1157,6 +1157,31 @@
         "sand_01": 1.5,
         "coast_sand_01": 15,
         "aerial_beach_01": 30
+      }
+    },
+    "grassBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "sparse_grass",
+        "withered_grass",
+        "grass_path_2",
+        "aerial_grass_rock",
+        "forrest_ground_01"
+      ],
+      "verifiedSourceMaps": 15,
+      "outputs": 30,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalWidthMeters": {
+        "sparse_grass": 2,
+        "withered_grass": 2,
+        "grass_path_2": 1,
+        "aerial_grass_rock": 15,
+        "forrest_ground_01": 2
       }
     }
   }

@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "sparse_grass",
+      "slug": "sparse_grass",
+      "label": "Sparse Grass",
+      "sourceUrl": "https://polyhaven.com/a/sparse_grass",
+      "filesHash": "1293431c7316b89282b883ff760be963802f9000",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_diff_1k.jpg",
+          "sourceFilename": "sparse_grass-albedo.jpg",
+          "sourceBytes": 955945,
+          "sourceMd5": "5d0aba796e1b5882555161c16b10ee9d",
+          "sourceSha256": "ae94f2b34597b9108eefd88217f55eccaec6d6b382e858a478ee92df90e66617",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_nor_gl_1k.jpg",
+          "sourceFilename": "sparse_grass-normal.jpg",
+          "sourceBytes": 1440314,
+          "sourceMd5": "3307e6ce47413c6b4e85885d4b8ae932",
+          "sourceSha256": "1c840a24807346ddaaf94a5057aee4078fcec3a4cd84bfe45da7d3b480ef460b",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_rough_1k.jpg",
+          "sourceFilename": "sparse_grass-roughness.jpg",
+          "sourceBytes": 463340,
+          "sourceMd5": "acf2fd7e352e7635f67f24ecda01e485",
+          "sourceSha256": "9ebe6d03a9551c17d1802835c92c1442acb8f5d38d4874ee8c37770f11c4bed1",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "withered_grass",
+      "slug": "withered_grass",
+      "label": "Withered Grass",
+      "sourceUrl": "https://polyhaven.com/a/withered_grass",
+      "filesHash": "eb88811d5af353e86750f73f412bf5aea3f7c8ab",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "physicalWidthMeters": 1.9999996423721313,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_diff_1k.jpg",
+          "sourceFilename": "withered_grass-albedo.jpg",
+          "sourceBytes": 1138384,
+          "sourceMd5": "a6e00946839a9ab1975457ae4a39823b",
+          "sourceSha256": "8bebfb639ef74f651bc445526c46c845beee52a86d831848b82eb2bbbf2d98ee",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_nor_gl_1k.jpg",
+          "sourceFilename": "withered_grass-normal.jpg",
+          "sourceBytes": 1472149,
+          "sourceMd5": "1d86c19a4dd4826eeb6db9653f8736bb",
+          "sourceSha256": "5afc122862b4c91fa5fc4d4290e1b61d5abfdfa36a2ae05b754b5a8e32e9a110",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_rough_1k.jpg",
+          "sourceFilename": "withered_grass-roughness.jpg",
+          "sourceBytes": 824502,
+          "sourceMd5": "bd4219a20ed41f88098166497cdbc05d",
+          "sourceSha256": "81057bab0a684eed0ea2189ee522d4a982f65eec5a40b4b8762a28d217c1ac75",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "grass_path_2",
+      "slug": "grass_path_2",
+      "label": "Grass Path 2",
+      "sourceUrl": "https://polyhaven.com/a/grass_path_2",
+      "filesHash": "b4f12e39d7b91eb602717bd76dc4ed8a0ab34185",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 1,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_diff_1k.jpg",
+          "sourceFilename": "grass_path_2-albedo.jpg",
+          "sourceBytes": 716010,
+          "sourceMd5": "48cebe95af233211c9469a9bfe2f42f2",
+          "sourceSha256": "7f30b163739435c11f500f3818c7bb4922bab5f2734cc9ba6dd36817f0c9a8ab",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_nor_gl_1k.jpg",
+          "sourceFilename": "grass_path_2-normal.jpg",
+          "sourceBytes": 831959,
+          "sourceMd5": "aa04d930b6af2bd7e3252e31776822bd",
+          "sourceSha256": "4f6e911619d4c79a6bc340a64eac1e5fcbae8e54ea2674ed1892f6a9a1dfb5fa",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_rough_1k.jpg",
+          "sourceFilename": "grass_path_2-roughness.jpg",
+          "sourceBytes": 335245,
+          "sourceMd5": "a3f245c716d0f2bbdece65a38b1bcd4a",
+          "sourceSha256": "2aaf4400e7892d643a4f64d7347f2a0ca65051b5cb0c1b5d0ef383a65a5fa172",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "aerial_grass_rock",
+      "slug": "aerial_grass_rock",
+      "label": "Aerial Grass Rock",
+      "sourceUrl": "https://polyhaven.com/a/aerial_grass_rock",
+      "filesHash": "d610669c24e20d7c2effc4c116c718176f5b044a",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 15,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+          "sourceFilename": "aerial_grass_rock-albedo.jpg",
+          "sourceBytes": 666655,
+          "sourceMd5": "e920ce36afd0abff000b8366d3d768d3",
+          "sourceSha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+          "sourceFilename": "aerial_grass_rock-normal.jpg",
+          "sourceBytes": 904956,
+          "sourceMd5": "c8aa4c4f09b113cc7edef89ddeaccad9",
+          "sourceSha256": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_rough_1k.jpg",
+          "sourceFilename": "aerial_grass_rock-roughness.jpg",
+          "sourceBytes": 362214,
+          "sourceMd5": "f78c5cdc565f990299ae7c5a81f68cf7",
+          "sourceSha256": "b9f3f76aba74007f708333c0dbe73c52eb83ea0c4187a13e2e994f888a25114a",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "forrest_ground_01",
+      "slug": "forrest_ground_01",
+      "label": "Forest Ground 01",
+      "sourceUrl": "https://polyhaven.com/a/forrest_ground_01",
+      "filesHash": "ea3ef3539e362d9a9ffa409ecd467d08028569d5",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_01/forrest_ground_01_diff_1k.jpg",
+          "sourceFilename": "forrest_ground_01-albedo.jpg",
+          "sourceBytes": 833711,
+          "sourceMd5": "236e7d928f5e357a194fd92de189cbe4",
+          "sourceSha256": "3dd6875cb3908e022a3c45ebbffa5e84c670ff2691fbbb6dc9ea4bff88523800",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_01/forrest_ground_01_nor_gl_1k.jpg",
+          "sourceFilename": "forrest_ground_01-normal.jpg",
+          "sourceBytes": 1428763,
+          "sourceMd5": "ba4265df25aea293913d004b69ef9ab0",
+          "sourceSha256": "32528a7cdee962cc0b248ee4023a74d0df175737ea90e1eb425122351e0bdab4",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_01/forrest_ground_01_rough_1k.jpg",
+          "sourceFilename": "forrest_ground_01-roughness.jpg",
+          "sourceBytes": 257165,
+          "sourceMd5": "72dacf5b829cafc025f08ca64e92e5eb",
+          "sourceSha256": "30d8b56a03d7b12da16f58011b675662a40e58e1cdc768119a5f03968140058c",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ]
+}

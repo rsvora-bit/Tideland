@@ -28,7 +28,12 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'dirt-aerial-03':{id:'dirt-aerial-03',label:'Poly Haven · dirt_aerial_03',directory:'dirt-aerial-03',surface:'terrain',tileWidthMeters:25,availableResolutions:[512,1024]},
   'sand-01':{id:'sand-01',label:'Poly Haven · sand_01',directory:'sand-01',surface:'terrain',tileWidthMeters:1.5,availableResolutions:[512,1024]},
   'coast-sand-01':{id:'coast-sand-01',label:'Poly Haven · coast_sand_01',directory:'coast-sand-01',surface:'terrain',tileWidthMeters:15,availableResolutions:[512,1024]},
-  'aerial-beach-01':{id:'aerial-beach-01',label:'Poly Haven · aerial_beach_01',directory:'aerial-beach-01',surface:'terrain',tileWidthMeters:30,availableResolutions:[512,1024]}
+  'aerial-beach-01':{id:'aerial-beach-01',label:'Poly Haven · aerial_beach_01',directory:'aerial-beach-01',surface:'terrain',tileWidthMeters:30,availableResolutions:[512,1024]},
+  'sparse-grass':{id:'sparse-grass',label:'Poly Haven · sparse_grass',directory:'sparse-grass',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'withered-grass':{id:'withered-grass',label:'Poly Haven · withered_grass',directory:'withered-grass',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'grass-path-2':{id:'grass-path-2',label:'Poly Haven · grass_path_2',directory:'grass-path-2',surface:'terrain',tileWidthMeters:1,availableResolutions:[512,1024]},
+  'aerial-grass-rock':{id:'aerial-grass-rock',label:'Poly Haven · aerial_grass_rock',directory:'aerial-grass-rock',surface:'terrain',tileWidthMeters:15,availableResolutions:[512,1024]},
+  'forrest-ground-01':{id:'forrest-ground-01',label:'Poly Haven · forrest_ground_01',directory:'forrest-ground-01',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 

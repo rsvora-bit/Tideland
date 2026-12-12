@@ -12,9 +12,19 @@
 
 ## Additional coastal surface batch
 
-- Base commit: `394dcb81ea5e6e238e94248abe3076cd6660cb62` (pushed to the development branch). Current coast batch is local pending commit.
+- Base commit: `394dcb81ea5e6e238e94248abe3076cd6660cb62` (pushed to the development branch). Coast batch is committed as `49b2925eca8ddff39a87d1d370e88205ba73da0b` and pushed.
 - Added exact selected Poly Haven coast IDs `sand_01` (1.5 m), `coast_sand_01` (15 m), and `aerial_beach_01` (30 m). Downloaded only 1K JPG diffuse, OpenGL normal and scalar roughness. Provider size/MD5, decoded dimensions, source SHA-256, license and source metadata are captured in `src/rendering/approvedCoastFamilySources.json`; outputs are 512/1024 WebP in `approved-coast-family.json`, with no upscaling.
 - Generalized the batch processor to a surface-family manifest/output interface; the soil and coast families share identical conversion and verification. Coast IDs appear in the existing Development Island A/B selector and use physical-scale repeats on the terrain preview patch. Ordinary-world rendering remains unchanged.
 - Validation: 10/10 focused material-cache tests PASS; asset manifest QA PASS (18 base maps, 42 rock variants, 54 surface variants across 9 soil/coast IDs, 18 KTX2 variants); production build PASS. Headed Chrome 158 on Apple M5 Metal, focused material QA passed all three IDs × Low/Medium/High/Ultra, actual terrain-patch target, direct requested-resolution network loads, renderer upload, matched A/B conditions, disposal, stale async reset, fallback, save/settings isolation, and no console/page errors.
 - Evidence: `outputs/day-sprint/2026-12-12/coast-batch/` (local screenshots, contact sheet and QA JSON, not in Git).
-- Next: push the tested coast batch after checking the remote; continue with the selected grass/vegetation family using existing fern model and shared cache paths.
+- Next: continue with selected snow/bark materials and the fern/vegetation runtime path; keep all new assets as island candidates.
+
+
+## Selected grass and forest-ground batch
+
+- Base commit: `49b2925eca8ddff39a87d1d370e88205ba73da0b` (pushed). Grass batch is locally tested pending commit.
+- Added exact selected Poly Haven IDs `sparse_grass` (2 m), `withered_grass` (2 m), `grass_path_2` (1 m), `aerial_grass_rock` (15 m), and `forrest_ground_01` (2 m). Official 1K JPG diffuse, OpenGL normal and scalar roughness sources passed byte-count/MD5 and decoded dimension checks. SHA-256, source URL/hash, author and scale are in `src/rendering/approvedGrassFamilySources.json`; thirty 512/1024 WebP outputs are recorded in `approved-grass-family.json`, with no upscaling.
+- Added each ID to the shared material selector/cache and surface-family verifier; they preview on the same terrain patch for controlled A/B. The fern `fern_02` model remains a separate forest Original/Candidate pilot; procedural grass/trees and normal-world rendering are unchanged.
+- Validation: 10/10 focused material-cache tests PASS; asset manifest QA PASS (18 base maps, 42 rock variants, 84 terrain/soil/coast/grass variants across 14 surface materials, 18 KTX2 variants); production build PASS. Headed Chrome 158 / Apple M5 Metal passed all five new materials × four presets, correct direct map requests/dimensions, GPU upload, real terrain preview, A/B conditions, async stale/reset/fallback, cache disposal, save/settings isolation and zero page errors.
+- Evidence: `outputs/day-sprint/2026-12-12/grass-batch/` (local QA screenshots, contact sheet and JSON; not committed).
+- Next: verify current remote HEAD, push this family, then add a separate selected snow/ice batch if source metadata permits.
