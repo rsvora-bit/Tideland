@@ -267,7 +267,7 @@
 
 ## Bounded sand-rock geometry pilot — PASS locally
 
-- 12 Dec 2026, 17:39–17:52 CET; started from `488880499b293994127a9791def622a76cafe1c9`; current work is pending commit.
+- 12 Dec 2026, 17:39–17:52 CET; started from `488880499b293994127a9791def622a76cafe1c9`; bounded asset/LOD import is committed and pushed as `9b4755df950da82890b752f950922d8ef6b9a05c`.
 - Verified the exact provider package for selected Poly Haven `sand_rocks_small_01` (CC0, provider file-list hash `5d404c75371a10afa765713fdfb963816447e175`). The source is about 4.63 × 3.88 × 0.54 m, has 1.3865 M source triangles, and its original geometry binary is 21.3 MB. A bounded LOD set now has 119,991 / 71,981 / 35,997 / 17,987 triangles; runtime geometry binary is 6,842,470 bytes. The island currently renders LOD0 for close review; distance-based runtime switching is future work.
 - Added the model to the Construction candidates as Development-Island-only geometry. It has no collider, world placement, resource identity, ordinary-world default, or save effect. Its 1K provider maps and geometry source/output hashes are retained in the provenance manifests.
 - `node scripts/verify-selected-static-props.mjs`: 6/6 PASS. `node scripts/verify-selected-vegetation-lods.mjs sand_rocks_small_01 src/rendering/approvedSandRocksSmall01Sources.json`: PASS for CC0/provenance, four strictly decreasing LOD counts, source/output hashes, map dimensions, and compressed runtime geometry. `npx tsc --noEmit`: PASS.
@@ -275,4 +275,13 @@
 - One initial default headless SwiftShader attempt failed when Chromium closed after WebGL stalls; it is recorded as a QA environment failure, not a feature pass. The headed M5/Metal run above is the completed visual/browser check.
 - Screenshot and manifest: `outputs/day-sprint/2026-12-12/sand-rock-lod/` (local/untracked). No Roman visual approval is implied.
 - Changed source: `src/app/GameApp.ts`, `src/rendering/environment.ts`, `src/rendering/approvedSandRocksSmall01Sources.json`, `src/ui/i18n.ts`, `scripts/development-island-qa.mjs`, selected-model import/verification/LOD scripts, `package.json`, `docs/asset-selection-v0.17.json`, and `docs/DEVELOPMENT-ISLAND.md`. Runtime GLTF, maps, and LODs are under `public/assets/development-island/props/sand-rocks-small-01/`.
-- Next: commit and push after reviewing the diff and verifying the current remote head. Continue with the next provider-verified, exact selected family; do not promote candidates into normal-world defaults.
+- Next: make the four verified rock LOD levels switch with camera distance, then continue with the next provider-verified, exact selected family. Do not promote candidates into normal-world defaults.
+
+## Distance-based rock LOD review — PASS locally
+
+- 12 Dec 2026, approximately 17:43–17:46 CET; base `9b4755df950da82890b752f950922d8ef6b9a05c`; implementation is ready for its own commit.
+- Wired the four bounded `sand_rocks_small_01` GLTF levels into the existing Three.js `LOD` renderer for the isolated Construction review. Transition thresholds are 12, 30 and 56 m with 8% hysteresis to avoid flicker. This does not touch ordinary-world rock rendering or collision proxies.
+- Added browser assertions for all four configured levels, full-detail LOD0 while focused, and automatic LOD3 when viewing from the distant Forest zone. Real headed Chrome / ANGLE Metal Apple M5 `--scope=world` passed the full Development Island world-control path, including those new transitions, six zone teleports, four presets, reset/exit and byte-identical save/settings storage. No page or console errors. Pointer Lock acquisition still reports host `WrongDocumentError` and was skipped explicitly.
+- `node --check scripts/development-island-qa.mjs`, `npx tsc --noEmit`, `npm run build`, and `git diff --check`: PASS. Build retains the existing ~3.79 MB JavaScript chunk advisory.
+- Fresh evidence: `outputs/day-sprint/2026-12-12/sand-rock-lod-distance/`, including close and far LOD screenshots and complete capture manifest (local/untracked).
+- Next: review, commit, and push after checking the remote SHA; continue the approved asset integrations and higher-value world rendering work.
