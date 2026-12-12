@@ -41,7 +41,7 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 
 ## Latest exact-SHA CI
 
-- CP32 pushed SHA `c3a80c1c0d857c794f2822a59561a31a5da21cbf`: Tideland CI [#48948035969](https://github.com/rsvora-bit/Tideland/actions/runs/48948035969) — Validate, Interface, Browser Save (both matrix jobs), and World Island QA PASS; rendering and material Development Island jobs still IN PROGRESS at 2026-12-12 09:05 CET. `archive-build-qa` is SKIPPED on this branch route, not passed.
+- CP32 pushed SHA `c3a80c1c0d857c794f2822a59561a31a5da21cbf`: Tideland CI [#48948035969](https://github.com/rsvora-bit/Tideland/actions/runs/48948035969) — Validate, Save (both matrix jobs), World, Interface and Rendering PASS; Development Island Material QA still IN PROGRESS at 2026-12-12 09:26 CET. `archive-build-qa` is SKIPPED on this branch route, not passed.
 - CP28 geometry/collision [#48948035911](https://github.com/rsvora-bit/Tideland/actions/runs/48948035911) — geometry and collision both PASS.
 
 - Local follow-up `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad` corrects the Development Island forest placement and adds a dry-temperate-biome assertion. It is not yet pushed while CI #236 is still running; after that run finishes, evaluate it and push only if the remote HEAD is still `c3a80c1c0d857c794f2822a59561a31a5da21cbf`.
@@ -60,4 +60,4 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 
 ## Next action
 
-Recheck CP32 CI and remote HEAD, finish the overnight report, and push the report-only fast-forward commit before 09:30 CET. No new candidate is approved for ordinary-world rollout.
+Wait for CI #236 to finish and evaluate its material job. Only then recheck remote HEAD and push the already-reviewed local source/report commits as a normal fast-forward. If #236 is still running at 09:30 CET, the no-push gate remains in force and the local commits must be reported as waiting. No new candidate is approved for ordinary-world rollout.

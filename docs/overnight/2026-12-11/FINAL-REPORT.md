@@ -1,6 +1,6 @@
 # Tideland v0.17.0 — Overnight World Overhaul report
 
-Report status at 2026-12-12 09:06 CET: **REVIEW REQUIRED**. This report does not mark v0.17.0 ready or authorize publication.
+Report status at 2026-12-12 09:26 CET: **WAITING / REVIEW REQUIRED**. CI #236 material QA is still running; this report does not mark v0.17.0 ready or authorize publication.
 
 ## Repository and commits
 
@@ -72,7 +72,7 @@ Latest source SHA `db00689`:
 
 ## CI and release gates
 
-- CP32 CI [#48948035969](https://github.com/rsvora-bit/Tideland/actions/runs/48948035969) validates pushed SHA `c3a80c1`. Validate, both Save matrix jobs, World Island QA, Interface QA, and Rendering QA passed. Material Development Island QA was still running when this report was drafted; `archive-build-qa` was skipped by the development branch route. Confirm final status before pushing `db00689`.
+- CP32 CI [#48948035969](https://github.com/rsvora-bit/Tideland/actions/runs/48948035969) validates pushed SHA `c3a80c1`. Validate, both Save matrix jobs, World Island QA, Interface QA, and Rendering QA passed. Material Development Island QA was still running at 09:26 CET; `archive-build-qa` was skipped by the development branch route. Do not push until this run finishes and its material result is evaluated.
 - CP28 integration [#48948035911](https://github.com/rsvora-bit/Tideland/actions/runs/48948035911) — geometry and collision passed.
 - No CI result applies to local SHA `db00689` until it is pushed and its own run completes.
 - The complete Historical Archive & Compatibility QA was not run; CI skipped it. No original player saves were available for isolated load/save/reload checks. No original save or saved setting was changed; the targeted browser run verified storage byte equality with a synthetic isolated slot.
