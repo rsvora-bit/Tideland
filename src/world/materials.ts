@@ -266,7 +266,7 @@ export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,la
   const entries=layers;
   material.onBeforeCompile=function(shader,renderer){
     Reflect.apply(original!.compile,this,[shader,renderer]);
-    const declarations=entries.map((layer,i)=>`uniform sampler2D tidelandCandidateAlbedo${i};uniform sampler2D tidelandCandidateNormal${i};uniform sampler2D tidelandCandidateRoughness${i};${layer.ao?`uniform sampler2D tidelandCandidateAo${i};`:''}uniform vec2 tidelandCandidateScale${i};`).join('');
+    const declarations=entries.map((layer,i)=>`uniform sampler2D tidelandCandidateAlbedo${i};${layer.normal?`uniform sampler2D tidelandCandidateNormal${i};`:''}uniform sampler2D tidelandCandidateRoughness${i};${layer.ao?`uniform sampler2D tidelandCandidateAo${i};`:''}uniform vec2 tidelandCandidateScale${i};`).join('');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\n${declarations}`);
     const candidateSamples=entries.map((layer,i)=>`float tidelandCandidateWeight${i}=clamp(${terrainBlendExpression[layer.blend]}*(.88+.12*groundNoise(gp.xz*.37+vec2(${(i+1)*11}.0,${(i+3)*7}.0))),0.,.94);vec3 tidelandCandidateAxes${i}=pow(abs(vGroundNormal),vec3(4.));tidelandCandidateAxes${i}/=max(.001,tidelandCandidateAxes${i}.x+tidelandCandidateAxes${i}.y+tidelandCandidateAxes${i}.z);vec2 tidelandCandidateUvX${i}=gp.zy/tidelandCandidateScale${i};vec2 tidelandCandidateUvY${i}=gp.xz/tidelandCandidateScale${i};vec2 tidelandCandidateUvZ${i}=gp.xy/tidelandCandidateScale${i};vec3 tidelandCandidateColor${i}=texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvX${i}).rgb*tidelandCandidateAxes${i}.x+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvY${i}).rgb*tidelandCandidateAxes${i}.y+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvZ${i}).rgb*tidelandCandidateAxes${i}.z;`).join('\n');
     const candidateWeightTotal=entries.map((_,i)=>`tidelandCandidateWeight${i}`).join('+');
@@ -282,14 +282,14 @@ export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,la
     if(aoEntries.length){const total=aoEntries.map(layer=>`tidelandCandidateApply${entries.indexOf(layer)}`).join('+'),weighted=aoEntries.map(layer=>`tidelandCandidateAo${entries.indexOf(layer)}*tidelandCandidateApply${entries.indexOf(layer)}`).join('+');shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>\n${aoBlend}\nfloat tidelandCandidateAoWeightTotal=${total};float tidelandCandidateAoComposite=(${weighted})/max(tidelandCandidateAoWeightTotal,.0001);reflectedLight.indirectDiffuse*=mix(1.,tidelandCandidateAoComposite,min(tidelandCandidateAoWeightTotal,.94));`);}
     entries.forEach((layer,i)=>{
       shader.uniforms[`tidelandCandidateAlbedo${i}`]={value:layer.albedo};
-      shader.uniforms[`tidelandCandidateNormal${i}`]={value:layer.normal};
+      if(layer.normal)shader.uniforms[`tidelandCandidateNormal${i}`]={value:layer.normal};
       shader.uniforms[`tidelandCandidateRoughness${i}`]={value:layer.roughness};
       if(layer.ao)shader.uniforms[`tidelandCandidateAo${i}`]={value:layer.ao};
       shader.uniforms[`tidelandCandidateScale${i}`]={value:new THREE.Vector2(layer.tileWidthMeters,layer.tileHeightMeters)};
     });
   };
   material.customProgramCacheKey=()=>`${original!.cacheKey()}|tideland-test-world-terrain-candidates-${entries.map(layer=>`${layer.id}:${layer.blend}:${!!layer.normal}:${!!layer.roughness}:${!!layer.ao}`).join('|')}`;
-  material.userData.terrainCandidateLayers=entries.map(({id,blend,ao})=>({id,blend,hasAo:!!ao}));material.needsUpdate=true;
+  material.userData.terrainCandidateLayers=entries.map(({id,blend,ao,normal})=>({id,blend,hasAo:!!ao,hasNormal:!!normal}));material.needsUpdate=true;
 }
 export function rockMaterialStyle(worldRevision:number):{resourceTint:number;outcropTint:number;vertexColors:boolean} {
   const revision6=worldRevision>=6;return{resourceTint:revision6?0x999b93:0xd5d0bf,outcropTint:0xd5d0bf,vertexColors:revision6};
