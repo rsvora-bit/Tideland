@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
@@ -6,6 +7,7 @@ import sharp from 'sharp';
 const url=process.env.TIDELAND_QA_URL||'http://127.0.0.1:4173';
 const output=process.env.TIDELAND_GEOMETRY_QA_DIR||'test-results/development-geometry';
 const headed=process.env.TIDELAND_GEOMETRY_QA_HEADED==='1';
+const branch=process.env.GITHUB_HEAD_REF||process.env.GITHUB_REF_NAME||execFileSync('git',['branch','--show-current'],{encoding:'utf8'}).trim();
 const browser=await chromium.launch({headless:!headed,executablePath:process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined),args:headed?['--enable-webgl']:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
 const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[];
 page.setDefaultTimeout(180000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
@@ -86,7 +88,7 @@ try{
   assert.equal(restored.geometry.candidateApplied,false);assert.deepEqual(restored.geometry.placements,original.geometry.placements);assert.deepEqual(restored.geometry.colliders,original.geometry.colliders);
   pass('Original geometry restores after candidate and LOD changes without moving colliders',true);
   const originalTriangles=original.geometry.originalTriangles,candidateTriangles=original.geometry.candidateTriangles;
-  assert.ok(candidateTriangles>0&&originalTriangles>0);const comparison={build,branch:'codex/v0.17-rock-geometry',device:candidate.device,material:'Poly Haven rock_01 · candidate maps · 2048 px',weather:'clear',timeOfDay:10,quality:'Ultra',renderScale:candidate.settings.renderScale,geometry:{originalTriangles,candidateTriangles,pilotLargeBoulderLod0Triangles:960,lod1Triangles:152,lod2Triangles:80,placementsCompared:original.geometry.placements.length,rockColliderCount:original.geometry.colliders.rocks.length,cliffColliderCount:original.geometry.colliders.cliffs.length,resourceColliderCount:original.geometry.colliders.resources.length,terrainContact:original.geometry.contact},frameTiming:{source:'requestAnimationFrame intervals; not GPU timing',original:originalRaf,candidate:candidateRaf,refreshCapped:originalRaf.refreshCapped||candidateRaf.refreshCapped},renderer:{original:{triangles:original.triangles,drawCalls:original.drawCalls},candidate:{triangles:candidate.triangles,drawCalls:candidate.drawCalls}},screenshots:['geometry-large-boulder-original.png','geometry-large-boulder-candidate-lod0.png']};
+  assert.ok(candidateTriangles>0&&originalTriangles>0);const comparison={build,branch,device:candidate.device,material:'Poly Haven rock_01 · candidate maps · 2048 px',weather:'clear',timeOfDay:10,quality:'Ultra',renderScale:candidate.settings.renderScale,geometry:{originalTriangles,candidateTriangles,pilotLargeBoulderLod0Triangles:960,lod1Triangles:152,lod2Triangles:80,placementsCompared:original.geometry.placements.length,rockColliderCount:original.geometry.colliders.rocks.length,cliffColliderCount:original.geometry.colliders.cliffs.length,resourceColliderCount:original.geometry.colliders.resources.length,terrainContact:original.geometry.contact},frameTiming:{source:'requestAnimationFrame intervals; not GPU timing',original:originalRaf,candidate:candidateRaf,refreshCapped:originalRaf.refreshCapped||candidateRaf.refreshCapped},renderer:{original:{triangles:original.triangles,drawCalls:original.drawCalls},candidate:{triangles:candidate.triangles,drawCalls:candidate.drawCalls}},screenshots:['geometry-large-boulder-original.png','geometry-large-boulder-candidate-lod0.png']};
   await writeFile(`${output}/geometry-comparison.json`,JSON.stringify(comparison,null,2));
   await sharp({create:{width:1920,height:576,channels:3,background:'#131914'}}).composite([
     {input:await sharp(`${output}/geometry-large-boulder-original.png`).resize(960,540).png().toBuffer(),left:0,top:36},
