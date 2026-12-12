@@ -50,11 +50,13 @@
     "test:future-version-site": "node scripts/future-version-site-qa.mjs",
     "test:development-island": "node scripts/development-island-qa.mjs",
     "test:development-geometry": "node scripts/development-geometry-qa.mjs",
-    "test:development-vegetation": "node scripts/verify-fern-02-assets.mjs && node scripts/verify-shrub-02-assets.mjs && node scripts/development-island-qa.mjs --scope=vegetation",
+    "test:development-vegetation": "node scripts/verify-fern-02-assets.mjs && node scripts/verify-selected-vegetation-lods.mjs shrub_02 src/rendering/approvedShrub02Sources.json && node scripts/verify-selected-vegetation-lods.mjs celandine_01 src/rendering/approvedCelandine01Sources.json && node scripts/development-island-qa.mjs --scope=vegetation",
     "verify:fern-02": "node scripts/verify-fern-02-assets.mjs",
     "prepare:fern-02": "node scripts/prepare-fern-02-lods.mjs",
-    "prepare:shrub-02": "node scripts/prepare-shrub-02-lods.mjs",
-    "verify:shrub-02": "node scripts/verify-shrub-02-assets.mjs"
+    "prepare:shrub-02": "node scripts/prepare-selected-vegetation-lods.mjs shrub_02 src/rendering/approvedShrub02Sources.json",
+    "verify:shrub-02": "node scripts/verify-selected-vegetation-lods.mjs shrub_02 src/rendering/approvedShrub02Sources.json",
+    "prepare:celandine-01": "node scripts/prepare-selected-vegetation-lods.mjs celandine_01 src/rendering/approvedCelandine01Sources.json",
+    "verify:celandine-01": "node scripts/verify-selected-vegetation-lods.mjs celandine_01 src/rendering/approvedCelandine01Sources.json"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.0",

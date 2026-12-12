@@ -53,8 +53,8 @@
   "outputs": [
     {
       "path": "assets/development-island/vegetation/shrub-02/shrub_02_lods.gltf",
-      "bytes": 22411,
-      "sha256": "e3ca35c33ac945a36cb2fd42ba3c554ffa7031d02c45e4306968f73aa259973b"
+      "bytes": 22428,
+      "sha256": "d7c210d96d8a3e947ea5610df9740126022c89a12be8e391c4b33ea2d63c401a"
     },
     {
       "path": "assets/development-island/vegetation/shrub-02/shrub_02_lods.bin",
@@ -62,14 +62,14 @@
       "sha256": "fe50ca5c378dee47739403dc2aa4aec76b94785e6b817f5454eb5b1f260d16c8"
     },
     {
-      "path": "assets/development-island/vegetation/shrub-02/textures/shrub_02_diff_1k.jpg",
-      "bytes": 395120,
-      "sha256": "9956eff294034d70516d867e9668428a23d782feb3d4c34061dce5e44bacd5a8"
-    },
-    {
       "path": "assets/development-island/vegetation/shrub-02/textures/shrub_02_nor_gl_1k.jpg",
       "bytes": 490815,
       "sha256": "54c24e433365d5410223b7ebd2b33042b80831f80976e10768114db5ef6911d7"
+    },
+    {
+      "path": "assets/development-island/vegetation/shrub-02/textures/shrub_02_diff_1k.jpg",
+      "bytes": 395120,
+      "sha256": "9956eff294034d70516d867e9668428a23d782feb3d4c34061dce5e44bacd5a8"
     },
     {
       "path": "assets/development-island/vegetation/shrub-02/textures/shrub_02_arm_1k.jpg",
@@ -83,5 +83,5 @@
     0.28,
     0.14
   ],
-  "processing": "meshoptimizer 0.22.0 simplifier, LockBorder, maximum relative error 0.08"
+  "processing": "meshoptimizer 0.22.0 simplifier, LockBorder except final LOD, maximum relative error 0.08"
 }

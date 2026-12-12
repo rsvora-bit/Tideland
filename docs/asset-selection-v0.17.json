@@ -1057,9 +1057,12 @@
       "id": "celandine_01",
       "sourceUrl": "https://polyhaven.com/a/celandine_01",
       "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",
+      "sourceFilesHash": "52e824a80f90a3ac86f995bce133691a660ad42f",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/celandine-01/celandine_01_lods.gltf"
     },
     {
       "provider": "poly-haven",

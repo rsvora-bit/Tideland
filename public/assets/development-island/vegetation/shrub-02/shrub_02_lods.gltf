@@ -6,7 +6,7 @@
       "tidelandAsset": "Poly Haven shrub_02",
       "sourceFilesHash": "b8a0252030e27a0d209db5e564cd6aa62e2bb9db",
       "license": "CC0",
-      "lodAlgorithm": "meshoptimizer 0.22.0 simplifier, LockBorder, maximum relative error 0.08",
+      "lodAlgorithm": "meshoptimizer 0.22.0 simplifier, LockBorder except final LOD, maximum relative error 0.08",
       "lodTriangleCounts": [
         27254,
         14984,
