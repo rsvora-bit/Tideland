@@ -8,6 +8,7 @@ const selection=JSON.parse(readFileSync(new URL('../docs/asset-selection-v0.17.j
 const metalPlate03=JSON.parse(readFileSync(new URL('../src/rendering/approvedMetalPlate03Sources.json',import.meta.url),'utf8'));
 const metalPlate03Family=JSON.parse(readFileSync(new URL('../public/assets/development-island/materials/approved-metal-plate-03-family.json',import.meta.url),'utf8'));
 const leafAtlases=JSON.parse(readFileSync(new URL('../src/rendering/approvedAmbientCGLeafAtlasSources.json',import.meta.url),'utf8'));
+const leafAtlasPreview=JSON.parse(readFileSync(new URL('../public/assets/development-island/vegetation/leaf-atlases/manifest.json',import.meta.url),'utf8'));
 const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 describe('approved material provenance manifest',()=>{
@@ -49,7 +50,8 @@ describe('approved material provenance manifest',()=>{
       expect(atlas.kind).toBe('leaf-atlas');expect(atlas.providerDimensions).toEqual({width:0,height:0,depth:0});expect(atlas.scaleMeters).toBeNull();
       expect(Object.keys(atlas.maps).sort()).toEqual(['albedo','normal','opacity','roughness']);
       expect(atlas.package.sha256).toMatch(/^[a-f0-9]{64}$/);for(const map of Object.values(atlas.maps) as any[]){expect(map.sha256).toMatch(/^[a-f0-9]{64}$/);expect(map.width).toBeGreaterThan(0);expect(map.height).toBeGreaterThan(0);}
-      expect(row.islandStatus).toBe('not-integrated');expect(row.productionStatus).toBe('not-approved');expect(Object.keys(DEVELOPMENT_MATERIAL_VARIANTS)).not.toContain(atlas.id);
+      expect(row.islandStatus).toBe('atlas-inspection-preview-candidate-only');expect(row.productionStatus).toBe('not-approved');expect(Object.keys(DEVELOPMENT_MATERIAL_VARIANTS)).not.toContain(atlas.id);
+      const preview=leafAtlasPreview.assets.find((entry:any)=>entry.id===atlas.id);expect(preview.previewOnly).toBe(true);expect(preview.physicalScaleMeters).toBeNull();expect(preview.previewUsesProviderUvLayout).toBe(true);expect(preview.outputs).toHaveLength(6);expect(preview.outputs.every((output:any)=>existsSync(new URL(`../public/${output.path}`,import.meta.url)))).toBe(true);
     }
   });
   it('points every integrated model candidate at an existing Development Island runtime asset',()=>{

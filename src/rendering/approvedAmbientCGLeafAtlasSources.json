@@ -4,7 +4,7 @@
   "license": "CC0 1.0",
   "licenseUrl": "https://docs.ambientcg.com/license/",
   "providerApi": "https://ambientcg.com/api/v3/assets",
-  "purpose": "Source-backed foliage atlas inventory only; no tile scale and no runtime material assignment",
+  "purpose": "Development Island atlas-inspection candidate only; original UV atlas preview with alpha-coverage mipmaps; no physical scale and no plant model assignment",
   "assets": [
     {
       "id": "LeafSet005",

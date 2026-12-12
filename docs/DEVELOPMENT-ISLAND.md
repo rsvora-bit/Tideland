@@ -34,6 +34,8 @@ Layout v4 retains layout v3's deterministic 19 m clearance around the three matc
 
 The current material selector includes 61 source-backed candidate profiles: the original pilots, rock, soil/gravel, coast-sand, grass/forest-ground, snow/ice, bark, wood, masonry, metal/industrial, equipment and water-detail groups. `rock_ground` previews on actual island rocks; bark candidates apply to real UV-bearing tree trunk instances; wood, masonry and metal candidates target actual structure-grade meshes; terrain and coast surfaces preview through the existing conforming terrain patch. All are exact selected CC0 sources, capped at genuine source resolution with physical tile scales and reproducible provenance in source/output manifests. They are reversible Development Island candidates, not ordinary-world defaults.
 
+Forest also contains two clearly separated `LeafSet005` and `LeafSet023` atlas-inspection cards. They retain the provider's atlas UV layout and use its verified color, OpenGL normal, roughness, and opacity channels. Opacity is composited into the lossless WebP albedo alpha and runtime mipmaps preserve alpha-test coverage. Low loads the 512 px long edge; Medium/High/Ultra load the maximum genuine 1024 px source. Changing presets replaces and disposes prior atlas map references. These are inspection cards only: they are not plant models, are not assigned to foliage UVs, and have no inferred physical scale. Their CC0 provenance and exact source/output hashes are in `approvedAmbientCGLeafAtlasSources.json` and the generated `leaf-atlases/manifest.json`.
+
 ## Controls
 
 From the main menu, choose **Development Island** to enter the fixture directly without starting a normal world or selecting a save slot. This starts the same isolated Testing Mode session used by the existing **F3 → Launch Development Island** path; both entry points remain available. Testing Mode's existing **Launch Test World** remains available.
@@ -66,6 +68,7 @@ Do not use owner player saves for QA. The browser test creates its own ordinary 
 - The two owner-approved CC0 materials are enabled only on the Development Island. `rock_01` switches actual UV-bearing rock, cliff, pebble and resource meshes; `Ground085` overlays a feathered, terrain-conforming 16 × 16 m patch in the temperate part of the Terrain zone at (-46, -58). The original terrain/rock geometry, colliders and ordinary-world materials remain unchanged. Hub sample meshes remain as convenient close-up controls.
 - Current controls provide fixed day/night choices and the existing Testing Mode weather selector, not a new time/weather editor.
 - The 320 m island is a visual and functional fixture. Its performance is not representative of the full game world.
+- LeafSet atlas cards validate source maps, alpha cutout, and mip coverage only. Their atlas layout has no approved model/UV integration or real-world scale, so they do not count as integrated plant models or production foliage materials.
 - Low selects actual 512 px variants for the approved pilot maps; procedural production-world maps are not yet variant-managed.
 
 ## QA evidence

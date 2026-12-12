@@ -535,9 +535,9 @@
       "kind": "leaf-atlas",
       "sourceUrl": "https://ambientcg.com/view?id=LeafSet005",
       "availability": "provider-source-verified-cc0",
-      "islandStatus": "not-integrated",
+      "islandStatus": "atlas-inspection-preview-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "Official CC0 1K-JPG source package and Color/NormalGL/Roughness/Opacity map hashes verified; provider dimensions are all zero, so it remains an unscaled leaf atlas with no matching runtime UV/alpha-coverage path.",
+      "phase2Processing": "official-CC0-source-maps-verified; lossless 512/1024 atlas preview with coverage-preserving alpha mips; not integrated as plant material",
       "providerAssetType": "model",
       "providerMaps": [
         "color",
@@ -549,7 +549,8 @@
         "width": 0,
         "height": 0,
         "depth": 0
-      }
+      },
+      "restriction": "Atlas inspection only; no plant model, UV remapping, or physical tile scale is inferred."
     },
     {
       "family": "foliage",
@@ -558,9 +559,9 @@
       "kind": "leaf-atlas",
       "sourceUrl": "https://ambientcg.com/view?id=LeafSet023",
       "availability": "provider-source-verified-cc0",
-      "islandStatus": "not-integrated",
+      "islandStatus": "atlas-inspection-preview-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "Official CC0 1K-JPG source package and Color/NormalGL/Roughness/Opacity map hashes verified; provider dimensions are all zero, so it remains an unscaled leaf atlas with no matching runtime UV/alpha-coverage path.",
+      "phase2Processing": "official-CC0-source-maps-verified; lossless 512/1024 atlas preview with coverage-preserving alpha mips; not integrated as plant material",
       "providerAssetType": "model",
       "providerMaps": [
         "color",
@@ -572,7 +573,8 @@
         "width": 0,
         "height": 0,
         "depth": 0
-      }
+      },
+      "restriction": "Atlas inspection only; no plant model, UV remapping, or physical tile scale is inferred."
     },
     {
       "family": "understory",

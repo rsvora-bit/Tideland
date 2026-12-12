@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "provider": "ambientCG",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://docs.ambientcg.com/license/",
+  "purpose": "Development Island foliage atlas inspection only; not a plant model or a world material; no physical scale is implied.",
+  "alpha": {
+    "source": "ambientCG opacity map composited losslessly into albedo WebP alpha",
+    "alphaTest": 0.5,
+    "mipmaps": "runtime alpha-coverage-preserving CPU chain"
+  },
+  "assets": [
+    {
+      "id": "LeafSet005",
+      "kind": "leaf-atlas",
+      "providerAssetType": "model",
+      "sourceUrl": "https://ambientcg.com/a/LeafSet005",
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "scaleMeters": null,
+      "license": "CC0 1.0; ambientCG terms",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "package": {
+        "url": "https://ambientcg.com/get?file=LeafSet005_1K-JPG.zip",
+        "bytes": 3258830,
+        "sha256": "ac5ceba2e80cae4b829e02dbc61eac0fdf1b538e804b3f73bf9493375ee72d86"
+      },
+      "maps": {
+        "albedo": {
+          "providerEntry": "LeafSet005_1K-JPG_Color.jpg",
+          "file": "LeafSet005-albedo.jpg",
+          "bytes": 428335,
+          "sha256": "db10a44fa85123214100cdfdbe60c81d9ab60bae4a0c59180b6f44614c7d5ef4",
+          "width": 1024,
+          "height": 512,
+          "format": "jpeg",
+          "channels": 3
+        },
+        "normal": {
+          "providerEntry": "LeafSet005_1K-JPG_NormalGL.jpg",
+          "file": "LeafSet005-normal.jpg",
+          "bytes": 630799,
+          "sha256": "3585c56203647843431f500931371fe83997a21dda0ca2043ccea4cdab97fd1f",
+          "width": 1024,
+          "height": 512,
+          "format": "jpeg",
+          "channels": 3
+        },
+        "roughness": {
+          "providerEntry": "LeafSet005_1K-JPG_Roughness.jpg",
+          "file": "LeafSet005-roughness.jpg",
+          "bytes": 161225,
+          "sha256": "b38ba2376fa23b6ce1238e89db8f4f3d1bb53a146489e1bc050c11defafe5f60",
+          "width": 1024,
+          "height": 512,
+          "format": "jpeg",
+          "channels": 1
+        },
+        "opacity": {
+          "providerEntry": "LeafSet005_1K-JPG_Opacity.jpg",
+          "file": "LeafSet005-opacity.jpg",
+          "bytes": 61161,
+          "sha256": "c0521becb8c7b6e882c203f75b17617bbe6a7b28968e6ab21c28d8d0c1d67c4e",
+          "width": 1024,
+          "height": 512,
+          "format": "jpeg",
+          "channels": 1
+        }
+      },
+      "displayAspect": 2,
+      "previewOnly": true,
+      "previewUsesProviderUvLayout": true,
+      "physicalScaleMeters": null,
+      "outputs": [
+        {
+          "kind": "albedo",
+          "resolution": 512,
+          "width": 512,
+          "height": 256,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset005/albedo-512.webp",
+          "bytes": 108902,
+          "sha256": "574367e36d13bfa419341a66c12f50216a4da5576f7954b036b783a9ea96c8c5"
+        },
+        {
+          "kind": "normal",
+          "resolution": 512,
+          "width": 512,
+          "height": 256,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset005/normal-512.webp",
+          "bytes": 161824,
+          "sha256": "2e92c7292827e5bf64b578b12395cc3f7d8ecb49ac127f889506d17ab7405bec"
+        },
+        {
+          "kind": "roughness",
+          "resolution": 512,
+          "width": 512,
+          "height": 256,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset005/roughness-512.webp",
+          "bytes": 39496,
+          "sha256": "f359bdec20b3565599f15cdfc4047f059e3a8977aa19dce11c51ce849f6fae08"
+        },
+        {
+          "kind": "albedo",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset005/albedo-1024.webp",
+          "bytes": 379450,
+          "sha256": "14a1132c3006f926f52b869d1db0ad108bfc968a6e492f0e7b45ac13eaa20a9d"
+        },
+        {
+          "kind": "normal",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset005/normal-1024.webp",
+          "bytes": 646052,
+          "sha256": "ea71d87d077be048e85e3817bf602b4dfac34e940ce3250330618f6427c9bd59"
+        },
+        {
+          "kind": "roughness",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset005/roughness-1024.webp",
+          "bytes": 141500,
+          "sha256": "27265a27180dc4f1b1e50a6073a8ceb4cbc7cf074f0858177888a82d3c5b04eb"
+        }
+      ]
+    },
+    {
+      "id": "LeafSet023",
+      "kind": "leaf-atlas",
+      "providerAssetType": "model",
+      "sourceUrl": "https://ambientcg.com/a/LeafSet023",
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "scaleMeters": null,
+      "license": "CC0 1.0; ambientCG terms",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "package": {
+        "url": "https://ambientcg.com/get?file=LeafSet023_1K-JPG.zip",
+        "bytes": 5730325,
+        "sha256": "91dd2ce090439b62e00bc674485dfb70b572e584aa51a54e59ab3459b72c43bf"
+      },
+      "maps": {
+        "albedo": {
+          "providerEntry": "LeafSet023_1K-JPG_Color.jpg",
+          "file": "LeafSet023-albedo.jpg",
+          "bytes": 838028,
+          "sha256": "9df47d97be300606915999644093598e3e9cf1721cad754e9c68e3bd2f383a94",
+          "width": 1024,
+          "height": 1024,
+          "format": "jpeg",
+          "channels": 3
+        },
+        "normal": {
+          "providerEntry": "LeafSet023_1K-JPG_NormalGL.jpg",
+          "file": "LeafSet023-normal.jpg",
+          "bytes": 1003886,
+          "sha256": "a19cd6a53e253fb7cbc2c232f42ba7f76cbc0f1e9a4da6398333c04f6b3e81a8",
+          "width": 1024,
+          "height": 1024,
+          "format": "jpeg",
+          "channels": 3
+        },
+        "roughness": {
+          "providerEntry": "LeafSet023_1K-JPG_Roughness.jpg",
+          "file": "LeafSet023-roughness.jpg",
+          "bytes": 295747,
+          "sha256": "126e08fc6a98a0edc8249ee9d9805b4ef6923143e966e66cb6d60f25a0515877",
+          "width": 1024,
+          "height": 1024,
+          "format": "jpeg",
+          "channels": 1
+        },
+        "opacity": {
+          "providerEntry": "LeafSet023_1K-JPG_Opacity.jpg",
+          "file": "LeafSet023-opacity.jpg",
+          "bytes": 84667,
+          "sha256": "62fba2a71d2930f9fb7ae59d4c74a798e514181047557910d9327660b108a51a",
+          "width": 1024,
+          "height": 1024,
+          "format": "jpeg",
+          "channels": 1
+        }
+      },
+      "displayAspect": 1,
+      "previewOnly": true,
+      "previewUsesProviderUvLayout": true,
+      "physicalScaleMeters": null,
+      "outputs": [
+        {
+          "kind": "albedo",
+          "resolution": 512,
+          "width": 512,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset023/albedo-512.webp",
+          "bytes": 182454,
+          "sha256": "b6e20764c197a78b1b08fd3079674dc0558b16be834b38f65e1bc95f521dcb5e"
+        },
+        {
+          "kind": "normal",
+          "resolution": 512,
+          "width": 512,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset023/normal-512.webp",
+          "bytes": 245258,
+          "sha256": "2f6d99ea88b6fbc87d01f9d40c6829547a670760949709f5a23dd234f2f24d49"
+        },
+        {
+          "kind": "roughness",
+          "resolution": 512,
+          "width": 512,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset023/roughness-512.webp",
+          "bytes": 65548,
+          "sha256": "63841df76d5e35e57c5dfcde450afa4ba56aa68dddb3d4eb16e9f2d78395f6d8"
+        },
+        {
+          "kind": "albedo",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 1024,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset023/albedo-1024.webp",
+          "bytes": 662698,
+          "sha256": "362ee662018d8f201d06b8f3d5123577e8625327b41be6ed36077c595d09a067"
+        },
+        {
+          "kind": "normal",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 1024,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset023/normal-1024.webp",
+          "bytes": 931278,
+          "sha256": "589ab0bd6e71d41f85b2c9a2154cb84d21d47be1dc7fb5bbea5f9224ff5f0637"
+        },
+        {
+          "kind": "roughness",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 1024,
+          "path": "assets/development-island/vegetation/leaf-atlases/leafset023/roughness-1024.webp",
+          "bytes": 260180,
+          "sha256": "5f3570db09f0860358287b4ef0d446a323c9c2c1c5f6604488e313aad4ef2997"
+        }
+      ]
+    }
+  ]
+}
