@@ -531,3 +531,8 @@
 
 - 12 Dec 2026 22:00 CET; same clean production build SHA `2b88bba2187c903c6a7bc2356b41d7254767cd79`, Chrome 158 / ANGLE Metal Apple M5. Headed `--scope=rendering` QA PASS: R1 noon/dusk/night/storm original/candidate reversibility; R2 contact shadow profile preserves map size, projection and restores exact offsets; R3 AO/color/bloom behavior at Low and High; AgX toggles back to ACES; R4 fog/sky; R5 loads the exact two approved foam masks, uses/disposes cached textures and restores original water. It also checked save/settings bytes, reset/exit and zero browser errors. Pointer Lock remains unverified due host `WrongDocumentError`.
 - Evidence: `outputs/day-sprint/2026-12-12/final-rendering-profile-qa/`; its complete manifest records exact SHA, browser and Apple M5 renderer. This is profile/functionality QA, not a long performance benchmark or Windows RTX 5060 validation.
+
+## CI update — CP28 PASS, full CI WAITING
+
+- 12 Dec 2026 22:02 CET. GitHub CP28 integration geometry and collision run [49024869546](https://github.com/rsvora-bit/Tideland/actions/runs/49024869546) completed `success` on exact SHA `bc686ba0cf3b5e3aca2cb6664083f5e169c06a18`; both CP28 Geometry and Collision jobs succeeded. This remote SHA includes all code changes in the current package; subsequent local commits `2b88bba`, `d303cb3`, and `a23938a` only update the worklog.
+- Full Tideland CI [49024869451](https://github.com/rsvora-bit/Tideland/actions/runs/49024869451) on the same `bc686ba` remains `pending` with no jobs created. Do not mark the full checkpoint CI complete until this run reaches a final result.
