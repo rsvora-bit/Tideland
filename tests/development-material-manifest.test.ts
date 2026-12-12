@@ -5,6 +5,7 @@ import {DEVELOPMENT_MATERIAL_VARIANTS} from '../src/rendering/developmentMateria
 
 const manifest=JSON.parse(readFileSync(new URL('../public/assets/development-island/materials/manifest.json',import.meta.url),'utf8'));
 const selection=JSON.parse(readFileSync(new URL('../docs/asset-selection-v0.17.json',import.meta.url),'utf8'));
+const leafAtlases=JSON.parse(readFileSync(new URL('../src/rendering/approvedAmbientCGLeafAtlasSources.json',import.meta.url),'utf8'));
 const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 describe('approved material provenance manifest',()=>{
@@ -25,6 +26,16 @@ describe('approved material provenance manifest',()=>{
     for(const material of candidates){
       const runtimeId=normalize(aliases[material.id]??material.id);
       expect(profiles.has(runtimeId)||dedicatedPreviewIds.has(material.id),`${material.id} has no runtime preview`).toBe(true);
+    }
+  });
+  it('keeps verified zero-dimension leaf atlases out of tileable runtime material profiles',()=>{
+    expect(leafAtlases.license).toBe('CC0 1.0');expect(leafAtlases.assets).toHaveLength(2);
+    for(const atlas of leafAtlases.assets){
+      const row=selection.materials.find((entry:any)=>entry.id===atlas.id);
+      expect(atlas.kind).toBe('leaf-atlas');expect(atlas.providerDimensions).toEqual({width:0,height:0,depth:0});expect(atlas.scaleMeters).toBeNull();
+      expect(Object.keys(atlas.maps).sort()).toEqual(['albedo','normal','opacity','roughness']);
+      expect(atlas.package.sha256).toMatch(/^[a-f0-9]{64}$/);for(const map of Object.values(atlas.maps) as any[]){expect(map.sha256).toMatch(/^[a-f0-9]{64}$/);expect(map.width).toBeGreaterThan(0);expect(map.height).toBeGreaterThan(0);}
+      expect(row.islandStatus).toBe('not-integrated');expect(row.productionStatus).toBe('not-approved');expect(Object.keys(DEVELOPMENT_MATERIAL_VARIANTS)).not.toContain(atlas.id);
     }
   });
   it('points every integrated model candidate at an existing Development Island runtime asset',()=>{

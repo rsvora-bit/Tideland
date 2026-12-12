@@ -532,23 +532,47 @@
       "family": "foliage",
       "provider": "ambientcg",
       "id": "LeafSet005",
-      "kind": "standalone-material",
+      "kind": "leaf-atlas",
       "sourceUrl": "https://ambientcg.com/view?id=LeafSet005",
-      "availability": "catalog-match-reported",
+      "availability": "provider-source-verified-cc0",
       "islandStatus": "not-integrated",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "Official CC0 1K-JPG source package and Color/NormalGL/Roughness/Opacity map hashes verified; provider dimensions are all zero, so it remains an unscaled leaf atlas with no matching runtime UV/alpha-coverage path.",
+      "providerAssetType": "model",
+      "providerMaps": [
+        "color",
+        "normal",
+        "roughness",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      }
     },
     {
       "family": "foliage",
       "provider": "ambientcg",
       "id": "LeafSet023",
-      "kind": "standalone-material",
+      "kind": "leaf-atlas",
       "sourceUrl": "https://ambientcg.com/view?id=LeafSet023",
-      "availability": "catalog-match-reported",
+      "availability": "provider-source-verified-cc0",
       "islandStatus": "not-integrated",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "Official CC0 1K-JPG source package and Color/NormalGL/Roughness/Opacity map hashes verified; provider dimensions are all zero, so it remains an unscaled leaf atlas with no matching runtime UV/alpha-coverage path.",
+      "providerAssetType": "model",
+      "providerMaps": [
+        "color",
+        "normal",
+        "roughness",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      }
     },
     {
       "family": "understory",

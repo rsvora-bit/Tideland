@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "provider": "ambientCG",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://docs.ambientcg.com/license/",
+  "providerApi": "https://ambientcg.com/api/v3/assets",
+  "purpose": "Source-backed foliage atlas inventory only; no tile scale and no runtime material assignment",
+  "assets": [
+    {
+      "id": "LeafSet005",
+      "kind": "leaf-atlas",
+      "providerAssetType": "model",
+      "sourceUrl": "https://ambientcg.com/a/LeafSet005",
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "scaleMeters": null,
+      "license": "CC0 1.0; ambientCG terms",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "package": {
+        "url": "https://ambientcg.com/get?file=LeafSet005_1K-JPG.zip",
+        "bytes": 3258830,
+        "sha256": "ac5ceba2e80cae4b829e02dbc61eac0fdf1b538e804b3f73bf9493375ee72d86"
+      },
+      "maps": {
+        "albedo": {
+          "providerEntry": "LeafSet005_1K-JPG_Color.jpg",
+          "file": "LeafSet005-albedo.jpg",
+          "bytes": 428335,
+          "sha256": "db10a44fa85123214100cdfdbe60c81d9ab60bae4a0c59180b6f44614c7d5ef4",
+          "width": 1024,
+          "height": 512,
+          "format": "jpeg",
+          "channels": 3
+        },
+        "normal": {
+          "providerEntry": "LeafSet005_1K-JPG_NormalGL.jpg",
+          "file": "LeafSet005-normal.jpg",
+          "bytes": 630799,
+          "sha256": "3585c56203647843431f500931371fe83997a21dda0ca2043ccea4cdab97fd1f",
+          "width": 1024,
+          "height": 512,
+          "format": "jpeg",
+          "channels": 3
+        },
+        "roughness": {
+          "providerEntry": "LeafSet005_1K-JPG_Roughness.jpg",
+          "file": "LeafSet005-roughness.jpg",
+          "bytes": 161225,
+          "sha256": "b38ba2376fa23b6ce1238e89db8f4f3d1bb53a146489e1bc050c11defafe5f60",
+          "width": 1024,
+          "height": 512,
+          "format": "jpeg",
+          "channels": 1
+        },
+        "opacity": {
+          "providerEntry": "LeafSet005_1K-JPG_Opacity.jpg",
+          "file": "LeafSet005-opacity.jpg",
+          "bytes": 61161,
+          "sha256": "c0521becb8c7b6e882c203f75b17617bbe6a7b28968e6ab21c28d8d0c1d67c4e",
+          "width": 1024,
+          "height": 512,
+          "format": "jpeg",
+          "channels": 1
+        }
+      }
+    },
+    {
+      "id": "LeafSet023",
+      "kind": "leaf-atlas",
+      "providerAssetType": "model",
+      "sourceUrl": "https://ambientcg.com/a/LeafSet023",
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "scaleMeters": null,
+      "license": "CC0 1.0; ambientCG terms",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "package": {
+        "url": "https://ambientcg.com/get?file=LeafSet023_1K-JPG.zip",
+        "bytes": 5730325,
+        "sha256": "91dd2ce090439b62e00bc674485dfb70b572e584aa51a54e59ab3459b72c43bf"
+      },
+      "maps": {
+        "albedo": {
+          "providerEntry": "LeafSet023_1K-JPG_Color.jpg",
+          "file": "LeafSet023-albedo.jpg",
+          "bytes": 838028,
+          "sha256": "9df47d97be300606915999644093598e3e9cf1721cad754e9c68e3bd2f383a94",
+          "width": 1024,
+          "height": 1024,
+          "format": "jpeg",
+          "channels": 3
+        },
+        "normal": {
+          "providerEntry": "LeafSet023_1K-JPG_NormalGL.jpg",
+          "file": "LeafSet023-normal.jpg",
+          "bytes": 1003886,
+          "sha256": "a19cd6a53e253fb7cbc2c232f42ba7f76cbc0f1e9a4da6398333c04f6b3e81a8",
+          "width": 1024,
+          "height": 1024,
+          "format": "jpeg",
+          "channels": 3
+        },
+        "roughness": {
+          "providerEntry": "LeafSet023_1K-JPG_Roughness.jpg",
+          "file": "LeafSet023-roughness.jpg",
+          "bytes": 295747,
+          "sha256": "126e08fc6a98a0edc8249ee9d9805b4ef6923143e966e66cb6d60f25a0515877",
+          "width": 1024,
+          "height": 1024,
+          "format": "jpeg",
+          "channels": 1
+        },
+        "opacity": {
+          "providerEntry": "LeafSet023_1K-JPG_Opacity.jpg",
+          "file": "LeafSet023-opacity.jpg",
+          "bytes": 84667,
+          "sha256": "62fba2a71d2930f9fb7ae59d4c74a798e514181047557910d9327660b108a51a",
+          "width": 1024,
+          "height": 1024,
+          "format": "jpeg",
+          "channels": 1
+        }
+      }
+    }
+  ]
+}
