@@ -489,7 +489,7 @@
       "availability": "catalog-match-reported",
       "islandStatus": "not-integrated",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "catalog-only-source-package-deferred"
     },
     {
       "family": "foliage",
@@ -501,7 +501,7 @@
       "availability": "catalog-match-reported",
       "islandStatus": "not-integrated",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "catalog-only-source-package-deferred"
     },
     {
       "family": "foliage",
@@ -513,7 +513,7 @@
       "availability": "provider-api-verified",
       "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "integrated-with-the-verified-Development-Island-tree_small_02-model; model source provenance in approvedTreeSmall02Sources.json"
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; bounded-60k-four-lod-development-island-candidate"
     },
     {
       "family": "foliage",
@@ -556,10 +556,10 @@
       "id": "shrub_01",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/shrub_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate"
     },
     {
       "family": "understory",
@@ -567,10 +567,10 @@
       "id": "shrub_02",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/shrub_02",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate"
     },
     {
       "family": "understory",
@@ -578,10 +578,10 @@
       "id": "fern_02",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/fern_02",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "Official 1K source provenance verified; runtime RGBA alpha candidate integrated with four LOD levels on Development Island only."
     },
     {
       "family": "understory",
@@ -589,10 +589,10 @@
       "id": "celandine_01",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/celandine_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate"
     },
     {
       "family": "understory",
@@ -612,10 +612,10 @@
       "id": "searsia_lucida",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/searsia_lucida",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; four-lod-development-island-candidate"
     },
     {
       "family": "wood",
@@ -897,10 +897,10 @@
       "materialGroup": "material",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/barrel_03",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
     },
     {
       "family": "industrial",
@@ -909,10 +909,10 @@
       "materialGroup": "material",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
     },
     {
       "family": "industrial",
@@ -921,10 +921,10 @@
       "materialGroup": "material",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/old_military_crate",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
     },
     {
       "family": "industrial",
@@ -933,10 +933,10 @@
       "materialGroup": "material",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/plastic_crate_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
     },
     {
       "family": "industrial",
@@ -945,10 +945,10 @@
       "materialGroup": "material",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
     },
     {
       "family": "water",
@@ -1066,7 +1066,7 @@
       "provider": "poly-haven",
       "id": "shrub_01",
       "sourceUrl": "https://polyhaven.com/a/shrub_01",
-      "availability": "catalog-match-reported",
+      "availability": "provider-api-verified-cc0",
       "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
       "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",
@@ -1078,7 +1078,7 @@
       "provider": "poly-haven",
       "id": "shrub_02",
       "sourceUrl": "https://polyhaven.com/a/shrub_02",
-      "availability": "catalog-match-reported",
+      "availability": "provider-api-verified-cc0",
       "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
       "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",
@@ -1102,7 +1102,7 @@
       "provider": "poly-haven",
       "id": "celandine_01",
       "sourceUrl": "https://polyhaven.com/a/celandine_01",
-      "availability": "catalog-match-reported",
+      "availability": "provider-api-verified-cc0",
       "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
       "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",

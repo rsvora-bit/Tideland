@@ -35,4 +35,13 @@ describe('approved material provenance manifest',()=>{
       expect(existsSync(new URL(`../${model.runtimeAsset}`,import.meta.url)),`${model.id} runtime asset is missing`).toBe(true);
     }
   });
+  it('keeps model-derived selection rows aligned with verified model candidate status',()=>{
+    for(const material of selection.materials.filter((entry:any)=>entry.kind==='model-derived-material')){
+      const model=selection.models.find((entry:any)=>entry.id===material.id&&entry.provider===material.provider);
+      if(!model){expect(material.islandStatus,`${material.id} has no approved model record`).toBe('not-integrated');continue;}
+      expect(material.islandStatus,`${material.id} Development Island status`).toBe(model.status==='integrated-development-island-candidate'?'model-derived-development-island-candidate':'not-integrated');
+      expect(material.phase2Processing,`${material.id} processing evidence`).toBe(model.phase2Processing);
+      expect(material.availability,`${material.id} source availability`).toBe(model.availability);
+    }
+  });
 });
