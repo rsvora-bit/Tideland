@@ -75,6 +75,18 @@ describe('approved Development Island texture variants',()=>{
     expect(aerial.quality).toBe(1024);expect(aerial.albedo.repeat.x).toBeCloseTo(.04);
     rock.dispose();aerial.dispose();cache.dispose();
   });
+  it('loads the approved ambientCG scale-override PBR maps through the shared cache',async()=>{
+    expect(developmentTextureVariantUrl('ground-025','ao',1024,'./')).toBe('./assets/development-island/materials/ground-025/ao-1024.webp');
+    expect(developmentTextureVariantUrl('metal-037','metalness',512,'./')).toBe('./assets/development-island/materials/metal-037/metalness-512.webp');
+    const requested:string[]=[],renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer;
+    const cache=new MaterialVariantCache(renderer,'./',async url=>{requested.push(url);const texture=new THREE.Texture();texture.image={width:url.includes('512')?512:1024,height:url.includes('512')?512:1024};return texture;});
+    const [ground,metal]=await Promise.all([cache.acquire('ground-025',1024,8),cache.acquire('metal-037',512,4)]);
+    expect(requested).toHaveLength(8);expect(ground.ao?.image.width).toBe(1024);expect(metal.metalness?.image.width).toBe(512);
+    expect(ground.albedo.repeat.x).toBeCloseTo(1);expect(metal.albedo.repeat.x).toBeCloseTo(1/1.5);
+    const groundMaterial=candidateMaterial(ground),metalMaterial=candidateMaterial(metal);
+    expect(groundMaterial.aoMap).toBe(ground.ao);expect(metalMaterial.metalnessMap).toBe(metal.metalness);expect(metalMaterial.metalness).toBe(1);
+    expect(ground.memoryEstimateBytes).toBeGreaterThan(1024*1024*4*4/3*3);groundMaterial.dispose();metalMaterial.dispose();ground.dispose();metal.dispose();cache.dispose();
+  });
   it('preserves selected bark map aspect ratios and physical vertical tiling on real trunk candidates',async()=>{
     expect(developmentTextureVariantUrl('jolcham-oak-bark-01','normal',1024,'./')).toBe('./assets/development-island/materials/jolcham-oak-bark-01/normal-1024.webp');
     const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer;

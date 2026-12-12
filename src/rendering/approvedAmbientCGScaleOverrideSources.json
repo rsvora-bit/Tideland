@@ -1,0 +1,822 @@
+{
+  "schemaVersion": 2,
+  "provider": "ambientCG",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://docs.ambientcg.com/license/",
+  "apiUrl": "https://ambientcg.com/api/v3/assets?id=Ground025%2CGround061%2CIce002%2CBark004%2CFabric001%2CRope003%2CPlastic018B%2CMetal037%2CFoam001%2CFoam003%2CSurfaceImperfections001&type=material&include=maps,downloads,dimensions,releaseDate,url,title",
+  "scaleOverrides": {
+    "path": "src/rendering/material-scale-overrides.json",
+    "version": "1.0.0"
+  },
+  "assets": [
+    {
+      "id": "Ground025",
+      "slug": "ground-025",
+      "label": "Ground 025",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground025",
+      "pageUrl": "https://ambientcg.com/a/Ground025",
+      "releaseDate": "2019-01-17",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 2,
+        "height": 2
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Ground025_1K-JPG.zip",
+      "zipFilename": "Ground025_1K-JPG.zip",
+      "zipBytes": 9357590,
+      "zipSha256": "67dd86ad8372dd53b7378c4895ca7e44cb63dd9811a47353b951dcb14f715f71",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Ground025_1K-JPG_Color.jpg",
+          "sourceFilename": "Ground025-albedo.jpg",
+          "sourceBytes": 1582261,
+          "sourceSha256": "0ddf28883b8e833045950a3497267d76aabd9432426e0df2a7814efbe035fe10",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Ground025_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Ground025-normal.jpg",
+          "sourceBytes": 2238672,
+          "sourceSha256": "ce8e69b9f9fd0e02c42a7d941922b8410bcf06fb0537e2366c5f022cc7d0c9c6",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Ground025_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Ground025-roughness.jpg",
+          "sourceBytes": 675661,
+          "sourceSha256": "3454f1f7cc8684890789223ff5f024765fc0bdcba48cc6a866b5ca19bd2d41bb",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "ao": {
+          "providerMap": "ambient-occlusion",
+          "sourceEntry": "Ground025_1K-JPG_AmbientOcclusion.jpg",
+          "sourceFilename": "Ground025-ao.jpg",
+          "sourceBytes": 571136,
+          "sourceSha256": "fa229a909686d7d8a5b9f16e99e13348d450c961a74505dd82153c9cee4f93d9",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Ground061",
+      "slug": "ground-061",
+      "label": "Ground 061",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground061",
+      "pageUrl": "https://ambientcg.com/a/Ground061",
+      "releaseDate": "2023-03-20",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 2,
+        "height": 2
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Ground061_1K-JPG.zip",
+      "zipFilename": "Ground061_1K-JPG.zip",
+      "zipBytes": 3735175,
+      "zipSha256": "12cfdf98ec086fc6ed1242d9f3cedd7c4f82cd44721ed06cba13ece97ab1915c",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Ground061_1K-JPG_Color.jpg",
+          "sourceFilename": "Ground061-albedo.jpg",
+          "sourceBytes": 431327,
+          "sourceSha256": "e3023cfb25ca80dfc0c47cb0b49dcaf4b9fdb30ebd3b3c814a082c21fcfa588a",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Ground061_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Ground061-normal.jpg",
+          "sourceBytes": 675678,
+          "sourceSha256": "a039e1179e761eec31651a69490626597725a9321289beaa3db9078f50cca11b",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Ground061_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Ground061-roughness.jpg",
+          "sourceBytes": 154952,
+          "sourceSha256": "60882923fca1fa0a1cb4f250fdd8e2b4b779fa508c1193f61436f484461ae51c",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        },
+        "ao": {
+          "providerMap": "ambient-occlusion",
+          "sourceEntry": "Ground061_1K-JPG_AmbientOcclusion.jpg",
+          "sourceFilename": "Ground061-ao.jpg",
+          "sourceBytes": 191461,
+          "sourceSha256": "ba53a6215b34804bf7e0ac345db6a81c64bdf4959d69f19ad1a5febe59f8849e",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Ice002",
+      "slug": "ice-002",
+      "label": "Ice 002",
+      "sourceUrl": "https://ambientcg.com/view?id=Ice002",
+      "pageUrl": "https://ambientcg.com/a/Ice002",
+      "releaseDate": "2018-09-05",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 2,
+        "height": 2
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Ice002_1K-JPG.zip",
+      "zipFilename": "Ice002_1K-JPG.zip",
+      "zipBytes": 6056210,
+      "zipSha256": "acd7a8716588600efac0eff1380a9302975adc112fd25b464974a5880fdfce85",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Ice002_1K-JPG_Color.jpg",
+          "sourceFilename": "Ice002-albedo.jpg",
+          "sourceBytes": 1081720,
+          "sourceSha256": "9aa010f0fa4e01a982e593eb5b06f82671acc9023a67d9451bbc94cacd7ef44c",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Ice002_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Ice002-normal.jpg",
+          "sourceBytes": 1277023,
+          "sourceSha256": "f2c190e341fede5bec99c86757529e4df387dba8a1ab8127bcc85b7ed528a018",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Ice002_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Ice002-roughness.jpg",
+          "sourceBytes": 467557,
+          "sourceSha256": "52a806348c7ddb23f201e4c1fc677e33914f0921ba7253163533daee3c4de121",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Bark004",
+      "slug": "bark-004",
+      "label": "Bark 004",
+      "sourceUrl": "https://ambientcg.com/view?id=Bark004",
+      "pageUrl": "https://ambientcg.com/a/Bark004",
+      "releaseDate": "2018-04-07",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 1,
+        "height": 1
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Bark004_1K-JPG.zip",
+      "zipFilename": "Bark004_1K-JPG.zip",
+      "zipBytes": 9360504,
+      "zipSha256": "6161a463afae25f69e058356d8b6e0bd1498b10f2949ea90880e25a031063b44",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Bark004_1K-JPG_Color.jpg",
+          "sourceFilename": "Bark004-albedo.jpg",
+          "sourceBytes": 1587888,
+          "sourceSha256": "63efa0c70f9a93edc15a3c568026066a55dc2c26de096b7b5aa327d5e9c6eee1",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Bark004_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Bark004-normal.jpg",
+          "sourceBytes": 2368990,
+          "sourceSha256": "197e9ba1317517433d59f327cb7c8fac04b91b27b2f54ba16a58c4b2e329a180",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Bark004_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Bark004-roughness.jpg",
+          "sourceBytes": 608369,
+          "sourceSha256": "e508b7dbf618087badc628ef6271290e5ecbe8163a2f6bc83957a1c9687b357a",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "ao": {
+          "providerMap": "ambient-occlusion",
+          "sourceEntry": "Bark004_1K-JPG_AmbientOcclusion.jpg",
+          "sourceFilename": "Bark004-ao.jpg",
+          "sourceBytes": 554184,
+          "sourceSha256": "d039dfcfa807a2c4915d5505eb935a1a173da5dc35edf7827a516b8911b48648",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Fabric001",
+      "slug": "fabric-001",
+      "label": "Fabric 001",
+      "sourceUrl": "https://ambientcg.com/view?id=Fabric001",
+      "pageUrl": "https://ambientcg.com/a/Fabric001",
+      "releaseDate": "2018-01-23",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 0.35,
+        "height": 0.35
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Fabric001_1K-JPG.zip",
+      "zipFilename": "Fabric001_1K-JPG.zip",
+      "zipBytes": 6297718,
+      "zipSha256": "cea13f8f2b44ba8a9d4bced83d26ab344e39502dba24b0b4025b7bd3a180a4c2",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Fabric001_1K-JPG_Color.jpg",
+          "sourceFilename": "Fabric001-albedo.jpg",
+          "sourceBytes": 1010706,
+          "sourceSha256": "e4d03bf5210d01b4b21a846b0256b5d322104094688a7f2f7babb84e8140a20a",
+          "width": 724,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Fabric001_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Fabric001-normal.jpg",
+          "sourceBytes": 1381923,
+          "sourceSha256": "c2b8a5e28b31b330095500eb2d4b03c635e62d526f2fac0781f1409309be1d63",
+          "width": 724,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Fabric001_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Fabric001-roughness.jpg",
+          "sourceBytes": 632626,
+          "sourceSha256": "1ecb388fff96904e1eead5dd1ebb270e0645c222b96c4f7343b2e84a869ef7b7",
+          "width": 724,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Rope003",
+      "slug": "rope-003",
+      "label": "Rope 003",
+      "sourceUrl": "https://ambientcg.com/view?id=Rope003",
+      "pageUrl": "https://ambientcg.com/a/Rope003",
+      "releaseDate": "2018-03-23",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 0.25,
+        "height": 0.25
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Rope003_1K-JPG.zip",
+      "zipFilename": "Rope003_1K-JPG.zip",
+      "zipBytes": 4417478,
+      "zipSha256": "71022cecf1b54ee7adbb1d5e1795d4accb306711570908f52fc7175a85352772",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Rope003_1K-JPG_Color.jpg",
+          "sourceFilename": "Rope003-albedo.jpg",
+          "sourceBytes": 662024,
+          "sourceSha256": "320b425cde88770dbf250fd1926af6c631cbfcef0e7ddf00bf5cf38a58b823a1",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Rope003_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Rope003-normal.jpg",
+          "sourceBytes": 884112,
+          "sourceSha256": "3e236f110e157c5346563ac230c6e2d04d92424f1403522b464bef67c4905ff6",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Rope003_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Rope003-roughness.jpg",
+          "sourceBytes": 249194,
+          "sourceSha256": "1557f5f28418d8b598537bbfba251bc5fcb87fe737794742f51d809d51a68514",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Plastic018B",
+      "slug": "plastic-018b",
+      "label": "Plastic 018 B",
+      "sourceUrl": "https://ambientcg.com/view?id=Plastic018B",
+      "pageUrl": "https://ambientcg.com/a/Plastic018B",
+      "releaseDate": "2023-07-20",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 0.5,
+        "height": 0.5
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Plastic018B_1K-JPG.zip",
+      "zipFilename": "Plastic018B_1K-JPG.zip",
+      "zipBytes": 6768772,
+      "zipSha256": "5eed1c0481ab668d499c5601b3bc87076f29137f73ce600af4f1f740cb0aa41f",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Plastic018B_1K-JPG_Color.jpg",
+          "sourceFilename": "Plastic018B-albedo.jpg",
+          "sourceBytes": 631701,
+          "sourceSha256": "e01e0e63040d29daf273b63693766d8d978c7b6925b9261762ac9481bf530298",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Plastic018B_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Plastic018B-normal.jpg",
+          "sourceBytes": 1641574,
+          "sourceSha256": "c4b0a653995f0d0a928f229cef7e9b0602fbf67631a3d4246e28a2bcc14cbffb",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Plastic018B_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Plastic018B-roughness.jpg",
+          "sourceBytes": 662418,
+          "sourceSha256": "63c639053e6c9bfb83509abc875c869222f5c86904b994147a00b41167463b67",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Metal037",
+      "slug": "metal-037",
+      "label": "Metal 037",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal037",
+      "pageUrl": "https://ambientcg.com/a/Metal037",
+      "releaseDate": "2021-01-10",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 1.5,
+        "height": 1.5
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Metal037_1K-JPG.zip",
+      "zipFilename": "Metal037_1K-JPG.zip",
+      "zipBytes": 5401138,
+      "zipSha256": "8c00ba7b0da30590903a047d38c0ca9511082e9c2669008c456c8dd7cbc08e2d",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Metal037_1K-JPG_Color.jpg",
+          "sourceFilename": "Metal037-albedo.jpg",
+          "sourceBytes": 711777,
+          "sourceSha256": "66fd509bce4ec86236bb69f379a4ea946ff4d52050c56ca5d1da207a71d407fe",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Metal037_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Metal037-normal.jpg",
+          "sourceBytes": 1313392,
+          "sourceSha256": "79dfdb52230c00e1c24efcb07bfa4d1eda17186bca0e4766bc67499870dba255",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Metal037_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Metal037-roughness.jpg",
+          "sourceBytes": 198284,
+          "sourceSha256": "b0af996b9fe02b4a011e3b4942c24d85189dd8be224c5011b16f59738d3c55e7",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "metalness": {
+          "providerMap": "metalness",
+          "sourceEntry": "Metal037_1K-JPG_Metalness.jpg",
+          "sourceFilename": "Metal037-metalness.jpg",
+          "sourceBytes": 4303,
+          "sourceSha256": "98e0af5d161f7106dd0c5aa28aa4c0371010e9af7a774c385490158b463fe9d7",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Foam001",
+      "slug": "foam-001",
+      "label": "Foam 001",
+      "sourceUrl": "https://ambientcg.com/view?id=Foam001",
+      "pageUrl": "https://ambientcg.com/a/Foam001",
+      "releaseDate": "2020-05-03",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 3,
+        "height": 3
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "water-foam-mask",
+      "runtimeChannels": [
+        "albedo",
+        "opacity"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Foam001_1K-JPG.zip",
+      "zipFilename": "Foam001_1K-JPG.zip",
+      "zipBytes": 8711902,
+      "zipSha256": "b95d3699ae2c4f3c534a6a0ddef252805837166039a6a2f0cd772022c47918f7",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Foam001_1K-JPG_Color.jpg",
+          "sourceFilename": "Foam001-albedo.jpg",
+          "sourceBytes": 1160745,
+          "sourceSha256": "5489ccb16847f58f80b1ff37b0f06f75e8735f69180c808c2b013a819754a771",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "opacity": {
+          "providerMap": "opacity",
+          "sourceEntry": "Foam001_1K-JPG_Opacity.jpg",
+          "sourceFilename": "Foam001-opacity.jpg",
+          "sourceBytes": 668291,
+          "sourceSha256": "4e987fb0f8c75c646ab5d52bc2e0dcf5d999220596be2eeadc179552df6943a2",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "Foam003",
+      "slug": "foam-003",
+      "label": "Foam 003",
+      "sourceUrl": "https://ambientcg.com/view?id=Foam003",
+      "pageUrl": "https://ambientcg.com/a/Foam003",
+      "releaseDate": "2020-05-03",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 5,
+        "height": 5
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "water-foam-mask-secondary",
+      "runtimeChannels": [
+        "albedo",
+        "opacity"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Foam003_1K-JPG.zip",
+      "zipFilename": "Foam003_1K-JPG.zip",
+      "zipBytes": 9067128,
+      "zipSha256": "403b46a3c67c27d2e36d0452dfde73d3bdc888cc2b98ac369533fe8bba8cc5a1",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Foam003_1K-JPG_Color.jpg",
+          "sourceFilename": "Foam003-albedo.jpg",
+          "sourceBytes": 1216354,
+          "sourceSha256": "328f86c43e2120fb2ae72006e4d1109af4a48baa9c82b4efd97e0aa7ad2964ae",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "opacity": {
+          "providerMap": "opacity",
+          "sourceEntry": "Foam003_1K-JPG_Opacity.jpg",
+          "sourceFilename": "Foam003-opacity.jpg",
+          "sourceBytes": 708211,
+          "sourceSha256": "b541355ab92592eaad5e63cd2b912ffd2f04946bbdf1abbad68addbf9f2ee4e0",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    },
+    {
+      "id": "SurfaceImperfections001",
+      "slug": "surface-imperfections-001",
+      "label": "Surface Imperfections 001",
+      "sourceUrl": "https://ambientcg.com/view?id=SurfaceImperfections001",
+      "pageUrl": "https://ambientcg.com/a/SurfaceImperfections001",
+      "releaseDate": "2018-04-15",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "normal",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 0.5,
+        "height": 0.5
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "surface-detail-overlay",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "opacity"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=SurfaceImperfections001_1K-JPG.zip",
+      "zipFilename": "SurfaceImperfections001_1K-JPG.zip",
+      "zipBytes": 4844017,
+      "zipSha256": "cf0d442ab300b2ae50160bc0a02146094fc517ebd58f233bb6968e959a33e2e4",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "SurfaceImperfections001_1K-JPG_Color.jpg",
+          "sourceFilename": "SurfaceImperfections001-albedo.jpg",
+          "sourceBytes": 624393,
+          "sourceSha256": "b475f27c591a374075b7299ab2d4e011cb3cd32994c7f268e443d831121f43b6",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "SurfaceImperfections001_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "SurfaceImperfections001-normal.jpg",
+          "sourceBytes": 1128444,
+          "sourceSha256": "47497174846978995f9a5d993eab45fcbf4db59f5b68940091071a61a975ef03",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "opacity": {
+          "providerMap": "opacity",
+          "sourceEntry": "SurfaceImperfections001_1K-JPG_Opacity.jpg",
+          "sourceFilename": "SurfaceImperfections001-opacity.jpg",
+          "sourceBytes": 624393,
+          "sourceSha256": "b475f27c591a374075b7299ab2d4e011cb3cd32994c7f268e443d831121f43b6",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      }
+    }
+  ]
+}

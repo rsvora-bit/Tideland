@@ -58,7 +58,9 @@
     "prepare:celandine-01": "node scripts/prepare-selected-vegetation-lods.mjs celandine_01 src/rendering/approvedCelandine01Sources.json",
     "verify:celandine-01": "node scripts/verify-selected-vegetation-lods.mjs celandine_01 src/rendering/approvedCelandine01Sources.json",
     "prepare:shrub-01": "node scripts/prepare-selected-vegetation-lods.mjs shrub_01 src/rendering/approvedShrub01Sources.json",
-    "verify:shrub-01": "node scripts/verify-selected-vegetation-lods.mjs shrub_01 src/rendering/approvedShrub01Sources.json"
+    "verify:shrub-01": "node scripts/verify-selected-vegetation-lods.mjs shrub_01 src/rendering/approvedShrub01Sources.json",
+    "fetch:ambientcg-scale-overrides": "node scripts/fetch-selected-ambientcg-family.mjs Ground025 Ground061 Ice002 Bark004 Fabric001 Rope003 Plastic018B Metal037 Foam001 Foam003 SurfaceImperfections001 --source=/tmp/tideland-selected-ambientcg-overrides/source --manifest=src/rendering/approvedAmbientCGScaleOverrideSources.json",
+    "prepare:ambientcg-scale-overrides": "TIDELAND_SELECTED_SURFACE_SOURCE=/tmp/tideland-selected-ambientcg-overrides/source TIDELAND_SELECTED_SURFACE_MANIFEST=src/rendering/approvedAmbientCGScaleOverrideSources.json TIDELAND_SELECTED_SURFACE_OUTPUT=public/assets/development-island/materials/approved-ambientcg-scale-override-family.json node scripts/prepare-selected-surface-family.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.0",

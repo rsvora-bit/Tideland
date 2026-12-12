@@ -32,23 +32,40 @@ if(rockVariants!==42)throw Error(`Expected 42 approved rock family variants, ver
 console.log(`Verified ${rockVariants} selected rock family variants`);
 
 let terrainVariants=0,terrainMaterialCount=0;
-for(const [familyPath,sourcePath] of [['approved-soil-family.json','src/rendering/approvedSoilFamilySources.json'],['approved-coast-family.json','src/rendering/approvedCoastFamilySources.json'],['approved-grass-family.json','src/rendering/approvedGrassFamilySources.json'],['approved-snow-family.json','src/rendering/approvedSnowFamilySources.json'],['approved-bark-family.json','src/rendering/approvedBarkFamilySources.json'],['approved-wood-family.json','src/rendering/approvedWoodFamilySources.json'],['approved-masonry-family.json','src/rendering/approvedMasonryFamilySources.json'],['approved-metal-family.json','src/rendering/approvedMetalFamilySources.json'],['approved-ambient-terrain-family.json','src/rendering/approvedAmbientCGFamilySources.json'],['approved-ambient-bark-family.json','src/rendering/approvedAmbientCGBarkSources.json'],['approved-equipment-family.json','src/rendering/approvedEquipmentFamilySources.json']]){
+let terrainExpectedVariants=0;
+for(const [familyPath,sourcePath] of [['approved-soil-family.json','src/rendering/approvedSoilFamilySources.json'],['approved-coast-family.json','src/rendering/approvedCoastFamilySources.json'],['approved-grass-family.json','src/rendering/approvedGrassFamilySources.json'],['approved-snow-family.json','src/rendering/approvedSnowFamilySources.json'],['approved-bark-family.json','src/rendering/approvedBarkFamilySources.json'],['approved-wood-family.json','src/rendering/approvedWoodFamilySources.json'],['approved-masonry-family.json','src/rendering/approvedMasonryFamilySources.json'],['approved-metal-family.json','src/rendering/approvedMetalFamilySources.json'],['approved-ambient-terrain-family.json','src/rendering/approvedAmbientCGFamilySources.json'],['approved-ambient-bark-family.json','src/rendering/approvedAmbientCGBarkSources.json'],['approved-ambientcg-scale-override-family.json','src/rendering/approvedAmbientCGScaleOverrideSources.json'],['approved-equipment-family.json','src/rendering/approvedEquipmentFamilySources.json']]){
   const family=JSON.parse(await readFile(join(root,familyPath),'utf8')),sourceManifest=JSON.parse(await readFile(sourcePath,'utf8'));
   const supportedLicense=license=>['CC0','CC0 1.0'].includes(license);
   if(family.schemaVersion!==1||!supportedLicense(family.license)||family.assets.length!==sourceManifest.assets.length||!supportedLicense(sourceManifest.license))throw Error(`Invalid approved surface family manifest: ${familyPath}`);
+  if(familyPath==='approved-ambientcg-scale-override-family.json'){
+    const overrides=JSON.parse(await readFile('src/rendering/material-scale-overrides.json','utf8'));
+    if(sourceManifest.schemaVersion!==2||sourceManifest.scaleOverrides?.version!==overrides.version)throw Error('AmbientCG design-scale provenance is missing its matching versioned override');
+    const expectedIds=Object.keys(overrides.overrides).sort(),sourceIds=sourceManifest.assets.map(asset=>asset.id).sort(),familyIds=family.assets.map(asset=>asset.providerId).sort();
+    if(overrides.schemaVersion!==1||overrides.scope!=='isolated-development-island-visual-tests-only'||expectedIds.length!==11||JSON.stringify(sourceIds)!==JSON.stringify(expectedIds)||JSON.stringify(familyIds)!==JSON.stringify(expectedIds))throw Error('AmbientCG override family must contain each of the eleven exact owner-approved IDs once');
+  }
   const sources=new Map(sourceManifest.assets.map(asset=>[asset.id,asset]));terrainMaterialCount+=family.assets.length;
   for(const asset of family.assets){
     const source=sources.get(asset.providerId??asset.id);if(!source||asset.sourceUrl!==source.sourceUrl||(source.filesHash!==undefined&&asset.filesHash!==source.filesHash)||asset.physicalWidthMeters!==source.physicalWidthMeters||(source.physicalHeightMeters!==undefined&&asset.physicalHeightMeters!==source.physicalHeightMeters))throw Error(`Surface source provenance mismatch: ${asset.id}`);
+    if(familyPath==='approved-ambientcg-scale-override-family.json'){
+      const overrides=JSON.parse(await readFile('src/rendering/material-scale-overrides.json','utf8')),approved=overrides.overrides[source.id];
+      if(!approved||source.sourceUrl!==`https://ambientcg.com/view?id=${source.id}`||source.providerDimensions?.width!==0||source.providerDimensions?.height!==0||source.providerDimensions?.depth!==0||source.providerPhysicalWidthMeters!==null||source.physicalWidthMeters!==null||JSON.stringify(source.designScaleMeters)!==JSON.stringify(approved.designScaleMeters)||source.scaleOverrideVersion!==overrides.version||source.role!==approved.role||JSON.stringify(source.runtimeChannels)!==JSON.stringify(approved.runtimeChannels)||source.license!=='CC0 1.0'||!/^([a-f0-9]{64})$/.test(source.zipSha256))throw new Error(`AmbientCG provider dimension or explicit design-scale mismatch: ${source.id}`);
+      if(JSON.stringify(Object.keys(source.maps))!==JSON.stringify(approved.runtimeChannels)||Object.values(source.maps).some(map=>!/^([a-f0-9]{64})$/.test(map.sourceSha256)||!Number.isSafeInteger(map.sourceBytes)||map.sourceBytes<=0||!map.sourceEntry||!['srgb','linear'].includes(map.colorSpace)))throw new Error(`Unexpected, incomplete, or unverified ambientCG source map channel: ${source.id}`);
+    }
     for(const [name,variant] of Object.entries(asset.variants)){
       const [channel,sizeText]=name.split('-'),size=Number(sizeText),map=source.maps[channel],bytes=await readFile(`public/${variant.path}`),metadata=await sharp(bytes).metadata(),sha256=createHash('sha256').update(bytes).digest('hex');
       const scale=map?size/Math.max(map.width,map.height):0,expectedWidth=map?Math.max(1,Math.round(map.width*scale)):0,expectedHeight=map?Math.max(1,Math.round(map.height*scale)):0;
       if(!map||![512,1024].includes(size)||variant.width!==expectedWidth||variant.height!==expectedHeight||metadata.width!==expectedWidth||metadata.height!==expectedHeight||variant.sourceSha256!==map.sourceSha256||sha256!==variant.sha256||bytes.length!==variant.bytes)throw Error(`Approved surface variant mismatch: ${asset.id}/${name}`);
+      if(familyPath==='approved-ambientcg-scale-override-family.json'&&['opacity','metalness'].includes(channel)&&!variant.processing?.includes('lossless WebP'))throw Error(`Mask/data channel must remain lossless: ${asset.id}/${name}`);
       terrainVariants++;console.log(`PASS approved surface ${asset.id} ${name} · ${bytes.length} B · ${sha256}`);
     }
-    if(Object.keys(asset.variants).length!==6)throw Error(`Incomplete approved surface variants: ${asset.id}`);
+    const expectedAssetVariants=Object.keys(source.maps).length*2;terrainExpectedVariants+=expectedAssetVariants;
+    if(Object.keys(asset.variants).length!==expectedAssetVariants)throw Error(`Incomplete approved surface variants: ${asset.id}; expected ${expectedAssetVariants}`);
+    if(source.designScaleMeters&&JSON.stringify(asset.designScaleMeters)!==JSON.stringify(source.designScaleMeters))throw Error(`Approved design scale mismatch: ${asset.id}`);
+    if(source.scaleOverrideVersion&&asset.scaleOverrideVersion!==source.scaleOverrideVersion)throw Error(`Approved scale override version mismatch: ${asset.id}`);
+    if(source.role&&asset.role!==source.role)throw Error(`Approved visual role mismatch: ${asset.id}`);
   }
 }
-if(terrainVariants!==terrainMaterialCount*6)throw Error(`Expected ${terrainMaterialCount*6} approved surface family variants, verified ${terrainVariants}`);
+if(terrainVariants!==terrainExpectedVariants)throw Error(`Expected ${terrainExpectedVariants} approved surface family variants across ${terrainMaterialCount} materials, verified ${terrainVariants}`);
 console.log(`Verified ${terrainVariants} selected surface family variants across ${terrainMaterialCount} materials`);
 
 /* CP29: empty is valid until exact approved source-derived files arrive.

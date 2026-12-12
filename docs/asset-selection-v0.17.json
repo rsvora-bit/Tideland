@@ -196,10 +196,12 @@
       "id": "Ground025",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Ground025",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "grass",
@@ -319,10 +321,12 @@
       "id": "Ground061",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Ground061",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "coast",
@@ -387,10 +391,12 @@
       "id": "Ice002",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Ice002",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "bark",
@@ -466,10 +472,12 @@
       "id": "Bark004",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Bark004",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "foliage",
@@ -736,10 +744,12 @@
       "id": "Metal037",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Metal037",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "masonry",
@@ -824,10 +834,12 @@
       "id": "Fabric001",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Fabric001",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "equipment",
@@ -835,10 +847,12 @@
       "id": "Rope003",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Rope003",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "equipment",
@@ -846,10 +860,12 @@
       "id": "Plastic018B",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Plastic018B",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "industrial",
@@ -939,10 +955,12 @@
       "id": "Foam001",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Foam001",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "water",
@@ -950,10 +968,12 @@
       "id": "Foam003",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Foam003",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     },
     {
       "family": "water",
@@ -961,10 +981,12 @@
       "id": "SurfaceImperfections001",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=SurfaceImperfections001",
-      "availability": "provider-api-verified-cc0",
-      "islandStatus": "blocked-missing-physical-scale",
+      "availability": "provider-source-downloaded-cc0-verified",
+      "islandStatus": "development-island-design-scale-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
     }
   ],
   "models": [

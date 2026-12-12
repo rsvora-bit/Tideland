@@ -6,9 +6,10 @@ import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
 export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
 
 export type ApprovedDevelopmentMaterial=DevelopmentMaterialId;
-export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure'|'equipment';structureSlot?:'wood'|'stone'|'metal';equipmentSlot?:'bedroll'|'lost-pack';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[]}
-export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
+export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure'|'equipment';structureSlot?:'wood'|'stone'|'metal';equipmentSlot?:'bedroll'|'lost-pack';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[];extraChannels?:readonly ('ao'|'metalness')[]}
+export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;ao?:THREE.Texture;metalness?:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
+type MaterialChannel=typeof channels[number]|'ao'|'metalness';
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
 export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,MaterialVariantProfile>={
   'rock-01':{id:'rock-01',label:'Poly Haven · rock_01',directory:'rock-01',surface:'rock',tileWidthMeters:1.5,availableResolutions:[512,1024,2048]},
@@ -62,7 +63,15 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'rust-coarse-01':{id:'rust-coarse-01',label:'Poly Haven · rust_coarse_01',directory:'rust-coarse-01',surface:'structure',structureSlot:'metal',tileWidthMeters:2.2,availableResolutions:[512,1024]},
   'green-metal-rust':{id:'green-metal-rust',label:'Poly Haven · green_metal_rust',directory:'green-metal-rust',surface:'structure',structureSlot:'metal',tileWidthMeters:1,availableResolutions:[512,1024]},
   'rough-linen':{id:'rough-linen',label:'Poly Haven · rough_linen',directory:'rough-linen',surface:'equipment',equipmentSlot:'bedroll',tileWidthMeters:.2707081392676629,tileHeightMeters:.27129998803138733,availableResolutions:[512,1024]},
-  'fabric-leather-01':{id:'fabric-leather-01',label:'Poly Haven · fabric_leather_01',directory:'fabric-leather-01',surface:'equipment',equipmentSlot:'lost-pack',tileWidthMeters:.4000000059604645,tileHeightMeters:.40000003576278687,availableResolutions:[512,1024]}
+  'fabric-leather-01':{id:'fabric-leather-01',label:'Poly Haven · fabric_leather_01',directory:'fabric-leather-01',surface:'equipment',equipmentSlot:'lost-pack',tileWidthMeters:.4000000059604645,tileHeightMeters:.40000003576278687,availableResolutions:[512,1024]},
+  'ground-025':{id:'ground-025',label:'ambientCG · Ground025',directory:'ground-025',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024],extraChannels:['ao']},
+  'ground-061':{id:'ground-061',label:'ambientCG · Ground061',directory:'ground-061',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024],extraChannels:['ao']},
+  'ice-002':{id:'ice-002',label:'ambientCG · Ice002',directory:'ice-002',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'bark-004':{id:'bark-004',label:'ambientCG · Bark004',directory:'bark-004',surface:'bark',tileWidthMeters:1,tileHeightMeters:1,availableResolutions:[512,1024],extraChannels:['ao']},
+  'fabric-001':{id:'fabric-001',label:'ambientCG · Fabric001',directory:'fabric-001',surface:'equipment',equipmentSlot:'bedroll',tileWidthMeters:.35,availableResolutions:[512,1024]},
+  'rope-003':{id:'rope-003',label:'ambientCG · Rope003',directory:'rope-003',surface:'equipment',equipmentSlot:'lost-pack',tileWidthMeters:.25,availableResolutions:[512,1024]},
+  'plastic-018b':{id:'plastic-018b',label:'ambientCG · Plastic018B',directory:'plastic-018b',surface:'equipment',equipmentSlot:'lost-pack',tileWidthMeters:.5,availableResolutions:[512,1024]},
+  'metal-037':{id:'metal-037',label:'ambientCG · Metal037',directory:'metal-037',surface:'structure',structureSlot:'metal',tileWidthMeters:1.5,availableResolutions:[512,1024],extraChannels:['metalness']}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
@@ -82,7 +91,7 @@ export function developmentTextureUploadStatus(texture:THREE.Texture){
   return {version:texture.version,uploadedVersion,uploaded:uploadedVersion===texture.version,gpuCompressed:texture instanceof THREE.CompressedTexture,gpuFormat:texture.format,mipCount:texture instanceof THREE.CompressedTexture?texture.mipmaps.length:0};
 }
 export const resolveTextureVariantQuality=(requested:TextureQuality,maximum=2048):512|1024|2048=>{const limit=Math.min(2048,requested,maximum);return limit>=2048?2048:limit>=1024?1024:512;};
-export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:typeof channels[number],quality:TextureQuality,baseUrl=import.meta.env.BASE_URL):string=>`${materialAssetRoot(baseUrl)}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality,Math.max(...DEVELOPMENT_MATERIAL_VARIANTS[id].availableResolutions))}.webp`;
+export const developmentTextureVariantUrl=(id:ApprovedDevelopmentMaterial,channel:MaterialChannel,quality:TextureQuality,baseUrl=import.meta.env.BASE_URL):string=>`${materialAssetRoot(baseUrl)}/${DEVELOPMENT_MATERIAL_VARIANTS[id].directory}/${channel}-${resolveTextureVariantQuality(quality,Math.max(...DEVELOPMENT_MATERIAL_VARIANTS[id].availableResolutions))}.webp`;
 
 /** KTX2 is explicitly opt-in and only complete, approved sets are eligible.
  * A failing or unsupported compressed map releases its whole set before WebP
@@ -132,7 +141,7 @@ export class MaterialVariantCache {
     const loader=this.ktx2Loader;this.ktx2Loader=undefined;
     void loader.then(value=>value.dispose()).catch(()=>{});
   }
-  private trackedLoad(url:string,id:ApprovedDevelopmentMaterial,channel:typeof channels[number],anisotropy:number,variant:Ktx2Variant|null):Promise<THREE.Texture>{
+  private trackedLoad(url:string,id:ApprovedDevelopmentMaterial,channel:MaterialChannel,anisotropy:number,variant:Ktx2Variant|null):Promise<THREE.Texture>{
     this.pendingLoads++;
     return Promise.resolve().then(()=>variant?this.loadCompressed(url):this.loadTexture(url)).then(texture=>{
       this.liveTextures.add(texture);this.createdTextures++;
@@ -165,9 +174,9 @@ export class MaterialVariantCache {
     return this.acquireSet(id,resolution,anisotropy,requestedEncoding,null,fallbackReason);
   }
   private async acquireSet(id:ApprovedDevelopmentMaterial,resolution:512|1024|2048,anisotropy:number,requestedEncoding:DevelopmentMaterialEncoding,variants:Ktx2Variant[]|null,fallbackReason:string|null):Promise<DevelopmentTextureSet>{
-    const textures:THREE.Texture[]=[],acquired:{key:string;entry:Entry}[]=[];
+    const textures:THREE.Texture[]=[],acquired:{key:string;entry:Entry}[]=[],requestedChannels:readonly MaterialChannel[]=variants?channels:[...channels,...(DEVELOPMENT_MATERIAL_VARIANTS[id].extraChannels??[])];
     try{
-      for(const [index,channel] of channels.entries()){
+      for(const [index,channel] of requestedChannels.entries()){
         if(this.closed)throw new Error('Material cache disposed');
         const variant=variants?.[index]??null;
         const url=variant?developmentKtx2Url(variant,this.baseUrl):developmentTextureVariantUrl(id,channel,resolution,this.baseUrl);
@@ -178,10 +187,10 @@ export class MaterialVariantCache {
       }
       if(this.closed)throw new Error('Material cache disposed');
     }catch(error){for(const {key,entry} of acquired)this.releaseEntry(key,entry);throw error;}
-    const [albedo,normal,roughness]=textures as [THREE.Texture,THREE.Texture,THREE.Texture];
+    const [albedo,normal,roughness,...optional]=textures as [THREE.Texture,THREE.Texture,THREE.Texture,...THREE.Texture[]],extraChannels=variants?[]:[...(DEVELOPMENT_MATERIAL_VARIANTS[id].extraChannels??[])],extras=Object.fromEntries(extraChannels.map((channel,index)=>[channel,optional[index]])) as {ao?:THREE.Texture;metalness?:THREE.Texture};
     const compressedPayloadBytes=variants?textures.reduce((sum,texture)=>sum+(this.compressedBytes.get(texture)??0),0):0;
     let disposed=false;
-    return{id,quality:resolution,anisotropy,albedo,normal,roughness,encoding:variants?'ktx2':'webp',requestedEncoding,fallbackReason,compressedPayloadBytes,memoryEstimateBytes:variants?compressedPayloadBytes:Math.ceil(resolution*resolution*4*4/3*3),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
+    return{id,quality:resolution,anisotropy,albedo,normal,roughness,...extras,encoding:variants?'ktx2':'webp',requestedEncoding,fallbackReason,compressedPayloadBytes,memoryEstimateBytes:variants?compressedPayloadBytes:Math.ceil(resolution*resolution*4*4/3*requestedChannels.length),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
   }
   get textureCount():number{return this.entries.size;}
   private releaseEntry(key:string,entry:Entry):void{
@@ -201,6 +210,6 @@ export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStan
   // Construction meshes do not carry vertex/instance colors. Enabling USE_COLOR
   // without a color attribute compiles a black surface in WebGL. World rock,
   // terrain alpha and instanced bark use those attributes and retain them.
-  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,metalness:profile.structureSlot==='metal'?.78:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure'&&profile.surface!=='equipment',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,aoMap:textures.ao,aoMapIntensity:textures.ao ? .5 : 1,metalnessMap:textures.metalness,roughness:1,metalness:textures.metalness?1:profile.structureSlot==='metal'?.78:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure'&&profile.surface!=='equipment',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   material.userData.developmentTextureSet=textures;return material;
 }
