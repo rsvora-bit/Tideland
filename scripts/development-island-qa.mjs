@@ -75,6 +75,8 @@ try{
   pass('F1 cannot change saved-world storage',await page.evaluate(before=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===before,baseline));
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 
+  // F1 resumes gameplay before the browser's asynchronous pointerlockchange reaches Input.
+  if(requirePointerLock)await page.waitForFunction(()=>{const input=window.__TIDELAND.inputStateForTest();return input.screen==='playing'&&input.locked&&input.pointerLocked&&document.pointerLockElement?.id==='game-canvas';},undefined,{timeout:10000});
   const lockBeforeF3=await page.evaluate(()=>({pointerLockElement:document.pointerLockElement?.id??null,...window.__TIDELAND.inputStateForTest()}));
   console.log('INPUT STATE BEFORE F3',JSON.stringify(lockBeforeF3));
   if(requirePointerLock)pass('browser QA host acquired Pointer Lock in the normal world',lockBeforeF3.locked&&lockBeforeF3.pointerLocked&&lockBeforeF3.pointerLockElement==='game-canvas');
