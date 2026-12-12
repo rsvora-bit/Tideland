@@ -32,7 +32,7 @@ if(rockVariants!==42)throw Error(`Expected 42 approved rock family variants, ver
 console.log(`Verified ${rockVariants} selected rock family variants`);
 
 let terrainVariants=0,terrainMaterialCount=0;
-for(const [familyPath,sourcePath] of [['approved-soil-family.json','src/rendering/approvedSoilFamilySources.json'],['approved-coast-family.json','src/rendering/approvedCoastFamilySources.json'],['approved-grass-family.json','src/rendering/approvedGrassFamilySources.json']]){
+for(const [familyPath,sourcePath] of [['approved-soil-family.json','src/rendering/approvedSoilFamilySources.json'],['approved-coast-family.json','src/rendering/approvedCoastFamilySources.json'],['approved-grass-family.json','src/rendering/approvedGrassFamilySources.json'],['approved-snow-family.json','src/rendering/approvedSnowFamilySources.json']]){
   const family=JSON.parse(await readFile(join(root,familyPath),'utf8')),sourceManifest=JSON.parse(await readFile(sourcePath,'utf8'));
   if(family.schemaVersion!==1||family.license!=='CC0'||family.assets.length!==sourceManifest.assets.length||sourceManifest.license!=='CC0')throw Error(`Invalid approved surface family manifest: ${familyPath}`);
   const sources=new Map(sourceManifest.assets.map(asset=>[asset.id,asset]));terrainMaterialCount+=family.assets.length;

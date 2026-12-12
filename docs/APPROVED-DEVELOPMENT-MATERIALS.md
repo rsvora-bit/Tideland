@@ -1,6 +1,6 @@
 # Approved Development Island material prototype
 
-The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the same shared pipeline added thirteen exact selected IDs: two rocky/terrain surfaces, three soil/gravel surfaces, three coastal sands, and five grass/forest-ground surfaces. Twenty-three total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
+The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the same shared pipeline added sixteen exact selected IDs: two rocky/terrain surfaces, three soil/gravel surfaces, three coastal sands, and five grass/forest-ground surfaces. Twenty-six total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
 
 ## 12 December — two additional selected rock/terrain candidates
 
@@ -95,3 +95,8 @@ Production-build headed Development Island QA on Chrome 158 / Apple M5 Metal pas
 ## 12 December — selected grass/forest-ground batch
 
 Added exact selected Poly Haven IDs `sparse_grass`, `withered_grass`, `grass_path_2`, `aerial_grass_rock`, and `forrest_ground_01`. Exact 1K JPG diffuse, OpenGL normal and scalar roughness sources passed provider byte-count/MD5 and decoded dimension checks. Physical widths (2 m, 2 m, 1 m, 15 m, 2 m) come from official provider metadata. Each genuine 1K set produces 512/1024 WebP variants; the shared processor normalizes vector maps and never upscales. Source/output hashes are in [`approvedGrassFamilySources.json`](../src/rendering/approvedGrassFamilySources.json) and [`approved-grass-family.json`](../public/assets/development-island/materials/approved-grass-family.json). Candidates currently use the existing conforming terrain patch path for controlled A/B; procedural vegetation placement/models are unchanged.
+
+
+## 12 December — selected snow surfaces
+
+Added exact selected Poly Haven IDs `snow_02`, `snow_03`, and `snow_field_aerial`, with native physical widths of 2 m, 2 m and 80 m. The 1K JPG diffuse, OpenGL normal and scalar roughness maps passed provider byte-count/MD5 and decoded dimension checks. Source SHA-256, file-group hash, author, URLs and widths are in [`approvedSnowFamilySources.json`](../src/rendering/approvedSnowFamilySources.json); 512/1024 WebP outputs are in [`approved-snow-family.json`](../public/assets/development-island/materials/approved-snow-family.json). Snow maps currently run through the shared terrain patch for isolated visual comparisons. No snow biome, terrain height or ordinary-world rendering was changed.

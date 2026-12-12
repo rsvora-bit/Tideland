@@ -328,10 +328,10 @@
       "id": "snow_02",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/snow_02",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "snow-ice",
@@ -339,10 +339,10 @@
       "id": "snow_03",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/snow_03",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "snow-ice",
@@ -350,10 +350,10 @@
       "id": "snow_field_aerial",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/snow_field_aerial",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "snow-ice",
@@ -1182,6 +1182,27 @@
         "grass_path_2": 1,
         "aerial_grass_rock": 15,
         "forrest_ground_01": 2
+      }
+    },
+    "snowBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "snow_02",
+        "snow_03",
+        "snow_field_aerial"
+      ],
+      "verifiedSourceMaps": 9,
+      "outputs": 18,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalWidthMeters": {
+        "snow_02": 2,
+        "snow_03": 2,
+        "snow_field_aerial": 80
       }
     }
   }

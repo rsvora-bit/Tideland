@@ -1,10 +1,10 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December five more rocky/soil IDs, three coast IDs, and five grass/forest-ground IDs were added as isolated candidates. Twenty-three material IDs now use the shared Development Island preview/cache; all remain candidates and ordinary-world promotion remains unapproved. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
+First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December five more rocky/soil IDs, three coast IDs, five grass/forest-ground IDs, and three snow/ice IDs were added as isolated candidates. Twenty-six material IDs now use the shared Development Island preview/cache; all remain candidates and ordinary-world promotion remains unapproved. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
-| Terrain | Soil, mud, grass, sand, forest ground | Six selected soil IDs, three coast sand IDs, and five grass/forest-ground IDs are verified as Development Island candidates; other ground families pending |
+| Terrain | Soil, mud, grass, sand, forest ground | Six soil IDs, three coast sand IDs, five grass/forest-ground IDs, and three snow/ice IDs are verified as Development Island candidates; other ground families pending |
 | Stone | Rock, cliffs, boulders, moss | First shortlist collected |
 | Vegetation | Fern `fern_02` model pilot | One selected fern model isolated on the Development Island; bark/leaves/needles/grass/bush material families pending exact IDs and owner selection |
 | Built surfaces | Wood, weathered metal, concrete | Awaiting search |
@@ -38,6 +38,9 @@ Provider previews are available at the linked asset pages. Source resolutions ar
 | [Poly Haven / grass_path_2](https://polyhaven.com/a/grass_path_2) | Rob Tuytel | Short grass/path ground, 1 m | 4K | Diffuse, Normal GL, Rough |
 | [Poly Haven / aerial_grass_rock](https://polyhaven.com/a/aerial_grass_rock) | Rob Tuytel | Large-scale grass/rock terrain blend, 15 m | 8K | Diffuse, Normal GL, Rough |
 | [Poly Haven / forrest_ground_01](https://polyhaven.com/a/forrest_ground_01) | Rob Tuytel | Forest ground surface, 2 m | 8K | Diffuse, Normal GL, Rough |
+| [Poly Haven / snow_02](https://polyhaven.com/a/snow_02) | Rob Tuytel | Snow surface, 2 m | 8K | Diffuse, Normal GL, Rough |
+| [Poly Haven / snow_03](https://polyhaven.com/a/snow_03) | Rob Tuytel | Alternate snow surface, 2 m | 8K | Diffuse, Normal GL, Rough |
+| [Poly Haven / snow_field_aerial](https://polyhaven.com/a/snow_field_aerial) | Rob Tuytel | Broad aerial snow field, 80 m | 8K | Diffuse, Normal GL, Rough |
 | [Poly Haven / rock_ground_02](https://polyhaven.com/a/rock_ground_02) | Rob Tuytel | Rocky soil with small moss patches; coastal transition, 3 m | 8K | Diffuse, Normal GL, Rough, AO |
 | [Poly Haven / dirt](https://polyhaven.com/a/dirt) | Charlotte Baglioni | Compact dusty soil with gravel; bare soil pilot, 2 m | 8K | Diffuse, Normal GL, Rough, AO |
 | [ambientCG / Ground085](https://ambientcg.com/view?id=Ground085) | ambientCG (individual author not shown) | Brown rocky forest soil; alternative ground | 8K | PBR archive; exact channel list verify before import |

@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "snow_02",
+      "slug": "snow_02",
+      "label": "Snow 02",
+      "sourceUrl": "https://polyhaven.com/a/snow_02",
+      "filesHash": "a4bb49360f8e164e74ee396b76ac33c96d6282b7",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_diff_1k.jpg",
+          "sourceFilename": "snow_02-albedo.jpg",
+          "sourceBytes": 325497,
+          "sourceMd5": "fc54766c6b36ff298699115a619d440b",
+          "sourceSha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_gl_1k.jpg",
+          "sourceFilename": "snow_02-normal.jpg",
+          "sourceBytes": 1081858,
+          "sourceMd5": "f16b5701f9ad521cdd6af10c1d6d2b48",
+          "sourceSha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_rough_1k.jpg",
+          "sourceFilename": "snow_02-roughness.jpg",
+          "sourceBytes": 146089,
+          "sourceMd5": "1dbae0269e53dbf80d4fd1c4335f25a2",
+          "sourceSha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "snow-02",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/snow-02/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 38722,
+          "sha256": "3efdc3fae0f2c61198c75b4ddf3bc01c0a0884fff5ffa6225e179b01801d98c2",
+          "sourceSha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/snow-02/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 191828,
+          "sha256": "23ae3ec93f6a80358a2f3c531bc3a5710627793f4d83cacfaaff15e349a0838b",
+          "sourceSha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/snow-02/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 463604,
+          "sha256": "dc98dd42401034d428c84191cfd944cf3c706067d4b42aad1d8144bf9aed4ad3",
+          "sourceSha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/snow-02/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1950844,
+          "sha256": "caea1de3baaa90a194805948b32db6fd2a5aa650fa0977e8419e563edc4df47b",
+          "sourceSha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/snow-02/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8908,
+          "sha256": "4d06cb102a8eea4376458a0e69765534c4fd407c0d78c76d9091af35bcbc992f",
+          "sourceSha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/snow-02/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 38866,
+          "sha256": "4e1056c6904e25bd4603ab00de5cfed9b6438e1f7ea7b4aeb447449e25d434ca",
+          "sourceSha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "snow_03",
+      "slug": "snow_03",
+      "label": "Snow 03",
+      "sourceUrl": "https://polyhaven.com/a/snow_03",
+      "filesHash": "62cf18c268ad9e24c24be8abbacffb156ce01ee1",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_03/snow_03_diff_1k.jpg",
+          "sourceFilename": "snow_03-albedo.jpg",
+          "sourceBytes": 574004,
+          "sourceMd5": "81c88f59622c1b0bbc80da483a69d0d5",
+          "sourceSha256": "1210d17f1395c030c33c1a2c6dc3f5e0e9edac4c4365d163fc9ebb52416cddc3",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_03/snow_03_nor_gl_1k.jpg",
+          "sourceFilename": "snow_03-normal.jpg",
+          "sourceBytes": 1434358,
+          "sourceMd5": "ef60d989b9942af0d6d03615f2bb2912",
+          "sourceSha256": "f26e3f11af257e6b46920e470299f69e24949e628a4b23059305a87842e9e8be",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_03/snow_03_rough_1k.jpg",
+          "sourceFilename": "snow_03-roughness.jpg",
+          "sourceBytes": 229529,
+          "sourceMd5": "770eb0ed38b8cf0836770d62cd51adaa",
+          "sourceSha256": "9ccf8f9879d94e0239918cfebbe12611239303277118c71402723f9a195f3866",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "snow-03",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/snow-03/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 106120,
+          "sha256": "1f2256ff34ad093d52ce35eb75de1ff99b3255c26c91727620babac95ef8c862",
+          "sourceSha256": "1210d17f1395c030c33c1a2c6dc3f5e0e9edac4c4365d163fc9ebb52416cddc3",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/snow-03/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 368756,
+          "sha256": "8a843263f3250063571401a209ba90d04c9d0429d3c47264248dba6a390e9d3b",
+          "sourceSha256": "1210d17f1395c030c33c1a2c6dc3f5e0e9edac4c4365d163fc9ebb52416cddc3",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/snow-03/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 582616,
+          "sha256": "7c2af2eb5963f148ebcccf82c93df1b8182ce80c432003d78f5369c7f7a352c7",
+          "sourceSha256": "f26e3f11af257e6b46920e470299f69e24949e628a4b23059305a87842e9e8be",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/snow-03/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2408990,
+          "sha256": "804fd90d59c59f812307ca3837a4eb17816be069af4b63d83b6dbf0cf966dba5",
+          "sourceSha256": "f26e3f11af257e6b46920e470299f69e24949e628a4b23059305a87842e9e8be",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/snow-03/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 41458,
+          "sha256": "ab58ade8c49f05e072bccee764de497277a20d8240218df77b54ab9160be893b",
+          "sourceSha256": "9ccf8f9879d94e0239918cfebbe12611239303277118c71402723f9a195f3866",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/snow-03/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 104544,
+          "sha256": "8151dbfd7d3f6787864585a2eea505ba4f2f37e0ffacff2138ab8cb9758c8826",
+          "sourceSha256": "9ccf8f9879d94e0239918cfebbe12611239303277118c71402723f9a195f3866",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "snow_field_aerial",
+      "slug": "snow_field_aerial",
+      "label": "Snow Field Aerial",
+      "sourceUrl": "https://polyhaven.com/a/snow_field_aerial",
+      "filesHash": "8b68358190d77b84a36bbf447f4104701f125808",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 80,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_field_aerial/snow_field_aerial_col_1k.jpg",
+          "sourceFilename": "snow_field_aerial-albedo.jpg",
+          "sourceBytes": 754873,
+          "sourceMd5": "62563cb0342c3428295342cb2b9f593b",
+          "sourceSha256": "902e1fef8f1bcc2f158fbb118239e29159978fd7b8e241d2d0f404b8dbecf718",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_field_aerial/snow_field_aerial_nor_gl_1k.jpg",
+          "sourceFilename": "snow_field_aerial-normal.jpg",
+          "sourceBytes": 640692,
+          "sourceMd5": "ad6ac060c44cdc8e279a363294740b78",
+          "sourceSha256": "2037817e0166673e68039c4dd2c56fa014d6999e1d6d492e2e3e7e3cfec3862b",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_field_aerial/snow_field_aerial_rough_1k.jpg",
+          "sourceFilename": "snow_field_aerial-roughness.jpg",
+          "sourceBytes": 497955,
+          "sourceMd5": "0f7979d92a30b574bed4a456425114a4",
+          "sourceSha256": "f791ddb130aa9342afd91e4b988382674e58b180e403f25a34cf67c1fa78ee92",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "snow-field-aerial",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/snow-field-aerial/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 134490,
+          "sha256": "19b5486c2ac80d4bf10af436bc31cfa809f6fe9362cca0ed0484d71f2c314fc0",
+          "sourceSha256": "902e1fef8f1bcc2f158fbb118239e29159978fd7b8e241d2d0f404b8dbecf718",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/snow-field-aerial/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 508818,
+          "sha256": "36b68e969a41e6a7005312c2d4f3a5e6ef1ff2619f5a208818df1d7b359660f0",
+          "sourceSha256": "902e1fef8f1bcc2f158fbb118239e29159978fd7b8e241d2d0f404b8dbecf718",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/snow-field-aerial/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 388858,
+          "sha256": "259be0fc38d81f27fd1c3031d6cb470b66642b87da1d866bd88862ceaccfa9ce",
+          "sourceSha256": "2037817e0166673e68039c4dd2c56fa014d6999e1d6d492e2e3e7e3cfec3862b",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/snow-field-aerial/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1459786,
+          "sha256": "431b981539e6508e87868417051c9c39a68a0794f1c72d2b2e5ac5dee9fd018c",
+          "sourceSha256": "2037817e0166673e68039c4dd2c56fa014d6999e1d6d492e2e3e7e3cfec3862b",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/snow-field-aerial/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 107512,
+          "sha256": "ad84397001428333f0e906eea249a324031572e9e9fc3d930c24e485398cd633",
+          "sourceSha256": "f791ddb130aa9342afd91e4b988382674e58b180e403f25a34cf67c1fa78ee92",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/snow-field-aerial/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 381896,
+          "sha256": "7ac8246abf5944d093941e7346f097f605bb48f4d0c4a367e28384b8f17bc2ad",
+          "sourceSha256": "f791ddb130aa9342afd91e4b988382674e58b180e403f25a34cf67c1fa78ee92",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}

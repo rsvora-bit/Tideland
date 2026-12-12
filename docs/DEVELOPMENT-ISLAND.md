@@ -26,7 +26,7 @@ The fixture uses the normal Three.js renderer, terrain/material code, atmosphere
 
 Layout v3 reserves a deterministic 19 m clearance around the three matched fern Original/Candidate samples at `(12, 37)`, `(20, 37)` and `(28, 37)`. Development Island trees, bushes, grass, shrubs and ground-cover instances are excluded from this showcase patch so the tested silhouettes remain visible. This exclusion is fixture-only; ordinary world placement is unchanged.
 
-The current material selector includes twenty-three selected IDs: the original pilots, rock, soil/gravel, coast-sand and grass/forest-ground groups. `rock_ground` previews on actual island rocks; terrain and coast surfaces preview through the existing conforming terrain patch. All are exact selected CC0 sources, capped at genuine source resolution with physical tile scales and reproducible provenance in source/output manifests. They are reversible Development Island candidates, not ordinary-world defaults.
+The current material selector includes twenty-six selected IDs: the original pilots, rock, soil/gravel, coast-sand, grass/forest-ground and snow/ice groups. `rock_ground` previews on actual island rocks; terrain and coast surfaces preview through the existing conforming terrain patch. All are exact selected CC0 sources, capped at genuine source resolution with physical tile scales and reproducible provenance in source/output manifests. They are reversible Development Island candidates, not ordinary-world defaults.
 
 ## Controls
 
@@ -111,3 +111,5 @@ The 12 December batches added `rock_path`, `gravel_ground_01`, and `dirt_aerial_
 The source/output manifest verifier, nine focused material-profile unit tests, production build and headed Chrome material QA passed on the CP31 working tree. QA captured 111 images with a labeled contact sheet and complete manifest outside Git at `../../outputs/overnight/2026-12-11/04-terrain-materials/material-qa/`. As with rock surfaces, island captures do not imply owner acceptance or full-world readiness.
 
 The grass/forest-ground batch (`sparse_grass`, `withered_grass`, `grass_path_2`, `aerial_grass_rock`, `forrest_ground_01`) uses the same terrain A/B patch with 1–15 m source widths and native 1K caps. It changes no procedural foliage, tree interactions, or world generation.
+
+The snow batch (`snow_02`, `snow_03`, `snow_field_aerial`) uses the shared terrain A/B patch at verified 2 m/80 m tile scales. It does not create snow behavior or alter world biomes.

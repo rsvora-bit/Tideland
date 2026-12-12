@@ -33,7 +33,10 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'withered-grass':{id:'withered-grass',label:'Poly Haven · withered_grass',directory:'withered-grass',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
   'grass-path-2':{id:'grass-path-2',label:'Poly Haven · grass_path_2',directory:'grass-path-2',surface:'terrain',tileWidthMeters:1,availableResolutions:[512,1024]},
   'aerial-grass-rock':{id:'aerial-grass-rock',label:'Poly Haven · aerial_grass_rock',directory:'aerial-grass-rock',surface:'terrain',tileWidthMeters:15,availableResolutions:[512,1024]},
-  'forrest-ground-01':{id:'forrest-ground-01',label:'Poly Haven · forrest_ground_01',directory:'forrest-ground-01',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]}
+  'forrest-ground-01':{id:'forrest-ground-01',label:'Poly Haven · forrest_ground_01',directory:'forrest-ground-01',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'snow-02':{id:'snow-02',label:'Poly Haven · snow_02',directory:'snow-02',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'snow-03':{id:'snow-03',label:'Poly Haven · snow_03',directory:'snow-03',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'snow-field-aerial':{id:'snow-field-aerial',label:'Poly Haven · snow_field_aerial',directory:'snow-field-aerial',surface:'terrain',tileWidthMeters:80,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 

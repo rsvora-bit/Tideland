@@ -28,3 +28,13 @@
 - Validation: 10/10 focused material-cache tests PASS; asset manifest QA PASS (18 base maps, 42 rock variants, 84 terrain/soil/coast/grass variants across 14 surface materials, 18 KTX2 variants); production build PASS. Headed Chrome 158 / Apple M5 Metal passed all five new materials × four presets, correct direct map requests/dimensions, GPU upload, real terrain preview, A/B conditions, async stale/reset/fallback, cache disposal, save/settings isolation and zero page errors.
 - Evidence: `outputs/day-sprint/2026-12-12/grass-batch/` (local QA screenshots, contact sheet and JSON; not committed).
 - Next: verify current remote HEAD, push this family, then add a separate selected snow/ice batch if source metadata permits.
+
+## Selected snow and ice surface batch
+
+- Base commit: `f4d83792de4f9bd6609d0c35869ff350eb9eaad2` (pushed); snow batch is locally tested pending commit.
+- Added exact selected Poly Haven IDs `snow_02` (2 m), `snow_03` (2 m), and `snow_field_aerial` (80 m). The 1K JPG diffuse, OpenGL normal and scalar roughness sources passed provider byte-count/MD5 and decoded dimension checks. SHA-256, file-group hash, author, source URL and scale are in `approvedSnowFamilySources.json`; outputs are 512/1024 WebP in `approved-snow-family.json`, no upscaling.
+- Added all three to the shared selector/cache and verified correct tiling through the terrain patch. Ordinary-world renderer and world biomes unchanged.
+- Validation: 10/10 focused material-cache tests PASS; asset QA PASS (18 base maps, 42 rock variants, 102 surface variants across 17 terrain/coast/grass/snow IDs, 18 KTX2 variants); production build PASS. Headed Chrome 158 / Apple M5 Metal passed new three IDs × four presets, requested file/dimensions, GPU upload, matched surface preview, async switching/reset/fallback/disposal, save/settings isolation, and no console/page errors.
+- Evidence: `outputs/day-sprint/2026-12-12/snow-batch/` (local QA screenshots, contact sheet and JSON; not committed).
+- Additional catalog check: ambientCG `Ice002` 1K JPG archive and CC0 license are available, but provider API has no physical dimension for this material. It remains unintegrated pending a documented physical scale.
+- Next: push snow batch after checking the remote; continue with exact bark/folliage candidates. All 26 integrated material IDs remain Development Island candidates only.
