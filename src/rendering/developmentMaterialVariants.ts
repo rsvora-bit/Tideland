@@ -78,7 +78,7 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
 };
 /** One representative, source-verified candidate from each available surface family.
  * Models, ocean foam masks and detail overlays keep their dedicated selectors. */
-export const DEVELOPMENT_MATERIAL_REVIEW_IDS:readonly ApprovedDevelopmentMaterial[]=['rock-01','soil-dirt','grass-001','sand-01','snow-02','ice-002','bark-014','wood-planks','concrete','brick-wall-09','corrugated-iron','green-metal-rust','rough-linen','plastic-018b','rust-coarse-01'];
+export const DEVELOPMENT_MATERIAL_REVIEW_IDS:readonly ApprovedDevelopmentMaterial[]=['rock-01','soil-dirt','ground-025','ground-061','grass-001','sand-01','snow-02','ice-002','bark-014','bark-004','wood-planks','concrete','brick-wall-09','corrugated-iron','green-metal-rust','metal-037','rough-linen','fabric-001','rope-003','plastic-018b','rust-coarse-01'];
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
 // TextureLoader completion is not a GPU upload. Track the renderer's public

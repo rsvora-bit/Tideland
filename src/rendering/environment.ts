@@ -312,7 +312,7 @@ export class Environment {
       let index=0;
       for(const id of candidates.keys()){
         const samples=this.developmentPreviewMeshes.get(id);if(!samples)continue;
-        const column=index%4,row=Math.floor(index/4),x=centerX+(column-1.5)*4.4,z=centerZ+(row-1)*4.6;
+        const column=index%5,row=Math.floor(index/5),x=centerX+(column-2)*4,z=centerZ+(row-2)*4.2;
         const surface=DEVELOPMENT_MATERIAL_VARIANTS[id as ApprovedDevelopmentMaterial]?.surface,y=this.heightAt(x,z)+.16,sampleLift=surface==='terrain'?0:surface==='bark'?1.6:surface==='rock'?1.25:.45;
         samples.original.position.set(x,y+sampleLift,z);samples.candidate.position.copy(samples.original.position);index++;
       }
