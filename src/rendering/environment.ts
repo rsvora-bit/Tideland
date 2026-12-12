@@ -460,16 +460,21 @@ export class Environment {
     return 1;
   }
   prepareTestWorldPreviewMaterial(material:THREE.Material):void{if(!material.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);}
-  setTestWorldMaterialCandidates(candidates:ReadonlyMap<ApprovedDevelopmentMaterial,THREE.Material>):{rockMeshes:number;trunkInstances:number;terrainMeshes:number}{
-    if(this.developmentIsland)return{rockMeshes:0,trunkInstances:0,terrainMeshes:0};
+  setTestWorldMaterialCandidates(candidates:ReadonlyMap<ApprovedDevelopmentMaterial,THREE.Material>):{rockMeshes:number;trunkInstances:number;terrainMeshes:number;rockTargets:{outcrop:number;cliff:number;shore:number;resource:number;resourceVariants:{0:number;1:number;2:number}}}{
+    if(this.developmentIsland)return{rockMeshes:0,trunkInstances:0,terrainMeshes:0,rockTargets:{outcrop:0,cliff:0,shore:0,resource:0,resourceVariants:{0:0,1:0,2:0}}};
     this.setTestWorldTerrainMaterialCandidate(null);for(const [mesh,original]of this.developmentOriginalMaterials)mesh.material=original;this.developmentOriginalMaterials.clear();this.developmentCandidate=undefined;
-    let rockMeshes=0,trunkInstances=0,terrainMeshes=0;const applied=new Set<THREE.Material>();
+    let rockMeshes=0,trunkInstances=0,terrainMeshes=0;const rockTargets={outcrop:0,cliff:0,shore:0,resource:0,resourceVariants:{0:0,1:0,2:0}},applied=new Set<THREE.Material>();
     for(const [id,material]of candidates){const profile=DEVELOPMENT_MATERIAL_VARIANTS[id];if(!profile||!['rock','bark','terrain'].includes(profile.surface)||applied.has(material))continue;applied.add(material);if(!material.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);
-      if(profile.surface==='rock'){const meshes:(THREE.Mesh|THREE.InstancedMesh)[]=[...this.outcropBatches,...this.cliffBatches,...this.shorePebbleBatches].map(batch=>batch.mesh);for(const batch of this.resourceRockMeshes)meshes.push(batch.mesh,...batch.originalMeshes);if(this.brokenStoneDebris)meshes.push(this.brokenStoneDebris.mesh);for(const mesh of meshes){if(!mesh.geometry.getAttribute('uv'))continue;this.developmentOriginalMaterials.set(mesh,mesh.material as THREE.Material);mesh.material=material;rockMeshes++;}}
+      if(profile.surface==='rock'){
+        const outcrops=this.outcropBatches.map(batch=>batch.mesh),cliffs=this.cliffBatches.map(batch=>batch.mesh),shore=this.shorePebbleBatches.map(batch=>batch.mesh),resourceBatches=profile.testWorldRockTarget==='resource'&&profile.testWorldResourceVariant!==undefined?this.resourceRockMeshes.filter(batch=>batch.variant===profile.testWorldResourceVariant):this.resourceRockMeshes,resources=resourceBatches.flatMap(batch=>[batch.mesh,...batch.originalMeshes]);if(this.brokenStoneDebris&&profile.testWorldResourceVariant===undefined)resources.push(this.brokenStoneDebris.mesh);
+        const groups={outcrop:outcrops,cliff:cliffs,shore,resource:resources},target=profile.testWorldRockTarget;
+        const selected=target?groups[target]:[...outcrops,...cliffs,...shore,...resources];
+        for(const mesh of selected){if(!mesh.geometry.getAttribute('uv'))continue;this.developmentOriginalMaterials.set(mesh,mesh.material as THREE.Material);mesh.material=material;rockMeshes++;if(target)rockTargets[target]++;if(target==='resource'&&profile.testWorldResourceVariant!==undefined)rockTargets.resourceVariants[profile.testWorldResourceVariant]++;}
+      }
       else if(profile.surface==='bark'){for(const batch of this.treeBatches){const mesh=batch.trunks;if(!mesh.geometry.getAttribute('uv'))continue;this.developmentOriginalMaterials.set(mesh,mesh.material as THREE.Material);mesh.material=material;trunkInstances+=batch.fullCount;}}
       else{terrainMeshes+=this.setTestWorldTerrainMaterialCandidate(material,id);}
     }
-    return{rockMeshes,trunkInstances,terrainMeshes};
+    return{rockMeshes,trunkInstances,terrainMeshes,rockTargets};
   }
   setDevelopmentGeometryMode(mode:'original'|'candidate'):{mode:'original'|'candidate';instances:number;triangles:number}{
     if(!this.developmentIsland)return{mode:'original',instances:0,triangles:0};this.developmentGeometryMode=mode;const lod=this.quality==='low'?2:this.quality==='medium'?1:0;let instances=0,triangles=0;

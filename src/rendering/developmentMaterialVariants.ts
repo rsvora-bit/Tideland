@@ -6,7 +6,7 @@ import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
 export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
 
 export type ApprovedDevelopmentMaterial=DevelopmentMaterialId;
-export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure'|'equipment';structureSlot?:'wood'|'stone'|'metal';equipmentSlot?:'bedroll'|'lost-pack';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[];extraChannels?:readonly ('ao'|'metalness')[]}
+export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure'|'equipment';testWorldRockTarget?:'outcrop'|'cliff'|'shore'|'resource';testWorldResourceVariant?:0|1|2;structureSlot?:'wood'|'stone'|'metal';equipmentSlot?:'bedroll'|'lost-pack';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[];extraChannels?:readonly ('ao'|'metalness')[]}
 export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;ao?:THREE.Texture;metalness?:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
 type MaterialChannel=typeof channels[number]|'ao'|'metalness';
@@ -20,11 +20,11 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'grass-001':{id:'grass-001',label:'ambientCG · Grass001',directory:'grass-001',surface:'terrain',tileWidthMeters:1.4,availableResolutions:[512,1024]},
   'ground-056':{id:'ground-056',label:'ambientCG · Ground056 (wet beach sand)',directory:'ground-056',surface:'terrain',tileWidthMeters:1.6,availableResolutions:[512,1024]},
   'bark-014':{id:'bark-014',label:'ambientCG · Bark014',directory:'bark-014',surface:'bark',tileWidthMeters:1.2,tileHeightMeters:1.2,availableResolutions:[512,1024]},
-  'rock-boulder-dry':{id:'rock-boulder-dry',label:'Poly Haven · rock_boulder_dry',directory:'rock-boulder-dry',surface:'rock',tileWidthMeters:1.8,availableResolutions:[512,1024]},
-  'rock-face':{id:'rock-face',label:'Poly Haven · rock_face',directory:'rock-face',surface:'rock',tileWidthMeters:2.38,availableResolutions:[512,1024]},
-  'mossy-rock':{id:'mossy-rock',label:'Poly Haven · mossy_rock',directory:'mossy-rock',surface:'rock',tileWidthMeters:3,availableResolutions:[512,1024]},
-  'seaside-rock':{id:'seaside-rock',label:'Poly Haven · seaside_rock',directory:'seaside-rock',surface:'rock',tileWidthMeters:2,availableResolutions:[512,1024]},
-  'rock-boulder-cracked':{id:'rock-boulder-cracked',label:'Poly Haven · rock_boulder_cracked',directory:'rock-boulder-cracked',surface:'rock',tileWidthMeters:1.39,availableResolutions:[512,1024]},
+  'rock-boulder-dry':{id:'rock-boulder-dry',label:'Poly Haven · rock_boulder_dry',directory:'rock-boulder-dry',surface:'rock',testWorldRockTarget:'outcrop',tileWidthMeters:1.8,availableResolutions:[512,1024]},
+  'rock-face':{id:'rock-face',label:'Poly Haven · rock_face',directory:'rock-face',surface:'rock',testWorldRockTarget:'resource',testWorldResourceVariant:0,tileWidthMeters:2.38,availableResolutions:[512,1024]},
+  'mossy-rock':{id:'mossy-rock',label:'Poly Haven · mossy_rock',directory:'mossy-rock',surface:'rock',testWorldRockTarget:'resource',testWorldResourceVariant:1,tileWidthMeters:3,availableResolutions:[512,1024]},
+  'seaside-rock':{id:'seaside-rock',label:'Poly Haven · seaside_rock',directory:'seaside-rock',surface:'rock',testWorldRockTarget:'shore',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'rock-boulder-cracked':{id:'rock-boulder-cracked',label:'Poly Haven · rock_boulder_cracked',directory:'rock-boulder-cracked',surface:'rock',testWorldRockTarget:'resource',testWorldResourceVariant:2,tileWidthMeters:1.39,availableResolutions:[512,1024]},
   'rock-ground':{id:'rock-ground',label:'Poly Haven · rock_ground',directory:'rock-ground',surface:'rock',tileWidthMeters:2,availableResolutions:[512,1024]},
   'aerial-rocks-02':{id:'aerial-rocks-02',label:'Poly Haven · aerial_rocks_02',directory:'aerial-rocks-02',surface:'terrain',tileWidthMeters:50,availableResolutions:[512,1024]},
   'soil-dirt':{id:'soil-dirt',label:'Poly Haven · dirt',directory:'soil-dirt',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
