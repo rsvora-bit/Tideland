@@ -168,7 +168,7 @@ export class GameApp {
     const environment=this.environment;if(!this.developmentIslandActive||!environment?.developmentIsland)return;
     const quality=Math.min(1024,this.settings.textureQuality) as 512|1024;if(this.developmentLeafAtlasQuality===quality)return;
     const token=++this.developmentLeafAtlasLoadToken,loader=new THREE.TextureLoader();
-    for(const id of ['LeafSet005','LeafSet023'] as const){
+    for(const id of ['LeafSet005','LeafSet023','periwinkle_plant'] as const){
       const base=`assets/development-island/vegetation/leaf-atlases/${id.toLowerCase()}`,paths=['albedo','normal','roughness'].map(kind=>new URL(`${base}/${kind}-${quality}.webp`,document.baseURI).toString()),results=await Promise.allSettled(paths.map(path=>loader.loadAsync(path)));
       if(results.some(result=>result.status==='rejected')){for(const result of results)if(result.status==='fulfilled')result.value.dispose();console.warn(`Development Island ${id} atlas preview unavailable at ${quality}px; retaining its previous preview.`);return;}
       const maps=results.map(result=>(result as PromiseFulfilledResult<THREE.Texture>).value) as [THREE.Texture,THREE.Texture,THREE.Texture];

@@ -1,11 +1,8 @@
 {
-  "schemaVersion": 1,
-  "provider": "ambientCG",
-  "license": "CC0 1.0",
-  "licenseUrl": "https://docs.ambientcg.com/license/",
-  "purpose": "Development Island foliage atlas inspection only; not a plant model or a world material; no physical scale is implied.",
+  "schemaVersion": 2,
+  "purpose": "Development Island foliage atlas inspection only; not a plant model, not assigned to plant geometry, not a world material; no physical texture scale is implied.",
   "alpha": {
-    "source": "ambientCG opacity map composited losslessly into albedo WebP alpha",
+    "source": "provider opacity map composited losslessly into albedo WebP alpha",
     "alphaTest": 0.5,
     "mipmaps": "runtime alpha-coverage-preserving CPU chain"
   },
@@ -70,6 +67,7 @@
           "channels": 1
         }
       },
+      "provider": "ambientCG",
       "displayAspect": 2,
       "previewOnly": true,
       "previewUsesProviderUvLayout": true,
@@ -191,6 +189,7 @@
           "channels": 1
         }
       },
+      "provider": "ambientCG",
       "displayAspect": 1,
       "previewOnly": true,
       "previewUsesProviderUvLayout": true,
@@ -249,6 +248,127 @@
           "path": "assets/development-island/vegetation/leaf-atlases/leafset023/roughness-1024.webp",
           "bytes": 260180,
           "sha256": "5f3570db09f0860358287b4ef0d446a323c9c2c1c5f6604488e313aad4ef2997"
+        }
+      ]
+    },
+    {
+      "id": "periwinkle_plant",
+      "kind": "model-derived-material-atlas",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "sourceUrl": "https://polyhaven.com/a/periwinkle_plant",
+      "providerFilesHash": "914403d31fda1dc15ff457e71e96ab7476134019",
+      "providerAuthors": {
+        "Amal Kumar": "All"
+      },
+      "modelDimensionsMeters": [
+        1.2487584352493286,
+        0.33493997156620026,
+        0.41085796465631574
+      ],
+      "providerMapDimensions": {
+        "width": 1024,
+        "height": 1024
+      },
+      "displayAspect": 1,
+      "scaleMeters": null,
+      "physicalScaleMeters": null,
+      "previewOnly": true,
+      "previewUsesProviderUvLayout": true,
+      "restriction": "Atlas inspection only; model geometry, UV assignment to plants and world use are not approved.",
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/periwinkle_plant/periwinkle_plant_diff_1k.jpg",
+          "sha256": "32d61084e6c07fa3ca8e03b35b347a12717f971efc90e8fe1185931ee2298c56",
+          "bytes": 349879,
+          "width": 1024,
+          "height": 1024,
+          "format": "jpg",
+          "providerMap": "Diffuse"
+        },
+        "opacity": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/periwinkle_plant/periwinkle_plant_opacity_1k.png",
+          "sha256": "e1dc2746b641606ae2772667c719e2b593b548759a51d86ce093322c22e903de",
+          "bytes": 86094,
+          "width": 1024,
+          "height": 1024,
+          "format": "png",
+          "providerMap": "opacity"
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/periwinkle_plant/periwinkle_plant_nor_gl_1k.jpg",
+          "sha256": "36d2464e7500f741500228b955c1fb0f26d954e869bd26f93dd25c0fafc5087d",
+          "bytes": 418428,
+          "width": 1024,
+          "height": 1024,
+          "format": "jpg",
+          "providerMap": "nor_gl"
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/periwinkle_plant/periwinkle_plant_rough_1k.jpg",
+          "sha256": "59b6289ed4a3f1ccdf091a1e3d73502bf4a6d1704a68ed8468adae34eef30b50",
+          "bytes": 201230,
+          "width": 1024,
+          "height": 1024,
+          "format": "jpg",
+          "providerMap": "Rough"
+        }
+      },
+      "outputs": [
+        {
+          "kind": "albedo",
+          "resolution": 512,
+          "width": 512,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/periwinkle_plant/albedo-512.webp",
+          "bytes": 189988,
+          "sha256": "3d9e7a6c3e3afb72295c3ddf42624dc4291313cc9c47ed41eacdc84d62dd5864"
+        },
+        {
+          "kind": "normal",
+          "resolution": 512,
+          "width": 512,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/periwinkle_plant/normal-512.webp",
+          "bytes": 262462,
+          "sha256": "fa8d51141397d45630063096a60ee965cff00cbf1c131ffc8549bd31a5f54cc7"
+        },
+        {
+          "kind": "roughness",
+          "resolution": 512,
+          "width": 512,
+          "height": 512,
+          "path": "assets/development-island/vegetation/leaf-atlases/periwinkle_plant/roughness-512.webp",
+          "bytes": 61448,
+          "sha256": "378dcf17c10362395f03760b4e37a77bfa4ef67f1ecadc3bd24f9c267d64c272"
+        },
+        {
+          "kind": "albedo",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 1024,
+          "path": "assets/development-island/vegetation/leaf-atlases/periwinkle_plant/albedo-1024.webp",
+          "bytes": 493618,
+          "sha256": "9817c28580bc5bf32af5fee90e3275a612015b0a07ef53d180bc2e01be8ebc6c"
+        },
+        {
+          "kind": "normal",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 1024,
+          "path": "assets/development-island/vegetation/leaf-atlases/periwinkle_plant/normal-1024.webp",
+          "bytes": 897566,
+          "sha256": "5d57e052ac4939f420db2167e682e6abc7bb60f879b35eca894516847c235c12"
+        },
+        {
+          "kind": "roughness",
+          "resolution": 1024,
+          "width": 1024,
+          "height": 1024,
+          "path": "assets/development-island/vegetation/leaf-atlases/periwinkle_plant/roughness-1024.webp",
+          "bytes": 203520,
+          "sha256": "eefb3ead74596067a2ebbd799a6a0ee45a7c006569b079410aa28fb7a8f18b55"
         }
       ]
     }

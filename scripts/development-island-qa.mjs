@@ -173,16 +173,16 @@ try{
     const forestProbe=await page.evaluate(()=>{const a=window.__TIDELAND,p=a.developmentIsland().playerView.position;return{...a.renderProbeForTest(),biome:a.biome(p.x,p.z)};});
     pass('forest test zone and fern samples stand on dry temperate-forest terrain',forestProbe.terrainHeight>forestProbe.waterHeight+3&&forestProbe.camera[1]>forestProbe.waterHeight+3&&forestProbe.biome==='TEMPERATE FOREST');
     const leafAtlases=await page.evaluate(()=>window.__TIDELAND.developmentLeafAtlasStatsForTest());
-    pass('approved LeafSet atlases appear only as dimensionless atlas-inspection cards with source aspect, PBR maps and coverage-stable alpha mip chains',leafAtlases.length===2&&leafAtlases.every(atlas=>atlas.available&&atlas.displayOnly&&atlas.physicalScaleMeters===null&&atlas.width>0&&atlas.height>0&&atlas.alphaTest===.5&&atlas.alphaMipCount>=10&&atlas.alphaCoverage?.levels.length===atlas.alphaMipCount&&atlas.alphaCoverage.levels.every(level=>level.error<=1/(level.width*level.height)+1e-6)&&atlas.normalMap&&atlas.roughnessMap));
+    pass('approved leaf atlases appear only as dimensionless inspection cards with source aspect, PBR maps and coverage-stable alpha mip chains; Periwinkle remains atlas-only',leafAtlases.map(atlas=>atlas.id).join(',')==='LeafSet005,LeafSet023,periwinkle_plant'&&leafAtlases.every(atlas=>atlas.available&&atlas.displayOnly&&atlas.physicalScaleMeters===null&&atlas.width>0&&atlas.height>0&&atlas.alphaTest===.5&&atlas.alphaMipCount>=10&&atlas.alphaCoverage?.levels.length===atlas.alphaMipCount&&atlas.alphaCoverage.levels.every(level=>level.error<=1/(level.width*level.height)+1e-6)&&atlas.normalMap&&atlas.roughnessMap));
     for(const atlas of leafAtlases){
-      await page.evaluate(({id})=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),offset=id==='LeafSet005'?-2.25:2.25,x=z.focus.x+offset,zz=z.focus.z+30,y=a.height(x,zz)+1.4;a.teleport({x:x-3,y:y+1,z:zz-9});a.lookAt({x,y,z:zz});},{id:atlas.id});
+      await page.evaluate(({id})=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),offset=id==='LeafSet005'?-4:id==='LeafSet023'?0:4,x=z.focus.x+offset,zz=z.focus.z+30,y=a.height(x,zz)+1.4;a.teleport({x:x-3,y:y+1,z:zz-9});a.lookAt({x,y,z:zz});},{id:atlas.id});
       await capture(`leaf-atlas-${atlas.id.toLowerCase()}-alpha-inspection`);
     }
     const atlasPriorPreset=await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings.quality);
     let previousAtlasTextureIds=new Set(leafAtlases.flatMap(atlas=>Object.values(atlas.mapTextureIds)));
     for(const [preset,resolution]of [['low',512],['high',1024]]){
       assert.equal(await page.evaluate(p=>window.__TIDELAND.developmentPresetForTest(p),preset),true);
-      await page.waitForFunction(expected=>window.__TIDELAND.developmentLeafAtlasStatsForTest().length===2&&window.__TIDELAND.developmentLeafAtlasStatsForTest().every(atlas=>atlas.width===expected),resolution,{timeout:15000,polling:50});
+      await page.waitForFunction(expected=>window.__TIDELAND.developmentLeafAtlasStatsForTest().length===3&&window.__TIDELAND.developmentLeafAtlasStatsForTest().every(atlas=>atlas.width===expected),resolution,{timeout:15000,polling:50});
       const currentAtlases=await page.evaluate(()=>window.__TIDELAND.developmentLeafAtlasStatsForTest()),currentIds=new Set(currentAtlases.flatMap(atlas=>Object.values(atlas.mapTextureIds)));
       pass(`leaf atlas inspection reloads the ${resolution}px lossless source variant for the ${preset} preset and replaces prior map references`,currentAtlases.every(atlas=>atlas.mapTextureIds.albedo!==null&&atlas.mapTextureIds.normal!==null&&atlas.mapTextureIds.roughness!==null)&&![...currentIds].some(id=>previousAtlasTextureIds.has(id)));previousAtlasTextureIds=currentIds;await capture(`leaf-atlas-quality-${preset}`);
     }

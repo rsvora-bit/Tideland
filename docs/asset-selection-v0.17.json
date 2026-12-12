@@ -626,11 +626,11 @@
       "id": "periwinkle_plant",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/periwinkle_plant",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "atlas-inspection-preview-candidate-only",
       "productionStatus": "not-approved",
       "restriction": "atlas only; model not approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-1k-albedo-opacity-normal-gl-roughness-source-sha256-verified; lossless-512-1024-atlas-inspection-preview-only; model-uv-and-world-use-not-approved"
     },
     {
       "family": "understory",
