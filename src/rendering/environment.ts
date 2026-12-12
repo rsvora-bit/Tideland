@@ -122,6 +122,7 @@ export class Environment {
   private readonly decalMeshes:THREE.InstancedMesh[]=[];
   private readonly materials=new Set<THREE.Material>();
   private readonly developmentPreviewMeshes=new Map<string,{original:THREE.Mesh;candidate:THREE.Mesh}>();
+  private readonly developmentPreviewHomePositions=new Map<string,THREE.Vector3>();
   private readonly developmentOriginalMaterials=new Map<THREE.Mesh|THREE.InstancedMesh,THREE.Material|THREE.Material[]>();
   private developmentGroundPatch?:THREE.Mesh;
   private testWorldTerrain?:THREE.Mesh;
@@ -272,6 +273,7 @@ export class Environment {
       original.position.set(x,groundY+(isBark?1.6:0),z);candidate.position.copy(original.position);original.castShadow=candidate.castShadow=true;original.receiveShadow=candidate.receiveShadow=true;
       original.userData.developmentMaterialPreview={id,mode:'original'};candidate.userData.developmentMaterialPreview={id,mode:'candidate'};
       original.visible=isGround;candidate.visible=false;this.root.add(original,candidate);this.developmentPreviewMeshes.set(id,{original,candidate});
+      this.developmentPreviewHomePositions.set(id,original.position.clone());
     }
   }
   private addDevelopmentGroundPatch():void {
@@ -298,6 +300,29 @@ export class Environment {
       meshes.original.visible=key===id&&mode==='original';meshes.candidate.visible=active;
     }
   }
+  setDevelopmentMaterialReview(candidates:ReadonlyMap<string,THREE.Material>):string[]{
+    if(!this.developmentIsland)return[];
+    const centerX=this.spawn.x+10,centerZ=this.spawn.z+12;
+    if(candidates.size){
+      let index=0;
+      for(const id of candidates.keys()){
+        const samples=this.developmentPreviewMeshes.get(id);if(!samples)continue;
+        const column=index%4,row=Math.floor(index/4),x=centerX+(column-1.5)*4.4,z=centerZ+(row-1)*4.6;
+        const y=this.heightAt(x,z)+.16,isBark=DEVELOPMENT_MATERIAL_VARIANTS[id as ApprovedDevelopmentMaterial]?.surface==='bark';
+        samples.original.position.set(x,y+(isBark?1.6:0),z);samples.candidate.position.copy(samples.original.position);index++;
+      }
+    }else for(const [id,samples] of this.developmentPreviewMeshes){const home=this.developmentPreviewHomePositions.get(id);if(home){samples.original.position.copy(home);samples.candidate.position.copy(home);}}
+    for(const [id,samples] of this.developmentPreviewMeshes){
+      const active=candidates.get(id),previous=Array.isArray(samples.candidate.material)?samples.candidate.material[0]:samples.candidate.material;
+      const fallback=previous?.userData.developmentTextureSet?new THREE.MeshStandardMaterial({name:`${id} unloaded candidate fallback`,color:0xffffff,roughness:1}):previous;
+      const next=active??fallback;
+      if(next&&previous!==next){samples.candidate.material=next;if(this.developmentGroundPatch?.material===previous)this.developmentGroundPatch.material=next;if(previous&&this.developmentPreviewMaterials.has(previous)){this.developmentPreviewMaterials.delete(previous);previous.dispose();}this.developmentPreviewMaterials.add(next);}
+      samples.original.visible=!candidates.size&&!active&&DEVELOPMENT_MATERIAL_VARIANTS[id as ApprovedDevelopmentMaterial]?.surface==='terrain';samples.candidate.visible=!!active;
+    }
+    if(this.developmentGroundPatch)this.developmentGroundPatch.visible=false;
+    return [...candidates.keys()].filter(id=>this.developmentPreviewMeshes.has(id)).sort();
+  }
+  get developmentMaterialReviewStats(){const centerX=this.spawn.x+10,centerZ=this.spawn.z+12;return{active:this.developmentPreviewMeshes.size>0&&[...this.developmentPreviewMeshes.values()].some(samples=>samples.candidate.visible),visibleCandidates:[...this.developmentPreviewMeshes].filter(([,samples])=>samples.candidate.visible).map(([id])=>id).sort(),visibleOriginals:[...this.developmentPreviewMeshes].filter(([,samples])=>samples.original.visible).map(([id])=>id).sort(),gallery:this.developmentIsland?{center:{x:centerX,y:this.heightAt(centerX,centerZ),z:centerZ},camera:{x:centerX+12,y:this.heightAt(centerX+12,centerZ+19)+1.8,z:centerZ+19},focus:{x:centerX,y:this.heightAt(centerX,centerZ)+.7,z:centerZ}}:null};}
   useDevelopmentFernModel(asset:THREE.Object3D):number{
     if(!this.developmentIsland||this.developmentFern)return this.developmentFern?.triangleCounts[0]??0;
     const levels=['LOD0','LOD1','LOD2','LOD3'].map(name=>asset.getObjectByName(name));if(levels.some(level=>!level))return 0;asset.updateMatrixWorld(true);
@@ -370,6 +395,12 @@ export class Environment {
   useDevelopmentIslandTreeModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('island_tree_01',asset);}
   setDevelopmentIslandTreeMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('island_tree_01',mode);}
   developmentIslandTreeStats(){return this.developmentPlantStats('island_tree_01');}
+  setDevelopmentPlantReviewMode(mode:'original'|'candidate'):{assets:number;instances:number;triangles:number}{
+    if(!this.developmentIsland)return{assets:0,instances:0,triangles:0};this.setDevelopmentFernMode(mode);let assets=0,instances=0,triangles=0;
+    for(const plant of this.developmentPlants.values()){plant.mode=mode;plant.original.visible=mode==='original';plant.lods.forEach((meshes,lod)=>meshes.forEach(mesh=>mesh.visible=mode==='candidate'&&lod===plant.currentLod));if(mode==='candidate'){assets++;instances+=plant.lods[plant.currentLod]?.[0]?.count??0;triangles+=plant.triangleCounts[plant.currentLod]??0;}}
+    if(mode==='candidate'&&this.developmentFern){assets++;const stats=this.developmentFernStats();instances+=stats.instances;triangles+=stats.triangleCounts[stats.lod]??0;}return{assets,instances,triangles};
+  }
+  get developmentPlantReviewStats(){const plants=[...this.developmentPlants.values()].filter(plant=>plant.mode==='candidate');let instances=0,triangles=0;for(const plant of plants){instances+=plant.lods[plant.currentLod]?.[0]?.count??0;triangles+=plant.triangleCounts[plant.currentLod]??0;}const fern=this.developmentFern?.mode==='candidate'?this.developmentFernStats():null;if(fern){instances+=fern.instances;triangles+=fern.triangleCounts[fern.lod]??0;}return{assets:plants.length+(fern?1:0),instances,triangles};}
   setDevelopmentMaterialCandidate(id:ApprovedDevelopmentMaterial,material:THREE.Material|null):{rockMeshes:number;terrainPatch:boolean;barkInstances:number}{
     this.setTestWorldTerrainMaterialCandidate(null);
     if(material)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);

@@ -76,6 +76,9 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'plastic-018b':{id:'plastic-018b',label:'ambientCG · Plastic018B',directory:'plastic-018b',surface:'equipment',equipmentSlot:'lost-pack',tileWidthMeters:.5,availableResolutions:[512,1024]},
   'metal-037':{id:'metal-037',label:'ambientCG · Metal037',directory:'metal-037',surface:'structure',structureSlot:'metal',tileWidthMeters:1.5,availableResolutions:[512,1024],extraChannels:['metalness']}
 };
+/** One representative, source-verified candidate from each ready PBR family.
+ * Models, ocean foam masks and detail overlays keep their dedicated selectors. */
+export const DEVELOPMENT_MATERIAL_REVIEW_IDS:readonly ApprovedDevelopmentMaterial[]=['rock-01','soil-dirt','grass-001','sand-01','snow-02','ice-002','bark-014','wood-planks','concrete','corrugated-iron','rough-linen','rust-coarse-01'];
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
 // TextureLoader completion is not a GPU upload. Track the renderer's public
