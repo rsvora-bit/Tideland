@@ -150,6 +150,7 @@ try{
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:360000});
   pass('Development Island launches from a normal mouse click without relocking or triggering gameplay input',await page.evaluate(expected=>{const state=window.__TIDELAND.inputStateForTest();return state.screen==='playing'&&state.diagnosticsVisible&&!state.locked&&!state.pointerLocked&&!state.leftDown&&state.gameplayMouseActions===expected;},launchHitAfter.gameplayMouseActions));
   await pressF3(false,'close after fixture launch');
+  pass('material dock closes with F3',await page.locator('.development-material-dock').isHidden());
   pass('closing F3 leaves gameplay active and mouse unlocked',await page.evaluate(()=>{const state=window.__TIDELAND.inputStateForTest();return state.screen==='playing'&&!state.diagnosticsVisible&&!state.locked;}));
   const canvasHit=await page.evaluate(()=>{for(let y=80;y<innerHeight-60;y+=80){for(let x=460;x<innerWidth-40;x+=80){const elements=document.elementsFromPoint(x,y);if(elements[0]?.id==='game-canvas')return{x,y,elements:elements.slice(0,5).map(element=>({tag:element.tagName,id:element.id,className:typeof element.className==='string'?element.className:''}))};}}return null;});
   console.log('UNLOCKED CANVAS HIT TARGET',JSON.stringify(canvasHit));
@@ -162,6 +163,7 @@ try{
   else console.log('SKIP POINTER LOCK RE-ACQUISITION',relockState.lockError);
   pass('an unlocked canvas click does not trigger an attack or leave gameplay',relockState.screen==='playing'&&!relockState.leftDown&&relockState.gameplayMouseActions===launchHitAfter.gameplayMouseActions);
   await pressF3(true,'reopen after deliberate pointer-lock acquisition');
+  pass('material dock reopens with F3 in the same fixture',await page.locator('.development-material-dock').isVisible());
   pass('Testing Mode retains all six visible island map controls',await page.locator('[data-development-action=\"zone\"]').count()===6&&await page.locator('.testing-controls').isVisible());
   const island=await page.evaluate(()=>window.__TIDELAND.developmentIsland()),worldSize=await page.evaluate(()=>window.__TIDELAND.stats().worldSize);
   pass('dedicated Development Island launches with fixed identity, seed and 320 m terrain',island.id==='tideland-development-island'&&island.seed===731942&&island.sizeMeters===320&&worldSize===320);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {grassChunkMayOverlap,treeFallDirection} from './vegetationSpatial';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
 import {generateWorldLayout,type WorldLayout} from '../survival/WorldSurvival';
@@ -1125,8 +1126,8 @@ export class Environment {
   hitNode(id:string,intensity=1):void {this.hits.set(id,{elapsed:0,intensity:Math.max(.7,Math.min(1.6,intensity))});}
   fallTree(id:string,source:Vec3):void {
     const node=this.nodes.find(n=>n.id===id),refs=this.instances.get(id);if(!node||node.kind!=='tree'||!refs||this.fallingTrees.has(id))return;
-    this.hits.delete(id);const tree=this.treeInstancesById.get(id);if(tree)tree.active=false;const dx=node.position.x-source.x,dz=node.position.z,len=Math.hypot(dx,dz)||1;
-    const awayX=dx/len,awayZ=dz/len,axis=new THREE.Vector3(-awayZ,0,awayX).normalize();
+    this.hits.delete(id);const tree=this.treeInstancesById.get(id);if(tree)tree.active=false;const away=treeFallDirection(node.position,source);
+    const awayX=away.x,awayZ=away.z,axis=new THREE.Vector3(-awayZ,0,awayX).normalize();
     this.fallingTrees.set(id,{elapsed:0,duration:1.18,hold:1.35,fade:.72,axis,refs,node});
   }
   coverGrass(structures:Structure[]):void {
@@ -1138,7 +1139,7 @@ export class Environment {
   coverArea(id:string,p:{x:number;z:number},width:number,depth:number,rotation=0):void {
     if(this.grassCoveredBy.has(id))return;this.grassCoveredBy.add(id);const c=Math.cos(rotation),s=Math.sin(rotation);
     for(const chunk of this.grassChunks){
-      if(Math.abs(chunk.center.x-p.x)>24||Math.abs(chunk.center.z-p.z)>24)continue;
+      if(!grassChunkMayOverlap(chunk.center,p,this.worldRevision>=6?64:40,width,depth,c,s))continue;
       let changed=false;
       for(let i=0;i<chunk.fullCount;i++){
         chunk.mesh.getMatrixAt(i,this.matrixDummy.matrix);const e=this.matrixDummy.matrix.elements,dx=e[12]!-p.x,dz=e[14]!-p.z;
