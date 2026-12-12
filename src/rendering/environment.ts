@@ -268,11 +268,11 @@ export class Environment {
     const terrainIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='terrain').map(profile=>profile.id),rockIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='rock').map(profile=>profile.id),barkIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='bark').map(profile=>profile.id),structureIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='structure').map(profile=>profile.id),equipmentIds=Object.values(DEVELOPMENT_MATERIAL_VARIANTS).filter(profile=>profile.surface==='equipment').map(profile=>profile.id);
     for(const id of [...terrainIds,...rockIds,...barkIds,...structureIds,...equipmentIds]){
       const surface=DEVELOPMENT_MATERIAL_VARIANTS[id].surface,isGround=surface==='terrain',isBark=surface==='bark',isStructure=surface==='structure',isEquipment=surface==='equipment',index=isGround?terrainIds.indexOf(id):isBark?barkIds.indexOf(id):isStructure?structureIds.indexOf(id):isEquipment?equipmentIds.indexOf(id):rockIds.indexOf(id),x=isGround?centerX-7+index*3.5:isBark?centerX-7+index*3.8:isStructure?centerX-7+index*3.8:isEquipment?centerX-7+index*3.8:centerX-6+(index%5)*2.4,z=centerZ+(isGround?0:isBark?-5:isStructure?-10:isEquipment?-15:3.4+Math.floor(index/5)*2.4);
-      const geometry=isGround?groundGeometry:isBark?barkGeometry:isStructure||isEquipment?structureGeometry:rockGeometry,originalMaterial=isGround?originalGround:isBark?originalBark:isStructure||isEquipment?originalStructure:originalRock;
+      const geometry=isGround?groundGeometry:isBark?barkGeometry:isStructure||isEquipment?structureGeometry:rockGeometry,originalMaterial=isGround?originalGround:isBark?originalBark:isStructure||isEquipment?originalStructure:originalRock,sampleLift=isGround?0:isBark?1.6:isStructure||isEquipment ? .45 : 1.25;
       const candidateMaterial=new THREE.MeshStandardMaterial({name:`${id} candidate sample`,color:0xffffff,roughness:1});this.developmentPreviewMaterials.add(candidateMaterial);
       const original=new THREE.Mesh(geometry,originalMaterial),candidate=new THREE.Mesh(geometry,candidateMaterial);
       original.name=`Development material ${id} original`;candidate.name=`Development material ${id} candidate`;
-      original.position.set(x,groundY+(isBark?1.6:0),z);candidate.position.copy(original.position);original.castShadow=candidate.castShadow=true;original.receiveShadow=candidate.receiveShadow=true;
+      original.position.set(x,groundY+sampleLift,z);candidate.position.copy(original.position);original.castShadow=candidate.castShadow=true;original.receiveShadow=candidate.receiveShadow=true;
       original.userData.developmentMaterialPreview={id,mode:'original'};candidate.userData.developmentMaterialPreview={id,mode:'candidate'};
       original.visible=isGround;candidate.visible=false;this.root.add(original,candidate);this.developmentPreviewMeshes.set(id,{original,candidate});
       this.developmentPreviewHomePositions.set(id,original.position.clone());
@@ -310,8 +310,8 @@ export class Environment {
       for(const id of candidates.keys()){
         const samples=this.developmentPreviewMeshes.get(id);if(!samples)continue;
         const column=index%4,row=Math.floor(index/4),x=centerX+(column-1.5)*4.4,z=centerZ+(row-1)*4.6;
-        const y=this.heightAt(x,z)+.16,isBark=DEVELOPMENT_MATERIAL_VARIANTS[id as ApprovedDevelopmentMaterial]?.surface==='bark';
-        samples.original.position.set(x,y+(isBark?1.6:0),z);samples.candidate.position.copy(samples.original.position);index++;
+        const surface=DEVELOPMENT_MATERIAL_VARIANTS[id as ApprovedDevelopmentMaterial]?.surface,y=this.heightAt(x,z)+.16,sampleLift=surface==='terrain'?0:surface==='bark'?1.6:surface==='rock'?1.25:.45;
+        samples.original.position.set(x,y+sampleLift,z);samples.candidate.position.copy(samples.original.position);index++;
       }
     }else for(const [id,samples] of this.developmentPreviewMeshes){const home=this.developmentPreviewHomePositions.get(id);if(home){samples.original.position.copy(home);samples.candidate.position.copy(home);}}
     for(const [id,samples] of this.developmentPreviewMeshes){

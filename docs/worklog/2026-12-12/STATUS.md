@@ -216,10 +216,18 @@
 
 ## Reversible multi-family Development Island gallery — PASS
 
-- The F3 material dock now opens a staged 12-surface candidate gallery and enables all eight available vegetation model families together. Samples move into a compact 4×3 review layout; the temporary gallery view focuses them and hiding the review restores the prior sample placements, player position and camera orientation. Textures use the shared cache at 1024 px; the recorded estimate is 192 MiB. Ordinary worlds and saved settings remain untouched.
+- The F3 material dock opens a staged 15-surface candidate gallery and enables all eight available vegetation model families together. It now includes representative masonry (`brick-wall-09`), industrial (`green-metal-rust`) and equipment (`plastic-018b`) surfaces alongside the existing rock, soil, grass, coast, snow/ice, bark, wood, stone, metal and fabric samples. Samples move into a compact 4×4 review layout; the temporary gallery view focuses them and hiding the review restores prior sample placement, player position and camera orientation. Textures use the shared cache at 1024 px; the estimate is 240 MiB. Ordinary worlds and saved settings remain untouched. Ocean foam and detail overlays retain their dedicated preview controls.
 - Validation: `npm run build` PASS; `npm run test:development-material-assets` PASS (328 surface variants across 54 materials; 18 KTX2 variants). Headed Chrome 158 / ANGLE Metal Apple M5 targeted material QA passed for `rock-01` and the previously timing-sensitive `medieval-wood`, all four preset states for each, shared-gallery draw/upload of all 36 maps, 8 plant families, disposal, reset/exit and byte-identical save/settings storage. No page/console errors. Pointer Lock acquisition remained unavailable to Playwright (`WrongDocumentError`); real F3 and normal-button hit tests passed.
 - Evidence: actual game capture and manifest in `outputs/day-sprint/2026-12-12/material-palette-qa/` (local/untracked). The screenshot is a technical candidate preview, not owner visual approval.
 - No schema, save, world-generation or ordinary-world material defaults changed. Next: continue the remaining approved model/material intake; run broader material-family QA only when there is a concrete change in those paths.
+
+## 15-surface review gallery visibility — PASS
+
+- Added masonry, industrial and equipment representatives to the reversible Development Island gallery. Corrected sample elevation by geometry family so rock, bark and structure/equipment samples sit above the terrain; added QA that all 15 active candidate samples project inside the focused camera view.
+- Validation on headed Chrome / Apple M5: 161 browser assertions PASS; three targeted material families across all four preset states; all 15 representative surfaces and eight vegetation families loaded together; estimated allocation 240 MiB; camera focus drift 5.3 mm; no console/page errors. Existing save/settings byte comparison, reset and safe exit checks passed. Pointer Lock remained unavailable to Playwright (`WrongDocumentError`), so that specific interaction is not claimed by this run.
+- Targeted unit suite: 22/22 PASS. Asset verifier: 328 selected variants across 54 materials, including 18 KTX2 variants. TypeScript check PASS. Production build PASS (existing large-bundle advisory only). `git diff --check` PASS.
+- Browser log: `/tmp/tideland-gallery-15-visible-final.log`; screenshots and QA outputs: `outputs/day-sprint/2026-12-12/family-gallery-15-visible-final/` (local/untracked). Candidate previews remain Development-Island-only; ordinary world defaults unchanged.
+- Next: commit and push this bounded gallery improvement, then resume approved material and vegetation family integration. No owner visual approval is implied.
 
 ## Terrain candidate macro-variation — PASS locally
 
