@@ -21,6 +21,7 @@ describe('approved material provenance manifest',()=>{
     const candidateStatuses=new Set(['development-island-candidate','development-island-candidate-only','development-island-design-scale-candidate-only','test-world-candidate-implemented','pilot-ci-verified-owner-review-pending']);
     const candidates=selection.materials.filter((material:any)=>material.kind==='standalone-material'&&candidateStatuses.has(material.islandStatus));
     expect(candidates.length).toBeGreaterThan(50);
+    expect(profiles.size).toBe(selection.verifiedMacSnapshot.runtimeMaterialProfiles);
     for(const material of candidates){
       const runtimeId=normalize(aliases[material.id]??material.id);
       expect(profiles.has(runtimeId)||dedicatedPreviewIds.has(material.id),`${material.id} has no runtime preview`).toBe(true);
@@ -28,7 +29,7 @@ describe('approved material provenance manifest',()=>{
   });
   it('points every integrated model candidate at an existing Development Island runtime asset',()=>{
     const candidates=selection.models.filter((model:any)=>model.status==='integrated-development-island-candidate');
-    expect(candidates.length).toBeGreaterThan(10);
+    expect(candidates.length).toBe(selection.verifiedMacSnapshot.modelsWithDevelopmentIslandCandidates);
     for(const model of candidates){
       expect(model.runtimeAsset,`${model.id} is missing a runtime path`).toMatch(/^public\/assets\/development-island\//);
       expect(existsSync(new URL(`../${model.runtimeAsset}`,import.meta.url)),`${model.id} runtime asset is missing`).toBe(true);

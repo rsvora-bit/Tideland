@@ -1095,7 +1095,8 @@
       "productionStatus": "not-approved",
       "phase2Processing": "Official 1K source provenance verified; runtime RGBA alpha candidate integrated with four LOD levels on Development Island only.",
       "license": "CC0",
-      "runtimeAsset": "public/assets/development-island/vegetation/fern-02/fern_02_lods.gltf"
+      "runtimeAsset": "public/assets/development-island/vegetation/fern-02/fern_02_lods.gltf",
+      "sourceFilesHash": "36e2a53d7f23f422640ad368c1f27745de2fef82"
     },
     {
       "provider": "poly-haven",
@@ -1503,6 +1504,7 @@
     "notes": [
       "Counts are guarded by scripts/verify-development-materials.mjs.",
       "This snapshot does not replace the historical Windows archive reconciliation or the existing per-batch provenance records."
-    ]
+    ],
+    "modelsWithDevelopmentIslandCandidates": 14
   }
 }
