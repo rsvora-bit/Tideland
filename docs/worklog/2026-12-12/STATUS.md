@@ -169,3 +169,10 @@
 - Validation: source provenance preparation and `verify-selected-vegetation-lods.mjs` PASS; `npx tsc --noEmit` and production build PASS; headed `--scope=vegetation` QA 44 assertions PASS on Chrome 158 / ANGLE Metal Apple M5, including model loading, real Normal/ARM maps, wind hook, four decreasing LOD budgets, Original restoration, reset/exit, save/settings isolation and zero page/console errors. Existing large-bundle advisory remains.
 - Evidence: `outputs/day-sprint/2026-12-12/searsia-lucida/` (local only; actual candidate/original screenshots). This is a technical candidate preview, not owner visual approval.
 - Next: commit/push this vegetation batch after remote-head verification; continue exact selected models and then improve transition/alpha coverage with targeted QA.
+
+## Reversible AgX tone-mapping candidate — PASS locally
+
+- Added a bilingual test-only ACES/AgX selector to the Development Island. AgX is gated to the isolated island, does not persist in settings, and world startup/reset/exit restores the existing ACES baseline and exposure.
+- Validation: production build PASS; headed `--scope=rendering` QA 62 assertions PASS on Chrome 158 / ANGLE Metal Apple M5, including ordinary-world refusal, matched ACES/AgX capture, switch-back, reset restoration, save/settings isolation and zero page/console errors. Existing large-bundle advisory remains.
+- Evidence: local screenshots in `outputs/day-sprint/2026-12-12/agx-profile/`, including `tone-mapping-aces-original.png` and `tone-mapping-agx-candidate.png`. This is a candidate visual comparison, not approval to change the game baseline.
+- Current pushed commits: `d6beddae64fd08982cd3973b775711da8f542701` (foam/detail overlay), `14e66deefe37975326fb07a00306d0fd4c5c2f7b` (Searsia candidate). AgX work is pending its own commit. Continue with additional exact selected assets and transitions.
