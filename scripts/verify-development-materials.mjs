@@ -68,6 +68,11 @@ for(const [familyPath,sourcePath] of [['approved-soil-family.json','src/renderin
 if(terrainVariants!==terrainExpectedVariants)throw Error(`Expected ${terrainExpectedVariants} approved surface family variants across ${terrainMaterialCount} materials, verified ${terrainVariants}`);
 console.log(`Verified ${terrainVariants} selected surface family variants across ${terrainMaterialCount} materials`);
 
+const selection=JSON.parse(await readFile('docs/asset-selection-v0.17.json','utf8')),intake=selection.verifiedMacSnapshot;
+if(!intake||intake.familyMaterials!==terrainMaterialCount+rockFamily.assets.length||intake.familyWebpVariants!==terrainVariants+rockVariants)throw Error('Asset-selection macOS batch inventory does not match the verified family manifests');
+const basePilotVariants=Object.values(manifest.materials).reduce((sum,material)=>sum+Object.keys(material.variants).length,0);
+if(intake.basePilotMaterials!==Object.keys(manifest.materials).length||intake.basePilotWebpVariants!==basePilotVariants)throw Error('Asset-selection base-pilot inventory does not match the verified pilot manifest');
+
 /* CP29: empty is valid until exact approved source-derived files arrive.
  * Verify provenance, actual KTX2 header/mip chain, channel semantics and output hash.
  * Never confuse packed ARM with scalar roughness. */
@@ -93,4 +98,5 @@ for(const v of ktxManifest.variants){
   console.log('PASS KTX2',key,encoding,bytes,sha256);
 }
 for(const [group,count] of ktxGroups)if(count!==3)throw Error('Incomplete KTX2 set '+group);
+if(intake.registeredKtx2Variants!==ktxSeen.size)throw Error('Asset-selection KTX2 inventory does not match the verified KTX2 manifest');
 console.log('Verified '+ktxSeen.size+' registered KTX2 variants; absent sets stay WebP-only');
