@@ -1,10 +1,10 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December three more exact selected IDs (`rock_ground`, `aerial_rocks_02`, `rock_path`, `gravel_ground_01`, `dirt_aerial_03`) were added as isolated candidates. Fifteen material IDs now use the shared Development Island preview/cache; all remain candidates and ordinary-world promotion remains unapproved. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
+First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December five more rocky/soil IDs (`rock_ground`, `aerial_rocks_02`, `rock_path`, `gravel_ground_01`, `dirt_aerial_03`) and three coast IDs (`sand_01`, `coast_sand_01`, `aerial_beach_01`) were added as isolated candidates. Eighteen material IDs now use the shared Development Island preview/cache; all remain candidates and ordinary-world promotion remains unapproved. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
-| Terrain | Soil, mud, grass, sand, forest ground | Three selected soil IDs verified and on Development Island; remaining IDs pending |
+| Terrain | Soil, mud, grass, sand, forest ground | Six selected soil IDs plus three selected coast sand IDs are verified and on Development Island; other ground families pending |
 | Stone | Rock, cliffs, boulders, moss | First shortlist collected |
 | Vegetation | Fern `fern_02` model pilot | One selected fern model isolated on the Development Island; bark/leaves/needles/grass/bush material families pending exact IDs and owner selection |
 | Built surfaces | Wood, weathered metal, concrete | Awaiting search |

@@ -25,7 +25,10 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'forest-floor':{id:'forest-floor',label:'Poly Haven · forest_floor',directory:'forest-floor',surface:'terrain',tileWidthMeters:2.14,availableResolutions:[512,1024]},
   'rock-path':{id:'rock-path',label:'Poly Haven · rock_path',directory:'rock-path',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024]},
   'gravel-ground-01':{id:'gravel-ground-01',label:'Poly Haven · gravel_ground_01',directory:'gravel-ground-01',surface:'terrain',tileWidthMeters:3,availableResolutions:[512,1024]},
-  'dirt-aerial-03':{id:'dirt-aerial-03',label:'Poly Haven · dirt_aerial_03',directory:'dirt-aerial-03',surface:'terrain',tileWidthMeters:25,availableResolutions:[512,1024]}
+  'dirt-aerial-03':{id:'dirt-aerial-03',label:'Poly Haven · dirt_aerial_03',directory:'dirt-aerial-03',surface:'terrain',tileWidthMeters:25,availableResolutions:[512,1024]},
+  'sand-01':{id:'sand-01',label:'Poly Haven · sand_01',directory:'sand-01',surface:'terrain',tileWidthMeters:1.5,availableResolutions:[512,1024]},
+  'coast-sand-01':{id:'coast-sand-01',label:'Poly Haven · coast_sand_01',directory:'coast-sand-01',surface:'terrain',tileWidthMeters:15,availableResolutions:[512,1024]},
+  'aerial-beach-01':{id:'aerial-beach-01',label:'Poly Haven · aerial_beach_01',directory:'aerial-beach-01',surface:'terrain',tileWidthMeters:30,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 

@@ -26,7 +26,7 @@ The fixture uses the normal Three.js renderer, terrain/material code, atmosphere
 
 Layout v3 reserves a deterministic 19 m clearance around the three matched fern Original/Candidate samples at `(12, 37)`, `(20, 37)` and `(28, 37)`. Development Island trees, bushes, grass, shrubs and ground-cover instances are excluded from this showcase patch so the tested silhouettes remain visible. This exclusion is fixture-only; ordinary world placement is unchanged.
 
-The current material selector includes the two original pilot surfaces, five selected rock-family IDs, three selected soil-family IDs, `rock_ground`, and `aerial_rocks_02`. `rock_ground` previews on actual island rocks; `aerial_rocks_02` previews on the existing conforming terrain patch. Both are exact selected CC0 Poly Haven sources, capped at their 1K source size with provider physical tile scales and reproducible provenance in the source/output manifests. All are reversible candidates, not ordinary-world defaults.
+The current material selector includes eighteen selected IDs: the original pilots, rock, soil/gravel and coast-sand groups. `rock_ground` previews on actual island rocks; terrain and coast surfaces preview through the existing conforming terrain patch. All are exact selected CC0 sources, capped at genuine source resolution with physical tile scales and reproducible provenance in source/output manifests. They are reversible Development Island candidates, not ordinary-world defaults.
 
 ## Controls
 
@@ -106,6 +106,6 @@ Their provider source maps are native 1K JPGs. Low loads 512 px and all larger r
 
 `dirt`, `mud_forest` and `forest_floor` now appear in the existing material selector as separate Original/Candidate entries. Candidate mode reuses the shared cache and wetness response, applying only to the same feathered, conforming terrain patch used for Ground085; terrain heights, biome generation, collisions, saves and ordinary-world materials are unchanged. The original ground sample and each candidate fixture use a two-metre UV reference; physical widths from source metadata adjust map tiling. Low requests the real 512 map; Medium, High and Ultra resolve to the 1K source maximum.
 
-The 12 December batch added `rock_path`, `gravel_ground_01`, and `dirt_aerial_03` into those same Original/Candidate controls and real terrain patch. Their source widths (2 m, 3 m, 25 m) determine repeat scale. They use verified 512/1024 maps and remain Development Island only; the manifest records provider hashes and processing.
+The 12 December batches added `rock_path`, `gravel_ground_01`, and `dirt_aerial_03` with 2 m, 3 m, and 25 m source widths, plus `sand_01`, `coast_sand_01`, and `aerial_beach_01` at 1.5 m, 15 m, and 30 m. Those sizes determine UV repeat. They use verified 512/1024 maps and remain Development Island only; manifests record provider hashes and processing.
 
 The source/output manifest verifier, nine focused material-profile unit tests, production build and headed Chrome material QA passed on the CP31 working tree. QA captured 111 images with a labeled contact sheet and complete manifest outside Git at `../../outputs/overnight/2026-12-11/04-terrain-materials/material-qa/`. As with rock surfaces, island captures do not imply owner acceptance or full-world readiness.

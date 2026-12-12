@@ -3,9 +3,11 @@ import {createHash} from 'node:crypto';
 import {mkdir,readFile,stat,writeFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 
-const sourceRoot=process.env.TIDELAND_SELECTED_SOIL_SOURCE||'/tmp/tideland-selected-soil/source';
-const sourceManifest=JSON.parse(await readFile('src/rendering/approvedSoilFamilySources.json','utf8'));
-if(sourceManifest.license!=='CC0'||sourceManifest.provider!=='Poly Haven'||sourceManifest.assets.length<3)throw new Error('Unexpected owner-selected soil source manifest');
+const sourceRoot=process.env.TIDELAND_SELECTED_SURFACE_SOURCE||'/tmp/tideland-selected-terrain/source';
+const sourceManifestPath=process.env.TIDELAND_SELECTED_SURFACE_MANIFEST||'src/rendering/approvedSoilFamilySources.json';
+const outputManifestPath=process.env.TIDELAND_SELECTED_SURFACE_OUTPUT||'public/assets/development-island/materials/approved-soil-family.json';
+const sourceManifest=JSON.parse(await readFile(sourceManifestPath,'utf8'));
+if(sourceManifest.license!=='CC0'||sourceManifest.provider!=='Poly Haven'||sourceManifest.assets.length<3)throw new Error('Unexpected owner-selected surface source manifest');
 const outputRoot='public/assets/development-island/materials';
 const outputManifest={schemaVersion:1,provider:sourceManifest.provider,license:sourceManifest.license,licenseUrl:sourceManifest.licenseUrl,assets:[]};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -31,5 +33,5 @@ for(const asset of sourceManifest.assets){
   }
   outputManifest.assets.push(output);
 }
-await writeFile(join(outputRoot,'approved-soil-family.json'),JSON.stringify(outputManifest,null,2)+'\n');
-console.log(`Prepared ${outputManifest.assets.length} approved soil materials at ${sizes.join('/')} px; no source was upscaled.`);
+await writeFile(outputManifestPath,JSON.stringify(outputManifest,null,2)+'\n');
+console.log(`Prepared ${outputManifest.assets.length} approved surface materials at ${sizes.join('/')} px; no source was upscaled.`);

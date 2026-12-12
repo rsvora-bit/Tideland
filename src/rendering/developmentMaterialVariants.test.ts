@@ -20,21 +20,25 @@ describe('approved Development Island texture variants',()=>{
     const set=await cache.acquire('rock-face',2048,8);expect(set.quality).toBe(1024);expect(set.albedo.image.width).toBe(1024);set.dispose();cache.dispose();
   });
   it('uses only source-derived 512/1024 terrain maps and preserves physical tile scale',async()=>{
-    expect(['soil-dirt','mud-forest','forest-floor','rock-path','gravel-ground-01','dirt-aerial-03'].map(id=>developmentTextureVariantUrl(id as 'soil-dirt','normal',2048,'./'))).toEqual([
+    expect(['soil-dirt','mud-forest','forest-floor','rock-path','gravel-ground-01','dirt-aerial-03','sand-01','coast-sand-01','aerial-beach-01'].map(id=>developmentTextureVariantUrl(id as 'soil-dirt','normal',2048,'./'))).toEqual([
       './assets/development-island/materials/soil-dirt/normal-1024.webp',
       './assets/development-island/materials/mud-forest/normal-1024.webp',
       './assets/development-island/materials/forest-floor/normal-1024.webp',
       './assets/development-island/materials/rock-path/normal-1024.webp',
       './assets/development-island/materials/gravel-ground-01/normal-1024.webp',
-      './assets/development-island/materials/dirt-aerial-03/normal-1024.webp'
+      './assets/development-island/materials/dirt-aerial-03/normal-1024.webp',
+      './assets/development-island/materials/sand-01/normal-1024.webp',
+      './assets/development-island/materials/coast-sand-01/normal-1024.webp',
+      './assets/development-island/materials/aerial-beach-01/normal-1024.webp'
     ]);
     const renderer={capabilities:{getMaxAnisotropy:()=>16}} as unknown as THREE.WebGLRenderer;
     const cache=new MaterialVariantCache(renderer,'./',async()=>{const texture=new THREE.Texture();texture.image={width:1024,height:1024};return texture;});
-    const [dirt,mud,forest,rockPath,gravel,aerialDirt]=await Promise.all(['soil-dirt','mud-forest','forest-floor','rock-path','gravel-ground-01','dirt-aerial-03'].map(id=>cache.acquire(id as 'soil-dirt',2048,8)));
+    const [dirt,mud,forest,rockPath,gravel,aerialDirt,sand,coastSand,aerialBeach]=await Promise.all(['soil-dirt','mud-forest','forest-floor','rock-path','gravel-ground-01','dirt-aerial-03','sand-01','coast-sand-01','aerial-beach-01'].map(id=>cache.acquire(id as 'soil-dirt',2048,8)));
     expect(dirt.quality).toBe(1024);expect(mud.quality).toBe(1024);expect(forest.quality).toBe(1024);
     expect(dirt.albedo.repeat.x).toBeCloseTo(1);expect(mud.albedo.repeat.x).toBeCloseTo(2/2.35);expect(forest.albedo.repeat.x).toBeCloseTo(2/2.14);
     expect(rockPath.albedo.repeat.x).toBeCloseTo(1);expect(gravel.albedo.repeat.x).toBeCloseTo(2/3);expect(aerialDirt.albedo.repeat.x).toBeCloseTo(2/25);
-    dirt.dispose();mud.dispose();forest.dispose();rockPath.dispose();gravel.dispose();aerialDirt.dispose();cache.dispose();
+    expect(sand.albedo.repeat.x).toBeCloseTo(2/1.5);expect(coastSand.albedo.repeat.x).toBeCloseTo(2/15);expect(aerialBeach.albedo.repeat.x).toBeCloseTo(2/30);
+    dirt.dispose();mud.dispose();forest.dispose();rockPath.dispose();gravel.dispose();aerialDirt.dispose();sand.dispose();coastSand.dispose();aerialBeach.dispose();cache.dispose();
   });
   it('resolves new approved rock and aerial-rock maps with their source physical scales',async()=>{
     expect(developmentTextureVariantUrl('rock-ground','normal',2048,'./')).toBe('./assets/development-island/materials/rock-ground/normal-1024.webp');

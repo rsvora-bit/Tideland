@@ -273,10 +273,10 @@
       "id": "sand_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/sand_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "coast",
@@ -284,10 +284,10 @@
       "id": "coast_sand_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/coast_sand_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "coast",
@@ -295,10 +295,10 @@
       "id": "aerial_beach_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/aerial_beach_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "coast",
@@ -1136,6 +1136,27 @@
         "rock_path": 2,
         "gravel_ground_01": 3,
         "dirt_aerial_03": 25
+      }
+    },
+    "coastBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "sand_01",
+        "coast_sand_01",
+        "aerial_beach_01"
+      ],
+      "verifiedSourceMaps": 9,
+      "outputs": 18,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalWidthMeters": {
+        "sand_01": 1.5,
+        "coast_sand_01": 15,
+        "aerial_beach_01": 30
       }
     }
   }

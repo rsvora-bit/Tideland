@@ -31,21 +31,23 @@ for(const asset of rockFamily.assets){
 if(rockVariants!==42)throw Error(`Expected 42 approved rock family variants, verified ${rockVariants}`);
 console.log(`Verified ${rockVariants} selected rock family variants`);
 
-const soilFamily=JSON.parse(await readFile(join(root,'approved-soil-family.json'),'utf8'));
-const sourceSoilFamily=JSON.parse(await readFile('src/rendering/approvedSoilFamilySources.json','utf8'));
-if(soilFamily.schemaVersion!==1||soilFamily.license!=='CC0'||soilFamily.assets.length!==6||sourceSoilFamily.license!=='CC0')throw Error('Invalid approved soil family manifest');
-const soilSources=new Map(sourceSoilFamily.assets.map(asset=>[asset.id,asset]));let soilVariants=0;
-for(const asset of soilFamily.assets){
-  const source=soilSources.get(asset.id);if(!source||asset.sourceUrl!==source.sourceUrl||asset.filesHash!==source.filesHash||asset.physicalWidthMeters!==source.physicalWidthMeters)throw Error(`Soil source provenance mismatch: ${asset.id}`);
-  for(const [name,variant] of Object.entries(asset.variants)){
-    const [channel,sizeText]=name.split('-'),size=Number(sizeText),map=source.maps[channel],bytes=await readFile(`public/${variant.path}`),metadata=await sharp(bytes).metadata(),sha256=createHash('sha256').update(bytes).digest('hex');
-    if(!map||![512,1024].includes(size)||variant.width!==size||variant.height!==size||metadata.width!==size||metadata.height!==size||variant.sourceSha256!==map.sourceSha256||sha256!==variant.sha256||bytes.length!==variant.bytes)throw Error(`Approved soil variant mismatch: ${asset.id}/${name}`);
-    soilVariants++;console.log(`PASS approved soil ${asset.id} ${name} · ${bytes.length} B · ${sha256}`);
+let terrainVariants=0,terrainMaterialCount=0;
+for(const [familyPath,sourcePath] of [['approved-soil-family.json','src/rendering/approvedSoilFamilySources.json'],['approved-coast-family.json','src/rendering/approvedCoastFamilySources.json']]){
+  const family=JSON.parse(await readFile(join(root,familyPath),'utf8')),sourceManifest=JSON.parse(await readFile(sourcePath,'utf8'));
+  if(family.schemaVersion!==1||family.license!=='CC0'||family.assets.length!==sourceManifest.assets.length||sourceManifest.license!=='CC0')throw Error(`Invalid approved surface family manifest: ${familyPath}`);
+  const sources=new Map(sourceManifest.assets.map(asset=>[asset.id,asset]));terrainMaterialCount+=family.assets.length;
+  for(const asset of family.assets){
+    const source=sources.get(asset.id);if(!source||asset.sourceUrl!==source.sourceUrl||asset.filesHash!==source.filesHash||asset.physicalWidthMeters!==source.physicalWidthMeters)throw Error(`Surface source provenance mismatch: ${asset.id}`);
+    for(const [name,variant] of Object.entries(asset.variants)){
+      const [channel,sizeText]=name.split('-'),size=Number(sizeText),map=source.maps[channel],bytes=await readFile(`public/${variant.path}`),metadata=await sharp(bytes).metadata(),sha256=createHash('sha256').update(bytes).digest('hex');
+      if(!map||![512,1024].includes(size)||variant.width!==size||variant.height!==size||metadata.width!==size||metadata.height!==size||variant.sourceSha256!==map.sourceSha256||sha256!==variant.sha256||bytes.length!==variant.bytes)throw Error(`Approved surface variant mismatch: ${asset.id}/${name}`);
+      terrainVariants++;console.log(`PASS approved surface ${asset.id} ${name} · ${bytes.length} B · ${sha256}`);
+    }
+    if(Object.keys(asset.variants).length!==6)throw Error(`Incomplete approved surface variants: ${asset.id}`);
   }
-  if(Object.keys(asset.variants).length!==6)throw Error(`Incomplete approved soil variants: ${asset.id}`);
 }
-if(soilVariants!==36)throw Error(`Expected 36 approved soil family variants, verified ${soilVariants}`);
-console.log(`Verified ${soilVariants} selected soil family variants`);
+if(terrainVariants!==terrainMaterialCount*6)throw Error(`Expected ${terrainMaterialCount*6} approved surface family variants, verified ${terrainVariants}`);
+console.log(`Verified ${terrainVariants} selected surface family variants across ${terrainMaterialCount} materials`);
 
 /* CP29: empty is valid until exact approved source-derived files arrive.
  * Verify provenance, actual KTX2 header/mip chain, channel semantics and output hash.

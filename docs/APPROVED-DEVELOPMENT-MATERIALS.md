@@ -1,6 +1,6 @@
 # Approved Development Island material prototype
 
-The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the same shared pipeline added five exact selected IDs: two rocky/terrain surfaces and three soil/gravel surfaces. Fifteen total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
+The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the same shared pipeline added eight exact selected IDs: two rocky/terrain surfaces, three soil/gravel surfaces, and three coastal sands. Eighteen total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
 
 ## 12 December — two additional selected rock/terrain candidates
 
@@ -13,6 +13,10 @@ The focused material browser QA accepts `TIDELAND_QA_MATERIALS=rock-ground,aeria
 Added exact selected Poly Haven IDs `rock_path`, `gravel_ground_01`, and `dirt_aerial_03` using the same source manifest, converter, material cache, wetness, and terrain-patch preview path. Official provider metadata/files APIs supplied CC0 asset IDs, source authors, file hashes, 1K JPG diffuse, OpenGL `nor_gl`, and scalar roughness. The three source maps per asset were checked against provider byte counts and MD5, then SHA-256 recorded. Provider physical widths are 2 m, 3 m, and 25 m. Each genuine 1K source produced 512 and 1024 WebP outputs; no map was upscaled. AO/ARM files were not imported because current preview contract uses albedo, tangent-space normal and scalar roughness; the source catalog records their existence.
 
 The shared manifest verifier now checks 36 soil variants across six soil IDs. The UI lists each exact ID and runtime tiles respect its physical width. The ordinary-world renderer remains unchanged.
+
+## 12 December — selected coast sand batch
+
+Added exact selected Poly Haven IDs `sand_01`, `coast_sand_01`, and `aerial_beach_01`. Official provider 1K JPG diffuse, OpenGL normal and scalar roughness sources passed byte-count/MD5 checks, with provider file-group hash, author, source SHA-256 and exact URLs in [`approvedCoastFamilySources.json`](../src/rendering/approvedCoastFamilySources.json). Physical tile widths are 1.5 m, 15 m, and 30 m. Each genuine 1K source produced 512/1024 WebP maps without upscaling. Output provenance is in [`approved-coast-family.json`](../public/assets/development-island/materials/approved-coast-family.json). They share the existing terrain-surface candidate preview, wetness, async cache and reset path; ordinary world remains unchanged.
 
 ## Sources and license
 
