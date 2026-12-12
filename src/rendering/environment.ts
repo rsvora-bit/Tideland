@@ -310,9 +310,10 @@ export class Environment {
     const centerX=this.spawn.x+10,centerZ=this.spawn.z+12;
     if(candidates.size){
       let index=0;
+      const columns=6,rows=Math.ceil(candidates.size/columns),spacingX=3.6,spacingZ=3.8;
       for(const id of candidates.keys()){
         const samples=this.developmentPreviewMeshes.get(id);if(!samples)continue;
-        const column=index%5,row=Math.floor(index/5),x=centerX+(column-2)*4,z=centerZ+(row-2)*4.2;
+        const column=index%columns,row=Math.floor(index/columns),x=centerX+(column-(Math.min(columns,candidates.size)-1)/2)*spacingX,z=centerZ+(row-(rows-1)/2)*spacingZ;
         const surface=DEVELOPMENT_MATERIAL_VARIANTS[id as ApprovedDevelopmentMaterial]?.surface,y=this.heightAt(x,z)+.16,sampleLift=surface==='terrain'?0:surface==='bark'?1.6:surface==='rock'?1.25:.45;
         samples.original.position.set(x,y+sampleLift,z);samples.candidate.position.copy(samples.original.position);index++;
       }
@@ -327,7 +328,7 @@ export class Environment {
     if(this.developmentGroundPatch)this.developmentGroundPatch.visible=false;
     return [...candidates.keys()].filter(id=>this.developmentPreviewMeshes.has(id)).sort();
   }
-  get developmentMaterialReviewStats(){const centerX=this.spawn.x+10,centerZ=this.spawn.z+12;return{active:this.developmentPreviewMeshes.size>0&&[...this.developmentPreviewMeshes.values()].some(samples=>samples.candidate.visible),visibleCandidates:[...this.developmentPreviewMeshes].filter(([,samples])=>samples.candidate.visible).map(([id])=>id).sort(),visibleOriginals:[...this.developmentPreviewMeshes].filter(([,samples])=>samples.original.visible).map(([id])=>id).sort(),gallery:this.developmentIsland?{center:{x:centerX,y:this.heightAt(centerX,centerZ),z:centerZ},camera:{x:centerX+12,y:this.heightAt(centerX+12,centerZ+19)+1.8,z:centerZ+19},focus:{x:centerX,y:this.heightAt(centerX,centerZ)+.7,z:centerZ}}:null};}
+  get developmentMaterialReviewStats(){const centerX=this.spawn.x+10,centerZ=this.spawn.z+12,cameraX=centerX+20,cameraZ=centerZ+58;return{active:this.developmentPreviewMeshes.size>0&&[...this.developmentPreviewMeshes.values()].some(samples=>samples.candidate.visible),visibleCandidates:[...this.developmentPreviewMeshes].filter(([,samples])=>samples.candidate.visible).map(([id])=>id).sort(),visibleOriginals:[...this.developmentPreviewMeshes].filter(([,samples])=>samples.original.visible).map(([id])=>id).sort(),gallery:this.developmentIsland?{center:{x:centerX,y:this.heightAt(centerX,centerZ),z:centerZ},camera:{x:cameraX,y:this.heightAt(cameraX,cameraZ)+28,z:cameraZ},focus:{x:centerX,y:this.heightAt(centerX,centerZ)+.7,z:centerZ}}:null};}
   private preserveDevelopmentAlphaCoverage(material:THREE.MeshStandardMaterial):void{
     if(material.alphaTest<.5||!material.map)return;
     const source=material.map;let coverageTexture=this.developmentAlphaCoverageTextures.get(source);
