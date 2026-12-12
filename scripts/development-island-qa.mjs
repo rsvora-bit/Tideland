@@ -4,9 +4,9 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import sharp from 'sharp';
 
 const url=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173';
-const scope=process.env.TIDELAND_ISLAND_QA_SCOPE||'all';
-assert.ok(['all','world','material','rendering'].includes(scope),`Unknown Development Island QA scope: ${scope}`);
-const worldScope=scope==='all'||scope==='world',materialScope=scope==='all'||scope==='material',renderingScope=scope==='all'||scope==='rendering';
+const scope=process.argv.slice(2).find(arg=>arg.startsWith('--scope='))?.slice(8)||process.env.TIDELAND_ISLAND_QA_SCOPE||'all';
+assert.ok(['all','world','material','rendering','vegetation'].includes(scope),`Unknown Development Island QA scope: ${scope}`);
+const worldScope=scope==='all'||scope==='world',materialScope=scope==='all'||scope==='material',renderingScope=scope==='all'||scope==='rendering',vegetationScope=scope==='vegetation';
 const screenshotDir=process.env.TIDELAND_QA_SCREENSHOT_DIR||(scope==='all'?'test-results/development-island':`test-results/development-island-${scope}`);
 console.log('DEVELOPMENT ISLAND QA SCOPE',scope);
 const executablePath=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
@@ -14,7 +14,7 @@ const headed=process.env.TIDELAND_QA_HEADED==='1';
 const requirePointerLock=process.env.TIDELAND_REQUIRE_POINTER_LOCK==='1';
 const browser=await chromium.launch({headless:!headed,executablePath,args:headed?['--enable-webgl']:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
 const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],materialRequests=[],captureNames=[];let expectTextureFailure=false,observedTextureFailure=false,expectKtxFailure=false,observedKtxFailure=false,deviceInfo=null;const performanceRecords=[],captureStates=[];page.on('request',request=>{if(request.url().includes('/assets/development-island/materials/'))materialRequests.push(new URL(request.url()).pathname);});page.on('requestfailed',request=>{if(expectKtxFailure&&request.url().endsWith('/normal-512-uastc.ktx2'))observedKtxFailure=true;if(expectTextureFailure&&request.url().endsWith('/rock-01/albedo-512.webp'))observedTextureFailure=true;});page.on('response',response=>{if(expectKtxFailure&&response.status()===404&&response.url().endsWith('/normal-512-uastc.ktx2'))observedKtxFailure=true;});
-page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error'){if(expectKtxFailure&&(message.text().includes('ERR_FAILED')||message.text().includes('404')))observedKtxFailure=true;else if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
+page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='warning'&&message.text().includes('fern_02'))console.warn('FERN BROWSER WARNING',message.text());if(message.type()==='error'){if(expectKtxFailure&&(message.text().includes('ERR_FAILED')||message.text().includes('404')))observedKtxFailure=true;else if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
 const pass=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
@@ -59,7 +59,7 @@ try{
   await click('[data-save-action="new"][data-save-slot="1"]');
   if(await page.locator('.new-game-confirm:not([hidden])').count())await click('.new-game-confirm [data-action="confirmNew"]');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});
-  pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));
+  pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));pass('ordinary world never loads the Development Island fern candidate',await page.evaluate(()=>!window.__TIDELAND.developmentVegetationStatsForTest().available));
   const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 
@@ -95,6 +95,19 @@ try{
   pass('six unique spatial zone markers use the authored fixture layout',new Set(island.zones).size===6&&['hub','terrain','forest','rock','construction','coast'].every(id=>island.zones.includes(id)));
   pass('zone marker stone uses its dedicated lit PBR material without incompatible instanced maps',await page.evaluate(()=>{const target=window.__TIDELAND.developmentMaterialStats().targets;return !target.markersUseVertexColors&&!target.markerUsesInstancedShader&&!target.markerHasWorldDetailMaps;}));
   const fixtureStructures=await page.evaluate(()=>window.__TIDELAND.sim().state.structures.filter(item=>item.id.startsWith('development-island-fixture-')));pass('construction zone contains original renderable building pieces',fixtureStructures.length===4);
+  if(vegetationScope){
+    const initial=await page.evaluate(()=>window.__TIDELAND.developmentVegetationStatsForTest());console.log('FERN INITIAL STATE',JSON.stringify(initial));
+    pass('fern_02 candidate exposes source-derived LODs, cutout, normal map and wind',initial.available&&initial.triangleCounts.join(',')==='18696,9348,6822,3726'&&initial.alphaTest>=.5&&initial.normalMap&&initial.wind&&initial.albedoWidth===1024);
+    await page.locator('.development-material-dock').waitFor({state:'visible'});
+    await page.locator('[data-development-vegetation]').selectOption('candidate');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentVegetationStatsForTest();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;});
+    pass('vegetation selector enables candidate fern instances',await page.evaluate(()=>{const s=window.__TIDELAND.developmentVegetationStatsForTest();return s.instances===3&&s.visibleCandidateMeshes>0;}));
+    await capture('fern-02-candidate-close');
+    const zone=await page.evaluate(()=>window.__TIDELAND.developmentIsland().cameraTargets.find(z=>z.id==='forest'));
+    for(const [distance,lod] of [[6,0],[18,1],[30,2],[48,3]]){await page.evaluate(({zone,distance})=>{const a=window.__TIDELAND,cx=zone.view.x,cz=zone.view.z+7,x=cx+distance,z=cz,y=a.height(x,z)+3;a.teleport({x,y,z});a.lookAt({x:cx,y:a.height(cx,cz)+1,z:cz});},{zone,distance});await page.waitForFunction(lod=>window.__TIDELAND.developmentVegetationStatsForTest().lod===lod,lod);const state=await page.evaluate(()=>window.__TIDELAND.developmentVegetationStatsForTest());pass(`camera distance selects fern_02 LOD${lod} and its triangle budget`,state.lod===lod&&state.visibleCandidateMeshes>0&&state.triangleCounts[lod]>0);await capture(`fern-02-lod${lod}`);}
+    await page.locator('[data-development-vegetation]').selectOption('original');
+    pass('Original restores procedural vegetation and hides candidate models',await page.evaluate(()=>{const s=window.__TIDELAND.developmentVegetationStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0;}));
+  }
   const applyFullPreset=async quality=>pass(`apply full ${quality} preset in isolated fixture`,await page.evaluate(quality=>window.__TIDELAND.developmentPresetForTest(quality),quality));
   if(worldScope){
   await applyFullPreset('ultra');

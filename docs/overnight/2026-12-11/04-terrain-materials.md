@@ -1,11 +1,11 @@
 # 04 — selected terrain material pilots
 
-Status: PASS locally; commit/push pending. Development Island candidates only; owner review required.
+Status: PASS locally and pushed. Development Island candidates only; owner review required.
 
 - Started: 2026-12-11 22:41 CET
 - Completed: 2026-12-11 22:47 CET
 - Starting SHA: `15969ed93537a9b6991b13c8f278bfdf4e49b28c`
-- Result SHA: pending commit
+- Result SHA: `d5ef58860f45940648bc13d200d1a8016252b00e`
 
 ## Work completed
 

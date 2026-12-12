@@ -17,6 +17,7 @@ No automatic substitution, download or integration of unapproved assets. Record 
 | Poly Haven / `dirt` | [Asset](https://polyhaven.com/a/dirt), [CC0](https://polyhaven.com/license), Charlotte Baglioni | Soil test on conforming Development Island terrain patch | Roman — exact ID in the v0.17 owner selection register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
 | Poly Haven / `mud_forest` | [Asset](https://polyhaven.com/a/mud_forest), [CC0](https://polyhaven.com/license), eye-candy.xyz | Wet forest soil test on conforming Development Island terrain patch | Roman — exact ID in the v0.17 owner selection register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
 | Poly Haven / `forest_floor` | [Asset](https://polyhaven.com/a/forest_floor), [CC0](https://polyhaven.com/license), eye-candy.xyz | Leaf litter/forest floor test on conforming Development Island terrain patch | Roman — exact ID in the v0.17 owner selection register — Development Island only | 1K source, 512/1024 derived; normal-world promotion not approved |
+| Poly Haven / `fern_02` | [Asset](https://polyhaven.com/a/fern_02), [CC0](https://polyhaven.com/license), Rob Tuytel / Rico Cilliers | Fern model and alpha/PBR material pilot | Roman — approved model in the World Overhaul plan — Development Island only | Official 1K GLTF/textures; candidate LOD0–LOD3; ordinary-world promotion not approved |
 
 ## Acceptance evidence per selected asset
 

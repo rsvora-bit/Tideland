@@ -17,31 +17,32 @@ Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 
 | Report | Status | Started SHA | Current result |
 | --- | --- | --- | --- |
-| 00 baseline | PASS | `1747697` | Checkout, instructions and CI reviewed |
-| 01 rock parity | PASS | `8aaa698` | Exact v0.16.0 parity passed on 3 seeds using headed Chrome / Apple M5 Metal; matched A/B screenshots and collision QA passed on `d7dd9b1` |
-| 02 KTX2 pilot | PASS (owner review pending) | `4018764` | 18 provenance-checked KTX2 maps; all 6 sets transcode/upload on Apple M5 ASTC; browser fallback, disposal, save/settings isolation pass |
-| 03 rock materials | PASS locally; push pending | `fae607a` | Five owner-selected rock IDs; 30 WebP variants; all 28 requested preset combinations plus matched actual-surface A/B passed on Chrome/Apple M5 |
-| 04 terrain materials | PASS locally; commit/push pending | `15969ed` | Three owner-selected soil IDs; 18 WebP variants; 40 material/preset cases plus matched terrain-patch A/B passed on Chrome/Apple M5 |
-| 05 vegetation | PLANNED | — | Owner-selected list only |
-| 06 structures and props | PLANNED | — | Owner-selected list only |
-| 07 ocean and rendering | PLANNED | — | R1–R5 pilots exist; R6 and acceptance pending |
-| 08 world integration | PLANNED | — | No unapproved production promotion |
-| 09 Mac performance | PLANNED | — | Matched local hardware study pending |
-| 10 final QA | PLANNED | — | Final SHA gates pending |
+| 00 baseline | PASS | `1747697` | Checkout, instructions and starting CI reviewed |
+| 01 rock parity | PASS | `8aaa698` | Exact v0.16.0 parity passed on 3 seeds using headed Chrome / Apple M5 Metal; matched A/B screenshots and collision QA passed |
+| 02 KTX2 pilot | PASS (owner review pending) | `4018764` | 18 provenance-checked KTX2 maps; all 6 sets transcode/upload on Apple M5 ASTC; fallback, disposal and save/settings isolation pass |
+| 03 rock materials | PASS locally; owner review pending | `4018764` | Five owner-selected rock IDs / 30 WebP outputs; actual-surface A/B and all 4 requested quality levels passed; CP30 general CI had a material-scope failure, then CP31 general CI passed the full material scope |
+| 04 terrain materials | PASS locally; owner review pending | `15969ed` | Three selected soil IDs / 18 WebP outputs; full browser material scope and 662 unit tests passed; commit `d5ef588` |
+| 05 vegetation | PASS locally; owner review pending | `d5ef588` | Commit `27e6700`; selected fern_02 source with 4 deterministic LODs, real cutout/PBR maps, island-only selector, headed Chrome M5 QA and save/settings isolation; unit suite 662/662 |
+| 06 structures and props | PLANNED | — | No approved structure/prop source group integrated tonight |
+| 07 ocean and rendering | REVIEW REQUIRED | — | Existing R1–R5 available; no new rendering profiles enabled; full combination QA still pending |
+| 08 world integration | REVIEW REQUIRED | — | Candidate material families remain Development Island only; production-world promotion requires owner review |
+| 09 Mac performance | PLANNED | — | No matched whole-world v0.16.0 baseline study yet |
+| 10 final QA | IN PROGRESS | — | Final exact-SHA validation pending; historical archive checks not repeated |
+
+## Confirmed CI since baseline
+
+- CP28 parity/geometry run [48875286416](https://github.com/rsvora-bit/Tideland/actions/runs/48875286416) — PASS.
+- CP28 integration geometry/collision run [48878786256](https://github.com/rsvora-bit/Tideland/actions/runs/48878786256) — PASS.
+- CP30 general run [48881425829](https://github.com/rsvora-bit/Tideland/actions/runs/48881425829) — FAILURE in `development-island-qa (material, 60)` after ~43 minutes; Validate, World, Save, Interface and Rendering jobs passed. The log endpoint is not available anonymously; root cause remains unconfirmed.
+- CP30 geometry/collision run [48881425884](https://github.com/rsvora-bit/Tideland/actions/runs/48881425884) — PASS.
+- CP31 general run, exact SHA `d5ef58860f45940648bc13d200d1a8016252b00e`, [48882767124](https://github.com/rsvora-bit/Tideland/actions/runs/48882767124) — all executed jobs PASS, including material/world/rendering/save/interface/validate; `archive-build-qa` skipped by the development branch route.
+- CP31 geometry/collision run [48882767141](https://github.com/rsvora-bit/Tideland/actions/runs/48882767141) — both jobs PASS.
 
 ## Evidence locations
 
 - Repository reports: `docs/overnight/2026-12-11/`.
 - Large local QA output: `../../outputs/overnight/2026-12-11/` relative to this repository; raw captures stay outside Git.
 
-## Latest commits and CI
-
-- CP28 geometry parity and collision workflow: [run 48875286416](https://github.com/rsvora-bit/Tideland/actions/runs/48875286416) — PASS.
-- CP28 integration geometry and collision for exact SHA `5e1f022d5c1a8974f1eeea99ab25ffc8c47cc2d4`: [run 48875286416](https://github.com/rsvora-bit/Tideland/actions/runs/48875286416) — PASS.
-- General CI for `5e1f022d5c1a8974f1eeea99ab25ffc8c47cc2d4`: [run 48875286446](https://github.com/rsvora-bit/Tideland/actions/runs/48875286446) — still in progress at last check.
-- CP29 source commit `401876419fb15853c102a6bd16a4617ff2ad50fd` was superseded before its Tideland CI completed; [#48878786191](https://github.com/rsvora-bit/Tideland/actions/runs/48878786191) was cancelled by the newer branch push. Its [CP28 integration geometry and collision #48878786256](https://github.com/rsvora-bit/Tideland/actions/runs/48878786256) passed.
-- CP30 rock-material source and browser QA pass locally; implementation and report are committed as `fae607a`. Push is pending a final fetch/remote verification.
-
 ## Next action
 
-CP31 tests and browser evidence are complete; review, commit and push the soil family after verifying remote HEAD. Continue with the next exact selected family only after this logical package is closed. No new material is approved for ordinary-world rollout.
+Finish the fern_02 candidate package, run final local validations, recheck remote HEAD, and push only a fast-forward commit. Then continue the highest-value independent work before the 09:30 CET deadline. No new candidate is approved for ordinary-world rollout.
