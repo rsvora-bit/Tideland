@@ -248,7 +248,23 @@ export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStan
   // without a color attribute compiles a black surface in WebGL. World rock,
   // terrain alpha and instanced bark use those attributes and retain them.
   const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,aoMap:textures.ao,aoMapIntensity:textures.ao ? .5 : 1,metalnessMap:textures.metalness,roughness:1,metalness:textures.metalness?1:profile.structureSlot==='metal'?.78:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure'&&profile.surface!=='equipment',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-  material.userData.developmentTextureSet=textures;return material;
+  material.userData.developmentTextureSet=textures;
+  if(profile.surface==='terrain')applyTerrainMacroVariation(material);
+  return material;
+}
+
+/** Add restrained world-space color breakup to isolated terrain candidates.
+ * It changes only low-frequency albedo, leaving provider texture, UV scale,
+ * normals, roughness, terrain geometry and ordinary-world materials intact. */
+function applyTerrainMacroVariation(material:THREE.MeshStandardMaterial):void{
+  const compile=material.onBeforeCompile,cacheKey=material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile=function(shader,renderer){
+    Reflect.apply(compile,this,[shader,renderer]);
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vTidelandTerrainWorldPosition;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTidelandTerrainWorldPosition=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vTidelandTerrainWorldPosition;\nfloat tidelandTerrainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}\nfloat tidelandTerrainNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(tidelandTerrainHash(i),tidelandTerrainHash(i+vec2(1.0,0.0)),f.x),mix(tidelandTerrainHash(i+vec2(0.0,1.0)),tidelandTerrainHash(i+vec2(1.0,1.0)),f.x),f.y);}`).replace('#include <map_fragment>','#include <map_fragment>\nfloat tidelandTerrainMacro=0.72*tidelandTerrainNoise(vTidelandTerrainWorldPosition.xz*0.055)+0.28*tidelandTerrainNoise(vTidelandTerrainWorldPosition.xz*0.19);diffuseColor.rgb*=0.94+0.12*tidelandTerrainMacro;');
+  };
+  material.customProgramCacheKey=()=>`${cacheKey()}|tideland-terrain-macro-v1`;
+  material.userData.tidelandTerrainMacroVariation='world-space-albedo-v1';material.needsUpdate=true;
 }
 
 const detailOverlayOriginals=new WeakMap<THREE.MeshStandardMaterial,{compile:THREE.Material['onBeforeCompile'];cacheKey:()=>string}>();

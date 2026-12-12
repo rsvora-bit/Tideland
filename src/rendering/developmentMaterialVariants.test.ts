@@ -146,6 +146,20 @@ describe('approved Development Island texture variants',()=>{
     expect(material.roughness).toBe(1);expect(material.normalScale.y).toBeGreaterThan(0);
     material.dispose();
   });
+  it('adds deterministic low-frequency world-space breakup only to terrain candidate albedo',()=>{
+    const make=(id:'soil-dirt'|'corrugated-iron')=>({id,quality:512 as const,anisotropy:2,albedo:new THREE.Texture(),normal:new THREE.Texture(),roughness:new THREE.Texture(),memoryEstimateBytes:1,dispose(){}});
+    const terrain=candidateMaterial(make('soil-dirt')),structure=candidateMaterial(make('corrugated-iron'));
+    const shader={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <map_fragment>'};
+    terrain.onBeforeCompile(shader as never,{} as THREE.WebGLRenderer);
+    expect(terrain.userData.tidelandTerrainMacroVariation).toBe('world-space-albedo-v1');
+    expect(terrain.customProgramCacheKey()).toContain('tideland-terrain-macro-v1');
+    expect(shader.vertexShader).toContain('(modelMatrix*vec4(transformed,1.0)).xyz');
+    expect(shader.fragmentShader).toContain('tidelandTerrainNoise(vTidelandTerrainWorldPosition.xz*0.055)');
+    expect(shader.fragmentShader).toContain('diffuseColor.rgb*=0.94+0.12*tidelandTerrainMacro');
+    expect(structure.userData.tidelandTerrainMacroVariation).toBeUndefined();
+    expect(structure.customProgramCacheKey()).not.toContain('tideland-terrain-macro-v1');
+    terrain.dispose();structure.dispose();
+  });
   it('does not require missing vertex colors on construction material geometries',()=>{
     const make=(id:'wood-planks'|'corrugated-iron')=>({id,quality:512 as const,anisotropy:2,albedo:new THREE.Texture(),normal:new THREE.Texture(),roughness:new THREE.Texture(),memoryEstimateBytes:1,dispose(){}});
     const wood=candidateMaterial(make('wood-planks')),metal=candidateMaterial(make('corrugated-iron'));expect(wood.vertexColors).toBe(false);expect(wood.metalness).toBe(0);expect(metal.vertexColors).toBe(false);expect(metal.metalness).toBeCloseTo(.78);wood.dispose();metal.dispose();
