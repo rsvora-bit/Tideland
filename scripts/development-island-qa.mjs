@@ -60,6 +60,7 @@ try{
   if(await page.locator('.new-game-confirm:not([hidden])').count())await click('.new-game-confirm [data-action="confirmNew"]');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});
   pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));pass('ordinary world never loads the Development Island fern candidate',await page.evaluate(()=>!window.__TIDELAND.developmentVegetationStatsForTest().available));
+  pass('ordinary saved world does not expose the temporary world material dock',await page.locator('.development-material-dock').isHidden());
   const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 
@@ -79,7 +80,7 @@ try{
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&!window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});
     await page.locator('.development-material-dock').waitFor({state:'visible'});
     pass('ordinary Test World exposes the reversible whole-world material dock while keeping island-only tools hidden',await page.locator('.development-material-dock').isVisible()&&await page.locator('.development-island-controls').evaluate(element=>element.hidden));
-    pass('whole-world material preview only enables rock and bark profiles',await page.locator('[data-development-material="id"] option:enabled').evaluateAll(options=>options.length>0&&options.every(option=>['rock','bark'].includes(option.dataset.materialSurface))));
+    pass('whole-world material preview only enables rock, bark and structure profiles',await page.locator('[data-development-material="id"] option:enabled').evaluateAll(options=>options.length>0&&options.every(option=>['rock','bark','structure'].includes(option.dataset.materialSurface))));
     await page.locator('[data-development-material="id"]').selectOption('rock-01');
     await page.locator('[data-development-material="mode"]').selectOption('candidate');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='rock-01'&&s.targets.rockMeshes>0;},undefined,{timeout:60000});
@@ -94,6 +95,15 @@ try{
     pass('candidate bark material is applied to instanced trunks in the real generated world',barkPreview.targets.barkInstances>0&&barkPreview.candidateLoaded);
     await page.locator('[data-development-material="mode"]').selectOption('original');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&s.targets.barkInstances===0;},undefined,{timeout:30000});
+    const placedStructure=await page.evaluate(()=>{const a=window.__TIDELAND,sim=a.sim(),p=sim.state.player.position,x=p.x+5,z=p.z+5;sim.addItem('wood',200);sim.addItem('stone',200);sim.testingFreeBuild=true;const result=a.placeAt('foundation',{x,y:a.height(x,z)+.16,z},0);sim.testingFreeBuild=false;return result.structure?.id??null;});
+    pass('temporary Test World can create a real disposable structure for material review',typeof placedStructure==='string'&&placedStructure.startsWith('structure-'));
+    await page.locator('[data-development-material="id"]').selectOption('wood-planks');
+    await page.locator('[data-development-material="mode"]').selectOption('candidate');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='wood-planks'&&s.targets.structureMeshes>0;},undefined,{timeout:60000});
+    const structurePreview=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
+    pass('candidate wood material is applied to an actual generated Test World structure',structurePreview.targets.structureMeshes>0&&structurePreview.candidateLoaded);
+    await page.locator('[data-development-material="mode"]').selectOption('original');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&s.targets.structureMeshes===0;},undefined,{timeout:30000});
     pass('temporary whole-world preview leaves every save and settings key unchanged',await page.evaluate(before=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===before,storedBeforeTestWorld));
   }
   await click('[data-action="launchDevelopmentIsland"]');

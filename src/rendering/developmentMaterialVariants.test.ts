@@ -107,8 +107,8 @@ describe('approved Development Island texture variants',()=>{
     material.dispose();
   });
   it('does not require missing vertex colors on construction material geometries',()=>{
-    const albedo=new THREE.Texture(),normal=new THREE.Texture(),roughness=new THREE.Texture(),set={id:'wood-planks' as const,quality:512 as const,anisotropy:2,albedo,normal,roughness,memoryEstimateBytes:1,dispose(){}};
-    const material=candidateMaterial(set);expect(material.vertexColors).toBe(false);material.dispose();
+    const make=(id:'wood-planks'|'corrugated-iron')=>({id,quality:512 as const,anisotropy:2,albedo:new THREE.Texture(),normal:new THREE.Texture(),roughness:new THREE.Texture(),memoryEstimateBytes:1,dispose(){}});
+    const wood=candidateMaterial(make('wood-planks')),metal=candidateMaterial(make('corrugated-iron'));expect(wood.vertexColors).toBe(false);expect(wood.metalness).toBe(0);expect(metal.vertexColors).toBe(false);expect(metal.metalness).toBeCloseTo(.78);wood.dispose();metal.dispose();
   });
   it('preserves vertex color modulation for terrain alpha and instanced material families',()=>{
     const textures=(id:'ground-085'|'pine-bark')=>({id,quality:512 as const,anisotropy:2,albedo:new THREE.Texture(),normal:new THREE.Texture(),roughness:new THREE.Texture(),memoryEstimateBytes:1,dispose(){}});

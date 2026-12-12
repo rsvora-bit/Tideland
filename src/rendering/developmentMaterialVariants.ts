@@ -199,6 +199,6 @@ export function candidateMaterial(textures:DevelopmentTextureSet):THREE.MeshStan
   // Construction meshes do not carry vertex/instance colors. Enabling USE_COLOR
   // without a color attribute compiles a black surface in WebGL. World rock,
   // terrain alpha and instanced bark use those attributes and retain them.
-  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  const material=new THREE.MeshStandardMaterial({name:`${profile.label} · ${textures.quality}px`,color:0xffffff,map:textures.albedo,normalMap:textures.normal,roughnessMap:textures.roughness,roughness:1,metalness:profile.structureSlot==='metal'?.78:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:profile.surface!=='structure',side:profile.surface==='terrain'?THREE.DoubleSide:THREE.FrontSide,polygonOffset:profile.surface==='terrain',polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   material.userData.developmentTextureSet=textures;return material;
 }
