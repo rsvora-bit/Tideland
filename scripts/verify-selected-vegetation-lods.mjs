@@ -13,7 +13,11 @@ assert.equal(selected?.status,'integrated-development-island-candidate');assert.
 assert.equal(source.license,'CC0');assert.equal(source.asset,id);assert.equal(source.assetPage,selected.sourceUrl);assert.equal(source.filesHash,selected.sourceFilesHash);assert.equal(manifest.filesHash,source.filesHash);assert.equal(manifest.license,'CC0');
 assert.match(source.source.sha256,/^[a-f0-9]{64}$/);assert.match(source.source.md5,/^[a-f0-9]{32}$/);
 const gltf=JSON.parse(await readFile(join(root,`${id}_lods.gltf`),'utf8')),binary=await readFile(join(root,gltf.buffers[0].uri));
-assert.equal(binary.length,gltf.buffers[0].byteLength);assert.deepEqual(gltf.asset.extras.lodTriangleCounts,manifest.triangleCounts);assert.equal(manifest.triangleCounts.length,4);
+assert.equal(binary.length,gltf.buffers[0].byteLength);assert.deepEqual(gltf.asset.extras.lodTriangleCounts,manifest.triangleCounts);assert.equal(manifest.triangleCounts.length,4);if(source.lod0TriangleBudget)assert.ok(manifest.triangleCounts[0]<=source.lod0TriangleBudget*1.05,`${id} LOD0 exceeds its recorded source triangle budget`);
+if(manifest.geometryCompacted){assert.equal(manifest.runtimeBinaryBytes,binary.length);assert.ok(manifest.sourceBinaryBytes>binary.length,`${id} compact runtime geometry must be smaller than its verified provider binary`);}
+if(manifest.uvAttributesLimitedToMaterialUsage){
+  for(const primitive of gltf.meshes[0].primitives){const material=gltf.materials[primitive.material],used=new Set(),visit=(value,key='')=>{if(!value||typeof value!=='object')return;if(/Texture$/.test(key)&&Number.isInteger(value.index)){used.add(value.extensions?.KHR_texture_transform?.texCoord??value.texCoord??0);return;}for(const [childKey,child]of Object.entries(value))visit(child,childKey);};visit(material);for(const set of used)assert.ok(primitive.attributes[`TEXCOORD_${set}`]!==undefined,`${id} material-required UV${set} was dropped`);for(const name of Object.keys(primitive.attributes)){const uv=name.match(/^TEXCOORD_(\d+)$/);if(uv)assert.ok(used.has(Number(uv[1])),`${id} unused ${name} stream was not removed`);}}
+}
 for(const [index,name]of ['LOD0','LOD1','LOD2','LOD3'].entries()){
   const rootNode=gltf.nodes.findIndex(node=>node.name===name);assert.notEqual(rootNode,-1,`missing ${name}`);
   const stack=[...gltf.nodes[rootNode].children],seen=new Set();let triangles=0;

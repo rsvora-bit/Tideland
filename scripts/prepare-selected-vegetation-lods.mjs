@@ -38,7 +38,7 @@ if(!binaryName||binaryName.includes('/')||!binSource)throw new Error('Source GLT
 const binary=await readFile(join(sourceRoot,binaryName));
 if(binary.length!==binSource.bytes||sha256(binary)!==binSource.sha256)throw new Error(`${id} source geometry binary mismatch`);
 await MeshoptSimplifier.ready;
-let binaryLength=binary.length;const parts=[binary];
+let binaryLength=0;const parts=[];
 function appendBuffer(data,target){
   const bytes=Buffer.from(data.buffer,data.byteOffset,data.byteLength),padding=(4-binaryLength%4)%4;
   if(padding){parts.push(Buffer.alloc(padding));binaryLength+=padding;}
@@ -51,26 +51,46 @@ function accessor(index){
   const components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[value.type];if(!componentBytes||!components)throw new Error(`Unsupported glTF accessor ${index}`);
   const stride=view.byteStride??componentBytes*components,values=new Float32Array(value.count*components);
   for(let i=0;i<value.count;i++)for(let c=0;c<components;c++){const p=offset+i*stride+c*componentBytes;values[i*components+c]=componentBytes===1?binary.readUInt8(p):componentBytes===2?binary.readUInt16LE(p):value.componentType===5125?binary.readUInt32LE(p):binary.readFloatLE(p);}
-  return{values,count:value.count,components};
+  return{values,count:value.count,components,componentType:value.componentType,componentBytes,byteOffset:offset,stride};
 }
 function appendIndices(values){
   const max=values.reduce((result,value)=>Math.max(result,value),0),compact=max<=65535?Uint16Array.from(values):Uint32Array.from(values),bytes=Buffer.from(compact.buffer,compact.byteOffset,compact.byteLength),view=appendBuffer(bytes,34963),index=gltf.accessors.length;
   const min=values.reduce((result,value)=>Math.min(result,value),Infinity);gltf.accessors.push({bufferView:view,componentType:max<=65535?5123:5125,count:compact.length,type:'SCALAR',min:[min],max:[max]});return index;
 }
-const sourceMeshes=gltf.meshes.slice(),lodMeshIndices=sourceMeshes.map(()=>[]),triangleCounts=[0,0,0,0],sourceTriangleTotal=sourceMeshes.reduce((sum,mesh)=>sum+mesh.primitives.reduce((primitiveSum,primitive)=>primitiveSum+accessor(primitive.indices).count/3,0),0),lod0Budget=Number.isSafeInteger(manifest.lod0TriangleBudget)&&manifest.lod0TriangleBudget>0?manifest.lod0TriangleBudget:sourceTriangleTotal,lod0Ratio=Math.min(1,lod0Budget/sourceTriangleTotal);
+function usedTexcoords(primitive){
+  if(primitive.material===undefined)return null;
+  const coordinates=new Set(),material=gltf.materials[primitive.material];
+  const visit=(value,key='')=>{if(!value||typeof value!=='object')return;if(/Texture$/.test(key)&&Number.isInteger(value.index)){coordinates.add(value.extensions?.KHR_texture_transform?.texCoord??value.texCoord??0);return;}for(const [childKey,child]of Object.entries(value))visit(child,childKey);};
+  visit(material);return coordinates;
+}
+function compactPrimitive(primitive,indices){
+  const compactIndices=Uint32Array.from(indices),[oldToNew,unique]=MeshoptSimplifier.compactMesh(compactIndices),remap=new Uint32Array(unique);for(let old=0;old<oldToNew.length;old++)if(oldToNew[old]!==0xffffffff)remap[oldToNew[old]]=old;
+  const coordinates=usedTexcoords(primitive);
+  for(const [name,index] of Object.entries(primitive.attributes)){
+    const uv=name.match(/^TEXCOORD_(\d+)$/);if(uv&&coordinates&&!coordinates.has(Number(uv[1]))){delete primitive.attributes[name];continue;}
+    const source=gltf.accessors[index],value=accessor(index);if(source.sparse)throw new Error(`${id} sparse vertex accessor ${index} cannot be compacted`);
+    const rowBytes=value.components*value.componentBytes,out=Buffer.allocUnsafe(unique*rowBytes);
+    for(let vertex=0;vertex<unique;vertex++){const sourceVertex=remap[vertex];if(sourceVertex>=value.count)throw new Error(`${id} compact remap ${sourceVertex} outside ${name} accessor ${index} vertex count ${value.count} (unique ${unique}, stride ${value.stride})`);const sourceOffset=value.byteOffset+sourceVertex*value.stride;binary.copy(out,vertex*rowBytes,sourceOffset,sourceOffset+rowBytes);}
+    const view=appendBuffer(out,34962),next={bufferView:view,componentType:value.componentType,count:unique,type:source.type,...(source.normalized?{normalized:true}:{})};
+    if(name==='POSITION'){const minima=Array(value.components).fill(Infinity),maxima=Array(value.components).fill(-Infinity);for(let vertex=0;vertex<unique;vertex++){const sourceVertex=remap[vertex];for(let component=0;component<value.components;component++){const number=value.values[sourceVertex*value.components+component];minima[component]=Math.min(minima[component],number);maxima[component]=Math.max(maxima[component],number);}}next.min=minima;next.max=maxima;}
+    primitive.attributes[name]=gltf.accessors.length;gltf.accessors.push(next);
+  }
+  primitive.indices=appendIndices(compactIndices);
+}
+const sourceMeshes=gltf.meshes.slice(),lodMeshIndices=sourceMeshes.map(()=>[]),triangleCounts=[0,0,0,0],sourceTriangleTotal=sourceMeshes.reduce((sum,mesh)=>sum+mesh.primitives.reduce((primitiveSum,primitive)=>primitiveSum+accessor(primitive.indices).count/3,0),0),lod0Budget=Number.isSafeInteger(manifest.lod0TriangleBudget)&&manifest.lod0TriangleBudget>0?manifest.lod0TriangleBudget:sourceTriangleTotal,lod0MaximumError=typeof manifest.lod0MaximumError==='number'?manifest.lod0MaximumError:.08,lod0LockBorders=manifest.lod0LockBorders??true,lod0Ratio=Math.min(1,lod0Budget/sourceTriangleTotal);
 for(const [meshIndex,mesh] of sourceMeshes.entries()){
   if(!mesh.primitives?.length||mesh.primitives.some(primitive=>primitive.attributes?.POSITION===undefined||primitive.targets?.length))throw new Error(`Unsupported animated ${id} mesh ${meshIndex}`);
   const sourcePrimitives=mesh.primitives.map(primitive=>({primitive,positions:accessor(primitive.attributes.POSITION),indices:Uint32Array.from(accessor(primitive.indices).values)}));
   const sourceTriangles=sourcePrimitives.reduce((sum,item)=>sum+item.indices.length/3,0);let basePrimitives=sourcePrimitives.map(item=>({...item,baseIndices:item.indices})),lod0MeshIndex=meshIndex,lod0Triangles=sourceTriangles,lod0Error=0;
-  if(lod0Ratio<1){const clone=structuredClone(mesh);clone.name=`${mesh.name??id} · LOD0`;for(const [primitiveIndex,item]of sourcePrimitives.entries()){const [simplified,error]=MeshoptSimplifier.simplify(item.indices,item.positions.values,3,Math.max(12,Math.floor(item.indices.length*lod0Ratio/3)*3),.08,['LockBorder']);if(simplified.length<3||simplified.length%3!==0||error>.08)throw new Error(`Invalid ${id} LOD0 mesh ${meshIndex} primitive ${primitiveIndex}: ${error}`);clone.primitives[primitiveIndex].indices=appendIndices(simplified);basePrimitives[primitiveIndex]={...item,baseIndices:simplified};lod0Triangles+=simplified.length/3-item.indices.length/3;lod0Error=Math.max(lod0Error,error);}clone.extras={...(clone.extras??{}),sourceTriangles,triangles:lod0Triangles,meshoptError:lod0Error};lod0MeshIndex=gltf.meshes.length;gltf.meshes.push(clone);}
-  lodMeshIndices[meshIndex][0]=lod0MeshIndex;triangleCounts[0]+=lod0Triangles;
+  if(lod0Ratio<1){const clone=structuredClone(mesh);clone.name=`${mesh.name??id} · LOD0`;for(const [primitiveIndex,item]of sourcePrimitives.entries()){const [simplified,error]=MeshoptSimplifier.simplify(item.indices,item.positions.values,3,Math.max(12,Math.floor(item.indices.length*lod0Ratio/3)*3),lod0MaximumError,lod0LockBorders?['LockBorder']:[]);if(simplified.length<3||simplified.length%3!==0||error>lod0MaximumError)throw new Error(`Invalid ${id} LOD0 mesh ${meshIndex} primitive ${primitiveIndex}: ${error}`);compactPrimitive(clone.primitives[primitiveIndex],simplified);basePrimitives[primitiveIndex]={...item,baseIndices:simplified};lod0Triangles+=simplified.length/3-item.indices.length/3;lod0Error=Math.max(lod0Error,error);}clone.extras={...(clone.extras??{}),sourceTriangles,triangles:lod0Triangles,meshoptError:lod0Error};lod0MeshIndex=gltf.meshes.length;gltf.meshes.push(clone);}
+  lodMeshIndices[meshIndex][0]=lod0MeshIndex;triangleCounts[0]+=lod0Triangles;if(meshIndex===sourceMeshes.length-1&&lod0Ratio<1&&triangleCounts[0]>lod0Budget*1.05)throw new Error(`${id} LOD0 cannot meet its ${lod0Budget} triangle budget within error ${lod0MaximumError}; actual ${triangleCounts[0]}`);
   const lodRatios=manifest.lodRatios??[.55,.28,.14],lodMaximumErrors=manifest.lodMaximumErrors??[.08,.08,.08];
   for(const [lod,ratio] of lodRatios.entries()){
     const clone=structuredClone(mesh);clone.name=`${mesh.name??id} · LOD${lod+1}`;let lodTriangles=0,maxError=0;
     for(const [primitiveIndex,item] of basePrimitives.entries()){
       const maxAllowedError=lodMaximumErrors[lod]??.08,preserveBorders=manifest.lodLockBorders?.[lod]??(lod!==2),[simplified,error]=MeshoptSimplifier.simplify(item.baseIndices,item.positions.values,3,Math.max(12,Math.floor(item.baseIndices.length*ratio/3)*3),maxAllowedError,preserveBorders?['LockBorder']:[]);
       if(simplified.length<3||simplified.length%3!==0||error>maxAllowedError)throw new Error(`Invalid ${id} LOD${lod+1} mesh ${meshIndex} primitive ${primitiveIndex}: ${error}`);
-      lodTriangles+=simplified.length/3;maxError=Math.max(maxError,error);clone.primitives[primitiveIndex].indices=appendIndices(simplified);
+      lodTriangles+=simplified.length/3;maxError=Math.max(maxError,error);compactPrimitive(clone.primitives[primitiveIndex],simplified);
     }
     triangleCounts[lod+1]+=lodTriangles;clone.extras={...(clone.extras??{}),sourceTriangles,triangles:lodTriangles,meshoptError:maxError};lodMeshIndices[meshIndex][lod+1]=gltf.meshes.length;gltf.meshes.push(clone);
   }
@@ -78,11 +98,11 @@ for(const [meshIndex,mesh] of sourceMeshes.entries()){
 const sourceNodeIndices=gltf.scenes[gltf.scene??0].nodes.slice(),levels=[];
 for(let lod=0;lod<4;lod++){
   const children=[];
-  for(const nodeIndex of sourceNodeIndices){const source=gltf.nodes[nodeIndex],copy=structuredClone(source);copy.name=`${source.name??id} · LOD${lod}`;copy.mesh=lodMeshIndices[source.mesh][lod];const index=gltf.nodes.length;gltf.nodes.push(copy);children.push(index);}
+  for(const nodeIndex of sourceNodeIndices){const source=gltf.nodes[nodeIndex],copy=structuredClone(source);copy.name=`${source.name??id} · LOD${lod}`;copy.mesh=lodMeshIndices[source.mesh][lod]-sourceMeshes.length;const index=gltf.nodes.length;gltf.nodes.push(copy);children.push(index);}
   const index=gltf.nodes.length;gltf.nodes.push({name:`LOD${lod}`,children});levels.push(index);
 }
-const outputGltf=`${id}_lods.gltf`,outputBinary=`${id}_lods.bin`;gltf.scenes[gltf.scene??0].nodes=levels;gltf.buffers[0].uri=outputBinary;gltf.buffers[0].byteLength=binaryLength;
-gltf.asset.extras={...(gltf.asset.extras??{}),tidelandAsset:`Poly Haven ${id}`,sourceFilesHash:manifest.filesHash,license:'CC0',lodAlgorithm:`meshoptimizer 0.22.0 simplifier, optional LOD0 budget ${lod0Budget}, per-level relative-error and boundary policy recorded in source manifest`,lodTriangleCounts:triangleCounts};
+const outputGltf=`${id}_lods.gltf`,outputBinary=`${id}_lods.bin`;gltf.scenes[gltf.scene??0].nodes=levels;for(const nodeIndex of sourceNodeIndices)delete gltf.nodes[nodeIndex].mesh;gltf.meshes=gltf.meshes.slice(sourceMeshes.length);const usedAccessors=[...new Set(gltf.meshes.flatMap(mesh=>mesh.primitives.flatMap(primitive=>[primitive.indices,...Object.values(primitive.attributes)])))],accessorMap=new Map(usedAccessors.map((old,index)=>[old,index]));for(const mesh of gltf.meshes)for(const primitive of mesh.primitives){primitive.indices=accessorMap.get(primitive.indices);for(const [name,index]of Object.entries(primitive.attributes))primitive.attributes[name]=accessorMap.get(index);}gltf.accessors=usedAccessors.map(index=>gltf.accessors[index]);const usedViews=[...new Set(gltf.accessors.map(value=>value.bufferView))],viewMap=new Map(usedViews.map((old,index)=>[old,index]));for(const value of gltf.accessors)value.bufferView=viewMap.get(value.bufferView);gltf.bufferViews=usedViews.map(index=>gltf.bufferViews[index]);gltf.buffers[0].uri=outputBinary;gltf.buffers[0].byteLength=binaryLength;
+gltf.asset.extras={...(gltf.asset.extras??{}),tidelandAsset:`Poly Haven ${id}`,sourceFilesHash:manifest.filesHash,license:'CC0',lodAlgorithm:`meshoptimizer 0.22.0 simplifier, optional LOD0 budget ${lod0Budget}, per-level relative-error and boundary policy recorded in source manifest`,lodTriangleCounts:triangleCounts,geometryCompacted:true,uvAttributesLimitedToMaterialUsage:true};
 const outputBin=Buffer.concat(parts,binaryLength);await mkdir(join(base,'textures'),{recursive:true});
 await writeFile(join(base,outputBinary),outputBin);
 for(const image of gltf.images??[]){
@@ -94,6 +114,6 @@ for(const image of gltf.images??[]){
 }
 await writeFile(join(base,outputGltf),JSON.stringify(gltf,null,2)+'\n');
 const runtimeFiles=[outputGltf,outputBinary,...(gltf.images??[]).map(image=>image.uri)],outputs=[];for(const relative of runtimeFiles){const bytes=await readFile(join(base,relative));outputs.push({path:`${base.replace('public/','')}/${relative}`,bytes:bytes.length,sha256:sha256(bytes)});}
-const outputManifest={schemaVersion:1,provider:manifest.provider,asset:id,license:manifest.license,licenseUrl:manifest.licenseUrl,assetPage:manifest.assetPage,filesHash:manifest.filesHash,dimensionsMeters:manifest.dimensionsMeters,lod0TriangleBudget:manifest.lod0TriangleBudget??null,source:manifest.source,files:verifiedSourceFiles.map(({local,...file})=>file),alphaComposite:manifest.alphaComposite?{...manifest.alphaComposite,derivedSha256:sha256(await readFile(join(base,manifest.alphaComposite.outputUri)))}:null,triangleCounts,outputs,lodRatios:[1,...(manifest.lodRatios??[.55,.28,.14])],lodMaximumErrors:[.08,...(manifest.lodMaximumErrors??[.08,.08,.08])],processing:gltf.asset.extras.lodAlgorithm};
+const outputManifest={schemaVersion:1,provider:manifest.provider,asset:id,license:manifest.license,licenseUrl:manifest.licenseUrl,assetPage:manifest.assetPage,filesHash:manifest.filesHash,dimensionsMeters:manifest.dimensionsMeters,lod0TriangleBudget:manifest.lod0TriangleBudget??null,lod0MaximumError, lod0LockBorders,geometryCompacted:true,uvAttributesLimitedToMaterialUsage:true,sourceBinaryBytes:binSource.bytes,runtimeBinaryBytes:outputBin.length,source:manifest.source,files:verifiedSourceFiles.map(({local,...file})=>file),alphaComposite:manifest.alphaComposite?{...manifest.alphaComposite,derivedSha256:sha256(await readFile(join(base,manifest.alphaComposite.outputUri)))}:null,triangleCounts,outputs,lodRatios:[1,...(manifest.lodRatios??[.55,.28,.14])],lodMaximumErrors:[.08,...(manifest.lodMaximumErrors??[.08,.08,.08])],processing:gltf.asset.extras.lodAlgorithm};
 await writeFile(join(base,`${slug}-manifest.json`),JSON.stringify(outputManifest,null,2)+'\n');
 console.log(`PASS ${id} · ${triangleCounts.join('/')} triangles LOD0–LOD3 · ${outputs.length} files · source provenance verified`);

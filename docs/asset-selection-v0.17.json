@@ -1033,10 +1033,13 @@
       "provider": "poly-haven",
       "id": "tree_small_02",
       "sourceUrl": "https://polyhaven.com/a/tree_small_02",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; bounded-60k-four-lod-development-island-candidate",
+      "sourceFilesHash": "037f0625ac1eb363f3b1e2ff75813f248496c67b",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/tree-small-02/tree_small_02_lods.gltf"
     },
     {
       "provider": "poly-haven",
