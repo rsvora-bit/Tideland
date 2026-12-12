@@ -80,7 +80,9 @@ try{
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&!window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});
     await page.locator('.development-material-dock').waitFor({state:'visible'});
     pass('ordinary Test World exposes the reversible whole-world material dock while keeping island-only tools hidden',await page.locator('.development-material-dock').isVisible()&&await page.locator('.development-island-controls').evaluate(element=>element.hidden));
-    pass('whole-world material preview only enables supported rock, bark, structure and equipment profiles',await page.locator('[data-development-material="id"] option:enabled').evaluateAll(options=>options.length>0&&options.every(option=>['rock','bark','structure','equipment'].includes(option.dataset.materialSurface))));
+    const wholeWorldCopy=await page.evaluate(()=>{const dock=document.querySelector('.development-material-dock');return{title:dock?.querySelector('h4')?.textContent??null,context:dock?.querySelector('[data-world-preview-context]')?.textContent??null};});console.log('WHOLE WORLD MATERIAL DOCK LABELS',JSON.stringify(wholeWorldCopy));
+    pass('whole-world dock identifies the temporary Test World and explicitly shows that no save slot is active',/TEST WORLD/i.test(wholeWorldCopy.title??'')&&/no save slot/i.test(wholeWorldCopy.context??''));
+    pass('whole-world material preview only enables supported rock, bark, terrain, structure and equipment profiles',await page.locator('[data-development-material="id"] option:enabled').evaluateAll(options=>options.length>0&&options.every(option=>['rock','bark','terrain','structure','equipment'].includes(option.dataset.materialSurface))));
     await page.locator('[data-development-material="id"]').selectOption('rock-01');
     await page.locator('[data-development-material="mode"]').selectOption('candidate');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='rock-01'&&s.targets.rockMeshes>0;},undefined,{timeout:60000});
@@ -104,6 +106,14 @@ try{
     pass('candidate wood material is applied to an actual generated Test World structure',structurePreview.targets.structureMeshes>0&&structurePreview.candidateLoaded);
     await page.locator('[data-development-material="mode"]').selectOption('original');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&s.targets.structureMeshes===0;},undefined,{timeout:30000});
+    await page.locator('[data-development-material="id"]').selectOption('soil-dirt');
+    await page.locator('[data-development-material="mode"]').selectOption('candidate');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='soil-dirt'&&s.targets.worldTerrain;},undefined,{timeout:60000});
+    const terrainPreview=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
+    pass('candidate soil material replaces the actual generated Test World terrain mesh with physical-scale UV tiling',terrainPreview.targets.worldTerrain&&terrainPreview.candidateLoaded&&terrainPreview.material==='soil-dirt');
+    await capture('test-world-terrain-candidate-soil-dirt');
+    await page.locator('[data-development-material="mode"]').selectOption('original');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&!s.targets.worldTerrain;},undefined,{timeout:30000});
     await page.locator('[data-test-station]').selectOption('bedroll');
     await page.locator('[data-test-action="station"]').click();
     await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().targets.equipmentMeshes===0,undefined,{timeout:10000});
