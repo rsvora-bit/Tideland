@@ -5,6 +5,8 @@ import {DEVELOPMENT_MATERIAL_VARIANTS} from '../src/rendering/developmentMateria
 
 const manifest=JSON.parse(readFileSync(new URL('../public/assets/development-island/materials/manifest.json',import.meta.url),'utf8'));
 const selection=JSON.parse(readFileSync(new URL('../docs/asset-selection-v0.17.json',import.meta.url),'utf8'));
+const metalPlate03=JSON.parse(readFileSync(new URL('../src/rendering/approvedMetalPlate03Sources.json',import.meta.url),'utf8'));
+const metalPlate03Family=JSON.parse(readFileSync(new URL('../public/assets/development-island/materials/approved-metal-plate-03-family.json',import.meta.url),'utf8'));
 const leafAtlases=JSON.parse(readFileSync(new URL('../src/rendering/approvedAmbientCGLeafAtlasSources.json',import.meta.url),'utf8'));
 const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
 
@@ -27,6 +29,18 @@ describe('approved material provenance manifest',()=>{
       const runtimeId=normalize(aliases[material.id]??material.id);
       expect(profiles.has(runtimeId)||dedicatedPreviewIds.has(material.id),`${material.id} has no runtime preview`).toBe(true);
     }
+  });
+  it('registers source-verified Metal Plate 03 only as an isolated candidate',()=>{
+    const row=selection.materials.find((entry:any)=>entry.id==='metal_plate_03');
+    const profile=DEVELOPMENT_MATERIAL_VARIANTS['metal-plate-03'];
+    expect(metalPlate03.license).toBe('CC0');expect(metalPlate03.assets).toHaveLength(1);expect(metalPlate03Family.assets).toHaveLength(1);
+    const source=metalPlate03.assets[0],candidate=metalPlate03Family.assets[0];
+    expect(source.id).toBe('metal_plate_03');expect(source.filesHash).toBe('a6f447feb6b37e6502400f901f26bb3684ab7817');expect(source.physicalWidthMeters).toBeCloseTo(1.89,5);expect(Object.keys(source.maps).sort()).toEqual(['albedo','normal','roughness']);
+    expect(source.maps.albedo.sourceSha256).toBe('4c9474bd147ed0e36736c31b9d1b3c040bb17c4b791ef40156dc809277725cc3');expect(source.maps.normal.sourceSha256).toBe('2dbee2aeb27508120e1619d18690c957af3fe291bf7203684344fc510bbbcfc1');expect(source.maps.roughness.sourceSha256).toBe('65ea872b5a3d51b4bb2de90caca1f5e81c25cf057cad3067f8e8bb6ac206e6b6');
+    for(const map of Object.values(source.maps) as any[]){expect(map.width).toBe(1024);expect(map.height).toBe(1024);expect(map.sourceSha256).toMatch(/^[a-f0-9]{64}$/);}
+    expect(Object.keys(candidate.variants)).toHaveLength(6);expect(candidate.variants).toHaveProperty('albedo-512');expect(candidate.variants).toHaveProperty('albedo-1024');
+    expect(profile.directory).toBe('metal-plate-03');expect(profile.structureSlot).toBe('metal');expect(profile.tileWidthMeters).toBeCloseTo(source.physicalWidthMeters,5);
+    expect(row.availability).toBe('provider-source-verified-cc0');expect(row.islandStatus).toBe('development-island-candidate-only');expect(row.productionStatus).toBe('not-approved');
   });
   it('keeps verified zero-dimension leaf atlases out of tileable runtime material profiles',()=>{
     expect(leafAtlases.license).toBe('CC0 1.0');expect(leafAtlases.assets).toHaveLength(2);

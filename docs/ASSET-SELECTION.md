@@ -54,4 +54,4 @@ The authoritative exact selection register is [asset-selection-v0.17.json](asset
 | industrial | 7 |
 | water | 3 |
 
-Blocked: Poly Haven `metal_plate_03` (reported upcoming). Keep existing fallback or defer pending owner decision. Source/model count is not runtime unique texture count.
+Update 2026-12-12: the official Poly Haven source is now available and CC0 map provenance has been verified. `metal_plate_03` is integrated as an isolated Development Island metal candidate only; ordinary-world fallback remains unchanged. See `approvedMetalPlate03Sources.json` and the checked family manifest. Source/model count is not runtime unique texture count.

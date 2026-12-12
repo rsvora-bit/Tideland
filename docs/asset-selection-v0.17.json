@@ -746,11 +746,10 @@
       "id": "metal_plate_03",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/metal_plate_03",
-      "availability": "blocked-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "blocker": "Windows report: provider lists as upcoming; no substitution",
-      "phase2Processing": "blocked-provider-upcoming"
+      "phase2Processing": "official-poly-haven-1k-jpg-source-sha256-map-channels-verified-cc0-512-and-1024-webp-candidates"
     },
     {
       "family": "metal",
@@ -1517,17 +1516,18 @@
   },
   "verifiedMacSnapshot": {
     "asOf": "2026-12-12",
-    "familyManifests": 13,
-    "familyMaterials": 61,
-    "familyWebpVariants": 370,
+    "familyManifests": 14,
+    "familyMaterials": 62,
+    "familyWebpVariants": 376,
     "basePilotMaterials": 2,
     "basePilotWebpVariants": 18,
     "registeredKtx2Variants": 18,
-    "runtimeMaterialProfiles": 60,
+    "runtimeMaterialProfiles": 61,
     "rollout": "Development/test candidates only; owner visual approval pending; ordinary world unchanged",
     "notes": [
       "Counts are guarded by scripts/verify-development-materials.mjs.",
-      "This snapshot does not replace the historical Windows archive reconciliation or the existing per-batch provenance records."
+      "This snapshot does not replace the historical Windows archive reconciliation or the existing per-batch provenance records.",
+      "2026-12-12 update: the current official Poly Haven API now serves metal_plate_03. Source maps were verified as CC0 and imported as an isolated 512/1024 Development Island candidate; this supersedes older catalog notes calling it upcoming."
     ],
     "modelsWithDevelopmentIslandCandidates": 14
   }
