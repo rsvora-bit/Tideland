@@ -196,10 +196,10 @@
       "id": "Ground025",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Ground025",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "grass",
@@ -319,10 +319,10 @@
       "id": "Ground061",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Ground061",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "coast",
@@ -387,10 +387,10 @@
       "id": "Ice002",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Ice002",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "bark",
@@ -466,10 +466,10 @@
       "id": "Bark004",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Bark004",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "foliage",
@@ -736,10 +736,10 @@
       "id": "Metal037",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Metal037",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "masonry",
@@ -824,10 +824,10 @@
       "id": "Fabric001",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Fabric001",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "equipment",
@@ -835,10 +835,10 @@
       "id": "Rope003",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Rope003",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "equipment",
@@ -846,10 +846,10 @@
       "id": "Plastic018B",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Plastic018B",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "industrial",
@@ -939,10 +939,10 @@
       "id": "Foam001",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Foam001",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "water",
@@ -950,10 +950,10 @@
       "id": "Foam003",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=Foam003",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     },
     {
       "family": "water",
@@ -961,10 +961,10 @@
       "id": "SurfaceImperfections001",
       "kind": "standalone-material",
       "sourceUrl": "https://ambientcg.com/view?id=SurfaceImperfections001",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "blocked-missing-physical-scale",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "provider-api-verified-zero-dimensions; source-not-downloaded"
     }
   ],
   "models": [

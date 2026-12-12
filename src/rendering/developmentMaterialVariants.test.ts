@@ -24,6 +24,7 @@ describe('approved Development Island texture variants',()=>{
     expect(linen.quality).toBe(1024);expect(leather.quality).toBe(512);
     expect(linen.albedo.repeat.x).toBeCloseTo(1.5/.2707081392676629);expect(leather.albedo.repeat.x).toBeCloseTo(1.5/.4000000059604645);
     expect(candidateMaterial(linen).vertexColors).toBe(false);expect(candidateMaterial(leather).vertexColors).toBe(false);
+    const equipmentKtx2=await cache.acquire('rough-linen',1024,8,'prefer-ktx2');expect(equipmentKtx2.encoding).toBe('webp');expect(equipmentKtx2.fallbackReason).toBe('No complete approved KTX2 set at this resolution');equipmentKtx2.dispose();
     linen.dispose();leather.dispose();cache.dispose();
   });
   it('caps owner-selected 1K rock maps at their real source resolution for High and Ultra',async()=>{

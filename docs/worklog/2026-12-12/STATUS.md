@@ -102,3 +102,10 @@
 - Validation: material variant tests 14/14 PASS; asset verifier PASS (258 selected surface variants / 43 materials and 18 registered KTX2 variants); TypeScript and production build PASS. Headed production preview QA on Chrome 158 / ANGLE Metal Apple M5 passed actual temporary structure and bedroll candidate application, A/B restoration, save/settings byte identity, island controls, and zero browser/page errors. Pointer Lock calls remain host-skipped due to Playwright `WrongDocumentError`, as logged by QA.
 - Evidence: `outputs/day-sprint/2026-12-12/equipment-preview/` (local QA screenshots and progress JSON; excluded from Git).
 - Next: verify/push this batch after checking the remote; continue exact approved equipment/material families and actual surface integration.
+
+## AmbientCG provider scale verification
+
+- State: source-only inventory complete; materials remain correctly blocked from tiling/integration until their physical scale is published. Checked the 11 remaining selected standalone IDs (`Ground025`, `Ground061`, `Ice002`, `Bark004`, `Fabric001`, `Rope003`, `Plastic018B`, `Metal037`, `Foam001`, `Foam003`, `SurfaceImperfections001`) against the official ambientCG API. Each exact ID and CC0 package exists, and the API lists the expected map channels/1K package, but every entry reports physical dimensions 0 × 0 × 0. No asset package was downloaded and no scale was guessed.
+- Hardened `fetch-selected-ambientcg-family.mjs`: it now checks explicit physical width before downloading large source ZIPs and supports `--allow-partial` with a structured report for unavailable items, so a single provider limitation does not stop independent family processing.
+- Validation: partial inventory command recorded 0/11 prepared, 11/11 blocked with exact reasons at `/tmp/tideland-ambient-inventory/unusable-assets.json`; equipment material unit tests 14/14 PASS; TypeScript/production build PASS; `git diff --check` PASS.
+- Next: use source families with explicit verified physical scale; request a known tile size for these selected ambientCG records before processing them.
