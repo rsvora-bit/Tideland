@@ -6,11 +6,28 @@
   "licenseUrl": "https://polyhaven.com/license",
   "assetPage": "https://polyhaven.com/a/searsia_lucida",
   "filesHash": "86fd827ff7e7b7a05e5628337f477ee16e6844cb",
+  "sourceFileManifestSha256": null,
+  "providerFileHashAvailable": true,
   "dimensionsMeters": [
     4.782970905303955,
     2.8443095684051514,
     2.3391980212181807
   ],
+  "lod0TriangleBudget": null,
+  "lod0TargetRatio": null,
+  "lod0MaximumError": 0.08,
+  "lod0LockBorders": true,
+  "geometryCompacted": true,
+  "uvAttributesLimitedToMaterialUsage": true,
+  "meshoptCompression": {
+    "extension": "EXT_meshopt_compression",
+    "lossless": true,
+    "compressedBytes": 30867054,
+    "uncompressedBytes": 46368200,
+    "uncompressedBinaryBytes": 46368268
+  },
+  "sourceBinaryBytes": 17913396,
+  "runtimeBinaryBytes": 30867592,
   "source": {
     "local": "searsia_lucida_1k.gltf",
     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/searsia_lucida/searsia_lucida_1k.gltf",
@@ -44,6 +61,7 @@
       "sha256": "f7bf2359e932d3633ac99a5f9e6a507eda439b64937eb6774585da3d0fb6d3d7"
     }
   ],
+  "alphaComposite": null,
   "triangleCounts": [
     377192,
     265649,
@@ -53,13 +71,13 @@
   "outputs": [
     {
       "path": "assets/development-island/vegetation/searsia-lucida/searsia_lucida_lods.gltf",
-      "bytes": 72006,
-      "sha256": "74c834d79b0e38d4e2deb055ef7f06b902b7127ff9f784d6abfd9dbd7dc7f4c9"
+      "bytes": 211610,
+      "sha256": "e159c989c8200528041d970688ffb54ad8e27b02744dc577a83de754db9d47cc"
     },
     {
       "path": "assets/development-island/vegetation/searsia-lucida/searsia_lucida_lods.bin",
-      "bytes": 22213096,
-      "sha256": "789214fba04385acf73e8806cb67528d7be41be485c22e1f0119afa13342eaa9"
+      "bytes": 30867592,
+      "sha256": "e8876f91233a79c4153ae2e0ad91c86a23d602c150f58918e48643f0cc6647a7"
     },
     {
       "path": "assets/development-island/vegetation/searsia-lucida/textures/searsia_lucida_nor_gl_1k.jpg",
@@ -93,5 +111,11 @@
     0.28,
     0.14
   ],
-  "processing": "meshoptimizer 0.22.0 simplifier, LockBorder except final LOD, maximum relative error 0.08"
+  "lodMaximumErrors": [
+    0.08,
+    0.08,
+    0.08,
+    0.08
+  ],
+  "processing": "meshoptimizer 0.22.0 simplifier, optional LOD0 budget 377192, per-level relative-error and boundary policy recorded in source manifest"
 }

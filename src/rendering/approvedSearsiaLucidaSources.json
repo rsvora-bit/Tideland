@@ -57,5 +57,6 @@
       "md5": "979fb34427cc5b5580ce89feaff65ef9",
       "sha256": "f7bf2359e932d3633ac99a5f9e6a507eda439b64937eb6774585da3d0fb6d3d7"
     }
-  ]
+  ],
+  "meshoptCompression": true
 }
