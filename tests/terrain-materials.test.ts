@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import * as THREE from 'three';
-import {groundTexture,leavesTexture,leafMassTexture,liftFoliageBaseColor,rockSurfaceMaps,terrainDetailNormalTexture,terrainMaterial} from '../src/world/materials';
+import {groundTexture,leavesTexture,leafMassTexture,liftFoliageBaseColor,rockSurfaceMaps,setTerrainCandidateLayers,terrainDetailNormalTexture,terrainMaterial} from '../src/world/materials';
 
 type TestCanvas=HTMLCanvasElement&{pixelData?:Uint8ClampedArray;strokes:string[];fills:string[];rects:string[]};
 function installCanvasStub():TestCanvas[]{
@@ -103,6 +103,20 @@ describe('revision-6 tidal terrain band',()=>{
     }finally{
       for(const material of [legacy,revision6])for(const tex of material.userData.textures as THREE.Texture[])tex.dispose();
     }
+  });
+});
+
+describe('isolated terrain material candidates',()=>{
+  it('blends candidate PBR maps through climate masks and restores the original terrain shader',()=>{
+    installCanvasStub();const material=terrainMaterial(6),albedo=new THREE.DataTexture(new Uint8Array([128,160,96,255]),1,1),normal=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1),roughness=new THREE.DataTexture(new Uint8Array([220,220,220,255]),1,1);
+    const compile=()=>{const shader={uniforms:{} as Record<string,{value:unknown}>,vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <map_fragment>\n#include <normal_fragment_maps>\n#include <roughnessmap_fragment>'};material.onBeforeCompile(shader as never,{} as THREE.WebGLRenderer);return shader;};
+    try{
+      setTerrainCandidateLayers(material,[{id:'forest-floor',blend:'forest',albedo,normal,roughness,tileWidthMeters:2,tileHeightMeters:2}]);const preview=compile();
+      expect(preview.uniforms.tidelandCandidateAlbedo0?.value).toBe(albedo);expect(preview.uniforms.tidelandCandidateNormal0?.value).toBe(normal);expect(preview.uniforms.tidelandCandidateRoughness0?.value).toBe(roughness);
+      expect(preview.fragmentShader).toContain('smoothstep(.20,.62,vGroundClimate.z)');expect(preview.fragmentShader).toContain('texture2D(tidelandCandidateAlbedo0,tidelandCandidateUvX0)');expect(preview.fragmentShader).toContain('diffuseColor.rgb=mix(diffuseColor.rgb,tidelandCandidateColor0,tidelandCandidateWeight0)');expect(preview.fragmentShader).toContain('texture2D(tidelandCandidateNormal0,tidelandCandidateUvY0)');expect(preview.fragmentShader).toContain('texture2D(tidelandCandidateRoughness0,tidelandCandidateUvX0)');expect(preview.uniforms.tidelandCandidateScale0?.value).toEqual(new THREE.Vector2(2,2));
+      expect(material.userData.terrainCandidateLayers).toEqual([{id:'forest-floor',blend:'forest'}]);
+      setTerrainCandidateLayers(material,[]);const restored=compile();expect(restored.fragmentShader).not.toContain('tidelandCandidateAlbedo0');expect(material.userData.terrainCandidateLayers).toEqual([]);
+    }finally{for(const texture of [albedo,normal,roughness,...material.userData.textures as THREE.Texture[]])texture.dispose();material.dispose();}
   });
 });
 

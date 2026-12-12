@@ -234,6 +234,54 @@ export function terrainMaterial(worldRevision=0):THREE.MeshStandardMaterial {
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,groundRoughness,revision6Moss);float surfaceWet= max(max(surfaceWetness*.68,(1.-smoothstep(.08,2.6,vGroundPosition.y))*.46),max(vGroundClimate.w*.50,mireWetness*.45)); roughnessFactor=mix(roughnessFactor,.48,surfaceWet);roughnessFactor=mix(roughnessFactor,.94,mossMask*.65);');
   };return mat;
 }
+
+export interface TerrainCandidateLayer {
+  id:string;
+  albedo:THREE.Texture;
+  normal:THREE.Texture|null;
+  roughness:THREE.Texture|null;
+  tileWidthMeters:number;
+  tileHeightMeters:number;
+  blend:'forest'|'grass'|'coast'|'snow'|'rock'|'mud';
+}
+const terrainPreviewOriginals=new WeakMap<THREE.MeshStandardMaterial,{compile:THREE.Material['onBeforeCompile'];cacheKey:()=>string}>();
+const terrainBlendExpression:Record<TerrainCandidateLayer['blend'],string>={
+  forest:'smoothstep(.20,.62,vGroundClimate.z)*(1.-vGroundClimate.x*.72)*(1.-vGroundClimate.y*.88)*(1.-vGroundClimate.w*.62)',
+  grass:'(1.-max(max(vGroundClimate.x*.76,vGroundClimate.y),max(vGroundClimate.z*.34,vGroundClimate.w*.66)))*smoothstep(.18,.48,vGroundWeights.z)',
+  coast:'vGroundWeights.x*(1.-smoothstep(.75,5.2,gp.y))',
+  snow:'smoothstep(.24,.66,vGroundClimate.y+(snowDrift-.5)*.24)',
+  rock:'max(vGroundWeights.y,smoothstep(.22,.54,1.-abs(vGroundNormal.y))*.72)',
+  mud:'smoothstep(.12,.48,vGroundClimate.w)*(.72+.28*groundNoise(gp.xz*.11+vec2(23.,-9.)))',
+};
+/** Temporarily blend a selected PBR surface into the existing biome-aware
+ * terrain shader. It is only called by the null-save-slot Test World preview;
+ * the original terrain material and its climate, wetness and slope logic stay
+ * intact and are restored by passing an empty layer list. */
+export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,layers:readonly TerrainCandidateLayer[]):void{
+  let original=terrainPreviewOriginals.get(material);
+  if(!original){original={compile:material.onBeforeCompile,cacheKey:material.customProgramCacheKey.bind(material)};terrainPreviewOriginals.set(material,original);}
+  if(!layers.length){material.onBeforeCompile=original.compile;material.customProgramCacheKey=original.cacheKey;material.userData.terrainCandidateLayers=[];material.needsUpdate=true;terrainPreviewOriginals.delete(material);return;}
+  const entries=layers.slice(0,4);
+  material.onBeforeCompile=function(shader,renderer){
+    Reflect.apply(original!.compile,this,[shader,renderer]);
+    const declarations=entries.map((_,i)=>`uniform sampler2D tidelandCandidateAlbedo${i};uniform sampler2D tidelandCandidateNormal${i};uniform sampler2D tidelandCandidateRoughness${i};uniform vec2 tidelandCandidateScale${i};`).join('');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\n${declarations}`);
+    const colorBlend=entries.map((layer,i)=>`float tidelandCandidateWeight${i}=clamp(${terrainBlendExpression[layer.blend]}*(.88+.12*groundNoise(gp.xz*.37+vec2(${(i+1)*11}.0,${(i+3)*7}.0))),0.,.94);vec3 tidelandCandidateAxes${i}=pow(abs(vGroundNormal),vec3(4.));tidelandCandidateAxes${i}/=max(.001,tidelandCandidateAxes${i}.x+tidelandCandidateAxes${i}.y+tidelandCandidateAxes${i}.z);vec2 tidelandCandidateUvX${i}=gp.zy/tidelandCandidateScale${i};vec2 tidelandCandidateUvY${i}=gp.xz/tidelandCandidateScale${i};vec2 tidelandCandidateUvZ${i}=gp.xy/tidelandCandidateScale${i};vec3 tidelandCandidateColor${i}=texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvX${i}).rgb*tidelandCandidateAxes${i}.x+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvY${i}).rgb*tidelandCandidateAxes${i}.y+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvZ${i}).rgb*tidelandCandidateAxes${i}.z;diffuseColor.rgb=mix(diffuseColor.rgb,tidelandCandidateColor${i},tidelandCandidateWeight${i});`).join('\n');
+    shader.fragmentShader=shader.fragmentShader.replace('diffuseColor.rgb*=groundColor;',`diffuseColor.rgb*=groundColor;\n${colorBlend}`);
+    const normalBlend=entries.map((layer,i)=>layer.normal?`vec3 tidelandCandidateN${i}=texture2D(tidelandCandidateNormal${i},tidelandCandidateUvY${i}).xyz*2.-1.;float tidelandCandidateFlat${i}=1.-smoothstep(.15,.55,1.-abs(vGroundNormal.y));normal=normalize(mix(normal,normalize(tbn*tidelandCandidateN${i}),tidelandCandidateWeight${i}*tidelandCandidateFlat${i}*.52));`:'' ).join('\n');
+    if(normalBlend)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n${normalBlend}`);
+    const roughnessBlend=entries.map((layer,i)=>layer.roughness?`float tidelandCandidateRough${i}=texture2D(tidelandCandidateRoughness${i},tidelandCandidateUvX${i}).r*tidelandCandidateAxes${i}.x+texture2D(tidelandCandidateRoughness${i},tidelandCandidateUvY${i}).r*tidelandCandidateAxes${i}.y+texture2D(tidelandCandidateRoughness${i},tidelandCandidateUvZ${i}).r*tidelandCandidateAxes${i}.z;roughnessFactor=mix(roughnessFactor,tidelandCandidateRough${i},tidelandCandidateWeight${i});`:'' ).join('\n');
+    if(roughnessBlend)shader.fragmentShader=shader.fragmentShader.replace('roughnessFactor=mix(roughnessFactor,.94,mossMask*.65);',`roughnessFactor=mix(roughnessFactor,.94,mossMask*.65);\n${roughnessBlend}`);
+    entries.forEach((layer,i)=>{
+      shader.uniforms[`tidelandCandidateAlbedo${i}`]={value:layer.albedo};
+      shader.uniforms[`tidelandCandidateNormal${i}`]={value:layer.normal};
+      shader.uniforms[`tidelandCandidateRoughness${i}`]={value:layer.roughness};
+      shader.uniforms[`tidelandCandidateScale${i}`]={value:new THREE.Vector2(layer.tileWidthMeters,layer.tileHeightMeters)};
+    });
+  };
+  material.customProgramCacheKey=()=>`${original!.cacheKey()}|tideland-test-world-terrain-candidates-${entries.map(layer=>`${layer.id}:${layer.blend}:${!!layer.normal}:${!!layer.roughness}`).join('|')}`;
+  material.userData.terrainCandidateLayers=entries.map(({id,blend})=>({id,blend}));material.needsUpdate=true;
+}
 export function rockMaterialStyle(worldRevision:number):{resourceTint:number;outcropTint:number;vertexColors:boolean} {
   const revision6=worldRevision>=6;return{resourceTint:revision6?0x999b93:0xd5d0bf,outcropTint:0xd5d0bf,vertexColors:revision6};
 }

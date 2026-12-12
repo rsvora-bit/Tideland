@@ -112,10 +112,10 @@ try{
     await page.locator('[data-development-material="mode"]').selectOption('candidate');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='soil-dirt'&&s.targets.worldTerrain;},undefined,{timeout:60000});
     const terrainPreview=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
-    pass('candidate soil material replaces the actual generated Test World terrain mesh with physical-scale UV tiling',terrainPreview.targets.worldTerrain&&terrainPreview.candidateLoaded&&terrainPreview.material==='soil-dirt');
-    await capture('test-world-terrain-candidate-soil-dirt');
+    pass('candidate soil PBR maps blend into the existing biome-aware Test World terrain shader with physical triplanar scale',terrainPreview.targets.worldTerrain&&terrainPreview.targets.terrainCandidateLayers.some(layer=>layer.id==='soil-dirt'&&layer.blend==='grass')&&terrainPreview.candidateLoaded&&terrainPreview.material==='soil-dirt');
+    await capture('test-world-terrain-biome-pbr-candidate-soil-dirt');
     await page.locator('[data-development-material="mode"]').selectOption('original');
-    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&!s.targets.worldTerrain;},undefined,{timeout:30000});
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return !s.candidateLoaded&&!s.targets.worldTerrain&&s.targets.terrainCandidateLayers.length===0;},undefined,{timeout:30000});
     await page.locator('[data-test-station]').selectOption('bedroll');
     await page.locator('[data-test-action="station"]').click();
     await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().targets.equipmentMeshes===0,undefined,{timeout:10000});
