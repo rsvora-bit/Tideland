@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import sharp from 'sharp';
+import {resolveAmbientCGScale} from './ambientcg-scale.mjs';
 
 const args=process.argv.slice(2),ids=args.filter(value=>!value.startsWith('--'));
 const option=name=>args.find(value=>value.startsWith(`--${name}=`))?.slice(name.length+3);
@@ -20,8 +21,7 @@ const response=await fetch(url);if(!response.ok)throw new Error(`ambientCG v3 AP
 const payload=await response.json();
 for(const id of ids){
   const info=payload.assets.find(asset=>asset.id===id);if(!info)throw new Error(`${id}: exact asset not present in official API response`);
-  const selectedEntry=selected.get(id),download=info.downloads.find(item=>item.attributes==='1K-JPG'&&item.extension==='zip'),providerDimensions=info.dimensions??null,dimension=providerDimensions?.width,providerPhysicalWidthMeters=typeof dimension==='number'&&dimension>0?dimension/100:null,override=overrideManifest.overrides[id]??null;
-  const designScaleMeters=providerPhysicalWidthMeters?{width:providerPhysicalWidthMeters,height:typeof providerDimensions?.height==='number'&&providerDimensions.height>0?providerDimensions.height/100:providerPhysicalWidthMeters}:override?.designScaleMeters;
+  const selectedEntry=selected.get(id),download=info.downloads.find(item=>item.attributes==='1K-JPG'&&item.extension==='zip'),providerDimensions=info.dimensions??null,override=overrideManifest.overrides[id]??null,scale=resolveAmbientCGScale(providerDimensions,override,overrideManifest.version),{providerPhysicalWidthMeters,providerPhysicalHeightMeters,designScaleMeters}=scale;
   const runtimeChannels=override?.runtimeChannels??['albedo','normal','roughness'];
   const apiMapByChannel={albedo:'color',normal:'normal',roughness:'roughness',ao:'ambient-occlusion',metalness:'metalness',opacity:'opacity'};
   const mapSuffixByChannel={albedo:'Color',normal:'NormalGL',roughness:'Roughness',ao:'AmbientOcclusion',metalness:'Metalness',opacity:'Opacity'};
@@ -40,7 +40,7 @@ for(const id of ids){
     console.log(`VERIFIED ${id}/${channel} ${metadata.width}x${metadata.height} ${bytes.length} B SHA256 ${maps[channel].sourceSha256}`);
   }
   const slug=id.replace(/([a-z])([A-Z])/g,'$1-$2').replace(/([a-z])(\d)/g,'$1-$2').toLowerCase();
-  assets.push({id,slug,label:info.title,sourceUrl:selectedEntry.sourceUrl,pageUrl:info.url,releaseDate:info.releaseDate,license:'CC0 1.0',providerMaps:info.maps,providerDimensions,providerPhysicalWidthMeters,providerPhysicalHeightMeters:typeof providerDimensions?.height==='number'&&providerDimensions.height>0?providerDimensions.height/100:null,physicalWidthMeters:providerPhysicalWidthMeters,designScaleMeters,scaleSource:providerPhysicalWidthMeters?'ambientCG API provider dimensions':`owner-approved ${overrideManifest.version} material-scale-overrides.json`,scaleOverrideVersion:override?overrideManifest.version:null,role:override?.role??'pbr-material',runtimeChannels,zipUrl:download.url,zipFilename,zipBytes:zip.length,zipSha256:sha256(zip),maps});
+  assets.push({id,slug,label:info.title,sourceUrl:selectedEntry.sourceUrl,pageUrl:info.url,releaseDate:info.releaseDate,license:'CC0 1.0',providerMaps:info.maps,providerDimensions,providerPhysicalWidthMeters,providerPhysicalHeightMeters,physicalWidthMeters:providerPhysicalWidthMeters,designScaleMeters,scaleSource:scale.scaleSource,scaleOverrideVersion:scale.scaleOverrideVersion,role:override?.role??'pbr-material',runtimeChannels,zipUrl:download.url,zipFilename,zipBytes:zip.length,zipSha256:sha256(zip),maps});
   console.log(`VERIFIED ${id} official package ${zip.length} B SHA256 ${sha256(zip)} · maps ${info.maps.join(',')}`);
 }
 const manifest={schemaVersion:2,provider:'ambientCG',license:'CC0 1.0',licenseUrl:'https://docs.ambientcg.com/license/',apiUrl:url,scaleOverrides:{path:overridePath,version:overrideManifest.version},assets};

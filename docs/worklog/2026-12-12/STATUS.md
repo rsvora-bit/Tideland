@@ -536,3 +536,11 @@
 
 - 12 Dec 2026 22:02 CET. GitHub CP28 integration geometry and collision run [49024869546](https://github.com/rsvora-bit/Tideland/actions/runs/49024869546) completed `success` on exact SHA `bc686ba0cf3b5e3aca2cb6664083f5e169c06a18`; both CP28 Geometry and Collision jobs succeeded. This remote SHA includes all code changes in the current package; subsequent local commits `2b88bba`, `d303cb3`, and `a23938a` only update the worklog.
 - Full Tideland CI [49024869451](https://github.com/rsvora-bit/Tideland/actions/runs/49024869451) on the same `bc686ba` remains `pending` with no jobs created. Do not mark the full checkpoint CI complete until this run reaches a final result.
+
+## ambientCG dimensions require both provider axes — PASS locally
+
+- 12 Dec 2026 22:04 CET; based on local `66c3c7f` / remote code SHA `bc686ba0cf3b5e3aca2cb6664083f5e169c06a18`. Fixed a scale-resolution gap in the batch importer: a nonzero provider width with a missing/zero height no longer becomes an invented square tile. Provider width and height are retained independently; exact owner-approved scales remain explicit and versioned, and an incomplete provider scale without an override is rejected.
+- Added `scripts/ambientcg-scale.mjs` as a small shared resolver and five focused regression cases, including exact provider dimensions, zero-dimension owner override, partial dimensions with no fallback, partial dimensions with explicit override, and invalid override rejection.
+- Validation: `npx vitest run tests/ambientcg-scale.test.ts tests/development-material-manifest.test.ts` PASS (11/11); importer/helper syntax checks and `npx tsc --noEmit` PASS; `npm run test:development-material-assets` PASS (334 variants across 55 materials plus 18 registered KTX2 variants); `npm run build` PASS (existing ~3.8 MB JavaScript chunk advisory); `git diff --check` PASS.
+- Existing GitHub full CI `49024869451` and CP28 integration `49024869546` are now both `success` on exact older remote SHA `bc686ba`; they do not include this new importer fix. The fix is local and still requires its own CI after push.
+- No asset was downloaded or reprocessed in this change; no physical scale, provider metadata, gameplay state or public-world default was altered. Continue the remaining source-backed World Overhaul tasks; this is not release approval.
