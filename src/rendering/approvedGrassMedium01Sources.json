@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "grass_medium_01",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/grass_medium_01",
+  "api": {
+    "info": "https://api.polyhaven.com/info/grass_medium_01",
+    "files": "https://api.polyhaven.com/files/grass_medium_01"
+  },
+  "filesHash": "3566804217f7a9f53740e97bea507f573795af61",
+  "providerDimensionsMillimeters": [
+    7266.327619552612,
+    1259.2098712921143,
+    1177.0583391189575
+  ],
+  "dimensionsMeters": [
+    7.266327619552612,
+    1.2592098712921143,
+    1.1770583391189575
+  ],
+  "providerTriangleCount": 1606633,
+  "lod0TriangleBudget": 45000,
+  "lodRatios": [
+    0.6,
+    0.35,
+    0.15
+  ],
+  "lodMaximumErrors": [
+    0.3,
+    0.55,
+    0.8
+  ],
+  "lodLockBorders": [
+    false,
+    false,
+    false
+  ],
+  "source": {
+    "local": "grass_medium_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_01/grass_medium_01_1k.gltf",
+    "bytes": 27110,
+    "md5": "28dd8247f3faa749bf87a0b84be01e7e",
+    "sha256": "3e5e2a314c94e16de54fd7c28e41709731fbd2b1613ab539f1544f622ddb6a85"
+  },
+  "files": [
+    {
+      "local": "textures/grass_medium_01_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_nor_gl_1k.jpg",
+      "bytes": 956166,
+      "md5": "fcf43dd1253f56e4c361079f34155c37",
+      "sha256": "cae298d3d1d7ff7c7e210ad8ac772b96706e356f9315a6b04fde373ce01ccf1e"
+    },
+    {
+      "local": "textures/grass_medium_01_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_diff_1k.jpg",
+      "bytes": 395673,
+      "md5": "6b18ed50d776fd20c1304d9994bd764e",
+      "sha256": "71495bd6a11fddcab0aaff38246fea1a7b802a705483f1c7cbca53955daa8050"
+    },
+    {
+      "local": "textures/grass_medium_01_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_arm_1k.jpg",
+      "bytes": 679518,
+      "md5": "37ed2730a507b681af2e9f9f7ef3ae5e",
+      "sha256": "9a3a30f72bc02f4398967c5b08f2d20cce30bd423a2613b42a727034296fa3ae"
+    },
+    {
+      "local": "grass_medium_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_medium_01/grass_medium_01.bin",
+      "bytes": 1006632,
+      "md5": "e0527a0561c2dae5b7b5c1b478d8c6bf",
+      "sha256": "f4587cabdb96a2e96d8be644923dc954a248edfaaa717a0ff224cacb898bee1f"
+    }
+  ],
+  "supportingFiles": [
+    {
+      "local": "textures/grass_medium_01_alpha_1k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_medium_01/grass_medium_01_alpha_1k.png",
+      "bytes": 648718,
+      "md5": "6b5b251ef1ca9a69ab9f49def66d758a",
+      "sha256": "711a8e49af758d6a6ce1f610db858899a27be19da6d1866bd35c13bc7b8ffeff",
+      "role": "provider Alpha map for cutout coverage; not referenced by downloaded GLTF"
+    }
+  ],
+  "alphaComposite": {
+    "colorImage": "grass_medium_01_diff-grass_medium_01_alpha",
+    "colorSource": "textures/grass_medium_01_diff_1k.jpg",
+    "alphaSource": "textures/grass_medium_01_alpha_1k.png",
+    "outputUri": "textures/grass_medium_01_diff_alpha_1k.png",
+    "operation": "preserve provider diffuse RGB; attach source Alpha map as PNG alpha channel; switch GLTF alphaMode from BLEND to MASK",
+    "alphaCutoff": 0.5
+  }
+}

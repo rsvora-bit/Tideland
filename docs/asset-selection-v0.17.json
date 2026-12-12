@@ -994,10 +994,13 @@
       "provider": "poly-haven",
       "id": "grass_medium_01",
       "sourceUrl": "https://polyhaven.com/a/grass_medium_01",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; bounded-45k-four-lod-development-island-candidate",
+      "sourceFilesHash": "3566804217f7a9f53740e97bea507f573795af61",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/grass-medium-01/grass_medium_01_lods.gltf"
     },
     {
       "provider": "poly-haven",

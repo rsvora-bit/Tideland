@@ -23,4 +23,25 @@ for(const [index,name]of ['LOD0','LOD1','LOD2','LOD3'].entries()){
 for(const output of manifest.outputs){const path=join('public',output.path),bytes=await readFile(path);assert.equal(bytes.length,output.bytes,path);assert.equal(hash(bytes),output.sha256,path);}
 for(const image of gltf.images??[]){const metadata=await sharp(join(root,image.uri)).metadata();assert.ok(metadata.width>=512&&metadata.width<=1024&&metadata.height>=512&&metadata.height<=1024,image.uri);}
 assert.ok((gltf.images??[]).length>=3,`${id} should include the source PBR maps`);
+if(source.alphaComposite){
+  const composite=source.alphaComposite,derived=manifest.alphaComposite;
+  assert.ok(derived,`${id} generated alpha map is missing from output manifest`);
+  assert.equal(derived.outputUri,composite.outputUri);
+  const colorSource=source.files.find(file=>file.local===composite.colorSource)||source.supportingFiles?.find(file=>file.local===composite.colorSource);
+  const alphaSource=source.files.find(file=>file.local===composite.alphaSource)||source.supportingFiles?.find(file=>file.local===composite.alphaSource);
+  assert.ok(colorSource&&alphaSource,`${id} alpha inputs lack approved provenance`);
+  for(const file of [colorSource,alphaSource])assert.match(file.sha256,/^[a-f0-9]{64}$/);
+  assert.ok(manifest.files.some(file=>file.sha256===alphaSource.sha256),`${id} alpha map SHA is absent from output provenance`);
+  assert.equal(derived.derivedSha256,hash(await readFile(join(root,composite.outputUri))));
+  const image=gltf.images.find(value=>value.uri===composite.outputUri);assert.ok(image,`${id} GLTF does not reference its generated RGBA map`);
+  const imageIndex=gltf.images.indexOf(image),textureIndex=gltf.textures.findIndex(value=>value.source===imageIndex);
+  assert.notEqual(textureIndex,-1,`${id} generated RGBA map has no texture`);
+  const material=gltf.materials.find(value=>value.pbrMetallicRoughness?.baseColorTexture?.index===textureIndex);
+  assert.ok(material,`${id} generated RGBA map has no base-color material`);
+  assert.equal(material.alphaMode,'MASK');assert.equal(material.alphaCutoff,composite.alphaCutoff);
+  const rgba=await sharp(join(root,composite.outputUri)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  assert.equal(rgba.info.channels,4);assert.ok(rgba.info.width>=512&&rgba.info.width<=1024);assert.equal(rgba.info.width,rgba.info.height);
+  let transparent=0,opaque=0;for(let offset=3;offset<rgba.data.length;offset+=4){if(rgba.data[offset]<Math.round(composite.alphaCutoff*255))transparent++;else opaque++;}
+  assert.ok(transparent>0&&opaque>0,`${id} alpha map must retain both cutout and covered pixels`);
+}
 console.log(`PASS ${id} provenance, CC0, source GLTF SHA ${source.source.sha256}, map sizes, runtime paths and four LODs ${manifest.triangleCounts.join('/')}`);
