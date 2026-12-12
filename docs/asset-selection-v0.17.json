@@ -1090,10 +1090,12 @@
       "provider": "poly-haven",
       "id": "fern_02",
       "sourceUrl": "https://polyhaven.com/a/fern_02",
-      "availability": "catalog-match-reported",
-      "status": "offline-lod-pilot-reported",
+      "availability": "provider-source-verified-cc0",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "portable-four-lod-pilot-files-present-runtime-not-integrated"
+      "phase2Processing": "Official 1K source provenance verified; runtime RGBA alpha candidate integrated with four LOD levels on Development Island only.",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/fern-02/fern_02_lods.gltf"
     },
     {
       "provider": "poly-haven",

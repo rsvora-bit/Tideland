@@ -1,8 +1,11 @@
 // @ts-nocheck — Node built-in filesystem typings are not part of this browser-only project.
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
+import {DEVELOPMENT_MATERIAL_VARIANTS} from '../src/rendering/developmentMaterialVariants';
 
 const manifest=JSON.parse(readFileSync(new URL('../public/assets/development-island/materials/manifest.json',import.meta.url),'utf8'));
+const selection=JSON.parse(readFileSync(new URL('../docs/asset-selection-v0.17.json',import.meta.url),'utf8'));
+const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 describe('approved material provenance manifest',()=>{
   it('records distinct source hashes for the two different roughness JPGs',()=>{
@@ -10,5 +13,25 @@ describe('approved material provenance manifest',()=>{
     expect(rock.bytes).toBe(1772336);expect(rock.sha256).toBe('fad2e7353b9af032a36d394d33b23154ec7bce3371f9e9436cf318c5f863d64d');
     expect(ground.bytes).toBe(3238961);expect(ground.sha256).toBe('b5f26a034808796329eb1ee7419d6d267e48a0f960a37409999fea55efbbf075');
     expect(ground.sha256).not.toBe(rock.sha256);
+  });
+  it('only labels standalone materials as candidates when a runtime preview path exists',()=>{
+    const profiles=new Set(Object.keys(DEVELOPMENT_MATERIAL_VARIANTS).map(normalize));
+    const aliases:Record<string,string>={dirt:'soil-dirt'};
+    const dedicatedPreviewIds=new Set(['Foam001','Foam003','SurfaceImperfections001']);
+    const candidateStatuses=new Set(['development-island-candidate','development-island-candidate-only','development-island-design-scale-candidate-only','test-world-candidate-implemented','pilot-ci-verified-owner-review-pending']);
+    const candidates=selection.materials.filter((material:any)=>material.kind==='standalone-material'&&candidateStatuses.has(material.islandStatus));
+    expect(candidates.length).toBeGreaterThan(50);
+    for(const material of candidates){
+      const runtimeId=normalize(aliases[material.id]??material.id);
+      expect(profiles.has(runtimeId)||dedicatedPreviewIds.has(material.id),`${material.id} has no runtime preview`).toBe(true);
+    }
+  });
+  it('points every integrated model candidate at an existing Development Island runtime asset',()=>{
+    const candidates=selection.models.filter((model:any)=>model.status==='integrated-development-island-candidate');
+    expect(candidates.length).toBeGreaterThan(10);
+    for(const model of candidates){
+      expect(model.runtimeAsset,`${model.id} is missing a runtime path`).toMatch(/^public\/assets\/development-island\//);
+      expect(existsSync(new URL(`../${model.runtimeAsset}`,import.meta.url)),`${model.id} runtime asset is missing`).toBe(true);
+    }
   });
 });
