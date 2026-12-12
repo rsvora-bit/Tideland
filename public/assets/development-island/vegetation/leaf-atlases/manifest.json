@@ -281,37 +281,45 @@
         "albedo": {
           "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/periwinkle_plant/periwinkle_plant_diff_1k.jpg",
           "sha256": "32d61084e6c07fa3ca8e03b35b347a12717f971efc90e8fe1185931ee2298c56",
+          "md5": "32b2cba340cf12c976f0fb4c26cc5721",
           "bytes": 349879,
           "width": 1024,
           "height": 1024,
           "format": "jpg",
+          "channels": 3,
           "providerMap": "Diffuse"
         },
         "opacity": {
           "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/periwinkle_plant/periwinkle_plant_opacity_1k.png",
           "sha256": "e1dc2746b641606ae2772667c719e2b593b548759a51d86ce093322c22e903de",
+          "md5": "4386b4cf7a9cc7d79ad1db812b1d8e50",
           "bytes": 86094,
           "width": 1024,
           "height": 1024,
           "format": "png",
+          "channels": 1,
           "providerMap": "opacity"
         },
         "normal": {
           "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/periwinkle_plant/periwinkle_plant_nor_gl_1k.jpg",
           "sha256": "36d2464e7500f741500228b955c1fb0f26d954e869bd26f93dd25c0fafc5087d",
+          "md5": "10e7ee6a4ccf292564237c2b31a5a4be",
           "bytes": 418428,
           "width": 1024,
           "height": 1024,
           "format": "jpg",
+          "channels": 3,
           "providerMap": "nor_gl"
         },
         "roughness": {
           "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/periwinkle_plant/periwinkle_plant_rough_1k.jpg",
           "sha256": "59b6289ed4a3f1ccdf091a1e3d73502bf4a6d1704a68ed8468adae34eef30b50",
+          "md5": "0cf77d5da32d2051e2f8f39d4090f8b3",
           "bytes": 201230,
           "width": 1024,
           "height": 1024,
           "format": "jpg",
+          "channels": 1,
           "providerMap": "Rough"
         }
       },
