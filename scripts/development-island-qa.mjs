@@ -179,12 +179,13 @@ try{
       await capture(`leaf-atlas-${atlas.id.toLowerCase()}-alpha-inspection`);
     }
     const atlasPriorPreset=await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings.quality);
-    let previousAtlasTextureIds=new Set(leafAtlases.flatMap(atlas=>Object.values(atlas.mapTextureIds)));
-    for(const [preset,resolution]of [['low',512],['high',1024]]){
+    let previousAtlasTextureIds=new Set(leafAtlases.flatMap(atlas=>Object.values(atlas.mapTextureIds))),previousAtlasResolution=leafAtlases[0]?.width??0;
+    for(const [preset,resolution]of [['low',512],['medium',1024],['high',1024],['ultra',1024]]){
       assert.equal(await page.evaluate(p=>window.__TIDELAND.developmentPresetForTest(p),preset),true);
       await page.waitForFunction(expected=>window.__TIDELAND.developmentLeafAtlasStatsForTest().length===3&&window.__TIDELAND.developmentLeafAtlasStatsForTest().every(atlas=>atlas.width===expected),resolution,{timeout:15000,polling:50});
       const currentAtlases=await page.evaluate(()=>window.__TIDELAND.developmentLeafAtlasStatsForTest()),currentIds=new Set(currentAtlases.flatMap(atlas=>Object.values(atlas.mapTextureIds)));
-      pass(`leaf atlas inspection reloads the ${resolution}px lossless source variant for the ${preset} preset and replaces prior map references`,currentAtlases.every(atlas=>atlas.mapTextureIds.albedo!==null&&atlas.mapTextureIds.normal!==null&&atlas.mapTextureIds.roughness!==null)&&![...currentIds].some(id=>previousAtlasTextureIds.has(id)));previousAtlasTextureIds=currentIds;await capture(`leaf-atlas-quality-${preset}`);
+      const resolutionChanged=previousAtlasResolution!==resolution,referencesCorrect=resolutionChanged?![...currentIds].some(id=>previousAtlasTextureIds.has(id)):[...currentIds].every(id=>previousAtlasTextureIds.has(id))&&currentIds.size===previousAtlasTextureIds.size;
+      pass(`leaf atlas inspection uses the ${resolution}px source variant for ${preset} and ${resolutionChanged?'replaces prior':'reuses matching'} map references`,currentAtlases.every(atlas=>atlas.mapTextureIds.albedo!==null&&atlas.mapTextureIds.normal!==null&&atlas.mapTextureIds.roughness!==null)&&referencesCorrect);previousAtlasTextureIds=currentIds;previousAtlasResolution=resolution;await capture(`leaf-atlas-quality-${preset}`);
     }
     assert.equal(await page.evaluate(p=>window.__TIDELAND.developmentPresetForTest(p),atlasPriorPreset),true);
     const restoredAtlasResolution=atlasPriorPreset==='low'?512:1024;await page.waitForFunction(expected=>window.__TIDELAND.developmentLeafAtlasStatsForTest().every(atlas=>atlas.width===expected),restoredAtlasResolution,{timeout:15000,polling:50});
