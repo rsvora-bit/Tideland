@@ -1,6 +1,6 @@
 # Approved Development Island material prototype
 
-The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the shared pipeline added twenty exact selected IDs across rock, terrain, coast, grass, snow, and bark. Thirty total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
+The original pilot contains two owner-approved CC0 materials. CP30 adds five owner-selected CC0 rock surfaces and CP31 adds three selected CC0 soil surfaces as candidates on the isolated Development Island. On 12 December the shared pipeline added twenty-six exact selected IDs across rock, terrain, coast, grass, snow, bark, and wood. Thirty-six total material IDs can now be sampled on the island. No candidate is assigned to the normal generated world.
 
 ## 12 December — two additional selected rock/terrain candidates
 
@@ -104,3 +104,7 @@ Added exact selected Poly Haven IDs `snow_02`, `snow_03`, and `snow_field_aerial
 ## 12 December — selected tree bark candidates
 
 Added the exact selected Poly Haven CC0 IDs `pine_bark`, `knotted_pine_bark`, `jolcham_oak_bark_01`, and `tree_bark_03`. Official 1K diffuse, OpenGL normal and scalar roughness maps passed provider byte-count/MD5 checks; SHA-256, source dimensions, source URLs, authors and physical tile dimensions are recorded in [`approvedBarkFamilySources.json`](../src/rendering/approvedBarkFamilySources.json). They produce 512/1024 px WebP variants without upscaling. The Jolcham Oak maps are 1024 × 2048 and preserve that portrait aspect ratio (512 × 1024 / 1024 × 2048) instead of stretching. Candidate mode applies the same shared material to UV-bearing tree trunk instances on the Development Island; tree geometry, instance transforms and colliders stay unchanged. These remain review candidates, not ordinary-world materials.
+
+## 12 December — selected construction wood candidates
+
+Added the six exact selected Poly Haven CC0 IDs `wood_planks`, `raw_wooden_floor_01`, `wooden_rough_planks`, `rough_wood`, `medieval_wood`, and `worn_planks`. The reusable intake script checks each exact ID against the selection register, retrieves official provider metadata and 1K JPG diffuse/OpenGL normal/scalar roughness files, and verifies provider byte counts and MD5 before calculating SHA-256. Physical widths and source authors are recorded in [`approvedWoodFamilySources.json`](../src/rendering/approvedWoodFamilySources.json). All six sources are native 1024 × 1024 and generate 512/1024 WebP variants without upscaling. The candidate route changes only existing wood material slots in Development Island fixture structures; their geometry, snapping, IDs, colliders and ordinary-world materials remain unchanged. Output hashes are in [`approved-wood-family.json`](../public/assets/development-island/materials/approved-wood-family.json).

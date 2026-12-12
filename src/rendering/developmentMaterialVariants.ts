@@ -6,7 +6,7 @@ import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
 export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
 
 export type ApprovedDevelopmentMaterial=DevelopmentMaterialId;
-export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[]}
+export interface MaterialVariantProfile {id:ApprovedDevelopmentMaterial;label:string;directory:string;surface:'rock'|'terrain'|'bark'|'structure';tileWidthMeters:number;tileHeightMeters?:number;sourceAspectRatio?:number;availableResolutions:readonly (512|1024|2048|4096)[]}
 export type DevelopmentTextureSet={id:ApprovedDevelopmentMaterial;quality:TextureQuality;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;roughness:THREE.Texture;memoryEstimateBytes:number;encoding?:'webp'|'ktx2';requestedEncoding?:DevelopmentMaterialEncoding;fallbackReason?:string|null;compressedPayloadBytes?:number;dispose:()=>void};
 const channels=['albedo','normal','roughness'] as const;
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
@@ -40,7 +40,13 @@ export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,Ma
   'pine-bark':{id:'pine-bark',label:'Poly Haven · pine_bark',directory:'pine-bark',surface:'bark',tileWidthMeters:2,tileHeightMeters:2,sourceAspectRatio:1,availableResolutions:[512,1024]},
   'knotted-pine-bark':{id:'knotted-pine-bark',label:'Poly Haven · knotted_pine_bark',directory:'knotted-pine-bark',surface:'bark',tileWidthMeters:1.7,tileHeightMeters:1.7,sourceAspectRatio:1,availableResolutions:[512,1024]},
   'jolcham-oak-bark-01':{id:'jolcham-oak-bark-01',label:'Poly Haven · jolcham_oak_bark_01',directory:'jolcham-oak-bark-01',surface:'bark',tileWidthMeters:1,tileHeightMeters:2,sourceAspectRatio:.5,availableResolutions:[512,1024]},
-  'tree-bark-03':{id:'tree-bark-03',label:'Poly Haven · tree_bark_03',directory:'tree-bark-03',surface:'bark',tileWidthMeters:1,tileHeightMeters:1,sourceAspectRatio:1,availableResolutions:[512,1024]}
+  'tree-bark-03':{id:'tree-bark-03',label:'Poly Haven · tree_bark_03',directory:'tree-bark-03',surface:'bark',tileWidthMeters:1,tileHeightMeters:1,sourceAspectRatio:1,availableResolutions:[512,1024]},
+  'wood-planks':{id:'wood-planks',label:'Poly Haven · wood_planks',directory:'wood-planks',surface:'structure',tileWidthMeters:1.5,availableResolutions:[512,1024]},
+  'raw-wooden-floor-01':{id:'raw-wooden-floor-01',label:'Poly Haven · raw_wooden_floor_01',directory:'raw-wooden-floor-01',surface:'structure',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'wooden-rough-planks':{id:'wooden-rough-planks',label:'Poly Haven · wooden_rough_planks',directory:'wooden-rough-planks',surface:'structure',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'rough-wood':{id:'rough-wood',label:'Poly Haven · rough_wood',directory:'rough-wood',surface:'structure',tileWidthMeters:.5,availableResolutions:[512,1024]},
+  'medieval-wood':{id:'medieval-wood',label:'Poly Haven · medieval_wood',directory:'medieval-wood',surface:'structure',tileWidthMeters:2,availableResolutions:[512,1024]},
+  'worn-planks':{id:'worn-planks',label:'Poly Haven · worn_planks',directory:'worn-planks',surface:'structure',tileWidthMeters:1.4,availableResolutions:[512,1024]}
 };
 type Entry={promise:Promise<THREE.Texture>;refs:number};
 
@@ -120,7 +126,7 @@ export class MaterialVariantCache {
         if(this.closed)throw new Error('Material cache disposed');
         if(variant)this.compressedBytes.set(texture,validateCompressedDevelopmentTexture(texture,variant));
         texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-        const profile=DEVELOPMENT_MATERIAL_VARIANTS[id],repeatU=id==='rock-01'?4/3:profile.surface==='terrain'?2/profile.tileWidthMeters:1.5/profile.tileWidthMeters,repeatV=profile.surface==='bark'?12.8/(profile.tileHeightMeters??profile.tileWidthMeters):repeatU;texture.repeat.set(repeatU,repeatV);
+        const profile=DEVELOPMENT_MATERIAL_VARIANTS[id],repeatU=id==='rock-01'?4/3:profile.surface==='terrain'?2/profile.tileWidthMeters:profile.surface==='structure'?1/profile.tileWidthMeters:1.5/profile.tileWidthMeters,repeatV=profile.surface==='bark'?12.8/(profile.tileHeightMeters??profile.tileWidthMeters):repeatU;texture.repeat.set(repeatU,repeatV);
         texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;
         texture.generateMipmaps=!variant;texture.anisotropy=anisotropy;
         texture.colorSpace=channel==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace;

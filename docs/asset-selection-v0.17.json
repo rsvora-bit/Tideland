@@ -575,10 +575,10 @@
       "id": "wood_planks",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/wood_planks",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "wood",
@@ -586,10 +586,10 @@
       "id": "raw_wooden_floor_01",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/raw_wooden_floor_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "wood",
@@ -597,10 +597,10 @@
       "id": "wooden_rough_planks",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/wooden_rough_planks",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "wood",
@@ -608,10 +608,10 @@
       "id": "rough_wood",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/rough_wood",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "wood",
@@ -619,10 +619,10 @@
       "id": "medieval_wood",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/medieval_wood",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "wood",
@@ -630,10 +630,10 @@
       "id": "worn_planks",
       "kind": "standalone-material",
       "sourceUrl": "https://polyhaven.com/a/worn_planks",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "mac-source-verified-webp-512-and-1024"
     },
     {
       "family": "metal",
@@ -1242,6 +1242,37 @@
       "sourceManifest": "src/rendering/approvedBarkFamilySources.json",
       "outputManifest": "public/assets/development-island/materials/approved-bark-family.json",
       "status": "development-island-tree-trunk-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "woodBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "wood_planks",
+        "raw_wooden_floor_01",
+        "wooden_rough_planks",
+        "rough_wood",
+        "medieval_wood",
+        "worn_planks"
+      ],
+      "verifiedSourceMaps": 18,
+      "outputs": 36,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalTileWidthMeters": {
+        "wood_planks": 1.5,
+        "raw_wooden_floor_01": 2,
+        "wooden_rough_planks": 2,
+        "rough_wood": 0.5,
+        "medieval_wood": 2,
+        "worn_planks": 1.4
+      },
+      "sourceManifest": "src/rendering/approvedWoodFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-wood-family.json",
+      "target": "existing wooden build-structure meshes in the isolated Development Island construction zone",
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
     }
   }
 }

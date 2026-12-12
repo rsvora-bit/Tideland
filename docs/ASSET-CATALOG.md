@@ -1,12 +1,12 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December five more rocky/soil IDs, three coast IDs, five grass/forest-ground IDs, three snow/ice IDs, and four bark IDs were added as isolated candidates. Thirty material IDs now use the shared Development Island preview/cache; all remain candidates and ordinary-world promotion remains unapproved. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
+First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December five more rocky/soil IDs, three coast IDs, five grass/forest-ground IDs, three snow/ice IDs, and four bark IDs and six construction-wood IDs were added as isolated candidates. Thirty material IDs now use the shared Development Island preview/cache; all remain candidates and ordinary-world promotion remains unapproved. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
 | Terrain | Soil, mud, grass, sand, forest ground | Six soil IDs, three coast sand IDs, five grass/forest-ground IDs, and three snow/ice IDs are verified as Development Island candidates; other ground families pending |
 | Stone | Rock, cliffs, boulders, moss | First shortlist collected |
-| Vegetation | Fern `fern_02` model pilot; four bark material candidates | Bark maps can be switched on actual island trunk instances; leaves/needles/grass/bush model families remain pending |
+| Vegetation | Fern `fern_02` model pilot; four bark and six wood material candidates | Bark maps switch on island trunks and wood maps on construction fixtures; leaves/needles/grass/bush model families remain pending |
 | Built surfaces | Wood, weathered metal, concrete | Awaiting search |
 | Coast / atmosphere | Water surface details, coast, sky references | Awaiting search |
 | Props | Original or licensed assets for existing objects | Awaiting search |

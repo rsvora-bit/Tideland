@@ -26,7 +26,7 @@ The fixture uses the normal Three.js renderer, terrain/material code, atmosphere
 
 Layout v3 reserves a deterministic 19 m clearance around the three matched fern Original/Candidate samples at `(12, 37)`, `(20, 37)` and `(28, 37)`. Development Island trees, bushes, grass, shrubs and ground-cover instances are excluded from this showcase patch so the tested silhouettes remain visible. This exclusion is fixture-only; ordinary world placement is unchanged.
 
-The current material selector includes thirty selected IDs: the original pilots, rock, soil/gravel, coast-sand, grass/forest-ground, snow/ice and bark groups. `rock_ground` previews on actual island rocks; bark candidates apply to real UV-bearing tree trunk instances; terrain and coast surfaces preview through the existing conforming terrain patch. All are exact selected CC0 sources, capped at genuine source resolution with physical tile scales and reproducible provenance in source/output manifests. They are reversible Development Island candidates, not ordinary-world defaults.
+The current material selector includes thirty-six selected IDs: the original pilots, rock, soil/gravel, coast-sand, grass/forest-ground, snow/ice, bark and construction-wood groups. `rock_ground` previews on actual island rocks; bark candidates apply to real UV-bearing tree trunk instances; terrain and coast surfaces preview through the existing conforming terrain patch. All are exact selected CC0 sources, capped at genuine source resolution with physical tile scales and reproducible provenance in source/output manifests. They are reversible Development Island candidates, not ordinary-world defaults.
 
 ## Controls
 
@@ -118,3 +118,8 @@ The snow batch (`snow_02`, `snow_03`, `snow_field_aerial`) uses the shared terra
 ## Selected tree bark candidates — 2026-12-12
 
 Four exact Poly Haven CC0 bark assets are integrated into the shared material selector/cache. Candidate mode applies their material to existing island tree trunk instanced meshes only; instance layout, tree geometry, ordinary-world rendering and colliders do not change. `jolcham_oak_bark_01` has a 1 × 2 m portrait source and its generated maps retain the source aspect ratio at 512 × 1024 and 1024 × 2048. See [approved material provenance](APPROVED-DEVELOPMENT-MATERIALS.md). Targeted material QA: `TIDELAND_QA_MATERIALS=pine-bark,knotted-pine-bark,jolcham-oak-bark-01,tree-bark-03`.
+
+
+## Selected construction wood candidates — 2026-12-12
+
+Six exact selected Poly Haven CC0 wood maps can be previewed on actual wood slots of the existing island construction fixtures. The material path preserves the fixture geometry and original material references for reset; `StructureRenderer` reapplies an active candidate after a legitimate structure sync and restores on reset/exit. Candidate setting is gated by the isolated Development Island session; regular worlds never receive the candidate. To check only these wood profiles, run `TIDELAND_QA_MATERIALS=wood-planks,raw-wooden-floor-01,wooden-rough-planks,rough-wood,medieval-wood,worn-planks npm run test:development-island`.
