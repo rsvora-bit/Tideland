@@ -2,7 +2,7 @@
 
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
-Release status (2026-12-09): [v0.16.0 Interface & Benchmark 2.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) is published; latest game and standalone archive redeployed; Dot reported loading both on 2026-12-07. Active development: `dev/v0.17.0-world-overhaul`. Keep source version 0.16.0 until the next validated release candidate. CP27 historical evidence: CI #209 success. Rendering R1–R5 functional QA passed on 41222fd (CI #220); candidate geometry CP28 remains isolated on fdb914e with full CI #223 and archive 16/16 reported, but dedicated geometry/collision QA is still blocked pending retest. See [December 9 integration handoff](V0.17.0-INTEGRATION-HANDOFF.md). See [current overhaul plan](V0.17.0-OVERHAUL-PLAN.md), [owner asset register](asset-selection-v0.17.json) and [rendering overhaul](RENDERING-OVERHAUL.md).
+Release status (2026-12-12): [v0.16.0 Interface & Benchmark 2.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) remains the public version. Active development is `dev/v0.17.0-world-overhaul`; keep source version 0.16.0 until a separately reviewed release candidate. CP27 and rendering R1–R5 checks have historical passing evidence. CP28 geometry/collision compatibility is now integrated in this branch and has passed on three deterministic seeds; the current full CI run and dedicated CP28 geometry run are still in progress at SHA `51343902719a15a1df79c2e2205b77d0d462d144` (Actions runs [49024614474](https://github.com/rsvora-bit/Tideland/actions/runs/49024614474) and [49024614413](https://github.com/rsvora-bit/Tideland/actions/runs/49024614413)). See the [dated worklog](worklog/2026-12-12/STATUS.md), [current overhaul plan](V0.17.0-OVERHAUL-PLAN.md), [owner asset register](asset-selection-v0.17.json) and [rendering overhaul](RENDERING-OVERHAUL.md).
 
 ## v0.15.0 — Foundation Overhaul
 - [x] Establish a dedicated development branch from main.
@@ -209,19 +209,19 @@ Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd
 ## v0.17.0 — World Overhaul (planned)
 
 - [x] Create the development branch from the published v0.16.0 baseline.
-- [ ] Audit current materials and models; document asset IDs, previews, licenses and intended uses.
-- [ ] Owner selects specific asset IDs before integration. No automatic substitution.
-- [ ] Prototype a small area with approved terrain, rock and vegetation materials; preserve saves, world identity and collision proxies.
-- [ ] Review water, coast, atmosphere and rendering performance in focused iterations.
+- [x] Audit current materials and models; document asset IDs, previews, licenses and intended uses in the selection register and material/model inventory. Two very large selected tree models remain deferred.
+- [x] Record exact owner-selected asset IDs before integration; no automatic substitution.
+- [x] Build isolated terrain, rock and vegetation review areas with save, world identity and collision protections.
+- [x] Provide reversible water, coast, atmosphere and rendering review profiles; Roman's visual acceptance and matched hardware measurement remain pending.
 
 ### v0.17.0 delivery sequence
 
-The detailed [delivery plan](V0.17.0-OVERHAUL-PLAN.md) and permanent [Development Island](DEVELOPMENT-ISLAND.md) specification define ownership, gates, testing and promotion into the full world. Next: source/asset audit, baseline and CI routing. Then island and catalog, approved material-family pilots, production integration across multiple seeds and save revisions, hardware optimization, final release and website checks. No external assets selected yet.
+The detailed [delivery plan](V0.17.0-OVERHAUL-PLAN.md) and permanent [Development Island](DEVELOPMENT-ISLAND.md) specification define ownership, gates, testing and promotion into the full world. The asset register, isolated world previews, material-family pilots and multi-seed geometry compatibility are implemented as development candidates. Remaining gates: bounded Pine/Fir geometry intake, Roman's visual approvals, ordinary-world rollout approval, full archive/save compatibility, Windows RTX 5060 validation, matched performance evidence and separately authorized release/website work.
 
 Static core source audit recorded in [WORLD-OVERHAUL-SOURCE-AUDIT.md](WORLD-OVERHAUL-SOURCE-AUDIT.md). Full hardware baseline and remaining inventory pending. Explicit manual archive QA routing expanded to all dev branches (execution pending). Next implementation: isolated Development Island session and deterministic fixture.
 
 ## World Overhaul progress — 12 December 2026
 
-The active `dev/v0.17.0-world-overhaul` branch now has source-backed candidates for 62 material sets (376 verified family WebP variants), two additional pilot materials, 61 runtime material profiles, and 14 selected model candidates. Candidate families include rocks, terrain, vegetation, bark, construction, equipment and water foam. A reversible null-slot Test World preview exercises representative full-world material paths while Development Island supports individual profile review. This remains development-only and does not change ordinary-world defaults.
+The active `dev/v0.17.0-world-overhaul` branch now has source-backed candidates for 62 material sets (376 verified family WebP variants), two additional pilot materials, 61 runtime material profiles, and 14 selected model candidates. Candidate families include rocks, terrain, vegetation, bark, construction, equipment and water foam. A reversible null-slot Test World preview exercises representative full-world material paths while Development Island supports individual profile review. Recent vegetation payload improvements retain verified LOD counts and source provenance. This remains development-only and does not change ordinary-world defaults.
 
 Remaining selected-source blockers are the very large `pine_tree_01` and `fir_tree_01` geometry packages. `LeafSet005`, `LeafSet023`, and `periwinkle_plant` are available as atlas-inspection-only previews; the leaf sets have no provider physical scale, and Periwinkle's model use is not approved. Roman's visual approval, final combined-world review, Windows RTX 5060 validation, and historical/save compatibility release gates remain outstanding. See the [dated worklog](worklog/2026-12-12/STATUS.md) and [material/model inventory](MATERIAL-MODEL-INVENTORY.md) for verified detail. Source and public versions remain at v0.16.0 / EA-16.0.
