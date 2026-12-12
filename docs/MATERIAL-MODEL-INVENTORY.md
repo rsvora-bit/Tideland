@@ -1,6 +1,6 @@
 # Material and model inventory — v0.17.0 candidate
 
-This inventory documents the existing asset/render paths and the two owner-approved Development Island candidates. It is not approval to promote either candidate into ordinary worlds. No other external assets were selected or downloaded for this work.
+This inventory documents the existing renderer/model paths and the selected v0.17.0 candidate set. The `rock_01` and `Ground085` rows describe the first two-material pilot; the current verified batch and its stricter owner-review boundary are summarized at the end. No row grants approval to promote a candidate into ordinary worlds.
 
 ## Runtime material families
 
@@ -43,6 +43,7 @@ For the owner's target of roughly 75 unique material sets, keep the same record 
 The following supersedes only the historical two-material coverage statements above; it does not change any selection or production approval. The authoritative exact IDs and latest checks are in [`asset-selection-v0.17.json`](asset-selection-v0.17.json), enforced by `scripts/verify-development-materials.mjs` and `tests/development-material-manifest.test.ts`.
 
 - Source-backed family output: 61 materials and 370 checked WebP variants across 13 family manifests. The two original pilots (`rock_01`, `Ground085`) additionally have 18 checked WebP variants and 18 registered KTX2 variants. Resolution, source/output SHA-256, channels and asset provenance are verified by the asset verifier; generated outputs are candidates, not visual approvals.
+- Selection-row coverage: 75 of 81 registered material/model requests now have a Development Island or isolated Test World candidate/pilot. Six remain unintegrated: `pine_tree_01`, `fir_tree_01`, `LeafSet005`, `LeafSet023`, `periwinkle_plant` and `metal_plate_03`. These are registry rows, not a count of 75 unique runtime materials; the material and model subtotals above remain authoritative for runtime coverage.
 - Runtime selection: 60 profiles span rocks, terrain, bark, wood, masonry, metal and equipment. Original/Candidate remains reversible. The null-slot Test World preview exercises representative rock, bark, terrain, construction, equipment and water-foam paths together; the Development Island gallery covers the individual candidate profiles. Normal-world defaults remain original.
 - Model selection: 14 of 16 selected models have an existing Development Island candidate runtime asset: eight vegetation candidates (including `fern_02` with alpha coverage and four LODs) and six static props. Two very large tree sources (`pine_tree_01`, `fir_tree_01`) remain deferred. They are not represented by substitute assets.
 - Explicit remaining blockers: `LeafSet005` and `LeafSet023` have zero provider physical dimensions and no owner scale override; `metal_plate_03` is not yet available from the provider. `periwinkle_plant` remains atlas-only/model-not-approved. Retain the original fallbacks for these.
