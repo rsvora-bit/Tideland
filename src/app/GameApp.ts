@@ -68,6 +68,7 @@ const DEVELOPMENT_TERRAIN_PREVIEW_PAIRS:Record<DevelopmentTerrainPreviewPair,rea
   'forest-coast':['forest-floor','coast-sand-01'],
   'grass-mud':['grass-001','mud-forest'],
   'snow-rock':['snow-02','rock-path'],
+  'ground-025-ground-061':['ground-025','ground-061'],
 };
 function createSandRockPreviewLod(source:THREE.Object3D):THREE.LOD{
   const lod=new THREE.LOD();lod.name='Development preview · sand_rocks_small_01 distance LOD';
@@ -709,7 +710,7 @@ export class GameApp {
     if(!allowed)return this.settings.language==='cs'?'Společný náhled je dostupný jen v dočasném světě bez slotu pro ukládání.':'Combined preview is available only in the temporary no-save-slot Test World.';
     if(!show){this.releaseDevelopmentWorldMaterialPreview();return this.settings.language==='cs'?'Původní materiály obnoveny.':'Original materials restored.';}
     this.releaseDevelopmentWorldMaterialPreview();if(this.developmentTextureSet)await this.setDevelopmentMaterial('original',this.developmentTextureSet.id,this.settings.textureQuality);
-    const token=this.developmentWorldPreviewToken,ids:ApprovedDevelopmentMaterial[]=['rock-boulder-dry','seaside-rock','rock-face','mossy-rock','rock-boulder-cracked','pine-bark','forest-floor','coast-sand-01','grass-001','mud-forest','snow-02','rock-path','wood-planks','concrete','corrugated-iron','rough-linen','fabric-leather-01'];this.developmentMaterialRequests++;
+    const token=this.developmentWorldPreviewToken,ids:ApprovedDevelopmentMaterial[]=['rock-boulder-dry','seaside-rock','rock-face','mossy-rock','rock-boulder-cracked','pine-bark','forest-floor','coast-sand-01','grass-001','mud-forest','snow-02','rock-path','ground-025','ground-061','wood-planks','concrete','corrugated-iron','rough-linen','fabric-leather-01'];this.developmentMaterialRequests++;
     try{
       const quality=Math.min(1024,this.settings.textureQuality) as Settings['textureQuality'],[materialResults,foamResults]=await Promise.all([Promise.allSettled(ids.map(id=>this.developmentTextureCache!.acquire(id,quality,this.settings.textureFiltering,'webp'))),Promise.allSettled([this.developmentTextureCache!.acquireWaterFoam('foam-001',quality,this.settings.textureFiltering),this.developmentTextureCache!.acquireWaterFoam('foam-003',quality,this.settings.textureFiltering)])]),sets=materialResults.flatMap(result=>result.status==='fulfilled'?[result.value]:[]),foamSets=foamResults.flatMap(result=>result.status==='fulfilled'?[result.value]:[]) as [DevelopmentWaterFoamSet,DevelopmentWaterFoamSet],failure=[...materialResults,...foamResults].find(result=>result.status==='rejected');
       if(failure?.status==='rejected'){sets.forEach(set=>set.dispose());foamSets.forEach(set=>set.dispose());throw failure.reason;}
@@ -734,7 +735,7 @@ export class GameApp {
     if(!(pair in DEVELOPMENT_TERRAIN_PREVIEW_PAIRS))return 'Unknown terrain preview pair';
     this.developmentWorldTerrainPair=pair;const targets=this.environment.setTestWorldTerrainMaterialPair(this.developmentWorldPreviewMaterials!,DEVELOPMENT_TERRAIN_PREVIEW_PAIRS[pair]);
     if(this.developmentWorldPreviewTargets)this.developmentWorldPreviewTargets={...this.developmentWorldPreviewTargets,...targets};
-    const labels:Record<DevelopmentTerrainPreviewPair,string>={'forest-coast':'forest floor + coastal sand','grass-mud':'grass + forest mud','snow-rock':'snow + rocky ground'};
+    const labels:Record<DevelopmentTerrainPreviewPair,string>={'forest-coast':'forest floor + coastal sand','grass-mud':'grass + forest mud','snow-rock':'snow + rocky ground','ground-025-ground-061':'ambientCG Ground025 + Ground061'};
     return this.settings.language==='cs'?`Náhled terénu · ${labels[pair]} · skutečný svět, beze změny geometrie a ukládání`:`Terrain preview · ${labels[pair]} · live world; geometry and saves unchanged`;
   }
   private releaseDevelopmentTextures():void{this.releaseDevelopmentWorldMaterialPreview();this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.releaseDevelopmentMaterialPalette();this.releaseDevelopmentWaterFoam();this.releaseDevelopmentDetailOverlay();this.developmentTextureLoadToken++;if(this.developmentTextureSet){this.environment?.setDevelopmentMaterialPreview(this.developmentTextureSet.id,'original',null);this.environment?.setDevelopmentMaterialCandidate(this.developmentTextureSet.id,null);}this.environment?.setTestWorldTerrainMaterialCandidate(null);this.structures?.setDevelopmentConstructionMaterialCandidate(null,null);this.stationRenderer?.setDevelopmentEquipmentMaterialCandidate(null,null);this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;}
