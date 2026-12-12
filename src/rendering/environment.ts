@@ -14,6 +14,7 @@ import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as mak
 import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
 import {DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
+import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 
 type InstanceRef={mesh:THREE.InstancedMesh;index:number;matrix:THREE.Matrix4};
 type NaturalCollider={position:Vec3;halfExtents:Vec3;rotation?:number;nodeId?:string;rainSurface?:boolean};
@@ -132,6 +133,7 @@ export class Environment {
   private readonly developmentPreviewTextures=new Set<THREE.Texture>();
   private developmentFern?:{original:THREE.InstancedMesh;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[]};
   private readonly developmentPlants=new Map<DevelopmentPlantId,DevelopmentPlantPreview>();
+  private readonly developmentAlphaCoverageTextures=new WeakMap<THREE.Texture,THREE.DataTexture>();
   private readonly geometries=new Set<THREE.BufferGeometry>();
   windStrength=1;
   private readonly windUniform={value:0};
@@ -373,7 +375,7 @@ export class Environment {
   setDevelopmentPlantMode(id:DevelopmentPlantId,mode:'original'|'candidate'):{mode:'original'|'candidate';lod:number;triangles:number;instances:number}{
     const plant=this.developmentPlants.get(id);if(!this.developmentIsland||!plant)return{mode:'original',lod:0,triangles:0,instances:0};plant.mode=mode;plant.original.visible=mode==='original';plant.lods.forEach((meshes,lod)=>meshes.forEach(mesh=>mesh.visible=mode==='candidate'&&lod===plant.currentLod));return{mode,lod:plant.currentLod,triangles:mode==='candidate'?plant.triangleCounts[plant.currentLod]!:0,instances:mode==='candidate'?plant.lods[0]?.[0]?.count??0:0};
   }
-  developmentPlantStats(id:DevelopmentPlantId){const plant=this.developmentPlants.get(id),materials=(plant?.lods[0]??[]).flatMap(mesh=>Array.isArray(mesh.material)?mesh.material:[mesh.material]).filter((material):material is THREE.Material=>material instanceof THREE.Material),cutout=materials.find(material=>material.alphaTest>0)??materials[0],pbr=materials.find((material):material is THREE.MeshStandardMaterial=>material instanceof THREE.MeshStandardMaterial),albedo=(cutout instanceof THREE.MeshStandardMaterial?cutout.map:pbr?.map)??null;return{available:!!plant,mode:plant?.mode??'original',lod:plant?.currentLod??0,triangleCounts:plant?.triangleCounts??[],instances:plant?.mode==='candidate'?plant.lods[0]?.[0]?.count??0:0,materialSlots:materials.length,normalMap:materials.some(material=>material instanceof THREE.MeshStandardMaterial&&!!material.normalMap),alphaTest:cutout?.alphaTest??0,transparent:materials.some(material=>material.transparent),albedoWidth:albedo?.image&&'width'in albedo.image?Number(albedo.image.width):0,wind:materials.some(material=>!!material.userData.tidelandWindResponse),visibleCandidateMeshes:plant?.lods[plant.currentLod]?.filter(mesh=>mesh.visible).length??0};}
+  developmentPlantStats(id:DevelopmentPlantId){const plant=this.developmentPlants.get(id),materials=(plant?.lods[0]??[]).flatMap(mesh=>Array.isArray(mesh.material)?mesh.material:[mesh.material]).filter((material):material is THREE.Material=>material instanceof THREE.Material),cutout=materials.find(material=>material.alphaTest>0)??materials[0],pbr=materials.find((material):material is THREE.MeshStandardMaterial=>material instanceof THREE.MeshStandardMaterial),albedo=(cutout instanceof THREE.MeshStandardMaterial?cutout.map:pbr?.map)??null,alphaCoverage=albedo?.userData.tidelandAlphaCoverage as {base:number;levels:{width:number;height:number;coverage:number;error:number;alphaScale:number}[]} | undefined;return{available:!!plant,mode:plant?.mode??'original',lod:plant?.currentLod??0,triangleCounts:plant?.triangleCounts??[],instances:plant?.mode==='candidate'?plant.lods[0]?.[0]?.count??0:0,materialSlots:materials.length,normalMap:materials.some(material=>material instanceof THREE.MeshStandardMaterial&&!!material.normalMap),alphaTest:cutout?.alphaTest??0,transparent:materials.some(material=>material.transparent),albedoWidth:albedo?.image&&'width'in albedo.image?Number(albedo.image.width):0,alphaMipCount:albedo?.mipmaps.length??0,alphaCoverage:alphaCoverage??null,wind:materials.some(material=>!!material.userData.tidelandWindResponse),visibleCandidateMeshes:plant?.lods[plant.currentLod]?.filter(mesh=>mesh.visible).length??0};}
   useDevelopmentShrubModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('shrub_02',asset);}
   setDevelopmentShrubMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('shrub_02',mode);}
   developmentShrubStats(){return this.developmentPlantStats('shrub_02');}
@@ -386,7 +388,16 @@ export class Environment {
   useDevelopmentSearsiaModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('searsia_lucida',asset);}
   setDevelopmentSearsiaMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('searsia_lucida',mode);}
   developmentSearsiaStats(){return this.developmentPlantStats('searsia_lucida');}
-  useDevelopmentGrassMediumModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('grass_medium_01',asset);}
+  async useDevelopmentGrassMediumModel(asset:THREE.Object3D):Promise<number>{
+    const triangles=this.useDevelopmentPlantModel('grass_medium_01',asset),plant=this.developmentPlants.get('grass_medium_01');if(!plant)return triangles;
+    for(const meshes of plant.lods)for(const mesh of meshes)for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
+      if(!(material instanceof THREE.MeshStandardMaterial)||material.alphaTest<.5||!material.map)continue;
+      const source=material.map;let coverageTexture=this.developmentAlphaCoverageTextures.get(source);
+      if(!coverageTexture){coverageTexture=createAlphaCoverageDataTexture(source,material.alphaTest);this.developmentAlphaCoverageTextures.set(source,coverageTexture);this.developmentPreviewTextures.add(coverageTexture);}
+      material.map=coverageTexture;material.needsUpdate=true;
+    }
+    return triangles;
+  }
   setDevelopmentGrassMediumMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('grass_medium_01',mode);}
   developmentGrassMediumStats(){return this.developmentPlantStats('grass_medium_01');}
   useDevelopmentTreeSmallModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('tree_small_02',asset);}
