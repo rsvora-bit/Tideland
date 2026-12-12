@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "island_tree_01",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/island_tree_01",
+  "filesHash": null,
+  "sourceFileManifestSha256": "2a8bb8c43f672ef88b227ac47d852cae99c30b03b1877b19b164cd8144119092",
+  "providerFileHashAvailable": false,
+  "dimensionsMeters": [
+    12.464419603347778,
+    4.818506717681885,
+    5.02744660153985
+  ],
+  "lod0TriangleBudget": 720000,
+  "lod0TargetRatio": 0.18,
+  "lod0MaximumError": 0.25,
+  "lod0LockBorders": true,
+  "geometryCompacted": true,
+  "uvAttributesLimitedToMaterialUsage": true,
+  "sourceBinaryBytes": 60709812,
+  "runtimeBinaryBytes": 69112128,
+  "source": {
+    "local": "island_tree_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_01/island_tree_01_1k.gltf",
+    "bytes": 8576,
+    "md5": "fbc0c570ebd71ea88cedc1f9d5edb835",
+    "sha256": "78e905a40670bfabb2760601d4d9a6c17193a50d68e6271c66893eb7bd75906d"
+  },
+  "files": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_nor_gl_1k.jpg",
+      "bytes": 1207134,
+      "md5": "3871f67863453a16b866950202fa2b7f",
+      "sha256": "ca22e428e1b1ebac47b2fc67ec355700c8779d6628d2fc6c3ebae9002988f63e"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_diff_1k.jpg",
+      "bytes": 791327,
+      "md5": "8a67489846657df6b859d97e0b80fcf4",
+      "sha256": "51bff9a3a6ed7d89ff4c73f01708b7267ed8d7a82b0cb12343741894f708218f"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_arm_1k.jpg",
+      "bytes": 727403,
+      "md5": "8077da7d1a001867c0da0cde6bc807f2",
+      "sha256": "bf972dff0fbc71f146b4c02103fc3596477a49a9eff46b87b13c89b7b90d18ca"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_nor_gl_1k.jpg",
+      "bytes": 379443,
+      "md5": "a08ffb98b5ffb7dfa682e05a1639c642",
+      "sha256": "07ba461c0c95da4e49a42981766bdb6191d4c3c4d815796c082266dcc3cecdb8"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_diff_1k.jpg",
+      "bytes": 191886,
+      "md5": "1356cbb5a5dd1318f9f2a01eddbf03e1",
+      "sha256": "f56d762a1507754752abf164cc12acbc1e87ce87fa609ac44b98a1b0037c89d8"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_arm_1k.jpg",
+      "bytes": 489476,
+      "md5": "27b06c4a53ff115ed7d51ee94e417257",
+      "sha256": "90da3a072dbcb052715b1313b9dbc69a4aa8a09a31a4b3868411a2bb51d72037"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_nor_gl_1k.jpg",
+      "bytes": 819101,
+      "md5": "789084affb01f4a22290a848558f5e12",
+      "sha256": "2d67393ba76a0f49cf965fa0c99d8c16268e71e87b1203d35539bfdb971a514e"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_diff_1k.jpg",
+      "bytes": 528304,
+      "md5": "7792907fe2b2b748c129a2384192a579",
+      "sha256": "bee5ec22196e9e31ad0c95a5a9b4636571cc0124d5bb27a92f1e307d289cc60d"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_arm_1k.jpg",
+      "bytes": 484806,
+      "md5": "5b6f5b3838f4a8f60fea14fa3a3fef9f",
+      "sha256": "9e3f82263247ce4f619692cea4c4f6fe9936ff465a86623481849062642c7d05"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_01/island_tree_01.bin",
+      "bytes": 60709812,
+      "md5": "8271f2d12c2727bd647ce0c242acdcec",
+      "sha256": "1faa817b46e24ed6fc90d3ec72188a0dc5ac75e82c89b3dd3c5fdaecf7cc005c"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/island_tree_01/island_tree_01_leaves_alpha_1k.png",
+      "bytes": 57438,
+      "md5": "5ad9fb9a06e70c069bd3d3ba23577375",
+      "sha256": "f4341f147988dbe6b58d9ca841a8f0e4bcff25bc40d05f9877da82006d489c39",
+      "role": "provider leaves Alpha map used for cutout coverage; not referenced by downloaded GLTF"
+    }
+  ],
+  "alphaComposite": {
+    "colorImage": "island_tree_01_leaves_diff-island_tree_01_leaves_alpha",
+    "colorSource": "textures/island_tree_01_leaves_diff_1k.jpg",
+    "alphaSource": "textures/island_tree_01_leaves_alpha_1k.png",
+    "outputUri": "textures/island_tree_01_leaves_diff_alpha_1k.png",
+    "operation": "preserve provider diffuse RGB; attach source Leaves Alpha map as PNG alpha channel; switch GLTF alphaMode from BLEND to MASK",
+    "alphaCutoff": 0.5,
+    "derivedSha256": "e5593b7092c482647748502ab43753b70e78150f4d64b849350beada0c3eafc4"
+  },
+  "triangleCounts": [
+    715437,
+    312570,
+    175195,
+    94525
+  ],
+  "outputs": [
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/island_tree_01_lods.gltf",
+      "bytes": 23107,
+      "sha256": "28f214566349b0ec53cb255bf3de0b9bf342306fd124b747e1f18e9dacfea76a"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/island_tree_01_lods.bin",
+      "bytes": 69112128,
+      "sha256": "d50776bbb79956611b6979833fd8928aee9ce4dbd2b8f3c63c1c2e51e972f2fa"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_nor_gl_1k.jpg",
+      "bytes": 1207134,
+      "sha256": "ca22e428e1b1ebac47b2fc67ec355700c8779d6628d2fc6c3ebae9002988f63e"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_diff_1k.jpg",
+      "bytes": 791327,
+      "sha256": "51bff9a3a6ed7d89ff4c73f01708b7267ed8d7a82b0cb12343741894f708218f"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_arm_1k.jpg",
+      "bytes": 727403,
+      "sha256": "bf972dff0fbc71f146b4c02103fc3596477a49a9eff46b87b13c89b7b90d18ca"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_leaves_nor_gl_1k.jpg",
+      "bytes": 379443,
+      "sha256": "07ba461c0c95da4e49a42981766bdb6191d4c3c4d815796c082266dcc3cecdb8"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_leaves_diff_alpha_1k.png",
+      "bytes": 631524,
+      "sha256": "e5593b7092c482647748502ab43753b70e78150f4d64b849350beada0c3eafc4"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_leaves_arm_1k.jpg",
+      "bytes": 489476,
+      "sha256": "90da3a072dbcb052715b1313b9dbc69a4aa8a09a31a4b3868411a2bb51d72037"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_branches_nor_gl_1k.jpg",
+      "bytes": 819101,
+      "sha256": "2d67393ba76a0f49cf965fa0c99d8c16268e71e87b1203d35539bfdb971a514e"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_branches_diff_1k.jpg",
+      "bytes": 528304,
+      "sha256": "bee5ec22196e9e31ad0c95a5a9b4636571cc0124d5bb27a92f1e307d289cc60d"
+    },
+    {
+      "path": "assets/development-island/vegetation/island-tree-01/textures/island_tree_01_branches_arm_1k.jpg",
+      "bytes": 484806,
+      "sha256": "9e3f82263247ce4f619692cea4c4f6fe9936ff465a86623481849062642c7d05"
+    }
+  ],
+  "lodRatios": [
+    1,
+    0.42,
+    0.2,
+    0.07
+  ],
+  "lodMaximumErrors": [
+    0.08,
+    0.25,
+    0.45,
+    0.7
+  ],
+  "processing": "meshoptimizer 0.22.0 simplifier, optional LOD0 budget 720000, per-level relative-error and boundary policy recorded in source manifest"
+}

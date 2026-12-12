@@ -510,10 +510,10 @@
       "materialGroup": "leaves",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/tree_small_02",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "integrated-with-the-verified-Development-Island-tree_small_02-model; model source provenance in approvedTreeSmall02Sources.json"
     },
     {
       "family": "foliage",
@@ -522,10 +522,11 @@
       "materialGroup": "leaves",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/island_tree_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-api-verified",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+      "phase2Processing": "official-1k-GLTF-and-maps; provider API response SHA-256 and per-file SHA-256 verified; provider does not publish an aggregate files hash",
+      "sourceFileManifestSha256": "2a8bb8c43f672ef88b227ac47d852cae99c30b03b1877b19b164cd8144119092"
     },
     {
       "family": "foliage",
@@ -1045,10 +1046,12 @@
       "provider": "poly-haven",
       "id": "island_tree_01",
       "sourceUrl": "https://polyhaven.com/a/island_tree_01",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-1k-GLTF-and-maps; provider API response SHA-256 and per-file SHA-256 verified; provider does not publish an aggregate files hash",
+      "sourceFileManifestSha256": "2a8bb8c43f672ef88b227ac47d852cae99c30b03b1877b19b164cd8144119092",
+      "runtimeAsset": "public/assets/development-island/vegetation/island-tree-01/island_tree_01_lods.gltf"
     },
     {
       "provider": "poly-haven",
