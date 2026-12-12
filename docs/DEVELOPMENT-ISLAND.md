@@ -1,5 +1,11 @@
 # Tideland Development Island
 
+## Selected static prop candidates
+
+The Construction review dock can show five owner-selected Poly Haven CC0 static props: `barrel_03`, `wooden_crate_01`, `old_military_crate`, `plastic_crate_01`, and `metal_jerrycan`. They load from their 1K glTF packages into a separate Development Island-only display row. The row can be shown or hidden from the dock; these candidates have no game-world placements, resource IDs, collision proxies, save writes, or production-world defaults. Their provider map channels stay in the glTF PBR convention (base color sRGB; OpenGL normal and packed metallic-roughness linear).
+
+Official provider manifests in `src/rendering/approved*Sources.json` record dimensions, CC0 source URLs, provider file-list hashes, source SHA-256 values, and runtime output hashes. Run `node scripts/verify-selected-static-props.mjs` to verify these assets. Candidate review status does not constitute visual approval or full-world promotion.
+
 Status: implemented on `dev/v0.17.0-world-overhaul`; candidate work is not released. It is a reusable test fixture inside the real game runtime, not a separate renderer or player world.
 
 ## Fixture identity and layout

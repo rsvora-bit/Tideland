@@ -1114,46 +1114,61 @@
       "provider": "poly-haven",
       "id": "barrel_03",
       "sourceUrl": "https://polyhaven.com/a/barrel_03",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "c57f576af2df8ce2cfefe1190365213b5cb4f1ea",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/barrel-03/barrel_03_1k.gltf"
     },
     {
       "provider": "poly-haven",
       "id": "wooden_crate_01",
       "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "1ac5d053ce4c72e3fbb4c3065e7979522bf1908e",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/wooden-crate-01/wooden_crate_01_1k.gltf"
     },
     {
       "provider": "poly-haven",
       "id": "old_military_crate",
       "sourceUrl": "https://polyhaven.com/a/old_military_crate",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "0c8e78d110a26d44ff5b0a2950b652349c642ea4",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/old-military-crate/old_military_crate_1k.gltf"
     },
     {
       "provider": "poly-haven",
       "id": "plastic_crate_01",
       "sourceUrl": "https://polyhaven.com/a/plastic_crate_01",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "36b3e3c35a3d3963a306cee3b5d0bdf3a85ac1fd",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/plastic-crate-01/plastic_crate_01_1k.gltf"
     },
     {
       "provider": "poly-haven",
       "id": "metal_jerrycan",
       "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "dd9d8ecb5532a9c70d7146dfa6a63cbe92689df3",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/metal-jerrycan/metal_jerrycan_1k.gltf"
     }
   ],
   "phase2Intake": {

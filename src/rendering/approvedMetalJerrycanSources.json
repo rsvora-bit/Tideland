@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "metal_jerrycan",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/metal_jerrycan",
+  "api": {
+    "info": "https://api.polyhaven.com/info/metal_jerrycan",
+    "files": "https://api.polyhaven.com/files/metal_jerrycan"
+  },
+  "filesHash": "dd9d8ecb5532a9c70d7146dfa6a63cbe92689df3",
+  "providerDimensionsMillimeters": [
+    350.3298610448837,
+    171.74389213323593,
+    455.1599698197606
+  ],
+  "dimensionsMeters": [
+    0.35032986104488373,
+    0.17174389213323593,
+    0.4551599698197606
+  ],
+  "providerTriangleCount": 20022,
+  "source": {
+    "local": "metal_jerrycan_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan/metal_jerrycan_1k.gltf",
+    "bytes": 2793,
+    "md5": "bd328cec77ebf1c6889abba620abc4b6",
+    "sha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff"
+  },
+  "files": [
+    {
+      "local": "textures/metal_jerrycan_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_nor_gl_1k.jpg",
+      "bytes": 885424,
+      "md5": "659b660e67aafc748364fa9d8a23059e",
+      "sha256": "88dd8f6566cc5faa8fee658777115b518642508f23ffa1917128dba9539ae14d"
+    },
+    {
+      "local": "textures/metal_jerrycan_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_diff_1k.jpg",
+      "bytes": 673499,
+      "md5": "d265ad6d7ae3583dbd1212743092ecc7",
+      "sha256": "64781939c4b3f739c52c335d26473def75d736173f3cc11a50ac2876d511d123"
+    },
+    {
+      "local": "textures/metal_jerrycan_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_arm_1k.jpg",
+      "bytes": 988166,
+      "md5": "b1aa1ec8f9944e784b64ef64e3b0f7f1",
+      "sha256": "fda20dd47d809fd5bd4cd29cd11e77fc2de97bd35569a7efb51fbf78705e659c"
+    },
+    {
+      "local": "metal_jerrycan.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan/metal_jerrycan.bin",
+      "bytes": 484676,
+      "md5": "10b2255555debf5e8e0effb5735b2a39",
+      "sha256": "d84ce2528b28a477c5309fc289a50a3deb61287265a787bd728e639c5230408c"
+    }
+  ],
+  "mapRoles": {
+    "baseColor": "sRGB",
+    "normal": "OpenGL +Y, linear",
+    "metallicRoughness": "linear; glTF green=roughness, blue=metalness"
+  },
+  "outputs": [
+    {
+      "path": "assets/development-island/props/metal-jerrycan/metal_jerrycan_1k.gltf",
+      "bytes": 2793,
+      "sha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff"
+    },
+    {
+      "path": "assets/development-island/props/metal-jerrycan/textures/metal_jerrycan_nor_gl_1k.jpg",
+      "bytes": 885424,
+      "sha256": "88dd8f6566cc5faa8fee658777115b518642508f23ffa1917128dba9539ae14d"
+    },
+    {
+      "path": "assets/development-island/props/metal-jerrycan/textures/metal_jerrycan_diff_1k.jpg",
+      "bytes": 673499,
+      "sha256": "64781939c4b3f739c52c335d26473def75d736173f3cc11a50ac2876d511d123"
+    },
+    {
+      "path": "assets/development-island/props/metal-jerrycan/textures/metal_jerrycan_arm_1k.jpg",
+      "bytes": 988166,
+      "sha256": "fda20dd47d809fd5bd4cd29cd11e77fc2de97bd35569a7efb51fbf78705e659c"
+    },
+    {
+      "path": "assets/development-island/props/metal-jerrycan/metal_jerrycan.bin",
+      "bytes": 484676,
+      "sha256": "d84ce2528b28a477c5309fc289a50a3deb61287265a787bd728e639c5230408c"
+    }
+  ]
+}

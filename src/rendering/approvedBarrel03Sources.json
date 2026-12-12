@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "barrel_03",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/barrel_03",
+  "api": {
+    "info": "https://api.polyhaven.com/info/barrel_03",
+    "files": "https://api.polyhaven.com/files/barrel_03"
+  },
+  "filesHash": "c57f576af2df8ce2cfefe1190365213b5cb4f1ea",
+  "providerDimensionsMillimeters": [
+    633.943498134613,
+    638.5995149612427,
+    930.4736243899824
+  ],
+  "dimensionsMeters": [
+    0.633943498134613,
+    0.6385995149612427,
+    0.9304736243899824
+  ],
+  "providerTriangleCount": 1473,
+  "source": {
+    "local": "barrel_03_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+    "bytes": 2638,
+    "md5": "204eec2159a38a1dc4b826ef255f9468",
+    "sha256": "80e2faf48b7423bb522b573e459d99c5656a16763285ec8268e957fc7d41f9b8"
+  },
+  "files": [
+    {
+      "local": "textures/barrel_03_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+      "bytes": 149997,
+      "md5": "6e77dc1af60c48787fd80dbbcf125040",
+      "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3"
+    },
+    {
+      "local": "barrel_03.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/barrel_03/barrel_03.bin",
+      "bytes": 44872,
+      "md5": "6993587e3ef8e0603334e615ab292288",
+      "sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427"
+    },
+    {
+      "local": "textures/barrel_03_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+      "bytes": 126707,
+      "md5": "fd181365eb7397d55773987d145f0420",
+      "sha256": "ade97c52985047858a4f38226a9b8a888e3a766ba0434700b4618fb25424c4b6"
+    },
+    {
+      "local": "textures/barrel_03_arm_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+      "bytes": 249922,
+      "md5": "3520338e30b4d257745db34848098688",
+      "sha256": "2cec2338b36d7322bef55e6a1d0884b223c5ed383cf986a58bfa461478c64c7e"
+    }
+  ],
+  "mapRoles": {
+    "baseColor": "sRGB",
+    "normal": "OpenGL +Y, linear",
+    "metallicRoughness": "linear; glTF green=roughness, blue=metalness"
+  },
+  "outputs": [
+    {
+      "path": "assets/development-island/props/barrel-03/barrel_03_1k.gltf",
+      "bytes": 2638,
+      "sha256": "80e2faf48b7423bb522b573e459d99c5656a16763285ec8268e957fc7d41f9b8"
+    },
+    {
+      "path": "assets/development-island/props/barrel-03/textures/barrel_03_diff_1k.jpg",
+      "bytes": 149997,
+      "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3"
+    },
+    {
+      "path": "assets/development-island/props/barrel-03/barrel_03.bin",
+      "bytes": 44872,
+      "sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427"
+    },
+    {
+      "path": "assets/development-island/props/barrel-03/textures/barrel_03_nor_gl_1k.jpg",
+      "bytes": 126707,
+      "sha256": "ade97c52985047858a4f38226a9b8a888e3a766ba0434700b4618fb25424c4b6"
+    },
+    {
+      "path": "assets/development-island/props/barrel-03/textures/barrel_03_arm_1k.jpg",
+      "bytes": 249922,
+      "sha256": "2cec2338b36d7322bef55e6a1d0884b223c5ed383cf986a58bfa461478c64c7e"
+    }
+  ]
+}

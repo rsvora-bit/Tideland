@@ -89,6 +89,7 @@ export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4):TreeA
 
 /** The render adapter for deterministic island data; gameplay mutations arrive through syncNodes. */
 type DevelopmentPlantId='shrub_01'|'shrub_02'|'celandine_01'|'searsia_lucida'|'grass_medium_01'|'tree_small_02'|'island_tree_01';
+export type DevelopmentStaticPropId='barrel_03'|'wooden_crate_01'|'old_military_crate'|'plastic_crate_01'|'metal_jerrycan';
 type DevelopmentPlantPreview={original:THREE.Group;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[]};
 
 export class Environment {
@@ -133,6 +134,8 @@ export class Environment {
   private readonly developmentPreviewTextures=new Set<THREE.Texture>();
   private developmentFern?:{original:THREE.InstancedMesh;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[]};
   private readonly developmentPlants=new Map<DevelopmentPlantId,DevelopmentPlantPreview>();
+  private readonly developmentStaticProps=new Map<DevelopmentStaticPropId,{group:THREE.Object3D;triangles:number}>();
+  private developmentStaticPropsVisible=false;
   private readonly developmentAlphaCoverageTextures=new WeakMap<THREE.Texture,THREE.DataTexture>();
   private readonly geometries=new Set<THREE.BufferGeometry>();
   windStrength=1;
@@ -406,6 +409,25 @@ export class Environment {
   useDevelopmentIslandTreeModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('island_tree_01',asset);}
   setDevelopmentIslandTreeMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('island_tree_01',mode);}
   developmentIslandTreeStats(){return this.developmentPlantStats('island_tree_01');}
+  useDevelopmentStaticPropModel(id:DevelopmentStaticPropId,asset:THREE.Object3D):number{
+    if(!this.developmentIsland||this.developmentStaticProps.has(id))return this.developmentStaticProps.get(id)?.triangles??0;
+    const model=asset.clone(true);model.name=`Development candidate · ${id}`;model.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),rawMaximum=Math.max(size.x,size.y,size.z);
+    if(!Number.isFinite(rawMaximum)||rawMaximum<=0)return 0;
+    // Poly Haven glTF models are meter-scaled; normalize only unusually unit-scaled exports before fitting the review row.
+    const unitScale=rawMaximum>100?0.001:1,targetScale=Math.min(1,2.4/(rawMaximum*unitScale));model.scale.setScalar(unitScale*targetScale);model.updateMatrixWorld(true);
+    const scaledBounds=new THREE.Box3().setFromObject(model),scaledCenter=scaledBounds.getCenter(new THREE.Vector3()),zone=DEVELOPMENT_ZONES.find(item=>item.id==='construction')!,placement=new THREE.Group();placement.name=`Development prop placement · ${id}`;placement.add(model);
+    const order:DevelopmentStaticPropId[]=['barrel_03','wooden_crate_01','old_military_crate','plastic_crate_01','metal_jerrycan'],index=order.indexOf(id),spacing=2.5;
+    placement.position.set(zone.position.x+(index-(order.length-1)/2)*spacing-scaledCenter.x, this.heightAt(zone.position.x+(index-(order.length-1)/2)*spacing,zone.position.z+24)-scaledBounds.min.y,zone.position.z+24-scaledCenter.z);
+    placement.rotation.y=(index%2===0?1:-1)*.12;let triangles=0;
+    model.traverse(object=>{if(!(object instanceof THREE.Mesh))return;object.geometry=object.geometry.clone();this.geometries.add(object.geometry);object.castShadow=true;object.receiveShadow=true;triangles+=(object.geometry.index?.count??object.geometry.getAttribute('position').count)/3;const sources=Array.isArray(object.material)?object.material:[object.material],materials=sources.map(source=>{const material=source.clone();if(material instanceof THREE.MeshStandardMaterial){material.side=THREE.DoubleSide;addWeatherSurfaceResponse(material,this.surfaceWetness,.58,.52);}this.materials.add(material);return material;});object.material=Array.isArray(object.material)?materials:materials[0]!;});
+    placement.visible=this.developmentStaticPropsVisible;this.root.add(placement);this.developmentStaticProps.set(id,{group:placement,triangles:Math.round(triangles)});return Math.round(triangles);
+  }
+  setDevelopmentStaticPropsVisible(visible:boolean):{visible:boolean;assets:number;triangles:number;ids:DevelopmentStaticPropId[]}{
+    this.developmentStaticPropsVisible=this.developmentIsland&&visible;for(const value of this.developmentStaticProps.values())value.group.visible=this.developmentStaticPropsVisible;
+    return{visible:this.developmentStaticPropsVisible,assets:this.developmentStaticProps.size,ids:[...this.developmentStaticProps.keys()].sort(),triangles:[...this.developmentStaticProps.values()].reduce((sum,value)=>sum+value.triangles,0)};
+  }
+  get developmentStaticPropStats(){return{visible:this.developmentStaticPropsVisible,assets:this.developmentStaticProps.size,ids:[...this.developmentStaticProps.keys()],triangles:[...this.developmentStaticProps.values()].reduce((sum,value)=>sum+value.triangles,0)};}
   setDevelopmentPlantReviewMode(mode:'original'|'candidate'):{assets:number;instances:number;triangles:number}{
     if(!this.developmentIsland)return{assets:0,instances:0,triangles:0};this.setDevelopmentFernMode(mode);let assets=0,instances=0,triangles=0;
     for(const plant of this.developmentPlants.values()){plant.mode=mode;plant.original.visible=mode==='original';plant.lods.forEach((meshes,lod)=>meshes.forEach(mesh=>mesh.visible=mode==='candidate'&&lod===plant.currentLod));if(mode==='candidate'){assets++;instances+=plant.lods[plant.currentLod]?.[0]?.count??0;triangles+=plant.triangleCounts[plant.currentLod]??0;}}
