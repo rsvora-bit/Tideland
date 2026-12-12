@@ -71,6 +71,18 @@ const DEVELOPMENT_TERRAIN_PREVIEW_PAIRS:Record<DevelopmentTerrainPreviewPair,rea
   'ground-025-ground-061':['ground-025','ground-061'],
   'ice-002-snow':['ice-002','snow-02'],
   'ground-056-coast':['ground-056','coast-sand-01'],
+  'soil-dirt-coast':['soil-dirt','coast-sand-01'],
+  'gravel-snowfield':['gravel-ground-01','snow-field-aerial'],
+  'dirt-aerial-grass':['dirt-aerial-03','sparse-grass'],
+  'ground-085-snow-03':['ground-085','snow-03'],
+  'withered-grass-coast':['withered-grass','coast-sand-01'],
+  'grass-path-rock':['grass-path-2','rock-path'],
+  'aerial-grass-rock-mud':['aerial-grass-rock','mud-forest'],
+  'forrest-ground-coast':['forrest-ground-01','coast-sand-01'],
+  'snow-03-beach':['snow-03','aerial-beach-01'],
+  'snowfield-grass':['snow-field-aerial','sparse-grass'],
+  'sand-01-forest':['sand-01','forest-floor'],
+  'beach-grass-path':['aerial-beach-01','grass-path-2'],
 };
 function createSandRockPreviewLod(source:THREE.Object3D):THREE.LOD{
   const lod=new THREE.LOD();lod.name='Development preview · sand_rocks_small_01 distance LOD';
@@ -726,9 +738,12 @@ export class GameApp {
     if(!allowed)return this.settings.language==='cs'?'Společný náhled je dostupný jen v dočasném světě bez slotu pro ukládání.':'Combined preview is available only in the temporary no-save-slot Test World.';
     if(!show){this.releaseDevelopmentWorldMaterialPreview();return this.settings.language==='cs'?'Původní materiály obnoveny.':'Original materials restored.';}
     this.releaseDevelopmentWorldMaterialPreview();if(this.developmentTextureSet)await this.setDevelopmentMaterial('original',this.developmentTextureSet.id,this.settings.textureQuality);
-    const token=this.developmentWorldPreviewToken,ids:ApprovedDevelopmentMaterial[]=['rock-boulder-dry','seaside-rock','rock-face','mossy-rock','rock-boulder-cracked','pine-bark','forest-floor','coast-sand-01','grass-001','mud-forest','snow-02','rock-path','ground-025','ground-061','ice-002','ground-056','wood-planks','concrete','corrugated-iron','rough-linen','fabric-leather-01'];this.developmentMaterialRequests++;
+    const token=this.developmentWorldPreviewToken,ids:ApprovedDevelopmentMaterial[]=['rock-boulder-dry','seaside-rock','rock-face','mossy-rock','rock-boulder-cracked','pine-bark','forest-floor','coast-sand-01','grass-001','mud-forest','snow-02','rock-path','ground-025','ground-061','ice-002','ground-056','soil-dirt','gravel-ground-01','dirt-aerial-03','ground-085','sparse-grass','withered-grass','grass-path-2','aerial-grass-rock','forrest-ground-01','snow-03','snow-field-aerial','sand-01','aerial-beach-01','wood-planks','concrete','corrugated-iron','rough-linen','fabric-leather-01'];this.developmentMaterialRequests++;
     try{
-      const quality=Math.min(1024,this.settings.textureQuality) as Settings['textureQuality'],[materialResults,foamResults]=await Promise.all([Promise.allSettled(ids.map(id=>this.developmentTextureCache!.acquire(id,quality,this.settings.textureFiltering,'webp'))),Promise.allSettled([this.developmentTextureCache!.acquireWaterFoam('foam-001',quality,this.settings.textureFiltering),this.developmentTextureCache!.acquireWaterFoam('foam-003',quality,this.settings.textureFiltering)])]),sets=materialResults.flatMap(result=>result.status==='fulfilled'?[result.value]:[]),foamSets=foamResults.flatMap(result=>result.status==='fulfilled'?[result.value]:[]) as [DevelopmentWaterFoamSet,DevelopmentWaterFoamSet],failure=[...materialResults,...foamResults].find(result=>result.status==='rejected');
+      // The whole-world view deliberately stays at the true 512 px variant so
+      // every selected terrain family can be loaded together under a bounded
+      // decoded-memory estimate. Individual review still exposes higher tiers.
+      const quality=512 as Settings['textureQuality'],[materialResults,foamResults]=await Promise.all([Promise.allSettled(ids.map(id=>this.developmentTextureCache!.acquire(id,quality,this.settings.textureFiltering,'webp'))),Promise.allSettled([this.developmentTextureCache!.acquireWaterFoam('foam-001',quality,this.settings.textureFiltering),this.developmentTextureCache!.acquireWaterFoam('foam-003',quality,this.settings.textureFiltering)])]),sets=materialResults.flatMap(result=>result.status==='fulfilled'?[result.value]:[]),foamSets=foamResults.flatMap(result=>result.status==='fulfilled'?[result.value]:[]) as [DevelopmentWaterFoamSet,DevelopmentWaterFoamSet],failure=[...materialResults,...foamResults].find(result=>result.status==='rejected');
       if(failure?.status==='rejected'){sets.forEach(set=>set.dispose());foamSets.forEach(set=>set.dispose());throw failure.reason;}
       if(token!==this.developmentWorldPreviewToken||!this.activeWorld||this.activeSaveSlot!==null||!this.simulation.testingMode){sets.forEach(set=>set.dispose());foamSets.forEach(set=>set.dispose());return 'Combined preview load superseded';}
       const materials=new Map<ApprovedDevelopmentMaterial,THREE.MeshStandardMaterial>();
@@ -751,7 +766,7 @@ export class GameApp {
     if(!(pair in DEVELOPMENT_TERRAIN_PREVIEW_PAIRS))return 'Unknown terrain preview pair';
     this.developmentWorldTerrainPair=pair;const targets=this.environment.setTestWorldTerrainMaterialPair(this.developmentWorldPreviewMaterials!,DEVELOPMENT_TERRAIN_PREVIEW_PAIRS[pair]);
     if(this.developmentWorldPreviewTargets)this.developmentWorldPreviewTargets={...this.developmentWorldPreviewTargets,...targets};
-    const labels:Record<DevelopmentTerrainPreviewPair,string>={'forest-coast':'forest floor + coastal sand','grass-mud':'grass + forest mud','snow-rock':'snow + rocky ground','ground-025-ground-061':'ambientCG Ground025 + Ground061','ice-002-snow':'ambientCG Ice002 + snow','ground-056-coast':'ambientCG wet Ground056 + coast sand'};
+    const labels:Record<DevelopmentTerrainPreviewPair,string>={'forest-coast':'forest floor + coastal sand','grass-mud':'grass + forest mud','snow-rock':'snow + rocky ground','ground-025-ground-061':'ambientCG Ground025 + Ground061','ice-002-snow':'ambientCG Ice002 + snow','ground-056-coast':'ambientCG wet Ground056 + coast sand','soil-dirt-coast':'Poly Haven dirt + coast sand','gravel-snowfield':'gravel + distant snow field','dirt-aerial-grass':'aerial dirt + sparse grass','ground-085-snow-03':'Ground085 + snow 03','withered-grass-coast':'withered grass + coast sand','grass-path-rock':'grass path + rock path','aerial-grass-rock-mud':'aerial grass/rock + forest mud','forrest-ground-coast':'forest ground + coast sand','snow-03-beach':'snow 03 + aerial beach','snowfield-grass':'snow field + sparse grass','sand-01-forest':'sand 01 + forest floor','beach-grass-path':'aerial beach + grass path'};
     return this.settings.language==='cs'?`Náhled terénu · ${labels[pair]} · skutečný svět, beze změny geometrie a ukládání`:`Terrain preview · ${labels[pair]} · live world; geometry and saves unchanged`;
   }
   private releaseDevelopmentTextures():void{this.releaseDevelopmentWorldMaterialPreview();this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.releaseDevelopmentMaterialPalette();this.releaseDevelopmentWaterFoam();this.releaseDevelopmentDetailOverlay();this.developmentTextureLoadToken++;if(this.developmentTextureSet){this.environment?.setDevelopmentMaterialPreview(this.developmentTextureSet.id,'original',null);this.environment?.setDevelopmentMaterialCandidate(this.developmentTextureSet.id,null);}this.environment?.setTestWorldTerrainMaterialCandidate(null);this.structures?.setDevelopmentConstructionMaterialCandidate(null,null);this.stationRenderer?.setDevelopmentEquipmentMaterialCandidate(null,null);this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;}

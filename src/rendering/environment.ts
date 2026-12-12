@@ -25,7 +25,7 @@ function fitGeometryToBounds(geometry:THREE.BufferGeometry,reference:THREE.Buffe
 }
 function terrainCandidateLayerFor(id:ApprovedDevelopmentMaterial,material:THREE.Material):TerrainCandidateLayer|null{
   const profile=DEVELOPMENT_MATERIAL_VARIANTS[id];if(profile?.surface!=='terrain'||!(material instanceof THREE.MeshStandardMaterial)||!material.map)return null;
-  const blend:TerrainCandidateLayer['blend']=id.includes('snow')||id.includes('ice')?'snow':id.includes('coast')||id.includes('sand')||id.includes('ground-056')||id.includes('ground-061')?'coast':id.includes('mud')?'mud':id.includes('rock')?'rock':id.includes('forest')||id.includes('forrest')?'forest':'grass';
+  const blend:TerrainCandidateLayer['blend']=id.includes('snow')||id.includes('ice')?'snow':id.includes('coast')||id.includes('sand')||id.includes('beach')||id.includes('ground-056')||id.includes('ground-061')?'coast':id.includes('mud')?'mud':id==='gravel-ground-01'||id==='aerial-grass-rock'||id.includes('rock')?'rock':id.includes('forest')||id.includes('forrest')?'forest':'grass';
   return{id,blend,albedo:material.map,normal:material.normalMap,roughness:material.roughnessMap,ao:material.aoMap,tileWidthMeters:profile.tileWidthMeters,tileHeightMeters:profile.tileHeightMeters??profile.tileWidthMeters};
 }
 type GrassChunk={mesh:THREE.InstancedMesh;center:THREE.Vector3;fullCount:number};
