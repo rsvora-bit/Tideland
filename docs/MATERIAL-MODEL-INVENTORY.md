@@ -37,3 +37,15 @@ The world catalog contains 31 original Tideland GLBs and 31 collision sidecars u
 ## Future material selection gate
 
 For the owner's target of roughly 75 unique material sets, keep the same record fields for each candidate: exact source ID, author and license, approved map channels, source/output hashes and sizes, physical scale, UV/tiling policy, Low/Medium/High/Ultra variants, normal orientation, wetness behavior, model/LOD coverage, hardware cost and screenshots. ChatGPT and the owner coordinate exact asset IDs before any additional external download.
+
+## Mac batch status — 12 December 2026
+
+The following supersedes only the historical two-material coverage statements above; it does not change any selection or production approval. The authoritative exact IDs and latest checks are in [`asset-selection-v0.17.json`](asset-selection-v0.17.json), enforced by `scripts/verify-development-materials.mjs` and `tests/development-material-manifest.test.ts`.
+
+- Source-backed family output: 61 materials and 370 checked WebP variants across 13 family manifests. The two original pilots (`rock_01`, `Ground085`) additionally have 18 checked WebP variants and 18 registered KTX2 variants. Resolution, source/output SHA-256, channels and asset provenance are verified by the asset verifier; generated outputs are candidates, not visual approvals.
+- Runtime selection: 60 profiles span rocks, terrain, bark, wood, masonry, metal and equipment. Original/Candidate remains reversible. The null-slot Test World preview exercises representative rock, bark, terrain, construction, equipment and water-foam paths together; the Development Island gallery covers the individual candidate profiles. Normal-world defaults remain original.
+- Model selection: 14 of 16 selected models have an existing Development Island candidate runtime asset: eight vegetation candidates (including `fern_02` with alpha coverage and four LODs) and six static props. Two very large tree sources (`pine_tree_01`, `fir_tree_01`) remain deferred. They are not represented by substitute assets.
+- Explicit remaining blockers: `LeafSet005` and `LeafSet023` have zero provider physical dimensions and no owner scale override; `metal_plate_03` is not yet available from the provider. `periwinkle_plant` remains atlas-only/model-not-approved. Retain the original fallbacks for these.
+- Existing geometry, resource IDs, gameplay colliders and ordinary-world material defaults are unchanged by this batch. The Test World candidate maps decorate the existing revision-6 biome terrain material and revert on preview exit.
+
+Owner review is still required for matched visual quality and any ordinary-world promotion. Isolated Development Island/Test World validation is not final full-world acceptance.
