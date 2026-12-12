@@ -58,14 +58,17 @@ function appendIndices(values){
 }
 const sourceMeshes=gltf.meshes.slice(),lodMeshIndices=sourceMeshes.map((_,index)=>[index]),triangleCounts=[0,0,0,0];
 for(const [meshIndex,mesh] of sourceMeshes.entries()){
-  const primitive=mesh.primitives[0];if(!primitive||primitive.attributes?.POSITION===undefined||primitive.targets?.length)throw new Error(`Unsupported animated ${id} mesh ${meshIndex}`);
-  const positions=accessor(primitive.attributes.POSITION),sourceIndex=accessor(primitive.indices).values,indices=Uint32Array.from(sourceIndex),lods=[indices];
-  triangleCounts[0]+=indices.length/3;
+  if(!mesh.primitives?.length||mesh.primitives.some(primitive=>primitive.attributes?.POSITION===undefined||primitive.targets?.length))throw new Error(`Unsupported animated ${id} mesh ${meshIndex}`);
+  const sourcePrimitives=mesh.primitives.map(primitive=>({primitive,positions:accessor(primitive.attributes.POSITION),indices:Uint32Array.from(accessor(primitive.indices).values)}));
+  const sourceTriangles=sourcePrimitives.reduce((sum,item)=>sum+item.indices.length/3,0);triangleCounts[0]+=sourceTriangles;
   for(const [lod,ratio] of [.55,.28,.14].entries()){
-    const target=Math.max(12,Math.floor(indices.length*ratio/3)*3),[simplified,error]=MeshoptSimplifier.simplify(indices,positions.values,3,target,.08,lod===2?[]:['LockBorder']);
-    if(simplified.length<3||simplified.length%3!==0||error>.08)throw new Error(`Invalid ${id} LOD${lod+1} mesh ${meshIndex}: ${error}`);
-    lods.push(simplified);triangleCounts[lod+1]+=simplified.length/3;
-    const clone=structuredClone(mesh);clone.name=`${mesh.name??id} · LOD${lod+1}`;clone.extras={...(clone.extras??{}),sourceTriangles:indices.length/3,triangles:simplified.length/3,meshoptError:error};clone.primitives[0].indices=appendIndices(simplified);lodMeshIndices[meshIndex][lod+1]=gltf.meshes.length;gltf.meshes.push(clone);
+    const clone=structuredClone(mesh);clone.name=`${mesh.name??id} · LOD${lod+1}`;let lodTriangles=0,maxError=0;
+    for(const [primitiveIndex,item] of sourcePrimitives.entries()){
+      const [simplified,error]=MeshoptSimplifier.simplify(item.indices,item.positions.values,3,Math.max(12,Math.floor(item.indices.length*ratio/3)*3),.08,lod===2?[]:['LockBorder']);
+      if(simplified.length<3||simplified.length%3!==0||error>.08)throw new Error(`Invalid ${id} LOD${lod+1} mesh ${meshIndex} primitive ${primitiveIndex}: ${error}`);
+      lodTriangles+=simplified.length/3;maxError=Math.max(maxError,error);clone.primitives[primitiveIndex].indices=appendIndices(simplified);
+    }
+    triangleCounts[lod+1]+=lodTriangles;clone.extras={...(clone.extras??{}),sourceTriangles,triangles:lodTriangles,meshoptError:maxError};lodMeshIndices[meshIndex][lod+1]=gltf.meshes.length;gltf.meshes.push(clone);
   }
 }
 const sourceNodeIndices=gltf.scenes[gltf.scene??0].nodes.slice(),levels=[];

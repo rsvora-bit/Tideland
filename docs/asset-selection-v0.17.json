@@ -1093,10 +1093,13 @@
       "provider": "poly-haven",
       "id": "searsia_lucida",
       "sourceUrl": "https://polyhaven.com/a/searsia_lucida",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-api-verified",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; four-lod-development-island-candidate",
+      "sourceFilesHash": "86fd827ff7e7b7a05e5628337f477ee16e6844cb",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/searsia-lucida/searsia_lucida_lods.gltf"
     },
     {
       "provider": "poly-haven",

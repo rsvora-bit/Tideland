@@ -59,7 +59,7 @@ try{
   await click('[data-save-action="new"][data-save-slot="1"]');
   if(await page.locator('.new-game-confirm:not([hidden])').count())await click('.new-game-confirm [data-action="confirmNew"]');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});
-  pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));pass('ordinary world never loads Development Island vegetation candidates',await page.evaluate(()=>!window.__TIDELAND.developmentVegetationStatsForTest().available&&!window.__TIDELAND.developmentShrub01StatsForTest().available&&!window.__TIDELAND.developmentShrubStatsForTest().available&&!window.__TIDELAND.developmentCelandineStatsForTest().available));
+  pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));pass('ordinary world never loads Development Island vegetation candidates',await page.evaluate(()=>!window.__TIDELAND.developmentVegetationStatsForTest().available&&!window.__TIDELAND.developmentShrub01StatsForTest().available&&!window.__TIDELAND.developmentShrubStatsForTest().available&&!window.__TIDELAND.developmentCelandineStatsForTest().available&&!window.__TIDELAND.developmentSearsiaStatsForTest().available));
   pass('ordinary saved world does not expose the temporary world material dock',await page.locator('.development-material-dock').isHidden());
   const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
@@ -198,6 +198,15 @@ try{
     await capture('celandine-01-forest-candidate');
     await page.locator('[data-development-vegetation]').selectOption('original');
     pass('Original selection hides celandine_01 candidates and restores procedural tufts',await page.evaluate(()=>{const s=window.__TIDELAND.developmentCelandineStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0&&s.instances===0;}));
+    await page.evaluate(()=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),x=z.focus.x,zz=z.focus.z+27,y=a.height(x,zz)+4;a.teleport({x,y,z:zz});a.lookAt({x,y:a.height(x,z.focus.z+23)+.7,z:z.focus.z+23});});
+    await capture('searsia-lucida-forest-original');
+    await page.locator('[data-development-vegetation]').selectOption('candidate-searsia-lucida');
+    await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentSearsiaStatsForTest();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;});
+    const searsiaState=await page.evaluate(()=>window.__TIDELAND.developmentSearsiaStatsForTest());
+    pass('selected searsia_lucida GLTF candidate loads real normal/ARM maps, wind and four decreasing LOD budgets',searsiaState.available&&searsiaState.instances===3&&searsiaState.normalMap&&searsiaState.wind&&searsiaState.triangleCounts.length===4&&searsiaState.triangleCounts[0]>searsiaState.triangleCounts[1]&&searsiaState.triangleCounts[1]>searsiaState.triangleCounts[2]&&searsiaState.triangleCounts[2]>searsiaState.triangleCounts[3]);
+    await capture('searsia-lucida-forest-candidate');
+    await page.locator('[data-development-vegetation]').selectOption('original');
+    pass('Original selection hides searsia_lucida candidates and restores procedural shrubs',await page.evaluate(()=>{const s=window.__TIDELAND.developmentSearsiaStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0&&s.instances===0;}));
   }
   const applyFullPreset=async quality=>pass(`apply full ${quality} preset in isolated fixture`,await page.evaluate(quality=>window.__TIDELAND.developmentPresetForTest(quality),quality));
   if(worldScope){

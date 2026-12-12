@@ -87,7 +87,7 @@ export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4):TreeA
 }
 
 /** The render adapter for deterministic island data; gameplay mutations arrive through syncNodes. */
-type DevelopmentPlantId='shrub_01'|'shrub_02'|'celandine_01';
+type DevelopmentPlantId='shrub_01'|'shrub_02'|'celandine_01'|'searsia_lucida';
 type DevelopmentPlantPreview={original:THREE.InstancedMesh;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[]};
 
 export class Environment {
@@ -331,9 +331,9 @@ export class Environment {
   useDevelopmentPlantModel(id:DevelopmentPlantId,asset:THREE.Object3D):number{
     const existing=this.developmentPlants.get(id);if(!this.developmentIsland||existing)return existing?.triangleCounts[0]??0;
     const levels=['LOD0','LOD1','LOD2','LOD3'].map(name=>asset.getObjectByName(name));if(levels.some(level=>!level))return 0;asset.updateMatrixWorld(true);
-    const shrub=id==='shrub_02',shortShrub=id==='shrub_01',source=this.detailMeshes.find(detail=>detail.mesh.name===(shrub||shortShrub?'Forest shrub understory':'Dry meadow tufts'))?.mesh;if(!source)return 0;
-    const offsets=shrub?[-4.1,0,4.1]:shortShrub?[-6,0,6]:[-5,0,5],zOffset=shrub?8:shortShrub?11:15,scale=shrub ? 0.75 : 2;
-    const placements=offsets.map((offset,index)=>({x:DEVELOPMENT_FERN_SHOWCASE.x+offset,y:0,z:DEVELOPMENT_FERN_SHOWCASE.z+zOffset,rotation:index*Math.PI*(shrub ? .61 : .57),scale}));
+    const shrub=id==='shrub_02',shortShrub=id==='shrub_01',searsia=id==='searsia_lucida',source=this.detailMeshes.find(detail=>detail.mesh.name===(shrub||shortShrub||searsia?'Forest shrub understory':'Dry meadow tufts'))?.mesh;if(!source)return 0;
+    const offsets=shrub?[-4.1,0,4.1]:shortShrub?[-6,0,6]:[-5,0,5],zOffset=shrub?8:shortShrub?11:searsia?23:15,scale=shrub ? 0.75 : searsia ? .68 : 2;
+    const placements=offsets.map((offset,index)=>({x:DEVELOPMENT_FERN_SHOWCASE.x+offset,y:0,z:DEVELOPMENT_FERN_SHOWCASE.z+zOffset,rotation:index*Math.PI*(shrub||searsia ? .61 : .57),scale}));
     const original=new THREE.InstancedMesh(source.geometry,Array.isArray(source.material)?source.material[0]!:source.material,placements.length);original.name=`Development ${id} procedural Original samples`;original.castShadow=original.receiveShadow=true;
     placements.forEach((point,index)=>{this.matrixDummy.position.set(point.x,this.heightAt(point.x,point.z),point.z);this.matrixDummy.rotation.set(0,point.rotation,0);this.matrixDummy.scale.setScalar(point.scale);this.matrixDummy.updateMatrix();original.setMatrixAt(index,this.matrixDummy.matrix);});original.computeBoundingSphere();this.root.add(original);
     const lodMeshes:THREE.InstancedMesh[][]=[],triangleCounts:number[]=[];
@@ -357,6 +357,9 @@ export class Environment {
   useDevelopmentCelandineModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('celandine_01',asset);}
   setDevelopmentCelandineMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('celandine_01',mode);}
   developmentCelandineStats(){return this.developmentPlantStats('celandine_01');}
+  useDevelopmentSearsiaModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('searsia_lucida',asset);}
+  setDevelopmentSearsiaMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('searsia_lucida',mode);}
+  developmentSearsiaStats(){return this.developmentPlantStats('searsia_lucida');}
   setDevelopmentMaterialCandidate(id:ApprovedDevelopmentMaterial,material:THREE.Material|null):{rockMeshes:number;terrainPatch:boolean;barkInstances:number}{
     this.setTestWorldTerrainMaterialCandidate(null);
     if(material)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);

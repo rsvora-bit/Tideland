@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "searsia_lucida",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/searsia_lucida",
+  "filesHash": "86fd827ff7e7b7a05e5628337f477ee16e6844cb",
+  "dimensionsMeters": [
+    4.782970905303955,
+    2.8443095684051514,
+    2.3391980212181807
+  ],
+  "source": {
+    "local": "searsia_lucida_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/searsia_lucida/searsia_lucida_1k.gltf",
+    "bytes": 31443,
+    "md5": "befd961f4f139131eda7dfca952e8d78",
+    "sha256": "ebdc8d776c058b9a6f9a04c57ca0540368531febd3bfa007d2e2d8af8d368f67"
+  },
+  "files": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/searsia_lucida/searsia_lucida.bin",
+      "bytes": 17913396,
+      "md5": "aa4c42ee903a3ac22d53386d82480e6d",
+      "sha256": "e0be13cac215725de1f8438d96e1010049d655512a0608c36eabe2ba5abff851"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_nor_gl_1k.jpg",
+      "bytes": 793264,
+      "md5": "a1e95f7d4cb702b8c6ddfedaafbadcc5",
+      "sha256": "d28556973d1cbf96c5327341be7a71da66ac63ed97b31f22162376a9f95b0041"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_diff_1k.jpg",
+      "bytes": 498655,
+      "md5": "d41a7089a41122ddc4edc96288105ecd",
+      "sha256": "5d99ed106c6629d91cf5d29f067c1fd10ff4894df40634abb6c4694c59d3c764"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_arm_1k.jpg",
+      "bytes": 580075,
+      "md5": "979fb34427cc5b5580ce89feaff65ef9",
+      "sha256": "f7bf2359e932d3633ac99a5f9e6a507eda439b64937eb6774585da3d0fb6d3d7"
+    }
+  ],
+  "triangleCounts": [
+    377192,
+    265649,
+    224521,
+    71538
+  ],
+  "outputs": [
+    {
+      "path": "assets/development-island/vegetation/searsia-lucida/searsia_lucida_lods.gltf",
+      "bytes": 72006,
+      "sha256": "74c834d79b0e38d4e2deb055ef7f06b902b7127ff9f784d6abfd9dbd7dc7f4c9"
+    },
+    {
+      "path": "assets/development-island/vegetation/searsia-lucida/searsia_lucida_lods.bin",
+      "bytes": 22213096,
+      "sha256": "789214fba04385acf73e8806cb67528d7be41be485c22e1f0119afa13342eaa9"
+    },
+    {
+      "path": "assets/development-island/vegetation/searsia-lucida/textures/searsia_lucida_nor_gl_1k.jpg",
+      "bytes": 793264,
+      "sha256": "d28556973d1cbf96c5327341be7a71da66ac63ed97b31f22162376a9f95b0041"
+    },
+    {
+      "path": "assets/development-island/vegetation/searsia-lucida/textures/searsia_lucida_diff_1k.jpg",
+      "bytes": 498655,
+      "sha256": "5d99ed106c6629d91cf5d29f067c1fd10ff4894df40634abb6c4694c59d3c764"
+    },
+    {
+      "path": "assets/development-island/vegetation/searsia-lucida/textures/searsia_lucida_arm_1k.jpg",
+      "bytes": 580075,
+      "sha256": "f7bf2359e932d3633ac99a5f9e6a507eda439b64937eb6774585da3d0fb6d3d7"
+    },
+    {
+      "path": "assets/development-island/vegetation/searsia-lucida/textures/searsia_lucida_diff_1k.jpg",
+      "bytes": 498655,
+      "sha256": "5d99ed106c6629d91cf5d29f067c1fd10ff4894df40634abb6c4694c59d3c764"
+    },
+    {
+      "path": "assets/development-island/vegetation/searsia-lucida/textures/searsia_lucida_diff_1k.jpg",
+      "bytes": 498655,
+      "sha256": "5d99ed106c6629d91cf5d29f067c1fd10ff4894df40634abb6c4694c59d3c764"
+    }
+  ],
+  "lodRatios": [
+    1,
+    0.55,
+    0.28,
+    0.14
+  ],
+  "processing": "meshoptimizer 0.22.0 simplifier, LockBorder except final LOD, maximum relative error 0.08"
+}
