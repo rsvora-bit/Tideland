@@ -1,3 +1,24 @@
+## v0.17.0 / EA-17.0 — World Overhaul (2026-12-13)
+
+- Added a permanent, save-isolated Development Island with six review zones, reversible material and model previews, and a temporary Test World.
+- Introduced 61 source-backed material candidate profiles, a shared material pipeline, independent texture/model quality and filtering controls, and a two-material KTX2 pilot with WebP fallback.
+- Added reversible rock geometry, vegetation and prop candidates, terrain blending, lighting, shadow, post-processing, atmosphere and water previews. Original normal-world asset and rendering defaults remain active.
+- Added Developer Tools 2.0: F1 console and suggestions, F3 compact statistics, Shift+F3 diagnostics and F4 LookDev, with save and input protections.
+- Restored grass after foundation and station removal, fixed preview resource ownership, camera stability and save-slot loading; isolated the unrestricted browser QA bridge from public builds.
+- Added opt-in terrain tiling and six-way material QA, plus vegetation and historical compatibility validation. No measured displayed-FPS improvement is claimed.
+
+### Compatibility and validation
+
+Pre-version-bump source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed [CI 49126002312](https://github.com/rsvora-bit/Tideland/actions/runs/49126002312): 15/15 jobs, 709/709 unit tests in 80 files, build, world/save/interface, rendering, all six material shards, vegetation, 16 historical worlds and two copied baseline saves. Local focused gallery QA confirmed all 61 surfaces, 0 m camera deviation and 261,444,952 bytes of estimated decoded maps. Software-rendered functional QA is not a hardware performance result. Independent Gemini audit findings were triaged and implemented where justified; remaining ownership and optimization items are recorded in the audit worklog. Final versioned candidate validation remains required.
+
+### Known limitations
+
+Normal-world defaults remain original; selected external assets and rendering profiles are reversible review candidates, not an approved global art replacement. `pine_tree_01`, broader KTX2 coverage, spatial vegetation batching and distance-based LOD remain deferred. Terrain tiling remains dev-only; M5 and RTX 5060 observations establish geometric culling, not a displayed-FPS gain. Historical dependencies contain audit advisories; immutable historical source is preserved. The current candidate's dependency audit reported zero advisories in the complete and runtime-only trees.
+
+### Release status
+
+Unpublished versioned candidate prepared on 2026-12-13; publication, tag, final owner visual/scope acceptance and production Pages verification are not asserted here. Public v0.16.0 remains unchanged until the release operation completes.
+
 ## v0.16.0 / EA-16.0 — Interface & Benchmark 2.0 (2026-12-06)
 
 - Reworked Settings, map, Tech Tree, workstations, HUD, inventory, crafting, save browser, pause menu and main menu with clearer hierarchy, navigation and responsive layouts.

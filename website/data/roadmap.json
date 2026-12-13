@@ -40,14 +40,14 @@
       "id": "graphics-overhaul",
       "title": "World Overhaul (v0.17.0)",
       "status": "IN PROGRESS",
-      "summary": "Development-only candidates: 61 source-backed material sets, 60 runtime material profiles and 14 selected model candidates. Original-world defaults remain unchanged; owner visual approval and several unavailable/oversized selected sources remain release gates.",
+      "summary": "61 runtime material candidate profiles, nine vegetation model families and selected static props, Development Island, Test World and Developer Tools 2.0. Integrated CI passed 15/15; original-world defaults remain unchanged; versioned candidate validation and owner acceptance remain pending.",
       "source": "docs/ROADMAP-WEB.md"
     },
     {
       "id": "living-world",
       "title": "Living World",
       "status": "IDEA",
-      "summary": "Continue measured improvements to water, weather, vegetation, landmarks and terrain variety.",
+      "summary": "Continue measured improvements to water, weather, vegetation, landmarks and terrain variety. Proposed follow-up: spatial batching, distance-based LOD, resource lifecycle and selective KTX2 expansion; scope subject to approval.",
       "source": "docs/ROADMAP-WEB.md"
     },
     {

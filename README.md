@@ -35,9 +35,9 @@ The project is built with TypeScript, Three.js, Rapier 3D and Vite. Its custom D
 
 ## Development status
 
-The active branch is [`dev/v0.17.0-world-overhaul`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.17.0-world-overhaul), focused on world visuals and owner-approved assets. v0.16.0 Interface & Benchmark 2.0 is the current public release. See the [roadmap](./docs/ROADMAP-WEB.md) for project direction and checkpoint records.
+The active release-review branch is [`dev/v0.17.0-release-review`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.17.0-release-review). Its pre-version-bump source passed all 15 CI jobs. v0.16.0 Interface & Benchmark 2.0 remains the current public release. v0.17.0 prepares the permanent Development Island, reversible world-art candidates, Developer Tools 2.0 and stability fixes with original normal-world defaults. See the [roadmap](./docs/ROADMAP-WEB.md) and [candidate notes](./docs/releases/v0.17.0.md).
 
-**Source version:** v0.16.0 / EA-16.0 (published baseline; v0.17.0 in development)
+**Source version:** v0.17.0 / EA-17.0 (unpublished release candidate; public v0.16.0)
 
 ## Run locally
 

@@ -2,7 +2,7 @@
 
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
-Release status (2026-12-12): [v0.16.0 Interface & Benchmark 2.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) remains the public version. Active development is `dev/v0.17.0-world-overhaul`; keep source version 0.16.0 until a separately reviewed release candidate. CP27 and rendering R1–R5 checks have historical passing evidence. CP28 geometry/collision compatibility is integrated and passed on three deterministic seeds; GitHub run [49024869546](https://github.com/rsvora-bit/Tideland/actions/runs/49024869546) passed both jobs on SHA `bc686ba0cf3b5e3aca2cb6664083f5e169c06a18`. Full Tideland CI run [49024869451](https://github.com/rsvora-bit/Tideland/actions/runs/49024869451) on that SHA remains pending with no jobs started. See the [dated worklog](worklog/2026-12-12/STATUS.md), [current overhaul plan](V0.17.0-OVERHAUL-PLAN.md), [owner asset register](asset-selection-v0.17.json) and [rendering overhaul](RENDERING-OVERHAUL.md).
+Release status (2026-12-13): v0.16.0 remains public. v0.17.0 World Overhaul source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed all 15 CI jobs, including 16 historical worlds and copied saves. Release-review branch `dev/v0.17.0-release-review` is preparing the versioned candidate, with original normal-world defaults and isolated graphics review tools. See [candidate notes](releases/v0.17.0.md). Final release validation, owner visual acceptance and publication remain pending. Historical checkpoints below retain their original meaning.
 
 ## v0.15.0 — Foundation Overhaul
 - [x] Establish a dedicated development branch from main.
@@ -65,7 +65,7 @@ Redesign main menu, pause/save browser, loading screen, HUD, hotbar, inventory a
 Audit textures and materials; develop original/licensed PBR sets for soil, grass, rock, wood, metal and concrete. Improve lighting, shadows, color grading and atmospheric depth. Benchmark before/after on fixed seed and matched settings. Avoid unbounded texture memory.
 
 ### v0.18 — Living World
-Build on integrated v0.14.2 world art: water, weather, wet surfaces, vegetation, landmarks and varied terrain. Preserve old generation identities; opt-in new generation for layout changes.
+Build on integrated world art: water, weather, wet surfaces, vegetation, landmarks and varied terrain. Proposed carry-over: finish approval and rollout of selected world-art families, profile spatial vegetation batching and distance-based LOD with hysteresis, compare coarser terrain tiles, extend KTX2 selectively, review resource ownership, and improve actual presented-frame measurement. Preserve old generation identities; opt-in new generation for layout changes. Final scope remains subject to owner approval and measured budgets.
 
 ### v0.19 — Player Overhaul
 Improve input response, movement, camera, hand/tool models, item animations, gathering feedback, spatial sound and viewmodel clipping. Keep configurable effects and test on Windows and macOS.

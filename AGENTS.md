@@ -2,9 +2,9 @@
 
 ## Active development
 
-- Follow the branch and commit scope requested for the active checkpoint. The current v0.17.0 world overhaul belongs on `dev/v0.17.0-world-overhaul`. The owner approves specific asset IDs before integration; preserve the selected IDs and record source/license.
+- Follow the branch and commit scope requested for the active checkpoint. The current v0.17.0 integration and release preparation belong on `dev/v0.17.0-release-review` (canonical development target `dev/v0.17.0-world-overhaul`). The owner approves specific asset IDs before integration; preserve the selected IDs and record source/license.
 - Keep `main`, published tags, GitHub Releases and public Pages deployments unchanged during checkpoint development.
-- Keep release metadata at the most recently published version until the final release candidate is validated. The current baseline is v0.16.0 Interface & Benchmark 2.0.
+- Keep release metadata at the most recently published version during ordinary development; only bump it in explicit release preparation after the source passes the integration gates. The current public baseline is v0.16.0 Interface & Benchmark 2.0; the v0.17.0 versioned candidate is unpublished and needs its own validation.
 - Preserve existing save compatibility, localStorage keys, the five protected save slots, world generation and gameplay balance unless a scoped request explicitly changes them.
 - Do not commit generated `site/`, `dist/`, `node_modules/`, screenshots or QA artifacts. Keep review screenshots and local test output under ignored `test-results/` or the task's designated outputs folder.
 

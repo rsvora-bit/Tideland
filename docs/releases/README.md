@@ -11,6 +11,10 @@ Each version includes its source commit and tag, publication/commit date where a
 - [v0.10.0](v0.10.0.md) · [v0.11.0](v0.11.0.md) · [v0.12.0](v0.12.0.md) · [v0.13.0](v0.13.0.md)
 - [v0.14.0](v0.14.0.md) · [v0.14.1](v0.14.1.md) · [v0.15.0](v0.15.0.md) · [v0.16.0](v0.16.0.md)
 
+## Unpublished candidate
+
+- [v0.17.0 — World Overhaul](v0.17.0.md): prepared release notes, not a published tag or a verified public archive.
+
 ## Screenshot provenance
 
 The repeatable capture command is `node scripts/capture-historical-screenshots.mjs`. It verifies each deployed archive-manifest commit against the local immutable tag before opening the historical build in Playwright. Captures use isolated browser contexts and a 1920×1080 viewport. See `website/assets/screenshots/releases/index.json` for each captured scene, URL, source commit, browser and file size. The current set has a menu capture for every version and additional gameplay and inventory/crafting captures for v0.15.0.
