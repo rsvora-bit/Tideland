@@ -72,5 +72,5 @@ export class DevTerminal {
   }
   get isOpen(){return !this.root.hidden;}
   toggle(){if(this.isOpen)this.close();else{this.root.hidden=false;this.executeButton.textContent=this.language()==='cs'?'SPUSTIT':'EXECUTE';this.input.placeholder=this.language()==='cs'?'Zadej příkaz…':'Enter command…';this.onOpen(true);this.refreshSuggestions();this.input.focus();}}
-  close(){if(!this.isOpen)return;this.dismissSuggestions();this.root.hidden=true;this.onOpen(false);}
+  close(){if(!this.isOpen)return;this.dismissSuggestions();const focused=document.activeElement;if(focused instanceof HTMLElement&&this.root.contains(focused))focused.blur();this.root.hidden=true;this.onOpen(false);}
 }
