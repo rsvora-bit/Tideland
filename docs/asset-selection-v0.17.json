@@ -498,10 +498,10 @@
       "materialGroup": "twig",
       "kind": "model-derived-material",
       "sourceUrl": "https://polyhaven.com/a/fir_tree_01",
-      "availability": "catalog-match-reported",
-      "islandStatus": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "Official Poly Haven 1K source bundle verified by files hash, per-file provider size/MD5 and SHA-256; reduced to four bounded Development Island LODs with lossless meshopt geometry compression; isolated candidate only."
     },
     {
       "family": "foliage",
@@ -1059,10 +1059,12 @@
       "provider": "poly-haven",
       "id": "fir_tree_01",
       "sourceUrl": "https://polyhaven.com/a/fir_tree_01",
-      "availability": "catalog-match-reported",
-      "status": "not-integrated",
+      "availability": "provider-source-verified-cc0",
+      "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "catalog-only-source-package-deferred"
+      "phase2Processing": "Official Poly Haven 1K source bundle verified by files hash, per-file provider size/MD5 and SHA-256; reduced to four bounded Development Island LODs with lossless meshopt geometry compression; isolated candidate only.",
+      "sourceFilesHash": "a8e754a8ad8f34ec4ded95c0b47557aa04a88d5b",
+      "runtimeAsset": "public/assets/development-island/vegetation/fir-tree-01/fir_tree_01_lods.gltf"
     },
     {
       "provider": "poly-haven",
@@ -1529,8 +1531,9 @@
     "notes": [
       "Counts are guarded by scripts/verify-development-materials.mjs.",
       "This snapshot does not replace the historical Windows archive reconciliation or the existing per-batch provenance records.",
-      "2026-12-12 update: the current official Poly Haven API now serves metal_plate_03. Source maps were verified as CC0 and imported as an isolated 512/1024 Development Island candidate; this supersedes older catalog notes calling it upcoming."
+      "2026-12-12 update: the current official Poly Haven API now serves metal_plate_03. Source maps were verified as CC0 and imported as an isolated 512/1024 Development Island candidate; this supersedes older catalog notes calling it upcoming.",
+      "2026-12-12 update: the exact selected fir_tree_01 source bundle passed fresh Poly Haven file-hash, file-size, MD5, and SHA-256 checks; a bounded four-level candidate was generated for Development Island preview only."
     ],
-    "modelsWithDevelopmentIslandCandidates": 14
+    "modelsWithDevelopmentIslandCandidates": 15
   }
 }
