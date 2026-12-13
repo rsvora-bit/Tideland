@@ -40,7 +40,7 @@ try{
   // The menu already owns a prepared Revision-6 preview world. Launch it in
   // temporary Testing Mode instead of generating a second random world; this
   // exercises the live authored collider batches without touching a save slot.
-  await page.keyboard.press('F3');
+  await page.keyboard.press('Shift+F3');
   await page.locator('[data-action="launchTestWorld"]').click();
   await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing'&&document.querySelector('[data-dev="testing"]')?.getAttribute('aria-pressed')==='true',undefined,{timeout:startupTimeout});
   await page.evaluate(()=>window.__TIDELAND.dev('day'));

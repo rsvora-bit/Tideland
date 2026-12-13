@@ -45,7 +45,7 @@ try {
   await setPreset('high');
   for(const view of views)await capture(view);
   for(const [time,weather] of [[17.5,'clear'],[0,'clear'],[10,'rain'],[10,'fog'],[10,'storm']])await capture(views[0],'high',time,weather);
-  await page.keyboard.press('F3');await page.screenshot({path:`${output}/telemetry.png`});await page.keyboard.press('F3');
+  await page.keyboard.press('Shift+F3');await page.screenshot({path:`${output}/telemetry.png`});await page.keyboard.press('Shift+F3');
   // A/B diagnosis: same High view with only ambient occlusion disabled.
   await page.keyboard.press('Escape');await page.locator('.pause-screen [data-action="settings"]').click();await page.locator('[data-settings-tab="graphics"]').click();
   await page.locator('[data-toggle="ambientOcclusion"][data-value="false"]').click();

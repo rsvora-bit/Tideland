@@ -519,7 +519,7 @@ export class UI {
 
   private bindEvents(): void {
     this.root.addEventListener('keydown',event=>{
-      if(this.rebinding){event.preventDefault();event.stopPropagation();const action=this.rebinding;if(event.code==='Escape'){this.finishRebind();return;}const previous=this.settings.keybinds[action];const duplicate=(Object.keys(this.settings.keybinds) as KeybindAction[]).find(key=>key!==action&&this.settings.keybinds[key]===event.code);if(duplicate)this.settings.keybinds[duplicate]=previous;this.settings.keybinds[action]=event.code;this.finishRebind(false);this.actions.settings({...this.settings,keybinds:{...this.settings.keybinds}});this.setSettings(this.settings);return;}
+      if(this.rebinding){event.preventDefault();event.stopPropagation();const action=this.rebinding;if(event.code==='Escape'){this.finishRebind();return;}if(['F1','F3','F4','F10','Backquote'].includes(event.code)){this.notify(this.settings.language==='cs'?'Klávesa je vyhrazena pro vývojářské nástroje':'Key reserved for developer tools');this.finishRebind();return;}const previous=this.settings.keybinds[action];const duplicate=(Object.keys(this.settings.keybinds) as KeybindAction[]).find(key=>key!==action&&this.settings.keybinds[key]===event.code);if(duplicate)this.settings.keybinds[duplicate]=previous;this.settings.keybinds[action]=event.code;this.finishRebind(false);this.actions.settings({...this.settings,keybinds:{...this.settings.keybinds}});this.setSettings(this.settings);return;}
       const target=event.target;if(target instanceof HTMLElement&&target.matches('input,select,textarea'))event.stopPropagation();
     });
     this.root.addEventListener('click',event=>{

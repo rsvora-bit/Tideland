@@ -85,7 +85,7 @@ try{
   const directEntryState=await page.evaluate(()=>({island:window.__TIDELAND.developmentIsland(),testing:window.__TIDELAND.sim().testingMode,saveResult:window.__TIDELAND.save(),storage:JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))}));
   pass('Direct menu launch starts the fixed Development Island as an isolated Testing Mode session',directEntryState.island.id==='tideland-development-island'&&directEntryState.island.seed===731942&&directEntryState.island.environmentFlag&&directEntryState.testing&&directEntryState.saveResult===false);
   pass('Direct menu launch leaves all existing save slots and saved settings unchanged',directEntryState.storage===beforeDirectEntry);
-  await page.keyboard.press('F3');
+  await page.keyboard.press('Shift+F3');
   await page.waitForFunction(()=>window.__TIDELAND.inputStateForTest().diagnosticsVisible,undefined,{timeout:10000});
   await page.locator('[data-development-action="exit"]').click();
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});await waitForMenu();
