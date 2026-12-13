@@ -1,21 +1,21 @@
 # World Overhaul — candidate asset catalog
 
-First rock/soil shortlist verified on provider pages, 2026-12-07. CP27–CP31 exercise the original `rock_01`/`Ground085` pilot, five additional selected rock materials and three selected soil materials. On 12 December the shared Development Island preview/cache was extended through rock, terrain, coast, grass, snow, bark, wood, masonry and metal/industrial. Fifty selected material IDs are now represented as isolated candidates; all remain unapproved for ordinary-world promotion. The selected Poly Haven `fern_02` model is additionally available as a Development Island-only foliage pilot. Other vegetation/building/prop selection entries have no runtime binaries.
+Updated 12 December 2026 from the selected-asset register and generated provenance manifests. There are 62 source-backed family materials plus the two original pilots, 61 runtime material profiles, and nine selected vegetation model candidates plus six static-prop candidates. They use shared caches and reversible Development Island or null-slot Test World previews. Material/model candidates are not approved for ordinary-world promotion by this inventory; the production baseline stays unchanged.
 
 | Category | Candidates to collect | Status |
 | --- | --- | --- |
-| Terrain | Soil, mud, grass, sand, forest ground | Six soil IDs, three coast sand IDs, five grass/forest-ground IDs, and three snow/ice IDs are verified as Development Island candidates; other ground families pending |
-| Stone | Rock, cliffs, boulders, moss | First shortlist collected |
-| Vegetation | Fern `fern_02` model pilot; four bark, six wood, five masonry, and six metal/industrial material candidates | Bark maps switch on island trunks; wood, stone and metal candidates use real construction-grade fixtures. Leaves/needles/grass/bush model families remain pending |
-| Built surfaces | Wood, weathered metal, concrete | Selected 6 wood, 5 masonry and 6 metal/industrial materials; candidates remain island-only |
-| Coast / atmosphere | Water surface details, coast, sky references | Awaiting search |
-| Props | Original or licensed assets for existing objects | Awaiting search |
+| Terrain | Soil, mud, grass, sand, forest ground, snow and ice | Registered source-backed candidates use physical-scale masks and reversible biome-pair previews on actual terrain; original terrain geometry and collision remain intact |
+| Stone | Rock, cliffs, boulders, moss | Selected rock materials share the cache and apply to real island rock geometry; CP28 geometry and collider compatibility is separately verified |
+| Vegetation | Ferns, shrubs, grass, flowers and trees | Nine selected models have island-only LOD candidates, including the source-verified `fir_tree_01`; cutout coverage, wind, wetness, instancing and LOD checks use the existing vegetation path |
+| Built surfaces | Wood, masonry, metal, fabric, plastic and equipment | Registered material candidates cover existing construction/equipment slots in an isolated Test World; normal-world materials remain original |
+| Coast / atmosphere | Shoreline and secondary foam masks, wet surfaces, lighting profiles | Foam001/Foam003 use the existing water shader as Development Island-only masks; candidate rendering profiles remain reversible |
+| Props | Selected barrels, crates, jerrycan and bounded sand-rock model | Six selected static candidates are hidden by default and preview on the Development Island; no gameplay IDs or colliders are added |
 
-Each real candidate: provider and exact asset ID, name/preview, source URL, author, license evidence, maps and resolution, intended material/model, performance cost, approval status. Never present placeholder IDs as real provider IDs. See [selection log](ASSET-SELECTION.md).
+Each real candidate is tracked with its provider, exact asset ID, source URL, author, license evidence, map/model hashes, source/output sizes, target scale, LODs, intended preview and approval status. Never present placeholder IDs as real provider IDs. See the [selection register](asset-selection-v0.17.json) and [material/model inventory](MATERIAL-MODEL-INVENTORY.md).
 
 ## Candidate workflow
 
-Status per family: collected → license checked → owner selected → island pilot → island approved → full-world integration → full-world accepted (or rejected/fallback). Add only actual provider IDs with verified links and previews. Capture map-channel convention, texel scale, compressed download size and GPU memory estimate, planned graphics presets, model LOD/triangle/alpha/collider requirements as applicable. Refer to [Development Island](DEVELOPMENT-ISLAND.md) and [delivery plan](V0.17.0-OVERHAUL-PLAN.md). No imported files until owner selection.
+Status per family: selected → license/source verified → isolated candidate → owner visual review → full-world integration proposal → approved rollout or rejected/fallback. Keep exact provider IDs, verified file hashes, map-channel convention, physical or explicitly approved design scale, source/output sizes, graphics preset variants, model LOD/triangle/alpha/collider requirements and local performance estimates. Refer to [Development Island](DEVELOPMENT-ISLAND.md) and the [delivery plan](V0.17.0-OVERHAUL-PLAN.md). No candidate is promoted before owner approval.
 
 ## Selected rock, soil, coast and grass surfaces
 

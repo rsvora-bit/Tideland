@@ -94,7 +94,7 @@ export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4):TreeA
 }
 
 /** The render adapter for deterministic island data; gameplay mutations arrive through syncNodes. */
-type DevelopmentPlantId='shrub_01'|'shrub_02'|'celandine_01'|'searsia_lucida'|'grass_medium_01'|'tree_small_02'|'island_tree_01';
+type DevelopmentPlantId='shrub_01'|'shrub_02'|'celandine_01'|'searsia_lucida'|'grass_medium_01'|'tree_small_02'|'island_tree_01'|'fir_tree_01';
 type DevelopmentLeafAtlasId='LeafSet005'|'LeafSet023'|'periwinkle_plant';
 export type DevelopmentStaticPropId='barrel_03'|'wooden_crate_01'|'old_military_crate'|'plastic_crate_01'|'metal_jerrycan'|'sand_rocks_small_01';
 type DevelopmentPlantPreview={original:THREE.Group;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[]};
@@ -377,7 +377,7 @@ export class Environment {
   useDevelopmentPlantModel(id:DevelopmentPlantId,asset:THREE.Object3D):number{
     const existing=this.developmentPlants.get(id);if(!this.developmentIsland||existing)return existing?.triangleCounts[0]??0;
     const levels=['LOD0','LOD1','LOD2','LOD3'].map(name=>asset.getObjectByName(name));if(levels.some(level=>!level))return 0;asset.updateMatrixWorld(true);
-    const shrub=id==='shrub_02',shortShrub=id==='shrub_01',searsia=id==='searsia_lucida',grass=id==='grass_medium_01',islandTree=id==='island_tree_01',tree=id==='tree_small_02'||islandTree,source=this.detailMeshes.find(detail=>detail.mesh.name===(shrub||shortShrub||searsia?'Forest shrub understory':'Dry meadow tufts'))?.mesh;if(!source&&!tree)return 0;
+    const shrub=id==='shrub_02',shortShrub=id==='shrub_01',searsia=id==='searsia_lucida',grass=id==='grass_medium_01',islandTree=id==='island_tree_01',firTree=id==='fir_tree_01',tree=id==='tree_small_02'||islandTree||firTree,source=this.detailMeshes.find(detail=>detail.mesh.name===(shrub||shortShrub||searsia?'Forest shrub understory':'Dry meadow tufts'))?.mesh;if(!source&&!tree)return 0;
     const offsets=islandTree?[0]:tree?[-5.5,0,5.5]:grass?[-4,0,4]:shrub?[-4.1,0,4.1]:shortShrub?[-6,0,6]:[-5,0,5],zOffset=islandTree?57:tree?42:shrub?8:shortShrub?11:searsia?23:grass?31:15,scale=tree?1:shrub ? 0.75 : searsia ? .68 : grass ? .35 : 2;
     const placements=offsets.map((offset,index)=>({x:DEVELOPMENT_FERN_SHOWCASE.x+offset,y:0,z:DEVELOPMENT_FERN_SHOWCASE.z+zOffset,rotation:index*Math.PI*(shrub||searsia ? .61 : .57),scale}));
     const original=new THREE.Group();original.name=`Development ${id} procedural Original samples`;const originals:THREE.InstancedMesh[]=[];
@@ -432,6 +432,9 @@ export class Environment {
   useDevelopmentIslandTreeModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('island_tree_01',asset);}
   setDevelopmentIslandTreeMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('island_tree_01',mode);}
   developmentIslandTreeStats(){return this.developmentPlantStats('island_tree_01');}
+  useDevelopmentFirTreeModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('fir_tree_01',asset);}
+  setDevelopmentFirTreeMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('fir_tree_01',mode);}
+  developmentFirTreeStats(){return this.developmentPlantStats('fir_tree_01');}
   useDevelopmentStaticPropModel(id:DevelopmentStaticPropId,asset:THREE.Object3D):number{
     if(!this.developmentIsland||this.developmentStaticProps.has(id))return this.developmentStaticProps.get(id)?.triangles??0;
     const model=asset.clone(true);model.name=`Development candidate · ${id}`;model.updateMatrixWorld(true);
