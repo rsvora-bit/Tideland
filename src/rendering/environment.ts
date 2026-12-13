@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {createTerrainTiles} from './terrainTiles';
-import {grassChunkMayOverlap,treeFallDirection} from './vegetationSpatial';
+import {treeFallDirection} from './vegetationSpatial';
+import {GrassCoverage} from './grassCoverage';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
 import {generateWorldLayout,type WorldLayout} from '../survival/WorldSurvival';
@@ -168,7 +169,8 @@ export class Environment {
   private populated=false;
   private developmentGeometryMode:'original'|'candidate'='original';
   private legacyRockLibraryLoaded=false;
-  private readonly grassCoveredBy=new Set<string>();
+  private readonly grassCoverage=new GrassCoverage();
+  private foundationGrassIds=new Set<string>();
   private readonly weatherResponsiveFoliage:THREE.Material[]=[];
   private readonly windResponsiveFoliage:THREE.Material[]=[];
   private readonly matrixDummy=new THREE.Object3D();
@@ -1145,23 +1147,19 @@ export class Environment {
     this.fallingTrees.set(id,{elapsed:0,duration:1.18,hold:1.35,fade:.72,axis,refs,node});
   }
   coverGrass(structures:Structure[]):void {
+    const current=new Set<string>();
     for(const structure of structures){
-      if(structure.pieceType!=='foundation'||this.grassCoveredBy.has(structure.id))continue;
-      this.coverArea(structure.id,structure.position,3.16,3.16,structure.rotation);
+      if(structure.pieceType!=='foundation')continue;
+      const id='foundation:'+structure.id;current.add(id);
+      this.coverArea(id,structure.position,3.16,3.16,structure.rotation);
     }
+    for(const id of this.foundationGrassIds)if(!current.has(id))this.uncoverArea(id);
+    this.foundationGrassIds=current;
   }
   coverArea(id:string,p:{x:number;z:number},width:number,depth:number,rotation=0):void {
-    if(this.grassCoveredBy.has(id))return;this.grassCoveredBy.add(id);const c=Math.cos(rotation),s=Math.sin(rotation);
-    for(const chunk of this.grassChunks){
-      if(!grassChunkMayOverlap(chunk.center,p,this.worldRevision>=6?64:40,width,depth,c,s))continue;
-      let changed=false;
-      for(let i=0;i<chunk.fullCount;i++){
-        chunk.mesh.getMatrixAt(i,this.matrixDummy.matrix);const e=this.matrixDummy.matrix.elements,dx=e[12]!-p.x,dz=e[14]!-p.z;
-        if(Math.abs(dx*c-dz*s)<width/2&&Math.abs(dx*s+dz*c)<depth/2){chunk.mesh.setMatrixAt(i,this.hiddenMatrix);changed=true;}
-      }
-      if(changed)chunk.mesh.instanceMatrix.needsUpdate=true;
-    }
+    this.grassCoverage.cover(id,p,width,depth,rotation,this.grassChunks,this.worldRevision>=6?64:40);
   }
+  uncoverArea(id:string):void {this.grassCoverage.remove(id);}
   dispose():void {
     this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();for(const g of this.geometries)g.dispose();
     const textures=new Set<THREE.Texture>();for(const mat of this.materials){const textured=mat as THREE.MeshStandardMaterial;for(const key of ['map','normalMap','roughnessMap','metalnessMap','bumpMap','alphaMap','aoMap','emissiveMap','lightMap','displacementMap'] as const){const tex=textured[key];if(tex instanceof THREE.Texture)textures.add(tex);}if(Array.isArray(mat.userData.textures))for(const tex of mat.userData.textures)if(tex instanceof THREE.Texture)textures.add(tex);mat.dispose();}for(const tex of textures)tex.dispose();this.root.clear();
