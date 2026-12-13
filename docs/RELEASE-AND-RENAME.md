@@ -2,7 +2,7 @@
 
 ## Verified state (2026-12-04)
 
-The repository was renamed from rsvora-bit/RUST---clon to rsvora-bit/Tideland before checkpoint 09. Both repository lookups resolve to the same GitHub repository ID 1268686154. The existing draft PR #18 and main baseline 52a2bbcb49cd0a8bfdf1785637f525fd1b583e22 remain accessible. No branch or tag is deleted, moved or created by this checkpoint. The connector does not expose a complete tag listing or repository administration mutation; verify the inventory independently with Git.
+The repository was renamed from rsvora-bit/RUST---clon to rsvora-bit/Tideland before checkpoint 09. Both repository lookups resolve to the same GitHub repository ID 1268686154. At that historical checkpoint, draft PR #18 and main baseline 52a2bbcb49cd0a8bfdf1785637f525fd1b583e22 remain accessible. No branch or tag is deleted, moved or created by this checkpoint. The connector does not expose a complete tag listing or repository administration mutation; verify the inventory independently with Git.
 
 ## Local clones
 

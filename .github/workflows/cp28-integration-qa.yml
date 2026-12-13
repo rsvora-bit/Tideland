@@ -17,6 +17,7 @@ jobs:
       TIDELAND_QA_URL: http://127.0.0.1:4173
       TIDELAND_EXPECTED_SHA: ${{ github.sha }}
       TIDELAND_QA_ANGLE: swiftshader
+      VITE_TIDELAND_QA: '1'
     steps:
       - uses: actions/checkout@v4
         with:

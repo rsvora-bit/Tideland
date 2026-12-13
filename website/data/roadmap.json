@@ -40,7 +40,7 @@
       "id": "graphics-overhaul",
       "title": "World Overhaul (v0.17.0)",
       "status": "IN PROGRESS",
-      "summary": "61 runtime material candidate profiles, nine vegetation model families and selected static props, Development Island, Test World and Developer Tools 2.0. Integrated CI passed 15/15; original-world defaults remain unchanged; versioned candidate validation and owner acceptance remain pending.",
+      "summary": "61 runtime material candidate profiles, selected vegetation and static props, Development Island, Test World and Developer Tools 2.0. Integrated CI passed 15/15; original-world defaults remain unchanged. Production art rollout remains a separate approval gate.",
       "source": "docs/ROADMAP-WEB.md"
     },
     {

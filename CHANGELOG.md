@@ -9,15 +9,11 @@
 
 ### Compatibility and validation
 
-Pre-version-bump source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed [CI 49126002312](https://github.com/rsvora-bit/Tideland/actions/runs/49126002312): 15/15 jobs, 709/709 unit tests in 80 files, build, world/save/interface, rendering, all six material shards, vegetation, 16 historical worlds and two copied baseline saves. Local focused gallery QA confirmed all 61 surfaces, 0 m camera deviation and 261,444,952 bytes of estimated decoded maps. Software-rendered functional QA is not a hardware performance result. Independent Gemini audit findings were triaged and implemented where justified; remaining ownership and optimization items are recorded in the audit worklog. Final versioned candidate validation remains required.
+Pre-version-bump source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed [CI 49126002312](https://github.com/rsvora-bit/Tideland/actions/runs/49126002312): 15/15 jobs, 709/709 unit tests in 80 files, build, world/save/interface, rendering, all six material shards, vegetation, 16 historical worlds and two copied baseline saves. Local focused gallery QA confirmed all 61 surfaces, 0 m camera deviation and 261,444,952 bytes of estimated decoded maps. Software-rendered functional QA is not a hardware performance result. Independent Gemini audit findings were triaged and implemented where justified; remaining ownership and optimization items are recorded in the audit worklog. Final validation and publication evidence are tracked in [PR #24](https://github.com/rsvora-bit/Tideland/pull/24).
 
 ### Known limitations
 
 Normal-world defaults remain original; selected external assets and rendering profiles are reversible review candidates, not an approved global art replacement. `pine_tree_01`, broader KTX2 coverage, spatial vegetation batching and distance-based LOD remain deferred. Terrain tiling remains dev-only; M5 and RTX 5060 observations establish geometric culling, not a displayed-FPS gain. Historical dependencies contain audit advisories; immutable historical source is preserved. The current candidate's dependency audit reported zero advisories in the complete and runtime-only trees.
-
-### Release status
-
-Unpublished versioned candidate prepared on 2026-12-13; publication, tag, final owner visual/scope acceptance and production Pages verification are not asserted here. Public v0.16.0 remains unchanged until the release operation completes.
 
 ## v0.16.0 / EA-16.0 — Interface & Benchmark 2.0 (2026-12-06)
 

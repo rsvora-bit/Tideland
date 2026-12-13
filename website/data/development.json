@@ -4,7 +4,7 @@
   "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
   "currentPublicVersion": "v0.16.0",
   "activeBranch": "dev/v0.17.0-release-review",
-  "currentCheckpoint": "v0.17.0 — integrated source passed all 15 CI jobs; versioned release candidate in preparation, public v0.16.0 unchanged",
+  "currentCheckpoint": "v0.17.0 — integrated QA passed; versioned candidate review and release cleanup",
   "completedCheckpoints": [
     "Checkpoint 21",
     "Checkpoint 22",

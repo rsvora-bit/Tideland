@@ -1,6 +1,6 @@
 # Local historical release drafts
 
-These 16 source-backed files cover semantic tags from v0.7.7 through v0.16.0. v0.16.0 is the latest published Release. Historical documentation drafts do not alter published GitHub Releases. The three earliest tags (v0.7.7, v0.7.8 and v0.7.9) do not currently have a GitHub Release object; their files are drafts for possible future review.
+These 16 source-backed files cover semantic tags from v0.7.7 through v0.16.0. The historical set ends at v0.16.0; see [GitHub Releases](https://github.com/rsvora-bit/Tideland/releases/latest) for current publication status. Historical documentation drafts do not alter published GitHub Releases. The three earliest tags (v0.7.7, v0.7.8 and v0.7.9) do not currently have a GitHub Release object; their files are drafts for possible future review.
 
 Each version includes its source commit and tag, publication/commit date where available, verified canonical play URL, source link, summary, highlights, fixes and known limitations drawn from the historical changelog or existing Release. Screenshots are actual captures of the deployed historical build, recorded with the matching tag commit in `website/assets/screenshots/releases/index.json`.
 
@@ -11,9 +11,9 @@ Each version includes its source commit and tag, publication/commit date where a
 - [v0.10.0](v0.10.0.md) · [v0.11.0](v0.11.0.md) · [v0.12.0](v0.12.0.md) · [v0.13.0](v0.13.0.md)
 - [v0.14.0](v0.14.0.md) · [v0.14.1](v0.14.1.md) · [v0.15.0](v0.15.0.md) · [v0.16.0](v0.16.0.md)
 
-## Unpublished candidate
+## v0.17.0 milestone
 
-- [v0.17.0 — World Overhaul](v0.17.0.md): prepared release notes, not a published tag or a verified public archive.
+- [v0.17.0 — World Overhaul](v0.17.0.md): source-version notes; publication status is tracked in [PR #24](https://github.com/rsvora-bit/Tideland/pull/24).
 
 ## Screenshot provenance
 

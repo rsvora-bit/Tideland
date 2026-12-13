@@ -2,7 +2,7 @@
 
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
-Release status (2026-12-13): v0.16.0 remains public. v0.17.0 World Overhaul source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed all 15 CI jobs, including 16 historical worlds and copied saves. Release-review branch `dev/v0.17.0-release-review` is preparing the versioned candidate, with original normal-world defaults and isolated graphics review tools. See [candidate notes](releases/v0.17.0.md). Final release validation, owner visual acceptance and publication remain pending. Historical checkpoints below retain their original meaning.
+Release review (2026-12-13): v0.17.0 World Overhaul integration source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed all 15 CI jobs including 16 historical worlds and two copied baseline saves. Versioned candidate `adc2b6e00da14a369c601efbebf98733554041ac` underwent a follow-up Gemini audit and Windows RTX 5060 review (both READY WITH WARNINGS). Release cleanup addresses their workflow and website findings; original normal-world defaults remain active. See [PR #24](https://github.com/rsvora-bit/Tideland/pull/24) for final status and [release notes](releases/v0.17.0.md). Historical checkpoint reports below are not live status.
 
 ## v0.15.0 — Foundation Overhaul
 - [x] Establish a dedicated development branch from main.
