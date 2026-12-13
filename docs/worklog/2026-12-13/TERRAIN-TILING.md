@@ -17,3 +17,28 @@ Status: local review and functional QA PASS on the owner-supplied implementation
 - No changes were made to world generation, seed/revision, save schema, collision/raycast geometry, main, other branches or public version. The sole source diff is the generic Development Island world-preview QA assertion; terrain runtime code remains exactly as supplied.
 - Next: inspect the final QA diff, commit/push this scoped assertion fix and evidence update only to `dev/chatgpt-terrain-tiling`, then review the resulting CI. Keep the experiment opt-in pending uncapped/repeated hardware measurements and owner review.
 - Keep main, published version, stabilization and Developer Tools branches unchanged. No release.
+
+## RTX 5060 hardware evidence and decision (2026-12-13)
+
+Tested source SHA: `8878e31314377039bfa787fa738d52d91f2aa988`. Operator-provided Windows Codex report summary; raw captures, 48 new JSON records and full FINAL-HARDWARE-REPORT.md remain in the local operator workspace, not independently reproduced here. All 27 earlier contaminated records were retained and hash-checked. New matrix: 3 seeds × 2 resolutions × 2 presets × 2 variants × 2 repetitions, alternating order, 5 s warmup / 15 s record, ANGLE/D3D11 on RTX 5060, game VSync off. PresentMon was unavailable despite attempts; physical presentation cadence, displayed FPS/1% low, present percentiles and GPU frame time were not measured. RAF is callback cadence only. No further elevated capture attempts required at this stage.
+
+| Seed | Resolution | Preset | RAF callback/s original → tiles | RAF change | Draw calls change | Scene triangles change |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 731942 | 1080p | High | 262.58 → 252.54 | -3.82% | +11.04% | -2.79% |
+| 731942 | 1080p | Ultra | 254.30 → 249.83 | -1.76% | +10.61% | -0.91% |
+| 731942 | 1440p | High | 249.96 → 251.49 | +0.61% | +11.05% | -2.79% |
+| 731942 | 1440p | Ultra | 198.58 → 203.87 | +2.66% | +10.61% | -0.91% |
+| 314159 | 1080p | High | 296.93 → 297.28 | +0.12% | +12.23% | -3.67% |
+| 314159 | 1080p | Ultra | 299.38 → 287.07 | -4.11% | +6.08% | -0.94% |
+| 314159 | 1440p | High | 291.73 → 287.89 | -1.32% | +12.23% | -3.67% |
+| 314159 | 1440p | Ultra | 221.89 → 224.57 | +1.21% | +11.75% | -1.00% |
+| 42 | 1080p | High | 300.68 → 286.36 | -4.76% | +11.54% | -3.16% |
+| 42 | 1080p | Ultra | 279.82 → 279.92 | +0.03% | +11.11% | -0.93% |
+| 42 | 1440p | High | 281.66 → 278.24 | -1.21% | +11.54% | -3.16% |
+| 42 | 1440p | Ultra | 213.29 → 216.96 | +1.72% | +11.11% | -0.93% |
+
+Unweighted means of the 12 reported percentage changes (not pooled raw samples): RAF cadence -0.89%, draw calls +10.91%, scene triangles -2.07%. Six positive and six negative RAF changes. At the fixed Windows camera 52/64 tiles intersected the frustum, estimated terrain triangles 500,000 → 410,912 (-17.82%); average added calls approximately 48.94. Contrast with the M5 view (8/64 intersecting, -87.5% estimated terrain triangles); camera/scene differences prevent attributing this contrast to hardware. Board-wide telemetry reached 100% GPU use, 2238 MiB VRAM, 73.39 C, 141.93 W; not per-process measurements. GPU was near saturation in 1440p Ultra. Some RAF interval tails improved, but no claim about presented frames. Loading times may reflect cache/order.
+
+CPU profile: 17.88 s, 11,850 sampled JS self ticks; substantial Three.js matrix updates, scene traversal, frustum tests, render preparation and buffer submission. GameApp.frame 270 self ticks (~2.3%). This does not isolate a vegetation-specific bottleneck or establish GPU timing or memory leaks.
+
+**Decision:** retain the existing dev-only opt-in flag and default original terrain. Do not promote 64-cell tiling as a performance win. Defer more Windows tests until the next focused optimization evaluation; compare coarser tile sizes (for example 128 and 256 cells) and multiple representative camera views/routes, collect direct frame/GPU metrics when available, preserve geometry/material/raycast/save parity. For vegetation, instrument costs before adding more batches; increased draw calls and traversal are explicit acceptance risks. No release or main changes. This is a documentation-only decision record, not another benchmark.
