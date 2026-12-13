@@ -5,7 +5,7 @@ export class Input {
   locked = false;
   lastLockError:string|null=null;
   onLook: (x:number,y:number)=>void = ()=>{};
-  onKey: (code:string)=>void = ()=>{};
+  onKey: (code:string,shift:boolean)=>void = ()=>{};
   onClick: (button:number)=>void = ()=>{};
   onLockChange: (locked:boolean)=>void = ()=>{};
   onWheel:(direction:number)=>void=()=>{};
@@ -17,9 +17,9 @@ export class Input {
     const bind = (target:EventTarget,type:string,fn:EventListener) => {target.addEventListener(type,fn);this.handlers.push(()=>target.removeEventListener(type,fn));};
     bind(window,'keydown',((e:KeyboardEvent)=>{
       const target=e.target;
-      if (target instanceof HTMLElement && target.matches('input,select,textarea')) return;
-      if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F10'].includes(e.code)) e.preventDefault();
-      this.keys.add(e.code); if (!e.repeat) this.onKey(e.code);
+      if (target instanceof HTMLElement && target.matches('input,select,textarea')&&!['F3','F4'].includes(e.code)) return;
+      if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F4','F10'].includes(e.code)) e.preventDefault();
+      this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);
     }) as EventListener);
     bind(window,'keyup',((e:KeyboardEvent)=>{this.keys.delete(e.code);}) as EventListener);
     bind(document,'mousemove',((e:MouseEvent)=>{

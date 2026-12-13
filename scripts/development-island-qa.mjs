@@ -25,18 +25,20 @@ const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const sta
 await page.addInitScript(()=>{
   window.__qaF3Events=[];
   window.addEventListener('keydown',event=>{
-    if(event.code==='F3')window.__qaF3Events.push({time:performance.now(),trusted:event.isTrusted,repeat:event.repeat,target:event.target instanceof HTMLElement?{tag:event.target.tagName,id:event.target.id,editable:event.target.matches('input,select,textarea')}:null});
+    if(event.code==='F3')window.__qaF3Events.push({time:performance.now(),trusted:event.isTrusted,repeat:event.repeat,shift:event.shiftKey,target:event.target instanceof HTMLElement?{tag:event.target.tagName,id:event.target.id,editable:event.target.matches('input,select,textarea')}:null});
   },true);
 });
+// Review captures intentionally open/close both independent interactive tools.
+const toggleReview=async()=>{const state=await page.evaluate(()=>window.__TIDELAND.inputStateForTest());if(state.diagnosticsVisible){if(state.lookDevVisible)await page.keyboard.press('F4');await page.keyboard.press('Shift+F3');}else{await page.keyboard.press('Shift+F3');if(state.lookDevAvailable&&!state.lookDevVisible)await page.keyboard.press('F4');}};
 const f3State=()=>page.evaluate(()=>({input:window.__TIDELAND.inputStateForTest(),pointerLockElement:document.pointerLockElement?.id??null,diagnosticsHidden:document.querySelector('.diagnostics')?.hidden,focus:{tag:document.activeElement?.tagName,id:document.activeElement?.id},visibilityState:document.visibilityState,hasFocus:document.hasFocus(),events:window.__qaF3Events.slice()}));
 const pressF3=async(expected,label)=>{
   const before=await f3State(),started=Date.now();
   assert.equal(before.input.diagnosticsVisible,!expected,'F3 precondition: '+label);
   try{
-    await page.keyboard.press('F3');
+    await page.keyboard.press('Shift+F3');
     await page.waitForFunction(({expected,count})=>{
       const state=window.__TIDELAND.inputStateForTest(),events=window.__qaF3Events;
-      return events.length===count+1&&events.at(-1).trusted&&!events.at(-1).repeat&&state.diagnosticsVisible===expected&&!state.locked&&!state.pointerLocked&&document.pointerLockElement===null&&state.screen==='playing'&&document.querySelector('.diagnostics')?.hidden===!expected;
+      return events.length===count+1&&events.at(-1).trusted&&events.at(-1).shift&&!events.at(-1).repeat&&state.diagnosticsVisible===expected&&!state.locked&&!state.pointerLocked&&document.pointerLockElement===null&&state.screen==='playing'&&document.querySelector('.diagnostics')?.hidden===!expected;
     },{expected,count:before.events.length},{timeout:60000,polling:100});
   }catch(error){
     const after=await f3State();
@@ -89,6 +91,11 @@ try{
   console.log('INPUT STATE BEFORE F3',JSON.stringify(lockBeforeF3));
   if(requirePointerLock)pass('browser QA host acquired Pointer Lock in the normal world',lockBeforeF3.locked&&lockBeforeF3.pointerLocked&&lockBeforeF3.pointerLockElement==='game-canvas');
   else if(!lockBeforeF3.locked)console.log('SKIP POINTER LOCK RELEASE CHECK',lockBeforeF3.lockError||'Pointer Lock was not active in this browser session');
+  const beforeCompact=await page.evaluate(()=>window.__TIDELAND.inputStateForTest());
+  await page.keyboard.press('F3');await page.locator('.compact-performance').waitFor({state:'visible'});
+  pass('plain F3 shows passive statistics without releasing Pointer Lock or opening developer controls',await page.evaluate(before=>{const s=window.__TIDELAND.inputStateForTest();return s.locked===before.locked&&s.pointerLocked===before.pointerLocked&&s.screen===before.screen&&!s.diagnosticsVisible&&!s.lookDevVisible&&getComputedStyle(document.querySelector('.compact-performance')).pointerEvents==='none';},beforeCompact));
+  await page.keyboard.press('F3');await page.locator('.compact-performance').waitFor({state:'hidden'});
+  await page.keyboard.press('F4');pass('F4 cannot open experimental inspector in ordinary saved world',await page.locator('.development-material-dock').isHidden());
   await pressF3(true,'initial ordinary-world pointer-lock release');
   await page.locator('[data-action="launchDevelopmentIsland"]').scrollIntoViewIfNeeded();
   const launchHitAfter=await page.locator('[data-action="launchDevelopmentIsland"]').evaluate(button=>{const r=button.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return{x,y,pointerLockElement:document.pointerLockElement?.id??null,elementsFromPoint:document.elementsFromPoint(x,y).slice(0,6).map(element=>({tag:element.tagName,id:element.id,className:typeof element.className==='string'?element.className:'',action:element.getAttribute('data-action')})),hitButton:document.elementsFromPoint(x,y).some(element=>element===button||button.contains(element)),screen:window.__TIDELAND.getScreen(),diagnosticsVisible:!document.querySelector('.diagnostics').hidden,inputLocked:window.__TIDELAND.inputStateForTest().locked,gameplayMouseActions:window.__TIDELAND.inputStateForTest().gameplayMouseActions};});
@@ -99,7 +106,7 @@ try{
     await click('[data-action="launchTestWorld"]');
     await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&!window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});
-    await page.locator('.development-material-dock').waitFor({state:'visible'});
+    await page.keyboard.press('F4');await page.locator('.development-material-dock').waitFor({state:'visible'});
     pass('ordinary Test World exposes the reversible whole-world material dock while keeping island-only tools hidden',await page.locator('.development-material-dock').isVisible()&&await page.locator('.development-island-controls').evaluate(element=>element.hidden));
     const wholeWorldCopy=await page.evaluate(()=>{const dock=document.querySelector('.development-material-dock');return{title:dock?.querySelector('h4')?.textContent??null,context:dock?.querySelector('[data-world-preview-context]')?.textContent??null};});console.log('WHOLE WORLD MATERIAL DOCK LABELS',JSON.stringify(wholeWorldCopy));
     pass('whole-world dock identifies the temporary Test World and explicitly shows that no save slot is active',/TEST WORLD/i.test(wholeWorldCopy.title??'')&&/no save slot/i.test(wholeWorldCopy.context??''));
@@ -168,8 +175,10 @@ try{
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:360000});
   pass('Development Island launches from a normal mouse click without relocking or triggering gameplay input',await page.evaluate(expected=>{const state=window.__TIDELAND.inputStateForTest();return state.screen==='playing'&&state.diagnosticsVisible&&!state.locked&&!state.pointerLocked&&!state.leftDown&&state.gameplayMouseActions===expected;},launchHitAfter.gameplayMouseActions));
-  await pressF3(false,'close after fixture launch');
-  pass('material dock closes with F3',await page.locator('.development-material-dock').isHidden());
+  if(await page.locator('.development-material-dock').isHidden())await page.keyboard.press('F4');
+  await pressF3(false,'close extended diagnostics after fixture launch');
+  pass('F4 inspector remains available independently of extended diagnostics',await page.locator('.development-material-dock').isVisible());
+  await page.keyboard.press('F4');pass('F4 closes its independent material inspector',await page.locator('.development-material-dock').isHidden());
   pass('closing F3 leaves gameplay active and mouse unlocked',await page.evaluate(()=>{const state=window.__TIDELAND.inputStateForTest();return state.screen==='playing'&&!state.diagnosticsVisible&&!state.locked;}));
   const canvasHit=await page.evaluate(()=>{for(let y=80;y<innerHeight-60;y+=80){for(let x=460;x<innerWidth-40;x+=80){const elements=document.elementsFromPoint(x,y);if(elements[0]?.id==='game-canvas')return{x,y,elements:elements.slice(0,5).map(element=>({tag:element.tagName,id:element.id,className:typeof element.className==='string'?element.className:''}))};}}return null;});
   console.log('UNLOCKED CANVAS HIT TARGET',JSON.stringify(canvasHit));
@@ -182,7 +191,8 @@ try{
   else console.log('SKIP POINTER LOCK RE-ACQUISITION',relockState.lockError);
   pass('an unlocked canvas click does not trigger an attack or leave gameplay',relockState.screen==='playing'&&!relockState.leftDown&&relockState.gameplayMouseActions===launchHitAfter.gameplayMouseActions);
   await pressF3(true,'reopen after deliberate pointer-lock acquisition');
-  pass('material dock reopens with F3 in the same fixture',await page.locator('.development-material-dock').isVisible());
+  pass('opening extended diagnostics does not open the F4 inspector',await page.locator('.development-material-dock').isHidden());
+  await page.keyboard.press('F4');pass('F4 reopens material inspector in same fixture',await page.locator('.development-material-dock').isVisible());
   pass('Testing Mode retains all six visible island map controls',await page.locator('[data-development-action=\"zone\"]').count()===6&&await page.locator('.testing-controls').isVisible());
   const island=await page.evaluate(()=>window.__TIDELAND.developmentIsland()),worldSize=await page.evaluate(()=>window.__TIDELAND.stats().worldSize);
   pass('dedicated Development Island launches with fixed identity, seed and 320 m terrain',island.id==='tideland-development-island'&&island.seed===731942&&island.sizeMeters===320&&worldSize===320);
@@ -309,32 +319,32 @@ try{
   await applyFullPreset('ultra');
   await page.evaluate(()=>{window.__TIDELAND.teleport({x:0,y:190,z:0});window.__TIDELAND.lookAt({x:0,y:0,z:0});});
   await page.waitForTimeout(300);
-  await page.keyboard.press('F3');
+  await toggleReview();
   await capture('00-island-overview');
-  await page.keyboard.press('F3');
+  await toggleReview();
 
   const names={hub:'01-hub',terrain:'02-terrain',forest:'03-forest',rock:'04-rock',construction:'05-construction',coast:'06-coast'};
   for(const [id,file] of Object.entries(names)){
     await click(`[data-development-action="zone"][data-zone="${id}"]`);
-    if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('F3');
+    if(await page.locator('.diagnostics').isHidden())await toggleReview();
     pass(`teleport and camera heading work for ${id}`,await page.evaluate(id=>{const a=window.__TIDELAND,island=a.developmentIsland(),zone=island.cameraTargets.find(item=>item.id===id),view=zone.view,p=island.playerView.position,dx=zone.focus.x-view.x,dz=zone.focus.z-view.z,expectedYaw=Math.atan2(-dx,-dz),delta=Math.atan2(Math.sin(island.playerView.yaw-expectedYaw),Math.cos(island.playerView.yaw-expectedYaw));return island.active&&p&&Math.abs(delta)<1e-5&&Number.isFinite(island.playerView.pitch);},id));
     if(id==='coast'){
       const probe=await page.evaluate(()=>window.__TIDELAND.renderProbeForTest());console.log('COAST RENDER PROBE',JSON.stringify(probe));
       pass('coast camera remains above fixture terrain and water',probe.camera[1]>probe.terrainHeight+1.5&&probe.camera[1]>probe.waterHeight);
     }
-    await page.keyboard.press('F3');
+    await toggleReview();
     await capture(file);
-    await page.keyboard.press('F3');
+    await toggleReview();
   }
-  if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('F3');
+  if(await page.locator('.diagnostics').isHidden())await toggleReview();
   pass('material controls are moved outside the nested Testing Mode scroll and pinned for the island session',await page.locator('.development-material-dock').isVisible()&&await page.locator('.development-material-dock [data-development-material="id"]').isVisible());await capture('11-material-controls');
-  await page.keyboard.press('F3');await page.evaluate(()=>{const a=window.__TIDELAND,y=a.height(-3.1,-3.1);a.teleport({x:5,y:a.height(5,5)+5,z:5});a.lookAt({x:-3.1,y:y+.8,z:-3.1});});await page.waitForTimeout(300);await capture('10-zone-marker-hub-closeup');await page.keyboard.press('F3');
-  if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('F3');
+  await toggleReview();await page.evaluate(()=>{const a=window.__TIDELAND,y=a.height(-3.1,-3.1);a.teleport({x:5,y:a.height(5,5)+5,z:5});a.lookAt({x:-3.1,y:y+.8,z:-3.1});});await page.waitForTimeout(300);await capture('10-zone-marker-hub-closeup');await toggleReview();
+  if(await page.locator('.diagnostics').isHidden())await toggleReview();
   await click('[data-development-action="time"][data-time="night"]');
   pass('fixture day and night controls modify only isolated runtime state',await page.evaluate(()=>window.__TIDELAND.sim().state.timeOfDay===0));
-  await page.keyboard.press('F3');
+  await toggleReview();
   await capture('08-night-coast-water');
-  await page.keyboard.press('F3');
+  await toggleReview();
   await click('[data-development-action="time"][data-time="day"]');
   pass('day control restores daylight after the nighttime water comparison',await page.evaluate(()=>window.__TIDELAND.sim().state.timeOfDay===10));
   await page.locator('[data-test-weather]').selectOption('storm');
@@ -396,7 +406,7 @@ try{
     const materialSelector=page.locator('[data-development-material="id"]'),modeSelector=page.locator('[data-development-material="mode"]'),qualitySelector=page.locator('[data-development-material="quality"]');
     await materialSelector.selectOption('rock-01');await qualitySelector.selectOption('512');await encodingControl.selectOption('webp');await modeSelector.selectOption('candidate');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.encoding==='webp'&&s.material==='rock-01'&&s.resolution===512&&s.candidateUploads.every(map=>map.uploaded);},undefined,{timeout:30000,polling:200});
-    const diagWasVisible=!(await page.locator('.diagnostics').isHidden());if(diagWasVisible)await page.keyboard.press('F3');await capture('21-rock-01-real-512-webp');if(diagWasVisible)await page.keyboard.press('F3');
+    const diagWasVisible=!(await page.locator('.diagnostics').isHidden());if(diagWasVisible)await toggleReview();await capture('21-rock-01-real-512-webp');if(diagWasVisible)await toggleReview();
     await modeSelector.selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:15000});
     await encodingControl.selectOption('prefer-ktx2');
     const ktxEntries=[['rock-01',512],['rock-01',1024],['rock-01',2048],['ground-085',512],['ground-085',1024],['ground-085',2048]];let realKtxAvailable=false;
@@ -408,7 +418,7 @@ try{
       else pass(`${id} ${resolution} unsupported KTX2 format uses complete uploaded WebP fallback`,ktxStats.requestedEncoding==='prefer-ktx2'&&!!ktxStats.fallbackReason&&ktxStats.candidateUploads.every(map=>!map.gpuCompressed&&map.uploaded));
       pass(`${id} ${resolution} loads exactly three maps at the requested dimensions`,ktxStats.dimensions.length===3&&ktxStats.dimensions.every(map=>map.width===resolution&&map.height===resolution));
       console.log('KTX2 MATERIAL QA',JSON.stringify({id,resolution,encoding:ktxStats.encoding,requestedEncoding:ktxStats.requestedEncoding,fallbackReason:ktxStats.fallbackReason,uploads:ktxStats.candidateUploads,compressedPayloadBytes:ktxStats.compressedPayloadBytes,device:deviceInfo}));
-      if(index===0&&ktxStats.encoding==='ktx2'){const wasVisible=!(await page.locator('.diagnostics').isHidden());if(wasVisible)await page.keyboard.press('F3');await capture('22-rock-01-real-512-ktx2');if(wasVisible)await page.keyboard.press('F3');}
+      if(index===0&&ktxStats.encoding==='ktx2'){const wasVisible=!(await page.locator('.diagnostics').isHidden());if(wasVisible)await toggleReview();await capture('22-rock-01-real-512-ktx2');if(wasVisible)await toggleReview();}
       await modeSelector.selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:15000});
     }
     if(realKtxAvailable){
@@ -424,10 +434,10 @@ try{
   // Capture matched material changes on real Development Island surfaces, not only the Hub sample meshes.
   await applyFullPreset('ultra');
   actualViews=await getActualViews();
-  const matchedCapture=async(id,viewName,filePrefix)=>{const pose=actualViews[viewName];await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);},pose);await page.locator('[data-development-material="id"]').selectOption(id);await page.locator('[data-development-material="quality"]').selectOption('2048');await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForTimeout(300);const original=await page.evaluate(()=>({camera:window.__TIDELAND.cameraState().world,time:window.__TIDELAND.sim().state.timeOfDay,weather:window.__TIDELAND.sim().state.progression.weather.kind,quality:window.__TIDELAND.developmentIsland().settings.quality}));await page.keyboard.press('F3');await capture(`${filePrefix}-original`);await page.keyboard.press('F3');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:30000});await page.waitForTimeout(300);const candidate=await page.evaluate(()=>({camera:window.__TIDELAND.cameraState().world,time:window.__TIDELAND.sim().state.timeOfDay,weather:window.__TIDELAND.sim().state.progression.weather.kind,quality:window.__TIDELAND.developmentIsland().settings.quality,targets:window.__TIDELAND.developmentMaterialStats().targets}));const delta=Math.max(...original.camera.position.map((v,i)=>Math.abs(v-candidate.camera.position[i])),...original.camera.rotation.map((v,i)=>Math.abs(v-candidate.camera.rotation[i])));pass(`${id} actual surface A/B shares camera, FOV, time, weather and preset`,delta<1e-5&&original.camera.fov===candidate.camera.fov&&original.time===candidate.time&&original.weather===candidate.weather&&original.quality===candidate.quality);pass(`${id} candidate affects real ${viewName==='rock'?'rock meshes':viewName==='forest'?'tree trunks':viewName==='construction'?'construction grade meshes':'terrain patch'}`,viewName==='rock'?candidate.targets.rockMeshes>0&&!candidate.targets.terrainPatch:viewName==='forest'?candidate.targets.barkInstances>0&&candidate.targets.rockMeshes===0&&!candidate.targets.terrainPatch:viewName==='construction'?candidate.targets.structureMeshes>0&&candidate.targets.rockMeshes===0&&!candidate.targets.terrainPatch:candidate.targets.terrainPatch);await page.keyboard.press('F3');await capture(`${filePrefix}-candidate-ultra`);await page.keyboard.press('F3');};
+  const matchedCapture=async(id,viewName,filePrefix)=>{const pose=actualViews[viewName];await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);},pose);await page.locator('[data-development-material="id"]').selectOption(id);await page.locator('[data-development-material="quality"]').selectOption('2048');await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForTimeout(300);const original=await page.evaluate(()=>({camera:window.__TIDELAND.cameraState().world,time:window.__TIDELAND.sim().state.timeOfDay,weather:window.__TIDELAND.sim().state.progression.weather.kind,quality:window.__TIDELAND.developmentIsland().settings.quality}));await toggleReview();await capture(`${filePrefix}-original`);await toggleReview();await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:30000});await page.waitForTimeout(300);const candidate=await page.evaluate(()=>({camera:window.__TIDELAND.cameraState().world,time:window.__TIDELAND.sim().state.timeOfDay,weather:window.__TIDELAND.sim().state.progression.weather.kind,quality:window.__TIDELAND.developmentIsland().settings.quality,targets:window.__TIDELAND.developmentMaterialStats().targets}));const delta=Math.max(...original.camera.position.map((v,i)=>Math.abs(v-candidate.camera.position[i])),...original.camera.rotation.map((v,i)=>Math.abs(v-candidate.camera.rotation[i])));pass(`${id} actual surface A/B shares camera, FOV, time, weather and preset`,delta<1e-5&&original.camera.fov===candidate.camera.fov&&original.time===candidate.time&&original.weather===candidate.weather&&original.quality===candidate.quality);pass(`${id} candidate affects real ${viewName==='rock'?'rock meshes':viewName==='forest'?'tree trunks':viewName==='construction'?'construction grade meshes':'terrain patch'}`,viewName==='rock'?candidate.targets.rockMeshes>0&&!candidate.targets.terrainPatch:viewName==='forest'?candidate.targets.barkInstances>0&&candidate.targets.rockMeshes===0&&!candidate.targets.terrainPatch:viewName==='construction'?candidate.targets.structureMeshes>0&&candidate.targets.rockMeshes===0&&!candidate.targets.terrainPatch:candidate.targets.terrainPatch);await toggleReview();await capture(`${filePrefix}-candidate-ultra`);await toggleReview();};
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));await page.locator('[data-test-weather]').selectOption('clear');await click('[data-test-action="weather"]');await page.locator('[data-development-material="quality"]').selectOption('2048');
   const shouldCapture=id=>!requestedMaterials||requestedMaterials.includes(id);for(const id of ['rock-01','rock-boulder-dry','rock-face','mossy-rock','seaside-rock','rock-boulder-cracked','rock-ground'].filter(shouldCapture))await matchedCapture(id,'rock',`23-${id}`);for(const id of ['ground-085','grass-001','ground-056','aerial-rocks-02','soil-dirt','mud-forest','forest-floor','rock-path','gravel-ground-01','dirt-aerial-03','sand-01','coast-sand-01','aerial-beach-01','sparse-grass','withered-grass','grass-path-2','aerial-grass-rock','forrest-ground-01','snow-02','snow-03','snow-field-aerial'].filter(shouldCapture))await matchedCapture(id,'ground',`31-${id}`);for(const id of ['bark-014','pine-bark','knotted-pine-bark','jolcham-oak-bark-01','tree-bark-03'].filter(shouldCapture))await matchedCapture(id,'forest',`41-${id}`);for(const id of ['wood-planks','raw-wooden-floor-01','wooden-rough-planks','rough-wood','medieval-wood','worn-planks','concrete','concrete-floor','damaged-concrete-floor','brick-wall-09','stone-brick-wall-001','corrugated-iron','rusty-metal-sheet','rusty-corrugated-iron','blue-metal-plate','rust-coarse-01','green-metal-rust','metal-plate-03'].filter(shouldCapture))await matchedCapture(id,'construction',`51-${id}`);
-  const captureWet=async(id,viewName,kind,label)=>{await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);a.sim().state.timeOfDay=10;},actualViews[viewName]);await page.locator('[data-development-material="mode"]').selectOption('original');await page.locator('[data-development-material="id"]').selectOption(id);await page.locator('[data-development-material="quality"]').selectOption('2048');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(({id})=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material===id&&s.resolution>0;},{id},{timeout:30000});await page.locator('[data-test-weather]').selectOption(kind);await click('[data-test-action="weather"]');await page.waitForTimeout(500);await page.keyboard.press('F3');await capture(label);await page.keyboard.press('F3');};
+  const captureWet=async(id,viewName,kind,label)=>{await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);a.sim().state.timeOfDay=10;},actualViews[viewName]);await page.locator('[data-development-material="mode"]').selectOption('original');await page.locator('[data-development-material="id"]').selectOption(id);await page.locator('[data-development-material="quality"]').selectOption('2048');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(({id})=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material===id&&s.resolution>0;},{id},{timeout:30000});await page.locator('[data-test-weather]').selectOption(kind);await click('[data-test-action="weather"]');await page.waitForTimeout(500);await toggleReview();await capture(label);await toggleReview();};
   if(shouldCapture('rock-01')){await captureWet('rock-01','rock','clear','14-rock-01-dry');await captureWet('rock-01','rock','storm','15-rock-01-rain');}if(shouldCapture('ground-085')){await captureWet('ground-085','ground','clear','16-ground-085-dry');await captureWet('ground-085','ground','storm','17-ground-085-rain');}if(shouldCapture('ground-056')){await captureWet('ground-056','ground','clear','18-ground-056-dry');await captureWet('ground-056','ground','storm','19-ground-056-rain');}
   await page.locator('[data-test-weather]').selectOption('clear');await click('[data-test-action="weather"]');await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);},actualViews.rock);await page.locator('[data-development-material="id"]').selectOption('rock-01');
   for(const [quality,resolution,label] of [['low',512,'18-real-rock-low'],['ultra',2048,'19-real-rock-ultra']]){
@@ -435,9 +445,9 @@ try{
     await page.locator('[data-development-material="quality"]').selectOption(String(resolution));await page.locator('[data-development-material="mode"]').selectOption('candidate');
     await page.waitForFunction(({resolution})=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='rock-01'&&s.resolution===resolution;},{resolution},{timeout:30000});
     const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());pass(`${label} is a real full preset, not a texture-only label`,state.settings.quality===quality&&state.settings.renderScale===(quality==='low'?.7:1)&&state.shadow.enabled===(quality==='ultra')&&state.postFX.renderPath===(quality==='low'?'direct':'composer')&&state.material.resolution===resolution);
-    await page.keyboard.press('F3');await capture(label);await page.keyboard.press('F3');
+    await toggleReview();await capture(label);await toggleReview();
   }
-  await page.locator('[data-development-material="id"]').selectOption('ground-085');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().material==='ground-085',undefined,{timeout:30000});await page.keyboard.press('F3');await capture('20-material-controls-candidate-resolution');await page.keyboard.press('F3');await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
+  await page.locator('[data-development-material="id"]').selectOption('ground-085');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().material==='ground-085',undefined,{timeout:30000});await toggleReview();await capture('20-material-controls-candidate-resolution');await toggleReview();await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
   }
   if(renderingScope){
@@ -446,7 +456,7 @@ try{
   await page.locator('[data-development-material="mode"]').selectOption('original');
   await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:30000});
   await applyFullPreset('high');
-  const toneMappingSelect=page.locator('[data-development-tone-mapping]');pass('reversible tone-mapping test control starts at ACES baseline',await toneMappingSelect.isVisible()&&await toneMappingSelect.inputValue()==='aces'&&(await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper))==='aces');await page.evaluate(pose=>{const a=window.__TIDELAND;a.teleport(pose.camera);a.lookAt(pose.target);a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});},actualViews.rock);await page.keyboard.press('F3');await capture('tone-mapping-aces-original');await page.keyboard.press('F3');await toneMappingSelect.selectOption('agx');await page.waitForFunction(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='agx',undefined,{timeout:15000});await page.keyboard.press('F3');await capture('tone-mapping-agx-candidate');await page.keyboard.press('F3');pass('AgX applies only as a reversible Development Island candidate',await page.evaluate(()=>window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='agx'));await toneMappingSelect.selectOption('aces');await page.waitForFunction(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='aces',undefined,{timeout:15000});pass('returning to ACES restores the original output transform',await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='aces'));
+  const toneMappingSelect=page.locator('[data-development-tone-mapping]');pass('reversible tone-mapping test control starts at ACES baseline',await toneMappingSelect.isVisible()&&await toneMappingSelect.inputValue()==='aces'&&(await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper))==='aces');await page.evaluate(pose=>{const a=window.__TIDELAND;a.teleport(pose.camera);a.lookAt(pose.target);a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});},actualViews.rock);await toggleReview();await capture('tone-mapping-aces-original');await toggleReview();await toneMappingSelect.selectOption('agx');await page.waitForFunction(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='agx',undefined,{timeout:15000});await toggleReview();await capture('tone-mapping-agx-candidate');await toggleReview();pass('AgX applies only as a reversible Development Island candidate',await page.evaluate(()=>window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='agx'));await toneMappingSelect.selectOption('aces');await page.waitForFunction(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='aces',undefined,{timeout:15000});pass('returning to ACES restores the original output transform',await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='aces'));
   pass('lighting A/B selector is visible and defaults to Original',await lightingSelect.isVisible()&&await lightingSelect.inputValue()==='original');
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));
   for(const [label,hour,kind,view] of [['noon',12,'clear','rock'],['dusk',17.5,'clear','rock'],['night',0,'clear','rock'],['storm',12,'storm','ground']]){
@@ -454,10 +464,10 @@ try{
     await selectLighting('original');
     // Wait for the light/sky to observe the new hour and weather, including the previous-frame weather uniforms.
     await page.waitForFunction(({hour,kind})=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.timeOfDay===hour&&s.weather.kind===kind&&s.weather.blend===(kind==='storm'?1:0)&&s.light.inputs.weather===(kind==='storm'?1:0)&&s.light.inputs.storm===(kind==='storm'?1:0)&&((hour===0)?s.light.daylight===0:(hour===12?s.light.daylight===1:s.light.sunDirection[1]>0&&s.light.sunDirection[1]<.3));},{hour,kind},{timeout:30000,polling:100});
-    await page.keyboard.press('F3');await capture(`lighting-${label}-original`);await page.keyboard.press('F3');
+    await toggleReview();await capture(`lighting-${label}-original`);await toggleReview();
     const before=captureStates.at(-1).state;
     await selectLighting('candidate');
-    await page.keyboard.press('F3');await capture(`lighting-${label}-candidate`);await page.keyboard.press('F3');
+    await toggleReview();await capture(`lighting-${label}-candidate`);await toggleReview();
     const after=captureStates.at(-1).state;
     const delta=Math.max(...before.camera.position.map((v,i)=>Math.abs(v-after.camera.position[i])),...before.camera.quaternion.map((v,i)=>Math.abs(v-after.camera.quaternion[i])));
     pass(`R1 ${label} light profile changes real sun/fill with matching camera, time, weather and preset`,before.light.appliedProfile==='original'&&after.light.appliedProfile==='candidate'&&Math.abs(before.light.sunIntensity-after.light.sunIntensity)>.01&&Math.abs(before.light.fillIntensity-after.light.fillIntensity)>.01&&delta<1e-5&&before.camera.fov===after.camera.fov&&before.timeOfDay===after.timeOfDay&&before.weather.kind===after.weather.kind&&before.weather.blend===after.weather.blend&&before.weather.rain===after.weather.rain&&before.weather.storm===after.weather.storm&&JSON.stringify(before.light.inputs)===JSON.stringify(after.light.inputs)&&JSON.stringify(before.settings)===JSON.stringify(after.settings)&&before.material.id===null&&after.material.id===null&&JSON.stringify(before.shadow.configuredSize)===JSON.stringify(after.shadow.configuredSize));
@@ -469,10 +479,10 @@ try{
   pass('R2 selector defaults to Original',await shadowSelect.isVisible()&&await shadowSelect.inputValue()==='original');
   await page.evaluate(pose=>{const a=window.__TIDELAND;a.teleport(pose.camera);a.lookAt(pose.target);a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});},actualViews.rock);
   await page.waitForFunction(()=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.timeOfDay===12&&s.light.daylight===1&&s.light.inputs.weather===0&&s.light.inputs.storm===0&&s.light.appliedProfile==='original'&&s.shadow.enabled&&s.shadow.allocatedSize?.every(size=>size===2048);},undefined,{timeout:30000,polling:200});
-  await page.keyboard.press('F3');await capture('shadow-contact-original');await page.keyboard.press('F3');
+  await toggleReview();await capture('shadow-contact-original');await toggleReview();
   const shadowBefore=captureStates.at(-1).state;
   await selectShadow('candidate');
-  await page.keyboard.press('F3');await capture('shadow-contact-candidate');await page.keyboard.press('F3');
+  await toggleReview();await capture('shadow-contact-candidate');await toggleReview();
   const shadowAfter=captureStates.at(-1).state;
   const shadowDelta=Math.max(...shadowBefore.camera.position.map((v,i)=>Math.abs(v-shadowAfter.camera.position[i])),...shadowBefore.camera.quaternion.map((v,i)=>Math.abs(v-shadowAfter.camera.quaternion[i])));
   pass('R2 changes contact bias only, preserves map size, projection, lighting, camera and settings',shadowAfter.shadow.profile==='candidate'&&shadowAfter.shadow.normalBias<shadowBefore.shadow.normalBias&&Math.abs(shadowAfter.shadow.bias)<Math.abs(shadowBefore.shadow.bias)&&shadowAfter.shadow.enabled&&JSON.stringify(shadowBefore.shadow.configuredSize)===JSON.stringify(shadowAfter.shadow.configuredSize)&&JSON.stringify(shadowBefore.shadow.allocatedSize)===JSON.stringify(shadowAfter.shadow.allocatedSize)&&JSON.stringify(shadowBefore.shadow.extent)===JSON.stringify(shadowAfter.shadow.extent)&&shadowBefore.shadow.near===shadowAfter.shadow.near&&shadowBefore.shadow.far===shadowAfter.shadow.far&&shadowBefore.light.appliedProfile===shadowAfter.light.appliedProfile&&shadowBefore.light.sunIntensity===shadowAfter.light.sunIntensity&&shadowBefore.light.fillIntensity===shadowAfter.light.fillIntensity&&shadowBefore.timeOfDay===shadowAfter.timeOfDay&&shadowBefore.weather.kind===shadowAfter.weather.kind&&shadowDelta<1e-5&&shadowBefore.camera.fov===shadowAfter.camera.fov&&JSON.stringify(shadowBefore.settings)===JSON.stringify(shadowAfter.settings)&&shadowBefore.material.id===null&&shadowAfter.material.id===null);
@@ -487,13 +497,13 @@ try{
     await page.waitForFunction(({kind,profile,frame})=>{const p=window.__TIDELAND.renderingSnapshotForTest().postFX;return p.renderedFrames>frame&&p[kind+'Profile']===profile&&p.renderedProfiles[kind]===profile;},{kind,profile,frame},{timeout:30000,polling:200});
   };
   // Same real-rock pose and frozen noon as R2. Only the selected R3 effect changes.
-  await page.keyboard.press('F3');await capture('r3-post-original');await page.keyboard.press('F3');
+  await toggleReview();await capture('r3-post-original');await toggleReview();
   const postBefore=captureStates.at(-1).state;
   await selectPost('ao','candidate');
-  await page.keyboard.press('F3');await capture('r3-ao-candidate');await page.keyboard.press('F3');
+  await toggleReview();await capture('r3-ao-candidate');await toggleReview();
   const aoAfter=captureStates.at(-1).state;
   await selectPost('ao','original');await selectPost('color','candidate');
-  await page.keyboard.press('F3');await capture('r3-color-candidate');await page.keyboard.press('F3');
+  await toggleReview();await capture('r3-color-candidate');await toggleReview();
   const colorAfter=captureStates.at(-1).state;
   const matchedPost=s=>JSON.stringify(s.settings)===JSON.stringify(postBefore.settings)&&s.timeOfDay===postBefore.timeOfDay&&s.weather.kind===postBefore.weather.kind&&JSON.stringify(s.light.inputs)===JSON.stringify(postBefore.light.inputs)&&s.light.appliedProfile===postBefore.light.appliedProfile&&s.shadow.profile===postBefore.shadow.profile&&s.material.id===null&&s.camera.fov===postBefore.camera.fov&&Math.max(...s.camera.position.map((v,i)=>Math.abs(v-postBefore.camera.position[i])),...s.camera.quaternion.map((v,i)=>Math.abs(v-postBefore.camera.quaternion[i])))<1e-5;
   pass('R3 AO renders the candidate with matched scene and eight samples',matchedPost(aoAfter)&&aoAfter.postFX.ssao&&aoAfter.postFX.renderedProfiles.ao==='candidate'&&aoAfter.postFX.aoParameters.samples===8&&aoAfter.postFX.aoParameters.strength>postBefore.postFX.aoParameters.strength&&aoAfter.postFX.colorProfile==='original');
@@ -523,7 +533,7 @@ try{
     await page.evaluate(({kind,hour})=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=hour;const storm=kind==='storm'?1:0;Object.assign(a.sim().state.progression.weather,{kind,blend:storm,rain:storm,storm,mist:0,remaining:600});},{kind,hour});
     await page.waitForFunction(({kind,hour})=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.timeOfDay===hour&&s.weather.kind===kind&&s.light.inputs.weather===(kind==='storm'?1:0)&&s.light.inputs.storm===(kind==='storm'?1:0)&&s.light.daylight===1;},{kind,hour},{timeout:30000,polling:200});
   };
-  const captureCoastal=async name=>{await page.keyboard.press('F3');await applyCoastPose();await capture(name);await page.keyboard.press('F3');return captureStates.at(-1).state;};
+  const captureCoastal=async name=>{await toggleReview();await applyCoastPose();await capture(name);await toggleReview();return captureStates.at(-1).state;};
   const matchCoastal=(a,b)=>a.timeOfDay===b.timeOfDay&&a.weather.kind===b.weather.kind&&JSON.stringify(a.light.inputs)===JSON.stringify(b.light.inputs)&&a.light.sunIntensity===b.light.sunIntensity&&a.light.fillIntensity===b.light.fillIntensity&&a.light.appliedProfile===b.light.appliedProfile&&a.shadow.profile===b.shadow.profile&&a.postFX.aoProfile===b.postFX.aoProfile&&a.postFX.colorProfile===b.postFX.colorProfile&&JSON.stringify(a.settings)===JSON.stringify(b.settings)&&a.water.level===b.water.level&&a.water.detail===b.water.detail&&a.camera.fov===b.camera.fov&&Math.max(...a.camera.position.map((v,i)=>Math.abs(v-b.camera.position[i])),...a.camera.quaternion.map((v,i)=>Math.abs(v-b.camera.quaternion[i])))<1e-5;
   await coastalWeather('clear',12);
   const coastalOriginal=await captureCoastal('r4-r5-coast-original');
