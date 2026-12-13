@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createTerrainTiles} from './terrainTiles';
 import {grassChunkMayOverlap,treeFallDirection} from './vegetationSpatial';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
@@ -106,6 +107,14 @@ export class Environment {
   readonly nodeObjects=new Map<string,THREE.Object3D>();
   readonly colliders:NaturalCollider[]=[];
   readonly terrainGeometry:THREE.BufferGeometry;
+  private readonly groundMeshes:THREE.Mesh[]=[];
+  terrainRenderSnapshot(camera:THREE.Camera):{meshes:number;frustumIntersections:number;totalTriangles:number;intersectingTriangles:number}{
+    camera.updateWorldMatrix(true,false);
+    const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    let frustumIntersections=0,totalTriangles=0,intersectingTriangles=0;
+    for(const mesh of this.groundMeshes){mesh.updateWorldMatrix(true,false);const triangles=(mesh.geometry.getIndex()?.count??mesh.geometry.getAttribute('position').count)/3;totalTriangles+=triangles;if(frustum.intersectsObject(mesh)){frustumIntersections++;intersectingTriangles+=triangles;}}
+    return{meshes:this.groundMeshes.length,frustumIntersections,totalTriangles,intersectingTriangles};
+  }
   readonly spawn:Vec3;
   readonly terrain:IslandTerrain;
   readonly atmosphere:Atmosphere;
@@ -256,12 +265,14 @@ export class Environment {
     return this.detailMeshes.filter(detail=>detail.mesh.name==='Forest fern understory'||detail.mesh.name==='Forest shrub understory'||detail.mesh.name==='Forest fallen logs'||detail.mesh.name==='Fallen twig litter'||detail.mesh.name==='Dry meadow tufts').map(detail=>({name:detail.mesh.name,positions:read(detail.mesh,detail.fullCount),visiblePositions:read(detail.mesh,detail.mesh.count)}));
   }
 
-  constructor(readonly scene:THREE.Scene,readonly seed:number,worldGeneration:WorldGeneration=5,deferPopulation=false,readonly worldRevision:WorldRevision=5,developmentIsland=false){
+  constructor(readonly scene:THREE.Scene,readonly seed:number,worldGeneration:WorldGeneration=5,deferPopulation=false,readonly worldRevision:WorldRevision=5,developmentIsland=false,terrainTiling=false){
     this.developmentIsland=developmentIsland;this.root.name=developmentIsland?'Tideland — Development Island':'Tideland — procedural island';scene.add(this.root);
     this.terrain=new IslandTerrain(seed,worldGeneration,worldRevision,developmentIsland);this.terrainGeometry=this.terrain.geometry;this.spawn={...this.terrain.spawn};
     if(!developmentIsland&&worldGeneration===5&&worldRevision>=2)this.layout=generateWorldLayout(this.terrain,this.spawn,[],seed,worldRevision);
     if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`;const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
-    const terrainMat=terrainMaterial(this.worldRevision);this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};const ground=new THREE.Mesh(this.terrainGeometry,terrainMat);ground.name='Island ground';ground.receiveShadow=true;this.root.add(ground);this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
+    const terrainMat=terrainMaterial(this.worldRevision);this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
+    const renderGeometries=terrainTiling?createTerrainTiles(this.terrainGeometry,this.terrain.resolution):[this.terrainGeometry];
+    renderGeometries.forEach((geometry,index)=>{const ground=new THREE.Mesh(geometry,terrainMat);ground.name=index===0?'Island ground':`Island ground tile ${index}`;ground.receiveShadow=true;ground.frustumCulled=true;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(geometry);});
     this.atmosphere=new Atmosphere(scene,this.terrain.heightTexture,this.terrain.size,seed,this.worldRevision,developmentIsland);
     this.generatedBarkMaps=woodSurfaceMaps(449);this.bark=treeBarkMaterial(barkTexture(this.worldRevision>=6),this.generatedBarkMaps);addWeatherSurfaceResponse(this.bark,this.surfaceWetness,.58,.58);this.shoreWood=woodMaterial('#696858');addWeatherSurfaceResponse(this.shoreWood,this.surfaceWetness,.48,.50);
     this.leaves=this.foliageMaterial(leavesTexture(667,this.worldRevision>=6),this.worldRevision>=6?0xc7d09e:0xffffff,this.worldRevision>=6?.065:.095);this.leafMass=new THREE.MeshLambertMaterial({map:this.worldRevision>=6?makeLeafMassTexture():null,color:this.worldRevision>=6?0xffffff:0x788c46,emissive:this.worldRevision>=6?0x2a401b:0x0b1008,emissiveIntensity:this.worldRevision>=6?.55:.012});this.pineMass=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x080d06,emissiveIntensity:.04,flatShading:true,vertexColors:true});this.pine=this.foliageMaterial(pineTexture(this.worldRevision>=6),0xffffff,.115);this.palm=this.foliageMaterial(palmTexture(),0xffffff,.095);
@@ -486,7 +497,7 @@ export class Environment {
     if(!layers.length){if(this.testWorldTerrain&&this.testWorldTerrainOriginal){setTerrainCandidateLayers(this.testWorldTerrainOriginal as THREE.MeshStandardMaterial,[]);this.testWorldTerrain.material=this.testWorldTerrainOriginal;}this.testWorldTerrain=undefined;this.testWorldTerrainOriginal=undefined;return 0;}
     const ground=this.root.getObjectByName('Island ground');if(!(ground instanceof THREE.Mesh)||Array.isArray(ground.material))return 0;
     this.testWorldTerrain=ground;this.testWorldTerrainOriginal??=ground.material as THREE.Material;
-    setTerrainCandidateLayers(this.testWorldTerrainOriginal as THREE.MeshStandardMaterial,layers);return 1;
+    setTerrainCandidateLayers(this.testWorldTerrainOriginal as THREE.MeshStandardMaterial,layers);return this.groundMeshes.length;
   }
   setTestWorldTerrainMaterialPair(candidates:ReadonlyMap<ApprovedDevelopmentMaterial,THREE.Material>,pair:readonly [ApprovedDevelopmentMaterial,ApprovedDevelopmentMaterial]):{terrainMeshes:number;terrainCandidateLayers:{id:string;blend:string;hasAo:boolean;hasNormal:boolean}[]}{
     if(this.developmentIsland)return{terrainMeshes:0,terrainCandidateLayers:[]};

@@ -1,0 +1,13 @@
+# Terrain tiling + native frustum culling — experimental pilot (2026-12-13)
+
+Base: d4a26342348ea3aa02805cc04234d9aa441a6c81 (Developer Tools 2.0). Branch: dev/chatgpt-terrain-tiling.
+Status: implementation for review; unit/build/browser and hardware checks pending.
+
+- Development-only opt-in via `?qa-terrain-tiles=1` on Vite dev server. Default and production build retain one ground mesh. The opt-in is not persisted.
+- Copy existing indexed terrain grid in 64-cell chunks, with partial edge chunks. Preserve exact oriented triangles, all Float32 attributes, world-aligned local coordinates, shared boundary normals, UVs and shader climate weights. No resampling, LOD, height change, world identity change, asset promotion, new save schema or physics change.
+- Use Three.js built-in per-mesh bounding-sphere culling; no manual visibility override or camera-specific shadow culling. Every tile shares the original material and wetness uniform. Candidate terrain layers still target that shared material. Track all tile geometries in the existing disposal set. Keep original geometry for raycast, heightfield and other original consumers.
+- QA rendering snapshot adds terrain mesh count, camera-frustum sphere intersections, total terrain triangles and triangles in intersecting meshes. These are geometric estimates, not actual GPU measurements or draw-call counts. Existing renderer counters remain separate.
+- Costs: additional CPU geometry storage, boundary duplication and increased draw calls when many tiles are visible. Default 64-cell size is an experimental engineering choice, not a measured optimum. Revision 6 has 500 cells (64 tiles), Development Island has 128 cells (4 tiles).
+- Unit coverage: exact triangle and attribute parity including non-divisible edge tiles; shared edge parity; bounds/frustum; invalid inputs. No claim these tests have executed yet.
+- Next: run npm test/build and targeted browser QA on exact head; compare opt-in/off with identical seed 731942, route/camera, settings, time/weather, and resolution. Inspect seams, terrain shader/candidate layers, ground raycasts and collisions, water, shadows, reset/reload and disposal. Test Development Island and multiple isolated normal-world seeds (never a real save); compare terrain estimates, actual calls/triangles, frame time, 1% lows, load time and geometry count on Mac M5 and RTX 5060 Windows. Repeat alternating A/B, use same backend and VSync; software CI is functional only. No default promotion before evidence and review.
+- Keep main, published version, stabilization and Developer Tools branches unchanged. No release.

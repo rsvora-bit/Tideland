@@ -150,7 +150,7 @@ export class GameApp {
     this.wildlife?.dispose();this.worldSurvival?.dispose();this.weather?.dispose();this.islandMap?.dispose();
     this.stationRenderer?.dispose();this.stationIds.clear();this.stationUI?.close();this.openStation=null;this.interactions.clear();this.gatheringFeedback.clear();this.knownStructures.clear();for(const barrel of this.rainBarrels)barrel.removeFromParent();this.rainBarrels=[];this.structures?.dispose();this.worldItems?.dispose();this.physics?.dispose();this.environment?.dispose();
     await this.loadingStage(17,'Shaping terrain heightfield','Generating beaches, valleys, slopes and the player spawn');
-    this.environment=new Environment(this.scene,seed,saved ? saved.worldGeneration ?? 1 : 5,true,saved ? saved.worldRevision ?? 1 : 6,developmentIsland);
+    this.environment=new Environment(this.scene,seed,saved ? saved.worldGeneration ?? 1 : 5,true,saved ? saved.worldRevision ?? 1 : 6,developmentIsland,import.meta.env.DEV&&new URLSearchParams(location.search).get('qa-terrain-tiles')==='1');
     await this.environment.populateAsync((progress,status,detail)=>this.loadingStage(progress,status,detail));
     this.simulation=new GameSimulation(seed,this.environment.spawn,saved);this.simulation.testingMode=this.testingSessionDirty;this.simulation.onNotify=msg=>this.ui.notify(msg);
     await this.loadingStage(68,'Restoring resource state','Applying depleted nodes and saved world mutations');this.environment.syncNodes(this.simulation.state.nodeChanges);
@@ -835,7 +835,7 @@ export class GameApp {
           shadow:{profile:a.shadowPreview,enabled:this.renderer.shadowMap.enabled&&a.sun.castShadow,configuredSize:shadow.mapSize.toArray(),allocatedSize:shadow.map?[shadow.map.width,shadow.map.height]:null,extent:[c.left,c.right,c.bottom,c.top],near:c.near,far:c.far,bias:shadow.bias,normalBias:shadow.normalBias,radius:shadow.radius},
           ...a.previewDiagnostics(),postFX:this.postFX.diagnostics(),waterDetail:a.ocean.material.uniforms.waterDetail?.value??null,
           material:{id:this.developmentTextureSet?.id??null,resolution:this.developmentTextureSet?.quality??null,anisotropy:this.developmentTextureSet?.anisotropy??null,estimateBytes:this.developmentTextureSet?.memoryEstimateBytes??0,encoding:this.developmentTextureSet?.encoding??null,compressedPayloadBytes:this.developmentTextureSet?.compressedPayloadBytes??0},
-          rendererSnapshot:{textures:info.memory.textures,geometries:info.memory.geometries,calls:info.render.calls,triangles:info.render.triangles}};
+          terrainRender:this.environment.terrainRenderSnapshot(this.camera),rendererSnapshot:{textures:info.memory.textures,geometries:info.memory.geometries,calls:info.render.calls,triangles:info.render.triangles}};
       },
       benchmarkStateForTest:()=>({active:!!this.benchmarkRun,scene:this.benchmarkRun?.scene??null,phase:this.benchmarkRun?.phase??null,screen:this.screen,activeWorld:this.activeWorld,seed:this.environment.seed,fixedSeed:BENCHMARK_SEED,qaMode:this.qaBenchmarkMode}),
       previewBenchmarkSceneForTest:(id:string)=>this.previewBenchmarkSceneForTest(id),restoreBenchmarkPreviewForTest:()=>this.restoreBenchmarkPreviewForTest(),
