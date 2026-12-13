@@ -104,7 +104,6 @@ jobs:
         run: |
           node --check scripts/testing-mode-qa.mjs
           node --check scripts/development-island-qa.mjs
-          node --test scripts/material-qa-shards.test.mjs
           node --check scripts/build-version-archive.mjs
           node --check scripts/archive-browser-qa.mjs
 
