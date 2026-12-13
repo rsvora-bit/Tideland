@@ -310,7 +310,7 @@ try{
     await page.locator('[data-development-vegetation]').selectOption('candidate-fir-tree-01');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentFirTreeStatsForTest();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;});
     const firTreeState=await page.evaluate(()=>window.__TIDELAND.developmentFirTreeStatsForTest());
-    pass('selected fir_tree_01 uses its verified multi-variant PBR model, weather and wind hooks with four bounded LODs',firTreeState.available&&firTreeState.instances===3&&firTreeState.materialSlots>=4&&firTreeState.normalMap&&firTreeState.wind&&firTreeState.triangleCounts.length===4&&firTreeState.triangleCounts[0]<=450000*3&&firTreeState.triangleCounts[0]>firTreeState.triangleCounts[1]&&firTreeState.triangleCounts[1]>firTreeState.triangleCounts[2]&&firTreeState.triangleCounts[2]>firTreeState.triangleCounts[3]);
+    pass('selected fir_tree_01 uses its verified multi-variant PBR model, weather and wind hooks with four bounded LODs',firTreeState.available&&firTreeState.instances===1&&firTreeState.materialSlots>=4&&firTreeState.normalMap&&firTreeState.wind&&firTreeState.triangleCounts.length===4&&firTreeState.triangleCounts[0]<=450000&&firTreeState.triangleCounts[0]>firTreeState.triangleCounts[1]&&firTreeState.triangleCounts[1]>firTreeState.triangleCounts[2]&&firTreeState.triangleCounts[2]>firTreeState.triangleCounts[3]);
     await capture('fir-tree-01-forest-candidate');
     await page.locator('[data-development-vegetation]').selectOption('original');
     pass('Original restores procedural forest samples after fir_tree_01 candidate',await page.evaluate(()=>{const s=window.__TIDELAND.developmentFirTreeStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0&&s.instances===0;}));

@@ -157,7 +157,7 @@ function normalizeSettings(value: unknown): Settings {
   const keybinds={...DEFAULT_KEYBINDS} as Settings['keybinds'];
   for(const action of Object.keys(DEFAULT_KEYBINDS) as (keyof Settings['keybinds'])[]){
     const code=source[action];
-    if(typeof code==='string'&&code.length>0&&code.length<=32)keybinds[action]=code;
+    if(typeof code==='string'&&code.length>0&&code.length<=32&&!['F1','F3','F4','F10','Backquote'].includes(code))keybinds[action]=code;
   }
   return {
     language:value.language==='cs'?'cs':'en',

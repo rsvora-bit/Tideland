@@ -1,0 +1,15 @@
+# Independent audit triage — 2026-12-13
+
+Audit supplied by Roman via Google Docs, independently read against review source a87d8edc2fec0097156a9485611ceb79d5def10d. This patch addresses several concrete findings without expanding production asset scope. No main/tag/release edits.
+
+- C-1: the unrestricted window.__TIDELAND QA bridge previously existed in ordinary builds. Gate installation to Vite DEV or explicit VITE_TIDELAND_QA=1. CI builds use the flag; default public build does not. This protects the intended save-lock boundary from the fixture API, not against arbitrary local browser manipulation. Interactive developer console remains available with its existing permission guard. For local production-style browser QA set VITE_TIDELAND_QA=1 at build time; never use those artifacts for publishing. Need real browser verification of absence in default build and presence in explicit QA build.
+- C-2: add mandatory vegetation shard with existing asset verifiers and vegetation browser suite; run historical archive gate on runtime pushes to the release-review branch as well as manual dispatch. No historical release rewrites.
+- H-1: move fir showcase to its existing QA camera target at forest focus z+72 and use one instance rather than three; strengthen instance count and triangle budget assertions. Verify actual terrain clearance and images; no normal-world asset change.
+- H-2: dispose owned rain-collector meshes/materials and raycast proxy on replacement, before disposal of old environment. Do not blanket-dispose glTF sources: source material clones can share texture objects; source objects that were never submitted to GPU do not by themselves prove GPU leaks. Review actual ownership and lifecycle evidence separately.
+- H-3: dispose GameApp-owned individual Test World candidate materials after replacement/detachment, including reset and error paths; leave island-owned material disposal with Environment. Verify repeated switches, failed requests and unload. 
+- H-4: preserve menu/settings screen when opening console; load latest valid slot using same selection as Continue.
+- M-1/M-2: reject reserved bindings during normalization, allow F1/F10 from focused controls and close console via Backquote. Test legacy custom binding collisions separately.
+- M-4: clear previous static-prop return pose on start and synchronize zone camera/yaw/pitch immediately; retain current vertical placement until tested (avoid changing collision/fall behavior without evidence).
+- M-3 fern color, H-5 offline large-index precision and M-5 shared textures: separate review; no change to ordinary world RNG/art, source asset preparation or shared textures in this patch. M-6/low performance suggestions deferred.
+
+Validation pending: default and explicit QA builds, units, full mandatory CI/vegetation/archive, console menu and latest non-1 slot, reserved bindings, material/scene lifecycle, fir camera screenshots, archive compatibility and owner approval. Static audit did not execute browser tests or prove GPU residency growth. No release authorization or completion inferred.

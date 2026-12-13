@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+# CI artifacts intentionally expose the mutable browser test bridge. Published builds must not set this flag.
+env:
+  VITE_TIDELAND_QA: '1'
+
 concurrency:
   group: tideland-ci-${{ github.ref }}
   # Complete the running browser regression suite; only newer pending runs supersede each other.
@@ -254,6 +258,9 @@ jobs:
           - scope: rendering
             timeout: 45
             artifact: rendering
+          - scope: vegetation
+            timeout: 45
+            artifact: vegetation
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.timeout }}
     steps:
@@ -285,7 +292,11 @@ jobs:
           if [ "$TIDELAND_ISLAND_QA_SCOPE" = "material" ]; then
             npm run test:development-material-assets
           fi
-          npm run test:development-island
+          if [ "$TIDELAND_ISLAND_QA_SCOPE" = "vegetation" ]; then
+            npm run test:development-vegetation
+          else
+            npm run test:development-island
+          fi
       - name: Preview server log
         if: always()
         run: cat /tmp/tideland-island-preview.log || true
@@ -345,7 +356,7 @@ jobs:
     # Preserve the older release-line push gates. Ordinary new dev pushes use focused QA;
     # an explicit workflow_dispatch on ANY dev branch runs the full historical gate.
     # Never use a skipped archive job as proof of release compatibility.
-    if: needs.changes.outputs.game == 'true' && ((github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/dev/')) || (github.event_name == 'push' && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface')))
+    if: needs.changes.outputs.game == 'true' && ((github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/dev/')) || (github.event_name == 'push' && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface' || github.ref == 'refs/heads/dev/v0.17.0-release-review')))
     needs: [changes, validate]
     runs-on: ubuntu-latest
     timeout-minutes: 180

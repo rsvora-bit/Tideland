@@ -33,7 +33,7 @@ export class DevTerminal {
     form.addEventListener('submit',e=>{e.preventDefault();void this.submit();});
     this.input.addEventListener('keydown',e=>{
       e.stopPropagation();
-      if(e.code==='F1'||e.code==='F10'){e.preventDefault();this.close();return;}
+      if(e.code==='F1'||e.code==='F10'||e.code==='Backquote'){e.preventDefault();this.close();return;}
       if(e.key==='Escape'){e.preventDefault();if(this.suggestions.length)this.dismissSuggestions();else this.close();return;}
       if(e.key==='Tab'&&this.suggestions.length){e.preventDefault();this.complete(this.selected);return;}
       if(e.key==='ArrowUp'||e.key==='ArrowDown'){
