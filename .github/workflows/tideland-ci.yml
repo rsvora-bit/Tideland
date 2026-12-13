@@ -104,6 +104,7 @@ jobs:
         run: |
           node --check scripts/testing-mode-qa.mjs
           node --check scripts/development-island-qa.mjs
+          node --test scripts/material-qa-shards.test.mjs
           node --check scripts/build-version-archive.mjs
           node --check scripts/archive-browser-qa.mjs
 
@@ -226,10 +227,34 @@ jobs:
         include:
           - scope: world
             timeout: 45
+            artifact: world
           - scope: material
-            timeout: 60
+            timeout: 90
+            shard: '1/6'
+            artifact: material-1
+          - scope: material
+            timeout: 90
+            shard: '2/6'
+            artifact: material-2
+          - scope: material
+            timeout: 90
+            shard: '3/6'
+            artifact: material-3
+          - scope: material
+            timeout: 90
+            shard: '4/6'
+            artifact: material-4
+          - scope: material
+            timeout: 90
+            shard: '5/6'
+            artifact: material-5
+          - scope: material
+            timeout: 90
+            shard: '6/6'
+            artifact: material-6
           - scope: rendering
             timeout: 45
+            artifact: rendering
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.timeout }}
     steps:
@@ -246,6 +271,7 @@ jobs:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_ISLAND_QA_SCOPE: ${{ matrix.scope }}
+          TIDELAND_QA_MATERIAL_SHARD: ${{ matrix.shard }}
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
         run: |
@@ -268,7 +294,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tideland-development-island-${{ matrix.scope }}
+          name: tideland-development-island-${{ matrix.artifact }}
           path: |
             test-results/development-island/*.png
             test-results/development-island/*.json
