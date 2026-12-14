@@ -12,8 +12,7 @@ try{
  const [versions,dev,roadmap,bench,github]=await Promise.all(['versions','development','roadmap','benchmarks','github-snapshot'].map(name=>fetch(`data/${name}.json`).then(r=>{if(!r.ok)throw Error(`${name}: HTTP ${r.status}`);return r.json();})));
  versionData=versions.versions;
  if(versions.publicRelease){const current=$('#public-version');current.textContent=`${versions.publicRelease.version} · ${versions.publicRelease.name}`;}
- $('#release-count').textContent=`${versions.versions.length} RELEASES, ONE EVOLVING SHORE`;
- $('#release-count').textContent=`${versions.versions.length} RELEASES, ONE EVOLVING SHORE`;
+ $('#release-count').textContent=`${versions.versions.length} VERSIONS, ONE EVOLVING SHORE`;
  renderHistory(versionData);
  renderGallery(versionData);
  renderDevelopment(dev,github);

@@ -413,3 +413,96 @@ jobs:
             archive-tags-after.txt
           if-no-files-found: error
           retention-days: 30
+
+  project-release-qa:
+    # Validate the final release candidate website separately from WebGL regression.
+    if: github.ref == 'refs/heads/dev/v0.17.0-release-review' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify release metadata and isolated future-version assembly
+        run: |
+          node scripts/verify-release-metadata.mjs
+          node scripts/future-version-site-qa.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Build and verify project site at desktop and mobile sizes
+        run: |
+          set -euo pipefail
+          node scripts/sync-project-site-github.mjs
+          node scripts/assemble-project-site.mjs site-review
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory site-review > /tmp/tideland-project-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4175/project/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4175/project/ >/dev/null
+          node scripts/project-site-release-qa.mjs
+          TIDELAND_CP25_SCREENSHOT_DIR=test-results/project-site-release npm run test:website-performance
+      - name: Upload website review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-project-release-qa
+          path: test-results/project-site-release/
+          if-no-files-found: warn
+          retention-days: 30
+
+  release-runtime-smoke:
+    # A separate ordinary build must not expose the mutable QA bridge; Tech Tree uses the explicit QA build.
+    if: github.ref == 'refs/heads/dev/v0.17.0-release-review' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [changes, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify ordinary production build does not expose QA bridge
+        env:
+          VITE_TIDELAND_QA: '0'
+        run: |
+          set -euo pipefail
+          npm run build
+          npm run preview -- --port 4173 --strictPort > /tmp/tideland-production-smoke.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          node --input-type=module -e 'import {chromium} from "playwright-core"; import assert from "node:assert/strict"; const b=await chromium.launch({headless:true,args:["--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]}); try {const p=await b.newPage(); await p.goto("http://127.0.0.1:4173/"); await p.locator(".menu-footer").waitFor({timeout:180000}); await p.locator(".loading-screen").waitFor({state:"hidden",timeout:180000}); assert.equal(await p.evaluate(()=>typeof window.__TIDELAND),"undefined"); console.log("PASS ordinary build has no QA bridge");} finally {await b.close();}'
+      - name: Build explicit QA bundle and verify Tech Tree
+        env:
+          VITE_TIDELAND_QA: '1'
+          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_SCREENSHOTS: '0'
+        run: |
+          set -euo pipefail
+          npm run build
+          export CHROME_BIN="$(node --input-type=module -e 'import {chromium} from "playwright-core"; console.log(chromium.executablePath());')"
+          npm run preview -- --port 4173 --strictPort > /tmp/tideland-tech-tree-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          npm run test:tech-tree
