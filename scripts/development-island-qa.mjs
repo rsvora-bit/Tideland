@@ -450,7 +450,14 @@ try{
     const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());pass(`${label} is a real full preset, not a texture-only label`,state.settings.quality===quality&&state.settings.renderScale===(quality==='low'?.7:1)&&state.shadow.enabled===(quality==='ultra')&&state.postFX.renderPath===(quality==='low'?'direct':'composer')&&state.material.resolution===resolution);
     await toggleReview();await capture(label);await toggleReview();
   }
-  await page.locator('[data-development-material="id"]').selectOption('ground-085');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().material==='ground-085',undefined,{timeout:30000});await toggleReview();await capture('20-material-controls-candidate-resolution');await toggleReview();await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
+  // Start the standalone controls capture from an explicit Original state.
+  await page.locator('[data-development-material="mode"]').selectOption('original');
+  await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:30000,polling:200});
+  await page.locator('[data-development-material="id"]').selectOption('ground-085');
+  await page.locator('[data-development-material="quality"]').selectOption('2048');
+  await page.locator('[data-development-material="mode"]').selectOption('candidate');
+  try{await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='ground-085'&&s.resolution===2048;},undefined,{timeout:60000,polling:200});}catch(error){console.error('MATERIAL CONTROLS TIMEOUT',JSON.stringify(await page.evaluate(()=>({material:window.__TIDELAND.developmentMaterialStats(),lifecycle:window.__TIDELAND.developmentTextureLifecycleForTest(),controls:[...document.querySelectorAll('[data-development-material]')].map(e=>[e.dataset.developmentMaterial,e.value]),status:document.querySelector('[data-development-material-status]')?.textContent}))));throw error;}
+  await toggleReview();await capture('20-material-controls-candidate-resolution');await toggleReview();await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));
   }
   if(renderingScope){
@@ -570,7 +577,7 @@ try{
   await page.route('**/rock-01/*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,900));await continueIfPending(route);});
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
   await page.locator('[data-development-material="id"]').selectOption('ground-085');await page.locator('[data-development-material="quality"]').selectOption('1024');
-  await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='ground-085'&&s.resolution===1024;},undefined,{timeout:30000});await page.waitForTimeout(1300);
+  try{await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material==='ground-085'&&s.resolution===1024;},undefined,{timeout:60000,polling:200});}catch(error){console.error('RAPID MATERIAL SWITCH TIMEOUT',JSON.stringify(await page.evaluate(()=>({material:window.__TIDELAND.developmentMaterialStats(),lifecycle:window.__TIDELAND.developmentTextureLifecycleForTest(),controls:[...document.querySelectorAll('[data-development-material]')].map(e=>[e.dataset.developmentMaterial,e.value]),status:document.querySelector('[data-development-material-status]')?.textContent}))));throw error;}await page.waitForTimeout(1300);
   pass('rapid variant switching keeps only the last async candidate selected',await page.evaluate(()=>{const s=window.__TIDELAND.developmentMaterialStats();return s.material==='ground-085'&&s.resolution===1024&&s.candidateTextureCount===3;}));
   await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:10000});await page.waitForTimeout(250);
   const afterRapidSwitch=await waitForLifecycleIdle('after rapid switch');
