@@ -114,12 +114,13 @@ export class Environment {
   readonly colliders:NaturalCollider[]=[];
   readonly terrainGeometry:THREE.BufferGeometry;
   private readonly groundMeshes:THREE.Mesh[]=[];
-  terrainRenderSnapshot(camera:THREE.Camera):{meshes:number;frustumIntersections:number;totalTriangles:number;intersectingTriangles:number}{
+  readonly terrainTileCells:number|null;
+  terrainRenderSnapshot(camera:THREE.Camera):{tileCells:number|null;meshes:number;frustumIntersections:number;totalTriangles:number;intersectingTriangles:number}{
     camera.updateWorldMatrix(true,false);
     const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     let frustumIntersections=0,totalTriangles=0,intersectingTriangles=0;
     for(const mesh of this.groundMeshes){mesh.updateWorldMatrix(true,false);const triangles=(mesh.geometry.getIndex()?.count??mesh.geometry.getAttribute('position').count)/3;totalTriangles+=triangles;if(frustum.intersectsObject(mesh)){frustumIntersections++;intersectingTriangles+=triangles;}}
-    return{meshes:this.groundMeshes.length,frustumIntersections,totalTriangles,intersectingTriangles};
+    return{tileCells:this.terrainTileCells,meshes:this.groundMeshes.length,frustumIntersections,totalTriangles,intersectingTriangles};
   }
   readonly spawn:Vec3;
   readonly terrain:IslandTerrain;
@@ -280,13 +281,14 @@ export class Environment {
     return this.detailMeshes.filter(detail=>detail.mesh.name==='Forest fern understory'||detail.mesh.name==='Forest shrub understory'||detail.mesh.name==='Forest fallen logs'||detail.mesh.name==='Fallen twig litter'||detail.mesh.name==='Dry meadow tufts').map(detail=>({name:detail.mesh.name,positions:read(detail.mesh,detail.fullCount),visiblePositions:read(detail.mesh,detail.mesh.count)}));
   }
 
-  constructor(readonly scene:THREE.Scene,readonly seed:number,worldGeneration:WorldGeneration=5,deferPopulation=false,readonly worldRevision:WorldRevision=5,developmentIsland=false,terrainTiling=false){
+  constructor(readonly scene:THREE.Scene,readonly seed:number,worldGeneration:WorldGeneration=5,deferPopulation=false,readonly worldRevision:WorldRevision=5,developmentIsland=false,terrainTileCells:64|128|256|null=null){
+    this.terrainTileCells=terrainTileCells;
     this.developmentIsland=developmentIsland;this.root.name=developmentIsland?'Tideland — Development Island':'Tideland — procedural island';scene.add(this.root);
     this.terrain=new IslandTerrain(seed,worldGeneration,worldRevision,developmentIsland);this.terrainGeometry=this.terrain.geometry;this.spawn={...this.terrain.spawn};
     if(!developmentIsland&&worldGeneration===5&&worldRevision>=2)this.layout=generateWorldLayout(this.terrain,this.spawn,[],seed,worldRevision);
     if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`;const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
     const terrainMat=terrainMaterial(this.worldRevision);this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
-    const renderGeometries=terrainTiling?createTerrainTiles(this.terrainGeometry,this.terrain.resolution):[this.terrainGeometry];
+    const renderGeometries=terrainTileCells?createTerrainTiles(this.terrainGeometry,this.terrain.resolution,terrainTileCells):[this.terrainGeometry];
     renderGeometries.forEach((geometry,index)=>{const ground=new THREE.Mesh(geometry,terrainMat);ground.name=index===0?'Island ground':`Island ground tile ${index}`;ground.receiveShadow=true;ground.frustumCulled=true;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(geometry);});
     this.atmosphere=new Atmosphere(scene,this.terrain.heightTexture,this.terrain.size,seed,this.worldRevision,developmentIsland);
     this.generatedBarkMaps=woodSurfaceMaps(449);this.bark=treeBarkMaterial(barkTexture(this.worldRevision>=6),this.generatedBarkMaps);addWeatherSurfaceResponse(this.bark,this.surfaceWetness,.58,.58);this.shoreWood=woodMaterial('#696858');addWeatherSurfaceResponse(this.shoreWood,this.surfaceWetness,.48,.50);

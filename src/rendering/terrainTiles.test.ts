@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {describe,expect,it} from 'vitest';
-import {createTerrainTiles} from './terrainTiles';
+import {createTerrainTiles,terrainTileCellsFromSearch} from './terrainTiles';
 
 function grid(n:number){
   const g=new THREE.PlaneGeometry(n,n,n,n);g.rotateX(-Math.PI/2);
@@ -27,6 +27,15 @@ function triangles(g:THREE.BufferGeometry){
   return result.sort();
 }
 describe('render-only terrain tiles',()=>{
+  it('accepts only explicit development cell-size choices and preserves the 64-cell flag',()=>{
+    expect(terrainTileCellsFromSearch('?qa-terrain-tiles=1',true)).toBe(64);
+    expect(terrainTileCellsFromSearch('?qa-terrain-tiles=64',true)).toBe(64);
+    expect(terrainTileCellsFromSearch('?qa-terrain-tiles=128',true)).toBe(128);
+    expect(terrainTileCellsFromSearch('?qa-terrain-tiles=256',true)).toBe(256);
+    expect(terrainTileCellsFromSearch('?qa-terrain-tiles=512',true)).toBeNull();
+    expect(terrainTileCellsFromSearch('?qa-terrain-tiles=128',false)).toBeNull();
+    expect(terrainTileCellsFromSearch('',true)).toBeNull();
+  });
   it('preserves every oriented triangle and every attribute even on partial edge tiles',()=>{
     const source=grid(5),tiles=createTerrainTiles(source,5,2);
     expect(tiles).toHaveLength(9);
@@ -34,6 +43,17 @@ describe('render-only terrain tiles',()=>{
     expect(tiles.reduce((sum,tile)=>sum+tile.getIndex()!.count,0)).toBe(source.getIndex()!.count);
     expect(tiles.every(tile=>tile.boundingBox&&tile.boundingSphere)).toBe(true);
     source.dispose();tiles.forEach(tile=>tile.dispose());
+  });
+  it('keeps terrain triangles and attributes identical across finer and coarser tile partitions',()=>{
+    const source=grid(16),expected=triangles(source);
+    for(const cells of [4,8,16]){
+      const tiles=createTerrainTiles(source,16,cells);
+      expect(tiles.flatMap(triangles).sort()).toEqual(expected);
+      expect(tiles).toHaveLength((16/cells)**2);
+      expect(tiles.reduce((sum,tile)=>sum+tile.getIndex()!.count,0)).toBe(source.getIndex()!.count);
+      tiles.forEach(tile=>tile.dispose());
+    }
+    source.dispose();
   });
   it('keeps boundary positions, original normals and all weights bit-identical',()=>{
     const source=grid(4),tiles=createTerrainTiles(source,4,2);

@@ -1,5 +1,15 @@
 import * as THREE from 'three';
 
+/** Reads the opt-in development terrain experiment. `1` remains the original 64-cell pilot. */
+export function terrainTileCellsFromSearch(search:string,isDevelopment:boolean):64|128|256|null{
+  if(!isDevelopment)return null;
+  const value=new URLSearchParams(search).get('qa-terrain-tiles');
+  if(value==='1'||value==='64')return 64;
+  if(value==='128')return 128;
+  if(value==='256')return 256;
+  return null;
+}
+
 /**
  * Render-only partition of the row-major indexed PlaneGeometry from IslandTerrain.
  * Copy the original attributes and triangles, including shared boundary normals,

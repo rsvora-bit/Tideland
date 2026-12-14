@@ -17,6 +17,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {FirstPersonProjection,horizontalFov} from '../camera/FirstPersonProjection';
 import {Environment} from '../rendering/environment';
+import {terrainTileCellsFromSearch} from '../rendering/terrainTiles';
 import {DEVELOPMENT_MATERIAL_VARIANTS,DEVELOPMENT_MATERIAL_REVIEW_IDS,MaterialVariantCache,candidateMaterial,applyDevelopmentSurfaceDetailOverlay,developmentTextureUploadStatus,type ApprovedDevelopmentMaterial,type DevelopmentTextureSet,type DevelopmentMaterialEncoding,type DevelopmentWaterFoamSet,type DevelopmentSurfaceDetailOverlaySet} from '../rendering/developmentMaterialVariants';
 import {applyAnisotropicFiltering} from '../rendering/textureFiltering';
 import {PhysicsWorld,initPhysics,type CollisionBox} from '../physics/PhysicsWorld';
@@ -158,7 +159,7 @@ export class GameApp {
     this.wildlife?.dispose();this.worldSurvival?.dispose();this.weather?.dispose();this.islandMap?.dispose();
     this.stationRenderer?.dispose();this.stationIds.clear();this.stationUI?.close();this.openStation=null;this.interactions.clear();this.gatheringFeedback.clear();this.knownStructures.clear();for(const barrel of this.rainBarrels){const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();barrel.traverse(object=>{if(object instanceof THREE.Mesh){geometries.add(object.geometry);for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);}});barrel.removeFromParent();geometries.forEach(geometry=>geometry.dispose());materials.forEach(material=>material.dispose());}this.rainBarrels=[];if(this.groundMesh){this.groundMesh.geometry.dispose();for(const material of Array.isArray(this.groundMesh.material)?this.groundMesh.material:[this.groundMesh.material])material.dispose();}this.structures?.dispose();this.worldItems?.dispose();this.physics?.dispose();this.environment?.dispose();releaseShadowDepthTextures(this.renderer);
     await this.loadingStage(17,'Shaping terrain heightfield','Generating beaches, valleys, slopes and the player spawn');
-    this.environment=new Environment(this.scene,seed,saved ? saved.worldGeneration ?? 1 : 5,true,saved ? saved.worldRevision ?? 1 : 6,developmentIsland,import.meta.env.DEV&&new URLSearchParams(location.search).get('qa-terrain-tiles')==='1');
+    this.environment=new Environment(this.scene,seed,saved ? saved.worldGeneration ?? 1 : 5,true,saved ? saved.worldRevision ?? 1 : 6,developmentIsland,terrainTileCellsFromSearch(location.search,import.meta.env.DEV));
     await this.environment.populateAsync((progress,status,detail)=>this.loadingStage(progress,status,detail));
     this.simulation=new GameSimulation(seed,this.environment.spawn,saved);this.simulation.testingMode=this.testingSessionDirty;this.simulation.onNotify=msg=>this.ui.notify(msg);
     await this.loadingStage(68,'Restoring resource state','Applying depleted nodes and saved world mutations');this.environment.syncNodes(this.simulation.state.nodeChanges);
