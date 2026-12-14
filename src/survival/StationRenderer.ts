@@ -1,4 +1,5 @@
 import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {flameMaterial} from '../rendering/Flame';import {addWeatherSurfaceResponse,disposeMaterialTextures,fabricMaterial,metalMaterial,woodMaterial,stoneMaterial} from '../rendering/materials';import {STATIONS,type Station,poweredHomesteadIds,poweredLampIds,stationStatus} from './stations';import type {CollisionBox} from '../physics/PhysicsWorld';
+import {disposeInstancedMeshes} from '../rendering/disposeInstancedMeshes';
 export class StationRenderer {
  readonly objects=new Map<string,T.Group>();readonly group=new T.Group();readonly ghost=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x8cb397,transparent:true,opacity:.35,depthWrite:false}));
  private interaction=new T.MeshBasicMaterial({visible:false});
@@ -57,6 +58,6 @@ export class StationRenderer {
  }
  private fallbackBounds(s:Station):CollisionBox[]{const [w,h,d]=STATIONS[s.kind].size;return [{position:{x:s.position.x,y:s.position.y+h/2,z:s.position.z},halfExtents:{x:w/2,y:h/2,z:d/2},rotation:s.rotation}];}
  preview(kind:Station['kind']|null,p?:T.Vector3,rotation=0,valid=true){this.ghost.visible=!!kind&&!!p;if(kind&&p){const [w,h,d]=STATIONS[kind].size;this.ghost.scale.set(w,h,d);this.ghost.position.copy(p);this.ghost.position.y+=h/2;this.ghost.rotation.y=rotation;this.ghost.material.color.set(valid?0x8cb397:0xcd685a);}}
- private disposeObject(o:T.Object3D){o.traverse(x=>{if(x instanceof T.Mesh)x.geometry.dispose();});o.removeFromParent();}
+ private disposeObject(o:T.Object3D){disposeInstancedMeshes(o);o.traverse(x=>{if(x instanceof T.Mesh)x.geometry.dispose();});o.removeFromParent();}
  dispose(){this.setDevelopmentEquipmentMaterialCandidate(null,null);this.disposeObject(this.group);this.disposeObject(this.ghost);this.lights.forEach(l=>l.removeFromParent());[this.wood,this.stone,this.iron,this.cloth,this.signal,this.alarmSignal,this.inactiveSignal,this.lampGlass,this.sparkMaterial,this.smokeMaterial,this.fire,this.ghost.material,this.interaction].forEach(disposeMaterialTextures);}
 }

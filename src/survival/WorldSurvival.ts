@@ -1,5 +1,6 @@
 import type {CollisionBox} from '../physics/PhysicsWorld';
 import * as T from 'three';
+import {disposeInstancedMeshes} from '../rendering/disposeInstancedMeshes';
 import type {Environment} from '../rendering/environment';
 import type {GameState,ItemId,Vec3,WorldRevision} from '../core/types';
 import {ensureProgression} from './progression';
@@ -479,7 +480,7 @@ export class WorldSurvival {
     }
     return result;
   }
-  dispose(){this.group.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==this.relayMast&&o.geometry!==this.relayDish)o.geometry.dispose();});for(const material of this.generatedAssetMaterials)disposeMaterialTextures(material);this.generatedAssetMaterials.clear();this.group.removeFromParent();this.relayMast.dispose();this.relayDish.dispose();[this.wood,this.metal,this.rust,this.paint,this.chartPaper,this.glass,this.display,this.bridgeDisplay,this.bridgeLamp,this.cloth,this.stormCloth,this.sludge,this.road].forEach(disposeMaterialTextures);}
+  dispose(){disposeInstancedMeshes(this.group);this.group.traverse(o=>{if(o instanceof T.Mesh&&o.geometry!==this.relayMast&&o.geometry!==this.relayDish)o.geometry.dispose();});for(const material of this.generatedAssetMaterials)disposeMaterialTextures(material);this.generatedAssetMaterials.clear();this.group.removeFromParent();this.relayMast.dispose();this.relayDish.dispose();[this.wood,this.metal,this.rust,this.paint,this.chartPaper,this.glass,this.display,this.bridgeDisplay,this.bridgeLamp,this.cloth,this.stormCloth,this.sludge,this.road].forEach(disposeMaterialTextures);}
 }
 
 export class IslandMap {
