@@ -478,10 +478,11 @@ jobs:
         run: |
           set -euo pipefail
           npm run build
-          npm run preview -- --port 4173 --strictPort > /tmp/tideland-production-smoke.log 2>&1 &
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/tideland-production-smoke.log 2>&1 &
           server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
+            kill -0 "$server" || { echo 'Preview exited before readiness'; exit 1; }
             if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
             sleep 1
           done
@@ -490,19 +491,24 @@ jobs:
       - name: Build explicit QA bundle and verify Tech Tree
         env:
           VITE_TIDELAND_QA: '1'
-          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_URL: http://127.0.0.1:4176/
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_SCREENSHOTS: '0'
         run: |
           set -euo pipefail
           npm run build
           export CHROME_BIN="$(node --input-type=module -e 'import {chromium} from "playwright-core"; console.log(chromium.executablePath());')"
-          npm run preview -- --port 4173 --strictPort > /tmp/tideland-tech-tree-preview.log 2>&1 &
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4176 --strictPort > /tmp/tideland-tech-tree-preview.log 2>&1 &
           server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
+            kill -0 "$server" || { echo 'Preview exited before readiness'; exit 1; }
             if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
             sleep 1
           done
+          kill -0 "$server"
           curl -fsS "$TIDELAND_QA_URL" >/dev/null
           npm run test:tech-tree
+      - name: Preview server diagnostics
+        if: always()
+        run: cat /tmp/tideland-production-smoke.log /tmp/tideland-tech-tree-preview.log || true

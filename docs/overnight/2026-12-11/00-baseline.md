@@ -1,9 +1,9 @@
 # 00 — Baseline and instructions
 
-Status: PASS  
-Started: 2026-12-11 21:47 CET  
-Completed: 2026-12-11 21:50 CET  
-Starting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40`  
+Status: PASS
+Started: 2026-12-11 21:47 CET
+Completed: 2026-12-11 21:50 CET
+Starting SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40`
 Baseline inspection SHA: `1747697d5176f6f8d5408b8fd78f2f82917adb40`
 
 Tracking report commit: `8aaa698d82dfb45b87f73e262a32d9150c8a8293`.

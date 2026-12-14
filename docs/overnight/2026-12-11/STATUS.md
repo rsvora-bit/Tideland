@@ -1,7 +1,7 @@
 # Overnight World Overhaul — live status
 
-Window: 2026-12-11 21:47–2026-12-12 09:30 CET  
-Branch: `dev/v0.17.0-world-overhaul`  
+Window: 2026-12-11 21:47–2026-12-12 09:30 CET
+Branch: `dev/v0.17.0-world-overhaul`
 Public baseline: v0.16.0 (`6a8b66efd501abdfd157e0f6843e33960fa7e595`)
 
 ## Current state
