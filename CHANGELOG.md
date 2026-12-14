@@ -9,7 +9,7 @@
 
 ### Compatibility and validation
 
-Pre-version-bump source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed [CI 49126002312](https://github.com/rsvora-bit/Tideland/actions/runs/49126002312): 15/15 jobs, 709/709 unit tests in 80 files, build, world/save/interface, rendering, all six material shards, vegetation, 16 historical worlds and two copied baseline saves. Local focused gallery QA confirmed all 61 surfaces, 0 m camera deviation and 261,444,952 bytes of estimated decoded maps. Software-rendered functional QA is not a hardware performance result. Independent Gemini audit findings were triaged and implemented where justified; remaining ownership and optimization items are recorded in the audit worklog. Final validation and publication evidence are tracked in [PR #24](https://github.com/rsvora-bit/Tideland/pull/24).
+Pre-version-bump source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed [CI 49126002312](https://github.com/rsvora-bit/Tideland/actions/runs/49126002312): 15/15 jobs, 709/709 unit tests in 80 files, build, world/save/interface, rendering, all six material shards, vegetation, 16 historical worlds and two copied baseline saves. Local focused gallery QA confirmed all 61 surfaces, 0 m camera deviation and 261,444,952 bytes of estimated decoded maps. Software-rendered functional QA is not a hardware performance result. Independent Gemini audit findings were triaged and implemented where justified; remaining ownership and optimization items are recorded in the audit worklog.
 
 ### Known limitations
 

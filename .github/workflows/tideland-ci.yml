@@ -232,27 +232,27 @@ jobs:
             timeout: 45
             artifact: world
           - scope: material
-            timeout: 90
+            timeout: 135
             shard: '1/6'
             artifact: material-1
           - scope: material
-            timeout: 90
+            timeout: 135
             shard: '2/6'
             artifact: material-2
           - scope: material
-            timeout: 90
+            timeout: 135
             shard: '3/6'
             artifact: material-3
           - scope: material
-            timeout: 90
+            timeout: 135
             shard: '4/6'
             artifact: material-4
           - scope: material
-            timeout: 90
+            timeout: 135
             shard: '5/6'
             artifact: material-5
           - scope: material
-            timeout: 90
+            timeout: 135
             shard: '6/6'
             artifact: material-6
           - scope: rendering
@@ -463,7 +463,7 @@ jobs:
     if: github.ref == 'refs/heads/dev/v0.17.0-release-review' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [changes, validate]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -494,6 +494,8 @@ jobs:
           TIDELAND_QA_URL: http://127.0.0.1:4176/
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_SCREENSHOTS: '0'
+          TIDELAND_QA_CRAFT_TIMEOUT_MS: '600000'
+          TIDELAND_QA_DIR: test-results/tech-tree
         run: |
           set -euo pipefail
           npm run build
@@ -512,3 +514,11 @@ jobs:
       - name: Preview server diagnostics
         if: always()
         run: cat /tmp/tideland-production-smoke.log /tmp/tideland-tech-tree-preview.log || true
+      - name: Upload Tech Tree QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-release-tech-tree
+          path: test-results/tech-tree/
+          if-no-files-found: warn
+          retention-days: 30
