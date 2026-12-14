@@ -2,11 +2,25 @@
 
 ## Active development
 
-- Follow the branch and commit scope requested for the active checkpoint. The current v0.17.0 integration and release preparation belong on `dev/v0.17.0-release-review` (canonical development target `dev/v0.17.0-world-overhaul`). The owner approves specific asset IDs before integration; preserve the selected IDs and record source/license.
-- Keep `main`, published tags, GitHub Releases and public Pages deployments unchanged during checkpoint development.
-- Keep release metadata at the most recently published version during ordinary development; only bump it in explicit release preparation after the source passes the integration gates. The current public baseline is v0.16.0 Interface & Benchmark 2.0; the v0.17.0 versioned candidate is unpublished and needs its own validation.
+- **Single-development-branch policy (effective from v0.18.0):** Maintain only **one** active development branch per release cycle alongside `main`. All `v0.18.0` checkpoints must be committed directly to the canonical development branch **`dev/v0.18.0-living-world`** (branched directly from released `main` at `f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`).
+- Do **not** create additional Codex, Antigravity, ChatGPT, review, or QA branches without explicit owner approval.
+- Use small, coherent commits for checkpoints. Always verify remote HEAD immediately before pushing; stop on unexpected divergence. Never force-push or rewrite history.
+- Keep `main`, immutable release tags (including `v0.7.7`–`v0.17.0` and `archive/branch/*`), GitHub Releases and public Pages deployments unchanged during checkpoint development.
+- Keep release metadata (such as `package.json`) at the most recently published version during ordinary development; only bump it in explicit release preparation after the source passes the integration gates. The current published public baseline is **v0.17.0 — World Overhaul** (`main` / `v0.17.0^{commit}` at `f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`); **v0.18.0 — Living World** is the active unpublished development cycle.
+- The owner approves specific asset IDs before integration; preserve the selected IDs and record source/license.
 - Preserve existing save compatibility, localStorage keys, the five protected save slots, world generation and gameplay balance unless a scoped request explicitly changes them.
 - Do not commit generated `site/`, `dist/`, `node_modules/`, screenshots or QA artifacts. Keep review screenshots and local test output under ignored `test-results/` or the task's designated outputs folder.
+
+## Agent responsibilities (v0.18.0+)
+
+Only one agent may write to `dev/v0.18.0-living-world` at a time. Follow the role split below and never perform concurrent writes to the same files or branch HEAD:
+
+- **Owner (Roman):** approves scope, exact provider asset IDs, branch exceptions, visual quality on real hardware, full-world appearance and production releases.
+- **Antigravity (implementation & local/hardware QA):** executes scoped implementation checkpoints, local builds/tests, hardware browser/GPU QA and repository maintenance on `dev/v0.18.0-living-world`; verifies remote HEAD before pushing and stops before unauthorized scope or release actions.
+- **Codex (scoped implementation & offline asset processing):** executes assigned local or offline tasks (for example asset processing, compression/LOD and hardware benchmarks) on the same canonical development branch, coordinated sequentially without overlapping writes.
+- **ChatGPT (planning, architecture & review):** owns planning, technical specifications, diff/evidence/CI review, documentation updates and supported direct GitHub review operations, without creating separate branches unless owner-approved.
+- **Dot (read-only monitoring):** monitors CI, PRs and deployments and reports event/detection times in `Europe/Prague`. Writes require separate explicit one-time authorization pinned to exact SHA, operations and conditions; never duplicates an active release job.
+- **GitHub Actions:** executes automated unit/build/browser/archive QA checks and release/Pages deployments. Development branches must not trigger Pages or Release publishing.
 
 ## Release protocol
 
@@ -27,20 +41,18 @@ The Pages workflow publishes `main` to the latest site and builds valid `vX.Y.Z`
 - Claim before/after performance only from comparable hardware, fixed seed, settings and viewpoint. Otherwise report that no matched hardware measurement was made.
 - Keep development-dependency security updates separate from visual redesign checkpoints unless the user scopes them in.
 
-## Operating rules — proposed additions for owner review
+## Operating rules
 
-Read [Tideland workflow rules](docs/WORKFLOW-RULES.md) and [release checklist](docs/RELEASE-CHECKLIST.md) before acting. These rules supplement the existing policy; use the stricter rule if they conflict. Treat historical checkpoint reports as snapshots, not current state. Do not claim a release is verified until live game and archived URL, website and metadata have been checked. Use connected GitHub tools directly when supported; use local Codex only when local execution or hardware is actually required. Never represent a queued or skipped check as a successful execution.
-
-## Active World Overhaul execution
-
-Read [the delivery plan](docs/V0.17.0-OVERHAUL-PLAN.md) and [Development Island specification](docs/DEVELOPMENT-ISLAND.md) for all v0.17.0 work. The island is a permanent reusable isolated QA fixture using real shared game materials. Do not select or substitute asset IDs for the owner. Never treat island approval as full-world approval: promote each family through the same shared production path only after owner visual review, technical checks and full-world verification. Follow the role split; no release or main edits under ordinary development authorization.
-
-For v0.17.0 material quality, read [Graphics Settings 3.0](docs/GRAPHICS-SETTINGS-3.md). Texture resolution and render scale are separate; never claim Low saves texture memory unless actual map variants and ownership are verified. No candidate asset import before explicit owner ID selection.
+Read [Tideland workflow rules](docs/WORKFLOW-RULES.md) and [release checklist](docs/RELEASE-CHECKLIST.md) before acting. These rules supplement the existing policy; use the stricter rule if they conflict. Treat historical checkpoint reports as snapshots, not current state. Do not claim a release is verified until live game and archived URL, website and metadata have been checked. Use connected GitHub tools directly when supported; use local execution when repository files, hardware or unavailable capabilities are actually required. Never represent a queued or skipped check as a successful execution.
 
 ## Permanent Development Island — owner decision 2026-12-07
 
-Starting with v0.17.0, keep Development Island directly accessible as a dedicated main-menu entry in every subsequent release. Do not require a normal-world launch, a save slot, or F3 to enter it. Retain the existing F3 entry and Testing Mode. Preserve isolated runtime settings and sticky save protection through launch/reset/exit/failure, and return to the main menu without altering normal slots or settings. This is a forward-only requirement: never rewrite historical tags/releases. The direct entry and browser isolation checks are implemented on `dev/v0.17.0-world-overhaul`; keep them in future release gates. Collect and approve exact material IDs in coherent family batches rather than one CI push per texture; owner visual approval on real island geometry and separate full-world approval remain mandatory.
+Starting with v0.17.0, keep Development Island directly accessible as a dedicated main-menu entry in every subsequent release. Do not require a normal-world launch, a save slot, or F3 to enter it. Retain the existing F3 entry and Testing Mode. Preserve isolated runtime settings and sticky save protection through launch/reset/exit/failure, and return to the main menu without altering normal slots or settings. This is a forward-only requirement: never rewrite historical tags/releases. The direct entry and browser isolation checks were introduced in v0.17.0 (`dev/v0.17.0-world-overhaul`, now released in `main` at `v0.17.0`); keep them in future release gates. Collect and approve exact material IDs in coherent family batches rather than one CI push per texture; owner visual approval on real island geometry and separate full-world approval remain mandatory.
 
-## Current v0.17 scope — 2026-12-08
+## Historical v0.17.0 World Overhaul reference (published baseline)
 
-Use [the exact owner asset register](docs/asset-selection-v0.17.json) and [rendering overhaul plan](docs/RENDERING-OVERHAUL.md). Lighting, shadows, atmosphere, weather, post processing and water are explicit overhaul work, not only texture/model replacement. Selection does not imply production approval. Preserve existing settings, world identity and isolated saves. CI #209 verified CP27; archive and visual acceptance remain separate gates. Windows offline asset processing and Mac implementation must not overwrite each other's work; cloud edits use an expected head and one coherent package.
+`v0.17.0 — World Overhaul` is published on `main` (`f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`, tag `v0.17.0`); its former development branches (`dev/v0.17.0-world-overhaul`, `dev/v0.17.0-release-review` and related feature/QA branches) were consolidated and removed during CP00 after verified backup. The documents below remain applicable as baseline specifications and forward-only guardrails where they do not conflict with v0.18.0 policy:
+
+- [v0.17.0 delivery plan](docs/V0.17.0-OVERHAUL-PLAN.md) and [Development Island specification](docs/DEVELOPMENT-ISLAND.md): Development Island remains the permanent isolated QA fixture using real shared game materials. Never treat island approval as full-world approval; promote each family through the same shared production path only after owner visual review, technical checks and full-world verification.
+- [Graphics Settings 3.0](docs/GRAPHICS-SETTINGS-3.md): texture resolution and render scale remain separate; never claim Low saves texture memory unless actual map variants and ownership are verified. No candidate asset import before explicit owner ID selection.
+- [Exact owner asset register](docs/asset-selection-v0.17.json) and [rendering overhaul plan](docs/RENDERING-OVERHAUL.md): lighting, shadows, atmosphere, weather, post processing and water remain explicit rendering domains; selection does not imply production approval. Preserve existing settings, world identity and isolated saves. Historical snapshot note: CI #209 verified CP27 during v0.17.0 development.
