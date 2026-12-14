@@ -4,11 +4,11 @@ import { classifyCiPlan, formatRoutingSummary, planToOutputs } from '../scripts/
 import { evaluateCiSummary, formatCiSummaryMarkdown } from '../scripts/ci-summary.mjs';
 
 describe('three-tier CI routing', () => {
-  it('routes docs-only changes without running game builds or browser QA', () => {
+  it('routes pure docs and historical evidence JSON without running game builds or browser QA', () => {
     const plan = classifyCiPlan({
       eventName: 'push',
       ref: 'refs/heads/dev/v0.18.0-living-world',
-      changedPaths: ['docs/WORKFLOW-RULES.md', 'AGENTS.md', 'README.md'],
+      changedPaths: ['docs/WORKFLOW-RULES.md', 'AGENTS.md', 'docs/evidence/cp29/tech-tree-results.json'],
     });
     expect(plan.tier).toBe('docs-only');
     expect(plan.docsOnly).toBe(true);
@@ -17,6 +17,50 @@ describe('three-tier CI routing', () => {
     expect(plan.needsQaBuild).toBe(false);
     expect(plan.isReleaseValidation).toBe(false);
     expect(Object.values(plan.subsystems).some(Boolean)).toBe(false);
+  });
+
+  it('does not treat metadata docs or runtime-consumed JSON under docs/ as docs-only', () => {
+    const readme = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['README.md'],
+    });
+    expect(readme.docsOnly).toBe(false);
+    expect(readme.tier).toBe('quick');
+    expect(readme.runQuick).toBe(true);
+    expect(readme.needsQaBuild).toBe(false);
+
+    const changelog = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['CHANGELOG.md'],
+    });
+    expect(changelog.docsOnly).toBe(false);
+    expect(changelog.tier).toBe('subsystem');
+    expect(changelog.subsystems.website).toBe(true);
+    expect(changelog.needsQaBuild).toBe(false);
+
+    const assetReg = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['docs/asset-selection-v0.17.json'],
+    });
+    expect(assetReg.docsOnly).toBe(false);
+    expect(assetReg.subsystems.islandWorld).toBe(true);
+    expect(assetReg.subsystems.materialShared).toBe(true);
+    expect(assetReg.subsystems.materialShards).toBe(true);
+    expect(assetReg.subsystems.vegetation).toBe(true);
+    expect(assetReg.subsystems.archive).toBe(false);
+
+    const unknownDocsJson = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['docs/runtime-config.json'],
+    });
+    expect(unknownDocsJson.docsOnly).toBe(false);
+    expect(unknownDocsJson.unknownPaths).toEqual(['docs/runtime-config.json']);
+    expect(unknownDocsJson.subsystems.materialShards).toBe(true);
+    expect(unknownDocsJson.subsystems.techTree).toBe(true);
   });
 
   it('routes website-only changes to Quick CI + website QA', () => {
@@ -58,7 +102,7 @@ describe('three-tier CI routing', () => {
     expect(plan.subsystems.materialShards).toBe(false);
   });
 
-  it('routes cross-cutting environment.ts broadly without skipping impacted suites', () => {
+  it('routes cross-cutting environment.ts to island, material shards, geometry, world, save, and interface', () => {
     const plan = classifyCiPlan({
       eventName: 'push',
       ref: 'refs/heads/dev/v0.18.0-living-world',
@@ -68,7 +112,12 @@ describe('three-tier CI routing', () => {
     expect(plan.subsystems.rendering).toBe(true);
     expect(plan.subsystems.vegetation).toBe(true);
     expect(plan.subsystems.materialShared).toBe(true);
+    expect(plan.subsystems.materialShards).toBe(true);
     expect(plan.subsystems.geometry).toBe(true);
+    expect(plan.subsystems.world).toBe(true);
+    expect(plan.subsystems.save).toBe(true);
+    expect(plan.subsystems.interface).toBe(true);
+    expect(plan.subsystems.archive).toBe(false);
   });
 
   it('routes legacy rock assets to geometry, world, island-world, and v0.16 parity', () => {
@@ -120,9 +169,73 @@ describe('three-tier CI routing', () => {
     expect(plan.subsystems.rendering).toBe(true);
     expect(plan.subsystems.vegetation).toBe(true);
     expect(plan.subsystems.materialShared).toBe(true);
+    expect(plan.subsystems.materialShards).toBe(true);
+    expect(plan.subsystems.techTree).toBe(true);
     expect(plan.subsystems.website).toBe(true);
     expect(plan.isReleaseValidation).toBe(false);
     expect(formatRoutingSummary(plan)).toContain('Conservative fallback paths');
+  });
+
+  it('selects all active browser suites consistently for core/build/CI changes and keeps targeted helpers scoped', () => {
+    for (const file of [
+      'src/app/GameApp.ts',
+      'vite.config.ts',
+      'tsconfig.json',
+      '.github/workflows/tideland-ci.yml',
+      'scripts/qa-server.mjs',
+      'scripts/dist-manifest.mjs',
+      'package.json',
+    ]) {
+      const plan = classifyCiPlan({
+        eventName: 'push',
+        ref: 'refs/heads/dev/v0.18.0-living-world',
+        changedPaths: [file],
+      });
+      expect(plan.subsystems.productionBridge, file).toBe(true);
+      expect(plan.subsystems.world, file).toBe(true);
+      expect(plan.subsystems.save, file).toBe(true);
+      expect(plan.subsystems.interface, file).toBe(true);
+      expect(plan.subsystems.islandWorld, file).toBe(true);
+      expect(plan.subsystems.rendering, file).toBe(true);
+      expect(plan.subsystems.vegetation, file).toBe(true);
+      expect(plan.subsystems.materialShared, file).toBe(true);
+      expect(plan.subsystems.materialShards, file).toBe(true);
+      expect(plan.subsystems.geometry, file).toBe(true);
+      expect(plan.subsystems.techTree, file).toBe(true);
+      expect(plan.subsystems.archive, file).toBe(false);
+      expect(plan.unknownPaths, file).toEqual([]);
+      if (file.startsWith('.github/workflows/') || file === 'package.json') {
+        expect(plan.subsystems.website, file).toBe(true);
+      }
+    }
+
+    const helper = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['scripts/ci-routing.mjs', 'scripts/ci-summary.mjs', 'scripts/check-no-qa-bridge.mjs', 'src/vite-env.d.ts'],
+    });
+    expect(helper.subsystems.productionBridge).toBe(true);
+    expect(helper.subsystems.materialShards).toBe(false);
+    expect(helper.subsystems.techTree).toBe(false);
+    expect(helper.needsQaBuild).toBe(false);
+
+    const metaScript = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['scripts/verify-release-metadata.mjs'],
+    });
+    expect(metaScript.subsystems.website).toBe(true);
+    expect(metaScript.subsystems.materialShards).toBe(false);
+
+    const publish = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['.github/workflows/tideland-pages.yml'],
+    });
+    expect(publish.subsystems.website).toBe(true);
+    expect(publish.subsystems.archive).toBe(true);
+    expect(publish.subsystems.productionBridge).toBe(true);
+    expect(publish.subsystems.materialShards).toBe(false);
   });
 
   it('defaults manual workflow_dispatch to full-release with every mandatory gate enabled', () => {
@@ -196,7 +309,7 @@ describe('three-tier CI routing', () => {
     expect(plan.needsQaBuild).toBe(false);
   });
 
-  it('preserves website routing regardless of changed-path ordering', () => {
+  it('preserves website and core suite routing regardless of changed-path ordering', () => {
     const plan = classifyCiPlan({
       eventName: 'push',
       ref: 'refs/heads/dev/v0.18.0-living-world',
@@ -204,6 +317,9 @@ describe('three-tier CI routing', () => {
     });
     expect(plan.subsystems.website).toBe(true);
     expect(plan.subsystems.productionBridge).toBe(true);
+    expect(plan.subsystems.materialShards).toBe(true);
+    expect(plan.subsystems.techTree).toBe(true);
+    expect(plan.subsystems.geometry).toBe(true);
     expect(plan.unknownPaths).toEqual([]);
   });
 });

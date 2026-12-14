@@ -87,19 +87,51 @@ export async function waitForHttpReady(url, { timeoutMs = 60000, intervalMs = 25
   throw new Error(`Timed out waiting for ${label} after ${timeoutMs}ms: ${lastError?.message || lastError}`);
 }
 
-export function terminateProcessTree(child) {
-  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+export function terminateProcessTree(child, signal = 'SIGTERM') {
+  if (!child?.pid) return;
   try {
     if (process.platform === 'win32') {
       execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
     } else {
-      process.kill(-child.pid, 'SIGTERM');
+      process.kill(-child.pid, signal);
     }
   } catch {
     try {
-      child.kill('SIGTERM');
+      child.kill(signal);
     } catch {
       // Already exited.
+    }
+  }
+}
+
+function processGroupExists(pid) {
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch (error) {
+    if (error?.code === 'ESRCH') return false;
+    if (error?.code === 'EPERM') return true;
+    throw error;
+  }
+}
+
+export async function gracefulStopProcessTree(child, graceMs = 3000) {
+  if (!child?.pid) return;
+  if (process.platform === 'win32') {
+    terminateProcessTree(child, 'SIGTERM');
+    return;
+  }
+  if (!processGroupExists(child.pid)) return;
+  terminateProcessTree(child, 'SIGTERM');
+  const deadline = Date.now() + Math.max(0, graceMs);
+  while (processGroupExists(child.pid) && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  if (processGroupExists(child.pid)) {
+    terminateProcessTree(child, 'SIGKILL');
+    const killDeadline = Date.now() + 1000;
+    while (processGroupExists(child.pid) && Date.now() < killDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 25));
     }
   }
 }
@@ -155,28 +187,31 @@ async function runCli() {
   let viteChild = null;
   let staticServer = null;
   let commandChild = null;
-  let cleaned = false;
+  let cleanupPromise = null;
 
   const cleanup = () => {
-    if (cleaned) return;
-    cleaned = true;
-    terminateProcessTree(commandChild);
-    terminateProcessTree(viteChild);
-    if (staticServer) {
-      staticServer.closeAllConnections?.();
-      staticServer.close();
-      staticServer = null;
-    }
-    if (logStream !== null) {
-      try { fs.closeSync(logStream); } catch { /* ignore */ }
-      logStream = null;
-    }
+    if (cleanupPromise) return cleanupPromise;
+    cleanupPromise = (async () => {
+      await gracefulStopProcessTree(commandChild, 3000);
+      await gracefulStopProcessTree(viteChild, 1500);
+      if (staticServer) {
+        staticServer.closeAllConnections?.();
+        staticServer.close();
+        staticServer = null;
+      }
+      if (logStream !== null) {
+        try { fs.closeSync(logStream); } catch { /* ignore */ }
+        logStream = null;
+      }
+    })();
+    return cleanupPromise;
   };
 
   for (const sig of ['SIGINT', 'SIGTERM']) {
     process.on(sig, () => {
-      cleanup();
-      process.exit(128 + (sig === 'SIGINT' ? 2 : 15));
+      void cleanup().finally(() => {
+        process.exit(128 + (sig === 'SIGINT' ? 2 : 15));
+      });
     });
   }
 
@@ -219,11 +254,11 @@ async function runCli() {
         else resolve(exitCode ?? 1);
       });
     });
-    cleanup();
+    await cleanup();
     process.exitCode = code;
   } catch (error) {
     const tail = logTail(options.log);
-    cleanup();
+    await cleanup();
     console.error(`QA SERVER ERROR (${checkUrl}): ${error.message}`);
     if (tail) console.error(`--- SERVER LOG TAIL ---\n${tail}\n--- END SERVER LOG ---`);
     process.exitCode = 1;

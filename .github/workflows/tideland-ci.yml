@@ -442,7 +442,7 @@ jobs:
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_island_world == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
@@ -471,6 +471,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run Development Island world QA
+        timeout-minutes: 58
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -495,7 +496,7 @@ jobs:
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_rendering == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -524,6 +525,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run Development Island rendering QA
+        timeout-minutes: 48
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -577,6 +579,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run Development Island vegetation QA
+        timeout-minutes: 48
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -602,7 +605,7 @@ jobs:
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_material_shared == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -631,6 +634,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run shared material gallery, KTX2/WebP fallback, lifecycle, and isolation QA
+        timeout-minutes: 52
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -672,7 +676,7 @@ jobs:
           - shard: '6/6'
             artifact: material-6
     runs-on: ubuntu-latest
-    timeout-minutes: 95
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
         with:
@@ -701,6 +705,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run assigned cost-balanced material profiles (no duplicate shared checks)
+        timeout-minutes: 100
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -764,6 +769,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run preserved rock geometry / collision QA scope
+        timeout-minutes: 38
         env:
           CP28_SCOPE: ${{ matrix.scope }}
         run: |
@@ -840,6 +846,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Compare ordinary world snapshots across immutable builds
+        timeout-minutes: 72
         run: |
           set -euo pipefail
           mkdir -p test-results/cp28-legacy-parity
@@ -908,7 +915,7 @@ jobs:
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_tech_tree == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -937,6 +944,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run Tech Tree QA (single-reload, phase telemetry, immutable QA build)
+        timeout-minutes: 82
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4176/
           TIDELAND_QA_ANGLE: swiftshader
@@ -1050,6 +1058,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Exercise all archived worlds and copied legacy saves
+        timeout-minutes: 170
         run: node scripts/qa-server.mjs --mode=static --dir=site --port=4174 --check=/versions/manifest.json --log=/tmp/tideland-archive-server.log -- node scripts/archive-browser-qa.mjs site
       - if: always()
         run: cat /tmp/tideland-archive-server.log || true

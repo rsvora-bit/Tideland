@@ -121,12 +121,20 @@ export function parseManualSubsystems(raw) {
 
 function isDocsPath(p) {
   return (
-    p.startsWith('docs/') ||
-    p === 'README.md' ||
-    p === 'CHANGELOG.md' ||
+    (p.startsWith('docs/') && p.endsWith('.md')) ||
+    p.startsWith('docs/evidence/') ||
+    p.startsWith('docs/screenshots/') ||
     p === 'AGENTS.md' ||
     p === 'RESUME-CHECKPOINT.md'
   );
+}
+
+function isAssetSelectionPath(p) {
+  return /^docs\/asset-selection-[^/]+\.json$/.test(p);
+}
+
+function isReleaseMetadataDocPath(p) {
+  return p === 'CHANGELOG.md' || p === 'README.md';
 }
 
 function isWebsitePath(p) {
@@ -273,16 +281,30 @@ function isCoreOrBuildPath(p) {
     p.startsWith('src/app/') ||
     p.startsWith('src/core/') ||
     p === 'src/main.ts' ||
-    p === 'src/vite-env.d.ts' ||
     p === 'index.html' ||
     p === 'package.json' ||
     p === 'package-lock.json' ||
     /^tsconfig(\..*)?\.json$/.test(p) ||
     /^vite\.config\./.test(p) ||
-    p.startsWith('.github/workflows/') ||
-    p.startsWith('scripts/ci-') ||
+    p === '.github/workflows/tideland-ci.yml' ||
     p.startsWith('scripts/qa-server') ||
-    p === 'scripts/dist-manifest.mjs' ||
+    p === 'scripts/dist-manifest.mjs'
+  );
+}
+
+function isPublishWorkflowPath(p) {
+  return p === '.github/workflows/tideland-pages.yml' || p === '.github/workflows/tideland-release.yml';
+}
+
+function isOtherWorkflowPath(p) {
+  return p.startsWith('.github/workflows/') && p !== '.github/workflows/tideland-ci.yml' && !isPublishWorkflowPath(p);
+}
+
+function isTargetedCiHelperPath(p) {
+  return (
+    p === 'src/vite-env.d.ts' ||
+    p === 'scripts/ci-routing.mjs' ||
+    p === 'scripts/ci-summary.mjs' ||
     p === 'scripts/check-no-qa-bridge.mjs' ||
     p === 'scripts/verify-release-metadata.mjs'
   );
@@ -410,6 +432,23 @@ export function classifyCiPlan({
   for (const p of normalizedPaths) {
     if (isDocsPath(p)) continue;
 
+    if (isAssetSelectionPath(p)) {
+      subsystems.islandWorld = true;
+      subsystems.materialShared = true;
+      subsystems.materialShards = true;
+      subsystems.vegetation = true;
+      reasons.push(`asset-selection-register (Quick CI + all material shards/shared, vegetation, island-world): ${p}`);
+      continue;
+    }
+    if (isReleaseMetadataDocPath(p)) {
+      if (p === 'CHANGELOG.md') {
+        subsystems.website = true;
+        reasons.push(`release-metadata+website (consumed by release & project-site scripts): ${p}`);
+      } else {
+        reasons.push(`release-metadata (Quick CI verify-release-metadata): ${p}`);
+      }
+      continue;
+    }
     if (isWebsitePath(p)) {
       subsystems.website = true;
       reasons.push(`website: ${p}`);
@@ -460,8 +499,12 @@ export function classifyCiPlan({
       subsystems.rendering = true;
       subsystems.vegetation = true;
       subsystems.materialShared = true;
+      subsystems.materialShards = true;
       subsystems.geometry = true;
-      reasons.push(`environment-hub (cross-cutting): ${p}`);
+      subsystems.world = true;
+      subsystems.save = true;
+      subsystems.interface = true;
+      reasons.push(`environment-hub (cross-cutting incl. material shards, world, save, interface): ${p}`);
       continue;
     }
     if (isRenderingPath(p)) {
@@ -503,6 +546,29 @@ export function classifyCiPlan({
       }
       continue;
     }
+    if (isPublishWorkflowPath(p)) {
+      subsystems.productionBridge = true;
+      subsystems.website = true;
+      subsystems.archive = true;
+      reasons.push(`publish-workflow (website+archive+production-bridge): ${p}`);
+      continue;
+    }
+    if (isOtherWorkflowPath(p)) {
+      subsystems.productionBridge = true;
+      subsystems.website = true;
+      reasons.push(`workflow-other (production-bridge+website): ${p}`);
+      continue;
+    }
+    if (isTargetedCiHelperPath(p)) {
+      if (p === 'scripts/verify-release-metadata.mjs') {
+        subsystems.website = true;
+        reasons.push(`release-metadata-script (Quick CI + website): ${p}`);
+      } else {
+        subsystems.productionBridge = true;
+        reasons.push(`ci-helper-or-types (Quick CI + production-bridge): ${p}`);
+      }
+      continue;
+    }
     if (isCoreOrBuildPath(p)) {
       subsystems.productionBridge = true;
       subsystems.world = true;
@@ -512,13 +578,13 @@ export function classifyCiPlan({
       subsystems.rendering = true;
       subsystems.vegetation = true;
       subsystems.materialShared = true;
-      if (p.startsWith('.github/workflows/') || p === 'package.json' || p === 'package-lock.json' || p === 'scripts/verify-release-metadata.mjs') {
+      subsystems.materialShards = true;
+      subsystems.geometry = true;
+      subsystems.techTree = true;
+      if (p.startsWith('.github/workflows/') || p === 'package.json' || p === 'package-lock.json') {
         subsystems.website = true;
       }
-      if (p.startsWith('src/app/') || p.startsWith('src/core/') || p === 'src/main.ts' || p === 'index.html' || p === 'package.json' || p === 'package-lock.json') {
-        subsystems.techTree = true;
-      }
-      reasons.push(`core/build/ci (cross-cutting): ${p}`);
+      reasons.push(`core/build/ci (cross-cutting all active browser suites): ${p}`);
       continue;
     }
     if (isPureUnitTestPath(p)) {
@@ -536,6 +602,8 @@ export function classifyCiPlan({
     subsystems.rendering = true;
     subsystems.vegetation = true;
     subsystems.materialShared = true;
+    subsystems.materialShards = true;
+    subsystems.techTree = true;
     subsystems.website = true;
     reasons.push(`conservative-fallback (unknown path): ${p}`);
   }
