@@ -1,0 +1,15 @@
+import type {Settings} from '../core/types';
+
+/** Stable, requested graphics signature; never infer GPU throughput from callback intervals. */
+export function graphicsSignature(settings:Settings){
+  return {
+    quality:settings.quality,renderScale:settings.renderScale,vsync:settings.vsync,
+    shadows:settings.shadows,shadowQuality:settings.shadowQuality,shadowDistance:settings.shadowDistance,
+    foliageDensity:settings.foliageDensity,foliageDistance:settings.foliageDistance,
+    waterQuality:settings.waterQuality,weatherEffectsQuality:settings.weatherEffectsQuality,
+    postProcessing:settings.postProcessing,ambientOcclusion:settings.ambientOcclusion,bloom:settings.bloom,
+    textureQuality:settings.textureQuality,textureFiltering:settings.textureFiltering,modelQuality:settings.modelQuality,
+    brightness:settings.brightness,fov:settings.fov,viewmodelFov:settings.viewmodelFov,motionBlur:settings.motionBlur,
+    callbackSource:settings.vsync?'animation-frame':'message-channel'
+  };
+}

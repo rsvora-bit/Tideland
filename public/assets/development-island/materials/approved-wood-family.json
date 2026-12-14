@@ -1,0 +1,596 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "wood_planks",
+      "slug": "wood_planks",
+      "label": "Wood Planks",
+      "sourceUrl": "https://polyhaven.com/a/wood_planks",
+      "filesHash": "1742bf4a727e0443e7ca3fc67b01f68ff45a2ec2",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "physicalWidthMeters": 1.499999761581421,
+      "physicalHeightMeters": 1.499999761581421,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks/wood_planks_diff_1k.jpg",
+          "sourceFilename": "wood_planks-albedo.jpg",
+          "sourceBytes": 609525,
+          "sourceMd5": "922505c35c2d0dc6a44da7ac77757134",
+          "sourceSha256": "3b0669f683e4bf10f5a55a381cfa9669a7b8dfd921901829daa3b35acc2bbdec",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks/wood_planks_nor_gl_1k.jpg",
+          "sourceFilename": "wood_planks-normal.jpg",
+          "sourceBytes": 652441,
+          "sourceMd5": "98d2313130880f8ed7b87e843f6ba149",
+          "sourceSha256": "d02abf113e17a8abe97e1be3e9d6d88add242e8c2291e2200d37aa8c68909f25",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks/wood_planks_rough_1k.jpg",
+          "sourceFilename": "wood_planks-roughness.jpg",
+          "sourceBytes": 299757,
+          "sourceMd5": "69c9313315808cc9d858a648c2335fec",
+          "sourceSha256": "1b7f115bfa25619b0a2db554eb1ab88a6fc5ef0b74ba4890611eae04d00b9829",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "wood-planks",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/wood-planks/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 44912,
+          "sha256": "2e85d37f2e0586692b0b1bf2f79820fe83b225c9fb0e4144628e110c21083ad6",
+          "sourceSha256": "3b0669f683e4bf10f5a55a381cfa9669a7b8dfd921901829daa3b35acc2bbdec",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/wood-planks/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 188854,
+          "sha256": "da459153152cd55ac0894a759447e97a0e4e3d0b273e72541b23b747d863ac25",
+          "sourceSha256": "3b0669f683e4bf10f5a55a381cfa9669a7b8dfd921901829daa3b35acc2bbdec",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/wood-planks/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 224576,
+          "sha256": "e05592f40d8cc58dcf813bc90c72db922ebdd003719e964fa304fc2af8da244e",
+          "sourceSha256": "d02abf113e17a8abe97e1be3e9d6d88add242e8c2291e2200d37aa8c68909f25",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/wood-planks/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 942686,
+          "sha256": "007e60526e249bde367110e3b8f3e1d923bf5772b5dda6084d1479f3b068ba29",
+          "sourceSha256": "d02abf113e17a8abe97e1be3e9d6d88add242e8c2291e2200d37aa8c68909f25",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/wood-planks/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8194,
+          "sha256": "80f9c897512a4781f07615b034a02c75ae3ace9545d83daf7dcf2894a130fa19",
+          "sourceSha256": "1b7f115bfa25619b0a2db554eb1ab88a6fc5ef0b74ba4890611eae04d00b9829",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/wood-planks/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 32416,
+          "sha256": "586be4499316654deb6cd6ebcd6893bdc73bb80ce68e232898587001385434cd",
+          "sourceSha256": "1b7f115bfa25619b0a2db554eb1ab88a6fc5ef0b74ba4890611eae04d00b9829",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "raw_wooden_floor_01",
+      "slug": "raw_wooden_floor_01",
+      "label": "Raw Wooden Floor 01",
+      "sourceUrl": "https://polyhaven.com/a/raw_wooden_floor_01",
+      "filesHash": "79aa5ba35afc65bc692a99467ea7c1c642d85ccc",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "physicalWidthMeters": 2,
+      "physicalHeightMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/raw_wooden_floor_01/raw_wooden_floor_01_diff_1k.jpg",
+          "sourceFilename": "raw_wooden_floor_01-albedo.jpg",
+          "sourceBytes": 906627,
+          "sourceMd5": "aa27b0b4cf2dc6dc991dd0294d44b53b",
+          "sourceSha256": "178c135596828bec6f3f8e531f6cb7994ff3ade2a2cc128da9c066e19e08ef15",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/raw_wooden_floor_01/raw_wooden_floor_01_nor_gl_1k.jpg",
+          "sourceFilename": "raw_wooden_floor_01-normal.jpg",
+          "sourceBytes": 537353,
+          "sourceMd5": "6b9cd2f55308c9210c8da60eed8aa028",
+          "sourceSha256": "d293eef963527a36666777f8a8b3299058466fc1a053af38a4b67ede1fa0345f",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/raw_wooden_floor_01/raw_wooden_floor_01_rough_1k.jpg",
+          "sourceFilename": "raw_wooden_floor_01-roughness.jpg",
+          "sourceBytes": 509209,
+          "sourceMd5": "764821115434910e70b4a3cd8ae0bb9e",
+          "sourceSha256": "448cd943f1273c00f65ad4da101a24e8f49f4d8ab069b97fa1c60b89f66dba38",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "raw-wooden-floor-01",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/raw-wooden-floor-01/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 101828,
+          "sha256": "e18e7c9f688b9d16ed49f30324bb9c05752292b75a2b3feae9d33d4d2c393804",
+          "sourceSha256": "178c135596828bec6f3f8e531f6cb7994ff3ade2a2cc128da9c066e19e08ef15",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/raw-wooden-floor-01/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 402258,
+          "sha256": "a755bce549bab825978e408d3ea3ce7676b0e2fc1364bcf9bdddbe6c8567dad5",
+          "sourceSha256": "178c135596828bec6f3f8e531f6cb7994ff3ade2a2cc128da9c066e19e08ef15",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/raw-wooden-floor-01/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 152856,
+          "sha256": "b579a3252b0c47222dd9ae9a4e4674e3e00f5578be75535e482fc5b627f80546",
+          "sourceSha256": "d293eef963527a36666777f8a8b3299058466fc1a053af38a4b67ede1fa0345f",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/raw-wooden-floor-01/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 730634,
+          "sha256": "d1d10bd34b2005a4769b4f4fcc99472a04d5eaa4dec13373d052b2370958de41",
+          "sourceSha256": "d293eef963527a36666777f8a8b3299058466fc1a053af38a4b67ede1fa0345f",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/raw-wooden-floor-01/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 37812,
+          "sha256": "f2e945bd5cfcf6ca05134f86961f9c12120c79139335258593cdf020690853fc",
+          "sourceSha256": "448cd943f1273c00f65ad4da101a24e8f49f4d8ab069b97fa1c60b89f66dba38",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/raw-wooden-floor-01/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 151204,
+          "sha256": "9b3ec0e9157079f7edc369fcca5f089d106269ced3f9932503afebfc9df82711",
+          "sourceSha256": "448cd943f1273c00f65ad4da101a24e8f49f4d8ab069b97fa1c60b89f66dba38",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "wooden_rough_planks",
+      "slug": "wooden_rough_planks",
+      "label": "Wooden Rough Planks",
+      "sourceUrl": "https://polyhaven.com/a/wooden_rough_planks",
+      "filesHash": "6293418c500600b00b863265e25b2b98814fbb09",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2,
+      "physicalHeightMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wooden_rough_planks/wooden_rough_planks_diff_1k.jpg",
+          "sourceFilename": "wooden_rough_planks-albedo.jpg",
+          "sourceBytes": 715565,
+          "sourceMd5": "1dc74439279ce87ec9a5fbbc19d88025",
+          "sourceSha256": "b88237a8776bf699af773958375dde98a95a417be889cd1b7d78f5b12f76a850",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wooden_rough_planks/wooden_rough_planks_nor_gl_1k.jpg",
+          "sourceFilename": "wooden_rough_planks-normal.jpg",
+          "sourceBytes": 404529,
+          "sourceMd5": "e64fff04201d321d0e08db4b3ee846df",
+          "sourceSha256": "0fc426c5469e673a9ce5d13d3386a94c885b828589d2881ae6fdf53ebf4588ce",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wooden_rough_planks/wooden_rough_planks_rough_1k.jpg",
+          "sourceFilename": "wooden_rough_planks-roughness.jpg",
+          "sourceBytes": 291347,
+          "sourceMd5": "adb3ed3451a1c5ad49a75559e780efc7",
+          "sourceSha256": "712059546aa059c6e3f14e54c6786e26744c546807c7bc5c37e3edf7a49ac20a",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "wooden-rough-planks",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/wooden-rough-planks/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 108082,
+          "sha256": "738aafb8dad8d0fa6440db8cc260fb53b3ebfcfc0117e4a05be295a59b3facf1",
+          "sourceSha256": "b88237a8776bf699af773958375dde98a95a417be889cd1b7d78f5b12f76a850",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/wooden-rough-planks/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 454200,
+          "sha256": "3d985fac44f83aefdbc311aa268057f63a7b300201b3ae701991acf58ec14d79",
+          "sourceSha256": "b88237a8776bf699af773958375dde98a95a417be889cd1b7d78f5b12f76a850",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/wooden-rough-planks/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 315772,
+          "sha256": "54a09bd5c11f1c588b02c83732f6baf3a57c6022c8b190661e52d2c29e01c325",
+          "sourceSha256": "0fc426c5469e673a9ce5d13d3386a94c885b828589d2881ae6fdf53ebf4588ce",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/wooden-rough-planks/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1176322,
+          "sha256": "befe3cab5d97c20fda58f2e46f98a8b469866891a93786b99fc89a93759e1318",
+          "sourceSha256": "0fc426c5469e673a9ce5d13d3386a94c885b828589d2881ae6fdf53ebf4588ce",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/wooden-rough-planks/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 94490,
+          "sha256": "58b8417d3abe2f24c86c9d0dfca83977ec67249da79ad6b6ffc921b73ad58c8e",
+          "sourceSha256": "712059546aa059c6e3f14e54c6786e26744c546807c7bc5c37e3edf7a49ac20a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/wooden-rough-planks/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 369764,
+          "sha256": "e1f6e10015013a739788b9f3e6ddc7cdc5727954aaa32e27696e5e380eb2505e",
+          "sourceSha256": "712059546aa059c6e3f14e54c6786e26744c546807c7bc5c37e3edf7a49ac20a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "rough_wood",
+      "slug": "rough_wood",
+      "label": "Rough Wood",
+      "sourceUrl": "https://polyhaven.com/a/rough_wood",
+      "filesHash": "2d89c64601e620069e9caaf3ede0d7494d430138",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 0.5,
+      "physicalHeightMeters": 0.5,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_diff_1k.jpg",
+          "sourceFilename": "rough_wood-albedo.jpg",
+          "sourceBytes": 567074,
+          "sourceMd5": "92d4b3dd46bab95248f5a7680b7882e7",
+          "sourceSha256": "abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_nor_gl_1k.jpg",
+          "sourceFilename": "rough_wood-normal.jpg",
+          "sourceBytes": 790334,
+          "sourceMd5": "1c9829c9023f74c74eaeba28e56e5144",
+          "sourceSha256": "3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_rough_1k.jpg",
+          "sourceFilename": "rough_wood-roughness.jpg",
+          "sourceBytes": 195056,
+          "sourceMd5": "ef62954e4ea0e9cd78757ce79e6eeb58",
+          "sourceSha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "rough-wood",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rough-wood/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 92002,
+          "sha256": "e852fd12d2880f67989ba1661da1a2e84f37e3497d0846bc13e0b49c63dabca0",
+          "sourceSha256": "abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rough-wood/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 373808,
+          "sha256": "f8db07cd672271b4da357ac5bd5ce8204600c0378d970dc4a16c6c0f1d54721d",
+          "sourceSha256": "abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rough-wood/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 413406,
+          "sha256": "dc2ae50f8c270de3a15bd5527626d3eaa6f3a142f37fc59052e8c7268cd15ffa",
+          "sourceSha256": "3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rough-wood/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1797808,
+          "sha256": "a15fd7abf8bd6df03b349d7564afd552ba23d95be064701ed727945a5163339c",
+          "sourceSha256": "3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rough-wood/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 20718,
+          "sha256": "13817e91b82b8db14713cfdb8279e420d885989e169703bf0bb28ae2e9e7a821",
+          "sourceSha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rough-wood/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 78904,
+          "sha256": "e70288bb1f0dc7682b64e182b9a269d46a4983640f237a58ed73166e3ca46181",
+          "sourceSha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "medieval_wood",
+      "slug": "medieval_wood",
+      "label": "Medieval Wood",
+      "sourceUrl": "https://polyhaven.com/a/medieval_wood",
+      "filesHash": "b8908557c616ef8ae1433ce664aaccbe3f9ed430",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2,
+      "physicalHeightMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wood/medieval_wood_diff_1k.jpg",
+          "sourceFilename": "medieval_wood-albedo.jpg",
+          "sourceBytes": 747216,
+          "sourceMd5": "6c464ccb8e5dc5b1ab1b93c05dcc4a8c",
+          "sourceSha256": "66a36635dc3f2db696dbb6939b1d4f86c0b666c898c1b55c6b5d6d9f1896b43e",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wood/medieval_wood_nor_gl_1k.jpg",
+          "sourceFilename": "medieval_wood-normal.jpg",
+          "sourceBytes": 827061,
+          "sourceMd5": "f392a90a1e5155b0cfdc0c9534275594",
+          "sourceSha256": "90b0ce551282d55830497397edad9b0c3ea690728483de45b7df13eb0850df01",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wood/medieval_wood_rough_1k.jpg",
+          "sourceFilename": "medieval_wood-roughness.jpg",
+          "sourceBytes": 321025,
+          "sourceMd5": "ee1e5705fcd50448260e994cb09675cd",
+          "sourceSha256": "e2fd3ab5e76a418bffceb88ce3837939e1039f94c432a3913c539b0d440ee7a5",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "medieval-wood",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/medieval-wood/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 113794,
+          "sha256": "17d091836384a0f7fe3e720492ebde5ba7599e205325cf813ae0c7b80609f171",
+          "sourceSha256": "66a36635dc3f2db696dbb6939b1d4f86c0b666c898c1b55c6b5d6d9f1896b43e",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/medieval-wood/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 503900,
+          "sha256": "4b15896720a54da71624584d6446bef445c2a1beee991e0c0730df5f37056923",
+          "sourceSha256": "66a36635dc3f2db696dbb6939b1d4f86c0b666c898c1b55c6b5d6d9f1896b43e",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/medieval-wood/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 402654,
+          "sha256": "c293f476001517eaccae3e47f3e7c4212bbd869917295fcbbdcda3036ed4b2ef",
+          "sourceSha256": "90b0ce551282d55830497397edad9b0c3ea690728483de45b7df13eb0850df01",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/medieval-wood/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1805070,
+          "sha256": "0acc0424a257e1a4fcf0c9d4473fb5cda662ce1450c40303a7264e5b9ce0dd9f",
+          "sourceSha256": "90b0ce551282d55830497397edad9b0c3ea690728483de45b7df13eb0850df01",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/medieval-wood/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 44432,
+          "sha256": "7e7b50af5bb2e77fb117e730fb39c42f0c40b95fbf138023a11338ab59337140",
+          "sourceSha256": "e2fd3ab5e76a418bffceb88ce3837939e1039f94c432a3913c539b0d440ee7a5",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/medieval-wood/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 202282,
+          "sha256": "7daca953d8ef7795309716019dba75e299104503b250443c06d45a12001d3400",
+          "sourceSha256": "e2fd3ab5e76a418bffceb88ce3837939e1039f94c432a3913c539b0d440ee7a5",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "worn_planks",
+      "slug": "worn_planks",
+      "label": "Worn Planks",
+      "sourceUrl": "https://polyhaven.com/a/worn_planks",
+      "filesHash": "c5ee2eb042a95637eeaa001d0ba93e81290ed52a",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "physicalWidthMeters": 1.4000000953674316,
+      "physicalHeightMeters": 1.4000000953674316,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_planks/worn_planks_diff_1k.jpg",
+          "sourceFilename": "worn_planks-albedo.jpg",
+          "sourceBytes": 943056,
+          "sourceMd5": "c5f7b2343880a705e9acb471938e07da",
+          "sourceSha256": "698c09b337375a9aae12a76ad09ff2fda11d735e6c1bbb18d72875bd61988db6",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_planks/worn_planks_nor_gl_1k.jpg",
+          "sourceFilename": "worn_planks-normal.jpg",
+          "sourceBytes": 454745,
+          "sourceMd5": "9a31cafe552f7e15228a513cfd25c574",
+          "sourceSha256": "b3e072db06ad12fbd1f32b4183f892104232f24200ac7e4b273d7f855c58af10",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_planks/worn_planks_rough_1k.jpg",
+          "sourceFilename": "worn_planks-roughness.jpg",
+          "sourceBytes": 807719,
+          "sourceMd5": "179523935d95144d36297ff2a4dceb83",
+          "sourceSha256": "c79f640dc2d7ef81d69de463ef6676b7c540d598fb0e462a6eb39eb5462770a9",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "worn-planks",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/worn-planks/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 104016,
+          "sha256": "79ba2cee770775f5fe9d78713749af7bd3cc3ffe6b9313af5ef0f9474e9ea06f",
+          "sourceSha256": "698c09b337375a9aae12a76ad09ff2fda11d735e6c1bbb18d72875bd61988db6",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/worn-planks/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 405628,
+          "sha256": "b871e46ff1c5cf6e8be94e42cbb27b494970a6fdcee113646837a2ad9bf32cb0",
+          "sourceSha256": "698c09b337375a9aae12a76ad09ff2fda11d735e6c1bbb18d72875bd61988db6",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/worn-planks/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 187684,
+          "sha256": "1053e5dbed3144c9a0ebd2269093bd4bc28b2843a5f4fe118d4fdbbb592eef80",
+          "sourceSha256": "b3e072db06ad12fbd1f32b4183f892104232f24200ac7e4b273d7f855c58af10",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/worn-planks/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 686390,
+          "sha256": "05578ee6e60cc9031fefe9ff1daf48f83a7bc6babd71f21ee694ecb1fe196177",
+          "sourceSha256": "b3e072db06ad12fbd1f32b4183f892104232f24200ac7e4b273d7f855c58af10",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/worn-planks/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 88602,
+          "sha256": "a3dca94b2c502f208fee10126948a0cf73da2e4267e17829b5abf29e70362690",
+          "sourceSha256": "c79f640dc2d7ef81d69de463ef6676b7c540d598fb0e462a6eb39eb5462770a9",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/worn-planks/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 390944,
+          "sha256": "38005c7389d502af03cadc3b68e2b0f3f56b5e52cbfa22163f4fe66c2bdab651",
+          "sourceSha256": "c79f640dc2d7ef81d69de463ef6676b7c540d598fb0e462a6eb39eb5462770a9",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}

@@ -3,8 +3,8 @@
   "projectStartDate": "2026-06-13",
   "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
   "currentPublicVersion": "v0.16.0",
-  "activeBranch": "dev/v0.17.0-world-overhaul",
-  "currentCheckpoint": "v0.17.0 — World Overhaul preparation; v0.16.0 published, archive redeployment pending",
+  "activeBranch": "dev/v0.17.0-release-review",
+  "currentCheckpoint": "v0.17.0 — integrated QA passed; versioned candidate review and release cleanup",
   "completedCheckpoints": [
     "Checkpoint 21",
     "Checkpoint 22",
@@ -15,7 +15,8 @@
     "Checkpoint 27 — release readiness and evidence consolidation",
     "Checkpoint 28 — GitHub integration; CI #185 passed at that checkpoint",
     "Checkpoint 29 — final pre-release QA; CI #186 and hardware Tech Tree QA recorded",
-    "Checkpoint 30 — release documentation and PR preparation (completed before publication)"
+    "Checkpoint 30 — release documentation and PR preparation (completed before publication)",
+    "v0.17.0 integrated review — 709 unit tests, 15/15 CI jobs, 16 historical worlds and copied-save QA (8900989b)"
   ],
   "metrics": {
     "commitCount": 968,

@@ -1,0 +1,1491 @@
+{
+  "schemaVersion": 1,
+  "provider": "ambientCG",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://docs.ambientcg.com/license/",
+  "assets": [
+    {
+      "id": "ground-025",
+      "slug": "ground-025",
+      "label": "Ground 025",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground025",
+      "pageUrl": "https://ambientcg.com/a/Ground025",
+      "releaseDate": "2019-01-17",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 2,
+        "height": 2
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Ground025_1K-JPG.zip",
+      "zipFilename": "Ground025_1K-JPG.zip",
+      "zipBytes": 9357590,
+      "zipSha256": "67dd86ad8372dd53b7378c4895ca7e44cb63dd9811a47353b951dcb14f715f71",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Ground025_1K-JPG_Color.jpg",
+          "sourceFilename": "Ground025-albedo.jpg",
+          "sourceBytes": 1582261,
+          "sourceSha256": "0ddf28883b8e833045950a3497267d76aabd9432426e0df2a7814efbe035fe10",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Ground025_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Ground025-normal.jpg",
+          "sourceBytes": 2238672,
+          "sourceSha256": "ce8e69b9f9fd0e02c42a7d941922b8410bcf06fb0537e2366c5f022cc7d0c9c6",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Ground025_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Ground025-roughness.jpg",
+          "sourceBytes": 675661,
+          "sourceSha256": "3454f1f7cc8684890789223ff5f024765fc0bdcba48cc6a866b5ca19bd2d41bb",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "ao": {
+          "providerMap": "ambient-occlusion",
+          "sourceEntry": "Ground025_1K-JPG_AmbientOcclusion.jpg",
+          "sourceFilename": "Ground025-ao.jpg",
+          "sourceBytes": 571136,
+          "sourceSha256": "fa229a909686d7d8a5b9f16e99e13348d450c961a74505dd82153c9cee4f93d9",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Ground025",
+      "directory": "ground-025",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/ground-025/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 112484,
+          "sha256": "6bbe4fbc827f195fadde4fb65ef7cd43d256a92c03d88a992a56ac5c99c11fc2",
+          "sourceSha256": "0ddf28883b8e833045950a3497267d76aabd9432426e0df2a7814efbe035fe10",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/ground-025/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 389404,
+          "sha256": "2832bd9e3ebdfa777dc59012a56b7cacbf7c8378fbbe0f61e24c61e4b0f755e6",
+          "sourceSha256": "0ddf28883b8e833045950a3497267d76aabd9432426e0df2a7814efbe035fe10",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/ground-025/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 563336,
+          "sha256": "393ff36903a6b8654fbc41fb22f191faa4b4dadd5799c971604aefb0b2e2afc3",
+          "sourceSha256": "ce8e69b9f9fd0e02c42a7d941922b8410bcf06fb0537e2366c5f022cc7d0c9c6",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/ground-025/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 2207842,
+          "sha256": "a98c9a85cfd2beb950cea2b86818d113073015594ae8535bbfc636be42f17045",
+          "sourceSha256": "ce8e69b9f9fd0e02c42a7d941922b8410bcf06fb0537e2366c5f022cc7d0c9c6",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/ground-025/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 80016,
+          "sha256": "95f2fb6f9eb30e9a01e8b00e4aefa469020f42c01dce0d1257ccc545aacbf548",
+          "sourceSha256": "3454f1f7cc8684890789223ff5f024765fc0bdcba48cc6a866b5ca19bd2d41bb",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/ground-025/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 285178,
+          "sha256": "9564fc0207e4214d5ed40768d46ec4985a82d4d9a5415c86903ca97cbc75758d",
+          "sourceSha256": "3454f1f7cc8684890789223ff5f024765fc0bdcba48cc6a866b5ca19bd2d41bb",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "ao-512": {
+          "path": "assets/development-island/materials/ground-025/ao-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 80688,
+          "sha256": "02ed0dcffa2268d1a8e7b6e9129a6d2be8b1851f93f7be70a9a570f238fcb343",
+          "sourceSha256": "fa229a909686d7d8a5b9f16e99e13348d450c961a74505dd82153c9cee4f93d9",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "ao-1024": {
+          "path": "assets/development-island/materials/ground-025/ao-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 200300,
+          "sha256": "2be950445b82370b302461a5c5ba9a7ccfef38de9bde9943742840ef5d8eee1f",
+          "sourceSha256": "fa229a909686d7d8a5b9f16e99e13348d450c961a74505dd82153c9cee4f93d9",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "ground-061",
+      "slug": "ground-061",
+      "label": "Ground 061",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground061",
+      "pageUrl": "https://ambientcg.com/a/Ground061",
+      "releaseDate": "2023-03-20",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 2,
+        "height": 2
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Ground061_1K-JPG.zip",
+      "zipFilename": "Ground061_1K-JPG.zip",
+      "zipBytes": 3735175,
+      "zipSha256": "12cfdf98ec086fc6ed1242d9f3cedd7c4f82cd44721ed06cba13ece97ab1915c",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Ground061_1K-JPG_Color.jpg",
+          "sourceFilename": "Ground061-albedo.jpg",
+          "sourceBytes": 431327,
+          "sourceSha256": "e3023cfb25ca80dfc0c47cb0b49dcaf4b9fdb30ebd3b3c814a082c21fcfa588a",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Ground061_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Ground061-normal.jpg",
+          "sourceBytes": 675678,
+          "sourceSha256": "a039e1179e761eec31651a69490626597725a9321289beaa3db9078f50cca11b",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Ground061_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Ground061-roughness.jpg",
+          "sourceBytes": 154952,
+          "sourceSha256": "60882923fca1fa0a1cb4f250fdd8e2b4b779fa508c1193f61436f484461ae51c",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        },
+        "ao": {
+          "providerMap": "ambient-occlusion",
+          "sourceEntry": "Ground061_1K-JPG_AmbientOcclusion.jpg",
+          "sourceFilename": "Ground061-ao.jpg",
+          "sourceBytes": 191461,
+          "sourceSha256": "ba53a6215b34804bf7e0ac345db6a81c64bdf4959d69f19ad1a5febe59f8849e",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Ground061",
+      "directory": "ground-061",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/ground-061/albedo-512.webp",
+          "width": 512,
+          "height": 256,
+          "bytes": 5452,
+          "sha256": "06bf25261f1ac0aad6b7d4e81394918a720de8e628cfa12bbdc74ce78269eeeb",
+          "sourceSha256": "e3023cfb25ca80dfc0c47cb0b49dcaf4b9fdb30ebd3b3c814a082c21fcfa588a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/ground-061/albedo-1024.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 35706,
+          "sha256": "08dae62133554f1cb6abb845eae50c70293fcbc50eea4806772e1ef3a7fbb885",
+          "sourceSha256": "e3023cfb25ca80dfc0c47cb0b49dcaf4b9fdb30ebd3b3c814a082c21fcfa588a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/ground-061/normal-512.webp",
+          "width": 512,
+          "height": 256,
+          "bytes": 126486,
+          "sha256": "9039728d2133b2f3f30f49899496c148ce8c5c5e76a95e561df99a6b358e311c",
+          "sourceSha256": "a039e1179e761eec31651a69490626597725a9321289beaa3db9078f50cca11b",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/ground-061/normal-1024.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 619590,
+          "sha256": "dea370218551c6565ee96ee9643ca93b8e3a437075a087267285896a8f7a139b",
+          "sourceSha256": "a039e1179e761eec31651a69490626597725a9321289beaa3db9078f50cca11b",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/ground-061/roughness-512.webp",
+          "width": 512,
+          "height": 256,
+          "bytes": 6390,
+          "sha256": "44f65e3fbd1c9734b04876f1a7cd30721e96d58a2a73c73b39a2d0033a6b8a15",
+          "sourceSha256": "60882923fca1fa0a1cb4f250fdd8e2b4b779fa508c1193f61436f484461ae51c",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/ground-061/roughness-1024.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 16150,
+          "sha256": "a935e029212a17702bff1eab53126f495cd3c88f1b55410a68d96b28131d1464",
+          "sourceSha256": "60882923fca1fa0a1cb4f250fdd8e2b4b779fa508c1193f61436f484461ae51c",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "ao-512": {
+          "path": "assets/development-island/materials/ground-061/ao-512.webp",
+          "width": 512,
+          "height": 256,
+          "bytes": 7306,
+          "sha256": "068ff04ead51effed02f9d0375ca1ad8b0ead798029673088a05b7e9ce00f1cc",
+          "sourceSha256": "ba53a6215b34804bf7e0ac345db6a81c64bdf4959d69f19ad1a5febe59f8849e",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "ao-1024": {
+          "path": "assets/development-island/materials/ground-061/ao-1024.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 24072,
+          "sha256": "e0a7fdd421d58f87d011c7fc5d41585401cac2d714999c75bf73ec0059db2c67",
+          "sourceSha256": "ba53a6215b34804bf7e0ac345db6a81c64bdf4959d69f19ad1a5febe59f8849e",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "ice-002",
+      "slug": "ice-002",
+      "label": "Ice 002",
+      "sourceUrl": "https://ambientcg.com/view?id=Ice002",
+      "pageUrl": "https://ambientcg.com/a/Ice002",
+      "releaseDate": "2018-09-05",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 2,
+        "height": 2
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Ice002_1K-JPG.zip",
+      "zipFilename": "Ice002_1K-JPG.zip",
+      "zipBytes": 6056210,
+      "zipSha256": "acd7a8716588600efac0eff1380a9302975adc112fd25b464974a5880fdfce85",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Ice002_1K-JPG_Color.jpg",
+          "sourceFilename": "Ice002-albedo.jpg",
+          "sourceBytes": 1081720,
+          "sourceSha256": "9aa010f0fa4e01a982e593eb5b06f82671acc9023a67d9451bbc94cacd7ef44c",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Ice002_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Ice002-normal.jpg",
+          "sourceBytes": 1277023,
+          "sourceSha256": "f2c190e341fede5bec99c86757529e4df387dba8a1ab8127bcc85b7ed528a018",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Ice002_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Ice002-roughness.jpg",
+          "sourceBytes": 467557,
+          "sourceSha256": "52a806348c7ddb23f201e4c1fc677e33914f0921ba7253163533daee3c4de121",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Ice002",
+      "directory": "ice-002",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/ice-002/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 71578,
+          "sha256": "57edd5cf93e078665e7ad479e6fddde79a71b576155d55562e938f2fd693b8b3",
+          "sourceSha256": "9aa010f0fa4e01a982e593eb5b06f82671acc9023a67d9451bbc94cacd7ef44c",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/ice-002/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 244038,
+          "sha256": "a50a611ca527ea0c22f45ada21939867bc64c6605272734399dce06c11f983b1",
+          "sourceSha256": "9aa010f0fa4e01a982e593eb5b06f82671acc9023a67d9451bbc94cacd7ef44c",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/ice-002/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 226092,
+          "sha256": "290b88c7e888e5253d4f110fbee8ac301fffdde6df599cae1b5f6c4bb10731f3",
+          "sourceSha256": "f2c190e341fede5bec99c86757529e4df387dba8a1ab8127bcc85b7ed528a018",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/ice-002/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 973166,
+          "sha256": "6b566cd942ca1e7bd2f9a36b7f237963558b0128d1e92b67692c7e5ca04b4f57",
+          "sourceSha256": "f2c190e341fede5bec99c86757529e4df387dba8a1ab8127bcc85b7ed528a018",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/ice-002/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 43746,
+          "sha256": "bb3092873e59c71ca59ed6e4ccae44bf4231c4032e7cfb49ecf7d14d23ef653e",
+          "sourceSha256": "52a806348c7ddb23f201e4c1fc677e33914f0921ba7253163533daee3c4de121",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/ice-002/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 111392,
+          "sha256": "a98f7c4312fa6cb99f9023da993e9aed614cf6e4cbfdbfb6fc584950c3967763",
+          "sourceSha256": "52a806348c7ddb23f201e4c1fc677e33914f0921ba7253163533daee3c4de121",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "bark-004",
+      "slug": "bark-004",
+      "label": "Bark 004",
+      "sourceUrl": "https://ambientcg.com/view?id=Bark004",
+      "pageUrl": "https://ambientcg.com/a/Bark004",
+      "releaseDate": "2018-04-07",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 1,
+        "height": 1
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Bark004_1K-JPG.zip",
+      "zipFilename": "Bark004_1K-JPG.zip",
+      "zipBytes": 9360504,
+      "zipSha256": "6161a463afae25f69e058356d8b6e0bd1498b10f2949ea90880e25a031063b44",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Bark004_1K-JPG_Color.jpg",
+          "sourceFilename": "Bark004-albedo.jpg",
+          "sourceBytes": 1587888,
+          "sourceSha256": "63efa0c70f9a93edc15a3c568026066a55dc2c26de096b7b5aa327d5e9c6eee1",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Bark004_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Bark004-normal.jpg",
+          "sourceBytes": 2368990,
+          "sourceSha256": "197e9ba1317517433d59f327cb7c8fac04b91b27b2f54ba16a58c4b2e329a180",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Bark004_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Bark004-roughness.jpg",
+          "sourceBytes": 608369,
+          "sourceSha256": "e508b7dbf618087badc628ef6271290e5ecbe8163a2f6bc83957a1c9687b357a",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "ao": {
+          "providerMap": "ambient-occlusion",
+          "sourceEntry": "Bark004_1K-JPG_AmbientOcclusion.jpg",
+          "sourceFilename": "Bark004-ao.jpg",
+          "sourceBytes": 554184,
+          "sourceSha256": "d039dfcfa807a2c4915d5505eb935a1a173da5dc35edf7827a516b8911b48648",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Bark004",
+      "directory": "bark-004",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/bark-004/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 131238,
+          "sha256": "340c37177782ce368cd2b4499e5c22c551489560218d03f5ef0724aedc14708c",
+          "sourceSha256": "63efa0c70f9a93edc15a3c568026066a55dc2c26de096b7b5aa327d5e9c6eee1",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/bark-004/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 494222,
+          "sha256": "4d2186a217d8b1ea3f132bf968ffd05dfc06b4ff0d7198b27cbde1d4a0702f00",
+          "sourceSha256": "63efa0c70f9a93edc15a3c568026066a55dc2c26de096b7b5aa327d5e9c6eee1",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/bark-004/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 363546,
+          "sha256": "bbb9a45c05d36713ec64e55b8cc48c258f0bb9e245b76ab949f6ddaec9447600",
+          "sourceSha256": "197e9ba1317517433d59f327cb7c8fac04b91b27b2f54ba16a58c4b2e329a180",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/bark-004/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1319042,
+          "sha256": "ce627822e5dffeb6c28782d02a9149764e622beb4afaf3ed068c6fe683158b2e",
+          "sourceSha256": "197e9ba1317517433d59f327cb7c8fac04b91b27b2f54ba16a58c4b2e329a180",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/bark-004/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 64424,
+          "sha256": "c73c330821cd46e2bf06399ddd904af757584957e49508624b5aa3f1424cd8a1",
+          "sourceSha256": "e508b7dbf618087badc628ef6271290e5ecbe8163a2f6bc83957a1c9687b357a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/bark-004/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 206922,
+          "sha256": "e0dda807efe05de2023cf494c5d980841f36ec3b8d4011b1ee06a2058082d4ce",
+          "sourceSha256": "e508b7dbf618087badc628ef6271290e5ecbe8163a2f6bc83957a1c9687b357a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "ao-512": {
+          "path": "assets/development-island/materials/bark-004/ao-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 82092,
+          "sha256": "d7b8d87b74f90b60652d98431b8827f7fe879cac8042a949056b1afb014a9a90",
+          "sourceSha256": "d039dfcfa807a2c4915d5505eb935a1a173da5dc35edf7827a516b8911b48648",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "ao-1024": {
+          "path": "assets/development-island/materials/bark-004/ao-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 201560,
+          "sha256": "a5b18fed8f5026df8152cabc6e43b151da3b6540558136cf76c0756cf3292083",
+          "sourceSha256": "d039dfcfa807a2c4915d5505eb935a1a173da5dc35edf7827a516b8911b48648",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "fabric-001",
+      "slug": "fabric-001",
+      "label": "Fabric 001",
+      "sourceUrl": "https://ambientcg.com/view?id=Fabric001",
+      "pageUrl": "https://ambientcg.com/a/Fabric001",
+      "releaseDate": "2018-01-23",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 0.35,
+        "height": 0.35
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Fabric001_1K-JPG.zip",
+      "zipFilename": "Fabric001_1K-JPG.zip",
+      "zipBytes": 6297718,
+      "zipSha256": "cea13f8f2b44ba8a9d4bced83d26ab344e39502dba24b0b4025b7bd3a180a4c2",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Fabric001_1K-JPG_Color.jpg",
+          "sourceFilename": "Fabric001-albedo.jpg",
+          "sourceBytes": 1010706,
+          "sourceSha256": "e4d03bf5210d01b4b21a846b0256b5d322104094688a7f2f7babb84e8140a20a",
+          "width": 724,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Fabric001_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Fabric001-normal.jpg",
+          "sourceBytes": 1381923,
+          "sourceSha256": "c2b8a5e28b31b330095500eb2d4b03c635e62d526f2fac0781f1409309be1d63",
+          "width": 724,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Fabric001_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Fabric001-roughness.jpg",
+          "sourceBytes": 632626,
+          "sourceSha256": "1ecb388fff96904e1eead5dd1ebb270e0645c222b96c4f7343b2e84a869ef7b7",
+          "width": 724,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Fabric001",
+      "directory": "fabric-001",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/fabric-001/albedo-512.webp",
+          "width": 362,
+          "height": 512,
+          "bytes": 40866,
+          "sha256": "10a77984de5943447c5c42db4e76c3d611af7003a45eb64920861cc08596e35f",
+          "sourceSha256": "e4d03bf5210d01b4b21a846b0256b5d322104094688a7f2f7babb84e8140a20a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/fabric-001/albedo-1024.webp",
+          "width": 724,
+          "height": 1024,
+          "bytes": 288766,
+          "sha256": "503cc6ed6dd88ee860bcf804c906826cbe33fe487b9f3bb74e210cf10ec710c4",
+          "sourceSha256": "e4d03bf5210d01b4b21a846b0256b5d322104094688a7f2f7babb84e8140a20a",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/fabric-001/normal-512.webp",
+          "width": 362,
+          "height": 512,
+          "bytes": 171140,
+          "sha256": "913f780d7267f2d780e22b92e57ca00f62b386f3a6fdbd73384eeae33a8b6f8f",
+          "sourceSha256": "c2b8a5e28b31b330095500eb2d4b03c635e62d526f2fac0781f1409309be1d63",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/fabric-001/normal-1024.webp",
+          "width": 724,
+          "height": 1024,
+          "bytes": 1205968,
+          "sha256": "ff83b2058426ecb473a8a68ff871463e0dcd4e41c7f0a9a4a738621aa7d82d45",
+          "sourceSha256": "c2b8a5e28b31b330095500eb2d4b03c635e62d526f2fac0781f1409309be1d63",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/fabric-001/roughness-512.webp",
+          "width": 362,
+          "height": 512,
+          "bytes": 5902,
+          "sha256": "399a803d2a8545efd27bbddc6931780a9daf70299318da826b781d51aa91aadd",
+          "sourceSha256": "1ecb388fff96904e1eead5dd1ebb270e0645c222b96c4f7343b2e84a869ef7b7",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/fabric-001/roughness-1024.webp",
+          "width": 724,
+          "height": 1024,
+          "bytes": 101420,
+          "sha256": "1d05a574fee53b8479b0786bfe1143b643ec9343d86ef222f464ad2977a8669c",
+          "sourceSha256": "1ecb388fff96904e1eead5dd1ebb270e0645c222b96c4f7343b2e84a869ef7b7",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "rope-003",
+      "slug": "rope-003",
+      "label": "Rope 003",
+      "sourceUrl": "https://ambientcg.com/view?id=Rope003",
+      "pageUrl": "https://ambientcg.com/a/Rope003",
+      "releaseDate": "2018-03-23",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 0.25,
+        "height": 0.25
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Rope003_1K-JPG.zip",
+      "zipFilename": "Rope003_1K-JPG.zip",
+      "zipBytes": 4417478,
+      "zipSha256": "71022cecf1b54ee7adbb1d5e1795d4accb306711570908f52fc7175a85352772",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Rope003_1K-JPG_Color.jpg",
+          "sourceFilename": "Rope003-albedo.jpg",
+          "sourceBytes": 662024,
+          "sourceSha256": "320b425cde88770dbf250fd1926af6c631cbfcef0e7ddf00bf5cf38a58b823a1",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Rope003_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Rope003-normal.jpg",
+          "sourceBytes": 884112,
+          "sourceSha256": "3e236f110e157c5346563ac230c6e2d04d92424f1403522b464bef67c4905ff6",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Rope003_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Rope003-roughness.jpg",
+          "sourceBytes": 249194,
+          "sourceSha256": "1557f5f28418d8b598537bbfba251bc5fcb87fe737794742f51d809d51a68514",
+          "width": 1024,
+          "height": 512,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Rope003",
+      "directory": "rope-003",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/rope-003/albedo-512.webp",
+          "width": 512,
+          "height": 256,
+          "bytes": 39938,
+          "sha256": "f8411b86a88436815a61e2b30483364c491bb431040b7e0006c8ac156c6e6eef",
+          "sourceSha256": "320b425cde88770dbf250fd1926af6c631cbfcef0e7ddf00bf5cf38a58b823a1",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/rope-003/albedo-1024.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 147584,
+          "sha256": "5810193ed0e10696e468a5bc49b639e1ca1996a854b89fb40ae435cdfa80453f",
+          "sourceSha256": "320b425cde88770dbf250fd1926af6c631cbfcef0e7ddf00bf5cf38a58b823a1",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/rope-003/normal-512.webp",
+          "width": 512,
+          "height": 256,
+          "bytes": 209354,
+          "sha256": "aeb395c0968329997e203dfa8d61aae7a1cb83bde7d2d9b2dd521132087ac3ae",
+          "sourceSha256": "3e236f110e157c5346563ac230c6e2d04d92424f1403522b464bef67c4905ff6",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/rope-003/normal-1024.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 747384,
+          "sha256": "fb763ef93f1d89e1d44ec6fc45fcb17cb6f2f2a3e3cd69b4157f6bae9d550f47",
+          "sourceSha256": "3e236f110e157c5346563ac230c6e2d04d92424f1403522b464bef67c4905ff6",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/rope-003/roughness-512.webp",
+          "width": 512,
+          "height": 256,
+          "bytes": 30498,
+          "sha256": "1fb1a353b7c93957a3721d138c5571ebe57650679f470178aff0953714cdaa7d",
+          "sourceSha256": "1557f5f28418d8b598537bbfba251bc5fcb87fe737794742f51d809d51a68514",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/rope-003/roughness-1024.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 73424,
+          "sha256": "dcc16447265dcce8b921fcdbde418db2e89cbcc1495da950d726dd3c4c5f8b2a",
+          "sourceSha256": "1557f5f28418d8b598537bbfba251bc5fcb87fe737794742f51d809d51a68514",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "plastic-018b",
+      "slug": "plastic-018b",
+      "label": "Plastic 018 B",
+      "sourceUrl": "https://ambientcg.com/view?id=Plastic018B",
+      "pageUrl": "https://ambientcg.com/a/Plastic018B",
+      "releaseDate": "2023-07-20",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 0.5,
+        "height": 0.5
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Plastic018B_1K-JPG.zip",
+      "zipFilename": "Plastic018B_1K-JPG.zip",
+      "zipBytes": 6768772,
+      "zipSha256": "5eed1c0481ab668d499c5601b3bc87076f29137f73ce600af4f1f740cb0aa41f",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Plastic018B_1K-JPG_Color.jpg",
+          "sourceFilename": "Plastic018B-albedo.jpg",
+          "sourceBytes": 631701,
+          "sourceSha256": "e01e0e63040d29daf273b63693766d8d978c7b6925b9261762ac9481bf530298",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Plastic018B_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Plastic018B-normal.jpg",
+          "sourceBytes": 1641574,
+          "sourceSha256": "c4b0a653995f0d0a928f229cef7e9b0602fbf67631a3d4246e28a2bcc14cbffb",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Plastic018B_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Plastic018B-roughness.jpg",
+          "sourceBytes": 662418,
+          "sourceSha256": "63c639053e6c9bfb83509abc875c869222f5c86904b994147a00b41167463b67",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Plastic018B",
+      "directory": "plastic-018b",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/plastic-018b/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 21198,
+          "sha256": "0afae882a0f424084f9a3a889d52e75fd65630d7ba465b13867e8da1ddd5641b",
+          "sourceSha256": "e01e0e63040d29daf273b63693766d8d978c7b6925b9261762ac9481bf530298",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/plastic-018b/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 268020,
+          "sha256": "0c025aaf16ef1b7d7b5ccf06245a4046772ef63789754dd1d36bfbbb6a4a93e0",
+          "sourceSha256": "e01e0e63040d29daf273b63693766d8d978c7b6925b9261762ac9481bf530298",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/plastic-018b/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 158112,
+          "sha256": "858d526cdc7d187c2d0d99f4a340147922cb8fe0181ae50ca3cf329a483bd11b",
+          "sourceSha256": "c4b0a653995f0d0a928f229cef7e9b0602fbf67631a3d4246e28a2bcc14cbffb",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/plastic-018b/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1375454,
+          "sha256": "5985e8b975cd281ce10c3ded5f9eeabab3680848d10624b1965cbf3ed8b463a3",
+          "sourceSha256": "c4b0a653995f0d0a928f229cef7e9b0602fbf67631a3d4246e28a2bcc14cbffb",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/plastic-018b/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 64584,
+          "sha256": "ba8eb8d7f85aadad0b625bca2f664771aae0a728a48cb2847463094c00846cc8",
+          "sourceSha256": "63c639053e6c9bfb83509abc875c869222f5c86904b994147a00b41167463b67",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/plastic-018b/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 291560,
+          "sha256": "21b60a0ba3a74af0035781f273b7b3ad7be7a07f2c7a817ed1eff343dde056b8",
+          "sourceSha256": "63c639053e6c9bfb83509abc875c869222f5c86904b994147a00b41167463b67",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "metal-037",
+      "slug": "metal-037",
+      "label": "Metal 037",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal037",
+      "pageUrl": "https://ambientcg.com/a/Metal037",
+      "releaseDate": "2021-01-10",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 1.5,
+        "height": 1.5
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "pbr-material",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Metal037_1K-JPG.zip",
+      "zipFilename": "Metal037_1K-JPG.zip",
+      "zipBytes": 5401138,
+      "zipSha256": "8c00ba7b0da30590903a047d38c0ca9511082e9c2669008c456c8dd7cbc08e2d",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Metal037_1K-JPG_Color.jpg",
+          "sourceFilename": "Metal037-albedo.jpg",
+          "sourceBytes": 711777,
+          "sourceSha256": "66fd509bce4ec86236bb69f379a4ea946ff4d52050c56ca5d1da207a71d407fe",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "Metal037_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "Metal037-normal.jpg",
+          "sourceBytes": 1313392,
+          "sourceSha256": "79dfdb52230c00e1c24efcb07bfa4d1eda17186bca0e4766bc67499870dba255",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "roughness": {
+          "providerMap": "roughness",
+          "sourceEntry": "Metal037_1K-JPG_Roughness.jpg",
+          "sourceFilename": "Metal037-roughness.jpg",
+          "sourceBytes": 198284,
+          "sourceSha256": "b0af996b9fe02b4a011e3b4942c24d85189dd8be224c5011b16f59738d3c55e7",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "metalness": {
+          "providerMap": "metalness",
+          "sourceEntry": "Metal037_1K-JPG_Metalness.jpg",
+          "sourceFilename": "Metal037-metalness.jpg",
+          "sourceBytes": 4303,
+          "sourceSha256": "98e0af5d161f7106dd0c5aa28aa4c0371010e9af7a774c385490158b463fe9d7",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Metal037",
+      "directory": "metal-037",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/metal-037/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 39258,
+          "sha256": "1446be387b0980052f20e947801d4438cb1a1d4e04a72cdd1554c8fc1f4b3d7a",
+          "sourceSha256": "66fd509bce4ec86236bb69f379a4ea946ff4d52050c56ca5d1da207a71d407fe",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/metal-037/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 95922,
+          "sha256": "912be5c7dc6921a29a19ba9ed81e52beae27a66b5b0371497b3775aae0a64f3d",
+          "sourceSha256": "66fd509bce4ec86236bb69f379a4ea946ff4d52050c56ca5d1da207a71d407fe",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/metal-037/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 218408,
+          "sha256": "87a6fe0afd1703b5167304bd9f523303e1846b873138ed8a878fab5e9e4ed16c",
+          "sourceSha256": "79dfdb52230c00e1c24efcb07bfa4d1eda17186bca0e4766bc67499870dba255",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/metal-037/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 966116,
+          "sha256": "b27be3030baf34018e8188bb92ab206f736535fc90ae545c648dfb0ccdf3c3ce",
+          "sourceSha256": "79dfdb52230c00e1c24efcb07bfa4d1eda17186bca0e4766bc67499870dba255",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/metal-037/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 10970,
+          "sha256": "d80a1c7f5dfc2cbc6ee0035dd07348080f0b588bcb2c6beca4d7ff3ddb73977a",
+          "sourceSha256": "b0af996b9fe02b4a011e3b4942c24d85189dd8be224c5011b16f59738d3c55e7",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/metal-037/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 28036,
+          "sha256": "b695f4e085dcdce23fcb04d72534adaa86ec88c7a24c8fd00ba4d498d324de5f",
+          "sourceSha256": "b0af996b9fe02b4a011e3b4942c24d85189dd8be224c5011b16f59738d3c55e7",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "metalness-512": {
+          "path": "assets/development-island/materials/metal-037/metalness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 84,
+          "sha256": "15c3e8b0aa39ab0953f87d08a682d8971dcacc2f8121b4048ce08fe1961f1678",
+          "sourceSha256": "98e0af5d161f7106dd0c5aa28aa4c0371010e9af7a774c385490158b463fe9d7",
+          "processing": "Lanczos3 aspect-preserving downsample + lossless WebP (data mask)"
+        },
+        "metalness-1024": {
+          "path": "assets/development-island/materials/metal-037/metalness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 278,
+          "sha256": "573c46a3932f0b60d1267087b1c4f81558dae5358eb0fda3c0223595abe736ef",
+          "sourceSha256": "98e0af5d161f7106dd0c5aa28aa4c0371010e9af7a774c385490158b463fe9d7",
+          "processing": "Lanczos3 aspect-preserving downsample + lossless WebP (data mask)"
+        }
+      }
+    },
+    {
+      "id": "foam-001",
+      "slug": "foam-001",
+      "label": "Foam 001",
+      "sourceUrl": "https://ambientcg.com/view?id=Foam001",
+      "pageUrl": "https://ambientcg.com/a/Foam001",
+      "releaseDate": "2020-05-03",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 3,
+        "height": 3
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "water-foam-mask",
+      "runtimeChannels": [
+        "albedo",
+        "opacity"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Foam001_1K-JPG.zip",
+      "zipFilename": "Foam001_1K-JPG.zip",
+      "zipBytes": 8711902,
+      "zipSha256": "b95d3699ae2c4f3c534a6a0ddef252805837166039a6a2f0cd772022c47918f7",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Foam001_1K-JPG_Color.jpg",
+          "sourceFilename": "Foam001-albedo.jpg",
+          "sourceBytes": 1160745,
+          "sourceSha256": "5489ccb16847f58f80b1ff37b0f06f75e8735f69180c808c2b013a819754a771",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "opacity": {
+          "providerMap": "opacity",
+          "sourceEntry": "Foam001_1K-JPG_Opacity.jpg",
+          "sourceFilename": "Foam001-opacity.jpg",
+          "sourceBytes": 668291,
+          "sourceSha256": "4e987fb0f8c75c646ab5d52bc2e0dcf5d999220596be2eeadc179552df6943a2",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Foam001",
+      "directory": "foam-001",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/foam-001/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 96460,
+          "sha256": "05facbc6fa4429f62d09bd3ef69ce01bc2d0a3ba2cfa12cd78c1866142c8af8c",
+          "sourceSha256": "5489ccb16847f58f80b1ff37b0f06f75e8735f69180c808c2b013a819754a771",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/foam-001/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 379730,
+          "sha256": "bc7cd207f7e8ad07c42909c3ed8ed15da5909c26c2e5312e804b04c70206cf22",
+          "sourceSha256": "5489ccb16847f58f80b1ff37b0f06f75e8735f69180c808c2b013a819754a771",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "opacity-512": {
+          "path": "assets/development-island/materials/foam-001/opacity-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 161370,
+          "sha256": "b32ac310c3ee3d35ed68b35caf387c16f3a01a2a0f39004048a4e0607b017197",
+          "sourceSha256": "4e987fb0f8c75c646ab5d52bc2e0dcf5d999220596be2eeadc179552df6943a2",
+          "processing": "Lanczos3 aspect-preserving downsample + lossless WebP (data mask)"
+        },
+        "opacity-1024": {
+          "path": "assets/development-island/materials/foam-001/opacity-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 604260,
+          "sha256": "b99438a6344fade85e6932b109340e27e7645ae72836be9daeb4d5ddff07a8c5",
+          "sourceSha256": "4e987fb0f8c75c646ab5d52bc2e0dcf5d999220596be2eeadc179552df6943a2",
+          "processing": "Lanczos3 aspect-preserving downsample + lossless WebP (data mask)"
+        }
+      }
+    },
+    {
+      "id": "foam-003",
+      "slug": "foam-003",
+      "label": "Foam 003",
+      "sourceUrl": "https://ambientcg.com/view?id=Foam003",
+      "pageUrl": "https://ambientcg.com/a/Foam003",
+      "releaseDate": "2020-05-03",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 5,
+        "height": 5
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "water-foam-mask-secondary",
+      "runtimeChannels": [
+        "albedo",
+        "opacity"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=Foam003_1K-JPG.zip",
+      "zipFilename": "Foam003_1K-JPG.zip",
+      "zipBytes": 9067128,
+      "zipSha256": "403b46a3c67c27d2e36d0452dfde73d3bdc888cc2b98ac369533fe8bba8cc5a1",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "Foam003_1K-JPG_Color.jpg",
+          "sourceFilename": "Foam003-albedo.jpg",
+          "sourceBytes": 1216354,
+          "sourceSha256": "328f86c43e2120fb2ae72006e4d1109af4a48baa9c82b4efd97e0aa7ad2964ae",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "opacity": {
+          "providerMap": "opacity",
+          "sourceEntry": "Foam003_1K-JPG_Opacity.jpg",
+          "sourceFilename": "Foam003-opacity.jpg",
+          "sourceBytes": 708211,
+          "sourceSha256": "b541355ab92592eaad5e63cd2b912ffd2f04946bbdf1abbad68addbf9f2ee4e0",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "Foam003",
+      "directory": "foam-003",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/foam-003/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 108690,
+          "sha256": "774efd5db944628c82312d5dd3d0b4847f95a25dc89e0b3a8fa2275e048fc7d2",
+          "sourceSha256": "328f86c43e2120fb2ae72006e4d1109af4a48baa9c82b4efd97e0aa7ad2964ae",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/foam-003/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 392480,
+          "sha256": "cfaf944921ce6e9ebe0b2b8862e9b87e385ec2e8f1d6f060f7e43e5840c526ab",
+          "sourceSha256": "328f86c43e2120fb2ae72006e4d1109af4a48baa9c82b4efd97e0aa7ad2964ae",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "opacity-512": {
+          "path": "assets/development-island/materials/foam-003/opacity-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 173286,
+          "sha256": "e987db03f48ff5f66a5ce085a195bed8e7a2f427c64fc33163dca10f57251702",
+          "sourceSha256": "b541355ab92592eaad5e63cd2b912ffd2f04946bbdf1abbad68addbf9f2ee4e0",
+          "processing": "Lanczos3 aspect-preserving downsample + lossless WebP (data mask)"
+        },
+        "opacity-1024": {
+          "path": "assets/development-island/materials/foam-003/opacity-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 631064,
+          "sha256": "3db91dd7a39a583d260e653bbf90ecd41aee8ad43d12931eac8790577ef6f9d1",
+          "sourceSha256": "b541355ab92592eaad5e63cd2b912ffd2f04946bbdf1abbad68addbf9f2ee4e0",
+          "processing": "Lanczos3 aspect-preserving downsample + lossless WebP (data mask)"
+        }
+      }
+    },
+    {
+      "id": "surface-imperfections-001",
+      "slug": "surface-imperfections-001",
+      "label": "Surface Imperfections 001",
+      "sourceUrl": "https://ambientcg.com/view?id=SurfaceImperfections001",
+      "pageUrl": "https://ambientcg.com/a/SurfaceImperfections001",
+      "releaseDate": "2018-04-15",
+      "license": "CC0 1.0",
+      "providerMaps": [
+        "color",
+        "normal",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "providerPhysicalWidthMeters": null,
+      "providerPhysicalHeightMeters": null,
+      "physicalWidthMeters": null,
+      "designScaleMeters": {
+        "width": 0.5,
+        "height": 0.5
+      },
+      "scaleSource": "owner-approved 1.0.0 material-scale-overrides.json",
+      "scaleOverrideVersion": "1.0.0",
+      "role": "surface-detail-overlay",
+      "runtimeChannels": [
+        "albedo",
+        "normal",
+        "opacity"
+      ],
+      "zipUrl": "https://ambientcg.com/get?file=SurfaceImperfections001_1K-JPG.zip",
+      "zipFilename": "SurfaceImperfections001_1K-JPG.zip",
+      "zipBytes": 4844017,
+      "zipSha256": "cf0d442ab300b2ae50160bc0a02146094fc517ebd58f233bb6968e959a33e2e4",
+      "maps": {
+        "albedo": {
+          "providerMap": "color",
+          "sourceEntry": "SurfaceImperfections001_1K-JPG_Color.jpg",
+          "sourceFilename": "SurfaceImperfections001-albedo.jpg",
+          "sourceBytes": 624393,
+          "sourceSha256": "b475f27c591a374075b7299ab2d4e011cb3cd32994c7f268e443d831121f43b6",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "srgb"
+        },
+        "normal": {
+          "providerMap": "normal",
+          "sourceEntry": "SurfaceImperfections001_1K-JPG_NormalGL.jpg",
+          "sourceFilename": "SurfaceImperfections001-normal.jpg",
+          "sourceBytes": 1128444,
+          "sourceSha256": "47497174846978995f9a5d993eab45fcbf4db59f5b68940091071a61a975ef03",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        },
+        "opacity": {
+          "providerMap": "opacity",
+          "sourceEntry": "SurfaceImperfections001_1K-JPG_Opacity.jpg",
+          "sourceFilename": "SurfaceImperfections001-opacity.jpg",
+          "sourceBytes": 624393,
+          "sourceSha256": "b475f27c591a374075b7299ab2d4e011cb3cd32994c7f268e443d831121f43b6",
+          "width": 1024,
+          "height": 1024,
+          "colorSpace": "linear"
+        }
+      },
+      "providerId": "SurfaceImperfections001",
+      "directory": "surface-imperfections-001",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/surface-imperfections-001/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 70276,
+          "sha256": "22e58cc8cae98c369eb2988c15bc9f1c33e1a54c53d242242112da166d7a338e",
+          "sourceSha256": "b475f27c591a374075b7299ab2d4e011cb3cd32994c7f268e443d831121f43b6",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/surface-imperfections-001/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 232474,
+          "sha256": "e410bcafb2b42d4c705e59ca53ee18f391f1835cdae8b5f30fa4bdafd3cc0155",
+          "sourceSha256": "b475f27c591a374075b7299ab2d4e011cb3cd32994c7f268e443d831121f43b6",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/surface-imperfections-001/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 188730,
+          "sha256": "23df9403221aad5a0dbb4a8d4f3f520436523d285d795aac11ddb871901ce705",
+          "sourceSha256": "47497174846978995f9a5d993eab45fcbf4db59f5b68940091071a61a975ef03",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/surface-imperfections-001/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 834658,
+          "sha256": "f83e9bd39246721b1770cafce38e7a7bcf736440b9df499a24a7201ba17b527c",
+          "sourceSha256": "47497174846978995f9a5d993eab45fcbf4db59f5b68940091071a61a975ef03",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "opacity-512": {
+          "path": "assets/development-island/materials/surface-imperfections-001/opacity-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 151006,
+          "sha256": "075e3dc35411aeb5d0bb3598cf6bf640f3e42bfb42e961216f7ba0e600e431cb",
+          "sourceSha256": "b475f27c591a374075b7299ab2d4e011cb3cd32994c7f268e443d831121f43b6",
+          "processing": "Lanczos3 aspect-preserving downsample + lossless WebP (data mask)"
+        },
+        "opacity-1024": {
+          "path": "assets/development-island/materials/surface-imperfections-001/opacity-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 559638,
+          "sha256": "ca34fa3dea3d44b1c2a1018117ee4da3dace622b5e6bb1fc0a64480fa12f3189",
+          "sourceSha256": "b475f27c591a374075b7299ab2d4e011cb3cd32994c7f268e443d831121f43b6",
+          "processing": "Lanczos3 aspect-preserving downsample + lossless WebP (data mask)"
+        }
+      }
+    }
+  ]
+}

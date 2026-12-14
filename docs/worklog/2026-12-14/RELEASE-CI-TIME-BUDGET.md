@@ -1,0 +1,9 @@
+# Release CI time-budget correction — 2026-12-14
+
+CI #332 (49257574235) completed on `35a2a8da9887a5ee835991f130a3967018fb00e7`: 11 success, 5 cancelled material shards, 1 failed runtime smoke. Archive, unit/build, world/save/interface, rendering, vegetation, project website and material-6 passed. PR #333 passed changes and validate only; other scopes were skipped by design.
+
+The material jobs ran to the 90-minute budget. Shard 1 reached the final no-browser-errors assertion; other cancelled shards reached late gallery, reset or exit stages. Cancellation is not a pass. Increase all six job budgets to 135 minutes while retaining every existing scope, shard, assertion and artifact. This is a conservative execution-budget correction, not a measured runtime improvement. Deduplicating shared material work is a separate follow-up, not part of this release freeze.
+
+The Tech Tree preview isolation fix worked: #332 progressed through research, crafting, genuine save/reload and Workbench III. The Quarry Plate Rig timed out at 240 seconds wall time with 6.15 of 14 simulation seconds remaining. This demonstrates progress, not successful crafting or proof that the renderer is the only cause. Set a bounded CI-only 600-second craft wait and 90-minute job budget, retain the exact item-count predicate, recipe timings, research and save assertions, and upload the actual test results. Local default remains 240 seconds. No simulated clock acceleration or item injection beyond the existing test fixture.
+
+Remove the transient publication-status sentence from the v0.17 changelog; all older entries remain byte-identical. No src/, public assets, dependencies, save format, deployment workflow, tags or main changes. The next candidate requires the complete existing release CI, owner scope/visual acceptance and production release protocol. Do not start speculative new work during that run.

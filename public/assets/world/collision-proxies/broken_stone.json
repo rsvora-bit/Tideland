@@ -1,1 +1,1 @@
-{"asset":"broken_stone","coordinateSystem":"gltf-y-up","shapes":[{"center":[0.0198,0.441,-0.02],"halfExtents":[0.8733,0.3065,0.5083],"type":"box"}],"source":"LOD0/LOD1/LOD2","units":"meters","usage":"coarse authoring proxy; runtime gameplay colliders remain separately authored"}
+{"asset":"broken_stone","coordinateSystem":"gltf-y-up","shapes":[{"center":[0.0252,0.2999,-0.058],"halfExtents":[1.0061,0.2356,0.5619],"type":"box"}],"source":"LOD0/LOD1/LOD2","units":"meters","usage":"coarse authoring proxy; runtime gameplay colliders remain separately authored"}

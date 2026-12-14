@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "sand_01",
+      "slug": "sand_01",
+      "label": "Sand 01",
+      "sourceUrl": "https://polyhaven.com/a/sand_01",
+      "filesHash": "0b3004ecd3c542250173e2c28add16fb37539352",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 1.5,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_diff_1k.jpg",
+          "sourceFilename": "sand_01-albedo.jpg",
+          "sourceBytes": 485088,
+          "sourceMd5": "c914c8edb419f040e04224081a3f79a5",
+          "sourceSha256": "a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_nor_gl_1k.jpg",
+          "sourceFilename": "sand_01-normal.jpg",
+          "sourceBytes": 877821,
+          "sourceMd5": "369b82aa417c77ec85c4c07c4c7b60a0",
+          "sourceSha256": "73984aecdc35b1ffbc322d64b7f8d8165b06970d11f37dd47010609fcb532704",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_rough_1k.jpg",
+          "sourceFilename": "sand_01-roughness.jpg",
+          "sourceBytes": 189667,
+          "sourceMd5": "663d0ddf782a427b7da4e247c939e73b",
+          "sourceSha256": "ccb179b12c56a9032d60e4f4e2da690b3612a58e1784eb14576372690cdcd1cb",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "sand-01",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/sand-01/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 87764,
+          "sha256": "81b0c7548ad799a37757dc2127a5e0c77467d6c819b1f14a612d89bd720df39c",
+          "sourceSha256": "a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/sand-01/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 305688,
+          "sha256": "4f005e6894d92f913f264daf6098a67641be73492327c38c3836bd85e3a3d51e",
+          "sourceSha256": "a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/sand-01/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 509170,
+          "sha256": "289d6b92def3a3df14d539f2fc659a6945a3563d143930edf5b4d95a1642f90f",
+          "sourceSha256": "73984aecdc35b1ffbc322d64b7f8d8165b06970d11f37dd47010609fcb532704",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/sand-01/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1894592,
+          "sha256": "f4003474c9cac730715394a8443852a1c91c017080bdb5943eb94131aaaa7a03",
+          "sourceSha256": "73984aecdc35b1ffbc322d64b7f8d8165b06970d11f37dd47010609fcb532704",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/sand-01/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 15802,
+          "sha256": "e85b163cd2c1bcf6ffafae47c0a4ceb78383403863a506823af92c2c7cba5f30",
+          "sourceSha256": "ccb179b12c56a9032d60e4f4e2da690b3612a58e1784eb14576372690cdcd1cb",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/sand-01/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 51604,
+          "sha256": "31cbc84ca379489e186b0adae546a37f1e5f442bd06fcc90e4210aee8f22bee6",
+          "sourceSha256": "ccb179b12c56a9032d60e4f4e2da690b3612a58e1784eb14576372690cdcd1cb",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "coast_sand_01",
+      "slug": "coast_sand_01",
+      "label": "Coast Sand 01",
+      "sourceUrl": "https://polyhaven.com/a/coast_sand_01",
+      "filesHash": "79f1efcc1f7dedcc546d529a09e1a09cfeb0b9b8",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 15,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_diff_1k.jpg",
+          "sourceFilename": "coast_sand_01-albedo.jpg",
+          "sourceBytes": 960614,
+          "sourceMd5": "a1e243fc8635806381505c7dc44b192a",
+          "sourceSha256": "58af2e40100f7f405703a86d593af64379f822c4786850def23ecfc921450d54",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_nor_gl_1k.jpg",
+          "sourceFilename": "coast_sand_01-normal.jpg",
+          "sourceBytes": 1146826,
+          "sourceMd5": "38bbe6863249a3d20d8417c9db207780",
+          "sourceSha256": "fe4d045aec99e71e80f682fcf0ad958d2dff1fe614b73178b304d1bac047b54a",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_rough_1k.jpg",
+          "sourceFilename": "coast_sand_01-roughness.jpg",
+          "sourceBytes": 383892,
+          "sourceMd5": "978aca9e374cf988095392a91d3a4f71",
+          "sourceSha256": "cbc3e0bf2214e04318a643c9dc81f50f33cc5f7b935a20016c5d9efd9a6d1696",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "coast-sand-01",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/coast-sand-01/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 104946,
+          "sha256": "dab1b20c3b7034547f8407c952b9fd5b43df2bb64eec6536c6459e231cf811c5",
+          "sourceSha256": "58af2e40100f7f405703a86d593af64379f822c4786850def23ecfc921450d54",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/coast-sand-01/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 421302,
+          "sha256": "530ff7c2aedb3bf5d23c88f4e1b1ffb2d40076a503a154fe74d63543c55be36e",
+          "sourceSha256": "58af2e40100f7f405703a86d593af64379f822c4786850def23ecfc921450d54",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/coast-sand-01/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 473934,
+          "sha256": "bb8df76141ceafb5c80f66a188d4bbc956b727fb798a0b521b3eb4fa68f541ce",
+          "sourceSha256": "fe4d045aec99e71e80f682fcf0ad958d2dff1fe614b73178b304d1bac047b54a",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/coast-sand-01/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1822626,
+          "sha256": "85d313a6a8010d9b5162586f18f2874b52c6c89cf71327eccded232d53664cde",
+          "sourceSha256": "fe4d045aec99e71e80f682fcf0ad958d2dff1fe614b73178b304d1bac047b54a",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/coast-sand-01/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 8022,
+          "sha256": "9bc81d5856fe38f203f45ed4ad6398c87be07293315c41c9eff4aaa6cb85af50",
+          "sourceSha256": "cbc3e0bf2214e04318a643c9dc81f50f33cc5f7b935a20016c5d9efd9a6d1696",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/coast-sand-01/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 45108,
+          "sha256": "badfaf98d34ed95d6a069920774b4eb82f2f17070e091758947829c9239940b4",
+          "sourceSha256": "cbc3e0bf2214e04318a643c9dc81f50f33cc5f7b935a20016c5d9efd9a6d1696",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    },
+    {
+      "id": "aerial_beach_01",
+      "slug": "aerial_beach_01",
+      "label": "Aerial Beach 01",
+      "sourceUrl": "https://polyhaven.com/a/aerial_beach_01",
+      "filesHash": "b25ab01641da8f9b025dabf1f057e0ab8d2124de",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 30,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_beach_01/aerial_beach_01_diff_1k.jpg",
+          "sourceFilename": "aerial_beach_01-albedo.jpg",
+          "sourceBytes": 115382,
+          "sourceMd5": "0ec8483b18d960f2152dae2a64806b3d",
+          "sourceSha256": "5b849983d08fda1c6d28b95b55851c2227697598721b25ff2b85e57cf8b04fc4",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_beach_01/aerial_beach_01_nor_gl_1k.jpg",
+          "sourceFilename": "aerial_beach_01-normal.jpg",
+          "sourceBytes": 262878,
+          "sourceMd5": "f6810f845aefe51dccf4c4ac6f2ab05a",
+          "sourceSha256": "0133712fbe5de7389948150a6900a687707b93df4e6652b531b6e317b49737b3",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_beach_01/aerial_beach_01_rough_1k.jpg",
+          "sourceFilename": "aerial_beach_01-roughness.jpg",
+          "sourceBytes": 155774,
+          "sourceMd5": "de38ac4f204371566b06c806236d656c",
+          "sourceSha256": "1c5ed28fc47821fea601da5f8793462fc1aebe009ea72c272b9c32ce5eb27ccf",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "directory": "aerial-beach-01",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/aerial-beach-01/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 35256,
+          "sha256": "6c8321bcd1224c0b6dc569a227878f44ed4e6b332537757d68ca4d26ea618468",
+          "sourceSha256": "5b849983d08fda1c6d28b95b55851c2227697598721b25ff2b85e57cf8b04fc4",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/aerial-beach-01/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 97702,
+          "sha256": "bde3e85213d967afdbf805104cbafe44a59373d64e9d6833b86f35379cffb440",
+          "sourceSha256": "5b849983d08fda1c6d28b95b55851c2227697598721b25ff2b85e57cf8b04fc4",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/aerial-beach-01/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 436194,
+          "sha256": "13d8f98cd2bc1cc8d71ed614d0cb6d81ebeb43a7b4b7490316c37ae468b651e3",
+          "sourceSha256": "0133712fbe5de7389948150a6900a687707b93df4e6652b531b6e317b49737b3",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/aerial-beach-01/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1424194,
+          "sha256": "551fa2fe7b50cc27a77d1772e0a61ca53afccb0e37b03f0442c920918f24da3f",
+          "sourceSha256": "0133712fbe5de7389948150a6900a687707b93df4e6652b531b6e317b49737b3",
+          "processing": "Lanczos3 downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/aerial-beach-01/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 54948,
+          "sha256": "5265d4df2c3a468e369bfb2d785da486cb8ed0a6f88d5512bc412d6c4a59ddea",
+          "sourceSha256": "1c5ed28fc47821fea601da5f8793462fc1aebe009ea72c272b9c32ce5eb27ccf",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/aerial-beach-01/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 142528,
+          "sha256": "8b07d8da724d5269b62c164c084e555eeee0e8471a07ca9f1992b36c2b84ad88",
+          "sourceSha256": "1c5ed28fc47821fea601da5f8793462fc1aebe009ea72c272b9c32ce5eb27ccf",
+          "processing": "Lanczos3 downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}

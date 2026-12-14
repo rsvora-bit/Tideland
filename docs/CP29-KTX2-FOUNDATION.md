@@ -1,0 +1,12 @@
+# CP29 — KTX2 runtime foundation
+
+Base: a9c4b498 (CP28 integrated CI #227 and targeted QA passed; exact-runtime archive 16/16 and two copied baseline saves passed). This checkpoint is isolated from the published game. It does not resolve CP28 ordinary-world placement parity.
+
+## Implemented for validation
+- A versioned, empty-by-default registry for the two exact approved pilot material IDs, 512/1024/2048, color/linear RGB OpenGL normal/separate scalar roughness. Normals require UASTC. No packed ARM reinterpretation, no substituted assets, no upscaled or fabricated source records.
+- Lazy KTX2Loader using the installed Three.js dependency's Basis JavaScript/WASM via Vite asset URLs (Basis Universal Apache-2.0; see https://github.com/mrdoob/three.js/tree/r180/examples/jsm/libs/basis). WebGL capability detection, two workers; no CDN transcoder or new dependency. Runtime accepts actual GPU-compressed 2D textures with the registered size, complete mip chain and correct color space; uncompressed output falls back.
+- Cache identity includes encoding URL/resolution and effective anisotropy; sampler state is set on first acquisition. Retains the WebP default, requests KTX2 only for an explicitly selected complete registered set, and releases partial compressed references before complete WebP fallback. Original and save protections remain unchanged. The optional selector appears only after verified entries exist. Telemetry distinguishes compressed mip payload bytes from WebP decoded-allocation estimates, not physical VRAM.
+- CI verifies registered source/output SHA-256, KTX2 headers, full level index and bundled dependency-matched transcoders. Unit tests use synthetic texture objects, not actual transcodes.
+
+## Still blocked on assets and hardware
+The Windows Phase 2 manifest does not contain output texture files. No KTX2 material is registered or shipped by this checkpoint. Transfer exact approved original-source-derived 512/1024/2048 color, UASTC RGB normal and scalar roughness files plus provenance; use canonical paths under public/assets/development-island/materials/{id}/ktx2/. The source SHA must match the existing approved material manifest; different source revisions need explicit review. Validate actual encoding and mip levels, compare WebP/KTX2 on real game surfaces, test missing/corrupt maps and unsupported formats in the browser, then obtain visual and matched GPU evidence. Keep WebP fallback and ordinary-world denial. Do not claim physical VRAM savings or visual equivalence from unit tests. No release authorization.

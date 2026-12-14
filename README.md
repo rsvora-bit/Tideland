@@ -21,9 +21,10 @@ Tideland is an original browser survival sandbox built around exploration, resou
 - **Current public game:** [Play Tideland](https://rsvora-bit.github.io/Tideland/)
 - **Historical builds:** [Version archive](https://rsvora-bit.github.io/Tideland/versions/)
 - **Release notes:** [Published GitHub Releases](https://github.com/rsvora-bit/Tideland/releases)
-- **Latest release:** [Tideland v0.16.0 — Interface & Benchmark 2.0](./docs/releases/v0.16.0.md)
+- **Latest published release:** [GitHub Releases](https://github.com/rsvora-bit/Tideland/releases/latest)
+- **Notes for this source version:** [Tideland v0.17.0 — World Overhaul](./docs/releases/v0.17.0.md)
 
-v0.16.0 is the latest published release. The latest game is playable; publication of its standalone archive is being repaired. Development checkpoints are not public builds.
+The published release and playable archive are listed at the links above. Source checkpoints do not imply public deployment.
 
 ## The game
 
@@ -35,9 +36,9 @@ The project is built with TypeScript, Three.js, Rapier 3D and Vite. Its custom D
 
 ## Development status
 
-The active branch is [`dev/v0.17.0-world-overhaul`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.17.0-world-overhaul), focused on world visuals and owner-approved assets. v0.16.0 Interface & Benchmark 2.0 is the current public release. See the [roadmap](./docs/ROADMAP-WEB.md) for project direction and checkpoint records.
+v0.17.0 introduces the permanent Development Island, reversible world-art candidates, Developer Tools 2.0 and stability fixes with original normal-world defaults. The integration source passed all 15 CI jobs. See [release PR #24](https://github.com/rsvora-bit/Tideland/pull/24) for final validation and publication evidence, the [release notes](./docs/releases/v0.17.0.md), and the [roadmap](./docs/ROADMAP-WEB.md) for Living World follow-up.
 
-**Source version:** v0.16.0 / EA-16.0 (published baseline; v0.17.0 in development)
+**Source version:** v0.17.0 / EA-17.0
 
 ## Run locally
 

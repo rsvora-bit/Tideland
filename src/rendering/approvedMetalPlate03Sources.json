@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPages": [
+    "https://polyhaven.com/a/metal_plate_03"
+  ],
+  "assets": [
+    {
+      "id": "metal_plate_03",
+      "slug": "metal_plate_03",
+      "label": "Metal Plate 03",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate_03",
+      "filesHash": "a6f447feb6b37e6502400f901f26bb3684ab7817",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "physicalWidthMeters": 1.8899999856948853,
+      "physicalHeightMeters": 1.8899999856948853,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_03/metal_plate_03_diff_1k.jpg",
+          "sourceFilename": "metal_plate_03-albedo.jpg",
+          "sourceBytes": 585917,
+          "sourceMd5": "0b6b40f46fb6ac6fc0410df9f0416f1a",
+          "sourceSha256": "4c9474bd147ed0e36736c31b9d1b3c040bb17c4b791ef40156dc809277725cc3",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_03/metal_plate_03_nor_gl_1k.jpg",
+          "sourceFilename": "metal_plate_03-normal.jpg",
+          "sourceBytes": 889768,
+          "sourceMd5": "69bba919e62b592d6e149c6291aa0829",
+          "sourceSha256": "2dbee2aeb27508120e1619d18690c957af3fe291bf7203684344fc510bbbcfc1",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_03/metal_plate_03_rough_1k.jpg",
+          "sourceFilename": "metal_plate_03-roughness.jpg",
+          "sourceBytes": 1135735,
+          "sourceMd5": "81518996511864c61a0fdd5e0f31b476",
+          "sourceSha256": "65ea872b5a3d51b4bb2de90caca1f5e81c25cf057cad3067f8e8bb6ac206e6b6",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ]
+}

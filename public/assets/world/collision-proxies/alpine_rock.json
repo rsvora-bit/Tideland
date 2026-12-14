@@ -1,1 +1,1 @@
-{"asset":"alpine_rock","coordinateSystem":"gltf-y-up","shapes":[{"center":[-0.0129,1.7885,0.012],"halfExtents":[1.8989,2.142,1.2694],"type":"box"}],"source":"LOD0/LOD1/LOD2","units":"meters","usage":"coarse authoring proxy; runtime gameplay colliders remain separately authored"}
+{"asset":"alpine_rock","coordinateSystem":"gltf-y-up","shapes":[{"center":[-0.0247,1.5175,-0.0025],"halfExtents":[1.6093,1.5653,1.2175],"type":"box"}],"source":"LOD0/LOD1/LOD2","units":"meters","usage":"coarse authoring proxy; runtime gameplay colliders remain separately authored"}

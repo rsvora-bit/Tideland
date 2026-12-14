@@ -4,7 +4,8 @@ import {mkdir} from 'node:fs/promises';
 
 const url=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173';
 const executablePath=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
-const browser=await chromium.launch({headless:true,executablePath,args:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
+const headed=process.env.TIDELAND_QA_HEADED==='1';
+const browser=await chromium.launch({headless:!headed,executablePath,args:headed?['--enable-webgl']:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
 const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
 page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
 const check=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
@@ -40,19 +41,19 @@ try{
   await page.locator('[data-action="saveBrowserClose"]').click();
   if(scope!=='save'){
   const savesBefore=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
-  await page.keyboard.press('F3');
+  await page.keyboard.press('Shift+F3');
   const groups=await page.locator('.testing-control-group').evaluateAll(nodes=>nodes.map(node=>({id:node.getAttribute('data-testing-group'),title:node.querySelector('h4')?.textContent,actions:[...node.querySelectorAll('[data-test-action]')].map(button=>button.getAttribute('data-test-action'))})));
   check('F3 test controls are organized into readable developer groups',groups.map(group=>group.id).join(',')==='items,player,building,world'&&groups[0].title==='INVENTORY / PROGRESSION'&&groups[1].actions.includes('health')&&groups[2].actions.includes('build-toggle')&&groups[3].actions.includes('teleport'));
   await page.locator('[data-action="launchTestWorld"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&document.querySelector('[data-dev="testing"]')?.getAttribute('aria-pressed')==='true',undefined,{timeout:360000});
   // Do not open and close inventory here: returning to gameplay requests pointer lock,
   // so subsequent real mouse clicks can hit the canvas instead of the F3 panel.
-  if(await page.locator('.diagnostics').isVisible())await page.keyboard.press('F3');
+  if(await page.locator('.diagnostics').isVisible())await page.keyboard.press('Shift+F3');
   await capture('06-isolated-gameplay');
   // The live telemetry intentionally stops replacing panel contents while a
   // Testing Mode control has focus. Blur the launch button before reading it.
   await page.evaluate(()=>document.activeElement instanceof HTMLElement&&document.activeElement.blur());
-  if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('F3');
+  if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('Shift+F3');
   await page.mouse.move(1,1);
   await page.waitForFunction(()=>document.querySelector('[data-telemetry-body="world"]')?.textContent?.includes('WORLD ASSET LOD'),undefined,{timeout:15000});
   const assetLod=await page.locator('[data-telemetry-body="world"]').innerText();check('F3 world telemetry identifies active tree, rock, shoreline LOD and nearest asset ID',/TREES LOD[012]/.test(assetLod)&&/ROCKS LOD[012]/.test(assetLod)&&/SHORE LOD[012]/.test(assetLod)&&/NEARBY ASSET [\w_-]+ \([\d]+m\)/.test(assetLod));
@@ -79,7 +80,11 @@ try{
   for(const kind of ['shipwreck','station','prop'])await clickControl(`[data-dev=\"cycleAsset:${kind}\"]`);check('NEXT SHIPWRECK, NEXT STATION and NEXT MAJOR PROP safely cycle available targets',true);
   await page.locator('[data-test-item]').selectOption('fieldShotgun');await clickControl('[data-test-action="weapon-kit"]');
   const weaponState=await page.evaluate(()=>({slot:window.__TIDELAND.sim().state.inventory[0],ammo:window.__TIDELAND.sim().count('shotgunShells')}));check('weapon kit equips real shotgun and supplies ammunition',weaponState.slot?.itemId==='fieldShotgun'&&weaponState.ammo>=32);
+  await page.keyboard.press('F4');await page.locator('.development-material-dock').waitFor({state:'visible'});
+  await page.setViewportSize({width:800,height:800});const f3Layout=await page.evaluate(()=>{const dock=document.querySelector('.development-material-dock'),panel=document.querySelector('.diagnostics.telemetry-panel');if(!dock||!panel)return null;const d=dock.getBoundingClientRect(),p=panel.getBoundingClientRect(),style=getComputedStyle(dock);return{viewport:{width:innerWidth,height:innerHeight,scrollY},media:matchMedia('(max-width: 960px)').matches,dockVisible:!dock.hidden,dock:{top:d.top,bottom:d.bottom,left:d.left,right:d.right,position:style.position,inset:style.inset,maxHeight:style.maxHeight},panel:{top:p.top,bottom:p.bottom,left:p.left,right:p.right,zoom:getComputedStyle(panel).zoom},height:innerHeight};});console.log('NARROW F3 DOCK LAYOUT',JSON.stringify(f3Layout));check('narrow F3 material dock sits below the scrollable diagnostics panel without covering its controls',!!f3Layout?.dockVisible&&f3Layout.dock.top>=f3Layout.panel.bottom&&f3Layout.dock.bottom<=f3Layout.height);
   await clickControl('[data-test-action="unlock"]');check('all current research unlocks in test state',await page.evaluate(()=>window.__TIDELAND.sim().state.progression.tech.unlocked.length===10));
+  await page.keyboard.press('F4');await page.locator('.development-material-dock').waitFor({state:'hidden'});
+  await page.setViewportSize({width:1280,height:800});
   const stationsBefore=await page.evaluate(()=>window.__TIDELAND.sim().state.progression.stations.length);await page.locator('[data-test-station]').selectOption('storage');await clickControl('[data-test-action="station"]');
   check('real storage station spawns through gameplay station renderer',await page.evaluate(n=>window.__TIDELAND.sim().state.progression.stations.length===n+1,stationsBefore));
   await page.locator('[data-test-weather]').selectOption('storm');await clickControl('[data-test-action="weather"]');check('storm preset changes real weather state',await page.evaluate(()=>window.__TIDELAND.sim().state.progression.weather.kind==='storm'));check('storm exposure test is in active gameplay',await page.evaluate(()=>window.__TIDELAND.getScreen()==='playing'));const wetStart=await page.evaluate(()=>({elapsed:window.__TIDELAND.sim().state.elapsed,weather:{...window.__TIDELAND.sim().state.progression.weather}}));try{await page.waitForFunction(()=>{const pill=document.querySelector('.status-pill.wet');return pill&&!pill.hidden&&Number(pill.querySelector('.status-value')?.textContent?.replace('%',''))>20;},undefined,{timeout:120000,polling:250});}catch(error){console.error('WETNESS DIAGNOSTICS',JSON.stringify({start:wetStart,end:await page.evaluate(()=>({screen:window.__TIDELAND.getScreen(),elapsed:window.__TIDELAND.sim().state.elapsed,weather:{...window.__TIDELAND.sim().state.progression.weather},hud:document.querySelector('.status-pill.wet')?.outerHTML,stats:window.__TIDELAND.stats()}))}));await capture('08-wetness-failure');throw error;}check('rain exposure intensity appears in the live survival HUD',true);await capture('08-storm');
@@ -90,7 +95,7 @@ try{
   // Inventory is captured independently in Save QA as well. Perform this transition
   // only after the final mouse-based F3 assertion.
   await page.evaluate(()=>document.activeElement instanceof HTMLElement&&document.activeElement.blur());
-  if(await page.locator('.diagnostics').isVisible())await page.keyboard.press('F3');
+  if(await page.locator('.diagnostics').isVisible())await page.keyboard.press('Shift+F3');
   await page.keyboard.press('Tab');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='inventory',undefined,{timeout:60000});
   check('isolated inventory retains all backpack, belt and equipment slots',await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.inventory-belt .item-slot').count()===6&&await page.locator('.equipment-slots .equipment-slot').count()===4);

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "provider": "ambientCG",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://docs.ambientcg.com/license/",
+  "assets": [
+    {
+      "id": "bark-014",
+      "slug": "bark-014",
+      "label": "Bark 014",
+      "sourceUrl": "https://ambientcg.com/view?id=Bark014",
+      "pageUrl": "https://ambientcg.com/a/Bark014",
+      "releaseDate": "2024-02-23",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 120,
+        "height": 120,
+        "depth": 0
+      },
+      "physicalWidthMeters": 1.2,
+      "zipUrl": "https://ambientcg.com/get?file=Bark014_1K-JPG.zip",
+      "zipFilename": "Bark014_1K-JPG.zip",
+      "zipBytes": 8700607,
+      "zipSha256": "c73728c32d6f0f3610f9db204448eff7e3acc74da0f8c1878920419772397670",
+      "maps": {
+        "albedo": {
+          "sourceFilename": "Bark014-albedo.jpg",
+          "sourceBytes": 1673314,
+          "sourceSha256": "da297aff93460d294a6a7b2976fbf1029de27127a66ba56a3cf0ef21ac77c493",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceFilename": "Bark014-normal.jpg",
+          "sourceBytes": 1739655,
+          "sourceSha256": "04c449835e79c8829190ea07af41efec46655e347da4048c49b3b0f0d8538a2e",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceFilename": "Bark014-roughness.jpg",
+          "sourceBytes": 802004,
+          "sourceSha256": "a7e174d0e65de45a397fecf23d0a62a228bf3589fcf79eb0428b231db5e26a05",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "providerId": "Bark014",
+      "directory": "bark-014",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/bark-014/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 123208,
+          "sha256": "c0d8968a92ccdb42ccf4ee9bae805f4bd240a6b9c8051cd45483f1049ecbb2d6",
+          "sourceSha256": "da297aff93460d294a6a7b2976fbf1029de27127a66ba56a3cf0ef21ac77c493",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/bark-014/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 453130,
+          "sha256": "6a15ce0ffd0044b08fe8c4bf24437501a5125e05ab36912a1c814e774b84acd2",
+          "sourceSha256": "da297aff93460d294a6a7b2976fbf1029de27127a66ba56a3cf0ef21ac77c493",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/bark-014/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 412400,
+          "sha256": "3b3dfe5ee96b8bdc3b3fa81cd21ab63ebe67acb203d050df60fdc9f11844555f",
+          "sourceSha256": "04c449835e79c8829190ea07af41efec46655e347da4048c49b3b0f0d8538a2e",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/bark-014/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1663510,
+          "sha256": "a0431a54e2e7ae8c76817faced4e11b68fd6c5f95f5bbb635880b2ec0c080dad",
+          "sourceSha256": "04c449835e79c8829190ea07af41efec46655e347da4048c49b3b0f0d8538a2e",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/bark-014/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 111592,
+          "sha256": "2a84bb1563c5b66e050b005594ddad10f1e12eca9f3e1f5a6e921e822257904d",
+          "sourceSha256": "a7e174d0e65de45a397fecf23d0a62a228bf3589fcf79eb0428b231db5e26a05",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/bark-014/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 436510,
+          "sha256": "3fa4e2e42914e7b7130754e3b2fa0447e8c777feee26b38baf51116525b76e67",
+          "sourceSha256": "a7e174d0e65de45a397fecf23d0a62a228bf3589fcf79eb0428b231db5e26a05",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}

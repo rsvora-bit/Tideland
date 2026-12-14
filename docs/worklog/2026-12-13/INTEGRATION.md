@@ -1,0 +1,6 @@
+# Morning integration — 13 December 2026
+
+- Parents: stabilization df1eb188be52fd970a1cbad7350b0195d5b4b5e9; canonical Codex handoff c8b36acfe0870e704dac19d9b61eb434fa16090b. Base tree is the canonical handoff, retaining fir assets, manifests and all other Codex changes. Integration remains on dev/chatgpt-v0.17-stabilization until validated.
+- Preserves the F1 console and spatial/dock/damage corrections and the console focus release. F1 close returns to gameplay unlocked; a real deliberate canvas click reacquires pointer lock, with no attack. Browser QA still requires genuine lock when configured. No claim of passing new CI yet.
+- Codex's two-sample construction settle passed on M5, but cloud CI 49087956863 captured stationary samples with grounded=false before simulation advanced; restore deltas 0.554m and 0.412m failed. Require stable pose over 0.35 actual simulation seconds, rather than wall-clock samples or grounded-only; retain original strict restore assertions. Longer wait accommodates software rendering, not weaker assertions.
+- Retain all fir QA and source manifests. No production default, save format, release, tag, main, or canonical dev ref changed. Remaining: full combined CI, review, real hardware evidence, historical gates, owner visual approval. Pine deferred. No claim of locally executing full game QA.

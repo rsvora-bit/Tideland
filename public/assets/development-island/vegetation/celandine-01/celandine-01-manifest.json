@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "celandine_01",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/celandine_01",
+  "filesHash": "52e824a80f90a3ac86f995bce133691a660ad42f",
+  "dimensionsMeters": [
+    3.492500424385071,
+    0.9334844052791595,
+    0.9346956610679626
+  ],
+  "source": {
+    "local": "celandine_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/celandine_01/celandine_01_1k.gltf",
+    "bytes": 8770,
+    "md5": "b043292dd6b94b83129f49ad7e775cd4",
+    "sha256": "ae54536f79b426e69c33449b75a89b86fb127f91342445c26cc4142c5f4220d5"
+  },
+  "files": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/celandine_01/celandine_01_nor_gl_1k.jpg",
+      "bytes": 410515,
+      "md5": "ebc32eefb50c3da0159e5fa62248f561",
+      "sha256": "060fc4533ce82b9f9c9e86362920ba1a1934ba5a670bdd77aa803622ceec34ff"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/celandine_01/celandine_01_diff_1k.jpg",
+      "bytes": 398468,
+      "md5": "d064076be42627d3e41e25af39131ae9",
+      "sha256": "d21558d8d101fd6601d620018f9efd2878b559666099aac3ab05df17da833b5f"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/celandine_01/celandine_01_arm_1k.jpg",
+      "bytes": 382047,
+      "md5": "f56d64e9d0e313d118ab4103afb5a1ef",
+      "sha256": "c04ac3ed56abfbb5193d59016c5b680ca3e53130518084e69c805f2edc1ad6e7"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/celandine_01/celandine_01.bin",
+      "bytes": 325768,
+      "md5": "ee7bd43b52b65b9e2aaa0ae8cf6e8042",
+      "sha256": "7d2c6d2cc44da3a0c08e0fea725af42becdcbb06635d968f42892a1a3dfae7d6"
+    }
+  ],
+  "triangleCounts": [
+    8966,
+    6718,
+    6692,
+    1253
+  ],
+  "outputs": [
+    {
+      "path": "assets/development-island/vegetation/celandine-01/celandine_01_lods.gltf",
+      "bytes": 22449,
+      "sha256": "3480b2667c1fbaaa93cd8ce4743ffba3528fa71f38b7fb893293c427f6d8abb6"
+    },
+    {
+      "path": "assets/development-island/vegetation/celandine-01/celandine_01_lods.bin",
+      "bytes": 413758,
+      "sha256": "0ca3d17f889538b7043f0fba591f390434c93fa7c689a2fa6167be492db2ccf2"
+    },
+    {
+      "path": "assets/development-island/vegetation/celandine-01/textures/celandine_01_nor_gl_1k.jpg",
+      "bytes": 410515,
+      "sha256": "060fc4533ce82b9f9c9e86362920ba1a1934ba5a670bdd77aa803622ceec34ff"
+    },
+    {
+      "path": "assets/development-island/vegetation/celandine-01/textures/celandine_01_diff_1k.jpg",
+      "bytes": 398468,
+      "sha256": "d21558d8d101fd6601d620018f9efd2878b559666099aac3ab05df17da833b5f"
+    },
+    {
+      "path": "assets/development-island/vegetation/celandine-01/textures/celandine_01_arm_1k.jpg",
+      "bytes": 382047,
+      "sha256": "c04ac3ed56abfbb5193d59016c5b680ca3e53130518084e69c805f2edc1ad6e7"
+    }
+  ],
+  "lodRatios": [
+    1,
+    0.55,
+    0.28,
+    0.14
+  ],
+  "processing": "meshoptimizer 0.22.0 simplifier, LockBorder except final LOD, maximum relative error 0.08"
+}

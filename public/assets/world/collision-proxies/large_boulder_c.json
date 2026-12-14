@@ -1,1 +1,1 @@
-{"asset":"large_boulder_c","coordinateSystem":"gltf-y-up","shapes":[{"center":[-0.5054,1.7227,-0.007],"halfExtents":[2.1351,1.8395,2.0137],"type":"box"}],"source":"LOD0/LOD1/LOD2","units":"meters","usage":"coarse authoring proxy; runtime gameplay colliders remain separately authored"}
+{"asset":"large_boulder_c","coordinateSystem":"gltf-y-up","shapes":[{"center":[-0.4334,1.3536,-0.0334],"halfExtents":[2.0878,1.4592,2.0567],"type":"box"}],"source":"LOD0/LOD1/LOD2","units":"meters","usage":"coarse authoring proxy; runtime gameplay colliders remain separately authored"}

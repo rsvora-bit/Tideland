@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "fir_tree_01",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/fir_tree_01",
+  "filesHash": "a8e754a8ad8f34ec4ded95c0b47557aa04a88d5b",
+  "sourceFileManifestSha256": null,
+  "providerFileHashAvailable": true,
+  "dimensionsMeters": [
+    26.73296093940735,
+    6.541954040527344,
+    19.267957717180252
+  ],
+  "lod0TriangleBudget": 450000,
+  "lod0TargetRatio": null,
+  "lod0MaximumError": 0.35,
+  "lod0LockBorders": false,
+  "geometryCompacted": true,
+  "uvAttributesLimitedToMaterialUsage": true,
+  "meshoptCompression": {
+    "extension": "EXT_meshopt_compression",
+    "lossless": true,
+    "compressedBytes": 45507615,
+    "uncompressedBytes": 86499060,
+    "uncompressedBinaryBytes": 86499106
+  },
+  "sourceBinaryBytes": 478462204,
+  "runtimeBinaryBytes": 45508155,
+  "source": {
+    "local": "fir_tree_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fir_tree_01/fir_tree_01_1k.gltf",
+    "bytes": 30279,
+    "md5": "0a184431efdba9e4bf76900d8d56504d",
+    "sha256": "72e49eefb4ed4db6a8ca5e17fb10980f8463dd300d94589ac774cde95ade7709"
+  },
+  "files": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_bark_nor_gl_1k.jpg",
+      "bytes": 1137533,
+      "md5": "978d32ec721696e45b38a72411c4edf4",
+      "sha256": "6a570ab53ab2249ecdfa93e7d3b9a8a2cb1a8ad391400e5a64c708914779b2c3"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_bark_diff_1k.jpg",
+      "bytes": 776567,
+      "md5": "93265c0d9fbd3cf17deabdb68aa8b5e9",
+      "sha256": "a5d25150ba1bee10008c039f98aa3c73b4477a404d6715c511ca9b5b0f4a9077"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_bark_arm_1k.jpg",
+      "bytes": 789264,
+      "md5": "4e48a7fa876a1ad47401fe86277a4373",
+      "sha256": "95d4e9e62cd309fbc38a175e2306379c76c062425b09c0fb72c5b7356a719123"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_a_nor_gl_1k.jpg",
+      "bytes": 997355,
+      "md5": "41b92112b3b9a48eb2e1b4b3562dd937",
+      "sha256": "9d46c05be22de0dcc4af7e3703fde4c7397644b9faeff4914c0469a6bde99caf"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_a_diff_1k.jpg",
+      "bytes": 789806,
+      "md5": "304f688bc8212f90a39a3b77f6065ee5",
+      "sha256": "cfb646cbc4b6cb2db410eb4342174ebe7812a4ae03520491e788722cf1867286"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_a_arm_1k.jpg",
+      "bytes": 788967,
+      "md5": "e68adf3bf077b1552b5acff7f9d7bebf",
+      "sha256": "2e439391e98f427207a7fc180eb262f4c1ab3ca0ef570785ea7352826bac342b"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_nor_gl_1k.jpg",
+      "bytes": 472604,
+      "md5": "1ef6c0d7c2dc74cc073a8c33f58f3795",
+      "sha256": "d470dc39b1d02bbeba06feb0ad818680ef3c24623b4db597270301a5fb8c9369"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_diff_1k.jpg",
+      "bytes": 371741,
+      "md5": "d267b1117a5d6dbbbd620bd997fb498e",
+      "sha256": "8c0833a10e4fd44498d848cf9e659fe250a3813984cbd679f42430eb98c61fb8"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_arm_1k.jpg",
+      "bytes": 407309,
+      "md5": "b0d09189350cb716533c1590fec8f8a4",
+      "sha256": "d66c81fc073ee7ea97a76b6da2399769f16944e50ef0e007f09c95619f597c79"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_b_nor_gl_1k.jpg",
+      "bytes": 915273,
+      "md5": "310666823cba305dd25d1494fbe73877",
+      "sha256": "5e498ee6fee29437196085620c978346ba6731edad8bfc2a2642868f8bf64efe"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_b_diff_1k.jpg",
+      "bytes": 687662,
+      "md5": "00ad0c0643a4e6b34914b8ac05cc28cb",
+      "sha256": "9d39263a9243a4b6cd669de5e3a504eae32d52f5ab48e471cad5f7e52e052508"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_trunk_b_arm_1k.jpg",
+      "bytes": 732269,
+      "md5": "2bd8df9326c28b68d8ace5d52adfd4f4",
+      "sha256": "c9e0571b2067cad25a4553119204874e6a5ea3156043cacbd5171155d856cff4"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_tree_01/fir_tree_01.bin",
+      "bytes": 478462204,
+      "md5": "26d2bf6d4d2e32d3524e8fa3760f643f",
+      "sha256": "ba2ef15a1061a84c73b0a74643e88c118f801ce1664ca7a25a6a79bcc2c63790"
+    }
+  ],
+  "alphaComposite": null,
+  "triangleCounts": [
+    449550,
+    247301,
+    126134,
+    65443
+  ],
+  "outputs": [
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/fir_tree_01_lods.gltf",
+      "bytes": 172031,
+      "sha256": "1a05d50f97f4522d33b635d656cfb73dc295bd27f340ba8b8e63acb6597c7406"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/fir_tree_01_lods.bin",
+      "bytes": 45508155,
+      "sha256": "95107ed949c4ea6f8eafa94de908b4b10edb2415cc8d8fe66c1484175ade138c"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_bark_nor_gl_1k.jpg",
+      "bytes": 1137533,
+      "sha256": "6a570ab53ab2249ecdfa93e7d3b9a8a2cb1a8ad391400e5a64c708914779b2c3"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_bark_diff_1k.jpg",
+      "bytes": 776567,
+      "sha256": "a5d25150ba1bee10008c039f98aa3c73b4477a404d6715c511ca9b5b0f4a9077"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_bark_arm_1k.jpg",
+      "bytes": 789264,
+      "sha256": "95d4e9e62cd309fbc38a175e2306379c76c062425b09c0fb72c5b7356a719123"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_trunk_a_nor_gl_1k.jpg",
+      "bytes": 997355,
+      "sha256": "9d46c05be22de0dcc4af7e3703fde4c7397644b9faeff4914c0469a6bde99caf"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_trunk_a_diff_1k.jpg",
+      "bytes": 789806,
+      "sha256": "cfb646cbc4b6cb2db410eb4342174ebe7812a4ae03520491e788722cf1867286"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_trunk_a_arm_1k.jpg",
+      "bytes": 788967,
+      "sha256": "2e439391e98f427207a7fc180eb262f4c1ab3ca0ef570785ea7352826bac342b"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_twig_nor_gl_1k.jpg",
+      "bytes": 472604,
+      "sha256": "d470dc39b1d02bbeba06feb0ad818680ef3c24623b4db597270301a5fb8c9369"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_twig_diff_1k.jpg",
+      "bytes": 371741,
+      "sha256": "8c0833a10e4fd44498d848cf9e659fe250a3813984cbd679f42430eb98c61fb8"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_twig_arm_1k.jpg",
+      "bytes": 407309,
+      "sha256": "d66c81fc073ee7ea97a76b6da2399769f16944e50ef0e007f09c95619f597c79"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_trunk_b_nor_gl_1k.jpg",
+      "bytes": 915273,
+      "sha256": "5e498ee6fee29437196085620c978346ba6731edad8bfc2a2642868f8bf64efe"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_trunk_b_diff_1k.jpg",
+      "bytes": 687662,
+      "sha256": "9d39263a9243a4b6cd669de5e3a504eae32d52f5ab48e471cad5f7e52e052508"
+    },
+    {
+      "path": "assets/development-island/vegetation/fir-tree-01/textures/fir_tree_01_trunk_b_arm_1k.jpg",
+      "bytes": 732269,
+      "sha256": "c9e0571b2067cad25a4553119204874e6a5ea3156043cacbd5171155d856cff4"
+    }
+  ],
+  "lodRatios": [
+    1,
+    0.55,
+    0.28,
+    0.14
+  ],
+  "lodMaximumErrors": [
+    0.08,
+    0.35,
+    0.55,
+    0.8
+  ],
+  "processing": "meshoptimizer 0.22.0 simplifier, optional LOD0 budget 450000, per-level relative-error and boundary policy recorded in source manifest"
+}

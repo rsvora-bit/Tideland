@@ -1,0 +1,1539 @@
+{
+  "schemaVersion": 1,
+  "ownerSelectionDate": "2026-12-07",
+  "recordDate": "2026-12-12",
+  "scope": "Development Island preparation and evaluation only; separate visual approval and production promotion required",
+  "evidence": "Owner selection register reconciled on 2026-12-09 against the uploaded Windows Phase 2 portable archive (SHA-256 3a19497e80f8ba8d8a8c6201e75b0b4a07c899060077d073dbe7bf5ffaf4f3b5). All 89 listed payload hashes verified, archive CRC passed; all 81 material and 16 source model IDs match. Both processing manifests cover 80 available materials / 267 maps / 17 completed batches at 1K, with output hashes recorded. Converted texture binaries remain outside the archive on Windows; their bytes and integration are not independently verified. Existing two-material island pilot retains its own source manifest. No production promotion.",
+  "counts": {
+    "materials": 81,
+    "models": 16,
+    "families": 14,
+    "modelDerived": 15,
+    "ambientCG": 17,
+    "blocked": 1
+  },
+  "providers": {
+    "poly-haven": {
+      "license": "CC0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "catalogApi": "https://github.com/Poly-Haven/Public-API"
+    },
+    "ambientcg": {
+      "license": "CC0 1.0",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "catalogApi": "https://docs.ambientcg.com/api/v2/full_json/"
+    }
+  },
+  "materials": [
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "pilot-ci-verified-owner-review-pending",
+      "productionStatus": "not-approved",
+      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_boulder_dry",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_boulder_dry",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_face",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_face",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "mossy_rock",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/mossy_rock",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "seaside_rock",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/seaside_rock",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_boulder_cracked",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_boulder_cracked",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "rock_ground",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_ground",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "rocks",
+      "provider": "poly-haven",
+      "id": "aerial_rocks_02",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/aerial_rocks_02",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "dirt",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/dirt",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "mud_forest",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/mud_forest",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "forest_floor",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/forest_floor",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "rock_path",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rock_path",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "gravel_ground_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/gravel_ground_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "soil",
+      "provider": "poly-haven",
+      "id": "dirt_aerial_03",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/dirt_aerial_03",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "soil",
+      "provider": "ambientcg",
+      "id": "Ground085",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground085",
+      "availability": "catalog-match-reported",
+      "islandStatus": "pilot-ci-verified-owner-review-pending",
+      "productionStatus": "not-approved",
+      "phase2Processing": "manifest-complete-1k-binaries-not-transferred"
+    },
+    {
+      "family": "soil",
+      "provider": "ambientcg",
+      "id": "Ground025",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground025",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "sparse_grass",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/sparse_grass",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "withered_grass",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/withered_grass",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "grass_path_2",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/grass_path_2",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "aerial_grass_rock",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/aerial_grass_rock",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "grass",
+      "provider": "poly-haven",
+      "id": "forrest_ground_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/forrest_ground_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "grass",
+      "provider": "ambientcg",
+      "id": "Grass001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Grass001",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "mac-source-sha-verified-webp-512-and-1024; candidate-island-only",
+      "physicalTileWidthMeters": 1.4,
+      "sourceManifest": "src/rendering/approvedAmbientCGFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-terrain-family.json",
+      "integratedMaps": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "availableButUnusedMaps": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "notes": "Original 1K JPG only; 512/1024 outputs; no upscaling; AO and displacement are retained only as provider package evidence and are not applied by current shared shader."
+    },
+    {
+      "family": "coast",
+      "provider": "poly-haven",
+      "id": "sand_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/sand_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "coast",
+      "provider": "poly-haven",
+      "id": "coast_sand_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/coast_sand_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "coast",
+      "provider": "poly-haven",
+      "id": "aerial_beach_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/aerial_beach_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "coast",
+      "provider": "ambientcg",
+      "id": "Ground061",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground061",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "coast",
+      "provider": "ambientcg",
+      "id": "Ground056",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ground056",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "mac-source-sha-verified-webp-512-and-1024; candidate-island-only",
+      "physicalTileWidthMeters": 1.6,
+      "sourceManifest": "src/rendering/approvedAmbientCGFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-terrain-family.json",
+      "integratedMaps": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "availableButUnusedMaps": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "notes": "Original 1K JPG only; 512/1024 outputs; no upscaling; AO and displacement are retained only as provider package evidence and are not applied by current shared shader."
+    },
+    {
+      "family": "snow-ice",
+      "provider": "poly-haven",
+      "id": "snow_02",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/snow_02",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "snow-ice",
+      "provider": "poly-haven",
+      "id": "snow_03",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/snow_03",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "snow-ice",
+      "provider": "poly-haven",
+      "id": "snow_field_aerial",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/snow_field_aerial",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "snow-ice",
+      "provider": "ambientcg",
+      "id": "Ice002",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Ice002",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "bark",
+      "provider": "poly-haven",
+      "id": "pine_bark",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/pine_bark",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "bark",
+      "provider": "poly-haven",
+      "id": "knotted_pine_bark",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/knotted_pine_bark",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "bark",
+      "provider": "poly-haven",
+      "id": "jolcham_oak_bark_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/jolcham_oak_bark_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "bark",
+      "provider": "poly-haven",
+      "id": "tree_bark_03",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/tree_bark_03",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "bark",
+      "provider": "ambientcg",
+      "id": "Bark014",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Bark014",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "mac-source-sha-verified-webp-512-and-1024; candidate-island-only",
+      "physicalTileWidthMeters": 1.2,
+      "sourceManifest": "src/rendering/approvedAmbientCGBarkSources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-bark-family.json",
+      "integratedMaps": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "availableButUnusedMaps": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "notes": "Official 1K JPG only; 512/1024 outputs; no upscaling; AO and displacement are not applied by current shared shader."
+    },
+    {
+      "family": "bark",
+      "provider": "ambientcg",
+      "id": "Bark004",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Bark004",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "foliage",
+      "provider": "poly-haven",
+      "id": "pine_tree_01",
+      "materialGroup": "twig",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/pine_tree_01",
+      "availability": "catalog-match-reported",
+      "islandStatus": "not-integrated",
+      "productionStatus": "not-approved",
+      "phase2Processing": "catalog-only-source-package-deferred"
+    },
+    {
+      "family": "foliage",
+      "provider": "poly-haven",
+      "id": "fir_tree_01",
+      "materialGroup": "twig",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/fir_tree_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Official Poly Haven 1K source bundle verified by files hash, per-file provider size/MD5 and SHA-256; reduced to four bounded Development Island LODs with lossless meshopt geometry compression; isolated candidate only."
+    },
+    {
+      "family": "foliage",
+      "provider": "poly-haven",
+      "id": "tree_small_02",
+      "materialGroup": "leaves",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/tree_small_02",
+      "availability": "provider-api-verified",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; bounded-60k-four-lod-development-island-candidate"
+    },
+    {
+      "family": "foliage",
+      "provider": "poly-haven",
+      "id": "island_tree_01",
+      "materialGroup": "leaves",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/island_tree_01",
+      "availability": "provider-api-verified",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-GLTF-and-maps; provider API response SHA-256 and per-file SHA-256 verified; provider does not publish an aggregate files hash",
+      "sourceFileManifestSha256": "2a8bb8c43f672ef88b227ac47d852cae99c30b03b1877b19b164cd8144119092"
+    },
+    {
+      "family": "foliage",
+      "provider": "ambientcg",
+      "id": "LeafSet005",
+      "kind": "leaf-atlas",
+      "sourceUrl": "https://ambientcg.com/view?id=LeafSet005",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "atlas-inspection-preview-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-CC0-source-maps-verified; lossless 512/1024 atlas preview with coverage-preserving alpha mips; not integrated as plant material",
+      "providerAssetType": "model",
+      "providerMaps": [
+        "color",
+        "normal",
+        "roughness",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "restriction": "Atlas inspection only; no plant model, UV remapping, or physical tile scale is inferred."
+    },
+    {
+      "family": "foliage",
+      "provider": "ambientcg",
+      "id": "LeafSet023",
+      "kind": "leaf-atlas",
+      "sourceUrl": "https://ambientcg.com/view?id=LeafSet023",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "atlas-inspection-preview-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-CC0-source-maps-verified; lossless 512/1024 atlas preview with coverage-preserving alpha mips; not integrated as plant material",
+      "providerAssetType": "model",
+      "providerMaps": [
+        "color",
+        "normal",
+        "roughness",
+        "opacity"
+      ],
+      "providerDimensions": {
+        "width": 0,
+        "height": 0,
+        "depth": 0
+      },
+      "restriction": "Atlas inspection only; no plant model, UV remapping, or physical tile scale is inferred."
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "shrub_01",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/shrub_01",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "shrub_02",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/shrub_02",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "fern_02",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/fern_02",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Official 1K source provenance verified; runtime RGBA alpha candidate integrated with four LOD levels on Development Island only."
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "celandine_01",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/celandine_01",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "periwinkle_plant",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/periwinkle_plant",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "atlas-inspection-preview-candidate-only",
+      "productionStatus": "not-approved",
+      "restriction": "atlas only; model not approved",
+      "phase2Processing": "official-1k-albedo-opacity-normal-gl-roughness-source-sha256-verified; lossless-512-1024-atlas-inspection-preview-only; model-uv-and-world-use-not-approved"
+    },
+    {
+      "family": "understory",
+      "provider": "poly-haven",
+      "id": "searsia_lucida",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/searsia_lucida",
+      "availability": "provider-api-verified",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; four-lod-development-island-candidate"
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "wood_planks",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/wood_planks",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "raw_wooden_floor_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/raw_wooden_floor_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "wooden_rough_planks",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/wooden_rough_planks",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "rough_wood",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rough_wood",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "medieval_wood",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/medieval_wood",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "wood",
+      "provider": "poly-haven",
+      "id": "worn_planks",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/worn_planks",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Source provenance and generated variants verified; available as a reversible Development Island candidate; owner visual approval and normal-world rollout pending."
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "corrugated_iron",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/corrugated_iron",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "rusty_metal_sheet",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rusty_metal_sheet",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "rusty_corrugated_iron",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rusty_corrugated_iron",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "metal_plate_03",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate_03",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-jpg-source-sha256-map-channels-verified-cc0-512-and-1024-webp-candidates"
+    },
+    {
+      "family": "metal",
+      "provider": "poly-haven",
+      "id": "blue_metal_plate",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/blue_metal_plate",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "metal",
+      "provider": "ambientcg",
+      "id": "Metal037",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Metal037",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "concrete",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/concrete",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "concrete_floor",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/concrete_floor",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "damaged_concrete_floor",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/damaged_concrete_floor",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "brick_wall_09",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/brick_wall_09",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "masonry",
+      "provider": "poly-haven",
+      "id": "stone_brick_wall_001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/stone_brick_wall_001",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "equipment",
+      "provider": "poly-haven",
+      "id": "rough_linen",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rough_linen",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "test-world-candidate-implemented",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "equipment",
+      "provider": "poly-haven",
+      "id": "fabric_leather_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/fabric_leather_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "test-world-candidate-implemented",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "equipment",
+      "provider": "ambientcg",
+      "id": "Fabric001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Fabric001",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "equipment",
+      "provider": "ambientcg",
+      "id": "Rope003",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Rope003",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "equipment",
+      "provider": "ambientcg",
+      "id": "Plastic018B",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Plastic018B",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "rust_coarse_01",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/rust_coarse_01",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "green_metal_rust",
+      "kind": "standalone-material",
+      "sourceUrl": "https://polyhaven.com/a/green_metal_rust",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "source-hash-verified-webp-512-and-1024"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "barrel_03",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/barrel_03",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "wooden_crate_01",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "old_military_crate",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "plastic_crate_01",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/plastic_crate_01",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
+    },
+    {
+      "family": "industrial",
+      "provider": "poly-haven",
+      "id": "metal_jerrycan",
+      "materialGroup": "material",
+      "kind": "model-derived-material",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "availability": "provider-api-verified-cc0",
+      "islandStatus": "model-derived-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders"
+    },
+    {
+      "family": "water",
+      "provider": "ambientcg",
+      "id": "Foam001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Foam001",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "water",
+      "provider": "ambientcg",
+      "id": "Foam003",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=Foam003",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    },
+    {
+      "family": "water",
+      "provider": "ambientcg",
+      "id": "SurfaceImperfections001",
+      "kind": "standalone-material",
+      "sourceUrl": "https://ambientcg.com/view?id=SurfaceImperfections001",
+      "availability": "provider-source-verified-cc0",
+      "islandStatus": "development-island-design-scale-candidate-only",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-ambientcg-1k-jpg; provider-dimensions-zero-preserved; owner-approved-design-scale-v1.0.0; source-sha256-and-map-channels-recorded",
+      "scaleOverrideManifest": "src/rendering/material-scale-overrides.json",
+      "sourceManifest": "src/rendering/approvedAmbientCGScaleOverrideSources.json"
+    }
+  ],
+  "models": [
+    {
+      "provider": "poly-haven",
+      "id": "grass_medium_01",
+      "sourceUrl": "https://polyhaven.com/a/grass_medium_01",
+      "availability": "provider-api-verified",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; bounded-45k-four-lod-development-island-candidate",
+      "sourceFilesHash": "3566804217f7a9f53740e97bea507f573795af61",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/grass-medium-01/grass_medium_01_lods.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "sand_rocks_small_01",
+      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-maps-hashes-verified; compact-bounded-120k-four-lod-development-island-candidate",
+      "sourceFilesHash": "5d404c75371a10afa765713fdfb963816447e175",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/sand-rocks-small-01/sand_rocks_small_01_lods.gltf",
+      "lodTriangleCounts": [
+        119991,
+        71981,
+        35997,
+        17987
+      ]
+    },
+    {
+      "provider": "poly-haven",
+      "id": "pine_tree_01",
+      "sourceUrl": "https://polyhaven.com/a/pine_tree_01",
+      "availability": "catalog-match-reported",
+      "status": "not-integrated",
+      "productionStatus": "not-approved",
+      "phase2Processing": "catalog-only-source-package-deferred"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "fir_tree_01",
+      "sourceUrl": "https://polyhaven.com/a/fir_tree_01",
+      "availability": "provider-source-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Official Poly Haven 1K source bundle verified by files hash, per-file provider size/MD5 and SHA-256; reduced to four bounded Development Island LODs with lossless meshopt geometry compression; isolated candidate only.",
+      "sourceFilesHash": "a8e754a8ad8f34ec4ded95c0b47557aa04a88d5b",
+      "runtimeAsset": "public/assets/development-island/vegetation/fir-tree-01/fir_tree_01_lods.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "tree_small_02",
+      "sourceUrl": "https://polyhaven.com/a/tree_small_02",
+      "availability": "provider-api-verified",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; bounded-60k-four-lod-development-island-candidate",
+      "sourceFilesHash": "037f0625ac1eb363f3b1e2ff75813f248496c67b",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/tree-small-02/tree_small_02_lods.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "island_tree_01",
+      "sourceUrl": "https://polyhaven.com/a/island_tree_01",
+      "availability": "provider-api-verified",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-GLTF-and-maps; provider API response SHA-256 and per-file SHA-256 verified; provider does not publish an aggregate files hash",
+      "sourceFileManifestSha256": "2a8bb8c43f672ef88b227ac47d852cae99c30b03b1877b19b164cd8144119092",
+      "runtimeAsset": "public/assets/development-island/vegetation/island-tree-01/island_tree_01_lods.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "shrub_01",
+      "sourceUrl": "https://polyhaven.com/a/shrub_01",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",
+      "sourceFilesHash": "b962e00abd51cece23b2878ce436f9a5b3c36729",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/shrub-01/shrub_01_lods.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "shrub_02",
+      "sourceUrl": "https://polyhaven.com/a/shrub_02",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",
+      "sourceFilesHash": "b8a0252030e27a0d209db5e564cd6aa62e2bb9db",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/shrub-02/shrub_02_lods.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "fern_02",
+      "sourceUrl": "https://polyhaven.com/a/fern_02",
+      "availability": "provider-source-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "Official 1K source provenance verified; runtime RGBA alpha candidate integrated with four LOD levels on Development Island only.",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/fern-02/fern_02_lods.gltf",
+      "sourceFilesHash": "36e2a53d7f23f422640ad368c1f27745de2fef82"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "celandine_01",
+      "sourceUrl": "https://polyhaven.com/a/celandine_01",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",
+      "sourceFilesHash": "52e824a80f90a3ac86f995bce133691a660ad42f",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/celandine-01/celandine_01_lods.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "searsia_lucida",
+      "sourceUrl": "https://polyhaven.com/a/searsia_lucida",
+      "availability": "provider-api-verified",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; four-lod-development-island-candidate",
+      "sourceFilesHash": "86fd827ff7e7b7a05e5628337f477ee16e6844cb",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/vegetation/searsia-lucida/searsia_lucida_lods.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "barrel_03",
+      "sourceUrl": "https://polyhaven.com/a/barrel_03",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "c57f576af2df8ce2cfefe1190365213b5cb4f1ea",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/barrel-03/barrel_03_1k.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "wooden_crate_01",
+      "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "1ac5d053ce4c72e3fbb4c3065e7979522bf1908e",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/wooden-crate-01/wooden_crate_01_1k.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "old_military_crate",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "0c8e78d110a26d44ff5b0a2950b652349c642ea4",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/old-military-crate/old_military_crate_1k.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "plastic_crate_01",
+      "sourceUrl": "https://polyhaven.com/a/plastic_crate_01",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "36b3e3c35a3d3963a306cee3b5d0bdf3a85ac1fd",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/plastic-crate-01/plastic_crate_01_1k.gltf"
+    },
+    {
+      "provider": "poly-haven",
+      "id": "metal_jerrycan",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "availability": "provider-api-verified-cc0",
+      "status": "integrated-development-island-candidate",
+      "productionStatus": "not-approved",
+      "phase2Processing": "official-poly-haven-1k-gltf; source-maps-and-bin-md5-and-sha256-verified; provider-dimensions-recorded; isolated-construction-preview-no-colliders",
+      "sourceFilesHash": "dd9d8ecb5532a9c70d7146dfa6a63cbe92689df3",
+      "license": "CC0",
+      "runtimeAsset": "public/assets/development-island/props/metal-jerrycan/metal_jerrycan_1k.gltf"
+    }
+  ],
+  "phase2Intake": {
+    "date": "2026-12-09",
+    "archiveSha256": "3a19497e80f8ba8d8a8c6201e75b0b4a07c899060077d073dbe7bf5ffaf4f3b5",
+    "verifiedPayloadHashes": 89,
+    "processedMaterials": 80,
+    "selectedMaps": 267,
+    "completedBatches": 17,
+    "batchResolution": 1024,
+    "blocked": [
+      "metal_plate_03"
+    ],
+    "convertedTextureBinariesIncluded": false,
+    "modelPilot": "fern_02",
+    "pilotModelFilesIncluded": true,
+    "productionStatus": "not-approved"
+  },
+  "macBatchIntake": {
+    "date": "2026-12-12",
+    "provider": "Poly Haven",
+    "license": "CC0",
+    "sourceResolution": 1024,
+    "assets": [
+      "rock_ground",
+      "aerial_rocks_02"
+    ],
+    "mapsPerAsset": [
+      "albedo-diffuse",
+      "normal-OpenGL-nor_gl",
+      "roughness-scalar"
+    ],
+    "verifiedSourceMaps": 6,
+    "verifiedOutputs": 12,
+    "outputResolutions": [
+      512,
+      1024
+    ],
+    "physicalTileWidthMeters": {
+      "rock_ground": 2,
+      "aerial_rocks_02": 50
+    },
+    "sourceManifest": "src/rendering/approvedRockFamilySources.json",
+    "outputManifest": "public/assets/development-island/materials/approved-rock-family.json",
+    "status": "development-island-candidate-only; owner visual approval pending; ordinary world remains unchanged",
+    "soilSurfaceBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "rock_path",
+        "gravel_ground_01",
+        "dirt_aerial_03"
+      ],
+      "verifiedSourceMaps": 9,
+      "outputs": 18,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalWidthMeters": {
+        "rock_path": 2,
+        "gravel_ground_01": 3,
+        "dirt_aerial_03": 25
+      }
+    },
+    "coastBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "sand_01",
+        "coast_sand_01",
+        "aerial_beach_01"
+      ],
+      "verifiedSourceMaps": 9,
+      "outputs": 18,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalWidthMeters": {
+        "sand_01": 1.5,
+        "coast_sand_01": 15,
+        "aerial_beach_01": 30
+      }
+    },
+    "grassBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "sparse_grass",
+        "withered_grass",
+        "grass_path_2",
+        "aerial_grass_rock",
+        "forrest_ground_01"
+      ],
+      "verifiedSourceMaps": 15,
+      "outputs": 30,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalWidthMeters": {
+        "sparse_grass": 2,
+        "withered_grass": 2,
+        "grass_path_2": 1,
+        "aerial_grass_rock": 15,
+        "forrest_ground_01": 2
+      }
+    },
+    "snowBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "snow_02",
+        "snow_03",
+        "snow_field_aerial"
+      ],
+      "verifiedSourceMaps": 9,
+      "outputs": 18,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalWidthMeters": {
+        "snow_02": 2,
+        "snow_03": 2,
+        "snow_field_aerial": 80
+      }
+    },
+    "barkBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "pine_bark",
+        "knotted_pine_bark",
+        "jolcham_oak_bark_01",
+        "tree_bark_03"
+      ],
+      "verifiedSourceMaps": 12,
+      "outputs": 24,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalTileMeters": {
+        "pine_bark": [
+          2,
+          2
+        ],
+        "knotted_pine_bark": [
+          1.7,
+          1.7
+        ],
+        "jolcham_oak_bark_01": [
+          1,
+          2
+        ],
+        "tree_bark_03": [
+          1,
+          1
+        ]
+      },
+      "sourceManifest": "src/rendering/approvedBarkFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-bark-family.json",
+      "status": "development-island-tree-trunk-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "woodBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "wood_planks",
+        "raw_wooden_floor_01",
+        "wooden_rough_planks",
+        "rough_wood",
+        "medieval_wood",
+        "worn_planks"
+      ],
+      "verifiedSourceMaps": 18,
+      "outputs": 36,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalTileWidthMeters": {
+        "wood_planks": 1.5,
+        "raw_wooden_floor_01": 2,
+        "wooden_rough_planks": 2,
+        "rough_wood": 0.5,
+        "medieval_wood": 2,
+        "worn_planks": 1.4
+      },
+      "sourceManifest": "src/rendering/approvedWoodFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-wood-family.json",
+      "target": "existing wooden build-structure meshes in the isolated Development Island construction zone",
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "masonryBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "concrete",
+        "concrete_floor",
+        "damaged_concrete_floor",
+        "brick_wall_09",
+        "stone_brick_wall_001"
+      ],
+      "verifiedSourceMaps": 15,
+      "outputs": 30,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "sourceManifest": "src/rendering/approvedMasonryFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-masonry-family.json",
+      "target": "stone-grade construction meshes on isolated Development Island",
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "metalBatch": {
+      "date": "2026-12-12",
+      "provider": "Poly Haven",
+      "license": "CC0",
+      "ids": [
+        "corrugated_iron",
+        "rusty_metal_sheet",
+        "rusty_corrugated_iron",
+        "blue_metal_plate",
+        "rust_coarse_01",
+        "green_metal_rust"
+      ],
+      "verifiedSourceMaps": 18,
+      "outputs": 36,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "sourceManifest": "src/rendering/approvedMetalFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-metal-family.json",
+      "target": "metal-grade construction meshes on isolated Development Island",
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "ambientCGTerrainBatch": {
+      "date": "2026-12-12",
+      "provider": "ambientCG",
+      "license": "CC0 1.0",
+      "ids": [
+        "Grass001",
+        "Ground056"
+      ],
+      "verifiedSourceMaps": 6,
+      "outputs": 12,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalTileWidthMeters": {
+        "Grass001": 1.4,
+        "Ground056": 1.6
+      },
+      "sourceManifest": "src/rendering/approvedAmbientCGFamilySources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-terrain-family.json",
+      "target": "isolated Development Island terrain material preview; original terrain and ordinary worlds unchanged",
+      "mapsApplied": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "mapsNotApplied": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    },
+    "ambientCGBarkBatch": {
+      "date": "2026-12-12",
+      "provider": "ambientCG",
+      "license": "CC0 1.0",
+      "ids": [
+        "Bark014"
+      ],
+      "verifiedSourceMaps": 3,
+      "outputs": 6,
+      "resolutionPx": [
+        512,
+        1024
+      ],
+      "physicalTileWidthMeters": {
+        "Bark014": 1.2
+      },
+      "sourceManifest": "src/rendering/approvedAmbientCGBarkSources.json",
+      "outputManifest": "public/assets/development-island/materials/approved-ambient-bark-family.json",
+      "target": "existing instanced tree trunks on isolated Development Island",
+      "mapsApplied": [
+        "Color",
+        "NormalGL",
+        "Roughness"
+      ],
+      "mapsNotApplied": [
+        "AmbientOcclusion",
+        "Displacement"
+      ],
+      "status": "development-island-candidate-only; owner visual approval pending; ordinary world unchanged"
+    }
+  },
+  "verifiedMacSnapshot": {
+    "asOf": "2026-12-12",
+    "familyManifests": 14,
+    "familyMaterials": 62,
+    "familyWebpVariants": 376,
+    "basePilotMaterials": 2,
+    "basePilotWebpVariants": 18,
+    "registeredKtx2Variants": 18,
+    "runtimeMaterialProfiles": 61,
+    "rollout": "Development/test candidates only; owner visual approval pending; ordinary world unchanged",
+    "notes": [
+      "Counts are guarded by scripts/verify-development-materials.mjs.",
+      "This snapshot does not replace the historical Windows archive reconciliation or the existing per-batch provenance records.",
+      "2026-12-12 update: the current official Poly Haven API now serves metal_plate_03. Source maps were verified as CC0 and imported as an isolated 512/1024 Development Island candidate; this supersedes older catalog notes calling it upcoming.",
+      "2026-12-12 update: the exact selected fir_tree_01 source bundle passed fresh Poly Haven file-hash, file-size, MD5, and SHA-256 checks; a bounded four-level candidate was generated for Development Island preview only."
+    ],
+    "modelsWithDevelopmentIslandCandidates": 15
+  }
+}

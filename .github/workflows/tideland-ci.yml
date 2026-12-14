@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+# CI artifacts intentionally expose the mutable browser test bridge. Published builds must not set this flag.
+env:
+  VITE_TIDELAND_QA: '1'
+
 concurrency:
   group: tideland-ci-${{ github.ref }}
   # Complete the running browser regression suite; only newer pending runs supersede each other.
@@ -17,7 +21,7 @@ concurrency:
 
 jobs:
   changes:
-    # Documentation, website, and workflow-only updates don't need the expensive game QA matrix.
+    # Documentation and website-only updates don't need the expensive game QA matrix.
     runs-on: ubuntu-latest
     outputs:
       game: ${{ steps.classify.outputs.game }}
@@ -64,7 +68,7 @@ jobs:
           while IFS= read -r path; do
             [[ -z "$path" ]] && continue
             case "$path" in
-              docs/*|website/*|README.md|CHANGELOG.md|AGENTS.md|.github/workflows/*)
+              docs/*|website/*|README.md|CHANGELOG.md|AGENTS.md|RESUME-CHECKPOINT.md)
                 ;;
               *)
                 game_change=true
@@ -103,6 +107,7 @@ jobs:
       - name: Check save lifecycle QA script syntax
         run: |
           node --check scripts/testing-mode-qa.mjs
+          node --check scripts/development-island-qa.mjs
           node --check scripts/build-version-archive.mjs
           node --check scripts/archive-browser-qa.mjs
 
@@ -150,8 +155,14 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Verify approved material files and CP29 registry
+        run: npm run test:development-material-assets
+
       - name: Production build
         run: npm run build
+
+      - name: Verify bundled Basis transcoder matches locked Three.js
+        run: node scripts/verify-ktx2-bundle.mjs
 
   browser-save-qa:
     # Keep software WebGL tests off release deployment; hardware FPS is measured separately.
@@ -160,9 +171,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scope: [world, save]
+        include:
+          - scope: world
+            timeout: 60
+          - scope: save
+            timeout: 30
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.timeout }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -178,6 +193,7 @@ jobs:
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_SCREENSHOTS: '0'
           TIDELAND_QA_SCOPE: ${{ matrix.scope }}
+          TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/renaissance
         run: |
           npm run preview -- --port 4173 --strictPort > /tmp/tideland-preview.log 2>&1 &
@@ -196,8 +212,102 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tideland-renaissance-browser-qa-${{ matrix.scope }}
-          path: test-results/renaissance/*.png
+          name: tideland-development-island-visual-review-${{ matrix.scope }}
+          path: |
+            test-results/renaissance/*.png
+            test-results/renaissance/*.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  development-island-qa:
+    # Each shard uses an independent Chromium session and the same production SHA.
+    # No shard is optional for game changes. The default local script still runs all checks.
+    if: needs.changes.outputs.game == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/dev/')
+    needs: [changes, validate]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scope: world
+            timeout: 45
+            artifact: world
+          - scope: material
+            timeout: 135
+            shard: '1/6'
+            artifact: material-1
+          - scope: material
+            timeout: 135
+            shard: '2/6'
+            artifact: material-2
+          - scope: material
+            timeout: 135
+            shard: '3/6'
+            artifact: material-3
+          - scope: material
+            timeout: 135
+            shard: '4/6'
+            artifact: material-4
+          - scope: material
+            timeout: 135
+            shard: '5/6'
+            artifact: material-5
+          - scope: material
+            timeout: 135
+            shard: '6/6'
+            artifact: material-6
+          - scope: rendering
+            timeout: 45
+            artifact: rendering
+          - scope: vegetation
+            timeout: 45
+            artifact: vegetation
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Run isolated Development Island QA
+        env:
+          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_ISLAND_QA_SCOPE: ${{ matrix.scope }}
+          TIDELAND_QA_MATERIAL_SHARD: ${{ matrix.shard }}
+          TIDELAND_REQUIRE_POINTER_LOCK: '1'
+          TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
+        run: |
+          npm run preview -- --port 4173 --strictPort > /tmp/tideland-island-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          if [ "$TIDELAND_ISLAND_QA_SCOPE" = "material" ]; then
+            npm run test:development-material-assets
+          fi
+          if [ "$TIDELAND_ISLAND_QA_SCOPE" = "vegetation" ]; then
+            npm run test:development-vegetation
+          else
+            npm run test:development-island
+          fi
+      - name: Preview server log
+        if: always()
+        run: cat /tmp/tideland-island-preview.log || true
+      - name: Upload scoped real browser screenshots and metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-development-island-${{ matrix.artifact }}
+          path: |
+            test-results/development-island/*.png
+            test-results/development-island/*.json
           if-no-files-found: warn
           retention-days: 14
 
@@ -243,10 +353,10 @@ jobs:
           retention-days: 30
 
   archive-build-qa:
-    # Topic branches get fast unit/build + world/save checks. Foundation and the v0.16 interface line
-    # require the full historical gate on pushes and explicit workflow_dispatch runs.
+    # Preserve the older release-line push gates. Ordinary new dev pushes use focused QA;
+    # an explicit workflow_dispatch on ANY dev branch runs the full historical gate.
     # Never use a skipped archive job as proof of release compatibility.
-    if: needs.changes.outputs.game == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface')
+    if: needs.changes.outputs.game == 'true' && ((github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/dev/')) || (github.event_name == 'push' && (github.ref == 'refs/heads/dev/v0.15.0-foundation' || github.ref == 'refs/heads/dev/v0.16.0-interface' || github.ref == 'refs/heads/dev/v0.17.0-release-review')))
     needs: [changes, validate]
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -302,4 +412,113 @@ jobs:
             archive-tags-before.txt
             archive-tags-after.txt
           if-no-files-found: error
+          retention-days: 30
+
+  project-release-qa:
+    # Validate the final release candidate website separately from WebGL regression.
+    if: github.ref == 'refs/heads/dev/v0.17.0-release-review' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify release metadata and isolated future-version assembly
+        run: |
+          node scripts/verify-release-metadata.mjs
+          node scripts/future-version-site-qa.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Build and verify project site at desktop and mobile sizes
+        run: |
+          set -euo pipefail
+          node scripts/sync-project-site-github.mjs
+          node scripts/assemble-project-site.mjs site-review
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory site-review > /tmp/tideland-project-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4175/project/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4175/project/ >/dev/null
+          node scripts/project-site-release-qa.mjs
+          TIDELAND_CP25_SCREENSHOT_DIR=test-results/project-site-release npm run test:website-performance
+      - name: Upload website review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-project-release-qa
+          path: test-results/project-site-release/
+          if-no-files-found: warn
+          retention-days: 30
+
+  release-runtime-smoke:
+    # A separate ordinary build must not expose the mutable QA bridge; Tech Tree uses the explicit QA build.
+    if: github.ref == 'refs/heads/dev/v0.17.0-release-review' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [changes, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify ordinary production build does not expose QA bridge
+        env:
+          VITE_TIDELAND_QA: '0'
+        run: |
+          set -euo pipefail
+          npm run build
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/tideland-production-smoke.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            kill -0 "$server" || { echo 'Preview exited before readiness'; exit 1; }
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          node --input-type=module -e 'import {chromium} from "playwright-core"; import assert from "node:assert/strict"; const b=await chromium.launch({headless:true,args:["--enable-webgl","--use-gl=angle","--use-angle=swiftshader"]}); try {const p=await b.newPage(); await p.goto("http://127.0.0.1:4173/"); await p.locator(".menu-footer").waitFor({timeout:180000}); await p.locator(".loading-screen").waitFor({state:"hidden",timeout:180000}); assert.equal(await p.evaluate(()=>typeof window.__TIDELAND),"undefined"); console.log("PASS ordinary build has no QA bridge");} finally {await b.close();}'
+      - name: Build explicit QA bundle and verify Tech Tree
+        env:
+          VITE_TIDELAND_QA: '1'
+          TIDELAND_QA_URL: http://127.0.0.1:4176/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_SCREENSHOTS: '0'
+          TIDELAND_QA_CRAFT_TIMEOUT_MS: '600000'
+          TIDELAND_QA_DIR: test-results/tech-tree
+        run: |
+          set -euo pipefail
+          npm run build
+          export CHROME_BIN="$(node --input-type=module -e 'import {chromium} from "playwright-core"; console.log(chromium.executablePath());')"
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4176 --strictPort > /tmp/tideland-tech-tree-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            kill -0 "$server" || { echo 'Preview exited before readiness'; exit 1; }
+            if curl -fsS "$TIDELAND_QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          kill -0 "$server"
+          curl -fsS "$TIDELAND_QA_URL" >/dev/null
+          npm run test:tech-tree
+      - name: Preview server diagnostics
+        if: always()
+        run: cat /tmp/tideland-production-smoke.log /tmp/tideland-tech-tree-preview.log || true
+      - name: Upload Tech Tree QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-release-tech-tree
+          path: test-results/tech-tree/
+          if-no-files-found: warn
           retention-days: 30

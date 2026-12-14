@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "fern_02",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/fern_02",
+  "filesHash": "36e2a53d7f23f422640ad368c1f27745de2fef82",
+  "authors": {
+    "Rob Tuytel": "scanning",
+    "Rico Cilliers": "modeling"
+  },
+  "sourceSha256": {
+    "fern_02_1k.gltf": "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f",
+    "textures/fern_02_arm_1k.jpg": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7",
+    "textures/fern_02_diff_1k.jpg": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029",
+    "textures/fern_02_nor_gl_1k.jpg": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621",
+    "fern_02.bin": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c",
+    "textures/fern_02_alpha_1k.png": "ea3c64284c7ebdeedf484d2d816eae92825ec526140c3bb83859ddc7a64001f9"
+  },
+  "dimensionsMeters": [
+    1.9725302457809448,
+    1.7240281701087952,
+    0.4276947118341923
+  ],
+  "triangleCounts": [
+    6232,
+    3116,
+    2274,
+    1242
+  ],
+  "lodRatios": [
+    1,
+    0.5,
+    0.365,
+    0.199
+  ],
+  "outputs": [
+    {
+      "path": "assets/development-island/vegetation/fern-02/fern_02_lods.gltf",
+      "bytes": 20042,
+      "sha256": "efa9e2c5bc1c24c487c44a666a720d689769f08f0b0f80f0609cb32019fbd106"
+    },
+    {
+      "path": "assets/development-island/vegetation/fern-02/fern_02_lods.bin",
+      "bytes": 285364,
+      "sha256": "cb89044ebc4046ed07ca4edbcfd98e25162958593a8b8b61909ec583d7deeb95"
+    },
+    {
+      "path": "assets/development-island/vegetation/fern-02/textures/fern_02_albedo_alpha.png",
+      "bytes": 1075863,
+      "sha256": "7d1c9500e505adb0ea58da0dd5519a5ba9b0da36678e4a94a9c0e30e8c98f6fb"
+    },
+    {
+      "path": "assets/development-island/vegetation/fern-02/textures/fern_02_nor_gl_1k.jpg",
+      "bytes": 367222,
+      "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621"
+    },
+    {
+      "path": "assets/development-island/vegetation/fern-02/textures/fern_02_arm_1k.jpg",
+      "bytes": 280359,
+      "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7"
+    }
+  ],
+  "processing": {
+    "lod": "meshoptimizer 0.22.0; LOD1/2 use LockBorder, LOD3 removes border lock; maximum relative error 0.08",
+    "alpha": "official alpha PNG combined with official Diffuse 1K JPG into RGBA PNG",
+    "tangents": "per-vertex tangent and handedness generated from source positions, normals, UVs and index triangles"
+  }
+}

@@ -2,7 +2,7 @@
 
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
-Release status (2026-12-07): [v0.16.0 Interface & Benchmark 2.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) is published; latest game loads, standalone archive redeployment is pending. Active development: `dev/v0.17.0-world-overhaul`. Keep source version 0.16.0 until the next validated release candidate.
+Release review (2026-12-13): v0.17.0 World Overhaul integration source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed all 15 CI jobs including 16 historical worlds and two copied baseline saves. Versioned candidate `adc2b6e00da14a369c601efbebf98733554041ac` underwent a follow-up Gemini audit and Windows RTX 5060 review (both READY WITH WARNINGS). Release cleanup addresses their workflow and website findings; original normal-world defaults remain active. See [PR #24](https://github.com/rsvora-bit/Tideland/pull/24) for final status and [release notes](releases/v0.17.0.md). Historical checkpoint reports below are not live status.
 
 ## v0.15.0 — Foundation Overhaul
 - [x] Establish a dedicated development branch from main.
@@ -65,7 +65,7 @@ Redesign main menu, pause/save browser, loading screen, HUD, hotbar, inventory a
 Audit textures and materials; develop original/licensed PBR sets for soil, grass, rock, wood, metal and concrete. Improve lighting, shadows, color grading and atmospheric depth. Benchmark before/after on fixed seed and matched settings. Avoid unbounded texture memory.
 
 ### v0.18 — Living World
-Build on integrated v0.14.2 world art: water, weather, wet surfaces, vegetation, landmarks and varied terrain. Preserve old generation identities; opt-in new generation for layout changes.
+Build on integrated world art: water, weather, wet surfaces, vegetation, landmarks and varied terrain. Proposed carry-over: finish approval and rollout of selected world-art families, profile spatial vegetation batching and distance-based LOD with hysteresis, compare coarser terrain tiles, extend KTX2 selectively, review resource ownership, and improve actual presented-frame measurement. Preserve old generation identities; opt-in new generation for layout changes. Final scope remains subject to owner approval and measured budgets.
 
 ### v0.19 — Player Overhaul
 Improve input response, movement, camera, hand/tool models, item animations, gathering feedback, spatial sound and viewmodel clipping. Keep configurable effects and test on Windows and macOS.
@@ -204,12 +204,24 @@ Checkpoint 25 implementation commits: `4d48056`, `e05b91e`, `bec5f3c`. See the C
 
 ## v0.16.0 publication follow-up (2026-12-07)
 
-Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Archive publication is being repaired; a new Pages run and URL verification are required. The CP29 performance limitations remain applicable.
+Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Pages #65 subsequently succeeded; Dot reported HTTP 200 for latest and v0.16.0 archive. Archived gameplay was not separately verified. The CP29 performance limitations remain applicable.
 
 ## v0.17.0 — World Overhaul (planned)
 
 - [x] Create the development branch from the published v0.16.0 baseline.
-- [ ] Audit current materials and models; document asset IDs, previews, licenses and intended uses.
-- [ ] Owner selects specific asset IDs before integration. No automatic substitution.
-- [ ] Prototype a small area with approved terrain, rock and vegetation materials; preserve saves, world identity and collision proxies.
-- [ ] Review water, coast, atmosphere and rendering performance in focused iterations.
+- [x] Audit current materials and models; document asset IDs, previews, licenses and intended uses in the selection register and material/model inventory. Two very large selected tree models remain deferred.
+- [x] Record exact owner-selected asset IDs before integration; no automatic substitution.
+- [x] Build isolated terrain, rock and vegetation review areas with save, world identity and collision protections.
+- [x] Provide reversible water, coast, atmosphere and rendering review profiles; Roman's visual acceptance and matched hardware measurement remain pending.
+
+### v0.17.0 delivery sequence
+
+The detailed [delivery plan](V0.17.0-OVERHAUL-PLAN.md) and permanent [Development Island](DEVELOPMENT-ISLAND.md) specification define ownership, gates, testing and promotion into the full world. The asset register, isolated world previews, material-family pilots and multi-seed geometry compatibility are implemented as development candidates. Remaining gates: bounded `pine_tree_01` geometry intake, Roman's visual approvals, ordinary-world rollout approval, full archive/save compatibility, Windows RTX 5060 validation, matched performance evidence and separately authorized release/website work.
+
+Static core source audit recorded in [WORLD-OVERHAUL-SOURCE-AUDIT.md](WORLD-OVERHAUL-SOURCE-AUDIT.md). Full hardware baseline and remaining inventory pending. Explicit manual archive QA routing expanded to all dev branches (execution pending). Next implementation: isolated Development Island session and deterministic fixture.
+
+## World Overhaul progress — 12 December 2026
+
+The active `dev/v0.17.0-world-overhaul` branch now has source-backed candidates for 62 material sets (376 verified family WebP variants), two additional pilot materials, 61 runtime material profiles, and 14 selected model candidates. Candidate families include rocks, terrain, vegetation, bark, construction, equipment and water foam. A reversible null-slot Test World preview exercises representative full-world material paths while Development Island supports individual profile review. Recent vegetation payload improvements retain verified LOD counts and source provenance. This remains development-only and does not change ordinary-world defaults.
+
+The remaining selected-source geometry blocker is the very large `pine_tree_01` package; `fir_tree_01` now has a bounded, compressed island candidate. `LeafSet005`, `LeafSet023`, and `periwinkle_plant` are available as atlas-inspection-only previews; the leaf sets have no provider physical scale, and Periwinkle's model use is not approved. Roman's visual approval, final combined-world review, Windows RTX 5060 validation, and historical/save compatibility release gates remain outstanding. See the [dated worklog](worklog/2026-12-12/STATUS.md) and [material/model inventory](MATERIAL-MODEL-INVENTORY.md) for verified detail. Source and public versions remain at v0.16.0 / EA-16.0.

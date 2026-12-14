@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "units": "meters",
+  "scope": "isolated-development-island-visual-tests-only",
+  "approval": {
+    "owner": "Roman",
+    "approvedDate": "2026-12-12",
+    "purpose": "temporary design scales for visual testing of exact selected ambientCG assets whose provider API reports zero dimensions"
+  },
+  "overrides": {
+    "Ground025": {
+      "designScaleMeters": { "width": 2, "height": 2 },
+      "role": "pbr-material",
+      "runtimeChannels": ["albedo", "normal", "roughness", "ao"]
+    },
+    "Ground061": {
+      "designScaleMeters": { "width": 2, "height": 2 },
+      "role": "pbr-material",
+      "runtimeChannels": ["albedo", "normal", "roughness", "ao"]
+    },
+    "Ice002": {
+      "designScaleMeters": { "width": 2, "height": 2 },
+      "role": "pbr-material",
+      "runtimeChannels": ["albedo", "normal", "roughness"]
+    },
+    "Bark004": {
+      "designScaleMeters": { "width": 1, "height": 1 },
+      "role": "pbr-material",
+      "runtimeChannels": ["albedo", "normal", "roughness", "ao"]
+    },
+    "Fabric001": {
+      "designScaleMeters": { "width": 0.35, "height": 0.35 },
+      "role": "pbr-material",
+      "runtimeChannels": ["albedo", "normal", "roughness"]
+    },
+    "Rope003": {
+      "designScaleMeters": { "width": 0.25, "height": 0.25 },
+      "role": "pbr-material",
+      "runtimeChannels": ["albedo", "normal", "roughness"]
+    },
+    "Plastic018B": {
+      "designScaleMeters": { "width": 0.5, "height": 0.5 },
+      "role": "pbr-material",
+      "runtimeChannels": ["albedo", "normal", "roughness"]
+    },
+    "Metal037": {
+      "designScaleMeters": { "width": 1.5, "height": 1.5 },
+      "role": "pbr-material",
+      "runtimeChannels": ["albedo", "normal", "roughness", "metalness"]
+    },
+    "Foam001": {
+      "designScaleMeters": { "width": 3, "height": 3 },
+      "role": "water-foam-mask",
+      "runtimeChannels": ["albedo", "opacity"]
+    },
+    "Foam003": {
+      "designScaleMeters": { "width": 5, "height": 5 },
+      "role": "water-foam-mask-secondary",
+      "runtimeChannels": ["albedo", "opacity"]
+    },
+    "SurfaceImperfections001": {
+      "designScaleMeters": { "width": 0.5, "height": 0.5 },
+      "role": "surface-detail-overlay",
+      "runtimeChannels": ["albedo", "normal", "opacity"]
+    }
+  }
+}

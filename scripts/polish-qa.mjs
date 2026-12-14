@@ -106,7 +106,7 @@ await page.setViewportSize({width:1920,height:1080});await page.keyboard.press('
 await page.keyboard.press('Escape');await page.getByRole('button',{name:/SETTINGS/}).filter({visible:true}).click();
 await page.locator('[data-settings-tab="graphics"]').click();
 for(const q of ['LOW','MEDIUM','HIGH']){await page.locator(`[data-preset="${q.toLowerCase()}"]`).click();await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.evaluate(()=>{const a=window.__TIDELAND;a.dev('spawn');a.lookAt({x:28,y:6,z:155})});await page.waitForTimeout(900);await shot(`world-${q.toLowerCase()}`);console.log('PRESET',q,await page.evaluate(()=>window.__TIDELAND.stats()));await page.keyboard.press('Escape');await page.getByRole('button',{name:/SETTINGS/}).filter({visible:true}).click();}
-await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.keyboard.press('F3');await shot('diagnostics');
+await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.keyboard.press('Shift+F3');await shot('diagnostics');
 console.log('CONSOLE ERRORS',errors);check('No application console errors',errors.length===0);
 fs.writeFileSync(`${outputDir}/qa-results.json`,JSON.stringify({results,errors,warnings,baseCounts:base.counts,stats:await page.evaluate(()=>window.__TIDELAND.stats())},null,2));
 }finally{await browser.close()}

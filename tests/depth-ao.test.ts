@@ -1,8 +1,21 @@
 import {describe,it,expect} from 'vitest';
 import * as THREE from 'three';
-import {DepthAO} from '../src/rendering/DepthAO';
+import {DepthAO,depthAOProfile} from '../src/rendering/DepthAO';
+import {postColorProfile} from '../src/rendering/WorldPostFX';
 
 describe('depth AO render integration',()=>{
+  it('switches reversible AO parameters without additional depth samples or allocation',()=>{
+    const pass=new DepthAO(new THREE.PerspectiveCamera(75,16/9,.075,1700));
+    try{
+      const baseline=pass.diagnostics();pass.setProfile('high','candidate');
+      expect(pass.diagnostics()).toMatchObject({samples:8,strength:.90,sampleRadius:.85,maxRadiusPixels:32,maxDarkening:.22});
+      expect(pass.uniforms.candidateProfile.value).toBe(1);expect(pass.uniforms.strength.value).toBe(.90);
+      pass.setProfile('ultra','candidate');expect(pass.uniforms.strength.value).toBe(1.05);
+      pass.setProfile('high','original');expect(pass.diagnostics()).toEqual(baseline);expect(pass.uniforms.candidateProfile.value).toBe(0);
+      expect(depthAOProfile('ultra','original').strength).toBe(.8);
+      for(const q of ['high','ultra'] as const){const a=postColorProfile(q,'original'),b=postColorProfile(q,'candidate');expect(b.bloomStrength).toBeLessThan(a.bloomStrength);expect(b.bloomThreshold).toBeGreaterThan(a.bloomThreshold);expect(b.bloomRadius).toBeGreaterThan(0);}
+    }finally{pass.dispose();}
+  });
   it('reads the current color buffer depth after composer buffers swap',()=>{
     const camera=new THREE.PerspectiveCamera(75,16/9,.075,1700),pass=new DepthAO(camera);
     const a=new THREE.WebGLRenderTarget(16,16,{depthTexture:new THREE.DepthTexture(16,16)}),b=a.clone();

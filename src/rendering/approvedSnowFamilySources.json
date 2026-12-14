@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "snow_02",
+      "slug": "snow_02",
+      "label": "Snow 02",
+      "sourceUrl": "https://polyhaven.com/a/snow_02",
+      "filesHash": "a4bb49360f8e164e74ee396b76ac33c96d6282b7",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_diff_1k.jpg",
+          "sourceFilename": "snow_02-albedo.jpg",
+          "sourceBytes": 325497,
+          "sourceMd5": "fc54766c6b36ff298699115a619d440b",
+          "sourceSha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_gl_1k.jpg",
+          "sourceFilename": "snow_02-normal.jpg",
+          "sourceBytes": 1081858,
+          "sourceMd5": "f16b5701f9ad521cdd6af10c1d6d2b48",
+          "sourceSha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_rough_1k.jpg",
+          "sourceFilename": "snow_02-roughness.jpg",
+          "sourceBytes": 146089,
+          "sourceMd5": "1dbae0269e53dbf80d4fd1c4335f25a2",
+          "sourceSha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "snow_03",
+      "slug": "snow_03",
+      "label": "Snow 03",
+      "sourceUrl": "https://polyhaven.com/a/snow_03",
+      "filesHash": "62cf18c268ad9e24c24be8abbacffb156ce01ee1",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 2,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_03/snow_03_diff_1k.jpg",
+          "sourceFilename": "snow_03-albedo.jpg",
+          "sourceBytes": 574004,
+          "sourceMd5": "81c88f59622c1b0bbc80da483a69d0d5",
+          "sourceSha256": "1210d17f1395c030c33c1a2c6dc3f5e0e9edac4c4365d163fc9ebb52416cddc3",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_03/snow_03_nor_gl_1k.jpg",
+          "sourceFilename": "snow_03-normal.jpg",
+          "sourceBytes": 1434358,
+          "sourceMd5": "ef60d989b9942af0d6d03615f2bb2912",
+          "sourceSha256": "f26e3f11af257e6b46920e470299f69e24949e628a4b23059305a87842e9e8be",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_03/snow_03_rough_1k.jpg",
+          "sourceFilename": "snow_03-roughness.jpg",
+          "sourceBytes": 229529,
+          "sourceMd5": "770eb0ed38b8cf0836770d62cd51adaa",
+          "sourceSha256": "9ccf8f9879d94e0239918cfebbe12611239303277118c71402723f9a195f3866",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    },
+    {
+      "id": "snow_field_aerial",
+      "slug": "snow_field_aerial",
+      "label": "Snow Field Aerial",
+      "sourceUrl": "https://polyhaven.com/a/snow_field_aerial",
+      "filesHash": "8b68358190d77b84a36bbf447f4104701f125808",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "physicalWidthMeters": 80,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_field_aerial/snow_field_aerial_col_1k.jpg",
+          "sourceFilename": "snow_field_aerial-albedo.jpg",
+          "sourceBytes": 754873,
+          "sourceMd5": "62563cb0342c3428295342cb2b9f593b",
+          "sourceSha256": "902e1fef8f1bcc2f158fbb118239e29159978fd7b8e241d2d0f404b8dbecf718",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_field_aerial/snow_field_aerial_nor_gl_1k.jpg",
+          "sourceFilename": "snow_field_aerial-normal.jpg",
+          "sourceBytes": 640692,
+          "sourceMd5": "ad6ac060c44cdc8e279a363294740b78",
+          "sourceSha256": "2037817e0166673e68039c4dd2c56fa014d6999e1d6d492e2e3e7e3cfec3862b",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_field_aerial/snow_field_aerial_rough_1k.jpg",
+          "sourceFilename": "snow_field_aerial-roughness.jpg",
+          "sourceBytes": 497955,
+          "sourceMd5": "0f7979d92a30b574bed4a456425114a4",
+          "sourceSha256": "f791ddb130aa9342afd91e4b988382674e58b180e403f25a34cf67c1fa78ee92",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ]
+}

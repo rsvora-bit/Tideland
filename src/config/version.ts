@@ -1,9 +1,17 @@
-export const GAME_VERSION='0.16.0';
-export const GAME_BUILD='EA-16.0';
-export const GAME_RELEASE_DATE='2026-12-06';
+export const GAME_VERSION='0.17.0';
+export const GAME_BUILD='EA-17.0';
+export const GAME_RELEASE_DATE='2026-12-13';
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
+  {version:'0.17.0',date:'2026-12-13',title:'World Overhaul',changes:[
+    'Added a permanent, save-isolated Development Island with six review zones, reversible material and model previews, and a temporary Test World.',
+    'Introduced 61 source-backed material candidate profiles, a shared material pipeline, independent texture/model quality and filtering controls, and a two-material KTX2 pilot with WebP fallback.',
+    'Added reversible rock geometry, vegetation and prop candidates, terrain blending, lighting, shadow, post-processing, atmosphere and water previews. Original normal-world asset and rendering defaults remain active.',
+    'Added Developer Tools 2.0: F1 console and suggestions, F3 compact statistics, Shift+F3 diagnostics and F4 LookDev, with save and input protections.',
+    'Restored grass after foundation and station removal, fixed preview resource ownership, camera stability and save-slot loading; isolated the unrestricted browser QA bridge from public builds.',
+    'Added opt-in terrain tiling and six-way material QA, plus vegetation and historical compatibility validation. No measured displayed-FPS improvement is claimed.'
+  ]},
   {version:'0.16.0',date:'2026-12-06',title:'Interface & Benchmark 2.0',changes:[
     'Rebuilt Settings, map, Tech Tree, workstations, HUD, inventory, crafting and saved-world browsing with clearer navigation and responsive layouts.',
     'Added Quick and Cinematic benchmark modes with six deterministic island routes, frame-interval reporting, isolated history and JSON exchange.',

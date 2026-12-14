@@ -1,4 +1,10 @@
-# CURRENT STATUS — 2026-12-07
+# CURRENT STATUS — 2026-12-13
+
+Public v0.16.0 remains unchanged. Versioned v0.17.0 World Overhaul candidate prepared in `dev/v0.17.0-release-review` after 8900989b5f3bbe4caf0cbe7858388b9996c3d0b7 passed all 15 jobs in CI 49126002312. Original normal-world defaults are retained; art promotion requires separate approval. See docs/releases/v0.17.0.md. Final exact-SHA validation, owner visual/scope acceptance, release and Pages verification remain open.
+
+---
+
+# HISTORICAL STATUS — 2026-12-07
 
 Published on 2026-12-06 via PR #23; immutable tag `v0.16.0` points to `6a8b66efd501abdfd157e0f6843e33960fa7e595`. CI #187 passed full QA on `7b4e8b8`; CI #188 verified the subsequent CI-only change `d3eebdd`, and CI #189/#190 passed. Pages #63 initially deployed the latest game before the tag was present. The owner confirmed the live game loads. Archive publication is being repaired; a new Pages run and URL verification are required. The CP29 performance limitations remain applicable.
 

@@ -12,7 +12,7 @@ const headings=[...changelog.matchAll(/^## (v\d+\.\d+\.\d+)[^\n]*$/gm)];
 const knownTags=new Set(git('tag','--list','v[0-9]*').split('\n'));
 const screenshots=JSON.parse(await read('website/assets/screenshots/releases/index.json')).screenshots;
 const github=JSON.parse(await read('website/data/github-snapshot.json'));
-const githubReleases=new Map((github.releases||[]).map(r=>[r.tag,r]));
+const githubReleases=new Map((github.releases||[]).filter(r=>r.publishedAt&&r.url).map(r=>[r.tag,r]));
 const versions=[];
 for(let i=0;i<headings.length;i++){
  const match=headings[i];
@@ -25,7 +25,7 @@ for(let i=0;i<headings.length;i++){
  const bullets=[...body.matchAll(/^- (.+)$/gm)].map(x=>x[1].trim());
  const release=githubReleases.get(version);
  const snaps=screenshots.filter(s=>s.tag===version&&s.sourceCommit===tagCommit).map(s=>({scene:s.scene,file:`assets/screenshots/releases/${s.screenshot}`,sourceCommit:s.sourceCommit}));
- versions.push({version,name:release?.title?.split('—').at(-1).trim()||titleText,summary:bullets[0]||`${titleText} is recorded in the historical changelog.`,highlights:bullets.slice(0,4),date:release?.publishedAt?.slice(0,10)||commitDate,commit:tagCommit,play:`https://rsvora-bit.github.io/Tideland/versions/${version}/`,release:release?.url||null,published:Boolean(release),screenshots:snaps});
+ versions.push({version,name:titleText,summary:bullets[0]||`${titleText} is recorded in the historical changelog.`,highlights:bullets.slice(0,4),date:release?.publishedAt?.slice(0,10)||commitDate,commit:tagCommit,play:`https://rsvora-bit.github.io/Tideland/versions/${version}/`,release:release?.url||null,published:Boolean(release),screenshots:snaps});
 }
 versions.sort((a,b)=>{const pa=a.version.slice(1).split('.').map(Number),pb=b.version.slice(1).split('.').map(Number);for(let n=0;n<3;n++)if(pa[n]!==pb[n])return pb[n]-pa[n];return 0;});
 if(!versions.length)throw new Error('No source-backed semantic versions were found in CHANGELOG.md and local Git tags.');
@@ -38,8 +38,21 @@ const tagCount=git('tag','--list','v[0-9]*').split('\n').filter(Boolean).length;
 const commitCount=Number(git('rev-list','--count','--all'));
 const captures=screenshots.length;
 const devPath=path.join(site,'data/development.json');const dev=JSON.parse(await fs.readFile(devPath,'utf8'));
-dev.projectStartDate=start;dev.metrics={...dev.metrics,commitCount,semanticTagCount:tagCount,historicalCaptureCount:captures,releaseDraftCount:versions.length};
+dev.projectStartDate=start;dev.currentPublicVersion=publicRelease?.version??null;
+// The public label follows verified tag + Release data, not a hardcoded candidate status.
+if(publicRelease?.version==='v0.17.0'){
+ dev.currentCheckpoint='v0.17.0 — World Overhaul published on GitHub; Living World follow-up planned';
+}
+dev.metrics={...dev.metrics,commitCount,semanticTagCount:tagCount,historicalCaptureCount:captures,releaseDraftCount:versions.length};
 await fs.writeFile(devPath,JSON.stringify(dev,null,2)+'\n');
+// Only the matching published release completes the scoped milestone, not the full art rollout.
+const roadmapPath=path.join(site,'data/roadmap.json');
+const roadmap=JSON.parse(await fs.readFile(roadmapPath,'utf8'));
+if(versions.some(v=>v.version==='v0.17.0'&&v.published)){
+ const milestone=roadmap.items.find(item=>item.id==='graphics-overhaul');
+ if(milestone){milestone.status='COMPLETED';milestone.summary='World Overhaul milestone published: permanent Development Island, 61 material profiles, reversible art previews and Developer Tools 2.0. Original normal-world defaults remain active; full art rollout is a separate follow-up.';}
+}
+await fs.writeFile(roadmapPath,JSON.stringify(roadmap,null,2)+'\n');
 await fs.mkdir(path.dirname(out),{recursive:true});
 async function copyTree(source,destination){
  await fs.mkdir(destination,{recursive:true});

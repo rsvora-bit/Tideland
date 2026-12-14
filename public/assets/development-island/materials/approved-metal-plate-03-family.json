@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assets": [
+    {
+      "id": "metal_plate_03",
+      "slug": "metal_plate_03",
+      "label": "Metal Plate 03",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate_03",
+      "filesHash": "a6f447feb6b37e6502400f901f26bb3684ab7817",
+      "authors": {
+        "Charlotte Baglioni": "All"
+      },
+      "physicalWidthMeters": 1.8899999856948853,
+      "physicalHeightMeters": 1.8899999856948853,
+      "maps": {
+        "albedo": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_03/metal_plate_03_diff_1k.jpg",
+          "sourceFilename": "metal_plate_03-albedo.jpg",
+          "sourceBytes": 585917,
+          "sourceMd5": "0b6b40f46fb6ac6fc0410df9f0416f1a",
+          "sourceSha256": "4c9474bd147ed0e36736c31b9d1b3c040bb17c4b791ef40156dc809277725cc3",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_03/metal_plate_03_nor_gl_1k.jpg",
+          "sourceFilename": "metal_plate_03-normal.jpg",
+          "sourceBytes": 889768,
+          "sourceMd5": "69bba919e62b592d6e149c6291aa0829",
+          "sourceSha256": "2dbee2aeb27508120e1619d18690c957af3fe291bf7203684344fc510bbbcfc1",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_03/metal_plate_03_rough_1k.jpg",
+          "sourceFilename": "metal_plate_03-roughness.jpg",
+          "sourceBytes": 1135735,
+          "sourceMd5": "81518996511864c61a0fdd5e0f31b476",
+          "sourceSha256": "65ea872b5a3d51b4bb2de90caca1f5e81c25cf057cad3067f8e8bb6ac206e6b6",
+          "width": 1024,
+          "height": 1024
+        }
+      },
+      "providerId": "metal_plate_03",
+      "directory": "metal-plate-03",
+      "variants": {
+        "albedo-512": {
+          "path": "assets/development-island/materials/metal-plate-03/albedo-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 18262,
+          "sha256": "33b31a90ea0c4dfd6d513296c8c013f4b87786f9fd29922b577b733c77b6e488",
+          "sourceSha256": "4c9474bd147ed0e36736c31b9d1b3c040bb17c4b791ef40156dc809277725cc3",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "albedo-1024": {
+          "path": "assets/development-island/materials/metal-plate-03/albedo-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 123572,
+          "sha256": "edb6f2c837639b766d75c31034227bf28ff8ceea472c883c09c40c74005f3914",
+          "sourceSha256": "4c9474bd147ed0e36736c31b9d1b3c040bb17c4b791ef40156dc809277725cc3",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "normal-512": {
+          "path": "assets/development-island/materials/metal-plate-03/normal-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 317748,
+          "sha256": "1a0a737985ae3ec984d2a13385a8f1e3586da211cab4ff957f132a29a4f5b3b2",
+          "sourceSha256": "2dbee2aeb27508120e1619d18690c957af3fe291bf7203684344fc510bbbcfc1",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "normal-1024": {
+          "path": "assets/development-island/materials/metal-plate-03/normal-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 1332328,
+          "sha256": "0b9d35911851d6e12ec5a9770f16284a1e6bedd43d66af56c7b1c5a2658b5dea",
+          "sourceSha256": "2dbee2aeb27508120e1619d18690c957af3fe291bf7203684344fc510bbbcfc1",
+          "processing": "Lanczos3 aspect-preserving downsample + per-pixel vector renormalization + lossless WebP"
+        },
+        "roughness-512": {
+          "path": "assets/development-island/materials/metal-plate-03/roughness-512.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 148158,
+          "sha256": "06e9944d1227472b42457740448c08cb45c5ad353a588ec2050fe7a33a1fc3b4",
+          "sourceSha256": "65ea872b5a3d51b4bb2de90caca1f5e81c25cf057cad3067f8e8bb6ac206e6b6",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        },
+        "roughness-1024": {
+          "path": "assets/development-island/materials/metal-plate-03/roughness-1024.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 556394,
+          "sha256": "a29232406477cb4a37d8a4db63fc50dc08f6f9bde67b93e15958af3e8331435d",
+          "sourceSha256": "65ea872b5a3d51b4bb2de90caca1f5e81c25cf057cad3067f8e8bb6ac206e6b6",
+          "processing": "Lanczos3 aspect-preserving downsample + WebP quality 92"
+        }
+      }
+    }
+  ]
+}

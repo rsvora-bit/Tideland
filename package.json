@@ -1,6 +1,6 @@
 {
   "name": "tideland-survival",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -41,23 +41,49 @@
     "test:cpu-profile": "node scripts/world-cpu-profile.mjs",
     "test:cooking": "node scripts/cooking-qa.mjs",
     "assets:world": "node scripts/export-world-assets.mjs",
+    "prepare:development-materials": "node scripts/prepare-development-island-textures.mjs",
+    "test:development-material-assets": "node scripts/verify-development-materials.mjs",
     "test:assets:world": "node scripts/verify-world-assets.mjs",
     "test:testing-mode": "node scripts/testing-mode-qa.mjs",
     "test:benchmark": "node scripts/benchmark-qa.mjs",
     "test:website-performance": "node scripts/performance-site-qa.mjs",
-    "test:future-version-site": "node scripts/future-version-site-qa.mjs"
+    "test:future-version-site": "node scripts/future-version-site-qa.mjs",
+    "test:development-island": "node scripts/verify-leaf-atlas-preview.mjs && node scripts/verify-selected-static-props.mjs && node scripts/verify-selected-vegetation-lods.mjs sand_rocks_small_01 src/rendering/approvedSandRocksSmall01Sources.json && node scripts/development-island-qa.mjs",
+    "test:development-geometry": "node scripts/development-geometry-qa.mjs",
+    "test:development-vegetation": "node scripts/verify-leaf-atlas-preview.mjs && node scripts/verify-fern-02-assets.mjs && node scripts/verify-selected-vegetation-lods.mjs shrub_01 src/rendering/approvedShrub01Sources.json && node scripts/verify-selected-vegetation-lods.mjs shrub_02 src/rendering/approvedShrub02Sources.json && node scripts/verify-selected-vegetation-lods.mjs celandine_01 src/rendering/approvedCelandine01Sources.json && node scripts/verify-selected-vegetation-lods.mjs searsia_lucida src/rendering/approvedSearsiaLucidaSources.json && node scripts/verify-selected-vegetation-lods.mjs grass_medium_01 src/rendering/approvedGrassMedium01Sources.json && node scripts/verify-selected-vegetation-lods.mjs tree_small_02 src/rendering/approvedTreeSmall02Sources.json && node scripts/verify-selected-vegetation-lods.mjs island_tree_01 src/rendering/approvedIslandTree01Sources.json && node scripts/verify-selected-vegetation-lods.mjs fir_tree_01 src/rendering/approvedFirTree01Sources.json && node scripts/development-island-qa.mjs --scope=vegetation",
+    "verify:fern-02": "node scripts/verify-fern-02-assets.mjs",
+    "prepare:fern-02": "node scripts/prepare-fern-02-lods.mjs",
+    "prepare:shrub-02": "node scripts/prepare-selected-vegetation-lods.mjs shrub_02 src/rendering/approvedShrub02Sources.json",
+    "verify:shrub-02": "node scripts/verify-selected-vegetation-lods.mjs shrub_02 src/rendering/approvedShrub02Sources.json",
+    "prepare:celandine-01": "node scripts/prepare-selected-vegetation-lods.mjs celandine_01 src/rendering/approvedCelandine01Sources.json",
+    "verify:celandine-01": "node scripts/verify-selected-vegetation-lods.mjs celandine_01 src/rendering/approvedCelandine01Sources.json",
+    "prepare:shrub-01": "node scripts/prepare-selected-vegetation-lods.mjs shrub_01 src/rendering/approvedShrub01Sources.json",
+    "prepare:searsia-lucida": "node scripts/prepare-selected-vegetation-lods.mjs searsia_lucida src/rendering/approvedSearsiaLucidaSources.json",
+    "verify:searsia-lucida": "node scripts/verify-selected-vegetation-lods.mjs searsia_lucida src/rendering/approvedSearsiaLucidaSources.json",
+    "prepare:grass-medium-01": "node scripts/prepare-selected-vegetation-lods.mjs grass_medium_01 src/rendering/approvedGrassMedium01Sources.json",
+    "verify:grass-medium-01": "node scripts/verify-selected-vegetation-lods.mjs grass_medium_01 src/rendering/approvedGrassMedium01Sources.json",
+    "verify:shrub-01": "node scripts/verify-selected-vegetation-lods.mjs shrub_01 src/rendering/approvedShrub01Sources.json",
+    "fetch:ambientcg-scale-overrides": "node scripts/fetch-selected-ambientcg-family.mjs Ground025 Ground061 Ice002 Bark004 Fabric001 Rope003 Plastic018B Metal037 Foam001 Foam003 SurfaceImperfections001 --source=/tmp/tideland-selected-ambientcg-overrides/source --manifest=src/rendering/approvedAmbientCGScaleOverrideSources.json",
+    "prepare:ambientcg-scale-overrides": "TIDELAND_SELECTED_SURFACE_SOURCE=/tmp/tideland-selected-ambientcg-overrides/source TIDELAND_SELECTED_SURFACE_MANIFEST=src/rendering/approvedAmbientCGScaleOverrideSources.json TIDELAND_SELECTED_SURFACE_OUTPUT=public/assets/development-island/materials/approved-ambientcg-scale-override-family.json node scripts/prepare-selected-surface-family.mjs",
+    "prepare:tree-small-02": "node scripts/prepare-selected-vegetation-lods.mjs tree_small_02 src/rendering/approvedTreeSmall02Sources.json",
+    "verify:tree-small-02": "node scripts/verify-selected-vegetation-lods.mjs tree_small_02 src/rendering/approvedTreeSmall02Sources.json",
+    "prepare:island-tree-01": "node scripts/prepare-selected-vegetation-lods.mjs island_tree_01 src/rendering/approvedIslandTree01Sources.json",
+    "verify:island-tree-01": "node scripts/verify-selected-vegetation-lods.mjs island_tree_01 src/rendering/approvedIslandTree01Sources.json",
+    "test:leaf-atlas-preview": "node scripts/verify-leaf-atlas-preview.mjs"
   },
   "dependencies": {
-    "three": "^0.180.0",
     "@dimforge/rapier3d-compat": "^0.19.0",
+    "@fontsource/barlow": "^5.2.6",
     "@fontsource/barlow-condensed": "^5.2.6",
-    "@fontsource/barlow": "^5.2.6"
+    "three": "^0.180.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/three": "^0.180.0",
+    "meshoptimizer": "0.22.0",
+    "sharp": "^0.35.6",
     "typescript": "~5.9.3",
     "vite": "^7.1.5",
-    "@types/three": "^0.180.0",
-    "vitest": "^4.1.11",
-    "@playwright/test": "^1.55.0"
+    "vitest": "^4.1.11"
   }
 }

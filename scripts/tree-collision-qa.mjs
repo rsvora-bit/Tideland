@@ -7,7 +7,7 @@ const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];
 page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
 try{
   await page.goto(base);await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='menu'&&document.querySelector('.loading-screen')?.hidden===true,null,{timeout:180000});
-  await page.keyboard.press('F3');await page.locator('[data-action="launchTestWorld"]').click();await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing'&&document.querySelector('[data-dev="testing"]')?.getAttribute('aria-pressed')==='true',null,{timeout:240000});
+  await page.keyboard.press('Shift+F3');await page.locator('[data-action="launchTestWorld"]').click();await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing'&&document.querySelector('[data-dev="testing"]')?.getAttribute('aria-pressed')==='true',null,{timeout:240000});
   const plans=await page.evaluate(()=>{
     const api=window.__TIDELAND,art=api.worldArt(),trees=api.nodes().filter(node=>node.kind==='tree'),metadata=art.trees??[],obstacles=[...(art.generatedRockColliderBounds??[]),...(art.generatedCliffColliderBounds??[]),...(art.resourceRockColliderBounds??[])],directions=[{x:1,z:0},{x:-1,z:0},{x:0,z:1},{x:0,z:-1}],selected=[];
     if(api.world().revision<6||!art.generatedTreeModels?.trees)throw Error('Revision-6 authored tree instances are not active');

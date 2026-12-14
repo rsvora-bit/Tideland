@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "provider": "Poly Haven",
+  "asset": "sand_rocks_small_01",
+  "license": "CC0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "assetPage": "https://polyhaven.com/a/sand_rocks_small_01",
+  "filesHash": "5d404c75371a10afa765713fdfb963816447e175",
+  "sourceFileManifestSha256": null,
+  "providerFileHashAvailable": true,
+  "dimensionsMeters": [
+    4.6266396045684814,
+    3.884438395500183,
+    0.5362379923462868
+  ],
+  "lod0TriangleBudget": 120000,
+  "lod0TargetRatio": null,
+  "lod0MaximumError": 0.08,
+  "lod0LockBorders": true,
+  "geometryCompacted": true,
+  "uvAttributesLimitedToMaterialUsage": true,
+  "meshoptCompression": {
+    "extension": "EXT_meshopt_compression",
+    "lossless": true,
+    "compressedBytes": 4507495,
+    "uncompressedBytes": 6842466,
+    "uncompressedBinaryBytes": 6842470
+  },
+  "sourceBinaryBytes": 21253052,
+  "runtimeBinaryBytes": 4507512,
+  "source": {
+    "local": "sand_rocks_small_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
+    "bytes": 2887,
+    "md5": "b6c774681b156d8e969c81e263f6c7ff",
+    "sha256": "8d5dd6fc49f00646f3df1cee18c731c72b843fc9d448830bac5f151180a63d0e"
+  },
+  "files": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_nor_gl_1k.jpg",
+      "bytes": 1008354,
+      "md5": "c1d26206377745357b0e03d71c7c9412",
+      "sha256": "764d7d9aa1229c0b4716da35b0e0d6cc769c2ce25e4854cc7bbd480dba42cc6c"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_diff_1k.jpg",
+      "bytes": 788042,
+      "md5": "d819c51a8f18f0a496b0fcf8d672824a",
+      "sha256": "86f57a6fefdc145dd1a386917ae8a73dbcc9230e2eed276df03e930310cd1cd6"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/sand_rocks_small_01/sand_rocks_small_01.bin",
+      "bytes": 21253052,
+      "md5": "327c5e2efdde87ecf9d89bbe90ed923e",
+      "sha256": "77ea63c7cb39654b3e804f3b3a3dafdb5a39ff828192465276908dc3a963a44e"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_arm_1k.jpg",
+      "bytes": 758948,
+      "md5": "7c8f7fb524059726d323f60df943807c",
+      "sha256": "6b80000330bfe8710fca1210d1f4a6080f6abb3634294f834810da8e83b5d27b"
+    }
+  ],
+  "alphaComposite": null,
+  "triangleCounts": [
+    119991,
+    71981,
+    35997,
+    17987
+  ],
+  "outputs": [
+    {
+      "path": "assets/development-island/props/sand-rocks-small-01/sand_rocks_small_01_lods.gltf",
+      "bytes": 13098,
+      "sha256": "842e66c9f0f0425ee9e0f1be28374fe5c8a5848f18403e953e306f948f33fb4e"
+    },
+    {
+      "path": "assets/development-island/props/sand-rocks-small-01/sand_rocks_small_01_lods.bin",
+      "bytes": 4507512,
+      "sha256": "fdc3aa8d74e429a7f0b74f795b0cc594e2e3536681a1a091dece5d27ebb42362"
+    },
+    {
+      "path": "assets/development-island/props/sand-rocks-small-01/textures/sand_rocks_small_01_nor_gl_1k.jpg",
+      "bytes": 1008354,
+      "sha256": "764d7d9aa1229c0b4716da35b0e0d6cc769c2ce25e4854cc7bbd480dba42cc6c"
+    },
+    {
+      "path": "assets/development-island/props/sand-rocks-small-01/textures/sand_rocks_small_01_diff_1k.jpg",
+      "bytes": 788042,
+      "sha256": "86f57a6fefdc145dd1a386917ae8a73dbcc9230e2eed276df03e930310cd1cd6"
+    },
+    {
+      "path": "assets/development-island/props/sand-rocks-small-01/textures/sand_rocks_small_01_arm_1k.jpg",
+      "bytes": 758948,
+      "sha256": "6b80000330bfe8710fca1210d1f4a6080f6abb3634294f834810da8e83b5d27b"
+    }
+  ],
+  "lodRatios": [
+    1,
+    0.6,
+    0.3,
+    0.15
+  ],
+  "lodMaximumErrors": [
+    0.08,
+    0.08,
+    0.12,
+    0.2
+  ],
+  "processing": "meshoptimizer 0.22.0 simplifier, optional LOD0 budget 120000, per-level relative-error and boundary policy recorded in source manifest"
+}

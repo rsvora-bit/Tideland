@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "provider": "ambientCG",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://docs.ambientcg.com/license/",
+  "apiUrl": "https://ambientcg.com/api/v3/assets?id=Bark014&type=material&include=maps,downloads,dimensions,releaseDate,url,title",
+  "assets": [
+    {
+      "id": "Bark014",
+      "slug": "bark-014",
+      "label": "Bark 014",
+      "sourceUrl": "https://ambientcg.com/view?id=Bark014",
+      "pageUrl": "https://ambientcg.com/a/Bark014",
+      "releaseDate": "2024-02-23",
+      "providerMaps": [
+        "color",
+        "displacement",
+        "normal",
+        "roughness",
+        "ambient-occlusion"
+      ],
+      "providerDimensions": {
+        "width": 120,
+        "height": 120,
+        "depth": 0
+      },
+      "physicalWidthMeters": 1.2,
+      "zipUrl": "https://ambientcg.com/get?file=Bark014_1K-JPG.zip",
+      "zipFilename": "Bark014_1K-JPG.zip",
+      "zipBytes": 8700607,
+      "zipSha256": "c73728c32d6f0f3610f9db204448eff7e3acc74da0f8c1878920419772397670",
+      "maps": {
+        "albedo": {
+          "sourceFilename": "Bark014-albedo.jpg",
+          "sourceBytes": 1673314,
+          "sourceSha256": "da297aff93460d294a6a7b2976fbf1029de27127a66ba56a3cf0ef21ac77c493",
+          "width": 1024,
+          "height": 1024
+        },
+        "normal": {
+          "sourceFilename": "Bark014-normal.jpg",
+          "sourceBytes": 1739655,
+          "sourceSha256": "04c449835e79c8829190ea07af41efec46655e347da4048c49b3b0f0d8538a2e",
+          "width": 1024,
+          "height": 1024
+        },
+        "roughness": {
+          "sourceFilename": "Bark014-roughness.jpg",
+          "sourceBytes": 802004,
+          "sourceSha256": "a7e174d0e65de45a397fecf23d0a62a228bf3589fcf79eb0428b231db5e26a05",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ]
+}
