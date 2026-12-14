@@ -14,6 +14,14 @@ export type DevelopmentWaterFoamId='foam-001'|'foam-003';
 export type DevelopmentWaterFoamSet={id:DevelopmentWaterFoamId;quality:512|1024;anisotropy:number;albedo:THREE.Texture;mask:THREE.Texture;tileMeters:3|5;memoryEstimateBytes:number;dispose:()=>void};
 export type DevelopmentSurfaceDetailOverlaySet={id:'surface-imperfections-001';quality:512|1024;anisotropy:number;albedo:THREE.Texture;normal:THREE.Texture;mask:THREE.Texture;tileMeters:.5;memoryEstimateBytes:number;dispose:()=>void};
 const materialAssetRoot=(baseUrl:string)=>`${baseUrl.endsWith('/')?baseUrl:`${baseUrl}/`}assets/development-island/materials`;
+/** Estimate RGBA8 storage including the complete mip chain from decoded map dimensions. */
+function estimateRgbaMipChainBytes(texture:THREE.Texture,fallbackResolution:number):number{
+  const image=texture.image as {width?:number;height?:number;naturalWidth?:number;naturalHeight?:number;videoWidth?:number;videoHeight?:number}|undefined,rawWidth=Number(image?.naturalWidth||image?.videoWidth||image?.width),rawHeight=Number(image?.naturalHeight||image?.videoHeight||image?.height);
+  let width=Number.isFinite(rawWidth)&&rawWidth>0?Math.max(1,Math.floor(rawWidth)):fallbackResolution,height=Number.isFinite(rawHeight)&&rawHeight>0?Math.max(1,Math.floor(rawHeight)):fallbackResolution,pixels=0;
+  while(true){pixels+=width*height;if(width===1&&height===1)break;width=Math.max(1,Math.floor(width/2));height=Math.max(1,Math.floor(height/2));}
+  return pixels*4;
+}
+function estimateRgbaTextureSetBytes(textures:readonly THREE.Texture[],fallbackResolution:number):number{return textures.reduce((sum,texture)=>sum+estimateRgbaMipChainBytes(texture,fallbackResolution),0);}
 export const DEVELOPMENT_MATERIAL_VARIANTS:Record<ApprovedDevelopmentMaterial,MaterialVariantProfile>={
   'rock-01':{id:'rock-01',label:'Poly Haven · rock_01',directory:'rock-01',surface:'rock',tileWidthMeters:1.5,availableResolutions:[512,1024,2048]},
   'ground-085':{id:'ground-085',label:'ambientCG · Ground085',directory:'ground-085',surface:'terrain',tileWidthMeters:2,availableResolutions:[512,1024,2048]},
@@ -195,7 +203,7 @@ export class MaterialVariantCache {
       if(this.closed)throw new Error('Material cache disposed');
     }catch(error){for(const {key,entry} of acquired)this.releaseEntry(key,entry);throw error;}
     const [albedo,mask]=textures as [THREE.Texture,THREE.Texture];let disposed=false;
-    return{id,quality:resolution,anisotropy,albedo,mask,tileMeters,memoryEstimateBytes:Math.ceil(resolution*resolution*4*4/3*2),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
+    return{id,quality:resolution,anisotropy,albedo,mask,tileMeters,memoryEstimateBytes:estimateRgbaTextureSetBytes(textures,resolution),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
   }
   async acquireSurfaceDetailOverlay(quality:TextureQuality,filtering:TextureFiltering):Promise<DevelopmentSurfaceDetailOverlaySet>{
     if(this.closed)throw new Error('Material cache disposed');
@@ -210,7 +218,7 @@ export class MaterialVariantCache {
       if(this.closed)throw new Error('Material cache disposed');
     }catch(error){for(const {key,entry} of acquired)this.releaseEntry(key,entry);throw error;}
     const [albedo,normal,mask]=textures as [THREE.Texture,THREE.Texture,THREE.Texture];let disposed=false;
-    return{id,quality:resolution,anisotropy,albedo,normal,mask,tileMeters:.5,memoryEstimateBytes:Math.ceil(resolution*resolution*4*4/3*3),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
+    return{id,quality:resolution,anisotropy,albedo,normal,mask,tileMeters:.5,memoryEstimateBytes:estimateRgbaTextureSetBytes(textures,resolution),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
   }
   private async acquireSet(id:ApprovedDevelopmentMaterial,resolution:512|1024|2048,anisotropy:number,requestedEncoding:DevelopmentMaterialEncoding,variants:Ktx2Variant[]|null,fallbackReason:string|null):Promise<DevelopmentTextureSet>{
     const textures:THREE.Texture[]=[],acquired:{key:string;entry:Entry}[]=[],requestedChannels:readonly MaterialChannel[]=variants?channels:[...channels,...(DEVELOPMENT_MATERIAL_VARIANTS[id].extraChannels??[])];
@@ -229,7 +237,7 @@ export class MaterialVariantCache {
     const [albedo,normal,roughness,...optional]=textures as [THREE.Texture,THREE.Texture,THREE.Texture,...THREE.Texture[]],extraChannels=variants?[]:[...(DEVELOPMENT_MATERIAL_VARIANTS[id].extraChannels??[])],extras=Object.fromEntries(extraChannels.map((channel,index)=>[channel,optional[index]])) as {ao?:THREE.Texture;metalness?:THREE.Texture};
     const compressedPayloadBytes=variants?textures.reduce((sum,texture)=>sum+(this.compressedBytes.get(texture)??0),0):0;
     let disposed=false;
-    return{id,quality:resolution,anisotropy,albedo,normal,roughness,...extras,encoding:variants?'ktx2':'webp',requestedEncoding,fallbackReason,compressedPayloadBytes,memoryEstimateBytes:variants?compressedPayloadBytes:Math.ceil(resolution*resolution*4*4/3*requestedChannels.length),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
+    return{id,quality:resolution,anisotropy,albedo,normal,roughness,...extras,encoding:variants?'ktx2':'webp',requestedEncoding,fallbackReason,compressedPayloadBytes,memoryEstimateBytes:variants?compressedPayloadBytes:estimateRgbaTextureSetBytes(textures,resolution),dispose:()=>{if(disposed)return;disposed=true;for(const {key,entry} of acquired)this.releaseEntry(key,entry);}};
   }
   get textureCount():number{return this.entries.size;}
   private releaseEntry(key:string,entry:Entry):void{

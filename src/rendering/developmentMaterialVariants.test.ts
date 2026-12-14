@@ -111,6 +111,7 @@ describe('approved Development Island texture variants',()=>{
     expect(pine.albedo.repeat.x).toBeCloseTo(.75);expect(pine.albedo.repeat.y).toBeCloseTo(6.4);
     expect(jolcham.albedo.repeat.x).toBeCloseTo(1.5);expect(jolcham.albedo.repeat.y).toBeCloseTo(6.4);
     expect(jolcham.albedo.image.width).toBe(512);expect(jolcham.albedo.image.height).toBe(1024);
+    expect(jolcham.memoryEstimateBytes).toBe(699051*4*3);
     pine.dispose();jolcham.dispose();cache.dispose();
   });
   it('resolves variant requests relative to nested GitHub Pages and archive URLs',()=>{
