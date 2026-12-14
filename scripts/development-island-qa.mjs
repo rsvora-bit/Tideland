@@ -462,7 +462,28 @@ try{
   };
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));await page.locator('[data-test-weather]').selectOption('clear');await click('[data-test-action="weather"]');await page.locator('[data-development-material="quality"]').selectOption('2048');
   for(const [id,,surface] of materialProfiles){const {viewName,prefix}=matchedCaptureSpecForSurface(surface);await matchedCapture(id,viewName,`${prefix}-${id}`);}
-  const captureWet=async(id,viewName,kind,label)=>{await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);a.sim().state.timeOfDay=10;},actualViews[viewName]);await page.locator('[data-development-material="mode"]').selectOption('original');await page.locator('[data-development-material="id"]').selectOption(id);await page.locator('[data-development-material="quality"]').selectOption('2048');await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(({id})=>{const s=window.__TIDELAND.developmentMaterialStats();return s.candidateLoaded&&s.material===id&&s.resolution>0;},{id},{timeout:30000});await page.locator('[data-test-weather]').selectOption(kind);await click('[data-test-action="weather"]');await page.waitForTimeout(500);await toggleReview();await capture(label);await toggleReview();};
+  const captureWet=async(id,viewName,kind,label)=>{
+    await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);a.sim().state.timeOfDay=10;},actualViews[viewName]);
+    await page.locator('[data-development-material="mode"]').selectOption('original');
+    await page.locator('[data-development-material="id"]').selectOption(id);
+    await page.locator('[data-development-material="quality"]').selectOption('2048');
+    const requestStart=materialRequests.length,expectedMapCount=expectedMapCountForMaterial(id);
+    await page.locator('[data-development-material="mode"]').selectOption('candidate');
+    try{
+      await page.waitForFunction(({id,expectedMapCount})=>{
+        const s=window.__TIDELAND.developmentMaterialStats();
+        return s.candidateLoaded&&s.material===id&&s.resolution===2048&&s.candidateUploads.length===expectedMapCount&&s.candidateUploads.every(map=>map.uploaded);
+      },{id,expectedMapCount},{timeout:60000,polling:200});
+    }catch(error){
+      const state=await page.evaluate(()=>window.__TIDELAND?.developmentMaterialStats?.()??null).catch(()=>null);
+      console.error('WET MATERIAL UPLOAD TIMEOUT',JSON.stringify({id,viewName,kind,label,timeoutMs:60000,expectedMapCount,state,requests:materialRequests.slice(requestStart),errors:[...errors]}));
+      throw error;
+    }
+    await page.locator('[data-test-weather]').selectOption(kind);
+    await click('[data-test-action="weather"]');
+    await page.waitForTimeout(500);
+    await toggleReview();await capture(label);await toggleReview();
+  };
   const wetSet=new Set(assignedMaterialIds.filter(id=>MATERIAL_WET_CAPTURE_IDS.includes(id)));
   if(wetSet.has('rock-01')){await captureWet('rock-01','rock','clear','14-rock-01-dry');await captureWet('rock-01','rock','storm','15-rock-01-rain');}
   if(wetSet.has('ground-085')){await captureWet('ground-085','ground','clear','16-ground-085-dry');await captureWet('ground-085','ground','storm','17-ground-085-rain');}
