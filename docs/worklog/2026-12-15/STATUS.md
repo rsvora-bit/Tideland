@@ -12,7 +12,7 @@
 - [x] CP03: standard production build and live production QA-bridge exclusion smoke passed.
 - [x] CP03: add an exact browser-level preset regression assertion; headed M5 QA passed on exact `93092805bc2021bcdb22ec31121b6e29feb52c0a` with 30 generated canopy meshes checked under each of Low/Medium/High/Ultra (all shadow flags remain false).
 - [x] CP08: Development Island material gallery keyboard Space activation passed in full headed M5/Metal vegetation QA on exact `29a97ded485c8d364461f403c6d322ce18ec913f`.
-- [ ] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`; it remains in progress, with Development Island vegetation, Tech Tree, and mandatory material jobs still active at the latest check.
+- [ ] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`; Development Island vegetation has passed. Tech Tree and all six material shards remain active; Material Shared has passed.
 - [ ] After CI is terminal, verify remote HEAD and integrate the validated local CP03/CP08 QA commits plus this status update without rewriting history.
 - [ ] Continue remaining CP03/CP05/CP06/CP07/CP08 engineering gates; do not begin CP09.
 
@@ -22,7 +22,7 @@
 - Local branch: `codex/cp05-integrated-prep`; latest local source commit `29a97ded485c8d364461f403c6d322ce18ec913f`; latest CP03 shadow QA source `93092805bc2021bcdb22ec31121b6e29feb52c0a`; canopy fix `5f8330a`.
 - Canonical remote `dev/v0.18.0-living-world`: last verified `05fbefd1115b816933597d297ed9da9c7ecc8421`.
 - Local commits not pushed: code `2979d31`, `28298b9`, `8c51f1f`, `5f8330a`, `9309280`, `29a97de`; documentation `95275f9`, `31630af`, `78034c3`, `94d08be`, `b99760a`, `a2cff26`. This status/resume update is pending; verify worktree before any new edit.
-- CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Latest check: Quick CI, QA/production builds, website, production bridge, Save Lifecycle, World, Interface, Geometry, Collision, Development Island rendering and Development Island world passed. Development Island vegetation, Tech Tree and Material Shared/shards still run. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
+- CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Latest check: Quick CI, QA/production builds, website, production bridge, Save Lifecycle, World, Interface, Geometry, Collision, all Development Island suites, and Material Shared passed. Tech Tree and material shards 1–6 remain active. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
 
 ## Latest CP03 matched A/B QA
 
