@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { addInstanceWindResponse, disposeMaterialTextures, fabricMaterial, fabricSurfaceMaps, metalMaterial, metalSurfaceMaps, stoneMaterial, treeBarkMaterial, woodSurfaceMaps } from '../src/rendering/materials';
+import { addInstanceWindResponse, disposeMaterialTextures, fabricMaterial, fabricSurfaceMaps, instanceWindDepthMaterial, metalMaterial, metalSurfaceMaps, stoneMaterial, treeBarkMaterial, woodSurfaceMaps } from '../src/rendering/materials';
 
 afterEach(()=>vi.unstubAllGlobals());
 
@@ -87,5 +87,10 @@ describe('instanced vegetation wind',()=>{
     expect(shader.vertexShader).toContain('transformed.x+=windWave*windHeight');
     const before=shader.vertexShader;addInstanceWindResponse(material,time,strength,.095,.34);
     expect(material.onBeforeCompile).toBeDefined();expect(shader.vertexShader).toBe(before);material.dispose();
+  });
+  it('uses the same instanced wind uniforms and alpha cutout in the shadow-depth pass',()=>{
+    const source=new THREE.MeshStandardMaterial({alphaTest:.5,side:THREE.DoubleSide}),map=new THREE.Texture(),alphaMap=new THREE.Texture(),time={value:2},strength={value:.2};source.map=map;source.alphaMap=alphaMap;
+    const depth=instanceWindDepthMaterial(source,time,strength,.13,.36),shader={uniforms:{} as Record<string,{value:unknown}>,vertexShader:'#include <common>\n#include <begin_vertex>'};depth.onBeforeCompile(shader as never,{} as THREE.WebGLRenderer);
+    expect(depth.map).toBe(map);expect(depth.alphaMap).toBe(alphaMap);expect(depth.alphaTest).toBe(.5);expect(depth.side).toBe(THREE.DoubleSide);expect(depth.depthPacking).toBe(THREE.RGBADepthPacking);expect(depth.userData.tidelandWindDepthFor).toBe(source.uuid);expect(shader.uniforms.tidelandWindTime?.value).toBe(time.value);expect(shader.uniforms.tidelandWindStrength?.value).toBe(strength.value);expect(shader.vertexShader).toContain('#ifdef USE_INSTANCING');expect(shader.vertexShader).toContain('transformed.x+=windWave*windHeight');depth.dispose();source.dispose();map.dispose();alphaMap.dispose();
   });
 });

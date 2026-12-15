@@ -20,6 +20,12 @@ float windHash=fract(sin(dot(windOrigin.xz,vec2(127.1,311.7)))*43758.5453);float
   material.customProgramCacheKey=()=>`${previousCacheKey.call(material)}|tideland-instance-wind-v1-${heightScale.toFixed(3)}-${amplitude.toFixed(3)}`;
   material.userData.tidelandWindResponse=true;material.needsUpdate=true;
 }
+/** Shadow-depth material with the same instanced wind deformation and cutout inputs as its visible foliage material. */
+export function instanceWindDepthMaterial(source:THREE.Material,time:{value:number},strength:{value:number},heightScale:number,amplitude:number):THREE.MeshDepthMaterial {
+  const cutout=source as THREE.Material&{map?:THREE.Texture|null;alphaMap?:THREE.Texture|null;alphaToCoverage?:boolean};
+  const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:cutout.map??null,alphaMap:cutout.alphaMap??null,alphaTest:source.alphaTest,side:source.side,alphaToCoverage:cutout.alphaToCoverage??false});
+  depth.userData.tidelandWindDepthFor=source.uuid;addInstanceWindResponse(depth,time,strength,heightScale,amplitude);return depth;
+}
 export interface WoodSurfaceMaps{roughness:THREE.DataTexture;normal:THREE.DataTexture}
 /** Linear, tileable maps keep wood color separate from its PBR surface response. */
 export function woodSurfaceMaps(seed=4108,size=128):WoodSurfaceMaps{
