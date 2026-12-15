@@ -1,6 +1,6 @@
 # Tideland v0.18.0 afternoon status — 2026-12-15
 
-Continuation: CP04 repeated M5 measurement tooling is locally committed as `4b40b14`, `0acf0fd`, and `c0b8140`; `c0b8140` stabilizes the fixed camera after input settles while retaining strict pose parity. Its headed QA run is in progress across 4 variants × 3 routes. QA builds now accept the terrain-tile query only under explicit QA build or dev mode. GPU timer data is invalidated on dropped/disjoint queries; no performance conclusion yet. CI #350 (`2ab2b93`) remains in progress; no subsequent push yet.
+Continuation: CP04 exact-SHA headed QA on `a656b70` passed 12/12 variant-route combinations on Apple M5 / ANGLE Metal. Repeated RAF measurements were mixed and display-scheduling limited; most GPU windows were invalidated by dropped queries, and the valid candidate coast windows have no valid original baseline. Full results are in `CP04-REPEATED-TERRAIN-PERFORMANCE.md`; original terrain remains default. CI #350 (`2ab2b93`) remains in progress; no subsequent push yet.
 
 Canonical branch: `dev/v0.18.0-living-world`
 Latest verified remote SHA: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
@@ -19,7 +19,7 @@ Remote CI #349 for `a61afb9` completed SUCCESS: Quick CI, production/QA builds, 
 - [x] CP03 canopy behavior probed on Apple M5; no isolated canopy-only cost or visual conclusion yet.
 - [x] CP08 manual Pointer Lock procedure documented; real user-operated Chrome check remains unverified.
 - [ ] CP03 AI LOS/save-reload parity, visual approval, safe canopy pilot and distant impostor pilot remain open.
-- [ ] CP04 repeated matched VSync-off performance evaluation remains open.
+- [ ] CP04 repeated captures are complete; conclusive matched GPU performance comparison remains open because the timer queue drops queries. Original renderer stays default.
 - [ ] CP06 demonstrable water/weather implementation, CP07 diversity experiment, and remaining CP08 gallery/tool polish remain open; CP09 excluded.
 
 ## Verified checkpoint status
@@ -27,7 +27,7 @@ Remote CI #349 for `a61afb9` completed SUCCESS: Quick CI, production/QA builds, 
 | Checkpoint | Implemented | Local validation | Remote integration / CI | Visual approval | Remaining blocker |
 | --- | --- | --- | --- | --- | --- |
 | CP03 | Spatial/frustum culling, per-instance LOD and two optimized candidate assets. | Three-seed QA plus 41-capture exact-build headed A/B QA passed; focused tests 16/16; current full suite 762/762, production build and QA-bridge exclusion passed. | Foundation CI #346 passed; local candidate commits remain unpushed pending scoped push. | Tree/shrub candidates pending Roman. | AI LOS/save parity; canopy-shadow and distant impostor engineering. |
-| CP04 | Reversible 64/128/256 terrain-tile evaluation. | Apple M5 parity 12/12; not a repeated performance benchmark. | Integrated; CI #348 passed. | No promotion review. | Repeated matched GPU/RAF performance; original remains default. |
+| CP04 | Reversible 64/128/256 terrain-tile evaluation. | Apple M5 exact-SHA QA 12/12; 3×3 s RAF/GPU windows per route. RAF mixed; most GPU windows invalid due query drops. | Base experiment integrated; CI #348 passed. Measurement tooling is local pending current CI gate. | No promotion review. | Conclusive matched GPU performance comparison; no default change recommended. |
 | CP05 | Decoded mip memory estimator; approved material/KTX2 system exists. | 18 focused / 762 total tests and builds passed on prior equivalent source. | Estimator integrated; CI #349 passed. | Material family review pending. | Selective KTX2 expansion, full fallback/lifecycle review, owner choices. |
 | CP06 | Existing R1–R5 water/weather/render controls. | Prior M5 smoke passed; no new improvement verified in this sprint. | No new CP06 change. | New water/weather candidates need review. | Implement a specific measurable improvement. |
 | CP07 | Existing world candidate inventory and isolated flora pilots. | Current inventory/provenance checks exist. | No new generation changes. | All new visual candidates await Roman. | Reversible biome/landmark/understory work without identity changes. |
