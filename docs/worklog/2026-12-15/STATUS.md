@@ -2,22 +2,33 @@
 
 Canonical branch: `dev/v0.18.0-living-world`
 Latest verified remote SHA: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
-Local prep branch: `codex/cp05-integrated-prep` at `491a1eab5fbfd7d71311e66bc7155e8032fb2337` (two local documentation commits ahead).
+Local prep branch: `codex/cp05-integrated-prep` at `ae8cf15` plus pending status-only edits; local commits descend directly from remote `a61afb9`.
 Remote CI #349 for `a61afb9` completed SUCCESS: Quick CI, production/QA builds, Development Island world, Material Shared and all six material shards passed; unrelated subsystem jobs were skipped by routing.
 
 ## Checklist
 
-- [x] CP03 CI #345 telemetry assertion corrected; exact-SHA CI #346 passed.
-- [x] CP04 opt-in terrain tiling parity QA passed 12/12 on Apple M5 / ANGLE Metal; original renderer remains default. CI #348 passed after a docs-only whitespace correction.
-- [x] CP05 decoded texture-memory estimate correction integrated in remote `a61afb9`; full local suite/build and focused material checks passed.
-- [x] CP03 three-seed headed vegetation/culling/harvest QA passed for 731942, 314159 and 42 on exact source build `a61afb9`; zero browser/WebGL errors.
-- [x] CP03 optimized tree_small_02 and shrub_01 outputs recovered; provenance and LOD verifiers pass locally. See `CP03-OPTIMIZED-VEGETATION-CANDIDATES.md`.
-- [ ] Fresh exact-build A/B captures for the recovered outputs are still pending; candidate assets remain isolated pending Roman's review.
-- [x] CP03 canopy shadow behavior probed on Apple M5; no change justified. Findings and limitations recorded in `CP03-CANOPY-SHADOW-PROBE.md`.
-- [x] CP08 manual Pointer Lock procedure recorded; automated host's `WrongDocumentError` remains a manual gate.
-- [x] CI #349 required Development Island world and six material jobs passed.
-- [ ] CP03 AI LOS/save-reload parity, dedicated canopy-shadow prototype, impostor pilot and owner visual approvals remain open.
-- [ ] CP06–CP08 remaining roadmap scope has not been completed; CP09 remains excluded.
+- [x] CP03 telemetry assertion correction remote-integrated; exact-SHA CI #346 passed.
+- [x] CP04 reversible terrain evaluation and parity QA remote-integrated; local Apple M5 parity 12/12; exact CI #348 passed. Original terrain stays default.
+- [x] CP05 decoded-memory estimator fix remote-integrated; exact CI #349 passed. Broader material-family expansion/approval remains open.
+- [x] CP03 vegetation foundation remote-integrated; three-seed headed Apple M5 QA passed on 731942, 314159, 42 against source `a61afb9`.
+- [x] CP03 reduced tree/shrub candidates restored and their provenance verifiers plus manifest test passed locally; candidate commit `ae8cf15` is not yet remotely integrated.
+- [ ] Fresh exact-build A/B captures for the recovered candidate outputs remain pending; old gallery is explicitly marked historical.
+- [x] CP03 canopy behavior probed on Apple M5; no isolated canopy-only cost or visual conclusion yet.
+- [x] CP08 manual Pointer Lock procedure documented; real user-operated Chrome check remains unverified.
+- [ ] CP03 AI LOS/save-reload parity, visual approval, safe canopy pilot and distant impostor pilot remain open.
+- [ ] CP04 repeated matched VSync-off performance evaluation remains open.
+- [ ] CP06 demonstrable water/weather implementation, CP07 diversity experiment, and remaining CP08 gallery/tool polish remain open; CP09 excluded.
+
+## Verified checkpoint status
+
+| Checkpoint | Implemented | Local validation | Remote integration / CI | Visual approval | Remaining blocker |
+| --- | --- | --- | --- | --- | --- |
+| CP03 | Spatial/frustum culling, per-instance LOD and candidate assets. | Three-seed QA passed; optimized candidates' asset verifiers passed. Exact-build candidate browser QA pending. | Foundation CI #346 passed; `ae8cf15` candidate commit not yet pushed. | Tree/shrub candidates pending Roman. | AI LOS/save gates; exact candidate gallery; canopy-only shadow and distant impostor work. |
+| CP04 | Reversible 64/128/256 terrain-tile evaluation. | Apple M5 parity 12/12; not a repeated performance benchmark. | Integrated; CI #348 passed. | No promotion review. | Repeated matched GPU/RAF performance; original remains default. |
+| CP05 | Decoded mip memory estimator; approved material/KTX2 system exists. | 18 focused / 762 total tests and builds passed on prior equivalent source. | Estimator integrated; CI #349 passed. | Material family review pending. | Selective KTX2 expansion, full fallback/lifecycle review, owner choices. |
+| CP06 | Existing R1–R5 water/weather/render controls. | Prior M5 smoke passed; no new improvement verified in this sprint. | No new CP06 change. | New water/weather candidates need review. | Implement a specific measurable improvement. |
+| CP07 | Existing world candidate inventory and isolated flora pilots. | Current inventory/provenance checks exist. | No new generation changes. | All new visual candidates await Roman. | Reversible biome/landmark/understory work without identity changes. |
+| CP08 | F1/F3/Shift+F3 tools and QA bridge separation. | Prior UI smoke passed; Pointer Lock manual remains open. | Existing features integrated; candidate gallery correction not yet remote. | Gallery must show exact current outputs. | R-3 gallery UX, real-device Pointer Lock, Gemini audit. |
 
 ## Evidence
 
@@ -30,8 +41,7 @@ Remote CI #349 for `a61afb9` completed SUCCESS: Quick CI, production/QA builds, 
 
 ## Next actions
 
-1. Recheck CI #349 run `49556960636` (https://github.com/rsvora-bit/Tideland/actions/runs/49556960636).
-2. Verify both optimized candidate bundles and capture exact-build A/B images; then make one coherent CP03 commit with the provenance and gallery status.
-3. Before pushing, confirm remote HEAD remains `a61afb9` and no required CI is active; include the prepared documentation commits only if their full diff remains accurate.
-4. Continue CP03 with a matched, canopy-only shadow prototype only if the harness can isolate it; otherwise move to a separately testable CP03/CP07 task.
+1. CI #349 run `49556960636` is confirmed SUCCESS.
+2. Verify both optimized candidate bundles and capture exact-build A/B images.
+3. Before pushing, confirm remote HEAD remains `a61afb9` and no required CI is active; only normal fast-forward is allowed.
 4. Preserve candidates as experiments until Roman's visual approval. Do not start CP09 or publish a release.

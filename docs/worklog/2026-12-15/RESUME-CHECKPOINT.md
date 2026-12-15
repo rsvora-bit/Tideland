@@ -4,10 +4,10 @@
 
 - Repository worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`
 - Local branch: `codex/cp05-integrated-prep`
-- Local HEAD: `491a1eab5fbfd7d71311e66bc7155e8032fb2337`
+- Local latest source commit: `ae8cf15` (`feat(cp03): add conservative vegetation geometry candidates`); current worktree has pending status-only documentation edits.
 - Verified remote canonical branch HEAD: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
-- The local branch contains remote `a61afb9` plus local documentation commits `dd41049`, `491a1ea` and `32f5e25`.
-- Current uncommitted changes are the two recovered optimized asset bundles, asset selection/inventory metadata, CP03 status/worklog updates and this resume update. `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/` is ignored local evidence.
+- The local branch contains remote `a61afb9` plus local docs commits `dd41049`, `491a1ea`, `32f5e25`, and candidate commit `ae8cf15`.
+- Optimized model bundles and metadata are committed in `ae8cf15`; current uncommitted changes are status/roadmap docs only. `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/` is ignored local evidence and historical pending replacement.
 - No local server/browser process remains running. The CI run is remote and cannot be interrupted by this worktree.
 - No source change is currently staged or pending.
 
@@ -32,8 +32,8 @@
 
 ## Remaining work / next executable actions
 
-1. Commit the current CP03 candidate bundle after review, then build and test the exact SHA in headed Apple M5 Chrome; current local provenance and 6/6 manifest tests passed.
-2. Replace the historical gallery evidence with matched close/medium/distant captures from the clean candidate SHA and run the complete relevant Development Island vegetation checks.
+1. Commit status-only documentation to restore a clean tree, then build and test the exact SHA in headed Apple M5 Chrome; candidate provenance verifiers and 6/6 manifest tests passed on `ae8cf15`.
+2. Replace historical gallery evidence with matched close/medium/distant captures from the clean candidate SHA and run the relevant Development Island vegetation checks.
 3. Continue remaining CP03 gates: repeat-run deterministic parity, AI line-of-sight, save/reload, visual candidate approval, canopy-shadow prototype and distant impostor pilot.
 4. Before pushing a coherent CP03 asset/gallery commit, verify remote HEAD remains `a61afb9`, no required CI is active, and only the canonical branch receives the fast-forward.
 5. Continue CP04–CP08 per the official plan; CP09 remains excluded.
