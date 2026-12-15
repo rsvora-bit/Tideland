@@ -842,6 +842,8 @@ export class GameApp {
         return {requests:this.developmentMaterialRequests,cache:this.developmentTextureCache!.diagnostics(),sceneMaterialReferences,active:!!this.developmentTextureSet,rendererTextures:this.renderer.info.memory.textures};
       },
       gpuDiagnosticsForTest:()=>({gpu:this.gpuTimer?.snapshot()??null,raf:summarizeFrames(this.performanceMonitor.snapshot()),render:{drawCalls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles},memory:{geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length??0},renderPath:this.postFX.diagnostics().renderPath}),
+      resetGpuMeasurementWindowForTest:()=>this.gpuTimer?.resetWindow()??false,
+      setGpuSamplingIntervalForTest:(frames:number)=>this.gpuTimer?.setSampleEveryFrames(frames)??false,
       developmentPresetForTest:(quality:Settings['quality'])=>{if(!this.developmentIslandActive)return false;if(!Object.hasOwn(GRAPHICS_PRESETS,quality))return false;this.applySettings({...this.settings,quality,...GRAPHICS_PRESETS[quality],keybinds:{...this.settings.keybinds}},false);return true;},
       renderingSnapshotForTest:()=>{
         const a=this.environment.atmosphere,shadow=a.sun.shadow,c=shadow.camera,gl=this.renderer.getContext(),info=this.renderer.info;

@@ -84,6 +84,54 @@ describe('GpuTimerQuery', () => {
     });
   });
 
+  it('resets measurement windows non-blockingly and discards stale pending query results', () => {
+    const f = fixture();
+    const timer = new GpuTimerQuery(f.gl);
+    timer.begin();
+    timer.end();
+    f.queries[0]!.available = true;
+    f.queries[0]!.result = 2_500_000;
+    expect(timer.poll()).toBe(2.5);
+    timer.begin();
+    timer.end();
+    expect(timer.resetWindow()).toBe(true);
+    expect(f.gl.deleteQuery).toHaveBeenCalledTimes(2);
+    expect(timer.snapshot()).toMatchObject({state:'warming',lastMs:null,p50Ms:null,p95Ms:null,sampleCount:0,pendingCount:0});
+
+    timer.begin();
+    timer.end();
+    f.queries[2]!.available = true;
+    f.queries[2]!.result = 1_250_000;
+    expect(timer.poll()).toBe(1.25);
+    expect(timer.snapshot()).toMatchObject({state:'valid',lastMs:1.25,p50Ms:1.25,sampleCount:1});
+  });
+
+  it('can lower QA sampling frequency without counting intentionally skipped frames as drops', () => {
+    const f = fixture();
+    const timer = new GpuTimerQuery(f.gl);
+    expect(timer.setSampleEveryFrames(2)).toBe(true);
+    expect(timer.begin()).toBe(true);
+    timer.end();
+    expect(timer.begin()).toBe(false);
+    expect(timer.begin()).toBe(true);
+    timer.end();
+    expect(timer.snapshot()).toMatchObject({pendingCount:2,droppedCount:0});
+    expect(timer.setSampleEveryFrames(0)).toBe(false);
+    expect(timer.setSampleEveryFrames(2.5)).toBe(false);
+  });
+
+  it('refuses to reset while a query is active or after context loss', () => {
+    const f = fixture();
+    const timer = new GpuTimerQuery(f.gl);
+    expect(timer.begin()).toBe(true);
+    expect(timer.resetWindow()).toBe(false);
+    timer.end();
+    f.setContextLost(true);
+    expect(timer.resetWindow()).toBe(false);
+    expect(timer.snapshot().state).toBe('lost');
+    expect(f.gl.deleteQuery).not.toHaveBeenCalled();
+  });
+
   it('discards all queued results and clears rolling samples when GPU disjoint flag is set', () => {
     const f = fixture();
     const timer = new GpuTimerQuery(f.gl);

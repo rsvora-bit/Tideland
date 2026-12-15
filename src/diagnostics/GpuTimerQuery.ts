@@ -41,6 +41,8 @@ export class GpuTimerQuery {
   private lostCount = 0;
   private readonly maxPending = 4;
   private readonly maxSamples = 120;
+  private sampleEveryFrames = 1;
+  private frameSequence = 0;
 
   constructor(private readonly gl: WebGL2RenderingContext) {
     this.extension = gl.isContextLost()
@@ -55,6 +57,29 @@ export class GpuTimerQuery {
 
   get pendingCount(): number {
     return this.pending.length + (this.active ? 1 : 0);
+  }
+
+  /** Reduces diagnostic query overhead for controlled QA sampling only. */
+  setSampleEveryFrames(frames: number): boolean {
+    if (this.closed || this.active || !Number.isInteger(frames) || frames < 1 || frames > 120) return false;
+    this.sampleEveryFrames = frames;
+    this.frameSequence = 0;
+    return true;
+  }
+
+  /** Starts an independent measurement window without blocking on the GPU. */
+  resetWindow(): boolean {
+    if (this.closed || this.active) return false;
+    if (this.gl.isContextLost()) {
+      this.abandonLostContextQueries();
+      return false;
+    }
+    for (const entry of this.pending) this.gl.deleteQuery(entry.query);
+    this.pending.length = 0;
+    this.samples.length = 0;
+    this.lastMs = null;
+    this.state = this.extension ? 'warming' : 'unsupported';
+    return true;
   }
 
   private abandonLostContextQueries(): void {
@@ -72,6 +97,8 @@ export class GpuTimerQuery {
   begin(): boolean {
     const extension = this.extension;
     if (this.closed || !extension || this.active) return false;
+    this.frameSequence++;
+    if ((this.frameSequence - 1) % this.sampleEveryFrames !== 0) return false;
     if (this.gl.isContextLost()) {
       this.abandonLostContextQueries();
       return false;
