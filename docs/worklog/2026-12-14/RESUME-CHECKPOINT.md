@@ -72,7 +72,7 @@ Canonical branch remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`. Cu
 | P3 CP05 Materials/KTX2 | Memory-estimate fix is remotely integrated within `a61afb9`; exact-SHA CI #349 is running | Focused tests 18/18; full suite on CP04+CP05 code 762/762 across 87 files; TypeScript/build, KTX2 bundle and production QA-bridge exclusion passed. 334 variants/55 materials/18 pilot KTX2 maps remain experimental; no production material promotion. |
 | P4 CP06 Living World | Rendering QA evidence locally validated | R1–R5 headed M5 rendering QA passed on prior exact build; no new CP06 implementation in this continuation. |
 | P5 CP07 World Diversity | Not started in this continuation | Keep generation identities unchanged; use reversible presentation-only candidates. |
-| P6 CP08 Developer Tools | Prior F1/F3 smoke evidence; Pointer Lock still blocked/unverified | Preserve strict checks and prepare a manual user test; no bypass. |
+| P6 CP08 Developer Tools | F1/F3/Shift+F3 smoke evidence; native Pointer Lock still requires manual verification | Procedure: `docs/worklog/2026-12-15/CP08-POINTER-LOCK-MANUAL.md`. Automation's `WrongDocumentError` is host-wide (also reproduced on a blank canvas); don't bypass user activation checks. |
 | CP09 Release | Out of scope | Do not start. |
 
 ### Latest verified task results
