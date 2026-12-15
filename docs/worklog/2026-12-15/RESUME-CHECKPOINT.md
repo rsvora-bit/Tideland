@@ -1,6 +1,6 @@
 # Resume checkpoint — 2026-12-15 afternoon (saved for continuation)
 
-## Active continuation (20:21 CET; supersedes the older snapshot details below)
+## Active continuation (20:22 CET; supersedes the older snapshot details below)
 
 - Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`; branch `codex/cp05-integrated-prep`; local committed HEAD before current CP04 result documentation: `7d2caeb44081b4bfb65c7328ea37b7baab3bfa10`. Tree save/reload QA is committed at `5646720`; terrain timer QA cadence changes are `fd3f739` and `7d2caeb`. New exact-SHA M5/Metal CP04 run completed on `7d2caeb` with 12/12 parity checks and 36/36 valid GPU windows; measured terrain tiles did not provide a consistent benefit and Original remains default.
 - Canonical remote `dev/v0.18.0-living-world`: `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
