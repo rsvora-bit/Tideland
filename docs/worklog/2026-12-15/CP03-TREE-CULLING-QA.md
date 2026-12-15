@@ -19,3 +19,11 @@
 - Seed `42` passed the same complete harness on headed Chrome with actual Apple M5 ANGLE Metal. It reported 1,500 indexed trees; 64/128/256 m indexes covered all trees; High rendered 627 instances / 336,366 triangles and Ultra 881 / 496,912 triangles at the captured route; the tree remained instanced while falling and compacted after settling; zero browser/WebGL errors.
 - QA JSON evidence is under ignored `outputs/day-sprint/2026-12-15/cp03-tree-culling-regression/` (`seed-731942-prior-swiftshader.json`, `seed-314159-swiftshader.json`, `seed-42-apple-m5-metal.json`). The first two are functional software-renderer evidence only; only the seed 42 run is actual M5 GPU execution, not a representative performance benchmark.
 - `node --check scripts/tree-culling-qa.mjs` and `git diff --check` passed after the harness change. Full application regression suite was not rerun because application source did not change.
+
+## Wildlife line-of-sight on Apple M5
+
+- Extended `scripts/wildlife-los-qa.mjs` with an opt-in headed Chrome mode. In headed Metal mode it asserts the renderer identifies Metal before exercising the existing assertions; the default software QA mode remains available.
+- Ran against the same app QA source build `858d8c696f5f844e1e5e92978809973bc9bffe0a` with Chrome 159 and `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`.
+- Result: PASS. A real tree trunk blocked the wolf's sight ray; while occluded it did not enter attack state or damage the player; after the ray cleared, the wolf resumed pursuit. No browser application or WebGL console errors.
+- Command: `CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' TIDELAND_QA_HEADED=1 TIDELAND_QA_ANGLE=metal TIDELAND_QA_SCREENSHOTS=0 node scripts/qa-server.mjs --mode=vite --port=5173 --log=/tmp/tideland-cp03-los-metal.log -- node scripts/wildlife-los-qa.mjs`.
+- The run is functional AI/occlusion QA, not performance evidence. No save data, world identity, or collision rules were changed.

@@ -7,9 +7,9 @@
 - [x] CP04 tile experiment and route-parity QA integrated; repeated exact-build M5/Metal runs passed 12/12 routes/configurations. Performance evidence is inconclusive; original terrain remains default.
 - [x] CP05 decoded mip-memory estimate fix integrated; CI #349 passed. Existing verifier covers 334 variants / 55 materials / 18 KTX2 maps. Additional KTX2 expansion remains blocked by missing verified source/encoder chain.
 - [x] CP03 tree-culling/lifecycle QA passed for seeds `731942`, `314159`, and `42` on app build `858d8c6`: 1,500 trees, 64/128/256 m index coverage, authored LODs, felling through fall and compaction. Seed 42 used headed Apple M5 / ANGLE Metal; 731942 and 314159 used SwiftShader functional QA. A false early LOD read on seed 314159 was corrected in the QA harness with a bounded wait for the real state; the strict LOD1 assertion remains. Details and JSON evidence are linked in `CP03-TREE-CULLING-QA.md`.
-- [x] CP03 targeted wildlife LOS QA passed on exact QA build `858d8c6`: a world tree blocked pursuit, removing the obstruction restored pursuit, and there were no browser/WebGL console errors. This was SwiftShader functional QA, not performance evidence.
+- [x] CP03 targeted wildlife LOS QA passed on exact QA build `858d8c6` under both prior SwiftShader and headed Apple M5 / ANGLE Metal. A world tree blocked wolf pursuit/attack, clearing it restored pursuit, and there were no browser/WebGL console errors. Functional AI QA only, not performance evidence.
 - [x] CP08 preview/gallery toggles now expose accessible pressed state; headed M5 Development Island gallery QA, focused tests and full unit suite passed locally.
-- [ ] CP03 save/reload parity, ordinary-world canopy-shadow pilot and distant impostor pilot. Targeted wildlife LOS and three-seed culling/harvest/fall checks now pass.
+- [ ] CP03 save/reload parity, ordinary-world canopy-shadow pilot and distant impostor pilot. Targeted M5 wildlife LOS and three-seed culling/harvest/fall checks now pass.
 - [ ] CP04 matched valid GPU timer windows; query drops currently prevent a conclusive comparison.
 - [ ] CP05 material-family visual review and selective KTX2 expansion where provenance/tooling permit.
 - [ ] CP06 concrete water/weather improvement.
