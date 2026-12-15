@@ -39,6 +39,7 @@ const hasStableAlphaCoverage=state=>state.alphaCutoutMapCount===state.alphaCover
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});captureNames.push(name);captureStates.push({name,state});await writeFile(`${screenshotDir}/capture-progress.json`,JSON.stringify({complete:false,scope,build:captureStates[0]?.state.build??null,captures:captureNames,captureStates},null,2));};
+const matchedSnapshot=async()=>page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});return a.renderingSnapshotForTest();});
 const vegetationABPairs=[];
 const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,centerOffset,cameraHeight,targetHeight,triangleCounts})=>{
   const previousPreset=await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings.quality);
@@ -52,17 +53,20 @@ const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,cen
     await page.locator('[data-development-vegetation]').selectOption('original');
     await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='original'&&s.visibleCandidateMeshes===0;},statsMethod);
     await positionCamera();await page.waitForTimeout(100);
-    const original=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());
+    const original=await matchedSnapshot();
     await capture(`${asset}-${label}-original`);
     await page.locator('[data-development-vegetation]').selectOption(candidateOption);
     await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;},statsMethod,{timeout:20000,polling:50});
     await positionCamera();
     await page.waitForFunction(({method,lod})=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0&&s.lod===lod;},{method:statsMethod,lod},{timeout:20000,polling:50});
-    const candidate=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest()),stats=await page.evaluate(method=>window.__TIDELAND[method](),statsMethod);
+    await page.waitForTimeout(100);
+    const candidate=await matchedSnapshot(),stats=await page.evaluate(method=>window.__TIDELAND[method](),statsMethod);
     const cameraMatches=original.camera.position.every((value,index)=>Math.abs(value-candidate.camera.position[index])<.01)&&original.camera.quaternion.every((value,index)=>Math.abs(value-candidate.camera.quaternion[index])<.001)&&Math.abs(original.camera.fov-candidate.camera.fov)<.001;
     const settingsMatch=JSON.stringify(original.settings)===JSON.stringify(candidate.settings)&&candidate.settings.quality==='high';
-    const environmentMatches=original.weather?.kind==='clear'&&candidate.weather?.kind==='clear'&&Math.abs(original.timeOfDay-candidate.timeOfDay)<.001;
+    const weatherKeys=['kind','blend','rain','storm','mist'],weatherMatches=weatherKeys.every(key=>original.weather?.[key]===candidate.weather?.[key]);
+    const environmentMatches=weatherMatches&&Math.abs(original.timeOfDay-candidate.timeOfDay)<.001;
     const renderSurfaceMatches=original.device.width===candidate.device.width&&original.device.height===candidate.device.height&&original.device.pixelRatio===candidate.device.pixelRatio;
+    if(!(original.build.commit===candidate.build.commit&&cameraMatches&&renderSurfaceMatches&&settingsMatch&&environmentMatches))console.error('VEGETATION A/B MATCH DIAGNOSTICS',JSON.stringify({asset,label,build:{original:original.build,candidate:candidate.build},camera:{matches:cameraMatches,original:original.camera,candidate:candidate.camera},surface:{matches:renderSurfaceMatches,original:original.device,candidate:candidate.device},settings:{matches:settingsMatch,original:original.settings,candidate:candidate.settings},environment:{matches:environmentMatches,original:{weather:original.weather,timeOfDay:original.timeOfDay},candidate:{weather:candidate.weather,timeOfDay:candidate.timeOfDay}}}));
     pass(`${asset} ${label} Original/Candidate uses the same browser build, camera, canvas, High preset, clear weather and near-identical time`,original.build.commit===candidate.build.commit&&cameraMatches&&renderSurfaceMatches&&settingsMatch&&environmentMatches);
     pass(`${asset} ${label} candidate selects LOD${lod} and preserves the exact optimized triangle budgets`,stats.lod===lod&&stats.triangleCounts.join(',')===triangleCounts.join(',')&&stats.triangleCounts[lod]>0);
     await capture(`${asset}-${label}-candidate`);
