@@ -18,10 +18,10 @@
 ## Current repository and CI
 
 - Worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`.
-- Local branch: `codex/cp05-integrated-prep`; latest CP03 QA source commit: `93092805bc2021bcdb22ec31121b6e29feb52c0a`; previous canopy fix `5f8330a`; docs checkpoint `78034c3`.
+- Local branch: `codex/cp05-integrated-prep`; current local HEAD `b99760ac72f583db354ced395412cf481268977f`; latest CP03 QA source commit `93092805bc2021bcdb22ec31121b6e29feb52c0a`; previous canopy fix `5f8330a`.
 - Canonical remote `dev/v0.18.0-living-world`: last verified `05fbefd1115b816933597d297ed9da9c7ecc8421`.
 - Local commits not pushed: `2979d31`, `28298b9`, `8c51f1f`, `5f8330a`, `9309280`, plus documentation commits `95275f9`, `31630af`, `78034c3`, `94d08be`. This status/resume update is pending; verify worktree before any new edit.
-- CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Last check: Quick CI, QA/production builds, website, production bridge, Save Lifecycle, World, Interface, Geometry and Collision passed. Development Island vegetation/rendering/world, Tech Tree and Material Shared/shards were still running. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
+- CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Latest check: Quick CI, QA/production builds, website, production bridge, Save Lifecycle, World, Interface, Geometry, Collision, Development Island rendering and Development Island world passed. Development Island vegetation, Tech Tree and Material Shared/shards still run. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
 
 ## Latest CP03 matched A/B QA
 
