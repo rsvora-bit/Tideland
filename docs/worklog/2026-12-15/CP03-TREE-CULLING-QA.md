@@ -19,6 +19,7 @@
 - Seed `42` passed the same complete harness on headed Chrome with actual Apple M5 ANGLE Metal. It reported 1,500 indexed trees; 64/128/256 m indexes covered all trees; High rendered 627 instances / 336,366 triangles and Ultra 881 / 496,912 triangles at the captured route; the tree remained instanced while falling and compacted after settling; zero browser/WebGL errors.
 - QA JSON evidence is under ignored `outputs/day-sprint/2026-12-15/cp03-tree-culling-regression/` (`seed-731942-prior-swiftshader.json`, `seed-314159-swiftshader.json`, `seed-42-apple-m5-metal.json`). The first two are functional software-renderer evidence only; only the seed 42 run is actual M5 GPU execution, not a representative performance benchmark.
 - `node --check scripts/tree-culling-qa.mjs` and `git diff --check` passed after the harness change. Full application regression suite was not rerun because application source did not change.
+- Added `src/rendering/vegetationSpatial.test.ts` to cover authored tree LOD hysteresis boundaries, preset/FOV thresholds, deterministic negative-coordinate cell indexing, bounded cell queries, input rejection, fall direction, and rotated grass-cell overlap. Targeted result: 6/6 tests passed. This adds quick regression coverage without changing runtime behavior.
 
 ## Wildlife line-of-sight on Apple M5
 
