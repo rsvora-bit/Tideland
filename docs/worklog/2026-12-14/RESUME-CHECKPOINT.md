@@ -68,8 +68,8 @@ Canonical branch remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`. Cu
 | P0 CP01 CI/CD | CI validated | CI #342 success; no new work planned. |
 | P0 CP02 Performance | CI validated | CI #344 success; no new work planned. |
 | P1 CP03 Vegetation | Telemetry QA correction `ff205a1b9c52cec1eff5537024592d8c9224a7c8` pushed; exact-SHA CI #346 passed | Exact World and Save QA, validate, both builds and summary passed. Geometry candidate gallery awaits Roman's visual approval; shadow/impostor work remains incomplete. |
-| P2 CP04 Terrain | Integrated on remote as `03670b4a8344f84419cdda569c8bf819587ee4e9`; CI #347 failed in classifier on trailing whitespace in this worklog | No build or QA job ran. The two offending trailing spaces have been removed locally. Terrain experiment itself passed local 12/12 headed M5 route combinations; original renderer stays default. A clean diff check and corrective CI are required. |
-| P3 CP05 Materials/KTX2 | Existing inventory and isolated candidates locally validated; not integrated here | 334 variants / 55 materials, existing 18 KTX2 pilot maps; no production promotion without approval. Review memory estimate commit `47e3ba3` after CP03 gate. |
+| P2 CP04 Terrain | Integrated as `03670b4`; documentation whitespace correction `11cc19c` pushed; exact-SHA CI #348 running | #347 failed only before tests because two trailing spaces triggered `git diff --check`. Corrected. Terrain experiment passed 12/12 exact-candidate M5 route combinations; original renderer stays default. CI #348: https://github.com/rsvora-bit/Tideland/actions/runs/49555425102 |
+| P3 CP05 Materials/KTX2 | Memory-estimate correction locally validated in `45369cf`; not remotely integrated | Focused tests 18/18; full suite on CP04+CP05 code 762/762 across 87 files; TypeScript/build, KTX2 bundle and production QA-bridge exclusion passed. 334 variants/55 materials/18 pilot KTX2 maps remain experimental; no production material promotion. Wait for CI #348. |
 | P4 CP06 Living World | Rendering QA evidence locally validated | R1–R5 headed M5 rendering QA passed on prior exact build; no new CP06 implementation in this continuation. |
 | P5 CP07 World Diversity | Not started in this continuation | Keep generation identities unchanged; use reversible presentation-only candidates. |
 | P6 CP08 Developer Tools | Prior F1/F3 smoke evidence; Pointer Lock still blocked/unverified | Preserve strict checks and prepare a manual user test; no bypass. |
@@ -86,6 +86,7 @@ Canonical branch remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`. Cu
 - [x] Commit only the targeted CP03 telemetry QA correction.
 - [x] Push the scoped CP03 telemetry QA correction as `ff205a1b9c52cec1eff5537024592d8c9224a7c8` after checking the remote parent.
 - [x] Exact-SHA CI #346 (`https://github.com/rsvora-bit/Tideland/actions/runs/49551415855`) passed.
-- [ ] Correct the CP04 worklog classifier failure and verify the resulting exact-SHA CI before integrating CP05.
+- [x] Correct trailing whitespace that caused CP04 CI #347 classifier failure; the exact correction is pushed as `11cc19c74f4c7ba45f2e1bb622d23e8b8da24677`.
+- [ ] Wait for exact-SHA CI #348 (`https://github.com/rsvora-bit/Tideland/actions/runs/49555425102`) before pushing CP05.
 
-Current remote HEAD is `03670b4a8344f84419cdda569c8bf819587ee4e9`. CI #347 failed solely on two trailing spaces in `docs/worklog/2026-12-14/CP04-TERRAIN.md`; local fix and report update are pending commit. CP05 remains isolated in `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-prep` and must wait for corrective CP04 CI.
+Current remote HEAD is `11cc19c74f4c7ba45f2e1bb622d23e8b8da24677`. Exact-SHA CI #348 is running. Local CP05 integration is prepared on `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep` at `45369cf`; its implementation has full local validation but cannot be pushed until #348 passes.
