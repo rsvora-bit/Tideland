@@ -1,7 +1,7 @@
 # CP04 — Terrain tiling evaluation
 
-Updated: 2026-12-14 (Europe/Prague)  
-Branch: `dev/v0.18.0-living-world`  
+Updated: 2026-12-14 (Europe/Prague)
+Branch: `dev/v0.18.0-living-world`
 Baseline code: CP03 local commit `b6e64408fb66d7a8fa4b59594d97408809d2d5c7`
 
 ## Scope and implementation
@@ -43,4 +43,8 @@ The CP04 source and QA changes were selectively carried onto current CP03 remote
 - Each sample collected 120 valid GPU timer-query samples with zero disjoint and zero dropped measurements. Median per-route GPU p50 across the three routes was 14.21 ms (Original), 17.21 ms (64), 15.16 ms (128), and 19.60 ms (256); median GPU p95 was 21.81, 20.17, 20.15, and 20.42 ms. Median RAF stayed about 60 Hz with display refresh cap. Draw calls varied by route; their three-route medians were 245, 278, 257, and 251. These are exploratory single-pass values, not repeated/alternated performance benchmarks, so no performance win is claimed.
 - Evidence: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp04-prep/outputs/day-sprint/2026-12-15/terrain-clean-f014e69/index.html` (matched visual gallery), `terrain-tiling-qa.json`, and the 12 PNG captures in the same directory.
 
-Status: **locally integrated and validated on Apple M5; experimental and not remotely integrated**. Keep the original terrain renderer default. Do not push while required CI #346 for CP03 is active.
+Status: **integrated on the development branch, CI classifier correction required**. Keep the original terrain renderer default.
+
+## CI #347 classifier correction
+
+The CP04 change set reached remote SHA `03670b4a8344f84419cdda569c8bf819587ee4e9`, but exact-SHA CI [#347](https://github.com/rsvora-bit/Tideland/actions/runs/49554641887) failed in the `changes` classifier before build or QA jobs ran. Its `git diff --check ff205a1 03670b4` detected trailing spaces on the two metadata lines near the top of this file; these were removed. The classifier's honest summary behavior was correct. No product, rendering or test assertion failure occurred in #347. A focused clean-diff check is required before the scoped correction is pushed; then CI must rerun on its exact new SHA.
