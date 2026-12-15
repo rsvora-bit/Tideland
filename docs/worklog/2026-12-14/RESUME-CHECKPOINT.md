@@ -58,3 +58,32 @@ All Codex overnight commits and ignored QA artifacts remain intact in `/Users/ro
 ### Current activity
 
 Clean CP03 vegetation foundation (`914cee9`, `5849573`, `dc1cebe`, `d5544c6`) prepared on top of verified CP02 remote HEAD `7f85e0e`. All local regression tests, full unit suite (`760/760`), TypeScript, syntax, production/QA builds, KTX2 verification, production QA-bridge exclusion, and release metadata checks passed. Ready for fast-forward push to `dev/v0.18.0-living-world` and exact-SHA CI verification.
+
+## Afternoon continuation — CP03–CP08 task status (15 Dec 2026)
+
+Canonical branch remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`. Current implementation work is isolated in `/Users/romansvora/.codex/worktrees/v018/Tideland-cp03-candidate`; immutable QA build worktree is `/Users/romansvora/.codex/worktrees/v018/Tideland-ci345-qa`. The original overnight worktree and verified bundle remain preserved as listed above.
+
+| Priority / checkpoint | Status | Current evidence and next gate |
+|---|---|---|
+| P0 CP01 CI/CD | CI validated | CI #342 success; no new work planned. |
+| P0 CP02 Performance | CI validated | CI #344 success; no new work planned. |
+| P1 CP03 Vegetation | Foundation integrated; telemetry QA correction committed locally and fully validated, pending push/new exact-SHA CI | Failure was stale test semantics: `TREES LOD` changed from one selected index in CP02 to three per-instance LOD counts in CP03. See `CP03-CI-345-TELEMETRY.md`. Remaining canopy-shadow and impostor pilots are experimental/unverified; geometry candidates require Roman's visual approval. |
+| P2 CP04 Terrain | Prior experiment locally validated; not integrated in this continuation | Exact M5 parity evidence from the overnight worklog is 12/12; original terrain remains default. Review dependencies after CP03 CI. |
+| P3 CP05 Materials/KTX2 | Existing inventory and isolated candidates locally validated; not integrated here | 334 variants / 55 materials, existing 18 KTX2 pilot maps; no production promotion without approval. Review memory estimate commit `47e3ba3` after CP03 gate. |
+| P4 CP06 Living World | Rendering QA evidence locally validated | R1–R5 headed M5 rendering QA passed on prior exact build; no new CP06 implementation in this continuation. |
+| P5 CP07 World Diversity | Not started in this continuation | Keep generation identities unchanged; use reversible presentation-only candidates. |
+| P6 CP08 Developer Tools | Prior F1/F3 smoke evidence; Pointer Lock still blocked/unverified | Preserve strict checks and prepare a manual user test; no bypass. |
+| CP09 Release | Out of scope | Do not start. |
+
+### Latest verified task results
+
+- [x] Diagnose CI #345 failed assertion against actual Actions logs and exact SHA `0145138...`.
+- [x] Reproduce Testing Mode telemetry in an immutable QA build; identify live tree counts as `TREES LOD6/57/399` while structured LOD data reported a different later-frame snapshot (`[4,45,549]`, total 598). The UI and QA bridge read live per-frame state at separate times, so exact cross-frame equality is not a valid invariant.
+- [x] Update the strict Testing Mode World QA to verify a three-level nonzero count distribution, internal consistency of the structured tree counts, valid selected rock/shore LOD, and a known nearest asset ID plus integer distance. Browser QA passed **41 assertions** on Node 22.23.5 arm64 and headed Chrome `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`, with zero console/page errors.
+- [x] Full unit suite: **760/760 tests, 87/87 files** on Node 22.23.5 arm64.
+- [x] TypeScript/production build and KTX2 bundle verification pass; production QA-bridge exclusion smoke pass.
+- [x] Explicit QA bundle manifest verifies all 789 files for exact game SHA `0145138...`; same exact-SHA bundle passed the complete Testing Mode World QA.
+- [x] Commit only the targeted CP03 telemetry QA correction.
+- [ ] Push after a fresh remote-head check; then wait for its exact-SHA CI conclusion before integrating later checkpoint work.
+
+Current commit scope: only `scripts/testing-mode-qa.mjs`, this resume update, and `CP03-CI-345-TELEMETRY.md`. No game source, saves, world generation, IDs, release metadata, or production assets changed.

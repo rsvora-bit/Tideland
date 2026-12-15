@@ -56,7 +56,14 @@ try{
   if(await page.locator('.diagnostics').isHidden())await page.keyboard.press('Shift+F3');
   await page.mouse.move(1,1);
   await page.waitForFunction(()=>document.querySelector('[data-telemetry-body="world"]')?.textContent?.includes('WORLD ASSET LOD'),undefined,{timeout:15000});
-  const assetLod=await page.locator('[data-telemetry-body="world"]').innerText();check('F3 world telemetry identifies active tree, rock, shoreline LOD and nearest asset ID',/TREES LOD[012]/.test(assetLod)&&/ROCKS LOD[012]/.test(assetLod)&&/SHORE LOD[012]/.test(assetLod)&&/NEARBY ASSET [\w_-]+ \([\d]+m\)/.test(assetLod));
+  const assetLod=await page.locator('[data-telemetry-body="world"]').innerText(),lodData=await page.evaluate(()=>window.__TIDELAND.worldArt()),treeLod=assetLod.match(/TREES LOD(\d+)\/(\d+)\/(\d+)/),rockLod=assetLod.match(/ROCKS LOD([012])/),shoreLod=assetLod.match(/SHORE LOD([012])/),nearbyAsset=assetLod.match(/NEARBY ASSET ([\w_-]+) \(([\d]+)m\)/),treeLods=lodData.generatedTreeModels?.lodDistribution??[],rockData=lodData.generatedRockModels,shoreData=lodData.generatedShoreModels,validAssetIds=new Set([...(lodData.generatedTreeModels?.assets??[]),...(rockData?.assets??[]),...(lodData.generatedCliffModels?.assets??[])]);
+  if(!treeLod||!rockLod||!shoreLod||!nearbyAsset)console.error('WORLD ASSET LOD TELEMETRY DIAGNOSTIC',JSON.stringify({assetLod,treeLods,treeCount:lodData.generatedTreeModels?.trees,rockData,shoreData,nearbyAsset:nearbyAsset?.[0],validAssetIds:[...validAssetIds]}));
+  // The text is emitted during a render frame; the QA bridge reads live data on a later task.
+  // Assert each representation's semantics without requiring moving per-frame counts to match.
+  check('F3 tree LOD telemetry reports a nonzero three-level instance distribution',Boolean(treeLod)&&treeLod.slice(1).map(Number).every(count=>Number.isSafeInteger(count)&&count>=0)&&treeLod.slice(1).some(count=>Number(count)>0)&&treeLods.length===3&&treeLods.every(count=>Number.isSafeInteger(count)&&count>=0)&&treeLods.reduce((sum,count)=>sum+count,0)===(lodData.generatedTreeModels?.trees??-1)&&treeLods.some(count=>count>0));
+  check('F3 rock telemetry identifies the active generated rock LOD',Boolean(rockLod)&&rockData?.lod===Number(rockLod[1])&&rockData.instances>0&&rockData.batches>0);
+  check('F3 shoreline telemetry identifies the active shoreline LOD',Boolean(shoreLod)&&shoreData?.lod===Number(shoreLod[1])&&shoreData.instances>0&&typeof shoreData.asset==='string'&&shoreData.asset.length>0);
+  check('F3 nearest-asset telemetry reports a known asset ID and integer distance',Boolean(nearbyAsset)&&validAssetIds.has(nearbyAsset[1])&&Number.isSafeInteger(Number(nearbyAsset[2])));
   await clickControl('[data-dev="collisions"]');
   try{await page.waitForFunction(()=>window.__TIDELAND.debugForTest().collisions,undefined,{timeout:90000});}catch(error){
     console.error('COLLIDER DIAGNOSTICS',JSON.stringify(await page.evaluate(()=>({screen:window.__TIDELAND.getScreen(),locked:!!document.pointerLockElement,testing:window.__TIDELAND.sim().testingMode,debug:window.__TIDELAND.debugForTest(),stats:window.__TIDELAND.stats()}))));
