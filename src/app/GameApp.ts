@@ -40,6 +40,7 @@ import {WorldItems} from '../entities/WorldItems';
 import {DebugView} from '../diagnostics/DebugView';
 import {GpuTimerQuery} from '../diagnostics/GpuTimerQuery';
 import {attachShadowDepthGuards,releaseShadowDepthTextures} from '../rendering/shadowDepthGuard';
+import {estimateSceneMaterialTextureMemory} from '../rendering/sceneTextureMemoryEstimate';
 import {BENCHMARK_PROTOCOL,BENCHMARK_PROTOCOL_VERSION,QUICK_BENCHMARK_PROTOCOL,QUICK_BENCHMARK_PROTOCOL_VERSION,summarizeFrames,compareBenchmarks} from '../benchmark/metrics';
 import {readBenchmarkHistory,storeBenchmarkRecord,importBenchmarkRecords} from '../benchmark/history';
 import {FrameIntervalMonitor} from '../benchmark/FrameIntervalMonitor';
@@ -841,7 +842,7 @@ export class GameApp {
         this.environment.root.traverse(object=>{if(object instanceof THREE.Mesh)for(const material of Array.isArray(object.material)?object.material:[object.material])if(material.userData.developmentTextureSet)sceneMaterialReferences++;});
         return {requests:this.developmentMaterialRequests,cache:this.developmentTextureCache!.diagnostics(),sceneMaterialReferences,active:!!this.developmentTextureSet,rendererTextures:this.renderer.info.memory.textures};
       },
-      gpuDiagnosticsForTest:()=>({gpu:this.gpuTimer?.snapshot()??null,raf:summarizeFrames(this.performanceMonitor.snapshot()),render:{drawCalls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles},memory:{geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length??0},renderPath:this.postFX.diagnostics().renderPath}),
+      gpuDiagnosticsForTest:()=>({gpu:this.gpuTimer?.snapshot()??null,raf:summarizeFrames(this.performanceMonitor.snapshot()),render:{drawCalls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles},memory:{geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length??0,sceneTextureEstimate:estimateSceneMaterialTextureMemory(this.scene)},renderPath:this.postFX.diagnostics().renderPath}),
       resetGpuMeasurementWindowForTest:()=>this.gpuTimer?.resetWindow()??false,
       setGpuSamplingIntervalForTest:(frames:number)=>this.gpuTimer?.setSampleEveryFrames(frames)??false,
       developmentPresetForTest:(quality:Settings['quality'])=>{if(!this.developmentIslandActive)return false;if(!Object.hasOwn(GRAPHICS_PRESETS,quality))return false;this.applySettings({...this.settings,quality,...GRAPHICS_PRESETS[quality],keybinds:{...this.settings.keybinds}},false);return true;},

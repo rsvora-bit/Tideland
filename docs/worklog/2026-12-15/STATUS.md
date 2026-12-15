@@ -2,6 +2,12 @@
 
 ## Active task list
 
+- [x] CP02: extend `world-performance-qa.mjs` for visible Chrome + ANGLE Metal, GPU-query sampling, RAF intervals, and strict exact-build checking.
+- [x] CP02: four headed Apple M5/Metal runs on High, seed 731942, VSync off; 161 valid GPU samples, zero dropped/disjoint queries, zero browser errors.
+- [x] CP02: record route-specific provisional draw-call, triangle, GPU-time and load-time budgets; clearly separate renderer object counts from byte estimates.
+- [x] CP02: add a deduplicated decoded mip-chain estimate for textures referenced by visible scene materials; unsupported/unknown inputs return an incomplete estimate, not a fabricated byte total.
+- [x] CP02: headed M5 QA reported 59 unique scene-material textures, 27,262,076 decoded bytes (26.0 MiB), zero unknowns and zero compressed payloads. This excludes render targets and driver allocations; 79 renderer texture objects remain a distinct count.
+- [ ] CP02: run the harness on a clean exact-SHA QA build under project Node 22 when that runtime is available.
 - [x] CP03: finish saved matched vegetation A/B QA and verify image differences on Apple M5 / ANGLE Metal.
 - [x] CP03: ensure captures contain the game canvas without UI overlay; preserve strict same-camera/settings assertions.
 - [x] CP03: clean QA build and complete headed vegetation scope on local exact SHA `8c51f1fe1a96430d4ad9478b0114abe79e150f56`.
@@ -13,17 +19,25 @@
 - [x] CP03: add an exact browser-level preset regression assertion; headed M5 QA passed on exact `93092805bc2021bcdb22ec31121b6e29feb52c0a` with 30 generated canopy meshes checked under each of Low/Medium/High/Ultra (all shadow flags remain false).
 - [x] CP08: Development Island material gallery keyboard Space activation passed in full headed M5/Metal vegetation QA on exact `29a97ded485c8d364461f403c6d322ce18ec913f`.
 - [x] CP08: require the gallery toggle to be in the browser's Tab order; exact commit `1d4e893` passed headed M5/Metal vegetation QA (41 captures, six A/B pairs, save/settings isolation, reset/exit and zero browser errors).
-- [ ] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`; Development Island vegetation has passed. Tech Tree and all six material shards remain active; Material Shared has passed.
+- [ ] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`; at latest check, 22 jobs passed, Tech Tree and material shard 4 remained active, and two historical jobs were skipped. Do not count skips as passes.
 - [ ] After CI is terminal, verify remote HEAD and integrate the validated local CP03/CP08 QA commits plus this status update without rewriting history.
 - [ ] Continue remaining CP03/CP05/CP06/CP07/CP08 engineering gates; do not begin CP09.
 
 ## Current repository and CI
 
 - Worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`.
-- Local branch: `codex/cp05-integrated-prep`; latest local source commit `1d4e893118dab4c696873e305255f080b983a315`; latest CP03 shadow QA source `93092805bc2021bcdb22ec31121b6e29feb52c0a`; canopy fix `5f8330a`.
+- Local branch: `codex/cp05-integrated-prep`; current HEAD `19e25cbd6b56d1944bac81908d9cf1f8336be834`; latest CP08 QA source ancestor `1d4e893118dab4c696873e305255f080b983a315`; latest CP03 shadow QA source `93092805bc2021bcdb22ec31121b6e29feb52c0a`; canopy fix `5f8330a`.
 - Canonical remote `dev/v0.18.0-living-world`: last verified `05fbefd1115b816933597d297ed9da9c7ecc8421`.
 - Local commits not pushed: code `2979d31`, `28298b9`, `8c51f1f`, `5f8330a`, `9309280`, `29a97de`, `1d4e893`; documentation `95275f9`, `31630af`, `78034c3`, `94d08be`, `b99760a`, `a2cff26`, `aadec8d`, `e9be412`. This status/resume update is pending; verify worktree before any new edit.
-- CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Latest check: Quick CI, QA/production builds, website, production bridge, Save Lifecycle, World, Interface, Geometry, Collision, all Development Island suites, and Material Shared passed. Tech Tree and material shards 1–6 remain active. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
+- CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Latest check: 22 jobs succeeded. Tech Tree and material shard 4 remain active. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
+
+## CP02 M5 baseline (local, not integrated)
+
+- Harness and four-run measurements are documented in `CP02-M5-PERFORMANCE-BASELINE.md`; evidence is in ignored `outputs/day-sprint/2026-12-15/cp02-m5-baseline-{r1,r2,r3,pair}/`.
+- Same normal world seed `731942`, High, 1280×720/DPR1, VSync off, headed Chrome 159 on Apple M5 ANGLE Metal. GPU p50 median 8.56 ms, p95 median 10.01 ms; four runs/161 valid queries, zero drops/disjoint. Draw calls 484; visible triangles 2,318,110; menu readiness 3.61–4.13 s; prepared-world entry 196–247 ms.
+- `world-performance-qa.mjs` syntax, diff whitespace and headed browser harness passed. Full unit suite passed 776/776 across 89 files. TypeScript, production build and ordinary production QA-bridge exclusion passed. QA build and final M5 capture passed after the estimator classification change. Local Node is 24.18.0 rather than project Node 22; the app build stamp is `-dirty` because this harness/estimate work is uncommitted. No performance comparison claim is made.
+- Visible scene-material estimate was complete at 26.0 MiB; proposed fixture budget is 32 MiB. It excludes render targets, compositor allocations, driver padding and textures not attached to visible scene materials. Candidate-family estimates remain separate.
+- Pointer Lock returned host `WrongDocumentError`; not a benchmark failure, and it remains a manual gate.
 
 ## Latest CP03 matched A/B QA
 
