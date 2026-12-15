@@ -42,7 +42,11 @@ async function sampleRepeatedPerformance(page,label){
     if(before?.supported)assert.equal(await page.evaluate(()=>window.__TIDELAND.resetGpuMeasurementWindowForTest()),true,`${label} GPU window ${repeat+1} reset`);
     else assert.equal(before?.state,'unsupported',`${label} GPU timer fallback state`);
     await page.waitForTimeout(120);
-    const rafTiming=await sampleAnimationFrameIntervals(page,3000),diagnostics=await page.evaluate(()=>window.__TIDELAND.gpuDiagnosticsForTest());
+    // Sample less often and for longer than the previous 4-frame / 3 s window.
+    // On the M5, several saturated scenes filled the timer query queue before
+    // results were available; the lower query rate should preserve independent
+    // windows while retaining the existing 30-valid-samples requirement.
+    const rafTiming=await sampleAnimationFrameIntervals(page,6000),diagnostics=await page.evaluate(()=>window.__TIDELAND.gpuDiagnosticsForTest());
     const droppedDelta=(diagnostics.gpu?.droppedCount??0)-(before?.droppedCount??0),disjointDelta=(diagnostics.gpu?.disjointCount??0)-(before?.disjointCount??0),gpuValid=!!before?.supported&&diagnostics.gpu.sampleCount>=30&&diagnostics.gpu.p50Ms>0&&diagnostics.gpu.p95Ms>=diagnostics.gpu.p50Ms&&droppedDelta===0&&disjointDelta===0;
     const invalidReasons=[];if(!before?.supported)invalidReasons.push('extension unsupported');if((diagnostics.gpu?.sampleCount??0)<30)invalidReasons.push('fewer than 30 completed queries');if(droppedDelta>0)invalidReasons.push(`${droppedDelta} timer queries dropped`);if(disjointDelta>0)invalidReasons.push(`${disjointDelta} disjoint timer windows`);
     windows.push({repeat:repeat+1,rafTiming,gpuTiming:{...diagnostics.gpu,valid:gpuValid,invalidReasons,droppedDelta,disjointDelta},drawCalls:diagnostics.render.drawCalls,triangles:diagnostics.render.triangles});
@@ -59,7 +63,7 @@ try{
     await page.goto(url.href);await page.waitForFunction(()=>window.__TIDELAND?.renderingSnapshotForTest,undefined,{timeout:120000});
     await page.locator('#world-seed').fill('731942');await page.locator('[data-action="new"]').click();await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:120000});
-    assert.equal(await page.evaluate(()=>window.__TIDELAND.setGpuSamplingIntervalForTest(4)),true,`${variant.id} uses reduced-overhead GPU timer sampling every fourth render frame`);
+    assert.equal(await page.evaluate(()=>window.__TIDELAND.setGpuSamplingIntervalForTest(8)),true,`${variant.id} uses reduced-overhead GPU timer sampling every eighth render frame`);
     await page.evaluate(()=>{const a=window.__TIDELAND;a.settingsForTest({vsync:false});a.setCapturePaused(true);a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,remaining:240,rain:0,storm:0,mist:0});});
     assert.equal(await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().settings.vsync),false,`${variant.id} uses the requested VSync-off benchmark setting`);
     for(const scene of scenes){
