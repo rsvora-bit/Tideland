@@ -19,7 +19,7 @@
 
 - Canonical remote: `dev/v0.18.0-living-world` at `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
 - Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, local branch `codex/cp05-integrated-prep`.
-- Local committed HEAD before current CP08 change: `3b03ed85927d38c0ce7d08080b14b10d826424dc`; current CP08 change is uncommitted pending review/commit.
+- Local HEAD: `b94ab663f11562a60bd82125a7d6e8ba8e7e72a7` (`fix(cp08): expose preview toggle state accessibly`); commits after remote `2ab2b93` remain local and unpushed while CI #350 runs.
 - CI #350 tests exact remote SHA `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`: [Actions run 49608770328](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328). At last check, validate and production/QA builds succeeded; Development Island world/rendering/vegetation and shared + six material jobs were still running. No push until the required run completes and is evaluated.
 - Latest full local unit suite: 765/765 across 87/87 files. Production and QA builds passed (existing large-chunk advisory). Focused CP08 tests: 23/23 across three files. Material verifier: 334 variants / 55 materials / 18 KTX2 passed. Release metadata passed; both npm audits reported 0 vulnerabilities; production QA-bridge check passed through the preview server.
 - Runtime is Node 24.18.0 / npm 12.0.1 on Apple M5. This worktree has no detected Node 22 installation. No `toktx`, `basisu`, or `ktx` executable and no original Ground056/Foam source set were found; do not make provenance claims for synthetic KTX2 outputs.
@@ -33,7 +33,7 @@
 | CP05 | Decoded mip-memory estimator; shared material pipeline and current KTX2 registry. | 765/765 unit suite and material verifier passed. | Estimator integrated; CI #349 passed; CI #350 material checks active. | Visual family approval; further KTX2 requires verified originals and encoder. |
 | CP06 | Existing R1–R5 controls. | Prior M5 smoke exists; no new CP06 improvement verified today. | No new change. | Implement a specific evidenced improvement. |
 | CP07 | Existing approved candidate inventory and isolated flora pilots. | Provenance and candidate checks exist. | No new-generation change. | Keep identity deterministic; visual approval required. |
-| CP08 | F1/F3/Shift+F3, QA bridge separation, accessible preview toggles. | Headed M5 gallery QA passed; full Pointer Lock is host-skipped (`WrongDocumentError`). | New toggle-state fix local only; no CI yet. | Ordinary user-operated Pointer Lock and remaining gallery/tool review. |
+| CP08 | F1/F3/Shift+F3, QA bridge separation, accessible preview toggles. | Headed M5 gallery QA passed; full Pointer Lock is host-skipped (`WrongDocumentError`). | CP08 toggle fix local at `b94ab66`; exact-SHA CI not started because CI #350 remains active. | Ordinary user-operated Pointer Lock and remaining gallery/tool review. |
 
 ## Evidence
 
@@ -46,6 +46,6 @@
 ## Next
 
 1. Evaluate CI #350 when completed; do not interrupt it with a push.
-2. Review and commit the isolated CP08 accessibility change and this status update locally.
+2. CP08 accessibility change is locally committed as `b94ab66`; keep it unpushed until CI #350 is evaluated.
 3. Continue the next independent CP03–CP08 engineering item; update resume state at each milestone.
 4. Before any push, verify the remote SHA and required CI gates. No main/tag/release/save/default-material changes.

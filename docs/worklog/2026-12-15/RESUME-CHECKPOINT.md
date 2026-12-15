@@ -1,15 +1,15 @@
 # Resume checkpoint — 2026-12-15 afternoon (saved for continuation)
 
-## Active continuation (19:33 CET; supersedes the older snapshot details below)
+## Active continuation (19:37 CET; supersedes the older snapshot details below)
 
-- Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`; branch `codex/cp05-integrated-prep`; committed HEAD `3b03ed85927d38c0ce7d08080b14b10d826424dc`, plus the currently uncommitted CP08 accessibility change and current status/resume edits.
+- Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`; branch `codex/cp05-integrated-prep`; committed HEAD `b94ab663f11562a60bd82125a7d6e8ba8e7e72a7`; CP08 source, browser assertions, plan and worklog are locally committed. The documentation-only synchronization from this update is currently uncommitted.
 - Canonical remote `dev/v0.18.0-living-world`: `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
 - CI #350 (`49608770328`, [Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328)) is still `in_progress` on exact SHA `2ab2b93...`; validate and both builds succeeded, but Development Island world/rendering/vegetation and shared + six material jobs were still running at last check. Do not push while those required jobs are active.
 - CP04 repeated exact-SHA M5/Metal QA passed 12/12 variant-route checks on `a656b70`; the performance result remains inconclusive (mixed RAF, dropped GPU timer windows). Original terrain remains default. See `CP04-REPEATED-TERRAIN-PERFORMANCE.md`.
 - CP08 accessibility fix: world material preview, material palette and static-prop toggles now synchronize `aria-pressed`. Headed Chrome 159 on Apple M5 / ANGLE Metal gallery scope passed the new active/inactive assertions, loads all 61 candidate materials, restores cache references and preserves save/settings bytes. Evidence: ignored `test-results/development-island-gallery/`; details in `CP08-ACCESSIBLE-PREVIEW-TOGGLES.md`.
 - CP08 Pointer Lock remains unverified because the harness reports `WrongDocumentError` on this host and skips it explicitly. It is not a PASS.
 - Current local validation: QA and production builds passed (existing bundle-size advisory); 23 focused tests passed; full suite 765/765 across 87 files; production QA-bridge check passed through the preview server; `node --check` and `git diff --check` passed. Node 24.18.0/npm 12.0.1 are installed; Node 22 was not found.
-- Active task list: [x] CP04 repeated QA; [x] CP08 accessible gallery toggle state; [x] targeted + full unit/build/browser checks; [ ] evaluate CI #350; [ ] commit local CP08/status work after diff review; [ ] continue CP03–CP08 independent implementation, keep Roman's visual approval gates open.
+- Active task list: [x] CP04 repeated QA; [x] CP08 accessible gallery toggle state; [x] targeted + full unit/build/browser checks; [ ] evaluate CI #350; [x] commit CP08 source and QA work as `b94ab66`; [ ] commit final resume synchronization; [ ] continue CP03–CP08 independent implementation, keep Roman's visual approval gates open.
 - Work only from this worktree. There are no local QA servers/browser processes left running. The older continuation and repository details below are historical context, not a newer status.
 
 ## Continuation update (19:24 CET)
