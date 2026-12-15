@@ -39,6 +39,7 @@ const hasStableAlphaCoverage=state=>state.alphaCutoutMapCount===state.alphaCover
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});captureNames.push(name);captureStates.push({name,state});await writeFile(`${screenshotDir}/capture-progress.json`,JSON.stringify({complete:false,scope,build:captureStates[0]?.state.build??null,captures:captureNames,captureStates},null,2));};
+const captureCanvas=async name=>{await mkdir(screenshotDir,{recursive:true});const image=await page.locator('#game-canvas').screenshot({animations:'disabled',timeout:60000});assert.ok(image.byteLength>0,`${name} canvas capture is non-empty`);await writeFile(`${screenshotDir}/${name}.png`,image);return `${name}.png`;};
 const matchedSnapshot=async()=>page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});return a.renderingSnapshotForTest();});
 const sampleCoastalFoamPerformance=async selectCoastal=>{
   if(process.env.TIDELAND_QA_CAPTURE_FOAM_PERF!=='1')return;
@@ -82,6 +83,7 @@ const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,cen
     await positionCamera();await settleMatchedCamera();
     const original=await matchedSnapshot();
     await capture(`${asset}-${label}-original`);
+    const originalCanvas=await captureCanvas(`${asset}-${label}-original-canvas`);
     await page.locator('[data-development-vegetation]').selectOption(candidateOption);
     await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;},statsMethod,{timeout:20000,polling:50});
     await positionCamera();
@@ -98,7 +100,8 @@ const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,cen
     pass(`${asset} ${label} Original/Candidate uses the same browser build, camera, canvas, High preset, clear weather and near-identical time`,original.build.commit===candidate.build.commit&&cameraMatches&&renderSurfaceMatches&&settingsMatch&&environmentMatches);
     pass(`${asset} ${label} candidate selects LOD${lod} and preserves the exact optimized triangle budgets`,stats.lod===lod&&stats.triangleCounts.join(',')===triangleCounts.join(',')&&stats.triangleCounts[lod]>0);
     await capture(`${asset}-${label}-candidate`);
-    vegetationABPairs.push({asset,label,distanceMeters:distance,lod,build:candidate.build,seed:candidate.seed,camera:{position:original.camera.position,quaternion:original.camera.quaternion,fov:original.camera.fov},settings:original.settings,timeOfDay:{original:original.timeOfDay,candidate:candidate.timeOfDay},weather:{original:original.weather,candidate:candidate.weather},triangleCounts:stats.triangleCounts,capture:{original:`${asset}-${label}-original.png`,candidate:`${asset}-${label}-candidate.png`}});
+    const candidateCanvas=await captureCanvas(`${asset}-${label}-candidate-canvas`);
+    vegetationABPairs.push({asset,label,distanceMeters:distance,lod,build:candidate.build,seed:candidate.seed,camera:{position:original.camera.position,quaternion:original.camera.quaternion,fov:original.camera.fov},settings:original.settings,timeOfDay:{original:original.timeOfDay,candidate:candidate.timeOfDay},weather:{original:original.weather,candidate:candidate.weather},triangleCounts:stats.triangleCounts,capture:{original:`${asset}-${label}-original.png`,candidate:`${asset}-${label}-candidate.png`,originalCanvas,candidateCanvas}});
     await writeFile(`${screenshotDir}/vegetation-ab-pairs.json`,JSON.stringify({complete:false,pairs:vegetationABPairs},null,2));
   }
   assert.equal(vegetationABPairs.filter(pair=>pair.asset===asset).length,3,`${asset} must have close, medium and distant evidence`);
