@@ -58,7 +58,8 @@ try{
     await page.evaluate(()=>{const a=window.__TIDELAND;a.settingsForTest({vsync:false});a.setCapturePaused(true);a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,remaining:240,rain:0,storm:0,mist:0});});
     assert.equal(await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().settings.vsync),false,`${variant.id} uses the requested VSync-off benchmark setting`);
     for(const scene of scenes){
-      await page.evaluate(({x,z,targetX,targetZ})=>{const a=window.__TIDELAND,h=a.height(x,z);a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,remaining:240,rain:0,storm:0,mist:0});a.teleport({x,y:h+2,z});a.lookAt({x:targetX,y:a.height(targetX,targetZ)+2,z:targetZ});},scene);
+      await page.mouse.move(640,360);
+      await page.evaluate(async({x,z,targetX,targetZ})=>{const a=window.__TIDELAND,h=a.height(x,z),focus=()=>a.lookAt({x:targetX,y:a.height(targetX,targetZ)+2,z:targetZ}),nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,remaining:240,rain:0,storm:0,mist:0});a.teleport({x,y:h+2,z});focus();await nextFrame();await nextFrame();focus();},scene);
       // Wait until camera-driven tree LOD/frustum updates stop changing renderer
       // totals. A fixed delay can sample a partially updated world on slower frames.
       await waitForStableRenderer(page,`${variant.id}/${scene.id}`);
