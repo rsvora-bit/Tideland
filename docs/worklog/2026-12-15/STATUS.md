@@ -6,6 +6,7 @@
 - [x] CP03 vegetation foundation and optimized tree/shrub candidates integrated through remote `2ab2b93`; three-seed QA and exact-build M5 A/B evidence exist. Owner visual approval and several engineering gates remain open.
 - [x] CP04 tile experiment and route-parity QA integrated; repeated exact-build M5/Metal runs passed 12/12 routes/configurations. Performance evidence is inconclusive; original terrain remains default.
 - [x] CP05 decoded mip-memory estimate fix integrated; CI #349 passed. Existing verifier covers 334 variants / 55 materials / 18 KTX2 maps. Additional KTX2 expansion remains blocked by missing verified source/encoder chain.
+- [x] CP03 tree-culling/lifecycle QA passed on exact QA build `858d8c6`: 1,500 trees, 64/128/256m index coverage, LODs, felling through fall and post-fall compaction; SwiftShader only. Details in `CP03-TREE-CULLING-QA.md`.
 - [x] CP03 targeted wildlife LOS QA passed on exact QA build `858d8c6`: a world tree blocked pursuit, removing the obstruction restored pursuit, and there were no browser/WebGL console errors. This was SwiftShader functional QA, not performance evidence.
 - [x] CP08 preview/gallery toggles now expose accessible pressed state; headed M5 Development Island gallery QA, focused tests and full unit suite passed locally.
 - [ ] CP03 AI LOS/save parity, canopy-shadow pilot and distant impostor pilot.
@@ -29,7 +30,7 @@
 
 | Checkpoint | Implemented | Local validation | Remote integration / CI | Approval / remaining blocker |
 | --- | --- | --- | --- | --- |
-| CP03 | Spatial/frustum culling, per-instance LOD, selected reduced tree/shrub candidates, preview wind-depth assertion. | Three-seed QA and 41-capture exact-build A/B passed; local wind-depth assertion and targeted tree-occlusion wildlife LOS QA passed. | Foundation CI #346 passed; candidates are remote through `2ab2b93`, CI #350 pending; latest local follow-up not pushed. | Roman's visual approval, AI LOS/save parity, safe shadow and impostor work. |
+| CP03 | Spatial/frustum culling, per-instance LOD, selected reduced tree/shrub candidates, preview wind-depth assertion. | Three-seed QA and 41-capture exact-build A/B passed; local wind-depth, tree-culling/lifecycle and targeted tree-occlusion wildlife LOS QA passed. | Foundation CI #346 passed; candidates are remote through `2ab2b93`, CI #350 pending; latest local follow-up not pushed. | Roman's visual approval, AI LOS/save parity, safe shadow and impostor work. |
 | CP04 | Reversible 64/128/256 terrain tiles and repeated measurement harness. | Exact M5/Metal parity QA 12/12; RAF mixed; most GPU windows invalidated by dropped queries. | Base experiment integrated; CI #348 passed; measurement follow-up local. | No justified default change; matched GPU performance remains inconclusive. |
 | CP05 | Decoded mip-memory estimator; shared material pipeline and current KTX2 registry. | 765/765 unit suite and material verifier passed. | Estimator integrated; CI #349 passed; CI #350 material checks active. | Visual family approval; further KTX2 requires verified originals and encoder. |
 | CP06 | Existing R1–R5 controls. | Prior M5 smoke exists; no new CP06 improvement verified today. | No new change. | Implement a specific evidenced improvement. |
