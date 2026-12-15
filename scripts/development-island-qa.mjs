@@ -40,6 +40,21 @@ const click=async selector=>{const target=page.locator(selector).first();await t
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});captureNames.push(name);captureStates.push({name,state});await writeFile(`${screenshotDir}/capture-progress.json`,JSON.stringify({complete:false,scope,build:captureStates[0]?.state.build??null,captures:captureNames,captureStates},null,2));};
 const captureCanvas=async name=>{await mkdir(screenshotDir,{recursive:true});const uiState=await page.evaluate(()=>{const ui=document.querySelector('#ui');if(!(ui instanceof HTMLElement))throw new Error('QA UI root is unavailable for canvas-only capture');const state={visibility:ui.style.visibility,pointerEvents:ui.style.pointerEvents};ui.style.visibility='hidden';ui.style.pointerEvents='none';return state;});try{const image=await page.locator('#game-canvas').screenshot({animations:'disabled',timeout:60000});assert.ok(image.byteLength>0,`${name} canvas capture is non-empty`);await writeFile(`${screenshotDir}/${name}.png`,image);return `${name}.png`;}finally{await page.evaluate(state=>{const ui=document.querySelector('#ui');if(ui instanceof HTMLElement){ui.style.visibility=state.visibility;ui.style.pointerEvents=state.pointerEvents;}},uiState);}};
+const compareCanvasImages=async(originalPath,candidatePath)=>{
+  const imagePaths=[originalPath,candidatePath].map(file=>`${screenshotDir}/${file}`);
+  const decoded=await Promise.all(imagePaths.map(file=>sharp(file).removeAlpha().toColourspace('srgb').raw().toBuffer({resolveWithObject:true})));
+  const [original,candidate]=decoded;
+  assert.equal(original.info.width,candidate.info.width,'matched vegetation canvas widths must match');
+  assert.equal(original.info.height,candidate.info.height,'matched vegetation canvas heights must match');
+  assert.equal(original.info.channels,candidate.info.channels,'matched vegetation canvas channel counts must match');
+  let changed=0;
+  for(let pixel=0;pixel<original.data.length;pixel+=original.info.channels){
+    let difference=0;
+    for(let channel=0;channel<original.info.channels;channel++)difference=Math.max(difference,Math.abs(original.data[pixel+channel]-candidate.data[pixel+channel]));
+    if(difference>12)changed++;
+  }
+  return changed/(original.info.width*original.info.height);
+};
 const matchedSnapshot=async()=>page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});return a.renderingSnapshotForTest();});
 const sampleCoastalFoamPerformance=async selectCoastal=>{
   if(process.env.TIDELAND_QA_CAPTURE_FOAM_PERF!=='1')return;
@@ -101,7 +116,8 @@ const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,cen
     pass(`${asset} ${label} candidate selects LOD${lod} and preserves the exact optimized triangle budgets`,stats.lod===lod&&stats.triangleCounts.join(',')===triangleCounts.join(',')&&stats.triangleCounts[lod]>0);
     await capture(`${asset}-${label}-candidate`);
     const candidateCanvas=await captureCanvas(`${asset}-${label}-candidate-canvas`);
-    vegetationABPairs.push({asset,label,distanceMeters:distance,lod,build:candidate.build,seed:candidate.seed,camera:{position:original.camera.position,quaternion:original.camera.quaternion,fov:original.camera.fov},settings:original.settings,timeOfDay:{original:original.timeOfDay,candidate:candidate.timeOfDay},weather:{original:original.weather,candidate:candidate.weather},triangleCounts:stats.triangleCounts,capture:{original:`${asset}-${label}-original.png`,candidate:`${asset}-${label}-candidate.png`,originalCanvas,candidateCanvas}});
+    const changedPixelRatio=await compareCanvasImages(originalCanvas,candidateCanvas);console.log('VEGETATION A/B PIXEL DELTA',JSON.stringify({asset,label,changedPixelRatio,threshold:.001,channelDifferenceThreshold:12}));pass(`${asset} ${label} candidate creates a measurable canvas image difference from Original`,changedPixelRatio>=.001);
+    vegetationABPairs.push({asset,label,distanceMeters:distance,lod,build:candidate.build,seed:candidate.seed,camera:{position:original.camera.position,quaternion:original.camera.quaternion,fov:original.camera.fov},settings:original.settings,timeOfDay:{original:original.timeOfDay,candidate:candidate.timeOfDay},weather:{original:original.weather,candidate:candidate.weather},triangleCounts:stats.triangleCounts,changedPixelRatio,changedChannelThreshold:12,capture:{original:`${asset}-${label}-original.png`,candidate:`${asset}-${label}-candidate.png`,originalCanvas,candidateCanvas}});
     await writeFile(`${screenshotDir}/vegetation-ab-pairs.json`,JSON.stringify({complete:false,pairs:vegetationABPairs},null,2));
   }
   assert.equal(vegetationABPairs.filter(pair=>pair.asset===asset).length,3,`${asset} must have close, medium and distant evidence`);
