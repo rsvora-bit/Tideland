@@ -12,7 +12,9 @@
 - Optimized model bundles and metadata are committed in `ae8cf15`. Exact-build evidence and the A/B gallery are local/ignored at `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep/outputs/day-sprint/2026-12-15/cp03-vegetation-exact-e53eb2e/`. The prior `cp03-vegetation-approval-gallery/` remains historical and must not be used for approval.
 - No local server/browser process remains running. The CI run is remote and cannot be interrupted by this worktree.
 - Focused validation on the completed harness: `node --check scripts/development-island-qa.mjs`, `git diff --check`, and `npx vitest run tests/vegetation-spatial.test.ts tests/development-material-manifest.test.ts` (16/16 pass). These do not replace the required headed browser run.
-- No changes have been pushed. Check `git rev-parse HEAD` and `git status` before the next checkpoint. The exact-build vegetation capture harness is locally validated; production approval and real Pointer Lock remain open.
+- After the exact-build browser QA: `npm test` passed **762/762 tests across 87/87 files**; `npm run build` passed on local HEAD `1fe664f` with the existing Vite large-bundle advisory; `scripts/check-no-qa-bridge.mjs` passed against that ordinary production build; `npm run verify:tree-small-02` and `npm run verify:shrub-01` passed with provenance, CC0, original source SHA and four LOD budgets; `git diff --check` passed.
+- Production QA-bridge smoke used `scripts/qa-server.mjs` in Vite preview mode and returned PASS (no bridge and no console/page errors). The separate preceding attempt against a QA build was an invalid invocation (no server at port 4173) and is not counted as a test result.
+- No changes have been pushed. Remote canonical HEAD was rechecked as `a61afb9…`; the latest five Actions runs showed #349 SUCCESS, #348 SUCCESS, #347 failure (historical diff-whitespace-only), #346 SUCCESS, and #345 failure (historical telemetry assertion). No newer active run was listed. Check `git rev-parse HEAD`, `git status` and remote HEAD before any push. The exact-build vegetation capture harness is locally validated; production visual approval and real Pointer Lock remain open.
 
 ## Exact pending CI
 
@@ -29,16 +31,16 @@
 - CP04 reversible terrain tile experiment; exact Apple M5/ANGLE Metal route parity 12/12. The default renderer remains original. CI #348 passed after docs whitespace correction `11cc19c`.
 - CP05 decoded mip memory estimate correction is remotely integrated in `a61afb9`; focused 18/18 tests, full 762/762 tests across 87 files, TypeScript, production build, KTX2 verification and production QA-bridge exclusion passed locally.
 - CP03 vegetation three-seed QA passed on exact source build `a61afb9` for seeds 731942, 314159 and 42; zero browser/WebGL errors. Evidence: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep/outputs/day-sprint/2026-12-15/cp03-three-seed-metal/`.
-- CP03 tree_small_02 and shrub_01 optimized geometry candidates remain isolated pending visual approval. Recovered matched-view captures and manifest are staged locally for review at `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/index.html`; see caveat in page that the camera height drifted between pair captures.
+- CP03 tree_small_02 and shrub_01 optimized geometry candidates remain isolated pending visual approval. Fresh matched captures, contact sheet and manifest are at `outputs/day-sprint/2026-12-15/cp03-vegetation-exact-e53eb2e/index.html`; the historical gallery remains invalid for these geometry hashes.
 - CP03 canopy shadow probe found `Environment.setQuality()` enables crowns/masses to cast shadows at Ultra. Same-seed/same-camera/shadow-toggle browser captures on Apple M5 showed expected shadows with toggle on and zero browser errors. Unequal GPU sample windows make timing comparison invalid; no change or performance claim made. See `CP03-CANOPY-SHADOW-PROBE.md` and `/tmp/tideland-cp03-canopy-on-off/`.
 - CP08 manual Pointer Lock verification procedure is in `CP08-POINTER-LOCK-MANUAL.md`; host returns WrongDocumentError on a blank page too, so genuine pointer lock remains a manual owner gate.
 
 ## Remaining work / next executable actions
 
-1. Commit the QA findings and evidence link; the harness and exact-build captures are locally validated but not pushed yet.
-2. Continue remaining CP03 gates: repeat-run deterministic parity, AI line-of-sight, save/reload, visual candidate approval, canopy-shadow prototype and distant impostor pilot.
-3. Before pushing a coherent CP03 candidate bundle, verify remote HEAD, no required CI is active, and push only by normal fast-forward to the canonical branch.
-4. Continue CP04–CP08 per the official plan; CP09 remains excluded.
+1. Commit the worklog/roadmap reconciliation for the completed local QA and current test counts.
+2. Push the validated CP03 candidate series by ordinary fast-forward only after checking no active required CI and confirming remote HEAD is still `a61afb9`.
+3. While exact-SHA CI runs, continue independent CP03 gates (AI LOS/save parity, canopy-shadow and distant impostor pilots), then CP04 repeated terrain performance, CP05 material/KTX2 prep, CP06/CP07 improvements and CP08 gallery/tool polish.
+4. Do not mark visual or Pointer Lock owner gates complete; CP09 remains excluded.
 
 ## Shutdown/resume note
 

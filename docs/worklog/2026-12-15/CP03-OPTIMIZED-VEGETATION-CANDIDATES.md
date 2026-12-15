@@ -1,6 +1,6 @@
 # CP03 optimized vegetation candidates
 
-Status: **assets recovered and provenance-verified locally; exact-build browser capture pending**.
+Status: **assets locally validated; exact-build Apple M5 A/B browser QA passed; owner visual approval pending**.
 
 ## Candidate outputs
 
@@ -21,10 +21,27 @@ On the current local candidate tree, before a fresh exact-SHA build:
 - JSON parsing for selection and both source manifests — PASS.
 - `git diff --check` — PASS before the new report was added.
 
-This verifies the local files and manifests only. It does not prove that the browser rendered those new output hashes. The older `48f0c4f` gallery showed a tree candidate counter of 251,493 and is explicitly marked historical/invalid for these 80k outputs. Fresh captures must identify the committed source SHA and show the actual candidate counts before Roman's visual review.
+The asset-only verification above did not, by itself, prove that the browser rendered these output hashes. That gap is addressed by the exact-build matched browser QA below. The older `48f0c4f` gallery showed a tree candidate counter of 251,493 and remains historical/invalid for the 83,831-triangle LOD0 mesh itself (three preview instances display 251,493 triangles in total).
+
+## Exact-build matched A/B QA
+
+The original close/medium/distant comparison failed on a real transient: after teleports, the player's camera was still settling under gravity, and the same horizontal camera location differed vertically by 0.213 m between the original and candidate captures. The assertions were kept strict. The harness now waits for three consecutive stable camera samples, sets time/weather synchronously immediately before each snapshot, and asserts the exact game build, pose, canvas size, High settings, clear weather, time and LOD-specific triangle budget.
+
+Headed `scripts/development-island-qa.mjs --scope=vegetation` passed on QA build `e53eb2e3f61eaedf4429f0a4c812fd29c22a035f` in Chrome 159 on Apple M5 / `ANGLE Metal`, 1920×1080 at DPR 1, seed 731942, High preset, clear weather, 10:00. It produced 41 captures and six matched pairs (close/medium/distant for both assets); all paired build/camera/settings/environment and LOD assertions passed, with zero browser page/console errors. The host refused real Pointer Lock with `WrongDocumentError`; that was explicitly reported as a host/manual limitation, not treated as a Pointer Lock pass.
+
+| Asset | Matched view | Candidate LOD | Candidate triangles across 3 instances |
+| --- | --- | ---: | ---: |
+| `shrub_01` | Close | 0 | 239,994 |
+| `shrub_01` | Medium | 1 | 131,994 |
+| `shrub_01` | Distant | 2 | 78,741 |
+| `tree_small_02` | Close | 0 | 251,493 |
+| `tree_small_02` | Medium | 1 | 163,467 |
+| `tree_small_02` | Distant | 2 | 95,733 |
+
+Gallery and structured data are local/ignored in `outputs/day-sprint/2026-12-15/cp03-vegetation-exact-e53eb2e/` (`index.html`, `vegetation-ab-contact-sheet.png`, `vegetation-ab-pairs.json`). The candidates remain visually unapproved and are not enabled in ordinary worlds.
 
 ## Next validation
 
-After the candidate bundle is committed, run the production and QA builds against that exact SHA. In a headed Chrome session on Apple M5 / ANGLE Metal, capture Original and Candidate for each asset with the same seed, position, camera orientation/FOV, time, weather, resolution and preset; capture close, medium and distant views. Record the QA build SHA, all renderer settings, candidate count and browser errors. Run the existing Development Island vegetation QA on the same SHA, including reset, exit and save/settings isolation. Keep Pointer Lock acquisition separate if the automation host still returns the documented `WrongDocumentError`.
+After the candidate bundle is committed, rerun the exact vegetation QA if the asset or preview code changes. Run the existing Development Island vegetation QA on the same SHA, including reset, exit and save/settings isolation. Keep Pointer Lock acquisition separate if the automation host still returns the documented `WrongDocumentError`.
 
 No owner visual approval or full-world acceptance has happened yet.

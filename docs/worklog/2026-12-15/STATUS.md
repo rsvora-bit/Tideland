@@ -11,7 +11,7 @@ Remote CI #349 for `a61afb9` completed SUCCESS: Quick CI, production/QA builds, 
 - [x] CP04 reversible terrain evaluation and parity QA remote-integrated; local Apple M5 parity 12/12; exact CI #348 passed. Original terrain stays default.
 - [x] CP05 decoded-memory estimator fix remote-integrated; exact CI #349 passed. Broader material-family expansion/approval remains open.
 - [x] CP03 vegetation foundation remote-integrated; three-seed headed Apple M5 QA passed on 731942, 314159, 42 against source `a61afb9`.
-- [x] CP03 reduced tree/shrub candidates restored and their provenance verifiers plus manifest test passed locally; candidate commit `ae8cf15` is not yet remotely integrated.
+- [x] CP03 reduced tree/shrub candidates restored; provenance verifiers passed, and the 41-capture headed Apple M5 exact-build A/B run passed at `e53eb2e`.
 - [x] Fresh exact-build A/B captures for the recovered candidate outputs completed on `e53eb2e`; six pairs, close/medium/distant for each asset, exact camera/settings/weather/time and expected LOD/triangle budgets. Owner visual approval remains pending.
 - [x] Matched close/medium/distant A/B assertions in `scripts/development-island-qa.mjs`: syntax and focused tests 16/16 pass; exact-build headed browser run passed with zero page/console errors. Real Pointer Lock remains blocked by host `WrongDocumentError` and is a separate manual gate.
 - [x] CP03 canopy behavior probed on Apple M5; no isolated canopy-only cost or visual conclusion yet.
@@ -24,7 +24,7 @@ Remote CI #349 for `a61afb9` completed SUCCESS: Quick CI, production/QA builds, 
 
 | Checkpoint | Implemented | Local validation | Remote integration / CI | Visual approval | Remaining blocker |
 | --- | --- | --- | --- | --- | --- |
-| CP03 | Spatial/frustum culling, per-instance LOD and two optimized candidate assets. | Three-seed QA plus 41-capture exact-build headed A/B QA passed; focused tests 16/16. | Foundation CI #346 passed; local candidate commits remain unpushed. | Tree/shrub candidates pending Roman. | AI LOS/save gates; canopy-only shadow and distant impostor work. |
+| CP03 | Spatial/frustum culling, per-instance LOD and two optimized candidate assets. | Three-seed QA plus 41-capture exact-build headed A/B QA passed; focused tests 16/16; current full suite 762/762, production build and QA-bridge exclusion passed. | Foundation CI #346 passed; local candidate commits remain unpushed pending scoped push. | Tree/shrub candidates pending Roman. | AI LOS/save parity; canopy-shadow and distant impostor engineering. |
 | CP04 | Reversible 64/128/256 terrain-tile evaluation. | Apple M5 parity 12/12; not a repeated performance benchmark. | Integrated; CI #348 passed. | No promotion review. | Repeated matched GPU/RAF performance; original remains default. |
 | CP05 | Decoded mip memory estimator; approved material/KTX2 system exists. | 18 focused / 762 total tests and builds passed on prior equivalent source. | Estimator integrated; CI #349 passed. | Material family review pending. | Selective KTX2 expansion, full fallback/lifecycle review, owner choices. |
 | CP06 | Existing R1–R5 water/weather/render controls. | Prior M5 smoke passed; no new improvement verified in this sprint. | No new CP06 change. | New water/weather candidates need review. | Implement a specific measurable improvement. |
