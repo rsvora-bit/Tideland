@@ -67,9 +67,9 @@ Canonical branch remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`. Cu
 |---|---|---|
 | P0 CP01 CI/CD | CI validated | CI #342 success; no new work planned. |
 | P0 CP02 Performance | CI validated | CI #344 success; no new work planned. |
-| P1 CP03 Vegetation | Telemetry QA correction `ff205a1b9c52cec1eff5537024592d8c9224a7c8` pushed; exact-SHA CI #346 passed | Exact World and Save QA, validate, both builds and summary passed. Geometry candidate gallery awaits Roman's visual approval; shadow/impostor work remains incomplete. |
+| P1 CP03 Vegetation | Telemetry correction CI #346 passed; three-seed headed M5 vegetation/culling/harvest QA locally passed on exact `a61afb9` | Seeds 731942 / 314159 / 42 each passed on Chrome 159 / ANGLE Metal, zero browser/WebGL errors. Evidence and limits: `docs/worklog/2026-12-15/CP03-THREE-SEED-QA.md`. Geometry gallery still awaits Roman's visual approval; ordinary canopy shadows and distant impostors remain incomplete. |
 | P2 CP04 Terrain | Integrated as `03670b4`; documentation whitespace correction `11cc19c` pushed; exact-SHA CI #348 running | #347 failed only before tests because two trailing spaces triggered `git diff --check`. Corrected. Terrain experiment passed 12/12 exact-candidate M5 route combinations; original renderer stays default. CI #348: https://github.com/rsvora-bit/Tideland/actions/runs/49555425102 |
-| P3 CP05 Materials/KTX2 | Memory-estimate correction locally validated in `45369cf`; not remotely integrated | Focused tests 18/18; full suite on CP04+CP05 code 762/762 across 87 files; TypeScript/build, KTX2 bundle and production QA-bridge exclusion passed. 334 variants/55 materials/18 pilot KTX2 maps remain experimental; no production material promotion. Wait for CI #348. |
+| P3 CP05 Materials/KTX2 | Memory-estimate fix is remotely integrated within `a61afb9`; exact-SHA CI #349 is running | Focused tests 18/18; full suite on CP04+CP05 code 762/762 across 87 files; TypeScript/build, KTX2 bundle and production QA-bridge exclusion passed. 334 variants/55 materials/18 pilot KTX2 maps remain experimental; no production material promotion. |
 | P4 CP06 Living World | Rendering QA evidence locally validated | R1–R5 headed M5 rendering QA passed on prior exact build; no new CP06 implementation in this continuation. |
 | P5 CP07 World Diversity | Not started in this continuation | Keep generation identities unchanged; use reversible presentation-only candidates. |
 | P6 CP08 Developer Tools | Prior F1/F3 smoke evidence; Pointer Lock still blocked/unverified | Preserve strict checks and prepare a manual user test; no bypass. |
@@ -89,4 +89,4 @@ Canonical branch remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`. Cu
 - [x] Correct trailing whitespace that caused CP04 CI #347 classifier failure; the exact correction is pushed as `11cc19c74f4c7ba45f2e1bb622d23e8b8da24677`.
 - [ ] Wait for exact-SHA CI #348 (`https://github.com/rsvora-bit/Tideland/actions/runs/49555425102`) before pushing CP05.
 
-Current remote HEAD is `11cc19c74f4c7ba45f2e1bb622d23e8b8da24677`. Exact-SHA CI #348 is running. Local CP05 integration is prepared on `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep` at `45369cf`; its implementation has full local validation but cannot be pushed until #348 passes.
+Current remote HEAD is `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`. Exact-SHA CI #349 is running. Local CP03 three-seed QA was run against this exact SHA; screenshots/JSON are outside Git under `outputs/day-sprint/2026-12-15/cp03-three-seed-metal/`.
