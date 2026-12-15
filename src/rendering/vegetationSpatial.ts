@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 /** Spatial helpers for rendering-only vegetation updates. */
 type XZ = {x:number;z:number};
 
@@ -30,23 +32,24 @@ export function grassChunkMayOverlap(center:XZ,position:XZ,chunkSize:number,widt
   return Math.abs(center.x-position.x)<=half+extentX&&Math.abs(center.z-position.z)<=half+extentZ;
 }
 
-export type VegetationPoint<T>={x:number;z:number;value:T};
-export type VegetationCell<T>={x:number;z:number;items:T[]};
+export type VegetationPoint<T>={x:number;y?:number;z:number;value:T};
+export type VegetationCell<T>={x:number;z:number;minY:number;maxY:number;items:T[]};
 
 /** Build a deterministic spatial index without changing source IDs or transforms. */
 export function buildVegetationCellIndex<T>(points:readonly VegetationPoint<T>[],cellSize:number):Map<string,VegetationCell<T>> {
   if(!Number.isFinite(cellSize)||cellSize<=0)throw new RangeError('Vegetation cell size must be positive');
   const cells=new Map<string,VegetationCell<T>>();
   for(const point of points){
-    if(!Number.isFinite(point.x)||!Number.isFinite(point.z))throw new TypeError('Vegetation positions must be finite');
+    if(!Number.isFinite(point.x)||!Number.isFinite(point.z)||(point.y!==undefined&&!Number.isFinite(point.y)))throw new TypeError('Vegetation positions must be finite');
     const x=Math.floor(point.x/cellSize),z=Math.floor(point.z/cellSize),key=`${x}:${z}`;
-    let cell=cells.get(key);if(!cell){cell={x,z,items:[]};cells.set(key,cell);}cell.items.push(point.value);
+    let cell=cells.get(key);if(!cell){cell={x,z,minY:Number.POSITIVE_INFINITY,maxY:Number.NEGATIVE_INFINITY,items:[]};cells.set(key,cell);}
+    const y=point.y??0;cell.minY=Math.min(cell.minY,y);cell.maxY=Math.max(cell.maxY,y);cell.items.push(point.value);
   }
   return cells;
 }
 
 /** Return deterministic cell contents intersecting a horizontal radius. */
-export function queryVegetationCells<T>(cells:ReadonlyMap<string,VegetationCell<T>>,x:number,z:number,radius:number,cellSize:number):T[] {
+export function queryVegetationCells<T>(cells:ReadonlyMap<string,VegetationCell<T>>,x:number,z:number,radius:number,cellSize:number,includeCell?:(cell:VegetationCell<T>)=>boolean):T[] {
   if(![x,z,radius,cellSize].every(Number.isFinite)||radius<0||cellSize<=0)throw new RangeError('Invalid vegetation cell query');
   const result:T[]=[],radiusSq=radius*radius;
   const minCellX=Math.floor((x-radius)/cellSize),maxCellX=Math.floor((x+radius)/cellSize),minCellZ=Math.floor((z-radius)/cellSize),maxCellZ=Math.floor((z+radius)/cellSize);
@@ -54,7 +57,20 @@ export function queryVegetationCells<T>(cells:ReadonlyMap<string,VegetationCell<
     const cell=cells.get(`${cellX}:${cellZ}`);if(!cell)continue;
     const left=cell.x*cellSize,right=left+cellSize,top=cell.z*cellSize,bottom=top+cellSize;
     const dx=Math.max(left-x,0,x-right),dz=Math.max(top-z,0,z-bottom);
-    if(dx*dx+dz*dz<=radiusSq)result.push(...cell.items);
+    if(dx*dx+dz*dz<=radiusSq&&(!includeCell||includeCell(cell)))result.push(...cell.items);
   }
   return result;
+}
+
+/** Conservative frustum test for a vegetation cell. The vertical bounds include
+ * an explicit canopy allowance so elevated crowns and slope-facing edges remain visible.
+ */
+export function vegetationCellIntersectsFrustum<T>(cell:VegetationCell<T>,frustum:THREE.Frustum,cellSize:number,canopyPadding=32):boolean {
+  if(!Number.isFinite(cellSize)||cellSize<=0||!Number.isFinite(canopyPadding)||canopyPadding<0)throw new RangeError('Invalid vegetation frustum bounds');
+  const minX=cell.x*cellSize,maxX=minX+cellSize,minZ=cell.z*cellSize,maxZ=minZ+cellSize,minY=cell.minY-canopyPadding,maxY=cell.maxY+canopyPadding;
+  for(const plane of frustum.planes){
+    const x=plane.normal.x>=0?maxX:minX,y=plane.normal.y>=0?maxY:minY,z=plane.normal.z>=0?maxZ:minZ;
+    if(plane.normal.x*x+plane.normal.y*y+plane.normal.z*z+plane.constant<0)return false;
+  }
+  return true;
 }

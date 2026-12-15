@@ -1,5 +1,6 @@
 import {describe,expect,it} from 'vitest';
-import {buildVegetationCellIndex,grassChunkMayOverlap,queryVegetationCells,treeFallDirection,vegetationLodForDistance,vegetationLodThresholds} from '../src/rendering/vegetationSpatial';
+import * as THREE from 'three';
+import {buildVegetationCellIndex,grassChunkMayOverlap,queryVegetationCells,treeFallDirection,vegetationCellIntersectsFrustum,vegetationLodForDistance,vegetationLodThresholds} from '../src/rendering/vegetationSpatial';
 
 describe('vegetation spatial updates',()=>{
   it('uses the source Z as well as X for a falling tree',()=>{
@@ -32,6 +33,16 @@ describe('vegetation spatial updates',()=>{
   it('rejects invalid cell sizes and non-finite positions',()=>{
     expect(()=>buildVegetationCellIndex([],0)).toThrow(/positive/);
     expect(()=>buildVegetationCellIndex([{x:Infinity,z:0,value:1}],64)).toThrow(/finite/);
+  });
+  it('filters whole tree cells against the camera frustum while retaining intersecting cells',()=>{
+    const camera=new THREE.PerspectiveCamera(60,1,1,100);camera.updateMatrixWorld(true);
+    const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    const points=[{id:'front',x:0,y:0,z:-20},{id:'behind',x:0,y:0,z:20},{id:'edge',x:7,y:0,z:-20}];
+    const cells=buildVegetationCellIndex(points.map(value=>({x:value.x,y:value.y,z:value.z,value})),10);
+    const visible=queryVegetationCells(cells,0,0,40,10,cell=>vegetationCellIntersectsFrustum(cell,frustum,10));
+    expect(visible.map(tree=>tree.id)).toContain('front');
+    expect(visible.map(tree=>tree.id)).not.toContain('behind');
+    expect(vegetationCellIntersectsFrustum([...cells.values()].find(cell=>cell.items[0]?.id==='front')!,frustum,10,0)).toBe(true);
   });
   it('uses 10 percent hysteresis at each vegetation LOD boundary',()=>{
     expect(vegetationLodForDistance(12,0,[12,24,38])).toBe(0);
