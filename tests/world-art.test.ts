@@ -16,6 +16,19 @@ import {collisionBoundsFromLodObjectsOriented} from '../src/physics/collisionBou
 
 const climate=(temperature:number,moisture=.45)=>({temperature,moisture,continentalness:.2});
 describe('v0.9.1 world art stabilization',()=>{
+  it('does not re-enable canopy shadows on generated crowns whose geometry has no faithful alpha cutout',()=>{
+    const environment=Object.create(Environment.prototype) as Environment,root=new THREE.Group(),material=new THREE.MeshBasicMaterial(),geometry=new THREE.BoxGeometry(1,1,1),generated=new THREE.InstancedMesh(geometry,material,1),procedural=new THREE.InstancedMesh(geometry,material,1);
+    generated.name='Pine canopy';generated.userData.generatedWorldAsset='conifer_a';generated.castShadow=false;procedural.name='Oak canopy';procedural.castShadow=false;root.add(generated,procedural);
+    Object.assign(environment,{root,worldRevision:6,quality:'high',renderQuality:'high',atmosphere:{setQuality(){}},grassDistanceUniform:{value:1},foliageDistance:1,treeBatches:[],outcropBatches:[],cliffBatches:[],shorePebbleBatches:[],resourceRockMeshes:[],nodes:[],nodeObjects:new Map(),grassChunks:[],detailMeshes:[],foliageDensity:1,cullClock:0});
+    try{
+      environment.setQuality('ultra');
+      expect(generated.castShadow).toBe(false);
+      expect(procedural.castShadow).toBe(true);
+      environment.setQuality('high');
+      expect(generated.castShadow).toBe(false);
+      expect(procedural.castShadow).toBe(false);
+    }finally{geometry.dispose();material.dispose();}
+  });
   it('integrates authored shore pebble variants into the existing three instanced batches and switches LODs',()=>{
     const environment=Object.create(Environment.prototype) as Environment,material=new THREE.MeshBasicMaterial(),variants=['small_rock_a','small_rock_b','small_rock_c'],counts=[4,5,6],batches=variants.map((asset,variant)=>({mesh:new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),material,counts[variant]!),variant})),models:Record<string,THREE.Object3D>={};
     Object.assign(environment,{terrain:{generation:5},worldRevision:6,nodes:[],nodeObjects:new Map<string,THREE.Object3D>(),resourceRockMeshes:[],outcropBatches:[],cliffBatches:[],shorePebbleBatches:batches,quality:'high',geometries:new Set<THREE.BufferGeometry>()});
