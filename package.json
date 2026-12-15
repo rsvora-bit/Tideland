@@ -43,6 +43,7 @@
     "assets:world": "node scripts/export-world-assets.mjs",
     "prepare:development-materials": "node scripts/prepare-development-island-textures.mjs",
     "test:development-material-assets": "node scripts/verify-development-materials.mjs",
+    "test:terrain-tiling": "node scripts/terrain-tiling-qa.mjs",
     "test:assets:world": "node scripts/verify-world-assets.mjs",
     "test:testing-mode": "node scripts/testing-mode-qa.mjs",
     "test:benchmark": "node scripts/benchmark-qa.mjs",

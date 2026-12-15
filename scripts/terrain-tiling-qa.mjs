@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
+import {chromium} from 'playwright';
+
+const root=process.cwd(),base=new URL(process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173/'),out=resolve(process.env.TIDELAND_TERRAIN_QA_DIR||'outputs/terrain-tiling-qa'),sourceCommit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),angle=process.env.TIDELAND_QA_ANGLE||(process.platform==='darwin'?'metal':'swiftshader'),headless=process.env.TIDELAND_QA_HEADLESS==='1'||process.platform!=='darwin',requireMetal=process.env.TIDELAND_QA_REQUIRE_METAL==='1';
+const variants=[{id:'original',cells:null},{id:'64',cells:64},{id:'128',cells:128},{id:'256',cells:256}],scenes=[{id:'center',x:0,z:0,targetX:120,targetZ:10},{id:'forest-edge',x:180,z:220,targetX:260,targetZ:300},{id:'coast',x:620,z:-80,targetX:430,targetZ:-100}],records=[];
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless,args:['--enable-webgl','--use-gl=angle',`--use-angle=${angle}`]});
+async function waitForStableRenderer(page,label,{timeoutMs=15000,stableForMs=2200,intervalMs=125}={}){
+  const started=Date.now();let previous='',stableSince=started,last=null;
+  while(Date.now()-started<timeoutMs){
+    last=await page.evaluate(()=>{const a=window.__TIDELAND,stats=a.stats(),snapshot=a.renderingSnapshotForTest();return{drawCalls:stats.drawCalls,triangles:stats.triangles,rendererCalls:snapshot.rendererSnapshot.calls,rendererTriangles:snapshot.rendererSnapshot.triangles};});
+    const now=Date.now(),current=JSON.stringify(last);if(current!==previous)stableSince=now;previous=current;
+    if(now-stableSince>=stableForMs)return last;
+    await page.waitForTimeout(intervalMs);
+  }
+  throw new Error(`${label} renderer statistics did not remain stable for ${stableForMs} ms within ${timeoutMs} ms: ${JSON.stringify({stableForMsObserved:Date.now()-stableSince,last})}`);
+}
+async function sampleAnimationFrameIntervals(page,durationMs=3000){
+  const intervals=await page.evaluate(duration=>new Promise(resolve=>{
+    const started=performance.now(),samples=[];let previous=null;
+    const frame=now=>{if(previous!==null)samples.push(now-previous);previous=now;if(now-started<duration)requestAnimationFrame(frame);else resolve(samples);};
+    requestAnimationFrame(frame);
+  }),durationMs);
+  assert.ok(intervals.length>=30,`RAF sample should contain at least 30 frame intervals; got ${intervals.length}`);
+  const sorted=[...intervals].sort((a,b)=>a-b),averageFrameMs=intervals.reduce((sum,value)=>sum+value,0)/intervals.length,slowCount=Math.max(1,Math.ceil(intervals.length*.01));
+  return{source:'requestAnimationFrame intervals; not presented FPS or GPU time',durationMs,frames:intervals.length,averageFps:1000/averageFrameMs,averageFrameMs,minimumFps:1000/Math.max(...intervals),maximumFps:1000/Math.min(...intervals),onePercentLow:1000/(sorted.slice(-slowCount).reduce((sum,value)=>sum+value,0)/slowCount),p95FrameMs:sorted[Math.min(sorted.length-1,Math.ceil(sorted.length*.95)-1)],intervalsMs:intervals};
+}
+try{
+  for(const variant of variants){
+    const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1}),page=await context.newPage(),errors=[];
+    page.on('pageerror',error=>errors.push(String(error)));
+    page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+    const url=new URL(base);url.searchParams.set('qa-benchmark','1');if(variant.cells===null)url.searchParams.delete('qa-terrain-tiles');else url.searchParams.set('qa-terrain-tiles',String(variant.cells));
+    await page.goto(url.href);await page.waitForFunction(()=>window.__TIDELAND?.renderingSnapshotForTest,undefined,{timeout:120000});
+    await page.locator('#world-seed').fill('731942');await page.locator('[data-action="new"]').click();await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
+    await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:120000});
+    await page.evaluate(()=>{const a=window.__TIDELAND;a.setCapturePaused(true);a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,remaining:240,rain:0,storm:0,mist:0});});
+    for(const scene of scenes){
+      await page.evaluate(({x,z,targetX,targetZ})=>{const a=window.__TIDELAND,h=a.height(x,z);a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,remaining:240,rain:0,storm:0,mist:0});a.teleport({x,y:h+2,z});a.lookAt({x:targetX,y:a.height(targetX,targetZ)+2,z:targetZ});},scene);
+      // Wait until camera-driven tree LOD/frustum updates stop changing renderer
+      // totals. A fixed delay can sample a partially updated world on slower frames.
+      await waitForStableRenderer(page,`${variant.id}/${scene.id}`);
+      const rafTiming=await sampleAnimationFrameIntervals(page);
+    const sample=await page.evaluate(()=>{const api=window.__TIDELAND,world=api.worldArt(),terrainMesh=/^Island ground(?: tile \d+)?$/;const sceneBudget=api.sceneBudget().filter(mesh=>!terrainMesh.test(mesh.name)).map(({owner,name,triangles,instances,draws,paths})=>({owner,name,triangles,instances,draws,paths}));const allSceneObjects=api.sceneMeshParityForTest().filter(mesh=>!terrainMesh.test(mesh.name)),sceneObjects=allSceneObjects.filter(mesh=>mesh.dynamicEntityId===null),wildlifeState=api.wildlife().map(({id,species,archetype,home})=>({id,species,archetype,home}));return{snapshot:api.renderingSnapshotForTest(),stats:api.stats(),gpu:api.gpuDiagnosticsForTest(),device:api.graphicsDeviceInfo(),nonTerrainSceneBudget:sceneBudget,nonTerrainSceneObjects:sceneObjects,wildlifeState,treeState:{count:world.trees.length,visible:world.renderedTrees,instances:world.renderedTreeInstances,lodDistribution:world.generatedTreeModels.lodDistribution,identity:world.trees.map(tree=>[tree.id,tree.position.x,tree.position.y,tree.position.z,tree.species])}};});
+      const expectedMeshes=variant.cells===null?1:Math.ceil(500/variant.cells)**2;
+      assert.equal(sample.snapshot.build?.commit,sourceCommit,`${variant.id}/${scene.id} browser build commit`);
+      assert.equal(sample.snapshot.seed,731942,`${variant.id}/${scene.id} seed`);
+      assert.equal(sample.snapshot.worldRevision,6,`${variant.id}/${scene.id} world revision`);
+      assert.equal(sample.snapshot.terrainRender.tileCells,variant.cells,`${variant.id}/${scene.id} selected cell size`);
+      assert.equal(sample.snapshot.terrainRender.meshes,expectedMeshes,`${variant.id}/${scene.id} terrain mesh count`);
+      assert.ok(sample.snapshot.terrainRender.frustumIntersections>0,`${variant.id}/${scene.id} frustum should intersect terrain`);
+      assert.ok(sample.stats.drawCalls>0&&sample.stats.triangles>0,`${variant.id}/${scene.id} renderer counts`);
+      const file=`${variant.id}-${scene.id}.png`;
+      await page.locator('#game-canvas').screenshot({path:join(out,file),animations:'disabled'});
+      const {kind,blend,rain,storm,mist}=sample.snapshot.weather??{};
+      records.push({variant:variant.id,cells:variant.cells,scene:scene.id,build:sample.snapshot.build,seed:sample.snapshot.seed,worldRevision:sample.snapshot.worldRevision,timeOfDay:sample.snapshot.timeOfDay,weather:{kind,blend,rain,storm,mist},settings:sample.snapshot.settings,camera:sample.snapshot.camera,terrain:sample.snapshot.terrainRender,worldParity:{count:sample.treeState.count,visible:sample.treeState.visible,instances:sample.treeState.instances,lodDistribution:sample.treeState.lodDistribution,identityHash:createHash('sha256').update(JSON.stringify(sample.treeState.identity)).digest('hex')},wildlifeParity:sample.wildlifeState,nonTerrainSceneBudget:sample.nonTerrainSceneBudget,nonTerrainSceneObjects:sample.nonTerrainSceneObjects,drawCalls:sample.stats.drawCalls,renderedTriangles:sample.stats.triangles,rafTiming,gpuTiming:sample.gpu.gpu,rendererMemory:sample.gpu.memory,device:sample.device,screenshot:file,errors:[...errors]});
+    }
+    assert.deepEqual(errors,[],`${variant.id} browser errors`);await context.close();
+  }
+  for(const variant of variants.slice(1))for(const scene of scenes){
+    const baseline=records.find(record=>record.variant==='original'&&record.scene===scene.id),candidate=records.find(record=>record.variant===variant.id&&record.scene===scene.id);
+    assert.equal(candidate.timeOfDay,baseline.timeOfDay,`${variant.id}/${scene.id} time of day`);
+    assert.deepEqual(candidate.weather,baseline.weather,`${variant.id}/${scene.id} weather`);
+    assert.deepEqual(candidate.settings,baseline.settings,`${variant.id}/${scene.id} graphics settings`);
+    candidate.camera.position.forEach((value,index)=>assert.ok(Math.abs(value-baseline.camera.position[index])<.001,`${variant.id}/${scene.id} camera position`));
+    candidate.camera.quaternion.forEach((value,index)=>assert.ok(Math.abs(value-baseline.camera.quaternion[index])<.00001,`${variant.id}/${scene.id} camera orientation`));
+    assert.deepEqual(candidate.worldParity,baseline.worldParity,`${variant.id}/${scene.id} world tree identity, transform and LOD parity`);
+    assert.deepEqual(candidate.wildlifeParity,baseline.wildlifeParity,`${variant.id}/${scene.id} seeded wildlife identity, species and home-position parity`);
+    assert.deepEqual(candidate.nonTerrainSceneObjects,baseline.nonTerrainSceneObjects,`${variant.id}/${scene.id} non-terrain object path, transform, geometry, instance, shadow and material parity`);
+  }
+  const renderer=records[0].device.renderer;
+  if(requireMetal)assert.match(renderer,/ANGLE Metal Renderer: Apple M\d+/,'requested Apple Metal renderer must be present');
+  const report={sourceCommit,createdAt:new Date().toISOString(),browser:{userAgent:records[0].device.browser,platform:records[0].device.platform,angle,renderer,headless},method:'Same-seed benchmark preview routes and graphics settings. RAF timing windows preserve every observed interval and report animation scheduling only; they are not presented FPS or GPU time. VSync/refresh caps can limit RAF. gpuTiming records the renderer GPU timer-query snapshot (supported/state/p50/p95/sample/disjoint/drop counters); unsupported or invalid states stay explicit. Frustum triangle counts are geometry estimates; renderer draw-call/triangle counts are per-frame snapshots.',records};
+  await writeFile(join(out,'terrain-tiling-qa.json'),JSON.stringify(report,null,2));
+  console.log(JSON.stringify({sourceCommit,renderer,variants:variants.map(v=>v.id),scenes:scenes.length,samples:records.length,output:out,summary:records.map(r=>({variant:r.variant,scene:r.scene,terrainMeshes:r.terrain.meshes,frustumIntersections:r.terrain.frustumIntersections,estimatedTerrainTriangles:r.terrain.intersectingTriangles,drawCalls:r.drawCalls,renderedTriangles:r.renderedTriangles,rafAverageFps:r.rafTiming.averageFps,rafOnePercentLow:r.rafTiming.onePercentLow,rafAverageFrameMs:r.rafTiming.averageFrameMs,rafP95FrameMs:r.rafTiming.p95FrameMs,gpuSupported:r.gpuTiming.supported,gpuState:r.gpuTiming.state,gpuP50Ms:r.gpuTiming.p50Ms,gpuP95Ms:r.gpuTiming.p95Ms,gpuSamples:r.gpuTiming.sampleCount,gpuDisjoint:r.gpuTiming.disjointCount,gpuDropped:r.gpuTiming.droppedCount}))},null,2));
+}catch(error){
+  const failureReport={sourceCommit,createdAt:new Date().toISOString(),status:'failed',failure:{name:error instanceof Error?error.name:typeof error,message:error instanceof Error?error.message:String(error),stack:error instanceof Error?error.stack:undefined},browser:records[0]?.device?{userAgent:records[0].device.browser,platform:records[0].device.platform,angle,renderer:records[0].device.renderer,headless}:null,records};
+  try{await writeFile(join(out,'terrain-tiling-qa.failure.json'),JSON.stringify(failureReport,null,2));}catch(writeError){console.error('TERRAIN QA FAILURE REPORT WRITE FAILED',writeError);}
+  console.error('TERRAIN QA FAILURE',JSON.stringify({sourceCommit,error:failureReport.failure,recordCount:records.length,output:out}));
+  throw error;
+}finally{await browser.close();}

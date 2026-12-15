@@ -67,8 +67,8 @@ Canonical branch remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`. Cu
 |---|---|---|
 | P0 CP01 CI/CD | CI validated | CI #342 success; no new work planned. |
 | P0 CP02 Performance | CI validated | CI #344 success; no new work planned. |
-| P1 CP03 Vegetation | Foundation integrated; telemetry QA correction committed locally and fully validated, pending push/new exact-SHA CI | Failure was stale test semantics: `TREES LOD` changed from one selected index in CP02 to three per-instance LOD counts in CP03. See `CP03-CI-345-TELEMETRY.md`. Remaining canopy-shadow and impostor pilots are experimental/unverified; geometry candidates require Roman's visual approval. |
-| P2 CP04 Terrain | Prior experiment locally validated; not integrated in this continuation | Exact M5 parity evidence from the overnight worklog is 12/12; original terrain remains default. Review dependencies after CP03 CI. |
+| P1 CP03 Vegetation | Foundation integrated; telemetry QA correction `ff205a1b9c52cec1eff5537024592d8c9224a7c8` pushed; exact-SHA CI #346 running | Failure was stale test semantics: `TREES LOD` changed from one selected index in CP02 to three per-instance LOD counts in CP03. M5 exact-build Testing Mode World QA passed 41 assertions. Geometry candidate gallery is ready at `/Users/romansvora/.codex/worktrees/v018/Tideland/outputs/day-sprint/2026-12-15/cp03-vegetation-review/index.html`; Roman's visual approval is pending. Canopy-shadow and impostor pilots remain incomplete. |
+| P2 CP04 Terrain | Selectively integrated locally from existing experiment onto `ff205a1`; 6/6 focused tests, TypeScript, build and `npm ci` pass | Local isolated worktree `/Users/romansvora/.codex/worktrees/v018/Tideland-cp04-prep`. Exact-candidate 12-sample headed Metal browser QA is pending. Tiling remains development-only and original terrain remains default. Do not push before CI #346 finishes. |
 | P3 CP05 Materials/KTX2 | Existing inventory and isolated candidates locally validated; not integrated here | 334 variants / 55 materials, existing 18 KTX2 pilot maps; no production promotion without approval. Review memory estimate commit `47e3ba3` after CP03 gate. |
 | P4 CP06 Living World | Rendering QA evidence locally validated | R1–R5 headed M5 rendering QA passed on prior exact build; no new CP06 implementation in this continuation. |
 | P5 CP07 World Diversity | Not started in this continuation | Keep generation identities unchanged; use reversible presentation-only candidates. |
@@ -84,6 +84,7 @@ Canonical branch remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`. Cu
 - [x] TypeScript/production build and KTX2 bundle verification pass; production QA-bridge exclusion smoke pass.
 - [x] Explicit QA bundle manifest verifies all 789 files for exact game SHA `0145138...`; same exact-SHA bundle passed the complete Testing Mode World QA.
 - [x] Commit only the targeted CP03 telemetry QA correction.
-- [ ] Push after a fresh remote-head check; then wait for its exact-SHA CI conclusion before integrating later checkpoint work.
+- [x] Push the scoped CP03 telemetry QA correction as `ff205a1b9c52cec1eff5537024592d8c9224a7c8` after checking the remote parent.
+- [ ] Wait for exact-SHA CI #346 (`https://github.com/rsvora-bit/Tideland/actions/runs/49551415855`) to finish before pushing later checkpoint work.
 
-Current commit scope: only `scripts/testing-mode-qa.mjs`, this resume update, and `CP03-CI-345-TELEMETRY.md`. No game source, saves, world generation, IDs, release metadata, or production assets changed.
+Current remote commit scope: only `scripts/testing-mode-qa.mjs` and the CP03 telemetry/resume documentation. CP04 is a separate local candidate worktree; it does not change saves, world generation identity, default terrain rendering, releases or production assets.

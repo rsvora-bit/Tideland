@@ -30,3 +30,16 @@ These are bounding-frustum geometry estimates, not measured GPU work, draw-call 
 ## Status and next step
 
 **Experimental evaluation implemented; promotion not justified.** Keep the default original path. Next CP04 work should compare representative active-world routes and render counters with controlled camera/capture timing before deciding whether any cell size is useful. CP01 exact-SHA CI is still a prerequisite for pushing the CP02/CP03/CP04 commit chain.
+
+## 2026-12-15 isolated integration review
+
+The CP04 source and QA changes were selectively carried onto current CP03 remote candidate `ff205a1` in local worktree `/Users/romansvora/.codex/worktrees/v018/Tideland-cp04-prep`; unrelated CP03 asset, CP05, CP06 and CP08 commits were not included. The terrain option remains development-only and defaults to the original single mesh. Rendering tiles derive from the same source vertices; gameplay height queries, collision geometry, world seed/revision and saves remain unchanged.
+
+- Focused `src/rendering/terrainTiles.test.ts`: **6/6 passed**.
+- `npx tsc --noEmit`: passed.
+- `npm run build`: passed (existing large-bundle advisory).
+- `npm ci`: passed on Node 22 / arm64, 0 vulnerabilities.
+- The updated 12-sample headed Metal terrain QA has not yet been rerun on this exact integration candidate. Prior `2bc5a2d` evidence applies only to that earlier SHA.
+- The original-versus-tiled experiment does not establish a performance win: earlier measures are frustum-intersecting geometry estimates and RAF scheduling only. The original renderer remains default.
+
+Status: **locally integrated, unit/build validated, browser QA pending, experimental and not remotely integrated**. Do not push while required CI #346 for CP03 is active.
