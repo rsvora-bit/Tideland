@@ -21,7 +21,7 @@
     4.649933725595474
   ],
   "providerTriangleCount": 4652585,
-  "lod0TriangleBudget": 300000,
+  "lod0TriangleBudget": 80000,
   "lodRatios": [
     0.65,
     0.38,

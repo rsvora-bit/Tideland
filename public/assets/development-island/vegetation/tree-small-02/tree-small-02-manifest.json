@@ -13,7 +13,7 @@
     4.292873501777649,
     4.649933725595474
   ],
-  "lod0TriangleBudget": 300000,
+  "lod0TriangleBudget": 80000,
   "lod0TargetRatio": null,
   "lod0MaximumError": 0.25,
   "lod0LockBorders": false,
@@ -22,12 +22,12 @@
   "meshoptCompression": {
     "extension": "EXT_meshopt_compression",
     "lossless": true,
-    "compressedBytes": 20488418,
-    "uncompressedBytes": 32627240,
-    "uncompressedBinaryBytes": 32627248
+    "compressedBytes": 6386117,
+    "uncompressedBytes": 9825758,
+    "uncompressedBinaryBytes": 9825770
   },
   "sourceBinaryBytes": 95102324,
-  "runtimeBinaryBytes": 20488491,
+  "runtimeBinaryBytes": 6386188,
   "source": {
     "local": "tree_small_02_1k.gltf",
     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_small_02/tree_small_02_1k.gltf",
@@ -114,21 +114,21 @@
     "derivedSha256": "e457388d78eda4ff6d795b6bac2133c935135623d73297dba7cd3e0be9263e51"
   },
   "triangleCounts": [
-    299997,
-    194994,
-    113994,
-    47995
+    83831,
+    54489,
+    31911,
+    16503
   ],
   "outputs": [
     {
       "path": "assets/development-island/vegetation/tree-small-02/tree_small_02_lods.gltf",
-      "bytes": 34481,
-      "sha256": "6022b505141e53c936bb369189d846f8ead7e4f6ada11d44b692fa049e8d5778"
+      "bytes": 34328,
+      "sha256": "1b58424b135f0f9cf8df0ed2b2b6879fed5d01baec295101b2fc70ca281d9c85"
     },
     {
       "path": "assets/development-island/vegetation/tree-small-02/tree_small_02_lods.bin",
-      "bytes": 20488491,
-      "sha256": "cee56c0c5deb43a0f3f42e0424d908675f1e02c2fab1a9fc92efd2ed379528a2"
+      "bytes": 6386188,
+      "sha256": "6646b77a6b9d50c4d45ad85bf810ec0a0909159563b6fcad1360137099974c1a"
     },
     {
       "path": "assets/development-island/vegetation/tree-small-02/textures/tree_small_02_branch_nor_gl_1k.jpg",
@@ -188,5 +188,5 @@
     0.45,
     0.7
   ],
-  "processing": "meshoptimizer 0.22.0 simplifier, optional LOD0 budget 300000, per-level relative-error and boundary policy recorded in source manifest"
+  "processing": "meshoptimizer 0.22.0 simplifier, optional LOD0 budget 80000, per-level relative-error and boundary policy recorded in source manifest"
 }

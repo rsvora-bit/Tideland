@@ -48,5 +48,17 @@
       "sha256": "fe60e639d694e1807c0a3ae97dd1d5a7e7b3f84e5fc32d0610b868ce48f36331"
     }
   ],
-  "meshoptCompression": true
+  "meshoptCompression": true,
+  "lod0TriangleBudget": 80000,
+  "lod0MaximumError": 0.08,
+  "lodRatios": [
+    0.55,
+    0.28,
+    0.14
+  ],
+  "lodMaximumErrors": [
+    0.08,
+    0.08,
+    0.08
+  ]
 }

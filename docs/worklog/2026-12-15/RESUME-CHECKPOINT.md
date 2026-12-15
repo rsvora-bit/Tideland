@@ -6,8 +6,8 @@
 - Local branch: `codex/cp05-integrated-prep`
 - Local HEAD: `491a1eab5fbfd7d71311e66bc7155e8032fb2337`
 - Verified remote canonical branch HEAD: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
-- The local branch contains remote `a61afb9` plus local documentation commits `dd41049` and `491a1ea`.
-- Newly added/edited but not yet committed: `docs/worklog/2026-12-15/STATUS.md`, `docs/worklog/2026-12-15/CP03-CANOPY-SHADOW-PROBE.md`, this file. `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/` is ignored local evidence.
+- The local branch contains remote `a61afb9` plus local documentation commits `dd41049`, `491a1ea` and `32f5e25`.
+- Current uncommitted changes are the two recovered optimized asset bundles, asset selection/inventory metadata, CP03 status/worklog updates and this resume update. `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/` is ignored local evidence.
 - No local server/browser process remains running. The CI run is remote and cannot be interrupted by this worktree.
 - No source change is currently staged or pending.
 
@@ -15,7 +15,7 @@
 
 - CI run #349, ID `49556960636`, URL https://github.com/rsvora-bit/Tideland/actions/runs/49556960636
 - Tested SHA `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`.
-- Last checked: changes, Quick CI, production build and QA build passed. Development Island world and six material jobs were still in progress. Do not push another commit until these required jobs conclude.
+- Run completed with SUCCESS: `changes`, `Quick CI`, production build, QA build, Development Island world, Material Shared, six material shards and honest CI summary all passed. Other subsystem jobs were skipped by path routing, not counted as passes.
 - Next command from the repo worktree:
   `python3 -c 'import json,urllib.request; d=json.load(urllib.request.urlopen("https://api.github.com/repos/rsvora-bit/Tideland/actions/runs/49556960636/jobs")); [print("{}: {}/{}".format(j["name"],j["status"],j.get("conclusion"))) for j in d["jobs"]]'`
 - Immediately before a permitted push, check `git ls-remote origin refs/heads/dev/v0.18.0-living-world`; expected value must still be `a61afb9…`. If different, stop and preserve local work.
@@ -32,11 +32,11 @@
 
 ## Remaining work / next executable actions
 
-1. Recheck CI #349. If still running, continue local read-only review; do not push.
-2. When #349 concludes, inspect all required job conclusions and the overall run result. If success and remote HEAD is unchanged, commit the currently pending worklog/gallery index changes, then push local docs commits and the new docs commit with a normal fast-forward. If failed, diagnose exact job/log first.
-3. Resume CP03 only with a targeted task supported by evidence: (a) matched capture harness to isolate alpha-canopy shadow behavior/cost, or (b) implement a small distant vegetation impostor pilot if approved source assets/tooling are already available. Do not globally enable new shadow geometry.
-4. Remaining CP03 gates: repeat-run deterministic parity, AI line-of-sight, save/reload; visual candidate approval; canopy-shadow prototype; impostor pilot.
-5. Continue remaining CP06–CP08 only after choosing discrete, reversible scope from the official roadmap. Do not start CP09.
+1. Commit the current CP03 candidate bundle after review, then build and test the exact SHA in headed Apple M5 Chrome; current local provenance and 6/6 manifest tests passed.
+2. Replace the historical gallery evidence with matched close/medium/distant captures from the clean candidate SHA and run the complete relevant Development Island vegetation checks.
+3. Continue remaining CP03 gates: repeat-run deterministic parity, AI line-of-sight, save/reload, visual candidate approval, canopy-shadow prototype and distant impostor pilot.
+4. Before pushing a coherent CP03 asset/gallery commit, verify remote HEAD remains `a61afb9`, no required CI is active, and only the canonical branch receives the fast-forward.
+5. Continue CP04–CP08 per the official plan; CP09 remains excluded.
 
 ## Safety state
 

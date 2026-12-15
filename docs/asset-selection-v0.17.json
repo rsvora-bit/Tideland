@@ -513,7 +513,7 @@
       "availability": "provider-api-verified",
       "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; bounded-60k-four-lod-development-island-candidate"
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; meshopt LOD0 budget 80000 realized 83831 triangles at 0.25 maximum error; four Development Island LODs 83831/54489/31911/16503; isolated candidate only"
     },
     {
       "family": "foliage",
@@ -585,7 +585,7 @@
       "availability": "provider-api-verified-cc0",
       "islandStatus": "model-derived-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate"
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; Development Island geometry pilot: 80000-triangle LOD0 budget realized 79998 at 0.08 maximum error; LODs 79998/43998/26247/11199; isolated candidate only"
     },
     {
       "family": "understory",
@@ -1073,7 +1073,7 @@
       "availability": "provider-api-verified",
       "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; bounded-60k-four-lod-development-island-candidate",
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; meshopt LOD0 budget 80000 realized 83831 triangles at 0.25 maximum error; four Development Island LODs 83831/54489/31911/16503; isolated candidate only",
       "sourceFilesHash": "037f0625ac1eb363f3b1e2ff75813f248496c67b",
       "license": "CC0",
       "runtimeAsset": "public/assets/development-island/vegetation/tree-small-02/tree_small_02_lods.gltf"
@@ -1096,7 +1096,7 @@
       "availability": "provider-api-verified-cc0",
       "status": "integrated-development-island-candidate",
       "productionStatus": "not-approved",
-      "phase2Processing": "official-1k-gltf-source-and-four-lod-candidate",
+      "phase2Processing": "official-1k-gltf-source-and-map-sha256-verified; Development Island geometry pilot: 80000-triangle LOD0 budget realized 79998 at 0.08 maximum error; LODs 79998/43998/26247/11199; isolated candidate only",
       "sourceFilesHash": "b962e00abd51cece23b2878ce436f9a5b3c36729",
       "license": "CC0",
       "runtimeAsset": "public/assets/development-island/vegetation/shrub-01/shrub_01_lods.gltf"
