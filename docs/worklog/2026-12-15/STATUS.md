@@ -8,7 +8,8 @@
 - [x] Record six pixel-difference results, save/settings isolation, reset/exit and browser error checks.
 - [x] CP03: preserve the explicit no-shadow policy for generated tree crowns when graphics quality changes; add a regression test.
 - [x] CP03: full unit suite 772/772 (88 files), TypeScript and QA build; targeted world-art suite 47/47.
-- [ ] Re-run the M5 headed tree-culling QA on a clean exact-SHA build after committing this worklog; previous functional run passed but identified build metadata `5f8330a-dirty` because docs were modified.
+- [x] Re-run M5 headed tree-culling QA on the clean exact-SHA build `78034c34ca9a36f4f288dffd3b8ae91d10f67703`; seed 731942, 1,500 trees, harvest/fall/save-reload and zero browser/WebGL errors.
+- [x] CP03: standard production build and live production QA-bridge exclusion smoke passed.
 - [ ] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`.
 - [ ] After CI is terminal, verify remote HEAD and integrate the validated local CP03 QA commits plus this status update without rewriting history.
 - [ ] Continue remaining CP03/CP05/CP06/CP07/CP08 engineering gates; do not begin CP09.
@@ -16,7 +17,7 @@
 ## Current repository and CI
 
 - Worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`.
-- Local branch: `codex/cp05-integrated-prep`; latest source commit: `5f8330abe71a07c3efe9795257d45b7bf5a115a7` (`fix(cp03): preserve generated canopy shadow policy`).
+- Local branch: `codex/cp05-integrated-prep`; latest source commit: `5f8330abe71a07c3efe9795257d45b7bf5a115a7`; latest local docs checkpoint `78034c34ca9a36f4f288dffd3b8ae91d10f67703`.
 - Canonical remote `dev/v0.18.0-living-world`: last verified `05fbefd1115b816933597d297ed9da9c7ecc8421`.
 - Local commits not pushed: `2979d31`, `28298b9`, `8c51f1f`, `5f8330a`, plus documentation commits `95275f9` and `31630af`. This status and resume update are pending; verify worktree before any new edit.
 - CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Last check: Quick CI, QA/production builds, website, production bridge, Save Lifecycle, World, Interface, Geometry and Collision passed. Development Island vegetation/rendering/world, Tech Tree and Material Shared/shards were still running. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
@@ -45,6 +46,6 @@
 ## Runtime and caution
 
 - This Mac worktree reports Node `v24.18.0` and npm `12.0.1`; Node 22 was not found here. Existing local test/build validations passed under the available runtime, but this is a runtime difference.
-- Full `npm test` after the canopy fix passed `772/772` across 88 files; `npx tsc --noEmit`, `VITE_TIDELAND_QA=1 npm run build`, and `tests/world-art.test.ts` (47/47) passed. A headed Apple M5/ANGLE Metal tree lifecycle QA passed seed 731942 (1,500 trees, harvest/fall/save/reload, zero errors), but its embedded build field was `5f8330a-dirty` because docs were modified. Rebuild and rerun after committing docs before treating it as exact-SHA evidence. Evidence: `outputs/day-sprint/2026-12-15/cp03-shadow-5f8330a/`.
+- Full `npm test` after the canopy fix passed `772/772` across 88 files; `npx tsc --noEmit`, `VITE_TIDELAND_QA=1 npm run build`, and `tests/world-art.test.ts` (47/47) passed. A fresh headed Apple M5/ANGLE Metal lifecycle QA then passed on exact clean build `78034c34ca9a36f4f288dffd3b8ae91d10f67703`: seed 731942, 1,500 deterministic trees, authored LOD and spatial culling, harvest/fall, save/reload identity/position/state parity, zero errors. A subsequent standard `npm run build` and live `scripts/check-no-qa-bridge.mjs` smoke passed (no production QA bridge or console/page errors). Evidence: `outputs/day-sprint/2026-12-15/cp03-shadow-78034c3/vegetation-qa.json`, plus `falling-tree.png` and `fractured-outcrop.png`.
 - CI #351 is remote validation for `05fbefd`, not for local-only commits. No new code has been pushed after that SHA.
 - Do not alter main, tags, releases, save schema, generation identity, default candidate materials or publish v0.18.0.
