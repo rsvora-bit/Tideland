@@ -39,7 +39,8 @@ The CP04 source and QA changes were selectively carried onto current CP03 remote
 - `npx tsc --noEmit`: passed.
 - `npm run build`: passed (existing large-bundle advisory).
 - `npm ci`: passed on Node 22 / arm64, 0 vulnerabilities.
-- The updated 12-sample headed Metal terrain QA has not yet been rerun on this exact integration candidate. Prior `2bc5a2d` evidence applies only to that earlier SHA.
-- The original-versus-tiled experiment does not establish a performance win: earlier measures are frustum-intersecting geometry estimates and RAF scheduling only. The original renderer remains default.
+- Updated exact-candidate browser QA at `f014e69c9e60e04195a963a54cf58f61f724cccd`: all **12/12** combinations passed (Original/64/128/256 cells × center/forest-edge/coast), seed `731942`, revision 6, High preset, identical scripted time/weather/camera for each pair, 1280×720 DPR 1. Browser renderer was `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`, with zero page or console errors. Geometry/world parity assertions passed for all samples.
+- Each sample collected 120 valid GPU timer-query samples with zero disjoint and zero dropped measurements. Median per-route GPU p50 across the three routes was 14.21 ms (Original), 17.21 ms (64), 15.16 ms (128), and 19.60 ms (256); median GPU p95 was 21.81, 20.17, 20.15, and 20.42 ms. Median RAF stayed about 60 Hz with display refresh cap. Draw calls varied by route; their three-route medians were 245, 278, 257, and 251. These are exploratory single-pass values, not repeated/alternated performance benchmarks, so no performance win is claimed.
+- Evidence: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp04-prep/outputs/day-sprint/2026-12-15/terrain-clean-f014e69/index.html` (matched visual gallery), `terrain-tiling-qa.json`, and the 12 PNG captures in the same directory.
 
-Status: **locally integrated, unit/build validated, browser QA pending, experimental and not remotely integrated**. Do not push while required CI #346 for CP03 is active.
+Status: **locally integrated and validated on Apple M5; experimental and not remotely integrated**. Keep the original terrain renderer default. Do not push while required CI #346 for CP03 is active.
