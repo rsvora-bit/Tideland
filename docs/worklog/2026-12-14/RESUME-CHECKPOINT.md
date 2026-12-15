@@ -1,49 +1,60 @@
 # Tideland v0.18.0 — CP01–CP03 live task list
 
-Updated: 2026-12-14 (Europe/Prague)
+Updated: 2026-12-15 (Europe/Prague)
 Canonical branch: `dev/v0.18.0-living-world`
 Baseline: `c8e425565a93ebf592d67c94067d7fced7e008b1`
+Verified CP02 remote parent: `7f85e0efbb2693dc21d3995199cdaaae72cd2144` (CI #344, run `49428326294`, `completed` / `success`)
+Overnight backup HEAD (preserved separately, not pushed): `44b0330` (worktree `/Users/romansvora/.codex/worktrees/v018/Tideland`, verified bundle `v018-overnight-full.bundle`)
 
 ## CP01 — CI/CD Overhaul
 
-- [x] Verify canonical remote HEAD and create isolated macOS worktree.
-- [x] Read `AGENTS.md`, workflow rules, release checklist and v0.18 plan.
-- [x] Inspect the supplied archive; keep the archive unchanged and CP02 patch untouched.
-- [x] Apply and review only the CP01 patch and proposed CI timeout reserves.
-- [x] Prepare native ARM64 Node 22.16.0/npm 10.9.2; `npm ci` succeeded.
-- [x] Run focused CI-routing and QA-server tests (23/23 passed).
-- [x] Reproduce and correct orphaned descendant process after group leader exits.
-- [x] Complete full unit tests, type/build/workflow checks, production QA-bridge check and dependency audits.
-- [x] Update CP01 worklog; review routing and teardown regressions.
-- [ ] Final diff check and commit CP01.
-- [ ] Verify remote HEAD, push CP01 and monitor exact-SHA required CI to completion.
+- [x] Verify canonical remote HEAD and create isolated worktree.
+- [x] Three-tier CI routing (`Quick CI`, `Subsystem QA`, `Full Release QA`), shard de-duplication, cost-balanced shards, `scripts/qa-server.mjs` teardown.
+- [x] CP01 commit `fd674d3aa5a6cd0305244594ce9ed2a983af16f9` pushed; required CI green.
 
 ## CP02 — Performance Foundation
 
-- [ ] Import only the documented complete/macOS-ready CP02 patch after CP01 commit.
-- [ ] Review texture/material ownership, InstancedMesh disposal, shadow depth guard and GPU timer lifecycle.
-- [ ] Run focused unit tests, complete unit suite, TypeScript, production/QA builds and bridge exclusion.
-- [ ] Run ten-cycle headed Apple M5/Metal lifecycle QA, including context loss/restore and protected-save byte isolation.
-- [ ] Record renderer, timer support/fallback, RAF, draw calls, triangles and resource-count evidence.
-- [ ] Commit and push CP02 only after CP01 required CI is green; verify its exact-SHA CI.
+- [x] CP02 base `11d71dc750876598991407fc6e6a780a85ded8d0` integrated on top of CP01.
+- [x] Scoped wet-material upload wait fix `9e3893ff5a63828e15ffa4b18c957c1f860b7414` and available-resolution fix `7f85e0efbb2693dc21d3995199cdaaae72cd2144` pushed.
+- [x] Exact-SHA CI #344 (`https://github.com/rsvora-bit/Tideland/actions/runs/49428326294`) completed **success** (all required jobs green: `changes`, `validate`, `build-qa`, `build-production`, `material-shared`, `rendering`, `world`, `vegetation`, all 6 `material-shards`, `ci-summary`; unrelated jobs skipped by routing).
 
-## CP03 — Vegetation Overhaul
+## CP03 — Vegetation Overhaul (verified foundation integrated)
 
-- [ ] Audit current vegetation rendering, world determinism, simulation/raycast dependencies and resource ownership.
-- [ ] Fix and test Float32 index precision in asset preparation scripts.
-- [ ] Establish matched Apple M5 baseline for fixed seeds/settings/cameras.
-- [ ] Prototype reversible spatial vegetation batches; compare 64/128/256 m, preserving IDs/colliders/GrassCoverage.
-- [ ] Add distance LOD/hysteresis and diagnostics without changing simulation or saves.
-- [ ] Review approved development vegetation assets and process optimization candidates with provenance.
-- [ ] Evaluate foliage shadows, alpha coverage, wind and distant impostors as bounded reversible pilots.
-- [ ] Run staged deterministic/collision/harvest/AI/save/lifecycle QA and document any incomplete work.
+- [x] Audit vegetation batching, culling, determinism, and simulation/raycast separation.
+- [x] Fix Float32 index precision in vegetation LOD preparation (`scripts/lib/gltf-accessor-values.{mjs,d.mts}`, `scripts/prepare-selected-vegetation-lods.mjs`) + unit tests (`914cee9`, from local `b6e6440`).
+- [x] Add reversible 128 m spatial vegetation cell culling (`914cee9`, from `b6e6440`) and conservative frustum culling (`5849573`, from `2684395`), preserving IDs, colliders, harvest/fall and `GrassCoverage`.
+- [x] Add deterministic per-instance authored world-tree LOD with preset/FOV thresholds, hysteresis, compaction and diagnostics (`dc1cebe`, from `2b92f84`).
+- [x] Synchronize Development Island preview foliage wind deformation in visible and alpha-tested shadow depth passes + `windShadow` QA assertion (`d5544c6`, from `b71a42b`).
+- [x] Clean CP03 foundation verified locally on Node `v22.24.0` / npm `10.9.9` at `d5544c6`:
+  - Targeted regression tests: **42/42** (5 files, `400 ms`)
+  - Full `npm test`: **760/760** (87/87 files, `52.64 s`)
+  - `npx tsc --noEmit` and `node --check` on 4 modified `.mjs` scripts: **PASS**
+  - Production build (`VITE_TIDELAND_QA=0`), `verify-ktx2-bundle.mjs`, `check-no-qa-bridge.mjs` (port `4178`): **PASS**
+  - QA build (`VITE_TIDELAND_QA=1`), `verify-ktx2-bundle.mjs`, `verify-release-metadata.mjs`, `git diff --check`: **PASS**
+- [ ] Pending owner visual approval & separate follow-up (NOT included in this push):
+  - `tree_small_02` reduced geometry pilot (local `29dd72a`)
+  - `shrub_01` reduced geometry pilot (local `48f0c4f`)
+  - Ordinary-world alpha-canopy shadow parity review & distant foliage impostor pilot
 
-## Final handoff
+## Kept separate in overnight backup (`44b0330`)
 
-- [ ] Update roadmap, CP01–CP03 worklogs and this resume checklist.
-- [ ] Report exact commits, CI links/results, local tests, M5 evidence, blockers and Antigravity's next CP03 step.
-- [ ] Stop before CP04; do not change `main`, tags, releases, public version or production assets.
+All Codex overnight commits and ignored QA artifacts remain intact in `/Users/romansvora/.codex/worktrees/v018/Tideland` (untouched) and backed up in `/Users/romansvora/Documents/Tideland -- Antigravity 012/backups/2026-12-15-v018-morning/v018-overnight-full.bundle` (508 MB, `git bundle verify` OK):
+
+- **Already integrated remotely (skipped):** `2fe9d15` (duplicate of `9e3893f`), `cf6d61b` (duplicate of `7f85e0e`)
+- **Unapproved CP03 asset pilots:** `29dd72a` (`tree_small_02`), `48f0c4f` (`shrub_01`)
+- **CP04 (terrain tiling/parity/GPU timer evaluation):** `795bac1`, `72413b6`, `ff100e9`, `45cf451`, `d7b05fb`, `0f23392`, `159735e`, `376bfaa`, `23fd1de`, `2bc5a2d` + CP04 worklogs
+- **CP05 (memory estimate fix & audit docs):** `47e3ba3` + CP05 worklogs
+- **CP06 (rendering QA docs):** `9621a3e`
+- **CP08 (Pointer Lock diagnostics & smoke docs):** `05311b0`, `88a7b5d`, `932b859`, `f7945e2`
+- **Mixed status/roadmap docs:** kept out of this clean CP03 push to avoid stale cross-checkpoint claims.
+
+## Next safe steps
+
+1. Monitor the exact-SHA GitHub Actions run triggered by this CP03 foundation push.
+2. Once green, review/integrate CP05 (`47e3ba3`), CP04 (optional terrain-tiling eval QA), and CP08 (`05311b0`) selectively as separate scoped commits.
+3. Keep `tree_small_02` (`29dd72a`) and `shrub_01` (`48f0c4f`) separate until Roman grants explicit visual approval.
+4. Do not modify `main`, immutable tags, releases, public version (`0.17.0`), or production assets.
 
 ### Current activity
 
-Focused CP01 tests passed (23/23); full `npm test` passed (83/83 files, 737/737). TypeScript, both builds, YAML/JavaScript syntax, production bridge exclusion, audits and diff checks passed. CP01 is locally ready for a final diff review and commit; it is not accepted until its required exact-SHA CI checks complete successfully. CP02 and CP03 have not been applied or implemented.
+Clean CP03 vegetation foundation (`914cee9`, `5849573`, `dc1cebe`, `d5544c6`) prepared on top of verified CP02 remote HEAD `7f85e0e`. All local regression tests, full unit suite (`760/760`), TypeScript, syntax, production/QA builds, KTX2 verification, production QA-bridge exclusion, and release metadata checks passed. Ready for fast-forward push to `dev/v0.18.0-living-world` and exact-SHA CI verification.
