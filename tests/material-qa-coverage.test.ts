@@ -9,6 +9,7 @@ import {
   MATERIAL_QA_QUALITIES,
   MATERIAL_WET_CAPTURE_IDS,
   expectedMapCountForMaterial,
+  maxAvailableMaterialResolution,
   matchedCaptureSpecForSurface,
   partitionMaterialShards,
 } from '../scripts/material-qa-shards.mjs';
@@ -123,6 +124,18 @@ describe('Development Island material QA completeness (all 61 profiles)', () => 
     expect(coveredPairs.size).toBe(61 * 4);
     for (const wetId of MATERIAL_WET_CAPTURE_IDS) {
       expect(coveredMatched.has(wetId)).toBe(true);
+    }
+  });
+
+  it('uses each wet material’s highest source-derived resolution instead of assuming 2K', () => {
+    expect(MATERIAL_WET_CAPTURE_IDS.map(id => [id, maxAvailableMaterialResolution(id)])).toEqual([
+      ['rock-01', 2048],
+      ['ground-085', 2048],
+      ['ground-056', 1024],
+    ]);
+    for (const id of MATERIAL_WET_CAPTURE_IDS) {
+      const runtime = DEVELOPMENT_MATERIAL_VARIANTS[id];
+      expect(maxAvailableMaterialResolution(id), `${id} wet capture max`).toBe(Math.max(...runtime.availableResolutions));
     }
   });
 

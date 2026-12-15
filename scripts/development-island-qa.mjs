@@ -3,6 +3,7 @@ import {
   MATERIAL_QA_QUALITIES,
   MATERIAL_WET_CAPTURE_IDS,
   expectedMapCountForMaterial,
+  maxAvailableMaterialResolution,
   matchedCaptureSpecForSurface,
   materialShardIds,
 } from './material-qa-shards.mjs';
@@ -466,17 +467,18 @@ try{
     await page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.teleport(camera);a.lookAt(target);a.sim().state.timeOfDay=10;},actualViews[viewName]);
     await page.locator('[data-development-material="mode"]').selectOption('original');
     await page.locator('[data-development-material="id"]').selectOption(id);
-    await page.locator('[data-development-material="quality"]').selectOption('2048');
+    const expectedResolution=maxAvailableMaterialResolution(id);
+    await page.locator('[data-development-material="quality"]').selectOption(String(expectedResolution));
     const requestStart=materialRequests.length,expectedMapCount=expectedMapCountForMaterial(id);
     await page.locator('[data-development-material="mode"]').selectOption('candidate');
     try{
-      await page.waitForFunction(({id,expectedMapCount})=>{
+      await page.waitForFunction(({id,expectedMapCount,expectedResolution})=>{
         const s=window.__TIDELAND.developmentMaterialStats();
-        return s.candidateLoaded&&s.material===id&&s.resolution===2048&&s.candidateUploads.length===expectedMapCount&&s.candidateUploads.every(map=>map.uploaded);
-      },{id,expectedMapCount},{timeout:60000,polling:200});
+        return s.candidateLoaded&&s.material===id&&s.resolution===expectedResolution&&s.candidateUploads.length===expectedMapCount&&s.candidateUploads.every(map=>map.uploaded);
+      },{id,expectedMapCount,expectedResolution},{timeout:60000,polling:200});
     }catch(error){
       const state=await page.evaluate(()=>window.__TIDELAND?.developmentMaterialStats?.()??null).catch(()=>null);
-      console.error('WET MATERIAL UPLOAD TIMEOUT',JSON.stringify({id,viewName,kind,label,timeoutMs:60000,expectedMapCount,state,requests:materialRequests.slice(requestStart),errors:[...errors]}));
+      console.error('WET MATERIAL UPLOAD TIMEOUT',JSON.stringify({id,viewName,kind,label,timeoutMs:60000,expectedResolution,expectedMapCount,state,requests:materialRequests.slice(requestStart),errors:[...errors]}));
       throw error;
     }
     await page.locator('[data-test-weather]').selectOption(kind);

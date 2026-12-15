@@ -115,6 +115,17 @@ export function expectedMapCountForMaterial(id) {
   return 3 + (EXTRA_CHANNEL_SET.has(id) ? 1 : 0);
 }
 
+/** Highest source-derived runtime resolution; never assumes 2K is universal. */
+export function maxAvailableMaterialResolution(id) {
+  const profile = MATERIAL_QA_PROFILES.find(([profileId]) => profileId === id);
+  if (!profile) throw new Error(`Unknown material QA profile: ${id}`);
+  const resolution = profile[1] ?? 1024;
+  if (!Number.isSafeInteger(resolution) || resolution < 512) {
+    throw new Error(`Invalid maximum material resolution for ${id}: ${resolution}`);
+  }
+  return resolution;
+}
+
 /**
  * Relative execution-cost heuristic used for deterministic LPT shard balancing:
  * - base 10: 4 preset checks (low/medium/high/ultra) + 1 matched Ultra A/B capture
