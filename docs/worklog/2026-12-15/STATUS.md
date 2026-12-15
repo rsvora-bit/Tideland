@@ -6,6 +6,7 @@
 - [x] CP03 vegetation foundation and optimized tree/shrub candidates integrated through remote `2ab2b93`; three-seed QA and exact-build M5 A/B evidence exist. Owner visual approval and several engineering gates remain open.
 - [x] CP04 tile experiment and route-parity QA integrated; repeated exact-build M5/Metal runs passed 12/12 routes/configurations. Performance evidence is inconclusive; original terrain remains default.
 - [x] CP05 decoded mip-memory estimate fix integrated; CI #349 passed. Existing verifier covers 334 variants / 55 materials / 18 KTX2 maps. Additional KTX2 expansion remains blocked by missing verified source/encoder chain.
+- [x] CP03 targeted wildlife LOS QA passed on exact QA build `858d8c6`: a world tree blocked pursuit, removing the obstruction restored pursuit, and there were no browser/WebGL console errors. This was SwiftShader functional QA, not performance evidence.
 - [x] CP08 preview/gallery toggles now expose accessible pressed state; headed M5 Development Island gallery QA, focused tests and full unit suite passed locally.
 - [ ] CP03 AI LOS/save parity, canopy-shadow pilot and distant impostor pilot.
 - [ ] CP04 matched valid GPU timer windows; query drops currently prevent a conclusive comparison.
@@ -19,7 +20,7 @@
 
 - Canonical remote: `dev/v0.18.0-living-world` at `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
 - Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, local branch `codex/cp05-integrated-prep`.
-- Local HEAD: `b94ab663f11562a60bd82125a7d6e8ba8e7e72a7` (`fix(cp08): expose preview toggle state accessibly`); commits after remote `2ab2b93` remain local and unpushed while CI #350 runs.
+- Local HEAD: `858d8c696f5f844e1e5e92978809973bc9bffe0a` (`docs: refresh v0.18 resume after CP08 QA`); CP08 source commit is `b94ab663f11562a60bd82125a7d6e8ba8e7e72a7`. Local commits after remote `2ab2b93` remain unpushed while CI #350 runs.
 - CI #350 tests exact remote SHA `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`: [Actions run 49608770328](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328). At last check, validate and production/QA builds succeeded; Development Island world/rendering/vegetation and shared + six material jobs were still running. No push until the required run completes and is evaluated.
 - Latest full local unit suite: 765/765 across 87/87 files. Production and QA builds passed (existing large-chunk advisory). Focused CP08 tests: 23/23 across three files. Material verifier: 334 variants / 55 materials / 18 KTX2 passed. Release metadata passed; both npm audits reported 0 vulnerabilities; production QA-bridge check passed through the preview server.
 - Runtime is Node 24.18.0 / npm 12.0.1 on Apple M5. This worktree has no detected Node 22 installation. No `toktx`, `basisu`, or `ktx` executable and no original Ground056/Foam source set were found; do not make provenance claims for synthetic KTX2 outputs.
@@ -28,7 +29,7 @@
 
 | Checkpoint | Implemented | Local validation | Remote integration / CI | Approval / remaining blocker |
 | --- | --- | --- | --- | --- |
-| CP03 | Spatial/frustum culling, per-instance LOD, selected reduced tree/shrub candidates, preview wind-depth assertion. | Three-seed QA and 41-capture exact-build A/B passed; local wind-depth assertion passed. | Foundation CI #346 passed; candidates are remote through `2ab2b93`, CI #350 pending; latest local follow-up not pushed. | Roman's visual approval, AI LOS/save parity, safe shadow and impostor work. |
+| CP03 | Spatial/frustum culling, per-instance LOD, selected reduced tree/shrub candidates, preview wind-depth assertion. | Three-seed QA and 41-capture exact-build A/B passed; local wind-depth assertion and targeted tree-occlusion wildlife LOS QA passed. | Foundation CI #346 passed; candidates are remote through `2ab2b93`, CI #350 pending; latest local follow-up not pushed. | Roman's visual approval, AI LOS/save parity, safe shadow and impostor work. |
 | CP04 | Reversible 64/128/256 terrain tiles and repeated measurement harness. | Exact M5/Metal parity QA 12/12; RAF mixed; most GPU windows invalidated by dropped queries. | Base experiment integrated; CI #348 passed; measurement follow-up local. | No justified default change; matched GPU performance remains inconclusive. |
 | CP05 | Decoded mip-memory estimator; shared material pipeline and current KTX2 registry. | 765/765 unit suite and material verifier passed. | Estimator integrated; CI #349 passed; CI #350 material checks active. | Visual family approval; further KTX2 requires verified originals and encoder. |
 | CP06 | Existing R1–R5 controls. | Prior M5 smoke exists; no new CP06 improvement verified today. | No new change. | Implement a specific evidenced improvement. |
