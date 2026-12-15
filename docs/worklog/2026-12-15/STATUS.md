@@ -12,7 +12,7 @@
 - [ ] CP03 save/reload parity, ordinary-world canopy-shadow pilot and distant impostor pilot. Targeted M5 wildlife LOS and three-seed culling/harvest/fall checks now pass.
 - [ ] CP04 matched valid GPU timer windows; query drops currently prevent a conclusive comparison.
 - [ ] CP05 material-family visual review and selective KTX2 expansion where provenance/tooling permit.
-- [ ] CP06 concrete water/weather improvement.
+- [x] CP06 candidate-only coastal foam width/blend improvement locally validated on exact QA build `28b2e09` with 23 headed M5/Metal rendering captures, matched coast/storm state and safe Original/reset restoration. No GPU cost claim; production default unchanged; Roman visual review remains open.
 - [ ] CP07 reversible diversity experiment without world-identity changes.
 - [ ] CP08 ordinary Chrome Pointer Lock manual gate and remaining tool polish.
 - [ ] Final validation / release-readiness review. CP09 remains excluded.
@@ -21,7 +21,7 @@
 
 - Canonical remote: `dev/v0.18.0-living-world` at `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
 - Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, local branch `codex/cp05-integrated-prep`.
-- Local base before this tree-culling QA harness follow-up: `847db62bd1307f08eb29a1a7907277351800c9c6`; script change and QA evidence are local and uncommitted. The app QA build reports exact source SHA `858d8c696f5f844e1e5e92978809973bc9bffe0a`; intervening changes are documentation only. All local commits after remote `2ab2b93` remain unpushed while CI #350 runs.
+- Local HEAD: `28b2e09fa77d875cbaa232d5a712e97456ce90ef`; CP03 QA harness commits `0143a14` and `a72f910` and CP06 shader pilot `28b2e09` are local. Current CP06 worklog/roadmap synchronization is uncommitted. The CP03 multi-seed tree-culling app QA build reports source SHA `858d8c696f5f844e1e5e92978809973bc9bffe0a`. All local commits after remote `2ab2b93` remain unpushed while CI #350 runs.
 - CI #350 tests exact remote SHA `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`: [Actions run 49608770328](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328). At last check, validate and production/QA builds succeeded; Development Island world/rendering/vegetation and shared + six material jobs were still running. No push until the required run completes and is evaluated.
 - Latest full local unit suite: 765/765 across 87/87 files. Production and QA builds passed (existing large-chunk advisory). Focused CP08 tests: 23/23 across three files. Material verifier: 334 variants / 55 materials / 18 KTX2 passed. Release metadata passed; both npm audits reported 0 vulnerabilities; production QA-bridge check passed through the preview server.
 - Runtime is Node 24.18.0 / npm 12.0.1 on Apple M5. This worktree has no detected Node 22 installation. No `toktx`, `basisu`, or `ktx` executable and no original Ground056/Foam source set were found; do not make provenance claims for synthetic KTX2 outputs.
@@ -33,7 +33,7 @@
 | CP03 | Spatial/frustum culling, per-instance LOD, selected reduced tree/shrub candidates, preview wind-depth assertion. | Three-seed QA and 41-capture exact-build A/B passed; local wind-depth, tree-culling/lifecycle and targeted tree-occlusion wildlife LOS QA passed. | Foundation CI #346 passed; candidates are remote through `2ab2b93`, CI #350 pending; latest local follow-up not pushed. | Roman's visual approval, AI LOS/save parity, safe shadow and impostor work. |
 | CP04 | Reversible 64/128/256 terrain tiles and repeated measurement harness. | Exact M5/Metal parity QA 12/12; RAF mixed; most GPU windows invalidated by dropped queries. | Base experiment integrated; CI #348 passed; measurement follow-up local. | No justified default change; matched GPU performance remains inconclusive. |
 | CP05 | Decoded mip-memory estimator; shared material pipeline and current KTX2 registry. | 765/765 unit suite and material verifier passed. | Estimator integrated; CI #349 passed; CI #350 material checks active. | Visual family approval; further KTX2 requires verified originals and encoder. |
-| CP06 | Existing R1–R5 controls. | Prior M5 smoke exists; no new CP06 improvement verified today. | No new change. | Implement a specific evidenced improvement. |
+| CP06 | Existing R1–R5 controls plus candidate-only R5 coast foam width/blend tune. | Exact QA build `28b2e09`; headed M5/Metal rendering scope passed with 23 captures, matched coast/storm, upload/disposal and save/settings isolation; zero console/page errors. | Local commit only; CI #350 has not validated it. | Roman visual approval and performance-cost evidence remain; original default unchanged. |
 | CP07 | Existing approved candidate inventory and isolated flora pilots. | Provenance and candidate checks exist. | No new-generation change. | Keep identity deterministic; visual approval required. |
 | CP08 | F1/F3/Shift+F3, QA bridge separation, accessible preview toggles. | Headed M5 gallery QA passed; full Pointer Lock is host-skipped (`WrongDocumentError`). | CP08 toggle fix local at `b94ab66`; exact-SHA CI not started because CI #350 remains active. | Ordinary user-operated Pointer Lock and remaining gallery/tool review. |
 
