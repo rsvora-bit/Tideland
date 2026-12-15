@@ -5,12 +5,13 @@
 - Repository worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`
 - Local branch: `codex/cp05-integrated-prep`
 - Local latest committed source before save: `ae8cf15` (`feat(cp03): add conservative vegetation geometry candidates`). The local checkpoint branch is `codex/cp05-integrated-prep`; it is not pushed.
-- Saved local WIP commit: `79281062d631a0a44ebaa05199ed1de6d1cd16d5` (`wip(cp03): save matched vegetation QA work`). It adds matched close/medium/distant Original/Candidate capture assertions for `tree_small_02` and `shrub_01` to `scripts/development-island-qa.mjs`. It is deliberately incomplete and has not yet been syntax-checked, built, or browser-tested.
+- The saved A/B harness has now been completed through syntax and focused unit validation in the current local working branch. It requires matched close/medium/distant pairs for both assets, identical build/camera/canvas/settings/weather/time, exact per-LOD triangle budgets, and a final six-pair manifest. Headed browser validation remains pending.
 - Verified remote canonical branch HEAD: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
 - The local branch contains remote `a61afb9` plus local docs commits `dd41049`, `491a1ea`, `32f5e25`, and candidate commit `ae8cf15`.
 - Optimized model bundles and metadata are committed in `ae8cf15`. The saved WIP commit contains the QA script plus resume/status updates; the working tree is clean. `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/` is ignored local evidence and historical pending replacement.
 - No local server/browser process remains running. The CI run is remote and cannot be interrupted by this worktree.
-- No changes have been pushed. Local HEAD is `79281062d631a0a44ebaa05199ed1de6d1cd16d5`; verify it with `git rev-parse HEAD` and inspect `git status` before resuming. The WIP QA harness is not evidence of a passing test.
+- Focused validation on the completed harness: `node --check scripts/development-island-qa.mjs`, `git diff --check`, and `npx vitest run tests/vegetation-spatial.test.ts tests/development-material-manifest.test.ts` (16/16 pass). These do not replace the required headed browser run.
+- No changes have been pushed. Check `git rev-parse HEAD` and `git status` before the next checkpoint. The A/B harness is not a PASS until its exact-build headed run completes.
 
 ## Exact pending CI
 
@@ -33,8 +34,7 @@
 
 ## Remaining work / next executable actions
 
-1. Inspect and finish `captureMatchedVegetationViews` in `scripts/development-island-qa.mjs`; especially ensure each candidate is selected before its exact triangle-count assertion, save a final `complete:true` manifest, and run `node --check` plus `git diff --check`.
-2. Inspect the saved WIP commit, then build its exact clean QA SHA and run headed Apple M5 Chrome vegetation QA; candidate provenance verifiers and 6/6 manifest tests passed on `ae8cf15`.
+1. Commit the completed `captureMatchedVegetationViews` harness and worklog update, then create its exact clean QA build and run headed Apple M5 Chrome vegetation QA; candidate provenance verifiers and 6/6 manifest tests passed on `ae8cf15`, and focused tests now pass 16/16.
 3. Replace historical gallery evidence with matched close/medium/distant captures from that exact build.
 4. Continue remaining CP03 gates: repeat-run deterministic parity, AI line-of-sight, save/reload, visual candidate approval, canopy-shadow prototype and distant impostor pilot.
 5. Before pushing a coherent CP03 asset/gallery commit, verify remote HEAD remains `a61afb9`, no required CI is active, and only the canonical branch receives the fast-forward.

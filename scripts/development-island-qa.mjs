@@ -62,12 +62,14 @@ const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,cen
     const cameraMatches=original.camera.position.every((value,index)=>Math.abs(value-candidate.camera.position[index])<.01)&&original.camera.quaternion.every((value,index)=>Math.abs(value-candidate.camera.quaternion[index])<.001)&&Math.abs(original.camera.fov-candidate.camera.fov)<.001;
     const settingsMatch=JSON.stringify(original.settings)===JSON.stringify(candidate.settings)&&candidate.settings.quality==='high';
     const environmentMatches=original.weather?.kind==='clear'&&candidate.weather?.kind==='clear'&&Math.abs(original.timeOfDay-candidate.timeOfDay)<.001;
-    pass(`${asset} ${label} Original/Candidate uses the same camera, High preset, clear weather and near-identical time`,cameraMatches&&settingsMatch&&environmentMatches);
+    const renderSurfaceMatches=original.device.width===candidate.device.width&&original.device.height===candidate.device.height&&original.device.pixelRatio===candidate.device.pixelRatio;
+    pass(`${asset} ${label} Original/Candidate uses the same browser build, camera, canvas, High preset, clear weather and near-identical time`,original.build.commit===candidate.build.commit&&cameraMatches&&renderSurfaceMatches&&settingsMatch&&environmentMatches);
     pass(`${asset} ${label} candidate selects LOD${lod} and preserves the exact optimized triangle budgets`,stats.lod===lod&&stats.triangleCounts.join(',')===triangleCounts.join(',')&&stats.triangleCounts[lod]>0);
     await capture(`${asset}-${label}-candidate`);
     vegetationABPairs.push({asset,label,distanceMeters:distance,lod,build:candidate.build,seed:candidate.seed,camera:{position:original.camera.position,quaternion:original.camera.quaternion,fov:original.camera.fov},settings:original.settings,timeOfDay:{original:original.timeOfDay,candidate:candidate.timeOfDay},weather:{original:original.weather,candidate:candidate.weather},triangleCounts:stats.triangleCounts,capture:{original:`${asset}-${label}-original.png`,candidate:`${asset}-${label}-candidate.png`}});
     await writeFile(`${screenshotDir}/vegetation-ab-pairs.json`,JSON.stringify({complete:false,pairs:vegetationABPairs},null,2));
   }
+  assert.equal(vegetationABPairs.filter(pair=>pair.asset===asset).length,3,`${asset} must have close, medium and distant evidence`);
   await page.locator('[data-development-vegetation]').selectOption('original');
   assert.equal(await page.evaluate(quality=>window.__TIDELAND.developmentPresetForTest(quality),previousPreset),true);
 };
@@ -755,6 +757,12 @@ try{
   const columns=4,tileWidth=480,tileHeight=270,labelHeight=34,rows=Math.ceil(captureNames.length/columns),layers=[];
   for(const [index,name] of captureNames.entries()){const left=(index%columns)*tileWidth,top=Math.floor(index/columns)*(tileHeight+labelHeight),image=await sharp(`${screenshotDir}/${name}.png`).resize(tileWidth,tileHeight,{fit:'cover'}).png().toBuffer(),label=Buffer.from(`<svg width="${tileWidth}" height="${labelHeight}"><rect width="100%" height="100%" fill="#101913"/><text x="12" y="23" fill="#e2e8d8" font-family="Arial,sans-serif" font-size="15">${name}</text></svg>`);layers.push({input:image,left,top},{input:label,left,top:top+tileHeight});}
   await sharp({create:{width:columns*tileWidth,height:rows*(tileHeight+labelHeight),channels:3,background:'#080d0a'}}).composite(layers).png().toFile(`${screenshotDir}/contact-sheet.png`);
+  if(vegetationScope){
+    assert.equal(vegetationABPairs.length,6,'Vegetation QA must capture three matched distances for each optimized candidate');
+    const builds=new Set(vegetationABPairs.map(pair=>pair.build.commit));
+    assert.equal(builds.size,1,'All Original/Candidate evidence must come from one exact QA build');
+    await writeFile(`${screenshotDir}/vegetation-ab-pairs.json`,JSON.stringify({complete:true,scope,build:[...builds][0],seed:vegetationABPairs[0]?.seed,viewport:'1920x1080',pairs:vegetationABPairs},null,2));
+  }
   await writeFile(`${screenshotDir}/capture-manifest.json`,JSON.stringify({complete:true,scope,materialShard:materialShard||null,assignedProfiles:assignedMaterialIds,profileCount:assignedMaterialIds?.length??0,matchedCaptureCount,totalDurationMs:Date.now()-phaseStartedAt,phaseTimings,capturedAt:new Date().toISOString(),build:captureStates[0]?.state.build??null,device:deviceInfo,viewport:'1920x1080',conditions:'Observed pre-capture renderer state; matched material A/B uses fixed render settings; 18/19 use actual full presets. Renderer counters are instantaneous snapshots, not whole-frame aggregate or GPU timing.',captures:captureNames,captureStates},null,2));
   await writeFile(`${screenshotDir}/material-performance.json`,JSON.stringify({device:deviceInfo,records:performanceRecords},null,2));
   console.log(`Screenshots and material performance snapshots: ${screenshotDir}`);

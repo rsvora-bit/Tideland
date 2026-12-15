@@ -2,7 +2,7 @@
 
 Canonical branch: `dev/v0.18.0-living-world`
 Latest verified remote SHA: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
-Local prep branch: `codex/cp05-integrated-prep`; candidate assets are at `ae8cf15`, and matched-view QA harness WIP is saved locally in `7928106`. Local commits descend directly from remote `a61afb9`; none of this prep branch is pushed.
+Local prep branch: `codex/cp05-integrated-prep`; candidate assets are at `ae8cf15`. Matched-view QA harness has syntax and focused unit validation, but headed browser evidence is pending. Local commits descend directly from remote `a61afb9`; none of this prep branch is pushed.
 Remote CI #349 for `a61afb9` completed SUCCESS: Quick CI, production/QA builds, Development Island world, Material Shared and all six material shards passed; unrelated subsystem jobs were skipped by routing.
 
 ## Checklist
@@ -13,7 +13,7 @@ Remote CI #349 for `a61afb9` completed SUCCESS: Quick CI, production/QA builds, 
 - [x] CP03 vegetation foundation remote-integrated; three-seed headed Apple M5 QA passed on 731942, 314159, 42 against source `a61afb9`.
 - [x] CP03 reduced tree/shrub candidates restored and their provenance verifiers plus manifest test passed locally; candidate commit `ae8cf15` is not yet remotely integrated.
 - [ ] Fresh exact-build A/B captures for the recovered candidate outputs remain pending; old gallery is explicitly marked historical.
-- [ ] Matched close/medium/distant A/B assertions are saved in local WIP commit `7928106` in `scripts/development-island-qa.mjs`; unvalidated, do not treat as PASS. Resume instructions are in `RESUME-CHECKPOINT.md`.
+- [ ] Matched close/medium/distant A/B assertions in `scripts/development-island-qa.mjs`: syntax valid and focused tests 16/16 pass; exact-build headed browser QA pending, so not yet a PASS. Resume instructions are in `RESUME-CHECKPOINT.md`.
 - [x] CP03 canopy behavior probed on Apple M5; no isolated canopy-only cost or visual conclusion yet.
 - [x] CP08 manual Pointer Lock procedure documented; real user-operated Chrome check remains unverified.
 - [ ] CP03 AI LOS/save-reload parity, visual approval, safe canopy pilot and distant impostor pilot remain open.
