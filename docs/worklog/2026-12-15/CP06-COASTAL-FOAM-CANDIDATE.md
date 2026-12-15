@@ -13,6 +13,7 @@ The paired captures showed the prior candidate masks were loaded and used but to
 - `node scripts/qa-server.mjs --mode=vite --port=5173 --log=/tmp/tideland-cp06-rendering-metal-v2.log -- node scripts/development-island-qa.mjs --scope=rendering` with headed Chrome 159 and ANGLE Metal: PASS.
 - The QA artifact manifest records exact build SHA `28b2e09fa77d875cbaa232d5a712e97456ce90ef`, Apple M5 Metal, 23 captures, and zero browser console/page errors.
 - R5 assertions passed for matched coast and storm captures, exact source foam maps, actual uploads, cache release after Original, preserved water level/quality, and safe restoration. Ordinary-world tests refused the candidate. Save and settings storage remained byte-for-byte unchanged through Testing Mode, reset and safe exit.
+- Optional matched performance capture passed on QA build `083944572dbf6c7c428fea976836f720118584fb`, Chrome 159 / Apple M5 ANGLE Metal, seed 731942, High preset, fixed calm coast camera, three alternating 8 s windows per profile, GPU timer every 16 rendered frames. All six windows had ≥30 completed samples with zero dropped/disjoint queries. Median window GPU p50: Original 16.915 ms, Candidate 17.253 ms (+2.0%); median window GPU p95: Original 19.426 ms, Candidate 21.123 ms (+8.7%). RAF remained approximately 16.67 ms and refresh-capped; draw calls (129) and triangles (165,651) were equal. This is a narrow static-scene shader-cost probe, not a representative whole-game FPS benchmark and not a performance improvement claim.
 - Pointer Lock acquisition/reacquisition was skipped by the host after `WrongDocumentError`; that manual gate remains open and is not reported as a pass.
 
 ## Evidence
@@ -23,9 +24,10 @@ The paired captures showed the prior candidate masks were loaded and used but to
 - Storm A/B: `r4-r5-storm-original.png` and `r4-r5-storm-candidate.png`.
 - Contact sheet: `contact-sheet.png`; manifest: `capture-manifest.json`; measurements: `material-performance.json`.
 - These evidence folders are ignored local outputs and are not part of source history.
+- Optional performance JSON: `outputs/day-sprint/2026-12-15/cp06-foam-perf-m5-final/r5-coastal-foam-performance.json`; exact build screenshots and capture manifest are alongside it.
 
 ## Remaining gates
 
 - Roman visual review is still required before considering any production adoption.
-- No matched GPU timing or performance improvement is claimed; the candidate shader uses additional mask/color samples and remains opt-in.
+- The measured static-scene candidate GPU cost was slightly higher in this limited probe. No whole-game performance conclusion is claimed; the candidate shader remains opt-in.
 - Recheck device/profile behavior on Windows RTX 5060 if the owner requests hardware comparison.
