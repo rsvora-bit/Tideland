@@ -10,6 +10,7 @@
 - [x] CP03: full unit suite 772/772 (88 files), TypeScript and QA build; targeted world-art suite 47/47.
 - [x] Re-run M5 headed tree-culling QA on the clean exact-SHA build `78034c34ca9a36f4f288dffd3b8ae91d10f67703`; seed 731942, 1,500 trees, harvest/fall/save-reload and zero browser/WebGL errors.
 - [x] CP03: standard production build and live production QA-bridge exclusion smoke passed.
+- [x] CP03: add an exact browser-level preset regression assertion; headed M5 QA passed on exact `93092805bc2021bcdb22ec31121b6e29feb52c0a` with 30 generated canopy meshes checked under each of Low/Medium/High/Ultra (all shadow flags remain false).
 - [ ] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`.
 - [ ] After CI is terminal, verify remote HEAD and integrate the validated local CP03 QA commits plus this status update without rewriting history.
 - [ ] Continue remaining CP03/CP05/CP06/CP07/CP08 engineering gates; do not begin CP09.
@@ -17,9 +18,9 @@
 ## Current repository and CI
 
 - Worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`.
-- Local branch: `codex/cp05-integrated-prep`; latest source commit: `5f8330abe71a07c3efe9795257d45b7bf5a115a7`; latest local docs checkpoint `78034c34ca9a36f4f288dffd3b8ae91d10f67703`.
+- Local branch: `codex/cp05-integrated-prep`; latest CP03 QA source commit: `93092805bc2021bcdb22ec31121b6e29feb52c0a`; previous canopy fix `5f8330a`; docs checkpoint `78034c3`.
 - Canonical remote `dev/v0.18.0-living-world`: last verified `05fbefd1115b816933597d297ed9da9c7ecc8421`.
-- Local commits not pushed: `2979d31`, `28298b9`, `8c51f1f`, `5f8330a`, plus documentation commits `95275f9` and `31630af`. This status and resume update are pending; verify worktree before any new edit.
+- Local commits not pushed: `2979d31`, `28298b9`, `8c51f1f`, `5f8330a`, `9309280`, plus documentation commits `95275f9`, `31630af`, `78034c3`, `94d08be`. This status/resume update is pending; verify worktree before any new edit.
 - CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Last check: Quick CI, QA/production builds, website, production bridge, Save Lifecycle, World, Interface, Geometry and Collision passed. Development Island vegetation/rendering/world, Tech Tree and Material Shared/shards were still running. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
 
 ## Latest CP03 matched A/B QA
@@ -36,7 +37,7 @@
 
 | Checkpoint | Implemented / validated | Integration and remaining gates |
 | --- | --- | --- |
-| CP03 Vegetation | Culling/LOD foundation is integrated; three-seed, harvesting/fall, AI LOS and save parity evidence exists. Optimized `tree_small_02` (299,997→83,831 tris) and `shrub_01` (156,012→79,998 tris) remain candidates. Latest six-pair M5 A/B browser QA passes with measurable image differences. `5f8330a` prevents quality changes from overriding the no-shadow policy on generated crowns; unit regression passes. | Latest QA and shadow-fix commits remain local pending #351 and remote-head check. Roman visual approval and a practical distant-impostor pilot remain open. No unapproved production promotion. |
+| CP03 Vegetation | Culling/LOD foundation is integrated; three-seed, harvesting/fall, AI LOS and save parity evidence exists. Optimized `tree_small_02` (299,997→83,831 tris) and `shrub_01` (156,012→79,998 tris) remain candidates. Latest six-pair M5 A/B browser QA passes with measurable image differences. `5f8330a` fixes the generated-crown shadow preset override; `9309280` adds strict QA coverage. Exact M5/Metal QA checks 30 generated canopy meshes per preset across Low/Medium/High/Ultra; all remain shadow-disabled, with harvest/fall/save-reload and zero errors. | Latest QA and shadow-fix commits remain local pending #351 and remote-head check. Roman visual approval and a practical distant-impostor pilot remain open. No unapproved production promotion. |
 | CP04 Terrain | Reversible 64/128/256 m tiling and exact parity harness integrated; 12/12 route/config combinations and 36 valid GPU windows recorded on M5/Metal. | Tiled variant did not show a consistent win; original renderer stays default. |
 | CP05 Materials/KTX2 | Shared material system and decoded mip-memory fix integrated; verifier covers 334 variants / 55 materials / 18 KTX2 maps. | More KTX2 requires a verified source/encoder chain; candidate visual review and selective expansion remain open. Do not invent provenance. |
 | CP06 Living World | Candidate-only coastal foam adjustment passed 23 headed M5 captures; optional narrow probe has 6 valid GPU windows. | One static coast sample showed median p50 +2.0%, p95 +8.7%; not a whole-game claim. Roman visual approval remains open; original profile remains default. |
@@ -47,5 +48,6 @@
 
 - This Mac worktree reports Node `v24.18.0` and npm `12.0.1`; Node 22 was not found here. Existing local test/build validations passed under the available runtime, but this is a runtime difference.
 - Full `npm test` after the canopy fix passed `772/772` across 88 files; `npx tsc --noEmit`, `VITE_TIDELAND_QA=1 npm run build`, and `tests/world-art.test.ts` (47/47) passed. A fresh headed Apple M5/ANGLE Metal lifecycle QA then passed on exact clean build `78034c34ca9a36f4f288dffd3b8ae91d10f67703`: seed 731942, 1,500 deterministic trees, authored LOD and spatial culling, harvest/fall, save/reload identity/position/state parity, zero errors. A subsequent standard `npm run build` and live `scripts/check-no-qa-bridge.mjs` smoke passed (no production QA bridge or console/page errors). Evidence: `outputs/day-sprint/2026-12-15/cp03-shadow-78034c3/vegetation-qa.json`, plus `falling-tree.png` and `fractured-outcrop.png`.
+- The updated shadow-policy assertion passed on a new clean headed M5/Metal build at exact `93092805bc2021bcdb22ec31121b6e29feb52c0a`: each preset reported 30 generated crown meshes and all 30 remained `castShadow:false`; tree LOD/culling, harvest/fall/save-reload and zero browser/WebGL errors also passed. Evidence: `outputs/day-sprint/2026-12-15/cp03-shadow-9309280/vegetation-qa.json` and captures.
 - CI #351 is remote validation for `05fbefd`, not for local-only commits. No new code has been pushed after that SHA.
 - Do not alter main, tags, releases, save schema, generation identity, default candidate materials or publish v0.18.0.
