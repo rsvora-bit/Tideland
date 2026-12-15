@@ -4,14 +4,15 @@
 
 - Repository worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`
 - Local branch: `codex/cp05-integrated-prep`
+- Latest local source/QA build SHA: `e53eb2e3f61eaedf4429f0a4c812fd29c22a035f` (`test(cp03): wait for stable matched camera poses`).
 - Local latest committed source before save: `ae8cf15` (`feat(cp03): add conservative vegetation geometry candidates`). The local checkpoint branch is `codex/cp05-integrated-prep`; it is not pushed.
-- The saved A/B harness has now been completed through syntax and focused unit validation in the current local working branch. It requires matched close/medium/distant pairs for both assets, identical build/camera/canvas/settings/weather/time, exact per-LOD triangle budgets, and a final six-pair manifest. Headed browser validation remains pending.
+- The saved A/B harness requires matched close/medium/distant pairs for both assets, identical build/camera/canvas/settings/weather/time, exact per-LOD triangle budgets, and a final six-pair manifest. Its headed run passed on exact QA build `e53eb2e…`: 41 captures, six A/B pairs, Apple M5 / ANGLE Metal, and zero console/page errors. The host returned `WrongDocumentError` on actual Pointer Lock acquisition/reacquisition; the harness recorded that host limitation and continued remaining assertions.
 - Verified remote canonical branch HEAD: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
 - The local branch contains remote `a61afb9` plus local docs commits `dd41049`, `491a1ea`, `32f5e25`, and candidate commit `ae8cf15`.
-- Optimized model bundles and metadata are committed in `ae8cf15`. The saved WIP commit contains the QA script plus resume/status updates; the working tree is clean. `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/` is ignored local evidence and historical pending replacement.
+- Optimized model bundles and metadata are committed in `ae8cf15`. Exact-build evidence and the A/B gallery are local/ignored at `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep/outputs/day-sprint/2026-12-15/cp03-vegetation-exact-e53eb2e/`. The prior `cp03-vegetation-approval-gallery/` remains historical and must not be used for approval.
 - No local server/browser process remains running. The CI run is remote and cannot be interrupted by this worktree.
 - Focused validation on the completed harness: `node --check scripts/development-island-qa.mjs`, `git diff --check`, and `npx vitest run tests/vegetation-spatial.test.ts tests/development-material-manifest.test.ts` (16/16 pass). These do not replace the required headed browser run.
-- No changes have been pushed. Check `git rev-parse HEAD` and `git status` before the next checkpoint. The A/B harness is not a PASS until its exact-build headed run completes.
+- No changes have been pushed. Check `git rev-parse HEAD` and `git status` before the next checkpoint. The exact-build vegetation capture harness is locally validated; production approval and real Pointer Lock remain open.
 
 ## Exact pending CI
 
@@ -34,15 +35,14 @@
 
 ## Remaining work / next executable actions
 
-1. Commit the completed `captureMatchedVegetationViews` harness and worklog update, then create its exact clean QA build and run headed Apple M5 Chrome vegetation QA; candidate provenance verifiers and 6/6 manifest tests passed on `ae8cf15`, and focused tests now pass 16/16.
-3. Replace historical gallery evidence with matched close/medium/distant captures from that exact build.
-4. Continue remaining CP03 gates: repeat-run deterministic parity, AI line-of-sight, save/reload, visual candidate approval, canopy-shadow prototype and distant impostor pilot.
-5. Before pushing a coherent CP03 asset/gallery commit, verify remote HEAD remains `a61afb9`, no required CI is active, and only the canonical branch receives the fast-forward.
-6. Continue CP04–CP08 per the official plan; CP09 remains excluded.
+1. Commit the QA findings and evidence link; the harness and exact-build captures are locally validated but not pushed yet.
+2. Continue remaining CP03 gates: repeat-run deterministic parity, AI line-of-sight, save/reload, visual candidate approval, canopy-shadow prototype and distant impostor pilot.
+3. Before pushing a coherent CP03 candidate bundle, verify remote HEAD, no required CI is active, and push only by normal fast-forward to the canonical branch.
+4. Continue CP04–CP08 per the official plan; CP09 remains excluded.
 
 ## Shutdown/resume note
 
-No browser, preview server, or QA process is running. Resume in `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, inspect `git status --short --branch`, then continue with the first action above. The experiment is local only; do not push until exact-build QA and the required checks pass and the remote HEAD is rechecked.
+The headed QA server/browser exited cleanly. Resume in `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, inspect `git status --short --branch`, then continue with the first action above. The experiment is local only; do not push until relevant validation and dependency gates pass and the remote HEAD is rechecked.
 
 ## Safety state
 
