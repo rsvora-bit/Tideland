@@ -1,5 +1,7 @@
 # Tideland v0.18.0 afternoon status — 2026-12-15
 
+Continuation: CP04 repeated M5 measurement tooling is locally committed as `4b40b14`, `0acf0fd`, and `c0b8140`; `c0b8140` stabilizes the fixed camera after input settles while retaining strict pose parity. Its headed QA run is in progress across 4 variants × 3 routes. QA builds now accept the terrain-tile query only under explicit QA build or dev mode. GPU timer data is invalidated on dropped/disjoint queries; no performance conclusion yet. CI #350 (`2ab2b93`) remains in progress; no subsequent push yet.
+
 Canonical branch: `dev/v0.18.0-living-world`
 Latest verified remote SHA: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
 Local prep branch: `codex/cp05-integrated-prep`; candidate assets are at `ae8cf15`. Matched A/B QA passed on exact headed build `e53eb2e` using Apple M5 / ANGLE Metal; 41 captures and six pairs are saved locally. Local commits descend directly from remote `a61afb9`; none of this prep branch is pushed.

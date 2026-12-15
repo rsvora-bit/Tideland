@@ -1,5 +1,18 @@
 # Resume checkpoint — 2026-12-15 afternoon (saved for continuation)
 
+## Continuation update (19:12 CET)
+
+- Current local HEAD: `c0b81403051ceaa4da5cfefdff75c7dc4408edbc`; local branch `codex/cp05-integrated-prep`. Remote canonical HEAD remains `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
+- CI #350 for exact remote SHA `2ab2b93…` remains `in_progress`; do not push while required jobs are active.
+- CP03 follow-up commit `c4ac311` adds a QA assertion for wind-shadow depth-material bindings on selected candidate foliage. Focused 28/28 tests, TypeScript, QA build and headed Apple M5/ANGLE Metal Development Island vegetation QA passed on that exact source; Pointer Lock still returns the documented host `WrongDocumentError`.
+- CP04 local measurement tool is committed in `4b40b14` (three repeated RAF/GPU windows, VSync-off setting, bounded GPU timer sampling) and `0acf0fd` enables terrain-tile query variants in explicit QA builds while keeping ordinary production disabled. Targeted tests: 17/17; TypeScript and QA build passed.
+- CP04 first complete exact-SHA capture run on `0acf0fd` correctly rejected parity at `64/forest-edge`: camera position matched but orientation differed after UI input, demonstrating the route wasn't fully stabilized. The harness reapplies a fixed camera after two rendered frames in `c0b8140`, with the original strict quaternion tolerance retained.
+- A new headed M5 run on exact clean SHA `c0b8140…` is in progress with Metal required, 4 renderer variants × 3 routes, three 3-second measurement windows per route. The tool reports GPU percentiles as invalid if any query is dropped or disjoint, retaining raw counters and RAF intervals. VSync is set false in-game; browser RAF may remain display-limited.
+- Previous exact terrain QA attempts are preserved in `outputs/day-sprint/2026-12-15/cp04-repeated-m5/` and `.../cp04-repeated-m5-0acf0fd/` with failure JSON and captures. The active run writes to `outputs/day-sprint/2026-12-15/cp04-repeated-m5-c0b8140/`.
+- Runtime uses Node `v24.18.0` / npm `12.0.1`; this worktree has no detected local Node 22 installation. Builds/tests have passed under the available runtime, but this differs from the project's earlier Node 22 target.
+- The asset verifier `npm run test:development-material-assets` succeeded: 334 selected surface variants across 55 materials, 18 KTX2 variants across rock-01 and ground-085. A subsequent guessed standalone script path `scripts/verify-development-ktx2.mjs` does not exist; its error is not an asset-verifier failure. KTX2 structural/provenance checks are included in the successful verifier.
+- Next: finish exact CP04 browser QA and inspect its JSON validity/parity; update CP04 status. Continue only on evidence-backed CP05–CP08 tasks. No push until CI #350 completes and the exact remote HEAD is checked again.
+
 ## Repository state
 
 - Repository worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`
