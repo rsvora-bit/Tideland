@@ -39,6 +39,38 @@ const hasStableAlphaCoverage=state=>state.alphaCutoutMapCount===state.alphaCover
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});captureNames.push(name);captureStates.push({name,state});await writeFile(`${screenshotDir}/capture-progress.json`,JSON.stringify({complete:false,scope,build:captureStates[0]?.state.build??null,captures:captureNames,captureStates},null,2));};
+const vegetationABPairs=[];
+const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,centerOffset,cameraHeight,targetHeight,triangleCounts})=>{
+  const previousPreset=await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings.quality);
+  assert.equal(await page.evaluate(()=>window.__TIDELAND.developmentPresetForTest('high')),true);
+  for(const [label,distance,lod] of [['close',10,0],['medium',22,1],['distant',34,2]]){
+    const positionCamera=async()=>page.evaluate(({centerOffset,distance,cameraHeight,targetHeight})=>{
+      const a=window.__TIDELAND,zone=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),x=zone.focus.x,centerZ=zone.focus.z+centerOffset,cameraZ=centerZ+distance;
+      a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});
+      a.teleport({x,y:a.height(x,cameraZ)+cameraHeight,z:cameraZ});a.lookAt({x,y:a.height(x,centerZ)+targetHeight,z:centerZ});
+    },{centerOffset,distance,cameraHeight,targetHeight});
+    await page.locator('[data-development-vegetation]').selectOption('original');
+    await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='original'&&s.visibleCandidateMeshes===0;},statsMethod);
+    await positionCamera();await page.waitForTimeout(100);
+    const original=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());
+    await capture(`${asset}-${label}-original`);
+    await page.locator('[data-development-vegetation]').selectOption(candidateOption);
+    await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;},statsMethod,{timeout:20000,polling:50});
+    await positionCamera();
+    await page.waitForFunction(({method,lod})=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0&&s.lod===lod;},{method:statsMethod,lod},{timeout:20000,polling:50});
+    const candidate=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest()),stats=await page.evaluate(method=>window.__TIDELAND[method](),statsMethod);
+    const cameraMatches=original.camera.position.every((value,index)=>Math.abs(value-candidate.camera.position[index])<.01)&&original.camera.quaternion.every((value,index)=>Math.abs(value-candidate.camera.quaternion[index])<.001)&&Math.abs(original.camera.fov-candidate.camera.fov)<.001;
+    const settingsMatch=JSON.stringify(original.settings)===JSON.stringify(candidate.settings)&&candidate.settings.quality==='high';
+    const environmentMatches=original.weather?.kind==='clear'&&candidate.weather?.kind==='clear'&&Math.abs(original.timeOfDay-candidate.timeOfDay)<.001;
+    pass(`${asset} ${label} Original/Candidate uses the same camera, High preset, clear weather and near-identical time`,cameraMatches&&settingsMatch&&environmentMatches);
+    pass(`${asset} ${label} candidate selects LOD${lod} and preserves the exact optimized triangle budgets`,stats.lod===lod&&stats.triangleCounts.join(',')===triangleCounts.join(',')&&stats.triangleCounts[lod]>0);
+    await capture(`${asset}-${label}-candidate`);
+    vegetationABPairs.push({asset,label,distanceMeters:distance,lod,build:candidate.build,seed:candidate.seed,camera:{position:original.camera.position,quaternion:original.camera.quaternion,fov:original.camera.fov},settings:original.settings,timeOfDay:{original:original.timeOfDay,candidate:candidate.timeOfDay},weather:{original:original.weather,candidate:candidate.weather},triangleCounts:stats.triangleCounts,capture:{original:`${asset}-${label}-original.png`,candidate:`${asset}-${label}-candidate.png`}});
+    await writeFile(`${screenshotDir}/vegetation-ab-pairs.json`,JSON.stringify({complete:false,pairs:vegetationABPairs},null,2));
+  }
+  await page.locator('[data-development-vegetation]').selectOption('original');
+  assert.equal(await page.evaluate(quality=>window.__TIDELAND.developmentPresetForTest(quality),previousPreset),true);
+};
 // Observe real browser input without intercepting it or calling game handlers.
 await page.addInitScript(()=>{
   window.__qaF3Events=[];
@@ -270,13 +302,11 @@ try{
     for(const [distance,lod] of [[6,0],[18,1],[30,2],[48,3]]){await page.evaluate(({zone,distance})=>{const a=window.__TIDELAND,cx=zone.focus.x,cz=zone.focus.z,x=cx+distance,z=cz,y=a.height(x,z)+3;a.teleport({x,y,z});a.lookAt({x:cx,y:a.height(cx,cz)+1,z:cz});},{zone,distance});await page.waitForFunction(lod=>window.__TIDELAND.developmentVegetationStatsForTest().lod===lod,lod);const state=await page.evaluate(()=>window.__TIDELAND.developmentVegetationStatsForTest());pass(`camera distance selects fern_02 LOD${lod} and its triangle budget`,state.lod===lod&&state.visibleCandidateMeshes>0&&state.triangleCounts[lod]>0);await capture(`fern-02-lod${lod}`);}
     await page.locator('[data-development-vegetation]').selectOption('original');
     pass('Original restores procedural vegetation and hides candidate models',await page.evaluate(()=>{const s=window.__TIDELAND.developmentVegetationStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0;}));
-    await page.evaluate(()=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),x=z.focus.x,zz=z.focus.z+15,y=a.height(x,zz)+3;a.teleport({x,y,z:zz});a.lookAt({x,y:a.height(x,z.focus.z+11)+.6,z:z.focus.z+11});});
-    await capture('shrub-01-forest-original');
     await page.locator('[data-development-vegetation]').selectOption('candidate-shrub-01');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentShrub01StatsForTest();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;});
     const shrub01State=await page.evaluate(()=>window.__TIDELAND.developmentShrub01StatsForTest());
-    pass('selected shrub_01 glTF candidate loads real normal/ARM maps, stable alpha mip coverage and four decreasing LOD budgets',shrub01State.available&&shrub01State.instances===3&&shrub01State.normalMap&&shrub01State.wind&&hasStableAlphaCoverage(shrub01State)&&shrub01State.triangleCounts.length===4&&shrub01State.triangleCounts[0]>shrub01State.triangleCounts[1]&&shrub01State.triangleCounts[1]>shrub01State.triangleCounts[2]&&shrub01State.triangleCounts[2]>shrub01State.triangleCounts[3]);
-    await capture('shrub-01-forest-candidate');
+    pass('selected shrub_01 loads approved PBR maps, stable alpha coverage, wind and exact optimized four-LOD budgets for three instances',shrub01State.available&&shrub01State.instances===3&&shrub01State.normalMap&&shrub01State.wind&&hasStableAlphaCoverage(shrub01State)&&shrub01State.triangleCounts.join(',')===[79998,43998,26247,11199].map(value=>value*3).join(','));
+    await captureMatchedVegetationViews({asset:'shrub-01',candidateOption:'candidate-shrub-01',statsMethod:'developmentShrub01StatsForTest',centerOffset:8,cameraHeight:3,targetHeight:.6,triangleCounts:[79998,43998,26247,11199].map(value=>value*3)});
     await page.locator('[data-development-vegetation]').selectOption('original');
     pass('Original selection hides shrub_01 candidates and restores procedural shrub instances',await page.evaluate(()=>{const s=window.__TIDELAND.developmentShrub01StatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0&&s.instances===0;}));
     await page.evaluate(()=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),x=z.focus.x,zz=z.focus.z+12,y=a.height(x,zz)+3;a.teleport({x,y,z:zz});a.lookAt({x,y:a.height(x,z.focus.z+8)+.6,z:z.focus.z+8});});
@@ -318,13 +348,11 @@ try{
     await capture('grass-medium-01-forest-candidate');
     await page.locator('[data-development-vegetation]').selectOption('original');
     pass('Original selection hides grass_medium_01 candidates and restores procedural tufts',await page.evaluate(()=>{const s=window.__TIDELAND.developmentGrassMediumStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0&&s.instances===0;}));
-    await page.evaluate(()=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),x=z.focus.x,zz=z.focus.z+52,y=a.height(x,zz)+6;a.teleport({x,y,z:zz});a.lookAt({x,y:a.height(x,z.focus.z+42)+2.5,z:z.focus.z+42});});
-    await capture('tree-small-02-forest-original');
     await page.locator('[data-development-vegetation]').selectOption('candidate-tree-small-02');
     await page.waitForFunction(()=>{const s=window.__TIDELAND.developmentTreeSmallStatsForTest();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;});
     const treeSmallState=await page.evaluate(()=>window.__TIDELAND.developmentTreeSmallStatsForTest());
-    pass('selected tree_small_02 preserves its three PBR slots and coverage-stable leaf RGBA cutout across wind-enabled four-level LODs',treeSmallState.available&&treeSmallState.instances===3&&treeSmallState.materialSlots===3&&treeSmallState.normalMap&&treeSmallState.alphaTest>=.5&&!treeSmallState.transparent&&treeSmallState.albedoWidth===1024&&treeSmallState.alphaCutoutMapCount>0&&hasStableAlphaCoverage(treeSmallState)&&treeSmallState.wind&&treeSmallState.triangleCounts.length===4&&treeSmallState.triangleCounts[0]<=300000*3&&treeSmallState.triangleCounts[0]>treeSmallState.triangleCounts[1]&&treeSmallState.triangleCounts[1]>treeSmallState.triangleCounts[2]&&treeSmallState.triangleCounts[2]>treeSmallState.triangleCounts[3]);
-    await capture('tree-small-02-forest-candidate');
+    pass('selected tree_small_02 preserves three PBR slots, alpha coverage, wind and exact optimized four-LOD budgets for three instances',treeSmallState.available&&treeSmallState.instances===3&&treeSmallState.materialSlots===3&&treeSmallState.normalMap&&treeSmallState.alphaTest>=.5&&!treeSmallState.transparent&&treeSmallState.albedoWidth===1024&&treeSmallState.alphaCutoutMapCount>0&&hasStableAlphaCoverage(treeSmallState)&&treeSmallState.wind&&treeSmallState.triangleCounts.join(',')===[83831,54489,31911,16503].map(value=>value*3).join(','));
+    await captureMatchedVegetationViews({asset:'tree-small-02',candidateOption:'candidate-tree-small-02',statsMethod:'developmentTreeSmallStatsForTest',centerOffset:42,cameraHeight:6,targetHeight:2.5,triangleCounts:[83831,54489,31911,16503].map(value=>value*3)});
     await page.locator('[data-development-vegetation]').selectOption('original');
     pass('Original restores the shared procedural tree trunk and canopy samples',await page.evaluate(()=>{const s=window.__TIDELAND.developmentTreeSmallStatsForTest();return s.mode==='original'&&s.visibleCandidateMeshes===0&&s.instances===0;}));
     await page.evaluate(()=>{const a=window.__TIDELAND,z=a.developmentIsland().cameraTargets.find(item=>item.id==='forest'),x=z.focus.x,zz=z.focus.z+67,y=a.height(x,zz)+7;a.teleport({x,y,z:zz});a.lookAt({x,y:a.height(x,z.focus.z+57)+2.5,z:z.focus.z+57});});

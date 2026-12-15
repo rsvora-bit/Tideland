@@ -1,15 +1,16 @@
-# Resume checkpoint — 2026-12-15 afternoon
+# Resume checkpoint — 2026-12-15 afternoon (saved for continuation)
 
 ## Repository state
 
 - Repository worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`
 - Local branch: `codex/cp05-integrated-prep`
-- Local latest source commit: `ae8cf15` (`feat(cp03): add conservative vegetation geometry candidates`); current worktree has pending status-only documentation edits.
+- Local latest committed source before save: `ae8cf15` (`feat(cp03): add conservative vegetation geometry candidates`). The local checkpoint branch is `codex/cp05-integrated-prep`; it is not pushed.
+- Current work adds matched close/medium/distant Original/Candidate capture assertions for `tree_small_02` and `shrub_01` to `scripts/development-island-qa.mjs`. It is deliberately incomplete and has not yet been syntax-checked, built, or browser-tested.
 - Verified remote canonical branch HEAD: `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`
 - The local branch contains remote `a61afb9` plus local docs commits `dd41049`, `491a1ea`, `32f5e25`, and candidate commit `ae8cf15`.
-- Optimized model bundles and metadata are committed in `ae8cf15`; current uncommitted changes are status/roadmap docs only. `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/` is ignored local evidence and historical pending replacement.
+- Optimized model bundles and metadata are committed in `ae8cf15`. Current WIP changes are the QA script plus this resume/status update. `outputs/day-sprint/2026-12-15/cp03-vegetation-approval-gallery/` is ignored local evidence and historical pending replacement.
 - No local server/browser process remains running. The CI run is remote and cannot be interrupted by this worktree.
-- No source change is currently staged or pending.
+- No changes have been pushed. Before resuming, inspect the latest local commit and `git status`; the WIP QA harness is not evidence of a passing test.
 
 ## Exact pending CI
 
@@ -32,11 +33,16 @@
 
 ## Remaining work / next executable actions
 
-1. Commit status-only documentation to restore a clean tree, then build and test the exact SHA in headed Apple M5 Chrome; candidate provenance verifiers and 6/6 manifest tests passed on `ae8cf15`.
-2. Replace historical gallery evidence with matched close/medium/distant captures from the clean candidate SHA and run the relevant Development Island vegetation checks.
+1. Inspect and finish `captureMatchedVegetationViews` in `scripts/development-island-qa.mjs`; especially ensure each candidate is selected before its exact triangle-count assertion, save a final `complete:true` manifest, and run `node --check` plus `git diff --check`.
+2. Commit the harness and resume/status updates locally, then build the exact clean QA SHA and run headed Apple M5 Chrome vegetation QA; candidate provenance verifiers and 6/6 manifest tests passed on `ae8cf15`.
+3. Replace historical gallery evidence with matched close/medium/distant captures from that exact build.
 3. Continue remaining CP03 gates: repeat-run deterministic parity, AI line-of-sight, save/reload, visual candidate approval, canopy-shadow prototype and distant impostor pilot.
 4. Before pushing a coherent CP03 asset/gallery commit, verify remote HEAD remains `a61afb9`, no required CI is active, and only the canonical branch receives the fast-forward.
 5. Continue CP04–CP08 per the official plan; CP09 remains excluded.
+
+## Shutdown/resume note
+
+No browser, preview server, or QA process should be left running. Resume in `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, inspect `git status --short --branch`, then continue with the first action above. The experiment is local only; do not push until exact-build QA and the required checks pass and the remote HEAD is rechecked.
 
 ## Safety state
 
