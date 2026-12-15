@@ -40,6 +40,10 @@ const click=async selector=>{const target=page.locator(selector).first();await t
 const continueIfPending=async route=>{try{await route.continue();}catch(error){if(!String(error).includes('Route is already handled'))throw error;}};
 const capture=async name=>{await mkdir(screenshotDir,{recursive:true});const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest());await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});captureNames.push(name);captureStates.push({name,state});await writeFile(`${screenshotDir}/capture-progress.json`,JSON.stringify({complete:false,scope,build:captureStates[0]?.state.build??null,captures:captureNames,captureStates},null,2));};
 const matchedSnapshot=async()=>page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:600});return a.renderingSnapshotForTest();});
+const settleMatchedCamera=async()=>{
+  await page.evaluate(()=>{window.__qaStableCamera={last:null,stable:0};});
+  await page.waitForFunction(()=>{const camera=window.__TIDELAND.renderingSnapshotForTest().camera,previous=window.__qaStableCamera.last;const delta=previous?Math.max(...camera.position.map((value,index)=>Math.abs(value-previous.position[index])),...camera.quaternion.map((value,index)=>Math.abs(value-previous.quaternion[index]))):Infinity;window.__qaStableCamera={last:camera,stable:delta<.0005?window.__qaStableCamera.stable+1:0};return window.__qaStableCamera.stable>=3;},undefined,{timeout:10000,polling:50});
+};
 const vegetationABPairs=[];
 const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,centerOffset,cameraHeight,targetHeight,triangleCounts})=>{
   const previousPreset=await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings.quality);
@@ -52,14 +56,15 @@ const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,cen
     },{centerOffset,distance,cameraHeight,targetHeight});
     await page.locator('[data-development-vegetation]').selectOption('original');
     await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='original'&&s.visibleCandidateMeshes===0;},statsMethod);
-    await positionCamera();await page.waitForTimeout(100);
+    await positionCamera();await settleMatchedCamera();
     const original=await matchedSnapshot();
     await capture(`${asset}-${label}-original`);
     await page.locator('[data-development-vegetation]').selectOption(candidateOption);
     await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;},statsMethod,{timeout:20000,polling:50});
     await positionCamera();
     await page.waitForFunction(({method,lod})=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0&&s.lod===lod;},{method:statsMethod,lod},{timeout:20000,polling:50});
-    await page.waitForTimeout(100);
+    await settleMatchedCamera();
+    await page.waitForFunction(({method,lod})=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0&&s.lod===lod;},{method:statsMethod,lod},{timeout:20000,polling:50});
     const candidate=await matchedSnapshot(),stats=await page.evaluate(method=>window.__TIDELAND[method](),statsMethod);
     const cameraMatches=original.camera.position.every((value,index)=>Math.abs(value-candidate.camera.position[index])<.01)&&original.camera.quaternion.every((value,index)=>Math.abs(value-candidate.camera.quaternion[index])<.001)&&Math.abs(original.camera.fov-candidate.camera.fov)<.001;
     const settingsMatch=JSON.stringify(original.settings)===JSON.stringify(candidate.settings)&&candidate.settings.quality==='high';
