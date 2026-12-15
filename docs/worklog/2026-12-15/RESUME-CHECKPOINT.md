@@ -1,8 +1,8 @@
 # Resume checkpoint — 2026-12-15 afternoon (saved for continuation)
 
-## Active continuation (19:40 CET; supersedes the older snapshot details below)
+## Active continuation (19:42 CET; supersedes the older snapshot details below)
 
-- Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`; branch `codex/cp05-integrated-prep`; committed HEAD `858d8c696f5f844e1e5e92978809973bc9bffe0a`; CP08 source and QA assertions are in `b94ab66`, followed by the status/resume synchronization. The new CP03 LOS result is against the exact QA build at `858d8c6`; its small documentation update is currently uncommitted.
+- Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`; branch `codex/cp05-integrated-prep`; committed HEAD before this resume refresh: `be6f28365feda47fd0fb3be798606fb8fca7c7f8`; CP08 source and QA assertions are in `b94ab66`, followed by documentation commits `858d8c6` and `be6f283`. The CP03 LOS result is from the exact QA build at `858d8c6`; this status/resume synchronization is currently uncommitted.
 - Canonical remote `dev/v0.18.0-living-world`: `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
 - CI #350 (`49608770328`, [Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328)) is still `in_progress` on exact SHA `2ab2b93...`; validate and both builds succeeded, but Development Island world/rendering/vegetation and shared + six material jobs were still running at last check. Do not push while those required jobs are active.
 - CP04 repeated exact-SHA M5/Metal QA passed 12/12 variant-route checks on `a656b70`; the performance result remains inconclusive (mixed RAF, dropped GPU timer windows). Original terrain remains default. See `CP04-REPEATED-TERRAIN-PERFORMANCE.md`.

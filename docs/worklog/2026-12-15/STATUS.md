@@ -20,7 +20,7 @@
 
 - Canonical remote: `dev/v0.18.0-living-world` at `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
 - Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, local branch `codex/cp05-integrated-prep`.
-- Local HEAD: `858d8c696f5f844e1e5e92978809973bc9bffe0a` (`docs: refresh v0.18 resume after CP08 QA`); CP08 source commit is `b94ab663f11562a60bd82125a7d6e8ba8e7e72a7`. Local commits after remote `2ab2b93` remain unpushed while CI #350 runs.
+- Local HEAD before this status refresh: `be6f28365feda47fd0fb3be798606fb8fca7c7f8` (`docs: record wildlife LOS QA result`); CP08 source commit is `b94ab663f11562a60bd82125a7d6e8ba8e7e72a7`. All local commits after remote `2ab2b93` remain unpushed while CI #350 runs.
 - CI #350 tests exact remote SHA `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`: [Actions run 49608770328](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328). At last check, validate and production/QA builds succeeded; Development Island world/rendering/vegetation and shared + six material jobs were still running. No push until the required run completes and is evaluated.
 - Latest full local unit suite: 765/765 across 87/87 files. Production and QA builds passed (existing large-chunk advisory). Focused CP08 tests: 23/23 across three files. Material verifier: 334 variants / 55 materials / 18 KTX2 passed. Release metadata passed; both npm audits reported 0 vulnerabilities; production QA-bridge check passed through the preview server.
 - Runtime is Node 24.18.0 / npm 12.0.1 on Apple M5. This worktree has no detected Node 22 installation. No `toktx`, `basisu`, or `ktx` executable and no original Ground056/Foam source set were found; do not make provenance claims for synthetic KTX2 outputs.
