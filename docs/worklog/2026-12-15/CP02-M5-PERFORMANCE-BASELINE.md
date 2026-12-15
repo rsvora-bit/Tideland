@@ -2,7 +2,7 @@
 
 ## Scope and method
 
-Four headed Chrome runs used the local QA-enabled production bundle built from source HEAD `19e25cbd6b56d1944bac81908d9cf1f8336be834`. The build stamp reports `-dirty` because the measurement harness itself was being edited; the application sources were unchanged during these runs. This is a local baseline, not a clean, remotely integrated candidate.
+Four exploratory headed Chrome runs used the local QA-enabled production bundle built from source HEAD `19e25cbd6b56d1944bac81908d9cf1f8336be834`. The stamp was `-dirty` because the measurement harness itself was being edited. These exploratory values are retained as history but superseded by exact-SHA captures below.
 
 - Device: Apple M5 MacBook Air; renderer confirmed as `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`.
 - Browser: Chrome 159, visible/headed, ANGLE Metal, DPR 1.
@@ -11,7 +11,20 @@ Four headed Chrome runs used the local QA-enabled production bundle built from s
 - Four runs produced 161 valid GPU timer samples in total, with zero dropped or disjoint queries and no browser errors.
 - Output evidence: `outputs/day-sprint/2026-12-15/cp02-m5-baseline-r1/`, `-r2/`, `-r3/`, and `-pair/` (ignored local outputs). Run 1 includes a screenshot; all JSON files retain full scene and timing data.
 
-The final estimator capture on the same fixture used a fresh QA build with the estimator enabled (`19e25cbd6b56d1944bac81908d9cf1f8336be834-dirty`). It added 40 valid GPU query samples (no drops/disjoint, no browser errors) and reported **59 unique visible scene-material textures / 27,262,076 estimated decoded bytes (26.0 MiB), with zero unknown sizes and no compressed payloads**. Evidence: `outputs/day-sprint/2026-12-15/cp02-m5-with-estimate-final/baseline.json`. The four repeated timing runs plus this final validation capture produced 201 valid GPU queries. An earlier preliminary estimator capture remains in `cp02-m5-with-estimate/` but is superseded by the final validation capture.
+The final estimator capture on the same fixture used a fresh QA build with the estimator enabled (`19e25cbd6b56d1944bac81908d9cf1f8336be834-dirty`). It added 40 valid GPU query samples (no drops/disjoint, no browser errors) and reported **59 unique visible scene-material textures / 27,262,076 estimated decoded bytes (26.0 MiB), with zero unknown sizes and no compressed payloads**. Evidence: `outputs/day-sprint/2026-12-15/cp02-m5-with-estimate-final/baseline.json`. An earlier preliminary estimator capture remains in `cp02-m5-with-estimate/` but is superseded by the final validation capture.
+
+## Exact-SHA validation
+
+After committing the harness and estimator as `6c5944af5fdd464fa51d60c6839aac095c4ceb8a`, a clean QA build was stamped and SHA-256 manifested for that exact commit. Two visible Chrome / Apple M5 ANGLE Metal captures ran against the immutable local bundle with seed 731942, High preset, VSync off, DPR 1 and 640 sampled frames. Both satisfied the strict embedded-commit assertion, produced at least 40 valid GPU samples with zero dropped/disjoint queries, and had zero browser errors.
+
+| Route | GPU p50 / p95 | RAF mean / p95 / 1% low | Draw calls | Visible triangles | Scene texture estimate | Menu ready / enter prepared world |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Spawn | 8.93 / 9.60 ms | 4.71 / 8.90 ms / 102 fps-equivalent interval | 484 | 2,318,110 | 26.0 MiB | 4.63 s / 205 ms |
+| Center `(0,0)` | 8.44 / 9.64 ms | 3.96 / 7.60 ms / 115 fps-equivalent interval | 264 | 1,512,426 | 26.0 MiB | 3.40 s / 192 ms |
+
+The RAF 1% low is a reciprocal of the slowest 1% of **animation-frame intervals**, not presented FPS. Evidence: `outputs/day-sprint/2026-12-15/cp02-m5-exact-6c5944a/baseline.json` and `outputs/day-sprint/2026-12-15/cp02-m5-exact-6c5944a-center/baseline.json`. The first run logged the known host Pointer Lock `WrongDocumentError` warning, but the harness had no page/console errors and did not exercise Pointer Lock; it remains a separate manual gate. Initial shader precompile exceeded its 2 s advisory threshold and completed via incremental warm-up; this is reported, not hidden.
+
+These two routes support the provisional route-specific budgets below, but do not establish a cross-version performance improvement. The baseline uses the current candidate only; matched old/new version comparisons remain outstanding.
 
 ## Observed results
 
