@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import * as THREE from 'three';
-import {buildVegetationCellIndex,grassChunkMayOverlap,queryVegetationCells,treeFallDirection,vegetationCellIntersectsFrustum,vegetationLodForDistance,vegetationLodThresholds} from '../src/rendering/vegetationSpatial';
+import {buildVegetationCellIndex,grassChunkMayOverlap,queryVegetationCells,treeFallDirection,vegetationCellIntersectsFrustum,vegetationLodForDistance,vegetationLodThresholds,worldTreeLodThresholds} from '../src/rendering/vegetationSpatial';
 
 describe('vegetation spatial updates',()=>{
   it('uses the source Z as well as X for a falling tree',()=>{
@@ -58,5 +58,13 @@ describe('vegetation spatial updates',()=>{
     expect(vegetationLodThresholds('ultra',90)[0]).toBeCloseTo(13.8);
     expect(vegetationLodThresholds('high',60)[0]).toBe(18);
     expect(()=>vegetationLodThresholds('high',0)).toThrow(/FOV/);
+  });
+  it('uses separate deterministic ordinary-world tree LOD thresholds per preset and camera FOV',()=>{
+    expect(worldTreeLodThresholds('low',90)).toEqual([34,88]);
+    expect(worldTreeLodThresholds('medium',90)).toEqual([46,118]);
+    expect(worldTreeLodThresholds('high',90)).toEqual([60,154]);
+    expect(worldTreeLodThresholds('ultra',90)).toEqual([78,198]);
+    expect(worldTreeLodThresholds('high',60)).toEqual([90,231]);
+    expect(()=>worldTreeLodThresholds('high',0)).toThrow(/FOV/);
   });
 });
