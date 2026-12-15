@@ -21,21 +21,21 @@
 
 - Canonical remote: `dev/v0.18.0-living-world` at `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
 - Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, local branch `codex/cp05-integrated-prep`.
-- Local HEAD is `7d2caeb44081b4bfb65c7328ea37b7baab3bfa10` on `codex/cp05-integrated-prep`; tree save/reload QA is committed in `5646720`, and CP04 GPU sampling QA refinements in `fd3f739`/`7d2caeb`. Full unit suite after vegetation helper tests passed 771/771 across 88 files. All local commits after remote `2ab2b93` remain unpushed while CI #350 runs.
-- CI #350 tests exact remote SHA `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`: [Actions run 49608770328](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328). At last check, validate/builds, Development Island jobs, shared materials, and material shards 1, 2, 3, 5 and 6 succeeded; shard 4 remained in progress. No push until the required run completes and is evaluated.
-- Latest full local unit suite: 771/771 across 88/88 files. Production and QA builds passed after CP06 shader update (existing large-chunk advisory). Focused CP08 tests: 23/23 across three files. Material verifier: 334 variants / 55 materials / 18 KTX2 passed. Release metadata passed; both npm audits reported 0 vulnerabilities; production QA-bridge check passed through the preview server.
+- Local HEAD is `e5df20eeecf388edaca24ac936b359b008a178ce` on `codex/cp05-integrated-prep`; tree save/reload QA is committed in `5646720`, CP04 measurement work in `fd3f739`/`7d2caeb`/`40b9ec4`/`3e81273`, and CP06 optional foam GPU probe in `2f44702`/`b6c2dc9`/`0839445`/`e5df20e`. Full suite at current code state: 771/771 across 88 files. Local commits after remote `2ab2b93` are ready for a scoped fast-forward push after the final remote-head check.
+- CI #350 tested exact remote SHA `2ab2b93ba4f1154ad3f67419f966c9e977dbf437` and completed **SUCCESS**: [Actions run 49608770328](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328). All mandatory jobs passed; unrelated routed jobs were skipped. New local commits still need their own exact-SHA CI.
+- Current local validation: `npm test` 771/771 (88 files), production build and QA build passed (existing large-chunk advisory), production QA-bridge exclusion passed, material verifier passed (334 variants / 55 materials / 18 KTX2), current headed M5 CP06 rendering/performance QA passed. Release metadata and both npm audits previously passed; package manifests are unchanged.
 - Runtime is Node 24.18.0 / npm 12.0.1 on Apple M5. This worktree has no detected Node 22 installation. No `toktx`, `basisu`, or `ktx` executable and no original Ground056/Foam source set were found; do not make provenance claims for synthetic KTX2 outputs.
 
 ## Checkpoint matrix
 
 | Checkpoint | Implemented | Local validation | Remote integration / CI | Approval / remaining blocker |
 | --- | --- | --- | --- | --- |
-| CP03 | Spatial/frustum culling, per-instance LOD, selected reduced tree/shrub candidates, preview wind-depth assertion. | Three-seed QA and 41-capture exact-build A/B passed; local wind-depth, tree-culling/lifecycle, harvested-tree save/reload and targeted tree-occlusion wildlife LOS QA passed. | Foundation CI #346 passed; candidates are remote through `2ab2b93`, CI #350 pending; latest local follow-up not pushed. | Roman's visual approval, ordinary-world canopy-shadow pilot and distant impostor work. |
-| CP04 | Reversible 64/128/256 terrain tiles and repeated measurement harness. | Exact M5/Metal parity QA 12/12; follow-up all 36 GPU windows valid. Candidate GPU p50/p95 higher on center/forest-edge; coastal results near Original; RAF mixed. | Base experiment integrated; CI #348 passed; measurement follow-up local pending CI gate. | Original remains default; no measured performance basis to switch. |
-| CP05 | Decoded mip-memory estimator; shared material pipeline and current KTX2 registry. | 765/765 unit suite and material verifier passed. | Estimator integrated; CI #349 passed; CI #350 material checks active. | Visual family approval; further KTX2 requires verified originals and encoder. |
-| CP06 | Existing R1–R5 controls plus candidate-only R5 coast foam width/blend tune. | Exact QA build `28b2e09`; headed M5/Metal rendering scope passed with 23 captures, matched coast/storm, upload/disposal and save/settings isolation. Optional exact-build probe `0839445`: 6/6 valid GPU windows; narrow static-scene cost recorded, RAF refresh-capped. | Local commits only; CI #350 has not validated them. | Roman visual approval; limited probe is not a whole-game performance result. Original default unchanged. |
+| CP03 | Spatial/frustum culling, per-instance LOD, selected reduced tree/shrub candidates, preview wind-depth assertion. | Three-seed QA and 41-capture exact-build A/B passed; local wind-depth, tree-culling/lifecycle, harvested-tree save/reload and targeted tree-occlusion wildlife LOS QA passed. | Foundation CI #346 passed; base at `2ab2b93` passed CI #350; latest local follow-up is ready for push/new CI. | Roman visual approval, ordinary-world canopy-shadow pilot and distant impostor work. |
+| CP04 | Reversible 64/128/256 terrain tiles and repeated measurement harness. | Exact M5/Metal parity QA 12/12; follow-up all 36 GPU windows valid. Candidate GPU p50/p95 higher on center/forest-edge; coastal results near Original; RAF mixed. | Base experiment integrated; CI #348 passed; local measurement update awaits next exact-SHA CI. | Original remains default; no measured performance basis to switch. |
+| CP05 | Decoded mip-memory estimator; shared material pipeline and current KTX2 registry. | Current 771/771 suite and material verifier passed. | Estimator integrated; CI #349 and #350 material jobs passed. | Visual family approval; further KTX2 requires verified originals and encoder. |
+| CP06 | Existing R1–R5 controls plus candidate-only R5 coast foam width/blend tune. | Exact QA build `28b2e09`; headed M5/Metal Rendering QA passed 23 captures. Optional exact-build probe `0839445`: 6/6 valid GPU windows; narrow static-scene cost recorded, RAF refresh-capped. | Local commits only; next exact-SHA CI pending push. | Roman visual approval; limited probe is not a whole-game performance result. Original default unchanged. |
 | CP07 | Existing approved candidate inventory and isolated flora pilots. | Provenance and candidate checks exist. | No new-generation change. | Keep identity deterministic; visual approval required. |
-| CP08 | F1/F3/Shift+F3, QA bridge separation, accessible preview toggles. | Headed M5 gallery QA passed; full Pointer Lock is host-skipped (`WrongDocumentError`). | CP08 toggle fix local at `b94ab66`; exact-SHA CI not started because CI #350 remains active. | Ordinary user-operated Pointer Lock and remaining gallery/tool review. |
+| CP08 | F1/F3/Shift+F3, QA bridge separation, accessible preview toggles. | Headed M5 gallery QA passed; current production QA-bridge exclusion passed; full Pointer Lock is host-skipped (`WrongDocumentError`). | Accessibility follow-up local; CI #350 passed on base, next exact-SHA CI pending push. | Ordinary user-operated Pointer Lock and remaining gallery/tool review. |
 
 ## Evidence
 
@@ -48,7 +48,7 @@
 
 ## Next
 
-1. Evaluate CI #350 when completed; do not interrupt it with a push.
-2. CP08 accessibility change is locally committed as `b94ab66`; keep it unpushed until CI #350 is evaluated.
-3. Continue the next independent CP03–CP08 engineering item; update resume state at each milestone.
-4. Before any push, verify the remote SHA and required CI gates. No main/tag/release/save/default-material changes.
+1. Recheck remote canonical HEAD and confirm local commits are a fast-forward from the successful CI #350 base.
+2. Push the validated local CP03/CP04/CP06/CP08 series to the canonical branch and verify its exact-SHA CI.
+3. While that CI runs, continue independent remaining CP03–CP08 work; do not push another series before evaluating that run.
+4. Keep visual approval and manual Pointer Lock gates open. No main/tag/release/save/default-material changes.
