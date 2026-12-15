@@ -6,10 +6,10 @@
 - [x] CP03 vegetation foundation and optimized tree/shrub candidates integrated through remote `2ab2b93`; three-seed QA and exact-build M5 A/B evidence exist. Owner visual approval and several engineering gates remain open.
 - [x] CP04 tile experiment and route-parity QA integrated; repeated exact-build M5/Metal runs passed 12/12 routes/configurations. Performance evidence is inconclusive; original terrain remains default.
 - [x] CP05 decoded mip-memory estimate fix integrated; CI #349 passed. Existing verifier covers 334 variants / 55 materials / 18 KTX2 maps. Additional KTX2 expansion remains blocked by missing verified source/encoder chain.
-- [x] CP03 tree-culling/lifecycle QA passed on exact QA build `858d8c6`: 1,500 trees, 64/128/256m index coverage, LODs, felling through fall and post-fall compaction; SwiftShader only. Details in `CP03-TREE-CULLING-QA.md`.
+- [x] CP03 tree-culling/lifecycle QA passed for seeds `731942`, `314159`, and `42` on app build `858d8c6`: 1,500 trees, 64/128/256 m index coverage, authored LODs, felling through fall and compaction. Seed 42 used headed Apple M5 / ANGLE Metal; 731942 and 314159 used SwiftShader functional QA. A false early LOD read on seed 314159 was corrected in the QA harness with a bounded wait for the real state; the strict LOD1 assertion remains. Details and JSON evidence are linked in `CP03-TREE-CULLING-QA.md`.
 - [x] CP03 targeted wildlife LOS QA passed on exact QA build `858d8c6`: a world tree blocked pursuit, removing the obstruction restored pursuit, and there were no browser/WebGL console errors. This was SwiftShader functional QA, not performance evidence.
 - [x] CP08 preview/gallery toggles now expose accessible pressed state; headed M5 Development Island gallery QA, focused tests and full unit suite passed locally.
-- [ ] CP03 AI LOS/save parity, canopy-shadow pilot and distant impostor pilot.
+- [ ] CP03 save/reload parity, ordinary-world canopy-shadow pilot and distant impostor pilot. Targeted wildlife LOS and three-seed culling/harvest/fall checks now pass.
 - [ ] CP04 matched valid GPU timer windows; query drops currently prevent a conclusive comparison.
 - [ ] CP05 material-family visual review and selective KTX2 expansion where provenance/tooling permit.
 - [ ] CP06 concrete water/weather improvement.
@@ -21,7 +21,7 @@
 
 - Canonical remote: `dev/v0.18.0-living-world` at `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`.
 - Local worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`, local branch `codex/cp05-integrated-prep`.
-- Local HEAD before this status refresh: `be6f28365feda47fd0fb3be798606fb8fca7c7f8` (`docs: record wildlife LOS QA result`); CP08 source commit is `b94ab663f11562a60bd82125a7d6e8ba8e7e72a7`. All local commits after remote `2ab2b93` remain unpushed while CI #350 runs.
+- Local base before this tree-culling QA harness follow-up: `847db62bd1307f08eb29a1a7907277351800c9c6`; script change and QA evidence are local and uncommitted. The app QA build reports exact source SHA `858d8c696f5f844e1e5e92978809973bc9bffe0a`; intervening changes are documentation only. All local commits after remote `2ab2b93` remain unpushed while CI #350 runs.
 - CI #350 tests exact remote SHA `2ab2b93ba4f1154ad3f67419f966c9e977dbf437`: [Actions run 49608770328](https://github.com/rsvora-bit/Tideland/actions/runs/49608770328). At last check, validate and production/QA builds succeeded; Development Island world/rendering/vegetation and shared + six material jobs were still running. No push until the required run completes and is evaluated.
 - Latest full local unit suite: 765/765 across 87/87 files. Production and QA builds passed (existing large-chunk advisory). Focused CP08 tests: 23/23 across three files. Material verifier: 334 variants / 55 materials / 18 KTX2 passed. Release metadata passed; both npm audits reported 0 vulnerabilities; production QA-bridge check passed through the preview server.
 - Runtime is Node 24.18.0 / npm 12.0.1 on Apple M5. This worktree has no detected Node 22 installation. No `toktx`, `basisu`, or `ktx` executable and no original Ground056/Foam source set were found; do not make provenance claims for synthetic KTX2 outputs.
