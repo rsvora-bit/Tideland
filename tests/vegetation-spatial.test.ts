@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {grassChunkMayOverlap,treeFallDirection} from '../src/rendering/vegetationSpatial';
+import {buildVegetationCellIndex,grassChunkMayOverlap,queryVegetationCells,treeFallDirection,vegetationLodForDistance,vegetationLodThresholds} from '../src/rendering/vegetationSpatial';
 
 describe('vegetation spatial updates',()=>{
   it('uses the source Z as well as X for a falling tree',()=>{
@@ -20,5 +20,32 @@ describe('vegetation spatial updates',()=>{
     const center={x:0,z:0};
     expect(grassChunkMayOverlap(center,{x:0,z:35},64,8,2,0,1)).toBe(true);
     expect(grassChunkMayOverlap(center,{x:35,z:0},64,8,2,0,1)).toBe(false);
+  });
+  it('keeps stable tree identity and position coverage in 64, 128 and 256 metre cells',()=>{
+    const points=[{id:'negative',x:-.01,z:-64.01},{id:'origin',x:0,z:0},{id:'edge',x:128,z:256},{id:'far',x:900,z:900}];
+    for(const size of [64,128,256]){
+      const cells=buildVegetationCellIndex(points.map(value=>({x:value.x,z:value.z,value})),size);
+      expect([...cells.values()].flatMap(cell=>cell.items)).toEqual(points);
+      expect(queryVegetationCells(cells,0,0,300,size).map(value=>value.id).sort()).toEqual(['edge','negative','origin']);
+    }
+  });
+  it('rejects invalid cell sizes and non-finite positions',()=>{
+    expect(()=>buildVegetationCellIndex([],0)).toThrow(/positive/);
+    expect(()=>buildVegetationCellIndex([{x:Infinity,z:0,value:1}],64)).toThrow(/finite/);
+  });
+  it('uses 10 percent hysteresis at each vegetation LOD boundary',()=>{
+    expect(vegetationLodForDistance(12,0,[12,24,38])).toBe(0);
+    expect(vegetationLodForDistance(13.3,0,[12,24,38])).toBe(1);
+    expect(vegetationLodForDistance(10.5,1,[12,24,38])).toBe(0);
+    expect(vegetationLodForDistance(25,1,[12,24,38])).toBe(1);
+    expect(vegetationLodForDistance(26.5,1,[12,24,38])).toBe(2);
+    expect(vegetationLodForDistance(20,2,[12,24,38])).toBe(1);
+    expect(vegetationLodForDistance(50,0,[12,24,38])).toBe(3);
+  });
+  it('scales preview LOD distances with model quality and field of view',()=>{
+    expect(vegetationLodThresholds('low',90)).toEqual([9.600000000000001,19.200000000000003,30.400000000000002]);
+    expect(vegetationLodThresholds('ultra',90)[0]).toBeCloseTo(13.8);
+    expect(vegetationLodThresholds('high',60)[0]).toBe(18);
+    expect(()=>vegetationLodThresholds('high',0)).toThrow(/FOV/);
   });
 });

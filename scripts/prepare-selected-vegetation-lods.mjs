@@ -3,6 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import sharp from 'sharp';
 import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';
+import {readGltfAccessorValues} from './lib/gltf-accessor-values.mjs';
 
 const [id,sourceManifestPath]=process.argv.slice(2),slug=id?.replaceAll('_','-');
 if(!id||!/^[a-z0-9_]+$/.test(id)||!sourceManifestPath)throw new Error('Usage: node scripts/prepare-selected-vegetation-lods.mjs <exact-selected-model-id> <approved-source-manifest>');
@@ -51,9 +52,8 @@ function accessor(index){
   const value=gltf.accessors[index],view=gltf.bufferViews[value.bufferView],offset=(view.byteOffset??0)+(value.byteOffset??0);
   const componentBytes=value.componentType===5126?4:value.componentType===5125?4:value.componentType===5123?2:value.componentType===5121?1:0;
   const components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[value.type];if(!componentBytes||!components)throw new Error(`Unsupported glTF accessor ${index}`);
-  const stride=view.byteStride??componentBytes*components,values=new Float32Array(value.count*components);
-  for(let i=0;i<value.count;i++)for(let c=0;c<components;c++){const p=offset+i*stride+c*componentBytes;values[i*components+c]=componentBytes===1?binary.readUInt8(p):componentBytes===2?binary.readUInt16LE(p):value.componentType===5125?binary.readUInt32LE(p):binary.readFloatLE(p);}
-  return{values,count:value.count,components,componentType:value.componentType,componentBytes,byteOffset:offset,stride};
+  const decoded=readGltfAccessorValues(binary,{count:value.count,componentType:value.componentType,components,byteOffset:offset,stride:view.byteStride??componentBytes*components});
+  return{...decoded,count:value.count,components,componentType:value.componentType,componentBytes};
 }
 function sameOrientedTriangles(left,right,componentBytes){
   if(left.length!==right.length||left.length% (componentBytes*3)!==0)return false;
