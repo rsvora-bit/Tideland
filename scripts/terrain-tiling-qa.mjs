@@ -19,6 +19,11 @@ async function waitForStableRenderer(page,label,{timeoutMs=15000,stableForMs=220
   }
   throw new Error(`${label} renderer statistics did not remain stable for ${stableForMs} ms within ${timeoutMs} ms: ${JSON.stringify({stableForMsObserved:Date.now()-stableSince,last})}`);
 }
+async function waitForStableCamera(page,label,timeoutMs=10000){
+  await page.evaluate(()=>{window.__qaStableCamera={last:null,stable:0};});
+  await page.waitForFunction(()=>{const camera=window.__TIDELAND.renderingSnapshotForTest().camera,previous=window.__qaStableCamera.last,delta=previous?Math.max(...camera.position.map((value,index)=>Math.abs(value-previous.position[index])),...camera.quaternion.map((value,index)=>Math.abs(value-previous.quaternion[index]))):Infinity;window.__qaStableCamera={last:camera,stable:delta<.0005?window.__qaStableCamera.stable+1:0};return window.__qaStableCamera.stable>=3;},undefined,{timeout:timeoutMs,polling:50}).catch(async error=>{const state=await page.evaluate(()=>window.__qaStableCamera);throw new Error(`${label} camera pose did not remain stable for three samples: ${JSON.stringify(state)}; ${error.message}`);});
+  return page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().camera);
+}
 async function sampleAnimationFrameIntervals(page,durationMs=3000){
   const intervals=await page.evaluate(duration=>new Promise(resolve=>{
     const started=performance.now(),samples=[];let previous=null;
@@ -60,6 +65,7 @@ try{
     for(const scene of scenes){
       await page.mouse.move(640,360);
       await page.evaluate(async({x,z,targetX,targetZ})=>{const a=window.__TIDELAND,h=a.height(x,z),focus=()=>a.lookAt({x:targetX,y:a.height(targetX,targetZ)+2,z:targetZ}),nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,remaining:240,rain:0,storm:0,mist:0});a.teleport({x,y:h+2,z});focus();await nextFrame();await nextFrame();focus();},scene);
+      const fixedCamera=await waitForStableCamera(page,`${variant.id}/${scene.id}`);
       // Wait until camera-driven tree LOD/frustum updates stop changing renderer
       // totals. A fixed delay can sample a partially updated world on slower frames.
       await waitForStableRenderer(page,`${variant.id}/${scene.id}`);
@@ -69,6 +75,8 @@ try{
       assert.equal(sample.snapshot.build?.commit,sourceCommit,`${variant.id}/${scene.id} browser build commit`);
       assert.equal(sample.snapshot.seed,731942,`${variant.id}/${scene.id} seed`);
       assert.equal(sample.snapshot.worldRevision,6,`${variant.id}/${scene.id} world revision`);
+      fixedCamera.position.forEach((value,index)=>assert.ok(Math.abs(value-sample.snapshot.camera.position[index])<.001,`${variant.id}/${scene.id} camera position stays fixed during sampling`));
+      fixedCamera.quaternion.forEach((value,index)=>assert.ok(Math.abs(value-sample.snapshot.camera.quaternion[index])<.00001,`${variant.id}/${scene.id} camera orientation stays fixed during sampling`));
       assert.equal(sample.snapshot.terrainRender.tileCells,variant.cells,`${variant.id}/${scene.id} selected cell size`);
       assert.equal(sample.snapshot.terrainRender.meshes,expectedMeshes,`${variant.id}/${scene.id} terrain mesh count`);
       assert.ok(sample.snapshot.terrainRender.frustumIntersections>0,`${variant.id}/${scene.id} frustum should intersect terrain`);
