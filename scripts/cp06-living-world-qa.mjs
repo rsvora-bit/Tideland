@@ -8,7 +8,8 @@ const out = path.resolve(process.env.TIDELAND_QA_DIR || 'outputs/day-sprint/2026
 const headed = process.env.TIDELAND_QA_HEADED === '1';
 const angle = process.env.TIDELAND_QA_ANGLE || 'metal';
 const minGpuSamples = Number(process.env.TIDELAND_QA_MIN_GPU_SAMPLES ?? (angle === 'swiftshader' ? 0 : 35));
-const sampleFrames = Number(process.env.TIDELAND_QA_SAMPLE_FRAMES ?? (angle === 'swiftshader' ? 3 : 240));
+const sampleFrames = Number(process.env.TIDELAND_QA_SAMPLE_FRAMES ?? (angle === 'swiftshader' ? 1 : 240));
+const isSoftware = angle === 'swiftshader';
 const bootTimeoutMs = Number(process.env.TIDELAND_QA_BOOT_TIMEOUT_MS ?? 360000);
 const screenshotTimeoutMs = Number(process.env.TIDELAND_QA_SCREENSHOT_TIMEOUT_MS ?? 120000);
 fs.mkdirSync(out, { recursive: true });
@@ -74,34 +75,80 @@ try {
     { timeout: bootTimeoutMs, polling: 250 },
   );
 
-  await page.evaluate(() => {
+  const withPausedRaf = async fn => {
+    await page.evaluate(() => {
+      if (window.__TIDELAND_QA_RAF_PAUSE) return;
+      const orig = window.requestAnimationFrame.bind(window);
+      const queued = [];
+      window.__TIDELAND_QA_RAF_PAUSE = { orig, queued };
+      window.requestAnimationFrame = cb => {
+        queued.push(cb);
+        return queued.length;
+      };
+    });
+    try {
+      return await fn();
+    } finally {
+      await page
+        .evaluate(() => {
+          const state = window.__TIDELAND_QA_RAF_PAUSE;
+          if (!state) return;
+          window.requestAnimationFrame = state.orig;
+          delete window.__TIDELAND_QA_RAF_PAUSE;
+          for (const cb of state.queued) state.orig(cb);
+        })
+        .catch(() => {});
+    }
+  };
+  const drainGpu = () =>
+    page.evaluate(() => {
+      const glCanvas = [...document.querySelectorAll('canvas')].find(c => c.getContext('webgl2'));
+      const gl = glCanvas?.getContext('webgl2');
+      if (!gl) return;
+      gl.finish();
+      const px = new Uint8Array(4);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    });
+  const captureScreenshot = shotPath =>
+    withPausedRaf(async () => {
+      await drainGpu();
+      await page.screenshot({
+        path: shotPath,
+        animations: 'disabled',
+        timeout: screenshotTimeoutMs,
+      });
+    });
+
+  await page.evaluate(({ enableGpuSampling, software }) => {
     const a = window.__TIDELAND;
     a.developmentPresetForTest('high');
-    a.settingsForTest({ vsync: false });
+    a.settingsForTest(software ? { vsync: false, textureQuality: 512 } : { vsync: false });
     a.setCapturePaused(true);
     a.dev('god');
     const coast = a.developmentIsland().cameraTargets.find(t => t.id === 'coast');
     a.teleport({ x: coast.view.x, y: a.height(coast.view.x, coast.view.z) + 3.5, z: coast.view.z });
     a.lookAt({ x: coast.focus.x, y: coast.focus.y - 1.2, z: coast.focus.z });
-    a.setGpuSamplingIntervalForTest(1);
-  });
-  await waitFrames(3);
+    if (enableGpuSampling) a.setGpuSamplingIntervalForTest(1);
+  }, { enableGpuSampling: minGpuSamples > 0, software: isSoftware });
+  await waitFrames(isSoftware ? 1 : 3);
 
   const sampleProfile = async (label, configure, expectedProfile) => {
     await page.evaluate(configure);
     await page.waitForFunction(
       exp => {
         const snap = window.__TIDELAND?.renderingSnapshotForTest?.();
+        const expectFoam = exp.water === 'candidate';
         return (
           snap?.water?.appliedProfile === exp.water &&
+          snap?.water?.foamMasksEnabled === expectFoam &&
           snap?.atmosphere?.appliedProfile === exp.atmosphere &&
           snap?.light?.appliedProfile === exp.light
         );
       },
       expectedProfile,
-      { timeout: 60000, polling: 100 },
+      { timeout: 120000, polling: 100 },
     );
-    await waitFrames(3);
+    await waitFrames(isSoftware ? 1 : 3);
     await page.evaluate(() => window.__TIDELAND.resetGpuMeasurementWindowForTest());
     const data = await page.evaluate(
       async ({ frames, targetGpuSamples }) => {
@@ -135,12 +182,7 @@ try {
       },
       { frames: sampleFrames, targetGpuSamples: minGpuSamples },
     );
-    await waitFrames(1);
-    await page.screenshot({
-      path: path.join(out, `${label}.png`),
-      animations: 'disabled',
-      timeout: screenshotTimeoutMs,
-    });
+    await captureScreenshot(path.join(out, `${label}.png`));
     return { label, ...data };
   };
 

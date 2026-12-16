@@ -356,7 +356,30 @@ try {
   await page.waitForFunction(() => window.__TIDELAND, null, { timeout: bootTimeoutMs, polling: 250 });
   await page.locator('.loading-screen').waitFor({ state: 'hidden', timeout: bootTimeoutMs });
   await page.waitForFunction(() => window.__TIDELAND.getScreen() === 'menu', null, { timeout: 60000 });
-  await page.locator('[data-action="continue"]').click();
+  await page.locator('[data-action="continue"]').waitFor({ state: 'visible', timeout: 60000 });
+  await page.evaluate(() => {
+    if (window.__TIDELAND_QA_RAF_PAUSE) return;
+    const orig = window.requestAnimationFrame.bind(window);
+    const queued = [];
+    window.__TIDELAND_QA_RAF_PAUSE = { orig, queued };
+    window.requestAnimationFrame = cb => {
+      queued.push(cb);
+      return queued.length;
+    };
+  });
+  try {
+    await page.locator('[data-action="continue"]').click({ timeout: 60000 });
+  } finally {
+    await page
+      .evaluate(() => {
+        const state = window.__TIDELAND_QA_RAF_PAUSE;
+        if (!state) return;
+        window.requestAnimationFrame = state.orig;
+        delete window.__TIDELAND_QA_RAF_PAUSE;
+        for (const cb of state.queued) state.orig(cb);
+      })
+      .catch(() => {});
+  }
   await page.waitForFunction(() => window.__TIDELAND.getScreen() === 'playing', null, { timeout: bootTimeoutMs, polling: 250 });
 
   const reloaded = await page.evaluate(id => {
