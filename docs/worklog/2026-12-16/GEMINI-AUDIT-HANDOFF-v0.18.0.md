@@ -25,7 +25,7 @@ P0 CI Recovery Push: `f4615b255510cc846310399621ddbb7efca08af4` (CI #354 `https:
 
 1. `589a924` / `f4615b2` *(pushed to `origin`)* — Tech Tree reload canvas-focus restoration (`GameApp.start()` -> `setScreen('playing', false)`) + browser lifecycle diagnostics (`50/50` hardware M5 Tech Tree assertions PASS in `99.6s`; `31/31` Interface20 assertions PASS).
 2. `ec9ac40` — `FrameIntervalMonitor` preserves live stalls `> 1000 ms` and breaks intervals on `document.hidden`.
-3. `5d4bc23` — Apple M5 High/spawn budget gate (`scripts/check-performance-budget.mjs`, 17/17 PASS), keeping decoded scene texture upload estimates (`~26.0 MiB`) separate from unmeasured physical GPU VRAM.
+3. `5d4bc23` — Apple M5 High/spawn budget gate (`scripts/check-performance-budget.mjs`, `17/17` on baseline `6c5944a`; later MacBook-local `fc62de55...-dirty` report scored `16/17` due to `menuReadyMs: 7199 ms > 5500 ms` and is NOT clean `21d2663d` evidence), keeping decoded scene texture upload estimates (`~26.0 MiB`) separate from unmeasured physical GPU VRAM.
 4. `b1b5890` — Recovered isolated `tree_small_02` LOD2 impostor baker (`1024×1024` 8-view albedo/normal/depth) and accessible mobile-tested distance preview (`26/22 m` hysteresis, `Enter`/`Space`, `aria-live`).
 5. `4e4c971` — Practical Development Island integration of lit/fogged `TreeImpostorLayer` (`src/rendering/impostorBillboard.ts`, `tests/impostor-billboard.test.ts`). Verified at `14 -> 28 -> 24 -> 20 m` hysteresis (`1 draw call / 6 tris` vs `31,911 × 3` LOD2) on M5 Metal.
 6. `cd3f65f` — Hybrid KTX2 expansion across 7 approved families (`60` verified KTX2 variants total). Verified `1024 px` `11-mip` GPU transcode (`gpuFormat: 36492` = `COMPRESSED_RGBA_BPTC_UNORM_EXT` (`BC7`/`BPTC`), `~4.0 MiB` compressed upload estimate vs `~16.0 MiB` decoded RGBA8 WebP estimate — not a direct physical VRAM probe) and `1.5–2.1 MB` compressed files (`scripts/verify-development-materials.mjs`).
@@ -37,8 +37,8 @@ P0 CI Recovery Push: `f4615b255510cc846310399621ddbb7efca08af4` (CI #354 `https:
 
 ## 3. Owner Approval Gallery
 
-- Location: `outputs/day-sprint/2026-12-16/owner-approval-gallery/index.html`
-- Verified `46/46` local screenshot & evidence links valid (`0` missing).
+- Location: `outputs/day-sprint/2026-12-16/owner-approval-gallery/index.html` *(MacBook-local ignored directory; NOT committed in Git — separate Windows RTX 5060 gallery generated under ignored `test-results/windows-rtx5060/owner-approval-gallery/index.html`)*
+- MacBook gallery note: historically reported `46/46` local links valid on MacBook; not accessible from the Windows checkout.
 - Covers: optimized vegetation (`tree_small_02`, `shrub_01`), understory previews, 61-material gallery, 7-family KTX2 check, Development Island lit impostor, R4/R5 coastal water + storm wetness, lighting profiles, and CP07 biome diversity.
 
 ## 4. Explicit Open Gates Required Before `v0.18.0` Tag/Release
