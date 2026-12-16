@@ -149,6 +149,12 @@ const collectDiagnostics = async (label, timeoutMs, elapsedMs) => {
           url: location.href,
           visibilityState: document.visibilityState,
           hasFocus: document.hasFocus(),
+          activeElement: document.activeElement ? {
+            tag: document.activeElement.tagName,
+            id: document.activeElement.id || null,
+            action: document.activeElement.dataset?.action || null,
+            recipe: document.activeElement.dataset?.recipe || null,
+          } : null,
           hasBridge: Boolean(app),
           screen: app?.getScreen?.() ?? null,
           loadingHidden: loading ? loading.hidden : null,
@@ -246,6 +252,14 @@ const reloadToContinue = async (phaseLabel) => {
   await waitForMenuReady(phaseLabel);
   await page.locator('[data-action="continue"]').click();
   await wait(() => window.__TIDELAND.getScreen() === 'playing', `${phaseLabel}:playing`, bootTimeoutMs);
+  const focusState = await page.evaluate(() => ({
+    screen: window.__TIDELAND.getScreen(),
+    activeElement: document.activeElement?.id || document.activeElement?.tagName || null,
+    canvasFocused: document.activeElement === document.querySelector('#game-canvas'),
+  }));
+  if (!focusState.canvasFocused) {
+    throw new Error(`${phaseLabel}: gameplay keyboard focus was not restored: ${JSON.stringify(focusState)}`);
+  }
   end();
 };
 
