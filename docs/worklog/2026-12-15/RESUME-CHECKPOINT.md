@@ -12,6 +12,7 @@
 - CI #351 is complete for old remote SHA `05fbefd`; it does not validate local commit `69fb41b`. Local change awaits safe integration and its own exact-SHA CI. Canonical remote last verified `05fbefd1115b816933597d297ed9da9c7ecc8421`.
 - CP02 Node 22 and matched old/new measurement, CP03 visual approval/impostor/manual Pointer Lock gates, CP04 inconclusive tiled-renderer result, CP05 broader KTX2/provenance work, and remaining CP06–CP08 development remain open. Do not promote candidates or publish.
 - One-time task request for 3h15 later was rendered as an app suggestion, but a fresh automation lookup still found only an unrelated finished task. No new persisted schedule is confirmed.
+- Follow-up CP08 keyboard hardening is in the current uncommitted diff: the input guard checks the nearest interactive ancestor, not just the event target, so nested labels/icons preserve native activation. Focused regression tests are 3/3 and `npm run build` passed. Commit after updating the resume state. CP03 impostor atlas pilot is blocked for now: neither Blender nor `gltfpack` is installed on this Mac, and no existing atlas pipeline is available in this checkout; do not fabricate one.
 
 Older continuation context follows; verify it against the current worktree before using it.
 

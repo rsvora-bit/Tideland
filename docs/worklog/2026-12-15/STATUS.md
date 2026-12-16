@@ -2,7 +2,7 @@
 
 ## Latest continuation: CP05 material gallery + CP08 keyboard regression
 
-- Current local worktree is clean at commit `69fb41b0dbeb50ae09264b2eabcb77b61b4444db` on `codex/cp05-integrated-prep`; canonical remote remains `05fbefd1115b816933597d297ed9da9c7ecc8421`. No push has occurred. CI #351 applies to the older remote SHA only.
+- Current local worktree is on `codex/cp05-integrated-prep`; canonical remote remains `05fbefd1115b816933597d297ed9da9c7ecc8421`. No push has occurred. CI #351 applies to the older remote SHA only.
 
 - [x] CI #351 (`49629231627`) reached a terminal result on `05fbefd1115b816933597d297ed9da9c7ecc8421`: every applicable job succeeded; Legacy parity and Historical Archive Compatibility were skipped by routing, not passes.
 - [x] Reproduced the Development Island material-gallery keyboard failure, found that global gameplay input called `preventDefault()` for Space while a button had focus, and corrected the input guard for buttons, links, role-buttons and editable content. F1/F3/F4/F10 remain globally available.
@@ -16,6 +16,7 @@
 - Evidence is local/ignored at `outputs/day-sprint/2026-12-16/cp05-material-gallery-final/` (four screenshots, contact sheet, capture manifest and material performance JSON). The manifest confirms exact build SHA `69fb41b0dbeb50ae09264b2eabcb77b61b4444db`, Chrome 159 / ANGLE Metal on Apple M5, 1920×1080, DPR 1. No GPU performance samples were captured.
 - Worktree was clean after exact-SHA QA, full tests and builds. The source/doc fix is committed locally as `69fb41b`; no push has occurred.
 - One-time continuation scheduling did not persist: the app rendered a suggestion, but a fresh automation lookup still showed only an unrelated finished task. Do not report the new task as scheduled.
+- Follow-up keyboard hardening: gameplay-key filtering now uses the nearest interactive ancestor, covering nested button labels/icons and editable descendants. Focused `src/input/Input.test.ts`: 3/3 pass; production build and `git diff --check` pass. Local commit is pending. No Blender or `gltfpack` executable is installed, so a valid offline foliage-impostor atlas pilot cannot be produced with the available tools; keep that CP03 item blocked rather than fabricate an atlas.
 
 ## Active task list
 

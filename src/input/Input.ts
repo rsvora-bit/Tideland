@@ -1,5 +1,14 @@
 import {MouseLookFilter} from './MouseLookFilter';
 
+const GLOBAL_DEVELOPER_KEYS=new Set(['F1','F3','F4','F10']);
+const INTERACTIVE_INPUT_SELECTOR='input,select,textarea,button,a,[role="button"],[contenteditable]:not([contenteditable="false"])';
+
+/** Preserve native keyboard activation when focus is on a control or one of its descendants. */
+export function shouldIgnoreGameplayKey(target:EventTarget|null,code:string):boolean{
+  if(GLOBAL_DEVELOPER_KEYS.has(code)||!target||typeof (target as Element).closest!=='function')return false;
+  return !!(target as Element).closest(INTERACTIVE_INPUT_SELECTOR);
+}
+
 export class Input {
   readonly keys = new Set<string>();
   locked = false;
@@ -16,8 +25,7 @@ export class Input {
   constructor(private canvas:HTMLCanvasElement) {
     const bind = (target:EventTarget,type:string,fn:EventListener) => {target.addEventListener(type,fn);this.handlers.push(()=>target.removeEventListener(type,fn));};
     bind(window,'keydown',((e:KeyboardEvent)=>{
-      const target=e.target;
-      if (target instanceof HTMLElement && target.matches('input,select,textarea,button,a,[role="button"],[contenteditable="true"]')&&!['F1','F3','F4','F10'].includes(e.code)) return;
+      if(shouldIgnoreGameplayKey(e.target,e.code))return;
       if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F4','F10'].includes(e.code)) e.preventDefault();
       this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);
     }) as EventListener);
