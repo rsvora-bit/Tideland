@@ -353,4 +353,32 @@ describe('honest CI summary evaluation', () => {
     expect(bad.ok).toBe(false);
     expect(bad.problems).toHaveLength(2);
   });
+
+  it('routes CP03/CP05/CP06/CP07 sources and QA scripts to the matching CI subsystems', () => {
+    const impostorPlan = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['src/rendering/impostorBillboard.ts', 'src/rendering/worldDiversity.ts', 'scripts/cp07-diversity-qa.mjs'],
+    });
+    expect(impostorPlan.unknownPaths).toEqual([]);
+    expect(impostorPlan.subsystems.vegetation).toBe(true);
+    expect(impostorPlan.subsystems.islandWorld).toBe(true);
+
+    const ktxPrepPlan = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['scripts/prepare-development-ktx2-family.mjs', 'scripts/cp03-cp05-integration-qa.mjs'],
+    });
+    expect(ktxPrepPlan.unknownPaths).toEqual([]);
+    expect(ktxPrepPlan.subsystems.materialShared).toBe(true);
+
+    const livingWorldPlan = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.18.0-living-world',
+      changedPaths: ['scripts/cp06-living-world-qa.mjs'],
+    });
+    expect(livingWorldPlan.unknownPaths).toEqual([]);
+    expect(livingWorldPlan.subsystems.rendering).toBe(true);
+    expect(livingWorldPlan.subsystems.islandWorld).toBe(true);
+  });
 });

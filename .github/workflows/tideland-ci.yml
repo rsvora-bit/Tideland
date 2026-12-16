@@ -124,6 +124,12 @@ jobs:
           node --check scripts/qa-server.mjs
           node --check scripts/dist-manifest.mjs
           node --check scripts/check-no-qa-bridge.mjs
+          node --check scripts/tree-culling-qa.mjs
+          node --check scripts/cp03-cp05-integration-qa.mjs
+          node --check scripts/cp06-living-world-qa.mjs
+          node --check scripts/cp07-diversity-qa.mjs
+          node --check scripts/check-performance-budget.mjs
+          node --check scripts/prepare-development-ktx2-family.mjs
 
       - name: TypeScript typecheck
         run: npx tsc --noEmit
@@ -524,24 +530,26 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - name: Run Development Island rendering QA
-        timeout-minutes: 48
+      - name: Run Development Island rendering and CP06 Living World QA
+        timeout-minutes: 50
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_HEADED: '0'
           TIDELAND_ISLAND_QA_SCOPE: rendering
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
-        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-rendering.log -- npm run test:development-island
+        run: |
+          set -euo pipefail
+          node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-rendering.log -- \
+            bash -euo pipefail -c 'npm run test:development-island && TIDELAND_QA_DIR=test-results/development-island/cp06-living-world node scripts/cp06-living-world-qa.mjs'
       - if: always()
         run: cat /tmp/tideland-island-rendering.log || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: tideland-development-island-rendering-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            test-results/development-island/*.png
-            test-results/development-island/*.json
+          path: test-results/development-island/
           if-no-files-found: warn
           retention-days: 14
 
@@ -578,23 +586,26 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - name: Run Development Island vegetation QA
+      - name: Run Development Island vegetation, tree-culling (RB-1), and CP07 diversity QA
         timeout-minutes: 58
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_HEADED: '0'
+          TIDELAND_QA_SCREENSHOTS: '0'
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
-        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-vegetation.log -- npm run test:development-vegetation
+        run: |
+          set -euo pipefail
+          node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-vegetation.log -- \
+            bash -euo pipefail -c 'npm run test:development-vegetation && npm run test:tree-culling && TIDELAND_QA_DIR=test-results/development-island/cp07-diversity node scripts/cp07-diversity-qa.mjs'
       - if: always()
         run: cat /tmp/tideland-island-vegetation.log || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: tideland-development-island-vegetation-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            test-results/development-island/*.png
-            test-results/development-island/*.json
+          path: test-results/development-island/
           if-no-files-found: warn
           retention-days: 14
 
@@ -633,24 +644,26 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - name: Run shared material gallery, KTX2/WebP fallback, lifecycle, and isolation QA
-        timeout-minutes: 52
+      - name: Run shared material gallery, KTX2/WebP fallback, CP03/CP05 integration, lifecycle, and isolation QA
+        timeout-minutes: 54
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_HEADED: '0'
           TIDELAND_ISLAND_QA_SCOPE: material-shared
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
-        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-material-shared.log -- npm run test:development-island
+        run: |
+          set -euo pipefail
+          node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-material-shared.log -- \
+            bash -euo pipefail -c 'npm run test:development-island && TIDELAND_QA_DIR=test-results/development-island/cp03-cp05 node scripts/cp03-cp05-integration-qa.mjs'
       - if: always()
         run: cat /tmp/tideland-material-shared.log || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: tideland-material-shared-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            test-results/development-island/*.png
-            test-results/development-island/*.json
+          path: test-results/development-island/
           if-no-files-found: warn
           retention-days: 14
 

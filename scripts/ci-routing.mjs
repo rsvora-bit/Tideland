@@ -163,6 +163,8 @@ function isMaterialPath(p) {
     p === 'scripts/prepare-development-island-textures.mjs' ||
     p === 'scripts/prepare-selected-surface-family.mjs' ||
     p === 'scripts/prepare-selected-rock-family.mjs' ||
+    p === 'scripts/prepare-development-ktx2-family.mjs' ||
+    p === 'scripts/cp03-cp05-integration-qa.mjs' ||
     p === 'scripts/fetch-selected-ambientcg-family.mjs' ||
     p === 'scripts/fetch-selected-polyhaven-family.mjs' ||
     p === 'scripts/ambientcg-scale.mjs' ||
@@ -179,11 +181,15 @@ function isVegetationOrPropsPath(p) {
     p.startsWith('src/rendering/alphaCoverageMipmaps') ||
     p.startsWith('src/rendering/grassCoverage') ||
     p === 'src/rendering/vegetationSpatial.ts' ||
+    p === 'src/rendering/impostorBillboard.ts' ||
+    p === 'src/rendering/worldDiversity.ts' ||
     /^src\/rendering\/approved(Fern02|Shrub01|Shrub02|Celandine01|SearsiaLucida|GrassMedium01|TreeSmall02|IslandTree01|FirTree01|SandRocksSmall01|Barrel03|WoodenCrate01|OldMilitaryCrate|PlasticCrate01|MetalJerrycan|AmbientCGLeafAtlas|PolyHavenPeriwinkleAtlas)Sources\.json$/.test(p) ||
     p.startsWith('scripts/prepare-fern-') ||
     p.startsWith('scripts/prepare-shrub-') ||
     p === 'scripts/prepare-leaf-atlas-preview.mjs' ||
     p === 'scripts/prepare-selected-vegetation-lods.mjs' ||
+    p === 'scripts/tree-culling-qa.mjs' ||
+    p === 'scripts/cp07-diversity-qa.mjs' ||
     p === 'scripts/import-selected-static-props.mjs' ||
     p === 'scripts/fetch-selected-polyhaven-atlas.mjs' ||
     p.startsWith('scripts/verify-fern-') ||
@@ -192,7 +198,11 @@ function isVegetationOrPropsPath(p) {
     p === 'scripts/verify-selected-vegetation-lods.mjs' ||
     p === 'scripts/verify-selected-static-props.mjs' ||
     p === 'tests/foliage-geometry.test.ts' ||
-    p === 'tests/vegetation-spatial.test.ts'
+    p === 'tests/vegetation-spatial.test.ts' ||
+    p === 'tests/rb1-vegetation-correctness.test.ts' ||
+    p === 'tests/world-diversity.test.ts' ||
+    p === 'tests/impostor-billboard.test.ts' ||
+    p === 'tests/generated-tree-materials.test.ts'
   );
 }
 
@@ -217,7 +227,8 @@ function isRenderingPath(p) {
     p === 'tests/depth-ao.test.ts' ||
     p === 'tests/weather-materials.test.ts' ||
     p === 'tests/weather-runtime.test.ts' ||
-    p === 'tests/environment-visuals.test.ts'
+    p === 'tests/environment-visuals.test.ts' ||
+    p === 'scripts/cp06-living-world-qa.mjs'
   );
 }
 
