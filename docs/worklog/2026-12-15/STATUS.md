@@ -2,6 +2,8 @@
 
 ## Latest continuation: CP05 material gallery + CP08 keyboard regression
 
+- Current local worktree is clean at commit `69fb41b0dbeb50ae09264b2eabcb77b61b4444db` on `codex/cp05-integrated-prep`; canonical remote remains `05fbefd1115b816933597d297ed9da9c7ecc8421`. No push has occurred. CI #351 applies to the older remote SHA only.
+
 - [x] CI #351 (`49629231627`) reached a terminal result on `05fbefd1115b816933597d297ed9da9c7ecc8421`: every applicable job succeeded; Legacy parity and Historical Archive Compatibility were skipped by routing, not passes.
 - [x] Reproduced the Development Island material-gallery keyboard failure, found that global gameplay input called `preventDefault()` for Space while a button had focus, and corrected the input guard for buttons, links, role-buttons and editable content. F1/F3/F4/F10 remain globally available.
 - [x] Material cache and gallery errors now identify the failing asset/URL rather than reporting an unhelpful generic error.
@@ -11,8 +13,8 @@
 - [x] Development material asset verifier: 334 selected surface variants / 55 materials and 18 KTX2 variants passed.
 - [x] Ordinary production build and QA-bridge exclusion smoke passed when run with the required local static preview server; Vite reports its existing large-chunk advisory.
 - [ ] Manual Pointer Lock verification remains blocked by the known host `WrongDocumentError`; not counted as passed.
-- Evidence is local/ignored at `outputs/day-sprint/2026-12-16/cp05-material-gallery-final/` (four screenshots, contact sheet, capture manifest and material performance JSON). Build banner is `06a4a32e74b498b4d6c0254ec846c3fe0be552df-dirty`; the evidence is not an immutable committed-SHA build and includes no GPU performance samples.
-- Current local HEAD is still `06a4a32e74b498b4d6c0254ec846c3fe0be552df`; five working files are modified. Canonical remote remains `05fbefd1115b816933597d297ed9da9c7ecc8421`; no push has occurred.
+- Evidence is local/ignored at `outputs/day-sprint/2026-12-16/cp05-material-gallery-final/` (four screenshots, contact sheet, capture manifest and material performance JSON). The manifest confirms exact build SHA `69fb41b0dbeb50ae09264b2eabcb77b61b4444db`, Chrome 159 / ANGLE Metal on Apple M5, 1920×1080, DPR 1. No GPU performance samples were captured.
+- Worktree was clean after exact-SHA QA, full tests and builds. The source/doc fix is committed locally as `69fb41b`; no push has occurred.
 - One-time continuation scheduling did not persist: the app rendered a suggestion, but a fresh automation lookup still showed only an unrelated finished task. Do not report the new task as scheduled.
 
 ## Active task list
@@ -38,6 +40,7 @@
 - [x] CP08: require the gallery toggle to be in the browser's Tab order; exact commit `1d4e893` passed headed M5/Metal vegetation QA (41 captures, six A/B pairs, save/settings isolation, reset/exit and zero browser errors).
 - [x] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`; all applicable jobs passed, including Tech Tree, all six material shards and Material Shared. Legacy parity and Historical Archive Compatibility were skipped by routing.
 - [ ] After final exact-SHA checks, review ancestry and fast-forward validated local work to the canonical branch if the remote HEAD is still unchanged.
+- [ ] Obtain exact-SHA CI for `69fb41b` after safe integration; CI #351 did not test this commit.
 - [ ] Continue remaining CP03/CP05/CP06/CP07/CP08 engineering gates; do not begin CP09.
 
 ## Current repository and CI

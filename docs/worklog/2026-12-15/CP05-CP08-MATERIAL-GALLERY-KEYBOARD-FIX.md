@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and locally validated in the working tree; not yet committed or remotely integrated. Evidence comes from a QA build carrying the local dirty-tree suffix, so it is not immutable clean-SHA evidence.
+Implemented, committed as `69fb41b0dbeb50ae09264b2eabcb77b61b4444db`, and locally validated on an immutable clean-SHA build. It remains local-only and is not remotely integrated.
 
 ## Cause and change
 
@@ -27,8 +27,8 @@ Material-cache load errors now include the texture URL; a multi-family gallery f
 
 Ignored local outputs: `outputs/day-sprint/2026-12-16/cp05-material-gallery-final/`.
 
-Files include `00-main-menu.png`, construction captures, `material-family-review-all-candidates.png`, `contact-sheet.png`, `capture-manifest.json`, and `material-performance.json`. The build identity is `06a4a32e74b498b4d6c0254ec846c3fe0be552df-dirty`; the evidence contains no GPU timing records and makes no performance claim.
+Files include `00-main-menu.png`, construction captures, `material-family-review-all-candidates.png`, `contact-sheet.png`, `capture-manifest.json`, and `material-performance.json`. The capture manifest confirms build commit `69fb41b0dbeb50ae09264b2eabcb77b61b4444db`, Chrome 159 with ANGLE Metal on Apple M5, 1920×1080 at DPR 1. The evidence contains no GPU timing records and makes no performance claim.
 
 ## Remaining
 
-Build once more from a clean exact commit and refresh the gallery evidence identity before using it as immutable approval evidence. Then review and commit with the corresponding status/resume updates. Push only after a final remote-head check and all applicable validation gates.
+Manual Pointer Lock verification is still outstanding because the automation host returns `WrongDocumentError`. The local commit also awaits remote integration and its own exact-SHA CI; do not infer acceptance from CI #351, which tested the older remote SHA.
