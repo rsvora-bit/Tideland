@@ -1,7 +1,7 @@
 import {describe,expect,it,vi} from 'vitest';
 import * as THREE from 'three';
 import {developmentTextureUploadStatus,MaterialVariantCache,validateCompressedDevelopmentTexture} from './developmentMaterialVariants';
-import {parseDevelopmentKtx2Manifest,developmentKtx2Url,DEVELOPMENT_KTX2_VARIANTS,type Ktx2Variant} from './developmentKtx2Manifest';
+import {parseDevelopmentKtx2Manifest,developmentKtx2Set,developmentKtx2Url,DEVELOPMENT_KTX2_VARIANTS,type Ktx2Variant} from './developmentKtx2Manifest';
 
 const renderer={capabilities:{getMaxAnisotropy:()=>16}} as THREE.WebGLRenderer;
 const variants:Ktx2Variant[]=[
@@ -69,5 +69,15 @@ describe('CP29 KTX2 registry and cache',()=>{
     const pending=cache.acquire('rock-01',512,2),rejected=expect(pending).rejects.toThrow('disposed');
     await Promise.resolve();cache.dispose();const t=new THREE.Texture();const dispose=vi.spyOn(t,'dispose');resolve(t);await rejected;await flush();
     expect(dispose).toHaveBeenCalledTimes(1);expect(cache.diagnostics()).toEqual({entries:0,references:0,pendingLoads:0,liveTextures:0,createdTextures:1,disposedTextures:1});
+  });
+  it('registers expanded ETC1S+UASTC KTX2 sets across all 7 approved families with strict color/normal semantics',()=>{
+    expect(DEVELOPMENT_KTX2_VARIANTS).toHaveLength(60);
+    for(const familyId of ['rock-face','coast-sand-01','forrest-ground-01','snow-03','pine-bark','wood-planks','corrugated-iron'] as const){
+      const set=developmentKtx2Set(DEVELOPMENT_KTX2_VARIANTS,familyId,1024);
+      expect(set).toHaveLength(3);
+      expect(set!.find(v=>v.channel==='albedo')?.encoding).toBe('etc1s');
+      expect(set!.find(v=>v.channel==='normal')?.encoding).toBe('uastc');
+      expect(set!.find(v=>v.channel==='roughness')?.encoding).toBe('etc1s');
+    }
   });
 });

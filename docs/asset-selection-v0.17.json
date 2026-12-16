@@ -1525,7 +1525,7 @@
     "familyWebpVariants": 376,
     "basePilotMaterials": 2,
     "basePilotWebpVariants": 18,
-    "registeredKtx2Variants": 18,
+    "registeredKtx2Variants": 60,
     "runtimeMaterialProfiles": 61,
     "rollout": "Development/test candidates only; owner visual approval pending; ordinary world unchanged",
     "notes": [

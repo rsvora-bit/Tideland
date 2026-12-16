@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type {DevelopmentMaterialId,TextureFiltering,TextureQuality} from '../core/types';
-import {DEVELOPMENT_KTX2_VARIANTS,developmentKtx2Set,developmentKtx2Url,type Ktx2Variant} from './developmentKtx2Manifest';
+import {APPROVED_KTX2_MATERIAL_IDS,DEVELOPMENT_KTX2_VARIANTS,developmentKtx2Set,developmentKtx2Url,type Ktx2MaterialId,type Ktx2Variant} from './developmentKtx2Manifest';
 import type {DevelopmentKtx2Loader} from './developmentKtx2Loader';
 
 export type DevelopmentMaterialEncoding='webp'|'prefer-ktx2';
@@ -181,7 +181,7 @@ export class MaterialVariantCache {
     const resolution=resolveTextureVariantQuality(quality,Math.max(...DEVELOPMENT_MATERIAL_VARIANTS[id].availableResolutions)),anisotropy=Math.min(filtering,this.renderer.capabilities.getMaxAnisotropy());
     let fallbackReason:string|null=null;
     if(requestedEncoding==='prefer-ktx2'){
-      const variants=id==='rock-01'||id==='ground-085'?developmentKtx2Set(this.variants,id,resolution):null;
+      const variants=(APPROVED_KTX2_MATERIAL_IDS as readonly string[]).includes(id)?developmentKtx2Set(this.variants,id as Ktx2MaterialId,resolution):null;
       if(variants){
         try{return await this.acquireSet(id,resolution,anisotropy,requestedEncoding,variants,null);}
         catch(error){if(this.closed)throw error;fallbackReason=error instanceof Error?error.message:String(error);}
