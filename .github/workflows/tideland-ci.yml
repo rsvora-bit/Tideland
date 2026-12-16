@@ -530,8 +530,8 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - name: Run Development Island rendering and CP06 Living World QA
-        timeout-minutes: 50
+      - name: Run Development Island rendering QA
+        timeout-minutes: 48
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -539,10 +539,7 @@ jobs:
           TIDELAND_ISLAND_QA_SCOPE: rendering
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
-        run: |
-          set -euo pipefail
-          node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-rendering.log -- \
-            bash -euo pipefail -c 'npm run test:development-island && TIDELAND_QA_DIR=test-results/development-island/cp06-living-world node scripts/cp06-living-world-qa.mjs'
+        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-rendering.log -- npm run test:development-island
       - if: always()
         run: cat /tmp/tideland-island-rendering.log || true
       - if: always()
@@ -586,8 +583,8 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - name: Run Development Island vegetation, tree-culling (RB-1), and CP07 diversity QA
-        timeout-minutes: 58
+      - name: Run Development Island vegetation QA
+        timeout-minutes: 52
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -595,10 +592,7 @@ jobs:
           TIDELAND_QA_SCREENSHOTS: '0'
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
-        run: |
-          set -euo pipefail
-          node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-vegetation.log -- \
-            bash -euo pipefail -c 'npm run test:development-vegetation && npm run test:tree-culling && TIDELAND_QA_DIR=test-results/development-island/cp07-diversity node scripts/cp07-diversity-qa.mjs'
+        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-vegetation.log -- npm run test:development-vegetation
       - if: always()
         run: cat /tmp/tideland-island-vegetation.log || true
       - if: always()
@@ -644,8 +638,8 @@ jobs:
           else
             npx playwright install --with-deps chromium
           fi
-      - name: Run shared material gallery, KTX2/WebP fallback, CP03/CP05 integration, lifecycle, and isolation QA
-        timeout-minutes: 54
+      - name: Run shared material gallery, KTX2/WebP fallback, lifecycle, and isolation QA
+        timeout-minutes: 52
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -653,10 +647,7 @@ jobs:
           TIDELAND_ISLAND_QA_SCOPE: material-shared
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
-        run: |
-          set -euo pipefail
-          node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-material-shared.log -- \
-            bash -euo pipefail -c 'npm run test:development-island && TIDELAND_QA_DIR=test-results/development-island/cp03-cp05 node scripts/cp03-cp05-integration-qa.mjs'
+        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-material-shared.log -- npm run test:development-island
       - if: always()
         run: cat /tmp/tideland-material-shared.log || true
       - if: always()
@@ -664,6 +655,163 @@ jobs:
         with:
           name: tideland-material-shared-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/development-island/
+          if-no-files-found: warn
+          retention-days: 14
+
+  cp06-living-world-qa:
+    name: CP06 Living World QA
+    needs: [changes, build-qa]
+    if: needs.changes.outputs.run_rendering == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .
+      - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium & system deps
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Run CP06 Living World QA
+        timeout-minutes: 24
+        env:
+          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_HEADED: '0'
+          TIDELAND_QA_DIR: test-results/cp06-living-world
+        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-cp06-living-world.log -- node scripts/cp06-living-world-qa.mjs
+      - if: always()
+        run: cat /tmp/tideland-cp06-living-world.log || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-cp06-living-world-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/cp06-living-world/
+          if-no-files-found: warn
+          retention-days: 14
+
+  tree-culling-cp07-qa:
+    name: Tree Culling (RB-1) & CP07 Diversity QA
+    needs: [changes, build-qa]
+    if: needs.changes.outputs.run_vegetation == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .
+      - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium & system deps
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Run tree-culling (RB-1) and CP07 diversity QA
+        timeout-minutes: 33
+        env:
+          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_HEADED: '0'
+          TIDELAND_QA_SCREENSHOTS: '0'
+          TIDELAND_QA_DIR: test-results/tree-culling-cp07
+        run: |
+          set -euo pipefail
+          node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-tree-culling-cp07.log -- \
+            bash -euo pipefail -c 'npm run test:tree-culling && TIDELAND_QA_DIR=test-results/tree-culling-cp07/cp07-diversity node scripts/cp07-diversity-qa.mjs'
+      - if: always()
+        run: cat /tmp/tideland-tree-culling-cp07.log || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-tree-culling-cp07-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/tree-culling-cp07/
+          if-no-files-found: warn
+          retention-days: 14
+
+  cp03-cp05-integration-qa:
+    name: CP03 Impostor & CP05 KTX2 Integration QA
+    needs: [changes, build-qa]
+    if: needs.changes.outputs.run_material_shared == 'true' || needs.changes.outputs.run_vegetation == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .
+      - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium & system deps
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Run CP03 impostor & CP05 7-family KTX2 integration QA
+        timeout-minutes: 24
+        env:
+          TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_ANGLE: swiftshader
+          TIDELAND_QA_HEADED: '0'
+          TIDELAND_QA_DIR: test-results/cp03-cp05
+        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-cp03-cp05.log -- node scripts/cp03-cp05-integration-qa.mjs
+      - if: always()
+        run: cat /tmp/tideland-cp03-cp05.log || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-cp03-cp05-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/cp03-cp05/
           if-no-files-found: warn
           retention-days: 14
 
@@ -1114,8 +1262,11 @@ jobs:
       - browser-save-qa
       - island-world
       - rendering
+      - cp06-living-world-qa
       - vegetation
+      - tree-culling-cp07-qa
       - material-shared
+      - cp03-cp05-integration-qa
       - material-shards
       - geometry-collision-qa
       - legacy-parity-qa
@@ -1145,8 +1296,11 @@ jobs:
           EXP_BROWSER_SAVE: ${{ needs.changes.outputs.run_save }}
           EXP_ISLAND_WORLD: ${{ needs.changes.outputs.run_island_world }}
           EXP_RENDERING: ${{ needs.changes.outputs.run_rendering }}
+          EXP_CP06: ${{ needs.changes.outputs.run_rendering }}
           EXP_VEGETATION: ${{ needs.changes.outputs.run_vegetation }}
+          EXP_TREE_CULLING_CP07: ${{ needs.changes.outputs.run_vegetation }}
           EXP_MATERIAL_SHARED: ${{ needs.changes.outputs.run_material_shared }}
+          EXP_CP03_CP05: ${{ needs.changes.outputs.run_material_shared == 'true' || needs.changes.outputs.run_vegetation == 'true' }}
           EXP_MATERIAL_SHARDS: ${{ needs.changes.outputs.run_material_shards }}
           EXP_GEOMETRY: ${{ needs.changes.outputs.run_geometry }}
           EXP_PARITY: ${{ needs.changes.outputs.run_parity }}
@@ -1163,8 +1317,11 @@ jobs:
           RES_BROWSER_SAVE: ${{ needs.browser-save-qa.result }}
           RES_ISLAND_WORLD: ${{ needs.island-world.result }}
           RES_RENDERING: ${{ needs.rendering.result }}
+          RES_CP06: ${{ needs.cp06-living-world-qa.result }}
           RES_VEGETATION: ${{ needs.vegetation.result }}
+          RES_TREE_CULLING_CP07: ${{ needs.tree-culling-cp07-qa.result }}
           RES_MATERIAL_SHARED: ${{ needs.material-shared.result }}
+          RES_CP03_CP05: ${{ needs.cp03-cp05-integration-qa.result }}
           RES_MATERIAL_SHARDS: ${{ needs.material-shards.result }}
           RES_GEOMETRY: ${{ needs.geometry-collision-qa.result }}
           RES_PARITY: ${{ needs.legacy-parity-qa.result }}

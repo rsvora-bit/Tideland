@@ -381,4 +381,23 @@ describe('honest CI summary evaluation', () => {
     expect(livingWorldPlan.subsystems.rendering).toBe(true);
     expect(livingWorldPlan.subsystems.islandWorld).toBe(true);
   });
+
+  it('wires split parallel CP03/CP05/CP06/CP07 CI jobs into ci-summary', async () => {
+    const fs = await import('node:fs');
+    const workflow = fs.readFileSync('.github/workflows/tideland-ci.yml', 'utf8');
+    const summaryScript = fs.readFileSync('scripts/ci-summary.mjs', 'utf8');
+    for (const [job, exp, res, key] of [
+      ['cp06-living-world-qa', 'EXP_CP06', 'RES_CP06', 'cp06'],
+      ['tree-culling-cp07-qa', 'EXP_TREE_CULLING_CP07', 'RES_TREE_CULLING_CP07', 'treeCullingCp07'],
+      ['cp03-cp05-integration-qa', 'EXP_CP03_CP05', 'RES_CP03_CP05', 'cp03Cp05'],
+    ]) {
+      expect(workflow).toContain(`\n  ${job}:`);
+      expect(workflow).toContain(`- ${job}`);
+      expect(workflow).toContain(`${exp}:`);
+      expect(workflow).toContain(`${res}:`);
+      expect(summaryScript).toContain(`env.${exp}`);
+      expect(summaryScript).toContain(`env.${res}`);
+      expect(summaryScript).toContain(`key: '${key}'`);
+    }
+  });
 });

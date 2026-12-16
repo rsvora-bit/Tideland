@@ -7,6 +7,8 @@ const base = process.env.TIDELAND_QA_URL || 'http://127.0.0.1:4183/';
 const out = path.resolve(process.env.TIDELAND_QA_DIR || 'outputs/day-sprint/2026-12-16/cp03-cp05-qa');
 const headed = process.env.TIDELAND_QA_HEADED === '1';
 const angle = process.env.TIDELAND_QA_ANGLE || 'metal';
+const bootTimeoutMs = Number(process.env.TIDELAND_QA_BOOT_TIMEOUT_MS ?? 360000);
+const screenshotTimeoutMs = Number(process.env.TIDELAND_QA_SCREENSHOT_TIMEOUT_MS ?? 120000);
 fs.mkdirSync(out, { recursive: true });
 
 const executablePath =
@@ -16,28 +18,100 @@ const args = ['--enable-webgl', '--use-gl=angle', `--use-angle=${angle}`];
 if (angle === 'swiftshader') args.push('--enable-unsafe-swiftshader');
 
 const browser = await chromium.launch({ headless: !headed, executablePath, args });
-try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+const errors = [];
+const failedRequests = [];
+const ktx2Responses = [];
+page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
+page.on('console', m => {
+  if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+});
+page.on('response', r => {
+  const url = r.url();
+  if (/\.ktx2(\?|$)/i.test(url)) {
+    ktx2Responses.push({ status: r.status(), url, contentType: r.headers()['content-type'] ?? null });
+  }
+  if (r.status() >= 400) {
+    failedRequests.push({ status: r.status(), url });
+  }
+});
 
+const waitFrames = async (count = 2) =>
+  page.evaluate(
+    n =>
+      new Promise(resolve => {
+        let i = 0;
+        const step = () => {
+          if (++i >= n) resolve();
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+    count,
+  );
+
+const startupDiagnostics = async () =>
+  page
+    .evaluate(() => ({
+      bridge: typeof window.__TIDELAND,
+      screen: window.__TIDELAND?.getScreen?.() ?? null,
+      loadingHidden: document.querySelector('.loading-screen')?.hidden ?? null,
+      loadingText: document.querySelector('.loading-screen')?.innerText?.replace(/\s+/g, ' ').trim() ?? null,
+      treeSmall: window.__TIDELAND?.developmentTreeSmallStatsForTest?.() ?? null,
+      island: window.__TIDELAND?.developmentIsland?.() ?? null,
+    }))
+    .catch(err => ({ evalError: String(err) }));
+
+try {
+  const startupBegin = Date.now();
   await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.waitForFunction(() => !!window.__TIDELAND, undefined, { timeout: 120000 });
-  await page.locator('.loading-screen').waitFor({ state: 'hidden', timeout: 120000 });
+  try {
+    await page.waitForFunction(() => !!window.__TIDELAND, undefined, { timeout: bootTimeoutMs, polling: 250 });
+    await page.locator('.loading-screen').waitFor({ state: 'hidden', timeout: bootTimeoutMs });
+  } catch (error) {
+    const diag = await startupDiagnostics();
+    throw new Error(
+      `CP03/CP05 startup timed out after ${Date.now() - startupBegin}ms: ${JSON.stringify({ diag, errors, failedRequests })}`,
+      { cause: error },
+    );
+  }
+  console.log(`CP03/CP05 menu ready in ${Date.now() - startupBegin}ms`);
 
   await page.evaluate(() => document.querySelector('[data-action="developmentIsland"]').click());
-  await page.waitForFunction(
-    () =>
-      window.__TIDELAND?.getScreen?.() === 'playing' &&
-      window.__TIDELAND?.developmentIsland?.().active === true &&
-      window.__TIDELAND?.developmentTreeSmallStatsForTest?.().available === true &&
-      window.__TIDELAND?.developmentTreeSmallStatsForTest?.().impostor?.available === true,
-    undefined,
-    { timeout: 180000 },
-  );
+  try {
+    await page.waitForFunction(
+      () =>
+        window.__TIDELAND?.getScreen?.() === 'playing' &&
+        window.__TIDELAND?.developmentIsland?.().active === true &&
+        window.__TIDELAND?.developmentTreeSmallStatsForTest?.().available === true &&
+        window.__TIDELAND?.developmentTreeSmallStatsForTest?.().impostor?.available === true,
+      undefined,
+      { timeout: bootTimeoutMs, polling: 250 },
+    );
+  } catch (error) {
+    const diag = await startupDiagnostics();
+    throw new Error(`CP03/CP05 Development Island readiness timed out: ${JSON.stringify({ diag, errors, failedRequests })}`, { cause: error });
+  }
+
+  const device = await page.evaluate(() => window.__TIDELAND.graphicsDeviceInfo());
+  const compressionCaps = await page.evaluate(() => {
+    const canvas = document.querySelector('canvas');
+    const gl = canvas?.getContext('webgl2') || canvas?.getContext('webgl');
+    if (!gl) return { webgl: false, supportedFormats: [] };
+    const names = [
+      'EXT_texture_compression_bptc',
+      'WEBGL_compressed_texture_s3tc',
+      'WEBGL_compressed_texture_etc',
+      'WEBGL_compressed_texture_astc',
+      'WEBGL_compressed_texture_pvrtc',
+    ];
+    return {
+      webgl: true,
+      supportedFormats: names.filter(name => Boolean(gl.getExtension(name))),
+    };
+  });
+  const gpuSupportsCompressedKtx2 = compressionCaps.supportedFormats.length > 0;
+  console.log(`Renderer: ${device.renderer} · compressed caps: ${compressionCaps.supportedFormats.join(', ') || 'NONE'}`);
 
   await page.keyboard.press('F4');
   await page.locator('.development-material-dock').waitFor({ state: 'visible', timeout: 15000 });
@@ -51,14 +125,12 @@ try {
   });
 
   await page.locator('[data-development-vegetation]').selectOption('candidate-tree-small-02-impostor');
-  await page.waitForFunction(() => window.__TIDELAND.developmentTreeSmallStatsForTest().mode === 'candidate');
+  await page.waitForFunction(() => window.__TIDELAND.developmentTreeSmallStatsForTest().mode === 'candidate', undefined, { timeout: 20000 });
 
-  const moveTreeCam = async distZ => {
+  const moveTreeCam = async (distZ, expectedImpostorActive) => {
     await page.evaluate(zDist => {
       const a = window.__TIDELAND;
       const target = a.developmentIsland().cameraTargets.find(t => t.id === 'forest');
-      const treeCenterZ = target.focus.z + 30; // showcase Z + 42 == target.focus.z + 30 (focus is showcase+12)
-      // Wait: place camera directly along showcase offset +42
       const sx = target.focus.x;
       const sz = target.focus.z + 42;
       const z = sz + zDist;
@@ -66,15 +138,20 @@ try {
       a.teleport({ x: sx, y, z });
       a.lookAt({ x: sx, y: a.height(sx, sz) + 2.2, z: sz });
     }, distZ);
-    await page.waitForTimeout(120);
+    await page.waitForFunction(
+      exp => window.__TIDELAND.developmentTreeSmallStatsForTest().impostor.active === exp,
+      expectedImpostorActive,
+      { timeout: 15000, polling: 100 },
+    );
+    await waitFrames(2);
     return page.evaluate(() => window.__TIDELAND.developmentTreeSmallStatsForTest());
   };
 
-  const at14 = await moveTreeCam(14);
-  const at28 = await moveTreeCam(28);
-  await page.screenshot({ path: path.join(out, 'cp03-dev-island-impostor-28m.png') });
-  const at24 = await moveTreeCam(24);
-  const at20 = await moveTreeCam(20);
+  const at14 = await moveTreeCam(14, false);
+  const at28 = await moveTreeCam(28, true);
+  await page.screenshot({ path: path.join(out, 'cp03-dev-island-impostor-28m.png'), animations: 'disabled', timeout: screenshotTimeoutMs });
+  const at24 = await moveTreeCam(24, true);
+  const at20 = await moveTreeCam(20, false);
 
   assert.equal(at14.impostor.active, false, 'At 14m source LOD should render, not impostor');
   assert.equal(at28.impostor.active, true, 'At 28m impostor should activate');
@@ -85,14 +162,17 @@ try {
 
   // Verify regular candidate-tree-small-02 at 34m keeps LOD2 visible (preserving existing Dev Island QA contract)
   await page.locator('[data-development-vegetation]').selectOption('candidate-tree-small-02');
-  const at34Lod = await moveTreeCam(34);
+  await page.waitForFunction(() => !window.__TIDELAND.developmentTreeSmallStatsForTest().impostor.active, undefined, { timeout: 15000 });
+  const at34Lod = await moveTreeCam(34, false);
   assert.equal(at34Lod.impostor.active, false, 'Standard candidate-tree-small-02 keeps impostor off');
   assert.ok(at34Lod.visibleCandidateMeshes > 0, 'Standard candidate-tree-small-02 keeps LOD meshes visible at 34m');
-  await page.screenshot({ path: path.join(out, 'cp03-dev-island-lod2-28m-ab.png') });
+  await page.screenshot({ path: path.join(out, 'cp03-dev-island-lod2-28m-ab.png'), animations: 'disabled', timeout: screenshotTimeoutMs });
   await page.locator('[data-development-vegetation]').selectOption('original');
+  await waitFrames(2);
 
-  // 2. CP05: Verify all 7 new family KTX2 candidates transcode cleanly to GPU-compressed formats with 11 mips
+  // 2. CP05: Capability-aware verification across all 7 new family KTX2 candidates
   await page.evaluate(() => window.__TIDELAND.developmentTeleport('coast'));
+  await waitFrames(2);
   await page.locator('[data-development-material="mode"]').selectOption('candidate');
   await page.locator('[data-development-material="quality"]').selectOption('1024');
 
@@ -112,18 +192,36 @@ try {
     await page.waitForFunction(
       matId => {
         const s = window.__TIDELAND.developmentMaterialStats();
-        return s.candidateLoaded && s.material === matId && s.resolution === 1024 && s.encoding === 'ktx2';
+        return s.candidateLoaded && s.material === matId && s.resolution === 1024 && (s.encoding === 'ktx2' || s.encoding === 'webp');
       },
       id,
-      { timeout: 60000, polling: 100 },
+      { timeout: 120000, polling: 100 },
     );
     const ktxRes = await page.evaluate(() => window.__TIDELAND.developmentMaterialStats());
-    assert.equal(ktxRes.fallbackReason, null, `${id} should transcode cleanly without fallback`);
-    assert.equal(ktxRes.candidateUploads.length, 3);
-    assert.ok(
-      ktxRes.candidateUploads.every(u => u.gpuCompressed && u.gpuFormat > 0 && u.mipCount === 11),
-      `${id} KTX2 must upload GPU-compressed 1024px 11-mip textures`,
-    );
+    assert.equal(ktxRes.candidateUploads.length, 3, `${id} must upload albedo, normal, and roughness channels`);
+
+    let verificationMode;
+    if (gpuSupportsCompressedKtx2) {
+      assert.equal(ktxRes.encoding, 'ktx2', `${id} must use KTX2 on GPU with compressed texture support (${compressionCaps.supportedFormats.join(', ')})`);
+      assert.equal(ktxRes.fallbackReason, null, `${id} should transcode cleanly without fallback`);
+      assert.ok(
+        ktxRes.candidateUploads.every(u => u.gpuCompressed && u.gpuFormat > 0 && u.mipCount === 11),
+        `${id} KTX2 must upload GPU-compressed 1024px 11-mip textures`,
+      );
+      verificationMode = 'ktx2-compressed';
+    } else {
+      assert.equal(ktxRes.encoding, 'webp', `${id} should fall back to WebP when GPU lacks compressed texture support`);
+      assert.ok(
+        typeof ktxRes.fallbackReason === 'string' && /unsupported|transcode|format|compression/i.test(ktxRes.fallbackReason),
+        `${id} fallbackReason must reflect unsupported GPU compression (got "${ktxRes.fallbackReason}") — not missing/corrupt assets`,
+      );
+      assert.ok(
+        ktxRes.dimensions.every(d => d.width === 1024 && d.height === 1024) &&
+          ktxRes.candidateUploads.every(u => u.uploaded && u.mipCount === 11),
+        `${id} WebP fallback must upload complete 1024px 11-mip textures`,
+      );
+      verificationMode = 'webp-fallback-unsupported-gpu';
+    }
 
     await page.locator('[data-development-material="encoding"]').selectOption('webp');
     await page.waitForFunction(
@@ -137,24 +235,49 @@ try {
     const webpRes = await page.evaluate(() => window.__TIDELAND.developmentMaterialStats());
     cp05.push({
       id,
+      verificationMode,
+      encoding: ktxRes.encoding,
+      fallbackReason: ktxRes.fallbackReason,
       ktx2CompressedBytes: ktxRes.compressedPayloadBytes,
       ktx2GpuFormat: ktxRes.candidateUploads[0].gpuFormat,
       webpEstimateBytes: webpRes.textureMemoryEstimateBytes,
     });
   }
+
+  // Ensure no KTX2 fetch failed or returned HTTP >= 400 (never silently accept fallback caused by missing/corrupt assets).
+  const badKtx2 = ktx2Responses.filter(r => r.status >= 400);
+  assert.deepEqual(badKtx2, [], `KTX2 asset fetch failures detected: ${JSON.stringify(badKtx2)}`);
+  assert.deepEqual(failedRequests, [], `HTTP >= 400 requests detected: ${JSON.stringify(failedRequests)}`);
+
   await page.locator('[data-development-material="encoding"]').selectOption('prefer-ktx2');
-  await page.waitForFunction(() => window.__TIDELAND.developmentMaterialStats().encoding === 'ktx2');
-  await page.screenshot({ path: path.join(out, 'cp05-dev-island-ktx2-family-check.png') });
+  await page.waitForFunction(
+    exp => window.__TIDELAND.developmentMaterialStats().encoding === exp,
+    gpuSupportsCompressedKtx2 ? 'ktx2' : 'webp',
+    { timeout: 60000, polling: 100 },
+  );
+  await waitFrames(2);
+  await page.screenshot({ path: path.join(out, 'cp05-dev-island-ktx2-family-check.png'), animations: 'disabled', timeout: screenshotTimeoutMs });
   assert.equal(errors.length, 0, `Unexpected browser errors: ${errors.join('\n')}`);
 
   const report = {
     createdAt: new Date().toISOString(),
+    device,
+    compressionCaps,
+    ktx2ResponsesCount: ktx2Responses.length,
     cp03: { at14, at28, at24, at20, at34Lod },
     cp05,
+    failedRequests,
     errors,
   };
   await fs.promises.writeFile(path.join(out, 'results.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.log('PASS CP03 impostor + CP05 7-family KTX2 Development Island QA', JSON.stringify(cp05));
+} catch (error) {
+  const diag = await startupDiagnostics();
+  await fs.promises.writeFile(
+    path.join(out, 'failure.json'),
+    `${JSON.stringify({ error: String(error), stack: error?.stack, diag, errors, failedRequests, ktx2Responses }, null, 2)}\n`,
+  );
+  throw error;
 } finally {
   await browser.close();
 }

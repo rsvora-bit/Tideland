@@ -119,6 +119,10 @@ export async function gracefulStopProcessTree(child, graceMs = 3000) {
   if (!child?.pid) return;
   if (process.platform === 'win32') {
     terminateProcessTree(child, 'SIGTERM');
+    const deadline = Date.now() + Math.max(0, Math.min(graceMs || 1000, 1000));
+    while (child.exitCode === null && child.signalCode === null && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
     return;
   }
   if (!processGroupExists(child.pid)) return;

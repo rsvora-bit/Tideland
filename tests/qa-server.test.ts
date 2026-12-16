@@ -106,7 +106,7 @@ describe('qa-server helper', () => {
       const descendantPid = Number(fs.readFileSync(pidFile, 'utf8'));
       await new Promise(resolve => setTimeout(resolve, 100));
       await gracefulStopProcessTree(child, 150);
-      expect(child.exitCode).not.toBeNull();
+      expect(child.exitCode !== null || child.signalCode !== null).toBe(true);
       expect(() => process.kill(descendantPid, 0)).toThrow();
     } finally {
       await gracefulStopProcessTree(child, 50);
@@ -132,7 +132,8 @@ describe('qa-server helper', () => {
     }
   }, 10000);
 
-  it('tears down the preview server and child process tree on cancellation', async () => {
+  // Windows TerminateProcess does not deliver catchable POSIX SIGTERM (no exit 143 handler).
+  it.skipIf(process.platform === 'win32')('tears down the preview server and child process tree on cancellation', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tideland-qa-server-cancel-'));
     const port = await getFreePort();
     fs.writeFileSync(path.join(tmp, 'index.html'), 'ready');
