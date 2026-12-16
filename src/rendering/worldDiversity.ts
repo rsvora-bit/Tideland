@@ -207,7 +207,24 @@ interface DiversityLogicalAsset {
   placements: number;
 }
 
-function disposeObject3DResources(root: THREE.Object3D, includeTextures = true): void {
+function isSharedEnvironmentTexture(tex: THREE.Texture): boolean {
+  return tex.userData?.tidelandSharedAlphaCoverage === true;
+}
+
+function collectMaterialTextures(mat: THREE.Material, out: Set<THREE.Texture>): void {
+  const std = mat as THREE.MeshStandardMaterial;
+  for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'] as const) {
+    const tex = std[key];
+    if (tex instanceof THREE.Texture) out.add(tex);
+  }
+}
+
+function disposeObject3DResources(
+  root: THREE.Object3D,
+  includeOrRetained: boolean | ReadonlySet<string> = true,
+): void {
+  const includeTextures = includeOrRetained !== false;
+  const retainedUuids = includeOrRetained instanceof Set ? includeOrRetained : null;
   const geometries = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
   const textures = new Set<THREE.Texture>();
@@ -217,18 +234,34 @@ function disposeObject3DResources(root: THREE.Object3D, includeTextures = true):
     for (const mat of Array.isArray(object.material) ? object.material : [object.material]) {
       if (!(mat instanceof THREE.Material)) continue;
       materials.add(mat);
-      if (includeTextures) {
-        const std = mat as THREE.MeshStandardMaterial;
-        for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'] as const) {
-          const tex = std[key];
-          if (tex instanceof THREE.Texture) textures.add(tex);
-        }
-      }
+      if (includeTextures) collectMaterialTextures(mat, textures);
     }
   });
   for (const geometry of geometries) geometry.dispose();
   for (const material of materials) material.dispose();
-  for (const texture of textures) texture.dispose();
+  for (const texture of textures) {
+    if (isSharedEnvironmentTexture(texture)) continue;
+    if (retainedUuids && retainedUuids.has(texture.uuid)) continue;
+    texture.dispose();
+  }
+}
+
+/** Select exactly one landmark LOD level; refuse ambiguous multi-LOD fallback. */
+export function selectSingleLandmarkLod(asset: THREE.Object3D): THREE.Object3D {
+  const lod1 = asset.getObjectByName('LOD1');
+  if (lod1) return lod1;
+  const lod0 = asset.getObjectByName('LOD0');
+  if (lod0) return lod0;
+  const namedLods: THREE.Object3D[] = [];
+  asset.traverse(node => {
+    if (node !== asset && /^LOD\d+$/i.test(node.name)) namedLods.push(node);
+  });
+  if (namedLods.length === 1) return namedLods[0]!;
+  if (namedLods.length > 1) {
+    const names = namedLods.map(node => node.name).join(', ');
+    throw new Error(`Ambiguous landmark LOD hierarchy (${names}); refusing to render all LODs simultaneously.`);
+  }
+  return asset;
 }
 
 export { disposeObject3DResources };
@@ -290,6 +323,12 @@ export class WorldDiversityLayer {
     return this.disposed;
   }
 
+  ownedTextureUuids(): Set<string> {
+    const uuids = new Set<string>();
+    for (const tex of this.ownedTextures) uuids.add(tex.uuid);
+    return uuids;
+  }
+
   private addInstancedGroups(
     assetKey: string,
     name: string,
@@ -348,8 +387,14 @@ export class WorldDiversityLayer {
           if (!merged) continue;
           pendingGeometries.push(merged);
           merged.computeBoundingSphere();
-          const material = prepareMaterial(bucket.source.clone());
-          pendingMaterials.push(material);
+          const clonedMaterial = bucket.source.clone();
+          pendingMaterials.push(clonedMaterial);
+          const material = prepareMaterial(clonedMaterial);
+          if (material !== clonedMaterial) {
+            pendingMaterials.pop();
+            clonedMaterial.dispose();
+            pendingMaterials.push(material);
+          }
           const mesh = new THREE.InstancedMesh(merged, material, placements.length);
           mesh.name = name;
           mesh.castShadow = castShadow;
@@ -372,9 +417,14 @@ export class WorldDiversityLayer {
           });
         }
       } catch (error) {
+        const pendingTextures = new Set<THREE.Texture>();
+        for (const material of pendingMaterials) collectMaterialTextures(material, pendingTextures);
         for (const meshRecord of pendingMeshes) meshRecord.mesh.dispose();
         for (const geometry of pendingGeometries) geometry.dispose();
         for (const material of pendingMaterials) material.dispose();
+        for (const tex of pendingTextures) {
+          if (!isSharedEnvironmentTexture(tex)) tex.dispose();
+        }
         throw error;
       }
 
@@ -382,10 +432,10 @@ export class WorldDiversityLayer {
       for (const geometry of pendingGeometries) this.ownedGeometries.add(geometry);
       for (const material of pendingMaterials) {
         this.ownedMaterials.add(material);
-        const std = material as THREE.MeshStandardMaterial;
-        for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'] as const) {
-          const tex = std[key];
-          if (tex instanceof THREE.Texture) this.ownedTextures.add(tex);
+        const textures = new Set<THREE.Texture>();
+        collectMaterialTextures(material, textures);
+        for (const tex of textures) {
+          if (!isSharedEnvironmentTexture(tex)) this.ownedTextures.add(tex);
         }
       }
       for (const record of pendingMeshes) {
@@ -420,7 +470,7 @@ export class WorldDiversityLayer {
     prepareMaterial: (mat: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial,
   ): number {
     // Select exactly one intended LOD level so LOD0/LOD1/LOD2 do not stack or z-fight.
-    const lod = asset.getObjectByName('LOD1') ?? asset.getObjectByName('LOD0') ?? asset;
+    const lod = selectSingleLandmarkLod(asset);
     return this.addInstancedGroups(`landmark:${id}`, `CP07 Diversity Landmark · ${id}`, 'landmark', this.plan.landmarks[id], lod, true, prepareMaterial);
   }
 

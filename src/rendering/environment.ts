@@ -260,6 +260,13 @@ export class Environment {
   get treeCrownScales():[number,number,number][]{const matrix=new THREE.Matrix4(),position=new THREE.Vector3(),rotation=new THREE.Quaternion(),scale=new THREE.Vector3();return this.treeBatches.flatMap(batch=>Array.from({length:batch.crowns.count},(_,index)=>{batch.crowns.getMatrixAt(index,matrix);matrix.decompose(position,rotation,scale);return[scale.x,scale.y,scale.z] as [number,number,number];}));}
   get renderedTreeIds():string[]{return this.treeBatches.flatMap(batch=>batch.instances.filter(tree=>tree.visible).map(tree=>tree.id));}
   get fallingTreeCount():number{return this.fallingTrees.size;}
+  get fallingTreeDiagnostics():{fallingTrees:number;activeFalls:{id:string;elapsed:number;duration:number;hold:number;fade:number;total:number;remaining:number;visible:boolean;renderIndex:number}[]}{
+    const activeFalls=[...this.fallingTrees.entries()].map(([id,fall])=>{
+      const total=fall.duration+fall.hold+fall.fade,tree=this.treeInstancesById.get(id);
+      return{id,elapsed:fall.elapsed,duration:fall.duration,hold:fall.hold,fade:fall.fade,total,remaining:Math.max(0,total-fall.elapsed),visible:tree?.visible??false,renderIndex:tree?.renderIndex??-1};
+    });
+    return{fallingTrees:this.fallingTrees.size,activeFalls};
+  }
   get grassInstanceCount():number{return this.grassChunks.reduce((n,chunk)=>n+chunk.fullCount,0);}
   get grassChunkCount():number{return this.grassChunks.length;}
   get groundDecalStats():{name:string;instances:number;fullCount:number}[]{return this.decalMeshes.map(mesh=>({name:mesh.name,instances:mesh.count,fullCount:this.detailMeshes.find(detail=>detail.mesh===mesh)?.fullCount??mesh.count}));}
@@ -380,7 +387,7 @@ export class Environment {
   private preserveDevelopmentAlphaCoverage(material:THREE.MeshStandardMaterial):void{
     if(material.alphaTest<.5||!material.map)return;
     const source=material.map;let coverageTexture=this.developmentAlphaCoverageTextures.get(source);
-    if(!coverageTexture){coverageTexture=createAlphaCoverageDataTexture(source,material.alphaTest);this.developmentAlphaCoverageTextures.set(source,coverageTexture);this.developmentPreviewTextures.add(coverageTexture);}
+    if(!coverageTexture){coverageTexture=createAlphaCoverageDataTexture(source,material.alphaTest);coverageTexture.userData.tidelandSharedAlphaCoverage=true;this.developmentAlphaCoverageTextures.set(source,coverageTexture);this.developmentPreviewTextures.add(coverageTexture);}
     material.map=coverageTexture;material.needsUpdate=true;
   }
   useDevelopmentFernModel(asset:THREE.Object3D):number{
@@ -517,6 +524,22 @@ export class Environment {
   }
   developmentDiversityStats():WorldDiversityStats{
     return this.developmentDiversity?.stats()??{available:false,mode:'original',batches:0,materialBatches:0,understoryInstances:0,landmarkInstances:0,understorySubInstances:0,landmarkSubInstances:0,biomesCovered:[],triangles:0,drawCalls:0};
+  }
+  activeTextureUuids():Set<string>{
+    const uuids=new Set<string>();
+    const addMat=(mat:THREE.Material)=>{
+      const textured=mat as THREE.MeshStandardMaterial;
+      for(const key of ['map','normalMap','roughnessMap','metalnessMap','bumpMap','alphaMap','aoMap','emissiveMap','lightMap','displacementMap'] as const){
+        const tex=textured[key];
+        if(tex instanceof THREE.Texture)uuids.add(tex.uuid);
+      }
+      if(Array.isArray(mat.userData.textures))for(const tex of mat.userData.textures)if(tex instanceof THREE.Texture)uuids.add(tex.uuid);
+    };
+    for(const mat of this.materials)addMat(mat);
+    for(const mat of this.developmentPreviewMaterials)addMat(mat);
+    for(const tex of this.developmentPreviewTextures)uuids.add(tex.uuid);
+    if(this.developmentDiversity)for(const uuid of this.developmentDiversity.ownedTextureUuids())uuids.add(uuid);
+    return uuids;
   }
   developmentPlantStats(id:DevelopmentPlantId){const plant=this.developmentPlants.get(id),allMeshes=plant?.lods.flat()??[],materials=(plant?.lods[0]??[]).flatMap(mesh=>Array.isArray(mesh.material)?mesh.material:[mesh.material]).filter((material):material is THREE.Material=>material instanceof THREE.Material),cutout=materials.find(material=>material.alphaTest>0)??materials[0],pbr=materials.find((material):material is THREE.MeshStandardMaterial=>material instanceof THREE.MeshStandardMaterial),albedo=(cutout instanceof THREE.MeshStandardMaterial?cutout.map:pbr?.map)??null,alphaCoverage=albedo?.userData.tidelandAlphaCoverage as {base:number;levels:{width:number;height:number;coverage:number;error:number;alphaScale:number}[]} | undefined,cutoutMaps=materials.filter((material):material is THREE.MeshStandardMaterial=>material instanceof THREE.MeshStandardMaterial&&material.alphaTest>=.5&&!!material.map),coveredMaps=cutoutMaps.filter(material=>!!material.map?.userData.tidelandAlphaCoverage),windShadow=allMeshes.length>0&&allMeshes.every(mesh=>{const sources=Array.isArray(mesh.material)?mesh.material:[mesh.material];return mesh.castShadow&&sources.length===1&&mesh.customDepthMaterial instanceof THREE.MeshDepthMaterial&&mesh.customDepthMaterial.userData.tidelandWindDepthFor===sources[0]!.uuid;});return{available:!!plant,mode:plant?.mode??'original',lod:plant?.currentLod??0,triangleCounts:plant?.triangleCounts??[],instances:plant?.mode==='candidate'?plant.lods[0]?.[0]?.count??0:0,materialSlots:materials.length,normalMap:materials.some(material=>material instanceof THREE.MeshStandardMaterial&&!!material.normalMap),alphaTest:cutout?.alphaTest??0,alphaCutoutMapCount:cutoutMaps.length,alphaCoverageMapCount:coveredMaps.length,transparent:materials.some(material=>material.transparent),albedoWidth:albedo?.image&&'width'in albedo.image?Number(albedo.image.width):0,alphaMipCount:albedo?.mipmaps.length??0,alphaCoverage:alphaCoverage??null,wind:materials.some(material=>!!material.userData.tidelandWindResponse),windShadow,visibleCandidateMeshes:plant?.lods[plant.currentLod]?.filter(mesh=>mesh.visible).length??0};}
   useDevelopmentShrubModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('shrub_02',asset);}

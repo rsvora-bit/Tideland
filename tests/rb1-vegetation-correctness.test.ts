@@ -201,6 +201,12 @@ describe('RB-1 ordinary-world vegetation correctness', () => {
       env.update(0.6, 10, camera.position, camera.fov, camera);
 
       // Falling tree must stay visible in its original LOD and never steal or get stolen by another index!
+      const fallDiag = env.fallingTreeDiagnostics;
+      expect(fallDiag.fallingTrees).toBe(1);
+      expect(fallDiag.activeFalls[0]!.total).toBeCloseTo(3.25, 4);
+      expect(fallDiag.activeFalls[0]!.elapsed).toBeCloseTo(0.6, 4);
+      expect(fallDiag.activeFalls[0]!.remaining).toBeCloseTo(2.65, 4);
+      expect(fallDiag.activeFalls[0]!.visible).toBe(true);
       expect(nearTarget.visible).toBe(true);
       expect(nearTarget.lod).toBe(recordedFallLod);
       expect(nearTarget.renderIndex).toBeGreaterThanOrEqual(0);

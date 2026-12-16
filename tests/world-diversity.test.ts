@@ -1,6 +1,8 @@
+// @ts-expect-error -- tsconfig omits @types/node; vitest executes under Node 22.
+import fs from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { buildDiversityScatterPlan, WorldDiversityLayer } from '../src/rendering/worldDiversity';
+import { buildDiversityScatterPlan, disposeObject3DResources, selectSingleLandmarkLod, WorldDiversityLayer } from '../src/rendering/worldDiversity';
 import type { ClimateSample } from '../src/terrain/island';
 
 const mockClimate = (x: number, _z: number, h: number): ClimateSample => ({
@@ -274,5 +276,114 @@ describe('CP07 reversible world diversity layer', () => {
     layer.dispose();
     box.dispose();
     mat.dispose();
+  });
+
+  it('verifies actual binary landmark GLBs select LOD1 with exact primitive and triangle counts and rejects ambiguous multi-LOD fallbacks (EX-1)', () => {
+    const expected = {
+      coastal_boulder_a: { prims: 3, tris: 50 },
+      driftwood_a: { prims: 3, tris: 148 },
+      alpine_rock: { prims: 3, tris: 50 },
+      cliff_slab_a: { prims: 3, tris: 98 },
+    } as const;
+
+    for (const [name, spec] of Object.entries(expected)) {
+      const buf = fs.readFileSync(`public/assets/world/${name}.glb`);
+      const jsonLen = buf.readUInt32LE(12);
+      const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8')) as {
+        nodes: { name?: string; mesh?: number; children?: number[] }[];
+        meshes: { primitives: { indices?: number; attributes: { POSITION: number } }[] }[];
+        accessors: { count: number }[];
+      };
+
+      const buildNode = (idx: number): THREE.Object3D => {
+        const nd = gltf.nodes[idx]!;
+        const group = new THREE.Group();
+        group.name = nd.name ?? `node_${idx}`;
+        if (nd.mesh !== undefined) {
+          for (const prim of gltf.meshes[nd.mesh]!.primitives) {
+            const acc = prim.indices !== undefined ? gltf.accessors[prim.indices]! : gltf.accessors[prim.attributes.POSITION]!;
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(acc.count * 3), 3));
+            const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial());
+            group.add(mesh);
+          }
+        }
+        for (const childIdx of nd.children ?? []) group.add(buildNode(childIdx));
+        return group;
+      };
+
+      const root = new THREE.Group();
+      gltf.nodes.forEach((n, idx) => {
+        if (/^LOD\d+$/.test(n.name ?? '')) root.add(buildNode(idx));
+      });
+      const selected = selectSingleLandmarkLod(root);
+      expect(selected.name, `${name} must select LOD1`).toBe('LOD1');
+      let prims = 0;
+      let tris = 0;
+      selected.traverse(obj => {
+        if (obj instanceof THREE.Mesh) {
+          prims++;
+          tris += obj.geometry.getAttribute('position').count / 3;
+        }
+      });
+      expect(prims, `${name} LOD1 primitive count`).toBe(spec.prims);
+      expect(tris, `${name} LOD1 triangle count`).toBe(spec.tris);
+      disposeObject3DResources(root, true);
+    }
+
+    // Ambiguous multi-LOD group lacking LOD1/LOD0 must throw instead of rendering all LODs.
+    const ambiguous = new THREE.Group();
+    const l2 = new THREE.Group(); l2.name = 'LOD2';
+    const l3 = new THREE.Group(); l3.name = 'LOD3';
+    ambiguous.add(l2, l3);
+    expect(() => selectSingleLandmarkLod(ambiguous)).toThrow(/Ambiguous landmark LOD/);
+  });
+
+  it('does not claim or double-dispose shared alpha-coverage textures and frees untransferred GLTF textures (EX-2)', () => {
+    const plan = {
+      flora: {
+        celandine_01: [{ x: 10, y: 5, z: 10, rotation: 0, scale: 1, biome: 'forest' as const }],
+        shrub_01: [],
+        shrub_02: [],
+        searsia_lucida: [],
+        grass_medium_01: [],
+      },
+      landmarks: { coastal_boulder_a: [], driftwood_a: [], alpine_rock: [], cliff_slab_a: [] },
+    };
+
+    const sharedCoverage = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    sharedCoverage.userData.tidelandSharedAlphaCoverage = true;
+    const sharedDispose = vi.spyOn(sharedCoverage, 'dispose');
+
+    const unusedLodTex = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    const unusedDispose = vi.spyOn(unusedLodTex, 'dispose');
+
+    const ownedTex = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    const ownedDispose = vi.spyOn(ownedTex, 'dispose');
+
+    const root = new THREE.Group();
+    const lod0 = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: unusedLodTex }));
+    lod0.name = 'LOD0';
+    const lod3 = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: ownedTex }));
+    lod3.name = 'LOD3';
+    root.add(lod0, lod3);
+
+    const layer = new WorldDiversityLayer(plan);
+    layer.addFloraAsset('celandine_01', root, mat => {
+      mat.map = sharedCoverage;
+      return mat;
+    });
+    expect(layer.ownedTextureUuids().size).toBe(0);
+
+    // Disposing the source GLTF retaining active textures must free unusedLodTex + ownedTex (replaced), keep sharedCoverage alive.
+    disposeObject3DResources(root, layer.ownedTextureUuids());
+    expect(unusedDispose).toHaveBeenCalledTimes(1);
+    expect(ownedDispose).toHaveBeenCalledTimes(1);
+    expect(sharedDispose).not.toHaveBeenCalled();
+
+    // Disposing the diversity layer must NOT dispose the environment-owned shared coverage texture.
+    layer.dispose();
+    expect(sharedDispose).not.toHaveBeenCalled();
+    sharedCoverage.dispose();
   });
 });
