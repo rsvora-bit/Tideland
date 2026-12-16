@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+
+const base = process.env.TIDELAND_QA_URL || 'http://127.0.0.1:4183/';
+const out = path.resolve(process.env.TIDELAND_QA_DIR || 'outputs/day-sprint/2026-12-16/cp06-living-world-qa');
+const headed = process.env.TIDELAND_QA_HEADED === '1';
+const angle = process.env.TIDELAND_QA_ANGLE || 'metal';
+const sampleFrames = Number(process.env.TIDELAND_QA_SAMPLE_FRAMES ?? 120);
+fs.mkdirSync(out, { recursive: true });
+
+const executablePath =
+  process.env.CHROME_BIN ||
+  (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined);
+const args = ['--enable-webgl', '--use-gl=angle', `--use-angle=${angle}`];
+if (angle === 'swiftshader') args.push('--enable-unsafe-swiftshader');
+args.push('--disable-frame-rate-limit', '--disable-gpu-vsync');
+
+const browser = await chromium.launch({ headless: !headed, executablePath, args });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+
+  await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForFunction(() => !!window.__TIDELAND, undefined, { timeout: 120000 });
+  await page.locator('.loading-screen').waitFor({ state: 'hidden', timeout: 120000 });
+
+  await page.evaluate(() => document.querySelector('[data-action="developmentIsland"]').click());
+  await page.waitForFunction(
+    () => window.__TIDELAND?.getScreen?.() === 'playing' && window.__TIDELAND?.developmentIsland?.().active === true,
+    undefined,
+    { timeout: 180000 },
+  );
+
+  await page.evaluate(() => {
+    const a = window.__TIDELAND;
+    a.developmentPresetForTest('high');
+    a.settingsForTest({ vsync: false });
+    a.setCapturePaused(true);
+    a.dev('god');
+    const coast = a.developmentIsland().cameraTargets.find(t => t.id === 'coast');
+    a.teleport({ x: coast.view.x, y: a.height(coast.view.x, coast.view.z) + 3.5, z: coast.view.z });
+    a.lookAt({ x: coast.focus.x, y: coast.focus.y - 1.2, z: coast.focus.z });
+    a.setGpuSamplingIntervalForTest(4);
+  });
+
+  const sampleProfile = async (label, configure) => {
+    await page.evaluate(configure);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.__TIDELAND.resetGpuMeasurementWindowForTest());
+    const data = await page.evaluate(async frames => {
+      const a = window.__TIDELAND;
+      const draw = [];
+      const tris = [];
+      const raf = [];
+      let prev = performance.now();
+      for (let i = 0; i < frames; i++) {
+        const now = await new Promise(requestAnimationFrame);
+        if (i > 0) raf.push(now - prev);
+        prev = now;
+        const st = a.stats();
+        draw.push(st.drawCalls);
+        tris.push(st.triangles);
+      }
+      const gpu = a.gpuDiagnosticsForTest().gpu;
+      const snap = a.renderingSnapshotForTest();
+      return {
+        gpu,
+        drawCallsMean: draw.reduce((s, v) => s + v, 0) / draw.length,
+        trianglesMean: tris.reduce((s, v) => s + v, 0) / tris.length,
+        rafMeanMs: raf.reduce((s, v) => s + v, 0) / raf.length,
+        snap,
+      };
+    }, sampleFrames);
+    await page.screenshot({ path: path.join(out, `${label}.png`) });
+    return { label, ...data };
+  };
+
+  const origClear = await sampleProfile('01-coast-original-clear', () => {
+    const a = window.__TIDELAND;
+    a.sim().state.timeOfDay = 8.4;
+    Object.assign(a.sim().state.progression.weather, { kind: 'clear', blend: 0, rain: 0, storm: 0, mist: 0, remaining: 600 });
+    a.developmentAtmosphereProfileForTest('atmosphere', 'original');
+    a.developmentAtmosphereProfileForTest('water', 'original');
+    a.developmentLightingForTest('original');
+  });
+
+  const candClear = await sampleProfile('02-coast-candidate-clear', () => {
+    const a = window.__TIDELAND;
+    a.sim().state.timeOfDay = 8.4;
+    Object.assign(a.sim().state.progression.weather, { kind: 'clear', blend: 0, rain: 0, storm: 0, mist: 0, remaining: 600 });
+    a.developmentAtmosphereProfileForTest('atmosphere', 'candidate');
+    a.developmentAtmosphereProfileForTest('water', 'candidate');
+    a.developmentLightingForTest('candidate');
+  });
+
+  const candStorm = await sampleProfile('03-coast-candidate-storm', () => {
+    const a = window.__TIDELAND;
+    a.sim().state.timeOfDay = 11;
+    Object.assign(a.sim().state.progression.weather, { kind: 'storm', blend: 1, rain: 1, storm: 1, mist: 0.35, remaining: 600 });
+    a.developmentAtmosphereProfileForTest('atmosphere', 'candidate');
+    a.developmentAtmosphereProfileForTest('water', 'candidate');
+    a.developmentLightingForTest('candidate');
+  });
+
+  assert.equal(candClear.snap.water.appliedProfile, 'candidate');
+  assert.equal(candClear.snap.atmosphere.appliedProfile, 'candidate');
+  assert.equal(candClear.snap.light.appliedProfile, 'candidate');
+  assert.equal(errors.length, 0, `Unexpected errors: ${errors.join('\n')}`);
+
+  const summary = {
+    createdAt: new Date().toISOString(),
+    renderer: origClear.gpu?.state ? candClear.snap.device : null,
+    profiles: [origClear, candClear, candStorm].map(p => ({
+      label: p.label,
+      gpuP50Ms: p.gpu?.p50Ms ?? null,
+      gpuP95Ms: p.gpu?.p95Ms ?? null,
+      gpuSamples: p.gpu?.sampleCount ?? 0,
+      rafMeanMs: Number(p.rafMeanMs.toFixed(3)),
+      drawCalls: Math.round(p.drawCallsMean),
+      triangles: Math.round(p.trianglesMean),
+      waterProfile: p.snap.water.appliedProfile,
+      atmosphereProfile: p.snap.atmosphere.appliedProfile,
+    })),
+    errors,
+  };
+  await fs.promises.writeFile(path.join(out, 'results.json'), `${JSON.stringify(summary, null, 2)}\n`);
+  console.log('PASS CP06 Living World QA', JSON.stringify(summary.profiles));
+} finally {
+  await browser.close();
+}

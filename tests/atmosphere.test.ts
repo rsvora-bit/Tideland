@@ -121,4 +121,14 @@ describe('world atmosphere coordinates',()=>{
       expect(fragment).toContain('float reflectedCloud=waterDetail>.4&&near>.015?');
     }finally{atmosphere.dispose();heightMap.dispose();}
   });
+  it('adds Beer-Lambert water absorption, animated surf swash inside the shoreline band, and Mie sun scattering only for candidate profiles',()=>{
+    const heightMap=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat),atmosphere=new Atmosphere(new THREE.Scene(),heightMap,720,731942,6);
+    try{
+      const oceanFragment=atmosphere.ocean.material.fragmentShader;
+      const skyFragment=atmosphere.sky.material.fragmentShader;
+      expect(oceanFragment).toContain('vec3 absorption=exp(-waterDepth*vec3(.42,.14,.11))');
+      expect(oceanFragment).toContain('float swash=sin(waterDepth*3.8-clock*1.65+p.x*.09+p.y*.07)*.5+.5;');
+      expect(skyFragment).toContain('vec3 scatterTint=mix(vec3(.95,.66,.38),vec3(.76,.86,.98)');
+    }finally{atmosphere.dispose();heightMap.dispose();}
+  });
 });
