@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
+    "check:performance-budget": "node scripts/check-performance-budget.mjs",
     "icons:render": "node scripts/render-icons.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run --pool=threads --maxWorkers=1 --exclude scripts/verify-version-archive.test.mjs",

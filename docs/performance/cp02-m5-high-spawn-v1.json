@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "tideland-m5-world-high-spawn-v1",
+  "status": "provisional-engineering-budget",
+  "scope": "Single fixed world-performance QA fixture only; not a minimum spec or public hardware claim.",
+  "hardware": "Apple M5 MacBook Air",
+  "rendererPattern": "ANGLE.*Metal.*Apple M5",
+  "browser": "Chrome headed, device scale factor 1",
+  "fixture": {
+    "seed": 731942,
+    "position": "spawn",
+    "preset": "high",
+    "vsync": false,
+    "minimumFrames": 480,
+    "resolution": "1280x720",
+    "dpr": 1
+  },
+  "budgets": {
+    "gpuP50MsMax": 11.5,
+    "gpuP95MsMax": 12.5,
+    "drawCallsMax": 550,
+    "trianglesMax": 2600000,
+    "sceneTextureEstimateBytesMax": 33554432,
+    "menuReadyMsMax": 5500,
+    "inGameStartupMsMax": 350
+  },
+  "observedBaseline": {
+    "exactBuild": "6c5944af5fdd464fa51d60c6839aac095c4ceb8a",
+    "gpuP50Ms": 8.933499,
+    "gpuP95Ms": 9.597333,
+    "gpuSamples": 40,
+    "drawCalls": 484,
+    "triangles": 2318110,
+    "sceneTextureEstimateBytes": 27262076,
+    "menuReadyMs": 4628,
+    "inGameStartupMs": 205,
+    "otherRepeatedRunGpuP50Ms": [8.590874, 8.504208, 9.218875],
+    "otherRepeatedRunGpuP95Ms": [10.155625, 9.785208, 10.173833]
+  },
+  "evidence": [
+    "outputs/day-sprint/2026-12-15/cp02-m5-exact-6c5944a/baseline.json",
+    "outputs/day-sprint/2026-12-15/cp02-m5-baseline-r1/baseline.json",
+    "outputs/day-sprint/2026-12-15/cp02-m5-baseline-r2/baseline.json",
+    "outputs/day-sprint/2026-12-15/cp02-m5-baseline-r3/baseline.json"
+  ],
+  "interpretation": {
+    "raf": "RAF interval and 1% low are reported for context but are not used as GPU timing or as a budget gate.",
+    "textureMemory": "Only the complete decoded scene-material texture estimate is gated; it is not measured physical VRAM and excludes render targets/driver allocations.",
+    "gpuTimer": "Requires valid disjoint timer samples. Unsupported, lost, disjoint, or incomplete query windows fail rather than falling back to RAF.",
+    "headroom": "Limits are provisional engineering guardrails with headroom over the recorded M5 sample, not claimed optimization targets. Recalibrate only with repeated, matched exact-build evidence."
+  }
+}
