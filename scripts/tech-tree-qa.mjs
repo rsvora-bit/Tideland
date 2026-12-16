@@ -20,6 +20,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 const requestFailures = [];
 const crashes = [];
+const pointerTransitions = [];
 const results = [];
 const phaseTimings = [];
 const bootProgress = [];
@@ -42,6 +43,10 @@ page.on('console', m => {
     const row = { elapsedMs: Date.now() - startedAt, phase: currentPhase, state: m.text().slice(16).trim() };
     bootProgress.push(row);
     console.log('[TECH-TREE BOOT]', JSON.stringify(row));
+  } else if (m.text().startsWith('[POINTER-TRACE]')) {
+    try { pointerTransitions.push(JSON.parse(m.text().slice('[POINTER-TRACE]'.length).trim())); } catch { /* preserve QA progress if trace data is malformed */ }
+  } else if (m.text().startsWith('[POINTER-APP-TRACE]')) {
+    try { pointerTransitions.push(JSON.parse(m.text().slice('[POINTER-APP-TRACE]'.length).trim())); } catch { /* preserve QA progress if trace data is malformed */ }
   }
 });
 page.on('requestfailed', request => {
@@ -59,6 +64,25 @@ page.on('crash', () => {
 await page.addInitScript(() => {
   let previous = '';
   let lastLogged = 0;
+  const pointerTrace = [];
+  window.__TIDELAND_POINTER_TRACE__ = pointerTrace;
+  const recordPointerState = event => {
+    const app = window.__TIDELAND;
+    const row = {
+      event,
+      screen: app?.getScreen?.() ?? null,
+      pointerLockElement: document.pointerLockElement?.tagName ?? null,
+      visibility: document.visibilityState,
+      focus: document.hasFocus(),
+      at: Math.round(performance.now()),
+    };
+    pointerTrace.push(row);
+    if (pointerTrace.length > 40) pointerTrace.shift();
+    console.info('[POINTER-TRACE] ' + JSON.stringify(row));
+  };
+  for (const event of ['blur', 'focus']) window.addEventListener(event, () => recordPointerState(`window:${event}`), true);
+  document.addEventListener('pointerlockchange', () => recordPointerState('document:pointerlockchange'), true);
+  document.addEventListener('visibilitychange', () => recordPointerState('document:visibilitychange'), true);
   setInterval(() => {
     const loading = document.querySelector('.loading-screen');
     const dialog = document.querySelector('.new-game-confirm');
@@ -72,6 +96,7 @@ await page.addInitScript(() => {
       dialog: dialog ? !dialog.hidden : null,
       visibility: document.visibilityState,
       focus: document.hasFocus(),
+      pointerLockElement: document.pointerLockElement?.tagName ?? null,
     };
     const current = JSON.stringify(snapshot);
     const now = performance.now();
@@ -132,6 +157,7 @@ const collectDiagnostics = async (label, timeoutMs, elapsedMs) => {
           loadingDetail: loading?.querySelector('.loading-detail')?.textContent ?? null,
           confirmDialogHidden: dialog ? dialog.hidden : null,
           craftQueue,
+          pointerTrace: window.__TIDELAND_POINTER_TRACE__ ?? [],
         };
       })
     );
@@ -266,6 +292,7 @@ try {
   pass('Completed research cannot be purchased twice', await page.locator('[data-tech-id="efficiencyTooling"] [data-tech-action="research"]').count() === 0 && await page.evaluate(() => window.__TIDELAND.sim().count('scrap') === 0));
   await page.locator('[data-tech-action="close"]').click();
   await page.locator('[data-action="close"]').click();
+  pass('Closing the workbench returns to focused gameplay without pausing or relocking', await page.evaluate(() => window.__TIDELAND.getScreen() === 'playing' && document.activeElement === document.querySelector('#game-canvas') && document.pointerLockElement === null));
   await page.evaluate(() => { const a = window.__TIDELAND, g = a.sim(); g.addItem('wood', 40); g.addItem('metal', 15); g.state.player.position = { x: 0, y: 5, z: 0 }; });
   await page.keyboard.press('Tab');
   await page.locator('[data-recipe="workshop_pickaxe"]').click();
@@ -498,14 +525,14 @@ try {
   pass('No application console errors', errors.length === 0);
   fs.writeFileSync(
     `${out}/results.json`,
-    JSON.stringify({ passed: true, totalAssertions: results.length, executionKind, angle, build: buildInfo, device: deviceInfo, reloadCount, totalDurationMs: Date.now() - startedAt, phaseTimings, requestFailures, crashes, bootProgress, results, errors }, null, 2)
+    JSON.stringify({ passed: true, totalAssertions: results.length, executionKind, angle, build: buildInfo, device: deviceInfo, reloadCount, totalDurationMs: Date.now() - startedAt, phaseTimings, requestFailures, crashes, bootProgress, pointerTransitions, results, errors }, null, 2)
   );
   console.log(`PASS tech-tree-qa (${results.length} assertions, ${reloadCount} reloads, ${((Date.now() - startedAt) / 1000).toFixed(1)}s, mode=${executionKind})`);
 } catch (error) {
   console.error('FAIL', currentPhase, error.message);
   fs.writeFileSync(
     `${out}/results.json`,
-    JSON.stringify({ passed: false, failedPhase: currentPhase, totalAssertions: results.length, executionKind, angle, build: buildInfo, device: deviceInfo, reloadCount, totalDurationMs: Date.now() - startedAt, phaseTimings, requestFailures, crashes, bootProgress, results, errors, error: error.message }, null, 2)
+    JSON.stringify({ passed: false, failedPhase: currentPhase, totalAssertions: results.length, executionKind, angle, build: buildInfo, device: deviceInfo, reloadCount, totalDurationMs: Date.now() - startedAt, phaseTimings, requestFailures, crashes, bootProgress, pointerTransitions, results, errors, error: error.message }, null, 2)
   );
   process.exitCode = 1;
 } finally {

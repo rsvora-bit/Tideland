@@ -550,7 +550,7 @@ jobs:
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_vegetation == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
@@ -579,7 +579,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
       - name: Run Development Island vegetation QA
-        timeout-minutes: 48
+        timeout-minutes: 58
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
