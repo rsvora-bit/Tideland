@@ -20,6 +20,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 const requestFailures = [];
 const crashes = [];
+const lifecycleEvents = [];
 const pointerTransitions = [];
 const results = [];
 const phaseTimings = [];
@@ -30,6 +31,16 @@ let reloadCount = 0;
 let deviceInfo = null;
 let executionKind = 'unknown';
 let buildInfo = null;
+
+const recordLifecycle = (event, details = {}) => lifecycleEvents.push({
+  elapsedMs: Date.now() - startedAt,
+  phase: currentPhase,
+  reloadCount,
+  event,
+  ...details,
+});
+page.on('close', () => recordLifecycle('page-close'));
+browser.on('disconnected', () => recordLifecycle('browser-disconnected'));
 
 page.on('pageerror', e => {
   errors.push(e.message);
@@ -132,6 +143,7 @@ const collectDiagnostics = async (label, timeoutMs, elapsedMs) => {
     recentErrors: errors.slice(-10),
     requestFailureCount: requestFailures.length,
     crashCount: crashes.length,
+    recentLifecycleEvents: lifecycleEvents.slice(-10),
   };
   try {
     Object.assign(
@@ -539,14 +551,14 @@ try {
   pass('No application console errors', errors.length === 0);
   fs.writeFileSync(
     `${out}/results.json`,
-    JSON.stringify({ passed: true, totalAssertions: results.length, executionKind, angle, build: buildInfo, device: deviceInfo, reloadCount, totalDurationMs: Date.now() - startedAt, phaseTimings, requestFailures, crashes, bootProgress, pointerTransitions, results, errors }, null, 2)
+    JSON.stringify({ passed: true, totalAssertions: results.length, executionKind, angle, build: buildInfo, device: deviceInfo, reloadCount, totalDurationMs: Date.now() - startedAt, phaseTimings, requestFailures, crashes, lifecycleEvents, bootProgress, pointerTransitions, results, errors }, null, 2)
   );
   console.log(`PASS tech-tree-qa (${results.length} assertions, ${reloadCount} reloads, ${((Date.now() - startedAt) / 1000).toFixed(1)}s, mode=${executionKind})`);
 } catch (error) {
   console.error('FAIL', currentPhase, error.message);
   fs.writeFileSync(
     `${out}/results.json`,
-    JSON.stringify({ passed: false, failedPhase: currentPhase, totalAssertions: results.length, executionKind, angle, build: buildInfo, device: deviceInfo, reloadCount, totalDurationMs: Date.now() - startedAt, phaseTimings, requestFailures, crashes, bootProgress, pointerTransitions, results, errors, error: error.message }, null, 2)
+    JSON.stringify({ passed: false, failedPhase: currentPhase, totalAssertions: results.length, executionKind, angle, build: buildInfo, device: deviceInfo, reloadCount, totalDurationMs: Date.now() - startedAt, phaseTimings, requestFailures, crashes, lifecycleEvents, bootProgress, pointerTransitions, results, errors, error: error.message }, null, 2)
   );
   process.exitCode = 1;
 } finally {
