@@ -40,6 +40,20 @@ try{
   assert.equal(initial.renderedTreeInstances,initial.renderedTrees,'InstancedMesh count must match actual visible tree instances');
   console.log(`PASS compact tree instances ${initial.renderedTrees}/${initial.trees.length}`);
 
+  const waitTwoFrames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const rb1Targets=await page.evaluate(()=>{const a=window.__TIDELAND,p=a.world().spawn,trees=a.nodes().filter(n=>n.kind==='tree').sort((x,y)=>Math.hypot(x.position.x-p.x,x.position.z-p.z)-Math.hypot(y.position.x-p.x,y.position.z-p.z));const near=trees[0],distant=trees.find(n=>{const d=Math.hypot(n.position.x-p.x,n.position.z-p.z);return d>135&&d<260;});return{spawn:p,near,distant};});
+  assert.ok(rb1Targets.near&&rb1Targets.distant,'RB-1 QA requires both a nearby shadow tree and a mid-distance tree');
+  await page.evaluate(({spawn,distant})=>{const a=window.__TIDELAND;a.teleport({x:spawn.x,y:spawn.y+1.5,z:spawn.z});a.lookAt({x:spawn.x-(distant.position.x-spawn.x),y:spawn.y+2,z:spawn.z-(distant.position.z-spawn.z)});},rb1Targets);
+  await waitTwoFrames();
+  const beforeTurn=await page.evaluate(()=>window.__TIDELAND.worldArt().renderedTreeIds);
+  assert.ok(!beforeTurn.includes(rb1Targets.distant.id),'mid-distance tree behind camera beyond shadow ring should cull out');
+  assert.ok(beforeTurn.includes(rb1Targets.near.id),'nearby tree behind camera must stay rendered to preserve off-screen shadow casters');
+  await page.evaluate(({distant})=>{window.__TIDELAND.lookAt({x:distant.position.x,y:distant.position.y+3,z:distant.position.z});},rb1Targets);
+  await waitTwoFrames();
+  const afterTurn=await page.evaluate(()=>window.__TIDELAND.worldArt().renderedTreeIds);
+  assert.ok(afterTurn.includes(rb1Targets.distant.id),'rapid 180-degree camera turn must re-cull immediately without a 280ms pop-in delay');
+  console.log('PASS RB-1 180-degree immediate re-cull and nearby off-screen shadow caster retention');
+
   const target=await page.evaluate(()=>{const a=window.__TIDELAND,p=a.world().spawn;return a.nodes().filter(n=>n.kind==='tree').sort((x,y)=>Math.hypot(x.position.x-p.x,x.position.z-p.z)-Math.hypot(y.position.x-p.x,y.position.z-p.z))[0]});
   await page.evaluate(()=>window.__TIDELAND.settingsForTest({quality:'high',modelQuality:'high'}));const ready=await page.evaluate(n=>{const a=window.__TIDELAND,s=a.sim().state;let slot=s.inventory.findIndex(x=>x?.itemId==='rock');if(slot<0){a.sim().addItem('rock',1);slot=s.inventory.findIndex(x=>x?.itemId==='rock');}s.activeSlot=slot;const x=n.position.x+100,z=n.position.z;a.teleport({x,y:a.height(x,z)+1.2,z});a.lookAt({x:n.position.x,y:n.position.y+3,z:n.position.z});return {id:n.id,position:n.position,rock:s.inventory[s.activeSlot]?.itemId};},target);try{await page.waitForFunction(id=>window.__TIDELAND.treeLodForTest(id)===1,ready.id,{timeout:15000});}catch{const detail=await page.evaluate(id=>{const a=window.__TIDELAND,tree=a.worldArt().trees.find(item=>item.id===id),camera=a.renderingSnapshotForTest().camera,p=camera.position,actualDistance=Math.hypot(tree.position.x-p[0],tree.position.y-p[1],tree.position.z-p[2]);return{tree,camera,actualDistance,quality:a.cameraState().settings.modelQuality,lodDistribution:a.worldArt().generatedTreeModels.lodDistribution};},ready.id);throw new Error(`harvest target authored LOD1 did not converge after camera/cull updates: ${JSON.stringify(detail)}`);}const actualLod=await page.evaluate(id=>window.__TIDELAND.treeLodForTest(id),ready.id);assert.equal(actualLod,1,'harvest target must remain in authored LOD1 at the tested distance');
   assert.equal(ready.rock,'rock');await page.waitForTimeout(400);
@@ -47,7 +61,13 @@ try{
   await page.waitForFunction(id=>window.__TIDELAND.worldArt().renderedTreeIds.includes(id),ready.id,{timeout:5000});
   await page.evaluate(id=>{const a=window.__TIDELAND,n=a.nodes().find(n=>n.id===id);a.sim().state.nodeChanges[id]=1;n.remaining=1;a.gather(id);},ready.id);
   await page.waitForFunction(id=>window.__TIDELAND.worldArt().fallingTrees===1&&window.__TIDELAND.snapshot().nodeChanges[id]===0,ready.id,{timeout:10000});
-  await page.waitForTimeout(500);
+  await page.evaluate(pos=>{const a=window.__TIDELAND;a.lookAt({x:pos.x+250,y:pos.y+3,z:pos.z});},ready.position);
+  await page.waitForTimeout(350);
+  const fallingWhileAway=await page.evaluate(id=>({world:window.__TIDELAND.worldArt(),lod:window.__TIDELAND.treeLodForTest(id)}),ready.id);
+  assert.ok(fallingWhileAway.world.renderedTreeIds.includes(ready.id),'falling tree turned away from camera must keep exclusive instance ownership');
+  assert.equal(fallingWhileAway.lod,1,'falling tree must keep its frozen fall LOD after turning away');
+  await page.evaluate(pos=>{const a=window.__TIDELAND;a.lookAt({x:pos.x,y:pos.y+3,z:pos.z});},ready.position);
+  await page.waitForTimeout(250);
   const falling=await page.evaluate(()=>window.__TIDELAND.worldArt());
   assert.equal(falling.renderedTreeInstances,falling.renderedTrees,'depleted tree must keep its compact instance index during the fall');
   assert.ok(falling.renderedTreeIds.includes(ready.id),'falling tree must remain visible through culling');

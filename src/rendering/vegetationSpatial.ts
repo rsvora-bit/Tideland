@@ -56,18 +56,65 @@ export function buildVegetationCellIndex<T>(points:readonly VegetationPoint<T>[]
   return cells;
 }
 
+/** Check whether a spatial vegetation cell intersects a horizontal circle around (x, z). */
+export function cellIntersectsHorizontalRadius<T>(cell:VegetationCell<T>,x:number,z:number,radius:number,cellSize:number):boolean {
+  if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(radius)||!Number.isFinite(cellSize)||cellSize<=0)throw new RangeError('Invalid vegetation radius query');
+  if(radius<=0)return false;
+  const left=cell.x*cellSize,right=left+cellSize,top=cell.z*cellSize,bottom=top+cellSize;
+  const dx=Math.max(left-x,0,x-right),dz=Math.max(top-z,0,z-bottom);
+  return dx*dx+dz*dz<=radius*radius;
+}
+
 /** Return deterministic cell contents intersecting a horizontal radius. */
 export function queryVegetationCells<T>(cells:ReadonlyMap<string,VegetationCell<T>>,x:number,z:number,radius:number,cellSize:number,includeCell?:(cell:VegetationCell<T>)=>boolean):T[] {
   if(![x,z,radius,cellSize].every(Number.isFinite)||radius<0||cellSize<=0)throw new RangeError('Invalid vegetation cell query');
-  const result:T[]=[],radiusSq=radius*radius;
+  const result:T[]=[];
   const minCellX=Math.floor((x-radius)/cellSize),maxCellX=Math.floor((x+radius)/cellSize),minCellZ=Math.floor((z-radius)/cellSize),maxCellZ=Math.floor((z+radius)/cellSize);
   for(let cellX=minCellX;cellX<=maxCellX;cellX++)for(let cellZ=minCellZ;cellZ<=maxCellZ;cellZ++){
     const cell=cells.get(`${cellX}:${cellZ}`);if(!cell)continue;
-    const left=cell.x*cellSize,right=left+cellSize,top=cell.z*cellSize,bottom=top+cellSize;
-    const dx=Math.max(left-x,0,x-right),dz=Math.max(top-z,0,z-bottom);
-    if(dx*dx+dz*dz<=radiusSq&&(!includeCell||includeCell(cell)))result.push(...cell.items);
+    if(cellIntersectsHorizontalRadius(cell,x,z,radius,cellSize)&&(!includeCell||includeCell(cell)))result.push(...cell.items);
   }
   return result;
+}
+
+/** Invalidate the vegetation cull timer immediately after rapid camera turns or teleports. */
+export function cameraNeedsVegetationRecull(
+  cameraPosition:THREE.Vector3,
+  cameraDirection:THREE.Vector3,
+  cameraFov:number,
+  lastPosition:THREE.Vector3,
+  lastDirection:THREE.Vector3,
+  lastFov:number,
+  maxDistanceMeters=4,
+  minDirectionDot=.99,
+):boolean {
+  if(!Number.isFinite(lastPosition.x))return true;
+  if(cameraPosition.distanceToSquared(lastPosition)>maxDistanceMeters*maxDistanceMeters)return true;
+  if(cameraDirection.dot(lastDirection)<minDirectionDot)return true;
+  if(Math.abs(cameraFov-lastFov)>.5)return true;
+  return false;
+}
+
+/** Conservative 360-degree near keep radius preserving nearby off-screen shadow casters and instant turn responsiveness. */
+export function nearbyShadowKeepRadius(treeDistance:number,shadowHalfExtent:number,shadowsEnabled:boolean):number {
+  const safeTreeDistance=Math.max(0,treeDistance);
+  if(!shadowsEnabled)return Math.min(safeTreeDistance,28);
+  const keep=Math.max(68,Math.abs(shadowHalfExtent)+8);
+  return Math.min(safeTreeDistance,keep);
+}
+
+/** Visibility policy during tree cull: falling trees stay rendered throughout their animation; nearby trees keep shadows alive. */
+export function shouldRenderTreeInCull(
+  distanceSq:number,
+  treeDistanceSq:number,
+  nearKeepRadiusSq:number,
+  inFrustum:boolean,
+  active:boolean,
+  falling:boolean,
+):boolean {
+  if(falling)return true;
+  if(!active||distanceSq>=treeDistanceSq)return false;
+  return distanceSq<=nearKeepRadiusSq||inFrustum;
 }
 
 /** Conservative frustum test for a vegetation cell. The vertical bounds include

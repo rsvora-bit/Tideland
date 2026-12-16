@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import {
   TREE_IMPOSTOR_SPEC,
@@ -53,6 +53,9 @@ describe('CP03 Development Island tree impostor billboard layer', () => {
       normal,
     );
     expect(layer.mesh.count).toBe(3);
+    expect(layer.mesh.frustumCulled).toBe(true);
+    expect(layer.mesh.boundingSphere).toBeTruthy();
+    expect(layer.mesh.boundingSphere!.radius).toBeGreaterThan(TREE_IMPOSTOR_SPEC.planeWidth * 0.5);
     expect(layer.geometry.index?.count).toBe(6);
     expect(layer.material.userData.textures).toEqual([albedo, normal]);
     layer.update({
@@ -68,9 +71,16 @@ describe('CP03 Development Island tree impostor billboard layer', () => {
       wetness: 0.5,
     });
     expect(layer.material.uniforms.uWetness.value).toBeCloseTo(0.5);
-    layer.geometry.dispose();
-    layer.material.dispose();
-    albedo.dispose();
-    normal.dispose();
+
+    const geomSpy = vi.spyOn(layer.geometry, 'dispose');
+    const matSpy = vi.spyOn(layer.material, 'dispose');
+    const albedoSpy = vi.spyOn(albedo, 'dispose');
+    const normalSpy = vi.spyOn(normal, 'dispose');
+    layer.dispose();
+    layer.dispose(); // idempotent second dispose must not double-dispose
+    expect(geomSpy).toHaveBeenCalledTimes(1);
+    expect(matSpy).toHaveBeenCalledTimes(1);
+    expect(albedoSpy).toHaveBeenCalledTimes(1);
+    expect(normalSpy).toHaveBeenCalledTimes(1);
   });
 });

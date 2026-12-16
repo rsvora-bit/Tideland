@@ -45,6 +45,8 @@ try {
   assert.equal(origStats.mode, 'original');
   assert.equal(origStats.drawCalls, 0);
 
+  const waitFrames = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+
   await page.evaluate(() => {
     const a = window.__TIDELAND;
     a.setCapturePaused(true);
@@ -53,31 +55,53 @@ try {
     a.teleport({ x: -12, y: a.height(-12, 18) + 4, z: 18 });
     a.lookAt({ x: 20, y: a.height(20, 30) + 1.5, z: 30 });
   });
-  await page.waitForTimeout(150);
+  await waitFrames();
   await page.screenshot({ path: path.join(out, '01-forest-original.png') });
 
   await page.locator('[data-development-diversity]').selectOption('candidate');
   await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'candidate');
-  await page.waitForTimeout(150);
+  await waitFrames();
   await page.screenshot({ path: path.join(out, '02-forest-diversity-candidate.png') });
 
   const candStats = await page.evaluate(() => window.__TIDELAND.developmentDiversityStatsForTest());
   assert.equal(candStats.available, true);
-  assert.ok(candStats.understoryInstances > 0, 'Expected understory instances in CP07 candidate');
-  assert.ok(candStats.landmarkInstances > 0, 'Expected natural landmarks in CP07 candidate');
+  assert.ok(candStats.understoryInstances > 0, 'Expected visible understory instances in forest CP07 view');
   assert.ok(candStats.drawCalls > 0 && candStats.drawCalls <= 20, `Expected merged instanced batching <= 20 draw calls, got ${candStats.drawCalls}`);
   assert.ok(candStats.biomesCovered.includes('forest'), 'Expected forest biome diversity');
   assert.ok(candStats.biomesCovered.includes('coast') || candStats.biomesCovered.includes('alpine'));
 
-  // Capture coast view in Candidate vs Original
-  await page.evaluate(() => window.__TIDELAND.developmentTeleport('coast'));
-  await page.waitForTimeout(150);
+  // Capture coast view in Candidate vs Original (pan along beach so coastal landmarks fall in frustum)
+  await page.evaluate(() => {
+    const a = window.__TIDELAND;
+    a.developmentTeleport('coast');
+    a.lookAt({ x: 30, y: a.height(30, 35) + 1.5, z: 35 });
+  });
+  await waitFrames();
+  const coastStats = await page.evaluate(() => window.__TIDELAND.developmentDiversityStatsForTest());
+  assert.ok(coastStats.landmarkInstances > 0 && coastStats.landmarkInstances <= 32, `Expected spatially culled single-LOD landmarks in coast view (1..32), got ${coastStats.landmarkInstances}`);
+  assert.ok(coastStats.drawCalls > 0 && coastStats.drawCalls <= 20, `Expected coast draw calls <= 20, got ${coastStats.drawCalls}`);
   await page.screenshot({ path: path.join(out, '03-coast-diversity-candidate.png') });
 
   await page.locator('[data-development-diversity]').selectOption('original');
   await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original');
-  await page.waitForTimeout(150);
+  await waitFrames();
   await page.screenshot({ path: path.join(out, '04-coast-original.png') });
+
+  // EX-2 soak test: rapid candidate <-> original toggling + repeated Development Island reset
+  for (let cycle = 0; cycle < 3; cycle++) {
+    await page.locator('[data-development-diversity]').selectOption('candidate');
+    await page.locator('[data-development-diversity]').selectOption('original');
+  }
+  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original');
+  await page.locator('[data-development-diversity]').selectOption('candidate');
+  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'candidate');
+  await waitFrames();
+  const soakStats = await page.evaluate(() => window.__TIDELAND.developmentDiversityStatsForTest());
+  assert.equal(soakStats.understoryInstances, coastStats.understoryInstances, 'Rapid toggle soak must not duplicate understory placements');
+  assert.equal(soakStats.landmarkInstances, coastStats.landmarkInstances, 'Rapid toggle soak must not duplicate landmark placements');
+  assert.equal(soakStats.drawCalls, coastStats.drawCalls, 'Rapid toggle soak must preserve draw call count');
+  await page.locator('[data-development-diversity]').selectOption('original');
+  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original');
 
   const afterNodes = await page.evaluate(() => window.__TIDELAND.nodes().length);
   const afterColliders = await page.evaluate(() => window.__TIDELAND.debugForTest().environmentColliderCount);

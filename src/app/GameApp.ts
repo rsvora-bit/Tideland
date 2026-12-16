@@ -17,6 +17,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {FirstPersonProjection,horizontalFov} from '../camera/FirstPersonProjection';
 import {Environment} from '../rendering/environment';
+import {disposeObject3DResources} from '../rendering/worldDiversity';
 import {terrainTileCellsFromSearch} from '../rendering/terrainTiles';
 import {DEVELOPMENT_MATERIAL_VARIANTS,DEVELOPMENT_MATERIAL_REVIEW_IDS,MaterialVariantCache,candidateMaterial,applyDevelopmentSurfaceDetailOverlay,developmentTextureUploadStatus,type ApprovedDevelopmentMaterial,type DevelopmentTextureSet,type DevelopmentMaterialEncoding,type DevelopmentWaterFoamSet,type DevelopmentSurfaceDetailOverlaySet} from '../rendering/developmentMaterialVariants';
 import {applyAnisotropicFiltering} from '../rendering/textureFiltering';
@@ -109,7 +110,7 @@ export class GameApp {
   private bowDrawStarted:number|null=null;private arrows:LiveArrow[]=[];
   private readonly arrowShaftGeometry=new THREE.CylinderGeometry(.012,.018,.72,6);private readonly arrowHeadGeometry=new THREE.ConeGeometry(.045,.14,6);
   private readonly arrowShaftMaterial=new THREE.MeshStandardMaterial({color:0x8e7957,roughness:.9});private readonly arrowHeadMaterial=new THREE.MeshStandardMaterial({color:0x858b83,roughness:.75,metalness:.35});
-  private capturePaused=false;private testingSessionDirty=false;private diagnosticsUnlockPending=false;private terminalUnlockPending=false;private readonly screenTransitionUnlock=new IntentionalPointerUnlock();private worldStartFailed=false;private developmentIslandActive=false;private developmentTextureCache?:MaterialVariantCache;private developmentTextureSet?:DevelopmentTextureSet;private developmentTextureLoadToken=0;private developmentMaterialRequests=0;private developmentWorldPreviewToken=0;private developmentWorldTerrainPair:DevelopmentTerrainPreviewPair='forest-coast';private developmentWorldPreviewSets?:DevelopmentTextureSet[];private developmentWorldPreviewFoamSets?:[DevelopmentWaterFoamSet,DevelopmentWaterFoamSet];private developmentWorldPreviewMaterials?:Map<ApprovedDevelopmentMaterial,THREE.MeshStandardMaterial>;private developmentWorldPreviewTargets?:{rockMeshes:number;trunkInstances:number;terrainMeshes:number;structures:number;equipment:number};private developmentMaterialPaletteSets?:DevelopmentTextureSet[];private developmentMaterialPaletteMaterials?:Map<ApprovedDevelopmentMaterial,THREE.MeshStandardMaterial>;private developmentMaterialPaletteToken=0;private developmentMaterialPaletteReturn?:{cameraPosition:THREE.Vector3;cameraQuaternion:THREE.Quaternion};private developmentStaticPropsReturn?:{position:Vec3;yaw:number;pitch:number};private developmentWaterFoamSets?:[DevelopmentWaterFoamSet,DevelopmentWaterFoamSet];private developmentWaterFoamToken=0;private developmentDetailOverlaySet?:DevelopmentSurfaceDetailOverlaySet;private developmentDetailOverlayToken=0;private developmentCandidateMaterial?:THREE.MeshStandardMaterial;
+  private capturePaused=false;private testingSessionDirty=false;private diagnosticsUnlockPending=false;private terminalUnlockPending=false;private readonly screenTransitionUnlock=new IntentionalPointerUnlock();private worldStartFailed=false;private developmentIslandActive=false;private developmentTextureCache?:MaterialVariantCache;private developmentTextureSet?:DevelopmentTextureSet;private developmentTextureLoadToken=0;private developmentMaterialRequests=0;private developmentWorldPreviewToken=0;private developmentWorldTerrainPair:DevelopmentTerrainPreviewPair='forest-coast';private developmentWorldPreviewSets?:DevelopmentTextureSet[];private developmentWorldPreviewFoamSets?:[DevelopmentWaterFoamSet,DevelopmentWaterFoamSet];private developmentWorldPreviewMaterials?:Map<ApprovedDevelopmentMaterial,THREE.MeshStandardMaterial>;private developmentWorldPreviewTargets?:{rockMeshes:number;trunkInstances:number;terrainMeshes:number;structures:number;equipment:number};private developmentMaterialPaletteSets?:DevelopmentTextureSet[];private developmentMaterialPaletteMaterials?:Map<ApprovedDevelopmentMaterial,THREE.MeshStandardMaterial>;private developmentMaterialPaletteToken=0;private developmentMaterialPaletteReturn?:{cameraPosition:THREE.Vector3;cameraQuaternion:THREE.Quaternion};private developmentStaticPropsReturn?:{position:Vec3;yaw:number;pitch:number};private developmentWaterFoamSets?:[DevelopmentWaterFoamSet,DevelopmentWaterFoamSet];private developmentWaterFoamToken=0;private developmentDetailOverlaySet?:DevelopmentSurfaceDetailOverlaySet;private developmentDetailOverlayToken=0;private developmentCandidateMaterial?:THREE.MeshStandardMaterial;private developmentTreeSmallImpostorToken=0;private developmentDiversityLoadToken=0;
   private readonly performanceMonitor=new FrameIntervalMonitor(600);
   private gpuTimer:GpuTimerQuery|null=null;
   private qaBenchmarkMode=import.meta.env.DEV&&new URLSearchParams(location.search).get('qa-benchmark')==='1';
@@ -176,25 +177,49 @@ export class GameApp {
     await this.loadingStage(89,'Finalizing gameplay systems','Syncing structures, held items, saves and the first simulation frame');
   }
   private async loadDevelopmentTreeSmallImpostor():Promise<void>{
-    const environment=this.environment;if(!this.developmentIslandActive||!environment?.developmentIsland)return;
-    const loader=new THREE.TextureLoader();
+    const environment=this.environment;if(!this.developmentIslandActive||!environment?.developmentIsland||environment.isDisposed)return;
+    const token=++this.developmentTreeSmallImpostorToken,loader=new THREE.TextureLoader();
     try{
-      const [albedoAlpha,normal]=await Promise.all([
+      const results=await Promise.allSettled([
         loader.loadAsync(new URL('assets/development-island/vegetation/tree-small-02/impostor/albedoAlpha.png',document.baseURI).toString()),
         loader.loadAsync(new URL('assets/development-island/vegetation/tree-small-02/impostor/normal.png',document.baseURI).toString()),
       ]);
+      if(results.some(result=>result.status==='rejected')){
+        for(const result of results)if(result.status==='fulfilled')result.value.dispose();
+        console.warn('Development Island tree_small_02 impostor atlas unavailable.');
+        return;
+      }
+      const albedoAlpha=(results[0] as PromiseFulfilledResult<THREE.Texture>).value,normal=(results[1] as PromiseFulfilledResult<THREE.Texture>).value;
+      if(token!==this.developmentTreeSmallImpostorToken||environment!==this.environment||environment.isDisposed||!this.developmentIslandActive){
+        for(const tex of new Set([albedoAlpha,normal]))tex.dispose();
+        return;
+      }
       environment.useDevelopmentTreeSmallImpostor(albedoAlpha,normal);
     }catch(error){console.warn('Development Island tree_small_02 impostor atlas unavailable.',error);}
   }
   private async setDevelopmentDiversity(mode:'original'|'candidate'):Promise<string>{
-    if(this.loading||this.worldStartFailed||!this.testingSessionDirty||!this.environment||(!this.developmentIslandActive&&!this.temporaryWorldPreviewIsActive()))return this.settings.language==='cs'?'Diverznita biomů je dostupná jen na Development Islandu nebo v dočasném testovacím světě.':'Biome diversity preview is available only on Development Island or Temporary Test World.';
-    if(mode==='candidate'&&!this.environment.developmentDiversityStats().available){
+    const environment=this.environment;
+    if(this.loading||this.worldStartFailed||!this.testingSessionDirty||!environment||environment.isDisposed||(!this.developmentIslandActive&&!this.temporaryWorldPreviewIsActive()))return this.settings.language==='cs'?'Diverznita biomů je dostupná jen na Development Islandu nebo v dočasném testovacím světě.':'Biome diversity preview is available only on Development Island or Temporary Test World.';
+    const token=++this.developmentDiversityLoadToken;
+    if(mode==='candidate'&&!environment.developmentDiversityStats().available){
       const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
       const floraEntries=[['celandine_01','assets/development-island/vegetation/celandine-01/celandine_01_lods.gltf'],['shrub_01','assets/development-island/vegetation/shrub-01/shrub_01_lods.gltf'],['shrub_02','assets/development-island/vegetation/shrub-02/shrub_02_lods.gltf'],['searsia_lucida','assets/development-island/vegetation/searsia-lucida/searsia_lucida_lods.gltf'],['grass_medium_01','assets/development-island/vegetation/grass-medium-01/grass_medium_01_lods.gltf']] as const;
-      await Promise.all(floraEntries.map(async([id,p])=>{try{const g=await loader.loadAsync(new URL(p,document.baseURI).toString());this.environment.useDevelopmentDiversityFlora(id,g.scene);}catch{}}));
-      for(const lid of ['coastal_boulder_a','driftwood_a','alpine_rock','cliff_slab_a'] as const){try{const g=await loader.loadAsync(new URL(`assets/world/${lid}.glb`,document.baseURI).toString());this.environment.useDevelopmentDiversityLandmark(lid,g.scene);}catch{}}
+      const landmarkIds=['coastal_boulder_a','driftwood_a','alpine_rock','cliff_slab_a'] as const;
+      const [floraResults,landmarkResults]=await Promise.all([
+        Promise.allSettled(floraEntries.map(async([id,p])=>({id,scene:(await loader.loadAsync(new URL(p,document.baseURI).toString())).scene}))),
+        Promise.allSettled(landmarkIds.map(async id=>({id,scene:(await loader.loadAsync(new URL(`assets/world/${id}.glb`,document.baseURI).toString())).scene}))),
+      ]);
+      const disposeLoaded=(includeTextures:boolean)=>{for(const res of [...floraResults,...landmarkResults])if(res.status==='fulfilled')disposeObject3DResources(res.value.scene,includeTextures);};
+      if(token!==this.developmentDiversityLoadToken||environment!==this.environment||environment.isDisposed||(!this.developmentIslandActive&&!this.temporaryWorldPreviewIsActive())){
+        disposeLoaded(true);
+        return this.settings.language==='cs'?'Načítání rozmanitosti biomů bylo přerušeno.':'Biome diversity load superseded.';
+      }
+      for(const res of floraResults)if(res.status==='fulfilled')environment.useDevelopmentDiversityFlora(res.value.id,res.value.scene);
+      for(const res of landmarkResults)if(res.status==='fulfilled')environment.useDevelopmentDiversityLandmark(res.value.id,res.value.scene);
+      disposeLoaded(false);
     }
-    const stats=this.environment.setDevelopmentDiversityMode(mode);
+    if(token!==this.developmentDiversityLoadToken||environment!==this.environment||environment.isDisposed)return this.settings.language==='cs'?'Načítání rozmanitosti biomů bylo přerušeno.':'Biome diversity load superseded.';
+    const stats=environment.setDevelopmentDiversityMode(mode);
     return mode==='candidate'?(this.settings.language==='cs'?`CP07 rozmanitost biomů aktivní · ${stats.understoryInstances} podrostů · ${stats.landmarkInstances} přírodních prvků · ${stats.drawCalls} draw calls`:`CP07 biome diversity active · ${stats.understoryInstances} understory · ${stats.landmarkInstances} landmarks · ${stats.drawCalls} draw calls`):(this.settings.language==='cs'?'Původní rozmístění biomů aktivní · semena i kolize beze změny':'Original biome layout active · seeds and colliders unchanged');
   }
   private developmentLeafAtlasLoadToken=0;private developmentLeafAtlasQuality:512|1024|null=null;
@@ -846,7 +871,7 @@ export class GameApp {
     const labels:Record<DevelopmentTerrainPreviewPair,string>={'forest-coast':'forest floor + coastal sand','grass-mud':'grass + forest mud','snow-rock':'snow + rocky ground','ground-025-ground-061':'ambientCG Ground025 + Ground061','ice-002-snow':'ambientCG Ice002 + snow','ground-056-coast':'ambientCG wet Ground056 + coast sand','soil-dirt-coast':'Poly Haven dirt + coast sand','gravel-snowfield':'gravel + distant snow field','dirt-aerial-grass':'aerial dirt + sparse grass','ground-085-snow-03':'Ground085 + snow 03','withered-grass-coast':'withered grass + coast sand','grass-path-rock':'grass path + rock path','aerial-grass-rock-mud':'aerial grass/rock + forest mud','forrest-ground-coast':'forest ground + coast sand','snow-03-beach':'snow 03 + aerial beach','snowfield-grass':'snow field + sparse grass','sand-01-forest':'sand 01 + forest floor','beach-grass-path':'aerial beach + grass path'};
     return this.settings.language==='cs'?`Náhled terénu · ${labels[pair]} · skutečný svět, beze změny geometrie a ukládání`:`Terrain preview · ${labels[pair]} · live world; geometry and saves unchanged`;
   }
-  private releaseDevelopmentTextures():void{this.releaseDevelopmentWorldMaterialPreview();this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.releaseDevelopmentMaterialPalette();this.releaseDevelopmentWaterFoam();this.releaseDevelopmentDetailOverlay();this.developmentLeafAtlasLoadToken++;this.developmentLeafAtlasQuality=null;this.developmentTextureLoadToken++;if(this.developmentTextureSet){this.environment?.setDevelopmentMaterialPreview(this.developmentTextureSet.id,'original',null);this.environment?.setDevelopmentMaterialCandidate(this.developmentTextureSet.id,null);}this.environment?.setTestWorldTerrainMaterialCandidate(null);this.structures?.setDevelopmentConstructionMaterialCandidate(null,null);this.stationRenderer?.setDevelopmentEquipmentMaterialCandidate(null,null);if(!this.developmentIslandActive)this.developmentCandidateMaterial?.dispose();this.developmentCandidateMaterial=undefined;this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;releaseShadowDepthTextures(this.renderer);}
+  private releaseDevelopmentTextures():void{this.releaseDevelopmentWorldMaterialPreview();this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.releaseDevelopmentMaterialPalette();this.releaseDevelopmentWaterFoam();this.releaseDevelopmentDetailOverlay();this.developmentLeafAtlasLoadToken++;this.developmentLeafAtlasQuality=null;this.developmentTreeSmallImpostorToken++;this.developmentDiversityLoadToken++;this.developmentTextureLoadToken++;if(this.developmentTextureSet){this.environment?.setDevelopmentMaterialPreview(this.developmentTextureSet.id,'original',null);this.environment?.setDevelopmentMaterialCandidate(this.developmentTextureSet.id,null);}this.environment?.setTestWorldTerrainMaterialCandidate(null);this.structures?.setDevelopmentConstructionMaterialCandidate(null,null);this.stationRenderer?.setDevelopmentEquipmentMaterialCandidate(null,null);if(!this.developmentIslandActive)this.developmentCandidateMaterial?.dispose();this.developmentCandidateMaterial=undefined;this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;releaseShadowDepthTextures(this.renderer);}
   private installDevAPI(){
     // Mutable test fixtures are available only in the dev server or explicitly built QA artifacts.
     // Never ship the unrestricted simulation bridge in the ordinary production build.

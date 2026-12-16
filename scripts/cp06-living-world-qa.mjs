@@ -7,7 +7,8 @@ const base = process.env.TIDELAND_QA_URL || 'http://127.0.0.1:4183/';
 const out = path.resolve(process.env.TIDELAND_QA_DIR || 'outputs/day-sprint/2026-12-16/cp06-living-world-qa');
 const headed = process.env.TIDELAND_QA_HEADED === '1';
 const angle = process.env.TIDELAND_QA_ANGLE || 'metal';
-const sampleFrames = Number(process.env.TIDELAND_QA_SAMPLE_FRAMES ?? 120);
+const minGpuSamples = Number(process.env.TIDELAND_QA_MIN_GPU_SAMPLES ?? (angle === 'swiftshader' ? 0 : 35));
+const sampleFrames = Number(process.env.TIDELAND_QA_SAMPLE_FRAMES ?? (angle === 'swiftshader' ? 3 : 240));
 fs.mkdirSync(out, { recursive: true });
 
 const executablePath =
@@ -46,26 +47,31 @@ try {
     const coast = a.developmentIsland().cameraTargets.find(t => t.id === 'coast');
     a.teleport({ x: coast.view.x, y: a.height(coast.view.x, coast.view.z) + 3.5, z: coast.view.z });
     a.lookAt({ x: coast.focus.x, y: coast.focus.y - 1.2, z: coast.focus.z });
-    a.setGpuSamplingIntervalForTest(4);
+    a.setGpuSamplingIntervalForTest(1);
   });
 
   const sampleProfile = async (label, configure) => {
     await page.evaluate(configure);
     await page.waitForTimeout(300);
     await page.evaluate(() => window.__TIDELAND.resetGpuMeasurementWindowForTest());
-    const data = await page.evaluate(async frames => {
+    const data = await page.evaluate(async ({ frames, targetGpuSamples }) => {
       const a = window.__TIDELAND;
       const draw = [];
       const tris = [];
       const raf = [];
       let prev = performance.now();
-      for (let i = 0; i < frames; i++) {
+      const maxFrames = targetGpuSamples > 0 ? Math.max(frames, 1200) : frames;
+      for (let i = 0; i < maxFrames; i++) {
         const now = await new Promise(requestAnimationFrame);
         if (i > 0) raf.push(now - prev);
         prev = now;
         const st = a.stats();
         draw.push(st.drawCalls);
         tris.push(st.triangles);
+        if (i + 1 >= frames) {
+          const gpuNow = a.gpuDiagnosticsForTest().gpu;
+          if (!targetGpuSamples || !gpuNow?.supported || gpuNow.sampleCount >= targetGpuSamples) break;
+        }
       }
       const gpu = a.gpuDiagnosticsForTest().gpu;
       const snap = a.renderingSnapshotForTest();
@@ -76,7 +82,7 @@ try {
         rafMeanMs: raf.reduce((s, v) => s + v, 0) / raf.length,
         snap,
       };
-    }, sampleFrames);
+    }, { frames: sampleFrames, targetGpuSamples: minGpuSamples });
     await page.screenshot({ path: path.join(out, `${label}.png`) });
     return { label, ...data };
   };

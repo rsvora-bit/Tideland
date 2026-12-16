@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,19 +18,80 @@ const FAMILY_TARGETS = [
 ];
 const RESOLUTIONS = [512, 1024];
 
-const TOKTX =
-  process.env.TOKTX_BIN ||
-  '/tmp/ktx-package-2/KTX-Software-4.4.2-Darwin-arm64-tools.pkg/Payload/usr/local/bin/toktx';
-const KTX_LIB =
-  '/tmp/ktx-package-2/KTX-Software-4.4.2-Darwin-arm64-library.pkg/Payload/usr/local/lib:/tmp/ktx-package-2/KTX-Software-4.4.2-Darwin-arm64-tools.pkg/Payload/usr/local/lib';
+function parseCliArgs(argv) {
+  const opts = { toktx: '', ktxLib: '', sourcesDir: '', dryRun: false };
+  for (const arg of argv) {
+    if (arg === '--dry-run') opts.dryRun = true;
+    else if (arg.startsWith('--toktx=')) opts.toktx = arg.slice('--toktx='.length);
+    else if (arg.startsWith('--ktx-lib=')) opts.ktxLib = arg.slice('--ktx-lib='.length);
+    else if (arg.startsWith('--sources-dir=')) opts.sourcesDir = arg.slice('--sources-dir='.length);
+    else throw new Error(`Unknown argument: ${arg}`);
+  }
+  return opts;
+}
+
+function findExecutableOnPath(names) {
+  const pathDirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  for (const dir of pathDirs) {
+    for (const name of names) {
+      const full = path.join(dir, name);
+      if (existsSync(full)) return full;
+    }
+  }
+  return '';
+}
+
+function resolveToktxEnvironment(cli) {
+  const toktxBin =
+    cli.toktx ||
+    process.env.TOKTX_BIN ||
+    findExecutableOnPath(process.platform === 'win32' ? ['toktx.exe', 'toktx'] : ['toktx']);
+  if (!toktxBin) {
+    throw new Error(
+      'Unable to locate toktx binary. Set --toktx=<path> or TOKTX_BIN=/path/to/toktx, or add toktx to PATH.',
+    );
+  }
+  const ktxLib = cli.ktxLib || process.env.KTX_LIB || '';
+  const env = { ...process.env };
+  if (ktxLib) {
+    env.DYLD_LIBRARY_PATH = [ktxLib, env.DYLD_LIBRARY_PATH].filter(Boolean).join(path.delimiter);
+    env.LD_LIBRARY_PATH = [ktxLib, env.LD_LIBRARY_PATH].filter(Boolean).join(path.delimiter);
+  }
+  return { toktxBin, env };
+}
+
+function verifyToktxCapabilities(toktxBin, env) {
+  const ver = spawnSync(toktxBin, ['--version'], { env, encoding: 'utf8' });
+  const versionOut = `${ver.stdout || ''}\n${ver.stderr || ''}`.trim();
+  const help = spawnSync(toktxBin, ['--help'], { env, encoding: 'utf8' });
+  const helpOut = `${help.stdout || ''}\n${help.stderr || ''}`;
+  const requiredFlags = ['--t2', '--encode', '--uastc_quality', '--zcmp', '--clevel', '--qlevel', '--genmipmap', '--assign_oetf'];
+  for (const flag of requiredFlags) {
+    if (!helpOut.includes(flag)) {
+      throw new Error(`Installed toktx (${versionOut || 'unknown'}) does not report required flag ${flag}`);
+    }
+  }
+  const supportsNormalize = helpOut.includes('--normalize');
+  const supportsThreads = helpOut.includes('--threads');
+  return { version: versionOut || 'toktx (unknown version)', supportsNormalize, supportsThreads };
+}
+
+const cli = parseCliArgs(process.argv.slice(2));
+const { toktxBin: TOKTX, env: TOKTX_ENV } = resolveToktxEnvironment(cli);
+const toktxCaps = verifyToktxCapabilities(TOKTX, TOKTX_ENV);
+console.log(
+  `Verified ${toktxCaps.version} (normalize=${toktxCaps.supportsNormalize}, threads=${toktxCaps.supportsThreads}) at ${TOKTX}`,
+);
+if (cli.dryRun) {
+  process.exit(0);
+}
 
 function sha256Hex(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
 }
 
-async function indexTmpSources() {
+async function indexSourceFiles(explicitDir) {
   const bySha = new Map();
-  const entries = await readdir('/tmp', { withFileTypes: true });
   async function walk(dir) {
     for (const ent of await readdir(dir, { withFileTypes: true })) {
       const full = path.join(dir, ent.name);
@@ -40,9 +102,14 @@ async function indexTmpSources() {
       }
     }
   }
-  for (const ent of entries) {
+  if (explicitDir) {
+    await walk(explicitDir);
+    return bySha;
+  }
+  const tmpBase = os.tmpdir();
+  for (const ent of await readdir(tmpBase, { withFileTypes: true })) {
     if (ent.isDirectory() && ent.name.startsWith('tideland-selected-')) {
-      await walk(path.join('/tmp', ent.name));
+      await walk(path.join(tmpBase, ent.name));
     }
   }
   return bySha;
@@ -68,9 +135,26 @@ async function writeResizedSourcePng(srcPath, resolution, channel, outPng) {
 }
 
 function encodeKtx2(srcPng, outKtx2, channel) {
+  const threadFlags = toktxCaps.supportsThreads ? ['--threads', '1'] : [];
+  const normalizeFlags = channel === 'normal' && toktxCaps.supportsNormalize ? ['--normalize'] : [];
   const args =
     channel === 'normal'
-      ? ['--t2', '--encode', 'uastc', '--uastc_quality', '2', '--zcmp', '15', '--genmipmap', '--assign_oetf', 'linear', outKtx2, srcPng]
+      ? [
+          '--t2',
+          '--encode',
+          'uastc',
+          '--uastc_quality',
+          '2',
+          '--zcmp',
+          '15',
+          '--genmipmap',
+          '--assign_oetf',
+          'linear',
+          ...normalizeFlags,
+          ...threadFlags,
+          outKtx2,
+          srcPng,
+        ]
       : [
           '--t2',
           '--encode',
@@ -82,16 +166,18 @@ function encodeKtx2(srcPng, outKtx2, channel) {
           '--genmipmap',
           '--assign_oetf',
           channel === 'albedo' ? 'srgb' : 'linear',
+          ...threadFlags,
           outKtx2,
           srcPng,
         ];
   execFileSync(TOKTX, args, {
-    env: { ...process.env, DYLD_LIBRARY_PATH: KTX_LIB },
+    env: TOKTX_ENV,
     stdio: 'pipe',
   });
 }
 
-const bySha = await indexTmpSources();
+const sourceRoot = cli.sourcesDir || process.env.TIDELAND_KTX2_SOURCES_DIR || '';
+const bySha = await indexSourceFiles(sourceRoot);
 const manifestPath = 'src/rendering/developmentKtx2Manifest.json';
 const existing = JSON.parse(await readFile(manifestPath, 'utf8'));
 const keptVariants = existing.variants.filter(v => v.id === 'rock-01' || v.id === 'ground-085');

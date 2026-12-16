@@ -5,6 +5,16 @@ import type { Vec3 } from '../core/types';
 import { isInsideDevelopmentFernShowcase } from '../world/developmentIsland';
 import { surfaceClimate } from '../world/climate';
 import { randomSource } from '../world/noise';
+import {
+  buildVegetationCellIndex,
+  cameraNeedsVegetationRecull,
+  cellIntersectsHorizontalRadius,
+  queryVegetationCells,
+  vegetationCellIntersectsFrustum,
+  type VegetationCell,
+} from './vegetationSpatial';
+
+const DIVERSITY_CELL_SIZE = 64;
 
 export type DiversityFloraId = 'celandine_01' | 'shrub_01' | 'shrub_02' | 'searsia_lucida' | 'grass_medium_01';
 export type DiversityLandmarkId = 'coastal_boulder_a' | 'driftwood_a' | 'alpine_rock' | 'cliff_slab_a';
@@ -41,8 +51,11 @@ export interface WorldDiversityStats {
   available: boolean;
   mode: 'original' | 'candidate';
   batches: number;
+  materialBatches: number;
   understoryInstances: number;
   landmarkInstances: number;
+  understorySubInstances: number;
+  landmarkSubInstances: number;
   biomesCovered: DiversityBiomeKind[];
   triangles: number;
   drawCalls: number;
@@ -176,44 +189,109 @@ export function buildDiversityScatterPlan(query: DiversityTerrainQuery): Diversi
 }
 
 interface DiversityBatchRecord {
+  assetId: string;
   mesh: THREE.InstancedMesh;
   kind: 'flora' | 'landmark';
   biome: DiversityBiomeKind;
-  triangles: number;
+  logicalCount: number;
+  visibleCount: number;
+  perInstanceTris: number;
+  placements: readonly DiversityPlacement[];
+  matrices: readonly THREE.Matrix4[];
+  cells: Map<string, VegetationCell<number>>;
 }
+
+interface DiversityLogicalAsset {
+  kind: 'flora' | 'landmark';
+  biome: DiversityBiomeKind;
+  placements: number;
+}
+
+function disposeObject3DResources(root: THREE.Object3D, includeTextures = true): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+  root.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return;
+    if (object.geometry instanceof THREE.BufferGeometry) geometries.add(object.geometry);
+    for (const mat of Array.isArray(object.material) ? object.material : [object.material]) {
+      if (!(mat instanceof THREE.Material)) continue;
+      materials.add(mat);
+      if (includeTextures) {
+        const std = mat as THREE.MeshStandardMaterial;
+        for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'] as const) {
+          const tex = std[key];
+          if (tex instanceof THREE.Texture) textures.add(tex);
+        }
+      }
+    }
+  });
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
+  for (const texture of textures) texture.dispose();
+}
+
+export { disposeObject3DResources };
 
 function mergeCompatibleGeometries(geometries: THREE.BufferGeometry[]): THREE.BufferGeometry | null {
   if (!geometries.length) return null;
   if (geometries.length === 1) return geometries[0]!;
   const allIndexed = geometries.every(g => !!g.index);
-  const normalized = allIndexed ? geometries : geometries.map(g => (g.index ? g.toNonIndexed() : g));
-  const commonAttrs = Object.keys(normalized[0]!.attributes).filter(name =>
-    normalized.every(g => !!g.attributes[name]),
-  );
-  for (const g of normalized) {
-    for (const attr of Object.keys(g.attributes)) {
-      if (!commonAttrs.includes(attr)) g.deleteAttribute(attr);
+  let normalized: THREE.BufferGeometry[] = geometries;
+  let merged: THREE.BufferGeometry | null = null;
+  try {
+    normalized = allIndexed ? geometries : geometries.map(g => (g.index ? g.toNonIndexed() : g));
+    const commonAttrs = Object.keys(normalized[0]!.attributes).filter(name =>
+      normalized.every(g => !!g.attributes[name]),
+    );
+    for (const g of normalized) {
+      for (const attr of Object.keys(g.attributes)) {
+        if (!commonAttrs.includes(attr)) g.deleteAttribute(attr);
+      }
     }
+    merged = mergeGeometries(normalized, false);
+    return merged;
+  } finally {
+    const disposable = new Set<THREE.BufferGeometry>([...geometries, ...normalized]);
+    if (merged) disposable.delete(merged);
+    for (const g of disposable) g.dispose();
   }
-  const merged = mergeGeometries(normalized, false);
-  for (const g of normalized) g.dispose();
-  if (allIndexed && normalized !== geometries) for (const g of geometries) g.dispose();
-  return merged;
 }
 
 export class WorldDiversityLayer {
   readonly group = new THREE.Group();
   private mode: 'original' | 'candidate' = 'original';
+  private disposed = false;
   private readonly batches: DiversityBatchRecord[] = [];
-  private readonly ownedGeometries: THREE.BufferGeometry[] = [];
-  private readonly ownedMaterials: THREE.Material[] = [];
+  private readonly logicalAssets = new Map<string, DiversityLogicalAsset>();
+  private readonly ownedGeometries = new Set<THREE.BufferGeometry>();
+  private readonly ownedMaterials = new Set<THREE.Material>();
+  private readonly ownedTextures = new Set<THREE.Texture>();
+  private readonly frustum = new THREE.Frustum();
+  private readonly projMatrix = new THREE.Matrix4();
+  private readonly boundingSphere = new THREE.Sphere();
+  private readonly lastCullPos = new THREE.Vector3(Number.NaN, 0, 0);
+  private readonly lastCullDir = new THREE.Vector3(0, 0, -1);
+  private readonly cullDir = new THREE.Vector3();
+  private lastCullFov = -1;
+  private lastCullQuality: 'low' | 'medium' | 'high' | 'ultra' = 'high';
+  private dirtyCull = true;
 
   constructor(private readonly plan: DiversityScatterPlan) {
     this.group.name = 'CP07 Reversible World Diversity Layer';
     this.group.visible = false;
   }
 
+  invalidateCull(): void {
+    this.dirtyCull = true;
+  }
+
+  get isDisposed(): boolean {
+    return this.disposed;
+  }
+
   private addInstancedGroups(
+    assetKey: string,
     name: string,
     kind: 'flora' | 'landmark',
     placements: readonly DiversityPlacement[],
@@ -221,58 +299,110 @@ export class WorldDiversityLayer {
     castShadow: boolean,
     prepareMaterial: (mat: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial,
   ): number {
-    if (!placements.length) return 0;
+    if (this.disposed || !placements.length) return 0;
+    const existing = this.logicalAssets.get(assetKey);
+    if (existing) return existing.placements;
+
     rootObject.updateMatrixWorld(true);
     const inverse = rootObject.matrixWorld.clone().invert();
     const groups = new Map<string, { source: THREE.MeshStandardMaterial; geometries: THREE.BufferGeometry[] }>();
 
-    rootObject.traverse(node => {
-      if (!(node instanceof THREE.Mesh)) return;
-      const sourceMaterials = Array.isArray(node.material) ? node.material : [node.material];
-      const firstStandard = sourceMaterials.find(
-        (mat): mat is THREE.MeshStandardMaterial => mat instanceof THREE.MeshStandardMaterial,
-      );
-      if (!firstStandard) return;
-      const geometry = node.geometry.clone();
-      geometry.applyMatrix4(inverse.clone().multiply(node.matrixWorld));
-      const key = firstStandard.uuid;
-      const bucket = groups.get(key) ?? { source: firstStandard, geometries: [] };
-      bucket.geometries.push(geometry);
-      groups.set(key, bucket);
-    });
+    try {
+      rootObject.traverse(node => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const sourceMaterials = Array.isArray(node.material) ? node.material : [node.material];
+        const firstStandard = sourceMaterials.find(
+          (mat): mat is THREE.MeshStandardMaterial => mat instanceof THREE.MeshStandardMaterial,
+        );
+        if (!firstStandard) return;
+        const geometry = node.geometry.clone();
+        geometry.applyMatrix4(inverse.clone().multiply(node.matrixWorld));
+        const key = firstStandard.uuid;
+        const bucket = groups.get(key) ?? { source: firstStandard, geometries: [] };
+        bucket.geometries.push(geometry);
+        groups.set(key, bucket);
+      });
 
-    if (!groups.size) return 0;
-    const dummy = new THREE.Object3D();
-    for (const bucket of groups.values()) {
-      const merged = mergeCompatibleGeometries(bucket.geometries);
-      if (!merged) continue;
-      merged.computeBoundingSphere();
-      const material = prepareMaterial(bucket.source.clone());
-      this.ownedGeometries.push(merged);
-      this.ownedMaterials.push(material);
-      const mesh = new THREE.InstancedMesh(merged, material, placements.length);
-      mesh.name = name;
-      mesh.castShadow = castShadow;
-      mesh.receiveShadow = true;
-      placements.forEach((p, idx) => {
+      if (!groups.size) return 0;
+      const dummy = new THREE.Object3D();
+      const matrices = placements.map(p => {
         dummy.position.set(p.x, p.y, p.z);
         dummy.rotation.set(0, p.rotation, 0);
         dummy.scale.setScalar(p.scale);
         dummy.updateMatrix();
-        mesh.setMatrixAt(idx, dummy.matrix);
+        return dummy.matrix.clone();
       });
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
-      this.group.add(mesh);
-      const perInstanceTris = (merged.index?.count ?? merged.getAttribute('position')?.count ?? 0) / 3;
-      this.batches.push({
-        mesh,
+      const cells = buildVegetationCellIndex(
+        placements.map((p, idx) => ({ x: p.x, y: p.y, z: p.z, value: idx })),
+        DIVERSITY_CELL_SIZE,
+      );
+      const pendingMeshes: DiversityBatchRecord[] = [];
+      const pendingGeometries: THREE.BufferGeometry[] = [];
+      const pendingMaterials: THREE.Material[] = [];
+
+      try {
+        for (const bucket of groups.values()) {
+          const sourceGeometries = bucket.geometries;
+          bucket.geometries = [];
+          const merged = mergeCompatibleGeometries(sourceGeometries);
+          if (!merged) continue;
+          pendingGeometries.push(merged);
+          merged.computeBoundingSphere();
+          const material = prepareMaterial(bucket.source.clone());
+          pendingMaterials.push(material);
+          const mesh = new THREE.InstancedMesh(merged, material, placements.length);
+          mesh.name = name;
+          mesh.castShadow = castShadow;
+          mesh.receiveShadow = true;
+          matrices.forEach((matrix, idx) => mesh.setMatrixAt(idx, matrix));
+          mesh.instanceMatrix.needsUpdate = true;
+          mesh.computeBoundingSphere();
+          const perInstanceTris = (merged.index?.count ?? merged.getAttribute('position')?.count ?? 0) / 3;
+          pendingMeshes.push({
+            assetId: assetKey,
+            mesh,
+            kind,
+            biome: placements[0]!.biome,
+            logicalCount: placements.length,
+            visibleCount: placements.length,
+            perInstanceTris,
+            placements,
+            matrices,
+            cells,
+          });
+        }
+      } catch (error) {
+        for (const meshRecord of pendingMeshes) meshRecord.mesh.dispose();
+        for (const geometry of pendingGeometries) geometry.dispose();
+        for (const material of pendingMaterials) material.dispose();
+        throw error;
+      }
+
+      if (!pendingMeshes.length) return 0;
+      for (const geometry of pendingGeometries) this.ownedGeometries.add(geometry);
+      for (const material of pendingMaterials) {
+        this.ownedMaterials.add(material);
+        const std = material as THREE.MeshStandardMaterial;
+        for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'] as const) {
+          const tex = std[key];
+          if (tex instanceof THREE.Texture) this.ownedTextures.add(tex);
+        }
+      }
+      for (const record of pendingMeshes) {
+        this.group.add(record.mesh);
+        this.batches.push(record);
+      }
+      this.logicalAssets.set(assetKey, {
         kind,
         biome: placements[0]!.biome,
-        triangles: Math.round(perInstanceTris * placements.length),
+        placements: placements.length,
       });
+      return placements.length;
+    } finally {
+      for (const bucket of groups.values()) {
+        for (const leftover of bucket.geometries) leftover.dispose();
+      }
     }
-    return placements.length;
   }
 
   addFloraAsset(
@@ -281,7 +411,7 @@ export class WorldDiversityLayer {
     prepareMaterial: (mat: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial,
   ): number {
     const lod = asset.getObjectByName('LOD3') ?? asset.getObjectByName('LOD2') ?? asset;
-    return this.addInstancedGroups(`CP07 Diversity Flora · ${id}`, 'flora', this.plan.flora[id], lod, false, prepareMaterial);
+    return this.addInstancedGroups(`flora:${id}`, `CP07 Diversity Flora · ${id}`, 'flora', this.plan.flora[id], lod, false, prepareMaterial);
   }
 
   addLandmarkAsset(
@@ -289,43 +419,162 @@ export class WorldDiversityLayer {
     asset: THREE.Object3D,
     prepareMaterial: (mat: THREE.MeshStandardMaterial) => THREE.MeshStandardMaterial,
   ): number {
-    return this.addInstancedGroups(`CP07 Diversity Landmark · ${id}`, 'landmark', this.plan.landmarks[id], asset, true, prepareMaterial);
+    // Select exactly one intended LOD level so LOD0/LOD1/LOD2 do not stack or z-fight.
+    const lod = asset.getObjectByName('LOD1') ?? asset.getObjectByName('LOD0') ?? asset;
+    return this.addInstancedGroups(`landmark:${id}`, `CP07 Diversity Landmark · ${id}`, 'landmark', this.plan.landmarks[id], lod, true, prepareMaterial);
   }
 
   setMode(mode: 'original' | 'candidate'): WorldDiversityStats {
+    if (this.disposed) return this.stats();
     this.mode = mode;
     this.group.visible = mode === 'candidate';
+    if (mode === 'candidate') this.dirtyCull = true;
     return this.stats();
+  }
+
+  update(
+    cameraPosition: THREE.Vector3,
+    cameraFov = 60,
+    camera?: THREE.Camera,
+    quality: 'low' | 'medium' | 'high' | 'ultra' = 'high',
+  ): void {
+    if (this.disposed || !this.group.visible || !this.batches.length) return;
+    if (camera) {
+      camera.updateMatrixWorld(true);
+      camera.getWorldDirection(this.cullDir);
+    } else {
+      this.cullDir.set(0, 0, -1);
+    }
+    if (
+      !this.dirtyCull &&
+      this.lastCullQuality === quality &&
+      !cameraNeedsVegetationRecull(
+        cameraPosition,
+        this.cullDir,
+        cameraFov,
+        this.lastCullPos,
+        this.lastCullDir,
+        this.lastCullFov,
+        2.5,
+        0.99,
+      )
+    ) {
+      return;
+    }
+    this.dirtyCull = false;
+    this.lastCullPos.copy(cameraPosition);
+    this.lastCullDir.copy(this.cullDir);
+    this.lastCullFov = cameraFov;
+    this.lastCullQuality = quality;
+
+    if (camera) {
+      this.frustum.setFromProjectionMatrix(
+        this.projMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      );
+    }
+
+    const floraDist = quality === 'low' ? 68 : quality === 'medium' ? 88 : quality === 'high' ? 112 : 140;
+    const landmarkDist = quality === 'low' ? 110 : quality === 'medium' ? 140 : quality === 'high' ? 175 : 220;
+    const nearKeepRadius = 24;
+    const nearKeepSq = nearKeepRadius * nearKeepRadius;
+
+    for (const batch of this.batches) {
+      const maxDist = batch.kind === 'flora' ? floraDist : landmarkDist;
+      const maxDistSq = maxDist * maxDist;
+      const candidates = queryVegetationCells(
+        batch.cells,
+        cameraPosition.x,
+        cameraPosition.z,
+        maxDist,
+        DIVERSITY_CELL_SIZE,
+        camera
+          ? cell =>
+              cellIntersectsHorizontalRadius(cell, cameraPosition.x, cameraPosition.z, nearKeepRadius, DIVERSITY_CELL_SIZE) ||
+              vegetationCellIntersectsFrustum(cell, this.frustum, DIVERSITY_CELL_SIZE, 10)
+          : undefined,
+      );
+      candidates.sort((a, b) => a - b);
+
+      let visibleCount = 0;
+      for (const idx of candidates) {
+        const p = batch.placements[idx]!;
+        const dx = p.x - cameraPosition.x;
+        const dz = p.z - cameraPosition.z;
+        const distSq = dx * dx + dz * dz;
+        if (distSq >= maxDistSq) continue;
+        if (camera && distSq > nearKeepSq) {
+          this.boundingSphere.center.set(p.x, p.y + 1.5 * p.scale, p.z);
+          this.boundingSphere.radius = 4.5 * p.scale;
+          if (!this.frustum.intersectsSphere(this.boundingSphere)) continue;
+        }
+        batch.mesh.setMatrixAt(visibleCount++, batch.matrices[idx]!);
+      }
+
+      batch.visibleCount = visibleCount;
+      batch.mesh.count = visibleCount;
+      batch.mesh.visible = visibleCount > 0;
+      if (visibleCount > 0) batch.mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   stats(): WorldDiversityStats {
     const biomes = new Set<DiversityBiomeKind>();
     let understoryInstances = 0;
     let landmarkInstances = 0;
+    let understorySubInstances = 0;
+    let landmarkSubInstances = 0;
     let triangles = 0;
+    let drawCalls = 0;
+    const visibleLogical = new Map<string, { kind: 'flora' | 'landmark'; count: number }>();
+
+    for (const asset of this.logicalAssets.values()) biomes.add(asset.biome);
+
     for (const batch of this.batches) {
-      biomes.add(batch.biome);
       if (this.mode === 'candidate') {
-        if (batch.kind === 'flora') understoryInstances += batch.mesh.count;
-        else landmarkInstances += batch.mesh.count;
-        triangles += batch.triangles;
+        const count = batch.visibleCount;
+        if (batch.kind === 'flora') understorySubInstances += count;
+        else landmarkSubInstances += count;
+        triangles += Math.round(batch.perInstanceTris * count);
+        if (count > 0 && batch.mesh.visible) drawCalls++;
+        const prev = visibleLogical.get(batch.assetId);
+        visibleLogical.set(batch.assetId, {
+          kind: batch.kind,
+          count: Math.max(prev?.count ?? 0, count),
+        });
       }
     }
+    for (const entry of visibleLogical.values()) {
+      if (entry.kind === 'flora') understoryInstances += entry.count;
+      else landmarkInstances += entry.count;
+    }
     return {
-      available: this.batches.length > 0,
+      available: !this.disposed && this.batches.length > 0,
       mode: this.mode,
       batches: this.batches.length,
+      materialBatches: this.batches.length,
       understoryInstances,
       landmarkInstances,
+      understorySubInstances,
+      landmarkSubInstances,
       biomesCovered: [...biomes].sort(),
       triangles,
-      drawCalls: this.mode === 'candidate' ? this.batches.length : 0,
+      drawCalls,
     };
   }
 
   dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.group.visible = false;
     this.group.removeFromParent();
+    for (const batch of this.batches) batch.mesh.dispose();
+    this.batches.length = 0;
+    this.logicalAssets.clear();
     for (const g of this.ownedGeometries) g.dispose();
+    this.ownedGeometries.clear();
     for (const m of this.ownedMaterials) m.dispose();
+    this.ownedMaterials.clear();
+    for (const t of this.ownedTextures) t.dispose();
+    this.ownedTextures.clear();
   }
 }

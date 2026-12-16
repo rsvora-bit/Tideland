@@ -103,6 +103,7 @@ export class TreeImpostorLayer {
     albedoAlpha.minFilter = THREE.LinearMipmapLinearFilter;
     albedoAlpha.magFilter = THREE.LinearFilter;
     albedoAlpha.wrapS = albedoAlpha.wrapT = THREE.ClampToEdgeWrapping;
+    albedoAlpha.anisotropy = 4;
     albedoAlpha.needsUpdate = true;
 
     normalAtlas.colorSpace = THREE.NoColorSpace;
@@ -110,6 +111,7 @@ export class TreeImpostorLayer {
     normalAtlas.minFilter = THREE.LinearMipmapLinearFilter;
     normalAtlas.magFilter = THREE.LinearFilter;
     normalAtlas.wrapS = normalAtlas.wrapT = THREE.ClampToEdgeWrapping;
+    normalAtlas.anisotropy = 4;
     normalAtlas.needsUpdate = true;
 
     this.geometry = new THREE.PlaneGeometry(TREE_IMPOSTOR_SPEC.planeWidth, TREE_IMPOSTOR_SPEC.planeHeight);
@@ -186,7 +188,9 @@ export class TreeImpostorLayer {
           vec2 texel = vec2(1.0 / 256.0, 1.0 / 512.0);
           vec2 inset = (uPaddingPixels + 0.5) * texel;
           vec2 content = 1.0 - 2.0 * inset;
-          vec2 cellUv = (vec2(col, row) + inset + vUv * content) / vec2(4.0, 2.0);
+          vec2 cellMin = (vec2(col, row) + inset) / vec2(4.0, 2.0);
+          vec2 cellMax = (vec2(col, row) + inset + content) / vec2(4.0, 2.0);
+          vec2 cellUv = clamp((vec2(col, row) + inset + vUv * content) / vec2(4.0, 2.0), cellMin, cellMax);
           vec4 albedo = texture2D(uAtlas, cellUv);
           if (albedo.a < 0.35) discard;
           vec3 viewN = normalize(texture2D(uNormalAtlas, cellUv).rgb * 2.0 - 1.0);
@@ -217,7 +221,7 @@ export class TreeImpostorLayer {
     this.mesh.name = 'Development tree_small_02 Candidate Impostor (8-view atlas)';
     this.mesh.castShadow = false;
     this.mesh.receiveShadow = false;
-    this.mesh.frustumCulled = false;
+    this.mesh.frustumCulled = true;
     this.mesh.visible = false;
 
     const dummy = new THREE.Object3D();
@@ -231,9 +235,27 @@ export class TreeImpostorLayer {
     }
     this.mesh.instanceMatrix.needsUpdate = true;
     this.mesh.computeBoundingSphere();
+    if (this.mesh.boundingSphere) {
+      this.mesh.boundingSphere.radius += TREE_IMPOSTOR_SPEC.planeWidth * 0.6;
+    }
+  }
+
+  private disposed = false;
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.mesh.visible = false;
+    this.mesh.removeFromParent();
+    this.mesh.dispose();
+    this.geometry.dispose();
+    const textures = Array.isArray(this.material.userData.textures) ? this.material.userData.textures : [];
+    for (const tex of new Set<THREE.Texture>(textures)) tex.dispose();
+    this.material.dispose();
   }
 
   update(inputs: TreeImpostorLightingInputs): void {
+    if (this.disposed) return;
     const u = this.material.uniforms;
     u.uCameraPos.value.copy(inputs.cameraPosition);
     u.uSunDir.value.copy(inputs.sunDirection).normalize();
