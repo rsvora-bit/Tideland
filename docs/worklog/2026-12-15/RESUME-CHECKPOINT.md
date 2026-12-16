@@ -2,11 +2,11 @@
 
 ## Latest recovery note — CP08 / CI #352 (03:05 CET)
 
-The scoped Pointer Lock/focus correction and vegetation timeout adjustment are being prepared in `/Users/romansvora/.codex/worktrees/v018/Tideland-pointerlock-ci-fix` from the exact canonical base `bd9e8cea86aa4e349fce97a8ef1d4fefceca622b`. Preserve the original candidate worktree `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep` at `1b7d896f9bd5cc50cbb33e64cde18d14d5642fd9`; do not push its divergent local-only history.
+The scoped Pointer Lock/focus correction and vegetation timeout adjustment are committed locally as `4bb7b7941a585e7e753bda371d04d99461dd7a9c` in `/Users/romansvora/.codex/worktrees/v018/Tideland-pointerlock-ci-fix`, based exactly on canonical `bd9e8cea86aa4e349fce97a8ef1d4fefceca622b`. Preserve the original candidate worktree `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep` at `1b7d896f9bd5cc50cbb33e64cde18d14d5642fd9`; do not push its divergent local-only history.
 
 CI #352 (`49686520352`) is terminal FAILURE: Interface 2.0 and Tech Tree hit the focus/Pointer Lock handoff defect; Development Island vegetation reached the final reset assertions but timed out at its 48-minute step limit. Other applicable jobs, including all six material shards and Material Shared, passed. Historical parity and archive jobs were skipped by routing. The vegetation budgets are locally raised to 65m/58m with all assertions retained.
 
-Scoped-candidate checks: 7/7 focused tests, 783/783 unit tests across 91 files, TypeScript, QA and production builds, production QA-bridge exclusion, workflow YAML, QA-script syntax and diff checks passed. Metal reported the real Apple M5 ANGLE backend. Full Tech Tree locally passed the close-workbench/focus assertion plus research, crafting and save checks through 19 assertions, but the runner closed Chromium at 30 seconds; the full scenario is incomplete, not passed. See `docs/worklog/2026-12-16/STATUS.md` for exact causes and results.
+Scoped-candidate checks: 7/7 focused tests, 783/783 unit tests across 91 files, TypeScript, QA and production builds, production QA-bridge exclusion, workflow YAML, QA-script syntax and diff checks passed. Exact-SHA browser smoke on commit `4bb7b79` reported Apple M5 ANGLE Metal and passed world/workbench/Tech Tree close, canvas focus, unlocked pointer and zero error checks. Full Tech Tree locally passed the close-workbench/focus assertion plus research, crafting and save checks through 19 assertions, but the runner closed Chromium at 30 seconds; the full scenario is incomplete, not passed. See `docs/worklog/2026-12-16/STATUS.md` for exact causes and results.
 
 ## Active continuation (latest verified state; supersedes older snapshots below)
 

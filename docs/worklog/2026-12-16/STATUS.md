@@ -11,8 +11,9 @@ Updated: 2026-12-16 03:05 CET
 - [x] Extend the existing Tech Tree QA with a focused workbench-return assertion and pointer/focus event evidence.
 - [x] Increase only the vegetation QA job/step runtime budget after its final checks were cut off by the 48-minute step limit.
 - [x] Run focused tests, the complete unit suite, TypeScript, QA and production builds, production bridge exclusion, syntax, YAML and diff checks.
-- [ ] Complete full browser suites on a runner that can keep Chromium alive for more than 30 seconds; local Metal browser execution was externally closed at 30 seconds.
-- [ ] Commit and push only this scoped patch after rechecking canonical remote HEAD; obtain and inspect exact-SHA CI.
+- [ ] Complete full browser suites on a runner that can keep Chromium alive for more than 30 seconds; the full Tech Tree script hit the local 30-second ceiling.
+- [x] Commit this scoped patch after local validation; the isolated integration commit is `4bb7b79` (`fix(ci): preserve focus across overlay transitions`).
+- [ ] Push only after rechecking canonical remote HEAD and active required CI; then inspect exact-SHA CI.
 - [ ] Resume remaining CP03–CP08 development after this failure is integrated.
 
 ## Git and CI
@@ -38,6 +39,7 @@ Updated: 2026-12-16 03:05 CET
 - Production QA-bridge exclusion using the required preview-server wrapper: pass, no console/page errors.
 - QA script syntax, `git diff --check`, workflow YAML parse and timeout values (65/58): pass.
 - Metal browser on Apple M5 confirmed `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`. The workbench-return regression assertion passed, as did research, recipe unlock, save and reload assertions. Full Tech Tree reached 19 passing assertions, then Chromium was closed by the local runner at 30 seconds during reload/crafting (`Target page, context or browser has been closed`). This is **incomplete**, not a pass and not a game assertion failure.
+- After commit `4bb7b79`, an exact-SHA QA build ran a focused headless Chrome transition smoke using the real Apple M5 Metal renderer. It opened a normal world and workbench, closed Tech Tree and workbench, then confirmed `screen=playing`, canvas focus, `pointerLockElement=null`, `input.locked=false`, `gameplayMouseActions=0`, and zero console/page errors. This verifies the targeted transition but does not replace full Tech Tree or Interface suites.
 - No full Interface 2.0 suite completed locally. A previous targeted Metal smoke passed pause/settings/resume, inventory and workbench return with canvas focus, unlocked mouse and zero page errors, but it was built from a dirty local SHA and is supporting evidence only.
 
 ## Changed files
@@ -50,11 +52,11 @@ Updated: 2026-12-16 03:05 CET
 - `docs/worklog/2026-12-15/RESUME-CHECKPOINT.md` — current recovery note.
 - `docs/worklog/2026-12-16/STATUS.md` — this task list and evidence summary.
 
-No changes to main, tags, releases, saves, public version or release metadata. No commit/push has been made yet.
+No changes to main, tags, releases, saves, public version or release metadata. Local commit `4bb7b79` is not pushed yet.
 
 ## Next actions
 
-1. Review the scoped diff and recheck `git ls-remote origin refs/heads/dev/v0.18.0-living-world`.
-2. Commit the fix in this integration checkout; do not push if the remote moved unexpectedly.
-3. Push by normal fast-forward only after checking no other required CI is active; verify that CI starts for the exact new SHA.
+1. Recheck `git ls-remote origin refs/heads/dev/v0.18.0-living-world` and active required CI.
+2. Push commit `4bb7b79` by normal fast-forward only if the remote remains at the reviewed base.
+3. Verify that CI starts for the exact new SHA; do not claim its still-running checks as pass.
 4. Once CI validates the fix, resume remaining CP03–CP08 work. Do not treat pending owner visual/manual approval as engineering completion, and do not publish v0.18.0.
