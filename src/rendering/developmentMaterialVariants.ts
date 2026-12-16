@@ -174,7 +174,7 @@ export class MaterialVariantCache {
         observeDevelopmentTextureUpload(texture);texture.needsUpdate=true;
         return texture;
       }catch(error){texture.dispose();throw error;}
-    }).finally(()=>{this.pendingLoads--;this.finishDispose();});
+    }).catch(error=>{if(variant)throw error;const detail=error instanceof Error?error.message:typeof error==='string'?error:error?.message??String(error);throw new Error(`Texture load failed for ${url}: ${detail}`,{cause:error});}).finally(()=>{this.pendingLoads--;this.finishDispose();});
   }
   async acquire(id:ApprovedDevelopmentMaterial,quality:TextureQuality,filtering:TextureFiltering,requestedEncoding:DevelopmentMaterialEncoding='webp'):Promise<DevelopmentTextureSet>{
     if(this.closed)throw new Error('Material cache disposed');

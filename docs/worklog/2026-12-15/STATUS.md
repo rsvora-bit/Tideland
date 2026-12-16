@@ -1,4 +1,19 @@
-# Tideland v0.18.0 — verified status (15 Dec 2026)
+# Tideland v0.18.0 — verified status (updated 16 Dec 2026)
+
+## Latest continuation: CP05 material gallery + CP08 keyboard regression
+
+- [x] CI #351 (`49629231627`) reached a terminal result on `05fbefd1115b816933597d297ed9da9c7ecc8421`: every applicable job succeeded; Legacy parity and Historical Archive Compatibility were skipped by routing, not passes.
+- [x] Reproduced the Development Island material-gallery keyboard failure, found that global gameplay input called `preventDefault()` for Space while a button had focus, and corrected the input guard for buttons, links, role-buttons and editable content. F1/F3/F4/F10 remain globally available.
+- [x] Material cache and gallery errors now identify the failing asset/URL rather than reporting an unhelpful generic error.
+- [x] Focused unit suite: 3/3 passed. QA production build/typecheck passed. `node --check scripts/development-island-qa.mjs` and `git diff --check` passed.
+- [x] Headed Development Island `--scope=gallery` passed on Apple M5 / Chrome ANGLE Metal. The QA confirmed keyboard Space activation, all 61 candidate materials loaded and uploaded, all samples in camera view, estimated gallery memory below the 350 MiB bound, 199/199 candidate textures disposed after hide, reset/exit and byte-for-byte save/settings isolation, and no browser/page errors.
+- [x] Full `npm test`: 776/776 across 89 files after the gallery/error-diagnostic changes. The first run exposed a KTX2 fallback-reason change; the fix now decorates only ordinary WebP load errors and preserves the exact KTX2 reason.
+- [x] Development material asset verifier: 334 selected surface variants / 55 materials and 18 KTX2 variants passed.
+- [x] Ordinary production build and QA-bridge exclusion smoke passed when run with the required local static preview server; Vite reports its existing large-chunk advisory.
+- [ ] Manual Pointer Lock verification remains blocked by the known host `WrongDocumentError`; not counted as passed.
+- Evidence is local/ignored at `outputs/day-sprint/2026-12-16/cp05-material-gallery-final/` (four screenshots, contact sheet, capture manifest and material performance JSON). Build banner is `06a4a32e74b498b4d6c0254ec846c3fe0be552df-dirty`; the evidence is not an immutable committed-SHA build and includes no GPU performance samples.
+- Current local HEAD is still `06a4a32e74b498b4d6c0254ec846c3fe0be552df`; five working files are modified. Canonical remote remains `05fbefd1115b816933597d297ed9da9c7ecc8421`; no push has occurred.
+- One-time continuation scheduling did not persist: the app rendered a suggestion, but a fresh automation lookup still showed only an unrelated finished task. Do not report the new task as scheduled.
 
 ## Active task list
 
@@ -21,17 +36,17 @@
 - [x] CP03: add an exact browser-level preset regression assertion; headed M5 QA passed on exact `93092805bc2021bcdb22ec31121b6e29feb52c0a` with 30 generated canopy meshes checked under each of Low/Medium/High/Ultra (all shadow flags remain false).
 - [x] CP08: Development Island material gallery keyboard Space activation passed in full headed M5/Metal vegetation QA on exact `29a97ded485c8d364461f403c6d322ce18ec913f`.
 - [x] CP08: require the gallery toggle to be in the browser's Tab order; exact commit `1d4e893` passed headed M5/Metal vegetation QA (41 captures, six A/B pairs, save/settings isolation, reset/exit and zero browser errors).
-- [ ] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`; latest check: 19 passed, Tech Tree and material shards 4 and 5 are active, and two historical jobs are skipped. Do not count skips as passes.
-- [ ] After CI is terminal, verify remote HEAD and integrate the validated local CP03/CP08 QA commits plus this status update without rewriting history.
+- [x] Evaluate every required job in remote CI #351 for `05fbefd1115b816933597d297ed9da9c7ecc8421`; all applicable jobs passed, including Tech Tree, all six material shards and Material Shared. Legacy parity and Historical Archive Compatibility were skipped by routing.
+- [ ] After final exact-SHA checks, review ancestry and fast-forward validated local work to the canonical branch if the remote HEAD is still unchanged.
 - [ ] Continue remaining CP03/CP05/CP06/CP07/CP08 engineering gates; do not begin CP09.
 
 ## Current repository and CI
 
 - Worktree: `/Users/romansvora/.codex/worktrees/v018/Tideland-cp05-integrated-prep`.
-- Local branch: `codex/cp05-integrated-prep`; current HEAD `d69cff159aaacec69034c53482bb1ab689dfef5f`; CP02 baseline code commit `6c5944af5fdd464fa51d60c6839aac095c4ceb8a`, exact-M5 follow-up docs commit `ef4ed78e937b51d5bf189af62289b4f88c9d0a6e`; latest CP08 QA source ancestor `1d4e893118dab4c696873e305255f080b983a315`; latest CP03 shadow QA source `93092805bc2021bcdb22ec31121b6e29feb52c0a`; canopy fix `5f8330a`.
+- Local branch: `codex/cp05-integrated-prep`; latest committed HEAD `06a4a32e74b498b4d6c0254ec846c3fe0be552df`; current working diff includes CP05/CP08 material gallery diagnostics and keyboard activation fix. CP02 baseline code commit `6c5944af5fdd464fa51d60c6839aac095c4ceb8a`, exact-M5 follow-up docs `ef4ed78e937b51d5bf189af62289b4f88c9d0a6e`; latest CP08 QA source ancestor `1d4e893118dab4c696873e305255f080b983a315`; latest CP03 shadow QA source `93092805bc2021bcdb22ec31121b6e29feb52c0a`; canopy fix `5f8330a`.
 - Canonical remote `dev/v0.18.0-living-world`: last verified `05fbefd1115b816933597d297ed9da9c7ecc8421`.
 - Local commits not pushed: previous CP03/CP08 engineering commits and CP02 `6c5944a`, exact-M5 docs `ef4ed78`, CP06 shader guard `d69cff1`; additional CP06/status documentation is pending. This branch is local-only, not the canonical remote branch; integrate via verified fast-forward only after CI #351 ends and required gates pass.
-- CI #351, run `49629231627`, tests exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Latest check: 19 jobs succeeded; Tech Tree and material shards 4 and 5 remain active. Legacy v0.16 parity and Historical Archive are skipped by routing and are not passes. Do not push while required jobs remain active.
+- CI #351, run `49629231627`, tested exact remote SHA `05fbefd`: [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions/runs/49629231627). Terminal result: all applicable jobs succeeded; Legacy v0.16 parity and Historical Archive were skipped by routing and are not passes.
 
 ## CP02 M5 baseline (local, not integrated)
 

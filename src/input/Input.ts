@@ -17,7 +17,7 @@ export class Input {
     const bind = (target:EventTarget,type:string,fn:EventListener) => {target.addEventListener(type,fn);this.handlers.push(()=>target.removeEventListener(type,fn));};
     bind(window,'keydown',((e:KeyboardEvent)=>{
       const target=e.target;
-      if (target instanceof HTMLElement && target.matches('input,select,textarea')&&!['F1','F3','F4','F10'].includes(e.code)) return;
+      if (target instanceof HTMLElement && target.matches('input,select,textarea,button,a,[role="button"],[contenteditable="true"]')&&!['F1','F3','F4','F10'].includes(e.code)) return;
       if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F4','F10'].includes(e.code)) e.preventDefault();
       this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);
     }) as EventListener);

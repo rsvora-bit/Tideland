@@ -35,7 +35,7 @@ describe('Development material ownership',()=>{
   });
   it('releases partial acquisition after a failed map',async()=>{
     let n=0;const cache=new MaterialVariantCache(renderer,'./',async()=>{if(++n===2)throw new Error('test failure');return new THREE.Texture();});
-    await expect(cache.acquire('rock-01',512,2)).rejects.toThrow('test failure');await Promise.resolve();
+    await expect(cache.acquire('rock-01',512,2)).rejects.toThrow(/Texture load failed .*rock-01\/normal-512\.webp: test failure/);await Promise.resolve();
     expect(cache.diagnostics()).toEqual({entries:0,references:0,pendingLoads:0,liveTextures:0,createdTextures:1,disposedTextures:1});
   });
 });
