@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "kind": "development-vegetation-impostor-atlas",
+  "asset": "tree_small_02",
+  "lod": 2,
+  "license": "CC0",
+  "provider": "Poly Haven",
+  "assetPage": "https://polyhaven.com/a/tree_small_02",
+  "sourceModelPath": "public/assets/development-island/vegetation/tree-small-02/tree_small_02_lods.gltf",
+  "sourceModelSha256": "1b58424b135f0f9cf8df0ed2b2b6879fed5d01baec295101b2fc70ca281d9c85",
+  "providerSourceSha256": "3062a709614c05b80fdc1e56583998bc3cb1027b0d52f956c8ecfb882ff8ca6d",
+  "providerFilesHash": "037f0625ac1eb363f3b1e2ff75813f248496c67b",
+  "bakedFromCommit": "b1b5890a1a3a2702a822a4c137f935421510500b",
+  "dimensions": {
+    "width": 1024,
+    "height": 1024,
+    "cellWidth": 256,
+    "cellHeight": 512,
+    "paddingPixels": 4,
+    "contentWidth": 248,
+    "contentHeight": 504
+  },
+  "views": [
+    {
+      "index": 0,
+      "degrees": 0
+    },
+    {
+      "index": 1,
+      "degrees": 45
+    },
+    {
+      "index": 2,
+      "degrees": 90
+    },
+    {
+      "index": 3,
+      "degrees": 135
+    },
+    {
+      "index": 4,
+      "degrees": 180
+    },
+    {
+      "index": 5,
+      "degrees": 225
+    },
+    {
+      "index": 6,
+      "degrees": 270
+    },
+    {
+      "index": 7,
+      "degrees": 315
+    }
+  ],
+  "sourceTriangles": 31911,
+  "sourceMeshes": 3,
+  "boundsMeters": [
+    2.895546078681946,
+    4.537622481584549,
+    4.185030579566956
+  ],
+  "renderStats": [
+    {
+      "kind": "albedo",
+      "drawCallsLastView": 3,
+      "trianglesLastView": 31911
+    },
+    {
+      "kind": "normal",
+      "drawCallsLastView": 3,
+      "trianglesLastView": 31911
+    },
+    {
+      "kind": "depth",
+      "drawCallsLastView": 3,
+      "trianglesLastView": 31911
+    }
+  ],
+  "atlasValidation": {
+    "alphaMismatchPixels": 10,
+    "depthColoredPixels": 0,
+    "normalChromaticPixels": 120533,
+    "gutterAlphaDiscontinuities": 0,
+    "gutterAlphaComparisons": 12288
+  },
+  "atlases": {
+    "albedoAlpha": {
+      "file": "albedoAlpha.png",
+      "encoding": "sRGB albedo RGB with alpha-tested cutout"
+    },
+    "normal": {
+      "file": "normal.png",
+      "encoding": "view-space geometric normal encoded to RGB; original albedo RGB is not applied"
+    },
+    "depth": {
+      "file": "depth.png",
+      "encoding": "grayscale normalized device depth; original albedo RGB is not applied"
+    }
+  },
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "dpr": 1
+  },
+  "browserErrors": [],
+  "createdAt": "2026-12-16T07:45:14.523Z",
+  "purpose": "isolated CP03 visual/performance prototype; not used by ordinary-world rendering"
+}

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {createTerrainTiles} from './terrainTiles';
 import {buildVegetationCellIndex,queryVegetationCells,vegetationCellIntersectsFrustum,treeFallDirection,vegetationLodForDistance,vegetationLodThresholds,worldTreeLodThresholds,type VegetationCell} from './vegetationSpatial';
+import {TreeImpostorLayer,resolveImpostorHysteresis,type TreeImpostorPlacement} from './impostorBillboard';
 import {GrassCoverage} from './grassCoverage';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
@@ -104,7 +105,7 @@ export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4):TreeA
 type DevelopmentPlantId='shrub_01'|'shrub_02'|'celandine_01'|'searsia_lucida'|'grass_medium_01'|'tree_small_02'|'island_tree_01'|'fir_tree_01';
 type DevelopmentLeafAtlasId='LeafSet005'|'LeafSet023'|'periwinkle_plant';
 export type DevelopmentStaticPropId='barrel_03'|'wooden_crate_01'|'old_military_crate'|'plastic_crate_01'|'metal_jerrycan'|'sand_rocks_small_01';
-type DevelopmentPlantPreview={original:THREE.Group;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[]};
+type DevelopmentPlantPreview={original:THREE.Group;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[];placements:TreeImpostorPlacement[];impostorActive:boolean};
 
 export class Environment {
   readonly root=new THREE.Group();
@@ -157,6 +158,8 @@ export class Environment {
   private readonly developmentPreviewTextures=new Set<THREE.Texture>();
   private developmentFern?:{original:THREE.InstancedMesh;lods:THREE.InstancedMesh[][];center:THREE.Vector3;mode:'original'|'candidate';currentLod:number;triangleCounts:number[]};
   private readonly developmentPlants=new Map<DevelopmentPlantId,DevelopmentPlantPreview>();
+  private developmentTreeSmallImpostor?:TreeImpostorLayer;
+  private developmentTreeSmallImpostorEnabled=false;
   private readonly developmentLeafAtlases=new Map<DevelopmentLeafAtlasId,THREE.Mesh>();
   private readonly developmentStaticProps=new Map<DevelopmentStaticPropId,{group:THREE.Object3D;triangles:number}>();
   private developmentStaticPropsVisible=false;
@@ -417,7 +420,8 @@ export class Environment {
       level!.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const geometry=object.geometry.clone();geometry.applyMatrix4(inverse.clone().multiply(object.matrixWorld));geometry.computeBoundingSphere();const sources=Array.isArray(object.material)?object.material:[object.material],materials=sources.filter((material):material is THREE.MeshStandardMaterial=>material instanceof THREE.MeshStandardMaterial).map(sourceMaterial=>{const material=sourceMaterial.clone();material.side=THREE.DoubleSide;material.needsUpdate=true;this.preserveDevelopmentAlphaCoverage(material);addInstanceWindResponse(material,this.windUniform,this.windStrengthUniform,.11,.30);addWeatherSurfaceResponse(material,this.surfaceWetness,.56,.52);this.materials.add(material);return material;});if(!materials.length){geometry.dispose();return;}this.geometries.add(geometry);const mesh=new THREE.InstancedMesh(geometry,materials.length===1?materials[0]!:materials,placements.length);mesh.name=`Development ${id} Candidate LOD${lodIndex} · ${object.name}`;mesh.castShadow=true;mesh.receiveShadow=true;if(materials.length===1)this.bindWindDepth(mesh,materials[0]!, .11,.30);mesh.visible=false;placements.forEach((point,index)=>{this.matrixDummy.position.set(point.x,this.heightAt(point.x,point.z),point.z);this.matrixDummy.rotation.set(0,point.rotation,0);this.matrixDummy.scale.setScalar(point.scale);this.matrixDummy.updateMatrix();mesh.setMatrixAt(index,this.matrixDummy.matrix);});mesh.computeBoundingSphere();this.root.add(mesh);meshes.push(mesh);triangles+=(geometry.index?.count??geometry.getAttribute('position').count)/3*placements.length;});
       if(!meshes.length){this.root.remove(original);originals.forEach(mesh=>{if(tree)this.geometries.delete(mesh.geometry);});return 0;}lodMeshes.push(meshes);triangleCounts.push(Math.round(triangles));
     }
-    const zone=DEVELOPMENT_ZONES.find(item=>item.id==='forest')!,center=new THREE.Vector3(DEVELOPMENT_FERN_SHOWCASE.x,this.heightAt(DEVELOPMENT_FERN_SHOWCASE.x,DEVELOPMENT_FERN_SHOWCASE.z+zOffset),DEVELOPMENT_FERN_SHOWCASE.z+zOffset);this.developmentPlants.set(id,{original,lods:lodMeshes,center,mode:'original',currentLod:0,triangleCounts});return triangleCounts[0]!;
+    const groundedPlacements:TreeImpostorPlacement[]=placements.map(point=>({x:point.x,y:this.heightAt(point.x,point.z),z:point.z,rotation:point.rotation,scale:point.scale}));
+    const zone=DEVELOPMENT_ZONES.find(item=>item.id==='forest')!,center=new THREE.Vector3(DEVELOPMENT_FERN_SHOWCASE.x,this.heightAt(DEVELOPMENT_FERN_SHOWCASE.x,DEVELOPMENT_FERN_SHOWCASE.z+zOffset),DEVELOPMENT_FERN_SHOWCASE.z+zOffset);this.developmentPlants.set(id,{original,lods:lodMeshes,center,mode:'original',currentLod:0,triangleCounts,placements:groundedPlacements,impostorActive:false});return triangleCounts[0]!;
   }
   useDevelopmentLeafAtlas(id:DevelopmentLeafAtlasId,albedo:THREE.Texture,normal:THREE.Texture,roughness:THREE.Texture):boolean{
     if(!this.developmentIsland){albedo.dispose();normal.dispose();roughness.dispose();return false;}
@@ -436,7 +440,26 @@ export class Environment {
   }
   developmentLeafAtlasStats(){return[...this.developmentLeafAtlases.entries()].map(([id,mesh])=>{const material=mesh.material as THREE.MeshStandardMaterial,texture=material.map,coverage=texture?.userData.tidelandAlphaCoverage as {base:number;levels:{width:number;height:number;coverage:number;error:number;alphaScale:number}[]}|undefined;return{id,available:true,width:texture?.image&&'width'in texture.image?Number(texture.image.width):0,height:texture?.image&&'height'in texture.image?Number(texture.image.height):0,mapTextureIds:{albedo:texture?.id??null,normal:material.normalMap?.id??null,roughness:material.roughnessMap?.id??null},alphaTest:material.alphaTest,alphaMipCount:texture?.mipmaps.length??0,alphaCoverage:coverage??null,normalMap:!!material.normalMap,roughnessMap:!!material.roughnessMap,displayOnly:true,previewRole:'atlas-inspection-only' as const,modelApproved:mesh.userData.developmentLeafAtlas?.modelApproved===true,physicalScaleMeters:null};});}
   setDevelopmentPlantMode(id:DevelopmentPlantId,mode:'original'|'candidate'):{mode:'original'|'candidate';lod:number;triangles:number;instances:number}{
-    const plant=this.developmentPlants.get(id);if(!this.developmentIsland||!plant)return{mode:'original',lod:0,triangles:0,instances:0};plant.mode=mode;plant.original.visible=mode==='original';plant.lods.forEach((meshes,lod)=>meshes.forEach(mesh=>mesh.visible=mode==='candidate'&&lod===plant.currentLod));return{mode,lod:plant.currentLod,triangles:mode==='candidate'?plant.triangleCounts[plant.currentLod]!:0,instances:mode==='candidate'?plant.lods[0]?.[0]?.count??0:0};
+    const plant=this.developmentPlants.get(id);if(!this.developmentIsland||!plant)return{mode:'original',lod:0,triangles:0,instances:0};plant.mode=mode;plant.original.visible=mode==='original';
+    const showImpostor=id==='tree_small_02'&&mode==='candidate'&&!!this.developmentTreeSmallImpostor&&this.developmentTreeSmallImpostorEnabled&&plant.impostorActive;
+    if(id==='tree_small_02'&&this.developmentTreeSmallImpostor)this.developmentTreeSmallImpostor.mesh.visible=showImpostor;
+    plant.lods.forEach((meshes,lod)=>meshes.forEach(mesh=>mesh.visible=mode==='candidate'&&!showImpostor&&lod===plant.currentLod));
+    return{mode,lod:plant.currentLod,triangles:mode==='candidate'?(showImpostor?2*(plant.lods[0]?.[0]?.count??0):plant.triangleCounts[plant.currentLod]!):0,instances:mode==='candidate'?plant.lods[0]?.[0]?.count??0:0};
+  }
+  useDevelopmentTreeSmallImpostor(albedoAlpha:THREE.Texture,normalAtlas:THREE.Texture):boolean{
+    const plant=this.developmentPlants.get('tree_small_02');
+    if(!this.developmentIsland||!plant||this.developmentTreeSmallImpostor){albedoAlpha.dispose();normalAtlas.dispose();return false;}
+    const layer=new TreeImpostorLayer(plant.placements,albedoAlpha,normalAtlas);
+    this.geometries.add(layer.geometry);this.materials.add(layer.material);this.root.add(layer.mesh);
+    this.developmentTreeSmallImpostor=layer;this.developmentTreeSmallImpostorEnabled=false;
+    return true;
+  }
+  setDevelopmentTreeSmallImpostorEnabled(enabled:boolean):boolean{
+    if(!this.developmentIsland||!this.developmentTreeSmallImpostor)return false;
+    this.developmentTreeSmallImpostorEnabled=enabled;
+    const plant=this.developmentPlants.get('tree_small_02');
+    if(plant)this.setDevelopmentPlantMode('tree_small_02',plant.mode);
+    return true;
   }
   developmentPlantStats(id:DevelopmentPlantId){const plant=this.developmentPlants.get(id),allMeshes=plant?.lods.flat()??[],materials=(plant?.lods[0]??[]).flatMap(mesh=>Array.isArray(mesh.material)?mesh.material:[mesh.material]).filter((material):material is THREE.Material=>material instanceof THREE.Material),cutout=materials.find(material=>material.alphaTest>0)??materials[0],pbr=materials.find((material):material is THREE.MeshStandardMaterial=>material instanceof THREE.MeshStandardMaterial),albedo=(cutout instanceof THREE.MeshStandardMaterial?cutout.map:pbr?.map)??null,alphaCoverage=albedo?.userData.tidelandAlphaCoverage as {base:number;levels:{width:number;height:number;coverage:number;error:number;alphaScale:number}[]} | undefined,cutoutMaps=materials.filter((material):material is THREE.MeshStandardMaterial=>material instanceof THREE.MeshStandardMaterial&&material.alphaTest>=.5&&!!material.map),coveredMaps=cutoutMaps.filter(material=>!!material.map?.userData.tidelandAlphaCoverage),windShadow=allMeshes.length>0&&allMeshes.every(mesh=>{const sources=Array.isArray(mesh.material)?mesh.material:[mesh.material];return mesh.castShadow&&sources.length===1&&mesh.customDepthMaterial instanceof THREE.MeshDepthMaterial&&mesh.customDepthMaterial.userData.tidelandWindDepthFor===sources[0]!.uuid;});return{available:!!plant,mode:plant?.mode??'original',lod:plant?.currentLod??0,triangleCounts:plant?.triangleCounts??[],instances:plant?.mode==='candidate'?plant.lods[0]?.[0]?.count??0:0,materialSlots:materials.length,normalMap:materials.some(material=>material instanceof THREE.MeshStandardMaterial&&!!material.normalMap),alphaTest:cutout?.alphaTest??0,alphaCutoutMapCount:cutoutMaps.length,alphaCoverageMapCount:coveredMaps.length,transparent:materials.some(material=>material.transparent),albedoWidth:albedo?.image&&'width'in albedo.image?Number(albedo.image.width):0,alphaMipCount:albedo?.mipmaps.length??0,alphaCoverage:alphaCoverage??null,wind:materials.some(material=>!!material.userData.tidelandWindResponse),windShadow,visibleCandidateMeshes:plant?.lods[plant.currentLod]?.filter(mesh=>mesh.visible).length??0};}
   useDevelopmentShrubModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('shrub_02',asset);}
@@ -456,7 +479,7 @@ export class Environment {
   developmentGrassMediumStats(){return this.developmentPlantStats('grass_medium_01');}
   useDevelopmentTreeSmallModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('tree_small_02',asset);}
   setDevelopmentTreeSmallMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('tree_small_02',mode);}
-  developmentTreeSmallStats(){return this.developmentPlantStats('tree_small_02');}
+  developmentTreeSmallStats(){const base=this.developmentPlantStats('tree_small_02'),impostor=this.developmentTreeSmallImpostor,active=!!impostor&&impostor.mesh.visible;return{...base,impostor:{available:!!impostor,enabled:this.developmentTreeSmallImpostorEnabled,active,enterMeters:26,exitMeters:22,instances:impostor?impostor.mesh.count:0,triangles:active?impostor.mesh.count*2:0,drawCalls:active?1:0,viewIndex:impostor?.lastPrimaryViewIndex??0}};}
   useDevelopmentIslandTreeModel(asset:THREE.Object3D):number{return this.useDevelopmentPlantModel('island_tree_01',asset);}
   setDevelopmentIslandTreeMode(mode:'original'|'candidate'){return this.setDevelopmentPlantMode('island_tree_01',mode);}
   developmentIslandTreeStats(){return this.developmentPlantStats('island_tree_01');}
@@ -1145,7 +1168,32 @@ export class Environment {
     }
   }
   update(dt:number,timeOfDay:number,cameraPosition:THREE.Vector3,cameraFov=90,camera?:THREE.Camera):void {
-    this.windUniform.value+=dt*this.windStrength;this.windStrengthUniform.value=THREE.MathUtils.damp(this.windStrengthUniform.value,.12+THREE.MathUtils.clamp((this.windStrength-1)*.20,0,.30),1.4,dt);this.cameraUniform.value.copy(cameraPosition);const previewLodThresholds=vegetationLodThresholds(this.quality,cameraFov);if(this.developmentFern){const fern=this.developmentFern,distance=cameraPosition.distanceTo(fern.center),lod=vegetationLodForDistance(distance,fern.currentLod,previewLodThresholds);if(lod!==fern.currentLod){fern.currentLod=lod;fern.lods.forEach((meshes,index)=>meshes.forEach(mesh=>mesh.visible=fern.mode==='candidate'&&index===lod));}}for(const plant of this.developmentPlants.values()){const distance=cameraPosition.distanceTo(plant.center),lod=vegetationLodForDistance(distance,plant.currentLod,previewLodThresholds);if(lod!==plant.currentLod){plant.currentLod=lod;plant.lods.forEach((meshes,index)=>meshes.forEach(mesh=>mesh.visible=plant.mode==='candidate'&&index===lod));}}this.atmosphere.update(dt,timeOfDay,cameraPosition);this.cullClock-=dt;
+    this.windUniform.value+=dt*this.windStrength;this.windStrengthUniform.value=THREE.MathUtils.damp(this.windStrengthUniform.value,.12+THREE.MathUtils.clamp((this.windStrength-1)*.20,0,.30),1.4,dt);this.cameraUniform.value.copy(cameraPosition);const previewLodThresholds=vegetationLodThresholds(this.quality,cameraFov);if(this.developmentFern){const fern=this.developmentFern,distance=cameraPosition.distanceTo(fern.center),lod=vegetationLodForDistance(distance,fern.currentLod,previewLodThresholds);if(lod!==fern.currentLod){fern.currentLod=lod;fern.lods.forEach((meshes,index)=>meshes.forEach(mesh=>mesh.visible=fern.mode==='candidate'&&index===lod));}}
+    for(const [plantId,plant] of this.developmentPlants){
+      const distance=cameraPosition.distanceTo(plant.center),lod=vegetationLodForDistance(distance,plant.currentLod,previewLodThresholds);
+      const nextImpostorActive=plantId==='tree_small_02'&&!!this.developmentTreeSmallImpostor&&this.developmentTreeSmallImpostorEnabled?resolveImpostorHysteresis(plant.impostorActive,distance):false;
+      if(lod!==plant.currentLod||nextImpostorActive!==plant.impostorActive){
+        plant.currentLod=lod;plant.impostorActive=nextImpostorActive;
+        const showImpostor=plantId==='tree_small_02'&&plant.mode==='candidate'&&nextImpostorActive;
+        if(plantId==='tree_small_02'&&this.developmentTreeSmallImpostor)this.developmentTreeSmallImpostor.mesh.visible=showImpostor;
+        plant.lods.forEach((meshes,index)=>meshes.forEach(mesh=>mesh.visible=plant.mode==='candidate'&&!showImpostor&&index===lod));
+      }
+      if(plantId==='tree_small_02'&&this.developmentTreeSmallImpostor&&this.developmentTreeSmallImpostor.mesh.visible){
+        this.developmentTreeSmallImpostor.update({
+          cameraPosition,
+          sunDirection:this.atmosphere.sunDirection,
+          sunColor:this.atmosphere.sun.color,
+          sunIntensity:this.atmosphere.sun.intensity,
+          fillColor:this.atmosphere.fill.color,
+          groundColor:this.atmosphere.fill.groundColor,
+          fillIntensity:this.atmosphere.fill.intensity,
+          fogColor:this.atmosphere.fog.color,
+          fogDensity:this.atmosphere.fog.density,
+          wetness:this.surfaceWetness.value,
+        });
+      }
+    }
+    this.atmosphere.update(dt,timeOfDay,cameraPosition);this.cullClock-=dt;
     if(this.cullClock<=0){this.cullClock=.28;this.lastVegetationCandidateCount=0;const vegetationCullStart=performance.now(),d=scaledFoliageDistance(this.quality==='low'?68:this.quality==='medium'?92:this.quality==='high'?118:136,this.foliageDistance);for(const c of this.grassChunks){const distance=c.center.distanceTo(cameraPosition);const fade=1-smoothstep(d*.35,d+28,distance);const fraction=(this.quality==='low'?.30:this.quality==='medium'?.58:this.quality==='high'?.82:1)*this.foliageDensity;c.mesh.count=Math.floor(c.fullCount*fraction*fade);c.mesh.visible=c.mesh.count>0;}if(camera){camera.updateMatrixWorld(true);this.vegetationFrustum.setFromProjectionMatrix(this.vegetationProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));}const treeDistance=scaledFoliageDistance(this.quality==='low'?250:this.quality==='medium'?360:this.quality==='high'?520:720,this.foliageDistance),treeDistanceSq=treeDistance*treeDistance;const treeLodThresholds=worldTreeLodThresholds(this.quality,cameraFov);for(const batch of this.treeBatches){const candidates=new Set(queryVegetationCells(batch.cells,cameraPosition.x,cameraPosition.z,treeDistance,TREE_RENDER_CELL_SIZE,camera?cell=>vegetationCellIntersectsFrustum(cell,this.vegetationFrustum,TREE_RENDER_CELL_SIZE):undefined));for(const tree of batch.visibleInstances)candidates.add(tree);this.lastVegetationCandidateCount+=candidates.size;if(batch.lodMeshes){this.updateGeneratedTreeBatch(batch,candidates,cameraPosition,treeDistanceSq,treeLodThresholds,camera!==undefined);continue;}let visibleCount=0,changedTrunks=false,changedCrowns=false,changedMasses=false,changedTrunkColors=false,changedCrownColors=false;const nowVisible=new Set<TreeRenderInstance>();for(const tree of [...candidates].sort((a,b)=>a.sourceIndex-b.sourceIndex)){const dx=tree.x-cameraPosition.x,dz=tree.z-cameraPosition.z;this.vegetationTreeBounds.center.set(tree.x,tree.y+8*tree.scale,tree.z);this.vegetationTreeBounds.radius=14*tree.scale;const inView=!camera||this.vegetationFrustum.intersectsSphere(this.vegetationTreeBounds),show=dx*dx+dz*dz<treeDistanceSq&&inView&&(tree.active||this.fallingTrees.has(tree.id)),wasVisible=tree.visible;tree.visible=show;if(!show)continue;nowVisible.add(tree);const index=visibleCount++;if(!wasVisible||tree.renderIndex!==index){batch.trunks.setMatrixAt(index,tree.matrix);batch.crowns.setMatrixAt(index,tree.crownMatrix);batch.masses?.setMatrixAt(index,tree.crownMatrix);batch.trunks.setColorAt(index,tree.trunkColor);batch.crowns.setColorAt(index,tree.crownColor);batch.masses?.setColorAt(index,tree.crownColor);const refs=this.instances.get(tree.id);if(refs)for(const ref of refs)ref.index=index;tree.renderIndex=index;changedTrunks=changedCrowns=changedTrunkColors=changedCrownColors=true;if(batch.masses)changedMasses=true;}}batch.visibleInstances=nowVisible;batch.trunks.count=batch.crowns.count=visibleCount;if(batch.masses)batch.masses.count=visibleCount;if(changedTrunks)batch.trunks.instanceMatrix.needsUpdate=true;if(changedCrowns)batch.crowns.instanceMatrix.needsUpdate=true;if(changedMasses&&batch.masses)batch.masses.instanceMatrix.needsUpdate=true;if(changedTrunkColors&&batch.trunks.instanceColor)batch.trunks.instanceColor.needsUpdate=true;if(changedCrownColors&&batch.crowns.instanceColor)batch.crowns.instanceColor.needsUpdate=true;if(changedCrownColors&&batch.masses?.instanceColor)batch.masses.instanceColor.needsUpdate=true;}this.lastVegetationCullCpuMs=performance.now()-vegetationCullStart;const resourceDistance=this.quality==='low'?115:this.quality==='medium'?165:215;for(const obj of this.resources){const node=this.nodesById.get(obj.userData.nodeId as string);obj.visible=!!node&&node.remaining>0&&obj.position.distanceToSquared(cameraPosition)<resourceDistance*resourceDistance;}}
     for(const [id,hit] of this.hits){const elapsed=hit.elapsed+dt,obj=this.nodeObjects.get(id),refs=this.instances.get(id);if(elapsed>.4){this.hits.delete(id);if(obj)obj.rotation.z=0;if(refs)for(const ref of refs){ref.mesh.setMatrixAt(ref.index,ref.matrix);ref.mesh.instanceMatrix.needsUpdate=true;}}else{hit.elapsed=elapsed;const amount=Math.sin(elapsed*34)*(1-elapsed/.4)*.022*hit.intensity;if(obj)obj.rotation.z=amount;if(refs){this.hitRotation.makeRotationZ(amount);for(const ref of refs){this.matrixDummy.matrix.copy(ref.matrix).multiply(this.hitRotation);ref.mesh.setMatrixAt(ref.index,this.matrixDummy.matrix);ref.mesh.instanceMatrix.needsUpdate=true;}}}}
     for(const [id,fall] of this.fallingTrees){
