@@ -4,39 +4,71 @@
 
 **A world to survive. A shore to call home.**
 
-A first-person procedural island survival game for the browser.
+Explore. Gather. Craft. Build. Survive.
 
-[**Play Tideland**](https://rsvora-bit.github.io/Tideland/) · [Version archive](https://rsvora-bit.github.io/Tideland/versions/) · [GitHub Releases](https://github.com/rsvora-bit/Tideland/releases)
+An original first-person island survival sandbox, playable directly in your browser.
 
-![Tideland gameplay from the published v0.15.0 build](./website/assets/screenshots/releases/v0.15.0_b71f9836f28b_gameplay.jpg)
+**Early Access · v0.18.0 — Living World**
 
-*Gameplay captured from the published v0.15.0 build · source `b71f9836f28b34af47ff12284430cd02542dbb51`*
+[**PLAY TIDELAND**](https://rsvora-bit.github.io/Tideland/) · [**PROJECT WEBSITE**](https://rsvora-bit.github.io/Tideland/project/) · [Version Archive](https://rsvora-bit.github.io/Tideland/versions/) · [Latest Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0)
 
 </div>
 
-Tideland is an original browser survival sandbox built around exploration, resource gathering, crafting, building, survival systems and persistent procedural worlds. It uses its own island setting and visual direction. The public game and archived releases are available at the links above.
+---
 
-## Play
+## Discover Tideland
 
-- **Current public game:** [Play Tideland](https://rsvora-bit.github.io/Tideland/)
-- **Historical builds:** [Version archive](https://rsvora-bit.github.io/Tideland/versions/)
-- **Release notes:** [Published GitHub Releases](https://github.com/rsvora-bit/Tideland/releases)
-- **Latest published release:** [GitHub Releases](https://github.com/rsvora-bit/Tideland/releases/latest) (`v0.17.0`)
-- **Notes for this source version (unpublished release candidate):** [Tideland v0.18.0 — Living World](./docs/releases/v0.18.0.md) · [Published v0.17.0 notes](./docs/releases/v0.17.0.md)
+Tideland is a single-player survival sandbox set on a procedurally generated archipelago. Explore beaches, forests and mountain regions, gather resources, build a home and progress through crafting and research. Dynamic weather, a day/night cycle, wildlife and hostile scavengers make the island a place to survive rather than just a landscape to explore.
 
-The published release and playable archive are listed at the links above. Source checkpoints do not imply public deployment.
+The game has its own coastal-industrial visual identity and runs on a custom TypeScript, Three.js and Rapier 3D stack. Rust is a design reference, not a source of copied game assets.
 
-## The game
+### Play & explore the project
 
-Tideland combines a seeded archipelago and regional biomes with day/night, weather, gathering, survival needs, crafting, research, construction and local save slots. Existing world generations remain loadable on their original deterministic layouts.
+| Destination | What's there |
+| --- | --- |
+| [**Play the latest version**](https://rsvora-bit.github.io/Tideland/) | Start playing in your browser. |
+| [**Official project website**](https://rsvora-bit.github.io/Tideland/project/) | Roadmap, development history, release gallery and project information. |
+| [**Living World — v0.18.0**](https://rsvora-bit.github.io/Tideland/versions/v0.18.0/) | Play the preserved release snapshot with isolated archive saves. |
+| [**Version archive**](https://rsvora-bit.github.io/Tideland/versions/) | Explore 18 preserved playable releases, from v0.7.7 to v0.18.0. |
+| [**GitHub releases**](https://github.com/rsvora-bit/Tideland/releases) | Release notes and version history. |
 
-The project is built with TypeScript, Three.js, Rapier 3D and Vite. Its custom DOM interface supports keyboard and mouse controls and English/Czech localization.
+## Game features
 
-![Tideland main menu from the published v0.15.0 build](./website/assets/screenshots/releases/v0.15.0_b71f9836f28b_menu.jpg)
+- **Explore:** seeded island worlds, distinct biomes, roads, landmarks and salvage locations.
+- **Survive:** hunger, thirst, temperature, weather, hunting and combat.
+- **Craft and progress:** tools, equipment, workbenches, recipes, research and resource processing.
+- **Build:** construct shelters, manage storage, stations and base systems.
+- **Keep your world:** local persistent save slots and compatibility with historical world layouts.
+- **Customize:** graphics and input settings, English/Czech localization and developer testing tools.
 
-## Development status
+## Latest release — Living World
 
-`v0.18.0 — Living World` is an **unpublished release candidate** on `dev/v0.18.0-living-world` (latest published public version remains [v0.17.0](./docs/releases/v0.17.0.md)). `v0.18.0` delivers `128 m` spatial vegetation culling, per-instance authored tree LODs (`RB-1`), shoreline damp-sand sheen, storm splash tuning, Tech Tree focus recovery, three-tier CI routing, and isolated Development Island previews (`CP03` impostor, `CP05` 7-family KTX2, `CP06` water/atmosphere, `CP07` biome diversity) while retaining original normal-world defaults. See the [v0.18.0 candidate notes](./docs/releases/v0.18.0.md), [CHANGELOG](./CHANGELOG.md), and [roadmap](./docs/ROADMAP-WEB.md) for `v0.19.0` follow-up work.
+**v0.18.0 / EA-18.0 · Published December 17, 2026**
+
+- Spatial vegetation culling and per-instance tree LOD transitions, with stable nearby shadows and falling-tree ownership.
+- Improved coastal wet-sand appearance and storm splash behavior.
+- Tech Tree focus recovery after loading a saved world, plus better frame-stall diagnostics.
+- Isolated Development Island previews for distant vegetation impostors, compressed materials, water and atmosphere, and biome diversity. Ordinary worlds retain their original approved defaults.
+- Cross-platform validation on Windows RTX 5060 and Apple M5, with 808 local unit tests and all 28 Full Release QA jobs passing.
+
+The Apple M5 startup budget remains a documented, owner-approved performance exception; startup optimization is planned for v0.19.0. No claim is made that every hardware performance budget passed.
+
+[Read the release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0) · [Full Release QA #358](https://github.com/rsvora-bit/Tideland/actions/runs/50039424482) · [Release notes](./docs/releases/v0.18.0.md) · [Changelog](./CHANGELOG.md)
+
+## Development roadmap
+
+| Version | Focus | Status |
+| --- | --- | --- |
+| v0.18.0 | Living World | Released |
+| v0.19.0 | Player Experience Overhaul | Scope approved; development branch ready |
+| v0.20.0 | Building 2.0 | Planned |
+| v0.21.0 | Survival 2.0 | Planned |
+| v0.22.0 | Combat 2.0 | Planned |
+| v0.23+ | Multiplayer research and further refinement | Future, subject to validation |
+
+The next version focuses on startup performance, player movement and physics, first-person hands and tools, animation, spatial audio, gathering feedback, early survival and selected visual improvements.
+
+The public game is built from `main`; next-version development takes place on [`dev/v0.19.0-player-experience`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.19.0-player-experience). Planned features are not yet part of the published game.
 
 **Source version:** v0.18.0 / EA-18.0
 
@@ -51,23 +83,14 @@ npm ci
 npm run dev
 ```
 
-Run the unit suite and production build with:
+Open the URL printed by Vite. Run the unit suite and production build with:
 
 ```bash
 npm test
 npm run build
 ```
 
-Browser QA and specialized tooling are described in [development roadmap](./docs/ROADMAP-WEB.md) and each tool's README. Do not copy `node_modules` between operating systems; install dependencies on the target platform.
-
-## Documentation
-
-- [Development roadmap](./docs/ROADMAP-WEB.md)
-- [Changelog](./CHANGELOG.md)
-- [Current development progress](./docs/OVERNIGHT-PROGRESS.md) · [Local project website preview](./docs/WEBSITE.md)
-- [Design direction](./docs/DESIGN-RENAISSANCE.md)
-- [Release and archive policy](./docs/RELEASE-AND-RENAME.md)
-- [Release documentation index](./docs/releases/README.md) (published release records and clearly identified historical drafts)
+Browser QA and specialized tooling are described in the development roadmap and tool documentation. Install dependencies on the target operating system rather than copying `node_modules`.
 
 ## Technology
 
@@ -76,6 +99,24 @@ Browser QA and specialized tooling are described in [development roadmap](./docs
 | Language and build | TypeScript, Vite |
 | 3D rendering | Three.js, WebGL |
 | Physics | Rapier 3D |
-| Automated tests | Vitest, Playwright |
+| Automated testing | Vitest, Playwright |
+| CI & hosting | GitHub Actions, GitHub Pages |
 
-Tideland is an early-access development project. The roadmap can change as gameplay, compatibility and performance work is validated.
+## Documentation
+
+- [Development roadmap](./docs/ROADMAP-WEB.md)
+- [Changelog](./CHANGELOG.md) and [release documentation index](./docs/releases/README.md)
+- [Design direction](./docs/DESIGN-RENAISSANCE.md)
+- [Project website setup](./docs/WEBSITE.md)
+- [Release and archive policy](./docs/RELEASE-AND-RENAME.md)
+- [Development progress](./docs/OVERNIGHT-PROGRESS.md)
+
+---
+
+<div align="center">
+
+**Tideland is an early-access project.** The roadmap may evolve as gameplay, compatibility and performance are validated.
+
+[Play](https://rsvora-bit.github.io/Tideland/) · [Project website](https://rsvora-bit.github.io/Tideland/project/) · [Report an issue](https://github.com/rsvora-bit/Tideland/issues)
+
+</div>
