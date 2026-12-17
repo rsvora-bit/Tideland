@@ -2,13 +2,71 @@
   "schema": 2,
   "source": "Generated at build time from CHANGELOG.md, semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.",
   "publicRelease": {
-    "version": "v0.17.0",
-    "name": "World Overhaul",
-    "commit": "f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe",
-    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.17.0/",
-    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.17.0"
+    "version": "v0.18.0",
+    "name": "Living World",
+    "commit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124",
+    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.18.0/",
+    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0"
   },
   "versions": [
+    {
+      "version": "v0.18.0",
+      "name": "Living World",
+      "summary": "Integrated `128 m` spatial tree cell culling, per-instance authored LOD transitions with immediate camera-pose invalidation, a 360° nearby shadow-caster keep ring, and exclusive falling-tree instance ownership while preserving save, collider, harvest, and LOS parity (`RB-1`, `CP03`).",
+      "highlights": [
+        "Integrated `128 m` spatial tree cell culling, per-instance authored LOD transitions with immediate camera-pose invalidation, a 360° nearby shadow-caster keep ring, and exclusive falling-tree instance ownership while preserving save, collider, harvest, and LOS parity (`RB-1`, `CP03`).",
+        "Updated Revision-6 ordinary worlds with coastal `swashWet` sand sheen (`roughness = 0.24`), storm splash opacity tuning (`0.23 + storm * 0.12`), Tech Tree saved-world reload canvas-focus recovery (`GameApp.start()`), `FrameIntervalMonitor` live stall preservation, and verified Original (`CP04`) terrain default.",
+        "Added an isolated Development Island `tree_small_02` lit/fogged billboard impostor tier (`26/22 m` hysteresis), expanded hybrid ETC1S+UASTC KTX2 coverage to 60 variants across seven additional material families with WebP fallback and consistent tree-bark LODs, and improved `F4` LookDev status/accessibility feedback (`CP03`, `CP05`, `CP08`).",
+        "Added isolated `waterCandidate` / `atmosphereCandidate` preview modes (Beer-Lambert shallow-water absorption, coastal swash surge, low-sun Mie scattering halo) and an isolated reversible biome diversity layer (`CP07` `WorldDiversityLayer` with strict single-LOD `LOD1` landmarks)."
+      ],
+      "date": "2026-12-17",
+      "commit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.18.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.18.0_fc9b003e4cea_menu.jpg",
+          "sourceCommit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+        },
+        {
+          "scene": "gameplay",
+          "file": "assets/screenshots/releases/v0.18.0_fc9b003e4cea_gameplay.jpg",
+          "sourceCommit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+        },
+        {
+          "scene": "forest",
+          "file": "assets/screenshots/releases/v0.18.0_fc9b003e4cea_forest.jpg",
+          "sourceCommit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+        },
+        {
+          "scene": "coast",
+          "file": "assets/screenshots/releases/v0.18.0_fc9b003e4cea_coast.jpg",
+          "sourceCommit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+        },
+        {
+          "scene": "weather",
+          "file": "assets/screenshots/releases/v0.18.0_fc9b003e4cea_weather.jpg",
+          "sourceCommit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+        },
+        {
+          "scene": "sunset",
+          "file": "assets/screenshots/releases/v0.18.0_fc9b003e4cea_sunset.jpg",
+          "sourceCommit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+        },
+        {
+          "scene": "building-base",
+          "file": "assets/screenshots/releases/v0.18.0_fc9b003e4cea_building-base.jpg",
+          "sourceCommit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+        },
+        {
+          "scene": "inventory-crafting",
+          "file": "assets/screenshots/releases/v0.18.0_fc9b003e4cea_inventory-crafting.jpg",
+          "sourceCommit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+        }
+      ]
+    },
     {
       "version": "v0.17.0",
       "name": "World Overhaul",

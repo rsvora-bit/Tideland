@@ -16,8 +16,9 @@ async function verify(viewport,name){
  await page.waitForFunction(()=>document.querySelectorAll('.history-row').length>0);
  const historyCount=await page.locator('.history-row').count();
  await page.waitForFunction(()=>document.querySelectorAll('.roadmap-card').length>=8);
- await page.waitForFunction(()=>document.querySelectorAll('.gallery-card img').length===17);
- rows.push(`${name}: loaded ${historyCount} versions, roadmap, and 17 real screenshots`);
+ const expectedShots=await page.evaluate(async()=>await (await fetch('data/versions.json')).json().then(d=>d.versions.reduce((n,v)=>n+v.screenshots.length,0)));
+ await page.waitForFunction(n=>document.querySelectorAll('.gallery-card img').length===n,expectedShots);
+ rows.push(`${name}: loaded ${historyCount} versions, roadmap, and ${expectedShots} real screenshots`);
  const visiblePlay=await page.locator('#history-list a').filter({hasText:'PLAY'}).count();if(visiblePlay!==historyCount)throw new Error(`${name}: expected ${historyCount} play links, got ${visiblePlay}`);
  await page.locator('#roadmap-filter').selectOption('COMPLETED');if(await page.locator('.roadmap-card').count()<1||await page.locator('.roadmap-card .status:not([data-status="COMPLETED"])').count()!==0)throw new Error(`${name}: completed-status filter returned an empty set or a non-completed record`);
  await page.locator('#roadmap-filter').selectOption('ALL');

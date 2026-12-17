@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "rsvora-bit/Tideland",
-  "syncedAt": "2026-12-17T11:09:20.493Z",
+  "syncedAt": "2026-12-17T17:01:24.336Z",
   "source": "GitHub REST API, fetched at build time without an access token.",
   "offlineFallback": true,
   "repositoryStats": {
@@ -10,6 +10,12 @@
     "openIssues": 0
   },
   "releases": [
+    {
+      "tag": "v0.18.0",
+      "title": "Tideland v0.18.0 / EA-18.0 — Living World",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0",
+      "publishedAt": "2026-12-17T13:20:44Z"
+    },
     {
       "tag": "v0.17.0",
       "title": "Tideland v0.17.0 / EA-17.0 — World Overhaul",
@@ -96,6 +102,10 @@
     }
   ],
   "tags": [
+    {
+      "name": "v0.18.0",
+      "commit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
+    },
     {
       "name": "v0.17.0",
       "commit": "f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe"
@@ -218,8 +228,8 @@
     }
   ],
   "latestCommit": {
-    "sha": "f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe",
-    "date": "2026-12-14T15:46:24Z",
-    "url": "https://github.com/rsvora-bit/Tideland/commit/f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe"
+    "sha": "0d8e4ba24460e72533a03f70baa7a921adb6ce69",
+    "date": "2026-12-17T16:02:07Z",
+    "url": "https://github.com/rsvora-bit/Tideland/commit/0d8e4ba24460e72533a03f70baa7a921adb6ce69"
   }
 }

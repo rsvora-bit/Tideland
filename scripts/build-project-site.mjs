@@ -41,7 +41,7 @@ const devPath=path.join(site,'data/development.json');const dev=JSON.parse(await
 dev.projectStartDate=start;dev.currentPublicVersion=publicRelease?.version??null;
 // The public label follows verified tag + Release data, not a hardcoded candidate status.
 if(publicRelease?.version==='v0.18.0'){
- dev.currentCheckpoint='v0.18.0 — Living World published on GitHub; Player Overhaul follow-up planned';
+ dev.currentCheckpoint='v0.18.0 — Living World published on GitHub; v0.19.0 — Player Experience Overhaul planned next';
 }else if(publicRelease?.version==='v0.17.0'){
  dev.currentCheckpoint='v0.17.0 — World Overhaul published on GitHub; Living World follow-up planned';
 }

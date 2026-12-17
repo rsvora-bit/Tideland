@@ -12,6 +12,12 @@ An original first-person island survival sandbox, playable directly in your brow
 
 [**PLAY TIDELAND**](https://rsvora-bit.github.io/Tideland/) · [**PROJECT WEBSITE**](https://rsvora-bit.github.io/Tideland/project/) · [Version Archive](https://rsvora-bit.github.io/Tideland/versions/) · [Latest Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0)
 
+<br />
+
+[![Tideland v0.18.0 — Living World gameplay overview](./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_gameplay.jpg)](https://rsvora-bit.github.io/Tideland/)
+
+<sub>Captured directly from published Tideland v0.18.0 (<code>fc9b003e4cea</code>) at 1920 × 1080 on High graphics settings.</sub>
+
 </div>
 
 ---
@@ -31,6 +37,61 @@ The game has its own coastal-industrial visual identity and runs on a custom Typ
 | [**Living World — v0.18.0**](https://rsvora-bit.github.io/Tideland/versions/v0.18.0/) | Play the preserved release snapshot with isolated archive saves. |
 | [**Version archive**](https://rsvora-bit.github.io/Tideland/versions/) | Explore 18 preserved playable releases, from v0.7.7 to v0.18.0. |
 | [**GitHub releases**](https://github.com/rsvora-bit/Tideland/releases) | Release notes and version history. |
+
+## Screenshots — v0.18.0 Living World
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_coast.jpg">
+        <img src="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_coast.jpg" alt="Tideland v0.18.0 Coast and Breakwater Cargo Wreck" />
+      </a>
+      <br />
+      <sub><strong>Coastline &amp; Breakwater</strong> — shoreline vista overlooking open ocean</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_forest.jpg">
+        <img src="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_forest.jpg" alt="Tideland v0.18.0 Temperate Forest and Hunting Bow" />
+      </a>
+      <br />
+      <sub><strong>Temperate Forest</strong> — woodland exploration with Island hunting bow</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_building-base.jpg">
+        <img src="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_building-base.jpg" alt="Tideland v0.18.0 Coastal Base and Building" />
+      </a>
+      <br />
+      <sub><strong>Shelter &amp; Building</strong> — modular timber cabin, campfire and processor</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_weather.jpg">
+        <img src="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_weather.jpg" alt="Tideland v0.18.0 Storm Weather and Coastal Wetness" />
+      </a>
+      <br />
+      <sub><strong>Weather &amp; Storms</strong> — coastal rain squall and Tidal Survey Pier</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_sunset.jpg">
+        <img src="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_sunset.jpg" alt="Tideland v0.18.0 Sunset over Open Ocean" />
+      </a>
+      <br />
+      <sub><strong>Dusk Horizon</strong> — evening reflection across coastal waters</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_inventory-crafting.jpg">
+        <img src="./website/assets/screenshots/releases/v0.18.0_fc9b003e4cea_inventory-crafting.jpg" alt="Tideland v0.18.0 Field Inventory and Crafting UI" />
+      </a>
+      <br />
+      <sub><strong>Inventory &amp; Crafting</strong> — field equipment, quick belt and workbench recipes</sub>
+    </td>
+  </tr>
+</table>
+
+All 8 `v0.18.0` scenes (including Main Menu) and historical captures across previous releases are archived in the [**Project Website Gallery**](https://rsvora-bit.github.io/Tideland/project/#gallery).
 
 ## Game features
 

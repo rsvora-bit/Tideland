@@ -2,9 +2,9 @@
   "schema": 1,
   "projectStartDate": "2026-06-13",
   "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
-  "currentPublicVersion": "v0.17.0",
-  "activeBranch": "dev/v0.18.0-living-world",
-  "currentCheckpoint": "v0.17.0 — World Overhaul published on GitHub; Living World follow-up planned",
+  "currentPublicVersion": "v0.18.0",
+  "activeBranch": "dev/v0.19.0-player-experience",
+  "currentCheckpoint": "v0.18.0 — Living World published on GitHub; v0.19.0 — Player Experience Overhaul planned next",
   "completedCheckpoints": [
     "Checkpoint 21",
     "Checkpoint 22",
@@ -17,13 +17,13 @@
     "Checkpoint 29 — final pre-release QA; CI #186 and hardware Tech Tree QA recorded",
     "Checkpoint 30 — release documentation and PR preparation (completed before publication)",
     "v0.17.0 — World Overhaul published on GitHub (f1f2e4ea)",
-    "v0.18.0 — Living World CP01–CP08 implementation and hardware validation (unpublished release candidate)"
+    "v0.18.0 — Living World published on GitHub (fc9b003e)"
   ],
   "metrics": {
-    "commitCount": 1362,
-    "semanticTagCount": 17,
-    "historicalCaptureCount": 17,
-    "releaseDraftCount": 17
+    "commitCount": 1366,
+    "semanticTagCount": 18,
+    "historicalCaptureCount": 25,
+    "releaseDraftCount": 18
   },
   "statisticsBasis": "Commit count and tag count are derived from git history at build time. Checkpoint and capture counts refer to committed project records. No estimate of hours worked is made."
 }
