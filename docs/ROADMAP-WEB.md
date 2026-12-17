@@ -70,6 +70,11 @@ Build on integrated world art: water, weather, wet surfaces, vegetation, landmar
 ### v0.19 — Player Overhaul
 Improve input response, movement, camera, hand/tool models, item animations, gathering feedback, spatial sound and viewmodel clipping. Keep configurable effects and test on Windows and macOS.
 
+#### v0.19.0 Startup & Runtime Optimization Backlog (Carried Forward from v0.18.0 M5 Validation)
+- Split synchronous `new Environment()` construction (`IslandTerrain`, `generateWorldLayout`, procedural canvas textures) into yielded/async stages inside `populateAsync()` to cut cold main-thread startup stalls.
+- Rework `GameApp.warmUpWorld()` (`compileAsync` 2000 ms timeout fallback, duplicate Metal pipeline compiles on first world entry, and unconditional `120 ms` tail sleep) to keep cold `menuReadyMs <= 5500 ms` even on fanless battery-powered Apple Silicon.
+- Cache shared terrain noise/slope queries across `IslandTerrain` and `populateGrass()` to reduce initial island generation CPU time.
+
 ### v0.20 — Building 2.0
 Extend snapping and support rules, triangle foundations, stairs and half walls incrementally; preserve old structures. Expand Homestead authorization and upkeep. Test placement, collision, demolition, repair and saves.
 
