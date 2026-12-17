@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {Noise,randomSource} from './noise';
 import {mineralMaps,type MineralSurface} from './mineralMaps';
 import {addStartupCounter,measureSync} from '../benchmark/startupTrace';
+import {acquireSharedProceduralData,acquireSharedTexture} from '../rendering/sharedTextureCache';
 
 function canvas(size:number):[HTMLCanvasElement,CanvasRenderingContext2D]{const c=document.createElement('canvas');c.width=c.height=size;const ctx=c.getContext('2d');if(!ctx)throw new Error('Canvas 2D unavailable');return [c,ctx];}
 function texture(c:HTMLCanvasElement,repeat=1):THREE.CanvasTexture {const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.anisotropy=8;return t;}
@@ -33,10 +34,13 @@ function seamlessGroundEdges(ctx:CanvasRenderingContext2D,size:number,feather=18
 export function mineralColorTexture(kind:MineralSurface,seed:number,size=512):THREE.DataTexture {
   addStartupCounter('tex.mineralColor',1);
   return measureSync(`tex.mineralColor.${kind}`,'world',()=>{
-    const map=new THREE.DataTexture(mineralMaps(kind,seed,size).color,size,size,THREE.RGBAFormat);
-    map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;
-    map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;
-    return map;
+    return acquireSharedTexture(`world:mineralColor:${kind}:${seed}:${size}`,()=>{
+      const color=acquireSharedProceduralData(`mineral:${kind}:${seed}:${size}`,()=>mineralMaps(kind,seed,size)).color;
+      const map=new THREE.DataTexture(color,size,size,THREE.RGBAFormat);
+      map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;
+      map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;
+      return map;
+    });
   },{size,seed});
 }
 /** One shared terrain micro-normal texture; same sampler and dimensions as the legacy map. */
@@ -103,15 +107,23 @@ export function terrainDetailNormalTexture(seed=8241,size=256):THREE.DataTexture
 }
 /** Shared-shape, linear-space micro relief and roughness variation for stone. */
 export function rockSurfaceMaps(seed=773,size=128):{normal:THREE.DataTexture;roughness:THREE.DataTexture}{
-  const rand=randomSource(seed),waves=Array.from({length:17},()=>({x:2+Math.floor(rand()*53),y:2+Math.floor(rand()*53),phase:rand()*Math.PI*2,amplitude:.006+rand()*.018})),normalData=new Uint8Array(size*size*4),roughData=new Uint8Array(size*size*4),tau=Math.PI*2;
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=x/size,v=y/size;let dx=0,dy=0,rough=.82;
-    for(let j=0;j<waves.length;j++){const w=waves[j]!,phase=tau*(w.x*u+w.y*v)+w.phase,s=Math.sin(phase),slope=Math.cos(phase)*w.amplitude*tau;dx+=slope*w.x;dy+=slope*w.y;rough+=s*([.012,.019,.026,.034][j%4]!);}
-    const nx=-dx*.15,ny=-dy*.15,nz=1,length=Math.hypot(nx,ny,nz),i=(y*size+x)*4;normalData[i]=Math.round((nx/length*.5+.5)*255);normalData[i+1]=Math.round((ny/length*.5+.5)*255);normalData[i+2]=Math.round((nz/length*.5+.5)*255);normalData[i+3]=255;
-    const value=Math.round(Math.max(.70,Math.min(.99,rough))*255);roughData[i]=roughData[i+1]=roughData[i+2]=value;roughData[i+3]=255;
-  }
-  const create=(data:Uint8Array)=>{const map=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3,3);map.anisotropy=4;map.needsUpdate=true;return map;};
-  return{normal:create(normalData),roughness:create(roughData)};
+  const build=()=>{
+    const rand=randomSource(seed),waves=Array.from({length:17},()=>({x:2+Math.floor(rand()*53),y:2+Math.floor(rand()*53),phase:rand()*Math.PI*2,amplitude:.006+rand()*.018})),normalData=new Uint8Array(size*size*4),roughData=new Uint8Array(size*size*4),tau=Math.PI*2;
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const u=x/size,v=y/size;let dx=0,dy=0,rough=.82;
+      for(let j=0;j<waves.length;j++){const w=waves[j]!,phase=tau*(w.x*u+w.y*v)+w.phase,s=Math.sin(phase),slope=Math.cos(phase)*w.amplitude*tau;dx+=slope*w.x;dy+=slope*w.y;rough+=s*([.012,.019,.026,.034][j%4]!);}
+      const nx=-dx*.15,ny=-dy*.15,nz=1,length=Math.hypot(nx,ny,nz),i=(y*size+x)*4;normalData[i]=Math.round((nx/length*.5+.5)*255);normalData[i+1]=Math.round((ny/length*.5+.5)*255);normalData[i+2]=Math.round((nz/length*.5+.5)*255);normalData[i+3]=255;
+      const value=Math.round(Math.max(.70,Math.min(.99,rough))*255);roughData[i]=roughData[i+1]=roughData[i+2]=value;roughData[i+3]=255;
+    }
+    return{normalData,roughData};
+  };
+  let cached:ReturnType<typeof build>|null=null;
+  const data=()=>cached??(cached=build());
+  const create=(bytes:Uint8Array)=>{const map=new THREE.DataTexture(bytes,size,size,THREE.RGBAFormat);map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3,3);map.anisotropy=4;map.needsUpdate=true;return map;};
+  return{
+    normal:acquireSharedTexture(`world:rockSurface:normal:${seed}:${size}`,()=>create(data().normalData)),
+    roughness:acquireSharedTexture(`world:rockSurface:roughness:${seed}:${size}`,()=>create(data().roughData)),
+  };
 }
 export function barkTexture(revision6=false):THREE.CanvasTexture {
   const [c,ctx]=canvas(512),rand=randomSource(449);ctx.fillStyle=revision6?'#88765d':'#75664f';ctx.fillRect(0,0,512,512);
@@ -328,19 +340,25 @@ export function stoneWeatherShader(enabled:boolean):{uniform:string;diffuse:stri
 export function stoneMaterial(tint=0xb0ada0,vertexColors=true,surfaceWetness?:{value:number}):THREE.MeshStandardMaterial {
   addStartupCounter('mat.stoneMaterial',1);
   return measureSync('mat.stoneMaterial','world',()=>{
-    const worldSpaceDetail=!!surfaceWetness,tex=worldSpaceDetail?mineralColorTexture('rock',773):groundTexture('rock',773),detail=rockSurfaceMaps((Number(tint)^773)>>>0),wetnessUniform=surfaceWetness??{value:0};
+    const worldSpaceDetail=!!surfaceWetness,tex=worldSpaceDetail?mineralColorTexture('rock',773):groundTexture('rock',773),wetnessUniform=surfaceWetness??{value:0};
+    let roughnessMap:THREE.DataTexture;
+    let normalMap:THREE.DataTexture|null=null;
     if(worldSpaceDetail){
-      addStartupCounter('tex.stoneMaterialDisposedWaste',2);
-      detail.normal.dispose();
-      detail.roughness.dispose();
-      const size=128,map=new THREE.DataTexture(mineralMaps('rock',773,size).roughness,size,size,THREE.RGBAFormat);
-      map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3,3);
-      map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true;
-      detail.roughness=map;
+      roughnessMap=acquireSharedTexture('world:stone:mineralRoughness:rock:773:128:r3',()=>{
+        const size=128,roughness=acquireSharedProceduralData('mineral:rock:773:128',()=>mineralMaps('rock',773,size)).roughness;
+        const map=new THREE.DataTexture(roughness,size,size,THREE.RGBAFormat);
+        map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3,3);
+        map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true;
+        return map;
+      });
+    }else{
+      const detail=rockSurfaceMaps((Number(tint)^773)>>>0);
+      roughnessMap=detail.roughness;
+      normalMap=detail.normal;
     }
-    const mat=new THREE.MeshStandardMaterial({map:tex,color:tint,vertexColors,roughness:.90,roughnessMap:detail.roughness,normalMap:worldSpaceDetail?null:detail.normal,normalScale:new THREE.Vector2(.16,.16),metalness:.015});
+    const mat=new THREE.MeshStandardMaterial({map:tex,color:tint,vertexColors,roughness:.90,roughnessMap,normalMap,normalScale:new THREE.Vector2(.16,.16),metalness:.015});
     mat.customProgramCacheKey=()=>`tideland-stone-detail-v5-${worldSpaceDetail?'world':'local'}-${surfaceWetness?'weather':'static'}`;
-    mat.userData.textures=worldSpaceDetail?[tex,detail.roughness]:[tex,detail.roughness,detail.normal];
+    mat.userData.textures=normalMap?[tex,roughnessMap,normalMap]:[tex,roughnessMap];
     if(surfaceWetness)mat.userData.surfaceWetness=surfaceWetness;
     const weather=stoneWeatherShader(!!surfaceWetness);mat.onBeforeCompile=shader=>{
       shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStonePos; varying vec3 vStoneNormal; varying vec3 vStoneWorldNormal; varying float vStoneMossClimate;');

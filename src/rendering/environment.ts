@@ -12,7 +12,7 @@ import type {ClimateSample} from '../terrain/island';
 import type {ResourceNode,Vec3,Structure,WorldGeneration,WorldRevision} from '../core/types';
 import {IslandTerrain} from '../terrain/island';
 import {Atmosphere} from '../world/atmosphere';
-import {addInstanceWindResponse,addWeatherSurfaceResponse,instanceWindDepthMaterial,materialWithSurfaceFamily,treeBarkMaterial,woodMaterial,woodSurfaceMaps} from './materials';
+import {addInstanceWindResponse,addWeatherSurfaceResponse,disposeMaterialTextures,instanceWindDepthMaterial,materialWithSurfaceFamily,treeBarkMaterial,woodMaterial,woodSurfaceMaps} from './materials';
 import {disposeInstancedMeshes} from './disposeInstancedMeshes';
 import {collisionBoundsFromGeometries,collisionBoundsFromGeometry,collisionBoundsFromObject,treeAssetCollision,treeTrunkCollision} from '../physics/collisionBounds';
 import {randomSource,smoothstep} from '../world/noise';
@@ -1370,6 +1370,7 @@ export class Environment {
   dispose():void {
     if(this.disposed)return;
     this.disposed=true;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();
-    const textures=new Set<THREE.Texture>();for(const mat of this.materials){const textured=mat as THREE.MeshStandardMaterial;for(const key of ['map','normalMap','roughnessMap','metalnessMap','bumpMap','alphaMap','aoMap','emissiveMap','lightMap','displacementMap'] as const){const tex=textured[key];if(tex instanceof THREE.Texture)textures.add(tex);}if(Array.isArray(mat.userData.textures))for(const tex of mat.userData.textures)if(tex instanceof THREE.Texture)textures.add(tex);mat.dispose();}for(const tex of textures)tex.dispose();this.root.clear();
+    for(const mat of this.materials)disposeMaterialTextures(mat);
+    this.root.clear();
   }
 }
