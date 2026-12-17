@@ -21,6 +21,7 @@ import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGe
 import {DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
+import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 
 type InstanceRef={mesh:THREE.InstancedMesh;index:number;matrix:THREE.Matrix4};
 type NaturalCollider={position:Vec3;halfExtents:Vec3;rotation?:number;nodeId?:string;rainSurface?:boolean};
@@ -302,17 +303,25 @@ export class Environment {
   constructor(readonly scene:THREE.Scene,readonly seed:number,worldGeneration:WorldGeneration=5,deferPopulation=false,readonly worldRevision:WorldRevision=5,developmentIsland=false,terrainTileCells:64|128|256|null=null){
     this.terrainTileCells=terrainTileCells;
     this.developmentIsland=developmentIsland;this.root.name=developmentIsland?'Tideland — Development Island':'Tideland — procedural island';scene.add(this.root);
-    this.terrain=new IslandTerrain(seed,worldGeneration,worldRevision,developmentIsland);this.terrainGeometry=this.terrain.geometry;this.spawn={...this.terrain.spawn};
+    this.terrain=measureSync('env.terrain','world',()=>new IslandTerrain(seed,worldGeneration,worldRevision,developmentIsland),{generation:worldGeneration,revision:worldRevision});this.terrainGeometry=this.terrain.geometry;this.spawn={...this.terrain.spawn};
+    const sLayout=beginSpan('env.layout','world');
     if(!developmentIsland&&worldGeneration===5&&worldRevision>=2)this.layout=generateWorldLayout(this.terrain,this.spawn,[],seed,worldRevision);
     if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`;const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
-    const terrainMat=terrainMaterial(this.worldRevision);this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
-    const renderGeometries=terrainTileCells?createTerrainTiles(this.terrainGeometry,this.terrain.resolution,terrainTileCells):[this.terrainGeometry];
-    renderGeometries.forEach((geometry,index)=>{const ground=new THREE.Mesh(geometry,terrainMat);ground.name=index===0?'Island ground':`Island ground tile ${index}`;ground.receiveShadow=true;ground.frustumCulled=true;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(geometry);});
-    this.atmosphere=new Atmosphere(scene,this.terrain.heightTexture,this.terrain.size,seed,this.worldRevision,developmentIsland);
+    endSpan(sLayout);
+    const terrainMat=measureSync('env.terrainMaterial','world',()=>terrainMaterial(this.worldRevision));this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
+    measureSync('env.terrainTiles','world',()=>{
+      const renderGeometries=terrainTileCells?createTerrainTiles(this.terrainGeometry,this.terrain.resolution,terrainTileCells):[this.terrainGeometry];
+      renderGeometries.forEach((geometry,index)=>{const ground=new THREE.Mesh(geometry,terrainMat);ground.name=index===0?'Island ground':`Island ground tile ${index}`;ground.receiveShadow=true;ground.frustumCulled=true;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(geometry);});
+    });
+    this.atmosphere=measureSync('env.atmosphere','world',()=>new Atmosphere(scene,this.terrain.heightTexture,this.terrain.size,seed,this.worldRevision,developmentIsland));
+    const sFoliage=beginSpan('env.foliageAndBarkMaterials','world');
     this.generatedBarkMaps=woodSurfaceMaps(449);this.bark=treeBarkMaterial(barkTexture(this.worldRevision>=6),this.generatedBarkMaps);addWeatherSurfaceResponse(this.bark,this.surfaceWetness,.58,.58);this.shoreWood=woodMaterial('#696858');addWeatherSurfaceResponse(this.shoreWood,this.surfaceWetness,.48,.50);
     this.leaves=this.foliageMaterial(leavesTexture(667,this.worldRevision>=6),this.worldRevision>=6?0xc7d09e:0xffffff,this.worldRevision>=6?.065:.095);this.leafMass=new THREE.MeshLambertMaterial({map:this.worldRevision>=6?makeLeafMassTexture():null,color:this.worldRevision>=6?0xffffff:0x788c46,emissive:this.worldRevision>=6?0x2a401b:0x0b1008,emissiveIntensity:this.worldRevision>=6?.55:.012});this.pineMass=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x080d06,emissiveIntensity:.04,flatShading:true,vertexColors:true});this.pine=this.foliageMaterial(pineTexture(this.worldRevision>=6),0xffffff,.115);this.palm=this.foliageMaterial(palmTexture(),0xffffff,.095);
     this.addFoliageWeatherResponse(this.leafMass,.42);this.addFoliageWeatherResponse(this.pineMass,.42);this.addRevision6FoliageWindResponse(this.leafMass,.7,.12);this.addRevision6FoliageWindResponse(this.pineMass,.7,.12);
+    endSpan(sFoliage);
+    const sRocks=beginSpan('env.rockMaterials','world');
     const rockStyle=rockMaterialStyle(this.worldRevision),rockWetness=this.worldRevision>=6?this.surfaceWetness:undefined;this.stone=stoneMaterial(rockStyle.resourceTint,rockStyle.vertexColors,rockWetness);this.outcrop=stoneMaterial(rockStyle.outcropTint,rockStyle.vertexColors,rockWetness);this.metal=stoneMaterial(0x8b7567,rockStyle.vertexColors,rockWetness);this.sulfur=stoneMaterial(0xb7a74a,rockStyle.vertexColors,rockWetness);this.hqmetal=stoneMaterial(0x65757d,rockStyle.vertexColors,rockWetness);
+    endSpan(sRocks);
     this.fiber=new THREE.MeshStandardMaterial({color:0x5e753e,roughness:.85,side:THREE.DoubleSide});this.berries=new THREE.MeshStandardMaterial({color:0x98383c,roughness:.7});
     [this.bark,this.shoreWood,this.leaves,this.leafMass,this.pineMass,this.pine,this.palm,this.stone,this.outcrop,this.metal,this.sulfur,this.hqmetal,this.fiber,this.berries,this.invisible].forEach(m=>this.materials.add(m));
     if(developmentIsland){this.addDevelopmentZoneMarkers();this.addDevelopmentPaths();this.addDevelopmentMaterialPreviews();this.addDevelopmentGroundPatch();}
@@ -686,7 +695,7 @@ export class Environment {
   }
   private populateNow():void {
     if(this.populated)return;
-    this.populateTrees();this.populateRocks();this.populatePlants();this.populateUnderstory();this.populateForestDeadfall();this.populateMarshReeds();this.populateGrass();this.populateShore();this.populateGroundDecals();this.populateRainPuddles();this.setQuality('high');this.update(0,9.4,new THREE.Vector3(this.spawn.x,this.spawn.y,this.spawn.z));this.populated=true;
+    measureSync('env.populateTrees','world',()=>this.populateTrees());measureSync('env.populateRocks','world',()=>this.populateRocks());measureSync('env.populatePlants','world',()=>this.populatePlants());measureSync('env.populateUnderstory','world',()=>this.populateUnderstory());measureSync('env.populateForestDeadfall','world',()=>this.populateForestDeadfall());this.populateMarshReeds();measureSync('env.populateGrass','world',()=>this.populateGrass());measureSync('env.populateShore','world',()=>this.populateShore());this.populateGroundDecals();this.populateRainPuddles();this.setQuality('high');this.update(0,9.4,new THREE.Vector3(this.spawn.x,this.spawn.y,this.spawn.z));this.populated=true;
   }
   private removeTreeInstance(id:string):void {
     const tree=this.treeInstancesById.get(id);if(!tree)return;tree.active=false;
@@ -705,15 +714,15 @@ export class Environment {
   }
   async populateAsync(stage:(progress:number,status:string,detail?:string)=>Promise<void>):Promise<void> {
     if(this.populated)return;
-    await stage(24,'Growing coastal forest','Placing harvestable trees and preparing canopy batches');this.populateTrees();
-    await stage(36,'Scattering rock fields','Building stone outcrops and metal deposits');this.populateRocks();
-    await stage(47,'Planting ground resources','Adding fiber, berries and shoreline pickups');this.populatePlants();
-    await stage(53,'Layering forest understory','Adding ferns, fallen logs, broken twigs and dry meadow tufts');this.populateUnderstory();this.populateForestDeadfall();
-    await stage(56,'Growing wetland reeds','Planting climate-aware marsh cover');this.populateMarshReeds();this.populateMarshPools();
-    await stage(59,'Seeding windblown grass','Preparing vegetation chunks and distance culling');this.populateGrass();
-    await stage(63,'Finishing the shoreline','Placing pebbles, driftwood and tidal seaweed');this.populateShore();
-    await stage(64,'Painting terrain detail','Scattering low-cost soil, leaf-litter and rock decals');this.populateGroundDecals();this.populateRainPuddles();
-    this.setQuality('high');this.update(0,9.4,new THREE.Vector3(this.spawn.x,this.spawn.y,this.spawn.z));this.populated=true;
+    await stage(24,'Growing coastal forest','Placing harvestable trees and preparing canopy batches');measureSync('env.populateTrees','world',()=>this.populateTrees());
+    await stage(36,'Scattering rock fields','Building stone outcrops and metal deposits');measureSync('env.populateRocks','world',()=>this.populateRocks());
+    await stage(47,'Planting ground resources','Adding fiber, berries and shoreline pickups');measureSync('env.populatePlants','world',()=>this.populatePlants());
+    await stage(53,'Layering forest understory','Adding ferns, fallen logs, broken twigs and dry meadow tufts');measureSync('env.populateUnderstory','world',()=>this.populateUnderstory());measureSync('env.populateForestDeadfall','world',()=>this.populateForestDeadfall());
+    await stage(56,'Growing wetland reeds','Planting climate-aware marsh cover');measureSync('env.populateMarshReeds','world',()=>this.populateMarshReeds());measureSync('env.populateMarshPools','world',()=>this.populateMarshPools());
+    await stage(59,'Seeding windblown grass','Preparing vegetation chunks and distance culling');measureSync('env.populateGrass','world',()=>this.populateGrass());
+    await stage(63,'Finishing the shoreline','Placing pebbles, driftwood and tidal seaweed');measureSync('env.populateShore','world',()=>this.populateShore());
+    await stage(64,'Painting terrain detail','Scattering low-cost soil, leaf-litter and rock decals');measureSync('env.populateGroundDecals','world',()=>this.populateGroundDecals());measureSync('env.populateRainPuddles','world',()=>this.populateRainPuddles());
+    measureSync('env.setQualityAndUpdate','world',()=>{this.setQuality('high');this.update(0,9.4,new THREE.Vector3(this.spawn.x,this.spawn.y,this.spawn.z));});this.populated=true;
     await stage(65,'World vegetation ready','Terrain resources are ready for gameplay systems');
   }
   heightAt(x:number,z:number):number{return this.terrain.heightAt(x,z);}
@@ -795,6 +804,7 @@ export class Environment {
 
   /** Replace procedural tree silhouettes with the original Blender LOD0 meshes while retaining one instanced batch per surface. */
   useGeneratedTreeModels(models:Record<string,THREE.Object3D>):number {
+    return measureSync('env.useGeneratedTreeModels','world',()=>{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
       const assetBySpecies:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b'};let integrated=0;
     for(const batch of this.treeBatches){
@@ -817,6 +827,7 @@ export class Environment {
       integrated+=batch.fullCount;
     }
     this.cullClock=0;return integrated;
+    });
   }
   /** Convert authored ore-rock material groups into one shared, biome-ready mesh per LOD. */
   private authoredResourceRockLods(asset:THREE.Object3D,variant:number):THREE.BufferGeometry[]|null {
@@ -846,6 +857,7 @@ export class Environment {
    * for ordinary Generation-5 Revision-6 worlds with immutable legacy blobs.
    * Keep separate from the opt-in island geometry experiment. */
   useLegacyGeneratedRockModels(models:Record<string,THREE.Object3D>):number {
+    return measureSync('env.useLegacyGeneratedRockModels','world',()=>{
     if(this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6)return 0;
     const assetIds=['large_boulder_a','large_boulder_b','large_boulder_c','coastal_rock','alpine_rock'];let integrated=0;
     for(const batch of this.outcropBatches){const assetId=assetIds[batch.variant]!,asset=models[assetId];if(!asset)continue;asset.updateMatrixWorld(true);const levels:THREE.BufferGeometry[]=[];let valid=true;
@@ -896,6 +908,7 @@ export class Environment {
     }
     this.legacyRockLibraryLoaded=integrated>0;
     return integrated;
+    });
   }
   /** Use the authored fractured-stone library for landscape and harvest visuals without changing resource identity or collider placement. */
   useGeneratedRockModels(models:Record<string,THREE.Object3D>):number {
