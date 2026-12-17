@@ -67,13 +67,18 @@ Audit textures and materials; develop original/licensed PBR sets for soil, grass
 ### v0.18 — Living World
 Build on integrated world art: water, weather, wet surfaces, vegetation, landmarks and varied terrain. Proposed carry-over: finish approval and rollout of selected world-art families, profile spatial vegetation batching and distance-based LOD with hysteresis, compare coarser terrain tiles, extend KTX2 selectively, review resource ownership, and improve actual presented-frame measurement. Preserve old generation identities; opt-in new generation for layout changes. Final scope remains subject to owner approval and measured budgets.
 
-### v0.19 — Player Overhaul
-Improve input response, movement, camera, hand/tool models, item animations, gathering feedback, spatial sound and viewmodel clipping. Keep configurable effects and test on Windows and macOS.
-
-#### v0.19.0 Startup & Runtime Optimization Backlog (Carried Forward from v0.18.0 M5 Validation)
-- Split synchronous `new Environment()` construction (`IslandTerrain`, `generateWorldLayout`, procedural canvas textures) into yielded/async stages inside `populateAsync()` to cut cold main-thread startup stalls.
-- Rework `GameApp.warmUpWorld()` (`compileAsync` 2000 ms timeout fallback, duplicate Metal pipeline compiles on first world entry, and unconditional `120 ms` tail sleep) to keep cold `menuReadyMs <= 5500 ms` even on fanless battery-powered Apple Silicon.
-- Cache shared terrain noise/slope queries across `IslandTerrain` and `populateGrass()` to reduce initial island generation CPU time.
+### v0.19 — Player Experience Overhaul *(In Development on `dev/v0.19.0-player-experience`)*
+Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PLAYER-EXPERIENCE-PLAN.md)). Planned features below are **not yet implemented or released** on `main`:
+- [x] **CP00 — Development Foundation:** Branch setup, master plan, and parallel interface contracts (`docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md`).
+- [x] **CP01-A — Deep Startup Diagnostics:** Isolated `performance.mark`/`measure` telemetry (`src/benchmark/startupTrace.ts`) and Apple M5 cold/warm baseline (`docs/worklog/2026-12-17/V0.19.0-CP00-CP01A-DIAGNOSTICS.md`).
+- [ ] **CP01-B — Startup Optimization (Planned):** Eliminate duplicate procedural materials, defer `IslandMap.buildBase()`, remove `120 ms` tail sleep, resolve `compileAsync` bimodal stall + `HeldItem` first-frame shader compile, and profile terrain/grass/Rapier optimization (`menuReadyMs <= 5500 ms`, stretch `<= 4200 ms`).
+- [ ] **CP02 — Movement, Physics & Input (Planned):** Ground/slope responsiveness, input buffering, sprint/stamina curve, and Pointer Lock edge reliability.
+- [ ] **CP03 — Viewmodel 2.0 (Planned):** New 3D arms/hands, 8 core tools (`rock`, `torch`, `hatchet`, `pickaxe`, `bow`, `spear`, `hammer`, `salvageRevolver`), and hybrid skeletal/procedural animation.
+- [ ] **CP04 — Spatial Audio 2.0 (Planned):** Spatial panner/attenuation/occlusion mixer and curated sound pools.
+- [ ] **CP05 — Harvesting, Impact Feedback & Interaction (Planned):** Synchronized hit feedback, particles, weak-spot clarity, and target affordance polish.
+- [ ] **CP06 — Survival Experience & First 30 Minutes (Planned):** Starter shore clarity, hazard legibility, and progression pacing.
+- [ ] **CP07 — Graphics, Architecture & Technical Debt (Planned):** Shared procedural material registry and `GameApp` module extraction (preserving opt-in isolation of `v0.18.0` experimental art profiles).
+- [ ] **CP08 — Final Hardware QA, Independent Audit & Release (Planned):** Apple M5 + Windows RTX 5060 verification, Full Release QA CI, and owner-authorized publication.
 
 ### v0.20 — Building 2.0
 Extend snapping and support rules, triangle foundations, stairs and half walls incrementally; preserve old structures. Expand Homestead authorization and upkeep. Test placement, collision, demolition, repair and saves.
