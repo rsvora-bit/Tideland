@@ -2,22 +2,39 @@
   "schema": 2,
   "source": "Generated at build time from CHANGELOG.md, semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.",
   "publicRelease": {
-    "version": "v0.16.0",
-    "name": "Interface & Benchmark 2.0",
-    "commit": "6a8b66efd501abdfd157e0f6843e33960fa7e595",
-    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.16.0/",
-    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0"
+    "version": "v0.17.0",
+    "name": "World Overhaul",
+    "commit": "f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe",
+    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.17.0/",
+    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.17.0"
   },
   "versions": [
+    {
+      "version": "v0.17.0",
+      "name": "World Overhaul",
+      "summary": "Added a permanent, save-isolated Development Island with six review zones, reversible material and model previews, and a temporary Test World.",
+      "highlights": [
+        "Added a permanent, save-isolated Development Island with six review zones, reversible material and model previews, and a temporary Test World.",
+        "Introduced 61 source-backed material candidate profiles, a shared material pipeline, independent texture/model quality and filtering controls, and a two-material KTX2 pilot with WebP fallback.",
+        "Added reversible rock geometry, vegetation and prop candidates, terrain blending, lighting, shadow, post-processing, atmosphere and water previews. Original normal-world asset and rendering defaults remain active.",
+        "Added Developer Tools 2.0: F1 console and suggestions, F3 compact statistics, Shift+F3 diagnostics and F4 LookDev, with save and input protections."
+      ],
+      "date": "2026-12-14",
+      "commit": "f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.17.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.17.0",
+      "published": true,
+      "screenshots": []
+    },
     {
       "version": "v0.16.0",
       "name": "Interface & Benchmark 2.0",
       "summary": "Reworked Settings, map, Tech Tree, workstations, HUD, inventory, crafting, save browser, pause menu and main menu with clearer hierarchy, navigation and responsive layouts.",
       "highlights": [
-        "Reworked the game interface while preserving controls and saves.",
-        "Added Quick and six-scene Cinematic benchmarks with local history and JSON exchange.",
-        "Improved benchmark cancellation and state restoration.",
-        "Preserved English/Czech localization and existing world and save identity."
+        "Reworked Settings, map, Tech Tree, workstations, HUD, inventory, crafting, save browser, pause menu and main menu with clearer hierarchy, navigation and responsive layouts.",
+        "Added Quick and Cinematic benchmarks with six repeatable seeded-island camera routes, scene timing and weather, frame-interval statistics, isolated local history, and bounded JSON import/export.",
+        "Improved benchmark route safety, cancellation and state restoration while preserving the existing world generator, gameplay balance, save schema, save slots and localStorage keys.",
+        "Preserved English and Czech localization, keyboard/mouse controls, pointer lock and reduced-motion behavior."
       ],
       "date": "2026-12-06",
       "commit": "6a8b66efd501abdfd157e0f6843e33960fa7e595",

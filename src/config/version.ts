@@ -1,9 +1,16 @@
-export const GAME_VERSION='0.17.0';
-export const GAME_BUILD='EA-17.0';
-export const GAME_RELEASE_DATE='2026-12-13';
+export const GAME_VERSION='0.18.0';
+export const GAME_BUILD='EA-18.0';
+export const GAME_RELEASE_DATE='2026-12-17';
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
+  {version:'0.18.0',date:'2026-12-17',title:'Living World',changes:[
+    'Added 128 m spatial tree cell culling, per-instance authored LOD transitions with immediate camera-pose invalidation, 360-degree nearby shadow-caster retention, and exclusive falling-tree instance ownership while preserving save, collider, harvest, and LOS parity.',
+    'Improved Revision-6 ordinary worlds with shoreline coastal sand damp sheen, storm splash opacity tuning, Tech Tree reload canvas-focus recovery, FrameIntervalMonitor live stall preservation, and Original terrain renderer verification (CP04).',
+    'Integrated an isolated Development Island tree_small_02 billboard impostor pilot (26/22 m hysteresis), 60 hybrid ETC1S+UASTC KTX2 variants across seven additional material families with WebP fallback and bark LOD consistency, and F4 LookDev accessibility/status polish.',
+    'Added isolated Beer-Lambert shallow-water absorption, coastal swash surge, and low-sun Mie scattering preview profiles (CP06), plus an isolated reversible biome diversity layer (CP07, single-LOD landmarks; kept disabled in ordinary worlds while searsia_lucida awaits decimation).',
+    'Enforced three-tier CI routing with Full Release QA and M5/RTX hardware GPU timer performance checks without lowering budgets or changing ordinary-world art defaults.'
+  ]},
   {version:'0.17.0',date:'2026-12-13',title:'World Overhaul',changes:[
     'Added a permanent, save-isolated Development Island with six review zones, reversible material and model previews, and a temporary Test World.',
     'Introduced 61 source-backed material candidate profiles, a shared material pipeline, independent texture/model quality and filtering controls, and a two-material KTX2 pilot with WebP fallback.',

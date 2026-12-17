@@ -11,9 +11,10 @@ Each version includes its source commit and tag, publication/commit date where a
 - [v0.10.0](v0.10.0.md) · [v0.11.0](v0.11.0.md) · [v0.12.0](v0.12.0.md) · [v0.13.0](v0.13.0.md)
 - [v0.14.0](v0.14.0.md) · [v0.14.1](v0.14.1.md) · [v0.15.0](v0.15.0.md) · [v0.16.0](v0.16.0.md)
 
-## v0.17.0 milestone
+## v0.17.0 & v0.18.0 milestones
 
-- [v0.17.0 — World Overhaul](v0.17.0.md): source-version notes; publication status is tracked in [PR #24](https://github.com/rsvora-bit/Tideland/pull/24).
+- [v0.17.0 — World Overhaul](v0.17.0.md): current latest published release (`f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`, [PR #24](https://github.com/rsvora-bit/Tideland/pull/24)).
+- [v0.18.0 — Living World](v0.18.0.md): unpublished release-candidate source notes on `dev/v0.18.0-living-world` awaiting mandatory `tier=full-release` QA and separate final publication authorization.
 
 ## Screenshot provenance
 

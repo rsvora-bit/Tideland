@@ -39,15 +39,15 @@
     {
       "id": "graphics-overhaul",
       "title": "World Overhaul (v0.17.0)",
-      "status": "IN PROGRESS",
-      "summary": "61 runtime material candidate profiles, selected vegetation and static props, Development Island, Test World and Developer Tools 2.0. Integrated CI passed 15/15; original-world defaults remain unchanged. Production art rollout remains a separate approval gate.",
+      "status": "COMPLETED",
+      "summary": "World Overhaul milestone published: permanent Development Island, 61 material profiles, reversible art previews and Developer Tools 2.0. Original normal-world defaults remain active; full art rollout is a separate follow-up.",
       "source": "docs/ROADMAP-WEB.md"
     },
     {
       "id": "living-world",
       "title": "Living World",
-      "status": "IDEA",
-      "summary": "Continue measured improvements to water, weather, vegetation, landmarks and terrain variety. Proposed follow-up: spatial batching, distance-based LOD, resource lifecycle and selective KTX2 expansion; scope subject to approval.",
+      "status": "IN PROGRESS",
+      "summary": "Spatial vegetation culling, authored per-instance tree LODs, shoreline dampness, three-tier CI routing, and isolated CP03/CP05/CP06/CP07 previews prepared for v0.18.0 validation.",
       "source": "docs/ROADMAP-WEB.md"
     },
     {

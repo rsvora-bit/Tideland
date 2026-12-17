@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "repository": "rsvora-bit/Tideland",
-  "syncedAt": "2026-12-05T22:40:46.951Z",
-  "source": "Saved GitHub REST API snapshot with individually verified v0.16.0 Release and tag appended; other entries retain their original snapshot date. Refreshed at build time.",
+  "syncedAt": "2026-12-17T11:09:20.493Z",
+  "source": "GitHub REST API, fetched at build time without an access token.",
   "offlineFallback": true,
   "repositoryStats": {
     "stargazers": 0,
@@ -10,6 +10,12 @@
     "openIssues": 0
   },
   "releases": [
+    {
+      "tag": "v0.17.0",
+      "title": "Tideland v0.17.0 / EA-17.0 — World Overhaul",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.17.0",
+      "publishedAt": "2026-12-14T15:52:01Z"
+    },
     {
       "tag": "v0.16.0",
       "title": "v0.16.0 – Interface & Benchmark 2.0",
@@ -90,6 +96,10 @@
     }
   ],
   "tags": [
+    {
+      "name": "v0.17.0",
+      "commit": "f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe"
+    },
     {
       "name": "v0.16.0",
       "commit": "6a8b66efd501abdfd157e0f6843e33960fa7e595"
@@ -208,8 +218,8 @@
     }
   ],
   "latestCommit": {
-    "sha": "b71f9836f28b34af47ff12284430cd02542dbb51",
-    "date": "2026-12-05T10:55:55Z",
-    "url": "https://github.com/rsvora-bit/Tideland/commit/b71f9836f28b34af47ff12284430cd02542dbb51"
+    "sha": "f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe",
+    "date": "2026-12-14T15:46:24Z",
+    "url": "https://github.com/rsvora-bit/Tideland/commit/f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe"
   }
 }

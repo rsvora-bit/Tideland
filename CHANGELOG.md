@@ -1,3 +1,19 @@
+## v0.18.0 / EA-18.0 — Living World (2026-12-17)
+
+- Integrated `128 m` spatial tree cell culling, per-instance authored LOD transitions with immediate camera-pose invalidation, a 360° nearby shadow-caster keep ring, and exclusive falling-tree instance ownership while preserving save, collider, harvest, and LOS parity (`RB-1`, `CP03`).
+- Updated Revision-6 ordinary worlds with coastal `swashWet` sand sheen (`roughness = 0.24`), storm splash opacity tuning (`0.23 + storm * 0.12`), Tech Tree saved-world reload canvas-focus recovery (`GameApp.start()`), `FrameIntervalMonitor` live stall preservation, and verified Original (`CP04`) terrain default.
+- Added an isolated Development Island `tree_small_02` lit/fogged billboard impostor tier (`26/22 m` hysteresis), expanded hybrid ETC1S+UASTC KTX2 coverage to 60 variants across seven additional material families with WebP fallback and consistent tree-bark LODs, and improved `F4` LookDev status/accessibility feedback (`CP03`, `CP05`, `CP08`).
+- Added isolated `waterCandidate` / `atmosphereCandidate` preview modes (Beer-Lambert shallow-water absorption, coastal swash surge, low-sun Mie scattering halo) and an isolated reversible biome diversity layer (`CP07` `WorldDiversityLayer` with strict single-LOD `LOD1` landmarks).
+- Added three-tier CI routing (`Quick CI`, `Subsystem QA`, `Full Release QA`), GPU `EXT_disjoint_timer_query_webgl2` validation, `.gitattributes` LF/binary protection, and cross-platform hardware QA checks.
+
+### Compatibility and validation (Release Candidate — Unpublished)
+
+Candidate branch `dev/v0.18.0-living-world` remains an **unpublished release candidate** (`v0.17.0` at `f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe` remains the latest published public release until publication). Pre-bump candidate `a842a506a91f506d75d73000fcfd157306a7902e` passed CI #356 (`26/26` applicable jobs, `2` skipped by PR/dev routing). Local clean-SHA validation passed `95/95` Vitest files (`808/808` tests), `tsc --noEmit`, production `VITE_TIDELAND_QA=0` no-QA-bridge check, and M5 hardware regressions (`CP03/CP05`, `CP06`, `CP07`, `RB-1`). **Apple M5 Metal (`a842a506` controlled):** `PASS WITH WARNINGS` approved by Roman (`cold-1` `17/17` at `5451 ms`; all GPU `7.810–9.634 / 9.844–11.792 ms`, `-26.0%` triangles vs `v0.17.0`, texture estimate `27,262,076 B`, and `inGameStartupMs` `182–227 ms` passed `7/7`; `6/7` back-to-back runs exceeded `menuReadyMs <= 5500 ms` under fanless battery passive scaling + `compileAsync` `2 s` timeout; startup optimization moved to `v0.19.0`). **Windows NVIDIA RTX 5060 (`d3d11`, separate platform):** headless `1280×720` `world-performance-qa` (`2.426 / 3.830 ms` GPU `p50/p95`, `120` samples) and `1080p High` session (`262.3 RAF FPS`, `188 FPS 1% low`, `Tech Tree 50/50`, manual test PASS; raw unpushed Windows session logs reside on the Windows host). Roman completed visual review (`13/13` screenshots PASS) and manual Pointer Lock / gameplay verification (`PASS`). Mandatory GitHub Actions `tier=full-release` QA runs on the final bumped candidate commit before merge or tag creation.
+
+### Known limitations
+
+Isolated candidate previews (`CP03` impostor, `CP05` 7-family KTX2, `CP06` water/atmosphere candidates, and `CP07` biome diversity) remain disabled in ordinary worlds per Roman's explicit decision. `searsia_lucida` (`71,538` triangles per plant) awaits decimation before any future promotion. Cold `menuReadyMs` optimization is deferred to `v0.19.0`. Software-rendered cloud CI is functional QA only and never represents hardware performance.
+
 ## v0.17.0 / EA-17.0 — World Overhaul (2026-12-13)
 
 - Added a permanent, save-isolated Development Island with six review zones, reversible material and model previews, and a temporary Test World.

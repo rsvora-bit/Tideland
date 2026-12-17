@@ -40,7 +40,9 @@ const captures=screenshots.length;
 const devPath=path.join(site,'data/development.json');const dev=JSON.parse(await fs.readFile(devPath,'utf8'));
 dev.projectStartDate=start;dev.currentPublicVersion=publicRelease?.version??null;
 // The public label follows verified tag + Release data, not a hardcoded candidate status.
-if(publicRelease?.version==='v0.17.0'){
+if(publicRelease?.version==='v0.18.0'){
+ dev.currentCheckpoint='v0.18.0 — Living World published on GitHub; Player Overhaul follow-up planned';
+}else if(publicRelease?.version==='v0.17.0'){
  dev.currentCheckpoint='v0.17.0 — World Overhaul published on GitHub; Living World follow-up planned';
 }
 dev.metrics={...dev.metrics,commitCount,semanticTagCount:tagCount,historicalCaptureCount:captures,releaseDraftCount:versions.length};
@@ -51,6 +53,10 @@ const roadmap=JSON.parse(await fs.readFile(roadmapPath,'utf8'));
 if(versions.some(v=>v.version==='v0.17.0'&&v.published)){
  const milestone=roadmap.items.find(item=>item.id==='graphics-overhaul');
  if(milestone){milestone.status='COMPLETED';milestone.summary='World Overhaul milestone published: permanent Development Island, 61 material profiles, reversible art previews and Developer Tools 2.0. Original normal-world defaults remain active; full art rollout is a separate follow-up.';}
+}
+if(versions.some(v=>v.version==='v0.18.0'&&v.published)){
+ const living=roadmap.items.find(item=>item.id==='living-world');
+ if(living){living.status='COMPLETED';living.summary='Living World milestone published: 128 m spatial tree culling, authored per-instance LODs, shoreline dampness, and three-tier CI routing; isolated CP03/CP05/CP06/CP07 candidates remain opt-in.';}
 }
 await fs.writeFile(roadmapPath,JSON.stringify(roadmap,null,2)+'\n');
 await fs.mkdir(path.dirname(out),{recursive:true});
