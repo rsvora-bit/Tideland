@@ -8,7 +8,7 @@ import {
   stoneMaterial as buildRenderingStoneMaterial,
   woodMaterial,
 } from '../src/rendering/materials';
-import { stoneMaterial as buildWorldStoneMaterial } from '../src/world/materials';
+import { stoneMaterial as buildWorldStoneMaterial, terrainMaterial } from '../src/world/materials';
 import {
   acquireSharedTexture,
   getSharedTextureCacheStats,
@@ -18,17 +18,19 @@ import {
 import { resetStartupTrace, startupTraceReport } from '../src/benchmark/startupTrace';
 
 function stubCanvasDocument(): void {
-  const ctx = {
+  const methods: Record<string, unknown> = {
     fillStyle: '#000',
     strokeStyle: '#000',
     lineWidth: 1,
-    fillRect: vi.fn(),
-    beginPath: vi.fn(),
-    moveTo: vi.fn(),
-    bezierCurveTo: vi.fn(),
-    ellipse: vi.fn(),
-    stroke: vi.fn(),
-  } as unknown as CanvasRenderingContext2D;
+    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
+    getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
+  };
+  const ctx = new Proxy(methods, {
+    get(target, prop: string) {
+      if (prop in target) return target[prop];
+      return vi.fn();
+    },
+  }) as unknown as CanvasRenderingContext2D;
   const canvas = { width: 0, height: 0, getContext: () => ctx };
   vi.stubGlobal('document', { createElement: () => canvas });
 }
@@ -152,5 +154,16 @@ describe('shared procedural material & texture ownership (CP01-B1)', () => {
     expect(getSharedTextureRefCount(t)).toBe(1);
     t.dispose();
     expect(getSharedTextureCacheStats().activeTextures).toBe(0);
+  });
+
+  it('assigns distinct customProgramCacheKey values to revision terrain materials', () => {
+    stubCanvasDocument();
+    const rev6 = terrainMaterial(6);
+    const legacy = terrainMaterial(1);
+    expect(rev6.customProgramCacheKey()).toBe('tideland-terrain-v1-rev6');
+    expect(legacy.customProgramCacheKey()).toBe('tideland-terrain-v1-legacy');
+    expect(rev6.customProgramCacheKey()).not.toBe(legacy.customProgramCacheKey());
+    disposeMaterialTextures(rev6);
+    disposeMaterialTextures(legacy);
   });
 });

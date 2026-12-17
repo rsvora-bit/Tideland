@@ -47,4 +47,17 @@ describe('first-person firearm presentation',()=>{
     const held=new HeldItem();held.set('pickaxe');held.update(.2,0);const head=held.scene.getObjectByName('Stone pickaxe chipped head') as THREE.Mesh,binding=held.scene.getObjectByName('Stone pickaxe haft binding') as THREE.Mesh;
     expect(head).toBeTruthy();expect(head.material).toBeInstanceOf(THREE.MeshStandardMaterial);expect((head.material as THREE.MeshStandardMaterial).map).toBeInstanceOf(THREE.CanvasTexture);expect((head.material as THREE.MeshStandardMaterial).side).toBe(THREE.DoubleSide);expect((head.material as THREE.MeshStandardMaterial).emissiveIntensity).toBeGreaterThan(0);expect(binding).toBeTruthy();expect(binding.material).toBeInstanceOf(THREE.MeshStandardMaterial);expect(binding.geometry.getAttribute('position').count).toBeGreaterThan(200);
   });
+  it('supports immediate initial tool equip and targeted warmup without leaving gameplay unequip stalls',()=>{
+    vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>new Proxy({}, {get:()=>()=>{}})})});
+    const held=new HeldItem();
+    held.set('rock',true);
+    expect(held.diagnostics().active).toBe('rock');
+    const compile=vi.fn();
+    const render=vi.fn();
+    const clearDepth=vi.fn();
+    held.warmup({compile,render,clearDepth,autoClear:true} as unknown as THREE.WebGLRenderer);
+    expect(compile).toHaveBeenCalledOnce();
+    expect(clearDepth).toHaveBeenCalledOnce();
+    expect(render).toHaveBeenCalledOnce();
+  });
 });

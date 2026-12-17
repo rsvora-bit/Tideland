@@ -245,10 +245,20 @@ export class HeldItem {
     }else this.mesh(new THREE.CylinderGeometry(.065,.06,.18,10),item==='bandage'?new THREE.MeshStandardMaterial({color:'#ccc4a4'}):this.metal,.27,-.02,-.63);
   }
 
-  set(item:ItemId|null){
+  set(item:ItemId|null,immediate=false){
     if(item===this.active&&this.pending===undefined)return;
-    if(this.hand.children.length&&this.active!==item){this.pending=item;this.unequip=1;this.inspectTime=0;return;}
+    if(!immediate&&this.hand.children.length&&this.active!==item){this.pending=item;this.unequip=1;this.inspectTime=0;return;}
     this.build(item);
+  }
+  warmup(renderer:THREE.WebGLRenderer):void{
+    if(!this.hand.children.length)return;
+    const prevEquip=this.equip;
+    this.equip=0;
+    this.update(0,0);
+    renderer.compile(this.scene,this.camera);
+    this.render(renderer);
+    this.equip=prevEquip;
+    this.update(0,0);
   }
 
   setFov(value:number){this.camera.fov=THREE.MathUtils.clamp(value,40,75);this.camera.updateProjectionMatrix();}

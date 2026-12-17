@@ -217,6 +217,7 @@ export function leafMassTexture(seed=741):THREE.CanvasTexture {
 export function terrainMaterial(worldRevision=0):THREE.MeshStandardMaterial {
   const grass=groundTexture('grass',184),dry=groundTexture('dry',318),sand=groundTexture('sand',921),rock=worldRevision>=6?mineralColorTexture('rock',541):groundTexture('rock',541),dirt=worldRevision>=6?mineralColorTexture('soil',712):groundTexture('dirt',712),mud=worldRevision>=6?mineralColorTexture('soil',1962):groundTexture('dirt',1962),snow=groundTexture('snow',1181,worldRevision),detailNormal=worldRevision>=6?mineralTerrainNormalTexture(8241):terrainDetailNormalTexture(8241);
   const revision6=worldRevision>=6,surfaceWetness={value:0},revision6Moss={value:revision6?1:0},mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98,metalness:0,normalMap:detailNormal,normalScale:new THREE.Vector2(.16,.16)});
+  mat.customProgramCacheKey=()=>`tideland-terrain-v1-${revision6?'rev6':'legacy'}`;
   mat.userData.surfaceWetness=surfaceWetness;
   mat.userData.textures=[grass,dry,sand,rock,dirt,mud,snow,detailNormal];
   mat.onBeforeCompile=shader=>{

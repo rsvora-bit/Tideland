@@ -198,7 +198,7 @@ export class GameApp {
     measureSync('world.structuresAndApply','world',()=>{
     this.structures=new StructureRenderer(this.scene,(x,z)=>this.environment.heightAt(x,z));this.worldItems=new WorldItems(this.scene);
     this.groundMesh=createTerrainRaycastMesh(this.environment.terrain.geometry);
-    this.registerNodes();this.registerWildlife();this.createWaterSources();this.syncStructures();this.syncWorldItems();this.syncHeld();this.applySettings(this.settings);this.player.tick(1/60,this.simulation.state,false);this.lastSafeGrounded={...this.simulation.state.player.position};this.accumulator=0;this.autoSave=0;this.building=false;this.candidate=null;attachShadowDepthGuards(this.scene);
+    this.registerNodes();this.registerWildlife();this.createWaterSources();this.syncStructures();this.syncWorldItems();this.syncHeld(true);this.applySettings(this.settings);this.player.tick(1/60,this.simulation.state,false);this.lastSafeGrounded={...this.simulation.state.player.position};this.accumulator=0;this.autoSave=0;this.building=false;this.candidate=null;attachShadowDepthGuards(this.scene);
     });
     await this.loadingStage(89,'Finalizing gameplay systems','Syncing structures, held items, saves and the first simulation frame');
   }
@@ -266,7 +266,7 @@ export class GameApp {
     if(token===this.developmentLeafAtlasLoadToken&&environment===this.environment)this.developmentLeafAtlasQuality=quality;
   }
   private async start(seed:number,saved?:GameState,slot:number|null=1,testing=false,developmentIsland=false){
-    if(this.loading)return;if(this.worldStartFailed){this.ui.notify('Reload the page before creating another island');return;}this.releaseDevelopmentTextures();this.developmentStaticPropsReturn=undefined;this.postFX.setDevelopmentProfiles('original','original');this.loading=true;this.testingSessionDirty=this.testingSessionDirty||testing;this.developmentIslandActive=developmentIsland;this.ui.setDevelopmentIslandActive(developmentIsland);this.ui.setDevelopmentWorldPreviewActive(testing&&!developmentIsland);this.flyMode=false;this.godMode=false;this.debug.grounding=false;this.debug.shadowCasters=false;this.debug.lod=false;this.timeMultiplier=1;this.ui.setTestingMode(testing);this.ui.setDevModes(false,false,false,false,false,false);this.ui.setLoading(true);void this.audio.start();if(!testing&&!this.ui.developerToolsInteractive)void this.input.lock();
+    if(this.loading)return;if(this.worldStartFailed){this.ui.notify('Reload the page before creating another island');return;}this.releaseDevelopmentTextures();this.developmentStaticPropsReturn=undefined;this.postFX.setDevelopmentProfiles('original','original');this.loading=true;this.lastYieldMs=0;this.testingSessionDirty=this.testingSessionDirty||testing;this.developmentIslandActive=developmentIsland;this.ui.setDevelopmentIslandActive(developmentIsland);this.ui.setDevelopmentWorldPreviewActive(testing&&!developmentIsland);this.flyMode=false;this.godMode=false;this.debug.grounding=false;this.debug.shadowCasters=false;this.debug.lod=false;this.timeMultiplier=1;this.ui.setTestingMode(testing);this.ui.setDevModes(false,false,false,false,false,false);this.ui.setLoading(true);void this.audio.start();if(!testing&&!this.ui.developerToolsInteractive)void this.input.lock();
     try {await measureAsync('app.start','start',async()=>{await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const normalized=Number.isFinite(seed)?Math.trunc(seed):WORLD.SEED,prepared=!developmentIsland&&!saved&&!this.activeWorld&&this.environment?.seed===normalized;setSpanMeta('app.start',{prepared,seed:normalized,saved:!!saved,developmentIsland});if(prepared)await this.loadingStage(82,'Using prepared island','The menu preview already contains this seed, so the world can be reused');else{await measureAsync('start.makeWorld','start',()=>this.makeWorld(normalized,saved,developmentIsland));await measureAsync('start.warmUpWorld','warmup',()=>this.warmUpWorld());}measureSync('start.finalize','start',()=>{this.environment?.atmosphere.setTemporaryWorldPreviewAllowed(testing&&!developmentIsland&&slot===null);if(this.developmentIslandActive&&this.environment.developmentIsland&&this.simulation.state.structures.length===0){this.seedDevelopmentConstruction();this.syncStructures();}this.simulation.testingMode=testing;this.activeWorld=true;this.activeSaveSlot=slot;this.ui.setTestingMode(testing);this.refreshSaveSlots();if(this.simulation.state.player.stats.health<=0)this.handleDeathLifecycle('legacy-save');else{this.setScreen('playing',false);this.ui.notify(testing?'Test world · all changes are temporary':saved?`Welcome back · save slot ${slot}.`:`Washed ashore · save slot ${slot}.`);}if(!saved&&!testing&&slot!==null){if(!saveGame(this.simulation.state,slot))this.ui.notify(this.settings.language==='cs'?'Nový svět se zatím nepodařilo uložit · předchozí save zůstává zachován':'New world could not be saved yet · the previous save remains intact');this.refreshSaveSlots();}});recordStartupSnapshot('after-start',{geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length??0});});}
     catch(error){console.error(error);this.activeWorld=false;this.activeSaveSlot=null;this.worldStartFailed=true;this.ui.notify('The island could not be created. Reload to try again.');this.setScreen('menu');}
     finally{this.loading=false;this.ui.setLoading(false);}
@@ -275,23 +275,43 @@ export class GameApp {
   private async warmUpWorld(){
     await this.loadingStage(91,'Compiling GPU shaders','Preparing terrain, foliage, lighting and first-person materials before gameplay');
     const precompileStart=performance.now();this.precompileTimedOut=false;
-    await measureAsync('warmup.compileAsync','warmup',async()=>{
+    const timeOfDay=this.simulation?.state?.timeOfDay??9.4;
+    this.environment.update(0,timeOfDay,this.camera.position,this.camera.fov,this.camera);
+    this.postFX.update(timeOfDay,0,0);
+    measureSync('warmup.precompile','warmup',()=>{
       const programsBefore=this.renderer.info.programs?.length??0;
-      try{const renderer=this.renderer as THREE.WebGLRenderer&{compileAsync?:(scene:THREE.Object3D,camera:THREE.Camera)=>Promise<void>};if(renderer.compileAsync){const timeoutMs=this.environment.worldRevision>=6?2000:8000;let timer:ReturnType<typeof setTimeout>|undefined;const compiled=await Promise.race([renderer.compileAsync(this.scene,this.camera).then(()=>true),new Promise<boolean>(resolve=>{timer=setTimeout(()=>resolve(false),timeoutMs);})]).finally(()=>{if(timer!==undefined)clearTimeout(timer);});this.precompileTimedOut=!compiled;if(!compiled)console.warn(`GPU shader precompile exceeded ${timeoutMs/1000} seconds; continuing with incremental render warm-up.`);}else this.renderer.compile(this.scene,this.camera);}catch{ /* Warm-up renders below still initialize the pipeline. */ }
-      setSpanMeta('warmup.compileAsync',{timedOut:this.precompileTimedOut,programsBefore,programsAfter:this.renderer.info.programs?.length??0});
+      const timeoutMs=this.environment.worldRevision>=6?2000:8000;
+      try{
+        this.renderer.compile(this.scene,this.camera);
+      }catch{ /* Warm-up renders below still initialize the pipeline. */ }
+      const programsAfterScene=this.renderer.info.programs?.length??0;
+      try{
+        this.held.warmup(this.renderer);
+      }catch{ /* Fallback if held scene warmup cannot run cleanly. */ }
+      const elapsed=performance.now()-precompileStart;
+      this.precompileTimedOut=elapsed>timeoutMs;
+      if(this.precompileTimedOut)console.warn(`GPU shader precompile exceeded ${timeoutMs/1000} seconds; continuing with incremental render warm-up.`);
+      setSpanMeta('warmup.precompile',{mode:'sync',timedOut:this.precompileTimedOut,programsBefore,programsAfterScene,programsAfterHeld:this.renderer.info.programs?.length??0});
     });
     this.precompileDurationMs=Math.round(performance.now()-precompileStart);
     await this.loadingStage(94,'Uploading visible geometry','Rendering the island from multiple headings so buffers are resident on the GPU');
-    const original=this.camera.quaternion.clone(),up=new THREE.Vector3(0,1,0);
+    const originalPosition=this.camera.position.clone(),original=this.camera.quaternion.clone(),up=new THREE.Vector3(0,1,0);
     await measureAsync('warmup.viewsLoop','warmup',async()=>{
       let renderCpuMs=0,rafWaitMs=0;
-      for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}
+      for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
+      if(!this.loopStarted){
+        this.updateMenuCamera();
+        this.environment.update(0,9.4,this.camera.position,this.camera.fov,this.camera);
+        const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;
+        this.camera.position.copy(originalPosition);this.camera.quaternion.copy(original);
+        this.environment.update(0,timeOfDay,this.camera.position,this.camera.fov,this.camera);
+      }
       setSpanMeta('warmup.viewsLoop',{views:8,renderCpuMs:Number(renderCpuMs.toFixed(2)),rafWaitMs:Number(rafWaitMs.toFixed(2)),programsAfter:this.renderer.info.programs?.length??0});
     });
-    this.camera.quaternion.copy(original);
+    this.camera.position.copy(originalPosition);this.camera.quaternion.copy(original);
     await this.loadingStage(97,'Stabilizing frame pacing','Waiting for startup shader compilation and asset uploads to leave the live frame budget');
     await measureAsync('warmup.stabilizeLoop','warmup',async()=>{
-      let stable=0,previous=performance.now(),iterations=0,renderCpuMs=0,rafWaitMs=0;for(let i=0;i<24&&stable<6;i++){iterations++;const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const now=performance.now();rafWaitMs+=now-w0;const frame=now-previous;previous=now;stable=frame<34?stable+1:0;const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(97+Math.min(2.4,(i+1)*.1),'Stabilizing frame pacing',`Stable frames ${stable} / 6 · last ${frame.toFixed(1)} ms`);}
+      let stable=0,previous=performance.now(),iterations=0,renderCpuMs=0,rafWaitMs=0;for(let i=0;i<8&&stable<2;i++){iterations++;const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const now=performance.now();rafWaitMs+=now-w0;const frame=now-previous;previous=now;stable=frame<34?stable+1:0;const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(97+Math.min(2.4,(i+1)*.3),'Stabilizing frame pacing',`Stable frames ${stable} / 2 · last ${frame.toFixed(1)} ms`);}
       setSpanMeta('warmup.stabilizeLoop',{iterations,stable,renderCpuMs:Number(renderCpuMs.toFixed(2)),rafWaitMs:Number(rafWaitMs.toFixed(2))});
     });
     this.ui.setLoadingProgress(100,'Ready','Renderer warm-up complete · entering the island with clean FPS timing');
@@ -338,7 +358,7 @@ export class GameApp {
     this.syncHeld();this.building=true;
   }
   private cyclePiece(direction:number){const pieces:PieceType[]=['foundation','wall','doorway','door','floor','roof'];this.buildPiece=pieces[(pieces.indexOf(this.buildPiece)+direction+pieces.length)%pieces.length];}
-  private syncHeld(){if(!this.simulation)return;const item=this.simulation.state.inventory[this.simulation.state.activeSlot]?.itemId??null;this.held.set(item);if(item==='plan')this.building=true;else this.building=false;}
+  private syncHeld(immediate=false){if(!this.simulation)return;const item=this.simulation.state.inventory[this.simulation.state.activeSlot]?.itemId??null;this.held.set(item,immediate);if(item==='plan')this.building=true;else this.building=false;}
   private activeItem(){return this.simulation.state.inventory[this.simulation.state.activeSlot]?.itemId??null;}
   private updateTorchLight(playing:boolean){
     if(!this.simulation){this.torchLight.intensity=0;return;}
