@@ -72,3 +72,11 @@ Po dokončení CP01-B načíst jeho commit do tohoto lokálního vývoje, přen�
 CP02 commit 95937fb byl bezpečně cherry-picknut na remote 6814f1a v lokálním integračním worktree. Výsledný integrační commit je 5cab018. Typecheck, kompletní sada (102 souborů, 828 prošlo, 1 přeskočen) a produkční build prošly. Přeskočený test je 	ests/qa-server.test.ts:136, který se přes skipIf(process.platform === 'win32') nevykonává na Windows.
 
 Doplněny Rapier testy pro schodiště a šikmý střešní panel. Ověřují odmítnutí narovnání pod kolizí a povolení po odstranění kolizní konstrukce. Cílené fyzikální testy prošly 3/3. Kompletní sada po přidání těchto dvou testů, browser gameplay QA CP01-B a FPS/frametime A/B benchmark zatím nejsou provedené.
+
+### QA continuation at 9b3f173
+
+Complete Vitest suite after stair and roof fixtures: 102 files, 830 passed, 1 skipped (831 total).
+
+	est:browser (scripts/polish-qa.mjs) ran on Chrome Headless 158 with TIDELAND_QA_ANGLE=d3d11. It passed new game, legacy fixture load, W movement, jump, crouch entry, gathering, inventory/crafting, construction placement, persistence, and door collision checks. It then timed out at line 108 while waiting for the Settings button after preset/reload flow. The timeout was 180 seconds. This run did not complete CP01-B map/settings coverage. Earlier output showed a Low preset sample around 164.8 FPS with 390 draw calls and 428,981 triangles. This isolated sample has no matching CP01 baseline run and is not an A/B performance result.
+
+The renderer and all requested QA paths were not fully verified in this continuation. No controlled baseline/candidate FPS or frametime comparison was completed. Sprint exhaustion/regeneration behavior, Alt free-look during live movement, and browser clearance under placed stairs/roof remain unverified. Unit tests cover coyote/buffer, sprint recovery and Rapier stair/pitched-roof clearance fixtures. No push was made.
