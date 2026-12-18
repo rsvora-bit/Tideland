@@ -1,0 +1,1164 @@
+{
+  "label": "candidate-cold-2",
+  "mode": "cold",
+  "url": "http://127.0.0.1:4291/",
+  "preset": "high",
+  "vsync": false,
+  "renderScale": 1,
+  "seed": 731942,
+  "viewpoint": "spawn",
+  "sampleFrames": 480,
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "dpr": 1,
+    "anisotropy": 16
+  },
+  "browser": {
+    "headless": false,
+    "angle": "metal",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+  },
+  "build": {
+    "version": "0.18.0",
+    "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty"
+  },
+  "menuReadyMs": 3122,
+  "inGameStartupMs": 199,
+  "postFX": {
+    "enabled": true,
+    "quality": "high",
+    "ssao": true,
+    "bloom": true,
+    "bloomStrength": 0.055,
+    "userEnabled": true,
+    "renderPath": "composer",
+    "grading": true,
+    "outputPass": true,
+    "fxaa": true,
+    "aoProfile": "original",
+    "colorProfile": "original",
+    "aoParameters": {
+      "profile": "original",
+      "quality": "high",
+      "strength": 0.65,
+      "sampleRadius": 0.65,
+      "maxRadiusPixels": 24,
+      "maxDarkening": 0.18,
+      "samples": 8,
+      "resolution": [
+        1280,
+        720
+      ]
+    },
+    "colorParameters": {
+      "profile": "original",
+      "bloomStrength": 0.055,
+      "bloomRadius": 0.34,
+      "bloomThreshold": 0.95
+    },
+    "renderedProfiles": {
+      "ao": "original",
+      "color": "original"
+    },
+    "renderedFrames": 1239
+  },
+  "precompileTimedOut": false,
+  "precompileDurationMs": 177,
+  "entryFrames": {
+    "firstFrameSpanMs": 41.4,
+    "count": 120,
+    "meanMs": 4.541,
+    "p50Ms": 4.2,
+    "p95Ms": 9.1,
+    "maxMs": 13,
+    "over16Ms": 0,
+    "over33Ms": 0,
+    "over50Ms": 0,
+    "intervalsMs": [
+      1.5,
+      1.9,
+      1.4,
+      1.9,
+      2.3,
+      1.6,
+      1.4,
+      1.2,
+      1.4,
+      1.9,
+      1.6,
+      1.4,
+      1.1,
+      1.2,
+      3.5,
+      5.4,
+      13,
+      4.1,
+      4.4,
+      6.3,
+      5.5,
+      10.5,
+      2.4,
+      5.8,
+      5.3,
+      6.6,
+      5.3,
+      4.6,
+      5.3,
+      8.8,
+      1.9,
+      4.8,
+      5.3,
+      4.1,
+      9.1,
+      2.9,
+      4.1,
+      5.7,
+      3.6,
+      4.5,
+      4.2,
+      5.3,
+      7.9,
+      1.9,
+      5.1,
+      4,
+      4.4,
+      9,
+      2.2,
+      4.8,
+      4,
+      5.1,
+      4,
+      5.2,
+      4.2,
+      8.6,
+      3,
+      3.9,
+      5.1,
+      4.4,
+      8.2,
+      1.9,
+      5,
+      4.2,
+      4.2,
+      5,
+      4.1,
+      4,
+      9.8,
+      1.7,
+      4,
+      5.1,
+      3.9,
+      9.1,
+      1.8,
+      4.3,
+      3.9,
+      5.2,
+      4.8,
+      4.4,
+      4.1,
+      9.1,
+      2.6,
+      3.3,
+      4.2,
+      5.1,
+      8.9,
+      2.2,
+      4,
+      5,
+      4.1,
+      4.1,
+      5.1,
+      4.3,
+      8.6,
+      2,
+      4,
+      5.1,
+      3.9,
+      9,
+      2.4,
+      3.6,
+      4,
+      5.2,
+      4,
+      5.6,
+      3.5,
+      9.2,
+      1.9,
+      4.4,
+      4.2,
+      4.3,
+      9.2,
+      2.4,
+      4.1,
+      4.3,
+      4.1,
+      4.4,
+      4.3,
+      5.6
+    ]
+  },
+  "gpuTiming": {
+    "supported": true,
+    "valid": true,
+    "state": "valid",
+    "p50Ms": 8.839833,
+    "p95Ms": 9.755916,
+    "sampleCount": 30,
+    "droppedDelta": 0,
+    "disjointDelta": 0
+  },
+  "rendererMemory": {
+    "geometries": 501,
+    "textures": 67,
+    "programs": 141,
+    "sceneTextureEstimate": {
+      "textureCount": 47,
+      "estimatedBytes": 20490020,
+      "knownBytes": 20490020,
+      "decodedBytes": 20490020,
+      "compressedPayloadBytes": 0,
+      "unknownTextureCount": 0,
+      "complete": true,
+      "scope": "scene-material-textures"
+    }
+  },
+  "drawCalls": 490,
+  "triangles": 2363492,
+  "rafFps": 210.36,
+  "rafFrameMs": 4.754,
+  "rafP95FrameMs": 9.2,
+  "rafOnePercentLow": 85.03,
+  "errors": [],
+  "startupProfile": {
+    "build": {
+      "version": "0.18.0",
+      "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty"
+    },
+    "precompileTimedOut": false,
+    "precompileDurationMs": 177,
+    "stages": [
+      {
+        "progress": 3,
+        "status": "Bootstrapping renderer",
+        "elapsedMs": 17,
+        "deltaMs": 17
+      },
+      {
+        "progress": 8,
+        "status": "Starting physics engine",
+        "elapsedMs": 53,
+        "deltaMs": 36
+      },
+      {
+        "progress": 13,
+        "status": "Preparing preview island",
+        "elapsedMs": 70,
+        "deltaMs": 17
+      },
+      {
+        "progress": 17,
+        "status": "Shaping terrain heightfield",
+        "elapsedMs": 82,
+        "deltaMs": 12
+      },
+      {
+        "progress": 24,
+        "status": "Growing coastal forest",
+        "elapsedMs": 632,
+        "deltaMs": 550
+      },
+      {
+        "progress": 36,
+        "status": "Scattering rock fields",
+        "elapsedMs": 676,
+        "deltaMs": 44
+      },
+      {
+        "progress": 47,
+        "status": "Planting ground resources",
+        "elapsedMs": 782,
+        "deltaMs": 106
+      },
+      {
+        "progress": 53,
+        "status": "Layering forest understory",
+        "elapsedMs": 791,
+        "deltaMs": 10
+      },
+      {
+        "progress": 56,
+        "status": "Growing wetland reeds",
+        "elapsedMs": 809,
+        "deltaMs": 18
+      },
+      {
+        "progress": 59,
+        "status": "Seeding windblown grass",
+        "elapsedMs": 827,
+        "deltaMs": 18
+      },
+      {
+        "progress": 63,
+        "status": "Finishing the shoreline",
+        "elapsedMs": 1135,
+        "deltaMs": 308
+      },
+      {
+        "progress": 64,
+        "status": "Painting terrain detail",
+        "elapsedMs": 1143,
+        "deltaMs": 7
+      },
+      {
+        "progress": 65,
+        "status": "World vegetation ready",
+        "elapsedMs": 1150,
+        "deltaMs": 7
+      },
+      {
+        "progress": 68,
+        "status": "Restoring resource state",
+        "elapsedMs": 1150,
+        "deltaMs": 0
+      },
+      {
+        "progress": 72,
+        "status": "Preparing environment assets",
+        "elapsedMs": 1151,
+        "deltaMs": 0
+      },
+      {
+        "progress": 80,
+        "status": "Placing landmarks",
+        "elapsedMs": 1151,
+        "deltaMs": 0
+      },
+      {
+        "progress": 82,
+        "status": "Building collision world",
+        "elapsedMs": 1366,
+        "deltaMs": 215
+      },
+      {
+        "progress": 84,
+        "status": "Preparing map and stations",
+        "elapsedMs": 1497,
+        "deltaMs": 131
+      },
+      {
+        "progress": 89,
+        "status": "Finalizing gameplay systems",
+        "elapsedMs": 1556,
+        "deltaMs": 60
+      },
+      {
+        "progress": 91,
+        "status": "Compiling GPU shaders",
+        "elapsedMs": 1559,
+        "deltaMs": 2
+      },
+      {
+        "progress": 94,
+        "status": "Uploading visible geometry",
+        "elapsedMs": 1735,
+        "deltaMs": 177
+      },
+      {
+        "progress": 97,
+        "status": "Stabilizing frame pacing",
+        "elapsedMs": 2696,
+        "deltaMs": 961
+      },
+      {
+        "progress": 82,
+        "status": "Using prepared island",
+        "elapsedMs": 3100,
+        "deltaMs": 404
+      }
+    ],
+    "frameCount": 1228,
+    "trace": {
+      "enabled": true,
+      "timeOrigin": 1797609393363.8,
+      "spans": [
+        {
+          "name": "boot.webglAndPostFX",
+          "phase": "boot",
+          "startMs": 0,
+          "endMs": 7.9,
+          "durationMs": 7.9,
+          "depth": 0
+        },
+        {
+          "name": "boot.audioAndFx",
+          "phase": "boot",
+          "startMs": 8,
+          "endMs": 8.3,
+          "durationMs": 0.3,
+          "depth": 0
+        },
+        {
+          "name": "boot.ui",
+          "phase": "boot",
+          "startMs": 8.3,
+          "endMs": 16.9,
+          "durationMs": 8.6,
+          "depth": 0
+        },
+        {
+          "name": "app.init",
+          "phase": "init",
+          "startMs": 17,
+          "endMs": 2706.5,
+          "durationMs": 2689.5,
+          "depth": 0
+        },
+        {
+          "name": "init.physics",
+          "phase": "init",
+          "startMs": 53.5,
+          "endMs": 70.3,
+          "durationMs": 16.8,
+          "depth": 1
+        },
+        {
+          "name": "init.makeWorld",
+          "phase": "init",
+          "startMs": 81.5,
+          "endMs": 1558.5,
+          "durationMs": 1477,
+          "depth": 1
+        },
+        {
+          "name": "world.disposePrevious",
+          "phase": "world",
+          "startMs": 81.8,
+          "endMs": 81.9,
+          "durationMs": 0.1,
+          "depth": 2
+        },
+        {
+          "name": "world.envConstruct",
+          "phase": "world",
+          "startMs": 81.9,
+          "endMs": 632,
+          "durationMs": 550.1,
+          "depth": 2
+        },
+        {
+          "name": "env.terrain",
+          "phase": "world",
+          "startMs": 82.2,
+          "endMs": 334.8,
+          "durationMs": 252.6,
+          "depth": 3,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.layout",
+          "phase": "world",
+          "startMs": 335.1,
+          "endMs": 357.7,
+          "durationMs": 22.6,
+          "depth": 3
+        },
+        {
+          "name": "env.terrainMaterial",
+          "phase": "world",
+          "startMs": 357.7,
+          "endMs": 580.1,
+          "durationMs": 222.4,
+          "depth": 3
+        },
+        {
+          "name": "tex.ground.grass",
+          "phase": "world",
+          "startMs": 357.8,
+          "endMs": 393.7,
+          "durationMs": 35.9,
+          "depth": 4,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "tex.ground.dry",
+          "phase": "world",
+          "startMs": 393.7,
+          "endMs": 426,
+          "durationMs": 32.3,
+          "depth": 4,
+          "meta": {
+            "size": 512,
+            "seed": 318
+          }
+        },
+        {
+          "name": "tex.ground.sand",
+          "phase": "world",
+          "startMs": 426,
+          "endMs": 454.4,
+          "durationMs": 28.4,
+          "depth": 4,
+          "meta": {
+            "size": 512,
+            "seed": 921
+          }
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "phase": "world",
+          "startMs": 454.6,
+          "endMs": 486.7,
+          "durationMs": 32.1,
+          "depth": 4,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "tex.mineralColor.soil",
+          "phase": "world",
+          "startMs": 486.8,
+          "endMs": 506.6,
+          "durationMs": 19.8,
+          "depth": 4,
+          "meta": {
+            "size": 512,
+            "seed": 712
+          }
+        },
+        {
+          "name": "tex.mineralColor.soil",
+          "phase": "world",
+          "startMs": 506.6,
+          "endMs": 532.6,
+          "durationMs": 26,
+          "depth": 4,
+          "meta": {
+            "size": 512,
+            "seed": 1962
+          }
+        },
+        {
+          "name": "tex.ground.snow",
+          "phase": "world",
+          "startMs": 532.6,
+          "endMs": 565.6,
+          "durationMs": 33,
+          "depth": 4,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        },
+        {
+          "name": "tex.mineralTerrainNormal",
+          "phase": "world",
+          "startMs": 565.7,
+          "endMs": 580,
+          "durationMs": 14.3,
+          "depth": 4,
+          "meta": {
+            "size": 256
+          }
+        },
+        {
+          "name": "env.terrainTiles",
+          "phase": "world",
+          "startMs": 580.1,
+          "endMs": 580.2,
+          "durationMs": 0.1,
+          "depth": 3
+        },
+        {
+          "name": "env.atmosphere",
+          "phase": "world",
+          "startMs": 580.2,
+          "endMs": 591,
+          "durationMs": 10.8,
+          "depth": 3
+        },
+        {
+          "name": "env.foliageAndBarkMaterials",
+          "phase": "world",
+          "startMs": 591,
+          "endMs": 599.5,
+          "durationMs": 8.5,
+          "depth": 3
+        },
+        {
+          "name": "env.rockMaterials",
+          "phase": "world",
+          "startMs": 599.5,
+          "endMs": 631.9,
+          "durationMs": 32.4,
+          "depth": 3
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "phase": "world",
+          "startMs": 599.5,
+          "endMs": 631.8,
+          "durationMs": 32.3,
+          "depth": 4
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "phase": "world",
+          "startMs": 599.6,
+          "endMs": 629.8,
+          "durationMs": 30.2,
+          "depth": 5,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "phase": "world",
+          "startMs": 631.8,
+          "endMs": 631.9,
+          "durationMs": 0.1,
+          "depth": 4
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "phase": "world",
+          "startMs": 631.8,
+          "endMs": 631.8,
+          "durationMs": 0,
+          "depth": 5,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "phase": "world",
+          "startMs": 631.9,
+          "endMs": 631.9,
+          "durationMs": 0,
+          "depth": 4
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "phase": "world",
+          "startMs": 631.9,
+          "endMs": 631.9,
+          "durationMs": 0,
+          "depth": 5,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "phase": "world",
+          "startMs": 631.9,
+          "endMs": 631.9,
+          "durationMs": 0,
+          "depth": 4
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "phase": "world",
+          "startMs": 631.9,
+          "endMs": 631.9,
+          "durationMs": 0,
+          "depth": 5,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "phase": "world",
+          "startMs": 631.9,
+          "endMs": 631.9,
+          "durationMs": 0,
+          "depth": 4
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "phase": "world",
+          "startMs": 631.9,
+          "endMs": 631.9,
+          "durationMs": 0,
+          "depth": 5,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "phase": "world",
+          "startMs": 632,
+          "endMs": 1150.3,
+          "durationMs": 518.3,
+          "depth": 2
+        },
+        {
+          "name": "env.populateTrees",
+          "phase": "world",
+          "startMs": 633.3,
+          "endMs": 675.5,
+          "durationMs": 42.2,
+          "depth": 3
+        },
+        {
+          "name": "env.populateRocks",
+          "phase": "world",
+          "startMs": 677.8,
+          "endMs": 781.7,
+          "durationMs": 103.9,
+          "depth": 3
+        },
+        {
+          "name": "env.populatePlants",
+          "phase": "world",
+          "startMs": 783.2,
+          "endMs": 791.4,
+          "durationMs": 8.2,
+          "depth": 3
+        },
+        {
+          "name": "env.populateUnderstory",
+          "phase": "world",
+          "startMs": 791.6,
+          "endMs": 805.7,
+          "durationMs": 14.1,
+          "depth": 3
+        },
+        {
+          "name": "env.populateForestDeadfall",
+          "phase": "world",
+          "startMs": 805.7,
+          "endMs": 809.3,
+          "durationMs": 3.6,
+          "depth": 3
+        },
+        {
+          "name": "env.populateMarshReeds",
+          "phase": "world",
+          "startMs": 810.5,
+          "endMs": 823.6,
+          "durationMs": 13.1,
+          "depth": 3
+        },
+        {
+          "name": "env.populateMarshPools",
+          "phase": "world",
+          "startMs": 823.7,
+          "endMs": 827,
+          "durationMs": 3.3,
+          "depth": 3
+        },
+        {
+          "name": "env.populateGrass",
+          "phase": "world",
+          "startMs": 833.6,
+          "endMs": 1135.4,
+          "durationMs": 301.8,
+          "depth": 3
+        },
+        {
+          "name": "env.populateShore",
+          "phase": "world",
+          "startMs": 1137.3,
+          "endMs": 1142.8,
+          "durationMs": 5.5,
+          "depth": 3
+        },
+        {
+          "name": "env.populateGroundDecals",
+          "phase": "world",
+          "startMs": 1142.8,
+          "endMs": 1146.4,
+          "durationMs": 3.6,
+          "depth": 3
+        },
+        {
+          "name": "env.populateRainPuddles",
+          "phase": "world",
+          "startMs": 1146.4,
+          "endMs": 1148.2,
+          "durationMs": 1.8,
+          "depth": 3
+        },
+        {
+          "name": "env.setQualityAndUpdate",
+          "phase": "world",
+          "startMs": 1148.2,
+          "endMs": 1150.2,
+          "durationMs": 2,
+          "depth": 3
+        },
+        {
+          "name": "world.simulation",
+          "phase": "world",
+          "startMs": 1150.3,
+          "endMs": 1150.4,
+          "durationMs": 0.1,
+          "depth": 2
+        },
+        {
+          "name": "world.worldSurvival",
+          "phase": "world",
+          "startMs": 1150.6,
+          "endMs": 1219.1,
+          "durationMs": 68.5,
+          "depth": 2
+        },
+        {
+          "name": "tex.ground.dirt",
+          "phase": "world",
+          "startMs": 1191.2,
+          "endMs": 1216.3,
+          "durationMs": 25.1,
+          "depth": 3,
+          "meta": {
+            "size": 512,
+            "seed": 713
+          }
+        },
+        {
+          "name": "world.glbWreck",
+          "phase": "world",
+          "startMs": 1219.8,
+          "endMs": 1233.3,
+          "durationMs": 13.5,
+          "depth": 2
+        },
+        {
+          "name": "world.glbTrees",
+          "phase": "world",
+          "startMs": 1307.5,
+          "endMs": 1327.9,
+          "durationMs": 20.4,
+          "depth": 2
+        },
+        {
+          "name": "env.useGeneratedTreeModels",
+          "phase": "world",
+          "startMs": 1328,
+          "endMs": 1337.8,
+          "durationMs": 9.8,
+          "depth": 2
+        },
+        {
+          "name": "world.glbRocksLegacy",
+          "phase": "world",
+          "startMs": 1337.8,
+          "endMs": 1354.8,
+          "durationMs": 17,
+          "depth": 2
+        },
+        {
+          "name": "env.useLegacyGeneratedRockModels",
+          "phase": "world",
+          "startMs": 1355,
+          "endMs": 1365.4,
+          "durationMs": 10.4,
+          "depth": 2
+        },
+        {
+          "name": "world.physicsConstruct",
+          "phase": "world",
+          "startMs": 1365.6,
+          "endMs": 1489.4,
+          "durationMs": 123.8,
+          "depth": 2
+        },
+        {
+          "name": "world.weatherAndWildlife",
+          "phase": "world",
+          "startMs": 1489.5,
+          "endMs": 1496.8,
+          "durationMs": 7.3,
+          "depth": 2
+        },
+        {
+          "name": "world.mapAndStations",
+          "phase": "world",
+          "startMs": 1497.7,
+          "endMs": 1529.4,
+          "durationMs": 31.7,
+          "depth": 2
+        },
+        {
+          "name": "world.structuresAndApply",
+          "phase": "world",
+          "startMs": 1529.6,
+          "endMs": 1556.4,
+          "durationMs": 26.8,
+          "depth": 2
+        },
+        {
+          "name": "init.warmUpWorld",
+          "phase": "warmup",
+          "startMs": 1558.6,
+          "endMs": 2705.5,
+          "durationMs": 1146.9,
+          "depth": 1
+        },
+        {
+          "name": "warmup.precompile",
+          "phase": "warmup",
+          "startMs": 1560.4,
+          "endMs": 1735.4,
+          "durationMs": 175,
+          "depth": 2,
+          "meta": {
+            "mode": "sync",
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfterScene": 46,
+            "programsAfterHeld": 49
+          }
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "phase": "warmup",
+          "startMs": 1739.4,
+          "endMs": 2696.1,
+          "durationMs": 956.7,
+          "depth": 2,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 936.2,
+            "rafWaitMs": 17.4,
+            "programsAfter": 104
+          }
+        },
+        {
+          "name": "warmup.stabilizeLoop",
+          "phase": "warmup",
+          "startMs": 2697,
+          "endMs": 2705.5,
+          "durationMs": 8.5,
+          "depth": 2,
+          "meta": {
+            "iterations": 2,
+            "stable": 2,
+            "renderCpuMs": 3.5,
+            "rafWaitMs": 4.8
+          }
+        },
+        {
+          "name": "app.start",
+          "phase": "start",
+          "startMs": 3099.8,
+          "endMs": 3109.5,
+          "durationMs": 9.7,
+          "depth": 0,
+          "meta": {
+            "prepared": true,
+            "seed": 731942,
+            "saved": false,
+            "developmentIsland": false
+          }
+        },
+        {
+          "name": "start.finalize",
+          "phase": "start",
+          "startMs": 3104.4,
+          "endMs": 3109.4,
+          "durationMs": 5,
+          "depth": 1
+        },
+        {
+          "name": "play.firstFrame",
+          "phase": "play",
+          "startMs": 3113.3,
+          "endMs": 3154.7,
+          "durationMs": 41.4,
+          "depth": 0,
+          "meta": {
+            "drawCalls": 369,
+            "triangles": 2411045
+          }
+        }
+      ],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5
+      },
+      "snapshots": [
+        {
+          "label": "after-makeWorld",
+          "elapsedMs": 1558.6,
+          "heapUsedBytes": 111586140,
+          "geometries": 0,
+          "textures": 0,
+          "programs": 0
+        },
+        {
+          "label": "after-warmUpWorld",
+          "elapsedMs": 2705.5,
+          "heapUsedBytes": 139417449,
+          "geometries": 501,
+          "textures": 67,
+          "programs": 104
+        },
+        {
+          "label": "after-start",
+          "elapsedMs": 3109.4,
+          "heapUsedBytes": 132479889,
+          "geometries": 501,
+          "textures": 67,
+          "programs": 137
+        }
+      ],
+      "loadingStageRafWaitMs": 72.6,
+      "loadingStageCount": 14
+    }
+  },
+  "budgetResult": {
+    "profile": "tideland-m5-world-high-spawn-v1",
+    "pass": true,
+    "checks": [
+      {
+        "name": "Apple M5 ANGLE Metal renderer",
+        "pass": true,
+        "actual": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+        "limit": "ANGLE.*Metal.*Apple M5"
+      },
+      {
+        "name": "fixed seed",
+        "pass": true,
+        "actual": 731942,
+        "limit": 731942
+      },
+      {
+        "name": "fixed spawn view",
+        "pass": true,
+        "actual": "spawn",
+        "limit": "spawn"
+      },
+      {
+        "name": "High preset",
+        "pass": true,
+        "actual": "high",
+        "limit": "high"
+      },
+      {
+        "name": "VSync disabled",
+        "pass": true,
+        "actual": false,
+        "limit": false
+      },
+      {
+        "name": "render resolution",
+        "pass": true,
+        "actual": [
+          1280,
+          720
+        ],
+        "limit": "1280x720"
+      },
+      {
+        "name": "device pixel ratio",
+        "pass": true,
+        "actual": 1,
+        "limit": 1
+      },
+      {
+        "name": "Chrome browser",
+        "pass": true,
+        "actual": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "limit": "Chrome user agent"
+      },
+      {
+        "name": "sample window",
+        "pass": true,
+        "actual": 480,
+        "limit": ">= 480"
+      },
+      {
+        "name": "GPU timer window valid",
+        "pass": true,
+        "actual": {
+          "supported": true,
+          "valid": true,
+          "state": "valid",
+          "sampleCount": 30,
+          "droppedDelta": 0,
+          "disjointDelta": 0
+        },
+        "limit": "supported; >=30 samples; no drops/disjoint"
+      },
+      {
+        "name": "GPU p50",
+        "pass": true,
+        "actual": 8.839833,
+        "limit": "<= 11.5 ms"
+      },
+      {
+        "name": "GPU p95",
+        "pass": true,
+        "actual": 9.755916,
+        "limit": "<= 12.5 ms"
+      },
+      {
+        "name": "draw calls",
+        "pass": true,
+        "actual": 490,
+        "limit": "<= 550"
+      },
+      {
+        "name": "triangles",
+        "pass": true,
+        "actual": 2363492,
+        "limit": "<= 2600000"
+      },
+      {
+        "name": "complete scene texture estimate",
+        "pass": true,
+        "actual": {
+          "textureCount": 47,
+          "estimatedBytes": 20490020,
+          "knownBytes": 20490020,
+          "decodedBytes": 20490020,
+          "compressedPayloadBytes": 0,
+          "unknownTextureCount": 0,
+          "complete": true,
+          "scope": "scene-material-textures"
+        },
+        "limit": "complete estimate <= 33554432 decoded bytes"
+      },
+      {
+        "name": "menu readiness",
+        "pass": true,
+        "actual": 3122,
+        "limit": "<= 5500 ms"
+      },
+      {
+        "name": "prepared world entry",
+        "pass": true,
+        "actual": 199,
+        "limit": "<= 350 ms"
+      }
+    ],
+    "informational": {
+      "rafP95FrameMs": 9.2,
+      "rafOnePercentLow": 85.03,
+      "note": "RAF metrics are informational and do not substitute for GPU timer results."
+    }
+  }
+}

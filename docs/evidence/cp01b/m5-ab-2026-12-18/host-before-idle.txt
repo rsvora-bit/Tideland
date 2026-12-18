@@ -1,0 +1,15 @@
+2026-12-18 16:50:58 CET
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=23920739)	97%; charging; 0:21 remaining present: true
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+vm.loadavg: { 3.53 4.35 6.06 }
+  PID  %CPU COMM
+  422  30.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+  864  21.5 /System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter
+  828  11.5 /System/Applications/FindMy.app/Contents/PlugIns/FindMyWidgetItems.appex/Contents/MacOS/FindMyWidg
+93808   9.3 /Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude He
+71198   7.9 /Applications/KoiArt.app/Contents/MacOS/KoiArt
+Google Chrome 159.0.8154.59 
+Parallels: not running

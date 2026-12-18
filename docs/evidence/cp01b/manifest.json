@@ -1,0 +1,157 @@
+{
+  "generatedAt": "2026-12-18T16:03:50.507Z",
+  "baseline": {
+    "commit": "4ac3d3e9258bc63373d729db03256e593f1248e9",
+    "build": "VITE_TIDELAND_QA=1"
+  },
+  "candidate": {
+    "commit": "7696a79",
+    "build": "VITE_TIDELAND_QA=1"
+  },
+  "conditions": {
+    "hardware": "MacBook Air Apple M5, AC power",
+    "browser": "Google Chrome 159.0.8154.59 headed, ANGLE Metal",
+    "viewport": "1280x720",
+    "dpr": 1,
+    "vsync": false,
+    "preset": "high",
+    "seed": 731942,
+    "timeOfDay": "dev day (10:00)",
+    "weather": "clear",
+    "simulation": "setCapturePaused(true) during capture",
+    "language": "en",
+    "menu": "menuMotion=false, backdrop forest",
+    "developmentIsland": "fixed seed 731942, cameraTargets rock and construction"
+  },
+  "tool": "test-results/cp01b-validation/tools/cp01b-probe.mjs + visual-diff.mjs (sharp, fuzz 8/255 max channel delta)",
+  "imagesLocal": "test-results/cp01b-visual/{shots,diff,review} (git-ignored)",
+  "pairs": [
+    {
+      "name": "01-menu-backdrop.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 7,
+      "aePercent": 0.001,
+      "rmse": 0.00024,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 0.571,
+        "candidateRun1VsRun2AePercent": 0.04
+      }
+    },
+    {
+      "name": "02-spawn-rock-viewmodel.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 12191,
+      "aePercent": 1.323,
+      "rmse": 0.0165,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 1.703,
+        "candidateRun1VsRun2AePercent": 2.284
+      }
+    },
+    {
+      "name": "03-spawn-hatchet-viewmodel.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 19600,
+      "aePercent": 2.127,
+      "rmse": 0.01182,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 1.67,
+        "candidateRun1VsRun2AePercent": 2.219
+      }
+    },
+    {
+      "name": "04-ore-outcrop.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 23081,
+      "aePercent": 2.504,
+      "rmse": 0.01213,
+      "noiseFloor": null
+    },
+    {
+      "name": "05-forest.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 55336,
+      "aePercent": 6.004,
+      "rmse": 0.02183,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 9.657,
+        "candidateRun1VsRun2AePercent": 9.532
+      }
+    },
+    {
+      "name": "06-coast.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 4089,
+      "aePercent": 0.444,
+      "rmse": 0.00489,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 0.476,
+        "candidateRun1VsRun2AePercent": 0.48
+      }
+    },
+    {
+      "name": "07-station-workbench.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 41500,
+      "aePercent": 4.503,
+      "rmse": 0.01985,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 5.982,
+        "candidateRun1VsRun2AePercent": 6.005
+      }
+    },
+    {
+      "name": "08-map.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 0,
+      "aePercent": 0,
+      "rmse": 0,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 0,
+        "candidateRun1VsRun2AePercent": 0
+      }
+    },
+    {
+      "name": "10-island-construction.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 2493,
+      "aePercent": 0.271,
+      "rmse": 0.00535,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 0.551,
+        "candidateRun1VsRun2AePercent": 0.692
+      }
+    },
+    {
+      "name": "10-island-rock.png",
+      "width": 1280,
+      "height": 720,
+      "fuzz": 8,
+      "aePixels": 368,
+      "aePercent": 0.04,
+      "rmse": 0.00174,
+      "noiseFloor": {
+        "baselineRun1VsRun2AePercent": 0.077,
+        "candidateRun1VsRun2AePercent": 0.127
+      }
+    }
+  ]
+}

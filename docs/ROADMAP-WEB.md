@@ -71,13 +71,13 @@ Build on integrated world art: water, weather, wet surfaces, vegetation, landmar
 Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PLAYER-EXPERIENCE-PLAN.md)). Planned features below are **not yet implemented or released** on `main`:
 - [x] **CP00 — Development Foundation:** Branch setup, master plan, and parallel interface contracts (`docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md`).
 - [x] **CP01-A — Deep Startup Diagnostics:** Isolated `performance.mark`/`measure` telemetry (`src/benchmark/startupTrace.ts`) and Apple M5 cold/warm baseline (`docs/worklog/2026-12-17/V0.19.0-CP00-CP01A-DIAGNOSTICS.md`).
-- [ ] **CP01-B — Startup Optimization (Planned):** Eliminate duplicate procedural materials, defer `IslandMap.buildBase()`, remove `120 ms` tail sleep, resolve `compileAsync` bimodal stall + `HeldItem` first-frame shader compile, and profile terrain/grass/Rapier optimization (`menuReadyMs <= 5500 ms`, stretch `<= 4200 ms`).
-- [ ] **CP02 — Movement, Physics & Input (Planned):** Dynamic crouched Rapier capsule + headroom check before standing up, coyote time & jump buffer, `Alt-Look`, camera comfort settings (head bob/sway/FOV/shake), and macOS/Windows mouse parity.
-- [ ] **CP03 — Viewmodel 2.0 (Planned):** Original Blender GLB 3D arms/hands + 8 core tools (`rock`, `torch`, `hatchet`, `pickaxe`, `hammer`, `plan`, `bow`, `spear`; `salvageRevolver` deferred to Combat 2.0), hybrid `AnimationMixer` + spring-damper animation, and world-atmosphere hand lighting.
-- [ ] **CP04 — Spatial Audio 2.0 (Planned):** Hybrid spatial engine (`PannerNode`/HRTF + real legal samples + procedural fallback) with mandatory per-sound provenance and public-repo distribution license records.
+- [ ] **CP01-B — Startup Optimization (implemented on `dev/v0.19.0-player-experience`; owner visual approval pending):** Reference-counted shared procedural textures, idle-sliced `IslandMap` base build, removal of the `120 ms` tail wait and redundant loading `rAF` yields, targeted shader/`HeldItem` warmup and immediate HUD sync. Validation evidence: [CP01-B validation report](worklog/2026-12-18/V0.19.0-CP01B-VALIDATION.md). Targets unchanged (`menuReadyMs <= 5500 ms`, stretch `<= 4200 ms`).
+- [ ] **CP02 — Movement, Physics & Input (Planned):** Ground/slope responsiveness, input buffering, sprint/stamina curve, and Pointer Lock edge reliability.
+- [ ] **CP03 — Viewmodel 2.0 (Planned):** New 3D arms/hands, 8 core tools (`rock`, `torch`, `hatchet`, `pickaxe`, `bow`, `spear`, `hammer`, `salvageRevolver`), and hybrid skeletal/procedural animation.
+- [ ] **CP04 — Spatial Audio 2.0 (Planned):** Spatial panner/attenuation/occlusion mixer and curated sound pools.
 - [ ] **CP05 — Harvesting, Impact Feedback & Interaction (Planned):** Synchronized hit feedback, particles, weak-spot clarity, and target affordance polish.
-- [ ] **CP06 — Survival Experience & First 30 Minutes (Planned):** Deterministic shore/forest pickups, wetness/cold/shelter/fire linkage, early base-building motivation, POI risk/reward clarity (`Field Schematics`, bleeding, and fire-repelling-wolves tracked as candidates pending separate evaluation).
-- [ ] **CP07 — Graphics, Architecture & Technical Debt (Planned):** Shared procedural material registry and `GameApp` module extraction (`v0.18.0` art experiments stay isolated and require independent A/B measurement plus owner approval before promotion).
+- [ ] **CP06 — Survival Experience & First 30 Minutes (Planned):** Starter shore clarity, hazard legibility, and progression pacing.
+- [ ] **CP07 — Graphics, Architecture & Technical Debt (Planned):** Shared procedural material registry and `GameApp` module extraction (preserving opt-in isolation of `v0.18.0` experimental art profiles).
 - [ ] **CP08 — Final Hardware QA, Independent Audit & Release (Planned):** Apple M5 + Windows RTX 5060 verification, Full Release QA CI, and owner-authorized publication.
 
 ### v0.20 — Building 2.0

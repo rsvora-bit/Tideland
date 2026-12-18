@@ -1,0 +1,2422 @@
+{
+  "recordedAt": "2026-12-18T15:59:09.199Z",
+  "hostEnvStart": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=23920739)\t99%; finishing charge; 0:13 remaining present: true\n16:56  up 18 days,  1:38, 1 user, load averages: 1.82 2.67 4.72",
+  "hostEnvEnd": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=23920739)\t99%; finishing charge; 0:09 remaining present: true\nNote: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n16:59  up 18 days,  1:41, 1 user, load averages: 4.40 3.32 4.60",
+  "options": {
+    "cold": 3,
+    "warm": 3,
+    "frames": 480,
+    "entryFrames": 120,
+    "interleavedAB": true
+  },
+  "runs": [
+    {
+      "label": "candidate-cold-1",
+      "mode": "cold",
+      "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty",
+      "menuReadyMs": 3093,
+      "inGameStartupMs": 206,
+      "firstFrameSpanMs": 43.7,
+      "entry120P95Ms": 8.9,
+      "entry120MaxMs": 14.6,
+      "entryOver33Ms": 0,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 148,
+      "gpuP50Ms": 8.927541,
+      "gpuP95Ms": 9.489083,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 211.96,
+      "rafOnePercentLow": 87.11,
+      "budgetPassed": 17,
+      "budgetTotal": 17,
+      "failedChecks": [],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 2640.9
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 1357.5
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 1220.2
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 1060.2,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 1037.9,
+            "rafWaitMs": 19.4,
+            "programsAfter": 104
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 496.7
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 476.1
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 289.5
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 232.6,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 179.3
+        },
+        {
+          "name": "warmup.precompile",
+          "depth": 2,
+          "durationMs": 146.9,
+          "meta": {
+            "mode": "sync",
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfterScene": 46,
+            "programsAfterHeld": 49
+          }
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 121.3
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 92.8
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 65.1
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 45.1
+        },
+        {
+          "name": "play.firstFrame",
+          "depth": 0,
+          "durationMs": 43.7,
+          "meta": {
+            "drawCalls": 369,
+            "triangles": 2411045
+          }
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 29.5,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 28
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 27.9
+        },
+        {
+          "name": "init.physics",
+          "depth": 1,
+          "durationMs": 26.9
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 26.9,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 26.5,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 5,
+          "durationMs": 26.1,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-cold-1",
+      "mode": "cold",
+      "commit": "4ac3d3e9258bc63373d729db03256e593f1248e9",
+      "menuReadyMs": 3782,
+      "inGameStartupMs": 204,
+      "firstFrameSpanMs": 52.7,
+      "entry120P95Ms": 9,
+      "entry120MaxMs": 74.8,
+      "entryOver33Ms": 1,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 123,
+      "gpuP50Ms": 7.401916,
+      "gpuP95Ms": 9.855708,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 210.67,
+      "rafOnePercentLow": 99.8,
+      "budgetPassed": 17,
+      "budgetTotal": 17,
+      "failedChecks": [],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5,
+        "tex.stoneMaterialDisposedWaste": 10
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 3258.5
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 1915.3
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 1282
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 1023.8,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 1002.1,
+            "rafWaitMs": 20.9,
+            "programsAfter": 101
+          }
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 738.6
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 554.5
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 303
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 246
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 242,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 200.2
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 191.6
+        },
+        {
+          "name": "warmup.compileAsync",
+          "depth": 2,
+          "durationMs": 123.2,
+          "meta": {
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfter": 46
+          }
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 122.8
+        },
+        {
+          "name": "warmup.fixedDelay120ms",
+          "depth": 2,
+          "durationMs": 120.1
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 111
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 73.6
+        },
+        {
+          "name": "world.structuresAndApply",
+          "depth": 2,
+          "durationMs": 52.7
+        },
+        {
+          "name": "play.firstFrame",
+          "depth": 0,
+          "durationMs": 52.7,
+          "meta": {
+            "drawCalls": 368,
+            "triangles": 2410989
+          }
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 50.3
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 41.4
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 41.1,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 40.8
+        }
+      ]
+    },
+    {
+      "label": "candidate-cold-2",
+      "mode": "cold",
+      "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty",
+      "menuReadyMs": 3122,
+      "inGameStartupMs": 199,
+      "firstFrameSpanMs": 41.4,
+      "entry120P95Ms": 9.1,
+      "entry120MaxMs": 13,
+      "entryOver33Ms": 0,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 177,
+      "gpuP50Ms": 8.839833,
+      "gpuP95Ms": 9.755916,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 210.36,
+      "rafOnePercentLow": 85.03,
+      "budgetPassed": 17,
+      "budgetTotal": 17,
+      "failedChecks": [],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 2689.5
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 1477
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 1146.9
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 956.7,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 936.2,
+            "rafWaitMs": 17.4,
+            "programsAfter": 104
+          }
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 550.1
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 518.3
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 301.8
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 252.6,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 222.4
+        },
+        {
+          "name": "warmup.precompile",
+          "depth": 2,
+          "durationMs": 175,
+          "meta": {
+            "mode": "sync",
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfterScene": 46,
+            "programsAfterHeld": 49
+          }
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 123.8
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 103.9
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 68.5
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 42.2
+        },
+        {
+          "name": "play.firstFrame",
+          "depth": 0,
+          "durationMs": 41.4,
+          "meta": {
+            "drawCalls": 369,
+            "triangles": 2411045
+          }
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 35.9,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 33,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 32.4
+        },
+        {
+          "name": "tex.ground.dry",
+          "depth": 4,
+          "durationMs": 32.3,
+          "meta": {
+            "size": 512,
+            "seed": 318
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 32.3
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 32.1,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 31.7
+        }
+      ]
+    },
+    {
+      "label": "baseline-cold-2",
+      "mode": "cold",
+      "commit": "4ac3d3e9258bc63373d729db03256e593f1248e9",
+      "menuReadyMs": 5394,
+      "inGameStartupMs": 262,
+      "firstFrameSpanMs": 56.5,
+      "entry120P95Ms": 9.3,
+      "entry120MaxMs": 102.4,
+      "entryOver33Ms": 1,
+      "precompileTimedOut": true,
+      "precompileDurationMs": 2050,
+      "gpuP50Ms": 7.346749,
+      "gpuP95Ms": 9.926458,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 200.28,
+      "rafOnePercentLow": 96.15,
+      "budgetPassed": 17,
+      "budgetTotal": 17,
+      "failedChecks": [],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5,
+        "tex.stoneMaterialDisposedWaste": 10
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 4850.3
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 2540.4
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 2248
+        },
+        {
+          "name": "warmup.compileAsync",
+          "depth": 2,
+          "durationMs": 2049.6,
+          "meta": {
+            "timedOut": true,
+            "programsBefore": 0,
+            "programsAfter": 46
+          }
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 902.6
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 654.6
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 356,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 349.6,
+            "rafWaitMs": 5.7,
+            "programsAfter": 101
+          }
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 346.9
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 291,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 289.2
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 246.7
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 204.8
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 146.4
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 136.3
+        },
+        {
+          "name": "warmup.fixedDelay120ms",
+          "depth": 2,
+          "durationMs": 120
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 81
+        },
+        {
+          "name": "world.structuresAndApply",
+          "depth": 2,
+          "durationMs": 58.7
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 58.5
+        },
+        {
+          "name": "play.firstFrame",
+          "depth": 0,
+          "durationMs": 56.5,
+          "meta": {
+            "drawCalls": 368,
+            "triangles": 2410989
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 52
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 51.6
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 49.4
+        }
+      ]
+    },
+    {
+      "label": "candidate-cold-3",
+      "mode": "cold",
+      "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty",
+      "menuReadyMs": 3564,
+      "inGameStartupMs": 251,
+      "firstFrameSpanMs": 48.5,
+      "entry120P95Ms": 9.2,
+      "entry120MaxMs": 15,
+      "entryOver33Ms": 0,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 179,
+      "gpuP50Ms": 8.048541,
+      "gpuP95Ms": 10.082083,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 204.32,
+      "rafOnePercentLow": 89.13,
+      "budgetPassed": 17,
+      "budgetTotal": 17,
+      "failedChecks": [],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 3057
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 1776
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 1247.9
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 1054.5,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 1029.9,
+            "rafWaitMs": 21.8,
+            "programsAfter": 104
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 654.7
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 628.9
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 403.2
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 273.7,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 270.9
+        },
+        {
+          "name": "warmup.precompile",
+          "depth": 2,
+          "durationMs": 177.1,
+          "meta": {
+            "mode": "sync",
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfterScene": 46,
+            "programsAfterHeld": 49
+          }
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 155.7
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 103.6
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 92.3
+        },
+        {
+          "name": "play.firstFrame",
+          "depth": 0,
+          "durationMs": 48.5,
+          "meta": {
+            "drawCalls": 369,
+            "triangles": 2411045
+          }
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 45
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 42.1,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "tex.ground.dry",
+          "depth": 4,
+          "durationMs": 40.7,
+          "meta": {
+            "size": 512,
+            "seed": 318
+          }
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 39.9,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 38.9
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 38.8
+        },
+        {
+          "name": "tex.ground.sand",
+          "depth": 4,
+          "durationMs": 37.2,
+          "meta": {
+            "size": 512,
+            "seed": 921
+          }
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 37.1,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-cold-3",
+      "mode": "cold",
+      "commit": "4ac3d3e9258bc63373d729db03256e593f1248e9",
+      "menuReadyMs": 4573,
+      "inGameStartupMs": 213,
+      "firstFrameSpanMs": 55,
+      "entry120P95Ms": 9.1,
+      "entry120MaxMs": 91.5,
+      "entryOver33Ms": 1,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 147,
+      "gpuP50Ms": 8.292958,
+      "gpuP95Ms": 10.006416,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 203.28,
+      "rafOnePercentLow": 97.85,
+      "budgetPassed": 17,
+      "budgetTotal": 17,
+      "failedChecks": [],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5,
+        "tex.stoneMaterialDisposedWaste": 10
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 4030.1
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 2579.4
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 1375.3
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 1101.1
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 1092.2,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 1068.7,
+            "rafWaitMs": 22.2,
+            "programsAfter": 101
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 765.4
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 395
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 387.4
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 337.8
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 305.1,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 222.8
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 168.3
+        },
+        {
+          "name": "warmup.compileAsync",
+          "depth": 2,
+          "durationMs": 146.9,
+          "meta": {
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfter": 46
+          }
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 139.3
+        },
+        {
+          "name": "warmup.fixedDelay120ms",
+          "depth": 2,
+          "durationMs": 120.1
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 87.2
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 72.8
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 72
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 68
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 67.8
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 65
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 64.6
+        }
+      ]
+    },
+    {
+      "label": "candidate-warm-prime",
+      "mode": "warm-prime",
+      "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty",
+      "menuReadyMs": 3700,
+      "inGameStartupMs": 235,
+      "firstFrameSpanMs": 45.9,
+      "entry120P95Ms": 8.9,
+      "entry120MaxMs": 9.7,
+      "entryOver33Ms": 0,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 183,
+      "gpuP50Ms": 7.978249,
+      "gpuP95Ms": 9.827916,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 200.49,
+      "rafOnePercentLow": 74.63,
+      "budgetPassed": 17,
+      "budgetTotal": 17,
+      "failedChecks": [],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 3177
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 1657.7
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 1458.5
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 1263,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 1231.7,
+            "rafWaitMs": 28.2,
+            "programsAfter": 104
+          }
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 618.8
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 579.7
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 334.3
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 289.9,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 247.6
+        },
+        {
+          "name": "warmup.precompile",
+          "depth": 2,
+          "durationMs": 181.1,
+          "meta": {
+            "mode": "sync",
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfterScene": 46,
+            "programsAfterHeld": 49
+          }
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 133.6
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 112.5
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 77
+        },
+        {
+          "name": "play.firstFrame",
+          "depth": 0,
+          "durationMs": 45.9,
+          "meta": {
+            "drawCalls": 369,
+            "triangles": 2411045
+          }
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 44.4
+        },
+        {
+          "name": "world.structuresAndApply",
+          "depth": 2,
+          "durationMs": 43.1
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 41.5,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 38.7
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 35.9,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 35.9
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 35.7,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 35.7
+        }
+      ]
+    },
+    {
+      "label": "baseline-warm-prime",
+      "mode": "warm-prime",
+      "commit": "4ac3d3e9258bc63373d729db03256e593f1248e9",
+      "menuReadyMs": 6393,
+      "inGameStartupMs": 209,
+      "firstFrameSpanMs": 51.2,
+      "entry120P95Ms": 9.4,
+      "entry120MaxMs": 86.1,
+      "entryOver33Ms": 1,
+      "precompileTimedOut": true,
+      "precompileDurationMs": 2060,
+      "gpuP50Ms": 8.586124,
+      "gpuP95Ms": 10.315958,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 186,
+      "rafOnePercentLow": 88.97,
+      "budgetPassed": 16,
+      "budgetTotal": 17,
+      "failedChecks": [
+        "menu readiness"
+      ],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5,
+        "tex.stoneMaterialDisposedWaste": 10
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 5840.4
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 3056.6
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 2717
+        },
+        {
+          "name": "warmup.compileAsync",
+          "depth": 2,
+          "durationMs": 2060,
+          "meta": {
+            "timedOut": true,
+            "programsBefore": 0,
+            "programsAfter": 46
+          }
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 1316.9
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 1014.8
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 524.2,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 518.1,
+            "rafWaitMs": 5.3,
+            "programsAfter": 101
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 509.3
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 457.8
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 408
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 318.1,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 271.5
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 234.9
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 152.9
+        },
+        {
+          "name": "warmup.fixedDelay120ms",
+          "depth": 2,
+          "durationMs": 120
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 108.8
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 104.9
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 101.4
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 101.3
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 101.2
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 100
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 5,
+          "durationMs": 85.4,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-warm-1",
+      "mode": "warm",
+      "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty",
+      "menuReadyMs": 3858,
+      "inGameStartupMs": 202,
+      "firstFrameSpanMs": 28.3,
+      "entry120P95Ms": 9.9,
+      "entry120MaxMs": 16,
+      "entryOver33Ms": 0,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 199,
+      "gpuP50Ms": 8.775041,
+      "gpuP95Ms": 10.864291,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 171.05,
+      "rafOnePercentLow": 77.16,
+      "budgetPassed": 17,
+      "budgetTotal": 17,
+      "failedChecks": [],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 3329.1
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 1659
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 1622.4
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 1437.6,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 1390.1,
+            "rafWaitMs": 42.3,
+            "programsAfter": 104
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 598.3
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 575.2
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 359.4
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 279.7,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 220.3
+        },
+        {
+          "name": "warmup.precompile",
+          "depth": 2,
+          "durationMs": 196.6,
+          "meta": {
+            "mode": "sync",
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfterScene": 46,
+            "programsAfterHeld": 49
+          }
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 139.5
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 115.2
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 77.8
+        },
+        {
+          "name": "world.structuresAndApply",
+          "depth": 2,
+          "durationMs": 44.1
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 40.2
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 37.6,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 32.5,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 32.1,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 32.1
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 31.9
+        },
+        {
+          "name": "tex.ground.dry",
+          "depth": 4,
+          "durationMs": 31,
+          "meta": {
+            "size": 512,
+            "seed": 318
+          }
+        },
+        {
+          "name": "tex.ground.dirt",
+          "depth": 3,
+          "durationMs": 30.5,
+          "meta": {
+            "size": 512,
+            "seed": 713
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-warm-1",
+      "mode": "warm",
+      "commit": "4ac3d3e9258bc63373d729db03256e593f1248e9",
+      "menuReadyMs": 7426,
+      "inGameStartupMs": 250,
+      "firstFrameSpanMs": 38.3,
+      "entry120P95Ms": 9.4,
+      "entry120MaxMs": 66,
+      "entryOver33Ms": 1,
+      "precompileTimedOut": true,
+      "precompileDurationMs": 2119,
+      "gpuP50Ms": 8.920708,
+      "gpuP95Ms": 11.206624,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 153.16,
+      "rafOnePercentLow": 73.21,
+      "budgetPassed": 16,
+      "budgetTotal": 17,
+      "failedChecks": [
+        "menu readiness"
+      ],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5,
+        "tex.stoneMaterialDisposedWaste": 10
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 6900
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 3842.9
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 2986.8
+        },
+        {
+          "name": "warmup.compileAsync",
+          "depth": 2,
+          "durationMs": 2119.1,
+          "meta": {
+            "timedOut": true,
+            "programsBefore": 0,
+            "programsAfter": 46
+          }
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 1917.1
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 1247
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 730.5,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 721.4,
+            "rafWaitMs": 6.9,
+            "programsAfter": 101
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 674
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 666.9
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 503.3
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 436.9,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 341.4
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 216.1
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 186
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 150.8
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 137.4
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 132.4
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 129.4
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 127
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 127
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 5,
+          "durationMs": 120.4,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        },
+        {
+          "name": "warmup.fixedDelay120ms",
+          "depth": 2,
+          "durationMs": 120.1
+        }
+      ]
+    },
+    {
+      "label": "candidate-warm-2",
+      "mode": "warm",
+      "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty",
+      "menuReadyMs": 4678,
+      "inGameStartupMs": 244,
+      "firstFrameSpanMs": 32.5,
+      "entry120P95Ms": 10.7,
+      "entry120MaxMs": 13.3,
+      "entryOver33Ms": 0,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 306,
+      "gpuP50Ms": 10.975875,
+      "gpuP95Ms": 13.161958,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 142.18,
+      "rafOnePercentLow": 66.67,
+      "budgetPassed": 16,
+      "budgetTotal": 17,
+      "failedChecks": [
+        "GPU p95"
+      ],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 4084.8
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 2028.1
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 1997.7
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 1623.3,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 1571.8,
+            "rafWaitMs": 44.3,
+            "programsAfter": 104
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 796.9
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 701.8
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 507.8
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 354.5,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "warmup.precompile",
+          "depth": 2,
+          "durationMs": 303.6,
+          "meta": {
+            "mode": "sync",
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfterScene": 46,
+            "programsAfterHeld": 49
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 261
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 162.2
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 131.4
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 92
+        },
+        {
+          "name": "world.structuresAndApply",
+          "depth": 2,
+          "durationMs": 59.6
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 47.6,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 46.9
+        },
+        {
+          "name": "tex.ground.dry",
+          "depth": 4,
+          "durationMs": 39,
+          "meta": {
+            "size": 512,
+            "seed": 318
+          }
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 37.6,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 36.3
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 36.1,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 36.1
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 5,
+          "durationMs": 34,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-warm-2",
+      "mode": "warm",
+      "commit": "4ac3d3e9258bc63373d729db03256e593f1248e9",
+      "menuReadyMs": 9039,
+      "inGameStartupMs": 265,
+      "firstFrameSpanMs": 38,
+      "entry120P95Ms": 9.7,
+      "entry120MaxMs": 86.5,
+      "entryOver33Ms": 1,
+      "precompileTimedOut": true,
+      "precompileDurationMs": 2143,
+      "gpuP50Ms": 9.713125,
+      "gpuP95Ms": 12.219625,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 134.35,
+      "rafOnePercentLow": 86.06,
+      "budgetPassed": 16,
+      "budgetTotal": 17,
+      "failedChecks": [
+        "menu readiness"
+      ],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5,
+        "tex.stoneMaterialDisposedWaste": 10
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 8477.7
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 5317.3
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 3105.3
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 2992.7
+        },
+        {
+          "name": "warmup.compileAsync",
+          "depth": 2,
+          "durationMs": 2143,
+          "meta": {
+            "timedOut": true,
+            "programsBefore": 0,
+            "programsAfter": 46
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 1401.8
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 1398.6
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 823.7,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 815.7,
+            "rafWaitMs": 6.9,
+            "programsAfter": 101
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 788.5
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 586.2,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 561.9
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 402.4
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 315.7
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 205.9
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 201.6,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "tex.ground.dry",
+          "depth": 4,
+          "durationMs": 198.7,
+          "meta": {
+            "size": 512,
+            "seed": 318
+          }
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 195.2,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        },
+        {
+          "name": "tex.ground.sand",
+          "depth": 4,
+          "durationMs": 192.1,
+          "meta": {
+            "size": 512,
+            "seed": 921
+          }
+        },
+        {
+          "name": "tex.mineralColor.soil",
+          "depth": 4,
+          "durationMs": 188.3,
+          "meta": {
+            "size": 512,
+            "seed": 1962
+          }
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 186.7
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 181.6,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 5,
+          "durationMs": 165.5,
+          "meta": {
+            "size": 512,
+            "seed": 773
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-warm-3",
+      "mode": "warm",
+      "commit": "7696a79f426e5b03352bce38933f017513889ab5-dirty",
+      "menuReadyMs": 5276,
+      "inGameStartupMs": 325,
+      "firstFrameSpanMs": 34.7,
+      "entry120P95Ms": 11.1,
+      "entry120MaxMs": 15.4,
+      "entryOver33Ms": 0,
+      "precompileTimedOut": false,
+      "precompileDurationMs": 330,
+      "gpuP50Ms": 10.900125,
+      "gpuP95Ms": 13.512625,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 138.23,
+      "rafOnePercentLow": 48.17,
+      "budgetPassed": 16,
+      "budgetTotal": 17,
+      "failedChecks": [
+        "GPU p95"
+      ],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 4539.3
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 2292.6
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 2164.4
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 1705.7,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 1642.9,
+            "rafWaitMs": 53.6,
+            "programsAfter": 104
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 905.5
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 773.1
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 565.6
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 384.5,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "warmup.precompile",
+          "depth": 2,
+          "durationMs": 327.9,
+          "meta": {
+            "mode": "sync",
+            "timedOut": false,
+            "programsBefore": 0,
+            "programsAfterScene": 46,
+            "programsAfterHeld": 49
+          }
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 293.1
+        },
+        {
+          "name": "world.physicsConstruct",
+          "depth": 2,
+          "durationMs": 189.1
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 154.8
+        },
+        {
+          "name": "world.worldSurvival",
+          "depth": 2,
+          "durationMs": 103.7
+        },
+        {
+          "name": "world.structuresAndApply",
+          "depth": 2,
+          "durationMs": 60.2
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 53
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 46.7
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 45.9,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 44.9,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 42.1
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 42
+        },
+        {
+          "name": "tex.ground.dry",
+          "depth": 4,
+          "durationMs": 41.9,
+          "meta": {
+            "size": 512,
+            "seed": 318
+          }
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 41.7,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-warm-3",
+      "mode": "warm",
+      "commit": "4ac3d3e9258bc63373d729db03256e593f1248e9",
+      "menuReadyMs": 9513,
+      "inGameStartupMs": 240,
+      "firstFrameSpanMs": 40.3,
+      "entry120P95Ms": 10.9,
+      "entry120MaxMs": 88.3,
+      "entryOver33Ms": 1,
+      "precompileTimedOut": true,
+      "precompileDurationMs": 2136,
+      "gpuP50Ms": 9.986583,
+      "gpuP95Ms": 13.059874,
+      "drawCalls": 490,
+      "triangles": 2363492,
+      "rafFps": 140.96,
+      "rafOnePercentLow": 70.52,
+      "budgetPassed": 15,
+      "budgetTotal": 17,
+      "failedChecks": [
+        "GPU p95",
+        "menu readiness"
+      ],
+      "counters": {
+        "tex.groundCanvas2d": 5,
+        "tex.mineralColor": 8,
+        "tex.mineralTerrainNormal": 1,
+        "mat.stoneMaterial": 5,
+        "tex.stoneMaterialDisposedWaste": 10
+      },
+      "topSpans": [
+        {
+          "name": "app.init",
+          "depth": 0,
+          "durationMs": 8919.1
+        },
+        {
+          "name": "init.makeWorld",
+          "depth": 1,
+          "durationMs": 5757.1
+        },
+        {
+          "name": "world.envConstruct",
+          "depth": 2,
+          "durationMs": 3253.1
+        },
+        {
+          "name": "init.warmUpWorld",
+          "depth": 1,
+          "durationMs": 3064.6
+        },
+        {
+          "name": "warmup.compileAsync",
+          "depth": 2,
+          "durationMs": 2136.2,
+          "meta": {
+            "timedOut": true,
+            "programsBefore": 0,
+            "programsAfter": 46
+          }
+        },
+        {
+          "name": "world.populateAsync",
+          "depth": 2,
+          "durationMs": 1547.5
+        },
+        {
+          "name": "env.terrainMaterial",
+          "depth": 3,
+          "durationMs": 1466.5
+        },
+        {
+          "name": "env.rockMaterials",
+          "depth": 3,
+          "durationMs": 932.6
+        },
+        {
+          "name": "warmup.viewsLoop",
+          "depth": 2,
+          "durationMs": 791.5,
+          "meta": {
+            "views": 8,
+            "renderCpuMs": 783.9,
+            "rafWaitMs": 6.9,
+            "programsAfter": 101
+          }
+        },
+        {
+          "name": "env.terrain",
+          "depth": 3,
+          "durationMs": 630.7,
+          "meta": {
+            "generation": 5,
+            "revision": 6
+          }
+        },
+        {
+          "name": "env.populateGrass",
+          "depth": 3,
+          "durationMs": 591.2
+        },
+        {
+          "name": "env.populateRocks",
+          "depth": 3,
+          "durationMs": 483.4
+        },
+        {
+          "name": "world.mapAndStations",
+          "depth": 2,
+          "durationMs": 336.5
+        },
+        {
+          "name": "tex.ground.dry",
+          "depth": 4,
+          "durationMs": 226.2,
+          "meta": {
+            "size": 512,
+            "seed": 318
+          }
+        },
+        {
+          "name": "env.populateTrees",
+          "depth": 3,
+          "durationMs": 217.6
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 208.8
+        },
+        {
+          "name": "tex.ground.snow",
+          "depth": 4,
+          "durationMs": 207.4,
+          "meta": {
+            "size": 512,
+            "seed": 1181
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 205.2
+        },
+        {
+          "name": "tex.mineralColor.rock",
+          "depth": 4,
+          "durationMs": 204.2,
+          "meta": {
+            "size": 512,
+            "seed": 541
+          }
+        },
+        {
+          "name": "mat.stoneMaterial",
+          "depth": 4,
+          "durationMs": 201.2
+        },
+        {
+          "name": "tex.ground.grass",
+          "depth": 4,
+          "durationMs": 196.4,
+          "meta": {
+            "size": 512,
+            "seed": 184
+          }
+        },
+        {
+          "name": "tex.mineralColor.soil",
+          "depth": 4,
+          "durationMs": 193.8,
+          "meta": {
+            "size": 512,
+            "seed": 1962
+          }
+        }
+      ]
+    }
+  ]
+}
