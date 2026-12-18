@@ -42,6 +42,7 @@
     "test:cpu-profile": "node scripts/world-cpu-profile.mjs",
     "test:cooking": "node scripts/cooking-qa.mjs",
     "assets:world": "node scripts/export-world-assets.mjs",
+    "assets:viewmodel-proto": "node scripts/export-viewmodel-prototype.mjs",
     "prepare:development-materials": "node scripts/prepare-development-island-textures.mjs",
     "test:development-material-assets": "node scripts/verify-development-materials.mjs",
     "test:terrain-tiling": "node scripts/terrain-tiling-qa.mjs",

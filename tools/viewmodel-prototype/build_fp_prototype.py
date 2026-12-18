@@ -1,0 +1,518 @@
+"""CP03 prototype: original first-person arms rig and stone hatchet for Tideland.
+
+Run through `npm run assets:viewmodel-proto` (Blender in background mode).
+Everything is authored procedurally here; no external meshes, textures or
+third-party game assets are read. The script is deterministic.
+
+Coordinate conventions (Blender, Z-up; glTF export converts to Y-up):
+  * The armature object sits at the viewmodel camera. The camera looks along
+    Blender +Y with +Z up and +X to the right (glTF -Z forward, +Y up).
+  * Metric scale. Hands and tool use real proportions; the forearm is
+    lengthened (about 0.40 m) so the wrist reaches the framing distance a
+    first-person view needs. This is a documented prototype assumption.
+  * Tool sockets `GripR` / `GripL` are bones whose head is the centre of the
+    closed fist. A tool is authored in the socket's bone-local frame
+    (+Y up the handle, +Z towards the striking edge) with its origin at the
+    grip point, so the runtime attaches it as a child of the socket node with
+    an identity transform.
+
+Outputs:
+  src/rendering/viewmodel/assets/fp_arms_proto.glb
+  src/rendering/viewmodel/assets/stone_hatchet_proto.glb
+  src/rendering/viewmodel/assets/viewmodel-proto-manifest.json
+  test-results/cp03-viewmodel/blender/fp_prototype.blend   (git-ignored)
+  test-results/cp03-viewmodel/blender/preview-*.png        (git-ignored)
+"""
+import bpy
+import bmesh
+import json
+import math
+import os
+import random
+import sys
+from mathutils import Euler, Matrix, Quaternion, Vector
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+OUT = os.path.join(ROOT, "src/rendering/viewmodel/assets")
+WORK = os.path.join(ROOT, "test-results/cp03-viewmodel/blender")
+FPS = 60
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+RENDER_PREVIEWS = "--no-previews" not in ARGS
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.render.fps = FPS
+
+
+# ---------------------------------------------------------------- materials
+def material(name, color, roughness, metallic=0.0):
+    m = bpy.data.materials.new(name)
+    if m.node_tree is None:
+        m.use_nodes = True
+    m.diffuse_color = (*color, 1)
+    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*color, 1)
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metallic
+    return m
+
+# Runtime maps these names to shared Tideland materials (see ViewmodelRig.ts);
+# the authored colours are the fallback / preview look.
+MAT_GLOVE = material("TL_glove", (.040, .052, .046), .98)
+MAT_GLOVE_WEAR = material("TL_glove_wear", (.165, .140, .085), 1.0)
+MAT_SKIN = material("TL_skin", (.610, .530, .430), .86)
+MAT_SLEEVE = material("TL_sleeve", (.090, .105, .075), 1.0)
+MAT_WOOD = material("TL_wood", (.135, .085, .040), .84)
+MAT_STONE = material("TL_stone", (.430, .410, .350), .94)
+MAT_LASHING = material("TL_lashing", (.105, .085, .055), 1.0)
+
+
+# ------------------------------------------------------------- mesh helpers
+class PartMesh:
+    """One bmesh with per-face material index and rigid per-part bone weights."""
+
+    def __init__(self, materials, groups):
+        self.bm = bmesh.new()
+        self.uv = self.bm.loops.layers.uv.verify()
+        self.deform = self.bm.verts.layers.deform.verify()
+        self.materials = materials
+        self.groups = groups
+
+    def _tag(self, verts, mat, group):
+        faces = {f for v in verts for f in v.link_faces}
+        for f in faces:
+            f.material_index = self.materials.index(mat)
+            f.smooth = True
+        if group is not None:
+            gi = self.groups.index(group)
+            for v in verts:
+                v[self.deform][gi] = 1.0
+        return verts
+
+    def segment(self, p0, p1, r0, r1, mat, group=None, sides=10, caps=True):
+        p0, p1 = Vector(p0), Vector(p1)
+        axis = p1 - p0
+        rot = axis.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        m = Matrix.Translation((p0 + p1) / 2) @ rot
+        res = bmesh.ops.create_cone(self.bm, cap_ends=caps, cap_tris=False, segments=sides,
+                                    radius1=r0, radius2=r1, depth=axis.length, matrix=m, calc_uvs=True)
+        return self._tag(res["verts"], mat, group)
+
+    def ellipsoid(self, centre, radii, rotation, mat, group=None, u=12, v=8):
+        m = Matrix.Translation(Vector(centre)) @ rotation.to_4x4() @ Matrix.Diagonal((*radii, 1))
+        res = bmesh.ops.create_uvsphere(self.bm, u_segments=u, v_segments=v, radius=1.0, matrix=m, calc_uvs=True)
+        return self._tag(res["verts"], mat, group)
+
+    def to_object(self, name):
+        mesh = bpy.data.meshes.new(name)
+        self.bm.normal_update()
+        self.bm.to_mesh(mesh)
+        self.bm.free()
+        for mat in self.materials:
+            mesh.materials.append(mat)
+        obj = bpy.data.objects.new(name, mesh)
+        scene.collection.objects.link(obj)
+        for g in self.groups:
+            obj.vertex_groups.new(name=g)
+        return obj
+
+
+def triangle_count(obj):
+    return sum(len(p.vertices) - 2 for p in obj.data.polygons)
+
+
+# ------------------------------------------------------------ arm placement
+# Canonical hand frame (right hand): wrist at origin, +Y towards the knuckles,
+# +Z thumb side (up in a thumb-up grip), +X back of the hand, -X palm side.
+SIDES = {"R": 1, "L": -1}
+WRIST = {"R": Vector((0.250, 0.58, -0.185)), "L": Vector((-0.250, 0.58, -0.185))}
+ELBOW = {"R": Vector((0.340, 0.22, -0.405)), "L": Vector((-0.340, 0.22, -0.405))}
+SHOULDER = {"R": Vector((0.27, -0.16, -0.36)), "L": Vector((-0.27, -0.16, -0.36))}
+# Hand orientation: forward tilted down (handle leans forward), small inward yaw.
+HAND_EULER = (math.radians(-14), math.radians(-10), math.radians(12))
+
+
+def hand_rotation(side):
+    rx, ry, rz = HAND_EULER
+    s = SIDES[side]
+    return Euler((rx, ry * s, rz * s), "XYZ").to_matrix()
+
+
+def place(side, p):
+    s = SIDES[side]
+    return WRIST[side] + hand_rotation(side) @ Vector((p[0] * s, p[1], p[2]))
+
+
+def direction(side, d):
+    s = SIDES[side]
+    return (hand_rotation(side) @ Vector((d[0] * s, d[1], d[2]))).normalized()
+
+# Finger chains: knuckle (canonical), segment lengths, finger radius.
+KNUCKLE_X, KNUCKLE_Y = -0.008, 0.095
+FINGERS = {
+    "Index": (0.027, (0.042, 0.026, 0.021), 0.0098),
+    "Middle": (0.009, (0.046, 0.029, 0.022), 0.0102),
+    "Ring": (-0.009, (0.043, 0.027, 0.021), 0.0097),
+    "Pinky": (-0.026, (0.034, 0.021, 0.018), 0.0088),
+}
+THUMB_BASE = (-0.014, 0.026, 0.030)
+THUMB_LENGTHS = (0.040, 0.031, 0.024)
+THUMB_DIR = (-0.30, 0.74, 0.60)
+# Handle centre of the closed fist (canonical XY); the handle runs along Z.
+GRIP_CENTRE = (-0.031, 0.081)
+HANDLE_RADIUS = 0.0172
+
+
+def finger_bone_name(finger, i, side):
+    return f"{finger}{i + 1}_{side}"
+
+
+# ------------------------------------------------------------------ armature
+arm_data = bpy.data.armatures.new("FP_ArmsRig")
+arm_obj = bpy.data.objects.new("FP_ArmsRig", arm_data)
+scene.collection.objects.link(arm_obj)
+bpy.context.view_layer.objects.active = arm_obj
+bpy.ops.object.mode_set(mode="EDIT")
+eb = arm_data.edit_bones
+
+
+def new_bone(name, head, tail, parent=None, roll_to=None, connect=False):
+    b = eb.new(name)
+    b.head, b.tail = Vector(head), Vector(tail)
+    if roll_to is not None:
+        b.align_roll(Vector(roll_to))
+    if parent is not None:
+        b.parent = eb[parent]
+        b.use_connect = connect
+    b.use_deform = True
+    return b
+
+new_bone("Root", (0, 0, -0.10), (0, 0.10, -0.10), roll_to=(0, 0, 1))
+for side in SIDES:
+    up = hand_rotation(side) @ Vector((0, 0, 1))
+    new_bone(f"UpperArm_{side}", SHOULDER[side], ELBOW[side], "Root", roll_to=(0, 0, 1))
+    new_bone(f"Forearm_{side}", ELBOW[side], WRIST[side], f"UpperArm_{side}", roll_to=(0, 0, 1), connect=True)
+    new_bone(f"Hand_{side}", WRIST[side], place(side, (KNUCKLE_X, KNUCKLE_Y, 0)), f"Forearm_{side}", roll_to=up, connect=True)
+    for finger, (z, lengths, _r) in FINGERS.items():
+        p = Vector((KNUCKLE_X, KNUCKLE_Y, z))
+        parent = f"Hand_{side}"
+        for i, length in enumerate(lengths):
+            q = p + Vector((0, length, 0))
+            new_bone(finger_bone_name(finger, i, side), place(side, p), place(side, q), parent, roll_to=up, connect=i > 0)
+            parent = finger_bone_name(finger, i, side)
+            p = q
+    p = Vector(THUMB_BASE)
+    d = Vector(THUMB_DIR).normalized()
+    parent = f"Hand_{side}"
+    for i, length in enumerate(THUMB_LENGTHS):
+        q = p + d * length
+        new_bone(f"Thumb{i + 1}_{side}", place(side, p), place(side, q), parent, roll_to=up, connect=i > 0)
+        parent = f"Thumb{i + 1}_{side}"
+        p = q
+    grip = (GRIP_CENTRE[0], GRIP_CENTRE[1], 0.0)
+    socket = new_bone(f"Grip{side}", place(side, grip), place(side, (grip[0], grip[1], 0.05)), f"Hand_{side}",
+                      roll_to=direction(side, (-0.85, 0.5, 0)))  # edge turned 60 deg towards the screen centre
+    socket.use_deform = False
+
+bpy.ops.object.mode_set(mode="OBJECT")
+REST = {b.name: b.matrix_local.copy() for b in arm_data.bones}
+
+
+# --------------------------------------------------------------- arms mesh
+DEFORM_BONES = [b.name for b in arm_data.bones if b.use_deform]
+arms = PartMesh([MAT_GLOVE, MAT_GLOVE_WEAR, MAT_SKIN, MAT_SLEEVE], DEFORM_BONES)
+for side in SIDES:
+    rot = hand_rotation(side)
+    # Sleeves: upper arm (mostly off-screen), forearm with rolled cuff.
+    arms.segment(SHOULDER[side], ELBOW[side] + (ELBOW[side] - SHOULDER[side]).normalized() * 0.03, .066, .060, MAT_SLEEVE, f"UpperArm_{side}", 14)
+    arms.ellipsoid(ELBOW[side], (.062, .062, .062), Matrix.Identity(3), MAT_SLEEVE, f"UpperArm_{side}", 12, 8)
+    wrist_back = WRIST[side] - (WRIST[side] - ELBOW[side]).normalized() * 0.045
+    arms.segment(ELBOW[side], wrist_back, .058, .046, MAT_SLEEVE, f"Forearm_{side}", 14)
+    arms.segment(wrist_back - (WRIST[side] - ELBOW[side]).normalized() * 0.012, wrist_back + (WRIST[side] - ELBOW[side]).normalized() * 0.022,
+                 .052, .050, MAT_SLEEVE, f"Forearm_{side}", 14)
+    # Wrist and glove cuff.
+    arms.segment(place(side, (0, -0.040, 0)), place(side, (0, 0.012, 0)), .038, .036, MAT_GLOVE_WEAR, f"Hand_{side}", 12)
+    # Palm block: two overlapping ellipsoids give a flatter, broader palm.
+    arms.ellipsoid(place(side, (-0.001, 0.050, 0.0)), (.017, .052, .042), rot, MAT_GLOVE, f"Hand_{side}", 14, 10)
+    arms.ellipsoid(place(side, (0.004, 0.072, 0.0)), (.015, .030, .044), rot, MAT_GLOVE, f"Hand_{side}", 12, 8)
+    # Thenar pad (thumb muscle) on the palm side.
+    arms.ellipsoid(place(side, (-0.010, 0.030, 0.020)), (.013, .028, .019), rot, MAT_GLOVE, f"Hand_{side}", 10, 8)
+    # Worn knuckle guard on the back of the hand.
+    arms.ellipsoid(place(side, (0.012, 0.082, 0.0)), (.006, .016, .040), rot, MAT_GLOVE_WEAR, f"Hand_{side}", 10, 6)
+    for finger, (z, lengths, radius) in FINGERS.items():
+        p = Vector((KNUCKLE_X, KNUCKLE_Y, z))
+        for i, length in enumerate(lengths):
+            q = p + Vector((0, length, 0))
+            bone = finger_bone_name(finger, i, side)
+            # Fingerless work glove: first segment gloved, the rest bare skin.
+            mat = MAT_GLOVE if i == 0 else MAT_SKIN
+            r0 = radius * (1.0 - .08 * i)
+            r1 = radius * (1.0 - .08 * (i + 1))
+            arms.segment(place(side, p), place(side, q), r0, r1, mat, bone, 8, caps=False)
+            arms.ellipsoid(place(side, p), (r0 * 1.04,) * 3, rot, mat, bone, 8, 6)
+            if i == len(lengths) - 1:
+                arms.ellipsoid(place(side, q), (r1,) * 3, rot, MAT_SKIN, bone, 8, 6)
+            p = q
+    p = Vector(THUMB_BASE)
+    d = Vector(THUMB_DIR).normalized()
+    for i, length in enumerate(THUMB_LENGTHS):
+        q = p + d * length
+        r0, r1 = .0125 - .0012 * i, .0118 - .0012 * i
+        mat = MAT_GLOVE if i == 0 else MAT_SKIN
+        arms.segment(place(side, p), place(side, q), r0, r1, mat, f"Thumb{i + 1}_{side}", 8, caps=False)
+        arms.ellipsoid(place(side, p), (r0 * 1.05,) * 3, rot, mat, f"Thumb{i + 1}_{side}", 8, 6)
+        if i == 2:
+            arms.ellipsoid(place(side, q), (r1,) * 3, rot, MAT_SKIN, f"Thumb{i + 1}_{side}", 8, 6)
+        p = q
+
+arms_obj = arms.to_object("FP_Arms")
+arms_obj.parent = arm_obj
+mod = arms_obj.modifiers.new("Armature", "ARMATURE")
+mod.object = arm_obj
+
+
+# ------------------------------------------------------------ stone hatchet
+def build_hatchet():
+    """Hatchet in GripR bone-local space: +Y up the handle, +Z to the edge."""
+    rng = random.Random(3031)
+    part = PartMesh([MAT_WOOD, MAT_STONE, MAT_LASHING], [])
+    # Handle (slightly flared butt, tapering towards the head).
+    part.segment((0, -0.105, 0), (0, -0.080, 0), .0205, .0185, MAT_WOOD, None, 12)
+    part.segment((0, -0.080, 0), (0, 0.205, .004), .0180, .0162, MAT_WOOD, None, 12)
+    part.segment((0, 0.205, .004), (0, 0.318, .002), .0162, .0150, MAT_WOOD, None, 12)
+    # Knapped stone head: lofted cross-sections from butt (-Z) to edge (+Z).
+    sections = [(-0.040, .030, .015), (-0.012, .040, .018), (0.030, .047, .016),
+                (0.070, .057, .011), (0.102, .067, .0055), (0.128, .072, .0014)]
+    yc = 0.268
+    profile = [(0, 1), (.8, .72), (1, 0), (.8, -.72), (0, -1), (-.8, -.72), (-1, 0), (-.8, .72)]
+    bm = part.bm
+    rings = []
+    for z, h, t in sections:
+        ring = []
+        for px, py in profile:
+            jitter = rng.uniform(-.0018, .0018) if abs(px) > .5 else 0.0
+            ring.append(bm.verts.new((px * t + jitter * .5, yc + py * h + jitter, z)))
+        rings.append(ring)
+    faces = []
+    for a, b in zip(rings, rings[1:]):
+        for i in range(len(profile)):
+            j = (i + 1) % len(profile)
+            faces.append(bm.faces.new((a[i], a[j], b[j], b[i])))
+    faces.append(bm.faces.new(list(reversed(rings[0]))))
+    faces.append(bm.faces.new(rings[-1]))
+    for f in faces:
+        f.material_index = 1
+        f.smooth = False  # facets read as knapped stone
+        for loop in f.loops:
+            co = loop.vert.co
+            loop[part.uv].uv = ((co.z + .05) / .18, (co.y - .19) / .16)
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    # Lashing: three wraps under the head and two crossing straps over it.
+    for i, y in enumerate((0.206, 0.219, 0.232)):
+        part.segment((0, y - .0035, 0), (0, y + .0035, 0), .0196 - i * .0004, .0196 - i * .0004, MAT_LASHING, None, 12)
+    for angle in (-0.62, 0.62):
+        rot = Matrix.Rotation(angle, 4, "Z")
+        m = Matrix.Translation((0, yc - .006, -.004)) @ rot @ Matrix.Diagonal((.039, .074, .010, 1))
+        res = bmesh.ops.create_cube(bm, size=1.0, matrix=m, calc_uvs=True)
+        part._tag(res["verts"], MAT_LASHING, None)
+    obj = part.to_object("StoneHatchet")
+    return obj
+
+hatchet_obj = build_hatchet()
+
+
+# ----------------------------------------------------------------- posing
+def world_rotation_local(bone, pitch=0.0, yaw=0.0, roll=0.0):
+    """Rotation about rest-frame world axes (X pitch, Z yaw, Y roll), in bone-local space."""
+    q_world = (Euler((math.radians(pitch), math.radians(roll), math.radians(yaw)), "XYZ")).to_quaternion()
+    rest = REST[bone].to_quaternion()
+    return rest.inverted() @ q_world @ rest
+
+
+def finger_grip_pose(side):
+    """Wrap each finger around the handle circle; returns local Z-axis curls."""
+    pose = {}
+    centre = Vector(GRIP_CENTRE)
+    s = SIDES[side]
+    for finger, (_z, lengths, radius) in FINGERS.items():
+        p = Vector((KNUCKLE_X, KNUCKLE_Y))
+        wrap = (p - centre).length
+        previous = 0.0
+        # Angle of the current point around the handle centre (0 = +X axis).
+        theta = math.atan2(p.y - centre.y, p.x - centre.x)
+        for i, length in enumerate(lengths):
+            step = 2 * math.asin(min(.999, length / (2 * wrap)))
+            nxt = theta + step
+            q = centre + Vector((math.cos(nxt), math.sin(nxt))) * wrap
+            chord = q - p
+            absolute = math.atan2(-chord.x, chord.y)  # 0 = straight along +Y, + towards palm (-X)
+            pose[finger_bone_name(finger, i, side)] = (absolute - previous) * s
+            previous, p, theta = absolute, q, nxt
+    # Negative curl wraps the thumb across the front of the handle, over the
+    # index finger (towards the back of the hand).
+    pose[f"Thumb1_{side}"] = math.radians(-14) * s
+    pose[f"Thumb2_{side}"] = math.radians(-36) * s
+    pose[f"Thumb3_{side}"] = math.radians(-24) * s
+    return pose
+
+GRIP_R = finger_grip_pose("R")
+RELAXED_L = {name: math.radians(12 + 10 * int(name[-3])) * -1 for name in
+             [finger_bone_name(f, i, "L") for f in FINGERS for i in range(3)]}
+
+
+def apply_pose(spec):
+    """spec: bone -> dict(pitch,yaw,roll,loc) using rest-frame world axes."""
+    for pb in arm_obj.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = Quaternion()
+        pb.location = Vector()
+    for bone, curl in {**GRIP_R, **RELAXED_L}.items():
+        arm_obj.pose.bones[bone].rotation_quaternion = Quaternion((0, 0, 1), curl)
+    for bone, values in spec.items():
+        pb = arm_obj.pose.bones[bone]
+        pb.rotation_quaternion = world_rotation_local(bone, values.get("pitch", 0), values.get("yaw", 0), values.get("roll", 0))
+        if "loc" in values:
+            rest = REST[bone].to_quaternion()
+            pb.location = rest.inverted() @ Vector(values["loc"])
+
+
+LEFT_AWAY = {"UpperArm_L": {"pitch": -72, "yaw": -10}}
+IDLE = {**LEFT_AWAY}
+# The shoulder sits ~0.75 m behind the hand, so it rotates only a little; most
+# of the arc comes from the elbow and the wrist. Pitch alone only foreshortens
+# in first person, so the readable part of the chop is a diagonal roll about
+# the camera axis: wind up to the upper right, strike down towards the centre.
+WINDUP = {**LEFT_AWAY, "Root": {"loc": (0.018, -0.008, 0.012)}, "UpperArm_R": {"pitch": 3, "yaw": -2},
+          "Forearm_R": {"pitch": 6, "roll": 6}, "Hand_R": {"pitch": 18, "roll": 22}}
+CONTACT = {**LEFT_AWAY, "Root": {"loc": (-0.070, 0.050, 0.050)}, "UpperArm_R": {"pitch": 4, "yaw": 3},
+           "Forearm_R": {"pitch": 9, "roll": -10}, "Hand_R": {"pitch": -24, "roll": -36}}
+REBOUND = {**LEFT_AWAY, "Root": {"loc": (-0.052, 0.036, 0.046)}, "UpperArm_R": {"pitch": 4, "yaw": 2},
+           "Forearm_R": {"pitch": 8, "roll": -7}, "Hand_R": {"pitch": -12, "roll": -24}}
+SETTLE = {**LEFT_AWAY, "Root": {"loc": (-0.060, 0.043, 0.048)}, "UpperArm_R": {"pitch": 4, "yaw": 2.5},
+          "Forearm_R": {"pitch": 8.5, "roll": -8.5}, "Hand_R": {"pitch": -18, "roll": -30}}
+LOWERED = {**LEFT_AWAY, "Root": {"loc": (0.02, -0.06, -0.20)}, "UpperArm_R": {"pitch": -6, "yaw": 6},
+           "Hand_R": {"pitch": -30, "roll": 12}}
+OVERSHOOT = {**LEFT_AWAY, "UpperArm_R": {"pitch": 2.5}, "Hand_R": {"pitch": 3}}
+BREATH = {**LEFT_AWAY, "Root": {"loc": (0, 0, 0.0038)}, "UpperArm_R": {"pitch": 1.1}, "Hand_R": {"pitch": -1.0}}
+
+# name -> (frames, keys[(frame, pose)], loop, contact frame or None)
+CLIPS = {
+    "hatchet_idle": (120, [(0, IDLE), (60, BREATH), (120, IDLE)], True, None),
+    "hatchet_equip": (18, [(0, LOWERED), (13, OVERSHOOT), (18, IDLE)], False, None),
+    "hatchet_swing": (16, [(0, IDLE), (6, WINDUP), (16, CONTACT)], False, 16),
+    "hatchet_impact": (6, [(0, CONTACT), (2, REBOUND), (6, SETTLE)], False, None),
+    "hatchet_recovery": (15, [(0, SETTLE), (15, IDLE)], False, None),
+}
+
+arm_obj.animation_data_create()
+for name, (frames, keys, loop, contact) in CLIPS.items():
+    action = bpy.data.actions.new(name)
+    arm_obj.animation_data.action = action
+    for frame, pose in keys:
+        apply_pose(pose)
+        for pb in arm_obj.pose.bones:
+            pb.keyframe_insert("rotation_quaternion", frame=frame)
+            pb.keyframe_insert("location", frame=frame)
+    action.use_fake_user = True
+    track = arm_obj.animation_data.nla_tracks.new()
+    track.name = name
+    strip = track.strips.new(name, 0, action)
+    strip.name = name
+    track.mute = True
+    arm_obj.animation_data.action = None
+apply_pose(IDLE)
+
+
+# ---------------------------------------------------------------- export
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(WORK, exist_ok=True)
+
+
+def export(objects, path, animations, yup=True):
+    """Export a GLB.
+
+    Socket-space tools pass yup=False: glTF bone nodes keep Blender bone axes
+    (node world = C * M_bone, verified against the exported GripR), so a tool
+    authored in bone-local space must keep its raw coordinates to sit under
+    the socket node with an identity transform.
+    """
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objects:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=yup,
+                              export_apply=False, export_materials="EXPORT", export_texcoords=True,
+                              export_normals=True, export_skins=True, export_animations=animations,
+                              export_animation_mode="NLA_TRACKS" if animations else "ACTIONS",
+                              export_def_bones=False, export_force_sampling=True, export_frame_step=1,
+                              export_optimize_animation_size=True)
+    print("Exported", os.path.relpath(path, ROOT), os.path.getsize(path), "bytes", flush=True)
+
+ARMS_GLB = os.path.join(OUT, "fp_arms_proto.glb")
+HATCHET_GLB = os.path.join(OUT, "stone_hatchet_proto.glb")
+export([arm_obj, arms_obj], ARMS_GLB, True)
+export([hatchet_obj], HATCHET_GLB, False, yup=False)
+
+manifest = {
+    "schema": "tideland-viewmodel-prototype/1",
+    "status": "prototype - not approved, not active in public builds",
+    "generator": "tools/viewmodel-prototype/build_fp_prototype.py",
+    "blender": bpy.app.version_string,
+    "license": "Original Tideland work authored procedurally by the generator script; no third-party meshes, textures or game assets.",
+    "fps": FPS,
+    "assets": {
+        "arms": {"file": "fp_arms_proto.glb", "triangles": triangle_count(arms_obj), "bytes": os.path.getsize(ARMS_GLB),
+                 "deformBones": len(DEFORM_BONES), "sockets": ["GripR", "GripL"],
+                 "materials": [m.name for m in arms_obj.data.materials]},
+        "stoneHatchet": {"file": "stone_hatchet_proto.glb", "triangles": triangle_count(hatchet_obj), "bytes": os.path.getsize(HATCHET_GLB),
+                          "socket": "GripR", "materials": [m.name for m in hatchet_obj.data.materials]},
+    },
+    "clips": {name: {"frames": frames, "duration": frames / FPS, "loop": loop,
+                     "contactTime": (contact / FPS) if contact is not None else None}
+              for name, (frames, _keys, loop, contact) in CLIPS.items()},
+    "assumptions": [
+        "Forearm lengthened to about 0.40 m so the metric hand reaches first-person framing distance.",
+        "Thumb-up hammer grip; fingers wrap the handle analytically, thumb curl tuned by eye.",
+        "Left arm is lowered out of view for one-handed tools.",
+        "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
+    ],
+}
+with open(os.path.join(OUT, "viewmodel-proto-manifest.json"), "w", encoding="utf8") as handle:
+    json.dump(manifest, handle, indent=2)
+    handle.write("\n")
+print("Manifest", json.dumps({k: v["triangles"] for k, v in manifest["assets"].items()}), flush=True)
+
+
+# --------------------------------------------------------- preview renders
+def attach_preview():
+    arm_obj.data.pose_position = "POSE"
+    bpy.context.view_layer.update()
+    pb = arm_obj.pose.bones["GripR"]
+    hatchet_obj.matrix_world = arm_obj.matrix_world @ pb.matrix
+
+if RENDER_PREVIEWS:
+    cam_data = bpy.data.cameras.new("ViewmodelCamera")
+    cam_data.sensor_fit = "VERTICAL"
+    cam_data.angle_y = math.radians(50)
+    cam_data.clip_start = 0.01
+    cam = bpy.data.objects.new("ViewmodelCamera", cam_data)
+    cam.rotation_euler = (math.radians(90), 0, 0)
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "MATERIAL"
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 720
+    scene.render.film_transparent = False
+    world = bpy.data.worlds.new("PreviewWorld")
+    scene.world = world
+    for name, keys in (("idle", IDLE), ("windup", WINDUP), ("contact", CONTACT), ("rebound", REBOUND), ("lowered", LOWERED)):
+        apply_pose(keys)
+        attach_preview()
+        scene.render.filepath = os.path.join(WORK, f"preview-{name}.png")
+        bpy.ops.render.render(write_still=True)
+    apply_pose(IDLE)
+    attach_preview()
+
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "fp_prototype.blend"))
+print("Saved", os.path.join(WORK, "fp_prototype.blend"), flush=True)

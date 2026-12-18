@@ -1,0 +1,75 @@
+{
+  "schema": "tideland-viewmodel-prototype/1",
+  "status": "prototype - not approved, not active in public builds",
+  "generator": "tools/viewmodel-prototype/build_fp_prototype.py",
+  "blender": "5.2.2 LTS",
+  "license": "Original Tideland work authored procedurally by the generator script; no third-party meshes, textures or game assets.",
+  "fps": 60,
+  "assets": {
+    "arms": {
+      "file": "fp_arms_proto.glb",
+      "triangles": 5736,
+      "bytes": 418136,
+      "deformBones": 37,
+      "sockets": [
+        "GripR",
+        "GripL"
+      ],
+      "materials": [
+        "TL_glove",
+        "TL_glove_wear",
+        "TL_skin",
+        "TL_sleeve"
+      ]
+    },
+    "stoneHatchet": {
+      "file": "stone_hatchet_proto.glb",
+      "triangles": 380,
+      "bytes": 23816,
+      "socket": "GripR",
+      "materials": [
+        "TL_wood",
+        "TL_stone",
+        "TL_lashing"
+      ]
+    }
+  },
+  "clips": {
+    "hatchet_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "hatchet_equip": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": null
+    },
+    "hatchet_swing": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": 0.26666666666666666
+    },
+    "hatchet_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "hatchet_recovery": {
+      "frames": 15,
+      "duration": 0.25,
+      "loop": false,
+      "contactTime": null
+    }
+  },
+  "assumptions": [
+    "Forearm lengthened to about 0.40 m so the metric hand reaches first-person framing distance.",
+    "Thumb-up hammer grip; fingers wrap the handle analytically, thumb curl tuned by eye.",
+    "Left arm is lowered out of view for one-handed tools.",
+    "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery)."
+  ]
+}

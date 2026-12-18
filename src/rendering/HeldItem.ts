@@ -4,6 +4,7 @@ import {rockGeometry} from '../world/models';
 import {flameMaterial} from './Flame';
 import type {ItemId} from '../core/types';
 import {metalSurfaceMaps,woodMaterial,stoneMaterial} from './materials';
+import type {ViewmodelOverlay,ViewmodelProceduralPose} from './viewmodel/types';
 
 const smoothPalm=(y:number)=>Math.max(0,1-Math.abs(y-.25));
 function cleaverSurfaceTexture(){
@@ -63,6 +64,10 @@ export class HeldItem {
   private reloadProgress=0;
   private muzzleFlash:THREE.Mesh|null=null;
   private muzzleFlashTime=0;
+  // CP03 prototype hook: inert unless a DEV/QA build attaches an overlay.
+  private overlay:ViewmodelOverlay|null=null;
+  private readonly lastPass={calls:0,triangles:0};
+  private readonly overlayPose:ViewmodelProceduralPose={x:0,y:0,z:0,pitch:0,yaw:0,roll:0};
 
   private skin=new THREE.MeshStandardMaterial({color:'#d0c4b3',roughness:.86});
   private sleeve=new THREE.MeshStandardMaterial({color:'#555b4c',roughness:1});
@@ -123,6 +128,11 @@ export class HeldItem {
   }
 
   private build(item:ItemId|null){
+    this.buildHand(item);
+    this.overlay?.setItem(item);this.hand.visible=!this.overlayActive();
+  }
+
+  private buildHand(item:ItemId|null){
     this.clearHand();this.active=item;this.pending=undefined;this.unequip=0;this.equip=1;
     // The right hand is always present. Empty/resource slots therefore still feel
     // like a first-person body instead of a floating camera.
@@ -247,7 +257,7 @@ export class HeldItem {
 
   set(item:ItemId|null,immediate=false){
     if(item===this.active&&this.pending===undefined)return;
-    if(!immediate&&this.hand.children.length&&this.active!==item){this.pending=item;this.unequip=1;this.inspectTime=0;return;}
+    if(!immediate&&this.hand.children.length&&this.active!==item){this.pending=item;this.unequip=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.unequip();return;}
     this.build(item);
   }
   warmup(renderer:THREE.WebGLRenderer):void{
@@ -261,12 +271,24 @@ export class HeldItem {
     this.update(0,0);
   }
 
+  /**
+   * Attach (or detach with null) a visual-only overlay that replaces the procedural
+   * hand for items it supports. Gameplay hit/impact timing is unchanged.
+   */
+  setOverlay(overlay:ViewmodelOverlay|null){
+    if(this.overlay&&this.overlay!==overlay)this.scene.remove(this.overlay.root);
+    this.overlay=overlay;
+    if(overlay){this.scene.add(overlay.root);overlay.setItem(this.active);}
+    this.hand.visible=!this.overlayActive();
+  }
+  private overlayActive(){return !!this.overlay&&this.overlay.supports(this.active);}
+
   setFov(value:number){this.camera.fov=THREE.MathUtils.clamp(value,40,75);this.camera.updateProjectionMatrix();}
 
   /** Start the item's primary action. Each tool has a different weight/arc. */
-  hit(){if(this.unequip>0)return;this.swing=1;this.inspectTime=0;}
+  hit(){if(this.unequip>0)return;this.swing=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.swing();}
   /** Contact recoil is separate from the pre-contact swing so hits feel physical. */
-  impact(){this.recoil=1;}
+  impact(){this.recoil=1;if(this.overlayActive())this.overlay!.impact();}
   firearmShot(){if(!this.muzzleFlash||this.unequip>0)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92;}
   inspect(){if(this.hand.children.length&&this.unequip<=0){this.inspectTime=1.35;this.swing=0;}}
   look(dx:number,dy:number){
@@ -329,6 +351,14 @@ export class HeldItem {
     if(this.bowArrow){this.bowArrow.visible=this.bowDraw>.08;this.bowArrow.position.x=.14-this.bowDraw*.18;}
     if((this.active==='salvageRevolver'||this.active==='fieldShotgun')&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
 
+    if(this.overlayActive()){
+      // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
+      // crouch), without the procedural swing/recoil that the overlay authors itself.
+      const pose=this.overlayPose;
+      pose.x=this.aspectOffset+walkX+this.lookSway.x*.7;pose.y=walkY-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=this.lookSway.y*.48+this.sprintBlend*.025;
+      pose.pitch=this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
+      this.overlay!.update(dt,pose);
+    }
     if(this.flameOuter)(this.flameOuter.material as THREE.ShaderMaterial).uniforms.time.value=this.t;
     if(this.flameInner)(this.flameInner.material as THREE.ShaderMaterial).uniforms.time.value=this.t*1.23+19.;
   }
@@ -340,11 +370,14 @@ export class HeldItem {
     const muzzleFlashScreen=this.muzzleFlash?new THREE.Vector3().setFromMatrixPosition(this.muzzleFlash.matrixWorld).project(this.camera):null;
     const bounds=new THREE.Box3().setFromObject(this.hand);let transparentDepthWrites=0;
     this.hand.traverse(o=>{if(o instanceof THREE.Mesh){for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.transparent&&m.depthWrite)transparentDepthWrites++;}});
-    return {active:this.active,handMatrix:this.hand.matrixWorld.toArray(),anchor:anchor.toArray(),nearestDepth:-bounds.max.z,transparentDepthWrites,swing:this.swing,recoil:this.recoil,inspect:this.inspectTime,sprintPose:this.sprintBlend,bowDraw:this.bowDraw,reloadProgress:this.reloadProgress,muzzleFlash:this.muzzleFlash?.visible??false,muzzleFlashOpacity:this.muzzleFlash?.material instanceof THREE.MeshBasicMaterial?this.muzzleFlash.material.opacity:0,muzzleFlashScreen:muzzleFlashScreen?[muzzleFlashScreen.x,muzzleFlashScreen.y,muzzleFlashScreen.z]:null};
+    return {overlay:this.overlay?.diagnostics()??null,overlayActive:this.overlayActive(),pass:{...this.lastPass},active:this.active,handMatrix:this.hand.matrixWorld.toArray(),anchor:anchor.toArray(),nearestDepth:-bounds.max.z,transparentDepthWrites,swing:this.swing,recoil:this.recoil,inspect:this.inspectTime,sprintPose:this.sprintBlend,bowDraw:this.bowDraw,reloadProgress:this.reloadProgress,muzzleFlash:this.muzzleFlash?.visible??false,muzzleFlashOpacity:this.muzzleFlash?.material instanceof THREE.MeshBasicMaterial?this.muzzleFlash.material.opacity:0,muzzleFlashScreen:muzzleFlashScreen?[muzzleFlashScreen.x,muzzleFlashScreen.y,muzzleFlashScreen.z]:null};
   }
   render(renderer:THREE.WebGLRenderer){
     if(!this.hand.children.length)return;
     const autoClear=renderer.autoClear;renderer.autoClear=false;
+    // Cost of this pass alone (GameApp accumulates renderer.info across the frame's passes).
+    const info=renderer.info?.autoReset===false?renderer.info.render:null,calls=info?.calls??0,triangles=info?.triangles??0;
     try{renderer.clearDepth();renderer.render(this.scene,this.camera);}finally{renderer.autoClear=autoClear;}
+    if(info){this.lastPass.calls=info.calls-calls;this.lastPass.triangles=info.triangles-triangles;}
   }
 }

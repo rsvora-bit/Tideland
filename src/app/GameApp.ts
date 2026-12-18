@@ -936,12 +936,35 @@ export class GameApp {
     return this.settings.language==='cs'?`Náhled terénu · ${labels[pair]} · skutečný svět, beze změny geometrie a ukládání`:`Terrain preview · ${labels[pair]} · live world; geometry and saves unchanged`;
   }
   private releaseDevelopmentTextures():void{this.releaseDevelopmentWorldMaterialPreview();this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.releaseDevelopmentMaterialPalette();this.releaseDevelopmentWaterFoam();this.releaseDevelopmentDetailOverlay();this.developmentLeafAtlasLoadToken++;this.developmentLeafAtlasQuality=null;this.developmentTreeSmallImpostorToken++;this.developmentDiversityLoadToken++;this.developmentTextureLoadToken++;if(this.developmentTextureSet){this.environment?.setDevelopmentMaterialPreview(this.developmentTextureSet.id,'original',null);this.environment?.setDevelopmentMaterialCandidate(this.developmentTextureSet.id,null);}this.environment?.setTestWorldTerrainMaterialCandidate(null);this.structures?.setDevelopmentConstructionMaterialCandidate(null,null);this.stationRenderer?.setDevelopmentEquipmentMaterialCandidate(null,null);if(!this.developmentIslandActive)this.developmentCandidateMaterial?.dispose();this.developmentCandidateMaterial=undefined;this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;releaseShadowDepthTextures(this.renderer);}
+  /**
+   * CP03 viewmodel prototype (DEV/QA only, reversible). The rig module is reached
+   * only through this dynamic import behind a build-time constant, so ordinary
+   * production builds drop it together with its GLB assets.
+   */
+  private viewmodelPrototype:import('../rendering/viewmodel/ViewmodelRig').ViewmodelRig|null=null;
+  private async setViewmodelPrototype(enabled:boolean){
+    if(!(import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1'))return {enabled:false,reason:'unavailable in this build'};
+    const timing={loadMs:0,compileMs:0};
+    if(enabled&&!this.viewmodelPrototype){
+      const started=performance.now();
+      const {ViewmodelRig}=await import('../rendering/viewmodel/ViewmodelRig');
+      const rig=await ViewmodelRig.load();timing.loadMs=performance.now()-started;
+      this.viewmodelPrototype=rig;this.held.setOverlay(rig);
+      const compileStarted=performance.now();this.held.warmup(this.renderer);timing.compileMs=performance.now()-compileStarted;
+    }else if(!enabled&&this.viewmodelPrototype){
+      this.held.setOverlay(null);this.viewmodelPrototype.dispose();this.viewmodelPrototype=null;
+    }
+    return {enabled:!!this.viewmodelPrototype,...timing,diagnostics:this.held.diagnostics().overlay};
+  }
   private installDevAPI(){
     // Mutable test fixtures are available only in the dev server or explicitly built QA artifacts.
     // Never ship the unrestricted simulation bridge in the ordinary production build.
     if(!import.meta.env.DEV&&import.meta.env.VITE_TIDELAND_QA!=='1')return;
     (window as unknown as {__TIDELAND:unknown}).__TIDELAND={
       setCapturePaused:(paused:boolean)=>{this.capturePaused=paused;},
+      viewmodelPrototypeForTest:(enabled=true)=>this.setViewmodelPrototype(enabled),
+      viewmodelDiagnosticsForTest:()=>this.held.diagnostics(),
+      viewmodelPrototypePoseForTest:(clip:import('../rendering/viewmodel/ViewmodelAnimator').ViewmodelClip|null,time=0)=>{if(!this.viewmodelPrototype)throw new Error('Viewmodel prototype is not enabled');this.viewmodelPrototype.freeze(clip,time);return this.held.diagnostics().overlay;},
       configureWildlifeForTest:(id:string,patch:Partial<WildlifeActor>)=>{const actor=this.wildlife.actors.find(entry=>entry.id===id);if(!actor)throw new Error(`Unknown wildlife actor ${id}`);Object.assign(actor,patch);},
       scavengerLineOfSightForTest:(id:string)=>{const actor=this.wildlife.actors.find(entry=>entry.id===id);if(!actor)throw new Error(`Unknown wildlife actor ${id}`);return this.wildlifeHasLineOfSight(actor);},
       developmentLightingForTest:(profile:import('../core/types').DevelopmentLightingProfile)=>this.setDevelopmentLighting(profile),developmentToneMappingForTest:(profile:'aces'|'agx')=>this.setDevelopmentToneMapping(profile),developmentGeometryForTest:(mode:'original'|'candidate')=>this.setDevelopmentGeometry(mode),developmentVegetationForTest:(mode:'original'|'candidate')=>this.environment.setDevelopmentFernMode(mode),developmentVegetationStatsForTest:()=>this.environment.developmentFernStats(),developmentShrubStatsForTest:()=>this.environment.developmentShrubStats(),developmentCelandineStatsForTest:()=>this.environment.developmentCelandineStats(),developmentSearsiaStatsForTest:()=>this.environment.developmentSearsiaStats(),developmentGrassMediumStatsForTest:()=>this.environment.developmentGrassMediumStats(),developmentTreeSmallStatsForTest:()=>this.environment.developmentTreeSmallStats(),developmentTreeSmallImpostorForTest:(enabled:boolean)=>this.environment.setDevelopmentTreeSmallImpostorEnabled(enabled),developmentDiversityForTest:(mode:'original'|'candidate')=>this.setDevelopmentDiversity(mode),developmentDiversityStatsForTest:()=>this.environment.developmentDiversityStats(),developmentIslandTreeStatsForTest:()=>this.environment.developmentIslandTreeStats(),developmentFirTreeStatsForTest:()=>this.environment.developmentFirTreeStats(),developmentLeafAtlasStatsForTest:()=>this.environment.developmentLeafAtlasStats(),developmentStaticPropsForTest:()=>this.environment.developmentStaticPropStats,developmentStaticPropsToggleForTest:(show:boolean)=>this.environment.setDevelopmentStaticPropsVisible(show),developmentShrub01StatsForTest:()=>this.environment.developmentShrub01Stats(),developmentGeometrySnapshotForTest:()=>this.environment.developmentGeometryDiagnostics,
