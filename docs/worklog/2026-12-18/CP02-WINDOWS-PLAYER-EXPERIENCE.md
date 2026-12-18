@@ -66,3 +66,9 @@ Build vypisuje upozornění na hlavní JS bundle o velikosti přibližně `3.88 
 ## Integrační postup
 
 Po dokončení CP01-B načíst jeho commit do tohoto lokálního vývoje, přenést CP02 změny bez pushnutí této pracovní větve a vyřešit případné konflikty. Poté zopakovat TypeScript kontrolu, celý test suite, build a browser QA na sloučeném základu. Zvláštní pozornost věnovat případným změnám `GameApp.ts`, vstupnímu cyklu a callbackům `PlayerController`.
+
+### Integrační QA na CP01-B
+
+CP02 commit 95937fb byl bezpečně cherry-picknut na remote 6814f1a v lokálním integračním worktree. Výsledný integrační commit je 5cab018. Typecheck, kompletní sada (102 souborů, 828 prošlo, 1 přeskočen) a produkční build prošly. Přeskočený test je 	ests/qa-server.test.ts:136, který se přes skipIf(process.platform === 'win32') nevykonává na Windows.
+
+Doplněny Rapier testy pro schodiště a šikmý střešní panel. Ověřují odmítnutí narovnání pod kolizí a povolení po odstranění kolizní konstrukce. Cílené fyzikální testy prošly 3/3. Kompletní sada po přidání těchto dvou testů, browser gameplay QA CP01-B a FPS/frametime A/B benchmark zatím nejsou provedené.

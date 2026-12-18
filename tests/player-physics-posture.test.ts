@@ -37,4 +37,34 @@ describe('player capsule posture',()=>{
     expect(PLAYER.CROUCH_HEIGHT).toBeLessThan(PLAYER.HEIGHT);
     terrain.dispose();
   });
+
+  it('keeps the player crouched beneath a stair run until the tread overhead clears',()=>{
+    const terrain=flatTerrain();
+    physics=new PhysicsWorld(terrain,[],{x:0,y:0,z:0});
+    physics.setCrouched(true);
+    physics.setStructure('stairs',[
+      {position:{x:-.7,y:1.42,z:0},halfExtents:{x:.5,y:.08,z:.8}},
+      {position:{x:0,y:1.56,z:0},halfExtents:{x:.5,y:.08,z:.8}},
+      {position:{x:.7,y:1.70,z:0},halfExtents:{x:.5,y:.08,z:.8}},
+    ]);
+    expect(physics.setCrouched(false)).toBe(false);
+    expect(physics.isCrouched).toBe(true);
+    physics.removeStructure('stairs');
+    expect(physics.setCrouched(false)).toBe(true);
+    expect(physics.isCrouched).toBe(false);
+    terrain.dispose();
+  });
+
+  it('keeps the player crouched beneath a pitched roof panel',()=>{
+    const terrain=flatTerrain();
+    physics=new PhysicsWorld(terrain,[],{x:-.8,y:0,z:0});
+    physics.setCrouched(true);
+    physics.setStructure('pitched-roof',[{position:{x:0,y:1.9,z:0},halfExtents:{x:1,y:.05,z:1.5},rotationZ:25*Math.PI/180}]);
+    expect(physics.setCrouched(false)).toBe(false);
+    expect(physics.isCrouched).toBe(true);
+    physics.removeStructure('pitched-roof');
+    expect(physics.setCrouched(false)).toBe(true);
+    expect(physics.isCrouched).toBe(false);
+    terrain.dispose();
+  });
 });
