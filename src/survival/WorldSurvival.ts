@@ -506,12 +506,14 @@ export class IslandMap {
       this.idleTimer=null;
       if(this.disposed||this.baseReady)return;
       if(typeof window.requestIdleCallback==='function'){
+        // The timeout keeps the build progressing when the browser is never idle
+        // (vsync off / uncapped frame rate); forced slices stay small.
         this.idleHandle=window.requestIdleCallback(deadline=>{
           this.idleHandle=null;
           if(this.disposed||this.baseReady)return;
-          this.advanceBaseBuild(deadline.timeRemaining()>6?32:16);
+          this.advanceBaseBuild(deadline.didTimeout?8:deadline.timeRemaining()>6?32:16);
           if(!this.baseReady)this.scheduleBackgroundBuild(0);
-        });
+        },{timeout:100});
       }else{
         this.idleTimer=window.setTimeout(()=>{
           this.idleTimer=null;
