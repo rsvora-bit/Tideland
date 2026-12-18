@@ -2,24 +2,24 @@
 
 ## Active development
 
-- **Single-development-branch policy (effective from v0.18.0):** Maintain only **one** active development branch per release cycle alongside `main`. All `v0.18.0` checkpoints must be committed directly to the canonical development branch **`dev/v0.18.0-living-world`** (branched directly from released `main` at `f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`).
+- **Single-development-branch policy (effective from v0.18.0):** Maintain only **one** active development branch per release cycle alongside `main`. All `v0.19.0` checkpoints must be committed directly to the canonical development branch **`dev/v0.19.0-player-experience`** (branched from released `main` at `5cc1fd4f06699f680f50f5bd989085b293e9301a`). The former `v0.18.0` branch `dev/v0.18.0-living-world` is historical (released as `v0.18.0`) and no longer receives checkpoints.
 - Do **not** create additional Codex, Antigravity, ChatGPT, review, or QA branches without explicit owner approval.
 - Use small, coherent commits for checkpoints. Always verify remote HEAD immediately before pushing; stop on unexpected divergence. Never force-push or rewrite history.
 - Keep `main`, immutable release tags (including `v0.7.7`–`v0.17.0` and `archive/branch/*`), GitHub Releases and public Pages deployments unchanged during checkpoint development.
-- Keep release metadata (such as `package.json`) at the most recently published version during ordinary development; only bump it in explicit release preparation after the source passes the integration gates. The current published public baseline is **v0.17.0 — World Overhaul** (`main` / `v0.17.0^{commit}` at `f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`); **v0.18.0 — Living World** is the active unpublished development cycle.
+- Keep release metadata (such as `package.json`) at the most recently published version during ordinary development; only bump it in explicit release preparation after the source passes the integration gates. The current published public baseline is **v0.18.0 — Living World** (tag `v0.18.0` → `fc9b003e4ceab996e33f5c509e1cdb6036b8a124`; `main` presentation commit `5cc1fd4f06699f680f50f5bd989085b293e9301a`); **v0.19.0 — Player Experience Overhaul** is the active unpublished development cycle.
 - The owner approves specific asset IDs before integration; preserve the selected IDs and record source/license.
 - Preserve existing save compatibility, localStorage keys, the five protected save slots, world generation and gameplay balance unless a scoped request explicitly changes them.
 - Do not commit generated `site/`, `dist/`, `node_modules/`, screenshots or QA artifacts. Keep review screenshots and local test output under ignored `test-results/` or the task's designated outputs folder.
 
-## Agent responsibilities (v0.18.0+)
+## Agent responsibilities (v0.19.0+)
 
-Only one agent may write to `dev/v0.18.0-living-world` at a time. Follow the role split below and never perform concurrent writes to the same files or branch HEAD:
+Only one agent may write to the active development branch (`dev/v0.19.0-player-experience`) at a time. Follow the role split below and never perform concurrent writes to the same files or branch HEAD:
 
 - **Owner (Roman):** approves scope, exact provider asset IDs, branch exceptions, visual quality on real hardware, full-world appearance and production releases.
-- **Antigravity (primary implementation & local/hardware QA):** executes scoped implementation checkpoints, local builds/tests, hardware browser/GPU QA and repository maintenance on `dev/v0.18.0-living-world`; verifies remote HEAD before pushing and stops before unauthorized scope or release actions.
-- **Codex (scoped implementation & offline asset processing):** executes assigned local or offline tasks (for example asset processing, compression/LOD and hardware benchmarks) on the same canonical development branch, coordinated sequentially without overlapping writes.
-- **ChatGPT (planning, architecture & review):** owns planning, technical specifications, diff/evidence/CI review, documentation updates and supported direct GitHub review operations, without creating separate branches unless owner-approved.
-- **Gemini Pro (independent research & audit):** performs read-only independent code, architecture, security, asset-provenance and release-readiness audits and targeted technical research; does not write to branches, tags or releases without explicit owner authorization.
+- **Claude (chat):** planning, architecture and independent review.
+- **Claude Code (primary local implementation & hardware QA):** executes scoped implementation checkpoints, local builds/tests, hardware browser/GPU QA and repository maintenance on the active development branch; verifies remote HEAD before pushing and stops before unauthorized scope or release actions.
+- **Codex, Antigravity, Gemini and ChatGPT:** work on this repository only when Roman explicitly assigns them a task; an assignment never permits concurrent writes alongside another writing agent.
+- **Single writer:** there is always exactly one writing agent at a time; every other agent stays read-only.
 - **Dot (read-only monitoring):** monitors CI, PRs and deployments and reports event/detection times in `Europe/Prague`. Writes require separate explicit one-time authorization pinned to exact SHA, operations and conditions; never duplicates an active release job.
 - **GitHub Actions:** executes the three-tier CI (`Quick CI`, `Subsystem QA`, `Full Release QA`) with immutable SHA-verified build artifacts (`prod` and `qa` separated), honest `ci-summary` reporting, and release/Pages deployments. Development branches must not trigger Pages or Release publishing.
 
@@ -27,7 +27,7 @@ Only one agent may write to `dev/v0.18.0-living-world` at a time. Follow the rol
 
 Run release steps only when the user requests a release. A direct release instruction is authorization; do not add a separate confirmation step.
 
-1. Validate the exact candidate commit with **Full Release QA** (`workflow_dispatch` with `tier=full-release` on `dev/v0.18.0-living-world`), including unit tests, separate production (`VITE_TIDELAND_QA=0`) and QA (`VITE_TIDELAND_QA=1`) builds, production QA-bridge exclusion, `material-shared` + all 6 material shards (all 61 profiles), vegetation, rendering, world, save, interface, geometry/collision, legacy `v0.16.0` parity, Tech Tree (49 assertions), project website, and full historical archive compatibility.
+1. Validate the exact candidate commit with **Full Release QA** (`workflow_dispatch` with `tier=full-release` on the active development branch, currently `dev/v0.19.0-player-experience`), including unit tests, separate production (`VITE_TIDELAND_QA=0`) and QA (`VITE_TIDELAND_QA=1`) builds, production QA-bridge exclusion, `material-shared` + all 6 material shards (all 61 profiles), vegetation, rendering, world, save, interface, geometry/collision, legacy `v0.16.0` parity, Tech Tree (49 assertions), project website, and full historical archive compatibility.
 2. Integrate the validated commit into `main` without rewriting history.
 3. Create and push a new version tag normally (prefer annotated tags). Never move or delete an existing tag; never force push.
 4. Verify the GitHub Release, then start a fresh Pages workflow from main if the initial main push preceded tag creation. Do not retry an old build with ambiguous artifacts. Verify the latest site at `https://rsvora-bit.github.io/Tideland/` and its version archive at `https://rsvora-bit.github.io/Tideland/versions/vX.Y.Z/`.
@@ -46,7 +46,7 @@ The Pages workflow publishes `main` to the latest site and builds valid `vX.Y.Z`
 
 ## Operating rules
 
-Read [Tideland workflow rules](docs/WORKFLOW-RULES.md), [release checklist](docs/RELEASE-CHECKLIST.md) and [v0.18.0 Living World plan](docs/V0.18.0-LIVING-WORLD-PLAN.md) before acting. These rules supplement the existing policy; use the stricter rule if they conflict. Treat historical checkpoint reports as snapshots, not current state. Do not claim a release is verified until live game and archived URL, website and metadata have been checked. Use connected GitHub tools directly when supported; use local execution when repository files, hardware or unavailable capabilities are actually required. Never represent a queued or skipped check as a successful execution.
+Read [Tideland workflow rules](docs/WORKFLOW-RULES.md), [release checklist](docs/RELEASE-CHECKLIST.md) and [v0.19.0 Player Experience plan](docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md) before acting ([v0.18.0 Living World plan](docs/V0.18.0-LIVING-WORLD-PLAN.md) is historical). These rules supplement the existing policy; use the stricter rule if they conflict. Treat historical checkpoint reports as snapshots, not current state. Do not claim a release is verified until live game and archived URL, website and metadata have been checked. Use connected GitHub tools directly when supported; use local execution when repository files, hardware or unavailable capabilities are actually required. Never represent a queued or skipped check as a successful execution.
 
 ## Permanent Development Island — owner decision 2026-12-07
 
