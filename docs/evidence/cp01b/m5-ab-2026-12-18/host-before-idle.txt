@@ -11,5 +11,5 @@ vm.loadavg: { 3.53 4.35 6.06 }
   828  11.5 /System/Applications/FindMy.app/Contents/PlugIns/FindMyWidgetItems.appex/Contents/MacOS/FindMyWidg
 93808   9.3 /Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude He
 71198   7.9 /Applications/KoiArt.app/Contents/MacOS/KoiArt
-Google Chrome 159.0.8154.59 
+Google Chrome 159.0.8154.59
 Parallels: not running
