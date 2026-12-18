@@ -13,15 +13,32 @@
 
 ## Agent responsibilities (v0.19.0+)
 
-Only one agent may write to the active development branch (`dev/v0.19.0-player-experience`) at a time. Follow the role split below and never perform concurrent writes to the same files or branch HEAD:
+Roman owns scope, visual approval, branch exceptions and releases. Assignments below are defaults; Roman may delegate any scoped task to another agent. Coordinate one writer at a time on the canonical branch and overlapping files. Isolated local prototypes may proceed in parallel when explicitly assigned, with no shared-branch writes.
 
-- **Owner (Roman):** approves scope, exact provider asset IDs, branch exceptions, visual quality on real hardware, full-world appearance and production releases.
-- **Claude (chat):** planning, architecture and independent review.
-- **Claude Code (primary local implementation & hardware QA):** executes scoped implementation checkpoints, local builds/tests, hardware browser/GPU QA and repository maintenance on the active development branch; verifies remote HEAD before pushing and stops before unauthorized scope or release actions.
-- **Codex, Antigravity, Gemini and ChatGPT:** work on this repository only when Roman explicitly assigns them a task; an assignment never permits concurrent writes alongside another writing agent.
-- **Single writer:** there is always exactly one writing agent at a time; every other agent stays read-only.
-- **Dot (read-only monitoring):** monitors CI, PRs and deployments and reports event/detection times in `Europe/Prague`. Writes require separate explicit one-time authorization pinned to exact SHA, operations and conditions; never duplicates an active release job.
-- **GitHub Actions:** executes the three-tier CI (`Quick CI`, `Subsystem QA`, `Full Release QA`) with immutable SHA-verified build artifacts (`prod` and `qa` separated), honest `ci-summary` reporting, and release/Pages deployments. Development branches must not trigger Pages or Release publishing.
+| Agent | Primary strengths and responsibilities |
+| --- | --- |
+| Claude (chat) | Technical advice, architecture, planning and independent review. |
+| Claude Code | macOS/M5 implementation and QA, Blender rigs and animation, original 3D assets, procedural textures and visual polish. Current focus has been CP03 viewmodels; proposed future work includes CP04 audio and CP07 graphics. Validate visual candidates in the running game. |
+| Codex | Windows/RTX 5060 implementation and hardware QA, movement/physics, automated tests, debugging, performance comparisons and integration. Also implement scoped code and CI fixes directly on GitHub when local execution is unnecessary. Current focus has been CP02 and validation. |
+| ChatGPT | Technical direction, checkpoint planning, independent review of diffs and evidence, documentation and scoped GitHub changes when assigned. |
+| Gemini | Research and design options for upcoming checkpoints, independent read-only audits and feasibility review. Treat proposals as unverified until tested. |
+| Antigravity | Local implementation and hardware/asset QA when explicitly assigned. Coordinate handover before shared-branch writes. |
+| Dot | Read-only monitoring of CI, PRs and deployments, with event and detection times in Europe/Prague. Writes require separate explicit one-time authorization pinned to exact SHA, operations and conditions. |
+
+Only one agent may write the canonical development branch at a time. Verify remote HEAD before pushing, integrate against the latest authorized base, and preserve other agents' work. GitHub Actions provides Quick CI, Subsystem QA and Full Release QA with separate verified production/QA artifacts. Development pushes must not publish releases or Pages.
+
+## Commit attribution
+
+Credit actual AI contributions in commit messages using GitHub co-author trailers. Preserve the configured human Git author identity. Add only the trailers for agents that contributed, for example:
+
+```text
+Co-authored-by: Codex <noreply@openai.com>
+Co-authored-by: Claude <noreply@anthropic.com>
+```
+
+Include the trailer in the final paragraph of each relevant commit message. Do not rewrite existing commits just to add attribution. Attribution does not imply autonomous approval or release authorization.
+
+The v0.19.0 branch and release policy above takes precedence over obsolete v0.18.0 branch names in historical workflow documents. Consult current remote state for checkpoint status; role assignments do not imply completion.
 
 ## Release protocol
 
