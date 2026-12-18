@@ -57,6 +57,8 @@ export function treeBarkMaterial(map:THREE.Texture,maps:WoodSurfaceMaps,vertexCo
   const material=new THREE.MeshStandardMaterial({map,color:0xb6b4a4,roughness:.97,roughnessMap:maps.roughness,normalMap:maps.normal,normalScale:new THREE.Vector2(.12,.12),vertexColors});
   material.userData.textures=[map,maps.normal,maps.roughness];return material;
 }
+/** Retain one extra shared reference per map when another material reuses already-acquired wood surface maps. */
+export function retainWoodSurfaceMaps(maps:WoodSurfaceMaps):WoodSurfaceMaps{retainSharedTexture(maps.roughness);retainSharedTexture(maps.normal);return maps;}
 export interface FabricSurfaceMaps{color:THREE.DataTexture;roughness:THREE.DataTexture;normal:THREE.DataTexture}
 export function fabricSurfaceMaps(seed=923,size=128):FabricSurfaceMaps{
   const build=()=>{
