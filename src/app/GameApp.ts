@@ -956,6 +956,8 @@ export class GameApp {
         return {requests:this.developmentMaterialRequests,cache:this.developmentTextureCache!.diagnostics(),sceneMaterialReferences,active:!!this.developmentTextureSet,rendererTextures:this.renderer.info.memory.textures};
       },
       gpuDiagnosticsForTest:()=>({gpu:this.gpuTimer?.snapshot()??null,raf:summarizeFrames(this.performanceMonitor.snapshot()),render:{drawCalls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles},memory:{geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length??0,sceneTextureEstimate:estimateSceneMaterialTextureMemory(this.scene)},renderPath:this.postFX.diagnostics().renderPath}),
+      resetFrameIntervalsForTest:()=>this.performanceMonitor.reset(),
+      frameIntervalsForTest:()=>this.performanceMonitor.snapshot(),
       startupProfileForTest:()=>({build:{version:GAME_VERSION,commit:__TIDELAND_COMMIT__},precompileTimedOut:this.precompileTimedOut,precompileDurationMs:this.precompileDurationMs,stages:this.startupStages.map(stage=>({...stage})),frameCount:this.frameCount,trace:startupTraceReport()}),
       fallingTreeStateForTest:()=>({frameCount:this.frameCount,elapsedWorldSeconds:this.elapsed,dtCapSeconds:.1,...this.environment.fallingTreeDiagnostics}),
       resetGpuMeasurementWindowForTest:()=>this.gpuTimer?.resetWindow()??false,

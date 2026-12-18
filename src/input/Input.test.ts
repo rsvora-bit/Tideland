@@ -13,6 +13,11 @@ describe('gameplay keyboard target filtering',()=>{
     for(const code of ['F1','F3','F4','F10'])expect(shouldIgnoreGameplayKey(target,code)).toBe(false);
   });
 
+  it('keeps Escape as a global back key when a control has focus',()=>{
+    const target={closest:vi.fn(()=>({}))} as unknown as EventTarget;
+    expect(shouldIgnoreGameplayKey(target,'Escape')).toBe(false);
+  });
+
   it('does not classify ordinary gameplay targets as interactive',()=>{
     expect(shouldIgnoreGameplayKey({closest:vi.fn(()=>null)} as unknown as EventTarget,'Space')).toBe(false);
     expect(shouldIgnoreGameplayKey(null,'Space')).toBe(false);

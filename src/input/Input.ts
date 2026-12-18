@@ -5,6 +5,10 @@ const INTERACTIVE_INPUT_SELECTOR='input,select,textarea,button,a,[role="button"]
 
 /** Preserve native keyboard activation when focus is on a control or one of its descendants. */
 export function shouldIgnoreGameplayKey(target:EventTarget|null,code:string):boolean{
+  // Escape is the global back/pause key, including while a button has focus.
+  // Settings labels it as the back shortcut, and treating it like other
+  // gameplay keys here made keyboard back silently fail after clicking a control.
+  if(code==='Escape')return false;
   if(GLOBAL_DEVELOPER_KEYS.has(code)||!target||typeof (target as Element).closest!=='function')return false;
   return !!(target as Element).closest(INTERACTIVE_INPUT_SELECTOR);
 }
