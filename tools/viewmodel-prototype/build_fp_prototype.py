@@ -38,6 +38,7 @@ WORK = os.path.join(ROOT, "test-results/cp03-viewmodel/blender")
 FPS = 60
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 RENDER_PREVIEWS = "--no-previews" not in ARGS
+REPORT_ONLY = "--report-only" in ARGS
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -60,7 +61,6 @@ def material(name, color, roughness, metallic=0.0):
 # the authored colours are the fallback / preview look.
 MAT_GLOVE = material("TL_glove", (.040, .052, .046), .98)
 MAT_GLOVE_WEAR = material("TL_glove_wear", (.165, .140, .085), 1.0)
-MAT_SKIN = material("TL_skin", (.610, .530, .430), .86)
 MAT_SLEEVE = material("TL_sleeve", (.090, .105, .075), 1.0)
 MAT_WOOD = material("TL_wood", (.135, .085, .040), .84)
 MAT_STONE = material("TL_stone", (.430, .410, .350), .94)
@@ -125,8 +125,8 @@ def triangle_count(obj):
 # Canonical hand frame (right hand): wrist at origin, +Y towards the knuckles,
 # +Z thumb side (up in a thumb-up grip), +X back of the hand, -X palm side.
 SIDES = {"R": 1, "L": -1}
-WRIST = {"R": Vector((0.250, 0.58, -0.185)), "L": Vector((-0.250, 0.58, -0.185))}
-ELBOW = {"R": Vector((0.340, 0.22, -0.405)), "L": Vector((-0.340, 0.22, -0.405))}
+WRIST = {"R": Vector((0.268, 0.58, -0.222)), "L": Vector((-0.268, 0.58, -0.222))}
+ELBOW = {"R": Vector((0.345, 0.22, -0.440)), "L": Vector((-0.345, 0.22, -0.440))}
 SHOULDER = {"R": Vector((0.27, -0.16, -0.36)), "L": Vector((-0.27, -0.16, -0.36))}
 # Hand orientation: forward tilted down (handle leans forward), small inward yaw.
 HAND_EULER = (math.radians(-14), math.radians(-10), math.radians(12))
@@ -155,12 +155,44 @@ FINGERS = {
     "Ring": (-0.009, (0.043, 0.027, 0.021), 0.0097),
     "Pinky": (-0.026, (0.034, 0.021, 0.018), 0.0088),
 }
-THUMB_BASE = (-0.014, 0.026, 0.030)
 THUMB_LENGTHS = (0.040, 0.031, 0.024)
-THUMB_DIR = (-0.30, 0.74, 0.60)
+THUMB_RADIUS = 0.0135
 # Handle centre of the closed fist (canonical XY); the handle runs along Z.
 GRIP_CENTRE = (-0.031, 0.081)
 HANDLE_RADIUS = 0.0172
+
+
+def thumb_wrap():
+    """Power grip: the thumb wraps the handle just above the index finger.
+
+    Thumb1 runs from the base towards the tangent point of the wrap circle,
+    Thumb2/Thumb3 follow the circle (clockwise in canonical XY) so the tip
+    rests over the index finger's middle phalanx. Returns the base, the rest
+    direction and the three local curls (canonical, right hand).
+    """
+    centre = Vector(GRIP_CENTRE)
+    rho = HANDLE_RADIUS + THUMB_RADIUS
+    base = Vector((-0.012, 0.028))
+    v = base - centre
+    tangent = math.atan2(v.y, v.x) - math.acos(rho / v.length)
+    target = centre + Vector((math.cos(tangent), math.sin(tangent))) * rho
+    d1 = (target - base).normalized()
+
+    def ang(c):
+        return math.atan2(-c.x, c.y)  # 0 = +Y, positive towards the palm (-X)
+    curls = [0.0]
+    p = base + d1 * THUMB_LENGTHS[0]
+    previous = ang(d1)
+    for length in THUMB_LENGTHS[1:]:
+        w = (p - centre).length
+        theta = math.atan2(p.y - centre.y, p.x - centre.x) - 2 * math.asin(min(.999, length / (2 * w)))
+        q = centre + Vector((math.cos(theta), math.sin(theta))) * w
+        chord = q - p
+        curls.append(ang(chord) - previous)
+        previous, p = ang(chord), q
+    return (base.x, base.y, 0.052), (d1.x, d1.y, 0.0), curls
+
+THUMB_BASE, THUMB_DIR, THUMB_CURLS = thumb_wrap()
 
 
 def finger_bone_name(finger, i, side):
@@ -211,7 +243,7 @@ for side in SIDES:
         p = q
     grip = (GRIP_CENTRE[0], GRIP_CENTRE[1], 0.0)
     socket = new_bone(f"Grip{side}", place(side, grip), place(side, (grip[0], grip[1], 0.05)), f"Hand_{side}",
-                      roll_to=direction(side, (-0.85, 0.5, 0)))  # edge turned 60 deg towards the screen centre
+                      roll_to=direction(side, (-0.64, 0.77, 0)))  # edge turned 40 deg towards the screen centre
     socket.use_deform = False
 
 bpy.ops.object.mode_set(mode="OBJECT")
@@ -220,23 +252,29 @@ REST = {b.name: b.matrix_local.copy() for b in arm_data.bones}
 
 # --------------------------------------------------------------- arms mesh
 DEFORM_BONES = [b.name for b in arm_data.bones if b.use_deform]
-arms = PartMesh([MAT_GLOVE, MAT_GLOVE_WEAR, MAT_SKIN, MAT_SLEEVE], DEFORM_BONES)
+arms = PartMesh([MAT_GLOVE, MAT_GLOVE_WEAR, MAT_SLEEVE], DEFORM_BONES)
 for side in SIDES:
     rot = hand_rotation(side)
     # Sleeves: upper arm (mostly off-screen), forearm with rolled cuff.
-    arms.segment(SHOULDER[side], ELBOW[side] + (ELBOW[side] - SHOULDER[side]).normalized() * 0.03, .066, .060, MAT_SLEEVE, f"UpperArm_{side}", 14)
-    arms.ellipsoid(ELBOW[side], (.062, .062, .062), Matrix.Identity(3), MAT_SLEEVE, f"UpperArm_{side}", 12, 8)
-    wrist_back = WRIST[side] - (WRIST[side] - ELBOW[side]).normalized() * 0.045
-    arms.segment(ELBOW[side], wrist_back, .058, .046, MAT_SLEEVE, f"Forearm_{side}", 14)
-    arms.segment(wrist_back - (WRIST[side] - ELBOW[side]).normalized() * 0.012, wrist_back + (WRIST[side] - ELBOW[side]).normalized() * 0.022,
-                 .052, .050, MAT_SLEEVE, f"Forearm_{side}", 14)
-    # Wrist and glove cuff.
-    arms.segment(place(side, (0, -0.040, 0)), place(side, (0, 0.012, 0)), .038, .036, MAT_GLOVE_WEAR, f"Hand_{side}", 12)
+    arms.segment(SHOULDER[side], ELBOW[side] + (ELBOW[side] - SHOULDER[side]).normalized() * 0.03, .058, .054, MAT_SLEEVE, f"UpperArm_{side}", 14)
+    arms.ellipsoid(ELBOW[side], (.055, .055, .055), Matrix.Identity(3), MAT_SLEEVE, f"UpperArm_{side}", 12, 8)
+    forearm_dir = (WRIST[side] - ELBOW[side]).normalized()
+    wrist_back = WRIST[side] - forearm_dir * 0.050
+    arms.segment(ELBOW[side], wrist_back, .050, .040, MAT_SLEEVE, f"Forearm_{side}", 14)
+    # Rolled-back sleeve cuff.
+    arms.segment(wrist_back - forearm_dir * 0.016, wrist_back + forearm_dir * 0.010, .045, .043, MAT_SLEEVE, f"Forearm_{side}", 14)
+    # Long glove gauntlet tucked under the rolled sleeve (no bare wrist: seen end-on from the
+    # camera a skin band reads as a pale disc).
+    arms.segment(place(side, (0, -0.058, 0)), place(side, (0, -0.022, 0)), .034, .036, MAT_GLOVE, f"Forearm_{side}", 12)
+    arms.segment(place(side, (0, -0.026, 0)), place(side, (0, 0.010, 0)), .036, .035, MAT_GLOVE, f"Hand_{side}", 12)
+    # Worn leather rim where the gauntlet meets the hand.
+    arms.segment(place(side, (0, 0.006, 0)), place(side, (0, 0.016, 0)), .0365, .0355, MAT_GLOVE_WEAR, f"Hand_{side}", 12)
     # Palm block: two overlapping ellipsoids give a flatter, broader palm.
     arms.ellipsoid(place(side, (-0.001, 0.050, 0.0)), (.017, .052, .042), rot, MAT_GLOVE, f"Hand_{side}", 14, 10)
     arms.ellipsoid(place(side, (0.004, 0.072, 0.0)), (.015, .030, .044), rot, MAT_GLOVE, f"Hand_{side}", 12, 8)
-    # Thenar pad (thumb muscle) on the palm side.
-    arms.ellipsoid(place(side, (-0.010, 0.030, 0.020)), (.013, .028, .019), rot, MAT_GLOVE, f"Hand_{side}", 10, 8)
+    # Thenar pad (thumb muscle) on the palm side, rising to the thumb base.
+    arms.ellipsoid(place(side, (-0.010, 0.030, 0.024)), (.014, .028, .022), rot, MAT_GLOVE, f"Hand_{side}", 10, 8)
+    arms.ellipsoid(place(side, (THUMB_BASE[0] - 0.001, THUMB_BASE[1] - 0.004, THUMB_BASE[2] - 0.008)), (.014, .018, .016), rot, MAT_GLOVE, f"Hand_{side}", 10, 8)
     # Worn knuckle guard on the back of the hand.
     arms.ellipsoid(place(side, (0.012, 0.082, 0.0)), (.006, .016, .040), rot, MAT_GLOVE_WEAR, f"Hand_{side}", 10, 6)
     for finger, (z, lengths, radius) in FINGERS.items():
@@ -244,25 +282,25 @@ for side in SIDES:
         for i, length in enumerate(lengths):
             q = p + Vector((0, length, 0))
             bone = finger_bone_name(finger, i, side)
-            # Fingerless work glove: first segment gloved, the rest bare skin.
-            mat = MAT_GLOVE if i == 0 else MAT_SKIN
-            r0 = radius * (1.0 - .08 * i)
-            r1 = radius * (1.0 - .08 * (i + 1))
+            # Full work glove: fingers read as one mass with the fist; worn tips.
+            mat = MAT_GLOVE
+            r0 = radius * 1.14 * (1.0 - .07 * i)
+            r1 = radius * 1.14 * (1.0 - .07 * (i + 1))
             arms.segment(place(side, p), place(side, q), r0, r1, mat, bone, 8, caps=False)
             arms.ellipsoid(place(side, p), (r0 * 1.04,) * 3, rot, mat, bone, 8, 6)
             if i == len(lengths) - 1:
-                arms.ellipsoid(place(side, q), (r1,) * 3, rot, MAT_SKIN, bone, 8, 6)
+                arms.ellipsoid(place(side, q), (r1,) * 3, rot, MAT_GLOVE, bone, 8, 6)
             p = q
     p = Vector(THUMB_BASE)
     d = Vector(THUMB_DIR).normalized()
     for i, length in enumerate(THUMB_LENGTHS):
         q = p + d * length
-        r0, r1 = .0125 - .0012 * i, .0118 - .0012 * i
-        mat = MAT_GLOVE if i == 0 else MAT_SKIN
+        r0, r1 = THUMB_RADIUS - .0010 * i, THUMB_RADIUS - .0008 - .0010 * i
+        mat = MAT_GLOVE
         arms.segment(place(side, p), place(side, q), r0, r1, mat, f"Thumb{i + 1}_{side}", 8, caps=False)
         arms.ellipsoid(place(side, p), (r0 * 1.05,) * 3, rot, mat, f"Thumb{i + 1}_{side}", 8, 6)
         if i == 2:
-            arms.ellipsoid(place(side, q), (r1,) * 3, rot, MAT_SKIN, f"Thumb{i + 1}_{side}", 8, 6)
+            arms.ellipsoid(place(side, q), (r1,) * 3, rot, MAT_GLOVE, f"Thumb{i + 1}_{side}", 8, 6)
         p = q
 
 arms_obj = arms.to_object("FP_Arms")
@@ -300,12 +338,21 @@ def build_hatchet():
             faces.append(bm.faces.new((a[i], a[j], b[j], b[i])))
     faces.append(bm.faces.new(list(reversed(rings[0]))))
     faces.append(bm.faces.new(rings[-1]))
+    tone = bm.loops.layers.float_color.get("Tone") or bm.loops.layers.float_color.new("Tone")
+    for f in bm.faces:
+        for loop in f.loops:
+            loop[tone] = (1, 1, 1, 1)
+    edge_z = sections[-1][0]
     for f in faces:
         f.material_index = 1
         f.smooth = False  # facets read as knapped stone
+        # Knapping scars: each facet gets its own tone; the ground edge is lighter.
+        centre_z = f.calc_center_median().z
+        shade = rng.uniform(.62, .92) + .30 * max(0.0, (centre_z - (edge_z - .045)) / .045)
         for loop in f.loops:
             co = loop.vert.co
-            loop[part.uv].uv = ((co.z + .05) / .18, (co.y - .19) / .16)
+            loop[part.uv].uv = ((co.z + .05) / .18 * 2.6, (co.y - .19) / .16 * 2.6)
+            loop[tone] = (min(1.0, shade), min(1.0, shade * .985), min(1.0, shade * .96), 1)
     bmesh.ops.recalc_face_normals(bm, faces=faces)
     # Lashing: three wraps under the head and two crossing straps over it.
     for i, y in enumerate((0.206, 0.219, 0.232)):
@@ -316,6 +363,8 @@ def build_hatchet():
         res = bmesh.ops.create_cube(bm, size=1.0, matrix=m, calc_uvs=True)
         part._tag(res["verts"], MAT_LASHING, None)
     obj = part.to_object("StoneHatchet")
+    obj.data.color_attributes.active_color = obj.data.color_attributes["Tone"]
+    obj.data.color_attributes.render_color_index = obj.data.color_attributes.active_color_index
     return obj
 
 hatchet_obj = build_hatchet()
@@ -350,9 +399,8 @@ def finger_grip_pose(side):
             previous, p, theta = absolute, q, nxt
     # Negative curl wraps the thumb across the front of the handle, over the
     # index finger (towards the back of the hand).
-    pose[f"Thumb1_{side}"] = math.radians(-14) * s
-    pose[f"Thumb2_{side}"] = math.radians(-36) * s
-    pose[f"Thumb3_{side}"] = math.radians(-24) * s
+    for i, curl in enumerate(THUMB_CURLS):
+        pose[f"Thumb{i + 1}_{side}"] = curl * s
     return pose
 
 GRIP_R = finger_grip_pose("R")
@@ -377,19 +425,26 @@ def apply_pose(spec):
 
 
 LEFT_AWAY = {"UpperArm_L": {"pitch": -72, "yaw": -10}}
-IDLE = {**LEFT_AWAY}
+IDLE = {**LEFT_AWAY, "Hand_R": {"roll": 10, "yaw": -6}}
 # The shoulder sits ~0.75 m behind the hand, so it rotates only a little; most
 # of the arc comes from the elbow and the wrist. Pitch alone only foreshortens
 # in first person, so the readable part of the chop is a diagonal roll about
 # the camera axis: wind up to the upper right, strike down towards the centre.
-WINDUP = {**LEFT_AWAY, "Root": {"loc": (0.018, -0.008, 0.012)}, "UpperArm_R": {"pitch": 3, "yaw": -2},
-          "Forearm_R": {"pitch": 6, "roll": 6}, "Hand_R": {"pitch": 18, "roll": 22}}
-CONTACT = {**LEFT_AWAY, "Root": {"loc": (-0.070, 0.050, 0.050)}, "UpperArm_R": {"pitch": 4, "yaw": 3},
-           "Forearm_R": {"pitch": 9, "roll": -10}, "Hand_R": {"pitch": -24, "roll": -36}}
-REBOUND = {**LEFT_AWAY, "Root": {"loc": (-0.052, 0.036, 0.046)}, "UpperArm_R": {"pitch": 4, "yaw": 2},
-           "Forearm_R": {"pitch": 8, "roll": -7}, "Hand_R": {"pitch": -12, "roll": -24}}
-SETTLE = {**LEFT_AWAY, "Root": {"loc": (-0.060, 0.043, 0.048)}, "UpperArm_R": {"pitch": 4, "yaw": 2.5},
-          "Forearm_R": {"pitch": 8.5, "roll": -8.5}, "Hand_R": {"pitch": -18, "roll": -30}}
+# Key poses were solved against screen-space targets (vfov 50, 1280x720) for the blade edge, the
+# fist and the wrist, plus blade-face-to-camera and handle-in-screen-plane terms (so contact reads
+# as a chop, not a stab), then checked in game at viewmodelFov 40-75 (see the COMPOSE report):
+#   windup  : hatchet cocked high to the upper right, head still inside the frame at viewmodelFov 40
+#   contact : diagonal chop, edge just below the crosshair, broad face of the blade to the camera,
+#             handle in the screen plane, fist low right so the forearm only fills the corner
+#   rebound : short kick back up and right; settle: small follow-through before recovery
+def arm_pose(loc, ua, fa, hand):
+    return {**LEFT_AWAY, "Root": {"loc": loc}, "UpperArm_R": {"pitch": ua[0], "yaw": ua[1]},
+            "Forearm_R": {"pitch": fa[0], "roll": fa[1]}, "Hand_R": {"pitch": hand[0], "roll": hand[1], "yaw": hand[2]}}
+
+WINDUP = arm_pose((0.0782, 0.1178, -0.0309), (20.8, -3.5), (-27.1, 21.4), (35.4, 3.8, 2.7))
+CONTACT = arm_pose((0.0929, 0.0800, -0.0507), (9.8, 9.3), (-6.9, 8.2), (-7.5, -22.6, 12.7))
+REBOUND = arm_pose((0.0854, 0.0778, -0.1110), (16.7, 6.8), (-7.9, 2.3), (-6.5, -9.1, 5.8))
+SETTLE = arm_pose((0.0974, 0.0817, -0.0529), (10.2, 9.6), (-8.4, 10.5), (-4.5, -26.0, 11.4))
 LOWERED = {**LEFT_AWAY, "Root": {"loc": (0.02, -0.06, -0.20)}, "UpperArm_R": {"pitch": -6, "yaw": 6},
            "Hand_R": {"pitch": -30, "roll": 12}}
 OVERSHOOT = {**LEFT_AWAY, "UpperArm_R": {"pitch": 2.5}, "Hand_R": {"pitch": 3}}
@@ -399,20 +454,43 @@ BREATH = {**LEFT_AWAY, "Root": {"loc": (0, 0, 0.0038)}, "UpperArm_R": {"pitch": 
 CLIPS = {
     "hatchet_idle": (120, [(0, IDLE), (60, BREATH), (120, IDLE)], True, None),
     "hatchet_equip": (18, [(0, LOWERED), (13, OVERSHOOT), (18, IDLE)], False, None),
-    "hatchet_swing": (16, [(0, IDLE), (6, WINDUP), (16, CONTACT)], False, 16),
-    "hatchet_impact": (6, [(0, CONTACT), (2, REBOUND), (6, SETTLE)], False, None),
+    "hatchet_swing": (16, [(0, IDLE), (7, WINDUP, "EASE_IN_OUT"), (16, CONTACT)], False, 16),
+    "hatchet_impact": (6, [(0, CONTACT, "EASE_OUT"), (2, REBOUND), (6, SETTLE)], False, None),
     "hatchet_recovery": (15, [(0, SETTLE), (15, IDLE)], False, None),
 }
+
+def fcurves_of(action):
+    """F-curves of an action (Blender 5 layered actions keep them in channel bags)."""
+    if hasattr(action, "fcurves") and len(getattr(action, "fcurves", [])):
+        return list(action.fcurves)
+    curves = []
+    for layer in getattr(action, "layers", []):
+        for strip in layer.strips:
+            for bag in getattr(strip, "channelbags", []):
+                curves.extend(bag.fcurves)
+    return curves
+
 
 arm_obj.animation_data_create()
 for name, (frames, keys, loop, contact) in CLIPS.items():
     action = bpy.data.actions.new(name)
     arm_obj.animation_data.action = action
-    for frame, pose in keys:
+    for frame, pose, *easing in keys:
         apply_pose(pose)
         for pb in arm_obj.pose.bones:
             pb.keyframe_insert("rotation_quaternion", frame=frame)
             pb.keyframe_insert("location", frame=frame)
+    # Strike accelerates into contact (quadratic ease-in after the windup); the rebound snaps out.
+    for frame, pose, *easing in keys:
+        mode = easing[0] if easing else None
+        for fc in fcurves_of(action):
+            for kp in fc.keyframe_points:
+                if int(round(kp.co.x)) != frame:
+                    continue
+                if mode == "EASE_IN_OUT":
+                    kp.interpolation, kp.easing = "QUAD", "EASE_IN"
+                elif mode == "EASE_OUT":
+                    kp.interpolation, kp.easing = "QUAD", "EASE_OUT"
     action.use_fake_user = True
     track = arm_obj.animation_data.nla_tracks.new()
     track.name = name
@@ -423,7 +501,47 @@ for name, (frames, keys, loop, contact) in CLIPS.items():
 apply_pose(IDLE)
 
 
+# ------------------------------------------------------- composition report
+HEAD_Y, EDGE_Z = 0.268, 0.128  # hatchet head centre along the handle, edge offset (socket space)
+
+
+def screen(point, vfov_deg, width=1280, height=720):
+    """Project a camera-space point (Blender: +Y forward, +Z up) to pixels."""
+    t = math.tan(math.radians(vfov_deg) / 2)
+    if point.y <= 1e-4:
+        return None
+    x = point.x / (point.y * t * width / height)
+    z = point.z / (point.y * t)
+    return (round((x + 1) / 2 * width), round((1 - z) / 2 * height))
+
+
+def composition(pose):
+    apply_pose(pose)
+    bpy.context.view_layer.update()
+    grip = arm_obj.matrix_world @ arm_obj.pose.bones["GripR"].matrix
+    pts = {
+        "edge": grip @ Vector((0, HEAD_Y, EDGE_Z)),
+        "head": grip @ Vector((0, HEAD_Y, 0.02)),
+        "butt": grip @ Vector((0, -0.105, 0)),
+        "fist": grip @ Vector((0, 0, 0)),
+        "wrist": arm_obj.matrix_world @ arm_obj.pose.bones["Hand_R"].head,
+        "elbow": arm_obj.matrix_world @ arm_obj.pose.bones["Forearm_R"].head,
+    }
+    return {fov: {k: screen(v, fov) for k, v in pts.items()} for fov in (40, 50, 75)}
+
+
+def print_composition(poses):
+    for name, pose in poses:
+        for fov, pts in composition(pose).items():
+            print(f"COMPOSE {name:9s} fov{fov}", " ".join(f"{k}={v}" for k, v in pts.items()), flush=True)
+
+
 # ---------------------------------------------------------------- export
+print("THUMB", [round(v, 4) for v in THUMB_BASE], [round(v, 3) for v in THUMB_DIR], [round(math.degrees(c), 1) for c in THUMB_CURLS], flush=True)
+print_composition([("idle", IDLE), ("windup", WINDUP), ("contact", CONTACT), ("rebound", REBOUND), ("settle", SETTLE)])
+apply_pose(IDLE)
+if REPORT_ONLY:
+    sys.exit(0)
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(WORK, exist_ok=True)
 
@@ -444,7 +562,7 @@ def export(objects, path, animations, yup=True):
                               export_apply=False, export_materials="EXPORT", export_texcoords=True,
                               export_normals=True, export_skins=True, export_animations=animations,
                               export_animation_mode="NLA_TRACKS" if animations else "ACTIONS",
-                              export_def_bones=False, export_force_sampling=True, export_frame_step=1,
+                              export_def_bones=False, export_force_sampling=True, export_vertex_color="ACTIVE", export_frame_step=1,
                               export_optimize_animation_size=True)
     print("Exported", os.path.relpath(path, ROOT), os.path.getsize(path), "bytes", flush=True)
 
@@ -472,7 +590,7 @@ manifest = {
               for name, (frames, _keys, loop, contact) in CLIPS.items()},
     "assumptions": [
         "Forearm lengthened to about 0.40 m so the metric hand reaches first-person framing distance.",
-        "Thumb-up hammer grip; fingers wrap the handle analytically, thumb curl tuned by eye.",
+        "Full-finger work glove; power grip with fingers and thumb wrapped analytically around the handle (thumb above the index finger).",
         "Left arm is lowered out of view for one-handed tools.",
         "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
     ],

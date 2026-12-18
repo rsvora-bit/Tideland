@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import type {ItemId} from '../../core/types';
-import {disposeMaterialTextures,stoneMaterial,woodMaterial} from '../materials';
+import {disposeMaterialTextures,woodMaterial} from '../materials';
 import {ViewmodelAnimator,type ViewmodelClip,type ViewmodelClipDurations} from './ViewmodelAnimator';
 import type {ViewmodelOverlay,ViewmodelProceduralPose} from './types';
 import manifest from './assets/viewmodel-proto-manifest.json';
@@ -27,14 +27,15 @@ const SUPPORTED:ReadonlySet<ItemId>=new Set<ItemId>(['hatchet']);
 
 /** Authored material slots -> runtime materials (shared Tideland surface families where they exist). */
 function createMaterials():Map<string,THREE.MeshStandardMaterial>{
+  // Knapped flint: plain flat-shaded facets toned per knapping scar (COLOR_0) with a lighter ground
+  // edge. The shared boulder albedo/normal detail reads as woven fabric or noise at hand-tool scale.
   return new Map<string,THREE.MeshStandardMaterial>([
-    ['TL_glove',new THREE.MeshStandardMaterial({color:'#39413c',roughness:.98})],
-    ['TL_glove_wear',new THREE.MeshStandardMaterial({color:'#71684f',roughness:1})],
-    ['TL_skin',new THREE.MeshStandardMaterial({color:'#d0c4b3',roughness:.86})],
-    ['TL_sleeve',new THREE.MeshStandardMaterial({color:'#555b4c',roughness:1})],
-    ['TL_wood',woodMaterial('#665238')],
-    ['TL_stone',stoneMaterial()],
-    ['TL_lashing',new THREE.MeshStandardMaterial({color:'#5c5141',roughness:1})],
+    ['TL_glove',new THREE.MeshStandardMaterial({color:'#4a3d2f',roughness:.92})],
+    ['TL_glove_wear',new THREE.MeshStandardMaterial({color:'#77654d',roughness:.95})],
+    ['TL_sleeve',new THREE.MeshStandardMaterial({color:'#4f5a45',roughness:1})],
+    ['TL_wood',woodMaterial('#665238')], // same colour as the legacy hatchet: shares its grain/surface maps
+    ['TL_stone',new THREE.MeshStandardMaterial({color:'#7d7a73',roughness:.6,vertexColors:true})],
+    ['TL_lashing',new THREE.MeshStandardMaterial({color:'#6b5d47',roughness:1})],
   ]);
 }
 

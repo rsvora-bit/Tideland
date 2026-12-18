@@ -80,7 +80,8 @@ await step('prototype-idle', { attach: result.measurements.attach });
 await shot('02-proto-idle-fov50');
 
 // ---- Fixed clip poses for visual approval ----
-const poses = [['equip', .12, '03-proto-equip'], ['swing', 0, '04-proto-windup'], ['swing', .18, '05-proto-swing-mid'], ['swing', .2667, '06-proto-contact'], ['impact', .05, '07-proto-impact'], ['recovery', .12, '08-proto-recovery']];
+// Clip times: windup key at 7/60 s, contact at the end of the swing (16/60 s), rebound at 2/60 s into impact.
+const poses = [['equip', .12, '03-proto-equip'], ['swing', .1167, '04-proto-windup'], ['swing', .2, '05-proto-swing-mid'], ['swing', .2667, '06-proto-contact'], ['impact', .0333, '07-proto-impact'], ['recovery', .12, '08-proto-recovery']];
 for (const [clip, time, name] of poses) { await freeze(clip, time); await frame(); await step(name); await shot(name); }
 
 // ---- Running cost (unfrozen idle, world paused vs running) ----
@@ -113,6 +114,7 @@ await settle(spawnPose);
 for (const fov of [40, 75]) {
   await T(v => window.__TIDELAND.settingsForTest({ viewmodelFov: v }), fov);
   await freeze('idle', .5); await frame(); await shot(`11-proto-idle-fov${fov}`);
+  await freeze('swing', .1167); await frame(); await shot(`12-proto-windup-fov${fov}`);
   await freeze('swing', .2667); await frame(); await shot(`12-proto-contact-fov${fov}`);
 }
 await T(() => window.__TIDELAND.settingsForTest({ viewmodelFov: 50 }));

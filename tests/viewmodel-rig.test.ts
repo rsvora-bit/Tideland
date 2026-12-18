@@ -4,6 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {HeldItem} from '../src/rendering/HeldItem';
 import {readViewmodelAsset} from './viewmodel-asset-bytes';
 import type {ViewmodelOverlay} from '../src/rendering/viewmodel/types';
+import manifest from '../src/rendering/viewmodel/assets/viewmodel-proto-manifest.json';
 
 const stubDocument=()=>vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>new Proxy({},{get:()=>()=>{}})})});
 async function parse(file:string){
@@ -27,10 +28,11 @@ describe('CP03 viewmodel prototype rig',()=>{
     const materials=new Set<THREE.Material>();let skinned=0;
     rig.root.traverse(object=>{if(object instanceof THREE.Mesh){expect(object.frustumCulled).toBe(false);expect(object.renderOrder).toBe(100);(Array.isArray(object.material)?object.material:[object.material]).forEach(material=>materials.add(material));}if(object instanceof THREE.SkinnedMesh)skinned++;});
     expect(skinned).toBeGreaterThan(0);
-    expect(materials.size).toBe(7);
+    expect(materials.size).toBe(manifest.assets.arms.materials.length+manifest.assets.stoneHatchet.materials.length);
     for(const material of materials)expect(material).toBeInstanceOf(THREE.MeshStandardMaterial);
-    const stone=[...materials].find(material=>(material as THREE.MeshStandardMaterial).normalMap)!;
-    expect(stone).toBeTruthy();
+    // Wood keeps the shared Tideland grain maps; flint is toned per facet through vertex colours.
+    expect([...materials].some(material=>(material as THREE.MeshStandardMaterial).map)).toBe(true);
+    expect([...materials].some(material=>material.vertexColors)).toBe(true);
     expect(rig.diagnostics().triangles.total).toBeLessThan(13000);
     rig.dispose();
   });

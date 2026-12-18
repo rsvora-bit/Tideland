@@ -8,8 +8,8 @@
   "assets": {
     "arms": {
       "file": "fp_arms_proto.glb",
-      "triangles": 5736,
-      "bytes": 418136,
+      "triangles": 6192,
+      "bytes": 443448,
       "deformBones": 37,
       "sockets": [
         "GripR",
@@ -18,14 +18,13 @@
       "materials": [
         "TL_glove",
         "TL_glove_wear",
-        "TL_skin",
         "TL_sleeve"
       ]
     },
     "stoneHatchet": {
       "file": "stone_hatchet_proto.glb",
       "triangles": 380,
-      "bytes": 23816,
+      "bytes": 28904,
       "socket": "GripR",
       "materials": [
         "TL_wood",
@@ -68,7 +67,7 @@
   },
   "assumptions": [
     "Forearm lengthened to about 0.40 m so the metric hand reaches first-person framing distance.",
-    "Thumb-up hammer grip; fingers wrap the handle analytically, thumb curl tuned by eye.",
+    "Full-finger work glove; power grip with fingers and thumb wrapped analytically around the handle (thumb above the index finger).",
     "Left arm is lowered out of view for one-handed tools.",
     "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery)."
   ]

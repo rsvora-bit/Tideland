@@ -8,6 +8,7 @@ third-party meshes, textures, animations or game assets.
 ```bash
 npm run assets:viewmodel-proto                 # GLBs + manifest + Blender previews
 npm run assets:viewmodel-proto -- --no-previews
+npm run assets:viewmodel-proto -- --report-only  # COMPOSE screen-space report only, no export
 ```
 
 `build_fp_prototype.py` runs in Blender 5.2 (`--background --factory-startup`; set `BLENDER_BIN` if
@@ -43,9 +44,12 @@ likely cause is float accumulation in Blender's export. It has no visible effect
 
 - `ViewmodelAnimator`: a pure state machine (hidden → equip → idle ⇄ swing → impact|recovery → idle,
   and unequip). Gameplay never reads it.
-- `ViewmodelRig`: GLTFLoader, `TL_*` slots → runtime materials (`woodMaterial`, shared
-  `stoneMaterial`), mixer driven by explicit clip times, a ~0.06 s crossfade, dispose of
-  geometry/skeleton/materials/mixer cache, and a QA freeze pose.
+- `ViewmodelRig`: GLTFLoader, `TL_*` slots → runtime materials (glove/sleeve colours, the legacy
+  hatchet `woodMaterial` for the handle, and a flat-shaded flint material that multiplies the GLB
+  per-facet `COLOR_0` tone), mixer driven by explicit clip times, a ~0.06 s crossfade, dispose of
+  geometry/skeleton/materials/mixer cache, and a QA freeze pose. The shared boulder
+  `stoneMaterial` is not used on the hatchet: at viewmodel distance its albedo read as fabric and
+  its normal map as noise (CP03-b).
 - `HeldItem.setOverlay()`: inert unless attached. When the overlay supports the active item, the
   procedural hand is hidden. `hit()`, `impact()` and the equip/unequip calls are forwarded, and the
   procedural walk/look/sprint/crouch layer is passed through. The overlay draws in the existing
@@ -54,6 +58,17 @@ likely cause is float accumulation in Blender's export. It has no visible effect
   `viewmodelPrototypePoseForTest(clip, time)` and `viewmodelDiagnosticsForTest()`. The rig is reached
   through a dynamic import behind the DEV/QA constant. `vite.config.ts` stubs the module in
   ordinary production builds, so neither code nor GLBs are emitted there.
+
+## Key poses and composition (CP03-b)
+
+The hatchet key poses (`WINDUP`, `CONTACT`, `REBOUND`, `SETTLE`) are solved, not hand-tuned:
+`solve_pose.py` runs inside Blender on the generated working file and searches the root offset and
+right-arm rotations so that screen-space points (blade edge, head, fist, handle butt, wrist) land on
+pixel targets at vertical FOV 50 / 1280×720. Extra terms keep the broad face of the blade towards
+the camera and the handle in the screen plane, so contact reads as a chop and not as a stab. The
+solved values are written into `arm_pose(...)` calls in the generator. `--report-only` prints the
+resulting `COMPOSE` lines for FOV 40/50/75 without exporting, and the in-game probe then checks
+the result at viewmodelFov 40/50/75.
 
 ## In-game probe
 
@@ -91,7 +106,8 @@ a manifest entry. It is enabled per item through `ViewmodelOverlay.supports()`.
 
 Assumptions to confirm with the owner and with the pending Gemini CP03 research:
 
-- an art direction of stylised low-poly hands with a fingerless glove;
-- a thumb-up hammer grip;
+- an art direction of stylised low-poly hands in a full-finger leather work glove with a long
+  gauntlet (CP03-b; no bare skin, so no skin-tone decision yet);
+- a power grip with the thumb wrapped over the index finger;
 - the left arm lowered out of view for one-handed tools;
 - the exact clip names and the timing split.
