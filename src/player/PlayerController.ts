@@ -7,6 +7,7 @@ import type {GameState,Settings,Vec3} from '../core/types';
 
 export class PlayerController {
   yaw=0;
+  private cameraYaw=0;
   pitch=0;
   grounded=false;
   sprinting=false;
@@ -18,8 +19,11 @@ export class PlayerController {
   lastFallDamage=0;
 
   private vertical=0;
-  private jumpRequested=false;
   private jumpCooldown=0;
+  private jumpBufferRemaining=0;
+  private coyoteRemaining=0;
+  private sprintRecoveryLocked=false;
+  private freeLookReturnPending=false;
   private stride=0;
   private crouchBlend=0;
   private landingAge=10;
@@ -42,6 +46,7 @@ export class PlayerController {
 
   constructor(readonly physics:PhysicsWorld,readonly camera:THREE.PerspectiveCamera,private input:Input,private settings:Settings,state:GameState){
     this.yaw=state.player.yaw;
+    this.cameraYaw=state.player.yaw;
     this.pitch=state.player.pitch;
     this.headBob=settings.headBob;
     this.currentEye.set(state.player.position.x,state.player.position.y+PLAYER.EYE_HEIGHT,state.player.position.z);
@@ -52,14 +57,15 @@ export class PlayerController {
   /** Mouse deltas are angular input, never multiplied by dt. */
   look(dx:number,dy:number){
     const sx=0.0009*this.settings.sensitivityX,sy=0.0009*this.settings.sensitivityY;
-    this.yaw-=dx*sx;
+    if(this.input.down('AltLeft')){this.freeLookReturnPending=true;this.cameraYaw-=dx*sx;}
+    else{this.yaw-=dx*sx;this.cameraYaw=this.yaw;this.freeLookReturnPending=false;}
     const ySign=this.settings.invertY?1:-1;
     this.pitch=THREE.MathUtils.clamp(this.pitch+dy*sy*ySign,-1.48,1.48);
     this.camera.rotation.order='YXZ';
-    this.camera.rotation.set(this.pitch,this.yaw,this.settings.cameraShake?this.swayRoll:0);
+    this.camera.rotation.set(this.pitch,this.cameraYaw,this.settings.cameraShake?this.swayRoll:0);
   }
 
-  jump(){this.jumpRequested=true;this.suppressLanding=false;}
+  jump(){this.jumpBufferRemaining=PLAYER.JUMP_BUFFER_TIME;this.suppressLanding=false;}
   toggleAutoRun(){this.autoRun=!this.autoRun;return this.autoRun;}
   setSettings(s:Settings){this.settings=s;this.headBob=s.headBob;}
 
@@ -74,19 +80,25 @@ export class PlayerController {
     const wasSprinting=this.sprinting;
 
     this.jumpCooldown=Math.max(0,this.jumpCooldown-dt);
-    this.crouchBlend=THREE.MathUtils.damp(this.crouchBlend,crouchWanted?1:0,crouchWanted?11:8.5,dt);
+    this.physics.setCrouched(crouchWanted);
+    const crouchTarget=this.physics.isCrouched?1:0;
+    this.crouchBlend=THREE.MathUtils.damp(this.crouchBlend,crouchTarget,crouchTarget?11:8.5,dt);
     this.crouching=this.crouchBlend>.5;
+    if(this.grounded)this.coyoteRemaining=PLAYER.COYOTE_TIME;
+    else this.coyoteRemaining=Math.max(0,this.coyoteRemaining-dt);
 
     const sprintHeld=active&&this.input.down(keys.sprint);
     const sprintDirection=forward>.2&&Math.abs(side)<.95;
-    const sprintPosture=!crouchWanted&&this.crouchBlend<.18;
+    const sprintPosture=!this.physics.isCrouched&&this.crouchBlend<.18;
     const sprintGroundState=this.grounded||wasSprinting;
-    this.sprinting=Boolean(sprintHeld&&sprintDirection&&sprintPosture&&sprintGroundState&&state.player.stats.stamina>3);
+    if((wasSprinting||sprintHeld)&&state.player.stats.stamina<=3)this.sprintRecoveryLocked=true;
+    if(this.sprintRecoveryLocked&&state.player.stats.stamina>=PLAYER.SPRINT_RESUME_STAMINA)this.sprintRecoveryLocked=false;
+    this.sprinting=Boolean(sprintHeld&&sprintDirection&&sprintPosture&&sprintGroundState&&!this.sprintRecoveryLocked&&state.player.stats.stamina>3);
 
     const postureSpeed=THREE.MathUtils.lerp(PLAYER.WALK_SPEED,PLAYER.CROUCH_SPEED,this.crouchBlend);
     const moveSpeed=this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed;
 
-    // Camera and movement share yaw. Pitch never changes ground movement.
+    // Ground movement follows the body heading, while free-look can rotate the camera independently.
     this.camera.rotation.order='YXZ';
     yawMovementBasis(this.yaw,this.forward,this.right);
     composeMovement(this.forward,this.right,forward,side,this.wish);
@@ -109,14 +121,17 @@ export class PlayerController {
       }else this.velocity.multiplyScalar(Math.exp(-PLAYER.AIR_DRAG*dt));
     }
 
-    if(this.jumpRequested&&this.grounded&&active&&this.jumpCooldown<=0&&state.player.stats.stamina>=8&&this.crouchBlend<.42){
+    if(this.jumpBufferRemaining>0&&(this.grounded||this.coyoteRemaining>0)&&active&&this.jumpCooldown<=0&&state.player.stats.stamina>=8&&this.crouchBlend<.42){
       this.vertical=PLAYER.JUMP_SPEED;
       state.player.stats.stamina-=8;
       this.grounded=false;
+      this.coyoteRemaining=0;
+      this.jumpBufferRemaining=0;
       this.jumpCooldown=PLAYER.JUMP_COOLDOWN;
       this.landingAge=10;
     }
-    this.jumpRequested=false;
+    else if(!active)this.jumpBufferRemaining=0;
+    else this.jumpBufferRemaining=Math.max(0,this.jumpBufferRemaining-dt);
 
     if(this.grounded&&this.vertical<0)this.vertical=-1.2;
     else this.vertical-=PLAYER.GRAVITY*dt;
@@ -160,6 +175,13 @@ export class PlayerController {
     this.swayY=THREE.MathUtils.damp(this.swayY,swayTargetY,10,dt);
     this.swayRoll=THREE.MathUtils.damp(this.swayRoll,swayTargetRoll,9,dt);
 
+    if(active&&this.input.down('AltLeft'))this.freeLookReturnPending=true;
+    else if(this.freeLookReturnPending){
+      const difference=THREE.MathUtils.euclideanModulo(this.yaw-this.cameraYaw+Math.PI,Math.PI*2)-Math.PI;
+      this.cameraYaw+=difference*(1-Math.exp(-PLAYER.FREE_LOOK_RETURN_SPEED*dt));
+      if(Math.abs(difference)<.004){this.cameraYaw=this.yaw;this.freeLookReturnPending=false;}
+    }else this.cameraYaw=this.yaw;
+
     let landingOffset=0;
     if(this.landingAge<1.2&&this.settings.cameraShake){
       this.landingAge+=dt;
@@ -174,13 +196,14 @@ export class PlayerController {
 
   /** Interpolate position across fixed physics steps; mouse orientation is current each render. */
   renderCamera(alpha:number){
+    if(!this.freeLookReturnPending&&!this.input.down('AltLeft'))this.cameraYaw=this.yaw;
     this.camera.position.lerpVectors(this.previousEye,this.currentEye,THREE.MathUtils.clamp(alpha,0,1));
     if(this.settings.cameraShake&&Math.abs(this.swayX)>.00001){
       yawMovementBasis(this.yaw,this.forward,this.right);
       this.camera.position.addScaledVector(this.right,this.swayX);
     }
     this.camera.rotation.order='YXZ';
-    this.camera.rotation.set(this.pitch,this.yaw,this.settings.cameraShake?this.swayRoll:0);
+    this.camera.rotation.set(this.pitch,this.cameraYaw,this.settings.cameraShake?this.swayRoll:0);
   }
 
   cameraDebug(){
@@ -188,11 +211,11 @@ export class PlayerController {
     const movement=new THREE.Vector3(),movementRight=new THREE.Vector3();yawMovementBasis(this.yaw,movement,movementRight);
     const position=this.physics.position(),world=this.camera.getWorldPosition(new THREE.Vector3());
     const hierarchy:string[]=[];for(let node:THREE.Object3D|null=this.camera;node;node=node.parent)hierarchy.push(node.name||node.type);
-    return {controller:position,world:world.toArray(),local:this.camera.position.toArray(),quaternion:this.camera.quaternion.toArray(),yaw:this.yaw,cameraYaw:this.camera.rotation.y,pitch:this.camera.rotation.x,roll:this.camera.rotation.z,forward:forward.toArray(),movementForward:movement.toArray(),velocity:[this.velocity.x,0,this.velocity.y],angle:THREE.MathUtils.radToDeg(forward.angleTo(movement)),hierarchy,bodyRotation:this.physics.body.rotation(),horizontalEyeOffset:Math.hypot(world.x-position.x,world.z-position.z),fov:this.camera.fov,aspect:this.camera.aspect,autoRun:this.autoRun,crouching:this.crouching,jumpCooldown:this.jumpCooldown};
+    return {controller:position,world:world.toArray(),local:this.camera.position.toArray(),quaternion:this.camera.quaternion.toArray(),yaw:this.yaw,cameraYaw:this.cameraYaw,pitch:this.camera.rotation.x,roll:this.camera.rotation.z,forward:forward.toArray(),movementForward:movement.toArray(),velocity:[this.velocity.x,0,this.velocity.y],angle:THREE.MathUtils.radToDeg(forward.angleTo(movement)),hierarchy,bodyRotation:this.physics.body.rotation(),horizontalEyeOffset:Math.hypot(world.x-position.x,world.z-position.z),fov:this.camera.fov,aspect:this.camera.aspect,autoRun:this.autoRun,crouching:this.crouching,jumpCooldown:this.jumpCooldown,freeLook:this.freeLookReturnPending};
   }
   debugText(){const d=this.cameraDebug(),v=(a:number[])=>a.map(n=>n.toFixed(3)).join(', ');return `CAMERA BASIS\nEYES ${v(d.world)}\nLOCAL ${v(d.local)}\nYAW ${d.yaw.toFixed(3)} / CAMERA ${d.cameraYaw.toFixed(3)}\nPITCH ${d.pitch.toFixed(3)} ROLL ${d.roll.toFixed(3)}\nQUAT ${v(d.quaternion)}\nCAM FWD ${v(d.forward)}\nMOVE FWD ${v(d.movementForward)}\nANGLE ${d.angle.toFixed(5)}°\nVELOCITY ${v(d.velocity)}\nEYE XZ OFFSET ${d.horizontalEyeOffset.toFixed(4)} m\nFOV V ${d.fov.toFixed(2)} ASPECT ${d.aspect.toFixed(3)}\nAUTO-RUN ${d.autoRun?'ON':'OFF'}  CROUCH ${d.crouching?'ON':'OFF'}\n${d.hierarchy.join(' ← ')}`;}
-  teleport(p:Vec3,suppressLanding=true){this.physics.teleport(p);this.vertical=0;this.velocity.set(0,0);this.targetVelocity.set(0,0);this.grounded=false;this.landingKick=0;this.landingAge=10;this.suppressLanding=suppressLanding;this.currentEye.set(p.x,p.y+PLAYER.EYE_HEIGHT-this.crouchBlend*PLAYER.CROUCH_EYE_DROP,p.z);this.previousEye.copy(this.currentEye);this.renderCamera(1);}
+  teleport(p:Vec3,suppressLanding=true){this.physics.teleport(p);this.vertical=0;this.velocity.set(0,0);this.targetVelocity.set(0,0);this.grounded=false;this.coyoteRemaining=0;this.jumpBufferRemaining=0;this.landingKick=0;this.landingAge=10;this.suppressLanding=suppressLanding;this.currentEye.set(p.x,p.y+PLAYER.EYE_HEIGHT-this.crouchBlend*PLAYER.CROUCH_EYE_DROP,p.z);this.previousEye.copy(this.currentEye);this.renderCamera(1);}
   resetForRespawn(p:Vec3){
-    this.autoRun=false;this.sprinting=false;this.crouching=false;this.grounded=false;this.jumpRequested=false;this.jumpCooldown=0;this.crouchBlend=0;this.stride=0;this.stepDistance=0;this.swayX=this.swayY=this.swayRoll=0;this.speed=0;this.teleport(p);
+    this.autoRun=false;this.sprinting=false;this.sprintRecoveryLocked=false;this.crouching=false;this.grounded=false;this.jumpBufferRemaining=0;this.coyoteRemaining=0;this.jumpCooldown=0;this.crouchBlend=0;this.freeLookReturnPending=false;this.cameraYaw=this.yaw;this.crouchBlend=0;this.physics.setCrouched(false);this.stride=0;this.stepDistance=0;this.swayX=this.swayY=this.swayRoll=0;this.speed=0;this.teleport(p);
   }
 }
