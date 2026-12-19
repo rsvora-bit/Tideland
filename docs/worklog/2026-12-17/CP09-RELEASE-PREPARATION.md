@@ -63,7 +63,7 @@
 
 ## 5. Verified CI Routing, Required Jobs & Historical Compatibility
 
-- **CI Routing Verification (`scripts/ci-routing.mjs` + `tests/ci-routing.test.ts` 18/18 PASS):**
+- **CI Routing Verification (`scripts/ci-routing.mjs` + `tests/unit/ci/ci-routing.test.ts` 18/18 PASS):**
   - Pushing only `docs/**/*.md` + `docs/worklog/**` runs **`docs-only`**.
   - Including `.gitattributes` triggers **`conservative-fallback`** (runs Quick CI + builds + active browser suites; skips `parity` & `archive` — which require `tier=full-release`).
   - Manual **`workflow_dispatch` with `tier=full-release`** sets `is_release_validation=true`, `needs_prod_build=true`, `needs_qa_build=true`, and enables **all 14 subsystems / 0 skipped**:

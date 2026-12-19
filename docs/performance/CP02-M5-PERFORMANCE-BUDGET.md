@@ -24,7 +24,7 @@ After running the existing `scripts/world-performance-qa.mjs` and preserving its
 npm run check:performance-budget -- path/to/world-performance-qa.json
 ```
 
-The checker selects `observation`, `current`, `baseline`, or the report root, then emits each gate and informational RAF values. `tests/performance-budget.test.ts` covers passing data, unsupported timer queries, incomplete/over-budget texture estimates and mismatched settings.
+The checker selects `observation`, `current`, `baseline`, or the report root, then emits each gate and informational RAF values. `tests/unit/rendering/performance-budget.test.ts` covers passing data, unsupported timer queries, incomplete/over-budget texture estimates and mismatched settings.
 
 ## Validation on 2026-12-16
 

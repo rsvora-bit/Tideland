@@ -3,7 +3,7 @@
  * and deterministic cost-balanced sharding.
  *
  * Kept as the single source of truth shared by scripts/development-island-qa.mjs
- * and automated coverage tests (tests/material-qa-coverage.test.ts).
+ * and automated coverage tests (tests/unit/world/material-qa-coverage.test.ts).
  */
 
 export const MATERIAL_QA_QUALITIES = Object.freeze([

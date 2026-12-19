@@ -41,7 +41,7 @@ All commands ran on macOS Apple Silicon with Node.js `22.23.5`, npm and Playwrig
 | `node scripts/verify-release-metadata.mjs` | PASS; `0.15.0 / EA-15.0 / 2026-12-05` |
 | `npm audit` | PASS; 0 vulnerabilities |
 | `npm audit --omit=dev` | PASS; 0 vulnerabilities |
-| Benchmark unit tests | PASS; 7/7 (`npx vitest run tests/benchmark.test.ts`) |
+| Benchmark unit tests | PASS; 7/7 (`npx vitest run tests/unit/gameplay/benchmark.test.ts`) |
 | Quick/Cinematic functional browser QA | PASS; six distinct routes, route clearance, cancellation/state restoration, save/settings isolation, JSON export/import validation, QA-only rejection, no unexpected page/console errors |
 | Tech Tree QA | BLOCKED on final CP25 replay. The first system Chrome replay lost its page context under SwiftShader. Playwright Chromium retry passed 11 assertions through Workbench II research, then timed out waiting for the saved world to return to `playing` during the save/reload stage. After closing the visible benchmark browser, another replay timed out during initial browser-state startup before assertions. The earlier CP24 run passed 49/49, but that is not a pass on the current CP25 SHA. |
 | Interface 2.0 QA | PASS; 31/31 assertions at 1280×720 and 1920×1080; no console errors |
@@ -86,7 +86,7 @@ No v0.15.0 matched comparison was possible: the old build does not implement rou
 The three implementation commits changed these files:
 
 - Benchmark runtime and UI: `src/app/GameApp.ts`, `src/benchmark/protocol.ts`, `src/benchmark/routes.ts`, `src/benchmark/history.ts`, `src/benchmark/metrics.ts`, `src/core/types.ts`, `src/survival/Weather.ts`, `src/ui/UI.ts`, `src/ui/style.css`.
-- Benchmark QA and unit coverage: `scripts/benchmark-qa.mjs`, `scripts/tech-tree-qa.mjs`, `tests/benchmark.test.ts`.
+- Benchmark QA and unit coverage: `scripts/benchmark-qa.mjs`, `scripts/tech-tree-qa.mjs`, `tests/unit/gameplay/benchmark.test.ts`.
 - Website semver/Performance: `scripts/build-project-site.mjs`, `scripts/future-version-site-qa.mjs`, `scripts/performance-site-qa.mjs`, `scripts/project-site-qa.mjs`, `package.json`, `tests/fixtures/website-performance.json`, `website/css/style.css`, `website/data/development.json`, `website/data/roadmap.json`, `website/data/versions.json`, `website/index.html`, `website/js/main.js`.
 
 Implementation commits:

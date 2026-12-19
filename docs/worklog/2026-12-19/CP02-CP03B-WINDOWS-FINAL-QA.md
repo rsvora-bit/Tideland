@@ -14,7 +14,7 @@ The only tracked changes prepared from this QA session are this report, a local 
 - [CI #371](https://github.com/rsvora-bit/Tideland/actions/runs/50399307283) was incomplete after an overlapping push canceled jobs. CP06 itself passed. Canceled required jobs explain the failed summary and are not failed assertions.
 - [CI #372](https://github.com/rsvora-bit/Tideland/actions/runs/50402518078) was a docs-only routed run. Its successful summary does not establish that skipped build or browser QA jobs passed.
 
-The earlier local patch in `cp02-cp06-validation` addressed only a CP06 consumer. A generalized, still-local correction is prepared here. Build jobs expose the producing attempt as a job output. Every production and QA artifact consumer names the immutable artifact with that producer output. This keeps the producer's attempt identity when only failed jobs are rerun and keeps full reruns aligned with the new producer attempt. `tests/ci-artifact-retry.test.ts` checks that all download consumers reference the correct producer and that both producer outputs exist. Targeted result: 2/2 passed. No workflow run was launched because this isolated worktree was not pushed.
+The earlier local patch in `cp02-cp06-validation` addressed only a CP06 consumer. A generalized, still-local correction is prepared here. Build jobs expose the producing attempt as a job output. Every production and QA artifact consumer names the immutable artifact with that producer output. This keeps the producer's attempt identity when only failed jobs are rerun and keeps full reruns aligned with the new producer attempt. `tests/unit/ci/ci-artifact-retry.test.ts` checks that all download consumers reference the correct producer and that both producer outputs exist. Targeted result: 2/2 passed. No workflow run was launched because this isolated worktree was not pushed.
 
 ## CP02 browser interaction QA
 
@@ -82,7 +82,7 @@ The runtime reports available at handoff:
 
 - Node.js `v24.24.0`; Node.js 22 was not installed. GitHub CI uses Node 22, so local runtime version differs.
 - TypeScript `tsc --noEmit`: passed.
-- Full Vitest suite: passed, 855 passed and one existing Windows-inapplicable process-tree test skipped across 106 files. This is the `tests/qa-server.test.ts` Unix process-tree cancellation case, not a changed assertion. One earlier rerun collided with a preview server on fixed port 4189 and failed one server-helper test. After stopping both QA servers, the full rerun passed.
+- Full Vitest suite: passed, 855 passed and one existing Windows-inapplicable process-tree test skipped across 106 files. This is the `tests/unit/ci/qa-server.test.ts` Unix process-tree cancellation case, not a changed assertion. One earlier rerun collided with a preview server on fixed port 4189 and failed one server-helper test. After stopping both QA servers, the full rerun passed.
 - Production build (`VITE_TIDELAND_QA=0`): passed. Main JS chunk emits the existing Vite advisory for size above 500 kB.
 - Production QA-bridge smoke check: passed when served through the local QA server. A direct invocation without a server got connection refused, then the server-backed run passed with no console or page errors.
 - QA build (`VITE_TIDELAND_QA=1`): passed and includes the lazy `ViewmodelRig` plus two prototype GLBs.

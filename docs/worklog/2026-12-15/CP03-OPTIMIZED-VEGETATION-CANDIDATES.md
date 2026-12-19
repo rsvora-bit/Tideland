@@ -17,7 +17,7 @@ On the current local candidate tree, before a fresh exact-SHA build:
 
 - `npm run verify:tree-small-02` — PASS; source GLTF SHA `3062a709…`, CC0, maps, paths and all four LODs verified.
 - `npm run verify:shrub-01` — PASS; source GLTF SHA `c3bb3340…`, CC0, maps, paths and all four LODs verified.
-- `npx vitest run tests/development-material-manifest.test.ts` — 6/6 PASS.
+- `npx vitest run tests/unit/materials/development-material-manifest.test.ts` — 6/6 PASS.
 - JSON parsing for selection and both source manifests — PASS.
 - `git diff --check` — PASS before the new report was added.
 

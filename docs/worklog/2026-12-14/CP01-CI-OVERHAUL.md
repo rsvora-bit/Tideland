@@ -27,7 +27,7 @@
 4. **Deduplicated Material QA (`material-shared` + 6 LPT cost-balanced shards):**
    - Extracted `scripts/material-qa-shards.mjs` as the single source of truth for all **61** material profiles, quality presets, extra-channel IDs, wet-capture IDs, matched-view specs (including `equipment` fixture capture), cost heuristic, and deterministic LPT partitioning.
    - Updated `scripts/development-island-qa.mjs` with `--scope=material-shared` (rejects shard/manual IDs) so focused shards (`--scope=material --shard=i/6`) execute lean boot + assigned profiles × 4 presets + matched Ultra A/B captures + assigned wet captures + save/storage/exit isolation without repeating F1/compact-F3/pointer-lock/static-props/LOD3/`SurfaceImperfections001`/KTX2/real-rock-low-ultra/material-controls/rapid-switch/stale-reset/failed-load/61-material gallery/heavy-reset checks.
-   - Added `tests/material-qa-coverage.test.ts` validating all 61 runtime `DEVELOPMENT_MATERIAL_VARIANTS`, 64 asset manifest dirs, dimensions, extra channels, 244 preset combinations, 61 matched capture specs, and `development-island-qa.mjs` wiring.
+   - Added `tests/unit/world/material-qa-coverage.test.ts` validating all 61 runtime `DEVELOPMENT_MATERIAL_VARIANTS`, 64 asset manifest dirs, dimensions, extra channels, 244 preset combinations, 61 matched capture specs, and `development-island-qa.mjs` wiring.
 5. **Tech Tree QA reliability overhaul (`scripts/tech-tree-qa.mjs`):**
    - Eliminated 5 redundant full boots (`12 → 7` total boots: 1 initial + 6 genuine single `page.reload()` calls via `reloadToContinue()`).
    - Replaced bare `'browser state timeout'` errors with phase-labeled structured diagnostics (`timeout-<phase>.png`, loading percent/status/detail, error/requestFailure/crash counts, visibility/focus).
@@ -114,7 +114,7 @@ Cost heuristic: base `10` (4 presets + matched Ultra A/B), `+10` for `2048 px` t
 1. **`scripts/qa-server.mjs`:** mapped `npm` to `npm.cmd` (`shell: true`) on `win32` after `spawn npm ENOENT`.
 2. **`scripts/ci-routing.mjs`:**
    - added `scripts/dist-manifest.mjs` to `isCoreOrBuildPath` so it no longer triggers unknown fallback;
-   - changed `subsystems.website = ...` to `if (...) subsystems.website = true;` so subsequent core files cannot overwrite `website` back to `false` (added order-independence regression test in `tests/ci-routing.test.ts`).
+   - changed `subsystems.website = ...` to `if (...) subsystems.website = true;` so subsequent core files cannot overwrite `website` back to `false` (added order-independence regression test in `tests/unit/ci/ci-routing.test.ts`).
 3. **`scripts/ci-summary.mjs` & `tideland-ci.yml`:** added `EXP_CHANGES` / `RES_CHANGES` check so a failed `changes` job cannot be masked by `ci-summary`, and updated the passing label to distinguish `full-release` from partial runs.
 4. **`archive-build-qa` dependency:** updated from `build-production` to `build-qa` with isolated `VITE_TIDELAND_QA: '1'` inside the CI archive build step after confirming `scripts/archive-browser-qa.mjs` requires `window.__TIDELAND`.
 5. **`scripts/development-island-qa.mjs` (`SurfaceImperfections001`):** local RTX 5060 run (`task-295`) caught a timeout waiting for `overlay.albedo/normal/mask.uploaded` right after `metal-037` left the camera at `actualViews.construction`. Added explicit `actualViews.ground` camera positioning (`timeOfDay=10`, `clear`) and timeout diagnostics before toggling the detail overlay; verified standalone in `--scope=material-shared`.
@@ -123,7 +123,7 @@ Cost heuristic: base `10` (4 presets + matched Ultra A/B), `+10` for `2048 px` t
 
 - **Syntax (`node --check`):** all 15 scripts in CI workflow PASS.
 - **YAML sanity (`.github/workflows/tideland-ci.yml`):** 213/213 `${{ }}` balanced, 0 tabs, all `needs:` references valid.
-- **Unit tests:** full `npm test` passed **83/83 files, 730/730 tests** (`142.57 s`, baseline was 80/709); after adding the `website` order-independence test, `tests/ci-routing.test.ts` passed **14/14** (`1.95 s`, total suite now 731 tests), `tests/qa-server.test.ts` **3/3**, and `tests/material-qa-coverage.test.ts` **PASS**.
+- **Unit tests:** full `npm test` passed **83/83 files, 730/730 tests** (`142.57 s`, baseline was 80/709); after adding the `website` order-independence test, `tests/unit/ci/ci-routing.test.ts` passed **14/14** (`1.95 s`, total suite now 731 tests), `tests/unit/ci/qa-server.test.ts` **3/3**, and `tests/unit/world/material-qa-coverage.test.ts` **PASS**.
 - **Metadata & asset checks:** `verify-version-archive.test.mjs` (`1/1`), `verify-release-metadata.mjs` (`0.17.0 EA-17.0 2026-12-13`), `test:development-material-assets` (`334` surface variants across `55` materials + `18` KTX2 variants), `test:assets:world` (`31` GLBs + `31` collision proxies).
 - **Production vs QA build separation:**
   - `VITE_TIDELAND_QA=0`: PASS (`4.55 s`, `index-B59WDtQa.js` `3,808.28 kB`, 789 manifest files verified); `check-no-qa-bridge.mjs` via `qa-server.mjs` (SwiftShader) PASS.
@@ -139,7 +139,7 @@ Cost heuristic: base `10` (4 presets + matched Ultra A/B), `+10` for `2048 px` t
 - **Software-rendered CI ≠ hardware benchmark:** GitHub Actions SwiftShader timings are functional validation only; matched hardware comparisons require identical device, seed, settings, and viewpoint.
 - **Full Release QA still mandatory:** CP01's push routes to `tier=subsystem` (`geometry`, `parity`, `archive` skipped). Before any `v0.18.0` release, run `workflow_dispatch` with `tier=full-release` on `dev/v0.18.0-living-world`.
 - **No `git` commit speedup claim yet:** compare actual GitHub Actions run durations after push against CI #334 baseline (`724.62` runner-min / `201.27` wall min).
-- **Local `tests` note:** `tests/ci-routing.test.ts` passed after the final `website` fix; full 83-file `npm test` ran prior to that 1-line fix and 1 added test (GitHub Actions `validate` runs the full suite on the pushed commit).
+- **Local `tests` note:** `tests/unit/ci/ci-routing.test.ts` passed after the final `website` fix; full 83-file `npm test` ran prior to that 1-line fix and 1 added test (GitHub Actions `validate` runs the full suite on the pushed commit).
 
 ## 8. macOS CP01 hardening handoff (2026-12-14)
 

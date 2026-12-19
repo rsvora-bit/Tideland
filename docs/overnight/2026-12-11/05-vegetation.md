@@ -42,7 +42,7 @@ This pilot covers one approved fern model and three instances; it does not prove
 The diagnostic above identified that the original fixture coordinates placed the forest selector at the submerged east shelf. A second summit location was dry but classified `SNOW / ALPINE`, so it was rejected. The final v2 fixture moves the sample to `(20, 30)`, confirms the runtime biome is `TEMPERATE FOREST`, and positions the camera at `(20, 14)` looking toward `(20, 37)`. This changes only the Development Island layout and its map marker; the island seed, terrain generation algorithm and all ordinary worlds are unchanged. The fixture version and camera route version are now 2.
 
 - Follow-up commit: `db00689eb93a3dcf1ac1a43d62ece2d57b0921ad`.
-- `npx vitest run tests/developmentIsland.test.ts` — PASS, 6/6.
+- `npx vitest run tests/unit/world/developmentIsland.test.ts` — PASS, 6/6.
 - `npm test` — PASS, 71 files / 663 tests.
 - `npm run build` — PASS; existing main-chunk size advisory remains.
 - Clean production build `test:development-vegetation` on Apple M5 / Chrome — PASS. Forest teleport probe confirmed dry `TEMPERATE FOREST`; candidate model loaded, LOD0–LOD3 selection passed, Original restored, save/settings isolation, reset, safe exit and no unexpected browser errors passed. The host still rejects Pointer Lock (`WrongDocumentError`), so the existing optional local QA skips physical lock acquisition; trusted F3/click checks run.

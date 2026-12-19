@@ -60,8 +60,8 @@ Build vypisuje upozornění na hlavní JS bundle o velikosti přibližně `3.88 
 - `src/input/Input.ts`
 - `src/physics/PhysicsWorld.ts`
 - `src/player/PlayerController.ts`
-- `tests/player-controller.test.ts`
-- `tests/player-physics-posture.test.ts`
+- `tests/unit/player/player-controller.test.ts`
+- `tests/unit/player/player-physics-posture.test.ts`
 
 ## Integrační postup
 
@@ -93,7 +93,7 @@ No controlled FPS/frametime A/B measurement was performed. The Low preset sample
 
 The 180-second Settings timeout was diagnosed on both baseline `6814f1a5988893d604882636504a994722f3e088` and candidate `1f75bb607345e658089070be6433a80464424cdf`. In both builds, selecting a graphics preset leaves keyboard focus on an interactive control. The global input filter discarded Escape for interactive targets, although the settings UI advertised Escape as its back action. This was an application bug shared with baseline, not a Playwright timeout. `src/input/Input.ts` now allows Escape through target filtering, and `src/input/Input.test.ts` asserts that it remains available while a control is focused. No QA assertion or timeout was weakened. A focused browser reproduction confirmed Escape returns from Settings to Pause and then to gameplay. The unmodified `polish-qa.mjs` then completed 87 checks with no console errors.
 
-Targeted browser checks on Chrome 158 with the unmasked `ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 … Direct3D11)` renderer confirmed seeded world startup, W movement, sprint exhaustion lockout and stamina recovery, jump, crouch posture and standing recovery, Alt free-look separation and smooth return, map open/close and waypoint placement, isolated save/reload of seed/inventory/stamina, and the Escape return path. Actual Rapier clearance under stair and pitched-roof collision fixtures is covered by `tests/player-physics-posture.test.ts`. Direct in-game clearance under those fixtures was not verified in the browser. The browser test recorded real application screenshots under ignored `test-results/cp02-browser/`.
+Targeted browser checks on Chrome 158 with the unmasked `ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 … Direct3D11)` renderer confirmed seeded world startup, W movement, sprint exhaustion lockout and stamina recovery, jump, crouch posture and standing recovery, Alt free-look separation and smooth return, map open/close and waypoint placement, isolated save/reload of seed/inventory/stamina, and the Escape return path. Actual Rapier clearance under stair and pitched-roof collision fixtures is covered by `tests/unit/player/player-physics-posture.test.ts`. Direct in-game clearance under those fixtures was not verified in the browser. The browser test recorded real application screenshots under ignored `test-results/cp02-browser/`.
 
 An independent Quick Benchmark A/B was run separately from `polish-qa.mjs` on baseline and candidate. Conditions were Chrome 158, RTX 5060 selected through ANGLE/D3D11 (unmasked renderer recorded), 1920×1080, DPR 1, seed `731942`, High preset, render scale 1, VSync off, and the same six Quick Benchmark camera scenes. Both exports completed all six scenes without application errors. This is a single A then B pair and is not a repeated or counterbalanced sample. The benchmark renderer metadata conservatively classifies the run as `hardware-unverified`, while the WebGL unmasked string independently identifies NVIDIA RTX 5060. The browser was headless. No PresentMon capture was available.
 
@@ -120,7 +120,7 @@ Raw exports and screenshots are retained locally under ignored `test-results/cp0
 
 ### Final validation at 1f75bb6 plus local fixes
 
-- Full Vitest command equivalent to `npm test`: 102 files passed, 831 tests passed, 1 skipped, 0 failed. Existing skip is `tests/qa-server.test.ts:136`, explicitly skipped on Windows because it tests Unix process-tree cancellation.
+- Full Vitest command equivalent to `npm test`: 102 files passed, 831 tests passed, 1 skipped, 0 failed. Existing skip is `tests/unit/ci/qa-server.test.ts:136`, explicitly skipped on Windows because it tests Unix process-tree cancellation.
 - TypeScript `tsc --noEmit`: passed.
 - Production Vite build: passed. Existing warning remains for the 3.89 MB main JavaScript chunk exceeding Vite's 500 kB advisory threshold.
 - Production QA-bridge browser check: passed against the built production preview. `window.__TIDELAND` was absent and no console/page errors occurred.

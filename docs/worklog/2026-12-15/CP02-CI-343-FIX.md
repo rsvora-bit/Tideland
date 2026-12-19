@@ -10,7 +10,7 @@ Wet material capture now uses the highest source-derived resolution declared in 
 
 ## Validation
 
-- `npx vitest run tests/material-qa-coverage.test.ts`: **5/5 PASS**.
+- `npx vitest run tests/unit/world/material-qa-coverage.test.ts`: **5/5 PASS**.
 - Complete local unit suite on the same fix plus later local-only changes: **762/762 tests across 87/87 files PASS**.
 - `npx tsc --noEmit` and production `npm run build`: **PASS**; existing large-main-chunk advisory remains.
 - JavaScript syntax and `git diff --check`: **PASS**.

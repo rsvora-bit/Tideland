@@ -30,7 +30,7 @@ Active policy updated for **v0.18.0 — Living World** (CP00–CP01, 2026-12-14)
 | GitHub Actions | Automated three-tier CI (`Quick CI`, `Subsystem QA`, `Full Release QA`), immutable `prod`/`qa` build artifacts, honest `ci-summary` status reporting, and release/Pages deployments (development branches must not trigger Pages/Release publishing). |
 
 ## 2. Validation proportional to risk (Three-Tier CI)
-Routing is implemented in [scripts/ci-routing.mjs](../scripts/ci-routing.mjs) and enforced by [.github/workflows/tideland-ci.yml](../.github/workflows/tideland-ci.yml) with automated unit coverage in [tests/ci-routing.test.ts](../tests/ci-routing.test.ts) and [tests/material-qa-coverage.test.ts](../tests/material-qa-coverage.test.ts).
+Routing is implemented in [scripts/ci-routing.mjs](../scripts/ci-routing.mjs) and enforced by [.github/workflows/tideland-ci.yml](../.github/workflows/tideland-ci.yml) with automated unit coverage in [tests/unit/ci/ci-routing.test.ts](../tests/unit/ci/ci-routing.test.ts) and [tests/unit/world/material-qa-coverage.test.ts](../tests/unit/world/material-qa-coverage.test.ts).
 
 | Tier | Target / Trigger | Jobs & Minimum Evidence |
 | --- | --- | --- |

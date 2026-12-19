@@ -15,7 +15,7 @@ Status at 2026-12-12 09:12 CET: **REVIEW REQUIRED**. Source follow-up SHA `db006
 | `npm run verify:fern-02` | PASS | Provenance, hashes, map dimensions, GLTF buffers/channels and LODs |
 | `npm run test:development-material-assets` | PASS | Prior CP32 source baseline; verifies 10 surface IDs and 18 KTX2 maps |
 | `npm run test:assets:world` | PASS | Prior CP32 source baseline; 31 GLBs, proxies and LOD asset integrity |
-| `npx vitest run tests/developmentIsland.test.ts` | PASS, 6/6 | Layout v2 deterministic coordinates and dry forest height |
+| `npx vitest run tests/unit/world/developmentIsland.test.ts` | PASS, 6/6 | Layout v2 deterministic coordinates and dry forest height |
 | `npm run test:development-vegetation` | PASS | Clean production build / headed Apple M5 Chrome; dry temperate Forest, Original/Candidate, LOD0–LOD3, save/settings isolation, reset/exit and no unexpected errors |
 | `node --test scripts/verify-version-archive.test.mjs` | PASS, 1/1 | Archive identity fixture only, not full historical archive QA |
 | `git diff --check` | PASS before report finalization | Rerun after all report edits and before commit |

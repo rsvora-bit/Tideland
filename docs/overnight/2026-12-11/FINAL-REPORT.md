@@ -58,7 +58,7 @@ The benchmark records animation-frame timing, VSync and renderer class `hardware
 
 Latest source SHA `db00689`:
 
-- `npx vitest run tests/developmentIsland.test.ts` — PASS, 6/6.
+- `npx vitest run tests/unit/world/developmentIsland.test.ts` — PASS, 6/6.
 - `npm test` — PASS, 71 files / 663 tests.
 - `npm run build` — PASS; Vite reports the existing large main-chunk advisory.
 - `npm run test:development-vegetation` against headed production preview on Apple M5 — PASS: dry temperate biome, model load, all LOD thresholds, Original restore, save/settings isolation, reset, safe exit and no unexpected browser errors. Local Playwright host reported `WrongDocumentError` on physical Pointer Lock, so optional hardware lock acquisition was skipped; real F3 and click behavior still ran.

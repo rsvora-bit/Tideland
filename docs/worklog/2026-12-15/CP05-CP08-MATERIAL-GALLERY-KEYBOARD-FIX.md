@@ -12,7 +12,7 @@ Material-cache load errors now include the texture URL; a multi-family gallery f
 
 ## Validation
 
-- `npx vitest run tests/development-texture-upload.test.ts`: 3/3 tests passed, including URL context and disposal after a partial texture-set failure.
+- `npx vitest run tests/unit/materials/development-texture-upload.test.ts`: 3/3 tests passed, including URL context and disposal after a partial texture-set failure.
 - `VITE_TIDELAND_QA=1 npm run build`: TypeScript and QA production build passed. Vite emitted its existing large-chunk advisory.
 - `node --check scripts/development-island-qa.mjs`: passed.
 - `git diff --check`: passed.

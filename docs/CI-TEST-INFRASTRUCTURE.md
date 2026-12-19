@@ -9,7 +9,7 @@ This document describes the CI layout based on `082639810958cd36d60f2dce34aa428e
 | Workflow entry, tier dependencies, job conditions, concurrency, artifact use and status aggregation | `.github/workflows/tideland-ci.yml` | One orchestrating workflow for Quick CI, Subsystem QA and Full Release QA |
 | Immutable build producers | `.github/workflows/tideland-ci-build.yml` | Reusable production or QA build, manifest, attempt output and artifact upload |
 | Changed-path classification and manual subsystem selection | `scripts/ci-routing.mjs` | Maps changed paths or dispatch inputs to required build and QA jobs |
-| Routing, artifact retry and material coverage contracts | `tests/ci-routing.test.ts`, `tests/ci-artifact-retry.test.ts`, `tests/material-qa-coverage.test.ts` | Protects workflow decisions and cross-job invariants |
+| Routing, artifact retry and material coverage contracts | `tests/unit/ci/ci-routing.test.ts`, `tests/unit/ci/ci-artifact-retry.test.ts`, `tests/unit/world/material-qa-coverage.test.ts` | Protects workflow decisions and cross-job invariants |
 | Build manifests | `scripts/dist-manifest.mjs` | Writes and verifies SHA-256 manifests for production and QA bundles |
 | Shared immutable artifact consumer | `.github/actions/download-verified-build/action.yml` | Composes the immutable artifact name from mode, commit SHA, run ID and producer attempt, then verifies its manifest |
 | Shared Chromium setup | `.github/actions/setup-playwright-chromium/action.yml` | Restores the existing OS and lockfile keyed cache and installs Chromium plus Linux system dependencies using the same cache-hit branch |
@@ -55,9 +55,9 @@ Run commands from the repository root with the checked-in lockfile. Node.js 22 i
 |---|---|
 | Install exact dependencies | `npm ci` |
 | Full unit suite | `npm test` |
-| One Vitest file | `npm test -- tests/ci-routing.test.ts` |
-| CI routing and retry contracts | `npm test -- tests/ci-routing.test.ts tests/ci-artifact-retry.test.ts` |
-| Material QA coverage contract | `npm test -- tests/material-qa-coverage.test.ts` |
+| One Vitest file | `npm test -- tests/unit/ci/ci-routing.test.ts` |
+| CI routing and retry contracts | `npm test -- tests/unit/ci/ci-routing.test.ts tests/unit/ci/ci-artifact-retry.test.ts` |
+| Material QA coverage contract | `npm test -- tests/unit/world/material-qa-coverage.test.ts` |
 | TypeScript check | `npx tsc --noEmit` |
 | Production build | `npm run build` with `VITE_TIDELAND_QA=0` |
 | QA build | `npm run build` with `VITE_TIDELAND_QA=1` |

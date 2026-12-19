@@ -37,7 +37,7 @@ Public-release readiness is separate: **NOT READY / owner review pending**. No p
 - `npm run build`: **PASS**. Vite prints a large-main-chunk advisory: about 3.58 MB JavaScript before gzip and 1.23 MB gzip.
 - `node scripts/verify-release-metadata.mjs`: **PASS**, public source `0.15.0 / EA-15.0 / 2026-12-05`.
 - `npm audit`: **0 vulnerabilities**. `npm audit --omit=dev`: **0 vulnerabilities**.
-- `npx vitest run tests/benchmark.test.ts`: **4/4 passed**.
+- `npx vitest run tests/unit/gameplay/benchmark.test.ts`: **4/4 passed**.
 - `npm run test:benchmark`: **PASS**. Playwright Chromium with SwiftShader completed all five scenes and verified main-menu entry, explicit invalidation on cancellation, save/settings isolation, metrics, local history, JSON export/import and no unexpected browser/page errors. QA-only results are functional checks, not hardware performance evidence.
 - `npm run test:tech-tree`: **49/49 passed** across crafting, research, costs, persistence, combat/durability, death and respawn. A fixed 180 ms held-model assertion was replaced with a bounded wait for the real viewmodel state after one run showed the next render could arrive later. No gameplay recipe, cost or economy was changed.
 - `npm run test:interface20`: **31/31 passed** at 1280×720 and 1920×1080; no console errors.

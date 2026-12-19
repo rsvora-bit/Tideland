@@ -168,9 +168,9 @@ function isMaterialPath(p) {
     p === 'scripts/fetch-selected-ambientcg-family.mjs' ||
     p === 'scripts/fetch-selected-polyhaven-family.mjs' ||
     p === 'scripts/ambientcg-scale.mjs' ||
-    p === 'tests/development-material-manifest.test.ts' ||
-    p === 'tests/development-texture-upload.test.ts' ||
-    p === 'tests/material-qa-coverage.test.ts'
+    p === 'tests/unit/materials/development-material-manifest.test.ts' ||
+    p === 'tests/unit/materials/development-texture-upload.test.ts' ||
+    p === 'tests/unit/world/material-qa-coverage.test.ts'
   );
 }
 
@@ -197,12 +197,12 @@ function isVegetationOrPropsPath(p) {
     p === 'scripts/verify-leaf-atlas-preview.mjs' ||
     p === 'scripts/verify-selected-vegetation-lods.mjs' ||
     p === 'scripts/verify-selected-static-props.mjs' ||
-    p === 'tests/foliage-geometry.test.ts' ||
-    p === 'tests/vegetation-spatial.test.ts' ||
-    p === 'tests/rb1-vegetation-correctness.test.ts' ||
-    p === 'tests/world-diversity.test.ts' ||
-    p === 'tests/impostor-billboard.test.ts' ||
-    p === 'tests/generated-tree-materials.test.ts'
+    p === 'tests/unit/materials/foliage-geometry.test.ts' ||
+    p === 'tests/unit/world/vegetation-spatial.test.ts' ||
+    p === 'tests/unit/world/rb1-vegetation-correctness.test.ts' ||
+    p === 'tests/unit/world/world-diversity.test.ts' ||
+    p === 'tests/unit/rendering/impostor-billboard.test.ts' ||
+    p === 'tests/unit/materials/generated-tree-materials.test.ts'
   );
 }
 
@@ -222,12 +222,12 @@ function isRenderingPath(p) {
     p === 'src/world/climate.ts' ||
     p === 'src/world/materials.ts' ||
     p === 'src/world/mineralMaps.ts' ||
-    p === 'tests/atmosphere.test.ts' ||
-    p === 'tests/coastal-lighting.test.ts' ||
-    p === 'tests/depth-ao.test.ts' ||
-    p === 'tests/weather-materials.test.ts' ||
-    p === 'tests/weather-runtime.test.ts' ||
-    p === 'tests/environment-visuals.test.ts' ||
+    p === 'tests/unit/rendering/atmosphere.test.ts' ||
+    p === 'tests/unit/rendering/coastal-lighting.test.ts' ||
+    p === 'tests/unit/rendering/depth-ao.test.ts' ||
+    p === 'tests/unit/materials/weather-materials.test.ts' ||
+    p === 'tests/unit/world/weather-runtime.test.ts' ||
+    p === 'tests/unit/rendering/environment-visuals.test.ts' ||
     p === 'scripts/cp06-living-world-qa.mjs'
   );
 }
@@ -245,8 +245,8 @@ function isWorldGeometryPath(p) {
     p === 'scripts/development-geometry-qa.mjs' ||
     p === 'scripts/rock-collision-qa.mjs' ||
     p === 'scripts/cp28-legacy-rock-parity-qa.mjs' ||
-    p === 'tests/rock-geometry.test.ts' ||
-    p === 'tests/collision-bounds.test.ts'
+    p === 'tests/unit/world/rock-geometry.test.ts' ||
+    p === 'tests/unit/gameplay/collision-bounds.test.ts'
   );
 }
 
