@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const workflow = readFileSync('.github/workflows/tideland-ci.yml', 'utf8');
 const downloadAction = readFileSync('.github/actions/download-verified-build/action.yml', 'utf8');
+const buildWorkflow = readFileSync('.github/workflows/tideland-ci-build.yml', 'utf8');
 
 function workflowJobs(source: string): Map<string, string> {
   const starts = [...source.matchAll(/^  ([a-z0-9_-]+):\s*$/gm)];
@@ -24,11 +25,21 @@ describe('CI build artifact retry selection', () => {
     ]) {
       const job = jobs.get(jobId);
       expect(job, `${jobId} exists`).toBeDefined();
-      expect(job).toContain('artifact_attempt: ${{ steps.artifact-attempt.outputs.artifact_attempt }}');
-      expect(job).toContain('id: artifact-attempt');
-      expect(job).toContain('artifact_attempt=${GITHUB_RUN_ATTEMPT}');
-      expect(job).toContain(`name: ${prefix}\${{ github.sha }}-\${{ github.run_id }}-\${{ github.run_attempt }}`);
+      expect(job).toContain(`name: ${jobId === 'build-production' ? 'Build production (no QA bridge)' : 'Build QA bundle (VITE_TIDELAND_QA=1)'}`);
+      expect(job).toContain("uses: ./.github/workflows/tideland-ci-build.yml");
+      expect(job).toContain(`mode: ${jobId === 'build-production' ? 'prod' : 'qa'}`);
+      expect(buildWorkflow).toContain('artifact_attempt: ${{ steps.artifact-attempt.outputs.artifact_attempt }}');
+      expect(buildWorkflow).toContain('id: artifact-attempt');
+      expect(buildWorkflow).toContain('artifact_attempt=${GITHUB_RUN_ATTEMPT}');
+      expect(buildWorkflow).toContain('name: tideland-build-${{ inputs.mode }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}');
     }
+  });
+
+  it('exports the producer attempt through the reusable workflow without changing consumer outputs', () => {
+    expect(buildWorkflow).toContain('value: ${{ jobs.build.outputs.artifact_attempt }}');
+    expect(buildWorkflow).toContain("VITE_TIDELAND_QA: ${{ inputs.mode == 'qa' && '1' || '0' }}");
+    expect(buildWorkflow).toContain('GITHUB_SHA: ${{ github.sha }}');
+    expect(buildWorkflow).toContain('timeout-minutes: 15');
   });
 
   it('makes every artifact consumer select the producing job attempt', () => {

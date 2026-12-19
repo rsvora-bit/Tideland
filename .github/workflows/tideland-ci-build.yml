@@ -1,0 +1,61 @@
+name: Tideland CI Build Producer
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: Immutable build mode.
+        required: true
+        type: string
+    outputs:
+      artifact_attempt:
+        description: Attempt number of the immutable build artifact producer.
+        value: ${{ jobs.build.outputs.artifact_attempt }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build immutable ${{ inputs.mode }} bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_TIDELAND_QA: ${{ inputs.mode == 'qa' && '1' || '0' }}
+      GITHUB_SHA: ${{ github.sha }}
+    outputs:
+      artifact_attempt: ${{ steps.artifact-attempt.outputs.artifact_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build bundle
+        run: npm run build
+
+      - name: Verify bundled Basis transcoder matches locked Three.js
+        run: node scripts/verify-ktx2-bundle.mjs
+
+      - name: Write immutable build manifest
+        run: node scripts/dist-manifest.mjs write dist "dist-manifest-${{ inputs.mode }}.json" --mode=${{ inputs.mode }} --commit=${{ github.sha }}
+
+      - name: Record producing artifact attempt
+        id: artifact-attempt
+        run: echo "artifact_attempt=${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload immutable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-build-${{ inputs.mode }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dist/
+            dist-manifest-${{ inputs.mode }}.json
+          if-no-files-found: error
+          retention-days: 7

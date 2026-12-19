@@ -201,94 +201,18 @@ jobs:
   build-production:
     name: Build production (no QA bridge)
     needs: [changes, validate]
-    outputs:
-      artifact_attempt: ${{ steps.artifact-attempt.outputs.artifact_attempt }}
     if: needs.changes.outputs.needs_prod_build == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      VITE_TIDELAND_QA: '0'
-      GITHUB_SHA: ${{ github.sha }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Build ordinary production bundle
-        run: npm run build
-
-      - name: Verify bundled Basis transcoder matches locked Three.js
-        run: node scripts/verify-ktx2-bundle.mjs
-
-      - name: Write immutable production dist manifest
-        run: node scripts/dist-manifest.mjs write dist dist-manifest-prod.json --mode=prod --commit=${{ github.sha }}
-
-      - name: Record producing artifact attempt
-        id: artifact-attempt
-        run: echo "artifact_attempt=${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-
-      - name: Upload immutable production build
-        uses: actions/upload-artifact@v4
-        with:
-          name: tideland-build-prod-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            dist/
-            dist-manifest-prod.json
-          if-no-files-found: error
-          retention-days: 7
+    uses: ./.github/workflows/tideland-ci-build.yml
+    with:
+      mode: prod
 
   build-qa:
     name: Build QA bundle (VITE_TIDELAND_QA=1)
     needs: [changes, validate]
-    outputs:
-      artifact_attempt: ${{ steps.artifact-attempt.outputs.artifact_attempt }}
     if: needs.changes.outputs.needs_qa_build == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      VITE_TIDELAND_QA: '1'
-      GITHUB_SHA: ${{ github.sha }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Build explicit QA-enabled bundle
-        run: npm run build
-
-      - name: Verify bundled Basis transcoder matches locked Three.js
-        run: node scripts/verify-ktx2-bundle.mjs
-
-      - name: Write immutable QA dist manifest
-        run: node scripts/dist-manifest.mjs write dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
-
-      - name: Record producing artifact attempt
-        id: artifact-attempt
-        run: echo "artifact_attempt=${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-
-      - name: Upload immutable QA build
-        uses: actions/upload-artifact@v4
-        with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            dist/
-            dist-manifest-qa.json
-          if-no-files-found: error
-          retention-days: 7
+    uses: ./.github/workflows/tideland-ci-build.yml
+    with:
+      mode: qa
 
   # ---------------------------------------------------------------------------
   # Production QA-bridge exclusion check

@@ -7,6 +7,7 @@ This document describes the CI layout based on `082639810958cd36d60f2dce34aa428e
 | Area | Source of truth | Responsibility |
 |---|---|---|
 | Workflow entry, tier dependencies, job conditions, concurrency, artifact use and status aggregation | `.github/workflows/tideland-ci.yml` | One orchestrating workflow for Quick CI, Subsystem QA and Full Release QA |
+| Immutable build producers | `.github/workflows/tideland-ci-build.yml` | Reusable production or QA build, manifest, attempt output and artifact upload |
 | Changed-path classification and manual subsystem selection | `scripts/ci-routing.mjs` | Maps changed paths or dispatch inputs to required build and QA jobs |
 | Routing, artifact retry and material coverage contracts | `tests/ci-routing.test.ts`, `tests/ci-artifact-retry.test.ts`, `tests/material-qa-coverage.test.ts` | Protects workflow decisions and cross-job invariants |
 | Build manifests | `scripts/dist-manifest.mjs` | Writes and verifies SHA-256 manifests for production and QA bundles |
@@ -18,7 +19,7 @@ This document describes the CI layout based on `082639810958cd36d60f2dce34aa428e
 | Browser and subsystem QA | named scripts in `scripts/`, exposed through `package.json` | Headless functional QA for game, save, interface, world, rendering and other routed domains |
 | Release and archive workflows | `.github/workflows/tideland-release.yml`, `.github/workflows/tideland-pages.yml` | Release and Pages publication. These are separate from development CI. |
 
-`tideland-ci.yml` is currently a single approximately 55 KB workflow with 22 jobs. The jobs already have subsystem names and routing. The artifact download/manifest verification and the 17 repeated Playwright Chromium cache/install sequences are centralized in local composite actions. Node setup and dependency installation remain in each job, preserving independent job setup. The unit test files are flat under `tests/`, while browser checks are individual scripts. Both layouts are covered by existing filename patterns and commands.
+`tideland-ci.yml` is one orchestrating workflow with 22 named jobs. Immutable build production is delegated to a reusable workflow while caller IDs, displayed names and classifier conditions remain at the orchestrator. Artifact download/manifest verification and the 17 repeated Playwright Chromium cache/install sequences are centralized in local composite actions. Node setup and dependency installation remain in each build or browser job, preserving independent job setup. The unit test files are flat under `tests/`, while browser checks are individual scripts. Both layouts are covered by existing filename patterns and commands.
 
 ## CI tiers and routing
 
@@ -106,8 +107,10 @@ Refactor in small stages:
 
 1. The first artifact consumer extraction is implemented. Keep producer attempt outputs in the caller workflow and pass the exact SHA and run ID into the action. Verify the partial rerun behavior in hosted Actions before further extraction.
 2. The common Playwright Chromium cache and installation extraction is implemented in `.github/actions/setup-playwright-chromium/action.yml`. It keeps the existing cache key/path and the `install-deps` versus `install --with-deps` behavior. Browser environment setup remains local to each job. Keep subsystem-specific script names, environment variables, timeouts, outputs and artifact uploads visible in the calling workflow.
-3. Consider reusable workflows for the two build producers and the six material shards only after validating output propagation, artifact retention, caller `needs` context and permissions on a test run. Keep subsystem QA jobs in the orchestrator until a thin reusable contract is proven.
+3. Production and QA builds now call `.github/workflows/tideland-ci-build.yml`. Keep their public caller job IDs, displayed names, classifier conditions and `artifact_attempt` output names unchanged. The reusable producer retains the immutable artifact naming contract. Hosted CI must verify caller outputs and rerun behavior before further reusable workflow extraction.
 4. Preserve current jobs and names as long as possible because they are check names used by branch protection and CI summaries. Update branch protection only with explicit owner approval.
-5. Do not bulk-move the 92 Vitest files. They are already independently selectable by path and are covered by the existing discovery pattern. Add new tests near the current flat suite unless a clear bounded domain folder can be introduced with a verified Vitest glob and unchanged workflow selectors.
+5. Consider a reusable workflow for material shards only after validating matrix output propagation, artifact retention, caller `needs` context and permissions on a test run. Keep subsystem QA jobs in the orchestrator until a thin reusable contract is proven.
+6. Move unit tests in small subsystem batches into `tests/unit/<area>/`. Keep Vitest discovery recursive and update path-based routing in the same commit. Compare discovered test files before and after each batch.
+7. Move browser QA scripts in small batches into `scripts/qa/<area>/`. Update package scripts, relative imports, workflow commands, routing and documentation together. Compare selected browser controls before and after each batch.
 
 The current refactor replaces the repeated Playwright Chromium cache/install steps and keeps each QA command, environment, timeout, output upload, job dependency, check name, routing, concurrency and Full Release QA scope in the caller workflow.
