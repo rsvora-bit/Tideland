@@ -1,6 +1,6 @@
 # CI and test infrastructure
 
-This document describes the CI layout based on `df2608de669a0f281949998510a3739307a36627` plus the local artifact-consumer extraction in this worktree. It gives safe commands for local checks, GitHub Actions reruns and older checkpoint review. Treat the live workflow and routing tests as the source of truth when this snapshot becomes stale.
+This document describes the CI layout based on `082639810958cd36d60f2dce34aa428e28afb915` plus the local Playwright setup extraction in this worktree. It gives safe commands for local checks, GitHub Actions reruns and older checkpoint review. Treat the live workflow and routing tests as the source of truth when this snapshot becomes stale.
 
 ## Current layout
 
@@ -11,13 +11,14 @@ This document describes the CI layout based on `df2608de669a0f281949998510a37393
 | Routing, artifact retry and material coverage contracts | `tests/ci-routing.test.ts`, `tests/ci-artifact-retry.test.ts`, `tests/material-qa-coverage.test.ts` | Protects workflow decisions and cross-job invariants |
 | Build manifests | `scripts/dist-manifest.mjs` | Writes and verifies SHA-256 manifests for production and QA bundles |
 | Shared immutable artifact consumer | `.github/actions/download-verified-build/action.yml` | Composes the immutable artifact name from mode, commit SHA, run ID and producer attempt, then verifies its manifest |
+| Shared Chromium setup | `.github/actions/setup-playwright-chromium/action.yml` | Restores the existing OS and lockfile keyed cache and installs Chromium plus Linux system dependencies using the same cache-hit branch |
 | Browser server lifecycle | `scripts/qa-server.mjs` | Strict local port use, readiness probes, static or Vite serving, process cleanup |
 | Honest final status | `scripts/ci-summary.mjs` | Fails the run for required failures, cancellations or missing jobs, while preserving `skipped` as a separate outcome |
 | Unit tests | `tests/*.test.ts` | Vitest tests for focused code and infrastructure contracts |
 | Browser and subsystem QA | named scripts in `scripts/`, exposed through `package.json` | Headless functional QA for game, save, interface, world, rendering and other routed domains |
 | Release and archive workflows | `.github/workflows/tideland-release.yml`, `.github/workflows/tideland-pages.yml` | Release and Pages publication. These are separate from development CI. |
 
-`tideland-ci.yml` is currently a single approximately 55 KB workflow with 22 jobs. The jobs already have subsystem names and routing. Dependency installation and Playwright setup remain repeated in artifact-consuming browser jobs. Artifact download and manifest verification are centralized in the local composite action. The unit test files are flat under `tests/`, while browser checks are individual scripts. Both layouts are covered by existing filename patterns and commands.
+`tideland-ci.yml` is currently a single approximately 55 KB workflow with 22 jobs. The jobs already have subsystem names and routing. The artifact download/manifest verification and the 17 repeated Playwright Chromium cache/install sequences are centralized in local composite actions. Node setup and dependency installation remain in each job, preserving independent job setup. The unit test files are flat under `tests/`, while browser checks are individual scripts. Both layouts are covered by existing filename patterns and commands.
 
 ## CI tiers and routing
 
@@ -104,9 +105,9 @@ Keep the current tier classifier and `ci-summary` at the workflow entry point. T
 Refactor in small stages:
 
 1. The first artifact consumer extraction is implemented. Keep producer attempt outputs in the caller workflow and pass the exact SHA and run ID into the action. Verify the partial rerun behavior in hosted Actions before further extraction.
-2. Extract common Playwright installation and browser environment setup into a local composite action in a later step. Keep subsystem-specific script names, environment variables, timeouts, outputs and artifact uploads visible in the calling workflow.
+2. The common Playwright Chromium cache and installation extraction is implemented in `.github/actions/setup-playwright-chromium/action.yml`. It keeps the existing cache key/path and the `install-deps` versus `install --with-deps` behavior. Browser environment setup remains local to each job. Keep subsystem-specific script names, environment variables, timeouts, outputs and artifact uploads visible in the calling workflow.
 3. Consider reusable workflows for the two build producers and the six material shards only after validating output propagation, artifact retention, caller `needs` context and permissions on a test run. Keep subsystem QA jobs in the orchestrator until a thin reusable contract is proven.
 4. Preserve current jobs and names as long as possible because they are check names used by branch protection and CI summaries. Update branch protection only with explicit owner approval.
 5. Do not bulk-move the 92 Vitest files. They are already independently selectable by path and are covered by the existing discovery pattern. Add new tests near the current flat suite unless a clear bounded domain folder can be introduced with a verified Vitest glob and unchanged workflow selectors.
 
-The current refactor only replaces artifact download and manifest verification steps. It does not change Playwright setup, workflow job dependencies, check names, routing, concurrency or Full Release QA scope.
+The current refactor replaces the repeated Playwright Chromium cache/install steps and keeps each QA command, environment, timeout, output upload, job dependency, check name, routing, concurrency and Full Release QA scope in the caller workflow.

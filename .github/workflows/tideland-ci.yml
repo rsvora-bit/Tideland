@@ -320,20 +320,9 @@ jobs:
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-prod.json
 
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
 
       - name: Verify ordinary production build does not expose QA bridge
         env:
@@ -371,19 +360,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run Testing Mode world browser QA against immutable QA bundle
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
@@ -428,19 +406,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run Save lifecycle browser QA against immutable QA bundle
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
@@ -485,19 +452,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run Development Island world QA
         timeout-minutes: 58
         env:
@@ -542,19 +498,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run Development Island rendering QA
         timeout-minutes: 48
         env:
@@ -598,19 +543,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run Development Island vegetation QA
         timeout-minutes: 52
         env:
@@ -656,19 +590,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run shared material gallery, KTX2/WebP fallback, lifecycle, and isolation QA
         timeout-minutes: 52
         env:
@@ -712,19 +635,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run CP06 Living World QA
         timeout-minutes: 24
         env:
@@ -766,19 +678,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run tree-culling (RB-1) and CP07 diversity QA
         timeout-minutes: 33
         env:
@@ -824,19 +725,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run CP03 impostor & CP05 7-family KTX2 integration QA
         timeout-minutes: 24
         env:
@@ -895,19 +785,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run assigned cost-balanced material profiles (no duplicate shared checks)
         timeout-minutes: 100
         env:
@@ -962,19 +841,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run preserved rock geometry / collision QA scope
         timeout-minutes: 38
         env:
@@ -1042,19 +910,8 @@ jobs:
           npm ci
           GITHUB_SHA="$TIDELAND_BASELINE_SHA" VITE_TIDELAND_QA=1 npm run build
           grep -Fq -- "$TIDELAND_BASELINE_SHA" dist/assets/*.js
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Compare ordinary world snapshots across immutable builds
         timeout-minutes: 72
         run: |
@@ -1094,19 +951,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run Interface 2.0 QA at 1280x720 and 1920x1080
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
@@ -1146,19 +992,8 @@ jobs:
           mode: qa
           commit_sha: ${{ github.sha }}
           manifest_file: dist-manifest-qa.json
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Run Tech Tree QA (single-reload, phase telemetry, immutable QA build)
         timeout-minutes: 82
         env:
@@ -1201,19 +1036,8 @@ jobs:
         run: |
           node scripts/verify-release-metadata.mjs
           node scripts/future-version-site-qa.mjs
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Build and verify project site at desktop and mobile sizes
         run: |
           set -euo pipefail
@@ -1263,19 +1087,8 @@ jobs:
         run: |
           node scripts/build-version-archive.mjs site
           node scripts/verify-version-archive.mjs site
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright Chromium & system deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx playwright install-deps chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
       - name: Exercise all archived worlds and copied legacy saves
         timeout-minutes: 170
         run: node scripts/qa-server.mjs --mode=static --dir=site --port=4174 --check=/versions/manifest.json --log=/tmp/tideland-archive-server.log -- node scripts/archive-browser-qa.mjs site

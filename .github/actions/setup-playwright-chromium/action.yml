@@ -1,0 +1,22 @@
+name: Set up Playwright Chromium
+description: Restores the shared Chromium cache and installs Chromium with the same system-dependency behavior used by Tideland CI.
+runs:
+  using: composite
+  steps:
+    - name: Cache Playwright Chromium
+      id: pw-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+    - name: Install Playwright Chromium & system deps
+      shell: bash
+      env:
+        PLAYWRIGHT_CACHE_HIT: ${{ steps.pw-cache.outputs.cache-hit }}
+      run: |
+        if [ "$PLAYWRIGHT_CACHE_HIT" = "true" ]; then
+          npx playwright install-deps chromium
+        else
+          npx playwright install --with-deps chromium
+        fi
