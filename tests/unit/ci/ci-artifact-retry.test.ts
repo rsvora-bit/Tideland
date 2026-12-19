@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const workflow = readFileSync('.github/workflows/tideland-ci.yml', 'utf8');
 const downloadAction = readFileSync('.github/actions/download-verified-build/action.yml', 'utf8');
 const buildWorkflow = readFileSync('.github/workflows/tideland-ci-build.yml', 'utf8');
+const archiveWorkflow = readFileSync('.github/workflows/tideland-ci-archive-qa.yml', 'utf8');
 
 function workflowJobs(source: string): Map<string, string> {
   const starts = [...source.matchAll(/^  ([a-z0-9_-]+):\s*$/gm)];
@@ -44,7 +45,7 @@ describe('CI build artifact retry selection', () => {
 
   it('makes every artifact consumer select the producing job attempt', () => {
     const consumers = [...jobs.entries()].filter(([, job]) => job.includes('./.github/actions/download-verified-build'));
-    expect(consumers).toHaveLength(16);
+    expect(consumers).toHaveLength(15);
     expect(workflow).not.toContain('actions/download-artifact@v4');
 
     for (const [jobId, job] of consumers) {
@@ -63,6 +64,23 @@ describe('CI build artifact retry selection', () => {
       expect(job, `${jobId} binds the manifest to the workflow commit`).toContain('commit_sha: ${{ github.sha }}');
       expect(job, `${jobId} selects the matching manifest`).toContain(`manifest_file: dist-manifest-${mode}.json`);
     }
+  });
+
+  it('passes the immutable QA producer identity through the archive reusable workflow', () => {
+    const caller = jobs.get('archive-build-qa');
+    expect(caller).toContain('name: Historical Archive Compatibility QA');
+    expect(caller).toContain('uses: ./.github/workflows/tideland-ci-archive-qa.yml');
+    expect(caller).toContain("producer_attempt: ${{ needs['build-qa'].outputs['artifact_attempt'] }}");
+    expect(caller).toContain('commit_sha: ${{ github.sha }}');
+    expect(caller).toContain('run_id: ${{ github.run_id }}');
+
+    expect(archiveWorkflow).toContain('timeout-minutes: 180');
+    expect(archiveWorkflow).toContain('timeout-minutes: 170');
+    expect(archiveWorkflow).toContain('run_id: ${{ inputs.run_id }}');
+    expect(archiveWorkflow).toContain('producer_attempt: ${{ inputs.producer_attempt }}');
+    expect(archiveWorkflow).toContain('commit_sha: ${{ inputs.commit_sha }}');
+    expect(archiveWorkflow).toContain('name: tideland-archive-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}');
+    expect(archiveWorkflow).toContain('name: tideland-archive-verification-${{ github.run_id }}-${{ github.run_attempt }}');
   });
 
   it('downloads the caller-selected artifact and verifies the caller-selected manifest contract', () => {

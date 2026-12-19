@@ -944,102 +944,17 @@ jobs:
     name: Project Website QA
     needs: [changes, validate]
     if: needs.changes.outputs.run_website == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Verify release metadata and isolated future-version assembly
-        run: |
-          node scripts/verify-release-metadata.mjs
-          node scripts/qa/website/future-version-site-qa.mjs
-      - name: Set up Playwright Chromium & system deps
-        uses: ./.github/actions/setup-playwright-chromium
-      - name: Build and verify project site at desktop and mobile sizes
-        run: |
-          set -euo pipefail
-          node scripts/sync-project-site-github.mjs
-          node scripts/assemble-project-site.mjs site-review
-          node scripts/qa-server.mjs --mode=static --dir=site-review --port=4175 --check=/project/ --log=/tmp/tideland-project-server.log -- \
-            bash -euo pipefail -c 'node scripts/qa/website/project-site-release-qa.mjs && TIDELAND_CP25_SCREENSHOT_DIR=test-results/project-site-release npm run test:website-performance'
-      - if: always()
-        run: cat /tmp/tideland-project-server.log || true
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tideland-project-release-qa-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/project-site-release/
-          if-no-files-found: warn
-          retention-days: 30
+    uses: ./.github/workflows/tideland-ci-website-qa.yml
 
   archive-build-qa:
     name: Historical Archive Compatibility QA
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_archive == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Download & verify immutable QA build
-        uses: ./.github/actions/download-verified-build
-        with:
-          run_id: ${{ github.run_id }}
-          producer_attempt: ${{ needs['build-qa'].outputs['artifact_attempt'] }}
-          mode: qa
-          commit_sha: ${{ github.sha }}
-          manifest_file: dist-manifest-qa.json
-      - name: Record tag inventory before archive assembly
-        run: git ls-remote --tags --refs origin | sort -k2 > archive-tags-before.txt
-      - name: Build and verify all historical releases locally (QA bridge enabled only in test harness)
-        env:
-          VITE_TIDELAND_QA: '1'
-        run: |
-          node scripts/build-version-archive.mjs site
-          node scripts/verify-version-archive.mjs site
-      - name: Set up Playwright Chromium & system deps
-        uses: ./.github/actions/setup-playwright-chromium
-      - name: Exercise all archived worlds and copied legacy saves
-        timeout-minutes: 170
-        run: node scripts/qa-server.mjs --mode=static --dir=site --port=4174 --check=/versions/manifest.json --log=/tmp/tideland-archive-server.log -- node scripts/qa/archive/archive-browser-qa.mjs site
-      - if: always()
-        run: cat /tmp/tideland-archive-server.log || true
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tideland-archive-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/archive-browser/
-          if-no-files-found: warn
-          retention-days: 30
-      - name: Confirm historical refs were not modified
-        if: always()
-        run: |
-          git ls-remote --tags --refs origin | sort -k2 > archive-tags-after.txt
-          diff -u archive-tags-before.txt archive-tags-after.txt
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tideland-archive-verification-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            site/versions/manifest.json
-            archive-tags-before.txt
-            archive-tags-after.txt
-          if-no-files-found: error
-          retention-days: 30
+    uses: ./.github/workflows/tideland-ci-archive-qa.yml
+    with:
+      commit_sha: ${{ github.sha }}
+      run_id: ${{ github.run_id }}
+      producer_attempt: ${{ needs['build-qa'].outputs['artifact_attempt'] }}
 
   # ---------------------------------------------------------------------------
   # Honest aggregate summary (never reports skipped jobs as passed)

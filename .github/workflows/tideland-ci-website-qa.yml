@@ -1,0 +1,45 @@
+name: Tideland CI Project Website QA
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  website-qa:
+    name: Project Website QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify release metadata and isolated future-version assembly
+        run: |
+          node scripts/verify-release-metadata.mjs
+          node scripts/qa/website/future-version-site-qa.mjs
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
+      - name: Build and verify project site at desktop and mobile sizes
+        run: |
+          set -euo pipefail
+          node scripts/sync-project-site-github.mjs
+          node scripts/assemble-project-site.mjs site-review
+          node scripts/qa-server.mjs --mode=static --dir=site-review --port=4175 --check=/project/ --log=/tmp/tideland-project-server.log -- \
+            bash -euo pipefail -c 'node scripts/qa/website/project-site-release-qa.mjs && TIDELAND_CP25_SCREENSHOT_DIR=test-results/project-site-release npm run test:website-performance'
+      - if: always()
+        run: cat /tmp/tideland-project-server.log || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-project-release-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/project-site-release/
+          if-no-files-found: warn
+          retention-days: 30
