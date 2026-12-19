@@ -1,0 +1,44 @@
+name: Download and verify immutable Tideland build
+description: Downloads the selected immutable build artifact and verifies its SHA-256 manifest.
+inputs:
+  mode:
+    description: Build manifest mode, either prod or qa.
+    required: true
+  commit_sha:
+    description: Full commit SHA recorded in the build manifest.
+    required: true
+  run_id:
+    description: GitHub workflow run ID used in the immutable artifact name.
+    required: true
+  producer_attempt:
+    description: Attempt number exported by the build producer job.
+    required: true
+  manifest_file:
+    description: Manifest path relative to the downloaded artifact root.
+    required: true
+  target_path:
+    description: Directory into which the artifact is downloaded.
+    required: false
+    default: .
+runs:
+  using: composite
+  steps:
+    - name: Download immutable build artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: tideland-build-${{ inputs.mode }}-${{ inputs.commit_sha }}-${{ inputs.run_id }}-${{ inputs.producer_attempt }}
+        path: ${{ inputs.target_path }}
+
+    - name: Verify build manifest
+      shell: bash
+      env:
+        TIDELAND_BUILD_MODE: ${{ inputs.mode }}
+        TIDELAND_BUILD_SHA: ${{ inputs.commit_sha }}
+        TIDELAND_BUILD_MANIFEST: ${{ inputs.manifest_file }}
+        TIDELAND_BUILD_ROOT: ${{ inputs.target_path }}
+      run: >-
+        node scripts/dist-manifest.mjs verify
+        "$TIDELAND_BUILD_ROOT/dist"
+        "$TIDELAND_BUILD_ROOT/$TIDELAND_BUILD_MANIFEST"
+        --mode="$TIDELAND_BUILD_MODE"
+        --commit="$TIDELAND_BUILD_SHA"

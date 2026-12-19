@@ -63,7 +63,7 @@ The Pages workflow publishes `main` to the latest site and builds valid `vX.Y.Z`
 
 ## Operating rules
 
-Read [Tideland workflow rules](docs/WORKFLOW-RULES.md), [release checklist](docs/RELEASE-CHECKLIST.md) and [v0.19.0 Player Experience plan](docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md) before acting ([v0.18.0 Living World plan](docs/V0.18.0-LIVING-WORLD-PLAN.md) is historical). These rules supplement the existing policy; use the stricter rule if they conflict. Treat historical checkpoint reports as snapshots, not current state. Do not claim a release is verified until live game and archived URL, website and metadata have been checked. Use connected GitHub tools directly when supported; use local execution when repository files, hardware or unavailable capabilities are actually required. Never represent a queued or skipped check as a successful execution.
+Read [Tideland workflow rules](docs/WORKFLOW-RULES.md), [CI and test infrastructure guide](docs/CI-TEST-INFRASTRUCTURE.md), [release checklist](docs/RELEASE-CHECKLIST.md) and [v0.19.0 Player Experience plan](docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md) before acting ([v0.18.0 Living World plan](docs/V0.18.0-LIVING-WORLD-PLAN.md) is historical). These rules supplement the existing policy; use the stricter rule if they conflict. Treat historical checkpoint reports as snapshots, not current state. Do not claim a release is verified until live game and archived URL, website and metadata have been checked. Use connected GitHub tools directly when supported; use local execution when repository files, hardware or unavailable capabilities are actually required. Never represent a queued or skipped check as a successful execution.
 
 ## Permanent Development Island — owner decision 2026-12-07
 
