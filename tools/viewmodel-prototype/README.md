@@ -34,7 +34,7 @@ likely cause is float accumulation in Blender's export. It has no visible effect
   the exported `GripR`). Tools are therefore authored in bone-local space (+Y up the handle, +Z
   towards the edge) and exported **without** the Y-up conversion. At runtime they hang under the
   socket node with an identity transform. Exporting a tool with `export_yup=True` rotates it a
-  second time. `tests/viewmodel-rig.test.ts` guards against that.
+  second time. `tests/unit/player/viewmodel-rig.test.ts` guards against that.
 - Pose rotations are written about rest-frame camera axes (pitch X, roll Y = view axis, yaw Z). In
   first person, pitch only foreshortens, so the chop reads as a diagonal roll about the view axis.
 - Clips are sampled at 60 fps. `swing` ends at contact. `swing + impact + recovery` (0.617 s) fits
