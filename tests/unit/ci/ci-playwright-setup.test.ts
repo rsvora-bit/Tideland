@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const workflow = readFileSync('.github/workflows/tideland-ci.yml', 'utf8');
+const websiteWorkflow = readFileSync('.github/workflows/tideland-ci-website-qa.yml', 'utf8');
+const archiveWorkflow = readFileSync('.github/workflows/tideland-ci-archive-qa.yml', 'utf8');
 const setupAction = readFileSync('.github/actions/setup-playwright-chromium/action.yml', 'utf8');
 
 function workflowJobs(source: string): Map<string, string> {
@@ -16,14 +18,17 @@ function workflowJobs(source: string): Map<string, string> {
 
 describe('shared Playwright Chromium setup', () => {
   it('is used by every job that previously repeated the Chromium cache and install steps', () => {
-    const jobs = workflowJobs(workflow);
-    const callers = [...jobs.entries()].filter(([, job]) => job.includes('./.github/actions/setup-playwright-chromium'));
+    const sources = [workflow, websiteWorkflow, archiveWorkflow];
+    const callers = sources.flatMap((source) => [...workflowJobs(source).entries()])
+      .filter(([, job]) => job.includes('./.github/actions/setup-playwright-chromium'));
 
     expect(callers).toHaveLength(17);
-    expect(workflow).not.toContain('actions/cache@v4');
-    expect(workflow).not.toContain('steps.pw-cache.outputs.cache-hit');
-    expect(workflow).not.toContain('playwright install-deps chromium');
-    expect(workflow).not.toContain('playwright install --with-deps chromium');
+    for (const source of sources) {
+      expect(source).not.toContain('actions/cache@v4');
+      expect(source).not.toContain('steps.pw-cache.outputs.cache-hit');
+      expect(source).not.toContain('playwright install-deps chromium');
+      expect(source).not.toContain('playwright install --with-deps chromium');
+    }
 
     for (const [jobId, job] of callers) {
       expect(job, `${jobId} has one setup action`).toContain('uses: ./.github/actions/setup-playwright-chromium');

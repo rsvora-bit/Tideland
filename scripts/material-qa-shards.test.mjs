@@ -5,7 +5,7 @@ import {
   materialProfileCost,
   materialShardIds,
   partitionMaterialShards,
-} from './material-qa-shards.mjs';
+} from './qa/rendering/material-qa-shards.mjs';
 
 test('six cost-balanced material shards cover all 61 profiles exactly once', () => {
   const buckets = partitionMaterialShards(MATERIAL_QA_PROFILES, 6);
