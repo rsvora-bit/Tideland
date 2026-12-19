@@ -201,6 +201,8 @@ jobs:
   build-production:
     name: Build production (no QA bridge)
     needs: [changes, validate]
+    outputs:
+      artifact_attempt: ${{ steps.artifact-attempt.outputs.artifact_attempt }}
     if: needs.changes.outputs.needs_prod_build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -228,6 +230,10 @@ jobs:
       - name: Write immutable production dist manifest
         run: node scripts/dist-manifest.mjs write dist dist-manifest-prod.json --mode=prod --commit=${{ github.sha }}
 
+      - name: Record producing artifact attempt
+        id: artifact-attempt
+        run: echo "artifact_attempt=${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+
       - name: Upload immutable production build
         uses: actions/upload-artifact@v4
         with:
@@ -241,6 +247,8 @@ jobs:
   build-qa:
     name: Build QA bundle (VITE_TIDELAND_QA=1)
     needs: [changes, validate]
+    outputs:
+      artifact_attempt: ${{ steps.artifact-attempt.outputs.artifact_attempt }}
     if: needs.changes.outputs.needs_qa_build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -267,6 +275,10 @@ jobs:
 
       - name: Write immutable QA dist manifest
         run: node scripts/dist-manifest.mjs write dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
+
+      - name: Record producing artifact attempt
+        id: artifact-attempt
+        run: echo "artifact_attempt=${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
       - name: Upload immutable QA build
         uses: actions/upload-artifact@v4
@@ -302,7 +314,7 @@ jobs:
       - name: Download & verify immutable production build
         uses: actions/download-artifact@v4
         with:
-          name: tideland-build-prod-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-prod-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-production'].outputs['artifact_attempt'] }}
           path: .
 
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-prod.json --mode=prod --commit=${{ github.sha }}
@@ -352,7 +364,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -406,7 +418,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -460,7 +472,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -514,7 +526,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -567,7 +579,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -622,7 +634,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -675,7 +687,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -726,7 +738,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -781,7 +793,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -849,7 +861,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -913,7 +925,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -983,7 +995,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Build exact historical v0.16.0 baseline
@@ -1039,7 +1051,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -1088,7 +1100,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Cache Playwright Chromium
@@ -1194,7 +1206,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tideland-build-qa-${{ github.sha }}-${{ github.run_id }}-${{ needs['build-qa'].outputs['artifact_attempt'] }}
           path: .
       - run: node scripts/dist-manifest.mjs verify dist dist-manifest-qa.json --mode=qa --commit=${{ github.sha }}
       - name: Record tag inventory before archive assembly
