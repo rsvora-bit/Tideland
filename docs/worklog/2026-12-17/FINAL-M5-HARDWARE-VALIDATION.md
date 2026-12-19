@@ -123,16 +123,16 @@ Using `GameApp.startupProfileForTest()` (note `GameApp.loadingStage()` records `
 
 All four browser QA suites executed cleanly in headed Google Chrome `159` on `ANGLE Metal Renderer: Apple M5` with `0` console/page errors and `0` failed HTTP requests:
 
-1. **CP03/CP05 (`scripts/cp03-cp05-integration-qa.mjs`, `cp03-cp05/results.json`):** **PASS**
+1. **CP03/CP05 (`scripts/qa/rendering/cp03-cp05-integration-qa.mjs`, `cp03-cp05/results.json`):** **PASS**
    - `EXT_texture_compression_bptc` active; verified `24` KTX2 requests, **all 7 new families** (`rock-face`, `coast-sand-01`, `forrest-ground-01`, `snow-03`, `pine-bark`, `wood-planks`, `corrugated-iron`) uploaded as KTX2 `BC7`/`BPTC` (`ktx2GpuFormat: 36492`, `1024px`, `11` mips, `4,194,384 B` upload estimate vs `16,777,212 B` WebP RGBA8 estimate) **and** verified explicit `webp` fallback (`1024px`, `11` mips) per family.
    - `tree_small_02` impostor hysteresis verified: `14 m` LOD1 (`0` impostor tris), `28 m` impostor active (`6` tris, `1` draw call, `viewIndex 6`), `24 m` retained, `20 m` reverted to source mesh, `34 m` standard candidate kept LOD2 visible.
-2. **CP06 Living World (`scripts/cp06-living-world-qa.mjs`, `cp06/results.json`):** **PASS** (`35` valid GPU samples, `disjointCount = 0` per profile)
+2. **CP06 Living World (`scripts/qa/rendering/cp06-living-world-qa.mjs`, `cp06/results.json`):** **PASS** (`35` valid GPU samples, `disjointCount = 0` per profile)
    - `01-coast-original-clear`: GPU `p50 = 4.950 ms`, `p95 = 7.005 ms`, `157` draws, `188,741` tris
    - `02-coast-candidate-clear`: GPU `p50 = 4.932 ms`, `p95 = 7.961 ms`, `157` draws, `188,742` tris
    - `03-coast-candidate-storm`: GPU `p50 = 5.221 ms`, `p95 = 7.099 ms`, `145` draws, `187,578` tris
-3. **CP07 World Diversity & CP08 Dev Tools (`scripts/cp07-diversity-qa.mjs`, `cp07/results.json`):** **PASS**
+3. **CP07 World Diversity & CP08 Dev Tools (`scripts/qa/rendering/cp07-diversity-qa.mjs`, `cp07/results.json`):** **PASS**
    - Candidate active: `19` batches / `19` materialBatches, `52` understory instances (`66` sub-instances), `8` logical landmarks (`24` sub-instances, strict single LOD1 guard), `4` biomes (`alpine`, `coast`, `forest`, `meadow`), `713,072` tris / `13` draws in Forest view; soak toggle clean (`561,386` tris / `19` draws in Coast view); ordinary-world `170` nodes & `147` colliders unchanged.
-4. **RB-1 Tree Culling & Vegetation (`scripts/tree-culling-qa.mjs`, `tree-culling/vegetation-qa.json`):** **PASS**
+4. **RB-1 Tree Culling & Vegetation (`scripts/qa/rendering/tree-culling-qa.mjs`, `tree-culling/vegetation-qa.json`):** **PASS**
    - `397` spatial cells (`128 m`), `628/1500` compact visible instances (`HIGH 10/53/574` vs `ULTRA 22/68/737`, `360,039 / 494,934` tris), `192` outcrops (`46,320` tris), immediate 180° re-cull + nearby off-screen shadow-caster retention, harvested tree instanced ownership through full fall (`2838 ms` / `169` frames), save/reload parity (`testingMode: false`), `0` errors.
 5. **Local Code & Build Sanity (`a842a506`):**
    - `npm test`: **95 / 95 files passed, 808 / 808 tests passed**

@@ -4,7 +4,7 @@ Date: 2026-12-15 (Europe/Prague)
 
 ## Confirmed failure and correction
 
-CI #343 (`9e3893ff5a63828e15ffa4b18c957c1f860b7414`) failed in `scripts/development-island-qa.mjs` while waiting for the Ground056 wet capture. The candidate had loaded and uploaded all expected maps at 1024×1024, but the assertion required 2048×2048. Ground056 has source-derived 512 and 1024 variants only. The timeout was caused by the QA assumption, not by a missing texture upload.
+CI #343 (`9e3893ff5a63828e15ffa4b18c957c1f860b7414`) failed in `scripts/qa/rendering/development-island-qa.mjs` while waiting for the Ground056 wet capture. The candidate had loaded and uploaded all expected maps at 1024×1024, but the assertion required 2048×2048. Ground056 has source-derived 512 and 1024 variants only. The timeout was caused by the QA assumption, not by a missing texture upload.
 
 Wet material capture now uses the highest source-derived resolution declared in the material QA profile. The helper validates the configured value, checks it against runtime profile coverage, and reports the expected value in timeout diagnostics. The existing map-count and uploaded-map assertions are unchanged.
 

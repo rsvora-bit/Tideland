@@ -19,7 +19,7 @@ Open <http://127.0.0.1:4175/project/>. If GitHub cannot be reached during synchr
 With the repository's Playwright Chromium installed and the local preview server running:
 
 ```bash
-node scripts/project-site-qa.mjs
+node scripts/qa/website/project-site-qa.mjs
 ```
 
 The browser QA checks desktop and mobile layouts, release and roadmap data, filters, gallery preview/comparison, images and links, the benchmark empty state, browser errors and local-storage isolation. It captures two actual screenshots under `website/assets/screenshots/site/`.

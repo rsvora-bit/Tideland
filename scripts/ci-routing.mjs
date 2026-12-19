@@ -143,10 +143,10 @@ function isWebsitePath(p) {
     p === 'scripts/assemble-project-site.mjs' ||
     p === 'scripts/build-project-site.mjs' ||
     p === 'scripts/sync-project-site-github.mjs' ||
-    p === 'scripts/project-site-qa.mjs' ||
-    p === 'scripts/project-site-release-qa.mjs' ||
-    p === 'scripts/performance-site-qa.mjs' ||
-    p === 'scripts/future-version-site-qa.mjs'
+    p === 'scripts/qa/website/project-site-qa.mjs' ||
+    p === 'scripts/qa/website/project-site-release-qa.mjs' ||
+    p === 'scripts/qa/website/performance-site-qa.mjs' ||
+    p === 'scripts/qa/website/future-version-site-qa.mjs'
   );
 }
 
@@ -157,14 +157,14 @@ function isMaterialPath(p) {
     p.startsWith('src/rendering/developmentKtx2') ||
     p === 'src/rendering/material-scale-overrides.json' ||
     /^src\/rendering\/approved(Rock|Soil|Coast|Grass|Snow|Bark|Wood|Masonry|Metal|MetalPlate03|Equipment|AmbientCGFamily|AmbientCGBark|AmbientCGScaleOverride)Sources\.json$/.test(p) ||
-    p.startsWith('scripts/material-qa-shards') ||
+    p === 'scripts/qa/rendering/material-qa-shards.mjs' ||
     p === 'scripts/verify-development-materials.mjs' ||
     p === 'scripts/verify-ktx2-bundle.mjs' ||
     p === 'scripts/prepare-development-island-textures.mjs' ||
     p === 'scripts/prepare-selected-surface-family.mjs' ||
     p === 'scripts/prepare-selected-rock-family.mjs' ||
     p === 'scripts/prepare-development-ktx2-family.mjs' ||
-    p === 'scripts/cp03-cp05-integration-qa.mjs' ||
+    p === 'scripts/qa/rendering/cp03-cp05-integration-qa.mjs' ||
     p === 'scripts/fetch-selected-ambientcg-family.mjs' ||
     p === 'scripts/fetch-selected-polyhaven-family.mjs' ||
     p === 'scripts/ambientcg-scale.mjs' ||
@@ -188,8 +188,8 @@ function isVegetationOrPropsPath(p) {
     p.startsWith('scripts/prepare-shrub-') ||
     p === 'scripts/prepare-leaf-atlas-preview.mjs' ||
     p === 'scripts/prepare-selected-vegetation-lods.mjs' ||
-    p === 'scripts/tree-culling-qa.mjs' ||
-    p === 'scripts/cp07-diversity-qa.mjs' ||
+    p === 'scripts/qa/rendering/tree-culling-qa.mjs' ||
+    p === 'scripts/qa/rendering/cp07-diversity-qa.mjs' ||
     p === 'scripts/import-selected-static-props.mjs' ||
     p === 'scripts/fetch-selected-polyhaven-atlas.mjs' ||
     p.startsWith('scripts/verify-fern-') ||
@@ -228,7 +228,7 @@ function isRenderingPath(p) {
     p === 'tests/unit/materials/weather-materials.test.ts' ||
     p === 'tests/unit/world/weather-runtime.test.ts' ||
     p === 'tests/unit/rendering/environment-visuals.test.ts' ||
-    p === 'scripts/cp06-living-world-qa.mjs'
+    p === 'scripts/qa/rendering/cp06-living-world-qa.mjs'
   );
 }
 
@@ -242,9 +242,9 @@ function isWorldGeometryPath(p) {
     p.startsWith('tools/world-assets/') ||
     p === 'scripts/export-world-assets.mjs' ||
     p === 'scripts/verify-world-assets.mjs' ||
-    p === 'scripts/development-geometry-qa.mjs' ||
-    p === 'scripts/rock-collision-qa.mjs' ||
-    p === 'scripts/cp28-legacy-rock-parity-qa.mjs' ||
+    p === 'scripts/qa/geometry/development-geometry-qa.mjs' ||
+    p === 'scripts/qa/geometry/rock-collision-qa.mjs' ||
+    p === 'scripts/qa/geometry/cp28-legacy-rock-parity-qa.mjs' ||
     p === 'tests/unit/world/rock-geometry.test.ts' ||
     p === 'tests/unit/gameplay/collision-bounds.test.ts'
   );
@@ -283,7 +283,7 @@ function isArchivePath(p) {
     p === 'scripts/build-version-archive.mjs' ||
     p === 'scripts/verify-version-archive.mjs' ||
     p === 'scripts/verify-version-archive.test.mjs' ||
-    p === 'scripts/archive-browser-qa.mjs'
+    p === 'scripts/qa/archive/archive-browser-qa.mjs'
   );
 }
 
@@ -327,10 +327,10 @@ function isPureUnitTestPath(p) {
 
 function isTargetedQaScript(p) {
   return (
-    p === 'scripts/development-island-qa.mjs' ||
-    p === 'scripts/testing-mode-qa.mjs' ||
-    p === 'scripts/interface20-qa.mjs' ||
-    p === 'scripts/tech-tree-qa.mjs'
+    p === 'scripts/qa/rendering/development-island-qa.mjs' ||
+    p === 'scripts/qa/world/testing-mode-qa.mjs' ||
+    p === 'scripts/qa/ui/interface20-qa.mjs' ||
+    p === 'scripts/qa/tech-tree/tech-tree-qa.mjs'
   );
 }
 
@@ -472,21 +472,21 @@ export function classifyCiPlan({
       continue;
     }
     if (isTargetedQaScript(p)) {
-      if (p === 'scripts/development-island-qa.mjs') {
+      if (p === 'scripts/qa/rendering/development-island-qa.mjs') {
         subsystems.islandWorld = true;
         subsystems.rendering = true;
         subsystems.vegetation = true;
         subsystems.materialShared = true;
         subsystems.materialShards = true;
         reasons.push(`development-island-full-script: ${p}`);
-      } else if (p === 'scripts/testing-mode-qa.mjs') {
+      } else if (p === 'scripts/qa/world/testing-mode-qa.mjs') {
         subsystems.world = true;
         subsystems.save = true;
         reasons.push(`world+save-script: ${p}`);
-      } else if (p === 'scripts/interface20-qa.mjs') {
+      } else if (p === 'scripts/qa/ui/interface20-qa.mjs') {
         subsystems.interface = true;
         reasons.push(`interface-script: ${p}`);
-      } else if (p === 'scripts/tech-tree-qa.mjs') {
+      } else if (p === 'scripts/qa/tech-tree/tech-tree-qa.mjs') {
         subsystems.techTree = true;
         reasons.push(`tech-tree-script: ${p}`);
       }
@@ -528,7 +528,7 @@ export function classifyCiPlan({
       subsystems.geometry = true;
       subsystems.islandWorld = true;
       subsystems.world = true;
-      if (p.startsWith('public/assets/world/legacy-v0.16/') || p === 'scripts/cp28-legacy-rock-parity-qa.mjs') {
+      if (p.startsWith('public/assets/world/legacy-v0.16/') || p === 'scripts/qa/geometry/cp28-legacy-rock-parity-qa.mjs') {
         subsystems.parity = true;
         reasons.push(`world-geometry+legacy-parity: ${p}`);
       } else {

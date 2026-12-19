@@ -8,12 +8,12 @@ The CP02 commit `11d71dc750876598991407fc6e6a780a85ded8d0` was tested by [Action
 
 ## Fix
 
-`scripts/development-island-qa.mjs` now waits for all expected candidate maps at the requested 2048 resolution and requires their renderer upload callbacks to complete before capturing a wet scene. It uses a bounded 60-second timeout and, on failure, prints the material state, upload state, requests and browser errors. Assertions remain strict; no material coverage or checks were removed.
+`scripts/qa/rendering/development-island-qa.mjs` now waits for all expected candidate maps at the requested 2048 resolution and requires their renderer upload callbacks to complete before capturing a wet scene. It uses a bounded 60-second timeout and, on failure, prints the material state, upload state, requests and browser errors. Assertions remain strict; no material coverage or checks were removed.
 
 ## Local validation
 
 - Project Node.js 22.24.0; Chrome 158 on Apple M5, ANGLE Metal renderer; visible 1920×1080 browser.
-- `node --check scripts/development-island-qa.mjs` — passed.
+- `node --check scripts/qa/rendering/development-island-qa.mjs` — passed.
 - `npm run test:development-material-assets` — passed; 334 selected surface variants across 55 materials, 18 KTX2 variants verified.
 - `VITE_TIDELAND_QA=1 npm run build` — passed, with the existing large-chunk advisory.
 - Focused `development-island-qa.mjs --scope=material` for `rock-01` — passed in 41.9 seconds. It completed Low/Medium/High/Ultra A/B, 512/1024/2048 WebP, KTX2 transcode, missing-map fallback, cache/disposal and reset checks, and both dry and storm captures. The run recorded `capture-manifest.json` with `complete: true`; no browser/page errors. Evidence: `/tmp/tideland-cp02-rock01-fixed/`.

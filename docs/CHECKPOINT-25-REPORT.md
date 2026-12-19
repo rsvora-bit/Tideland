@@ -86,8 +86,8 @@ No v0.15.0 matched comparison was possible: the old build does not implement rou
 The three implementation commits changed these files:
 
 - Benchmark runtime and UI: `src/app/GameApp.ts`, `src/benchmark/protocol.ts`, `src/benchmark/routes.ts`, `src/benchmark/history.ts`, `src/benchmark/metrics.ts`, `src/core/types.ts`, `src/survival/Weather.ts`, `src/ui/UI.ts`, `src/ui/style.css`.
-- Benchmark QA and unit coverage: `scripts/benchmark-qa.mjs`, `scripts/tech-tree-qa.mjs`, `tests/unit/gameplay/benchmark.test.ts`.
-- Website semver/Performance: `scripts/build-project-site.mjs`, `scripts/future-version-site-qa.mjs`, `scripts/performance-site-qa.mjs`, `scripts/project-site-qa.mjs`, `package.json`, `tests/fixtures/website-performance.json`, `website/css/style.css`, `website/data/development.json`, `website/data/roadmap.json`, `website/data/versions.json`, `website/index.html`, `website/js/main.js`.
+- Benchmark QA and unit coverage: `scripts/qa/gameplay/benchmark-qa.mjs`, `scripts/qa/tech-tree/tech-tree-qa.mjs`, `tests/unit/gameplay/benchmark.test.ts`.
+- Website semver/Performance: `scripts/build-project-site.mjs`, `scripts/qa/website/future-version-site-qa.mjs`, `scripts/qa/website/performance-site-qa.mjs`, `scripts/qa/website/project-site-qa.mjs`, `package.json`, `tests/fixtures/website-performance.json`, `website/css/style.css`, `website/data/development.json`, `website/data/roadmap.json`, `website/data/versions.json`, `website/index.html`, `website/js/main.js`.
 
 Implementation commits:
 

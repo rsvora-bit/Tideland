@@ -18,7 +18,7 @@ The limits leave margin above the exact-build baseline and observed repeated-run
 
 ## Running the checker
 
-After running the existing `scripts/world-performance-qa.mjs` and preserving its JSON output:
+After running the existing `scripts/qa/rendering/world-performance-qa.mjs` and preserving its JSON output:
 
 ```sh
 npm run check:performance-budget -- path/to/world-performance-qa.json

@@ -7,7 +7,7 @@
 - [x] CI #351 (`49629231627`) reached a terminal result on `05fbefd1115b816933597d297ed9da9c7ecc8421`: every applicable job succeeded; Legacy parity and Historical Archive Compatibility were skipped by routing, not passes.
 - [x] Reproduced the Development Island material-gallery keyboard failure, found that global gameplay input called `preventDefault()` for Space while a button had focus, and corrected the input guard for buttons, links, role-buttons and editable content. F1/F3/F4/F10 remain globally available.
 - [x] Material cache and gallery errors now identify the failing asset/URL rather than reporting an unhelpful generic error.
-- [x] Focused unit suite: 3/3 passed. QA production build/typecheck passed. `node --check scripts/development-island-qa.mjs` and `git diff --check` passed.
+- [x] Focused unit suite: 3/3 passed. QA production build/typecheck passed. `node --check scripts/qa/rendering/development-island-qa.mjs` and `git diff --check` passed.
 - [x] Headed Development Island `--scope=gallery` passed on Apple M5 / Chrome ANGLE Metal. The QA confirmed keyboard Space activation, all 61 candidate materials loaded and uploaded, all samples in camera view, estimated gallery memory below the 350 MiB bound, 199/199 candidate textures disposed after hide, reset/exit and byte-for-byte save/settings isolation, and no browser/page errors.
 - [x] Full `npm test`: 776/776 across 89 files after the gallery/error-diagnostic changes. The first run exposed a KTX2 fallback-reason change; the fix now decorates only ordinary WebP load errors and preserves the exact KTX2 reason.
 - [x] Development material asset verifier: 334 selected surface variants / 55 materials and 18 KTX2 variants passed.

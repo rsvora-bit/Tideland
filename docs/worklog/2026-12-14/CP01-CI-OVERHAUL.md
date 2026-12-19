@@ -18,17 +18,17 @@
    - Removed global `VITE_TIDELAND_QA` from the workflow.
    - Separated `build-production` (`VITE_TIDELAND_QA=0`) and `build-qa` (`VITE_TIDELAND_QA=1`), each emitting and verifying a SHA-256 + byte-size + embedded-commit manifest via `scripts/dist-manifest.mjs`.
    - Added `production-bridge-check` (`scripts/check-no-qa-bridge.mjs`) asserting `typeof window.__TIDELAND === 'undefined'` and zero console/page errors on the ordinary production build.
-   - `archive-build-qa` explicitly depends on `build-qa` and sets `VITE_TIDELAND_QA: '1'` **only** inside its isolated archive test harness step because `scripts/archive-browser-qa.mjs` calls `window.__TIDELAND.sim()` on the candidate root and archived `v0.17.0+` snapshots (`tideland-pages.yml` and `tideland-release.yml` remain unset).
+   - `archive-build-qa` explicitly depends on `build-qa` and sets `VITE_TIDELAND_QA: '1'` **only** inside its isolated archive test harness step because `scripts/qa/archive/archive-browser-qa.mjs` calls `window.__TIDELAND.sim()` on the candidate root and archived `v0.17.0+` snapshots (`tideland-pages.yml` and `tideland-release.yml` remain unset).
    - Added `actions/cache@v4` for Playwright Chromium (`~/.cache/ms-playwright`, keyed on `package-lock.json`) and run-scoped artifact names (`${{ github.run_id }}-${{ github.run_attempt }}`).
    - Protected concurrency group `tideland-ci-${{ github.ref }}-release-lock` (`cancel-in-progress: false`) for `main` and `full-release` runs vs `tideland-ci-${{ github.ref }}-dev` (`cancel-in-progress: true`) for ordinary dev pushes.
    - Added `scripts/qa-server.mjs` for strict-port Vite preview / static HTTP serving with readiness checks, path-traversal protection, early-exit log tailing, and reliable process-tree teardown.
 3. **Retired obsolete branch-specific CP28 workflows:**
    - Deleted `.github/workflows/cp28-integration-qa.yml` and `.github/workflows/cp28-legacy-parity-qa.yml` while retaining all assertions inside `geometry-collision-qa` and `legacy-parity-qa` in `tideland-ci.yml`.
 4. **Deduplicated Material QA (`material-shared` + 6 LPT cost-balanced shards):**
-   - Extracted `scripts/material-qa-shards.mjs` as the single source of truth for all **61** material profiles, quality presets, extra-channel IDs, wet-capture IDs, matched-view specs (including `equipment` fixture capture), cost heuristic, and deterministic LPT partitioning.
-   - Updated `scripts/development-island-qa.mjs` with `--scope=material-shared` (rejects shard/manual IDs) so focused shards (`--scope=material --shard=i/6`) execute lean boot + assigned profiles × 4 presets + matched Ultra A/B captures + assigned wet captures + save/storage/exit isolation without repeating F1/compact-F3/pointer-lock/static-props/LOD3/`SurfaceImperfections001`/KTX2/real-rock-low-ultra/material-controls/rapid-switch/stale-reset/failed-load/61-material gallery/heavy-reset checks.
+   - Extracted `scripts/qa/rendering/material-qa-shards.mjs` as the single source of truth for all **61** material profiles, quality presets, extra-channel IDs, wet-capture IDs, matched-view specs (including `equipment` fixture capture), cost heuristic, and deterministic LPT partitioning.
+   - Updated `scripts/qa/rendering/development-island-qa.mjs` with `--scope=material-shared` (rejects shard/manual IDs) so focused shards (`--scope=material --shard=i/6`) execute lean boot + assigned profiles × 4 presets + matched Ultra A/B captures + assigned wet captures + save/storage/exit isolation without repeating F1/compact-F3/pointer-lock/static-props/LOD3/`SurfaceImperfections001`/KTX2/real-rock-low-ultra/material-controls/rapid-switch/stale-reset/failed-load/61-material gallery/heavy-reset checks.
    - Added `tests/unit/world/material-qa-coverage.test.ts` validating all 61 runtime `DEVELOPMENT_MATERIAL_VARIANTS`, 64 asset manifest dirs, dimensions, extra channels, 244 preset combinations, 61 matched capture specs, and `development-island-qa.mjs` wiring.
-5. **Tech Tree QA reliability overhaul (`scripts/tech-tree-qa.mjs`):**
+5. **Tech Tree QA reliability overhaul (`scripts/qa/tech-tree/tech-tree-qa.mjs`):**
    - Eliminated 5 redundant full boots (`12 → 7` total boots: 1 initial + 6 genuine single `page.reload()` calls via `reloadToContinue()`).
    - Replaced bare `'browser state timeout'` errors with phase-labeled structured diagnostics (`timeout-<phase>.png`, loading percent/status/detail, error/requestFailure/crash counts, visibility/focus).
    - Added `[TECH-TREE BOOT]` polling telemetry, `requestfailed` and `crash` listeners, `executionKind` (`software`/`hardware`/`unknown`), `deviceInfo`, `build`, `reloadCount`, and `phaseTimings` in `results.json`.
@@ -76,7 +76,7 @@
 
 - `DEVELOPMENT_MATERIAL_VARIANTS` defines **61** profiles (`rock: 7`, `terrain: 24`, `bark: 6`, `structure: 19`, `equipment: 5`).
 - `public/assets/development-island/materials/` contains **64** directories (`61` profiles + `foam-001`, `foam-003`, `surface-imperfections-001`).
-- Prior `scripts/development-island-qa.mjs` listed **59** profiles (omitted Poly Haven `rough-linen` `511×512`/`1022×1024` and `fabric-leather-01` `512×512`/`1024×1024`) and only **51** matched Ultra A/B captures (omitted those 2 plus 8 ambientCG override profiles: `ground-025`, `ground-061`, `ice-002`, `bark-004`, `fabric-001`, `rope-003`, `plastic-018b`, `metal-037`).
+- Prior `scripts/qa/rendering/development-island-qa.mjs` listed **59** profiles (omitted Poly Haven `rough-linen` `511×512`/`1022×1024` and `fabric-leather-01` `512×512`/`1024×1024`) and only **51** matched Ultra A/B captures (omitted those 2 plus 8 ambientCG override profiles: `ground-025`, `ground-061`, `ice-002`, `bark-004`, `fabric-001`, `rope-003`, `plastic-018b`, `metal-037`).
 - Prior `scripts/material-qa-shards.test.mjs` hardcoded `length: 59`.
 - Audit across all 61 TypeScript profiles and 14 JSON manifests found **0 mismatches**.
 
@@ -116,8 +116,8 @@ Cost heuristic: base `10` (4 presets + matched Ultra A/B), `+10` for `2048 px` t
    - added `scripts/dist-manifest.mjs` to `isCoreOrBuildPath` so it no longer triggers unknown fallback;
    - changed `subsystems.website = ...` to `if (...) subsystems.website = true;` so subsequent core files cannot overwrite `website` back to `false` (added order-independence regression test in `tests/unit/ci/ci-routing.test.ts`).
 3. **`scripts/ci-summary.mjs` & `tideland-ci.yml`:** added `EXP_CHANGES` / `RES_CHANGES` check so a failed `changes` job cannot be masked by `ci-summary`, and updated the passing label to distinguish `full-release` from partial runs.
-4. **`archive-build-qa` dependency:** updated from `build-production` to `build-qa` with isolated `VITE_TIDELAND_QA: '1'` inside the CI archive build step after confirming `scripts/archive-browser-qa.mjs` requires `window.__TIDELAND`.
-5. **`scripts/development-island-qa.mjs` (`SurfaceImperfections001`):** local RTX 5060 run (`task-295`) caught a timeout waiting for `overlay.albedo/normal/mask.uploaded` right after `metal-037` left the camera at `actualViews.construction`. Added explicit `actualViews.ground` camera positioning (`timeOfDay=10`, `clear`) and timeout diagnostics before toggling the detail overlay; verified standalone in `--scope=material-shared`.
+4. **`archive-build-qa` dependency:** updated from `build-production` to `build-qa` with isolated `VITE_TIDELAND_QA: '1'` inside the CI archive build step after confirming `scripts/qa/archive/archive-browser-qa.mjs` requires `window.__TIDELAND`.
+5. **`scripts/qa/rendering/development-island-qa.mjs` (`SurfaceImperfections001`):** local RTX 5060 run (`task-295`) caught a timeout waiting for `overlay.albedo/normal/mask.uploaded` right after `metal-037` left the camera at `actualViews.construction`. Added explicit `actualViews.ground` camera positioning (`timeOfDay=10`, `clear`) and timeout diagnostics before toggling the detail overlay; verified standalone in `--scope=material-shared`.
 
 ## 6. Local validation results
 

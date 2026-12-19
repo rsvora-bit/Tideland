@@ -13,7 +13,7 @@ Compare the immutable v0.16.0 build with the current candidate at identical seed
 
 ## Commands and results
 
-The optional headed mode in `scripts/cp28-legacy-rock-parity-qa.mjs` uses Chrome + ANGLE Metal and asserts Apple/Metal renderer (SwiftShader rejected). Existing CI default remains headless SwiftShader.
+The optional headed mode in `scripts/qa/geometry/cp28-legacy-rock-parity-qa.mjs` uses Chrome + ANGLE Metal and asserts Apple/Metal renderer (SwiftShader rejected). Existing CI default remains headless SwiftShader.
 
 On the exact v0.16.0 tag (`6a8b66efd501abdfd157e0f6843e33960fa7e595`) and candidate `d7dd9b1`, parity passed for seeds `731942`, `314159`, `271828`. Renderer: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`, Chrome 158, 1280×800. All eight categories deep-equal on every seed: resource IDs/positions, rock/cliff transforms, rock/cliff/resource collision bounds, rock/cliff authored model counts. No candidate geometry appears in ordinary worlds.
 
@@ -37,7 +37,7 @@ At Ultra the Development Island scene reported 17,072 original vs. 37,348 candid
 
 ## Changed files and evidence
 
-Harness/source changes: `scripts/cp28-legacy-rock-parity-qa.mjs`, `scripts/rock-collision-qa.mjs`, `scripts/development-geometry-qa.mjs`, and diagnostic-only `src/rendering/environment.ts`. Commits: `1df8e11872de54cbc67c3f0ff8a93dc76ca5267f`, `7008176808225f97707a4879614172a5a78fe346`, `d7dd9b1dafedcc7e880c729ca96175ebd05006df`.
+Harness/source changes: `scripts/qa/geometry/cp28-legacy-rock-parity-qa.mjs`, `scripts/qa/geometry/rock-collision-qa.mjs`, `scripts/qa/geometry/development-geometry-qa.mjs`, and diagnostic-only `src/rendering/environment.ts`. Commits: `1df8e11872de54cbc67c3f0ff8a93dc76ca5267f`, `7008176808225f97707a4879614172a5a78fe346`, `d7dd9b1dafedcc7e880c729ca96175ebd05006df`.
 
 Evidence outside Git: `outputs/overnight/2026-12-11/01-rock-parity/parity-d7dd9b1/summary.json`; `geometry-ab-final/{geometry-qa-results.json,geometry-comparison.json,geometry-ab-contact-sheet.png,geometry-large-boulder-original.png,geometry-large-boulder-candidate-lod0.png}`; `geometry-ab-multiview/{manifest.json,contact-sheet.png,front-original.png,front-candidate.png,reverse-original.png,reverse-candidate.png,low-flank-original.png,low-flank-candidate.png}`. The multiview manifest records identical exact material object and map identities per pair.
 

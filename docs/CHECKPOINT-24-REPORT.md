@@ -26,7 +26,7 @@ Open the main menu with no active saved world, choose **Cinematic Benchmark**, a
 
 ## Changed files
 
-`README.md`, `scripts/tech-tree-qa.mjs`, `src/app/GameApp.ts`, `src/core/types.ts`, `src/ui/UI.ts`, `src/ui/style.css`, `src/benchmark/`, `src/vite-env.d.ts`, `tests/unit/gameplay/benchmark.test.ts`, `scripts/benchmark-qa.mjs`, `package.json`, `vite.config.ts`, `website/data/benchmarks.json`, `website/data/development.json`, `website/data/roadmap.json`, `website/assets/screenshots/site/` (fresh desktop/mobile capture and provenance), `docs/ROADMAP-WEB.md`, `docs/OVERNIGHT-PROGRESS.md`, `docs/screenshots/cp24/benchmark-progress.png`.
+`README.md`, `scripts/qa/tech-tree/tech-tree-qa.mjs`, `src/app/GameApp.ts`, `src/core/types.ts`, `src/ui/UI.ts`, `src/ui/style.css`, `src/benchmark/`, `src/vite-env.d.ts`, `tests/unit/gameplay/benchmark.test.ts`, `scripts/qa/gameplay/benchmark-qa.mjs`, `package.json`, `vite.config.ts`, `website/data/benchmarks.json`, `website/data/development.json`, `website/data/roadmap.json`, `website/assets/screenshots/site/` (fresh desktop/mobile capture and provenance), `docs/ROADMAP-WEB.md`, `docs/OVERNIGHT-PROGRESS.md`, `docs/screenshots/cp24/benchmark-progress.png`.
 
 ## CI and release boundary
 

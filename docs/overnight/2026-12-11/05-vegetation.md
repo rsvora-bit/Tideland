@@ -31,7 +31,7 @@ Four candidate LODs are 6,232 / 3,116 / 2,274 / 1,242 triangles per fern. Three 
 - `public/assets/development-island/vegetation/fern-02/` — candidate GLTF, binary, official-derived PBR maps, alpha-combined albedo and output manifest.
 - `src/rendering/environment.ts`, `src/app/GameApp.ts` — island-only model loading, three matched samples, Original/Candidate and distance LOD.
 - `src/core/types.ts`, `src/ui/UI.ts`, `src/ui/i18n.ts` — bilingual vegetation control and localized status.
-- `scripts/development-island-qa.mjs`, `package.json` — focused browser scope and npm commands.
+- `scripts/qa/rendering/development-island-qa.mjs`, `package.json` — focused browser scope and npm commands.
 
 ## Limits and next step
 

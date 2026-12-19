@@ -109,25 +109,25 @@ jobs:
 
       - name: Check QA & CI script syntax
         run: |
-          node --check scripts/testing-mode-qa.mjs
-          node --check scripts/development-island-qa.mjs
-          node --check scripts/development-geometry-qa.mjs
-          node --check scripts/rock-collision-qa.mjs
-          node --check scripts/cp28-legacy-rock-parity-qa.mjs
-          node --check scripts/tech-tree-qa.mjs
-          node --check scripts/interface20-qa.mjs
+          node --check scripts/qa/world/testing-mode-qa.mjs
+          node --check scripts/qa/rendering/development-island-qa.mjs
+          node --check scripts/qa/geometry/development-geometry-qa.mjs
+          node --check scripts/qa/geometry/rock-collision-qa.mjs
+          node --check scripts/qa/geometry/cp28-legacy-rock-parity-qa.mjs
+          node --check scripts/qa/tech-tree/tech-tree-qa.mjs
+          node --check scripts/qa/ui/interface20-qa.mjs
           node --check scripts/build-version-archive.mjs
-          node --check scripts/archive-browser-qa.mjs
-          node --check scripts/material-qa-shards.mjs
+          node --check scripts/qa/archive/archive-browser-qa.mjs
+          node --check scripts/qa/rendering/material-qa-shards.mjs
           node --check scripts/ci-routing.mjs
           node --check scripts/ci-summary.mjs
           node --check scripts/qa-server.mjs
           node --check scripts/dist-manifest.mjs
           node --check scripts/check-no-qa-bridge.mjs
-          node --check scripts/tree-culling-qa.mjs
-          node --check scripts/cp03-cp05-integration-qa.mjs
-          node --check scripts/cp06-living-world-qa.mjs
-          node --check scripts/cp07-diversity-qa.mjs
+          node --check scripts/qa/rendering/tree-culling-qa.mjs
+          node --check scripts/qa/rendering/cp03-cp05-integration-qa.mjs
+          node --check scripts/qa/rendering/cp06-living-world-qa.mjs
+          node --check scripts/qa/rendering/cp07-diversity-qa.mjs
           node --check scripts/check-performance-budget.mjs
           node --check scripts/prepare-development-ktx2-family.mjs
 
@@ -568,7 +568,7 @@ jobs:
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_HEADED: '0'
           TIDELAND_QA_DIR: test-results/cp06-living-world
-        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-cp06-living-world.log -- node scripts/cp06-living-world-qa.mjs
+        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-cp06-living-world.log -- node scripts/qa/rendering/cp06-living-world-qa.mjs
       - if: always()
         run: cat /tmp/tideland-cp06-living-world.log || true
       - if: always()
@@ -615,7 +615,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-tree-culling-cp07.log -- \
-            bash -euo pipefail -c 'npm run test:tree-culling && TIDELAND_QA_DIR=test-results/tree-culling-cp07/cp07-diversity node scripts/cp07-diversity-qa.mjs'
+            bash -euo pipefail -c 'npm run test:tree-culling && TIDELAND_QA_DIR=test-results/tree-culling-cp07/cp07-diversity node scripts/qa/rendering/cp07-diversity-qa.mjs'
       - if: always()
         run: cat /tmp/tideland-tree-culling-cp07.log || true
       - if: always()
@@ -658,7 +658,7 @@ jobs:
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_HEADED: '0'
           TIDELAND_QA_DIR: test-results/cp03-cp05
-        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-cp03-cp05.log -- node scripts/cp03-cp05-integration-qa.mjs
+        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-cp03-cp05.log -- node scripts/qa/rendering/cp03-cp05-integration-qa.mjs
       - if: always()
         run: cat /tmp/tideland-cp03-cp05.log || true
       - if: always()
@@ -720,7 +720,7 @@ jobs:
           TIDELAND_QA_MATERIAL_SHARD: ${{ matrix.shard }}
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
-        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-${{ matrix.artifact }}.log -- node scripts/development-island-qa.mjs
+        run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-${{ matrix.artifact }}.log -- node scripts/qa/rendering/development-island-qa.mjs
       - if: always()
         run: cat /tmp/tideland-${{ matrix.artifact }}.log || true
       - if: always()
@@ -843,7 +843,7 @@ jobs:
           mkdir -p test-results/cp28-legacy-parity
           node scripts/qa-server.mjs --mode=vite --port=4173 --log=test-results/cp28-legacy-parity/candidate-server.log -- \
             node scripts/qa-server.mjs --mode=vite --cwd="$RUNNER_TEMP/tideland-v016" --port=4175 --log=test-results/cp28-legacy-parity/baseline-server.log -- \
-            node scripts/cp28-legacy-rock-parity-qa.mjs
+            node scripts/qa/geometry/cp28-legacy-rock-parity-qa.mjs
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -959,7 +959,7 @@ jobs:
       - name: Verify release metadata and isolated future-version assembly
         run: |
           node scripts/verify-release-metadata.mjs
-          node scripts/future-version-site-qa.mjs
+          node scripts/qa/website/future-version-site-qa.mjs
       - name: Set up Playwright Chromium & system deps
         uses: ./.github/actions/setup-playwright-chromium
       - name: Build and verify project site at desktop and mobile sizes
@@ -968,7 +968,7 @@ jobs:
           node scripts/sync-project-site-github.mjs
           node scripts/assemble-project-site.mjs site-review
           node scripts/qa-server.mjs --mode=static --dir=site-review --port=4175 --check=/project/ --log=/tmp/tideland-project-server.log -- \
-            bash -euo pipefail -c 'node scripts/project-site-release-qa.mjs && TIDELAND_CP25_SCREENSHOT_DIR=test-results/project-site-release npm run test:website-performance'
+            bash -euo pipefail -c 'node scripts/qa/website/project-site-release-qa.mjs && TIDELAND_CP25_SCREENSHOT_DIR=test-results/project-site-release npm run test:website-performance'
       - if: always()
         run: cat /tmp/tideland-project-server.log || true
       - if: always()
@@ -1015,7 +1015,7 @@ jobs:
         uses: ./.github/actions/setup-playwright-chromium
       - name: Exercise all archived worlds and copied legacy saves
         timeout-minutes: 170
-        run: node scripts/qa-server.mjs --mode=static --dir=site --port=4174 --check=/versions/manifest.json --log=/tmp/tideland-archive-server.log -- node scripts/archive-browser-qa.mjs site
+        run: node scripts/qa-server.mjs --mode=static --dir=site --port=4174 --check=/versions/manifest.json --log=/tmp/tideland-archive-server.log -- node scripts/qa/archive/archive-browser-qa.mjs site
       - if: always()
         run: cat /tmp/tideland-archive-server.log || true
       - if: always()

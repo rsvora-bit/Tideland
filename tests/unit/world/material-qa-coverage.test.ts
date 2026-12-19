@@ -12,7 +12,7 @@ import {
   maxAvailableMaterialResolution,
   matchedCaptureSpecForSurface,
   partitionMaterialShards,
-} from '../../../scripts/material-qa-shards.mjs';
+} from '../../../scripts/qa/rendering/material-qa-shards.mjs';
 
 const AMBIENTCG_OVERRIDE_IDS = [
   'ground-025',
@@ -140,7 +140,7 @@ describe('Development Island material QA completeness (all 61 profiles)', () => 
   });
 
   it('wires material-shared and all 6 shards into development-island-qa without dropping assertions', () => {
-    const qaScript = fs.readFileSync(path.resolve('scripts/development-island-qa.mjs'), 'utf8');
+    const qaScript = fs.readFileSync(path.resolve('scripts/qa/rendering/development-island-qa.mjs'), 'utf8');
     expect(qaScript).toContain("MATERIAL_QA_PROFILES");
     expect(qaScript).toContain("'material-shared'");
     expect(qaScript).toContain('matchedCaptureSpecForSurface');

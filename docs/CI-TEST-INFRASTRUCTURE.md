@@ -15,11 +15,11 @@ This document describes the CI layout based on `082639810958cd36d60f2dce34aa428e
 | Shared Chromium setup | `.github/actions/setup-playwright-chromium/action.yml` | Restores the existing OS and lockfile keyed cache and installs Chromium plus Linux system dependencies using the same cache-hit branch |
 | Browser server lifecycle | `scripts/qa-server.mjs` | Strict local port use, readiness probes, static or Vite serving, process cleanup |
 | Honest final status | `scripts/ci-summary.mjs` | Fails the run for required failures, cancellations or missing jobs, while preserving `skipped` as a separate outcome |
-| Unit tests | `tests/*.test.ts` | Vitest tests for focused code and infrastructure contracts |
-| Browser and subsystem QA | named scripts in `scripts/`, exposed through `package.json` | Headless functional QA for game, save, interface, world, rendering and other routed domains |
+| Unit tests | `tests/unit/<area>/*.test.ts`, plus focused tests under `src/` and `scripts/` | Vitest tests grouped by subsystem while retaining source-adjacent tests and script contract tests |
+| Browser and subsystem QA | `scripts/qa/<area>/*.mjs`, exposed through `package.json` | Headless functional QA grouped by archive, gameplay, geometry, player, rendering, tech tree, UI, website and world |
 | Release and archive workflows | `.github/workflows/tideland-release.yml`, `.github/workflows/tideland-pages.yml` | Release and Pages publication. These are separate from development CI. |
 
-`tideland-ci.yml` is one orchestrating workflow with 22 named jobs. Immutable build production is delegated to a reusable workflow while caller IDs, displayed names and classifier conditions remain at the orchestrator. Artifact download/manifest verification and the 17 repeated Playwright Chromium cache/install sequences are centralized in local composite actions. Node setup and dependency installation remain in each build or browser job, preserving independent job setup. The unit test files are flat under `tests/`, while browser checks are individual scripts. Both layouts are covered by existing filename patterns and commands.
+`tideland-ci.yml` is one orchestrating workflow with 22 named jobs. Immutable build production is delegated to a reusable workflow while caller IDs, displayed names and classifier conditions remain at the orchestrator. Artifact download/manifest verification and the repeated Playwright Chromium cache/install sequences are centralized in local composite actions. Node setup and dependency installation remain in each build or browser job, preserving independent job setup. Unit tests are grouped below `tests/unit/` by subsystem. Browser QA entrypoints are grouped below `scripts/qa/` by the primary subsystem they exercise. Package script names and workflow job names remain stable, and the CI contract tests validate the moved entrypoint paths.
 
 ## CI tiers and routing
 
@@ -62,6 +62,7 @@ Run commands from the repository root with the checked-in lockfile. Node.js 22 i
 | Production build | `npm run build` with `VITE_TIDELAND_QA=0` |
 | QA build | `npm run build` with `VITE_TIDELAND_QA=1` |
 | CI routing script syntax | `node --check scripts/ci-routing.mjs` |
+| All browser QA entrypoint syntax | `Get-ChildItem scripts/qa -Recurse -Filter *.mjs | ForEach-Object { node --check $_.FullName }` in PowerShell |
 | QA server script syntax | `node --check scripts/qa-server.mjs` |
 | CI summary script syntax | `node --check scripts/ci-summary.mjs` |
 | Dist manifest script syntax | `node --check scripts/dist-manifest.mjs` |
@@ -69,7 +70,7 @@ Run commands from the repository root with the checked-in lockfile. Node.js 22 i
 
 On PowerShell, set the build mode for the command session with `$env:VITE_TIDELAND_QA='0'` or `$env:VITE_TIDELAND_QA='1'`. The build removes and rewrites `dist/`. Do not use a production build command in a worktree while a local browser preview depends on that same `dist/` folder.
 
-Browser QA is run through its named package scripts. Common entry points include `npm run test:browser`, `npm run test:menu-settings`, `npm run test:interface20`, `npm run test:world`, `npm run test:testing-mode`, `npm run test:tech-tree`, `npm run test:development-island`, `npm run test:development-geometry`, `npm run test:development-vegetation` and `npm run test:development-impostor-distance`. Check `package.json` for the current full command. Use `scripts/qa-server.mjs` for custom browser probes so the server has a readiness check and deterministic teardown.
+Browser QA is run through its named package scripts. The script names are stable, and their entrypoints live in `scripts/qa/<area>/`. Common commands include `npm run test:browser`, `npm run test:menu-settings`, `npm run test:interface20`, `npm run test:world`, `npm run test:testing-mode`, `npm run test:tech-tree`, `npm run test:development-island`, `npm run test:development-geometry`, `npm run test:development-vegetation` and `npm run test:development-impostor-distance`. Check `package.json` for the current full command. Use `scripts/qa-server.mjs` for custom browser probes so the server has a readiness check and deterministic teardown.
 
 Most browser QA scripts consume a built site rather than Vitest. A passing unit suite does not replace a routed browser QA job. Some commands require selected external asset files or a current browser installation. Report missing prerequisites as unavailable rather than marking the check passed.
 
@@ -110,7 +111,7 @@ Refactor in small stages:
 3. Production and QA builds now call `.github/workflows/tideland-ci-build.yml`. Keep their public caller job IDs, displayed names, classifier conditions and `artifact_attempt` output names unchanged. The reusable producer retains the immutable artifact naming contract. Hosted CI must verify caller outputs and rerun behavior before further reusable workflow extraction.
 4. Preserve current jobs and names as long as possible because they are check names used by branch protection and CI summaries. Update branch protection only with explicit owner approval.
 5. Consider a reusable workflow for material shards only after validating matrix output propagation, artifact retention, caller `needs` context and permissions on a test run. Keep subsystem QA jobs in the orchestrator until a thin reusable contract is proven.
-6. Move unit tests in small subsystem batches into `tests/unit/<area>/`. Keep Vitest discovery recursive and update path-based routing in the same commit. Compare discovered test files before and after each batch.
-7. Move browser QA scripts in small batches into `scripts/qa/<area>/`. Update package scripts, relative imports, workflow commands, routing and documentation together. Compare selected browser controls before and after each batch.
+6. Unit tests have been grouped in `tests/unit/<area>/`. Vitest discovery includes `tests/unit/**/*.test.ts`, source-adjacent `src/**/*.test.ts` and script tests under `scripts/**/*.test.mjs`. CI routing and material coverage references use the grouped paths. Compare the discovered file inventory when adding or moving tests.
+7. Browser QA entrypoints have been grouped under `scripts/qa/<area>/`. Package script names, CI job names, conditions, timeouts, outputs, artifact uploads and routing selection remain unchanged. The CI path contract test verifies that referenced entrypoints exist. Compare selected browser controls before and after future moves.
 
 The current refactor replaces the repeated Playwright Chromium cache/install steps and keeps each QA command, environment, timeout, output upload, job dependency, check name, routing, concurrency and Full Release QA scope in the caller workflow.

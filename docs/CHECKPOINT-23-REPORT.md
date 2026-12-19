@@ -16,7 +16,7 @@
 
 - `node scripts/sync-project-site-github.mjs`: PASS; snapshot refreshed from public GitHub API (12 Releases, 28 tags; repository reported 0 stars, 0 forks and 0 open issues at capture time).
 - `node scripts/assemble-project-site.mjs site` under Node 22: PASS; assembled all 15 versions, 15 semantic tags and 965 reachable commits under `site/project/`.
-- `node scripts/project-site-qa.mjs` under Node 22 / Playwright Chromium: PASS on desktop (1440×1000) and mobile (390×844). 15 version entries, 17 historical images and roadmap loaded; 15 Play links resolved; status and version filters, preview dialog, two-build screenshot comparison and mobile navigation worked; images and links were valid; empty performance state rendered; localStorage was unchanged; no browser console/page errors.
+- `node scripts/qa/website/project-site-qa.mjs` under Node 22 / Playwright Chromium: PASS on desktop (1440×1000) and mobile (390×844). 15 version entries, 17 historical images and roadmap loaded; 15 Play links resolved; status and version filters, preview dialog, two-build screenshot comparison and mobile navigation worked; images and links were valid; empty performance state rendered; localStorage was unchanged; no browser console/page errors.
 - Real browser screenshots: `website/assets/screenshots/site/project-site-desktop-20261205-224827770.jpg` and `project-site-mobile-20261205-224827770.jpg`. Capture conditions and QA observations are in `website/assets/screenshots/site/manifest-20261205-224827770.json`.
 - No production Pages deployment or player-save interaction was performed.
 
@@ -26,7 +26,7 @@
 - `website/index.html`, `website/css/style.css`, `website/js/main.js`
 - `website/data/*.json`, `website/assets/fonts/*`
 - `website/assets/screenshots/site/*`
-- `scripts/sync-project-site-github.mjs`, `scripts/build-project-site.mjs`, `scripts/assemble-project-site.mjs`, `scripts/project-site-qa.mjs`
+- `scripts/sync-project-site-github.mjs`, `scripts/build-project-site.mjs`, `scripts/assemble-project-site.mjs`, `scripts/qa/website/project-site-qa.mjs`
 - `docs/WEBSITE.md`, `docs/CHECKPOINT-23-REPORT.md`, `docs/CHECKPOINT-22-REPORT.md`, `docs/ROADMAP-WEB.md`, `docs/OVERNIGHT-PROGRESS.md`, `README.md`
 
 ## Known limits and next steps

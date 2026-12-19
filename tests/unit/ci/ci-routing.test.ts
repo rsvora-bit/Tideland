@@ -358,7 +358,7 @@ describe('honest CI summary evaluation', () => {
     const impostorPlan = classifyCiPlan({
       eventName: 'push',
       ref: 'refs/heads/dev/v0.18.0-living-world',
-      changedPaths: ['src/rendering/impostorBillboard.ts', 'src/rendering/worldDiversity.ts', 'scripts/cp07-diversity-qa.mjs'],
+      changedPaths: ['src/rendering/impostorBillboard.ts', 'src/rendering/worldDiversity.ts', 'scripts/qa/rendering/cp07-diversity-qa.mjs'],
     });
     expect(impostorPlan.unknownPaths).toEqual([]);
     expect(impostorPlan.subsystems.vegetation).toBe(true);
@@ -367,7 +367,7 @@ describe('honest CI summary evaluation', () => {
     const ktxPrepPlan = classifyCiPlan({
       eventName: 'push',
       ref: 'refs/heads/dev/v0.18.0-living-world',
-      changedPaths: ['scripts/prepare-development-ktx2-family.mjs', 'scripts/cp03-cp05-integration-qa.mjs'],
+      changedPaths: ['scripts/prepare-development-ktx2-family.mjs', 'scripts/qa/rendering/cp03-cp05-integration-qa.mjs'],
     });
     expect(ktxPrepPlan.unknownPaths).toEqual([]);
     expect(ktxPrepPlan.subsystems.materialShared).toBe(true);
@@ -375,7 +375,7 @@ describe('honest CI summary evaluation', () => {
     const livingWorldPlan = classifyCiPlan({
       eventName: 'push',
       ref: 'refs/heads/dev/v0.18.0-living-world',
-      changedPaths: ['scripts/cp06-living-world-qa.mjs'],
+      changedPaths: ['scripts/qa/rendering/cp06-living-world-qa.mjs'],
     });
     expect(livingWorldPlan.unknownPaths).toEqual([]);
     expect(livingWorldPlan.subsystems.rendering).toBe(true);

@@ -83,7 +83,7 @@ The latest local run passed in headed Chrome 158 using `ANGLE Metal Renderer: Ap
 
 The latest material QA FPS values are short-run animation-frame intervals on the small fixture (44.4–45.6 FPS; 44.85 average across eight capture points), not GPU frametime and not representative of the full world. The QA paused simulation during the material matrix and asserted camera position, rotation, FOV, time, and weather were identical for each A/B pair. It held render scale and filtering constant while comparing texture resolutions. The estimated decoded memory was 4 MiB / 16 MiB / 64 MiB per three-map set at 512 / 1024 / 2048 px; these are estimates, not measured VRAM. Headed Chrome could not acquire Pointer Lock because this runner reported `WrongDocumentError`; panel hit testing and normal mouse interaction passed, while CI retains the required lock acquisition check.
 
-Unit coverage is in `tests/unit/world/developmentIsland.test.ts`; the browser isolation flow is `scripts/development-island-qa.mjs`.
+Unit coverage is in `tests/unit/world/developmentIsland.test.ts`; the browser isolation flow is `scripts/qa/rendering/development-island-qa.mjs`.
 
 ## F3 mouse and Pointer Lock behavior
 

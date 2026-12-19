@@ -2,7 +2,7 @@
 
 Status: locally validated on exact source commit `a61afb9d77ea222a9d31ebc65e3817c88b94edd4`; visual candidate approval and ordinary-world canopy-shadow/impostor work remain open.
 
-Ran `scripts/tree-culling-qa.mjs` once each for seeds `731942`, `314159` and `42`, in fresh headed Chrome 159 browser sessions on Apple M5 / `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`. All three JSON records identify exact build commit `a61afb9…`, world revision 6, 1,500 deterministic trees and zero browser/WebGL errors. The test exercised F3/Shift+F3 diagnostics, 64/128/256 m spatial-cell evaluation, all four graphics presets, authored tree LOD batches, climate-specific instanced rocks, harvesting, falling-tree visibility and post-fall instance removal.
+Ran `scripts/qa/rendering/tree-culling-qa.mjs` once each for seeds `731942`, `314159` and `42`, in fresh headed Chrome 159 browser sessions on Apple M5 / `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`. All three JSON records identify exact build commit `a61afb9…`, world revision 6, 1,500 deterministic trees and zero browser/WebGL errors. The test exercised F3/Shift+F3 diagnostics, 64/128/256 m spatial-cell evaluation, all four graphics presets, authored tree LOD batches, climate-specific instanced rocks, harvesting, falling-tree visibility and post-fall instance removal.
 
 | Seed | Spatial cells (128 m) | Visible trees / candidate count at final snapshot | HIGH tree LOD counts | ULTRA tree LOD counts | Draw calls / rendered triangles snapshot |
 |---:|---:|---:|---|---|---:|
