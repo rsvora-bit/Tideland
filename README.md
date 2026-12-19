@@ -121,7 +121,7 @@ The Apple M5 startup budget remains a documented, owner-approved performance exc
 | Version | Focus | Status |
 | --- | --- | --- |
 | v0.18.0 | Living World | Released |
-| v0.19.0 | Player Experience Overhaul | Scope approved; development branch ready |
+| v0.19.0 | Player Experience Overhaul | In development; prototypes and validation ongoing |
 | v0.20.0 | Building 2.0 | Planned |
 | v0.21.0 | Survival 2.0 | Planned |
 | v0.22.0 | Combat 2.0 | Planned |
@@ -153,6 +153,18 @@ npm run build
 
 Browser QA and specialized tooling are described in the development roadmap and tool documentation. Install dependencies on the target operating system rather than copying `node_modules`.
 
+## Development collaboration
+
+Tideland is owned and directed by Roman. AI tools assist with scoped implementation and review:
+
+- **Claude Code** helps with Blender assets, first-person animation, materials and macOS QA.
+- **Codex** helps with gameplay, physics, automated tests, CI and Windows RTX 5060 validation.
+- **ChatGPT** supports planning, technical review and documentation. **Gemini** supplies independent research and design proposals.
+
+Work is coordinated on the [development branch](https://github.com/rsvora-bit/Tideland/tree/dev/v0.19.0-player-experience). Commit messages credit contributing agents with GitHub co-author trailers. Experimental prototypes remain opt-in until reviewed.
+
+See [AGENTS.md](./AGENTS.md) for collaboration rules and the [v0.19.0 plan](./docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md) for checkpoint scope.
+
 ## Technology
 
 | Area | Technology |
@@ -170,7 +182,8 @@ Browser QA and specialized tooling are described in the development roadmap and 
 - [Design direction](./docs/DESIGN-RENAISSANCE.md)
 - [Project website setup](./docs/WEBSITE.md)
 - [Release and archive policy](./docs/RELEASE-AND-RENAME.md)
-- [Development progress](./docs/OVERNIGHT-PROGRESS.md)
+- [Development progress](./RESUME-CHECKPOINT.md) · [Historical checkpoint archive](./docs/archive/RESUME-CHECKPOINT-through-f00dc91.md)
+- [Historical camera polish report](./docs/archive/POLISH-STATUS-through-f00dc91.md)
 
 ---
 
