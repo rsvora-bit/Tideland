@@ -1,0 +1,43 @@
+name: Tideland Foundation Preview (artifact only)
+
+on:
+  push:
+    branches: ['preview/foundation-0215095']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tideland-foundation-preview
+  cancel-in-progress: false
+
+jobs:
+  preview-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Confirm preview contains the validated Foundation game
+        run: |
+          test "$(git rev-parse HEAD^)" = 0215095b1fd0b9929cffa3f515a621e91f2b2fac
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/tideland-preview.yml"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Record exact source and preview status
+        run: |
+          printf '%s\n' 'Foundation source: 0215095b1fd0b9929cffa3f515a621e91f2b2fac' 'Preview packaging only. Not a public release.' 'Serve this directory over local HTTP or a separate hosting origin. Do not copy player saves into this public artifact.' > dist/PREVIEW.txt
+          git rev-parse HEAD >> dist/PREVIEW.txt
+          test -s dist/index.html
+      - name: Upload playable static build
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-foundation-preview-0215095
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

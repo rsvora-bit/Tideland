@@ -2,6 +2,8 @@
 
 This document describes the CI layout based on `082639810958cd36d60f2dce34aa428e28afb915` and the local infrastructure refactor commits in this worktree. It gives safe commands for local checks, GitHub Actions reruns and older checkpoint review. Treat the live workflows and routing tests as the source of truth when this snapshot becomes stale.
 
+See [the workflow inventory and retired workflow archive](archive/github-workflows/README.md) for the current six workflow files, their triggers and callers, and snapshots of historical one-off workflows kept outside GitHub Actions discovery.
+
 ## Current layout
 
 | Area | Source of truth | Responsibility |
