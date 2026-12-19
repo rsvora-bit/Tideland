@@ -1,0 +1,374 @@
+{
+  "url": "http://127.0.0.1:4193/",
+  "baseline": false,
+  "startedAt": "2026-12-19T16:27:06.798Z",
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "dpr": 1,
+    "anisotropy": 16
+  },
+  "checks": [
+    {
+      "label": "AudioContext runs in the game",
+      "ok": true,
+      "detail": {
+        "state": "running",
+        "sampleRate": 48000,
+        "baseLatency": 0.005333333333333333
+      }
+    },
+    {
+      "label": "master mix carries ambience at spawn",
+      "ok": true,
+      "detail": {
+        "rmsDb": -43.3,
+        "beds": {
+          "wind": 0.075,
+          "windCutoff": 421,
+          "foliage": 0.076,
+          "rain": 0,
+          "oceanBed": 0.024
+        }
+      }
+    },
+    {
+      "label": "bus levels follow the saved settings",
+      "ok": true,
+      "detail": {
+        "master": 0.8,
+        "sfx": 0.8,
+        "ui": 0.8,
+        "ambience": 0.7,
+        "music": 0.023
+      }
+    },
+    {
+      "label": "master volume 0 silences the output",
+      "ok": true,
+      "detail": {
+        "master": 0,
+        "rmsDb": null
+      }
+    },
+    {
+      "label": "effects volume 0 mutes the sfx and ui buses only",
+      "ok": true,
+      "detail": {
+        "master": 0.8,
+        "sfx": 0,
+        "ui": 0,
+        "ambience": 0.7,
+        "music": 0.023
+      }
+    },
+    {
+      "label": "ambient volume 0 mutes beds and world emitters",
+      "ok": true,
+      "detail": {
+        "master": 0.8,
+        "sfx": 0.8,
+        "ui": 0.8,
+        "ambience": 0,
+        "music": 0.023
+      }
+    },
+    {
+      "label": "walking and sprinting play footsteps",
+      "ok": true,
+      "detail": {
+        "steps": 8
+      }
+    },
+    {
+      "label": "landing plays a thud",
+      "ok": true,
+      "detail": {
+        "voices": 2
+      }
+    },
+    {
+      "label": "gathering plays spatial impacts",
+      "ok": true,
+      "detail": {
+        "impacts": 7
+      }
+    },
+    {
+      "label": "cues at a position are accepted on both sides",
+      "ok": true,
+      "detail": {
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "label": "cues beyond their range are culled",
+      "ok": true,
+      "detail": {
+        "far": false
+      }
+    },
+    {
+      "label": "a lit campfire plays a spatial crackle loop",
+      "ok": true,
+      "detail": {
+        "loop": {
+          "id": "station:station-1",
+          "kind": "fire",
+          "gain": 0.55,
+          "cutoff": 16000,
+          "dying": false
+        }
+      }
+    },
+    {
+      "label": "the fire loop fades out and is released beyond range",
+      "ok": true,
+      "detail": {
+        "loops": [],
+        "released": 1
+      }
+    },
+    {
+      "label": "the shore probe places a directional surf emitter on the beach",
+      "ok": true,
+      "detail": {
+        "shore": {
+          "proximity": 0.9375,
+          "distance": 4,
+          "dirX": -0.008078923641030605,
+          "dirZ": 0.9999673649638783
+        },
+        "surf": {
+          "id": "__surf",
+          "kind": "surf",
+          "gain": 0.464,
+          "cutoff": 16000,
+          "dying": false
+        }
+      }
+    },
+    {
+      "label": "surf fades out inland",
+      "ok": true,
+      "detail": {
+        "shore": {
+          "proximity": 0,
+          "distance": null,
+          "dirX": 0,
+          "dirZ": 0
+        }
+      }
+    },
+    {
+      "label": "storm raises rain and wind beds smoothly",
+      "ok": true,
+      "detail": {
+        "beds": {
+          "wind": 0.323,
+          "windCutoff": 1662,
+          "foliage": 0.184,
+          "rain": 0.687,
+          "oceanBed": 0.024
+        },
+        "weather": {
+          "rain": 0.8221793818464617,
+          "wind": 0.8221793818464617,
+          "storm": 0.8221793818464617
+        }
+      }
+    },
+    {
+      "label": "clearing weather lowers the rain bed",
+      "ok": true,
+      "detail": {
+        "beds": {
+          "wind": 0.135,
+          "windCutoff": 720,
+          "foliage": 0.111,
+          "rain": 0.109,
+          "oceanBed": 0.024
+        },
+        "weather": {
+          "rain": 0.1462941969654368,
+          "wind": 0.14629419696543686,
+          "storm": 0.1462941969654368
+        }
+      }
+    },
+    {
+      "label": "wildlife vocal cues render and play",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "label": "recorded a review clip of the master mix",
+      "ok": true,
+      "detail": {
+        "bytes": 515769
+      }
+    },
+    {
+      "label": "hidden tab suspends and visible tab resumes the AudioContext",
+      "ok": true,
+      "detail": {
+        "hiddenState": "suspended",
+        "visibleState": "running"
+      }
+    },
+    {
+      "label": "voice pool stays bounded under stress",
+      "ok": true,
+      "detail": {
+        "peakVoices": 21,
+        "stolen": 370
+      }
+    },
+    {
+      "label": "every one-shot voice is released (no node leak)",
+      "ok": true,
+      "detail": {
+        "active": 0,
+        "started": 424,
+        "released": 424
+      }
+    },
+    {
+      "label": "the limiter keeps the stressed mix below clipping",
+      "ok": true,
+      "detail": {
+        "meter": {
+          "rmsDb": -41.9,
+          "peakDb": -33.8,
+          "limiterReductionDb": 0
+        }
+      }
+    },
+    {
+      "label": "cue pools render in a worker before first use; main thread only copies PCM",
+      "ok": true,
+      "detail": {
+        "synthesis": "worker",
+        "syncRenders": 0,
+        "workerRenderMs": 340.5,
+        "warmComplete": true,
+        "warmSliceMaxMs": 0.2,
+        "renderMsTotal": 0
+      }
+    },
+    {
+      "label": "no AudioContext or application console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measurements": {
+    "framesSpawn": {
+      "frames": 1655,
+      "meanMs": 4.834,
+      "p95Ms": 8.8,
+      "maxMs": 10.5
+    },
+    "outputSpawn": {
+      "rmsDb": -42.5,
+      "peakDb": -30.8,
+      "seconds": 4
+    },
+    "spawnMix": {
+      "rmsDb": -43.3,
+      "peakDb": -35.2,
+      "limiterReductionDb": 0
+    },
+    "beachMix": {
+      "rmsDb": -38.1,
+      "peakDb": -29,
+      "limiterReductionDb": 0
+    },
+    "stormMix": {
+      "rmsDb": -26.9,
+      "peakDb": -18.1,
+      "limiterReductionDb": 0
+    },
+    "framesSpawnAfter": {
+      "frames": 1443,
+      "meanMs": 5.547,
+      "p95Ms": 10,
+      "maxMs": 13.4
+    },
+    "audio": {
+      "renderMsTotal": 0,
+      "warmSliceMaxMs": 0.2,
+      "renderedBuffers": 151,
+      "updateMsAverage": 0.0009,
+      "updates": 14308,
+      "peakVoices": 21,
+      "peakLoops": 2,
+      "voicesStarted": 424,
+      "loopsStarted": 3,
+      "loopsReleased": 2
+    }
+  },
+  "notes": [],
+  "recording": {
+    "file": "cp04-audio-tour.webm",
+    "bytes": 515769,
+    "marks": [
+      {
+        "t": 0,
+        "label": "footsteps on grass, walk then sprint"
+      },
+      {
+        "t": 3.94,
+        "label": "jump and landing"
+      },
+      {
+        "t": 6.46,
+        "label": "hatchet chops on a tree (spatial, front)"
+      },
+      {
+        "t": 9.5,
+        "label": "spatial test: impact left, then right"
+      },
+      {
+        "t": 10.22,
+        "label": "lit campfire 3 m away"
+      },
+      {
+        "t": 11.83,
+        "label": "walked 35 m away from the fire"
+      },
+      {
+        "t": 13.65,
+        "label": "beach facing the sea: surf ahead"
+      },
+      {
+        "t": 16.17,
+        "label": "back inland at spawn"
+      },
+      {
+        "t": 18.7,
+        "label": "storm: rain and wind rise"
+      },
+      {
+        "t": 24.72,
+        "label": "clear again"
+      },
+      {
+        "t": 30.73,
+        "label": "wildlife vocal cues"
+      }
+    ]
+  },
+  "consoleErrors": [],
+  "audioConsoleErrors": [],
+  "finishedAt": "2026-12-19T16:28:18.684Z",
+  "failed": 0
+}
