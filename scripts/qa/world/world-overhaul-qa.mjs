@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-const expectedVersion=JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version;
+const expectedVersion=JSON.parse(readFileSync(new URL('../../../package.json',import.meta.url))).version;
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

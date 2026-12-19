@@ -6,7 +6,7 @@ import {
   maxAvailableMaterialResolution,
   matchedCaptureSpecForSurface,
   materialShardIds,
-} from '../../material-qa-shards.mjs';
+} from './material-qa-shards.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';

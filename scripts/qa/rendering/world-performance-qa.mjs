@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const out=process.env.TIDELAND_QA_DIR||'test-results/world-art';fs.mkdirSync(out,{recursive:true});
-const currentVersion=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;
+const currentVersion=JSON.parse(fs.readFileSync(new URL('../../../package.json',import.meta.url),'utf8')).version;
 const expectedBuildCommit=process.env.TIDELAND_QA_EXPECT_COMMIT||null;
 const captureScreenshots=process.env.TIDELAND_QA_SCREENSHOTS!=='0';
 const sampleFrames=Number(process.env.TIDELAND_QA_SAMPLE_FRAMES??240);

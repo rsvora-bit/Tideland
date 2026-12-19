@@ -19,18 +19,30 @@ describe('subsystem reusable workflow contracts', () => {
   const jobs = workflowJobs(rootWorkflow);
 
   it('keeps stable caller job IDs, names, conditions, concurrency and summary wiring', () => {
-    for (const [id, name, condition, reusablePath] of [
-      ['project-release-qa', 'Project Website QA', "needs.changes.outputs.run_website == 'true'", 'tideland-ci-website-qa.yml'],
-      ['archive-build-qa', 'Historical Archive Compatibility QA', "needs.changes.outputs.run_archive == 'true'", 'tideland-ci-archive-qa.yml'],
+    for (const [runId, aggregateId, name, condition, reusablePath] of [
+      ['project-release-qa-run', 'project-release-qa', 'Project Website QA', "needs.changes.outputs.run_website == 'true'", 'tideland-ci-website-qa.yml'],
+      ['archive-build-qa-run', 'archive-build-qa', 'Historical Archive Compatibility QA', "needs.changes.outputs.run_archive == 'true'", 'tideland-ci-archive-qa.yml'],
     ]) {
-      const job = jobs.get(id);
-      expect(job, `${id} caller remains`).toBeDefined();
-      expect(job).toContain(`name: ${name}`);
-      expect(job).toContain(`if: ${condition}`);
-      expect(job).toContain(`uses: ./.github/workflows/${reusablePath}`);
-      expect(rootWorkflow).toContain(`- ${id}`);
+      const runJob = jobs.get(runId);
+      const aggregate = jobs.get(aggregateId);
+      expect(runJob, `${runId} implementation remains`).toBeDefined();
+      expect(runJob).toContain(`if: ${condition}`);
+      expect(runJob).toContain(`uses: ./.github/workflows/${reusablePath}`);
+      expect(aggregate, `${aggregateId} stable check remains`).toContain(`name: ${name}`);
+      expect(aggregate).toContain(`needs: [changes, ${runId}]`);
+      expect(aggregate).toContain('result');
+      expect(rootWorkflow).toContain(`- ${aggregateId}`);
     }
-    expect(jobs.size - 3).toBe(22);
+    expect(jobs.size - 3).toBe(26);
+    for (const [runId, aggregateId, name, mode] of [
+      ['build-production-run', 'build-production', 'Build production (no QA bridge)', 'prod'],
+      ['build-qa-run', 'build-qa', 'Build QA bundle (VITE_TIDELAND_QA=1)', 'qa'],
+    ]) {
+      expect(jobs.get(runId)).toContain('uses: ./.github/workflows/tideland-ci-build.yml');
+      expect(jobs.get(runId)).toContain(`mode: ${mode}`);
+      expect(jobs.get(aggregateId)).toContain(`name: ${name}`);
+      expect(jobs.get(aggregateId)).toContain(`needs: [changes, ${runId}]`);
+    }
     expect(rootWorkflow).toContain('group: tideland-ci-${{ github.ref }}-');
     expect(rootWorkflow).toContain('cancel-in-progress:');
     expect(rootWorkflow).toContain('EXP_WEBSITE:');

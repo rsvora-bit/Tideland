@@ -20,15 +20,19 @@ describe('CI build artifact retry selection', () => {
   const jobs = workflowJobs(workflow);
 
   it('exports the attempt used by each immutable build producer', () => {
-    for (const [jobId, prefix] of [
-      ['build-production', 'tideland-build-prod-'],
-      ['build-qa', 'tideland-build-qa-'],
+    for (const [implementationJob, stableJob, mode, stableName, implementationName] of [
+      ['build-production-run', 'build-production', 'prod', 'Build production (no QA bridge)', 'Production immutable build implementation'],
+      ['build-qa-run', 'build-qa', 'qa', 'Build QA bundle (VITE_TIDELAND_QA=1)', 'QA immutable build implementation'],
     ]) {
-      const job = jobs.get(jobId);
-      expect(job, `${jobId} exists`).toBeDefined();
-      expect(job).toContain(`name: ${jobId === 'build-production' ? 'Build production (no QA bridge)' : 'Build QA bundle (VITE_TIDELAND_QA=1)'}`);
-      expect(job).toContain("uses: ./.github/workflows/tideland-ci-build.yml");
-      expect(job).toContain(`mode: ${jobId === 'build-production' ? 'prod' : 'qa'}`);
+      const implementation = jobs.get(implementationJob);
+      const stable = jobs.get(stableJob);
+      expect(implementation, `${implementationJob} exists`).toBeDefined();
+      expect(implementation).toContain('name: ' + implementationName);
+      expect(implementation).toContain('uses: ./.github/workflows/tideland-ci-build.yml');
+      expect(implementation).toContain(`mode: ${mode}`);
+      expect(stable).toContain(`name: ${stableName}`);
+      expect(stable).toContain(`needs: [changes, ${implementationJob}]`);
+      expect(stable).toContain(`artifact_attempt: \${{ needs.${implementationJob}.outputs.artifact_attempt }}`);
       expect(buildWorkflow).toContain('artifact_attempt: ${{ steps.artifact-attempt.outputs.artifact_attempt }}');
       expect(buildWorkflow).toContain('id: artifact-attempt');
       expect(buildWorkflow).toContain('artifact_attempt=${GITHUB_RUN_ATTEMPT}');
@@ -67,12 +71,15 @@ describe('CI build artifact retry selection', () => {
   });
 
   it('passes the immutable QA producer identity through the archive reusable workflow', () => {
-    const caller = jobs.get('archive-build-qa');
-    expect(caller).toContain('name: Historical Archive Compatibility QA');
+    const caller = jobs.get('archive-build-qa-run');
+    const stable = jobs.get('archive-build-qa');
+    expect(caller).toContain('name: Historical Archive Compatibility QA implementation');
     expect(caller).toContain('uses: ./.github/workflows/tideland-ci-archive-qa.yml');
     expect(caller).toContain("producer_attempt: ${{ needs['build-qa'].outputs['artifact_attempt'] }}");
     expect(caller).toContain('commit_sha: ${{ github.sha }}');
     expect(caller).toContain('run_id: ${{ github.run_id }}');
+    expect(stable).toContain('name: Historical Archive Compatibility QA');
+    expect(stable).toContain('needs: [changes, archive-build-qa-run]');
 
     expect(archiveWorkflow).toContain('timeout-minutes: 180');
     expect(archiveWorkflow).toContain('timeout-minutes: 170');

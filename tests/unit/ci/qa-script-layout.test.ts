@@ -1,7 +1,7 @@
 // @ts-nocheck — Node.js test reads package and workflow entrypoint contracts.
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { classifyCiPlan } from '../../../scripts/ci-routing.mjs';
 
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -30,6 +30,20 @@ describe('subsystem browser QA script layout', () => {
     expect(referencedPaths.length).toBeGreaterThanOrEqual(50);
     for (const path of new Set(referencedPaths)) {
       expect(existsSync(path), path).toBe(true);
+    }
+  });
+
+  it('keeps relative imports and import.meta resource paths resolvable after moves', () => {
+    for (const path of qaFiles) {
+      const source = readFileSync(path, 'utf8');
+      const relativeReferences = [
+        ...source.matchAll(/(?:from\s*|import\()\s*['"](\.\.?\/[^'"]+)['"]/g),
+        ...source.matchAll(/new URL\(\s*['"](\.\.?\/[^'"]+)['"]\s*,\s*import\.meta\.url/g),
+      ];
+      for (const match of relativeReferences) {
+        const target = resolve(dirname(path), match[1]);
+        expect(existsSync(target), `${path} references missing ${match[1]}`).toBe(true);
+      }
     }
   });
 

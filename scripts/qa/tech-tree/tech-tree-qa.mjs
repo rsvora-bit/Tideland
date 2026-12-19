@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const captureScreenshots = process.env.TIDELAND_QA_SCREENSHOTS !== '0';
-const expectedVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+const expectedVersion = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).version;
 const base = process.env.TIDELAND_QA_URL || 'http://localhost:5173';
 const out = process.env.TIDELAND_QA_DIR || 'test-results/tech-tree';
 fs.mkdirSync(out, { recursive: true });
