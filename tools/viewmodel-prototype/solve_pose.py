@@ -22,7 +22,10 @@ REST = {b.name: b.matrix_local.copy() for b in arm.data.bones}
 # Socket-space reference points per tool (keep in step with TOOL_POINTS in the generator).
 TOOLS = {"hatchet": {"edge": (0.268, 0.128), "head": (0.268, 0.02), "butt": -0.105},
          "pickaxe": {"edge": (0.326, 0.218), "head": (0.372, 0.02), "butt": -0.125}}
-TOOL = TOOLS[args.get("tool", "hatchet")]
+TOOL = TOOLS.get(args.get("tool", "hatchet"))
+# Tools without a straight haft (the rock) pass full socket-space points: {"edge": [x, y, z], ...}.
+POINTS = {k: Vector(v) for k, v in args["points"].items()} if "points" in args else {
+    "edge": Vector((0, *TOOL["edge"])), "head": Vector((0, *TOOL["head"])), "butt": Vector((0, TOOL["butt"], 0))}
 def screen(p, fov=50, w=1280, h=720):
     t = math.tan(math.radians(fov) / 2)
     if p.y <= 1e-4: return (1e4, 1e4)
@@ -43,10 +46,12 @@ def apply(x):
     bpy.context.view_layer.update()
 def points():
     g = arm.matrix_world @ arm.pose.bones["GripR"].matrix
-    return {"edge": g @ Vector((0, *TOOL["edge"])), "head": g @ Vector((0, *TOOL["head"])), "fist": g @ Vector((0, 0, 0)),
-            "butt": g @ Vector((0, TOOL["butt"], 0)), "wrist": arm.matrix_world @ arm.pose.bones["Hand_R"].head}
+    return {"edge": g @ POINTS["edge"], "head": g @ POINTS["head"], "fist": g @ Vector((0, 0, 0)),
+            "butt": g @ POINTS["butt"], "wrist": arm.matrix_world @ arm.pose.bones["Hand_R"].head}
 targets = args["targets"]; weights = args.get("weights", {}); start = args.get("start", [0] * 10)
 lim = [.12, .12, .12, 25, 25, 40, 50, 70, 80, 40]
+# Optional lower bounds per parameter, e.g. {"ly": -0.03} keeps the hand from moving towards the camera.
+lo = [args.get("lo", {}).get(n, -lim[i]) for i, n in enumerate(NAMES)]
 def cost(x):
     apply(x); pts = points(); c = 0
     for k, t in targets.items():
@@ -67,7 +72,7 @@ random.seed(7); best = list(start); bc = cost(best)
 step = [.03, .03, .03, 6, 6, 10, 12, 15, 15, 10]
 for it in range(int(args.get("iters", 2500))):
     scale = max(.05, 1 - it / args.get("iters", 2500))
-    cand = [min(lim[i], max(-lim[i], best[i] + random.gauss(0, step[i] * scale))) for i in range(10)]
+    cand = [min(lim[i], max(lo[i], best[i] + random.gauss(0, step[i] * scale))) for i in range(10)]
     c = cost(cand)
     if c < bc: best, bc = cand, c
 apply(best); pts = points()

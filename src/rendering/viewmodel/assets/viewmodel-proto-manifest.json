@@ -9,7 +9,7 @@
     "arms": {
       "file": "fp_arms_proto.glb",
       "triangles": 6192,
-      "bytes": 562204,
+      "bytes": 678664,
       "deformBones": 37,
       "sockets": [
         "GripR",
@@ -41,6 +41,15 @@
         "TL_wood",
         "TL_stone",
         "TL_lashing"
+      ]
+    },
+    "heldRock": {
+      "file": "held_rock_proto.glb",
+      "triangles": 320,
+      "bytes": 41732,
+      "socket": "GripR",
+      "materials": [
+        "TL_stone"
       ]
     }
   },
@@ -104,6 +113,36 @@
       "duration": 0.21666666666666667,
       "loop": false,
       "contactTime": null
+    },
+    "rock_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "rock_equip": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": null
+    },
+    "rock_swing": {
+      "frames": 15,
+      "duration": 0.25,
+      "loop": false,
+      "contactTime": 0.25
+    },
+    "rock_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "rock_recovery": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": null
     }
   },
   "assumptions": [
@@ -111,6 +150,7 @@
     "Full-finger work glove; power grip with fingers and thumb wrapped analytically around the handle (thumb above the index finger).",
     "Left arm is lowered out of view for one-handed tools.",
     "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
-    "The pickaxe is one-handed on GripR like the legacy procedural pickaxe; a two-handed grip is not part of this prototype."
+    "The pickaxe is one-handed on GripR like the legacy procedural pickaxe; a two-handed grip is not part of this prototype.",
+    "The rock is a gather/melee stone held in the right fist (no throw in gameplay); its clips use a looser per-tool finger wrap."
   ]
 }

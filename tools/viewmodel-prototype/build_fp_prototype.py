@@ -160,6 +160,8 @@ THUMB_RADIUS = 0.0135
 # Handle centre of the closed fist (canonical XY); the handle runs along Z.
 GRIP_CENTRE = (-0.031, 0.081)
 HANDLE_RADIUS = 0.0172
+# Held stone (CP03 rock): fingers wrap a ~0.1 m stone pressed into the palm (canonical XY centre).
+ROCK_GRIP_CENTRE = (-0.060, 0.074)
 
 
 def thumb_wrap():
@@ -436,8 +438,53 @@ def build_pickaxe():
     obj.data.color_attributes.render_color_index = obj.data.color_attributes.active_color_index
     return obj
 
+def build_rock():
+    """Hand-sized stone held in the right fist, authored in GripR bone-local space.
+
+    The stone is shaped in the canonical hand frame (centred on ROCK_GRIP_CENTRE, pressed into the
+    palm) and then moved into the socket's bone-local frame, so the runtime keeps the identity
+    transform under GripR like the hafted tools. Facets are toned per face like the flint heads.
+    """
+    rng = random.Random(5123)
+    part = PartMesh([MAT_STONE], [])
+    bm = part.bm
+    res = bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0, calc_uvs=True)
+    centre = Vector((ROCK_GRIP_CENTRE[0], ROCK_GRIP_CENTRE[1], -0.006))
+    half = Vector((0.047, 0.052, 0.050))  # palm normal, along the fingers, along the fist (thumb axis)
+    to_socket = REST["GripR"].inverted()
+    for v in res["verts"]:
+        d = v.co.normalized()
+        # Broken, slightly flattened cobble: low-frequency lumps plus a flatter striking face.
+        lump = 1 + .10 * math.sin(3.1 * d.x + 1.3) * math.cos(2.4 * d.z - .4) + .06 * math.sin(4.7 * d.y + .8) + rng.uniform(-.035, .035)
+        p = Vector((d.x * half.x, d.y * half.y, d.z * half.z)) * lump
+        if d.x < -.55:
+            p.x = -half.x * (.82 + .06 * (d.y + d.z))  # flat outer face away from the palm
+        canonical = centre + p
+        v.co = to_socket @ place("R", canonical)
+    tone = bm.loops.layers.float_color.get("Tone") or bm.loops.layers.float_color.new("Tone")
+    faces = list(bm.faces)
+    for f in faces:
+        f.material_index = 0
+        f.smooth = False
+        shade = rng.uniform(.58, .86)
+        for loop in f.loops:
+            co = loop.vert.co
+            loop[part.uv].uv = (co.x * 14, co.z * 14 + co.y * 6)
+            loop[tone] = (shade, shade * .98, shade * .95, 1)
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    obj = part.to_object("HeldRock")
+    obj.data.color_attributes.active_color = obj.data.color_attributes["Tone"]
+    obj.data.color_attributes.render_color_index = obj.data.color_attributes.active_color_index
+    return obj
+
+
 hatchet_obj = build_hatchet()
 pickaxe_obj = build_pickaxe()
+rock_obj = build_rock()
+# Socket-space reference points of the stone (centre and the face that leads a strike, socket +Z).
+_rock_verts = [v.co.copy() for v in rock_obj.data.vertices]
+ROCK_CENTRE = sum(_rock_verts, Vector()) / len(_rock_verts)
+ROCK_FACE = max(_rock_verts, key=lambda co: co.z)
 
 
 # ----------------------------------------------------------------- posing
@@ -448,10 +495,14 @@ def world_rotation_local(bone, pitch=0.0, yaw=0.0, roll=0.0):
     return rest.inverted() @ q_world @ rest
 
 
-def finger_grip_pose(side):
-    """Wrap each finger around the handle circle; returns local Z-axis curls."""
+def finger_grip_pose(side, grip_centre=GRIP_CENTRE, thumb_scale=1.0):
+    """Wrap each finger around a circle about `grip_centre`; returns local Z-axis curls.
+
+    The default centre is the handle of the hafted tools. A held stone uses a centre further
+    towards the palm, so the same chains wrap a larger, looser curve (CP03 rock).
+    """
     pose = {}
-    centre = Vector(GRIP_CENTRE)
+    centre = Vector(grip_centre)
     s = SIDES[side]
     for finger, (_z, lengths, radius) in FINGERS.items():
         p = Vector((KNUCKLE_X, KNUCKLE_Y))
@@ -470,10 +521,11 @@ def finger_grip_pose(side):
     # Negative curl wraps the thumb across the front of the handle, over the
     # index finger (towards the back of the hand).
     for i, curl in enumerate(THUMB_CURLS):
-        pose[f"Thumb{i + 1}_{side}"] = curl * s
+        pose[f"Thumb{i + 1}_{side}"] = curl * s * thumb_scale
     return pose
 
 GRIP_R = finger_grip_pose("R")
+ROCK_GRIP_R = finger_grip_pose("R", ROCK_GRIP_CENTRE, thumb_scale=0.8)
 RELAXED_L = {name: math.radians(12 + 10 * int(name[-3])) * -1 for name in
              [finger_bone_name(f, i, "L") for f in FINGERS for i in range(3)]}
 
@@ -484,9 +536,11 @@ def apply_pose(spec):
         pb.rotation_mode = "QUATERNION"
         pb.rotation_quaternion = Quaternion()
         pb.location = Vector()
-    for bone, curl in {**GRIP_R, **RELAXED_L}.items():
+    for bone, curl in {**spec.get("_grip", GRIP_R), **RELAXED_L}.items():
         arm_obj.pose.bones[bone].rotation_quaternion = Quaternion((0, 0, 1), curl)
     for bone, values in spec.items():
+        if bone.startswith("_"):
+            continue
         pb = arm_obj.pose.bones[bone]
         pb.rotation_quaternion = world_rotation_local(bone, values.get("pitch", 0), values.get("yaw", 0), values.get("roll", 0))
         if "loc" in values:
@@ -557,6 +611,37 @@ CLIPS.update({
     "pickaxe_recovery": (13, [(0, PICK_SETTLE), (13, PICK_IDLE)], False, None),
 })
 
+# Rock (gather/melee stone, one-handed). A short hammer-fist bash: lift the fist up and back, then
+# drive the stone face down to just under the crosshair. Same 0.62 s cooldown budget as the tools.
+def rock_pose(loc, ua, fa, hand):
+    return {**arm_pose(loc, ua, fa, hand), "_grip": ROCK_GRIP_R}
+
+# Solved with solve_pose.py and socket-space "points" (stone centre = head, leading face = edge;
+# ROCK_POINTS line of the report) and "lo": {"ly": -0.02}, which keeps the fist at the same depth as
+# the hafted tools (an unbounded solve pulled it ~0.1 m towards the camera and enlarged it).
+# Targets (vfov 50, 1280x720):
+#   idle    : stone (955, 612), wrist (1060, 690)  -> bottom-right corner between hotbar and vitals HUD
+#   windup  : stone (900, 330), wrist (1000, 430)  -> fist cocked up and back, clear of the vitals HUD at FOV 40
+#   contact : stone (725, 470), face (690, 450), wrist (880, 565) -> face just below-left of centre
+#   rebound / settle: anchored to contact
+ROCK_IDLE_LOC = (-0.0126, 0.0261, -0.0835)
+ROCK_IDLE = rock_pose(ROCK_IDLE_LOC, (5.5, -4.7), (-4.5, 3.7), (-12.0, 56.9, -12.0))
+ROCK_BREATH = rock_pose((ROCK_IDLE_LOC[0], ROCK_IDLE_LOC[1], ROCK_IDLE_LOC[2] + .0042), (6.7, -4.7), (-4.5, 3.7), (-13.0, 56.9, -12.0))
+ROCK_OVERSHOOT = rock_pose(ROCK_IDLE_LOC, (8.5, -4.7), (-4.5, 3.7), (-8.5, 56.9, -12.0))
+ROCK_WINDUP = rock_pose((0.1134, 0.0226, -0.0152), (21.2, 5.7), (-6.1, -22.4), (62.3, 50.1, 16.9))
+ROCK_CONTACT = rock_pose((0.0843, 0.0352, 0.0323), (-5.5, 21.0), (20.8, 6.6), (40.6, 12.4, 6.4))
+ROCK_REBOUND = rock_pose((0.0873, 0.0360, 0.0664), (-7.5, 13.3), (30.0, -11.2), (34.4, 21.9, -14.0))
+ROCK_SETTLE = rock_pose((0.0837, 0.0416, 0.0344), (-6.6, 20.4), (22.9, 4.5), (36.8, 16.7, 5.9))
+ROCK_LOWERED = {**LOWERED, "_grip": ROCK_GRIP_R}
+
+CLIPS.update({
+    "rock_idle": (120, [(0, ROCK_IDLE), (60, ROCK_BREATH), (120, ROCK_IDLE)], True, None),
+    "rock_equip": (16, [(0, ROCK_LOWERED), (11, ROCK_OVERSHOOT), (16, ROCK_IDLE)], False, None),
+    "rock_swing": (15, [(0, ROCK_IDLE), (7, ROCK_WINDUP, "EASE_IN_OUT"), (15, ROCK_CONTACT)], False, 15),
+    "rock_impact": (6, [(0, ROCK_CONTACT, "EASE_OUT"), (2, ROCK_REBOUND), (6, ROCK_SETTLE)], False, None),
+    "rock_recovery": (16, [(0, ROCK_SETTLE), (16, ROCK_IDLE)], False, None),
+})
+
 def fcurves_of(action):
     """F-curves of an action (Blender 5 layered actions keep them in channel bags)."""
     if hasattr(action, "fcurves") and len(getattr(action, "fcurves", [])):
@@ -619,15 +704,22 @@ TOOL_POINTS = {
 }
 
 
+def tool_points(tool):
+    if tool == "rock":
+        return {"edge": ROCK_FACE, "head": ROCK_CENTRE, "butt": ROCK_CENTRE}
+    ref = TOOL_POINTS[tool]
+    return {"edge": Vector((0, *ref["edge"])), "head": Vector((0, *ref["head"])), "butt": Vector((0, ref["butt"], 0))}
+
+
 def composition(pose, tool="hatchet"):
     apply_pose(pose)
     bpy.context.view_layer.update()
     grip = arm_obj.matrix_world @ arm_obj.pose.bones["GripR"].matrix
-    ref = TOOL_POINTS[tool]
+    ref = tool_points(tool)
     pts = {
-        "edge": grip @ Vector((0, *ref["edge"])),
-        "head": grip @ Vector((0, *ref["head"])),
-        "butt": grip @ Vector((0, ref["butt"], 0)),
+        "edge": grip @ ref["edge"],
+        "head": grip @ ref["head"],
+        "butt": grip @ ref["butt"],
         "fist": grip @ Vector((0, 0, 0)),
         "wrist": arm_obj.matrix_world @ arm_obj.pose.bones["Hand_R"].head,
         "elbow": arm_obj.matrix_world @ arm_obj.pose.bones["Forearm_R"].head,
@@ -646,6 +738,9 @@ print("THUMB", [round(v, 4) for v in THUMB_BASE], [round(v, 3) for v in THUMB_DI
 print_composition([("idle", IDLE), ("windup", WINDUP), ("contact", CONTACT), ("rebound", REBOUND), ("settle", SETTLE)])
 print_composition([("p-idle", PICK_IDLE), ("p-windup", PICK_WINDUP), ("p-contact", PICK_CONTACT),
                    ("p-rebound", PICK_REBOUND), ("p-settle", PICK_SETTLE)], "pickaxe")
+print("ROCK_POINTS", json.dumps({"face": [round(v, 4) for v in ROCK_FACE], "centre": [round(v, 4) for v in ROCK_CENTRE]}), flush=True)
+print_composition([("r-idle", ROCK_IDLE), ("r-windup", ROCK_WINDUP), ("r-contact", ROCK_CONTACT),
+                   ("r-rebound", ROCK_REBOUND), ("r-settle", ROCK_SETTLE)], "rock")
 apply_pose(IDLE)
 if REPORT_ONLY:
     sys.exit(0)
@@ -676,9 +771,11 @@ def export(objects, path, animations, yup=True):
 ARMS_GLB = os.path.join(OUT, "fp_arms_proto.glb")
 HATCHET_GLB = os.path.join(OUT, "stone_hatchet_proto.glb")
 PICKAXE_GLB = os.path.join(OUT, "stone_pickaxe_proto.glb")
+ROCK_GLB = os.path.join(OUT, "held_rock_proto.glb")
 export([arm_obj, arms_obj], ARMS_GLB, True)
 export([hatchet_obj], HATCHET_GLB, False, yup=False)
 export([pickaxe_obj], PICKAXE_GLB, False, yup=False)
+export([rock_obj], ROCK_GLB, False, yup=False)
 
 manifest = {
     "schema": "tideland-viewmodel-prototype/1",
@@ -695,6 +792,8 @@ manifest = {
                           "socket": "GripR", "materials": [m.name for m in hatchet_obj.data.materials]},
         "stonePickaxe": {"file": "stone_pickaxe_proto.glb", "triangles": triangle_count(pickaxe_obj), "bytes": os.path.getsize(PICKAXE_GLB),
                          "socket": "GripR", "materials": [m.name for m in pickaxe_obj.data.materials]},
+        "heldRock": {"file": "held_rock_proto.glb", "triangles": triangle_count(rock_obj), "bytes": os.path.getsize(ROCK_GLB),
+                     "socket": "GripR", "materials": [m.name for m in rock_obj.data.materials]},
     },
     "clips": {name: {"frames": frames, "duration": frames / FPS, "loop": loop,
                      "contactTime": (contact / FPS) if contact is not None else None}
@@ -705,6 +804,7 @@ manifest = {
         "Left arm is lowered out of view for one-handed tools.",
         "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
         "The pickaxe is one-handed on GripR like the legacy procedural pickaxe; a two-handed grip is not part of this prototype.",
+        "The rock is a gather/melee stone held in the right fist (no throw in gameplay); its clips use a looser per-tool finger wrap.",
     ],
 }
 with open(os.path.join(OUT, "viewmodel-proto-manifest.json"), "w", encoding="utf8") as handle:
@@ -718,7 +818,7 @@ def attach_preview(tool_obj):
     arm_obj.data.pose_position = "POSE"
     bpy.context.view_layer.update()
     pb = arm_obj.pose.bones["GripR"]
-    for obj in (hatchet_obj, pickaxe_obj):
+    for obj in (hatchet_obj, pickaxe_obj, rock_obj):
         obj.hide_render = obj is not tool_obj
     tool_obj.matrix_world = arm_obj.matrix_world @ pb.matrix
 
@@ -741,7 +841,9 @@ if RENDER_PREVIEWS:
     for tool_obj, prefix, poses in (
             (hatchet_obj, "", (("idle", IDLE), ("windup", WINDUP), ("contact", CONTACT), ("rebound", REBOUND), ("lowered", LOWERED))),
             (pickaxe_obj, "pickaxe-", (("idle", PICK_IDLE), ("windup", PICK_WINDUP), ("contact", PICK_CONTACT),
-                                       ("rebound", PICK_REBOUND), ("lowered", PICK_LOWERED)))):
+                                       ("rebound", PICK_REBOUND), ("lowered", PICK_LOWERED))),
+            (rock_obj, "rock-", (("idle", ROCK_IDLE), ("windup", ROCK_WINDUP), ("contact", ROCK_CONTACT),
+                                 ("rebound", ROCK_REBOUND), ("lowered", ROCK_LOWERED)))):
         for name, keys in poses:
             apply_pose(keys)
             attach_preview(tool_obj)
@@ -750,6 +852,7 @@ if RENDER_PREVIEWS:
     apply_pose(IDLE)
     attach_preview(hatchet_obj)
     pickaxe_obj.hide_render = False
+    rock_obj.hide_render = False
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "fp_prototype.blend"))
 print("Saved", os.path.join(WORK, "fp_prototype.blend"), flush=True)

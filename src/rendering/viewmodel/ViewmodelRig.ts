@@ -8,10 +8,11 @@ import manifest from './assets/viewmodel-proto-manifest.json';
 import armsUrl from './assets/fp_arms_proto.glb?url';
 import hatchetUrl from './assets/stone_hatchet_proto.glb?url';
 import pickaxeUrl from './assets/stone_pickaxe_proto.glb?url';
+import rockUrl from './assets/held_rock_proto.glb?url';
 
 /**
  * CP03 prototype rig: original authored arms (GLB, skinned) + socket-space tools
- * (stone hatchet, stone pickaxe), each with its own authored clip set.
+ * (stone hatchet, stone pickaxe, held rock), each with its own authored clip set.
  *
  * Isolation: this module is only reached through a dynamic import from the
  * DEV/QA bridge, so ordinary production builds neither load nor bundle it.
@@ -20,14 +21,14 @@ import pickaxeUrl from './assets/stone_pickaxe_proto.glb?url';
  */
 const CLIPS:ViewmodelClip[]=['equip','idle','swing','impact','recovery'];
 const clipInfo=manifest.clips as Record<string,{duration:number;loop:boolean;contactTime:number|null}>;
-export type ViewmodelTool='hatchet'|'pickaxe';
+export type ViewmodelTool='hatchet'|'pickaxe'|'rock';
 /** Authored clip durations of one tool (clips are named `<tool>_<clip>` in the arms GLB). */
 export function toolDurations(tool:ViewmodelTool):ViewmodelClipDurations{
   const duration=(clip:ViewmodelClip)=>{const info=clipInfo[`${tool}_${clip}`];if(!info)throw new Error(`Viewmodel manifest is missing clip ${tool}_${clip}`);return info.duration;};
   return {equip:duration('equip'),idle:duration('idle'),swing:duration('swing'),impact:duration('impact'),recovery:duration('recovery')};
 }
 export const PROTOTYPE_DURATIONS:ViewmodelClipDurations=toolDurations('hatchet');
-const TOOL_NAMES:Record<ViewmodelTool,string>={hatchet:'CP03 stone hatchet prototype',pickaxe:'CP03 stone pickaxe prototype'};
+const TOOL_NAMES:Record<ViewmodelTool,string>={hatchet:'CP03 stone hatchet prototype',pickaxe:'CP03 stone pickaxe prototype',rock:'CP03 held rock prototype'};
 
 /** Authored material slots -> runtime materials (shared Tideland surface families where they exist). */
 function createMaterials():Map<string,THREE.MeshStandardMaterial>{
@@ -43,8 +44,8 @@ function createMaterials():Map<string,THREE.MeshStandardMaterial>{
   ]);
 }
 
-/** `pickaxe` is optional so a rig can be validated with the hatchet alone. */
-export interface ViewmodelRigSources {arms:GLTF;hatchet:GLTF;pickaxe?:GLTF}
+/** `pickaxe` and `rock` are optional so a rig can be validated with the hatchet alone. */
+export interface ViewmodelRigSources {arms:GLTF;hatchet:GLTF;pickaxe?:GLTF;rock?:GLTF}
 
 interface ToolSlot {object:THREE.Object3D;animator:ViewmodelAnimator;actions:Map<ViewmodelClip,THREE.AnimationAction>;triangles:number}
 
@@ -63,8 +64,8 @@ export class ViewmodelRig implements ViewmodelOverlay {
   readonly triangles:{arms:number;tool:number;tools:Partial<Record<ViewmodelTool,number>>};
 
   static async load(loader=new GLTFLoader()):Promise<ViewmodelRig>{
-    const [arms,hatchet,pickaxe]=await Promise.all([loader.loadAsync(armsUrl),loader.loadAsync(hatchetUrl),loader.loadAsync(pickaxeUrl)]);
-    return new ViewmodelRig({arms,hatchet,pickaxe});
+    const [arms,hatchet,pickaxe,rock]=await Promise.all([loader.loadAsync(armsUrl),loader.loadAsync(hatchetUrl),loader.loadAsync(pickaxeUrl),loader.loadAsync(rockUrl)]);
+    return new ViewmodelRig({arms,hatchet,pickaxe,rock});
   }
 
   constructor(sources:ViewmodelRigSources){
@@ -75,7 +76,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
     if(!grip)throw new Error('Viewmodel prototype arms are missing the GripR socket');
     this.root.add(this.arms);this.root.visible=false;
     this.mixer=new THREE.AnimationMixer(this.arms);
-    const tools:[ViewmodelTool,GLTF|undefined][]=[['hatchet',sources.hatchet],['pickaxe',sources.pickaxe]];
+    const tools:[ViewmodelTool,GLTF|undefined][]=[['hatchet',sources.hatchet],['pickaxe',sources.pickaxe],['rock',sources.rock]];
     for(const [tool,gltf] of tools){
       if(!gltf)continue;
       const object=gltf.scene;object.name=TOOL_NAMES[tool];object.visible=false;

@@ -96,12 +96,44 @@ the result at viewmodelFov 40/50/75.
   - contact brings the point just under the crosshair, with the head side-on.
 - The hatchet clips and the arms mesh are unchanged. The exported `hatchet_*` channels and arm
   vertices are byte-identical to the previous GLB.
-- In-game QA: `tools/viewmodel-prototype/cp03-pickaxe-qa.mjs`. It produces the before (legacy) /
-  after (prototype) screenshots and checks:
+- In-game QA: `tools/viewmodel-prototype/cp03-tool-qa.mjs --tool=pickaxe` (formerly
+  `cp03-pickaxe-qa.mjs`). It produces the before (legacy) / after (prototype) screenshots and
+  checks:
   - FOV 40/50/75, day and night;
   - every clip, slot switch, and gameplay strikes on stone;
   - walk, sprint, crouch, the Alt free-look state, and a strike while strafing;
   - attach/detach leaks and console errors.
+
+## Held rock (CP03-B third tool)
+
+- The first tool without a haft. It uses the same `GripR` socket, but its own finger grip:
+  `finger_grip_pose("R", ROCK_GRIP_CENTRE, thumb_scale=0.8)` curls the fingers round a stone
+  centred lower in the palm, and the thumb closes less than on a haft. Pose specs carry the grip in
+  a private `_grip` key; hatchet and pickaxe keep the default `GRIP_R`.
+- Geometry: a lumpy weathered stone (half extents 4.7 × 5.2 × 5.0 cm before the lumps) from an icosphere (subdivision 3)
+  with seeded lumps and one flattened striking face. It uses only the `TL_stone` slot with a
+  per-face `COLOR_0` tone. 320 triangles, no new materials and no textures.
+- Gameplay has no rock throw (the rock is a gather/melee tool with the same 0.62 s cooldown), so
+  the clip set is the gather set with a hammer-fist bash:
+  - `rock_idle` 2.0 s loop;
+  - `rock_equip` 16 f;
+  - `rock_swing` 15 f, windup key at 7 f, ending at contact;
+  - `rock_impact` 6 f;
+  - `rock_recovery` 16 f.
+
+  Swing + impact + recovery = 37 f = 0.617 s.
+- Key poses are solved with `solve_pose.py` and the new `"points"` argument. It passes full
+  socket-space points (stone centre as `head`, striking face as `edge`) for tools that have no
+  straight haft. A `"lo": {"ly": -0.02}` bound keeps the fist at the hafted tools' depth; without
+  it the solver pulled the hand about 0.1 m towards the camera.
+  - idle: the stone sits in the bottom-right corner between the hotbar and the vitals HUD;
+  - windup: the fist is cocked up and back, palm up;
+  - contact: the stone face is just below and left of the crosshair.
+- The `hatchet_*` and `pickaxe_*` channels are byte-identical to the previous GLB. Arm vertex
+  data is byte-identical. The index buffers hold the same triangles with the same winding, in a
+  different order from the Blender export.
+- In-game QA: `tools/viewmodel-prototype/cp03-tool-qa.mjs --tool=rock`, with the same checks as
+  for the pickaxe.
 
 ## In-game probe
 
@@ -129,13 +161,13 @@ a manifest entry. It is enabled per item through `ViewmodelOverlay.supports()`.
 
 | Tool | Grip / sockets | Clips beyond idle/equip | Notes and risks |
 | --- | --- | --- | --- |
-| Rock | `GripR`, palm-up power grip, no handle | `throw_windup`, `throw_release`, `knap` | throw timing must follow the existing projectile spawn; fingers wrap a sphere, not a cylinder |
+| Rock | **done as a prototype** on `GripR` with its own finger grip (see above) | `rock_equip/idle/swing/impact/recovery` | gameplay has no rock throw today; `throw_*` and `knap` clips only if that is added |
 | Torch | `GripR`, handle low; flame at a `FX_Flame` child socket | `wave`, `raise` (light check) | reuse the existing flame shader/light; the flame must stay out of the depth-cleared overlay sorting issues |
 | Pickaxe | **done as a one-handed prototype** on `GripR` (see above); two-handed `GripL` variant optional | `pickaxe_equip/idle/swing/impact/recovery` | an ore-specific impact (`impact_ore`) is not separate yet; it shares the stone strike |
 | Hammer (building) | `GripR`, shorter choke | `tap`, `place_confirm` | reacts to the build/upgrade hit and must not imply damage |
 | Building plan | `GripL` sheet + `GripR` pencil/pointer | `raise_plan`, `point` | mostly static; must not cover the placement ghost; low-motion option |
 | Bow | `GripL` riser, `GripR` string socket `Nock` | `draw` (driven by `bowDraw` 0–1), `release`, `nock` | string must deform (two string bones); draw is continuous, not a one-shot clip |
-| Spear | two-handed: `GripR` rear, `GripL` front | `thrust`, `throw_windup`, `throw_release` | long tool reaches near the camera plane at wide FOV; throw shares the projectile timing with the rock |
+| Spear | two-handed: `GripR` rear, `GripL` front | `thrust`, `throw_windup`, `throw_release` | long tool reaches near the camera plane at wide FOV; a throw, if gameplay has one, must follow its projectile spawn |
 
 Assumptions to confirm with the owner and with the pending Gemini CP03 research:
 
