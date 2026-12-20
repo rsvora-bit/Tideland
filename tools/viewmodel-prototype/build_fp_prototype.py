@@ -622,11 +622,262 @@ def build_hammer():
     return finish_toned(part, "BuildersHammer")
 
 
+# ------------------------------------------------------- CP03 weapons (bow, spear, revolver)
+def frame_box(part, centre, axes, half, mat):
+    """Box with half sizes `half` along the three orthonormal `axes` (returns its faces)."""
+    m = Matrix.Identity(4)
+    for c in range(3):
+        for r in range(3):
+            m[r][c] = axes[c][r] * half[c] * 2
+    m.translation = Vector(centre)
+    res = bmesh.ops.create_cube(part.bm, size=1.0, matrix=m, calc_uvs=True)
+    faces = list({f for v in res["verts"] for f in v.link_faces})
+    for f in faces:
+        f.material_index = part.materials.index(mat)
+        f.smooth = False
+    return faces
+
+
+def loft(part, rings_spec, mat, cap_start=True, cap_end=True, smooth=False):
+    """rings_spec: [(centre, axis_u, axis_v, ru, rv, sides)] -> faces of a closed elliptical loft."""
+    bm = part.bm
+    rings = []
+    for centre, au, av, ru, rv, sides in rings_spec:
+        c, au, av = Vector(centre), Vector(au).normalized(), Vector(av).normalized()
+        rings.append([bm.verts.new(c + au * (math.cos(2 * math.pi * i / sides) * ru) + av * (math.sin(2 * math.pi * i / sides) * rv))
+                      for i in range(sides)])
+    faces = []
+    for a, b in zip(rings, rings[1:]):
+        n = len(a)
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(bm.faces.new((a[i], a[j], b[j], b[i])))
+    if cap_start:
+        faces.append(bm.faces.new(list(reversed(rings[0]))))
+    if cap_end:
+        faces.append(bm.faces.new(rings[-1]))
+    for f in faces:
+        f.material_index = part.materials.index(mat)
+        f.smooth = smooth
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    return faces
+
+
+def tone_material(part, tone, mat, rng, lo, hi, warm=1.0):
+    """Per-face COLOR_0 tone for every face of `mat` (TL_metal / TL_fibre use vertex colours)."""
+    index = part.materials.index(mat)
+    for f in part.bm.faces:
+        if f.material_index != index:
+            continue
+        shade = rng.uniform(lo, hi)
+        for loop in f.loops:
+            loop[tone] = (shade, shade * warm, shade * warm * warm, 1)
+
+
+# Bow: held in the LEFT fist (GripL socket space, +Y up the riser). The braced string sits on the
+# archer's side of the riser: the side opposite the palm, which pushes the grip towards the target.
+# BOW_SD is that direction in GripL space (from the socket frames: palm = (-0.654, 0, 0.757)).
+BOW_SD = Vector((0.654, 0.0, -0.757)).normalized()
+BOW_N = Vector((0.0, 1.0, 0.0)).cross(BOW_SD).normalized()
+BOW_TOP, BOW_BOTTOM, BOW_BRACE = 0.600, -0.520, 0.135
+BOW_RISER = (0.085, -0.070)  # riser top / bottom (y) where the working limbs start
+ARROW_LENGTH = 0.580
+
+
+def bow_centre(y):
+    top = y >= 0
+    root, tip = (BOW_RISER[0], BOW_TOP) if top else (BOW_RISER[1], BOW_BOTTOM)
+    u = max(0.0, (y - root) / (tip - root))
+    # Limbs bend back towards the string; the riser stays straight and furthest from the archer.
+    return Vector((0, y, 0)) + BOW_SD * (BOW_BRACE * u ** 1.65)
+
+
+BOW_NOCK_TOP = bow_centre(BOW_TOP - .018)
+BOW_NOCK_BOTTOM = bow_centre(BOW_BOTTOM + .018)
+# Arrow shelf just above the fist, on the side the arrow passes (viewer's left when drawn).
+ARROW_SIDE = 1.0
+BOW_ARROW_REST = Vector((0, BOW_RISER[0] - .010, 0)) + BOW_N * (ARROW_SIDE * .021) + BOW_SD * .006
+
+
+def build_bow():
+    """Self bow of ash with a hide grip: riser + tapering limbs lofted along the braced curve."""
+    rng = random.Random(9401)
+    part = PartMesh([MAT_WOOD, MAT_LASHING, MAT_FIBRE], [])
+    tone = tone_layer(part.bm)
+    rings = []
+    ys = [BOW_BOTTOM + i * (BOW_RISER[1] - BOW_BOTTOM) / 7 for i in range(7)]
+    ys += [BOW_RISER[1] + i * (BOW_RISER[0] - BOW_RISER[1]) / 4 for i in range(4)]
+    ys += [BOW_RISER[0] + i * (BOW_TOP - BOW_RISER[0]) / 7 for i in range(8)]
+    for y in ys:
+        riser = BOW_RISER[1] <= y <= BOW_RISER[0]
+        if riser:
+            wn, ws = .0175, .0215  # thicker handle section the fist closes on
+        else:
+            root, tip = (BOW_RISER[0], BOW_TOP) if y > 0 else (BOW_RISER[1], BOW_BOTTOM)
+            u = (y - root) / (tip - root)
+            wn, ws = .0190 * (1 - .55 * u), .0105 * (1 - .40 * u)
+        # Tangent of the curve for a clean, perpendicular section.
+        t = (bow_centre(y + .004) - bow_centre(y - .004)).normalized()
+        su = BOW_SD - t * BOW_SD.dot(t)
+        rings.append((bow_centre(y), BOW_N, su, wn, ws, 8))
+    loft(part, rings, MAT_WOOD, smooth=True)
+    # Hide grip wrap and an arrow shelf pad above it.
+    for i in range(6):
+        y = -0.056 + i * .021
+        c = bow_centre(y)
+        loft(part, [(c + Vector((0, -.0085, 0)), BOW_N, BOW_SD, .0196, .0240, 10),
+                    (c + Vector((0, .0085, 0)), BOW_N, BOW_SD, .0196, .0240, 10)], MAT_LASHING)
+    frame_box(part, BOW_ARROW_REST - BOW_N * (ARROW_SIDE * .006) - BOW_SD * .006 - Vector((0, .006, 0)),
+              (BOW_N, Vector((0, 1, 0)), BOW_SD), (.008, .006, .012), MAT_LASHING)
+    # Tip overlays where the string loops sit.
+    for y in (BOW_TOP - .018, BOW_BOTTOM + .018):
+        c = bow_centre(y)
+        loft(part, [(c - Vector((0, .007, 0)), BOW_N, BOW_SD, .0100, .0085, 8),
+                    (c + Vector((0, .007, 0)), BOW_N, BOW_SD, .0100, .0085, 8)], MAT_FIBRE)
+    tone_material(part, tone, MAT_FIBRE, rng, .78, .95, .96)
+    return finish_toned(part, "HuntingBow")
+
+
+def build_arrow():
+    """Field arrow, nock at the origin, pointing along +Y (the runtime aims it from nock to rest)."""
+    rng = random.Random(9417)
+    part = PartMesh([MAT_WOOD, MAT_METAL, MAT_FIBRE, MAT_LASHING], [])
+    tone = tone_layer(part.bm)
+    part.segment((0, .004, 0), (0, ARROW_LENGTH - .055, 0), .0046, .0050, MAT_WOOD, None, 6)
+    part.segment((0, -.004, 0), (0, .012, 0), .0056, .0056, MAT_LASHING, None, 6)
+    # Forged salvage point: a flat diamond.
+    tip = ARROW_LENGTH
+    loft(part, [((0, tip - .058, 0), (1, 0, 0), (0, 0, 1), .0060, .0060, 4),
+                ((0, tip - .040, 0), (1, 0, 0), (0, 0, 1), .0125, .0035, 4),
+                ((0, tip - .002, 0), (1, 0, 0), (0, 0, 1), .0012, .0010, 4)], MAT_METAL)
+    part.segment((0, tip - .066, 0), (0, tip - .054, 0), .0060, .0060, MAT_LASHING, None, 6)
+    # Three fletching vanes.
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + math.pi / 2
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        bm = part.bm
+        outline = [(.020, .004), (.110, .004), (.090, .016), (.030, .019)]
+        side = Vector((math.cos(a + math.pi / 2), 0, math.sin(a + math.pi / 2))) * .0004
+        front = [bm.verts.new(Vector((0, y, 0)) + d * r + side) for y, r in outline]
+        back = [bm.verts.new(Vector((0, y, 0)) + d * r - side) for y, r in outline]
+        for f in (bm.faces.new(front), bm.faces.new(list(reversed(back)))):
+            f.material_index = part.materials.index(MAT_FIBRE)
+            f.smooth = False
+    tone_material(part, tone, MAT_METAL, rng, .62, .80, .98)
+    tone_material(part, tone, MAT_FIBRE, rng, 1.05, 1.25, .93)
+    return finish_toned(part, "BowArrow")
+
+
+# Spear: two-handed. Rear (right) fist on GripR at the origin, front (left) fist further up the haft.
+SPEAR_BUTT_Y, SPEAR_HEAD_Y, SPEAR_TIP_Y, SPEAR_FRONT_GRIP_Y = -0.400, 0.940, 1.120, 0.300
+
+
+def build_spear():
+    """Field haft with a lashed, forged salvage point (item text: 'hardened salvage point')."""
+    rng = random.Random(9433)
+    part = PartMesh([MAT_WOOD, MAT_METAL, MAT_LASHING], [])
+    tone = tone_layer(part.bm)
+    h = SPEAR_HEAD_Y
+    part.segment((0, SPEAR_BUTT_Y + .018, 0), (0, h - .070, 0), .0180, .0162, MAT_WOOD, None, 10)
+    part.segment((0, SPEAR_BUTT_Y, 0), (0, SPEAR_BUTT_Y + .022, 0), .0192, .0186, MAT_LASHING, None, 10)
+    # Grip bands either side of the two hands, and the binding below the head.
+    for y in (0.062, 0.074, SPEAR_FRONT_GRIP_Y + .062, SPEAR_FRONT_GRIP_Y + .074):
+        part.segment((0, y - .004, 0), (0, y + .004, 0), .0182, .0182, MAT_LASHING, None, 10)
+    for i in range(6):
+        y = h - .100 + i * .011
+        part.segment((0, y - .005, 0), (0, y + .005, 0), .0176 + .0005 * (i % 2), .0176 + .0005 * (i % 2), MAT_LASHING, None, 10)
+    # Socketed leaf point: socket collar, then a flat leaf blade.
+    part.segment((0, h - .066, 0), (0, h - .030, 0), .0158, .0122, MAT_METAL, None, 8)
+    # Blade width along local Z (the edge axis): GripR Z faces across the view, so the flat of the
+    # leaf reads in first person instead of its edge.
+    loft(part, [((0, h - .032, 0), (0, 0, 1), (-1, 0, 0), .0115, .0095, 4),
+                ((0, h + .012, 0), (0, 0, 1), (-1, 0, 0), .0340, .0080, 4),
+                ((0, h + .070, 0), (0, 0, 1), (-1, 0, 0), .0300, .0066, 4),
+                ((0, h + .135, 0), (0, 0, 1), (-1, 0, 0), .0145, .0044, 4),
+                ((0, SPEAR_TIP_Y, 0), (0, 0, 1), (-1, 0, 0), .0010, .0008, 4)], MAT_METAL)
+    tone_material(part, tone, MAT_METAL, rng, .62, .88, .98)
+    return finish_toned(part, "FieldSpear")
+
+
+# Salvage revolver in GripR space: the grip runs along +Y through the fist, the bore sits above the
+# web of the hand and points along REV_B (the grip rakes back about 18 degrees).
+REV_B = Vector((0.0, 0.31, 0.95)).normalized()
+REV_U = Vector((0.0, 0.95, -0.31)).normalized()
+REV_X = REV_U.cross(REV_B).normalized()
+REV_O = Vector((0.0, 0.074, -0.022))          # bore line at the rear of the frame
+REV_CYL = REV_O + REV_B * 0.030               # cylinder centre (separate node, spins on REV_B)
+REV_MUZZLE = REV_O + REV_B * 0.210
+REV_FX = REV_O + REV_B * 0.222                 # manifest fxMuzzle
+
+
+def build_revolver():
+    """Hand-fitted six-shot sidearm: wood grip, forged frame, octagonal barrel; cylinder separate."""
+    rng = random.Random(9461)
+    part = PartMesh([MAT_WOOD, MAT_METAL, MAT_LASHING], [])
+    tone = tone_layer(part.bm)
+    # Grip: rounded loft, butt swept back.
+    rings = []
+    for k in range(7):
+        y = -0.088 + k * .021
+        z = -0.006 - .016 * (1 - k / 6) ** 1.4
+        rings.append(((0, y, z), (1, 0, 0), (0, 0, 1), .0150 - .0008 * (k == 0), .0205 - .0015 * (k == 0), 10))
+    loft(part, rings, MAT_WOOD, smooth=True)
+    frame_box(part, (0, -0.092, -0.0225), (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))), (.0148, .004, .019), MAT_METAL)
+    # Frame: block round the cylinder window, top strap, recoil shield.
+    axes = (REV_X, REV_U, REV_B)
+    frame_box(part, REV_O - REV_U * .006 + REV_B * .010, axes, (.0105, .019, .028), MAT_METAL)
+    frame_box(part, REV_O + REV_U * .0205 + REV_B * .040, axes, (.0070, .0035, .036), MAT_METAL)
+    frame_box(part, REV_O - REV_U * .020 + REV_B * .052, axes, (.0080, .0050, .014), MAT_METAL)
+    # Hammer spur and trigger with its guard.
+    frame_box(part, REV_O + REV_U * .021 - REV_B * .016, (REV_X, (REV_U * .8 - REV_B * .6).normalized(), (REV_U * .6 + REV_B * .8).normalized()),
+              (.0040, .0090, .0045), MAT_METAL)
+    trig = REV_O - REV_U * .030 + REV_B * .020
+    part.segment(trig, trig - REV_U * .014 + REV_B * .004, .0028, .0022, MAT_METAL, None, 6)
+    guard = [REV_O - REV_U * .026 + REV_B * .002, REV_O - REV_U * .044 + REV_B * .010, REV_O - REV_U * .046 + REV_B * .028,
+             REV_O - REV_U * .032 + REV_B * .040]
+    for a, b in zip(guard, guard[1:]):
+        part.segment(a, b, .0025, .0025, MAT_METAL, None, 6)
+    # Octagonal barrel, ejector rod housing and front sight.
+    part.segment(REV_O + REV_B * .050, REV_MUZZLE, .0094, .0088, MAT_METAL, None, 8)
+    part.segment(REV_O - REV_U * .013 + REV_B * .060, REV_O - REV_U * .012 + REV_B * .170, .0042, .0042, MAT_METAL, None, 6)
+    frame_box(part, REV_O + REV_U * .0105 + REV_B * .200, axes, (.0015, .0030, .0060), MAT_METAL)
+    # Rear sight notch and a hide wrap round the top of the grip.
+    frame_box(part, REV_O + REV_U * .0245 + REV_B * .004, axes, (.0045, .0020, .0030), MAT_METAL)
+    part.segment((0, .030, -.008), (0, .040, -.010), .0158, .0160, MAT_LASHING, None, 10)
+    tone_material(part, tone, MAT_METAL, rng, .60, .84, .98)
+    body = finish_toned(part, "SalvageRevolver")
+
+    cyl = PartMesh([MAT_METAL], [])
+    ctone = tone_layer(cyl.bm)
+    # Fluted cylinder: twelve-sided section, alternate flats recessed; chamber mouths on the face.
+    loft(cyl, [(-REV_B * .021, REV_X, REV_U, .0205, .0205, 12), (-REV_B * .016, REV_X, REV_U, .0218, .0218, 12),
+               (REV_B * .016, REV_X, REV_U, .0218, .0218, 12), (REV_B * .021, REV_X, REV_U, .0200, .0200, 12)], MAT_METAL)
+    for f in list(cyl.bm.faces):
+        pass
+    for k in range(6):
+        a = 2 * math.pi * k / 6 + math.pi / 6
+        d = REV_X * math.cos(a) + REV_U * math.sin(a)
+        cyl.segment(d * .0122 + REV_B * .0205, d * .0122 + REV_B * .0225, .0052, .0052, MAT_METAL, None, 6)
+        cyl.segment(d * .0215 - REV_B * .012, d * .0215 + REV_B * .012, .0035, .0035, MAT_METAL, None, 5)
+    tone_material(cyl, ctone, MAT_METAL, rng, .55, .80, .98)
+    for f in cyl.bm.faces:
+        f.smooth = False
+    cylinder = finish_toned(cyl, "RevolverCylinder")
+    cylinder.location = REV_CYL
+    cylinder.parent = body
+    return body, cylinder
+
+
 hatchet_obj = build_hatchet()
 pickaxe_obj = build_pickaxe()
 rock_obj = build_rock()
 torch_obj = build_torch()
 hammer_obj = build_hammer()
+bow_obj = build_bow()
+arrow_obj = build_arrow()
+arrow_obj.parent = bow_obj
+spear_obj = build_spear()
+revolver_obj, revolver_cyl = build_revolver()
 # Socket-space reference points of the stone (centre and the face that leads a strike, socket +Z).
 _rock_verts = [v.co.copy() for v in rock_obj.data.vertices]
 ROCK_CENTRE = sum(_rock_verts, Vector()) / len(_rock_verts)
@@ -682,7 +933,7 @@ def apply_pose(spec):
         pb.rotation_mode = "QUATERNION"
         pb.rotation_quaternion = Quaternion()
         pb.location = Vector()
-    for bone, curl in {**spec.get("_grip", GRIP_R), **RELAXED_L}.items():
+    for bone, curl in {**spec.get("_grip", GRIP_R), **spec.get("_grip_l", RELAXED_L)}.items():
         arm_obj.pose.bones[bone].rotation_quaternion = Quaternion((0, 0, 1), curl)
     for bone, values in spec.items():
         if bone.startswith("_"):
@@ -833,6 +1084,127 @@ CLIPS.update({
     "hammer_recovery": (12, [(0, HAM_SETTLE), (12, HAM_IDLE)], False, None),
 })
 
+# ------------------------------------------------- CP03 weapons: grips, key poses and clips
+# Two-handed key poses were solved with solve_rig.py (both arms; terms and targets recorded per
+# weapon below), then checked in workbench previews and in game.
+def rig_pose(loc, right, left=None, grip=None, grip_l=None):
+    spec = {"Root": {"loc": loc},
+            "UpperArm_R": {"pitch": right[0][0], "yaw": right[0][1]}, "Forearm_R": {"pitch": right[1][0], "roll": right[1][1]},
+            "Hand_R": {"pitch": right[2][0], "roll": right[2][1], "yaw": right[2][2]}}
+    if left is None:
+        spec.update(LEFT_AWAY)
+    else:
+        spec.update({"UpperArm_L": {"pitch": left[0][0], "yaw": left[0][1]}, "Forearm_L": {"pitch": left[1][0], "roll": left[1][1]},
+                     "Hand_L": {"pitch": left[2][0], "roll": left[2][1], "yaw": left[2][2]}})
+    if grip is not None:
+        spec["_grip"] = grip
+    if grip_l is not None:
+        spec["_grip_l"] = grip_l
+    return spec
+
+
+def breathe(pose, dz=.0040):
+    loc = pose["Root"]["loc"]
+    return {**pose, "Root": {"loc": (loc[0], loc[1], loc[2] + dz)}}
+
+
+def with_left(pose, left_spec):
+    """Same right arm and root, other left arm (e.g. LEFT_AWAY while the revolver hand works alone)."""
+    out = {k: v for k, v in pose.items() if not k.endswith("_L")}
+    out.update(left_spec)
+    return out
+
+
+GRIP_L = finger_grip_pose("L")
+BOW_GRIP_L = finger_grip_pose("L", (GRIP_CENTRE[0] - .003, GRIP_CENTRE[1] - .001))  # thicker riser
+RELAXED_R = {name: math.radians(12 + 10 * int(name[-3])) for name in [finger_bone_name(f, i, "R") for f in FINGERS for i in range(3)]}
+# Mediterranean string hook: three fingers hooked at the first joints, pinky tucked, thumb relaxed.
+STRING_R = {**{finger_bone_name(f, i, "R"): math.radians(c) for f, cs in
+               (("Index", (22, 72, 38)), ("Middle", (24, 76, 40)), ("Ring", (28, 74, 40)), ("Pinky", (62, 88, 58))) for i, c in enumerate(cs)},
+            **{f"Thumb{i + 1}_R": THUMB_CURLS[i] * .45 for i in range(3)}}
+# Pistol grip: power grip with the index finger laid along the trigger.
+TRIGGER_R = {**GRIP_R, "Index1_R": GRIP_R["Index1_R"] * .40, "Index2_R": GRIP_R["Index2_R"] * .55, "Index3_R": GRIP_R["Index3_R"] * .55}
+
+# Bow (GripL). Full draw: arrow rest at camera-space (-0.035, 0.62, -0.045) just left of and below
+# the crosshair, the drawn nock below the frame at (0.06, 0.22, -0.16) so the arrow rises from the
+# bottom edge towards the aim point and the string hand stays mostly out of view; limbs canted to
+# (0.255, -0.255, 0.95), across the arrow. The string hand reaches the drawn nock with its handle axis
+# parallel to the string. Set: same bow, nock pulled 0.05. Release: the hand flies back-right below
+# the frame. Idle: bow upright at the left edge, (-0.21, 0.50, -0.23), limbs (0.12, 0.12, 0.985), string
+# hand resting low on the string.
+BOW_DRAW_LENGTH = 0.305  # nock travel from the braced string at full draw (rig scale)
+_BOW_L = ((44.2, 14.3), (27.6, 90), (-90, 29.0, 60))
+_BOW_LOC = (0.14, 0.16, -0.1)
+BOW_DRAW = rig_pose(_BOW_LOC, ((8.2, 26.0), (62.6, -18.9), (-53.7, 56.7, -6.6)), _BOW_L, STRING_R, BOW_GRIP_L)
+BOW_SET = rig_pose(_BOW_LOC, ((20.5, 15.8), (27.5, -37.8), (-21.6, 75.7, 7.8)), _BOW_L, STRING_R, BOW_GRIP_L)
+BOW_RELEASE = rig_pose(_BOW_LOC, ((4.9, 20.0), (69.6, -17.8), (-69.6, 81.0, 24.5)), _BOW_L, RELAXED_R, BOW_GRIP_L)
+BOW_IDLE = rig_pose((-0.021, 0.0891, 0.0187), ((-20.7, 10.9), (46.9, -28.6), (-3.1, 56.0, 25.4)),
+                    ((28.0, 16.6), (41.1, 89.6), (-86.2, 66.0, 58.6)), STRING_R, BOW_GRIP_L)
+BOW_BREATH = breathe(BOW_IDLE)
+BOW_LOWERED = {**LOWERED, "_grip": STRING_R, "_grip_l": BOW_GRIP_L}
+
+# Spear (GripR rear, GripL front at SPEAR_FRONT_GRIP_Y). Idle: tip (690, 430), rear fist (1070, 690),
+# front fist (850, 580), left elbow towards (520, 1000); front fist on the haft (reach < 0.013 m) with
+# both handle axes parallel. The thrust moves the whole rig along the haft (a short lunge).
+SPEAR_IDLE = rig_pose((0.2988, 0.2246, 0.101), ((-28.7, 47.3), (51.3, 26.0), (-60.0, -64.8, -40.2)),
+                      ((2.8, -6.7), (-10.1, 28.4), (-61.6, -64.2, 26.7)), GRIP_R, GRIP_L)
+
+
+def along_haft(pose, distance, lift=0.0):
+    apply_pose(pose)
+    bpy.context.view_layer.update()
+    axis = ((arm_obj.matrix_world @ arm_obj.pose.bones["GripR"].matrix).to_3x3() @ Vector((0, 1, 0))).normalized()
+    loc = Vector(pose["Root"]["loc"]) + axis * distance + Vector((0, 0, lift))
+    return {**pose, "Root": {"loc": tuple(round(v, 4) for v in loc)}}
+
+
+SPEAR_BREATH = breathe(SPEAR_IDLE)
+SPEAR_WINDUP = along_haft(SPEAR_IDLE, -0.075, .012)
+SPEAR_CONTACT = along_haft(SPEAR_IDLE, 0.210, -.008)
+SPEAR_REBOUND = along_haft(SPEAR_IDLE, 0.165, -.004)
+SPEAR_SETTLE = along_haft(SPEAR_IDLE, 0.185, -.006)
+SPEAR_LOWERED = along_haft(SPEAR_IDLE, -0.20, -.14)
+
+# Salvage revolver (GripR, pistol grip). Idle: muzzle (790, 470), fist (905, 615), bore towards
+# (-0.08, 1, 0.04). Kick (recoil, anchored to idle): muzzle (808, 395), fist (915, 598), bore (-0.05, 1, 0.30).
+# Reload tilt: muzzle (660, 330), fist (850, 575), bore (-0.45, 0.65, 0.62), left fist at the
+# cylinder's left side (reach 0.002 m).
+REV_IDLE = rig_pose((0.0205, 0.0135, 0.0443), ((-5.4, 11.3), (2.0, 18.0), (37.7, -15.0, -55.4)), grip=TRIGGER_R)
+REV_BREATH = breathe(REV_IDLE, .0035)
+REV_KICK = rig_pose((0.0146, -0.0412, 0.0271), ((1.4, 7.8), (-8.4, 10.2), (44.8, 5.8, -50.3)), grip=TRIGGER_R)
+REV_SETTLE = rig_pose((-0.0055, 0.0021, 0.0303), ((-2.0, 6.7), (-3.2, 9.3), (42.1, -9.4, -58.3)), grip=TRIGGER_R)
+REV_TILT = rig_pose((0.3, 0.0093, -0.1115), ((16.4, 34.9), (-11.4, 21.0), (-72.4, 72.9, -35.6)),
+                    ((23.1, -5.1), (-7.1, -11.2), (-50.9, 35.9, -44.1)), TRIGGER_R, RELAXED_L)
+REV_LOAD = rig_pose((0.3, 0.0093, -0.1015), ((16.4, 34.9), (-11.4, 21.0), (-72.4, 72.9, -35.6)),
+                    ((25.1, -5.1), (-4.1, -11.2), (-40.9, 35.9, -44.1)), TRIGGER_R, RELAXED_L)
+REV_TILT_ALONE = with_left(REV_TILT, LEFT_AWAY)
+REV_LOWERED = {**LOWERED, "_grip": TRIGGER_R}
+
+# Clip timings against gameplay: the bow release follows releaseBow() (0.25 s cooldown); the spear
+# thrust fits use() (0.5 s, swing + recovery) and the wildlife strike (0.76 s, + impact); the
+# revolver fires every 0.42 s (fire + kick + recovery 0.33 s). `<tool>_hold` clips are scrubbed by
+# a 0-1 value instead of played: bow draw (bowDraw) and revolver reload (reload progress).
+CLIPS.update({
+    "bow_idle": (120, [(0, BOW_IDLE), (60, BOW_BREATH), (120, BOW_IDLE)], True, None),
+    "bow_equip": (20, [(0, BOW_LOWERED, "EASE_OUT"), (20, BOW_IDLE)], False, None),
+    "bow_hold": (60, [(0, BOW_IDLE), (18, BOW_SET), (60, BOW_DRAW)], False, None),
+    "bow_swing": (4, [(0, BOW_DRAW), (4, BOW_RELEASE)], False, 4),
+    "bow_impact": (4, [(0, BOW_RELEASE), (4, BOW_RELEASE)], False, None),
+    "bow_recovery": (22, [(0, BOW_RELEASE), (22, BOW_IDLE)], False, None),
+    "spear_idle": (120, [(0, SPEAR_IDLE), (60, SPEAR_BREATH), (120, SPEAR_IDLE)], True, None),
+    "spear_equip": (18, [(0, SPEAR_LOWERED, "EASE_OUT"), (18, SPEAR_IDLE)], False, None),
+    "spear_swing": (13, [(0, SPEAR_IDLE), (6, SPEAR_WINDUP, "EASE_IN_OUT"), (13, SPEAR_CONTACT)], False, 13),
+    "spear_impact": (6, [(0, SPEAR_CONTACT, "EASE_OUT"), (2, SPEAR_REBOUND), (6, SPEAR_SETTLE)], False, None),
+    "spear_recovery": (15, [(0, SPEAR_SETTLE), (15, SPEAR_IDLE)], False, None),
+    "revolver_idle": (120, [(0, REV_IDLE), (60, REV_BREATH), (120, REV_IDLE)], True, None),
+    "revolver_equip": (16, [(0, REV_LOWERED, "EASE_OUT"), (16, REV_IDLE)], False, None),
+    "revolver_swing": (2, [(0, REV_IDLE), (2, REV_IDLE)], False, 2),
+    "revolver_impact": (8, [(0, REV_IDLE, "EASE_OUT"), (2, REV_KICK), (8, REV_SETTLE)], False, None),
+    "revolver_recovery": (10, [(0, REV_SETTLE), (10, REV_IDLE)], False, None),
+    "revolver_hold": (60, [(0, REV_IDLE), (14, REV_TILT), (28, REV_LOAD), (40, REV_TILT), (50, REV_TILT_ALONE), (60, REV_IDLE)], False, None),
+})
+
+
 def fcurves_of(action):
     """F-curves of an action (Blender 5 layered actions keep them in channel bags)."""
     if hasattr(action, "fcurves") and len(getattr(action, "fcurves", [])):
@@ -938,6 +1310,30 @@ print_composition([("t-idle", TORCH_IDLE), ("t-windup", TORCH_WINDUP), ("t-conta
                    ("t-rebound", TORCH_REBOUND), ("t-settle", TORCH_SETTLE)], "torch")
 print_composition([("h-idle", HAM_IDLE), ("h-windup", HAM_WINDUP), ("h-contact", HAM_CONTACT),
                    ("h-rebound", HAM_REBOUND), ("h-settle", HAM_SETTLE)], "hammer")
+
+
+def print_points(name, pose, points):
+    """Screen pixels (FOV 40/50/75) of socket-space points: {label: (socket, Vector)}."""
+    apply_pose(pose)
+    bpy.context.view_layer.update()
+    world = {label: arm_obj.matrix_world @ arm_obj.pose.bones[sock].matrix @ Vector(p) for label, (sock, p) in points.items()}
+    world["wristR"] = arm_obj.matrix_world @ arm_obj.pose.bones["Hand_R"].head
+    world["wristL"] = arm_obj.matrix_world @ arm_obj.pose.bones["Hand_L"].head
+    for fov in (40, 50, 75):
+        print(f"COMPOSE {name:10s} fov{fov}", " ".join(f"{k}={screen(v, fov)}" for k, v in world.items()), flush=True)
+
+
+def bow_nock(draw):
+    return Vector((0, BOW_ARROW_REST.y, 0)) + BOW_SD * ((BOW_NOCK_TOP + BOW_NOCK_BOTTOM).dot(BOW_SD) / 2 + draw)
+
+
+for name, pose, draw in (("b-idle", BOW_IDLE, 0), ("b-set", BOW_SET, .05), ("b-draw", BOW_DRAW, BOW_DRAW_LENGTH), ("b-release", BOW_RELEASE, 0)):
+    print_points(name, pose, {"rest": ("GripL", BOW_ARROW_REST), "top": ("GripL", BOW_NOCK_TOP), "nock": ("GripL", bow_nock(draw)), "fistL": ("GripL", (0, 0, 0))})
+for name, pose in (("s-idle", SPEAR_IDLE), ("s-windup", SPEAR_WINDUP), ("s-contact", SPEAR_CONTACT), ("s-settle", SPEAR_SETTLE)):
+    print_points(name, pose, {"tip": ("GripR", (0, SPEAR_TIP_Y, 0)), "fistR": ("GripR", (0, 0, 0)), "fistL": ("GripL", (0, 0, 0)),
+                              "front": ("GripR", (0, SPEAR_FRONT_GRIP_Y, 0))})
+for name, pose in (("v-idle", REV_IDLE), ("v-kick", REV_KICK), ("v-tilt", REV_TILT), ("v-load", REV_LOAD)):
+    print_points(name, pose, {"muzzle": ("GripR", REV_MUZZLE), "cyl": ("GripR", REV_CYL), "fistR": ("GripR", (0, 0, 0)), "fistL": ("GripL", (0, 0, 0))})
 apply_pose(IDLE)
 if REPORT_ONLY:
     sys.exit(0)
@@ -971,12 +1367,19 @@ PICKAXE_GLB = os.path.join(OUT, "stone_pickaxe_proto.glb")
 ROCK_GLB = os.path.join(OUT, "held_rock_proto.glb")
 TORCH_GLB = os.path.join(OUT, "hand_torch_proto.glb")
 HAMMER_GLB = os.path.join(OUT, "builders_hammer_proto.glb")
+BOW_GLB = os.path.join(OUT, "hunting_bow_proto.glb")
+SPEAR_GLB = os.path.join(OUT, "field_spear_proto.glb")
+REVOLVER_GLB = os.path.join(OUT, "salvage_revolver_proto.glb")
 export([arm_obj, arms_obj], ARMS_GLB, True)
 export([hatchet_obj], HATCHET_GLB, False, yup=False)
 export([pickaxe_obj], PICKAXE_GLB, False, yup=False)
 export([rock_obj], ROCK_GLB, False, yup=False)
 export([torch_obj], TORCH_GLB, False, yup=False)
 export([hammer_obj], HAMMER_GLB, False, yup=False)
+# Weapons: the arrow and the revolver cylinder are child nodes the runtime moves (aim, spin).
+export([bow_obj, arrow_obj], BOW_GLB, False, yup=False)
+export([spear_obj], SPEAR_GLB, False, yup=False)
+export([revolver_obj, revolver_cyl], REVOLVER_GLB, False, yup=False)
 
 manifest = {
     "schema": "tideland-viewmodel-prototype/1",
@@ -999,6 +1402,20 @@ manifest = {
                       "socket": "GripR", "materials": [m.name for m in torch_obj.data.materials], "fxFlame": list(TORCH_FLAME)},
         "buildersHammer": {"file": "builders_hammer_proto.glb", "triangles": triangle_count(hammer_obj), "bytes": os.path.getsize(HAMMER_GLB),
                            "socket": "GripR", "materials": [m.name for m in hammer_obj.data.materials]},
+        "huntingBow": {"file": "hunting_bow_proto.glb", "triangles": triangle_count(bow_obj) + triangle_count(arrow_obj),
+                       "bytes": os.path.getsize(BOW_GLB), "socket": "GripL",
+                       "materials": sorted({m.name for o in (bow_obj, arrow_obj) for m in o.data.materials}),
+                       "string": {"top": [round(v, 5) for v in BOW_NOCK_TOP], "bottom": [round(v, 5) for v in BOW_NOCK_BOTTOM],
+                                  "side": [round(v, 5) for v in BOW_SD], "drawLength": BOW_DRAW_LENGTH},
+                       "arrow": {"node": arrow_obj.name, "rest": [round(v, 5) for v in BOW_ARROW_REST], "length": ARROW_LENGTH}},
+        "fieldSpear": {"file": "field_spear_proto.glb", "triangles": triangle_count(spear_obj), "bytes": os.path.getsize(SPEAR_GLB),
+                       "socket": "GripR", "frontGrip": [0, SPEAR_FRONT_GRIP_Y, 0], "tip": [0, SPEAR_TIP_Y, 0],
+                       "materials": [m.name for m in spear_obj.data.materials]},
+        "salvageRevolver": {"file": "salvage_revolver_proto.glb", "triangles": triangle_count(revolver_obj) + triangle_count(revolver_cyl),
+                            "bytes": os.path.getsize(REVOLVER_GLB), "socket": "GripR",
+                            "materials": sorted({m.name for o in (revolver_obj, revolver_cyl) for m in o.data.materials}),
+                            "fxMuzzle": [round(v, 5) for v in REV_FX], "bore": [round(v, 5) for v in REV_B],
+                            "cylinder": {"node": revolver_cyl.name, "axis": [round(v, 5) for v in REV_B]}},
     },
     "clips": {name: {"frames": frames, "duration": frames / FPS, "loop": loop,
                      "contactTime": (contact / FPS) if contact is not None else None}
@@ -1012,6 +1429,10 @@ manifest = {
         "The rock is a gather/melee stone held in the right fist (no throw in gameplay); its clips use a looser per-tool finger wrap.",
         "The torch and the builder's hammer only receive hit() from gameplay (0.5 s cooldown; 0.28 s while placing builds), so swing + recovery stays under 0.5 s.",
         "The torch flame is not baked into the GLB: the runtime reuses the game's procedural flame shader at the fxFlame socket point.",
+        "The bow is held in the left fist (GripL); its string is runtime geometry from the tips to the drawn nock and the arrow is aimed from nock to rest at runtime. Limbs do not flex.",
+        "`<tool>_hold` clips are scrubbed by a 0-1 gameplay value (bow draw, revolver reload progress) instead of being played.",
+        "The spear is two-handed (GripR rear, GripL front); its thrust moves the rig along the haft. There is no throw in gameplay.",
+        "The revolver muzzle flash is a runtime additive cone at fxMuzzle; the cylinder node spins on reload and advances one chamber per shot.",
     ],
 }
 with open(os.path.join(OUT, "viewmodel-proto-manifest.json"), "w", encoding="utf8") as handle:
@@ -1021,12 +1442,17 @@ print("Manifest", json.dumps({k: v["triangles"] for k, v in manifest["assets"].i
 
 
 # --------------------------------------------------------- preview renders
-def attach_preview(tool_obj):
+TOOL_OBJECTS = (hatchet_obj, pickaxe_obj, rock_obj, torch_obj, hammer_obj, bow_obj, spear_obj, revolver_obj)
+
+
+def attach_preview(tool_obj, socket="GripR"):
     arm_obj.data.pose_position = "POSE"
     bpy.context.view_layer.update()
-    pb = arm_obj.pose.bones["GripR"]
-    for obj in (hatchet_obj, pickaxe_obj, rock_obj, torch_obj, hammer_obj):
+    pb = arm_obj.pose.bones[socket]
+    for obj in TOOL_OBJECTS:
         obj.hide_render = obj is not tool_obj
+        for child in obj.children:
+            child.hide_render = obj is not tool_obj or child is arrow_obj
     tool_obj.matrix_world = arm_obj.matrix_world @ pb.matrix
 
 if RENDER_PREVIEWS:
@@ -1054,15 +1480,18 @@ if RENDER_PREVIEWS:
             (torch_obj, "torch-", (("idle", TORCH_IDLE), ("windup", TORCH_WINDUP), ("contact", TORCH_CONTACT),
                                    ("rebound", TORCH_REBOUND), ("lowered", TORCH_LOWERED))),
             (hammer_obj, "hammer-", (("idle", HAM_IDLE), ("windup", HAM_WINDUP), ("contact", HAM_CONTACT),
-                                     ("rebound", HAM_REBOUND), ("lowered", HAM_LOWERED)))):
+                                     ("rebound", HAM_REBOUND), ("lowered", HAM_LOWERED))),
+            (bow_obj, "bow-", (("idle", BOW_IDLE), ("set", BOW_SET), ("draw", BOW_DRAW), ("release", BOW_RELEASE))),
+            (spear_obj, "spear-", (("idle", SPEAR_IDLE), ("windup", SPEAR_WINDUP), ("contact", SPEAR_CONTACT), ("lowered", SPEAR_LOWERED))),
+            (revolver_obj, "revolver-", (("idle", REV_IDLE), ("kick", REV_KICK), ("tilt", REV_TILT), ("load", REV_LOAD)))):
         for name, keys in poses:
             apply_pose(keys)
-            attach_preview(tool_obj)
+            attach_preview(tool_obj, "GripL" if tool_obj is bow_obj else "GripR")
             scene.render.filepath = os.path.join(WORK, f"preview-{prefix}{name}.png")
             bpy.ops.render.render(write_still=True)
     apply_pose(IDLE)
     attach_preview(hatchet_obj)
-    for obj in (pickaxe_obj, rock_obj, torch_obj, hammer_obj):
+    for obj in TOOL_OBJECTS[1:]:
         obj.hide_render = False
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "fp_prototype.blend"))

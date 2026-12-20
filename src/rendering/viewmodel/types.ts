@@ -28,6 +28,13 @@ export interface ViewmodelOverlay {
   swing():void;
   /** Visual contact feedback; queued until the swing reaches its contact frame. */
   impact():void;
+  /**
+   * Optional scrubbed hold (0-1) for tools with an authored hold clip: the bow's draw
+   * and the revolver's reload progress. Values come straight from gameplay.
+   */
+  setHold?(value:number):void;
+  /** Optional firearm discharge cue (muzzle flash, cylinder advance); purely visual. */
+  fire?():void;
   update(dt:number,pose:ViewmodelProceduralPose):void;
   diagnostics():Record<string,unknown>;
   dispose():void;

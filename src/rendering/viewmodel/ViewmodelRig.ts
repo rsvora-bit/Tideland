@@ -3,7 +3,7 @@ import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import type {ItemId} from '../../core/types';
 import {disposeMaterialTextures,metalMaterial,woodMaterial} from '../materials';
 import {flameMaterial} from '../Flame';
-import {ViewmodelAnimator,type ViewmodelClip,type ViewmodelClipDurations} from './ViewmodelAnimator';
+import {ViewmodelAnimator,type ViewmodelAnyClip,type ViewmodelClip,type ViewmodelClipDurations} from './ViewmodelAnimator';
 import type {ViewmodelOverlay,ViewmodelProceduralPose} from './types';
 import manifest from './assets/viewmodel-proto-manifest.json';
 import armsUrl from './assets/fp_arms_proto.glb?url';
@@ -12,12 +12,18 @@ import pickaxeUrl from './assets/stone_pickaxe_proto.glb?url';
 import rockUrl from './assets/held_rock_proto.glb?url';
 import torchUrl from './assets/hand_torch_proto.glb?url';
 import hammerUrl from './assets/builders_hammer_proto.glb?url';
+import bowUrl from './assets/hunting_bow_proto.glb?url';
+import spearUrl from './assets/field_spear_proto.glb?url';
+import revolverUrl from './assets/salvage_revolver_proto.glb?url';
 
 /**
  * CP03 prototype rig: original authored arms (GLB, skinned) + socket-space tools
- * (stone hatchet, stone pickaxe, held rock, hand torch, builder's hammer), each with its own
- * authored clip set. The torch flame is the game's procedural flame shader at the authored
- * `fxFlame` socket point, kept upright in view space.
+ * (stone hatchet, stone pickaxe, held rock, hand torch, builder's hammer, hunting bow, field
+ * spear, salvage revolver), each with its own authored clip set. The torch flame is the game's
+ * procedural flame shader at the authored `fxFlame` socket point, kept upright in view space.
+ * The bow sits in the left fist (GripL); its string is runtime geometry bent to the string hand
+ * and its arrow is aimed from that nock to the authored rest. The revolver's cylinder node spins
+ * on reload and advances one chamber per shot; its muzzle flash is an additive cone at fxMuzzle.
  *
  * Isolation: this module is only reached through a dynamic import from the
  * DEV/QA bridge, so ordinary production builds neither load nor bundle it.
@@ -26,15 +32,34 @@ import hammerUrl from './assets/builders_hammer_proto.glb?url';
  */
 const CLIPS:ViewmodelClip[]=['equip','idle','swing','impact','recovery'];
 const clipInfo=manifest.clips as Record<string,{duration:number;loop:boolean;contactTime:number|null}>;
-export type ViewmodelTool='hatchet'|'pickaxe'|'rock'|'torch'|'hammer';
-/** Authored clip durations of one tool (clips are named `<tool>_<clip>` in the arms GLB). */
+export type ViewmodelTool='hatchet'|'pickaxe'|'rock'|'torch'|'hammer'|'bow'|'spear'|'salvageRevolver';
+/** Clip name prefix per tool (`<prefix>_<clip>` in the arms GLB). */
+export const CLIP_PREFIX:Record<ViewmodelTool,string>={hatchet:'hatchet',pickaxe:'pickaxe',rock:'rock',torch:'torch',hammer:'hammer',bow:'bow',spear:'spear',salvageRevolver:'revolver'};
+/** Authored clip durations of one tool; `hold` only for tools with a scrubbed hold clip. */
 export function toolDurations(tool:ViewmodelTool):ViewmodelClipDurations{
-  const duration=(clip:ViewmodelClip)=>{const info=clipInfo[`${tool}_${clip}`];if(!info)throw new Error(`Viewmodel manifest is missing clip ${tool}_${clip}`);return info.duration;};
-  return {equip:duration('equip'),idle:duration('idle'),swing:duration('swing'),impact:duration('impact'),recovery:duration('recovery')};
+  const prefix=CLIP_PREFIX[tool];
+  const duration=(clip:ViewmodelClip)=>{const info=clipInfo[`${prefix}_${clip}`];if(!info)throw new Error(`Viewmodel manifest is missing clip ${prefix}_${clip}`);return info.duration;};
+  const hold=clipInfo[`${prefix}_hold`]?.duration;
+  return {equip:duration('equip'),idle:duration('idle'),swing:duration('swing'),impact:duration('impact'),recovery:duration('recovery'),...(hold?{hold}:{})};
 }
 export const PROTOTYPE_DURATIONS:ViewmodelClipDurations=toolDurations('hatchet');
-const TOOL_NAMES:Record<ViewmodelTool,string>={hatchet:'CP03 stone hatchet prototype',pickaxe:'CP03 stone pickaxe prototype',rock:'CP03 held rock prototype',torch:'CP03 hand torch prototype',hammer:"CP03 builder's hammer prototype"};
+const TOOL_NAMES:Record<ViewmodelTool,string>={hatchet:'CP03 stone hatchet prototype',pickaxe:'CP03 stone pickaxe prototype',rock:'CP03 held rock prototype',torch:'CP03 hand torch prototype',hammer:"CP03 builder's hammer prototype",
+  bow:'CP03 hunting bow prototype',spear:'CP03 field spear prototype',salvageRevolver:'CP03 salvage revolver prototype'};
+const TOOL_SOCKET:Partial<Record<ViewmodelTool,'GripL'>>={bow:'GripL'};
 const TORCH_FLAME=new THREE.Vector3(...(manifest.assets.handTorch.fxFlame as [number,number,number]));
+const vec=(value:number[])=>new THREE.Vector3(value[0],value[1],value[2]);
+const BOW=manifest.assets.huntingBow,REVOLVER=manifest.assets.salvageRevolver;
+const BOW_TOP=vec(BOW.string.top),BOW_BOTTOM=vec(BOW.string.bottom),BOW_SIDE=vec(BOW.string.side).normalize(),BOW_REST=vec(BOW.arrow.rest);
+/** Normal of the string plane (the plane of the limbs and the string). */
+const BOW_NORMAL=new THREE.Vector3(0,1,0).cross(BOW_SIDE).normalize();
+const MUZZLE=vec(REVOLVER.fxMuzzle),BORE=vec(REVOLVER.bore).normalize(),CYLINDER_AXIS=vec(REVOLVER.cylinder.axis).normalize();
+const UP=new THREE.Vector3(0,1,0);
+/** Muzzle flash on screen (seconds); one chamber step per shot (radians); reload spin (two turns). */
+const FLASH_SECONDS=.07,CHAMBER_STEP=Math.PI/3,RELOAD_SPIN=Math.PI*4;
+const smoothstep=(edge0:number,edge1:number,value:number)=>{const t=Math.min(1,Math.max(0,(value-edge0)/(edge1-edge0)));return t*t*(3-2*t);};
+
+interface BowRig {node:THREE.Object3D;arrow:THREE.Object3D;strings:[THREE.Mesh,THREE.Mesh];geometry:THREE.BufferGeometry;nock:THREE.Vector3;pull:number;arrowVisible:boolean}
+interface RevolverRig {cylinder:THREE.Object3D;base:THREE.Quaternion;flash:THREE.Mesh;angle:number;target:number;spin:number;flashTime:number}
 
 /** Authored material slots -> runtime materials (shared Tideland surface families where they exist). */
 function createMaterials():Map<string,THREE.MeshStandardMaterial>{
@@ -55,9 +80,9 @@ function createMaterials():Map<string,THREE.MeshStandardMaterial>{
 }
 
 /** Every tool but the hatchet is optional so a rig can be validated with the hatchet alone. */
-export interface ViewmodelRigSources {arms:GLTF;hatchet:GLTF;pickaxe?:GLTF;rock?:GLTF;torch?:GLTF;hammer?:GLTF}
+export interface ViewmodelRigSources {arms:GLTF;hatchet:GLTF;pickaxe?:GLTF;rock?:GLTF;torch?:GLTF;hammer?:GLTF;bow?:GLTF;spear?:GLTF;salvageRevolver?:GLTF}
 
-interface ToolSlot {object:THREE.Object3D;animator:ViewmodelAnimator;actions:Map<ViewmodelClip,THREE.AnimationAction>;triangles:number}
+interface ToolSlot {object:THREE.Object3D;animator:ViewmodelAnimator;actions:Map<ViewmodelAnyClip,THREE.AnimationAction>;triangles:number}
 
 export class ViewmodelRig implements ViewmodelOverlay {
   readonly root=new THREE.Group();
@@ -66,7 +91,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
   private readonly materials=createMaterials();
   private readonly arms:THREE.Object3D;
   private item:ItemId|null=null;
-  private frozen:{clip:ViewmodelClip;time:number}|null=null;
+  private frozen:{clip:ViewmodelAnyClip;time:number}|null=null;
   private disposed=false;
   private updateCount=0;
   private updateMs=0;
@@ -75,11 +100,17 @@ export class ViewmodelRig implements ViewmodelOverlay {
   private readonly flameMaterials:THREE.ShaderMaterial[]=[];
   private flameTime=0;
   private readonly scratch=new THREE.Quaternion();
+  private gripR:THREE.Object3D|null=null;
+  private bow:BowRig|null=null;
+  private revolver:RevolverRig|null=null;
+  private fired=0;
+  private readonly v1=new THREE.Vector3();private readonly v2=new THREE.Vector3();private readonly v3=new THREE.Vector3();
   readonly triangles:{arms:number;tool:number;tools:Partial<Record<ViewmodelTool,number>>};
 
   static async load(loader=new GLTFLoader()):Promise<ViewmodelRig>{
-    const [arms,hatchet,pickaxe,rock,torch,hammer]=await Promise.all([armsUrl,hatchetUrl,pickaxeUrl,rockUrl,torchUrl,hammerUrl].map(url=>loader.loadAsync(url)));
-    return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer});
+    const [arms,hatchet,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver]=await Promise.all(
+      [armsUrl,hatchetUrl,pickaxeUrl,rockUrl,torchUrl,hammerUrl,bowUrl,spearUrl,revolverUrl].map(url=>loader.loadAsync(url)));
+    return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver});
   }
 
   constructor(sources:ViewmodelRigSources){
@@ -88,24 +119,31 @@ export class ViewmodelRig implements ViewmodelOverlay {
     const armsTriangles=this.prepare(this.arms);
     const grip=this.arms.getObjectByName('GripR');
     if(!grip)throw new Error('Viewmodel prototype arms are missing the GripR socket');
+    this.gripR=grip;
     this.root.add(this.arms);this.root.visible=false;
     this.mixer=new THREE.AnimationMixer(this.arms);
-    const tools:[ViewmodelTool,GLTF|undefined][]=[['hatchet',sources.hatchet],['pickaxe',sources.pickaxe],['rock',sources.rock],['torch',sources.torch],['hammer',sources.hammer]];
+    const tools:[ViewmodelTool,GLTF|undefined][]=[['hatchet',sources.hatchet],['pickaxe',sources.pickaxe],['rock',sources.rock],['torch',sources.torch],['hammer',sources.hammer],
+      ['bow',sources.bow],['spear',sources.spear],['salvageRevolver',sources.salvageRevolver]];
     for(const [tool,gltf] of tools){
       if(!gltf)continue;
       const object=gltf.scene;object.name=TOOL_NAMES[tool];object.visible=false;
       const triangles=this.prepare(object);
       // Tools are authored in socket space: identity transform under the socket node.
-      grip.add(object);
-      const actions=new Map<ViewmodelClip,THREE.AnimationAction>();
-      for(const clip of CLIPS){
-        const source=sources.arms.animations.find(animation=>animation.name===`${tool}_${clip}`);
-        if(!source)throw new Error(`Viewmodel prototype is missing clip ${tool}_${clip}`);
+      const socketName=TOOL_SOCKET[tool]??'GripR',socket=socketName==='GripR'?grip:this.arms.getObjectByName(socketName);
+      if(!socket)throw new Error(`Viewmodel prototype arms are missing the ${socketName} socket`);
+      socket.add(object);
+      const durations=toolDurations(tool),prefix=CLIP_PREFIX[tool];
+      const actions=new Map<ViewmodelAnyClip,THREE.AnimationAction>();
+      for(const clip of (durations.hold?[...CLIPS,'hold']:CLIPS) as ViewmodelAnyClip[]){
+        const source=sources.arms.animations.find(animation=>animation.name===`${prefix}_${clip}`);
+        if(!source)throw new Error(`Viewmodel prototype is missing clip ${prefix}_${clip}`);
         const action=this.mixer.clipAction(source);action.setLoop(clip==='idle'?THREE.LoopRepeat:THREE.LoopOnce,Infinity);action.clampWhenFinished=true;action.enabled=false;
         actions.set(clip,action);
       }
-      this.tools.set(tool,{object,animator:new ViewmodelAnimator(toolDurations(tool)),actions,triangles});
+      this.tools.set(tool,{object,animator:new ViewmodelAnimator(durations),actions,triangles});
       if(tool==='torch')this.attachFlame(object);
+      if(tool==='bow')this.attachBowString(object);
+      if(tool==='salvageRevolver')this.attachRevolverParts(object);
     }
     this.triangles={arms:armsTriangles,tool:0,tools:Object.fromEntries([...this.tools].map(([tool,slot])=>[tool,slot.triangles]))};
   }
@@ -128,9 +166,14 @@ export class ViewmodelRig implements ViewmodelOverlay {
   unequip(){this.slot()?.animator.unequip();}
   swing(){this.slot()?.animator.swing();}
   impact(){this.slot()?.animator.impact();}
+  setHold(value:number){this.slot()?.animator.setHold(value);}
+  fire(){
+    if(this.item!=='salvageRevolver'||!this.revolver)return;
+    this.fired++;this.revolver.flashTime=FLASH_SECONDS;this.revolver.target+=CHAMBER_STEP;
+  }
 
   /** QA: hold a clip at a time (seconds) for deterministic screenshots; null resumes. */
-  freeze(clip:ViewmodelClip|null,time=0){this.frozen=clip?{clip,time}:null;}
+  freeze(clip:ViewmodelAnyClip|null,time=0){this.frozen=clip?{clip,time}:null;}
 
   update(dt:number,pose:ViewmodelProceduralPose){
     if(this.disposed)return;
@@ -151,6 +194,8 @@ export class ViewmodelRig implements ViewmodelOverlay {
       }
       this.mixer.update(0);
     }
+    if(slot&&sample&&this.item==='bow'&&this.bow)this.updateBow(dt,slot,sample);
+    if(this.revolver&&this.item==='salvageRevolver')this.updateRevolver(dt,slot,sample);
     if(this.flameMaterials.length&&this.item==='torch'&&this.root.visible){
       // Flames rise in view space whatever the torch does: cancel the parent's world rotation.
       this.flameTime+=dt;
@@ -167,7 +212,9 @@ export class ViewmodelRig implements ViewmodelOverlay {
     return {prototype:'cp03-arms-tools',tools:[...this.tools.keys()],item:this.item,visible:this.root.visible,frozen:!!this.frozen,
       animator:slot?.animator.snapshot()??null,clip:sample?.clip??null,time:sample?.time??null,events:{...this.events},
       triangles:{arms:this.triangles.arms,tool:this.triangles.tool,tools:{...this.triangles.tools},total:this.triangles.arms+this.triangles.tool},
-      materials:this.materials.size,updateCount:this.updateCount,updateMsAverage:this.updateCount?this.updateMs/this.updateCount:0};
+      materials:this.materials.size,updateCount:this.updateCount,updateMsAverage:this.updateCount?this.updateMs/this.updateCount:0,
+      weapon:this.item==='bow'&&this.bow?{hold:slot?.animator.hold??0,stringPull:this.bow.pull,arrowVisible:this.bow.arrowVisible,nock:this.bow.nock.toArray()}
+        :this.item==='salvageRevolver'&&this.revolver?{hold:slot?.animator.hold??0,fired:this.fired,flashVisible:this.revolver.flash.visible,cylinderAngle:this.revolver.angle+this.revolver.spin}:null};
   }
 
   dispose(){
@@ -182,6 +229,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
     this.materials.clear();
     for(const material of this.flameMaterials)material.dispose();
     this.flameMaterials.length=0;
+    if(this.revolver)(this.revolver.flash.material as THREE.Material).dispose();
     this.root.removeFromParent();this.root.clear();
   }
 
@@ -197,6 +245,92 @@ export class ViewmodelRig implements ViewmodelOverlay {
       this.flame.add(plane);
     }
     torch.add(this.flame);
+  }
+
+  /**
+   * Bow string: two thin segments from the limb tips to a nock point in the string plane.
+   * At rest the nock sits on the braced string; while the hold (draw) clip plays it follows the
+   * string hand (projected into the plane, never in front of the braced line) and snaps back on
+   * release. Shares the lashing material; not counted as tool triangles.
+   */
+  private attachBowString(bow:THREE.Object3D){
+    const node=bow.getObjectByName('HuntingBow'),arrow=bow.getObjectByName('BowArrow');
+    if(!node||!arrow)throw new Error('Viewmodel bow is missing its HuntingBow / BowArrow nodes');
+    const geometry=new THREE.CylinderGeometry(.0016,.0016,1,4,1,true);
+    const material=this.materials.get('TL_lashing')!;
+    const segment=()=>{const mesh=new THREE.Mesh(geometry,material);mesh.name='CP03 bow string';mesh.renderOrder=100;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=false;node.add(mesh);return mesh;};
+    arrow.visible=false;
+    this.bow={node,arrow,strings:[segment(),segment()],geometry,nock:this.braced(BOW_REST.y,new THREE.Vector3()),pull:0,arrowVisible:false};
+    this.placeString();
+  }
+
+  /** Point of the braced (straight) string at a height along the bow. */
+  private braced(y:number,target:THREE.Vector3){
+    const t=THREE.MathUtils.clamp((y-BOW_BOTTOM.y)/(BOW_TOP.y-BOW_BOTTOM.y),.2,.8);
+    return target.lerpVectors(BOW_BOTTOM,BOW_TOP,t);
+  }
+
+  private updateBow(dt:number,slot:ToolSlot,sample:{clip:ViewmodelAnyClip;time:number}){
+    const bow=this.bow!;
+    const drawing=sample.clip==='hold';
+    if(drawing&&this.gripR){
+      // String hand (GripR fist centre) in bow space, projected into the string plane.
+      this.root.updateWorldMatrix(true,true);
+      const hand=this.gripR.getWorldPosition(this.v1);bow.node.worldToLocal(hand);
+      hand.addScaledVector(BOW_NORMAL,-hand.dot(BOW_NORMAL));
+      const brace=this.braced(hand.y,this.v2);
+      bow.pull=Math.max(0,hand.clone().sub(brace).dot(BOW_SIDE));
+      bow.nock.copy(brace).addScaledVector(BOW_SIDE,bow.pull);
+    }else{
+      // Release: the string snaps back to the braced line within a few frames.
+      bow.pull*=Math.exp(-45*dt);
+      this.braced(bow.nock.y,this.v2);bow.nock.copy(this.v2).addScaledVector(BOW_SIDE,bow.pull);
+    }
+    // An arrow is nocked only while drawing (scrubbed hold, or a QA freeze of the hold clip).
+    const hold=this.frozen?sample.time/Math.max(1e-6,slot.animator.durations.hold??1):slot.animator.hold;
+    bow.arrowVisible=drawing&&hold>.05;
+    bow.arrow.visible=bow.arrowVisible;
+    if(bow.arrowVisible){
+      bow.arrow.position.copy(bow.nock);
+      bow.arrow.quaternion.setFromUnitVectors(UP,this.v3.copy(BOW_REST).sub(bow.nock).normalize());
+      bow.arrow.scale.setScalar(1);
+    }
+    this.placeString();
+  }
+
+  private placeString(){
+    const bow=this.bow!;
+    for(const [index,end] of [BOW_TOP,BOW_BOTTOM].entries()){
+      const mesh=bow.strings[index as 0|1],direction=this.v3.copy(end).sub(bow.nock),length=direction.length();
+      mesh.position.copy(bow.nock).addScaledVector(direction,.5);
+      mesh.quaternion.setFromUnitVectors(UP,direction.divideScalar(length||1));
+      mesh.scale.set(1,length,1);
+    }
+  }
+
+  /** Revolver cylinder spin and the muzzle flash cone (additive, only visible for FLASH_SECONDS). */
+  private attachRevolverParts(revolver:THREE.Object3D){
+    const cylinder=revolver.getObjectByName('RevolverCylinder'),body=revolver.getObjectByName('SalvageRevolver');
+    if(!cylinder||!body)throw new Error('Viewmodel revolver is missing its SalvageRevolver / RevolverCylinder nodes');
+    const geometry=new THREE.ConeGeometry(.032,.13,7,1,true);geometry.rotateX(Math.PI);geometry.translate(0,.065,0);
+    const flash=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:0xffd17a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+    flash.name='CP03 revolver muzzle flash';flash.position.copy(MUZZLE);flash.quaternion.setFromUnitVectors(UP,BORE);
+    flash.renderOrder=104;flash.frustumCulled=false;flash.castShadow=flash.receiveShadow=false;flash.visible=false;
+    body.add(flash);
+    this.revolver={cylinder,base:cylinder.quaternion.clone(),flash,angle:0,target:0,spin:0,flashTime:0};
+  }
+
+  private updateRevolver(dt:number,slot:ToolSlot|undefined,sample:{clip:ViewmodelAnyClip;time:number}|null){
+    const revolver=this.revolver!;
+    revolver.flashTime=Math.max(0,revolver.flashTime-dt);
+    revolver.flash.visible=revolver.flashTime>0&&this.root.visible;
+    (revolver.flash.material as THREE.MeshBasicMaterial).opacity=Math.min(.9,revolver.flashTime/FLASH_SECONDS*1.4);
+    revolver.flash.scale.set(1,.75+.5*revolver.flashTime/FLASH_SECONDS,1);
+    revolver.angle+=(revolver.target-revolver.angle)*(1-Math.exp(-28*dt));
+    // Reload: two full turns while the left hand works the cylinder (whole turns, so no snap on exit).
+    const hold=sample?.clip==='hold'?sample.time/Math.max(1e-6,slot?.animator.durations.hold??1):0;
+    revolver.spin=RELOAD_SPIN*smoothstep(.2,.75,hold);
+    revolver.cylinder.quaternion.setFromAxisAngle(CYLINDER_AXIS,revolver.angle+revolver.spin).multiply(revolver.base);
   }
 
   /** Swap authored materials for runtime ones and mark meshes as viewmodel overlay geometry. */

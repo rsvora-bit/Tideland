@@ -289,7 +289,7 @@ export class HeldItem {
   hit(){if(this.unequip>0)return;this.swing=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.swing();}
   /** Contact recoil is separate from the pre-contact swing so hits feel physical. */
   impact(){this.recoil=1;if(this.overlayActive())this.overlay!.impact();}
-  firearmShot(){if(!this.muzzleFlash||this.unequip>0)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92;}
+  firearmShot(){if(this.unequip>0)return;if(this.overlayActive())this.overlay!.fire?.();if(!this.muzzleFlash)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92;}
   inspect(){if(this.hand.children.length&&this.unequip<=0){this.inspectTime=1.35;this.swing=0;}}
   look(dx:number,dy:number){
     this.lookTarget.x=THREE.MathUtils.clamp(this.lookTarget.x-dx*.000075,-.045,.045);
@@ -357,6 +357,8 @@ export class HeldItem {
       const pose=this.overlayPose;
       pose.x=this.aspectOffset+walkX+this.lookSway.x*.7;pose.y=walkY-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=this.lookSway.y*.48+this.sprintBlend*.025;
       pose.pitch=this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
+      // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
+      this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
       this.overlay!.update(dt,pose);
     }
     if(this.flameOuter)(this.flameOuter.material as THREE.ShaderMaterial).uniforms.time.value=this.t;

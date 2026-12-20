@@ -169,6 +169,48 @@ the result at viewmodelFov 40/50/75.
   each tool by day, at contact and by night. It also checks that no new shader programs appear
   when switching between all tools, and that the 8 shared runtime material slots are in place.
 
+## CP03-B weapons: hunting bow, field spear, salvage revolver
+
+- **Gameplay paths** (unchanged, the overlay only reacts):
+  - bow: holding the primary action sets `bowDraw` = elapsed / 1.15 s; the window `mouseup`
+    releases (`releaseBow()` → `hit()`, one arrow, cooldown 0.25 s);
+  - spear: melee only, `use()` → `hit()` (0.5 s) and the wildlife strike → `hit()` + `impact()`
+    on contact (`MELEE_WEAPONS.spear` cooldown 0.76 s);
+  - revolver: a shot calls `firearmShot()`, `hit()` and `impact()` in one frame (fire interval
+    0.42 s); R reloads for 1.55 s with `reloadProgress` 0–1.
+- **Hold state.** `ViewmodelAnimator` gained an optional scrubbed `hold` clip: `setHold(v)` with
+  v > 0.02 blends idle (or recovery) into `hold`, whose clip time is v × duration; `swing()` from
+  hold releases it; v back at 0 blends to idle. Tools without a `<tool>_hold` clip ignore it.
+  `ViewmodelOverlay` has two optional methods, `setHold(v)` and `fire()`. `HeldItem` passes the raw
+  (undamped) bow draw or reload progress and calls `fire()` from `firearmShot()`.
+- **Bow** (`build_bow()`, `build_arrow()`; 676 triangles with the arrow): ash limbs lofted along +Y
+  in `GripL` space and braced towards the string side, a hide-wrapped grip, an arrow shelf, fibre
+  tip overlays. The arrow (wood shaft, lashing nock, forged diamond point, three fibre vanes) is a
+  child node, `BowArrow`. At runtime the string is two thin segments (`TL_lashing`) from the
+  manifest nocks to a point that, during the hold clip, follows the string fist projected into the
+  string plane; on release it decays back to the braced line in a few frames. The arrow is shown
+  only while drawing and is aimed from that point to the manifest arrow rest.
+- **Spear** (`build_spear()`, 496 triangles): wood haft with butt cap, grip bands and bindings, a
+  socketed forged leaf blade whose flat faces the view (width along socket Z). Two-handed: the
+  front fist closes on the haft at `frontGrip`; the thrust moves the whole rig along the haft
+  (windup -0.075 m, contact +0.21 m).
+- **Salvage revolver** (`build_revolver()`, 692 triangles): wood grip, forged frame, barrel and
+  sight, and a fluted six-chamber cylinder as a child node, `RevolverCylinder`. At runtime the
+  cylinder advances 60° per shot and makes two whole turns during the reload (so it ends where it
+  started); the muzzle flash is a 0.07 s additive cone at `fxMuzzle` along the bore.
+- **Poses** were solved with `solve_rig.py`, a two-arm version of `solve_pose.py` with screen,
+  reach, world, axis and align terms (targets are recorded next to each pose in the generator).
+  The bow draw keeps the arrow rest just left of and below the crosshair and the drawn nock below
+  the frame, so the arrow rises from the bottom edge towards the aim point.
+- **Timings:** spear swing 13 f + recovery 15 f < 0.5 s (+ impact 6 f ≤ 0.76 s); revolver fire 2 f
+  + recoil 8 f + recovery 10 f < 0.42 s; bow release 4 f, recovery 22 f.
+- In-game QA: `cp03-weapon-qa.mjs --tool=bow|spear|salvageRevolver` runs the real gameplay paths
+  (primary use, window mouseup, the R key, `strikeWildlife`), frozen poses at FOV 40/50/75, live
+  shots, walk/sprint, night and attach/detach cycles after one warm-up cycle. The warm-up exists
+  because attaching runs `HeldItem.warmup()`, which also compiles the legacy revolver's hidden
+  muzzle flash (two programs, the same as one legacy shot); they stay with the legacy hand.
+  `cp03-lineup-qa.mjs` now covers all eight tools.
+
 ## In-game probe
 
 ```bash
@@ -200,8 +242,9 @@ a manifest entry. It is enabled per item through `ViewmodelOverlay.supports()`.
 | Pickaxe | **done as a one-handed prototype** on `GripR` (see above); two-handed `GripL` variant optional | `pickaxe_equip/idle/swing/impact/recovery` | an ore-specific impact (`impact_ore`) is not separate yet; it shares the stone strike |
 | Hammer (building) | **done as a prototype** on `GripR` (same choke as the hatchet) | `hammer_equip/idle/swing/impact/recovery` | the tap reuses the approved hatchet arcs; a separate `place_confirm` clip is optional |
 | Building plan | `GripL` sheet + `GripR` pencil/pointer | `raise_plan`, `point` | mostly static; must not cover the placement ghost; low-motion option |
-| Bow | `GripL` riser, `GripR` string socket `Nock` | `draw` (driven by `bowDraw` 0–1), `release`, `nock` | string must deform (two string bones); draw is continuous, not a one-shot clip |
-| Spear | two-handed: `GripR` rear, `GripL` front | `thrust`, `throw_windup`, `throw_release` | long tool reaches near the camera plane at wide FOV; a throw, if gameplay has one, must follow its projectile spawn |
+| Bow | **done as a prototype**: riser in `GripL`, runtime string bent to the `GripR` fist | `bow_hold` (scrubbed by `bowDraw`), `bow_swing` (release), `bow_recovery` | limbs do not flex; a separate nock clip is not needed by gameplay today |
+| Spear | **done as a prototype**: two-handed, `GripR` rear, `GripL` front | `spear_swing` (thrust), `spear_impact`, `spear_recovery` | gameplay has no spear throw; `throw_*` clips only if that is added |
+| Salvage revolver | **done as a prototype** on `GripR` (pistol grip, index on the trigger) | `revolver_swing` (fire), `revolver_impact` (recoil), `revolver_hold` (reload, scrubbed) | the field shotgun is not prototyped |
 
 Assumptions to confirm with the owner and with the pending Gemini CP03 research:
 
