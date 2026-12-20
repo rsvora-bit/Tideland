@@ -1,4 +1,4 @@
-// CP03 joint QA for every prototyped work tool on the arms (headed Chrome, ANGLE Metal by default).
+// CP03 joint QA for every prototyped tool and weapon on the arms (headed Chrome, ANGLE Metal by default).
 // Requires a QA build (VITE_TIDELAND_QA=1) or the dev server.
 // Usage: node tools/viewmodel-prototype/cp03-lineup-qa.mjs --url=http://127.0.0.1:PORT/ --out=test-results/cp03-lineup
 // Writes lineup-qa.json and the joint before (legacy) / after (prototype) screenshots, and checks the
@@ -15,7 +15,10 @@ const angle = args.angle ?? 'metal';
 const shots = path.join(out, 'shots');
 await fs.mkdir(shots, { recursive: true });
 // Tool -> frozen contact time (swing end, 60 fps).
-const TOOLS = { hatchet: 16 / 60, pickaxe: 18 / 60, rock: 15 / 60, torch: 12 / 60, hammer: 11 / 60 };
+const TOOLS = { hatchet: 16 / 60, pickaxe: 18 / 60, rock: 15 / 60, torch: 12 / 60, hammer: 11 / 60, bow: 2, spear: 13 / 60, salvageRevolver: 2 / 60 };
+// Action pose per tool: the swing contact frame, except the bow (full draw = end of the scrubbed hold
+// clip, 60 frames) and the revolver (recoil kick, impact frame 2).
+const ACTION = { bow: 'hold', salvageRevolver: 'impact' };
 
 const userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tideland-cp03-lineup-'));
 const context = await chromium.launchPersistentContext(userDataDir, {
@@ -82,7 +85,7 @@ for (const tool of Object.keys(TOOLS)) {
   await freeze('idle', .5); await frame(); v = await vm();
   Object.assign(result.measurements.tools[tool], { prototypePass: v.pass, triangles: v.triangles });
   await shot(`after-${tool}-idle-day`);
-  await freeze('swing', TOOLS[tool]); await shot(`after-${tool}-contact-day`);
+  await freeze(ACTION[tool] ?? 'swing', TOOLS[tool]); await shot(`after-${tool}-contact-day`);
   await freeze(null);
 }
 const afterFirstCycle = await memory();
