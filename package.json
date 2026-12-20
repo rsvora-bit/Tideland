@@ -15,6 +15,7 @@
     "test:interface20": "node scripts/qa/ui/interface20-qa.mjs",
     "test:death": "node scripts/qa/gameplay/death-respawn-qa.mjs",
     "test:combat": "node scripts/qa/gameplay/combat-qa.mjs",
+    "test:harvesting": "node scripts/qa/gameplay/harvesting-feedback-qa.mjs",
     "test:deer": "node scripts/qa/gameplay/deer-qa.mjs",
     "test:wildlife-los": "node scripts/qa/gameplay/wildlife-los-qa.mjs",
     "test:tech-tree": "node scripts/qa/tech-tree/tech-tree-qa.mjs",

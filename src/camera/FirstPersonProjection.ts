@@ -16,18 +16,25 @@ export function worldVerticalFov(value:number):number{return normalizeFov(value)
 export class FirstPersonProjection {
   private base=FOV_DEFAULT;
   private sprintOffset=0;
+  private impactRemaining=0;
+  private impactStrength=0;
+  private impactOffset=0;
   constructor(readonly camera:PerspectiveCamera){this.apply();}
-  setBaseFov(value:number){this.base=normalizeFov(value);this.sprintOffset=0;this.apply();}
+  setBaseFov(value:number){this.base=normalizeFov(value);this.sprintOffset=0;this.impactRemaining=0;this.impactStrength=0;this.impactOffset=0;this.apply();}
   resize(aspect:number){this.camera.aspect=Math.max(.1,aspect);this.apply();}
-  update(dt:number,sprinting:boolean){
+  triggerImpact(strength=1){this.impactStrength=MathUtils.clamp(strength,0,1.25);this.impactRemaining=this.impactStrength>0 ? .16 : 0;}
+  update(dt:number,sprinting:boolean,cameraShakeEnabled=true,reducedMotion=false){
     // Survival FPS feel: the sprint kick should register subconsciously rather
     // than looking like a zoom effect. 0.85° is enough to sell speed without
     // changing aiming feel or creating motion sickness on wide FOVs.
     const target=sprinting?.85:0;
     this.sprintOffset=MathUtils.damp(this.sprintOffset,target,8,dt);
     if(Math.abs(this.sprintOffset-target)<.001)this.sprintOffset=target;
-    const fov=normalizeFov(this.base+this.sprintOffset);
+    this.impactOffset=0;
+    if(!cameraShakeEnabled||reducedMotion){this.impactRemaining=0;this.impactStrength=0;}
+    else if(this.impactRemaining>0){this.impactRemaining=Math.max(0,this.impactRemaining-Math.max(0,dt));const phase=1-this.impactRemaining/.16;this.impactOffset=Math.sin(Math.PI*phase)*.5*this.impactStrength;if(this.impactRemaining===0)this.impactStrength=0;}
+    const fov=normalizeFov(this.base+this.sprintOffset+this.impactOffset);
     if(Math.abs(this.camera.fov-fov)>.00001)this.apply();
   }
-  private apply(){this.camera.fov=normalizeFov(this.base+this.sprintOffset);this.camera.updateProjectionMatrix();}
+  private apply(){this.camera.fov=normalizeFov(this.base+this.sprintOffset+this.impactOffset);this.camera.updateProjectionMatrix();}
 }

@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {chromium} from 'playwright-core';
+
+const base=process.env.TIDELAND_QA_URL||'http://127.0.0.1:4183/';
+const out=path.resolve(process.env.TIDELAND_QA_DIR||'test-results/harvesting-feedback');
+const angle=process.env.TIDELAND_QA_ANGLE||'swiftshader';
+const headed=process.env.TIDELAND_QA_HEADED==='1';
+const expected={tree:['wood',18],wood:['wood',35],stone:['stone',14],metal:['ore',8],sulfur:['sulfurOre',6],hqmetal:['hqMetalOre',2],fiber:['fiber',25],berries:['berries',4]};
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:!headed,executablePath:process.env.CHROME_BIN,args:['--enable-webgl','--use-gl=angle',`--use-angle=${angle}`,...(angle==='swiftshader'?['--enable-unsafe-swiftshader']:[])]});
+const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
+await page.emulateMedia({reducedMotion:'no-preference'});
+const errors=[],checks=[];
+page.on('pageerror',error=>errors.push(`pageerror: ${error.message}`));
+page.on('console',message=>{if(message.type()==='error')errors.push(`console: ${message.text()}`);});
+const pass=(label,detail)=>{checks.push({label,detail});console.log(`PASS ${label}${detail?` · ${detail}`:''}`);};
+try{
+  await page.goto(base,{waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(()=>window.__TIDELAND?.getScreen?.()==='menu'&&document.querySelector('.loading-screen')?.hidden===true,null,{timeout:360000,polling:250});
+  const device=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo());
+  if(process.env.TIDELAND_QA_REQUIRE_RTX==='1')assert.match(device.renderer,/NVIDIA GeForce RTX 5060.*Direct3D11/i,'QA must use the real RTX 5060 D3D11 renderer');
+  await page.keyboard.press('Shift+F3');
+  await page.locator('[data-action="launchTestWorld"]').click();
+  await page.waitForFunction(()=>window.__TIDELAND?.getScreen?.()==='playing'&&document.querySelector('[data-dev="testing"]')?.getAttribute('aria-pressed')==='true',null,{timeout:360000,polling:250});
+  if(await page.locator('.diagnostics').isVisible())await page.keyboard.press('Shift+F3');
+  await page.evaluate(()=>{window.__TIDELAND.setCapturePaused(true);window.__TIDELAND.dev('equip:rock');});
+  const yields=[];
+  for(const [kind,[item,amount]] of Object.entries(expected)){
+    await page.evaluate(useRock=>window.__TIDELAND.selectSlot(useRock?0:2),['tree','stone','metal','sulfur','hqmetal'].includes(kind));
+    const target=await page.evaluate(k=>{const a=window.__TIDELAND,n=a.nodes().find(entry=>entry.kind===k&&entry.remaining>0);if(!n)throw new Error(`Missing active ${k} resource node`);const s=a.snapshot();return{id:n.id,remaining:s.nodeChanges[n.id]??n.remaining,before:s.inventory.filter(stack=>stack?.itemId===({tree:'wood',wood:'wood',stone:'stone',metal:'ore',sulfur:'sulfurOre',hqmetal:'hqMetalOre',fiber:'fiber',berries:'berries'})[k]).reduce((sum,stack)=>sum+stack.count,0)};},kind);
+    await page.evaluate(id=>window.__TIDELAND.gather(id),target.id);
+    const result=await page.evaluate(({id,item})=>{const s=window.__TIDELAND.snapshot(),node=window.__TIDELAND.nodes().find(entry=>entry.id===id);return{remaining:s.nodeChanges[id]??node?.remaining??null,count:s.inventory.filter(stack=>stack?.itemId===item).reduce((sum,stack)=>sum+stack.count,0)};},{id:target.id,item});
+    assert.equal(result.count-target.before,amount,`${kind} inventory yield must match the established rock-tool contract`);
+    assert.equal(target.remaining-result.remaining,amount,`${kind} node depletion must match inserted inventory`);
+    yields.push({kind,item,expected:amount,actual:result.count-target.before,remaining:result.remaining});
+    pass(`${kind} yield parity`,`${amount} ${item}`);
+  }
+  const tree=await page.evaluate(()=>window.__TIDELAND.nodes().find(node=>node.kind==='tree'&&node.remaining>0));
+  assert.ok(tree,'an available tree is required for camera feedback QA');
+  await page.evaluate(()=>window.__TIDELAND.selectSlot(0));
+  const baseFov=await page.evaluate(()=>window.__TIDELAND.cameraState().settings.fov);
+  await page.waitForFunction(base=>Math.abs(window.__TIDELAND.cameraState().world.fov-base)<.02,baseFov,{timeout:1000,polling:20});
+  await page.evaluate(id=>window.__TIDELAND.gather(id),tree.id);
+  await page.waitForFunction(base=>window.__TIDELAND.cameraState().world.fov>base+.1,baseFov,{timeout:1000,polling:10});
+  const peakedFov=await page.evaluate(()=>window.__TIDELAND.cameraState().world.fov);
+  await page.waitForFunction(base=>Math.abs(window.__TIDELAND.cameraState().world.fov-base)<.02,baseFov,{timeout:1200,polling:20});
+  assert.ok(peakedFov-baseFov<=.7,'harvest camera FOV pulse must remain subtle');
+  pass('camera impact pulse',`${baseFov.toFixed(2)}° → ${peakedFov.toFixed(2)}° → ${baseFov.toFixed(2)}°`);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(id=>window.__TIDELAND.gather(id),tree.id);
+  await page.waitForTimeout(220);
+  const reducedMotionFov=await page.evaluate(()=>window.__TIDELAND.cameraState().world.fov);
+  assert.ok(Math.abs(reducedMotionFov-baseFov)<.02,'prefers-reduced-motion must suppress the harvest FOV pulse');
+  pass('reduced motion suppression',`${reducedMotionFov.toFixed(2)}° unchanged`);
+  await page.evaluate(node=>{const a=window.__TIDELAND,p=a.snapshot().player.position;a.teleport({x:node.position.x+3,y:node.position.y+2,z:node.position.z+4});a.lookAt({x:node.position.x,y:node.position.y+1.5,z:node.position.z});},tree);
+  await page.waitForTimeout(100);
+  await page.screenshot({path:path.join(out,'harvesting-feedback.png'),animations:'disabled'});
+  assert.deepEqual(errors,[],'harvesting QA must have no page or console errors');
+  const report={build:await page.evaluate(()=>window.__TIDELAND.startupProfileForTest().build),device,seed:await page.evaluate(()=>window.__TIDELAND.snapshot().seed),viewport:page.viewportSize(),checks,yields,errors};
+  fs.writeFileSync(path.join(out,'harvesting-feedback.json'),JSON.stringify(report,null,2));
+  console.log(`QA PASS ${checks.length}/${checks.length} · renderer ${device.renderer}`);
+}finally{await browser.close();}
