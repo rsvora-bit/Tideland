@@ -9,7 +9,7 @@
     "arms": {
       "file": "fp_arms_proto.glb",
       "triangles": 6192,
-      "bytes": 443448,
+      "bytes": 562204,
       "deformBones": 37,
       "sockets": [
         "GripR",
@@ -25,6 +25,17 @@
       "file": "stone_hatchet_proto.glb",
       "triangles": 380,
       "bytes": 28904,
+      "socket": "GripR",
+      "materials": [
+        "TL_wood",
+        "TL_stone",
+        "TL_lashing"
+      ]
+    },
+    "stonePickaxe": {
+      "file": "stone_pickaxe_proto.glb",
+      "triangles": 456,
+      "bytes": 34584,
       "socket": "GripR",
       "materials": [
         "TL_wood",
@@ -63,12 +74,43 @@
       "duration": 0.25,
       "loop": false,
       "contactTime": null
+    },
+    "pickaxe_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "pickaxe_equip": {
+      "frames": 20,
+      "duration": 0.3333333333333333,
+      "loop": false,
+      "contactTime": null
+    },
+    "pickaxe_swing": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": 0.3
+    },
+    "pickaxe_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "pickaxe_recovery": {
+      "frames": 13,
+      "duration": 0.21666666666666667,
+      "loop": false,
+      "contactTime": null
     }
   },
   "assumptions": [
     "Forearm lengthened to about 0.40 m so the metric hand reaches first-person framing distance.",
     "Full-finger work glove; power grip with fingers and thumb wrapped analytically around the handle (thumb above the index finger).",
     "Left arm is lowered out of view for one-handed tools.",
-    "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery)."
+    "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
+    "The pickaxe is one-handed on GripR like the legacy procedural pickaxe; a two-handed grip is not part of this prototype."
   ]
 }

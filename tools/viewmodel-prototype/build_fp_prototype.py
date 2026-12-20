@@ -367,7 +367,77 @@ def build_hatchet():
     obj.data.color_attributes.render_color_index = obj.data.color_attributes.active_color_index
     return obj
 
+
+# Pickaxe socket-space reference points (head centre, striking point, butt), shared by the
+# composition report and solve_pose.py (`--tool pickaxe`).
+PICK_HEAD_Y = 0.372
+PICK_POINT = (PICK_HEAD_Y - 0.046, 0.218)  # (y, z): the point curves down towards the hand
+PICK_BUTT_Y = -0.125
+
+
+def build_pickaxe():
+    """One-handed stone pickaxe in GripR bone-local space: +Y up the haft, +Z to the point.
+
+    Same family as the hatchet (wood haft, knapped flint, hide lashing) and the legacy procedural
+    pickaxe silhouette: a longer haft and a double-ended head that curves down towards the hand,
+    a long point (+Z, the striking end) and a short blunt back.
+    """
+    rng = random.Random(4049)
+    part = PartMesh([MAT_WOOD, MAT_STONE, MAT_LASHING], [])
+    part.segment((0, PICK_BUTT_Y, 0), (0, PICK_BUTT_Y + .028, 0), .0215, .0192, MAT_WOOD, None, 12)
+    part.segment((0, PICK_BUTT_Y + .028, 0), (0, 0.250, .003), .0186, .0168, MAT_WOOD, None, 12)
+    part.segment((0, 0.250, .003), (0, PICK_HEAD_Y + .040, .001), .0168, .0155, MAT_WOOD, None, 12)
+    # (z, half-height along the haft, half-thickness, downward curve): back -> point.
+    sections = [(-0.150, .010, .013, -.024), (-0.118, .021, .020, -.011), (-0.064, .031, .026, -.003),
+                (0.000, .037, .029, 0.0), (0.062, .032, .025, -.005), (0.122, .023, .018, -.016),
+                (0.176, .013, .011, -.030), (0.218, .0035, .0035, -.046)]
+    profile = [(0, 1), (.8, .72), (1, 0), (.8, -.72), (0, -1), (-.8, -.72), (-1, 0), (-.8, .72)]
+    bm = part.bm
+    rings = []
+    for z, h, t, dy in sections:
+        ring = []
+        for px, py in profile:
+            jitter = rng.uniform(-.0016, .0016) if abs(px) > .5 and abs(z) < .2 else 0.0
+            ring.append(bm.verts.new((px * t + jitter * .5, PICK_HEAD_Y + dy + py * h + jitter, z)))
+        rings.append(ring)
+    faces = []
+    for a, b in zip(rings, rings[1:]):
+        for i in range(len(profile)):
+            j = (i + 1) % len(profile)
+            faces.append(bm.faces.new((a[i], a[j], b[j], b[i])))
+    faces.append(bm.faces.new(list(reversed(rings[0]))))
+    faces.append(bm.faces.new(rings[-1]))
+    tone = bm.loops.layers.float_color.get("Tone") or bm.loops.layers.float_color.new("Tone")
+    for f in bm.faces:
+        for loop in f.loops:
+            loop[tone] = (1, 1, 1, 1)
+    for f in faces:
+        f.material_index = 1
+        f.smooth = False
+        # Knapping scars per facet; the worked point and the blunt back are lighter (fresh stone).
+        centre_z = f.calc_center_median().z
+        worn = max(0.0, (centre_z - .15) / .07) + .5 * max(0.0, (-.11 - centre_z) / .04)
+        shade = rng.uniform(.60, .88) + .28 * min(1.0, worn)
+        for loop in f.loops:
+            co = loop.vert.co
+            loop[part.uv].uv = ((co.z + .16) / .38 * 3.2, (co.y - .30) / .12 * 2.6)
+            loop[tone] = (min(1.0, shade), min(1.0, shade * .985), min(1.0, shade * .96), 1)
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    # Lashing: four wraps under the head and two crossing straps over the eye.
+    for i, y in enumerate((0.300, 0.313, 0.326, 0.339)):
+        part.segment((0, y - .0035, 0), (0, y + .0035, 0), .0186 - i * .0004, .0186 - i * .0004, MAT_LASHING, None, 12)
+    for angle in (-0.66, 0.66):
+        rot = Matrix.Rotation(angle, 4, "Z")
+        m = Matrix.Translation((0, PICK_HEAD_Y - .004, 0)) @ rot @ Matrix.Diagonal((.064, .086, .012, 1))
+        res = bmesh.ops.create_cube(bm, size=1.0, matrix=m, calc_uvs=True)
+        part._tag(res["verts"], MAT_LASHING, None)
+    obj = part.to_object("StonePickaxe")
+    obj.data.color_attributes.active_color = obj.data.color_attributes["Tone"]
+    obj.data.color_attributes.render_color_index = obj.data.color_attributes.active_color_index
+    return obj
+
 hatchet_obj = build_hatchet()
+pickaxe_obj = build_pickaxe()
 
 
 # ----------------------------------------------------------------- posing
@@ -459,6 +529,34 @@ CLIPS = {
     "hatchet_recovery": (15, [(0, SETTLE), (15, IDLE)], False, None),
 }
 
+# Pickaxe (one-handed, same GripR socket and grip as the hatchet). The heavier tool sits lower at
+# rest so its longer haft keeps the head away from the crosshair, and the strike is a steeper,
+# more overhead blow than the hatchet's diagonal chop: wind up high, bring the point down just
+# under the crosshair with the head side-on to the camera. Poses solved with
+# `solve_pose.py --tool pickaxe` (see the README).
+# Targets (vfov 50, 1280x720; "edge" = the pick point):
+#   idle    : point (810, 448), head (945, 425), fist (912, 650) -> head clear of the right-hand HUD  -> point stays clear of the crosshair at FOV 40-75
+#   windup  : point (875, 190), head (1015, 165), fist (960, 475) -> head and fist inside the frame at FOV 40
+#   contact : point (628, 418), fist (850, 625), head side-on, haft in the screen plane
+#   rebound / settle: anchored to contact
+PICK_IDLE_LOC = (0.0165, 0.1200, -0.1162)
+PICK_IDLE = arm_pose(PICK_IDLE_LOC, (22.2, -3.3), (-34.7, -19.0), (-21.1, 52.3, 5.6))
+PICK_BREATH = arm_pose((PICK_IDLE_LOC[0], PICK_IDLE_LOC[1], PICK_IDLE_LOC[2] + .0042), (23.4, -3.3), (-34.7, -19.0), (-22.2, 52.3, 5.6))
+PICK_OVERSHOOT = arm_pose(PICK_IDLE_LOC, (25.2, -3.3), (-34.7, -19.0), (-17.6, 52.3, 5.6))
+PICK_WINDUP = arm_pose((0.0268, 0.1200, 0.0448), (22.9, -6.1), (-39.1, -2.7), (24.5, 29.9, 14.4))
+PICK_CONTACT = arm_pose((0.0577, 0.1200, -0.0349), (18.5, 1.9), (-40.0, 21.9), (10.0, -15.8, -7.9))
+PICK_REBOUND = arm_pose((0.0707, 0.1136, 0.0262), (12.8, 2.3), (-34.8, 11.0), (20.8, -5.8, -0.9))
+PICK_SETTLE = arm_pose((0.0727, 0.1200, -0.0201), (16.9, 2.1), (-40.0, 17.3), (11.1, -14.4, 0.7))
+PICK_LOWERED = {**LOWERED, "Root": {"loc": (0.02, -0.07, -0.23)}}
+
+CLIPS.update({
+    "pickaxe_idle": (120, [(0, PICK_IDLE), (60, PICK_BREATH), (120, PICK_IDLE)], True, None),
+    "pickaxe_equip": (20, [(0, PICK_LOWERED), (14, PICK_OVERSHOOT), (20, PICK_IDLE)], False, None),
+    "pickaxe_swing": (18, [(0, PICK_IDLE), (9, PICK_WINDUP, "EASE_IN_OUT"), (18, PICK_CONTACT)], False, 18),
+    "pickaxe_impact": (6, [(0, PICK_CONTACT, "EASE_OUT"), (2, PICK_REBOUND), (6, PICK_SETTLE)], False, None),
+    "pickaxe_recovery": (13, [(0, PICK_SETTLE), (13, PICK_IDLE)], False, None),
+})
+
 def fcurves_of(action):
     """F-curves of an action (Blender 5 layered actions keep them in channel bags)."""
     if hasattr(action, "fcurves") and len(getattr(action, "fcurves", [])):
@@ -515,14 +613,21 @@ def screen(point, vfov_deg, width=1280, height=720):
     return (round((x + 1) / 2 * width), round((1 - z) / 2 * height))
 
 
-def composition(pose):
+TOOL_POINTS = {
+    "hatchet": {"edge": (HEAD_Y, EDGE_Z), "head": (HEAD_Y, 0.02), "butt": -0.105},
+    "pickaxe": {"edge": PICK_POINT, "head": (PICK_HEAD_Y, 0.02), "butt": PICK_BUTT_Y},
+}
+
+
+def composition(pose, tool="hatchet"):
     apply_pose(pose)
     bpy.context.view_layer.update()
     grip = arm_obj.matrix_world @ arm_obj.pose.bones["GripR"].matrix
+    ref = TOOL_POINTS[tool]
     pts = {
-        "edge": grip @ Vector((0, HEAD_Y, EDGE_Z)),
-        "head": grip @ Vector((0, HEAD_Y, 0.02)),
-        "butt": grip @ Vector((0, -0.105, 0)),
+        "edge": grip @ Vector((0, *ref["edge"])),
+        "head": grip @ Vector((0, *ref["head"])),
+        "butt": grip @ Vector((0, ref["butt"], 0)),
         "fist": grip @ Vector((0, 0, 0)),
         "wrist": arm_obj.matrix_world @ arm_obj.pose.bones["Hand_R"].head,
         "elbow": arm_obj.matrix_world @ arm_obj.pose.bones["Forearm_R"].head,
@@ -530,15 +635,17 @@ def composition(pose):
     return {fov: {k: screen(v, fov) for k, v in pts.items()} for fov in (40, 50, 75)}
 
 
-def print_composition(poses):
+def print_composition(poses, tool="hatchet"):
     for name, pose in poses:
-        for fov, pts in composition(pose).items():
+        for fov, pts in composition(pose, tool).items():
             print(f"COMPOSE {name:9s} fov{fov}", " ".join(f"{k}={v}" for k, v in pts.items()), flush=True)
 
 
 # ---------------------------------------------------------------- export
 print("THUMB", [round(v, 4) for v in THUMB_BASE], [round(v, 3) for v in THUMB_DIR], [round(math.degrees(c), 1) for c in THUMB_CURLS], flush=True)
 print_composition([("idle", IDLE), ("windup", WINDUP), ("contact", CONTACT), ("rebound", REBOUND), ("settle", SETTLE)])
+print_composition([("p-idle", PICK_IDLE), ("p-windup", PICK_WINDUP), ("p-contact", PICK_CONTACT),
+                   ("p-rebound", PICK_REBOUND), ("p-settle", PICK_SETTLE)], "pickaxe")
 apply_pose(IDLE)
 if REPORT_ONLY:
     sys.exit(0)
@@ -568,8 +675,10 @@ def export(objects, path, animations, yup=True):
 
 ARMS_GLB = os.path.join(OUT, "fp_arms_proto.glb")
 HATCHET_GLB = os.path.join(OUT, "stone_hatchet_proto.glb")
+PICKAXE_GLB = os.path.join(OUT, "stone_pickaxe_proto.glb")
 export([arm_obj, arms_obj], ARMS_GLB, True)
 export([hatchet_obj], HATCHET_GLB, False, yup=False)
+export([pickaxe_obj], PICKAXE_GLB, False, yup=False)
 
 manifest = {
     "schema": "tideland-viewmodel-prototype/1",
@@ -584,6 +693,8 @@ manifest = {
                  "materials": [m.name for m in arms_obj.data.materials]},
         "stoneHatchet": {"file": "stone_hatchet_proto.glb", "triangles": triangle_count(hatchet_obj), "bytes": os.path.getsize(HATCHET_GLB),
                           "socket": "GripR", "materials": [m.name for m in hatchet_obj.data.materials]},
+        "stonePickaxe": {"file": "stone_pickaxe_proto.glb", "triangles": triangle_count(pickaxe_obj), "bytes": os.path.getsize(PICKAXE_GLB),
+                         "socket": "GripR", "materials": [m.name for m in pickaxe_obj.data.materials]},
     },
     "clips": {name: {"frames": frames, "duration": frames / FPS, "loop": loop,
                      "contactTime": (contact / FPS) if contact is not None else None}
@@ -593,6 +704,7 @@ manifest = {
         "Full-finger work glove; power grip with fingers and thumb wrapped analytically around the handle (thumb above the index finger).",
         "Left arm is lowered out of view for one-handed tools.",
         "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
+        "The pickaxe is one-handed on GripR like the legacy procedural pickaxe; a two-handed grip is not part of this prototype.",
     ],
 }
 with open(os.path.join(OUT, "viewmodel-proto-manifest.json"), "w", encoding="utf8") as handle:
@@ -602,11 +714,13 @@ print("Manifest", json.dumps({k: v["triangles"] for k, v in manifest["assets"].i
 
 
 # --------------------------------------------------------- preview renders
-def attach_preview():
+def attach_preview(tool_obj):
     arm_obj.data.pose_position = "POSE"
     bpy.context.view_layer.update()
     pb = arm_obj.pose.bones["GripR"]
-    hatchet_obj.matrix_world = arm_obj.matrix_world @ pb.matrix
+    for obj in (hatchet_obj, pickaxe_obj):
+        obj.hide_render = obj is not tool_obj
+    tool_obj.matrix_world = arm_obj.matrix_world @ pb.matrix
 
 if RENDER_PREVIEWS:
     cam_data = bpy.data.cameras.new("ViewmodelCamera")
@@ -624,13 +738,18 @@ if RENDER_PREVIEWS:
     scene.render.film_transparent = False
     world = bpy.data.worlds.new("PreviewWorld")
     scene.world = world
-    for name, keys in (("idle", IDLE), ("windup", WINDUP), ("contact", CONTACT), ("rebound", REBOUND), ("lowered", LOWERED)):
-        apply_pose(keys)
-        attach_preview()
-        scene.render.filepath = os.path.join(WORK, f"preview-{name}.png")
-        bpy.ops.render.render(write_still=True)
+    for tool_obj, prefix, poses in (
+            (hatchet_obj, "", (("idle", IDLE), ("windup", WINDUP), ("contact", CONTACT), ("rebound", REBOUND), ("lowered", LOWERED))),
+            (pickaxe_obj, "pickaxe-", (("idle", PICK_IDLE), ("windup", PICK_WINDUP), ("contact", PICK_CONTACT),
+                                       ("rebound", PICK_REBOUND), ("lowered", PICK_LOWERED)))):
+        for name, keys in poses:
+            apply_pose(keys)
+            attach_preview(tool_obj)
+            scene.render.filepath = os.path.join(WORK, f"preview-{prefix}{name}.png")
+            bpy.ops.render.render(write_still=True)
     apply_pose(IDLE)
-    attach_preview()
+    attach_preview(hatchet_obj)
+    pickaxe_obj.hide_render = False
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "fp_prototype.blend"))
 print("Saved", os.path.join(WORK, "fp_prototype.blend"), flush=True)
