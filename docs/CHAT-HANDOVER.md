@@ -1,0 +1,86 @@
+# Tideland — context for new chats
+
+Last reviewed: 2026-12-20 (Europe/Prague). This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+
+## Start here
+
+- Repository: https://github.com/rsvora-bit/Tideland
+- Canonical development branch: `dev/v0.19.0-player-experience`. Read this file on that branch, not the default branch.
+- Read [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [roadmap](ROADMAP-WEB.md), [v0.19 plan](V0.19.0-PLAYER-EXPERIENCE-PLAN.md), and [workflow rules](WORKFLOW-RULES.md). Historical rules and worklogs may refer to older branches.
+- Check the current HEAD and latest commits. Inspect relevant diffs, worklogs and CI jobs on the exact SHA. State what you could actually read. If you cannot access GitHub or the full files, say so and request only the missing files.
+- Keep main, published tags, releases and Pages untouched unless Roman explicitly requests a release. Coordinate a single writer to the development branch. Verify HEAD immediately before writes and preserve other agents' work. Never force-push.
+
+## Project and decisions
+
+Tideland is an original browser survival game using TypeScript, Three.js, Rapier and Vite. Rust is a reference for the quality and interaction of systems. Keep original art and identity, licensed assets and readable Czech/English names. Preserve save IDs, world generation and user saves unless an explicitly scoped migration is approved.
+
+Roman approved the following direction on 2026-12-20. The roadmap is a plan, not permission to publish or to implement all future versions at once.
+
+| Version | Intended player outcome |
+| --- | --- |
+| 0.19 | Finish Player Experience and validate the release candidate. |
+| 0.20 | Building 2.0: coherent building pieces, support, permissions and base upkeep. |
+| 0.21 | Survival and economy: crafting, workbenches, research, processing, recycling and survival interactions. |
+| 0.22 | Living island: renewable loot and wildlife, meaningful locations, navigation and progression. |
+| 0.23 | Original visual overhaul: map, world, assets, materials, animation and audio over stable mechanics. |
+| 0.24 | Co-op prototype and server-authoritative foundations; preserve offline single-player. |
+
+These boundaries may change with owner approval. Do not copy Rust assets or code. Treat the [Gemini research](https://docs.google.com/document/d/1KJ3XSW-TwsHTaLBNBgyanvFaXLi-eIVYCK83asx1bMo/edit) as a dated audit and suggestions, not implementation instructions. Verify claims against current code; the research saw an older SHA and could not run the game.
+
+## Snapshot at handover
+
+- Published baseline: v0.18.0. v0.19 is in development; release requires Roman's authorization.
+- CP01: startup recovery implemented; visual/performance limitations and optional further profiling remain in the validation records.
+- CP02: movement and physics integrated. Some manual pointer-lock and presented-frame checks remain limitations.
+- CP03: five tool prototypes have owner-approved looks in QA/DEV. This is not a production rollout. Check the latest CP03 worklog for remaining scope and owner decisions.
+- CP04: spatial audio integrated; Mac and Windows functional QA reported. Owner listening approval is still needed unless a newer record says otherwise.
+- CP05: harvesting feedback and CP03 integration pushed at `191b6e3`; consult later changes for current state.
+- CP06: Onboarding and progression changes are present in `e31f998` on dev. Codex reported 927 passing tests and Windows QA. Verify exact CI and whether later commits supersede it.
+- CP07: material ownership and GameApp decomposition remain scoped work; decide release-critical scope with Roman.
+- CP08: exact-candidate Full Release QA, hardware review, independent audit and explicit release authorization remain gates.
+
+## Work and handoffs
+
+| Role | Focus |
+| --- | --- |
+| Roman | Scope, visual/listening approval and release decisions. |
+| ChatGPT | Technical direction, roadmap, scoped GitHub changes and independent review. |
+| Claude chat | Architecture and independent technical review. |
+| Claude Code | macOS/M5, Blender, original assets, animation, materials and visual QA. |
+| Codex | Windows/RTX, gameplay code, integration, tests and CI. |
+| Gemini | Read-only research and design options. |
+| Dot | Read-only CI, PR, Pages and release monitoring. |
+| Antigravity | Local work when explicitly assigned. |
+
+Assignments can be changed by Roman. Do not assume an agent is currently running because a task appears here. Coordinate before writing overlapping files or the shared branch.
+
+At the end of each coherent work package, update the snapshot with the delivered commit or PR, scope, tests, CI status and exact limitations, remaining work, owner decisions and next owner. Update relevant worklogs for detailed evidence; keep this summary short. If work stays local, report its SHA and location to Roman and label it local. Avoid claiming skipped or pending checks passed. Do not push merely to refresh this document during someone else's work; include updates in the next authorized coherent commit.
+
+## New chat prompt
+
+```text
+Pracujeme na Tidelandu. Na GitHubu otevři větev dev/v0.19.0-player-experience
+v rsvora-bit/Tideland. Přečti docs/CHAT-HANDOVER.md, AGENTS.md,
+CLAUDE.md, aktuální roadmapu a plán v0.19. Ověř aktuální HEAD, poslední
+commity a CI. Shrň, co je hotové, co je pouze lokální/QA, co zbývá
+a jaké rozhodnutí čeká na mě. Přiznej chybějící přístup. Zatím nic neměň.
+```
+
+## Role-specific prompts
+
+**ChatGPT**
+
+```text
+Přečti docs/CHAT-HANDOVER.md a instrukce na aktuální dev větvi.
+Ověř HEAD a CI. Převezmi technické vedení, vysvětli stav a navrhni
+jeden ucelený další krok. Při dokončené práci aktualizuj předání.
+```
+
+**Claude chat**
+
+```text
+Přečti docs/CHAT-HANDOVER.md, AGENTS.md a CLAUDE.md na aktuální dev
+větvi. Ověř dostupný HEAD a převezmi roli nezávislého technického
+poradce. Shrň stav, rizika a další rozhodnutí. Když nemáš zápis,
+připrav krátkou aktualizaci předání pro Romana nebo zapisujícího agenta.
+```

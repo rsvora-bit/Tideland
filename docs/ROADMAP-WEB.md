@@ -1,5 +1,9 @@
 # Tideland — Web development roadmap
 
+## Current direction approved 2026-12-20
+
+Finish and validate v0.19 before release. Roman approved the following planning direction: v0.20 Building 2.0, v0.21 Survival and Economy, v0.22 Living Island systems, v0.23 original Visual Overhaul, and v0.24 Co-op Alpha. Exact scope remains subject to review and owner approval. Stable mechanics and data contracts precede the large visual refresh. See [the shared handover](CHAT-HANDOVER.md) for current status and [the research](https://docs.google.com/document/d/1KJ3XSW-TwsHTaLBNBgyanvFaXLi-eIVYCK83asx1bMo/edit) for proposals. Historical milestone descriptions below remain as context.
+
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
 Release review (2026-12-13): v0.17.0 World Overhaul integration source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed all 15 CI jobs including 16 historical worlds and two copied baseline saves. Versioned candidate `adc2b6e00da14a369c601efbebf98733554041ac` underwent a follow-up Gemini audit and Windows RTX 5060 review (both READY WITH WARNINGS). Release cleanup addresses their workflow and website findings; original normal-world defaults remain active. See [PR #24](https://github.com/rsvora-bit/Tideland/pull/24) for final status and [release notes](releases/v0.17.0.md). Historical checkpoint reports below are not live status.
