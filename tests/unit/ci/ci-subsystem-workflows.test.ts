@@ -49,6 +49,8 @@ describe('subsystem reusable workflow contracts', () => {
     expect(rootWorkflow).toContain('EXP_ARCHIVE:');
     expect(rootWorkflow).toContain('RES_WEBSITE:');
     expect(rootWorkflow).toContain('RES_ARCHIVE:');
+    expect(rootWorkflow).toContain('AUTO_DEEP_QA: ${{ vars.TIDELAND_AUTO_DEEP_QA }}');
+    expect(rootWorkflow).toContain('Set repository Actions variable TIDELAND_AUTO_DEEP_QA=true');
   });
 
   it('keeps website metadata, desktop/mobile browser QA and screenshot artifact behavior', () => {

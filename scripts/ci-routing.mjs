@@ -344,6 +344,7 @@ export function classifyCiPlan({
   requestedTier = '',
   requestedSubsystems = '',
   ref = '',
+  autoDeepQa = true,
 }) {
   const normalizedPaths = [...new Set(changedPaths.map(p => p.trim().replaceAll('\\', '/')).filter(Boolean))];
   const subsystems = emptySubsystems();
@@ -644,6 +645,25 @@ export function classifyCiPlan({
     };
   }
 
+  // Ordinary pushes to the active development branch keep the fast validation
+  // path unless the repository-level TIDELAND_AUTO_DEEP_QA variable is enabled.
+  // workflow_dispatch tiers and main/PR routing return above and remain unchanged.
+  const isDevPush = eventName === 'push' && /^refs\/heads\/dev\//.test(ref);
+  if (isDevPush && !autoDeepQa) {
+    return {
+      tier: 'quick',
+      docsOnly: false,
+      runQuick: true,
+      needsProdBuild: true,
+      needsQaBuild: false,
+      isReleaseValidation: false,
+      subsystems: emptySubsystems(),
+      reasons: ['Automatic deep QA is disabled for dev pushes; Quick CI and the production build remain enabled. Set repository variable TIDELAND_AUTO_DEEP_QA=true to restore path-based automatic subsystem QA.'],
+      unknownPaths,
+      changedPaths: normalizedPaths,
+    };
+  }
+
   const anySubsystem = Object.values(subsystems).some(Boolean);
   return {
     tier: anySubsystem ? 'subsystem' : 'quick',
@@ -769,6 +789,7 @@ if (isMain) {
     requestedTier: process.env.REQUESTED_TIER || '',
     requestedSubsystems: process.env.REQUESTED_SUBSYSTEMS || '',
     ref: process.env.GITHUB_REF || '',
+    autoDeepQa: /^(1|true|yes|on)$/i.test(process.env.AUTO_DEEP_QA || ''),
   });
   if (plan.docsOnly) {
     for (const path of changedPaths) {

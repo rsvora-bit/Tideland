@@ -1,6 +1,6 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-20 (Europe/Prague). This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-20 (Europe/Prague), after the CP06 push and CI-routing change. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
@@ -32,10 +32,11 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 - Published baseline: v0.18.0. v0.19 is in development; release requires Roman's authorization.
 - CP01: startup recovery implemented; visual/performance limitations and optional further profiling remain in the validation records.
 - CP02: movement and physics integrated. Some manual pointer-lock and presented-frame checks remain limitations.
-- CP03: five tool prototypes have owner-approved looks in QA/DEV. This is not a production rollout. Check the latest CP03 worklog for remaining scope and owner decisions.
+- CP03: five tool prototypes have owner-approved looks in QA/DEV. This is not a production rollout. CP03 worklog evidence is from Mac/M5 and does not establish Windows/RTX behavior for those prototypes. Check the latest CP03 worklog for remaining scope and owner decisions.
 - CP04: spatial audio integrated; Mac and Windows functional QA reported. Owner listening approval is still needed unless a newer record says otherwise.
-- CP05: harvesting feedback and CP03 integration pushed at `191b6e3`; consult later changes for current state.
-- CP06: Onboarding and progression changes are present in `e31f998` on dev. Codex reported 927 passing tests and Windows QA. Verify exact CI and whether later commits supersede it.
+- CP05: harvesting feedback and CP03 integration are in the shared history from `191b6e3`. The 2026-12-20 worklog records harvest yield/feedback QA. Do not claim swing-apex synchronization with CP03 prototypes because those prototypes remain QA/DEV-only and authored contact timing is not wired into production gathering.
+- CP06: onboarding and progression are present at `e31f998` and included in descendants. Local final validation recorded 927 passed / 1 skipped plus Windows RTX 5060 QA. GitHub CI #385 at docs descendant `960bf34` was still running when the fast-CI routing change superseded it. The CP06 progression, starter-shore, survival and death/respawn jobs had passed; Tech Tree failed during Playwright system setup before assertions because the Ubuntu 26.04 Microsoft apt repository returned HTTP 403. This is an environment setup failure, not a Tech Tree assertion result. Do not count running, skipped or cancelled material shards as passes.
+- CI routing: ordinary `dev/**` pushes now default to Quick CI, TypeScript, unit/necessary checks and the immutable production build. Automatic long subsystem QA can be restored by setting the single repository Actions variable `TIDELAND_AUTO_DEEP_QA=true`. Manual Subsystem and Full Release QA, pull-request routing, `main`, and release gates are unchanged. Skipped jobs remain explicitly skipped, never passed. See [CI infrastructure](CI-TEST-INFRASTRUCTURE.md) and the routing tests.
 - CP07: material ownership and GameApp decomposition remain scoped work; decide release-critical scope with Roman.
 - CP08: exact-candidate Full Release QA, hardware review, independent audit and explicit release authorization remain gates.
 
@@ -54,7 +55,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 Assignments can be changed by Roman. Do not assume an agent is currently running because a task appears here. Coordinate before writing overlapping files or the shared branch.
 
-At the end of each coherent work package, update the snapshot with the delivered commit or PR, scope, tests, CI status and exact limitations, remaining work, owner decisions and next owner. Update relevant worklogs for detailed evidence; keep this summary short. If work stays local, report its SHA and location to Roman and label it local. Avoid claiming skipped or pending checks passed. Do not push merely to refresh this document during someone else's work; include updates in the next authorized coherent commit.
+At the end of each coherent work package, update the snapshot with the delivered commit or PR, scope, tests, CI status and exact limitations, remaining work, owner decisions and next owner. Update relevant worklogs for detailed evidence; keep this summary short. If work stays local, report its SHA and location to Roman and label it local. Avoid claiming skipped or pending checks passed. The next gameplay follow-up is the CP05 interaction-target visibility regression uncovered by checking target selection, kept separate from CP03 prototype assets. Do not push merely to refresh this document during someone else's work; include updates in the next authorized coherent commit.
 
 ## New chat prompt
 

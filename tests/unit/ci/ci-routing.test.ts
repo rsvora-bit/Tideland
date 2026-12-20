@@ -4,6 +4,49 @@ import { classifyCiPlan, formatRoutingSummary, planToOutputs } from '../../../sc
 import { evaluateCiSummary, formatCiSummaryMarkdown } from '../../../scripts/ci-summary.mjs';
 
 describe('three-tier CI routing', () => {
+  it('keeps ordinary dev pushes on Quick CI unless automatic deep QA is enabled', () => {
+    const changedPaths = ['src/ui/UI.ts', 'public/assets/materials/catalog.json'];
+    const fast = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.19.0-player-experience',
+      changedPaths,
+      autoDeepQa: false,
+    });
+    expect(fast.tier).toBe('quick');
+    expect(fast.runQuick).toBe(true);
+    expect(fast.needsProdBuild).toBe(true);
+    expect(fast.needsQaBuild).toBe(false);
+    expect(Object.values(fast.subsystems).some(Boolean)).toBe(false);
+    expect(formatRoutingSummary(fast)).toContain('Skipped jobs are **not** executed passes');
+
+    const deep = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.19.0-player-experience',
+      changedPaths,
+      autoDeepQa: true,
+    });
+    expect(deep.tier).toBe('subsystem');
+    expect(deep.subsystems.interface).toBe(true);
+    expect(deep.subsystems.materialShards).toBe(true);
+    expect(deep.needsQaBuild).toBe(true);
+  });
+
+  it('does not let the automatic dev toggle disable manually dispatched subsystem or release QA', () => {
+    const subsystem = classifyCiPlan({
+      eventName: 'workflow_dispatch',
+      requestedTier: 'subsystem',
+      requestedSubsystems: 'tech-tree',
+      autoDeepQa: false,
+    });
+    expect(subsystem.subsystems.techTree).toBe(true);
+    expect(subsystem.needsQaBuild).toBe(true);
+
+    const release = classifyCiPlan({ eventName: 'workflow_dispatch', autoDeepQa: false });
+    expect(release.tier).toBe('full-release');
+    expect(release.isReleaseValidation).toBe(true);
+    expect(Object.values(release.subsystems).every(Boolean)).toBe(true);
+  });
+
   it('routes pure docs and historical evidence JSON without running game builds or browser QA', () => {
     const plan = classifyCiPlan({
       eventName: 'push',

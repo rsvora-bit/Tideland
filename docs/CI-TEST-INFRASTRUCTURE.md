@@ -1,6 +1,6 @@
 # CI and test infrastructure
 
-This document describes the CI layout based on `082639810958cd36d60f2dce34aa428e28afb915` and the local infrastructure refactor commits in this worktree. It gives safe commands for local checks, GitHub Actions reruns and older checkpoint review. Treat the live workflows and routing tests as the source of truth when this snapshot becomes stale.
+This document describes the CI layout on `dev/v0.19.0-player-experience`. It gives safe commands for local checks, GitHub Actions reruns and older checkpoint review. Treat the live workflows and routing tests as the source of truth when this snapshot becomes stale.
 
 See [the workflow inventory and retired workflow archive](archive/github-workflows/README.md) for the current six workflow files, their triggers and callers, and snapshots of historical one-off workflows kept outside GitHub Actions discovery.
 
@@ -27,12 +27,14 @@ See [the workflow inventory and retired workflow archive](archive/github-workflo
 
 ## CI tiers and routing
 
-- **Quick CI** runs the routing check and, when selected, syntax checks, TypeScript, release metadata validation, dependency audit, unit tests and selected asset checks. A build may also be selected by the change classifier.
+- **Quick CI** runs the routing check and, for code/config changes, syntax checks, TypeScript, release metadata validation, dependency audit, unit tests and selected asset checks. Ordinary pushes to `dev/**` also produce the production build. Pure documentation-only changes retain the docs-only route.
 - **Subsystem QA** runs Quick CI, creates immutable production and QA bundles as needed, then runs the routed browser jobs. A material change also runs the shared material check and the six material shards. Unknown paths use the conservative fallback in `scripts/ci-routing.mjs`.
 - **Full Release QA** is manually dispatched with `tier=full-release`. It enables all release gates. It is required for release readiness and is not implied by a successful Quick CI or Subsystem run.
 - `workflow_dispatch` accepts `tier` values `quick`, `subsystem` and `full-release`. The optional `subsystems` input accepts comma-separated identifiers from the workflow description. Keep those identifiers aligned with `VALID_SUBSYSTEMS` in `scripts/ci-routing.mjs`.
 
-Ordinary development pushes use a branch-scoped concurrency group that cancels superseded runs. This avoids spending CI on stale commits. It also means a later push can cancel a still-running earlier push. `CI Summary` correctly reports cancelled required jobs as a failed overall result. The protected full-release dispatch group has cancellation disabled.
+Ordinary pushes to `dev/**` run Quick CI and the production build by default. Long browser suites, material shards, Tech Tree and other subsystem jobs are not automatically routed unless the repository Actions variable `TIDELAND_AUTO_DEEP_QA` is set to the string `true` (case-insensitive true/1/yes/on are accepted). This is one switch to restore the previous changed-path automation. Manual `workflow_dispatch` with `tier=subsystem` or `tier=full-release` is unaffected by this variable. Pull-request and `main` routing are also unchanged. Full Release QA remains required before every release.
+
+Skipped subsystem jobs are explicitly reported as `skipped` and are never counted as executed passes. `CI Summary` fails when a required job fails, is cancelled, or is missing. Ordinary development pushes use a branch-scoped concurrency group that cancels superseded runs. This avoids spending CI on stale commits. The protected full-release dispatch group has cancellation disabled.
 
 ## Immutable build artifacts and reruns
 

@@ -46,7 +46,7 @@ export function formatCiSummaryMarkdown(summary) {
     `> Software-rendered cloud CI (SwiftShader) is a functional check only, **not** a hardware performance benchmark. Skipped jobs are never counted as passes.`,
   ];
   if (!summary.isReleaseValidation) {
-    lines.push(``, `> This run does **not** satisfy Full Release QA. Run \`workflow_dispatch\` with \`tier=full-release\` on \`dev/v0.18.0-living-world\` before any release.`);
+    lines.push(``, `> This run does **not** satisfy Full Release QA. Run \`workflow_dispatch\` with \`tier=full-release\` on \`dev/v0.19.0-player-experience\` before any release.`);
   }
   if (summary.problems.length) {
     lines.push(``, `### Blocking issues`, ...summary.problems.map(p => `- ${p}`));
