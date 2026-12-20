@@ -14,6 +14,7 @@
     "test:menu-settings": "node scripts/qa/ui/menu-settings-qa.mjs",
     "test:interface20": "node scripts/qa/ui/interface20-qa.mjs",
     "test:death": "node scripts/qa/gameplay/death-respawn-qa.mjs",
+    "test:survival": "node scripts/qa/gameplay/survival-qa.mjs",
     "test:combat": "node scripts/qa/gameplay/combat-qa.mjs",
     "test:harvesting": "node scripts/qa/gameplay/harvesting-feedback-qa.mjs",
     "test:deer": "node scripts/qa/gameplay/deer-qa.mjs",

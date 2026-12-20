@@ -1,25 +1,38 @@
 # CP06-A · Starter shore onboarding
 
-## Scope
+## Scope and implementation
 
-Implemented one focused CP06-A gap on an isolated worktree based on `191b6e3d452c5c6bf64ca50ccac3d63629f70da1`. The first survival hint now shows live progress toward the existing building-plan recipe. It reads the current inventory and derives both targets from `RECIPES.plan.ingredients`. No tutorial state is persisted and the save schema, resource yields, crafting recipe, world generation, and CP02–CP05 mechanics are unchanged.
+Completed the CP06-A starter-shore and survival-guidance scope in an isolated worktree. The worktree was continued from local commit `c7877be4d82fb37872d94ff29656127473b669b7`; the canonical `T:\Tideland` checkout remained clean at `191b6e3d452c5c6bf64ca50ccac3d63629f70da1` on `dev/v0.19.0-player-experience`.
 
-The ready state now gives a clear localized hand-off to crafting. More advanced, existing context hints retain their current priority.
+- The first coastal objective identifies driftwood/trees and wild flax, and shows live progress toward the existing plan recipe using `RECIPES.plan.ingredients`.
+- Context hints prioritize one urgent survival need at a time. Hazardous cold takes priority, followed by low water and low food, before routine progression hints.
+- Health, water, food, stamina, wetness, and cold/toxic status indicators have localized English and Czech explanatory tooltips and accessible labels. Wetness is accurately described as a weather/world-surface condition, not player hydration.
+- Onboarding announcements use a polite status region. Unchanged text is not rewritten on the frequent UI update cycle, preventing repeated assistive announcements and unnecessary DOM updates.
+- Layout was adjusted after headed browser QA found a small-screen overlap. At 1280×720 and 1920×1080 the onboarding text remains readable and clear of the hotbar.
+- Browser QA entry points now support headed Chrome, language selection, renderer assertions, and isolated output locations. The survival QA uses stable selectors and explicitly targets slot 1.
+
+The changes do not modify save schema, resource yields, crafting recipe costs, balance, world generation, or CP02–CP05 mechanics. No dependency or lockfile changes were made.
 
 ## Validation
 
-- Remote branch was `dev/v0.19.0-player-experience` at `191b6e3d452c5c6bf64ca50ccac3d63629f70da1` when this isolated worktree was created. GitHub Actions run [#381](https://github.com/rsvora-bit/Tideland/actions/runs/50629591504) completed successfully. Its tiered run skipped some archive and legacy checks.
-- Focused unit tests: 3 passed.
-- Full Vitest suite: 115 files passed, 907 tests passed, 1 skipped (908 total).
+- At the start of this work, remote `dev/v0.19.0-player-experience` was `191b6e3d452c5c6bf64ca50ccac3d63629f70da1`. GitHub Actions [run #381](https://github.com/rsvora-bit/Tideland/actions/runs/50629591504) was successful. The tiered run skipped some archive and legacy checks.
+- Focused onboarding unit suite: 5 tests passed.
+- Complete `npm test`: 115 files passed, 909 tests passed, 1 skipped (910 total).
 - Production TypeScript check and build: passed.
-- Explicit QA build with `VITE_TIDELAND_QA=1`: passed. Vite retained its existing large-chunk advisory.
-- Headed Chrome survival QA at 1280×720: English 4/4 and Czech 4/4. Both used the real `ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 ... Direct3D11)` renderer. A fresh isolated browser context started a normal survival world, gathered actual world nodes, confirmed the displayed progress against inventory, and reached the crafting hand-off. Both runs reported zero console/page errors.
-- Screenshots and raw browser reports are local ignored QA outputs. English: `test-results/cp06a-starter-shore/`. Czech: `test-results/cp06a-starter-shore-cs/`. The isolated context was closed after each run and the dev server was stopped.
+- QA build with `VITE_TIDELAND_QA=1`: passed. Vite emitted its existing advisory for a large output chunk.
+- Starter-shore browser QA on actual RTX 5060, Chrome 159, ANGLE/D3D11: English 13/13 and Czech 13/13. Both languages passed at 1280×720 and 1920×1080. Checks covered a fresh survival world, coastal resource labels and counts, status explanations, urgent-hint priority and stability, resource gathering, plan crafting, consumption effects, and save/reload state. There were no browser errors.
+- Hazard QA on the same hardware renderer: English and Czech passed, including wet/cold status and localized cold guidance.
+- Survival-loop QA on the same renderer: 4 checks passed for station placement, storage transfer, save/reload of stations and respawn spawn ID, and map waypoint.
+- Death/respawn QA on the same renderer: 21 checks passed, including saved dead state, lost pack, respawn, collision-safe spawn, retrieval, and reload without duplication.
+- Existing Tech Tree QA: 50 assertions passed with six reloads on `ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 ... Direct3D11)`.
+- This was functional/browser validation. No performance benchmark or FPS claim was made.
 
-## Remaining CP06-A work
+## Evidence and remaining work
 
-This commit addresses only the starter-material progress cue. It does not claim to finish CP06-A. The wider checkpoint still needs review and prioritization for first-minute coastal orientation, legibility of nearby resources and first goals, non-intrusive contextual help, and clearer hunger, thirst, wetness, and cold state explanations. Those items were intentionally left untouched to avoid widening this change.
+Actual in-game screenshots and raw JSON reports are local, ignored test outputs under `test-results/cp06a-complete-en/` and `test-results/cp06a-complete-cs/`, with additional subsystem reports under `test-results/`. They are intentionally not included in the source commit.
 
-## Integration
+CP06-A is complete against the plan items for readable starter-coast resources, paced contextual help, clear survival-state explanations, and non-obstructive presentation. The broader CP06 checkpoint remains open for its separately scoped progression/POI and other survival-experience work, including CP06-B. No CP06-B implementation is claimed here.
 
-No push was performed. The patch is confined to the onboarding helper, its unit/browser QA, the package script, and this worklog. Browser QA uses the existing QA bridge to invoke harvesting on a fresh isolated world, so this validates game rendering and live inventory-derived guidance without touching player saves.
+## Integration state
+
+Changes are confined to onboarding/status UI, localized guidance, focused unit/browser QA, package scripts, and this worklog. No push was performed. The canonical checkout, remote branch, and other worktrees were not modified.

@@ -12,6 +12,6 @@ export function starterShoreHint(language:Language,wood:number,fiber:number):str
   const woodRequired=STARTER_PLAN.wood??25,fiberRequired=STARTER_PLAN.fiber??10;
   const woodProgress=progressCount(wood,woodRequired),fiberProgress=progressCount(fiber,fiberRequired);
   return language==='cs'
-    ? `Nasbírej dřevo ${woodProgress}/${woodRequired} · divoký len ${fiberProgress}/${fiberRequired} · TAB: plán`
-    : `Gather wood ${woodProgress}/${woodRequired} · wild flax ${fiberProgress}/${fiberRequired} · TAB: craft plan`;
+    ? `Dřevo ${woodProgress}/${woodRequired} · naplavené dřevo / stromy · vlákno ${fiberProgress}/${fiberRequired} · divoký len · TAB: plán`
+    : `Wood ${woodProgress}/${woodRequired} · driftwood / trees · fiber ${fiberProgress}/${fiberRequired} · wild flax · TAB: craft plan`;
 }

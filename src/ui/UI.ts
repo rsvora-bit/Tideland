@@ -18,6 +18,7 @@ import {keyLabel,t,type TranslationKey} from './i18n';
 import './style.css';
 import './design-system.css';
 import {environmentalIndicators} from './hudStatus';
+import {survivalStatusDescription} from './survivalStatusGuidance';
 import {compareBenchmarks} from '../benchmark/metrics';
 import {readBenchmarkHistory,type BenchmarkRecord} from '../benchmark/history';
 
@@ -122,7 +123,7 @@ export class UI {
       <section class="screen game-screen hud-renaissance" data-view="playing" aria-label="Gameplay interface">
         <div class="compass-wrap"><div class="compass-value">N</div><div class="compass-line"></div><div class="compass-needle"></div><div class="biome-label">WESTERN SHORE</div></div><div class="fps-counter" hidden>60 FPS</div>
         <div class="crosshair"><i></i></div><div class="interaction-prompt"></div><div class="resource-feedback" aria-live="polite"></div><div class="damage-vignette" aria-hidden="true"></div>
-        <div class="onboarding"><span class="hint-rule"></span><span class="tutorial-copy"></span><button class="help-shortcut" data-action="help" title="View controls">?</button></div>
+        <div class="onboarding"><span class="hint-rule"></span><span class="tutorial-copy" role="status" aria-live="polite" aria-atomic="true"></span><button class="help-shortcut" data-action="help" title="View controls">?</button></div>
         <div class="build-panel"></div>
         <div class="hotbar-wrap"><div class="active-item-name"></div><div class="hotbar"></div><div class="hotbar-caption"><span><kbd>TAB</kbd> INVENTORY</span><span><kbd>ESC</kbd> MENU</span></div></div><div class="hud-craft-queue" hidden></div>
         <div class="vitals" aria-label="Survival status"><div class="vital health"><span class="vital-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.4 5.7a5 5 0 0 0-7.1 0L12 7l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.2a5 5 0 0 0 0-7.1Z"/><path d="M5.3 12h3l1.4-2.4 2.1 5 1.7-3h5.2"/></svg></span><div><i></i><span>HEALTH</span><b>100</b></div></div><div class="vital thirst"><span class="vital-symbol water-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8s-6.6 7.3-6.6 12a6.6 6.6 0 0 0 13.2 0c0-4.7-6.6-12-6.6-12Z"/><path d="M8.7 15.2a3.4 3.4 0 0 0 3.3 3.1"/></svg></span><div><i></i><span>WATER</span><b>100</b></div></div><div class="vital hunger"><span class="vital-symbol food-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13h16l-1.5 6h-13L4 13Z"/><path d="M3 13a9 9 0 0 1 18 0M8 9V5m4 4V3m4 6V5"/></svg></span><div><i></i><span>FOOD</span><b>100</b></div></div><div class="vital stamina"><span class="vital-symbol stamina-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m13.5 2.5-9 11h6l-.8 8 9.8-12h-6.2l.2-7Z"/></svg></span><div><i></i><span>STAMINA</span><b class="stamina-value">100</b></div></div><div class="survival-status" aria-live="polite"><span class="status-pill wet" data-status="wet" hidden><b class="status-name">WET</b><small class="status-value"></small></span><span class="status-pill cold" data-status="cold" hidden><b class="status-name">COLD</b><small class="status-value"></small></span><span class="status-pill toxic" data-status="toxic" hidden><b class="status-name">TOXIC</b><small class="status-value"></small></span></div></div>
@@ -362,7 +363,8 @@ export class UI {
       const gameScreen=this.find('.game-screen');
       gameScreen.classList.toggle('targeted',Boolean(interaction));
       gameScreen.classList.toggle('building',Boolean(hud.build));
-      this.find('.tutorial-copy').textContent = this.settings.showTutorialHints?hud.tutorial:'';
+      const tutorial=this.settings.showTutorialHints?hud.tutorial:'',tutorialCopy=this.find<HTMLElement>('.tutorial-copy');
+      if(tutorialCopy.textContent!==tutorial)tutorialCopy.textContent=tutorial;
       this.find('.onboarding').classList.toggle('empty',!this.settings.showTutorialHints||!hud.tutorial);
       const fpsCounter=this.root.querySelector<HTMLElement>('.fps-counter');if(fpsCounter&&this.settings.showFps)fpsCounter.innerHTML=`<b>${Math.round(hud.fps)}</b><span>FPS</span><i>${(1000/Math.max(hud.fps,1)).toFixed(1)} ms</i>`;
       const buildHash = JSON.stringify(hud.build);
@@ -406,8 +408,12 @@ export class UI {
     this.lastHealth=health;
     for (const [className, stat] of [['health','health'],['thirst','thirst'],['hunger','hunger']] as const) {
       const value = Math.max(0,Math.min(100,hud.stats[stat]));
+      const vital=this.find<HTMLElement>(`.vital.${className}`),kind=className==='thirst'?'water':className==='hunger'?'food':'health';
       this.find(`.vital.${className} i`).style.width = `${value}%`;
       this.find(`.vital.${className} b`).textContent = String(Math.ceil(value));
+      vital.title=survivalStatusDescription(this.settings.language,kind);
+      vital.setAttribute('role','img');
+      vital.setAttribute('aria-label',`${this.tx(kind)} ${Math.ceil(value)}. ${vital.title}`);
       this.find(`.vital.${className}`).classList.toggle('critical',value < 20);
       this.find(`.vital.${className}`).classList.toggle('warning',value >= 20 && value < 40);
     }
@@ -415,6 +421,7 @@ export class UI {
     const stamina=Math.max(0,Math.min(100,hud.stats.stamina));
     this.find('.stamina i').style.width = `${stamina}%`;
     this.find('.stamina-value').textContent=String(Math.ceil(stamina));
+    const staminaHud=this.find<HTMLElement>('.vital.stamina');staminaHud.title=survivalStatusDescription(this.settings.language,'stamina');staminaHud.setAttribute('role','img');staminaHud.setAttribute('aria-label',`${this.tx('stamina')} ${Math.ceil(stamina)}. ${staminaHud.title}`);
     this.find('.stamina').classList.toggle('full',hud.stats.stamina > 99);
     this.find('.stamina').classList.toggle('active',hud.stats.stamina <= 99);
     this.find('.stamina').classList.toggle('critical',stamina < 20);
@@ -433,7 +440,7 @@ export class UI {
 
   private updateEnvironmentStatus(hud:HUDData):void {
     const indicators=environmentalIndicators(hud.hazards),byKind=new Map(indicators.map(indicator=>[indicator.kind,indicator]));
-    for(const kind of ['wet','cold','toxic'] as const){const pill=this.find<HTMLElement>(`.status-pill.${kind}`),indicator=byKind.get(kind);pill.hidden=!indicator;if(!indicator)continue;pill.dataset.level=indicator.level;pill.style.setProperty('--exposure',String(indicator.intensity));pill.querySelector<HTMLElement>('.status-value')!.textContent=`${Math.round(indicator.intensity*100)}%`;}
+    for(const kind of ['wet','cold','toxic'] as const){const pill=this.find<HTMLElement>(`.status-pill.${kind}`),indicator=byKind.get(kind);pill.hidden=!indicator;if(!indicator)continue;const percent=Math.round(indicator.intensity*100),description=survivalStatusDescription(this.settings.language,kind);pill.dataset.level=indicator.level;pill.style.setProperty('--exposure',String(indicator.intensity));pill.querySelector<HTMLElement>('.status-value')!.textContent=`${percent}%`;pill.title=description;pill.setAttribute('role','img');pill.setAttribute('aria-label',`${this.tx(kind)} ${percent}%. ${description}`);}
   }
 
   setDevModes(fly:boolean,god:boolean,worldBounds=false,grounding=false,shadowCasters=false,lod=false):void{for(const [mode,on] of [['fly',fly],['god',god],['worldBounds',worldBounds],['grounding',grounding],['shadowCasters',shadowCasters],['lod',lod]] as const){const button=this.root.querySelector<HTMLButtonElement>(`[data-dev="${mode}"]`);if(!button)continue;button.classList.toggle('active',on);button.setAttribute('aria-pressed',String(on));}}

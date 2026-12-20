@@ -253,3 +253,4 @@
 .development-material-dock>.development-vegetation-tools,.development-material-dock>.development-diversity-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:8px 0 3px;color:#bdcbb7;font-size:9px;letter-spacing:.08em}
 .development-material-dock>.development-vegetation-tools select,.development-material-dock>.development-diversity-tools select{width:100%;min-width:0;min-height:32px;padding:5px 8px;color:#e5eadf;background:#101914;border:1px solid rgba(188,211,197,.3);border-radius:4px}
 .development-material-dock>[data-development-vegetation-status],.development-material-dock>[data-development-diversity-status]{display:block;clear:both;width:100%;margin:0 0 8px;color:#9da997;font:500 8px/1.4 var(--ui-font);overflow-wrap:anywhere}
+.onboarding{width:min(20vw,260px);max-width:calc(100vw - 45px)}.tutorial-copy{min-width:0;overflow-wrap:anywhere}@media(max-width:850px){.onboarding{width:min(42vw,280px);bottom:150px}}
