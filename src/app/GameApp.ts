@@ -479,7 +479,7 @@ export class GameApp {
     const kind=node.kind==='tree'||node.kind==='wood'?'wood':node.kind==='stone'?'stone':node.kind==='metal'||node.kind==='sulfur'||node.kind==='hqmetal'?'metal':node.kind as 'fiber'|'berries';
     this.impactFx.burst(actual.point,kind,actual.weakSpot?1.55:1);this.gatheringFeedback.onHit(node,actual.point,actual.weakSpot,result.depleted,actual.normal);this.ui.resourceHit(node.kind,result.amount,result.depleted,actual.weakSpot);
     if(['tree','stone','metal','sulfur','hqmetal'].includes(node.kind))this.audio.gather((active==='rock'||active==='hatchet'||active==='pickaxe'?active:null) as GatherTool|null,(node.kind==='sulfur'||node.kind==='hqmetal'?'metal':node.kind) as 'tree'|'stone'|'metal',actual.weakSpot,{x:node.position.x,y:node.position.y+1,z:node.position.z});else this.audio.play('pickup');
-    if(result.depleted&&node.kind==='tree'){this.environment.fallTree(node.id,this.simulation.state.player.position);this.audio.treeFall({x:node.position.x,y:node.position.y+2,z:node.position.z});}else if(!result.depleted)this.environment.hitNode(node.id,actual.weakSpot?1.45:1);
+    if(result.depleted&&node.kind==='tree'){this.impactFx.burst(node.position,'dust',1.5);this.environment.fallTree(node.id,this.simulation.state.player.position);this.audio.treeFall({x:node.position.x,y:node.position.y+2,z:node.position.z});}else if(!result.depleted)this.environment.hitNode(node.id,actual.weakSpot?1.45:1);
     this.environment.syncNodes(this.simulation.state.nodeChanges);if(result.depleted)this.physics.removeNodeCollider(node.id);
   }
   private use(){
