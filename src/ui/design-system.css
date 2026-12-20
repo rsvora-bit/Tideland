@@ -535,6 +535,33 @@
 .tech-tree-v4-shell .tech-node.resources .tech-node-state { color:var(--tide-warning); }
 .tech-tree-v4-shell .tech-node button { min-height:40px; align-self:flex-start; border:1px solid var(--tide-copper); color:var(--tide-ink); background:var(--tide-copper); font:600 12px var(--title-font); letter-spacing:.1em; }
 
+/* CP06-B · readable crafting gates and POI containers. */
+.tide-ui .inventory-renaissance .recipe-requirements { display:grid; gap:5px; margin:9px 0; }
+.tide-ui .inventory-renaissance .recipe-gate { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; padding:7px 9px; border-left:2px solid var(--tide-success); background:rgb(120 163 119 / 8%); }
+.tide-ui .inventory-renaissance .recipe-gate.blocked { border-left-color:var(--tide-warning); background:rgb(191 133 81 / 8%); }
+.tide-ui .inventory-renaissance .recipe-gate b { color:var(--tide-text); font-size:9px; letter-spacing:.08em; }
+.tide-ui .inventory-renaissance .recipe-gate span { color:var(--tide-text-soft); font-size:10px; line-height:1.35; }
+.tide-ui .inventory-renaissance .ingredient.ready { border-color:rgb(135 171 130 / 38%); }
+.tide-ui .inventory-renaissance .ingredient.missing b { color:var(--tide-warning); }
+.tide-ui .recipe-item[data-recipe-state="missing"] { border-color:rgb(191 133 81 / 35%); }
+.tide-ui .recipe-item[data-recipe-state="locked"] { border-color:rgb(160 166 157 / 22%); }
+#ui .station-ui .container-context { display:flex; align-items:center; gap:11px; margin:0 0 16px; padding:11px 13px; border:1px solid var(--tide-copper); border-left-width:3px; background:rgb(164 105 65 / 9%); }
+#ui .station-ui .container-context[data-container-state="empty"] { border-color:var(--tide-line-strong); background:rgb(255 255 255 / 2%); }
+#ui .station-ui .container-context[data-container-state="locked"] { border-color:var(--tide-warning); }
+#ui .station-ui .container-context-icon { width:32px; height:32px; display:grid; place-items:center; border:1px solid currentColor; color:var(--tide-copper-bright); font-size:19px; }
+#ui .station-ui .container-context>div { display:grid; gap:3px; }
+#ui .station-ui .container-context b { color:var(--tide-text); font-size:11px; letter-spacing:.08em; }
+#ui .station-ui .container-context small,#ui .station-ui .container-poi { color:var(--tide-text-soft); font-size:10px; line-height:1.35; }
+.tech-tree-v4-shell .tech-tier-nav { position:sticky; top:0; z-index:2; display:flex; gap:7px; padding:8px 0; background:rgb(9 17 14 / 97%); border-bottom:1px solid var(--tide-line); }
+.tech-tree-v4-shell .tech-tier-nav button { min-height:36px; padding:6px 12px; border:1px solid var(--tide-line-strong); color:var(--tide-text-soft); background:rgb(255 255 255 / 3%); font:600 10px var(--ui-font); letter-spacing:.05em; }
+.tech-tree-v4-shell .tech-tier-nav button[aria-current="location"] { border-color:var(--tide-copper); color:var(--tide-copper-bright); }
+.tech-tree-v4-shell .tech-prerequisites { margin-top:auto; padding:6px 8px; border-left:1px solid var(--tide-line-strong); color:var(--tide-text-muted); font:500 10px/1.4 var(--ui-font); }
+.tech-tree-v4-shell .tech-node-prereq { color:var(--tide-text-soft); }
+@media(max-width:850px) {
+  .tech-tree-v4-shell .tech-tier-nav { position:static; flex-wrap:wrap; }
+  .tide-ui .inventory-renaissance .recipe-gate { display:grid; }
+}
+
 /* Checkpoint 19 legibility and the extreme HUD-scale collision guard. */
 .tide-ui .inventory-renaissance .inventory-layout { grid-template-columns:minmax(210px,.82fr) minmax(0,1.38fr) minmax(350px,1.12fr); }
 .tide-ui .inventory-renaissance :is(.inventory-main,.crafting-panel) { min-height:0; max-height:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:var(--tide-line-strong) transparent; }

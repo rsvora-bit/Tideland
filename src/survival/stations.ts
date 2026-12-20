@@ -96,7 +96,8 @@ export function tickStation(s:Station,dt:number){
   }
 }
 
-export function nearbyWorkbench(stations:Station[],p:Vec3){let level=0;for(const s of stations)if(s.kind.startsWith('workbench')&&Math.hypot(p.x-s.position.x,p.y-s.position.y,p.z-s.position.z)<=5)level=Math.max(level,Number(s.kind.slice(-1)));return level;}
+export const WORKBENCH_CRAFT_RANGE=5;
+export function nearbyWorkbench(stations:Station[],p:Vec3){let level=0;for(const s of stations)if(s.kind.startsWith('workbench')&&Math.hypot(p.x-s.position.x,p.y-s.position.y,p.z-s.position.z)<=WORKBENCH_CRAFT_RANGE)level=Math.max(level,Number(s.kind.slice(-1)));return level;}
 export const isDisposableContainer=(s:Station)=>s.kind==='loot'||s.kind==='secureCache'||s.kind==='deathbag';
 export const isWorldStation=(s:Station)=>s.kind==='loot'||s.kind==='secureCache'||s.kind==='recycler';
 export const isPlayerPlaceableStationKind=(kind:StationKind)=>kind!=='loot'&&kind!=='secureCache'&&kind!=='deathbag'&&kind!=='recycler';

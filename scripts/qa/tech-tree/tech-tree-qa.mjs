@@ -9,13 +9,14 @@ const out = process.env.TIDELAND_QA_DIR || 'test-results/tech-tree';
 fs.mkdirSync(out, { recursive: true });
 
 const angle = process.env.TIDELAND_QA_ANGLE || 'swiftshader';
+const headed = process.env.TIDELAND_QA_HEADED === '1';
 const executablePath = process.env.CHROME_BIN || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined);
 const launchArgs = ['--enable-webgl', '--use-gl=angle', `--use-angle=${angle}`];
 if (angle === 'swiftshader') {
   launchArgs.push('--enable-unsafe-swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows');
 }
 
-const browser = await chromium.launch({ headless: true, executablePath, args: launchArgs });
+const browser = await chromium.launch({ headless: !headed, executablePath, args: launchArgs });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 const requestFailures = [];
@@ -252,6 +253,7 @@ const boot = async () => {
   buildInfo = await page.evaluate(() => window.__TIDELAND.renderingSnapshotForTest?.()?.build ?? null);
   const rendererLabel = `${deviceInfo?.vendor ?? ''} ${deviceInfo?.renderer ?? ''}`;
   executionKind = /swiftshader|llvmpipe|software/i.test(rendererLabel) ? 'software' : deviceInfo ? 'hardware' : 'unknown';
+  if (process.env.TIDELAND_QA_REQUIRE_RTX === '1' && !/NVIDIA GeForce RTX 5060.*Direct3D11/i.test(rendererLabel)) throw new Error(`Tech Tree QA requires the RTX 5060 D3D11 renderer, received: ${rendererLabel}`);
   console.log('[TECH-TREE DEVICE]', JSON.stringify({ executionKind, angle, buildInfo, deviceInfo }));
   end();
 };

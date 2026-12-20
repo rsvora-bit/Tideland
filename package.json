@@ -44,6 +44,7 @@
     "test:cpu-profile": "node scripts/world-cpu-profile.mjs",
     "test:cooking": "node scripts/qa/gameplay/cooking-qa.mjs",
     "test:starter-shore": "node scripts/qa/gameplay/starter-shore-qa.mjs",
+    "test:cp06-progression": "node scripts/qa/gameplay/cp06-progression-qa.mjs",
     "assets:world": "node scripts/export-world-assets.mjs",
     "assets:viewmodel-proto": "node scripts/export-viewmodel-prototype.mjs",
     "prepare:development-materials": "node scripts/prepare-development-island-textures.mjs",
