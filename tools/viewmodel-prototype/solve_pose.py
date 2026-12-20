@@ -62,6 +62,8 @@ def cost(x):
     # Broad face of the blade towards the camera; handle mostly in the screen plane (not a stab).
     c += args.get("face", 0) * (1 - abs(face.dot(view))) ** 2
     c += args.get("depth", 0) * max(0.0, abs(handle.dot(view)) - args.get("depth_ok", 0.45)) ** 2
+    # Optional: keep the haft upright in the world (torch carried with the flame up).
+    c += args.get("upright", 0) * (1 - max(0.0, handle.z)) ** 2
     anchor = args.get("anchor")
     if anchor:  # stay close to the anchor pose (small follow-through deviations)
         c += 400 * sum(((x[i] - anchor[i]) / lim[i]) ** 2 for i in range(10))

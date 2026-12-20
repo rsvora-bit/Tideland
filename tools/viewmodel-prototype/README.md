@@ -135,6 +135,40 @@ the result at viewmodelFov 40/50/75.
 - In-game QA: `tools/viewmodel-prototype/cp03-tool-qa.mjs --tool=rock`, with the same checks as
   for the pickaxe.
 
+## Hand torch and builder's hammer (CP03-B work tools four and five)
+
+- **Torch:** a wood stick of the haft radius, so the approved power grip closes on it, with a
+  fluted, slightly twisted fibre bundle bound by hide wraps.
+  - The bundle uses a new `TL_fibre` slot with a per-face `COLOR_0` tone: alternate strands are
+    darker and the top is charred. `TL_lashing` stays without vertex colours, because the
+    hatchet/pickaxe wraps carry no meaningful tone values.
+  - 470 triangles, no textures.
+  - The flame is not in the GLB. The runtime puts two billboards with the game's procedural
+    `flameMaterial()` at the manifest `fxFlame` socket point and cancels the parent's world
+    rotation every frame, so the flame always rises in view space.
+- **Builder's hammer:** in game it is crafted from metal and wood, so it has a forged iron head:
+  an eye block, a round striking face (+Z) and a split claw curving towards the hand. The head uses
+  a new `TL_metal` slot, which is mapped at runtime to the structures' forged-metal surface maps
+  (`metalMaterial(..., 702)`, shared textures) and toned per face. It sits on a wood haft with
+  hide wraps at the butt and under the head. 392 triangles.
+- **Gameplay timing:** both tools only receive `hit()`. Primary use has a 0.5 s cooldown, and
+  placing builds has 0.28 s. There is no gather contact, so their clips keep swing + recovery under
+  0.5 s:
+  - torch swing 12 f + recovery 16 f;
+  - hammer swing 11 f + recovery 12 f.
+
+  The impact clip exists for symmetry, but gameplay does not trigger it for these tools.
+- **Key poses:**
+  - the torch is solved with `solve_pose.py` using `"points"` (flame socket = edge) and the new
+    `"upright"` term, which keeps the stick pointing up;
+  - the hammer head sits where the hatchet head sits, so it reuses the approved hatchet arcs and
+    only the timing is shorter.
+- In-game QA: `cp03-tool-qa.mjs --tool=torch|hammer`. These tools use the QA-only bridge hook
+  `primaryUseForTest()`, which runs exactly the left-click path, aimed away from resources.
+- Joint QA: `cp03-lineup-qa.mjs` covers all five tools. It produces before/after screenshots for
+  each tool by day, at contact and by night. It also checks that no new shader programs appear
+  when switching between all tools, and that the 8 shared runtime material slots are in place.
+
 ## In-game probe
 
 ```bash
@@ -162,9 +196,9 @@ a manifest entry. It is enabled per item through `ViewmodelOverlay.supports()`.
 | Tool | Grip / sockets | Clips beyond idle/equip | Notes and risks |
 | --- | --- | --- | --- |
 | Rock | **done as a prototype** on `GripR` with its own finger grip (see above) | `rock_equip/idle/swing/impact/recovery` | gameplay has no rock throw today; `throw_*` and `knap` clips only if that is added |
-| Torch | `GripR`, handle low; flame at a `FX_Flame` child socket | `wave`, `raise` (light check) | reuse the existing flame shader/light; the flame must stay out of the depth-cleared overlay sorting issues |
+| Torch | **done as a prototype** on `GripR`; flame at the manifest `fxFlame` socket | `torch_equip/idle/swing/impact/recovery` | flame reuses the procedural shader; a separate "raise to look" clip is not needed by gameplay today |
 | Pickaxe | **done as a one-handed prototype** on `GripR` (see above); two-handed `GripL` variant optional | `pickaxe_equip/idle/swing/impact/recovery` | an ore-specific impact (`impact_ore`) is not separate yet; it shares the stone strike |
-| Hammer (building) | `GripR`, shorter choke | `tap`, `place_confirm` | reacts to the build/upgrade hit and must not imply damage |
+| Hammer (building) | **done as a prototype** on `GripR` (same choke as the hatchet) | `hammer_equip/idle/swing/impact/recovery` | the tap reuses the approved hatchet arcs; a separate `place_confirm` clip is optional |
 | Building plan | `GripL` sheet + `GripR` pencil/pointer | `raise_plan`, `point` | mostly static; must not cover the placement ghost; low-motion option |
 | Bow | `GripL` riser, `GripR` string socket `Nock` | `draw` (driven by `bowDraw` 0–1), `release`, `nock` | string must deform (two string bones); draw is continuous, not a one-shot clip |
 | Spear | two-handed: `GripR` rear, `GripL` front | `thrust`, `throw_windup`, `throw_release` | long tool reaches near the camera plane at wide FOV; a throw, if gameplay has one, must follow its projectile spawn |

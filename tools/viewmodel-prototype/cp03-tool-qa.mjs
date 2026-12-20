@@ -1,6 +1,6 @@
 // CP03-B in-game QA for one prototype tool on the arms (headed Chrome, ANGLE Metal by default).
 // Requires a QA build (VITE_TIDELAND_QA=1) or the dev server.
-// Usage: node tools/viewmodel-prototype/cp03-tool-qa.mjs --tool=pickaxe|rock --url=http://127.0.0.1:PORT/ --out=test-results/cp03-<tool>
+// Usage: node tools/viewmodel-prototype/cp03-tool-qa.mjs --tool=pickaxe|rock|torch|hammer --url=http://127.0.0.1:PORT/ --out=test-results/cp03-<tool>
 // Writes <tool>-qa.json and screenshots (before = legacy procedural tool, after = prototype).
 import { chromium } from 'playwright-core';
 import fs from 'node:fs/promises';
@@ -14,7 +14,13 @@ const tool = args.tool ?? 'pickaxe';
 const TIMES = {
   pickaxe: { equip: .12, windup: 9 / 60, mid: 13.5 / 60, contact: 18 / 60, rebound: 2 / 60, recovery: .1 },
   rock: { equip: .1, windup: 7 / 60, mid: 11 / 60, contact: 15 / 60, rebound: 2 / 60, recovery: .1 },
+  torch: { equip: .12, windup: 4 / 60, mid: 8 / 60, contact: 12 / 60, rebound: 2 / 60, recovery: .1 },
+  hammer: { equip: .12, windup: 5 / 60, mid: 8 / 60, contact: 11 / 60, rebound: 2 / 60, recovery: .08 },
 }[tool];
+// Gather tools strike resource nodes (gather path, contact + impact). The torch and the builder's
+// hammer only run the primary action (hit(), no gather contact), aimed away from any resource
+// because a targeted resource turns their click into an interaction.
+const GATHERS = ['pickaxe', 'rock', 'hatchet'].includes(tool);
 if (!TIMES) throw new Error(`Unknown --tool=${tool}`);
 const out = path.resolve(args.out ?? `test-results/cp03-${tool}`);
 const angle = args.angle ?? 'metal';
@@ -85,13 +91,15 @@ const spawnPose = () => { const a = window.__TIDELAND, p = a.world().spawn; a.te
 const stones = await T(() => { const a = window.__TIDELAND, s = a.world().spawn; return a.nodes().filter(n => n.kind === 'stone').map(n => ({ n, d: Math.hypot(n.position.x - s.x, n.position.z - s.z) })).sort((x, y) => x.d - y.d).slice(0, 4).map(e => e.n.id); });
 const [stoneId, legacyLoopStone, protoLoopStone, walkStone] = stones;
 const stoneCount = () => T(() => window.__TIDELAND.snapshot().inventory.reduce((sum, stack) => sum + (stack?.itemId === 'stone' ? stack.count : 0), 0));
-// Strike every 700 ms for 4 s while frames are sampled; returns the stone gained (proof the strikes landed).
-const strikeLoop = async (id) => { const before = await stoneCount(); await settle(stonePose, id); await pause(false); const loop = T(async nodeId => { const end = performance.now() + 4000; while (performance.now() < end) { window.__TIDELAND.gather(nodeId); await new Promise(r => setTimeout(r, 700)); } }, id); const frames = await sampleFrames(3800); await loop; return { ...frames, stoneGained: (await stoneCount()) - before }; };
+// Strike every 700 ms for 4 s while frames are sampled; returns the stone gained (gather tools) and
+// the number of actions that started a held-item swing (proof the strikes landed).
+const strikeLoop = async (id) => { const before = await stoneCount(); await settle(GATHERS ? stonePose : spawnPose, id); await pause(false); const loop = T(async ([nodeId, gathers]) => { let struck = 0; const end = performance.now() + 4000; while (performance.now() < end) { const a = window.__TIDELAND; if (gathers) a.gather(nodeId); else a.primaryUseForTest(); if (a.viewmodelDiagnosticsForTest().swing > .9) struck++; await new Promise(r => setTimeout(r, 700)); } return struck; }, [id, GATHERS]); const frames = await sampleFrames(3800); const struck = await loop; return { ...frames, stoneGained: (await stoneCount()) - before, struck }; };
+const strike = id => GATHERS ? T(nodeId => window.__TIDELAND.gather(nodeId), id) : T(() => window.__TIDELAND.primaryUseForTest());
 const stonePose = (id) => { const a = window.__TIDELAND, n = a.nodes().find(m => m.id === id); const x = n.position.x + 1.7, z = n.position.z + .3; a.teleport({ x, y: a.height(x, z) + .2, z }); a.lookAt({ x: n.position.x, y: a.height(n.position.x, n.position.z) + .5, z: n.position.z }); };
 check('four stone nodes exist near spawn', stones.length === 4, { stones });
 await settle(spawnPose);
 
-// ---- BEFORE: legacy procedural pickaxe (same views) ----
+// ---- BEFORE: legacy procedural tool (same views) ----
 let v = await vm();
 check(`legacy ${tool} is active before the prototype attaches`, v.active === tool && v.overlayActive === false, { active: v.active, overlayActive: v.overlayActive });
 result.measurements.legacy = { idle: { ...(await memory()), pass: v.pass } };
@@ -104,7 +112,7 @@ result.measurements.legacy.swingFrames = await strikeLoop(legacyLoopStone);
 await T(() => window.__TIDELAND.dev('night')); await settle(spawnPose); await shot('before-idle-night');
 await T(() => window.__TIDELAND.dev('day')); await settle(spawnPose);
 
-// ---- AFTER: prototype arms + stone pickaxe ----
+// ---- AFTER: prototype arms + authored tool ----
 const enabled = await proto(true);
 result.measurements.attach = { loadMs: +enabled.loadMs.toFixed(1), compileMs: +enabled.compileMs.toFixed(1) };
 await settle(null);
@@ -123,7 +131,8 @@ await freeze(null);
 
 // ---- Unequip / equip through slot switching and return ----
 const slot = await T(() => window.__TIDELAND.snapshot().activeSlot);
-const otherSlot = (slot + 1) % 6;
+// Switch to a hotbar slot whose item has no authored tool (several tools are prototyped now).
+const otherSlot = await T(([active, supported]) => { const inv = window.__TIDELAND.snapshot().inventory; for (let i = 1; i < 6; i++) { const s = (active + i) % 6; if (!supported.includes(inv[s]?.itemId)) return s; } return (active + 1) % 6; }, [slot, (await T(() => window.__TIDELAND.viewmodelDiagnosticsForTest().overlay?.tools ?? []))]);
 await pause(false);
 await page.keyboard.press(`Digit${otherSlot + 1}`); await page.waitForTimeout(700); const off = await vm();
 // The previous (procedural) item lowers first, so sample the clip sequence instead of one instant.
@@ -141,13 +150,15 @@ check('viewmodel stays in its depth-cleared pass next to the rock (no world clip
 await freeze(null);
 const nodeState = id => T(nodeId => { const n = window.__TIDELAND.nodes().find(m => m.id === nodeId); return n ? { kind: n.kind, amount: n.amount ?? null, hp: n.hp ?? n.health ?? null, depleted: n.depleted ?? null, visible: n.object?.visible ?? null } : null; }, id);
 result.measurements.stoneNodeBefore = await nodeState(stoneId);
+if (!GATHERS) await settle(spawnPose);
 await pause(false);
 const ev0 = (await vm()).events;
-await T(id => window.__TIDELAND.gather(id), stoneId);
+await strike(stoneId);
 const midSwing = await T(() => new Promise(r => setTimeout(() => { const d = window.__TIDELAND.viewmodelDiagnosticsForTest().overlay; r({ clip: d.clip, time: d.time }); }, 140)));
 await page.waitForTimeout(900);
 const after = await vm();
-check('gather on stone drives one contact and one impact, then returns to idle', after.events.contact === ev0.contact + 1 && after.events.impact === ev0.impact + 1 && after.state === 'idle', { before: ev0, after: after.events, midSwing, state: after.state });
+if (GATHERS) check('gather on stone drives one contact and one impact, then returns to idle', after.events.contact === ev0.contact + 1 && after.events.impact === ev0.impact + 1 && after.state === 'idle', { before: ev0, after: after.events, midSwing, state: after.state });
+else check('primary action drives one swing (contact frame, no gather impact), then returns to idle', midSwing.clip === 'swing' && after.events.contact === ev0.contact + 1 && after.events.impact === ev0.impact && after.state === 'idle', { before: ev0, after: after.events, midSwing, state: after.state });
 result.measurements.stoneNodeAfter = await nodeState(stoneId);
 await shot('after-stone-after-strike', { live: true });
 await pause(true);
@@ -156,7 +167,8 @@ await pause(true);
 await settle(stonePose, legacyLoopStone); await pause(false); await page.waitForTimeout(500);
 result.measurements.prototype.idleFrames = await sampleFrames(4000);
 result.measurements.prototype.swingFrames = await strikeLoop(protoLoopStone);
-check('both strike loops actually gathered stone', result.measurements.legacy.swingFrames.stoneGained > 0 && result.measurements.prototype.swingFrames.stoneGained > 0, { legacy: result.measurements.legacy.swingFrames.stoneGained, prototype: result.measurements.prototype.swingFrames.stoneGained });
+if (GATHERS) check('both strike loops actually gathered stone', result.measurements.legacy.swingFrames.stoneGained > 0 && result.measurements.prototype.swingFrames.stoneGained > 0, { legacy: result.measurements.legacy.swingFrames.stoneGained, prototype: result.measurements.prototype.swingFrames.stoneGained });
+else check('both action loops actually started swings', result.measurements.legacy.swingFrames.struck > 0 && result.measurements.prototype.swingFrames.struck > 0, { legacy: result.measurements.legacy.swingFrames.struck, prototype: result.measurements.prototype.swingFrames.struck });
 result.measurements.prototype.update = { updateMsAverage: (await vm()).updateMsAverage };
 
 // ---- CP02 movement states with the tool attached ----
@@ -176,9 +188,9 @@ check('Alt free-look state toggles with the tool attached', fl.freeLook === true
 result.notes.push('Free-look camera rotation needs pointer-lock mouse deltas, which automation cannot provide. Only the state is automated. The overlay renders with the view camera, so it follows cameraYaw by construction.');
 // Strike while walking (animation layering with the procedural walk layer).
 // The gather bridge needs the node in reach, so step towards the stone while striking it.
-await T(stonePose, walkStone); await page.waitForTimeout(900);
+await T(GATHERS ? stonePose : spawnPose, walkStone); await page.waitForTimeout(900);
 const walkEv0 = (await vm()).events;
-await hold(['KeyA'], 250); await T(id => window.__TIDELAND.gather(id), walkStone); await page.waitForTimeout(140); const walkMid = await vm(); await shot('after-walk-strike', { live: true }); await release(['KeyA']); await page.waitForTimeout(900);
+await hold(['KeyA'], 250); await strike(walkStone); await page.waitForTimeout(140); const walkMid = await vm(); await shot('after-walk-strike', { live: true }); await release(['KeyA']); await page.waitForTimeout(900);
 const walkEv1 = (await vm()).events;
 check('a strike while strafing plays the swing on top of the walk layer', walkMid.clip === 'swing' && walkEv1.contact === walkEv0.contact + 1, { midClip: walkMid.clip, before: walkEv0, after: walkEv1 });
 

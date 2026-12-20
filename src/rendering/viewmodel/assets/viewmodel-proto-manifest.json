@@ -9,7 +9,7 @@
     "arms": {
       "file": "fp_arms_proto.glb",
       "triangles": 6192,
-      "bytes": 678664,
+      "bytes": 860048,
       "deformBones": 37,
       "sockets": [
         "GripR",
@@ -50,6 +50,33 @@
       "socket": "GripR",
       "materials": [
         "TL_stone"
+      ]
+    },
+    "handTorch": {
+      "file": "hand_torch_proto.glb",
+      "triangles": 470,
+      "bytes": 37792,
+      "socket": "GripR",
+      "materials": [
+        "TL_wood",
+        "TL_fibre",
+        "TL_lashing"
+      ],
+      "fxFlame": [
+        0.0,
+        0.452,
+        0.0
+      ]
+    },
+    "buildersHammer": {
+      "file": "builders_hammer_proto.glb",
+      "triangles": 392,
+      "bytes": 30112,
+      "socket": "GripR",
+      "materials": [
+        "TL_wood",
+        "TL_metal",
+        "TL_lashing"
       ]
     }
   },
@@ -143,6 +170,66 @@
       "duration": 0.26666666666666666,
       "loop": false,
       "contactTime": null
+    },
+    "torch_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "torch_equip": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": null
+    },
+    "torch_swing": {
+      "frames": 12,
+      "duration": 0.2,
+      "loop": false,
+      "contactTime": 0.2
+    },
+    "torch_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "torch_recovery": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": null
+    },
+    "hammer_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "hammer_equip": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": null
+    },
+    "hammer_swing": {
+      "frames": 11,
+      "duration": 0.18333333333333332,
+      "loop": false,
+      "contactTime": 0.18333333333333332
+    },
+    "hammer_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "hammer_recovery": {
+      "frames": 12,
+      "duration": 0.2,
+      "loop": false,
+      "contactTime": null
     }
   },
   "assumptions": [
@@ -151,6 +238,8 @@
     "Left arm is lowered out of view for one-handed tools.",
     "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
     "The pickaxe is one-handed on GripR like the legacy procedural pickaxe; a two-handed grip is not part of this prototype.",
-    "The rock is a gather/melee stone held in the right fist (no throw in gameplay); its clips use a looser per-tool finger wrap."
+    "The rock is a gather/melee stone held in the right fist (no throw in gameplay); its clips use a looser per-tool finger wrap.",
+    "The torch and the builder's hammer only receive hit() from gameplay (0.5 s cooldown; 0.28 s while placing builds), so swing + recovery stays under 0.5 s.",
+    "The torch flame is not baked into the GLB: the runtime reuses the game's procedural flame shader at the fxFlame socket point."
   ]
 }

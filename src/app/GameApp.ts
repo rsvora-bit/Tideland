@@ -978,6 +978,8 @@ export class GameApp {
       setCapturePaused:(paused:boolean)=>{this.capturePaused=paused;},
       viewmodelPrototypeForTest:(enabled=true)=>this.setViewmodelPrototype(enabled),
       viewmodelDiagnosticsForTest:()=>this.held.diagnostics(),
+      // QA: the primary action exactly as a left click would run it (no pointer lock in automation).
+      primaryUseForTest:()=>{if(this.screen==='playing')this.use();},
       viewmodelPrototypePoseForTest:(clip:import('../rendering/viewmodel/ViewmodelAnimator').ViewmodelClip|null,time=0)=>{if(!this.viewmodelPrototype)throw new Error('Viewmodel prototype is not enabled');this.viewmodelPrototype.freeze(clip,time);return this.held.diagnostics().overlay;},
       configureWildlifeForTest:(id:string,patch:Partial<WildlifeActor>)=>{const actor=this.wildlife.actors.find(entry=>entry.id===id);if(!actor)throw new Error(`Unknown wildlife actor ${id}`);Object.assign(actor,patch);},
       scavengerLineOfSightForTest:(id:string)=>{const actor=this.wildlife.actors.find(entry=>entry.id===id);if(!actor)throw new Error(`Unknown wildlife actor ${id}`);return this.wildlifeHasLineOfSight(actor);},

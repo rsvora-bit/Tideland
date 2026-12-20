@@ -65,6 +65,10 @@ MAT_SLEEVE = material("TL_sleeve", (.090, .105, .075), 1.0)
 MAT_WOOD = material("TL_wood", (.135, .085, .040), .84)
 MAT_STONE = material("TL_stone", (.430, .410, .350), .94)
 MAT_LASHING = material("TL_lashing", (.105, .085, .055), 1.0)
+MAT_METAL = material("TL_metal", (.180, .185, .175), .55, .6)
+# Torch fibre bundle: own slot because it carries a per-face COLOR_0 char tone, while TL_lashing
+# (hatchet/pickaxe wraps) is exported without meaningful tone values.
+MAT_FIBRE = material("TL_fibre", (.150, .120, .075), 1.0)
 
 
 # ------------------------------------------------------------- mesh helpers
@@ -478,9 +482,151 @@ def build_rock():
     return obj
 
 
+# Torch socket-space reference points: the flame socket sits just above the charred head.
+TORCH_BUTT_Y = -0.135
+TORCH_HEAD_Y = 0.360
+TORCH_FLAME = (0.0, 0.452, 0.0)  # FX socket for the runtime flame (manifest "fxFlame")
+
+
+def tone_layer(bm):
+    tone = bm.loops.layers.float_color.get("Tone") or bm.loops.layers.float_color.new("Tone")
+    for f in bm.faces:
+        for loop in f.loops:
+            loop[tone] = (1, 1, 1, 1)
+    return tone
+
+
+def finish_toned(part, name):
+    obj = part.to_object(name)
+    obj.data.color_attributes.active_color = obj.data.color_attributes["Tone"]
+    obj.data.color_attributes.render_color_index = obj.data.color_attributes.active_color_index
+    return obj
+
+
+def build_torch():
+    """Hand torch in GripR bone-local space: +Y up the stick, fibre bundle on top.
+
+    Same family as the other tools: a wood stick of the hatchet's haft radius (so the approved
+    power grip closes on it), a lashed fibre/hide bundle charred towards the top (TL_fibre with
+    a per-face COLOR_0 tone, no texture) and an FX socket for the runtime flame, which
+    reuses the game's procedural flame shader.
+    """
+    rng = random.Random(6007)
+    part = PartMesh([MAT_WOOD, MAT_FIBRE, MAT_LASHING], [])
+    part.segment((0, TORCH_BUTT_Y, 0), (0, TORCH_BUTT_Y + .022, 0), .0182, .0172, MAT_WOOD, None, 10)
+    part.segment((0, TORCH_BUTT_Y + .022, 0), (0, 0.280, .002), .0170, .0178, MAT_WOOD, None, 10)
+    bm = part.bm
+    tone = tone_layer(bm)
+    # Fibre bundle: a lofted, slightly lumpy club that flares above the collar and closes at the top.
+    sections = [(0.272, .0205), (0.292, .0262), (0.318, .0305), (0.350, .0330), (0.382, .0328),
+                (0.410, .0300), (0.432, .0245), (0.446, .0150)]
+    # Fluted, slightly twisted ridges read as bundled fibre rather than a turned wooden club.
+    sides = 14
+    rings = []
+    for k, (y, r) in enumerate(sections):
+        ring = []
+        for i in range(sides):
+            a = 2 * math.pi * i / sides + k * .09
+            rr = r * ((1.16 if i % 2 else .90) + rng.uniform(-.05, .05))
+            ring.append(bm.verts.new((math.cos(a) * rr, y + rng.uniform(-.002, .002), math.sin(a) * rr)))
+        rings.append(ring)
+    bundle = []
+    for a, b in zip(rings, rings[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            bundle.append(bm.faces.new((a[i], b[i], b[j], a[j])))
+    top = bm.verts.new((0, 0.451, 0))
+    for i in range(sides):
+        bundle.append(bm.faces.new((rings[-1][i], top, rings[-1][(i + 1) % sides])))
+    bundle.append(bm.faces.new(list(reversed(rings[0]))))
+    for n, f in enumerate(bundle):
+        f.material_index = 1
+        f.smooth = False
+        y = f.calc_center_median().y
+        # Raw fibre below, scorched brown, then charred black at the burning top; alternate
+        # strands are darker so the bundle keeps its fibre stripes in the flame light.
+        char = min(1.0, max(0.0, (y - 0.318) / 0.080)) ** .8
+        strand = .72 if (n % sides) % 2 else 1.0
+        shade = rng.uniform(.82, 1.0) * strand * (1 - .88 * char)
+        for loop in f.loops:
+            co = loop.vert.co
+            loop[part.uv].uv = (math.atan2(co.z, co.x) / math.pi * 2, co.y * 9)
+            loop[tone] = (shade, shade * (.92 - .10 * char), shade * (.85 - .20 * char), 1)
+    bmesh.ops.recalc_face_normals(bm, faces=bundle)
+    # Bindings: a collar where the bundle meets the stick and two tight wraps round the bundle.
+    for y, r in ((0.268, .0215), (0.276, .0228), (0.322, .0322), (0.364, .0344)):
+        part.segment((0, y - .0035, 0), (0, y + .0035, 0), r, r, MAT_LASHING, None, 12)
+    return finish_toned(part, "HandTorch")
+
+
+# Builder's hammer socket-space reference points (striking face centre, head centre, butt).
+HAMMER_HEAD_Y = 0.292
+HAMMER_FACE = (HAMMER_HEAD_Y, 0.092)  # (y, z)
+HAMMER_BUTT_Y = -0.112
+
+
+def build_hammer():
+    """Builder's hammer in GripR bone-local space: +Y up the haft, +Z to the striking face.
+
+    Crafted from metal and wood in game, so the head is forged iron (TL_metal, mapped at runtime to
+    the shared oxidised-metal surface family) on a wood haft with a hide grip wrap at the butt and
+    under the head, in the same lashing material as the stone tools.
+    """
+    rng = random.Random(7013)
+    part = PartMesh([MAT_WOOD, MAT_METAL, MAT_LASHING], [])
+    part.segment((0, HAMMER_BUTT_Y, 0), (0, HAMMER_BUTT_Y + .020, 0), .0192, .0180, MAT_WOOD, None, 10)
+    part.segment((0, HAMMER_BUTT_Y + .020, 0), (0, HAMMER_HEAD_Y + .030, 0), .0172, .0150, MAT_WOOD, None, 10)
+    bm = part.bm
+    tone = tone_layer(bm)
+    metal_faces = []
+
+    def tag_metal(verts):
+        part._tag(verts, MAT_METAL, None)
+        metal_faces.extend({f for v in verts for f in v.link_faces})
+
+    # Eye block round the haft, a neck towards the face, a round striking face and a split claw.
+    m = Matrix.Translation((0, HAMMER_HEAD_Y, .006)) @ Matrix.Diagonal((.034, .046, .066, 1))
+    tag_metal(bmesh.ops.create_cube(bm, size=1.0, matrix=m, calc_uvs=True)["verts"])
+    tag_metal(part.segment((0, HAMMER_HEAD_Y, .039), (0, HAMMER_HEAD_Y, .072), .0175, .0205, MAT_METAL, None, 10))
+    tag_metal(part.segment((0, HAMMER_HEAD_Y, .072), (0, HAMMER_HEAD_Y, HAMMER_FACE[1]), .0222, .0215, MAT_METAL, None, 10))
+    for x in (-.0075, .0075):
+        prev = None
+        for k, (z, dy, w, h) in enumerate(((-.026, 0.0, .0075, .021), (-.052, -.006, .0065, .016),
+                                           (-.076, -.017, .0055, .011), (-.094, -.032, .0035, .005))):
+            ring = [bm.verts.new((x + px * w, HAMMER_HEAD_Y + dy + py * h, z)) for px, py in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+            if prev:
+                for i in range(4):
+                    j = (i + 1) % 4
+                    f = bm.faces.new((prev[i], prev[j], ring[j], ring[i]))
+                    metal_faces.append(f)
+            else:
+                metal_faces.append(bm.faces.new(list(reversed(ring))))
+            prev = ring
+        metal_faces.append(bm.faces.new(prev))
+    for f in set(metal_faces):
+        f.material_index = 1
+        f.smooth = False
+        z = f.calc_center_median().z
+        # Darker forge scale on the cheeks, brighter worn metal on the striking face and claw tips.
+        bright = max(0.0, (z - .080) / .012) + max(0.0, (-.080 - z) / .014)
+        shade = rng.uniform(.70, .86) + .28 * min(1.0, bright)
+        for loop in f.loops:
+            co = loop.vert.co
+            loop[part.uv].uv = (co.z * 9 + co.x * 4, (co.y - HAMMER_HEAD_Y) * 9)
+            loop[tone] = (shade, shade, shade * .97, 1)
+    bmesh.ops.recalc_face_normals(bm, faces=list(set(metal_faces)))
+    for y in (HAMMER_HEAD_Y - .044, HAMMER_HEAD_Y - .036):
+        part.segment((0, y - .0035, 0), (0, y + .0035, 0), .0170, .0170, MAT_LASHING, None, 10)
+    for i, y in enumerate((-0.098, -0.088, -0.078)):
+        part.segment((0, y - .0038, 0), (0, y + .0038, 0), .0196 - i * .0004, .0196 - i * .0004, MAT_LASHING, None, 10)
+    return finish_toned(part, "BuildersHammer")
+
+
 hatchet_obj = build_hatchet()
 pickaxe_obj = build_pickaxe()
 rock_obj = build_rock()
+torch_obj = build_torch()
+hammer_obj = build_hammer()
 # Socket-space reference points of the stone (centre and the face that leads a strike, socket +Z).
 _rock_verts = [v.co.copy() for v in rock_obj.data.vertices]
 ROCK_CENTRE = sum(_rock_verts, Vector()) / len(_rock_verts)
@@ -642,6 +788,51 @@ CLIPS.update({
     "rock_recovery": (16, [(0, ROCK_SETTLE), (16, ROCK_IDLE)], False, None),
 })
 
+# Torch (one-handed, same power grip on a stick of the haft radius). Gameplay only calls hit() with
+# a 0.5 s cooldown (no gather contact), so the action is a short forward sweep of the flame (a
+# threatening wave towards whatever is ahead) and back; swing + recovery stays under 0.5 s.
+# Solved with solve_pose.py ("points": flame socket = edge, bundle = head; "upright" keeps the stick
+# pointing up in the world). Targets (vfov 50, 1280x720):
+#   idle    : flame (905, 330), fist (960, 610)  -> torch held out ahead and right, flame below the
+#             compass and left of the vitals HUD, clear of the crosshair
+#   windup  : flame (960, 250), fist (995, 520)  -> short lift
+#   contact : flame (770, 300), fist (860, 560)  -> sweep forward and left, flame above the crosshair
+#   rebound / settle: anchored to contact
+TORCH_IDLE_LOC = (-0.0193, 0.1200, -0.0306)
+TORCH_IDLE = arm_pose(TORCH_IDLE_LOC, (0.7, -2.7), (-5.4, 26.6), (-29.5, 37.7, 40.0))
+TORCH_BREATH = arm_pose((TORCH_IDLE_LOC[0], TORCH_IDLE_LOC[1], TORCH_IDLE_LOC[2] + .0042), (1.9, -2.7), (-5.4, 26.6), (-30.5, 37.7, 40.0))
+TORCH_OVERSHOOT = arm_pose(TORCH_IDLE_LOC, (3.7, -2.7), (-5.4, 26.6), (-26.0, 37.7, 40.0))
+TORCH_WINDUP = arm_pose((0.0093, 0.1200, -0.0641), (9.9, 0.5), (-6.7, 35.5), (-29.5, 47.8, 39.9))
+TORCH_CONTACT = arm_pose((-0.0041, 0.0654, -0.0940), (1.7, 15.8), (17.0, 23.3), (-66.8, 80.0, 6.3))
+TORCH_REBOUND = arm_pose((0.0023, 0.0908, -0.0704), (-1.5, 17.2), (22.0, 25.9), (-59.4, 72.3, 12.5))
+TORCH_SETTLE = arm_pose((-0.0006, 0.0756, -0.0978), (1.3, 17.5), (18.0, 25.6), (-68.4, 78.9, 5.4))
+TORCH_LOWERED = {**LOWERED}
+
+CLIPS.update({
+    "torch_idle": (120, [(0, TORCH_IDLE), (60, TORCH_BREATH), (120, TORCH_IDLE)], True, None),
+    "torch_equip": (18, [(0, TORCH_LOWERED), (13, TORCH_OVERSHOOT), (18, TORCH_IDLE)], False, None),
+    "torch_swing": (12, [(0, TORCH_IDLE), (4, TORCH_WINDUP, "EASE_IN_OUT"), (12, TORCH_CONTACT)], False, 12),
+    "torch_impact": (6, [(0, TORCH_CONTACT, "EASE_OUT"), (2, TORCH_REBOUND), (6, TORCH_SETTLE)], False, None),
+    "torch_recovery": (16, [(0, TORCH_SETTLE), (16, TORCH_IDLE)], False, None),
+})
+
+# Builder's hammer (one-handed). Building placement calls hit() every 0.28 s and other uses every
+# 0.5 s, so the tap is short: a compact lift and a wrist-driven blow with the face just under the
+# crosshair, then a quick return. A new tap during recovery restarts the swing (animator rule).
+# The hammer head sits where the hatchet head sits (y 0.29 vs 0.27), so it reuses the approved
+# hatchet arcs: the striking face (+Z) leads the diagonal blow and lands just under the crosshair
+# (COMPOSE h-contact). Only the timing is shorter.
+HAM_IDLE, HAM_BREATH, HAM_OVERSHOOT, HAM_LOWERED = IDLE, BREATH, OVERSHOOT, LOWERED
+HAM_WINDUP, HAM_CONTACT, HAM_REBOUND, HAM_SETTLE = WINDUP, CONTACT, REBOUND, SETTLE
+
+CLIPS.update({
+    "hammer_idle": (120, [(0, HAM_IDLE), (60, HAM_BREATH), (120, HAM_IDLE)], True, None),
+    "hammer_equip": (18, [(0, HAM_LOWERED), (13, HAM_OVERSHOOT), (18, HAM_IDLE)], False, None),
+    "hammer_swing": (11, [(0, HAM_IDLE), (5, HAM_WINDUP, "EASE_IN_OUT"), (11, HAM_CONTACT)], False, 11),
+    "hammer_impact": (6, [(0, HAM_CONTACT, "EASE_OUT"), (2, HAM_REBOUND), (6, HAM_SETTLE)], False, None),
+    "hammer_recovery": (12, [(0, HAM_SETTLE), (12, HAM_IDLE)], False, None),
+})
+
 def fcurves_of(action):
     """F-curves of an action (Blender 5 layered actions keep them in channel bags)."""
     if hasattr(action, "fcurves") and len(getattr(action, "fcurves", [])):
@@ -701,6 +892,8 @@ def screen(point, vfov_deg, width=1280, height=720):
 TOOL_POINTS = {
     "hatchet": {"edge": (HEAD_Y, EDGE_Z), "head": (HEAD_Y, 0.02), "butt": -0.105},
     "pickaxe": {"edge": PICK_POINT, "head": (PICK_HEAD_Y, 0.02), "butt": PICK_BUTT_Y},
+    "torch": {"edge": (TORCH_FLAME[1], 0.0), "head": (TORCH_HEAD_Y, 0.0), "butt": TORCH_BUTT_Y},
+    "hammer": {"edge": HAMMER_FACE, "head": (HAMMER_HEAD_Y, 0.02), "butt": HAMMER_BUTT_Y},
 }
 
 
@@ -741,6 +934,10 @@ print_composition([("p-idle", PICK_IDLE), ("p-windup", PICK_WINDUP), ("p-contact
 print("ROCK_POINTS", json.dumps({"face": [round(v, 4) for v in ROCK_FACE], "centre": [round(v, 4) for v in ROCK_CENTRE]}), flush=True)
 print_composition([("r-idle", ROCK_IDLE), ("r-windup", ROCK_WINDUP), ("r-contact", ROCK_CONTACT),
                    ("r-rebound", ROCK_REBOUND), ("r-settle", ROCK_SETTLE)], "rock")
+print_composition([("t-idle", TORCH_IDLE), ("t-windup", TORCH_WINDUP), ("t-contact", TORCH_CONTACT),
+                   ("t-rebound", TORCH_REBOUND), ("t-settle", TORCH_SETTLE)], "torch")
+print_composition([("h-idle", HAM_IDLE), ("h-windup", HAM_WINDUP), ("h-contact", HAM_CONTACT),
+                   ("h-rebound", HAM_REBOUND), ("h-settle", HAM_SETTLE)], "hammer")
 apply_pose(IDLE)
 if REPORT_ONLY:
     sys.exit(0)
@@ -772,10 +969,14 @@ ARMS_GLB = os.path.join(OUT, "fp_arms_proto.glb")
 HATCHET_GLB = os.path.join(OUT, "stone_hatchet_proto.glb")
 PICKAXE_GLB = os.path.join(OUT, "stone_pickaxe_proto.glb")
 ROCK_GLB = os.path.join(OUT, "held_rock_proto.glb")
+TORCH_GLB = os.path.join(OUT, "hand_torch_proto.glb")
+HAMMER_GLB = os.path.join(OUT, "builders_hammer_proto.glb")
 export([arm_obj, arms_obj], ARMS_GLB, True)
 export([hatchet_obj], HATCHET_GLB, False, yup=False)
 export([pickaxe_obj], PICKAXE_GLB, False, yup=False)
 export([rock_obj], ROCK_GLB, False, yup=False)
+export([torch_obj], TORCH_GLB, False, yup=False)
+export([hammer_obj], HAMMER_GLB, False, yup=False)
 
 manifest = {
     "schema": "tideland-viewmodel-prototype/1",
@@ -794,6 +995,10 @@ manifest = {
                          "socket": "GripR", "materials": [m.name for m in pickaxe_obj.data.materials]},
         "heldRock": {"file": "held_rock_proto.glb", "triangles": triangle_count(rock_obj), "bytes": os.path.getsize(ROCK_GLB),
                      "socket": "GripR", "materials": [m.name for m in rock_obj.data.materials]},
+        "handTorch": {"file": "hand_torch_proto.glb", "triangles": triangle_count(torch_obj), "bytes": os.path.getsize(TORCH_GLB),
+                      "socket": "GripR", "materials": [m.name for m in torch_obj.data.materials], "fxFlame": list(TORCH_FLAME)},
+        "buildersHammer": {"file": "builders_hammer_proto.glb", "triangles": triangle_count(hammer_obj), "bytes": os.path.getsize(HAMMER_GLB),
+                           "socket": "GripR", "materials": [m.name for m in hammer_obj.data.materials]},
     },
     "clips": {name: {"frames": frames, "duration": frames / FPS, "loop": loop,
                      "contactTime": (contact / FPS) if contact is not None else None}
@@ -805,6 +1010,8 @@ manifest = {
         "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
         "The pickaxe is one-handed on GripR like the legacy procedural pickaxe; a two-handed grip is not part of this prototype.",
         "The rock is a gather/melee stone held in the right fist (no throw in gameplay); its clips use a looser per-tool finger wrap.",
+        "The torch and the builder's hammer only receive hit() from gameplay (0.5 s cooldown; 0.28 s while placing builds), so swing + recovery stays under 0.5 s.",
+        "The torch flame is not baked into the GLB: the runtime reuses the game's procedural flame shader at the fxFlame socket point.",
     ],
 }
 with open(os.path.join(OUT, "viewmodel-proto-manifest.json"), "w", encoding="utf8") as handle:
@@ -818,7 +1025,7 @@ def attach_preview(tool_obj):
     arm_obj.data.pose_position = "POSE"
     bpy.context.view_layer.update()
     pb = arm_obj.pose.bones["GripR"]
-    for obj in (hatchet_obj, pickaxe_obj, rock_obj):
+    for obj in (hatchet_obj, pickaxe_obj, rock_obj, torch_obj, hammer_obj):
         obj.hide_render = obj is not tool_obj
     tool_obj.matrix_world = arm_obj.matrix_world @ pb.matrix
 
@@ -843,7 +1050,11 @@ if RENDER_PREVIEWS:
             (pickaxe_obj, "pickaxe-", (("idle", PICK_IDLE), ("windup", PICK_WINDUP), ("contact", PICK_CONTACT),
                                        ("rebound", PICK_REBOUND), ("lowered", PICK_LOWERED))),
             (rock_obj, "rock-", (("idle", ROCK_IDLE), ("windup", ROCK_WINDUP), ("contact", ROCK_CONTACT),
-                                 ("rebound", ROCK_REBOUND), ("lowered", ROCK_LOWERED)))):
+                                 ("rebound", ROCK_REBOUND), ("lowered", ROCK_LOWERED))),
+            (torch_obj, "torch-", (("idle", TORCH_IDLE), ("windup", TORCH_WINDUP), ("contact", TORCH_CONTACT),
+                                   ("rebound", TORCH_REBOUND), ("lowered", TORCH_LOWERED))),
+            (hammer_obj, "hammer-", (("idle", HAM_IDLE), ("windup", HAM_WINDUP), ("contact", HAM_CONTACT),
+                                     ("rebound", HAM_REBOUND), ("lowered", HAM_LOWERED)))):
         for name, keys in poses:
             apply_pose(keys)
             attach_preview(tool_obj)
@@ -851,8 +1062,8 @@ if RENDER_PREVIEWS:
             bpy.ops.render.render(write_still=True)
     apply_pose(IDLE)
     attach_preview(hatchet_obj)
-    pickaxe_obj.hide_render = False
-    rock_obj.hide_render = False
+    for obj in (pickaxe_obj, rock_obj, torch_obj, hammer_obj):
+        obj.hide_render = False
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "fp_prototype.blend"))
 print("Saved", os.path.join(WORK, "fp_prototype.blend"), flush=True)

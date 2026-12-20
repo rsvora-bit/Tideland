@@ -114,9 +114,12 @@ const ev1 = (await vm()).events;
 check('gather drives contact and impact events', ev1.contact === ev0.contact + 1 && ev1.impact === ev0.impact + 1, { before: ev0, after: ev1 });
 
 // ---- Slot switch (unequip / equip) ----
-await page.keyboard.press('Digit2'); await page.waitForTimeout(700);
+// Switch to a slot whose item has no authored tool: since the torch (starter slot 2) is prototyped
+// too, a fixed Digit2 would keep the overlay active. The assertion is unchanged.
+const [activeSlot, plainSlot] = await T(() => { const a = window.__TIDELAND, inv = a.snapshot().inventory, active = a.snapshot().activeSlot, tools = a.viewmodelDiagnosticsForTest().overlay?.tools ?? []; for (let i = 1; i < 6; i++) { const s = (active + i) % 6; if (!tools.includes(inv[s]?.itemId)) return [active, s]; } return [active, (active + 1) % 6]; });
+await page.keyboard.press(`Digit${plainSlot + 1}`); await page.waitForTimeout(700);
 const off = await vm();
-await page.keyboard.press('Digit1'); await page.waitForTimeout(900);
+await page.keyboard.press(`Digit${activeSlot + 1}`); await page.waitForTimeout(900);
 const on = await vm();
 check('slot switch hides and restores the overlay', off.overlayActive === false && on.overlayActive === true && on.state === 'idle', { off: off.overlayActive, on: on.overlayActive, state: on.state });
 
