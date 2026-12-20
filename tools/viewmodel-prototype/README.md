@@ -16,8 +16,9 @@ Blender is not on the default path) and writes:
 
 | Output | Purpose |
 | --- | --- |
-| `src/rendering/viewmodel/assets/fp_arms_proto.glb` | skinned arms, 37 deform bones + `GripR`/`GripL` sockets, 5 clips |
+| `src/rendering/viewmodel/assets/fp_arms_proto.glb` | skinned arms, 37 deform bones + `GripR`/`GripL` sockets, 10 clips (`hatchet_*`, `pickaxe_*`) |
 | `src/rendering/viewmodel/assets/stone_hatchet_proto.glb` | hatchet authored in `GripR` socket space |
+| `src/rendering/viewmodel/assets/stone_pickaxe_proto.glb` | one-handed stone pickaxe authored in `GripR` socket space (CP03-B second tool) |
 | `src/rendering/viewmodel/assets/viewmodel-proto-manifest.json` | triangles, bytes, clip durations, contact time, provenance, assumptions |
 | `test-results/cp03-viewmodel/blender/` (ignored) | `.blend` working file and workbench previews |
 
@@ -70,6 +71,38 @@ solved values are written into `arm_pose(...)` calls in the generator. `--report
 resulting `COMPOSE` lines for FOV 40/50/75 without exporting, and the in-game probe then checks
 the result at viewmodelFov 40/50/75.
 
+## Stone pickaxe (CP03-B second tool)
+
+- Same arms, same `GripR` socket and the same power grip as the hatchet. Like the legacy procedural
+  pickaxe, it is one-handed. A two-handed grip with `GripL` stays open.
+- Geometry: a 0.53 m haft and a double-ended knapped flint head. The point (+Z, the striking end)
+  curves down towards the hand, and the back is short and blunt. It has four lashing wraps and two
+  crossing straps, and uses the same `TL_wood`/`TL_stone`/`TL_lashing` slots and `COLOR_0` facet
+  tone as the hatchet. That means no new materials and no textures. 456 triangles.
+- Clips (`pickaxe_*`, 60 fps):
+  - idle 2.0 s loop;
+  - equip 20 f;
+  - swing 18 f, windup key at 9 f, ending at contact;
+  - impact 6 f;
+  - recovery 13 f.
+
+  Swing + impact + recovery = 0.617 s, inside the 0.62 s gather cooldown.
+- Key poses solved with `solve_pose.py` (`"tool": "pickaxe"`; the "edge" target is the pick
+  point):
+  - idle sits lower and left of the hatchet idle, so the long head clears the crosshair and most
+    of the right-hand HUD;
+  - the windup is a steep overhead cock that keeps the head and the fist inside the frame at
+    viewmodelFov 40;
+  - contact brings the point just under the crosshair, with the head side-on.
+- The hatchet clips and the arms mesh are unchanged. The exported `hatchet_*` channels and arm
+  vertices are byte-identical to the previous GLB.
+- In-game QA: `tools/viewmodel-prototype/cp03-pickaxe-qa.mjs`. It produces the before (legacy) /
+  after (prototype) screenshots and checks:
+  - FOV 40/50/75, day and night;
+  - every clip, slot switch, and gameplay strikes on stone;
+  - walk, sprint, crouch, the Alt free-look state, and a strike while strafing;
+  - attach/detach leaks and console errors.
+
 ## In-game probe
 
 ```bash
@@ -98,7 +131,7 @@ a manifest entry. It is enabled per item through `ViewmodelOverlay.supports()`.
 | --- | --- | --- | --- |
 | Rock | `GripR`, palm-up power grip, no handle | `throw_windup`, `throw_release`, `knap` | throw timing must follow the existing projectile spawn; fingers wrap a sphere, not a cylinder |
 | Torch | `GripR`, handle low; flame at a `FX_Flame` child socket | `wave`, `raise` (light check) | reuse the existing flame shader/light; the flame must stay out of the depth-cleared overlay sorting issues |
-| Pickaxe | two-handed: `GripR` lower, `GripL` upper | `swing_overhead`, `impact_ore`, `recovery` | needs left-arm IK or authored two-hand poses; longer lever means more clipping risk at FOV 75 |
+| Pickaxe | **done as a one-handed prototype** on `GripR` (see above); two-handed `GripL` variant optional | `pickaxe_equip/idle/swing/impact/recovery` | an ore-specific impact (`impact_ore`) is not separate yet; it shares the stone strike |
 | Hammer (building) | `GripR`, shorter choke | `tap`, `place_confirm` | reacts to the build/upgrade hit and must not imply damage |
 | Building plan | `GripL` sheet + `GripR` pencil/pointer | `raise_plan`, `point` | mostly static; must not cover the placement ghost; low-motion option |
 | Bow | `GripL` riser, `GripR` string socket `Nock` | `draw` (driven by `bowDraw` 0–1), `release`, `nock` | string must deform (two string bones); draw is continuous, not a one-shot clip |

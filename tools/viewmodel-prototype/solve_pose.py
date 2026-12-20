@@ -9,6 +9,7 @@ face of the blade towards the camera (`face`) and the handle in the screen plane
 Usage (prints ORIENT and SOLVE lines; copy the values into arm_pose(...) in the generator):
   Blender --background test-results/cp03-viewmodel/blender/fp_prototype.blend \
     --python tools/viewmodel-prototype/solve_pose.py -- '{"targets": {"edge": [608, 415], "fist": [871, 600]}, "face": 30000}'
+  # pickaxe: add "tool": "pickaxe" (edge = the striking point of the pick head)
 
 The solved values used by the prototype are recorded in the generator; re-running the solver is
 only needed when the rig rest pose or targets change. Random search with a fixed seed.
@@ -18,7 +19,10 @@ from mathutils import Euler, Vector
 args = json.loads(sys.argv[sys.argv.index("--") + 1])
 arm = bpy.data.objects["FP_ArmsRig"]
 REST = {b.name: b.matrix_local.copy() for b in arm.data.bones}
-HEAD_Y, EDGE_Z = 0.268, 0.128
+# Socket-space reference points per tool (keep in step with TOOL_POINTS in the generator).
+TOOLS = {"hatchet": {"edge": (0.268, 0.128), "head": (0.268, 0.02), "butt": -0.105},
+         "pickaxe": {"edge": (0.326, 0.218), "head": (0.372, 0.02), "butt": -0.125}}
+TOOL = TOOLS[args.get("tool", "hatchet")]
 def screen(p, fov=50, w=1280, h=720):
     t = math.tan(math.radians(fov) / 2)
     if p.y <= 1e-4: return (1e4, 1e4)
@@ -39,8 +43,8 @@ def apply(x):
     bpy.context.view_layer.update()
 def points():
     g = arm.matrix_world @ arm.pose.bones["GripR"].matrix
-    return {"edge": g @ Vector((0, HEAD_Y, EDGE_Z)), "head": g @ Vector((0, HEAD_Y, 0.02)), "fist": g @ Vector((0, 0, 0)),
-            "butt": g @ Vector((0, -0.105, 0)), "wrist": arm.matrix_world @ arm.pose.bones["Hand_R"].head}
+    return {"edge": g @ Vector((0, *TOOL["edge"])), "head": g @ Vector((0, *TOOL["head"])), "fist": g @ Vector((0, 0, 0)),
+            "butt": g @ Vector((0, TOOL["butt"], 0)), "wrist": arm.matrix_world @ arm.pose.bones["Hand_R"].head}
 targets = args["targets"]; weights = args.get("weights", {}); start = args.get("start", [0] * 10)
 lim = [.12, .12, .12, 25, 25, 40, 50, 70, 80, 40]
 def cost(x):
