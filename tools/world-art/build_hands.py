@@ -4,7 +4,7 @@
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, Matrix, Euler, noise
 a = sys.argv[sys.argv.index('--') + 1:]; V = Vector; tau = math.tau; sst = lambda p, q, x: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - p) / (q - p))))
-bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.abspath(a[0])); sc = bpy.context.scene; rig = next(o for o in sc.objects if o.type == 'ARMATURE'); rig.animation_data_clear(); [bpy.data.actions.remove(x) for x in list(bpy.data.actions)]; [bpy.data.objects.remove(o) for o in list(sc.objects) if o.type == 'MESH']
+bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.abspath(a[0])); sc = bpy.context.scene; rig = next(o for o in sc.objects if o.type == 'ARMATURE'); rig.animation_data_clear(); [bpy.data.actions.remove(x) for x in list(bpy.data.actions) if x.name not in ('hatchet_idle', 'spear_idle')]; [bpy.data.objects.remove(o) for o in list(sc.objects) if o.type == 'MESH']
 for pb in rig.pose.bones: pb.matrix_basis = Matrix()
 WR = V((.268, .58, -.222)); EL = V((.345, .22, -.440)); SH = V((.27, -.16, -.36)); HE = [math.radians(x) for x in (-14, -10, 12)]; KX, KY = -.008, .095
 FING = {'Index': (.027, (.042, .026, .021), .0098), 'Middle': (.009, (.046, .029, .022), .0102), 'Ring': (-.009, (.043, .027, .021), .0097), 'Pinky': (-.026, (.034, .021, .018), .0088)}
@@ -71,6 +71,10 @@ for sd, sx in (('R', 1), ('L', -1)):
         q = loc(v.co); n = v.normal.copy(); nl = loc(v.co + n) - q; w = sst(-.022, .004, q.y); hg.add([v.index], w, 'REPLACE') if w > 0 else None; fg.add([v.index], 1 - w, 'REPLACE') if w < 1 else None; patch = 1 if nl.x < -.3 and .018 < q.y < .088 and -.034 < q.z < .030 else 0; edge = 0
         if nl.x < -.2: edge = max(math.exp(-((q.y - .018) / .0018) ** 2), math.exp(-((q.z - .030) / .0018) ** 2)) * .4
         back = .28 * sum(math.exp(-((q.z - z) / .0018) ** 2) for z in (.018, 0, -.0175)) * (1 if nl.x > .4 and .025 < q.y < .078 else 0); knk = sst(.075, .092, q.y) * max(0, nl.x) * .8; nz = noise.fractal(q * 60, .7, 2, 3); k = min(1, max(0, knk + patch * .25 + nz * .25)); web = 1 - .35 * sst(.092, .104, q.y); ca.data[v.index].color = (*[max(0, min(1, (lea[j] + (wear[j] - lea[j]) * k) * (1 - edge - back) * web * (.78 if patch else 1) * .5)) for j in range(3)], 1); v.co += n * (noise.noise(q * 120) * .0005 - back * .0012 - edge * .001)
+    for v in me.vertices:  # seat the palm on the handle: canonical grip axis (-.031, .081), radius .0172
+        q = loc(v.co); dx, dy = q.x + .031, q.y - .081; D = math.hypot(dx, dy); lim = .0178
+        if D < lim: k = lim / max(D, 1e-4); v.co = pl(-.031 + dx * k, .081 + dy * k, q.z)
+    me.update()
     for p in me.polygons:
         p.use_smooth = True; c = loc(p.center + p.normal) - loc(p.center); k = abs(c.x) > .55
         for l in p.loop_indices: q = loc(me.vertices[me.loops[l].vertex_index].co); uv.data[l].uv = ((q.z if k else q.x + q.z * .3) / .12, q.y / .12)
@@ -105,4 +109,17 @@ with bpy.context.temp_override(active_object=objs[0], object=objs[0], selected_o
     for o in objs:
         c = o.data.color_attributes['Col']; d = [0.0] * (len(o.data.vertices) * 4); c.data.foreach_get('color', d); o.data.color_attributes.remove(c); c = o.data.color_attributes.new('Col', 'BYTE_COLOR', 'POINT'); c.data.foreach_set('color', d); o.data.color_attributes.active_color_name = 'Col'; o.data.color_attributes.render_color_index = 0
     bpy.ops.object.join()
-o = objs[0]; o.name = o.data.name = 'FP_Arms'; print('HANDS', sum(len(p.vertices) - 2 for p in o.data.polygons), len(o.data.vertices)); bpy.ops.export_scene.gltf(filepath=os.path.abspath(a[1]), export_format='GLB', export_yup=True, export_materials='EXPORT', export_skins=True, export_animations=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_def_bones=False)
+o = objs[0]; o.name = o.data.name = 'FP_Arms'
+# Press the glove onto the handle: in the real grip pose, skin inside the 17.2 mm handle is moved to its surface, then un-posed.
+for act, sock, sd in (('hatchet_idle', 'GripR', 'R'), ('spear_idle', 'GripL', 'L')):
+    act = bpy.data.actions[act]; rig.animation_data_create(); rig.animation_data.action = act; rig.animation_data.action_slot = act.slots[0]; sc.frame_set(int(act.frame_range[0])); bpy.context.view_layer.update(); T = rig.pose.bones[sock].matrix @ Matrix.Rotation(-math.pi / 2, 4, 'X'); TI = T.inverted(); B = {g.index: rig.pose.bones[g.name].matrix @ rig.data.bones[g.name].matrix_local.inverted() for g in o.vertex_groups}; own = {g.index for g in o.vertex_groups if g.name.endswith('_' + sd) and 'Arm' not in g.name and 'arm' not in g.name}; moved = 0
+    for v in o.data.vertices:
+        if not any(g.group in own and g.weight > .5 for g in v.groups): continue
+        K = Matrix(((0,) * 4,) * 4); tw = sum(g.weight for g in v.groups)
+        for g in v.groups: K += B[g.group] * (g.weight / tw)
+        q = TI @ (K @ v.co); D = math.hypot(q.x, q.y)
+        if D < .0177 and abs(q.z) < .07: k = .0177 / max(D, 1e-4); v.co = K.inverted() @ (T @ V((q.x * k, q.y * k, q.z))); moved += 1
+    print('PRESSED', sd, moved)
+rig.animation_data_clear(); [bpy.data.actions.remove(x) for x in list(bpy.data.actions)]
+for pb in rig.pose.bones: pb.matrix_basis = Matrix()
+print('HANDS', sum(len(p.vertices) - 2 for p in o.data.polygons), len(o.data.vertices)); bpy.ops.export_scene.gltf(filepath=os.path.abspath(a[1]), export_format='GLB', export_yup=True, export_materials='EXPORT', export_skins=True, export_animations=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_def_bones=False)
