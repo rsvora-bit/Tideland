@@ -43,8 +43,8 @@ export interface CoastShowcaseProfile {
 /** The art-directed default. Every id is an existing approved CC0 family. */
 export const COAST_SHOWCASE_PROFILE: CoastShowcaseProfile = {
   terrain: ['forrest-ground-01', 'coast-sand-01'],
-  terrainQuality: 1024,
-  rocks: ['seaside-rock', 'rock-boulder-dry', 'rock-face', 'mossy-rock', 'rock-boulder-cracked'],
+  terrainQuality: 512,
+  rocks: ['seaside-rock', 'rock-face', 'rock-face', 'seaside-rock', 'rock-face'],
   bark: 'pine-bark',
   surfaces: {
     road: { id: 'gravel-ground-01', tint: 0xd8cfc0 },
