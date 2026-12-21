@@ -13,6 +13,8 @@ import { addInstanceWindResponse } from './materials';
 import type { CollisionBox } from '../physics/PhysicsWorld';
 import industrialAssetUrl from './assets/coast_industrial_a.glb?url';
 import { disposeObject3DResources, disposeOwnedThreeResources } from './resourceOwnership';
+import { planCoastalComposition, type CoastalSite } from '../world/coastalComposition';
+import { CoastalCompositionAssets, coastalAccessGeometry } from './coastalCompositionAssets';
 
 /**
  * v0.19 graphics overhaul — opt-in coastal showcase.
@@ -70,6 +72,8 @@ export const COAST_SHOWCASE_PROFILE: CoastShowcaseProfile = {
 };
 
 export interface CoastShowcaseTargets {
+  readonly seed: number;
+  readonly colliders: readonly CollisionBox[];
   setTestWorldMaterialCandidates(candidates: ReadonlyMap<ApprovedDevelopmentMaterial, THREE.Material>, pair: readonly [ApprovedDevelopmentMaterial, ApprovedDevelopmentMaterial]): { rockMeshes: number; trunkInstances: number; terrainMeshes: number; terrainCandidateLayers: { id: string; blend: string }[] };
   prepareTestWorldPreviewMaterial(material: THREE.Material): void;
   readonly root: THREE.Group;
@@ -102,6 +106,8 @@ export interface CoastShowcaseSurfaceTarget {
   showcaseMaterialSlots(): Readonly<Record<CoastShowcaseSlot, THREE.Material>>;
   setShowcaseMaterials(map: ReadonlyMap<THREE.Material, THREE.Material> | null): number;
   readonly pois: readonly { kind: number; position: { x: number; y: number; z: number } }[];
+  readonly trails: readonly (readonly { x: number; z: number }[])[];
+  collisionBoxes(): CollisionBox[];
 }
 
 export interface CoastShowcaseState {
@@ -169,6 +175,9 @@ export class CoastShowcase {
   private physics?: CoastShowcasePhysics;
   private instances: THREE.InstancedMesh[] = [];
   private collisionBoxes: CollisionBox[] = [];
+  private nature?: CoastalCompositionAssets;
+  private sites: CoastalSite[] = [];
+  get compositionDiagnostics(): CoastalSite[] { return structuredClone(this.sites); }
   get colliderDiagnostics(): CollisionBox[] { return structuredClone(this.collisionBoxes); }
   private state: CoastShowcaseState = { active: false, materials: [], rockMeshes: 0, trunkInstances: 0, terrainLayers: [], surfaceMeshes: 0, dressing: { industrialProps: 0, duneGrassInstances: 0, triangles: 0 }, memoryEstimateBytes: 0 };
 
@@ -201,7 +210,6 @@ export class CoastShowcase {
     const applied = env.setTestWorldMaterialCandidates(environmentMaterials, profile.terrain);
 
     // Road and industrial POI surfaces: world-projected copies of the original slots.
-    this.pois = survival.pois;
     const slots = survival.showcaseMaterialSlots(), swaps = new Map<THREE.Material, THREE.Material>();
     for (const [slot, spec] of Object.entries(profile.surfaces) as [CoastShowcaseSlot, CoastShowcaseProfile['surfaces'][CoastShowcaseSlot]][]) {
       const original = slots[slot], set = byId.get(spec.id)!;
@@ -225,7 +233,7 @@ export class CoastShowcase {
     if (a.setWaterPreview('candidate') && foam.length === 2) a.setDevelopmentWaterFoam(foam[0]!.albedo, foam[0]!.mask, foam[1]!.albedo, foam[1]!.mask);
 
     let dressing: CoastShowcaseState['dressing'];
-    try { dressing = await this.dress(env, byId, swaps, slots, profile, token); }
+    try { dressing = await this.dress(env, survival, byId, swaps, slots, profile, token); }
     catch (error) { if (token === this.token) this.release(env, survival); throw error; }
     if (token !== this.token) return this.snapshot;
     const memory = sets.reduce((sum, s) => sum + s.memoryEstimateBytes, 0) + foam.reduce((sum, s) => sum + s.memoryEstimateBytes, 0);
@@ -238,7 +246,7 @@ export class CoastShowcase {
    * the original Blender industrial set (tools/coast-showcase/build_coast_industrial.py) and
    * instanced dune grass on the beach. Colliders are transient and never saved.
    */
-  private async dress(env: CoastShowcaseTargets, byId: Map<ApprovedDevelopmentMaterial, DevelopmentTextureSet>, swaps: Map<THREE.Material, THREE.Material>, slots: Readonly<Record<CoastShowcaseSlot, THREE.Material>>, profile: CoastShowcaseProfile, token: number): Promise<CoastShowcaseState['dressing']> {
+  private async dress(env: CoastShowcaseTargets, survival: CoastShowcaseSurfaceTarget, byId: Map<ApprovedDevelopmentMaterial, DevelopmentTextureSet>, swaps: Map<THREE.Material, THREE.Material>, slots: Readonly<Record<CoastShowcaseSlot, THREE.Material>>, profile: CoastShowcaseProfile, token: number): Promise<CoastShowcaseState['dressing']> {
     const root = new THREE.Group(); root.name = 'Coast showcase dressing';
     const packs = profile.assetPacks ?? [];
     const loaded = await Promise.allSettled([industrialAssetUrl, ...packs.map(pack => pack.url)].map(url => new GLTFLoader().loadAsync(url)));
@@ -280,26 +288,44 @@ export class CoastShowcase {
     disposeOwnedThreeResources({ materials: [...sourceMaterials] }); this.ownedGeometry.push(...sourceGeometries);
     let triangles = 0, props = 0;
     const colliders: CollisionBox[] = [];
+    const terrain = { seed: env.seed, colliders: env.colliders, heightAt: (x: number, z: number) => env.heightAt(x, z), biomeAt: (x: number, z: number) => env.biomeAt(x, z) };
+    const sites = planCoastalComposition(terrain, survival.pois, survival.trails, survival.collisionBoxes());
+    const nature = new CoastalCompositionAssets();
+    try { await nature.load(); } catch (error) { nature.dispose(); throw error; }
+    if (token !== this.token) { nature.dispose(); return { industrialProps: 0, duneGrassInstances: 0, triangles: 0 }; }
+    this.nature = nature; this.sites = sites;
+    const rockMaterials = (['seaside-rock', 'rock-face'] as const).map(id => {
+      const material = new THREE.MeshStandardMaterial({ name: 'Coastal formation · ' + id, color: 0xffffff, roughness: 1 });
+      env.prepareTestWorldPreviewMaterial(material);
+      applyWorldProjection(material, byId.get(id)!, tileOf(id), 'triplanar');
+      this.owned.push(material);
+      return material;
+    });
+    const naturalMaterials = { rock: rockMaterials[1]!, boulder: rockMaterials[0]!, driftwood: swaps.get(slots.wood) ?? slots.wood };
     const placements = new Map<string, THREE.Matrix4[]>();
-    const seaAngle = (p: { x: number; z: number }) => { let best = 0, low = Infinity; for (let i = 0; i < 32; i++) { const t = i / 32 * Math.PI * 2, h = env.heightAt(p.x + Math.cos(t) * 40, p.z + Math.sin(t) * 40); if (h < low) { low = h; best = t; } } return best; };
-    const place = (kind: string, anchor: { x: number; z: number }, sea: number, along: number, inland: number, yaw: number) => {
-      const source = kinds.get(kind); if (!source) return;
-      const ax = Math.cos(sea), az = Math.sin(sea), x = anchor.x + az * along - ax * inland, z = anchor.z - ax * along - az * inland;
-      if (env.heightAt(x, z) < .7) return;
-      const position = new THREE.Vector3(x, Math.min(env.heightAt(x, z), env.heightAt(x + 1.5, z), env.heightAt(x, z + 1.5), env.heightAt(x - 1.5, z), env.heightAt(x, z - 1.5)) - .04, z);
-      const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -sea + yaw);
-      const matrix = new THREE.Matrix4().compose(position, rotation, new THREE.Vector3(1, 1, 1));
-      const transforms = placements.get(kind) ?? []; transforms.push(matrix); placements.set(kind, transforms); props++;
-      if (kind === 'container' || kind === 'fueltank' || kind === 'barriers') {
-        const bounds = new THREE.Box3().setFromObject(source);
-        if (!bounds.isEmpty()) colliders.push(coastCollider(bounds, position, -sea + yaw));
+    for (const [siteIndex, site] of sites.entries()) {
+      const natural = nature.addSite(site, root, naturalMaterials);
+      colliders.push(...natural.boxes); triangles += natural.triangles;
+      if (site.access.length > 1) {
+        const geometry = coastalAccessGeometry(site.access, terrain);
+        const road = new THREE.Mesh(geometry, swaps.get(slots.road) ?? slots.road);
+        road.name = 'Coastal access · ' + site.kind; road.receiveShadow = true;
+        this.ownedGeometry.push(geometry); root.add(road);
       }
-    };
-    // Layout is derived from the generated terrain, so it is deterministic per seed.
-    const pier = this.poi(6), wreck = this.poi(5);
-    if (pier) { const s = seaAngle(pier); place('container', pier, s, -13, 15, .18); place('fueltank', pier, s, 12, 19, -.05); place('barriers', pier, s, 3, 25, Math.PI / 2 + .12); place('drums', pier, s, -5, 7, .6); place('pallet', pier, s, -6.4, 9, .2); }
-    if (wreck) { const s = seaAngle(wreck); place('container', wreck, s, 15, 13, -.62); place('drums', wreck, s, -9, 10, 1.2); place('barriers', wreck, s, 4, 22, Math.PI / 2 - .2); }
-
+      for (const p of site.placements) {
+        const source = kinds.get(p.kind);
+        if (!source) continue;
+        const position = new THREE.Vector3(p.x, p.y, p.z);
+        const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw);
+        const matrix = new THREE.Matrix4().compose(position, rotation, new THREE.Vector3(p.scale, p.scale, p.scale));
+        const key = siteIndex + ':' + p.kind, transforms = placements.get(key) ?? [];
+        transforms.push(matrix); placements.set(key, transforms); props++;
+        if (p.kind === 'container' || p.kind === 'fueltank' || p.kind === 'barriers') {
+          const bounds = new THREE.Box3().setFromObject(source).applyMatrix4(new THREE.Matrix4().makeScale(p.scale, p.scale, p.scale));
+          if (!bounds.isEmpty()) colliders.push(coastCollider(bounds, position, p.yaw));
+        }
+      }
+    }
     for (const pack of packs) for (const asset of pack.assets) {
       const kind = pack.id + ':' + asset.group;
       const source = kinds.get(kind);
@@ -308,9 +334,9 @@ export class CoastShowcase {
         const y = env.heightAt(p.x, p.z);
         const position = new THREE.Vector3(p.x, y - .04, p.z);
         const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw);
-        const transforms = placements.get(kind) ?? [];
+        const key = 'pack:' + kind, transforms = placements.get(key) ?? [];
         transforms.push(new THREE.Matrix4().compose(position, rotation, new THREE.Vector3(1, 1, 1)));
-        placements.set(kind, transforms); props++;
+        placements.set(key, transforms); props++;
         if (asset.collision === 'bounds') {
           const bounds = new THREE.Box3().setFromObject(source);
           if (!bounds.isEmpty()) colliders.push(coastCollider(bounds, position, p.yaw));
@@ -318,7 +344,9 @@ export class CoastShowcase {
       }
     }
     for (const [kind, transforms] of placements) {
-      kinds.get(kind)!.traverse(part => {
+      const assetKind = kind.slice(kind.indexOf(':') + 1);
+      if (!kinds.has(assetKind)) continue;
+      kinds.get(assetKind)!.traverse(part => {
         if (!(part instanceof THREE.Mesh)) return;
         const batch = new THREE.InstancedMesh(part.geometry, part.material, transforms.length);
         transforms.forEach((matrix, index) => batch.setMatrixAt(index, matrix));
@@ -343,26 +371,31 @@ export class CoastShowcase {
     this.ownedGeometry.push(grass);
     const grassMaterial = new THREE.MeshStandardMaterial({ name: 'Coast showcase · dune grass', vertexColors: true, side: THREE.DoubleSide, roughness: .92, metalness: 0 });
     const wind = env.windUniformsForShowcase(); addInstanceWindResponse(grassMaterial, wind.time, wind.strength, 1.1, .26); env.prepareTestWorldPreviewMaterial(grassMaterial); this.owned.push(grassMaterial);
-    const matrices: THREE.Matrix4[] = [], q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
-    for (const anchor of [pier, wreck]) {
-      if (!anchor) continue;
-      for (let i = 0; i < 9000 && matrices.length < 7000; i++) {
-        const a = rand() * Math.PI * 2, r = 6 + Math.sqrt(rand()) * 150, x = anchor.x + Math.cos(a) * r, z = anchor.z + Math.sin(a) * r, y = env.heightAt(x, z);
+    const q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+    let grassCount = 0;
+    for (const anchor of sites) {
+      const matrices: THREE.Matrix4[] = [];
+      for (let i = 0; i < 2400 && matrices.length < 420; i++) {
+        const a = rand() * Math.PI * 2, r = 5 + Math.sqrt(rand()) * 40, x = anchor.x + Math.cos(a) * r, z = anchor.z + Math.sin(a) * r, y = env.heightAt(x, z);
         if (y < 1.25 || y > 9 || env.biomeAt(x, z) !== 'COAST') continue;
+        if (sites.some(site => site.placements.some(p => Math.hypot(p.x - x, p.z - z) < p.radius + 1))) continue;
+        if (sites.some(site => site.access.some(p => Math.hypot(p.x - x, p.z - z) < 2.5))) continue;
         const patch = Math.sin(x * .071 + Math.sin(z * .043) * 2.1) * Math.cos(z * .058 - Math.sin(x * .037) * 1.7);
         if (patch < .05 - Math.min(1, (y - 1.25) / 4) * .35 || rand() > .85) continue;
         const k = .7 + rand() * .75; pos.set(x, y - .03, z); q.setFromEuler(e.set((rand() - .5) * .14, rand() * Math.PI * 2, (rand() - .5) * .14)); sc.set(k, k * (.8 + rand() * .45), k);
         matrices.push(new THREE.Matrix4().compose(pos, q, sc));
       }
+      if (!matrices.length) continue;
+      const dune = new THREE.InstancedMesh(grass, grassMaterial, matrices.length);
+      matrices.forEach((m, i) => dune.setMatrixAt(i, m)); dune.instanceMatrix.needsUpdate = true;
+      dune.receiveShadow = true; dune.name = 'Coast grass · ' + anchor.kind;
+      dune.computeBoundingSphere(); root.add(dune); this.instances.push(dune);
+      grassCount += matrices.length;
     }
-    const dune = new THREE.InstancedMesh(grass, grassMaterial, Math.max(1, matrices.length)); dune.count = matrices.length; matrices.forEach((m, i) => dune.setMatrixAt(i, m)); dune.instanceMatrix.needsUpdate = true; dune.receiveShadow = true; dune.name = 'Coast showcase dune grass'; dune.computeBoundingSphere(); root.add(dune); this.instances.push(dune);
-    triangles += blades * 2 * matrices.length;
+    triangles += blades * 2 * grassCount;
     env.root.add(root); this.dressingRoot = root;
-    return { industrialProps: props, duneGrassInstances: matrices.length, triangles: Math.round(triangles) };
+    return { industrialProps: props, duneGrassInstances: grassCount, triangles: Math.round(triangles) };
   }
-
-  private pois: CoastShowcaseSurfaceTarget['pois'] = [];
-  private poi(kind: number) { return this.pois.find(p => p.kind === kind)?.position; }
 
   release(env?: CoastShowcaseTargets, survival?: CoastShowcaseSurfaceTarget, temporaryWorldPreview = false): void {
     this.token++;
@@ -373,6 +406,7 @@ export class CoastShowcase {
     if (this.applied) survival?.setShowcaseMaterials(null);
     this.applied = false;
     this.physics?.removeStructure(COLLIDER_ID); this.physics = undefined; this.collisionBoxes = [];
+    this.nature?.dispose(); this.nature = undefined; this.sites = [];
     this.instances.forEach(mesh => mesh.dispose()); this.instances = [];
     if (this.dressingRoot) { this.dressingRoot.removeFromParent(); this.dressingRoot = undefined; }
     this.ownedGeometry.forEach(g => g.dispose()); this.ownedGeometry = [];

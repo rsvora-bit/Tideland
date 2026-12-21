@@ -1015,6 +1015,7 @@ export class GameApp {
     (window as unknown as {__TIDELAND:unknown}).__TIDELAND={
       setCapturePaused:(paused:boolean)=>{this.capturePaused=paused;},
       coastShowcaseForTest:(enabled:boolean)=>this.setCoastShowcase(enabled),coastShowcaseStatsForTest:()=>this.coastShowcase?.snapshot??null,coastShowcaseCollidersForTest:()=>this.coastShowcase?.colliderDiagnostics??[],
+      coastShowcaseSitesForTest:()=>this.coastShowcase?.compositionDiagnostics??[],
       viewmodelPrototypeForTest:(enabled=true)=>this.setViewmodelPrototype(enabled),
       viewmodelDiagnosticsForTest:()=>this.held.diagnostics(),
       // QA: the primary action exactly as a left click would run it (no pointer lock in automation).

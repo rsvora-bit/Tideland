@@ -48,14 +48,16 @@ try {
   const boxes = await api(() => window.__TIDELAND.coastShowcaseCollidersForTest());
   check('industrial collision boxes installed', boxes.length > 0 && await api(() => window.__TIDELAND.hasStructureCollider('qa-coast-showcase-industrial')), boxes);
   const collision = await api(() => {
-    const a = window.__TIDELAND, b = a.coastShowcaseCollidersForTest()[0], yaw = b.rotation || 0;
+    const a = window.__TIDELAND, b = a.coastShowcaseCollidersForTest().find(box => box.halfExtents.x > 2.8 && box.halfExtents.y > 1.2 && box.halfExtents.y < 1.4);
+    if (!b) return null;
+    const yaw = b.rotation || 0;
     const c = Math.cos(yaw), s = Math.sin(yaw), d = b.halfExtents.x + .9;
     a.teleport({ x: b.position.x + c*d, y: b.position.y-b.halfExtents.y+.1, z: b.position.z-s*d });
     a.physicsMoveForTest({ x: -c*2, y: 0, z: s*2 });
     const p = a.physics().position;
     return { localX: (p.x-b.position.x)*c-(p.z-b.position.z)*s, halfX: b.halfExtents.x };
   });
-  check('player movement blocked by container', collision.localX >= collision.halfX, collision);
+  check('player movement blocked by container', collision && collision.localX >= collision.halfX, collision);
   await page.keyboard.press('m');
   await page.waitForFunction(() => window.__TIDELAND.getScreen() === 'station', null, { timeout: 30000 });
   await page.locator('.world-map canvas').click();
@@ -70,6 +72,10 @@ try {
   await api(() => window.__TIDELAND.coastShowcaseForTest(false));
   check('repeat toggle releases colliders', await api(() => !window.__TIDELAND.hasStructureCollider('qa-coast-showcase-industrial')));
   check('testing does not overwrite saves', await api(() => window.__TIDELAND.save()) === false && await slots() === loadedSlots);
+  await page.keyboard.press('Escape');
+  await page.locator('.pause-nav [data-action="menu"]').click();
+  await page.waitForFunction(() => window.__TIDELAND.getScreen() === 'menu', null, { timeout: 60000 });
+  check('return to main menu', true);
   check('no console errors', errors.length === 0, errors);
   await writeFile(path.join(out, 'qa.json'), JSON.stringify({ device, checks, errors }, null, 2));
 } catch (error) {
