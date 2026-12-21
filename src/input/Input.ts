@@ -13,6 +13,11 @@ export function shouldIgnoreGameplayKey(target:EventTarget|null,code:string):boo
   return !!(target as Element).closest(INTERACTIVE_INPUT_SELECTOR);
 }
 
+/** Prevent Chrome's close-tab shortcut from stealing Ctrl+W while the player is moving in-game. */
+export function shouldPreventBrowserCloseShortcut(gameplayActive:boolean,code:string,ctrlKey:boolean):boolean{
+  return gameplayActive&&ctrlKey&&code==='KeyW';
+}
+
 export class Input {
   readonly keys = new Set<string>();
   locked = false;
@@ -26,10 +31,11 @@ export class Input {
   private readonly lookFilter=new MouseLookFilter(180);
   private lookFrame=0;
   private ignoreLookUntil=0;
-  constructor(private canvas:HTMLCanvasElement) {
+  constructor(private canvas:HTMLCanvasElement,private readonly gameplayActive:()=>boolean=()=>false) {
     const bind = (target:EventTarget,type:string,fn:EventListener) => {target.addEventListener(type,fn);this.handlers.push(()=>target.removeEventListener(type,fn));};
     bind(window,'keydown',((e:KeyboardEvent)=>{
       if(shouldIgnoreGameplayKey(e.target,e.code))return;
+      if(shouldPreventBrowserCloseShortcut(this.gameplayActive(),e.code,e.ctrlKey))e.preventDefault();
       if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F4','F10'].includes(e.code)) e.preventDefault();
       if(this.locked&&e.code==='AltLeft')e.preventDefault();
       this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);

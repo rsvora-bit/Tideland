@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from 'vitest';
-import {shouldIgnoreGameplayKey} from './Input';
+import {shouldIgnoreGameplayKey,shouldPreventBrowserCloseShortcut} from './Input';
 
 describe('gameplay keyboard target filtering',()=>{
   it('lets native keyboard activation reach a nested button child',()=>{
@@ -21,5 +21,12 @@ describe('gameplay keyboard target filtering',()=>{
   it('does not classify ordinary gameplay targets as interactive',()=>{
     expect(shouldIgnoreGameplayKey({closest:vi.fn(()=>null)} as unknown as EventTarget,'Space')).toBe(false);
     expect(shouldIgnoreGameplayKey(null,'Space')).toBe(false);
+  });
+
+  it('prevents Ctrl+W only while gameplay is active',()=>{
+    expect(shouldPreventBrowserCloseShortcut(true,'KeyW',true)).toBe(true);
+    expect(shouldPreventBrowserCloseShortcut(false,'KeyW',true)).toBe(false);
+    expect(shouldPreventBrowserCloseShortcut(true,'KeyW',false)).toBe(false);
+    expect(shouldPreventBrowserCloseShortcut(true,'KeyS',true)).toBe(false);
   });
 });

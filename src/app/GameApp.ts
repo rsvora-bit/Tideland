@@ -141,7 +141,7 @@ export class GameApp {
     this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});this.initGpuTimer();this.developmentTextureCache=new MaterialVariantCache(this.renderer);this.frameLoop=new FrameLoop({setAnimationLoop:callback=>this.renderer.setAnimationLoop(callback),now:()=>performance.now(),createChannel:()=>new MessageChannel()},timestamp=>this.frame(timestamp),timestamp=>{this.last=timestamp;this.accumulator=0;});this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.postFX=new WorldPostFX(this.renderer,this.scene,this.camera);
     endSpan(sWebgl);
     const sAudio=beginSpan('boot.audioAndFx','boot');
-    this.input=new Input(canvas);this.audio=new AudioMixer(this.settings);this.worldAudio=new WorldAudio(this.audio);this.impactFx=new ImpactFX(this.scene);this.gatheringFeedback=new GatheringFeedback(this.scene);this.scene.add(this.torchLight);this.debug=new DebugView(this.scene);
+    this.input=new Input(canvas,()=>this.screen==='playing');this.audio=new AudioMixer(this.settings);this.worldAudio=new WorldAudio(this.audio);this.impactFx=new ImpactFX(this.scene);this.gatheringFeedback=new GatheringFeedback(this.scene);this.scene.add(this.torchLight);this.debug=new DebugView(this.scene);
     endSpan(sAudio);
     const sUi=beginSpan('boot.ui','boot');
     this.ui=new UI(uiRoot,{
