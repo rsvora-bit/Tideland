@@ -46,6 +46,9 @@ export class UI {
   private testingEnabled=false;
   private lastCompactRender=0;
   private root: HTMLDivElement;
+  /** Opt-in v0.19 interface candidate (src/ui/v19, QA/DEV only). Null in production, where every call below is a no-op. */
+  candidate:{sync:()=>void;loading:(value:number)=>void;hud:(hud:HUDData)=>void;screenChanged:(screen:Screen,previous:Screen)=>void}|null=null;
+  candidateHost(){return{root:this.root as HTMLElement,actions:this.actions,settings:()=>this.settings,state:()=>this.state,hud:()=>this.hud,saves:()=>this.saveSlots,savesLocked:()=>this.testingSaveLocked,screen:()=>this.screen,refresh:()=>{this.inventoryHash='';this.hotbarHash='';this.craftHudHash='';this.buildHash='';this.setSettings(this.settings);this.renderSaveBrowser();}};}
   private actions: UIActions;
   private state: GameState | null = null;
   private settings: Settings = {...DEFAULT_SETTINGS,keybinds:{...DEFAULT_SETTINGS.keybinds}};
@@ -230,6 +233,7 @@ export class UI {
   setScreen(screen: Screen): void {
     if (screen === 'settings' && this.screen !== 'settings') this.lastSettingsScreen = this.screen === 'menu' ? 'menu' : 'pause';
     if(screen!==this.screen)this.endDrag();
+    const previous=this.screen;
     this.screen = screen;
     this.root.dataset.screen = screen;
     this.syncMaterialDockVisibility();
@@ -239,6 +243,7 @@ export class UI {
     this.find('.help-panel').hidden = true;
     this.find('.reset-confirm').hidden = true;
     if (screen === 'inventory' && this.state) { this.inventoryHash = ''; this.renderInventory(this.state); }
+    if(screen!==previous)this.candidate?.screenChanged(screen,previous);
   }
 
   refreshInventory():void{if(this.state&&this.screen==='inventory'){this.inventoryHash='';this.renderInventory(this.state);}}
@@ -274,9 +279,10 @@ export class UI {
     for(const [action,code] of Object.entries(settings.keybinds)) {const button=this.root.querySelector<HTMLButtonElement>(`[data-keybind="${action}"]`);if(button&&!button.classList.contains('rebinding'))button.textContent=keyLabel(code);}
     this.root.classList.toggle('hide-compass',!settings.showCompass);this.root.classList.toggle('hide-tutorials',!settings.showTutorialHints);this.root.style.setProperty('--crosshair-opacity',String(settings.crosshairOpacity));this.root.style.setProperty('--crosshair-scale',String(settings.crosshairScale));this.root.style.setProperty('--hud-scale',String(settings.hudScale));this.root.style.setProperty('--hud-opacity',String(settings.hudOpacity));this.root.style.setProperty('--telemetry-scale',String(settings.telemetryScale));this.root.style.setProperty('--telemetry-opacity',String(settings.telemetryOpacity));const fps=this.root.querySelector<HTMLElement>('.fps-counter');if(fps)fps.hidden=!settings.showFps;this.applyLanguage();this.applyTestingLanguage(undefined,this.testingSaveLocked);this.updateTestingStatus();
     if(languageChanged){this.inventoryHash='';this.hotbarHash='';this.craftHudHash='';if(this.screen==='inventory'&&this.state)this.renderInventory(this.state);if(this.hud)this.renderHotbar(this.hud);}
+    this.candidate?.sync();
   }
 
-  setSaveSlots(slots:SaveSlotSummary[]):void{this.saveSlots=slots.map(slot=>({...slot}));this.setSaveAvailable(this.saveSlots.some(slot=>slot.exists));this.renderSaveBrowser();}
+  setSaveSlots(slots:SaveSlotSummary[]):void{this.saveSlots=slots.map(slot=>({...slot}));this.setSaveAvailable(this.saveSlots.some(slot=>slot.exists));this.renderSaveBrowser();this.candidate?.sync();}
   setSaveAvailable(available: boolean): void {
     this.saveAvailable=available;
     const continueButton=this.root.querySelector<HTMLButtonElement>('.continue-game'),loadButton=this.root.querySelector<HTMLButtonElement>('.load-game');if(continueButton)continueButton.disabled=!available;if(loadButton)loadButton.disabled=!available;
@@ -295,7 +301,7 @@ export class UI {
     this.find('.loading-percent').textContent=`${view.percent}%`;
     this.find('.loading-status').textContent=view.status;
     this.find('.loading-detail').textContent=view.detail;
-    this.find('.loading-phase').textContent=view.phaseLabel;
+    this.find('.loading-phase').textContent=view.phaseLabel;this.candidate?.loading(view.value);
     view.phases.forEach(phase=>{
       const row=this.find<HTMLElement>(`[data-load-phase="${phase.key}"]`);
       row.dataset.state=phase.state;
@@ -345,6 +351,7 @@ export class UI {
   update(hud: HUDData, state: GameState): void {
     this.hud = hud;
     this.state = state;
+    this.candidate?.hud(hud);
     if (this.screen === 'playing') {
       this.renderHotbar(hud);
       this.updateStats(hud);
@@ -654,7 +661,7 @@ export class UI {
   closeBenchmark():void{this.root.classList.remove('benchmark-running');const panel=this.root.querySelector<HTMLElement>('.benchmark-overlay');if(panel)panel.hidden=true;}
   benchmarkImportResult(message:string):void{const panel=this.root.querySelector<HTMLElement>('.benchmark-result-card');if(panel){const p=document.createElement('p');p.textContent=message;p.setAttribute('role','status');panel.append(p);}}
   private startNewGame(slot=1):void{const seedText=this.find<HTMLInputElement>('#world-seed').value.trim(),seed=seedText?Number(seedText):undefined;this.closeSaveBrowser();this.actions.newGame(seed!==undefined&&Number.isFinite(seed)?Math.floor(seed):undefined,slot);}
-  private openSaveBrowser(mode:'load'|'new'|'manage'):void{this.saveBrowserMode=mode;this.renderSaveBrowser();this.find<HTMLElement>('.save-browser').hidden=false;}
+  private openSaveBrowser(mode:'load'|'new'|'manage'):void{this.saveBrowserMode=mode;this.renderSaveBrowser();const browser=this.find<HTMLElement>('.save-browser');browser.dataset.mode=mode;browser.hidden=false;}
   private closeSaveBrowser():void{const browser=this.root.querySelector<HTMLElement>('.save-browser');if(browser)browser.hidden=true;}
   private handleSaveSlotAction(action:string,slot:number):void{
     if(!Number.isInteger(slot)||slot<1||slot>5)return;const save=this.saveSlots.find(item=>item.slot===slot);
