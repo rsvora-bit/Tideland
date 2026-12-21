@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {rockSurfaceMaps} from '../world/materials';
 import {acquireSharedTexture,retainSharedTexture} from './sharedTextureCache';
+import {disposeOwnedMaterial} from './resourceOwnership';
 export interface WeatherWetnessUniform{value:number}
 /** Subtle vertex sway shared by instanced foliage and grass batches. */
 export function addInstanceWindResponse(material:THREE.Material,time:{value:number},strength:{value:number},heightScale:number,amplitude:number):void{
@@ -145,12 +146,7 @@ export function materialWithSurfaceFamily(source:THREE.Material,family:THREE.Mes
   return material;
 }
 export function disposeMaterialTextures(material:THREE.Material):void{
-  if(material.userData.__tidelandDisposedTextures){material.dispose();return;}
-  material.userData.__tidelandDisposedTextures=true;
-  const record=material as THREE.MeshStandardMaterial,textures=new Set<THREE.Texture>();
-  for(const key of ['map','normalMap','roughnessMap','metalnessMap','bumpMap','alphaMap','aoMap','emissiveMap','lightMap','displacementMap'] as const){const value=record[key];if(value)textures.add(value);}
-  if(Array.isArray(material.userData.textures))for(const value of material.userData.textures)if(value instanceof THREE.Texture)textures.add(value);
-  material.dispose();for(const texture of textures)texture.dispose();
+  disposeOwnedMaterial(material);
 }
 export function addWeatherSurfaceResponse(material:THREE.Material,wetness:WeatherWetnessUniform,strength=.72,minRoughness=.46){
   if(material.userData.tidelandWeatherResponse)return;

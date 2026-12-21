@@ -15,6 +15,7 @@ import {
   getSharedTextureRefCount,
   resetSharedTextureCacheForTest,
 } from '../../../src/rendering/sharedTextureCache';
+import { disposeObject3DResources } from '../../../src/rendering/resourceOwnership';
 import { resetStartupTrace, startupTraceReport } from '../../../src/benchmark/startupTrace';
 
 function stubCanvasDocument(): void {
@@ -71,6 +72,8 @@ describe('shared procedural material & texture ownership (CP01-B1)', () => {
     sharedColor.addEventListener('dispose', () => {
       underlyingDisposed += 1;
     });
+    const finalMaterialDisposed = vi.fn();
+    mats[4]!.addEventListener('dispose', finalMaterialDisposed);
 
     for (let i = 0; i < 4; i++) {
       disposeMaterialTextures(mats[i]!);
@@ -83,6 +86,7 @@ describe('shared procedural material & texture ownership (CP01-B1)', () => {
     disposeMaterialTextures(mats[4]!);
     expect(getSharedTextureRefCount(sharedColor)).toBe(0);
     expect(underlyingDisposed).toBe(1);
+    expect(finalMaterialDisposed).toHaveBeenCalledOnce();
     expect(getSharedTextureCacheStats().activeTextures).toBe(0);
   });
 
@@ -154,6 +158,45 @@ describe('shared procedural material & texture ownership (CP01-B1)', () => {
     expect(getSharedTextureRefCount(t)).toBe(1);
     t.dispose();
     expect(getSharedTextureCacheStats().activeTextures).toBe(0);
+  });
+
+  it('releases a cached texture once for each material owner in one loaded scene and is idempotent', () => {
+    const first = acquireSharedTexture('unit:scene-owned', () => new THREE.DataTexture(new Uint8Array(4), 1, 1));
+    const second = acquireSharedTexture('unit:scene-owned', () => new THREE.DataTexture(new Uint8Array(4), 1, 1));
+    const disposed = vi.fn();
+    first.addEventListener('dispose', disposed);
+    const one = new THREE.MeshBasicMaterial({ map: first });
+    const two = new THREE.MeshBasicMaterial({ map: second });
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(new THREE.BoxGeometry(), one), new THREE.Mesh(new THREE.BoxGeometry(), two));
+
+    expect(getSharedTextureRefCount(first)).toBe(2);
+    disposeObject3DResources(root);
+    disposeObject3DResources(root);
+
+    expect(getSharedTextureRefCount(first)).toBe(0);
+    expect(disposed).toHaveBeenCalledOnce();
+    expect(getSharedTextureCacheStats().activeTextures).toBe(0);
+  });
+
+  it('disposes one ordinary GLTF texture once across repeated materials while retaining transferred resources', () => {
+    const texture = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    const disposed = vi.fn();
+    texture.addEventListener('dispose', disposed);
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ map: texture })));
+    root.add(new THREE.Mesh(new THREE.SphereGeometry(), new THREE.MeshBasicMaterial({ map: texture })));
+    disposeObject3DResources(root);
+    expect(disposed).toHaveBeenCalledOnce();
+
+    const retained = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    const retainedDispose = vi.fn();
+    retained.addEventListener('dispose', retainedDispose);
+    const transferred = new THREE.Group();
+    transferred.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ map: retained })));
+    disposeObject3DResources(transferred, new Set([retained.uuid]));
+    expect(retainedDispose).not.toHaveBeenCalled();
+    retained.dispose();
   });
 
   it('assigns distinct customProgramCacheKey values to revision terrain materials', () => {

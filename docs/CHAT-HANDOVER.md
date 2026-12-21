@@ -1,6 +1,6 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-21 (Europe/Prague), after CP03-B Windows validation. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-21 (Europe/Prague), after CP07 resource-ownership work. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
@@ -37,7 +37,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 - CP05: harvesting feedback and CP03 integration are in the shared history from `191b6e3`. The 2026-12-20 worklogs record harvest yield/feedback QA and the follow-up interaction-target visibility regression fix. Ancestor visibility is now included in crosshair target and occluder selection. Do not claim swing-apex synchronization with CP03 prototypes because those prototypes remain QA/DEV-only and authored contact timing is not wired into production gathering.
 - CP06: onboarding and progression are present at `e31f998` and included in descendants. Local final validation recorded 927 passed / 1 skipped plus Windows RTX 5060 QA. GitHub CI #385 at docs descendant `960bf34` was still running when the fast-CI routing change superseded it. The CP06 progression, starter-shore, survival and death/respawn jobs had passed; Tech Tree failed during Playwright system setup before assertions because the Ubuntu 26.04 Microsoft apt repository returned HTTP 403. This is an environment setup failure, not a Tech Tree assertion result. Do not count running, skipped or cancelled material shards as passes.
 - CI routing: ordinary `dev/**` pushes now default to Quick CI, TypeScript, unit/necessary checks and the immutable production build. Automatic long subsystem QA can be restored by setting the single repository Actions variable `TIDELAND_AUTO_DEEP_QA=true`. Manual Subsystem and Full Release QA, pull-request routing, `main`, and release gates are unchanged. Skipped jobs remain explicitly skipped, never passed. See [CI infrastructure](CI-TEST-INFRASTRUCTURE.md) and the routing tests.
-- CP07: material ownership and GameApp decomposition remain scoped work; decide release-critical scope with Roman.
+- CP07: a shared Three.js disposal policy now handles reference-counted textures by material owner, deduplicates ordinary GLTF texture disposal and preserves transferred/shared textures. World replacement teardown is isolated in `src/app/worldSessionLifecycle.ts`. The deterministic synthetic lifecycle check measured one lingering cached texture ref before and zero after. Full unit suite passed 954 with one existing skip, TypeScript and production build passed. Details are in [`CP07-RESOURCE-OWNERSHIP.md`](worklog/2026-12-21/CP07-RESOURCE-OWNERSHIP.md). This is not a GPU-time/FPS measurement; pending CI and release QA are not implied by local validation.
 - CP08: exact-candidate Full Release QA, hardware review, independent audit and explicit release authorization remain gates.
 
 ## Work and handoffs

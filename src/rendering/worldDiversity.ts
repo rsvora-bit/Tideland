@@ -5,6 +5,7 @@ import type { Vec3 } from '../core/types';
 import { isInsideDevelopmentFernShowcase } from '../world/developmentIsland';
 import { surfaceClimate } from '../world/climate';
 import { randomSource } from '../world/noise';
+import { disposeObject3DResources, disposeOwnedThreeResources } from './resourceOwnership';
 import {
   buildVegetationCellIndex,
   cameraNeedsVegetationRecull,
@@ -219,33 +220,6 @@ function collectMaterialTextures(mat: THREE.Material, out: Set<THREE.Texture>): 
   }
 }
 
-function disposeObject3DResources(
-  root: THREE.Object3D,
-  includeOrRetained: boolean | ReadonlySet<string> = true,
-): void {
-  const includeTextures = includeOrRetained !== false;
-  const retainedUuids = includeOrRetained instanceof Set ? includeOrRetained : null;
-  const geometries = new Set<THREE.BufferGeometry>();
-  const materials = new Set<THREE.Material>();
-  const textures = new Set<THREE.Texture>();
-  root.traverse(object => {
-    if (!(object instanceof THREE.Mesh)) return;
-    if (object.geometry instanceof THREE.BufferGeometry) geometries.add(object.geometry);
-    for (const mat of Array.isArray(object.material) ? object.material : [object.material]) {
-      if (!(mat instanceof THREE.Material)) continue;
-      materials.add(mat);
-      if (includeTextures) collectMaterialTextures(mat, textures);
-    }
-  });
-  for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) material.dispose();
-  for (const texture of textures) {
-    if (isSharedEnvironmentTexture(texture)) continue;
-    if (retainedUuids && retainedUuids.has(texture.uuid)) continue;
-    texture.dispose();
-  }
-}
-
 /** Select exactly one landmark LOD level; refuse ambiguous multi-LOD fallback. */
 export function selectSingleLandmarkLod(asset: THREE.Object3D): THREE.Object3D {
   const lod1 = asset.getObjectByName('LOD1');
@@ -417,14 +391,8 @@ export class WorldDiversityLayer {
           });
         }
       } catch (error) {
-        const pendingTextures = new Set<THREE.Texture>();
-        for (const material of pendingMaterials) collectMaterialTextures(material, pendingTextures);
         for (const meshRecord of pendingMeshes) meshRecord.mesh.dispose();
-        for (const geometry of pendingGeometries) geometry.dispose();
-        for (const material of pendingMaterials) material.dispose();
-        for (const tex of pendingTextures) {
-          if (!isSharedEnvironmentTexture(tex)) tex.dispose();
-        }
+        disposeOwnedThreeResources({geometries:pendingGeometries,materials:pendingMaterials},{retainSharedEnvironmentTextures:true});
         throw error;
       }
 
@@ -620,11 +588,7 @@ export class WorldDiversityLayer {
     for (const batch of this.batches) batch.mesh.dispose();
     this.batches.length = 0;
     this.logicalAssets.clear();
-    for (const g of this.ownedGeometries) g.dispose();
-    this.ownedGeometries.clear();
-    for (const m of this.ownedMaterials) m.dispose();
-    this.ownedMaterials.clear();
-    for (const t of this.ownedTextures) t.dispose();
-    this.ownedTextures.clear();
+    disposeOwnedThreeResources({geometries:[...this.ownedGeometries],materials:[...this.ownedMaterials]},{retainSharedEnvironmentTextures:true});
+    this.ownedGeometries.clear();this.ownedMaterials.clear();this.ownedTextures.clear();
   }
 }
