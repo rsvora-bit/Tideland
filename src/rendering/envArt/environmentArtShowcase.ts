@@ -259,7 +259,6 @@ export class EnvironmentArtShowcase {
       foliageMat.onBeforeCompile = function (sh, r) { Reflect.apply(prevF, this, [sh, r]); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat envBacklight=pow(max(dot(-normalize(vViewPosition),normalize(vec3(0.4,0.75,0.5))),0.0),3.0);\ntotalEmissiveRadiance+=diffuseColor.rgb*envBacklight*0.24;'); };
       const prevKey = foliageMat.customProgramCacheKey; foliageMat.customProgramCacheKey = () => `${prevKey.call(foliageMat)}|env-art-foliage-v3-translucency`;
     }
-    }
     const rockMat = rockMaterial(rock, moss, 3.0, h.wetness);
     const mats = { bark: barkMat, foliage: foliageMat, rock: rockMat };
     this.disposables.push(barkMat, foliageMat, rockMat);
