@@ -70,6 +70,17 @@ QA-only original vegetation (spruce, pine, fir, oak, birch, bush, fern, juniper,
 Every capture view is within 550 draw calls / 2.6M triangles. Texture memory exceeds 32 MiB until KTX2 encoding (toktx not
 available on Mac). Base-game vegetation is suppressed (QA, render-time) inside the demonstration zones; `suppressionZones()` is the interface for world-generator exclusions. Details, budgets and Codex instructions: [`V0.19.0-VISUAL-OVERHAUL.md`](worklog/2026-12-21/V0.19.0-VISUAL-OVERHAUL.md).
 
+### v0.19 industrial world art (Claude, transfer branch)
+`transfer/claude-v019-industrial-art` adds QA-only industrial sets with 3 LODs, UVs and `collision.json`:
+* abandoned harbor;
+* warehouse with a walkable interior;
+* overgrown scrapyard.
+
+It also adds 8 new PBR families (`textures-ind`) and three in-game compositions: harbor in the morning, warehouse in rain,
+scrapyard at night. All views are within 550 draw calls / 2.6M triangles. Texture memory exceeds 32 MiB for harbor and scrapyard
+until KTX2 (Antigravity's `compress-env-art-ktx2.mjs --root=assets-qa/env-art/textures-ind`). Details and integration steps:
+[`V0.19.0-INDUSTRIAL-ART.md`](worklog/2026-12-21/V0.19.0-INDUSTRIAL-ART.md).
+
 ## New chat prompt
 
 ```text

@@ -16,7 +16,7 @@ import { VegetationSuppressor, type SuppressionStats, type VegetationSuppression
  * and are staged only into QA builds. Purely visual: no colliders, simulation or save state.
  */
 
-const asset = (rel: string) => `${import.meta.env.BASE_URL}qa/env-art/${rel}`;
+export const asset = (rel: string) => `${import.meta.env.BASE_URL}qa/env-art/${rel}`;
 
 export type OverhaulSiteId = 'coast-pier' | 'dense-forest' | 'forest-path' | 'rocky-slope' | 'building-yard';
 export interface OverhaulSite { id: OverhaulSiteId; center: { x: number; y: number; z: number }; views: EnvArtView[] }
@@ -39,14 +39,17 @@ export interface OverhaulStats extends EnvArtStats {
  * their 1024 albedo in textures/ and the packed 1024 nr in textures-v3. */
 const V1_FAMILY = new Set(['coastal-sand', 'wet-sand', 'forest-soil', 'bark', 'coastal-rock', 'moss', 'gravel']);
 export const OVERHAUL_QUALITY = 512 as 512 | 1024;
-function materialFiles(name: string, q: 512 | 1024): { albedo: string; nr: string } {
+/** Families of the industrial world-art set (textures-ind, same format as v3). */
+const IND_FAMILY = new Set(['steel-sheet-rust', 'peeled-paint-metal', 'concrete-old', 'concrete-wet', 'wood-weathered', 'wood-wet', 'plastic-dark', 'rubble']);
+export function materialFiles(name: string, q: 512 | 1024): { albedo: string; nr: string } {
+  if (IND_FAMILY.has(name)) return { albedo: `textures-ind/${name}/albedo-${q}.webp`, nr: `textures-ind/${name}/nr-${q}.webp` };
   if (V1_FAMILY.has(name)) return q === 512 ? { albedo: `textures-v2/${name}/albedo-512.webp`, nr: `textures-v2/${name}/nr-512.webp` } : { albedo: `textures/${name}/albedo-1024.webp`, nr: `textures-v3/${name}/nr-1024.webp` };
   return { albedo: `textures-v3/${name}/albedo-${q}.webp`, nr: `textures-v3/${name}/nr-${q}.webp` };
 }
-const TILE: Record<string, number> = { 'coastal-sand': 2, 'wet-sand': 2, 'forest-soil': 2.4, bark: 1.2, 'coastal-rock': 3, moss: 1, gravel: 1.5, dirt: 2.5, 'dry-grass': 1.6, 'green-grass': 1.6, snow: 3, ice: 3, 'cliff-rock': 4, 'conifer-bark': 1.2, 'birch-bark': 1, 'rust-metal': 1.5, 'painted-metal': 1.5, concrete: 2, 'old-wood': 1.2, plastic: 1, 'building-wood': 1.2, 'building-stone': 1.6, 'building-metal': 1.6 };
+export const TILE: Record<string, number> = { 'steel-sheet-rust': 2, 'peeled-paint-metal': 1.5, 'concrete-old': 2, 'concrete-wet': 2, 'wood-weathered': 1.2, 'wood-wet': 1.2, 'plastic-dark': 1, rubble: 2.5, 'coastal-sand': 2, 'wet-sand': 2, 'forest-soil': 2.4, bark: 1.2, 'coastal-rock': 3, moss: 1, gravel: 1.5, dirt: 2.5, 'dry-grass': 1.6, 'green-grass': 1.6, snow: 3, ice: 3, 'cliff-rock': 4, 'conifer-bark': 1.2, 'birch-bark': 1, 'rust-metal': 1.5, 'painted-metal': 1.5, concrete: 2, 'old-wood': 1.2, plastic: 1, 'building-wood': 1.2, 'building-stone': 1.6, 'building-metal': 1.6 };
 
-type Pbr = { name: string; albedo: THREE.Texture; nr: THREE.Texture };
-class TextureCache {
+export type Pbr = { name: string; albedo: THREE.Texture; nr: THREE.Texture };
+export class TextureCache {
   readonly entries = new Map<string, { texture: Promise<THREE.Texture>; bytes: number }>();
   private readonly loader = new THREE.TextureLoader();
   constructor(private readonly anisotropy: number) {}
@@ -80,7 +83,7 @@ function wetResponse(m: THREE.Material, wet: { value: number }, darken: number, 
  * Optional: moss on up-facing areas (COLOR_0.g), cavity (COLOR_0.r), seating blend to a ground material near the
  * buried base (COLOR_0.a: 0 at base -> 1 at 0.5 m).
  */
-function triplanar(name: string, base: Pbr, opts: { tint?: THREE.ColorRepresentation; moss?: Pbr; seat?: Pbr; wet: { value: number }; metal?: number; cavity?: number }) {
+export function triplanar(name: string, base: Pbr, opts: { tint?: THREE.ColorRepresentation; moss?: Pbr; seat?: Pbr; wet: { value: number }; metal?: number; cavity?: number }) {
   const m = new THREE.MeshStandardMaterial({ name: `overhaul ${name}`, vertexColors: true, roughness: 1, metalness: opts.metal ?? 0, color: opts.tint ?? 0xffffff });
   const tile = TILE[base.name] ?? 2, mossOn = !!opts.moss, seatOn = !!opts.seat;
   m.onBeforeCompile = shader => {
@@ -92,7 +95,7 @@ uniform sampler2D tA;uniform sampler2D tN;uniform float tTile;uniform sampler2D 
 vec3 tw3(vec3 n){vec3 b=pow(abs(n),vec3(4.));return b/(b.x+b.y+b.z);}
 vec4 tri(sampler2D t,vec3 p,vec3 b){return texture2D(t,p.zy)*b.x+texture2D(t,p.xz)*b.y+texture2D(t,p.xy)*b.z;}
 vec4 tri2(sampler2D t,vec3 p,vec3 b){return mix(tri(t,p,b),tri(t,p*.31+.17,b),.32);}`)
-      .replace('#include <map_fragment>', `vec3 oN=normalize(vTN);vec3 oB=tw3(oN);vec3 oP=vTW/tTile;
+      .replace('#include <map_fragment>', `vec3 oN=normalize(vTN)*(gl_FrontFacing?1.:-1.);vec3 oB=tw3(oN);vec3 oP=vTW/tTile;
 float oMacro=.9+.2*ovn(vTW.xz*.07+vTW.y*.05);
 float oMoss=${mossOn ? 'clamp(vColor.g*1.6*smoothstep(.35,.85,oN.y),0.,1.)' : '0.'};
 float oSeat=${seatOn ? '(1.-smoothstep(.0,1.,vColor.a))*(.55+.45*ovn(vTW.xz*1.3))' : '0.'};
@@ -114,7 +117,7 @@ vec3 wn=normalize(tx.zyx*oB.x+ty.xzy*oB.y+tz.xyz*oB.z);wn=normalize(mix(wn,n,oMo
 }
 
 /** UV bark (u around, v along metres/tile) with packed nr; vertex colour tint. */
-function barkMaterial(name: string, p: Pbr, wet: { value: number }) {
+export function barkMaterial(name: string, p: Pbr, wet: { value: number }) {
   const m = new THREE.MeshStandardMaterial({ name: `overhaul ${name}`, map: p.albedo, normalMap: p.nr, roughnessMap: p.nr, vertexColors: true, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(1.3, 1.3) });
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=texture2D(roughnessMap,vRoughnessMapUv).a;'); };
   m.customProgramCacheKey = () => 'overhaul-bark-packed';
@@ -126,7 +129,7 @@ function barkMaterial(name: string, p: Pbr, wet: { value: number }) {
  * Foliage: atlas alpha cut, wind, outward crown normals kept on both faces (no inward flip -> no black clusters),
  * transmitted-light lift, and edge-on fade: a card seen at a grazing angle is cut away instead of showing a hard line.
  */
-function foliageMaterial(atlas: THREE.Texture, host: EnvArtHost) {
+export function foliageMaterial(atlas: THREE.Texture, host: EnvArtHost) {
   const m = new THREE.MeshStandardMaterial({ name: 'overhaul foliage', map: atlas, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .8, metalness: 0 });
   m.emissive.set(0x2a3a1c); m.emissiveMap = atlas; m.emissiveIntensity = .42;
   addInstanceWindResponse(m, host.wind.time, host.wind.strength, .09, .32);
@@ -142,9 +145,9 @@ function foliageMaterial(atlas: THREE.Texture, host: EnvArtHost) {
   return m;
 }
 
-type GroundMode = 'coast' | 'forest' | 'path' | 'slope' | 'yard';
+export type GroundMode = 'coast' | 'forest' | 'path' | 'slope' | 'yard';
 /** Conforming ground patch: two layers blended by mode (noise, height, lane), detail re-sampling, feathered rim. */
-function groundMaterial(mode: GroundMode, a: Pbr, b: Pbr, wet: { value: number }) {
+export function groundMaterial(mode: GroundMode, a: Pbr, b: Pbr, wet: { value: number }) {
   const m = new THREE.MeshStandardMaterial({ name: `overhaul ground ${mode}`, transparent: true, depthWrite: false, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const mask = { coast: '1.-smoothstep(.55,1.45,vGW.y+(n1-.5)*.9)', forest: 'smoothstep(.52,.70,n1)', path: '1.-smoothstep(.32,.78,vLane+(n1-.5)*.35)', slope: 'smoothstep(.55,.72,n1)', yard: '1.-smoothstep(.25,.85,vLane+(n1-.5)*.4)' }[mode];
   m.onBeforeCompile = shader => {
@@ -168,31 +171,31 @@ diffuseColor.rgb*=mix(${mode === 'forest' ? 'mix(vec3(dot(cA,vec3(.3,.59,.11))),
 }
 
 // ---------- LOD instancing ----------
-type Part = { geometry: THREE.BufferGeometry; slot: string };
+export type Part = { geometry: THREE.BufferGeometry; slot: string };
 /** LOD0 < 18 m, LOD1 < 58 m (the lobe-shell impostor reads as a volume beyond that), cull 220 m (scenes are 90+ m apart: a far scene's impostors would only add draw calls). Tuned so every
  * capture view stays inside the CP02 draw-call and triangle budgets (see the worklog). */
 const LOD_DISTANCE = [18, 58, 220];
 /** Ground-hugging detail adds shadow-pass draws and triangles without a readable shadow. */
 const NO_SHADOW = new Set(['pebbles', 'twigs', 'fern', 'bilberry', 'seagrass', 'marram']);
 const SMALL_CULL: Record<string, number> = { pebbles: 38, twigs: 30, fern: 42, bilberry: 36, seagrass: 45, marram: 70, juniper: 90, bush: 80, stump: 90, log: 110, plastic_crate: 90, plastic_barrel: 90 };
-class LodBatch {
+export class LodBatch {
   readonly meshes: THREE.InstancedMesh[][] = [];
   private readonly items: THREE.Matrix4[] = [];
   private readonly centers: THREE.Vector3[] = [];
-  constructor(readonly name: string, readonly lods: Part[][], private readonly materialFor: (slot: string, asset: string) => THREE.Material, private readonly maxDistance: number) {}
+  constructor(readonly name: string, readonly lods: Part[][], private readonly materialFor: (slot: string, asset: string) => THREE.Material, private readonly maxDistance: number, private readonly lodDistance: readonly number[] = LOD_DISTANCE, private readonly shadowLods = 1) {}
   add(m: THREE.Matrix4) { this.items.push(m); this.centers.push(new THREE.Vector3().setFromMatrixPosition(m)); }
   get size() { return this.items.length; }
   build(root: THREE.Group) {
-    this.lods.forEach((parts, lod) => { this.meshes[lod] = parts.map(p => { const mesh = new THREE.InstancedMesh(p.geometry, this.materialFor(p.slot, this.name), Math.max(1, this.items.length)); mesh.name = `overhaul ${this.name} lod${lod} ${p.slot}`; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = lod === 0 && !NO_SHADOW.has(this.name); mesh.receiveShadow = true; root.add(mesh); return mesh; }); });
+    this.lods.forEach((parts, lod) => { this.meshes[lod] = parts.map(p => { const mesh = new THREE.InstancedMesh(p.geometry, this.materialFor(p.slot, this.name), Math.max(1, this.items.length)); mesh.name = `overhaul ${this.name} lod${lod} ${p.slot}`; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = lod < this.shadowLods && !NO_SHADOW.has(this.name); mesh.receiveShadow = true; root.add(mesh); return mesh; }); });
   }
   update(cam: THREE.Vector3, counts: number[]) {
     const n = [0, 0, 0];
-    for (let i = 0; i < this.items.length; i++) { const d = this.centers[i]!.distanceTo(cam); if (d > this.maxDistance) continue; const lod = d < LOD_DISTANCE[0]! ? 0 : d < LOD_DISTANCE[1]! ? 1 : 2; for (const mesh of this.meshes[lod]!) mesh.setMatrixAt(n[lod]!, this.items[i]!); n[lod]!++; }
+    for (let i = 0; i < this.items.length; i++) { const d = this.centers[i]!.distanceTo(cam); if (d > this.maxDistance) continue; const lod = d < this.lodDistance[0]! ? 0 : d < this.lodDistance[1]! ? 1 : 2; for (const mesh of this.meshes[lod]!) mesh.setMatrixAt(n[lod]!, this.items[i]!); n[lod]!++; }
     this.meshes.forEach((parts, lod) => parts.forEach(m => { m.count = n[lod]!; m.instanceMatrix.needsUpdate = true; }));
     for (let k = 0; k < 3; k++) counts[k]! += n[k]!;
   }
 }
-function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+export function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** Which material families each scene uses (for the per-scene texture accounting). */
 const SCENE_MATERIALS: Record<OverhaulSiteId, string[]> = {

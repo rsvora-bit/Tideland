@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { addInstanceWindResponse } from '../materials';
 import { EnvironmentArtOverhaul } from './environmentArtOverhaul';
+import { IndustrialArtShowcase } from './industrialArtShowcase';
 
 /**
  * v0.19 environment-art showcase (QA/DEV only).
@@ -52,7 +53,7 @@ function tex(loader: THREE.TextureLoader, rel: string, srgb: boolean, anisotropy
 /** albedo + normal + roughness. In the v2 integration set `normal` and `roughness` are the same packed texture (RGB normal, A roughness). */
 type Pbr = { albedo: THREE.Texture; normal: THREE.Texture; roughness: THREE.Texture; packed: boolean };
 /** Asset set: v1 = first delivery (1024 maps, models/), v2 = iteration 2 (packed 512 maps, models-v2/). v1 files are kept unchanged. */
-export type EnvArtSet = 'v1' | 'v2' | 'v3';
+export type EnvArtSet = 'v1' | 'v2' | 'v3' | 'industrial';
 
 function wetResponse(material: THREE.Material, wet: { value: number }, darken: number, minRough: number) {
   const prev = material.onBeforeCompile;
@@ -332,9 +333,11 @@ export class EnvironmentArtShowcaseV2 {
  * Entry used by the QA bridge. Default set: v3 (visual overhaul: five scenes, shared texture cache).
  * `new EnvironmentArtShowcase(host, 'v1' | 'v2')` stages the earlier deliveries unchanged.
  */
+/** QA capture scripts may pick the set before the first showcase call (the GameApp bridge constructs it once). */
+const qaSelectedSet = () => (globalThis as { __tidelandEnvArtSet?: EnvArtSet }).__tidelandEnvArtSet;
 export class EnvironmentArtShowcase {
-  private readonly impl: EnvironmentArtOverhaul | EnvironmentArtShowcaseV2;
-  constructor(host: EnvArtHost, set: EnvArtSet = 'v3') { this.impl = set === 'v3' ? new EnvironmentArtOverhaul(host) : new EnvironmentArtShowcaseV2(host, set); }
+  private readonly impl: EnvironmentArtOverhaul | EnvironmentArtShowcaseV2 | IndustrialArtShowcase;
+  constructor(host: EnvArtHost, set: EnvArtSet = qaSelectedSet() ?? 'v3') { this.impl = set === 'v3' ? new EnvironmentArtOverhaul(host) : set === 'industrial' ? new IndustrialArtShowcase(host) : new EnvironmentArtShowcaseV2(host, set); }
   sites() { return this.impl.sites(); }
   enable() { return this.impl.enable(); }
   disable() { return this.impl.disable(); }
