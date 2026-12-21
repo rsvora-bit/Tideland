@@ -15,6 +15,9 @@ page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 const check = (name, value, detail) => { checks.push({ name, pass: !!value, detail }); assert.ok(value, name); };
 const api = (fn, arg) => page.evaluate(fn, arg);
+const setShowcase = enabled => api(({ enabled, unified }) => unified
+  ? window.__TIDELAND.worldEnvironmentForTest(enabled)
+  : window.__TIDELAND.coastShowcaseForTest(enabled), { enabled, unified: process.env.TIDELAND_UNIFIED === '1' });
 try {
   await page.goto(process.env.TIDELAND_QA_URL || 'http://127.0.0.1:4187/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__TIDELAND && document.querySelector('.loading-screen')?.hidden, null, { timeout: 240000 });
@@ -35,7 +38,7 @@ try {
   check('save reload', await api(() => !!window.__TIDELAND.world().pois.length));
   const loadedSlots = await slots();
   await api(() => window.__TIDELAND.dev('testing'));
-  const state = await api(() => window.__TIDELAND.coastShowcaseForTest(true));
+  const state = await setShowcase(true);
   check('showcase active', state.active && state.dressing.industrialProps > 0, state);
   const gathering = await api(() => {
     const a = window.__TIDELAND, node = a.nodes().find(n => n.kind === 'fiber' && n.remaining > 0);
@@ -66,10 +69,10 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__TIDELAND.getScreen() === 'playing', null, { timeout: 30000 });
   check('map opens and closes', true);
-  await api(() => window.__TIDELAND.coastShowcaseForTest(false));
+  await setShowcase(false);
   check('toggle removes colliders', await api(() => !window.__TIDELAND.hasStructureCollider('qa-coast-showcase-industrial') && window.__TIDELAND.coastShowcaseCollidersForTest().length === 0));
-  await api(() => window.__TIDELAND.coastShowcaseForTest(true));
-  await api(() => window.__TIDELAND.coastShowcaseForTest(false));
+  await setShowcase(true);
+  await setShowcase(false);
   check('repeat toggle releases colliders', await api(() => !window.__TIDELAND.hasStructureCollider('qa-coast-showcase-industrial')));
   check('testing does not overwrite saves', await api(() => window.__TIDELAND.save()) === false && await slots() === loadedSlots);
   await page.keyboard.press('Escape');

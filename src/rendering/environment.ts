@@ -187,6 +187,7 @@ export class Environment {
   private developmentGeometryMode:'original'|'candidate'='original';
   private legacyRockLibraryLoaded=false;
   private readonly grassCoverage=new GrassCoverage();
+  private readonly showcaseUnderstoryCoverage=new GrassCoverage();
   private foundationGrassIds=new Set<string>();
   private readonly weatherResponsiveFoliage:THREE.Material[]=[];
   private readonly windResponsiveFoliage:THREE.Material[]=[];
@@ -650,6 +651,18 @@ export class Environment {
     if(this.developmentIsland)return{terrainMeshes:0,terrainCandidateLayers:[]};
     const layers=pair.flatMap(id=>{const material=candidates.get(id),layer=material?terrainCandidateLayerFor(id,material):null;return layer?[layer]:[]}).slice(0,2);
     const samplerSafeLayers=pair[0]==='ground-025'&&pair[1]==='ground-061'?layers.map(layer=>({...layer,normal:null})):layers;return{terrainMeshes:this.setTestWorldTerrainMaterialLayers(samplerSafeLayers),terrainCandidateLayers:samplerSafeLayers.map(({id,blend,ao,normal})=>({id,blend,hasAo:!!ao,hasNormal:!!normal}))};
+  }
+  /** The coastal shader is opt-in and restores the original terrain on exit. */
+  setCoastalTerrainPreview(enabled:boolean):void {
+    for(const material of this.materials){
+      const flag=material.userData.coastalPreview as {value:number}|undefined;
+      if(!flag || flag.value===Number(enabled))continue;
+      flag.value=Number(enabled);
+      for(const texture of material.userData.textures as THREE.Texture[] ?? []){
+        texture.anisotropy=enabled?8:1;texture.needsUpdate=true;
+      }
+      material.needsUpdate=true;
+    }
   }
   prepareTestWorldPreviewMaterial(material:THREE.Material):void{if(!material.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);}
   setTestWorldMaterialCandidates(candidates:ReadonlyMap<ApprovedDevelopmentMaterial,THREE.Material>,terrainPair:readonly [ApprovedDevelopmentMaterial,ApprovedDevelopmentMaterial]=['forest-floor','coast-sand-01']):{rockMeshes:number;trunkInstances:number;terrainMeshes:number;terrainCandidateLayers:{id:string;blend:string;hasAo:boolean;hasNormal:boolean}[];rockTargets:{outcrop:number;cliff:number;shore:number;resource:number;resourceVariants:{0:number;1:number;2:number}}}{
@@ -1368,8 +1381,14 @@ export class Environment {
   }
   coverArea(id:string,p:{x:number;z:number},width:number,depth:number,rotation=0):void {
     this.grassCoverage.cover(id,p,width,depth,rotation,this.grassChunks,this.worldRevision>=6?64:40);
+    if(id.startsWith('unified-env:')){
+      // These non-interactive understory batches span the whole island. Keep their
+      // matrices reversible just like grass; never suppress resource-node trees.
+      const details=this.detailMeshes.filter(d=>['Forest fern understory','Forest shrub understory','Dry meadow tufts','Fallen twig litter','Forest fallen logs'].includes(d.mesh.name));
+      this.showcaseUnderstoryCoverage.cover(id,p,width,depth,rotation,details.map(d=>({...d,center:{x:0,z:0}})),this.terrain.size*2+2000);
+    }
   }
-  uncoverArea(id:string):void {this.grassCoverage.remove(id);}
+  uncoverArea(id:string):void {this.grassCoverage.remove(id);this.showcaseUnderstoryCoverage.remove(id);}
   dispose():void {
     if(this.disposed)return;
     this.disposed=true;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();

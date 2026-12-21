@@ -15,6 +15,7 @@ import industrialAssetUrl from './assets/coast_industrial_a.glb?url';
 import { disposeObject3DResources, disposeOwnedThreeResources } from './resourceOwnership';
 import { planCoastalComposition, type CoastalSite } from '../world/coastalComposition';
 import { CoastalCompositionAssets, coastalAccessGeometry } from './coastalCompositionAssets';
+import { planCoastalDock, buildCoastalDock } from './coastalDock';
 
 /**
  * v0.19 graphics overhaul — opt-in coastal showcase.
@@ -74,6 +75,7 @@ export const COAST_SHOWCASE_PROFILE: CoastShowcaseProfile = {
 export interface CoastShowcaseTargets {
   readonly seed: number;
   readonly colliders: readonly CollisionBox[];
+  setCoastalTerrainPreview(enabled:boolean):void;
   setTestWorldMaterialCandidates(candidates: ReadonlyMap<ApprovedDevelopmentMaterial, THREE.Material>, pair: readonly [ApprovedDevelopmentMaterial, ApprovedDevelopmentMaterial]): { rockMeshes: number; trunkInstances: number; terrainMeshes: number; terrainCandidateLayers: { id: string; blend: string }[] };
   prepareTestWorldPreviewMaterial(material: THREE.Material): void;
   readonly root: THREE.Group;
@@ -175,7 +177,8 @@ export class CoastShowcase {
   private physics?: CoastShowcasePhysics;
   private instances: THREE.InstancedMesh[] = [];
   private collisionBoxes: CollisionBox[] = [];
-  private nature?: CoastalCompositionAssets;
+  private nature?: Pick<CoastalCompositionAssets, 'load' | 'addSite' | 'dispose'>;
+  private unified?: import('./unifiedEnvironmentAssets').UnifiedEnvironmentAssets;
   private sites: CoastalSite[] = [];
   get compositionDiagnostics(): CoastalSite[] { return structuredClone(this.sites); }
   get colliderDiagnostics(): CollisionBox[] { return structuredClone(this.collisionBoxes); }
@@ -185,7 +188,7 @@ export class CoastShowcase {
 
   get snapshot(): CoastShowcaseState { return { ...this.state, materials: [...this.state.materials], terrainLayers: [...this.state.terrainLayers] }; }
 
-  async enable(env: CoastShowcaseTargets, survival: CoastShowcaseSurfaceTarget, profile: CoastShowcaseProfile = COAST_SHOWCASE_PROFILE, physics?: CoastShowcasePhysics): Promise<CoastShowcaseState> {
+  async enable(env: CoastShowcaseTargets, survival: CoastShowcaseSurfaceTarget, profile: CoastShowcaseProfile = COAST_SHOWCASE_PROFILE, physics?: CoastShowcasePhysics, unified = false, renderer?: THREE.WebGLRenderer): Promise<CoastShowcaseState> {
     this.release(env, survival);
     const token = ++this.token, filtering = this.filtering();
     const groundIds = [...profile.terrain], propIds = [...profile.rocks, profile.bark, ...Object.values(profile.surfaces).map(s => s.id), ...Object.values(profile.dressing).map(s => s.id)];
@@ -207,6 +210,7 @@ export class CoastShowcase {
       const set = byId.get(id)!, material = candidateMaterial(set);
       material.name = `Coast showcase · ${material.name}`; if (id === profile.terrain[0]) material.userData.coastShowcaseBlend = 'meadow'; else if (id === profile.terrain[1]) material.userData.coastShowcaseBlend = 'beach'; this.owned.push(material); environmentMaterials.set(id, material);
     }
+    env.setCoastalTerrainPreview(true);
     const applied = env.setTestWorldMaterialCandidates(environmentMaterials, profile.terrain);
 
     // Road and industrial POI surfaces: world-projected copies of the original slots.
@@ -233,7 +237,7 @@ export class CoastShowcase {
     if (a.setWaterPreview('candidate') && foam.length === 2) a.setDevelopmentWaterFoam(foam[0]!.albedo, foam[0]!.mask, foam[1]!.albedo, foam[1]!.mask);
 
     let dressing: CoastShowcaseState['dressing'];
-    try { dressing = await this.dress(env, survival, byId, swaps, slots, profile, token); }
+    try { dressing = await this.dress(env, survival, byId, swaps, slots, profile, token, unified, renderer); }
     catch (error) { if (token === this.token) this.release(env, survival); throw error; }
     if (token !== this.token) return this.snapshot;
     const memory = sets.reduce((sum, s) => sum + s.memoryEstimateBytes, 0) + foam.reduce((sum, s) => sum + s.memoryEstimateBytes, 0);
@@ -246,7 +250,7 @@ export class CoastShowcase {
    * the original Blender industrial set (tools/coast-showcase/build_coast_industrial.py) and
    * instanced dune grass on the beach. Colliders are transient and never saved.
    */
-  private async dress(env: CoastShowcaseTargets, survival: CoastShowcaseSurfaceTarget, byId: Map<ApprovedDevelopmentMaterial, DevelopmentTextureSet>, swaps: Map<THREE.Material, THREE.Material>, slots: Readonly<Record<CoastShowcaseSlot, THREE.Material>>, profile: CoastShowcaseProfile, token: number): Promise<CoastShowcaseState['dressing']> {
+  private async dress(env: CoastShowcaseTargets, survival: CoastShowcaseSurfaceTarget, byId: Map<ApprovedDevelopmentMaterial, DevelopmentTextureSet>, swaps: Map<THREE.Material, THREE.Material>, slots: Readonly<Record<CoastShowcaseSlot, THREE.Material>>, profile: CoastShowcaseProfile, token: number, unified: boolean, renderer?: THREE.WebGLRenderer): Promise<CoastShowcaseState['dressing']> {
     const root = new THREE.Group(); root.name = 'Coast showcase dressing';
     const packs = profile.assetPacks ?? [];
     const loaded = await Promise.allSettled([industrialAssetUrl, ...packs.map(pack => pack.url)].map(url => new GLTFLoader().loadAsync(url)));
@@ -290,10 +294,13 @@ export class CoastShowcase {
     const colliders: CollisionBox[] = [];
     const terrain = { seed: env.seed, colliders: env.colliders, heightAt: (x: number, z: number) => env.heightAt(x, z), biomeAt: (x: number, z: number) => env.biomeAt(x, z) };
     const sites = planCoastalComposition(terrain, survival.pois, survival.trails, survival.collisionBoxes());
-    const nature = new CoastalCompositionAssets();
+    const nature = unified
+      ? new (await import('./unifiedEnvironmentAssets')).UnifiedEnvironmentAssets(env, renderer)
+      : new CoastalCompositionAssets();
     try { await nature.load(); } catch (error) { nature.dispose(); throw error; }
     if (token !== this.token) { nature.dispose(); return { industrialProps: 0, duneGrassInstances: 0, triangles: 0 }; }
     this.nature = nature; this.sites = sites;
+    if ('addLandscape' in nature) this.unified = nature as import('./unifiedEnvironmentAssets').UnifiedEnvironmentAssets;
     const rockMaterials = (['seaside-rock', 'rock-face'] as const).map(id => {
       const material = new THREE.MeshStandardMaterial({ name: 'Coastal formation · ' + id, color: 0xffffff, roughness: 1 });
       env.prepareTestWorldPreviewMaterial(material);
@@ -308,7 +315,12 @@ export class CoastShowcase {
       colliders.push(...natural.boxes); triangles += natural.triangles;
       if (site.access.length > 1) {
         const geometry = coastalAccessGeometry(site.access, terrain);
-        const road = new THREE.Mesh(geometry, swaps.get(slots.road) ?? slots.road);
+        const source = swaps.get(slots.road) ?? slots.road, roadMaterial = source.clone();
+        roadMaterial.onBeforeCompile = source.onBeforeCompile;
+        roadMaterial.customProgramCacheKey = () => source.customProgramCacheKey() + ':coastal-connector';
+        roadMaterial.polygonOffset = true; roadMaterial.polygonOffsetFactor = -1; roadMaterial.polygonOffsetUnits = -2;
+        this.owned.push(roadMaterial);
+        const road = new THREE.Mesh(geometry, roadMaterial);
         road.name = 'Coastal access · ' + site.kind; road.receiveShadow = true;
         this.ownedGeometry.push(geometry); root.add(road);
       }
@@ -356,6 +368,15 @@ export class CoastShowcase {
         triangles += ((part.geometry.index?.count ?? part.geometry.getAttribute('position').count) / 3) * transforms.length;
       });
     }
+    if (this.unified) {
+      const pier = sites.find(site => site.kind === 'industrial-pier');
+      const plan = pier && planCoastalDock(pier, terrain, [...env.colliders, ...survival.collisionBoxes(), ...colliders]);
+      if (plan) {
+        const dock = buildCoastalDock(plan, terrain, root, swaps.get(slots.wood) ?? slots.wood);
+        this.ownedGeometry.push(dock.geometry); this.instances.push(...dock.meshes); colliders.push(...dock.boxes);
+      }
+      colliders.push(...this.unified.addLandscape(root, survival, sites, colliders));
+    }
     this.physics?.setStructure(COLLIDER_ID, colliders); this.collisionBoxes = colliders;
 
     // Instanced dune grass (original procedural clump: 14 bent blades, 2 tris each).
@@ -373,7 +394,7 @@ export class CoastShowcase {
     const wind = env.windUniformsForShowcase(); addInstanceWindResponse(grassMaterial, wind.time, wind.strength, 1.1, .26); env.prepareTestWorldPreviewMaterial(grassMaterial); this.owned.push(grassMaterial);
     const q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
     let grassCount = 0;
-    for (const anchor of sites) {
+    for (const anchor of unified ? [] : sites) {
       const matrices: THREE.Matrix4[] = [];
       for (let i = 0; i < 2400 && matrices.length < 420; i++) {
         const a = rand() * Math.PI * 2, r = 5 + Math.sqrt(rand()) * 40, x = anchor.x + Math.cos(a) * r, z = anchor.z + Math.sin(a) * r, y = env.heightAt(x, z);
@@ -397,16 +418,20 @@ export class CoastShowcase {
     return { industrialProps: props, duneGrassInstances: grassCount, triangles: Math.round(triangles) };
   }
 
+  update(camera: THREE.Vector3): void { this.unified?.update(camera); }
+  get unifiedDiagnostics() { return this.unified?.diagnostics ?? null; }
+
   release(env?: CoastShowcaseTargets, survival?: CoastShowcaseSurfaceTarget, temporaryWorldPreview = false): void {
     this.token++;
     if (this.applied && env) {
       env.setTestWorldMaterialCandidates(new Map(), COAST_SHOWCASE_PROFILE.terrain);
+      env.setCoastalTerrainPreview(false);
       const a = env.atmosphere; a.setDevelopmentWaterFoam(null, null, null, null); a.setWaterPreview('original'); a.setAtmospherePreview('original'); a.setLightingPreview('original'); a.setHorizonShowcase(false); a.setTemporaryWorldPreviewAllowed(temporaryWorldPreview);
     }
     if (this.applied) survival?.setShowcaseMaterials(null);
     this.applied = false;
     this.physics?.removeStructure(COLLIDER_ID); this.physics = undefined; this.collisionBoxes = [];
-    this.nature?.dispose(); this.nature = undefined; this.sites = [];
+    this.nature?.dispose(); this.nature = undefined; this.unified = undefined; this.sites = [];
     this.instances.forEach(mesh => mesh.dispose()); this.instances = [];
     if (this.dressingRoot) { this.dressingRoot.removeFromParent(); this.dressingRoot = undefined; }
     this.ownedGeometry.forEach(g => g.dispose()); this.ownedGeometry = [];

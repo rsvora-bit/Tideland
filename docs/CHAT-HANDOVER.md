@@ -29,6 +29,8 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- Local environment integration candidate combines coastal composition, Claude V2 and Antigravity KTX2 through `4eb713e`. It remains QA/DEV-only and has not been pushed. Final headed RTX 5060 QA passed 15/15 with 7/7 compressed textures. Screenshots, measurement limits and integration details are recorded in [Unified environment QA](worklog/2026-12-21/UNIFIED-ENVIRONMENT-INTEGRATION.md). Roman's visual approval and final asset exports remain pending.
+
 - Published baseline: v0.18.0. v0.19 is in development; release requires Roman's authorization.
 - CP01: startup recovery implemented; visual/performance limitations and optional further profiling remain in the validation records.
 - CP02: movement and physics integrated. Some manual pointer-lock and presented-frame checks remain limitations.
@@ -64,6 +66,9 @@ Roman approved the coastal visual direction. The isolated Windows integration pr
 Assignments can be changed by Roman. Do not assume an agent is currently running because a task appears here. Coordinate before writing overlapping files or the shared branch.
 
 At the end of each coherent work package, update the snapshot with the delivered commit or PR, scope, tests, CI status and exact limitations, remaining work, owner decisions and next owner. Update relevant worklogs for detailed evidence; keep this summary short. If work stays local, report its SHA and location to Roman and label it local. Avoid claiming skipped or pending checks passed. The CP05 interaction-target visibility regression is recorded in [`CP05-INTERACTION-VISIBILITY.md`](worklog/2026-12-20/CP05-INTERACTION-VISIBILITY.md); it does not touch CP03 prototype assets. Do not push merely to refresh this document during someone else's work; include updates in the next authorized coherent commit.
+
+### v0.19 environment-art package (Claude, local)
+QA-only original vegetation (spruce, pine, fir, oak, birch, bush, fern, juniper, marram, seagrass, stump, log, twigs), rocks (pebbles, 2 boulders, sea cliff, strata) and 7 PBR ground/bark/rock materials, each with 3 LODs, staged by `envArtShowcaseForTest` in coast, forest-clearing and rocky-slope compositions. Details, measurements and limits: [`V0.19.0-ENVIRONMENT-ART.md`](worklog/2026-12-21/V0.19.0-ENVIRONMENT-ART.md). Not integrated. The texture set exceeds the 32 MiB budget and must be reduced before integration.
 
 ## New chat prompt
 

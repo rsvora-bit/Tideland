@@ -1,0 +1,85 @@
+{
+  "sourceCommit": "cb164c3ee0d869296bc95933d745e2c6ef681dd0",
+  "files": [
+    {
+      "path": "bark/albedo-512.ktx2",
+      "bytes": 38824,
+      "sha256": "a19b2997b612763757696bc763cf5ab06633e0583a6218706c5165d13a7fac0a"
+    },
+    {
+      "path": "bark/nr-512.ktx2",
+      "bytes": 268640,
+      "sha256": "ce411fa8763ce946f521bb3255ce023eada3f63165e64f4c2d74094efde1f462"
+    },
+    {
+      "path": "coastal-rock/albedo-512.ktx2",
+      "bytes": 43281,
+      "sha256": "63110b4d933e9c0001824656bb5cbd42b6fba4c54c5cec7a8904156e7674c1ec"
+    },
+    {
+      "path": "coastal-rock/nr-512.ktx2",
+      "bytes": 289568,
+      "sha256": "587fa4a7024e2fa3878d4e2f3cc850d95b9152082d032710abd27d8338575afb"
+    },
+    {
+      "path": "coastal-sand/albedo-512.ktx2",
+      "bytes": 41897,
+      "sha256": "5a094903f8a7583faef90bd6c32b7bc20ed30bbb485b4fff8761bb9884c214ff"
+    },
+    {
+      "path": "coastal-sand/nr-512.ktx2",
+      "bytes": 300719,
+      "sha256": "40cb5fb53deadb712a13b7dbe069457636113bee2a48ef86cfb6971b419c2161"
+    },
+    {
+      "path": "foliage-atlas/albedo-alpha-256.ktx2",
+      "bytes": 25971,
+      "sha256": "cfdca9f392e26bcdf314bc3dd1d521f6ace4961db82b694cecd0056f4c0a7269"
+    },
+    {
+      "path": "foliage-atlas/albedo-alpha-512.ktx2",
+      "bytes": 65669,
+      "sha256": "6aa4328e281bce6f9ce22366ff2d4c7e36b1aa9e90ed9bddf1f2128c8d8855f3"
+    },
+    {
+      "path": "forest-soil/albedo-512.ktx2",
+      "bytes": 51749,
+      "sha256": "331a26199c07ab4ce90975ddaa135d42dea3be45a14ff12e55ca95b62b02590c"
+    },
+    {
+      "path": "forest-soil/nr-512.ktx2",
+      "bytes": 296975,
+      "sha256": "b3f71c5c405aa9fce3d6387c9366781ecf96294d25180ac1b18ddeacdff990ff"
+    },
+    {
+      "path": "gravel/albedo-512.ktx2",
+      "bytes": 48872,
+      "sha256": "b6047d10c74888aa782e49f42aece1afa517d059c1489b19b4e8ae4b7ec999aa"
+    },
+    {
+      "path": "gravel/nr-512.ktx2",
+      "bytes": 286465,
+      "sha256": "83eb2385611a3a7d4295c33d8c886876a1b9d6f1a01e265734049f2998142484"
+    },
+    {
+      "path": "moss/albedo-512.ktx2",
+      "bytes": 41402,
+      "sha256": "66b9aaaa71e2fc918f5fcfadd9c85474df253efe1ac630bfa1da90df18429579"
+    },
+    {
+      "path": "moss/nr-512.ktx2",
+      "bytes": 281153,
+      "sha256": "9c8f8ae1b33dd1d24bf26a3d203040f9662a4d1e96a162ab85d98aca9c9aca5b"
+    },
+    {
+      "path": "wet-sand/albedo-512.ktx2",
+      "bytes": 24919,
+      "sha256": "65594cdb7a80cdef81f0261f28251c3b1da58ae154cb599ac1b0ced1fa51081d"
+    },
+    {
+      "path": "wet-sand/nr-512.ktx2",
+      "bytes": 286379,
+      "sha256": "b376f2cf2cc4bbab54c0d623fff6883803404abb71feb28cb56e4c0ca4a02d72"
+    }
+  ]
+}
