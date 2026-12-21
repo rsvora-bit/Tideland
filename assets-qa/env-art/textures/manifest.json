@@ -1,0 +1,227 @@
+{
+  "generator": "tools/env-art/make-textures.mjs",
+  "license": "Original work for Tideland (procedural, no external sources)",
+  "materials": {
+    "coastal-sand": {
+      "tileMeters": 2,
+      "files": {
+        "coastal-sand/albedo-1024.webp": {
+          "bytes": 40912,
+          "sha256": "1262e2b0c51db2a950ff77443c2ae8ff2bcfb8e0d5f71a6d51e09b4e9191fa99"
+        },
+        "coastal-sand/albedo-512.webp": {
+          "bytes": 16100,
+          "sha256": "7c63baa42bb0f25afa7dcb5d9665589d84383336b37b078b826eb8b7e0f131a7"
+        },
+        "coastal-sand/normal-1024.webp": {
+          "bytes": 1342656,
+          "sha256": "2acff860d3589620cc22b8f7b5efdf7a2b2738731c4ae36509d2f7b672d23962"
+        },
+        "coastal-sand/normal-512.webp": {
+          "bytes": 472924,
+          "sha256": "beb6a3d9bc7c113a9f91e6f0924976b2f1f936a348adb57ec9d2a3af667e9fdb"
+        },
+        "coastal-sand/roughness-1024.webp": {
+          "bytes": 28562,
+          "sha256": "f401711bfd630006d476a003822d14656dc58224c7efd04b4760cc7ec40a932a"
+        },
+        "coastal-sand/roughness-512.webp": {
+          "bytes": 11852,
+          "sha256": "2675db3c199aa799fd206af401bfef56e322401bc4cb221692675aa9e39ebca5"
+        }
+      }
+    },
+    "wet-sand": {
+      "tileMeters": 2,
+      "files": {
+        "wet-sand/albedo-1024.webp": {
+          "bytes": 23172,
+          "sha256": "8c463d3026bf96eb43d7e2ec0303dc31c6360e39e0530c03f27c8d8d21dc1fb6"
+        },
+        "wet-sand/albedo-512.webp": {
+          "bytes": 8510,
+          "sha256": "36a362f6b0d66da710271735bfbcf5a0b1ed42fe0a9a762204e32e7d6197605c"
+        },
+        "wet-sand/normal-1024.webp": {
+          "bytes": 1080270,
+          "sha256": "e4577d3c7b629829cbe5cf0b0a43fea403b14f74857ea3ad39a740faff58b95b"
+        },
+        "wet-sand/normal-512.webp": {
+          "bytes": 381892,
+          "sha256": "5a974f95ba25a5af85d6fea6a135746271e2b0a49ca9ff1c5a801a2e49d86a03"
+        },
+        "wet-sand/roughness-1024.webp": {
+          "bytes": 45406,
+          "sha256": "d4bfa93332717d87df7c3a665934d838d97c1f7c00840c453f06a85eafd1df6f"
+        },
+        "wet-sand/roughness-512.webp": {
+          "bytes": 19436,
+          "sha256": "a2d925dded7f4ae2d551ea7716eb88434c1226a2ef3834058c399c197801789a"
+        }
+      }
+    },
+    "forest-soil": {
+      "tileMeters": 2.4,
+      "files": {
+        "forest-soil/albedo-1024.webp": {
+          "bytes": 158648,
+          "sha256": "4a3f510b8de82e42fcd63f631952c75ae88e25761a65064dc89da5f33c50e89f"
+        },
+        "forest-soil/albedo-512.webp": {
+          "bytes": 42296,
+          "sha256": "914a0a77fd89f145d12e171def45565492c9d382288536df181ab61254ba0617"
+        },
+        "forest-soil/normal-1024.webp": {
+          "bytes": 1815984,
+          "sha256": "e4a620a549a7f7497e405a0d9313db0ec800b7f46d6e02ea19a19db649c2bc0b"
+        },
+        "forest-soil/normal-512.webp": {
+          "bytes": 556422,
+          "sha256": "918ec56c8fe9492a149b60244339747e9644b11345ebcc8ab7db7f3dbf367380"
+        },
+        "forest-soil/roughness-1024.webp": {
+          "bytes": 27850,
+          "sha256": "a882f59ba0c2215dde001c597373346606b81151d25bed249174d129ad710b3b"
+        },
+        "forest-soil/roughness-512.webp": {
+          "bytes": 14582,
+          "sha256": "9719dba3a490910fb26d32f58783c9a4c99d0f44450de8d7d335f507965ee963"
+        }
+      }
+    },
+    "bark": {
+      "tileMeters": 1.2,
+      "files": {
+        "bark/albedo-1024.webp": {
+          "bytes": 28588,
+          "sha256": "f976b8aa1d4b24731fcf68020b2e496934a1e190842492be970d416fabb30234"
+        },
+        "bark/albedo-512.webp": {
+          "bytes": 14146,
+          "sha256": "21f142c0c2d9cc8203b58d03a440133ff6122385d760752de9d985884a476321"
+        },
+        "bark/normal-1024.webp": {
+          "bytes": 788672,
+          "sha256": "75eaebfb92ae5e32bae2e829e1ca25da506e65ab8562687222abad9278024d46"
+        },
+        "bark/normal-512.webp": {
+          "bytes": 311300,
+          "sha256": "fc70a97257c68fa405ed441a78aa234c8626064199712019d9acd2c09d00feef"
+        },
+        "bark/roughness-1024.webp": {
+          "bytes": 12088,
+          "sha256": "8fefe355ce2ba0666e15200efe8004f6e4e41cb8a68209b0728ff72b23775b96"
+        },
+        "bark/roughness-512.webp": {
+          "bytes": 6036,
+          "sha256": "920a8155b1d9ab87722526da60be20d5e55599a97d8ecf2bcf2d6ddb4bc7f81a"
+        }
+      }
+    },
+    "coastal-rock": {
+      "tileMeters": 3,
+      "files": {
+        "coastal-rock/albedo-1024.webp": {
+          "bytes": 37678,
+          "sha256": "8c498e836800af127a9e324f5b61ab4dc94fb193c775e05ba3840e7bdc58a1f3"
+        },
+        "coastal-rock/albedo-512.webp": {
+          "bytes": 17810,
+          "sha256": "0cdcad823d0ecdc08fc4cf6a3df837e1e4ccd18516075716fa6987ca76da7192"
+        },
+        "coastal-rock/normal-1024.webp": {
+          "bytes": 1078632,
+          "sha256": "428423586931b747e9ec270714e5f1e887423657f06c13a6c94bf9e851b7ba4e"
+        },
+        "coastal-rock/normal-512.webp": {
+          "bytes": 393848,
+          "sha256": "b55c8de7152c7147f9978bb6e2e267d9bb41364226c865cfaf4e378e93a372a2"
+        },
+        "coastal-rock/roughness-1024.webp": {
+          "bytes": 28274,
+          "sha256": "07fb556eb19596b837c10dbee97b5b8b93c72ab6e33631ae24cdea33fa1e323c"
+        },
+        "coastal-rock/roughness-512.webp": {
+          "bytes": 11404,
+          "sha256": "65c7ab271f9beb0a72658af921242f9151898566263f758ed44d8a3df63fc5a2"
+        }
+      }
+    },
+    "moss": {
+      "tileMeters": 1,
+      "files": {
+        "moss/albedo-1024.webp": {
+          "bytes": 28550,
+          "sha256": "2048514847c1b2215d34505be142cda5fdbdd72ea5dca9eff4a92f4e320f1375"
+        },
+        "moss/albedo-512.webp": {
+          "bytes": 13322,
+          "sha256": "f577e88e22f3a187482d7986e212e8edc20f607d7fd3c922765e9f7c6b6f32c9"
+        },
+        "moss/normal-1024.webp": {
+          "bytes": 1302770,
+          "sha256": "b8a4b2438f201d23ae8be0b5beba66b0193f3dd910b4a426d21a0a46bdea321e"
+        },
+        "moss/normal-512.webp": {
+          "bytes": 464790,
+          "sha256": "202f0ba9a2142b6a25dbe463838996cc1790a353a092065dc01776d4c38a62ac"
+        },
+        "moss/roughness-1024.webp": {
+          "bytes": 1926,
+          "sha256": "82c1dfe5c07171fbf080021bb83a6e94e26431973d3fe206a4a50e9ec9b4e4d4"
+        },
+        "moss/roughness-512.webp": {
+          "bytes": 528,
+          "sha256": "9bac0c0a222ffb5f92467cdd411b041472c4f15351e6fde4c6aaaa5de6ac53e6"
+        }
+      }
+    },
+    "gravel": {
+      "tileMeters": 1.5,
+      "files": {
+        "gravel/albedo-1024.webp": {
+          "bytes": 42822,
+          "sha256": "cb1163ba87d2e8bc0f7577b08601a62f46dd5a6791b28406a24bb9a6ff61e7cc"
+        },
+        "gravel/albedo-512.webp": {
+          "bytes": 19198,
+          "sha256": "8964bde8f2b96e46c4c8960ed3953d2dc197d059b95c6653bb9e1c0a4a96c8ac"
+        },
+        "gravel/normal-1024.webp": {
+          "bytes": 1039042,
+          "sha256": "0dc2db0b94c5456e1b839aa6c8ead461f2a127dea84b8952832983c7b0f751fb"
+        },
+        "gravel/normal-512.webp": {
+          "bytes": 392732,
+          "sha256": "dc2b1dd05a02813794e2b0527093420306e67b7cdda15fef964b2404d0d41e5b"
+        },
+        "gravel/roughness-1024.webp": {
+          "bytes": 17464,
+          "sha256": "3f76e47dc6126b2253f6b5b4eaed69d4f20dfa79790515d9ba1ced403fbd9e2e"
+        },
+        "gravel/roughness-512.webp": {
+          "bytes": 9186,
+          "sha256": "bdb7d5e053d3aa648bc1c54127c67ee25f213b0c7e575f941ceb1b2c75b1a5b0"
+        }
+      }
+    },
+    "foliage-atlas": {
+      "cells": [
+        "conifer-spray",
+        "broadleaf-cluster",
+        "shrub-leaves",
+        "coastal-grass"
+      ],
+      "files": {
+        "foliage-atlas/albedo-alpha-1024.webp": {
+          "bytes": 118556,
+          "sha256": "37af0b19a8e03f1078ed47f8327176514e83fd5c6b9dd6b3b32a38fcb56f800d"
+        },
+        "foliage-atlas/albedo-alpha-512.webp": {
+          "bytes": 147968,
+          "sha256": "3c91884bc2bd3976783fd4e9900df4809e84b9b79d168cf3681178759577afe2"
+        }
+      }
+    }
+  }
+}
