@@ -249,6 +249,29 @@
      "sha256": "d621096d3c101164afb6d395ade3b19c031e9c9e1f28f0261c8430067d7368c5"
     }
    }
+  },
+  "suede": {
+   "group": "cloth",
+   "tileMeters": 0.12,
+   "note": "neutral napped leather for gloves; tint through COLOR_0",
+   "files": {
+    "suede/albedo-1024.webp": {
+     "bytes": 81050,
+     "sha256": "8e3b49769fb7ad9b7783159c74d0f989246c3a7f4d84a2d75583ad704934efd0"
+    },
+    "suede/nr-1024.webp": {
+     "bytes": 361088,
+     "sha256": "49377f9a3c1fbfa434a22cc19e635595584cf6bf8ccb321b2ab87b043af75b5f"
+    },
+    "suede/albedo-512.webp": {
+     "bytes": 38138,
+     "sha256": "9b3e6c81090956fd4375834e32d201a0a20898eb6356a2f49c69f01ea35cbe36"
+    },
+    "suede/nr-512.webp": {
+     "bytes": 138856,
+     "sha256": "c6ca1e2bf62290505ace5fb265c9ece4488f82d2c7f4260bf31f8f9140488a1d"
+    }
+   }
   }
  }
 }
