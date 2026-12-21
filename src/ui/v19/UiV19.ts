@@ -3,7 +3,7 @@ import { ITEMS } from '../../items/definitions';
 import { activeLostPacks } from '../../survival/death';
 import { keyLabel } from '../i18n';
 import { drawCompass, type CompassMark } from './compass';
-import { biomeText, COPY, TIPS, type CopyKey } from './copy';
+import { biomeText, CONTROLS, COPY, TIPS, type CopyKey } from './copy';
 import { bearing, follow, wrap360 } from './heading';
 import { MapView, type MapFrame, type MapSource } from './MapView';
 import './ui-v19.css';
@@ -33,6 +33,8 @@ export class UiV19 {
     for (const id of Object.keys(ITEMS) as ItemId[]) (ITEMS[id] as { icon: string }).icon = `${base}icons-v4/${id}.webp`;
     r.style.setProperty('--art-coast', `url("${new URL(`${base}ui-v19/coast.webp`, location.href)}")`); r.style.setProperty('--art-forest', `url("${new URL(`${base}ui-v19/forest.webp`, location.href)}")`); r.style.setProperty('--art-survivor', `url("${new URL(`${base}ui-v19/survivor.webp`, location.href)}")`);
     this.menu(); this.pause(); this.inventory(); this.loadingScreen();
+    this.q('.help-panel').innerHTML = '<div class="section-heading"><h2 data-t="controls"></h2><button class="close-button" data-action="help" data-l="close">×</button></div><dl data-o="controls"></dl><div class="field-guide-tip" data-t="controlsTip"></div>'; this.q('.history-panel .close-button').dataset.l = 'close';
+    const dead = this.q('.dead-screen'); dead.querySelector('.eyebrow')!.remove(); dead.querySelector<HTMLElement>('h2')!.dataset.t = 'deadTitle'; dead.querySelector<HTMLElement>('p')!.dataset.t = 'deadText'; dead.querySelector<HTMLElement>('.text-button')!.dataset.t = 'leave';
     this.leave = document.createElement('div'); this.leave.className = 'confirm-overlay v9 v9-leave'; this.leave.hidden = true; this.leave.setAttribute('role', 'dialog'); this.leave.setAttribute('aria-modal', 'true');
     this.leave.innerHTML = '<div class="confirm-card"><button class="confirm-close" data-v9="stay" data-l="close">×</button><h2 data-t="leaveTitle"></h2><p></p><div><button class="primary-button" data-action="menu"></button><button data-v9="stay" data-t="stay"></button></div></div>'; r.append(this.leave);
     for (const s of ['.new-game-confirm', '.delete-slot-confirm', '.save-browser']) { const e = this.q(s); e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); }
@@ -85,6 +87,7 @@ export class UiV19 {
     r.querySelectorAll<HTMLElement>('[data-t]').forEach(e => { e.textContent = this.t(e.dataset.t as CopyKey); }); r.querySelectorAll<HTMLElement>('[data-l]').forEach(e => e.setAttribute('aria-label', this.t(e.dataset.l as CopyKey))); r.querySelectorAll<HTMLElement>('[data-tip]').forEach(e => { e.textContent = TIPS[Number(e.dataset.tip)]![cs ? 1 : 0]; });
     r.parentElement!.querySelectorAll<HTMLElement>('[data-key]').forEach(e => { e.textContent = keyLabel(s.keybinds[e.dataset.key as keyof Settings['keybinds']]); });
     this.q('.menu-screen').dataset.backdrop = s.menuBackdrop; this.q('.menu-screen').classList.toggle('no-saves', !last);
+    out('controls', CONTROLS.map(([k, en, czech]) => `<dt>${k.split(' ').map(x => `<kbd>${x.startsWith('{') ? keyLabel(s.keybinds[x.slice(1, -1) as keyof Settings['keybinds']]) : x}</kbd>`).join(' ')}</dt><dd>${cs ? czech : en}</dd>`).join(''));
     out('slots', cs ? `${used.length} z 5 pozic` : `${used.length} of 5 slots`); out('continue', last ? `${cs ? 'Svět' : 'World'} ${last.slot}, ${cs ? 'uloženo' : 'saved'} ${this.when(last.savedAt)}` : '');
     const min = Math.floor((last?.elapsed ?? 0) / 60), world = this.q('.menu-screen .world'); world.hidden = !last; out('world', last ? `<h3>${cs ? 'Svět' : 'World'} ${last.slot}</h3><p>${cs ? 'Odehráno' : 'Played'} ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`}<br>${cs ? 'Stavební díly' : 'Building parts'}: ${last.structures ?? 0}<br>Seed ${last.seed}</p>` : '');
     this.map?.setLanguage(cs); this.side();

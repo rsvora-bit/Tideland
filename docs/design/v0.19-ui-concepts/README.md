@@ -1,5 +1,7 @@
 # v0.19 UI concepts (for Roman's approval)
 
+A functional version runs in the game with `?ui=v19` (QA/DEV), see [the handoff](../../worklog/2026-12-21/V0.19.0-UI-CANDIDATE-HANDOFF.md).
+
 Design proposals only; nothing here is part of the game bundle. Serve the repository root over HTTP and open `docs/design/v0.19-ui-concepts/index.html`,
 or build one self-contained file: `node tools/world-art/ui/pack-standalone.mjs <out.html>`.
 
