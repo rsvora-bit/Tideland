@@ -152,7 +152,7 @@ class LodBatch {
       this.meshes[lod] = parts.map(p => {
         const mesh = new THREE.InstancedMesh(p.geometry, this.materials[p.slot], Math.max(1, this.items.length));
         mesh.name = `env-art ${this.name} lod${lod} ${p.slot}`; mesh.count = 0; mesh.frustumCulled = false;
-        mesh.castShadow = lod < 2 && p.slot !== 'foliage' || (lod === 0 && p.slot === 'foliage'); mesh.receiveShadow = true; root.add(mesh); return mesh;
+        mesh.castShadow = lod < 2; mesh.receiveShadow = true; root.add(mesh); return mesh;
       });
     });
   }
@@ -261,7 +261,20 @@ export class EnvironmentArtShowcase {
       foliageResponseV2(foliageMat, atlas);
 =======
     const barkMat = new THREE.MeshStandardMaterial({ name: 'env-art bark', map: bark.albedo, normalMap: bark.normal, roughnessMap: bark.roughness, vertexColors: true, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(1.1, 1.1), shadowSide: THREE.FrontSide });
-    if (bark.packed) { const prevB = barkMat.onBeforeCompile; barkMat.onBeforeCompile = function (sh, r) { sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=texture2D(roughnessMap,vRoughnessMapUv).a;'); Reflect.apply(prevB, this, [sh, r]); }; barkMat.customProgramCacheKey = () => 'env-art-bark-packed'; }
+    if (bark.packed) {
+      const prevB = barkMat.onBeforeCompile;
+      barkMat.onBeforeCompile = function (sh, r) {
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying float vBarkLocalY;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBarkLocalY=position.y;');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying float vBarkLocalY;')
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=texture2D(roughnessMap,vRoughnessMapUv).a;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(0.62,1.0,smoothstep(0.0,0.85,vBarkLocalY));');
+        Reflect.apply(prevB, this, [sh, r]);
+      };
+      barkMat.customProgramCacheKey = () => 'env-art-bark-packed-ao';
+    }
     wetResponse(barkMat, h.wetness, .3, .45);
     const foliageMat = new THREE.MeshStandardMaterial({ name: 'env-art foliage', map: atlas, alphaTest: .42, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: .82, metalness: 0 });
     addInstanceWindResponse(foliageMat, h.wind.time, h.wind.strength, .09, .32); wetResponse(foliageMat, h.wetness, .18, .48);
