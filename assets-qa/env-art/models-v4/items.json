@@ -66,7 +66,7 @@
   ],
   "metres": 0.34,
   "slots": [
-   "hide",
+   "poly",
    "steel"
   ]
  },
@@ -87,8 +87,8 @@
   ],
   "metres": 0.26,
   "slots": [
-   "hide",
    "leather",
+   "poly",
    "steel"
   ]
  },
@@ -99,7 +99,7 @@
   ],
   "metres": 0.3,
   "slots": [
-   "hide",
+   "poly",
    "steel"
   ]
  },
@@ -110,7 +110,7 @@
   ],
   "metres": 0.22,
   "slots": [
-   "hide",
+   "poly",
    "steel"
   ]
  },
@@ -293,7 +293,7 @@
   ],
   "slots": [
    "canvas",
-   "hide"
+   "poly"
   ]
  },
  "rawMeat": {
@@ -631,8 +631,8 @@
   ],
   "metres": 0.3,
   "slots": [
-   "hide",
    "leather",
+   "poly",
    "steel",
    "wood"
   ]
@@ -644,8 +644,8 @@
   ],
   "metres": 0.78,
   "slots": [
-   "hide",
    "leather",
+   "poly",
    "steel",
    "wood"
   ]
@@ -700,7 +700,7 @@
   ],
   "metres": 0.1,
   "slots": [
-   "hide",
+   "poly",
    "steel"
   ]
  },
@@ -816,7 +816,7 @@
   ],
   "slots": [
    "canvas",
-   "hide"
+   "poly"
   ]
  },
  "traumaKit": {
@@ -837,9 +837,9 @@
   ],
   "slots": [
    "canvas",
-   "hide",
    "leather",
    "plastic",
+   "poly",
    "steel"
   ]
  },
