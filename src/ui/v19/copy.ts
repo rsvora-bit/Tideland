@@ -8,6 +8,8 @@ export const COPY = {
   leaveSaved: ['Your world is saved first. You can continue any time.', 'Svět se nejdřív uloží. Pokračovat můžeš kdykoli.'],
   leaveUnsaved: ['This test session is not saved. Its progress will be lost after a reload.', 'Tato testovací relace se neukládá. Po obnovení stránky o postup přijdeš.'],
   leaveYes: ['Save and leave', 'Uložit a odejít'], leaveYesUnsaved: ['Leave without saving', 'Odejít bez uložení'], stay: ['Stay in the game', 'Zůstat ve hře'],
+  deadTitle: ['The island won this time', 'Ostrov tě přemohl'], deadText: ['Your world goes on. You start again on the shore or at your sleeping roll.', 'Tvůj svět pokračuje. Začneš znovu na pobřeží nebo u svého spacího vaku.'],
+  controls: ['Controls', 'Ovládání'], controlsTip: ['Start with loose wood and stone, then hit trees and rocks with your rock. A building plan starts your shelter.', 'Začni volně ležícím dřevem a kamenem, pak kamenem těž stromy a skály. Stavbu úkrytu začneš stavebním plánem.'],
   inventory: ['Inventory', 'Inventář'], map: ['Map', 'Mapa'], equipment: ['Equipment', 'Výbava'], backpack: ['Backpack', 'Batoh'], belt: ['Quick belt', 'Rychlá výbava'], beltKeys: ['keys 1 to 6', 'klávesy 1 až 6'], crafting: ['Crafting', 'Výroba'],
   hintDrag: ['Drag to move', 'Tažením přesuneš'], hintShift: ['Shift and drag splits', 'Shift a tažení rozdělí'], hintRight: ['Right click takes half', 'Pravé tlačítko vezme půlku'],
   place: ['Place', 'Místo'], weather: ['Weather', 'Počasí'], health: ['Health', 'Zdraví'], water: ['Water', 'Voda'], food: ['Food', 'Jídlo'], time: ['Island time', 'Čas na ostrově'],
@@ -18,6 +20,12 @@ export const COPY = {
   zoomIn: ['Zoom in', 'Přiblížit'], zoomOut: ['Zoom out', 'Oddálit'], centre: ['Centre on me', 'Na moji polohu'], whole: ['Whole island', 'Celý ostrov'], mapLabel: ['Island map', 'Mapa ostrova'],
   clearSky: ['Clear', 'Jasno'], rain: ['Rain', 'Déšť'], fog: ['Fog', 'Mlha'], storm: ['Storm', 'Bouře'], firstLoad: ['The first load takes the longest', 'První načtení trvá nejdéle'], tip: ['Tip.', 'Tip.'],
 } as const satisfies Record<string, readonly [string, string]>;
+/** Controls panel: [keys, English, Czech]. `{action}` is replaced by the player's own binding. */
+export const CONTROLS: readonly (readonly [string, string, string])[] = [
+  ['{forward} {left} {backward} {right}', 'Move', 'Pohyb'], ['{sprint}', 'Sprint', 'Běh'], ['{jump}', 'Jump', 'Skok'], ['{crouch}', 'Crouch', 'Přikrčit'], ['{autoRun}', 'Keep running', 'Běžet dál samo'],
+  ['LMB', 'Gather or use the held item', 'Těžba nebo použití předmětu v ruce'], ['{interact}', 'Pick up, open', 'Sebrat, otevřít'], ['{inventory}', 'Inventory and crafting', 'Inventář a výroba'], ['{map}', 'Map', 'Mapa'], ['1–6', 'Quick belt', 'Rychlá výbava'],
+  ['{build}', 'Building plan', 'Stavební plán'], ['{rotate}', 'Turn the piece', 'Otočit díl'], ['{cycleBuild}', 'Next piece', 'Další díl'], ['LMB RMB', 'Place, cancel', 'Postavit, zrušit'], ['Esc', 'Pause, close', 'Pauza, zavřít'],
+];
 export type CopyKey = keyof typeof COPY;
 /** Facts taken from the item, station and autosave definitions. */
 export const TIPS: readonly (readonly [string, string])[] = [
