@@ -29,7 +29,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
-- Ready for Codex to integrate: `transfer/claude-v019-world-art` has the v4 world art and a functional interface candidate (`?ui=v19`, QA/DEV only, awaiting Roman's approval). See the [handoff worklog](worklog/2026-12-21/V0.19.0-UI-CANDIDATE-HANDOFF.md).
+- Ready for Codex to integrate: `transfer/claude-v019-world-art` has the v4 world art and a functional interface candidate (`?ui=v19`, QA/DEV only, awaiting Roman's approval). See the [handoff worklog](worklog/2026-12-21/V0.19.0-UI-CANDIDATE-HANDOFF.md). It also holds the [landscape art](worklog/2026-12-21/V0.19.0-LANDSCAPE-ART.md) for ground, horizon, coast, sky proposal and Development Island: QA/DEV only, awaiting approval, and its textures need compression to fit the memory budget.
 - Local environment integration candidate combines coastal composition, Claude V2 and Antigravity KTX2 through `4eb713e`. It remains QA/DEV-only and has not been pushed. Final headed RTX 5060 QA passed 15/15 with 7/7 compressed textures. Screenshots, measurement limits and integration details are recorded in [Unified environment QA](worklog/2026-12-21/UNIFIED-ENVIRONMENT-INTEGRATION.md). Roman's visual approval and final asset exports remain pending.
 
 - Published baseline: v0.18.0. v0.19 is in development; release requires Roman's authorization.
