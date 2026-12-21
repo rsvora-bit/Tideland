@@ -9,20 +9,20 @@
    "note": "neutral; tint through COLOR_0",
    "files": {
     "canvas/albedo-1024.webp": {
-     "bytes": 84240,
-     "sha256": "63d22384eb402c743089c7b9ea480df86e0ea834b21d5c317b9c2cb979af6ea2"
+     "bytes": 127770,
+     "sha256": "3b5991c9c95acbd0af7b830069fc9a2ad9f31fc634890d02b4583559ba44937f"
     },
     "canvas/nr-1024.webp": {
-     "bytes": 392480,
-     "sha256": "d72b2c7f72bfc9c11649ae09900c89347559ad3659f4d97b4376b18e414a62fc"
+     "bytes": 516176,
+     "sha256": "12e14c339b37172f8546a4c3bedd766bd6213ef6c4d113efbd06e798edc52a7a"
     },
     "canvas/albedo-512.webp": {
-     "bytes": 33820,
-     "sha256": "f3307c78835e1d80c8052953e9fdd083130def6c8f6ab1dd4ef6e682d627f3b6"
+     "bytes": 42728,
+     "sha256": "507fa6e5753b5544632f0362f64dd37d9255dcb018f57de7ff4997e03378daae"
     },
     "canvas/nr-512.webp": {
-     "bytes": 132920,
-     "sha256": "a3f96514a73b327c9e64931e510f4388954449c23dcbf4d70a8c12f8770b28de"
+     "bytes": 129522,
+     "sha256": "2a78804c8b0c4c381fd10b4255940cc26807bc3df38aeab4a527d47ffbbd5efa"
     }
    }
   },
@@ -32,20 +32,20 @@
    "note": "greyscale detail; coat colour comes from vertex colours",
    "files": {
     "fur/albedo-1024.webp": {
-     "bytes": 134588,
-     "sha256": "d6d1fe6dfca490d8b5ff31f45560ab4074c9ee32517c731a57a44e06a87590cb"
+     "bytes": 141258,
+     "sha256": "ec88cdf3e6591629433576cd9368affe42187a99965a30643e4fefd160855f8e"
     },
     "fur/nr-1024.webp": {
-     "bytes": 678934,
-     "sha256": "4f53e1b77fcbb05d66e18a120d0c8adec7eb38bbcec07e1259f556538e687bca"
+     "bytes": 626158,
+     "sha256": "e7e3dde6416e478c47aa6e9f6096a449a369e730e76ad33987470c8131e980e0"
     },
     "fur/albedo-512.webp": {
-     "bytes": 48608,
-     "sha256": "a879a2716609d5f93957becd68dddc5e08dfced0a80f02e076b2b351f7cd0e66"
+     "bytes": 45540,
+     "sha256": "17590c2c007ac8e4bb1d090a49643a0ec2891a5f134c1cfe04f84264838706e7"
     },
     "fur/nr-512.webp": {
-     "bytes": 230562,
-     "sha256": "8c978c6914334eabc43f9bb1ef80426925ee3d3e74834fd943be999a3bc24d95"
+     "bytes": 205710,
+     "sha256": "729070f08bfde50d976840183d3c243997c2d53d4e2a027f3c9548045a82791c"
     }
    }
   },

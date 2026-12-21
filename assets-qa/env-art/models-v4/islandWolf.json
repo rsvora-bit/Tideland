@@ -1,0 +1,41 @@
+{
+ "triangles": [
+  7116,
+  2350,
+  510
+ ],
+ "bones": 29,
+ "clips": {
+  "idle": {
+   "seconds": 5.0,
+   "loop": true
+  },
+  "forage": {
+   "seconds": 6.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true,
+   "metresPerSecond": 0.719
+  },
+  "run": {
+   "seconds": 0.467,
+   "loop": true,
+   "metresPerSecond": 7.609
+  },
+  "attack": {
+   "seconds": 0.9,
+   "loop": false,
+   "contact": 0.38
+  },
+  "hit": {
+   "seconds": 0.5,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ }
+}
