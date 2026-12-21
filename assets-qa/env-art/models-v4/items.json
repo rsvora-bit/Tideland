@@ -62,7 +62,8 @@
  "scrap": {
   "triangles": [
    1498,
-   357
+   357,
+   88
   ],
   "metres": 0.34,
   "slots": [
@@ -73,7 +74,8 @@
  "gears": {
   "triangles": [
    1500,
-   360
+   360,
+   90
   ],
   "metres": 0.26,
   "slots": [
@@ -83,7 +85,8 @@
  "wiring": {
   "triangles": [
    1498,
-   356
+   356,
+   96
   ],
   "metres": 0.26,
   "slots": [
@@ -95,7 +98,8 @@
  "machineParts": {
   "triangles": [
    1498,
-   358
+   358,
+   88
   ],
   "metres": 0.3,
   "slots": [
@@ -106,7 +110,8 @@
  "techParts": {
   "triangles": [
    1499,
-   348
+   348,
+   114
   ],
   "metres": 0.22,
   "slots": [
@@ -627,7 +632,8 @@
  "salvageRevolver": {
   "triangles": [
    1560,
-   452
+   452,
+   318
   ],
   "metres": 0.3,
   "slots": [
@@ -640,7 +646,8 @@
  "fieldShotgun": {
   "triangles": [
    1494,
-   352
+   352,
+   160
   ],
   "metres": 0.78,
   "slots": [
@@ -696,7 +703,8 @@
  "relayAccessCard": {
   "triangles": [
    324,
-   324
+   324,
+   90
   ],
   "metres": 0.1,
   "slots": [

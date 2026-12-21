@@ -147,7 +147,8 @@ def broad(name, seed, kind, H, R, fork=.3, stems=1, lean=0., la=0., rb=None, den
             for i, q in enumerate(pts):  # keep the scaffold inside an uneven crown envelope
                 if depth and inside(q) > 1.0: pts = pts[:max(2, i + 1)]; break
             n = len(pts)
-            if depth <= [4, 2, 1][lod] and (rad > .012 or lod): T.tube(pts, [rad * (1 - .42 * i / max(1, n - 1)) for i in range(n)], [6, 4, 3][lod] if depth < 2 else 3, P['slot'], P['tint'] if kind != 'birch' or depth < 2 else (.62, .46, .40), sway=.1 * depth)
+            if depth <= [4, 2, 1][lod] and (rad > .012 or (lod and H > 4)):  # saplings drop the same thin twigs in every LOD
+                T.tube(pts, [rad * (1 - .42 * i / max(1, n - 1)) for i in range(n)], [6, 4, 3][lod] if depth < 2 else 3, P['slot'], P['tint'] if kind != 'birch' or depth < 2 else (.62, .46, .40), sway=.1 * depth)
             if depth >= 2 or (depth == 1 and kind != 'oak'): twigs.append(pts)
             if depth >= 4 or inside(pts[-1]) > 1.05: return
             kids = 3 if depth < 3 else 2

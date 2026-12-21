@@ -259,8 +259,7 @@ def items():
                     for l in nf.loops: l[cl] = (*t, 1)
         if not pts: print('ITEM empty', it); continue
         lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]; ex = [hi[i] - lo[i] for i in range(3)]; k = LEN[it] / max(ex); C = V([(lo[i] + hi[i]) / 2 for i in range(3)]); lay = ex[1] < .62 * ex[2] and it not in ('storage', 'furnace', 'workbench1', 'workbench2', 'workbench3', 'generator', 'powerSwitch', 'lamp', 'homesteadCore', 'canteen', 'campfire'); M = (Matrix.Rotation(-pi / 2, 4, 'X') if lay else Matrix()) @ Matrix.Scale(k, 4) @ Matrix.Translation(-C); zmin = min((M @ p).z for p in pts); M = Matrix.Translation(V((0, 0, -zmin))) @ M; tot = [0, 0, 0]; n0 = sum(sum(len(f.verts) - 2 for f in g.faces) for g in bms.values())
-        for lod, cap in enumerate((1500, 360, 0)):
-            if not cap: continue
+        for lod, cap in enumerate((1500, 360, 90)):
             for sl, g in bms.items():
                 if not g.faces: continue
                 me = bpy.data.meshes.new(f'{it}__lod{lod}__{sl}'); g.to_mesh(me); me.transform(M); o = bpy.data.objects.new(me.name, me); bpy.context.scene.collection.objects.link(o)
@@ -270,7 +269,7 @@ def items():
                     p.use_smooth = True; ax = max(range(3), key=lambda i: abs(p.normal[i]))
                     for li in p.loop_indices: q = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (q.y, q.z) if ax == 0 else (q.x, q.z) if ax == 1 else (q.y, q.x)
                 me.materials.clear(); me.materials.append(bpy.data.materials.get(sl) or bpy.data.materials.new(sl)); ca = me.color_attributes; ca.active_color_name = 'Col'; ca.render_color_index = list(ca.keys()).index('Col'); tot[lod] += sum(len(p.vertices) - 2 for p in me.polygons)
-        [g.free() for g in bms.values()]; REPORT[it] = {'triangles': tot[:2], 'metres': LEN[it], 'slots': sorted(bms)}
+        [g.free() for g in bms.values()]; REPORT[it] = {'triangles': tot, 'metres': LEN[it], 'slots': sorted(bms)}
     [bpy.data.objects.remove(o) for o in bpy.context.scene.objects if '__lod' not in o.name]
 
 # hand-modelled items (lying on the ground, long axis X); everything else is converted from the icon models
