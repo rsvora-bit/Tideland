@@ -191,6 +191,7 @@ export class GameApp {
     this.menuBackdropKey='';
     this.homesteadAlarmKeys.clear();this.poweredHomesteadCores.clear();this.poweredHomesteadStations=[];this.homesteadAlarmCores.clear();this.scavengerRaidTargets.clear();this.lastHomesteadPowerRefresh=-1;
     this.bowDrawStarted=null;for(const arrow of this.arrows)arrow.mesh.removeFromParent();this.arrows=[];
+    this.coastShowcase?.release(this.environment,this.worldSurvival);
     disposeWorldSession({renderer:this.renderer,wildlife:this.wildlife,worldSurvival:this.worldSurvival,weather:this.weather,islandMap:this.islandMap,stationRenderer:this.stationRenderer,stationIds:this.stationIds,stationUI:this.stationUI,closeStationState:()=>{this.openStation=null;},interactions:this.interactions,gatheringFeedback:this.gatheringFeedback,knownStructures:this.knownStructures,rainBarrels:this.rainBarrels,groundMesh:this.groundMesh,structures:this.structures,worldItems:this.worldItems,physics:this.physics,environment:this.environment});
     });
     await this.loadingStage(17,'Shaping terrain heightfield','Generating beaches, valleys, slopes and the player spawn');
@@ -984,7 +985,7 @@ export class GameApp {
     if(!enabled){this.coastShowcase?.release(this.environment,this.worldSurvival,this.temporaryWorldPreviewIsActive());return this.coastShowcase!.snapshot;}
     if(this.loading||this.worldStartFailed||!this.activeWorld||this.developmentIslandActive||!this.simulation?.testingMode||!this.environment||!this.worldSurvival)return{active:false,reason:'requires an ordinary world in Testing Mode'};
     if(this.developmentWorldPreviewSets)this.releaseDevelopmentWorldMaterialPreview();
-    this.testingSessionDirty=true;return this.coastShowcase!.enable(this.environment,this.worldSurvival);
+    this.testingSessionDirty=true;return this.coastShowcase!.enable(this.environment,this.worldSurvival,undefined,this.physics);
   }
   private releaseDevelopmentTextures():void{this.coastShowcase?.release(this.environment,this.worldSurvival);this.releaseDevelopmentWorldMaterialPreview();this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.releaseDevelopmentMaterialPalette();this.releaseDevelopmentWaterFoam();this.releaseDevelopmentDetailOverlay();this.developmentLeafAtlasLoadToken++;this.developmentLeafAtlasQuality=null;this.developmentTreeSmallImpostorToken++;this.developmentDiversityLoadToken++;this.developmentTextureLoadToken++;if(this.developmentTextureSet){this.environment?.setDevelopmentMaterialPreview(this.developmentTextureSet.id,'original',null);this.environment?.setDevelopmentMaterialCandidate(this.developmentTextureSet.id,null);}this.environment?.setTestWorldTerrainMaterialCandidate(null);this.structures?.setDevelopmentConstructionMaterialCandidate(null,null);this.stationRenderer?.setDevelopmentEquipmentMaterialCandidate(null,null);if(!this.developmentIslandActive)this.developmentCandidateMaterial?.dispose();this.developmentCandidateMaterial=undefined;this.developmentTextureSet?.dispose();this.developmentTextureSet=undefined;releaseShadowDepthTextures(this.renderer);}
   /**
@@ -1013,7 +1014,7 @@ export class GameApp {
     if(!import.meta.env.DEV&&import.meta.env.VITE_TIDELAND_QA!=='1')return;
     (window as unknown as {__TIDELAND:unknown}).__TIDELAND={
       setCapturePaused:(paused:boolean)=>{this.capturePaused=paused;},
-      coastShowcaseForTest:(enabled:boolean)=>this.setCoastShowcase(enabled),coastShowcaseStatsForTest:()=>this.coastShowcase?.snapshot??null,
+      coastShowcaseForTest:(enabled:boolean)=>this.setCoastShowcase(enabled),coastShowcaseStatsForTest:()=>this.coastShowcase?.snapshot??null,coastShowcaseCollidersForTest:()=>this.coastShowcase?.colliderDiagnostics??[],
       viewmodelPrototypeForTest:(enabled=true)=>this.setViewmodelPrototype(enabled),
       viewmodelDiagnosticsForTest:()=>this.held.diagnostics(),
       // QA: the primary action exactly as a left click would run it (no pointer lock in automation).

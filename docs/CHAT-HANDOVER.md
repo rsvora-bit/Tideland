@@ -42,6 +42,10 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Work and handoffs
 
+### Coastal gameplay integration — local review
+
+Roman approved the coastal visual direction. The isolated Windows integration preserves the map redesign and keeps the showcase QA/DEV-only. It adds instanced industrial dressing, temporary colliders and an optional asset-pack interface. Production activation needs separate approval. See [integration evidence and limitations](worklog/2026-12-21/COAST-GAMEPLAY-INTEGRATION.md). Headed RTX 5060 QA passed resource gathering, container blocking, map waypoint, save/reload and toggle cleanup. No original player saves were used or modified.
+
 | Role | Focus |
 | --- | --- |
 | Roman | Scope, visual/listening approval and release decisions. |
