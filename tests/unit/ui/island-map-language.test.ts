@@ -22,8 +22,10 @@ describe('IslandMap localized copy', () => {
     const map = new IslandMap({ append: vi.fn() } as unknown as HTMLElement, { trails: [], pois: [], recyclers: [] } as never, env as never, vi.fn(), vi.fn());
     const hint = () => copy.get('[data-map-copy="controlsHint"]')?.textContent;
     expect(hint()).toBe('M MAP · ESC CLOSE');
+    expect(copy.get('[data-map-copy="clearWaypoint"]')?.textContent).toBe('CLEAR WAYPOINT');
     map.setLanguage('cs');
     expect(hint()).toBe('M MAPA · ESC ZAVŘÍT');
+    expect(copy.get('[data-map-copy="clearWaypoint"]')?.textContent).toBe('ZRUŠIT CÍL');
     map.setLanguage('en');
     expect(hint()).toBe('M MAP · ESC CLOSE');
     map.dispose();

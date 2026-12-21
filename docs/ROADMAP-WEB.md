@@ -82,7 +82,7 @@ Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PL
 - [ ] **CP05 — Harvesting, Impact Feedback & Interaction (Planned):** Synchronized hit feedback, particles, weak-spot clarity, and target affordance polish.
 - [ ] **CP06 — Survival Experience & First 30 Minutes (Planned):** Starter shore clarity, hazard legibility, and progression pacing.
 - [ ] **CP07 — Graphics, Architecture & Technical Debt (Planned):** Shared procedural material registry and `GameApp` module extraction (preserving opt-in isolation of `v0.18.0` experimental art profiles).
-- [ ] **CP08 — Final Hardware QA, Independent Audit & Release (Planned):** Apple M5 + Windows RTX 5060 verification, Full Release QA CI, and owner-authorized publication.
+- [ ] **CP08 — Final Hardware QA, Independent Audit & Release (Deferred):** CP08 evidence is diagnostic only; release is postponed while the owner-requested visual work is completed. Windows RTX 5060 resource-soak evidence and the M-key map redesign are recorded in [CP08 map worklog](worklog/2026-12-21/CP08-MAP-REDESIGN.md). Full Release QA, Apple M5 + Windows RTX 5060 release validation, and owner-authorized publication remain pending.
 
 ### v0.20 — Building 2.0
 Extend snapping and support rules, triangle foundations, stairs and half walls incrementally; preserve old structures. Expand Homestead authorization and upkeep. Test placement, collision, demolition, repair and saves.
