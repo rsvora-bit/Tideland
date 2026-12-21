@@ -59,6 +59,27 @@ export const BIOME_VEGETATION: Record<ArtBiome, BiomeVegetation> = {
   alpine: { trees: { spruce: 6, fir: 2 }, young: .3, dead: .12, understory: { drygrass_b: 4, juniper: 2, bilberry_b: 1 }, density: 8, rocks: ['boulder_a', 'boulder_c', 'scree_a'], landmarks: ['crag_a', 'crag_b', 'ridge_a'] },
   mountain: { trees: { spruce: 4, pine: 3, fir: 2 }, young: .25, dead: .12, understory: { drygrass_a: 3, juniper: 2, heather_a: 3, heather_b: 2, bilberry_a: 1 }, density: 12, rocks: ['boulder_a', 'boulder_c', 'boulder_e', 'scree_a', 'scree_b'], landmarks: ['crag_a', 'crag_b', 'ridge_a', 'ledge_a'] },
 };
+
+/**
+ * Explicit, reversible material routes for the future terrain shader integration.
+ * `null` means that no suitable source has been delivered. Callers must preserve
+ * the existing terrain layer for those roles instead of silently substituting a
+ * different surface. Only the rock substrate currently has approved source maps.
+ */
+export type TerrainMaterialRole = 'ground' | 'rock' | 'shore' | 'snow';
+export type TerrainMaterialRoute = Readonly<Record<TerrainMaterialRole, string | null>>;
+export const BIOME_TERRAIN_MATERIALS: Record<ArtBiome, TerrainMaterialRoute> = {
+  coast: { ground: null, rock: 'textures-v3/cliff-rock', shore: null, snow: null },
+  forest: { ground: null, rock: 'textures-v4/granite', shore: null, snow: null },
+  grassland: { ground: null, rock: 'textures-v4/granite', shore: null, snow: null },
+  wetland: { ground: null, rock: 'textures-v4/granite', shore: null, snow: null },
+  arid: { ground: null, rock: 'textures-v4/sandstone', shore: null, snow: null },
+  alpine: { ground: null, rock: 'textures-v4/granite', shore: null, snow: null },
+  mountain: { ground: null, rock: 'textures-v4/granite', shore: null, snow: null },
+};
+export function terrainMaterialFamily(biome: string, role: TerrainMaterialRole): string | null {
+  return BIOME_TERRAIN_MATERIALS[artBiome(biome)][role];
+}
 /** Large bushes; fruit-bearing `berry_bush` and `flax_*` are resource nodes and must not be scattered as decoration. */
 export const RESOURCE_PLANTS = { fiber: ['flax_a', 'flax_b'], berries: ['berry_bush'] } as const;
 
@@ -107,7 +128,7 @@ export type MinedKind = 'stone' | 'metal' | 'sulfur' | 'hqmetal';
 export const RESOURCE_NODE: Record<MinedKind, { variants: readonly string[]; depleted: string }> = Object.fromEntries((['stone', 'metal', 'sulfur', 'hqmetal'] as const).map(k => [k, { variants: ['a', 'b', 'c'].map(v => `node_${k}_${v}`), depleted: `node_${k}_depleted` }])) as unknown as Record<MinedKind, { variants: readonly string[]; depleted: string }>;
 export function pickNode(kind: MinedKind, x: number, z: number, seed: number): string { return RESOURCE_NODE[kind].variants[Math.floor(hash01(Math.round(x * 8), Math.round(z * 8), seed, 61) * 3)]!; }
 /** Host rock follows the biome, the ore follows the resource. */
-export function rockFamily(biome: string): 'textures-v4/sandstone' | 'textures-v3/cliff-rock' | 'textures-v4/granite' { const b = artBiome(biome); return b === 'arid' ? 'textures-v4/sandstone' : b === 'coast' ? 'textures-v3/cliff-rock' : 'textures-v4/granite'; }
+export function rockFamily(biome: string): 'textures-v4/sandstone' | 'textures-v3/cliff-rock' | 'textures-v4/granite' { return terrainMaterialFamily(biome, 'rock') as 'textures-v4/sandstone' | 'textures-v3/cliff-rock' | 'textures-v4/granite'; }
 export const ORE_FAMILY: Partial<Record<MinedKind, string>> = { metal: 'textures-v4/ore-iron', sulfur: 'textures-v4/ore-sulfur', hqmetal: 'textures-v4/ore-hq' };
 
 // ---------- wildlife ----------

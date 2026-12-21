@@ -1,7 +1,7 @@
 // @ts-expect-error node builtins are available under vitest; the project does not depend on @types/node
 import * as fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { artBiome, BIOME_VEGETATION, gaitFor, GAITS, HAND_SLOT, latticeVariant, ORE_FAMILY, pickNode, pickRock, pickTree, pickUnderstory, PROP_SLOT, RESOURCE_NODE, RESOURCE_PLANTS, rockFamily, SKIN_SLOT, STATION_PARTS, TREE_SLOT, TREE_VARIANTS, VARIANT_CELL, wildlifeClip } from '../../../src/rendering/envArt/worldArtCatalog';
+import { artBiome, BIOME_TERRAIN_MATERIALS, BIOME_VEGETATION, gaitFor, GAITS, HAND_SLOT, latticeVariant, ORE_FAMILY, pickNode, pickRock, pickTree, pickUnderstory, PROP_SLOT, RESOURCE_NODE, RESOURCE_PLANTS, rockFamily, SKIN_SLOT, STATION_PARTS, terrainMaterialFamily, TREE_SLOT, TREE_VARIANTS, VARIANT_CELL, wildlifeClip } from '../../../src/rendering/envArt/worldArtCatalog';
 import type { WildlifeSpecies, WildlifeState } from '../../../src/combat/wildlife';
 import { STATION_KINDS } from '../../../src/survival/stations';
 import { ITEMS } from '../../../src/items/definitions';
@@ -34,6 +34,18 @@ describe('world art catalog', () => {
     const slots = (f: string) => new Set(nodes.get(f)!.nodes.filter(n => n.mesh !== undefined).map(n => n.name.split('__')[2]!));
     for (const f of ['stations.glb', 'items.glb', 'building_wood.glb', 'building_stone.glb', 'building_metal.glb']) expect([...slots(f)].filter(s => !(s in PROP_SLOT) && !['glow', 'fire', 'glass'].includes(s)), f).toEqual([]);
     expect(nodes.get('fp_arms_v4.glb')!.materials!.map(m => m.name).filter(n => !(n in HAND_SLOT))).toEqual([]);
+  });
+  it('routes only available terrain families and leaves missing biome surfaces explicit', () => {
+    for (const [biome, route] of Object.entries(BIOME_TERRAIN_MATERIALS)) {
+      expect(terrainMaterialFamily(biome, 'rock')).toBe(route.rock);
+      expect(route.ground, `${biome} ground remains on its current implementation`).toBeNull();
+      expect(route.shore, `${biome} shore has no approved map`).toBeNull();
+      expect(route.snow, `${biome} snow has no approved map`).toBeNull();
+      const family = route.rock!;
+      for (const q of [512, 1024]) for (const file of ['albedo', 'nr']) expect(existsSync(`assets-qa/env-art/${family}/${file}-${q}.webp`), `${biome} ${family} ${file}-${q}`).toBe(true);
+    }
+    expect(terrainMaterialFamily('TEMPERATE FOREST', 'ground')).toBeNull();
+    expect(terrainMaterialFamily('SNOW / ALPINE', 'snow')).toBeNull();
   });
   it('is deterministic and gives each biome its own trees', () => {
     const seen = new Map<string, Set<string>>();

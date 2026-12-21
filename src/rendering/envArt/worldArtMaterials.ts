@@ -6,6 +6,13 @@ import type { TextureCache } from './environmentArtOverhaul';
 /** Runtime materials of the v4 world art (QA/DEV until approved). COLOR_0 conventions are listed in the worklog. */
 export interface PackedPair { albedo: THREE.Texture; nr: THREE.Texture }
 export const familyFiles = (family: string, q: 512 | 1024 = 512) => ({ albedo: `${family}/albedo-${q}.webp`, nr: `${family}/nr-${q}.webp` });
+/** Terrain uses world-space UVs and the full-resolution family pair, shared through the same cache as other V4 art. */
+export async function loadTerrainPair(cache: TextureCache, family: string, quality: 512 | 1024 = 512): Promise<PackedPair> {
+  const files = familyFiles(family, quality), [albedo, nr] = await Promise.all([
+    cache.get(files.albedo, true, false), cache.get(files.nr, false, false),
+  ]);
+  return { albedo, nr };
+}
 /** Families whose tile is 0.5 m or less: 256 px already gives more than 500 px per metre. */
 const SMALL_TILE = new Set(['canvas', 'leather', 'hide', 'fur', 'suede', 'skin', 'ore-iron', 'ore-sulfur', 'ore-hq']);
 /** Files of UV-mapped (prop, bark, skin) materials: 256 px normal/roughness, and a 256 px albedo for small tiles. */
