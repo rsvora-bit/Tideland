@@ -1,6 +1,7 @@
 import type {Settings} from '../core/types';
 import {CUES,LEGACY_PLAY_CUES,type CueSpec} from './cues';
 import {clamp01,edgeFade,hashString,occlusionFilter,pickVariation,seededRandom,terrainOcclusion,type HeightSampler,type ShoreProbe,type SpatialSoundEvent,type Vec3Like} from './spatial';
+import {computeOceanFilterHz,computeRainFilterHz} from '../rendering/worldVisualEngine';
 import {type LoopKind} from './synth';
 import {runSynthRequest,type SynthRequest,type SynthResult} from './synthJobs';
 
@@ -50,7 +51,7 @@ export class AudioMixer {
   private master:GainNode|null=null;private limiter:DynamicsCompressorNode|null=null;private meter:AnalyserNode|null=null;
   private sfx:GainNode|null=null;private ui:GainNode|null=null;private ambience:GainNode|null=null;private music:GainNode|null=null;
   private beds:GainNode|null=null;private emitterBus:GainNode|null=null;
-  private wind:{gain:GainNode;filter:BiquadFilterNode}|null=null;private foliage:GainNode|null=null;private rain:GainNode|null=null;private oceanBed:GainNode|null=null;
+  private wind:{gain:GainNode;filter:BiquadFilterNode}|null=null;private foliage:GainNode|null=null;private rain:{gain:GainNode;filter:BiquadFilterNode}|null=null;private oceanBed:{gain:GainNode;filter:BiquadFilterNode}|null=null;
   private bedSources:AudioBufferSourceNode[]=[];private pools=new Map<string,AudioBuffer[]>();private loopBuffers=new Map<LoopKind,AudioBuffer>();private lastVariation=new Map<string,number>();private renderedVariations=new Map<string,Set<number>>();
   private worker:Worker|null=null;private nextJob=1;private jobs=new Map<number,(data:Float32Array<ArrayBuffer>)=>void>();private pendingLoops=new Set<LoopKind>();private pendingCues=new Set<string>();
   private voices:Voice[]=[];private loops=new Map<string,LoopVoice>();
@@ -91,7 +92,9 @@ export class AudioMixer {
     // Bed sources start as soon as their buffer exists (immediately on the fallback path).
     const bed=(kind:LoopKind,filter?:BiquadFilterNode)=>{const gain=ctx.createGain();gain.gain.value=0;if(filter)filter.connect(gain);gain.connect(this.beds!);this.withLoopBuffer(kind,buffer=>{if(this.ctx!==ctx)return;const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(filter??gain);source.start(ctx.currentTime,this.random()*buffer.duration);this.bedSources.push(source);});return gain;};
     const windFilter=ctx.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=700;windFilter.Q.value=.4;
-    this.wind={gain:bed('wind',windFilter),filter:windFilter};this.foliage=bed('foliage');this.rain=bed('rain');this.oceanBed=bed('surf');
+    const rainFilter=ctx.createBiquadFilter();rainFilter.type='lowpass';rainFilter.frequency.value=1400;rainFilter.Q.value=.35;
+    const oceanFilter=ctx.createBiquadFilter();oceanFilter.type='lowpass';oceanFilter.frequency.value=750;oceanFilter.Q.value=.35;
+    this.wind={gain:bed('wind',windFilter),filter:windFilter};this.foliage=bed('foliage');this.rain={gain:bed('rain',rainFilter),filter:rainFilter};this.oceanBed={gain:bed('surf',oceanFilter),filter:oceanFilter};
     // Unchanged music pad.
     const pad=ctx.createGain();pad.gain.value=.24;pad.connect(this.music);const low=ctx.createOscillator(),high=ctx.createOscillator(),padFilter=ctx.createBiquadFilter();padFilter.type='lowpass';padFilter.frequency.value=260;low.type='sine';high.type='sine';low.frequency.value=82.4;high.frequency.value=123.5;low.connect(padFilter);high.connect(padFilter);padFilter.connect(pad);low.start();high.start();
     this.bindVisibility();
@@ -136,10 +139,12 @@ export class AudioMixer {
     setParam(this.wind.gain.gain,(.075+wind*.2+storm*.12)*(1+altitude*.7),t,.8);
     setParam(this.wind.filter.frequency,420+wind*1100+storm*500,t,.8);
     setParam(this.foliage?.gain,layers.foliage*(.38+wind*.75)*(this.worldActive?1:.6),t,1.4);
-    setParam(this.rain?.gain,rain*(.55+storm*.4),t,.6);
+    setParam(this.rain?.gain.gain,rain*(.55+storm*.4),t,.6);
+    setParam(this.rain?.filter.frequency,computeRainFilterHz(rain,storm),t,.6);
     // Distant non-directional ocean bed; the directional surf comes from the shore emitter.
     const near=this.worldActive?this.shore.proximity:0;
-    setParam(this.oceanBed?.gain,(layers.ocean*.14+.013)*(1-near*.5),t,1.1);
+    setParam(this.oceanBed?.gain.gain,(layers.ocean*.14+.013)*(1-near*.5),t,1.1);
+    setParam(this.oceanBed?.filter.frequency,computeOceanFilterHz(near,storm),t,1.1);
   }
 
   setListener(position:Vec3Like,forward:Vec3Like){
@@ -398,7 +403,7 @@ export class AudioMixer {
       sampleRate:this.ctx?.sampleRate??0,baseLatency:this.ctx?.baseLatency??0,
       activeVoices:this.voices.length,activeLoops:this.loops.size,loops:[...this.loops.values()].map(v=>({id:v.id,kind:v.kind,gain:+v.gain.gain.value.toFixed(3),cutoff:Math.round(v.filter.frequency.value),dying:v.dyingUntil!==null})),
       pools:this.pools.size,loopBuffers:this.loopBuffers.size,
-      beds:{wind:+(this.wind?.gain.gain.value??0).toFixed(3),windCutoff:Math.round(this.wind?.filter.frequency.value??0),foliage:+(this.foliage?.gain.value??0).toFixed(3),rain:+(this.rain?.gain.value??0).toFixed(3),oceanBed:+(this.oceanBed?.gain.value??0).toFixed(3)},
+      beds:{wind:+(this.wind?.gain.gain.value??0).toFixed(3),windCutoff:Math.round(this.wind?.filter.frequency.value??0),foliage:+(this.foliage?.gain.value??0).toFixed(3),rain:+(this.rain?.gain.gain.value??0).toFixed(3),oceanBed:+(this.oceanBed?.gain.gain.value??0).toFixed(3)},
       buses:{master:+(this.master?.gain.value??0).toFixed(3),sfx:+(this.sfx?.gain.value??0).toFixed(3),ui:+(this.ui?.gain.value??0).toFixed(3),ambience:+(this.ambience?.gain.value??0).toFixed(3),music:+(this.music?.gain.value??0).toFixed(3)},
       shore:{...this.shore},weather:{rain:this.lastRain,wind:this.wind01,storm:this.storm},biome:this.biome,worldActive:this.worldActive,
       meter:{rmsDb:db(rms),peakDb:db(peak),limiterReductionDb:+(this.limiter?.reduction??0).toFixed(2)},
