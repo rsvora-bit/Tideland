@@ -1,4 +1,5 @@
-// @ts-nocheck — Node filesystem APIs are available in the Vitest runner.import { readFileSync } from 'node:fs';
+// @ts-nocheck — Node filesystem APIs are available in the Vitest runner.
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ENVIRONMENT_ASSET_PROFILE as profile } from '../../../src/rendering/environmentAssetProfile';
