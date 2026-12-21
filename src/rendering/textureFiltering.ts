@@ -12,6 +12,12 @@ export function applyAnisotropicFiltering(root:THREE.Object3D,requested:TextureF
         const texture=(material as THREE.MeshStandardMaterial)[key];
         if(texture&&texture.anisotropy!==anisotropy){texture.anisotropy=anisotropy;texture.needsUpdate=true;}
       }
+      if(material instanceof THREE.ShaderMaterial&&material.uniforms){
+        for(const uniform of Object.values(material.uniforms)){
+          const value=uniform?.value;
+          if(value instanceof THREE.Texture&&value.anisotropy!==anisotropy){value.anisotropy=anisotropy;value.needsUpdate=true;}
+        }
+      }
     }
   });
   return anisotropy;

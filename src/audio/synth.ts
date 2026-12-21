@@ -141,12 +141,12 @@ export function renderLoop(kind:LoopKind,sampleRate:number,seed:number):Float32A
   };
   const period=(n:number)=>seconds/n;
   switch(kind){
-    case 'wind':add('brown','lowpass',820,.5,1,t=>.65+.35*Math.sin(2*Math.PI*t/period(2))**2);break;
+    case 'wind':add('brown','lowpass',820,.5,1,t=>(.58+.28*Math.sin(2*Math.PI*t/period(2))**2)+.14*Math.sin(2*Math.PI*t/period(3)+.9)**2);break;
     case 'surf':{
       const swell=(t:number)=>{const s=Math.sin(Math.PI*t/period(2))**2;return .25+.75*s**1.6;};
-      add('pink','lowpass',620,.6,.9,swell);add('white','highpass',2400,.5,.06,t=>Math.max(0,swell(t)-.55)*2);break;
+      add('brown','lowpass',180,.55,.35,swell);add('pink','lowpass',620,.6,.85,swell);add('white','highpass',2200,.5,.09,t=>Math.max(0,swell(t)-.5)*2);break;
     }
-    case 'rain':add('white','highpass',1700,.6,.16);add('pink','bandpass',4200,.9,.08);crackle(26,5200,.05);break;
+    case 'rain':add('pink','bandpass',950,.55,.11);add('white','highpass',1700,.6,.16);add('pink','bandpass',4200,.9,.08);crackle(42,3400,.06);break;
     case 'foliage':add('pink','bandpass',2100,.45,.32,t=>.55+.45*Math.sin(2*Math.PI*t/period(3)+1)**2);break;
     case 'fire':add('brown','lowpass',420,.6,1.4);crackle(11,2600,.35);crackle(3,900,.25);break;
     case 'furnace':add('brown','lowpass',260,.7,2.6);add('pink','bandpass',700,.6,.12);crackle(7,2300,.22);break;
