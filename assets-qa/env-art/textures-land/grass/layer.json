@@ -1,0 +1,36 @@
+{
+  "index": 0,
+  "tileMeters": 2.4,
+  "reliefMeters": 0.227,
+  "meanLinear": [
+    0.06,
+    0.0745,
+    0.0185
+  ],
+  "files": {
+    "albedo-1024.webp": {
+      "bytes": 487224,
+      "sha256": "4d71e93e4fe3665ad1fc4fd1a0411ef65fcc7cf5a0dce1de8018596579edc32b"
+    },
+    "albedo-512.webp": {
+      "bytes": 130180,
+      "sha256": "eb4c006be6d3d5980ed6d5b62adac6216e5739c95a6c3f7eb14652005f842be2"
+    },
+    "nrm-1024.webp": {
+      "bytes": 874700,
+      "sha256": "1ceb9a0f4c5ffae53179aa1b1d58ccc6d9076b7bd47d11632629981eb515ec54"
+    },
+    "nrm-512.webp": {
+      "bytes": 210078,
+      "sha256": "7a8d8ea6f4827511e43695afc0eec891bfe4285f9f78ae619c39ef2fe38e1343"
+    },
+    "ha-1024.webp": {
+      "bytes": 796694,
+      "sha256": "466ab7b05ccc7d79c415904225ea79fe89f35ed201a814cf57f132d4d25eb099"
+    },
+    "ha-512.webp": {
+      "bytes": 211362,
+      "sha256": "ef6e2427a27da2ac71bfcfe68bcbaa4c91c899f6664b63c116610764304780d8"
+    }
+  }
+}

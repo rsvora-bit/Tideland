@@ -1,0 +1,6 @@
+[
+ {"id":"ridge","from":{"x":-60,"z":-190,"y":null,"eye":3},"to":{"x":-130,"z":-300,"y":62},"conditions":["day","sunset","rain","night"]},
+ {"id":"summit","from":{"x":-125,"z":-290,"y":null,"eye":2},"to":{"x":330,"z":60,"y":20},"conditions":["day","sunset"]},
+ {"id":"vista","from":{"x":60,"z":10,"y":null,"eye":3},"to":{"x":190,"z":330,"y":4},"conditions":["day","sunset","storm"]},
+ {"id":"northshore","from":{"x":-60,"z":-590,"y":null,"eye":2},"to":{"x":160,"z":-520,"y":2},"conditions":["day","morning"]}
+]

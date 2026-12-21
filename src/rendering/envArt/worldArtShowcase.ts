@@ -67,7 +67,7 @@ export class WorldArtShowcase {
     if (this.root) return this.stats();
     const h = this.host, sites = this.sites(), cache = this.cache = new TextureCache(h.anisotropy), wet = h.wetness, own = <T extends { dispose(): void }>(x: T) => { this.disposables.push(x); return x; };
     const tri = async (family: string): Promise<Pbr> => { const f = familyFiles(family), [albedo, nr] = await Promise.all([cache.get(f.albedo, true), cache.get(f.nr, false)]); return { name: family.split('/')[1]!, albedo, nr }; };
-    const V1 = new Set(['coastal-sand', 'wet-sand', 'forest-soil', 'moss', 'gravel']), groundFamily = (n: string) => `${V1.has(n) ? 'textures-v2' : 'textures-v3'}/${n}`;
+    const V1 = new Set(['coastal-sand', 'wet-sand', 'forest-soil', 'moss', 'gravel']), groundFamily = (n: string) => n === 'moss' ? 'textures-v4/moss' : `${V1.has(n) ? 'textures-v2' : 'textures-v3'}/${n}`;
     const load = (n: string) => new GLTFLoader().loadAsync(asset(`models-v4/${n}.glb`));
     const groundNames = [...new Set([...sites.flatMap(s => GROUND[s.id].slice(1) as string[]), 'moss', 'snow'])], triNames = ['textures-v4/granite', 'textures-v4/sandstone', 'textures-v3/cliff-rock', ...Object.values(ORE_FAMILY)];
     const [glbs, animalGl, atlas, grounds, tris, trees, props, skins] = await Promise.all([
