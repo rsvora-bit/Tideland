@@ -6,6 +6,7 @@ a = sys.argv[sys.argv.index('--') + 1:]; glbs, out, lod, gap = a[0].split(','), 
 ROOT = os.path.abspath('assets-qa/env-art'); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 for g in glbs: bpy.ops.import_scene.gltf(filepath=os.path.abspath(g))
 TEX = {'cbark': 'textures-v3/conifer-bark', 'birchbark': 'textures-v3/birch-bark', 'bark': 'textures-v3/bark', 'rock': 'textures-v3/cliff-rock'}
+FAM = dict(x.split(':') for x in os.environ.get('FAMILY', '').split(',') if x); TILES = {'rock': 3, 'ore': .8}
 def img(p, srgb=True): i = bpy.data.images.load(p, check_existing=True); i.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; return i
 slots = {}
 for o in sc.objects:
@@ -16,6 +17,10 @@ for s, m in slots.items():
     vc = nt.nodes.new('ShaderNodeVertexColor'); mul = nt.nodes.new('ShaderNodeVectorMath'); mul.operation = 'SCALE'; mul.inputs['Scale'].default_value = 2.0; nt.links.new(vc.outputs[0], mul.inputs[0]); mx = nt.nodes.new('ShaderNodeVectorMath'); mx.operation = 'MULTIPLY'; nt.links.new(mul.outputs[0], mx.inputs[0]); nt.links.new(mx.outputs[0], b.inputs['Base Color']); t = nt.nodes.new('ShaderNodeTexImage')
     if s == 'foliage':
         t.image = img(f'{ROOT}/textures-v4/foliage-atlas/albedo-alpha-2048.webp'); nt.links.new(t.outputs[0], mx.inputs[1]); c = nt.nodes.new('ShaderNodeMath'); c.operation = 'GREATER_THAN'; c.inputs[1].default_value = .42; nt.links.new(t.outputs[1], c.inputs[0]); nt.links.new(c.outputs[0], b.inputs['Alpha']); b.inputs['Transmission Weight'].default_value = 0
+    elif s in FAM or s in ('rock', 'ore'):
+        d = f"{ROOT}/{FAM.get(s, 'textures-v4/granite')}"; k = 1 / TILES.get(s, .5); tc = nt.nodes.new('ShaderNodeNewGeometry'); mp = nt.nodes.new('ShaderNodeVectorMath'); mp.operation = 'SCALE'; mp.inputs['Scale'].default_value = k; nt.links.new(tc.outputs['Position'], mp.inputs[0]); t.image = img(f'{d}/albedo-1024.webp'); t.projection = 'BOX'; t.projection_blend = .3; nt.links.new(mp.outputs[0], t.inputs[0]); nt.links.new(t.outputs[0], mx.inputs[1])
+        sp = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(vc.outputs[0], sp.inputs[0]); cb = nt.nodes.new('ShaderNodeCombineXYZ'); [nt.links.new(sp.outputs[0], cb.inputs[i]) for i in range(3)]; nt.links.new(cb.outputs[0], mx.inputs[0])
+        n2 = nt.nodes.new('ShaderNodeTexImage'); n2.image = img(f'{d}/nr-1024.webp', False); n2.image.alpha_mode = 'CHANNEL_PACKED'; n2.projection = 'BOX'; n2.projection_blend = .3; nt.links.new(mp.outputs[0], n2.inputs[0]); bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(t.outputs[0], bw.inputs[0]); bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .02; nt.links.new(bw.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], b.inputs['Normal']); nt.links.new(n2.outputs[1], b.inputs['Roughness'])
     elif s in TEX:
         d = f'{ROOT}/{TEX[s]}'; f = next((x for x in (f'{d}/albedo-1024.webp', f'{d}/albedo-512.webp', f'{ROOT}/textures/{s}/albedo-1024.webp') if os.path.exists(x)), None)
         if f: t.image = img(f); nt.links.new(t.outputs[0], mx.inputs[1])
