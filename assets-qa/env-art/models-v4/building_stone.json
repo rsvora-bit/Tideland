@@ -1,0 +1,128 @@
+{
+ "foundation_stone": {
+  "triangles": [
+   2984,
+   840,
+   48
+  ],
+  "min": [
+   -1.494,
+   0.0,
+   -1.508
+  ],
+  "max": [
+   1.494,
+   0.48,
+   1.506
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "wall_stone": {
+  "triangles": [
+   2036,
+   564,
+   36
+  ],
+  "min": [
+   -1.5,
+   0.0,
+   -0.09
+  ],
+  "max": [
+   1.5,
+   2.8,
+   0.09
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "doorway_stone": {
+  "triangles": [
+   2192,
+   624,
+   108
+  ],
+  "min": [
+   -1.5,
+   0.0,
+   -0.095
+  ],
+  "max": [
+   1.5,
+   2.8,
+   0.095
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "door_stone": {
+  "triangles": [
+   1020,
+   216,
+   24
+  ],
+  "min": [
+   0.016,
+   0.023,
+   -0.045
+  ],
+  "max": [
+   1.033,
+   2.127,
+   0.096
+  ],
+  "slots": [
+   "planks",
+   "steel"
+  ]
+ },
+ "floor_stone": {
+  "triangles": [
+   880,
+   240,
+   24
+  ],
+  "min": [
+   -1.494,
+   -0.095,
+   -1.5
+  ],
+  "max": [
+   1.494,
+   0.16,
+   1.5
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "roof_stone": {
+  "triangles": [
+   1056,
+   288,
+   72
+  ],
+  "min": [
+   -1.5,
+   -0.095,
+   -1.5
+  ],
+  "max": [
+   1.5,
+   0.265,
+   1.5
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ }
+}
