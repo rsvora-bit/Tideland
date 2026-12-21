@@ -4,6 +4,7 @@ import { addInstanceWindResponse } from '../materials';
 import { StructureRenderer } from '../../building/StructureRenderer';
 import type { PieceType, StructureGrade } from '../../core/types';
 import type { EnvArtHost, EnvArtStats, EnvArtView } from './environmentArtShowcase';
+import { VegetationSuppressor, type SuppressionStats, type VegetationSuppressionZone } from './vegetationSuppression';
 
 /**
  * v0.19 visual overhaul showcase (environment art v3, QA/DEV only).
@@ -29,6 +30,8 @@ export interface OverhaulStats extends EnvArtStats {
   structures: { current: number; overhaul: number };
   /** Per asset: visible instances [LOD0, LOD1, LOD2] and triangles drawn (main pass) at the last LOD update. */
   batches: Record<string, { lod: number[]; triangles: number }>;
+  /** Base-game scenery hidden inside the demonstration zones while the showcase is enabled. */
+  suppression: SuppressionStats & { zoneList: VegetationSuppressionZone[] };
 }
 
 // ---------- texture library ----------
@@ -202,6 +205,7 @@ const SCENE_MATERIALS: Record<OverhaulSiteId, string[]> = {
 
 export class EnvironmentArtOverhaul {
   private root?: THREE.Group;
+  private suppressor?: VegetationSuppressor;
   private batches: LodBatch[] = [];
   private disposables: { dispose(): void }[] = [];
   private cache?: TextureCache;
@@ -262,6 +266,14 @@ export class EnvironmentArtOverhaul {
     const b = search((x, z) => { const bm = h.biomeAt(x, z); return (bm === 'TEMPERATE GRASSLAND' || bm === 'TEMPERATE FOREST') && h.heightAt(x, z) > 3 && [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].every(([dx, dz]) => h.slopeAt(x + dx!, z + dz!) < .08); }, h.spawn, 600, 30);
     if (b) { const y = h.heightAt(b.x, b.z); sites.push({ id: 'building-yard', center: { x: b.x, y, z: b.z }, views: [{ id: 'building-yard', from: pt(b.x, b.z - 11.5, 2.3), to: { x: b.x, y: y + 1.3, z: b.z + 1 } }, { id: 'building-close', from: pt(b.x + 6.5, b.z - 4.2, 1.7), to: { x: b.x + 6.5, y: y + 1.5, z: b.z + 1.5 } }] }); }
     return this.sitesCache = sites;
+  }
+
+  /** Areas where the base game's vegetation is replaced by the overhaul set (same footprint as each scene). */
+  suppressionZones(): VegetationSuppressionZone[] {
+    const R: Record<OverhaulSiteId, number> = { 'coast-pier': 42, 'dense-forest': 52, 'forest-path': 0, 'rocky-slope': 44, 'building-yard': 24 };
+    return this.sites().flatMap(s => s.id === 'forest-path'
+      ? [-24, 0, 24].map((dx, i) => ({ id: `forest-path-${i}`, x: s.center.x + dx, z: s.center.z, radius: 30 }))
+      : [{ id: s.id, x: s.center.x, z: s.center.z, radius: R[s.id] }]);
   }
 
   async enable(): Promise<OverhaulStats> {
@@ -389,6 +401,7 @@ export class EnvironmentArtOverhaul {
     const driver = new THREE.Mesh(driverGeo, own(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); driver.frustumCulled = false; driver.name = 'overhaul lod driver';
     driver.onBeforeRender = (_r, _s, cam) => { const now = performance.now(); if (now - this.lastUpdate < 200) return; this.lastUpdate = now; this.updateLod(cam.position); };
     root.add(driver); h.scene.add(root); this.root = root;
+    this.suppressor = new VegetationSuppressor(h.scene, this.suppressionZones(), root);
     return this.stats();
   }
 
@@ -424,10 +437,11 @@ export class EnvironmentArtOverhaul {
     const cache = this.cache, sceneTextures: OverhaulStats['sceneTextures'] = {};
     for (const s of this.sites()) { const mats = SCENE_MATERIALS[s.id], files = mats.flatMap(m => this.matFiles.get(m) ?? []); sceneTextures[s.id] = { materials: mats, textures: new Set(files).size, bytes: cache?.bytesOf(files) ?? 0 }; }
     const files = cache ? [...cache.entries.keys()].map(k => k.split('|')[0]!) : [];
-    return { set: 'v3', quality: OVERHAUL_QUALITY, active: !!this.root, sites: this.sites() as unknown as EnvArtStats['sites'], instances, drawCalls: draw, lodCounts: this.lodCounts, textures: files.length, textureBytesEstimate: cache?.bytes ?? 0, geometryTriangles: Math.round(tris), textureCache: { entries: files.length, bytes: cache?.bytes ?? 0, files }, sceneTextures, structures: { ...this.structureCounts }, batches };
+    return { set: 'v3', quality: OVERHAUL_QUALITY, active: !!this.root, sites: this.sites() as unknown as EnvArtStats['sites'], instances, drawCalls: draw, lodCounts: this.lodCounts, textures: files.length, textureBytesEstimate: cache?.bytes ?? 0, geometryTriangles: Math.round(tris), textureCache: { entries: files.length, bytes: cache?.bytes ?? 0, files }, sceneTextures, structures: { ...this.structureCounts }, batches, suppression: { ...(this.suppressor?.stats() ?? { zones: 0, meshes: 0, hiddenInstances: 0, hiddenMeshes: 0 }), zoneList: this.suppressionZones() } };
   }
 
   disable(): OverhaulStats {
+    this.suppressor?.dispose(); this.suppressor = undefined;
     this.root?.traverse(o => { if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh)) o.geometry.dispose(); });
     this.root?.removeFromParent(); this.root = undefined; this.batches = [];
     for (const d of this.disposables) d.dispose(); this.disposables = [];

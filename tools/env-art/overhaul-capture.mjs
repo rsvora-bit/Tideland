@@ -74,7 +74,7 @@ for (const phase of ['before', 'after']) {
       await page.waitForTimeout(2200);
       await pause(true); await frame(); await frame();
       const file = `${v.id}-${cond}-${phase}.png`; await page.screenshot({ path: path.join(out, file) }); shots.push(file);
-      if (phase === 'after' && cond === 'day') stats[v.id] = await T(async () => { const a = window.__TIDELAND, s = await a.envArtShowcaseForTest('stats'); return { gpu: a.gpuDiagnosticsForTest().render, art: { drawCalls: s.drawCalls, lodCounts: s.lodCounts, geometryTriangles: s.geometryTriangles, batches: s.batches } }; });
+      if (phase === 'after' && cond === 'day') stats[v.id] = await T(async () => { const a = window.__TIDELAND, s = await a.envArtShowcaseForTest('stats'); return { gpu: a.gpuDiagnosticsForTest().render, art: { drawCalls: s.drawCalls, lodCounts: s.lodCounts, geometryTriangles: s.geometryTriangles, batches: s.batches, suppression: s.suppression } }; });
       if (phase === 'after' && cond === 'night') stats[`${v.id}-night`] = await T(() => window.__TIDELAND.gpuDiagnosticsForTest().render);
       if (phase === 'before' && cond === 'day') stats[`${v.id}-before`] = await T(() => window.__TIDELAND.gpuDiagnosticsForTest().render);
     }

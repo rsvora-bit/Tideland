@@ -68,7 +68,7 @@ QA-only original vegetation (spruce, pine, fir, oak, birch, bush, fern, juniper,
 * five QA-only scenes (coast + pier, dense forest, forest path, rocky slope, building yard) behind the existing `envArtShowcaseForTest`.
 
 Every capture view is within 550 draw calls / 2.6M triangles. Texture memory exceeds 32 MiB until KTX2 encoding (toktx not
-available on Mac). Details, budgets and Codex instructions: [`V0.19.0-VISUAL-OVERHAUL.md`](worklog/2026-12-21/V0.19.0-VISUAL-OVERHAUL.md).
+available on Mac). Base-game vegetation is suppressed (QA, render-time) inside the demonstration zones; `suppressionZones()` is the interface for world-generator exclusions. Details, budgets and Codex instructions: [`V0.19.0-VISUAL-OVERHAUL.md`](worklog/2026-12-21/V0.19.0-VISUAL-OVERHAUL.md).
 
 ## New chat prompt
 
