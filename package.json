@@ -77,7 +77,8 @@
     "verify:tree-small-02": "node scripts/verify-selected-vegetation-lods.mjs tree_small_02 src/rendering/approvedTreeSmall02Sources.json",
     "prepare:island-tree-01": "node scripts/prepare-selected-vegetation-lods.mjs island_tree_01 src/rendering/approvedIslandTree01Sources.json",
     "verify:island-tree-01": "node scripts/verify-selected-vegetation-lods.mjs island_tree_01 src/rendering/approvedIslandTree01Sources.json",
-    "test:leaf-atlas-preview": "node scripts/verify-leaf-atlas-preview.mjs"
+    "test:leaf-atlas-preview": "node scripts/verify-leaf-atlas-preview.mjs",
+    "verify:world-art-production-assets": "node scripts/verify-world-art-production-assets.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.0",

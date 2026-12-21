@@ -5,6 +5,7 @@ import { StructureRenderer } from '../../building/StructureRenderer';
 import type { PieceType, StructureGrade } from '../../core/types';
 import type { EnvArtHost, EnvArtStats, EnvArtView } from './environmentArtShowcase';
 import { VegetationSuppressor, type SuppressionStats, type VegetationSuppressionZone } from './vegetationSuppression';
+import {envArtAssetUrl} from './envArtAssetPath';
 
 /**
  * v0.19 visual overhaul showcase (environment art v3, QA/DEV only).
@@ -16,7 +17,9 @@ import { VegetationSuppressor, type SuppressionStats, type VegetationSuppression
  * and are staged only into QA builds. Purely visual: no colliders, simulation or save state.
  */
 
-export const asset = (rel: string) => `${import.meta.env.BASE_URL}qa/env-art/${rel}`;
+export const asset = (rel: string) => {
+  return envArtAssetUrl(import.meta.env.BASE_URL,(globalThis as {__tidelandEnvArtSet?:'v1'|'v2'|'v3'|'industrial'|'world'}).__tidelandEnvArtSet??'v2',rel,import.meta.env.DEV);
+};
 
 export type OverhaulSiteId = 'coast-pier' | 'dense-forest' | 'forest-path' | 'rocky-slope' | 'building-yard';
 export interface OverhaulSite { id: OverhaulSiteId; center: { x: number; y: number; z: number }; views: EnvArtView[] }

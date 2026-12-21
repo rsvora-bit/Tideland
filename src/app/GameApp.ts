@@ -129,6 +129,7 @@ export class GameApp {
   private benchmarkPreviewCamera:WorldCameraRoute|null=null;
   private worldSurvival!:WorldSurvival;private weather!:Weather;private islandMap!:IslandMap;private wildlife!:WildlifeSystem;private uiContainer:HTMLElement;private readonly assetCycleIndices=new Map<string,number>();
   private hammerMenu:HammerMenu;private terminalReturn:Screen='menu';
+  private worldArtPreview:import('../rendering/envArt/environmentArtShowcase').EnvironmentArtShowcase|undefined;
   private stationRenderer!:StationRenderer;private stationUI:StationUI;private techTreeUI:TechTreeUI;private terminal:DevTerminal;private openStation:string|null=null;private stationIds=new Set<string>();private stationPlacement:{kind:StationKind;position:THREE.Vector3;valid:boolean}|null=null;private homesteadAlarmKeys=new Set<string>();private poweredHomesteadCores=new Set<string>();private poweredHomesteadStations:Station[]=[];private homesteadAlarmCores=new Set<string>();private scavengerRaidTargets=new Map<string,WildlifeRaidTarget|null>();private lastHomesteadPowerRefresh=-1;
   private lastSafeGrounded:Vec3|null=null;private toxicExposureSeconds=0;private insideToxicZone=false;private coldExposureSeconds=0;private insideColdZone=false;private currentToxicExposure=0;private currentColdExposure=0;private currentWetness=0;
 
@@ -274,7 +275,7 @@ export class GameApp {
     if(token===this.developmentLeafAtlasLoadToken&&environment===this.environment)this.developmentLeafAtlasQuality=quality;
   }
   private async start(seed:number,saved?:GameState,slot:number|null=1,testing=false,developmentIsland=false){
-    if(this.loading)return;if(this.worldStartFailed){this.ui.notify('Reload the page before creating another island');return;}this.releaseDevelopmentTextures();this.developmentStaticPropsReturn=undefined;this.postFX.setDevelopmentProfiles('original','original');this.loading=true;this.lastYieldMs=0;this.testingSessionDirty=this.testingSessionDirty||testing;this.developmentIslandActive=developmentIsland;this.ui.setDevelopmentIslandActive(developmentIsland);this.ui.setDevelopmentWorldPreviewActive(testing&&!developmentIsland);this.flyMode=false;this.godMode=false;this.debug.grounding=false;this.debug.shadowCasters=false;this.debug.lod=false;this.timeMultiplier=1;this.ui.setTestingMode(testing);this.ui.setDevModes(false,false,false,false,false,false);this.ui.setLoading(true);void this.audio.start();if(!testing&&!this.ui.developerToolsInteractive)void this.input.lock();
+    if(this.loading)return;if(this.worldStartFailed){this.ui.notify('Reload the page before creating another island');return;}await this.stopWorldArtPreview();this.releaseDevelopmentTextures();this.developmentStaticPropsReturn=undefined;this.postFX.setDevelopmentProfiles('original','original');this.loading=true;this.lastYieldMs=0;this.testingSessionDirty=this.testingSessionDirty||testing;this.developmentIslandActive=developmentIsland;this.ui.setDevelopmentIslandActive(developmentIsland);this.ui.setDevelopmentWorldPreviewActive(testing&&!developmentIsland);this.flyMode=false;this.godMode=false;this.debug.grounding=false;this.debug.shadowCasters=false;this.debug.lod=false;this.timeMultiplier=1;this.ui.setTestingMode(testing);this.ui.setDevModes(false,false,false,false,false,false);this.ui.setLoading(true);void this.audio.start();if(!testing&&!this.ui.developerToolsInteractive)void this.input.lock();
     try {await measureAsync('app.start','start',async()=>{await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const normalized=Number.isFinite(seed)?Math.trunc(seed):WORLD.SEED,prepared=!developmentIsland&&!saved&&!this.activeWorld&&this.environment?.seed===normalized;setSpanMeta('app.start',{prepared,seed:normalized,saved:!!saved,developmentIsland});if(prepared)await this.loadingStage(82,'Using prepared island','The menu preview already contains this seed, so the world can be reused');else{await measureAsync('start.makeWorld','start',()=>this.makeWorld(normalized,saved,developmentIsland));await measureAsync('start.warmUpWorld','warmup',()=>this.warmUpWorld());}measureSync('start.finalize','start',()=>{this.environment?.atmosphere.setTemporaryWorldPreviewAllowed(testing&&!developmentIsland&&slot===null);if(this.developmentIslandActive&&this.environment.developmentIsland&&this.simulation.state.structures.length===0){this.seedDevelopmentConstruction();this.syncStructures();}this.simulation.testingMode=testing;this.activeWorld=true;this.activeSaveSlot=slot;this.ui.setTestingMode(testing);this.refreshSaveSlots();if(this.simulation.state.player.stats.health<=0)this.handleDeathLifecycle('legacy-save');else{this.setScreen('playing',false);this.ui.notify(testing?'Test world · all changes are temporary':saved?`Welcome back · save slot ${slot}.`:`Washed ashore · save slot ${slot}.`);}if(!saved&&!testing&&slot!==null){if(!saveGame(this.simulation.state,slot))this.ui.notify(this.settings.language==='cs'?'Nový svět se zatím nepodařilo uložit · předchozí save zůstává zachován':'New world could not be saved yet · the previous save remains intact');this.refreshSaveSlots();}});recordStartupSnapshot('after-start',{geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length??0});});}
     catch(error){console.error(error);this.activeWorld=false;this.activeSaveSlot=null;this.worldStartFailed=true;this.ui.notify('The island could not be created. Reload to try again.');this.setScreen('menu');}
     finally{this.loading=false;this.ui.setLoading(false);}
@@ -619,8 +620,43 @@ export class GameApp {
     t.register('god','Toggle God Mode',()=>this.dev('god'),test);
     t.register('noclip','Toggle flight mode',()=>this.dev('fly'),test);
     t.register('status','Version and session',()=>`Tideland ${GAME_VERSION} · ${this.testingSessionDirty?'SAVES LOCKED':'Normal session'}`);
+    t.register('worldart','sites | enable | disable | stats · temporary v4 world-art preview',async args=>{
+      const action=args[0]??'stats';
+      if(action==='go'){
+        if(args.length<2||args.length>3)throw Error('Use worldart go <site> [view]');
+        this.testingSessionDirty=true;await this.setWorldArtPreview('enable');
+        const sites=await this.setWorldArtPreview('sites') as unknown as {id:string;biome:string;views:{id:string;from:{x:number;y:number;z:number};to:{x:number;y:number;z:number}}[]}[];
+        const site=sites.find(candidate=>candidate.id===args[1]);if(!site)throw Error(`Unknown site. Available: ${sites.map(candidate=>candidate.id).join(', ')}`);
+        const view=site.views.find(candidate=>candidate.id===args[2])??(args[2]?undefined:site.views[0]);if(!view)throw Error(`Unknown view. Available: ${site.views.map(candidate=>candidate.id).join(', ')}`);
+        this.player.teleport({x:view.from.x,y:view.from.y-PLAYER.EYE_HEIGHT,z:view.from.z});this.simulation.state.player.position={x:view.from.x,y:view.from.y-PLAYER.EYE_HEIGHT,z:view.from.z};
+        const dx=view.to.x-view.from.x,dy=view.to.y-view.from.y,dz=view.to.z-view.from.z;this.player.yaw=Math.atan2(-dx,-dz);this.player.pitch=Math.atan2(dy,Math.hypot(dx,dz));this.player.renderCamera(1);
+        return `World art · ${site.id} · ${view.id} · ${site.biome}`;
+      }
+      if(args.length>1||!['sites','enable','disable','stats'].includes(action))throw Error('Use worldart sites, enable, disable, stats or go <site> [view]');
+      if(!this.activeWorld||this.developmentIslandActive||!this.simulation.testingMode||!this.environment)throw Error('World art preview requires the isolated Temporary Test World');
+      if(action==='enable')this.testingSessionDirty=true;
+      return JSON.stringify(await this.setWorldArtPreview(action as 'sites'|'enable'|'disable'|'stats'));
+    },{...test,suggest:(args,index)=>index===0?['sites','enable','disable','stats','go']:index===1&&args[0]==='go'?['forest','coast','meadow','camp','workshop','alpine','arid']:[]});
     t.register('save','Save current world',()=>this.save()?'Saved':'Save refused');
     t.register('load','Continue saved world',async()=>{if(this.testingSessionDirty)throw Error('Reload before opening a saved world');const slot=latestSaveSlot(),saved=slot!==null?loadGame(slot):null;if(!saved||slot===null)throw Error('No valid save');this.terminal.close();await this.start(saved.seed,saved,slot);},{access:'normal'});
+  }
+  private async setWorldArtPreview(action:'sites'|'enable'|'disable'|'stats'){
+    const env=this.environment;
+    if(!env||!this.activeWorld||this.developmentIslandActive||!this.simulation?.testingMode)throw new Error('World art preview requires the isolated Temporary Test World');
+    if(!this.worldArtPreview){
+      (globalThis as {__tidelandEnvArtSet?:string}).__tidelandEnvArtSet='world';
+      const {EnvironmentArtShowcase}=await import('../rendering/envArt/environmentArtShowcase');
+      const ground=env.root.getObjectByName('Island ground') as THREE.Mesh|undefined;
+      this.worldArtPreview=new EnvironmentArtShowcase({scene:this.scene,renderer:this.renderer,heightAt:(x,z)=>env.heightAt(x,z),biomeAt:(x,z)=>env.biomeAt(x,z),slopeAt:(x,z)=>env.terrain.slopeAt(x,z),spawn:env.spawn,pois:this.worldSurvival.pois,wind:env.windUniformsForShowcase(),wetness:((ground?.material as THREE.Material|undefined)?.userData.surfaceWetness as {value:number}|undefined)??{value:0},anisotropy:Math.min(8,this.renderer.capabilities.getMaxAnisotropy())});
+    }
+    if(action==='enable')return this.worldArtPreview.enable();
+    if(action==='disable'){const result=await this.worldArtPreview.disable();(globalThis as {__tidelandEnvArtSet?:string}).__tidelandEnvArtSet=undefined;return result;}
+    if(action==='sites')return this.worldArtPreview.sites();
+    return this.worldArtPreview.stats();
+  }
+  private async stopWorldArtPreview(){
+    if(!this.worldArtPreview)return;
+    try{await this.worldArtPreview.disable();}finally{this.worldArtPreview=undefined;(globalThis as {__tidelandEnvArtSet?:string}).__tidelandEnvArtSet=undefined;}
   }
   private createWaterSources(){
     const rand=randomSource(this.simulation.state.seed+40391),positions:Vec3[]=[];

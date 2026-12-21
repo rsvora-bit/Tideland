@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DevelopmentKtx2Loader } from '../developmentKtx2Loader';
 import { addInstanceWindResponse } from '../materials';
+import {envArtAssetUrl,type EnvArtAssetSet} from './envArtAssetPath';
 
 /**
  * v0.19 environment-art showcase (QA/DEV only).
@@ -16,7 +17,8 @@ import { addInstanceWindResponse } from '../materials';
 
 // Assets are deliberately NOT imported through Vite (which would emit them into every build's dist).
 // `node tools/env-art/stage-qa-assets.mjs` copies assets-qa/env-art into a QA build's dist/qa/env-art.
-export const envArtAsset = (rel: string) => import.meta.env.DEV ? `/assets-qa/env-art/${rel}` : `${import.meta.env.BASE_URL}qa/env-art/${rel}`;
+export {envArtAssetUrl} from './envArtAssetPath';
+export const envArtAsset = (rel: string) => envArtAssetUrl(import.meta.env.BASE_URL,(globalThis as { __tidelandEnvArtSet?: EnvArtSet }).__tidelandEnvArtSet ?? 'v2',rel,import.meta.env.DEV);
 const asset = envArtAsset;
 
 export interface EnvArtHost {
@@ -57,7 +59,7 @@ function tex(loader: THREE.TextureLoader, rel: string, srgb: boolean, anisotropy
 /** albedo + normal + roughness. In the v2 integration set `normal` and `roughness` are the same packed texture (RGB normal, A roughness). */
 type Pbr = { albedo: THREE.Texture; normal: THREE.Texture; roughness: THREE.Texture; packed: boolean };
 /** Asset set: v1 = first delivery (1024 maps, models/), v2 = iteration 2 (packed 512 maps, models-v2/). v1 files are kept unchanged. */
-export type EnvArtSet = 'v1' | 'v2' | 'v3' | 'industrial' | 'world';
+export type EnvArtSet = EnvArtAssetSet;
 
 export function wetResponse(material: THREE.Material, wet: { value: number }, darken: number, minRough: number) {
   const prev = material.onBeforeCompile;

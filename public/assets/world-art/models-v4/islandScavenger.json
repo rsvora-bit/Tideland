@@ -1,0 +1,78 @@
+{
+ "triangles": [
+  15842,
+  6224,
+  1954
+ ],
+ "bones": 23,
+ "clips": {
+  "idle": {
+   "seconds": 5.0,
+   "loop": true
+  },
+  "idle_rifle": {
+   "seconds": 5.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.1,
+   "loop": true,
+   "metresPerSecond": 0.939
+  },
+  "run": {
+   "seconds": 0.667,
+   "loop": true,
+   "metresPerSecond": 3.451
+  },
+  "walk_rifle": {
+   "seconds": 1.1,
+   "loop": true,
+   "metresPerSecond": 0.939
+  },
+  "run_rifle": {
+   "seconds": 0.667,
+   "loop": true,
+   "metresPerSecond": 3.451
+  },
+  "attack_melee": {
+   "seconds": 0.933,
+   "loop": false,
+   "contact": 0.44
+  },
+  "aim_rifle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "fire_rifle": {
+   "seconds": 0.4,
+   "loop": false,
+   "contact": 0.0
+  },
+  "aim_bow": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "draw_bow": {
+   "seconds": 0.8,
+   "loop": false
+  },
+  "fire_bow": {
+   "seconds": 0.467,
+   "loop": false,
+   "contact": 0.02
+  },
+  "hit": {
+   "seconds": 0.5,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.6,
+   "loop": false
+  }
+ },
+ "archetypes": {
+  "scavenger": "base + scav",
+  "lookout": "base + lookout",
+  "guard": "base + guard"
+ }
+}

@@ -1,6 +1,7 @@
 // Encode the environment-art integration textures to KTX2 (Basis) with Khronos toktx.
 // node tools/env-art/encode-ktx2.mjs [--toktx=/path/to/toktx] [--dry-run]
-// Inputs: textures-v3 (new families, 512 + 1024) and textures-v2 (v1 families at 512, atlas). Outputs next to the
+// Inputs: textures-v3 (new families, 512 + 1024), textures-v2 (v1 families at 512, atlas) and textures-v4
+// (world-art families at 512 + 1024). Outputs next to the
 // WebP masters under assets-qa/env-art/ktx2/<same path>.ktx2 plus ktx2/manifest.json.
 // Encoding: albedo -> ETC1S sRGB (BC1/ETC1 class after transcoding); nr (normal + roughness) and the foliage atlas
 // (alpha) -> UASTC linear with RDO + Zstd. Matches the project's KTX2 choice for development materials
@@ -18,7 +19,7 @@ const args = process.argv.slice(2), dry = args.includes('--dry-run');
 const toktx = args.find(a => a.startsWith('--toktx='))?.slice(8) || (process.env.PATH || '').split(path.delimiter).map(d => path.join(d, process.platform === 'win32' ? 'toktx.exe' : 'toktx')).find(existsSync);
 const root = path.resolve('assets-qa/env-art'), out = path.join(root, 'ktx2');
 const inputs = [];
-for (const dir of ['textures-v3', 'textures-v2']) {
+for (const dir of ['textures-v3', 'textures-v2', 'textures-v4']) {
   const m = JSON.parse(await fs.readFile(path.join(root, dir, 'manifest.json'), 'utf8'));
   for (const mat of Object.values(m.materials)) for (const rel of Object.keys(mat.files)) inputs.push(path.join(dir, rel));
 }

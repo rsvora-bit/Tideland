@@ -1,0 +1,277 @@
+{
+ "generator": "tools/world-art/make-textures-world.mjs",
+ "license": "Original work for Tideland (procedural, no external sources)",
+ "format": "albedo sRGB WebP; nr = RGB OpenGL normal + A linear roughness",
+ "materials": {
+  "canvas": {
+   "group": "cloth",
+   "tileMeters": 0.25,
+   "note": "neutral; tint through COLOR_0",
+   "files": {
+    "canvas/albedo-1024.webp": {
+     "bytes": 127770,
+     "sha256": "3b5991c9c95acbd0af7b830069fc9a2ad9f31fc634890d02b4583559ba44937f"
+    },
+    "canvas/nr-1024.webp": {
+     "bytes": 516176,
+     "sha256": "12e14c339b37172f8546a4c3bedd766bd6213ef6c4d113efbd06e798edc52a7a"
+    },
+    "canvas/albedo-512.webp": {
+     "bytes": 42728,
+     "sha256": "507fa6e5753b5544632f0362f64dd37d9255dcb018f57de7ff4997e03378daae"
+    },
+    "canvas/nr-512.webp": {
+     "bytes": 129522,
+     "sha256": "2a78804c8b0c4c381fd10b4255940cc26807bc3df38aeab4a527d47ffbbd5efa"
+    }
+   }
+  },
+  "fur": {
+   "group": "animal",
+   "tileMeters": 0.42,
+   "note": "greyscale detail; coat colour comes from vertex colours",
+   "files": {
+    "fur/albedo-1024.webp": {
+     "bytes": 141258,
+     "sha256": "ec88cdf3e6591629433576cd9368affe42187a99965a30643e4fefd160855f8e"
+    },
+    "fur/nr-1024.webp": {
+     "bytes": 626158,
+     "sha256": "e7e3dde6416e478c47aa6e9f6096a449a369e730e76ad33987470c8131e980e0"
+    },
+    "fur/albedo-512.webp": {
+     "bytes": 45540,
+     "sha256": "17590c2c007ac8e4bb1d090a49643a0ec2891a5f134c1cfe04f84264838706e7"
+    },
+    "fur/nr-512.webp": {
+     "bytes": 205710,
+     "sha256": "729070f08bfde50d976840183d3c243997c2d53d4e2a027f3c9548045a82791c"
+    }
+   }
+  },
+  "granite": {
+   "group": "rock",
+   "tileMeters": 2.6,
+   "files": {
+    "granite/albedo-1024.webp": {
+     "bytes": 94204,
+     "sha256": "e278d8527f037b0b8d42e47bec29e75a0ddc508e1569c54683b3919ff379f487"
+    },
+    "granite/nr-1024.webp": {
+     "bytes": 403888,
+     "sha256": "4ac3a6eebf91e3d6a5c3fd045a6fe29051ca32d73048dbe0f7ea0958c5294def"
+    },
+    "granite/albedo-512.webp": {
+     "bytes": 49902,
+     "sha256": "20774e66bbe90297403c22d1e09513e73072e986c79f8804a31e36e9232a1a1a"
+    },
+    "granite/nr-512.webp": {
+     "bytes": 125808,
+     "sha256": "9ea5c15cd24d744f70a1d7fb0ebabf2cf7fe56be7f18eea20d51f2e828eff86e"
+    }
+   }
+  },
+  "hide": {
+   "group": "animal",
+   "tileMeters": 0.5,
+   "note": "greyscale: hooves, nose, horn, bare skin",
+   "files": {
+    "hide/albedo-1024.webp": {
+     "bytes": 200950,
+     "sha256": "880d884e6b8020022663d4617a211ec59d20edfe182bd1fa1282c2f5c12d0708"
+    },
+    "hide/nr-1024.webp": {
+     "bytes": 885486,
+     "sha256": "0b01929349ee468392247f870212bf3d61e0ae604faf70ba14a9bb6445dbd03a"
+    },
+    "hide/albedo-512.webp": {
+     "bytes": 71284,
+     "sha256": "2bacbf5bff9fa9dce5c73c36b880a5280d2c37d499822360da3de7bd2918ee6f"
+    },
+    "hide/nr-512.webp": {
+     "bytes": 325770,
+     "sha256": "0c7faecf91d712f1e06937b0455636d3f9753abc43bf66e3788cd05efed27309"
+    }
+   }
+  },
+  "leather": {
+   "group": "cloth",
+   "tileMeters": 0.35,
+   "files": {
+    "leather/albedo-1024.webp": {
+     "bytes": 115288,
+     "sha256": "3ebe098c3c82efa491e747e34a57c5956159838f332c1cf16ecde199bf4b4b24"
+    },
+    "leather/nr-1024.webp": {
+     "bytes": 839824,
+     "sha256": "691c17d92a388ac1695d4d3406d2408c236dfe92748208f32af27d3bb817f7a4"
+    },
+    "leather/albedo-512.webp": {
+     "bytes": 42998,
+     "sha256": "836df236afd409a4f4dd363c54b00751b3cd204756be10585ee4275101f486fc"
+    },
+    "leather/nr-512.webp": {
+     "bytes": 309300,
+     "sha256": "f36c76dffc971799c9a52f3743d637dda78bf421fa3c31e1756a41b4a86daedb"
+    }
+   }
+  },
+  "metal-worn": {
+   "group": "metal",
+   "tileMeters": 0.6,
+   "note": "tool steel with edge polish, pitting and faint oil stain",
+   "files": {
+    "metal-worn/albedo-1024.webp": {
+     "bytes": 203028,
+     "sha256": "d4cd9729052a84d643367edeb7fc37751c49ffc6083574ffc22331d0eec2a4e9"
+    },
+    "metal-worn/nr-1024.webp": {
+     "bytes": 561358,
+     "sha256": "744c927288ed87d83837eba4a886e33fa5afe4348347e0ee9be2ce71a4b84d5a"
+    },
+    "metal-worn/albedo-512.webp": {
+     "bytes": 50784,
+     "sha256": "11646ff60cd115cda62432317272c8fb690b3b2fbb257c9ceaaa4afc7a79ea1f"
+    },
+    "metal-worn/nr-512.webp": {
+     "bytes": 137988,
+     "sha256": "a06cb2eb3dd3cc9ce6604d93c27d19a2b633a2aefe4261bb0b44c74b395c81d4"
+    }
+   }
+  },
+  "ore-hq": {
+   "group": "ore",
+   "tileMeters": 0.7,
+   "files": {
+    "ore-hq/albedo-1024.webp": {
+     "bytes": 75018,
+     "sha256": "bfc4a264bc9bb896fba56b037ce5dd796d5da55bc2f1c91d2d61420368af1408"
+    },
+    "ore-hq/nr-1024.webp": {
+     "bytes": 371954,
+     "sha256": "f226e096bd0ef266d4f44273284c04af030f46fd8bef7eb0e6c570114dd466c1"
+    },
+    "ore-hq/albedo-512.webp": {
+     "bytes": 37576,
+     "sha256": "04e4067738dbf798a348fd7d6912d9bc04f76d15a019ea52c9695bff310c2c90"
+    },
+    "ore-hq/nr-512.webp": {
+     "bytes": 163116,
+     "sha256": "70116b3a3a6cad02a4cd2bea4d5c0bb7ba3f81ba74a54f7ea8da50cdd09c5b4f"
+    }
+   }
+  },
+  "ore-iron": {
+   "group": "ore",
+   "tileMeters": 0.9,
+   "files": {
+    "ore-iron/albedo-1024.webp": {
+     "bytes": 53488,
+     "sha256": "07fa19d5afbf63834c4ffb6a29baca5687c88cfd47c0c14b3f3d417b0980e66e"
+    },
+    "ore-iron/nr-1024.webp": {
+     "bytes": 219632,
+     "sha256": "540f988b83d1b8019c2c9b96050d2d5c4fdde0015c84a63609f7326b41821abd"
+    },
+    "ore-iron/albedo-512.webp": {
+     "bytes": 23572,
+     "sha256": "019c4a21bc61dc0e65dbb4edf3aa45f4fcf8c3f30b7cf73281b4317195a0e2dd"
+    },
+    "ore-iron/nr-512.webp": {
+     "bytes": 95162,
+     "sha256": "febbee7e085931e0b86f1ef43c40de7b53a2c9dc9f05a8bb6166d32217d2cdf6"
+    }
+   }
+  },
+  "ore-sulfur": {
+   "group": "ore",
+   "tileMeters": 0.8,
+   "files": {
+    "ore-sulfur/albedo-1024.webp": {
+     "bytes": 69226,
+     "sha256": "30775bc9243a8e4d475a5846184bc5b8a66253541561b31f28f7e3994e56d0ef"
+    },
+    "ore-sulfur/nr-1024.webp": {
+     "bytes": 304922,
+     "sha256": "d541779a9981b23c72bd2e438c987ba97893449e1007af7fc9bec89111434d1c"
+    },
+    "ore-sulfur/albedo-512.webp": {
+     "bytes": 30060,
+     "sha256": "fbe90553bfae1978c7928e51f7122bd2e9b5f3ddc6cbb8b0eea4ce041723f67c"
+    },
+    "ore-sulfur/nr-512.webp": {
+     "bytes": 115750,
+     "sha256": "b2831ee4504039f11930a0918927239bd3d2f8187d5b64be8881136a825698ae"
+    }
+   }
+  },
+  "sandstone": {
+   "group": "rock",
+   "tileMeters": 3,
+   "files": {
+    "sandstone/albedo-1024.webp": {
+     "bytes": 54702,
+     "sha256": "c4ac6263bf03d47f9787688ecd6e514c1052e2f191a21f5a7844dd85b2813815"
+    },
+    "sandstone/nr-1024.webp": {
+     "bytes": 172588,
+     "sha256": "07e01211f014d99bee3a7330ffd04b8b75e39d7f1e79f10b66dabe01c29f34b1"
+    },
+    "sandstone/albedo-512.webp": {
+     "bytes": 24376,
+     "sha256": "e3e98e1638cdd2e81cde8d2667f3b7927aa8eb2d896b8d8f8ac3a22aad0a66b7"
+    },
+    "sandstone/nr-512.webp": {
+     "bytes": 75124,
+     "sha256": "904b4f8d090d0e62233b7a6e50ad45af289bec6d3f0eeba705f802e46e02e17b"
+    }
+   }
+  },
+  "skin": {
+   "group": "cloth",
+   "tileMeters": 0.22,
+   "note": "neutral skin detail; tone from COLOR_0",
+   "files": {
+    "skin/albedo-1024.webp": {
+     "bytes": 104126,
+     "sha256": "14b3a3a4c621297800d7a544b01b9817504730eddbcc05cf4c80f88045dac9d4"
+    },
+    "skin/nr-1024.webp": {
+     "bytes": 864802,
+     "sha256": "2178bbf3d526801e77b1f68965b1e980f7243bc14b686d01813509ff96efc4ff"
+    },
+    "skin/albedo-512.webp": {
+     "bytes": 28768,
+     "sha256": "94cd78078b9d5b282f265cd7afe10a7bf8d9b9365b2cf835350ac56221082b62"
+    },
+    "skin/nr-512.webp": {
+     "bytes": 288320,
+     "sha256": "d621096d3c101164afb6d395ade3b19c031e9c9e1f28f0261c8430067d7368c5"
+    }
+   }
+  },
+  "suede": {
+   "group": "cloth",
+   "tileMeters": 0.12,
+   "note": "neutral napped leather for gloves; tint through COLOR_0",
+   "files": {
+    "suede/albedo-1024.webp": {
+     "bytes": 81050,
+     "sha256": "8e3b49769fb7ad9b7783159c74d0f989246c3a7f4d84a2d75583ad704934efd0"
+    },
+    "suede/nr-1024.webp": {
+     "bytes": 361088,
+     "sha256": "49377f9a3c1fbfa434a22cc19e635595584cf6bf8ccb321b2ab87b043af75b5f"
+    },
+    "suede/albedo-512.webp": {
+     "bytes": 38138,
+     "sha256": "9b3e6c81090956fd4375834e32d201a0a20898eb6356a2f49c69f01ea35cbe36"
+    },
+    "suede/nr-512.webp": {
+     "bytes": 138856,
+     "sha256": "c6ca1e2bf62290505ace5fb265c9ece4488f82d2c7f4260bf31f8f9140488a1d"
+    }
+   }
+  }
+ }
+}
