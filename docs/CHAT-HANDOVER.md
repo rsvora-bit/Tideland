@@ -42,6 +42,10 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Work and handoffs
 
+### World composition — local QA/DEV candidate
+
+The isolated Windows worktree adds five deterministic coastal compositions, collision-aware placement and trail connectors while retaining the map, saves and opt-in showcase. RTX 5060 headed QA passed gathering, container blocking, waypoint, save/reload and teardown. Evidence and performance limitations are recorded in [World Composition & Exploration](worklog/2026-12-21/WORLD-COMPOSITION-EXPLORATION.md). The short callback samples suggest extra scheduling cost; native RAF was capped near 165 Hz. Production activation and a repeated performance review remain owner decisions. No push was made.
+
 ### Coastal gameplay integration — local review
 
 Roman approved the coastal visual direction. The isolated Windows integration preserves the map redesign and keeps the showcase QA/DEV-only. It adds instanced industrial dressing, temporary colliders and an optional asset-pack interface. Production activation needs separate approval. See [integration evidence and limitations](worklog/2026-12-21/COAST-GAMEPLAY-INTEGRATION.md). Headed RTX 5060 QA passed resource gathering, container blocking, map waypoint, save/reload and toggle cleanup. No original player saves were used or modified.
