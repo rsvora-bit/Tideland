@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DevelopmentKtx2Loader } from '../developmentKtx2Loader';
 import { addInstanceWindResponse } from '../materials';
 
 /**
@@ -45,8 +46,12 @@ const LOD_DISTANCE = [26, 100, 480];
 const SMALL_CULL: Record<string, number> = { pebbles: 70, twigs: 55, fern: 70, bilberry: 60, seagrass: 80, marram: 120 };
 
 // ---------- materials ----------
-function tex(loader: THREE.TextureLoader, rel: string, srgb: boolean, anisotropy: number): Promise<THREE.Texture> {
-  return loader.loadAsync(asset(rel)).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = anisotropy; t.needsUpdate = true; return t; });
+function tex(loader: THREE.TextureLoader, rel: string, srgb: boolean, anisotropy: number, ktx2?: DevelopmentKtx2Loader): Promise<THREE.Texture> {
+  const apply = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = anisotropy; t.needsUpdate = true; return t; };
+  if (ktx2) {
+    return ktx2.load(asset(rel.replace(/\.(webp|png)$/i, '.ktx2'))).then(apply).catch(() => loader.loadAsync(asset(rel)).then(apply));
+  }
+  return loader.loadAsync(asset(rel)).then(apply);
 }
 /** albedo + normal + roughness. In the v2 integration set `normal` and `roughness` are the same packed texture (RGB normal, A roughness). */
 type Pbr = { albedo: THREE.Texture; normal: THREE.Texture; roughness: THREE.Texture; packed: boolean };
@@ -202,21 +207,23 @@ export class EnvironmentArtShowcase {
     if (this.root) return this.stats();
     const h = this.host, root = new THREE.Group(); root.name = 'Environment art showcase';
     const tl = new THREE.TextureLoader(), an = h.anisotropy, Q = 1024, q = 512;
+    const ktx2 = new DevelopmentKtx2Loader(h.renderer);
     const v2 = this.set === 'v2';
     const pbr = async (name: string, size: number): Promise<Pbr> => {
       if (v2) {
-        const [albedo, nr] = await Promise.all([tex(tl, `textures-v2/${name}/albedo-512.webp`, true, an), tex(tl, `textures-v2/${name}/nr-512.webp`, false, an)]);
+        const [albedo, nr] = await Promise.all([tex(tl, `textures-v2/${name}/albedo-512.webp`, true, an, ktx2), tex(tl, `textures-v2/${name}/nr-512.webp`, false, an, ktx2)]);
         this.textureCount += 2; this.textureBytes += 512 * 512 * 4 * 4 / 3 * 2; this.disposables.push(albedo, nr); return { albedo, normal: nr, roughness: nr, packed: true };
       }
-      const [albedo, normal, roughness] = await Promise.all([tex(tl, `textures/${name}/albedo-${size}.webp`, true, an), tex(tl, `textures/${name}/normal-${size}.webp`, false, an), tex(tl, `textures/${name}/roughness-${size}.webp`, false, an)]);
+      const [albedo, normal, roughness] = await Promise.all([tex(tl, `textures/${name}/albedo-${size}.webp`, true, an, ktx2), tex(tl, `textures/${name}/normal-${size}.webp`, false, an, ktx2), tex(tl, `textures/${name}/roughness-${size}.webp`, false, an, ktx2)]);
       this.textureCount += 3; this.textureBytes += size * size * 4 * 4 / 3 * 3; this.disposables.push(albedo, normal, roughness); return { albedo, normal, roughness, packed: false };
     };
     const atlasSize = v2 ? 512 : 1024, modelDir = v2 ? 'models-v2' : 'models';
     const [sand, wetSand, soil, bark, rock, moss, gravel, atlas, vegGltf, rockGltf] = await Promise.all([
       pbr('coastal-sand', Q), pbr('wet-sand', q), pbr('forest-soil', Q), pbr('bark', q), pbr('coastal-rock', Q), pbr('moss', q), pbr('gravel', q),
-      tex(tl, v2 ? 'textures-v2/foliage-atlas/albedo-alpha-512.webp' : 'textures/foliage-atlas/albedo-alpha-1024.webp', true, an),
+      tex(tl, v2 ? 'textures-v2/foliage-atlas/albedo-alpha-512.webp' : 'textures/foliage-atlas/albedo-alpha-1024.webp', true, an, ktx2),
       new GLTFLoader().loadAsync(asset(`${modelDir}/vegetation.glb`)), new GLTFLoader().loadAsync(asset(`${modelDir}/rocks.glb`)),
     ]);
+    ktx2.dispose();
     this.textureCount += 1; this.textureBytes += atlasSize * atlasSize * 4 * 4 / 3; this.disposables.push(atlas); atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;
     // glTF UVs have their origin at the image top: textures applied through GLB UVs must not be flipped.
     for (const t of [atlas, bark.albedo, bark.normal, bark.roughness]) { t.flipY = false; t.needsUpdate = true; }
