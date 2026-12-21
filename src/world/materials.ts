@@ -266,7 +266,7 @@ export interface TerrainCandidateLayer {
   ao?:THREE.Texture|null;
   tileWidthMeters:number;
   tileHeightMeters:number;
-  blend:'forest'|'grass'|'coast'|'snow'|'rock'|'mud';
+  blend:'forest'|'grass'|'coast'|'snow'|'rock'|'mud'|'beach'|'meadow';
 }
 const terrainPreviewOriginals=new WeakMap<THREE.MeshStandardMaterial,{compile:THREE.Material['onBeforeCompile'];cacheKey:()=>string}>();
 const terrainBlendExpression:Record<TerrainCandidateLayer['blend'],string>={
@@ -276,6 +276,9 @@ const terrainBlendExpression:Record<TerrainCandidateLayer['blend'],string>={
   snow:'smoothstep(.24,.66,vGroundClimate.y+(snowDrift-.5)*.24)',
   rock:'max(vGroundWeights.y,smoothstep(.22,.54,1.-abs(vGroundNormal.y))*.72)',
   mud:'smoothstep(.12,.48,vGroundClimate.w)*(.72+.28*groundNoise(gp.xz*.11+vec2(23.,-9.)))',
+  // Coast showcase (QA/DEV only): full sand coverage at any height and every non-sand, non-snow, non-rock surface.
+  beach:'smoothstep(.12,.55,vGroundWeights.x)',
+  meadow:'vGroundWeights.z*(1.-snowCover)*(1.-vGroundClimate.w*.5)',
 };
 /** Temporarily blend a selected PBR surface into the existing biome-aware
  * terrain shader. It is only called by the null-save-slot Test World preview;
@@ -291,7 +294,7 @@ export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,la
     Reflect.apply(original!.compile,this,[shader,renderer]);
     const declarations=entries.map((layer,i)=>`uniform sampler2D tidelandCandidateAlbedo${i};${layer.normal?`uniform sampler2D tidelandCandidateNormal${i};`:''}uniform sampler2D tidelandCandidateRoughness${i};${layer.ao?`uniform sampler2D tidelandCandidateAo${i};`:''}uniform vec2 tidelandCandidateScale${i};`).join('');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\n${declarations}`);
-    const candidateSamples=entries.map((layer,i)=>`float tidelandCandidateWeight${i}=clamp(${terrainBlendExpression[layer.blend]}*(.88+.12*groundNoise(gp.xz*.37+vec2(${(i+1)*11}.0,${(i+3)*7}.0))),0.,.94);vec3 tidelandCandidateAxes${i}=pow(abs(vGroundNormal),vec3(4.));tidelandCandidateAxes${i}/=max(.001,tidelandCandidateAxes${i}.x+tidelandCandidateAxes${i}.y+tidelandCandidateAxes${i}.z);vec2 tidelandCandidateUvX${i}=gp.zy/tidelandCandidateScale${i};vec2 tidelandCandidateUvY${i}=gp.xz/tidelandCandidateScale${i};vec2 tidelandCandidateUvZ${i}=gp.xy/tidelandCandidateScale${i};vec3 tidelandCandidateColor${i}=texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvX${i}).rgb*tidelandCandidateAxes${i}.x+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvY${i}).rgb*tidelandCandidateAxes${i}.y+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvZ${i}).rgb*tidelandCandidateAxes${i}.z;`).join('\n');
+    const candidateSamples=entries.map((layer,i)=>`float tidelandCandidateWeight${i}=clamp(${terrainBlendExpression[layer.blend]}*(.88+.12*groundNoise(gp.xz*.37+vec2(${(i+1)*11}.0,${(i+3)*7}.0))),0.,.94);vec3 tidelandCandidateAxes${i}=pow(abs(vGroundNormal),vec3(4.));tidelandCandidateAxes${i}/=max(.001,tidelandCandidateAxes${i}.x+tidelandCandidateAxes${i}.y+tidelandCandidateAxes${i}.z);vec2 tidelandCandidateUvX${i}=gp.zy/tidelandCandidateScale${i};vec2 tidelandCandidateUvY${i}=gp.xz/tidelandCandidateScale${i};vec2 tidelandCandidateUvZ${i}=gp.xy/tidelandCandidateScale${i};vec3 tidelandCandidateColor${i}=texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvX${i}).rgb*tidelandCandidateAxes${i}.x+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvY${i}).rgb*tidelandCandidateAxes${i}.y+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvZ${i}).rgb*tidelandCandidateAxes${i}.z;${layer.blend==='beach'||layer.blend==='meadow'?`tidelandCandidateColor${i}=mix(tidelandCandidateColor${i},texture2D(tidelandCandidateAlbedo${i},mat2(.8,.6,-.6,.8)*tidelandCandidateUvY${i}*.23+vec2(.37,.11)).rgb,.42)*(.82+.30*macro);tidelandCandidateColor${i}=mix(tidelandCandidateColor${i},tidelandCandidateColor${i}*vec3(.52,.58,.58),${layer.blend==='beach'?'sandWet':'wet*.35'});`:''}`).join('\n');
     const candidateWeightTotal=entries.map((_,i)=>`tidelandCandidateWeight${i}`).join('+');
     const candidateComposite=entries.map((_,i)=>`tidelandCandidateColor${i}*tidelandCandidateWeight${i}`).join('+');
     const normalizedWeights=entries.map((_,i)=>`float tidelandCandidateApply${i}=tidelandCandidateWeight${i}*min(1.,.94/max(tidelandCandidateWeightTotal,.0001));`).join('');

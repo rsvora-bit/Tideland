@@ -18,6 +18,9 @@ export class Atmosphere {
   private elapsed=0;private daylight=1;private underwaterTarget=0;private underwater=0;private readonly underwaterTint=new THREE.Color(0x18424d);
   private readonly mist={value:0};
   private readonly stormTint=new THREE.Color(.29,.27,.38);private readonly mountainTint=new THREE.Color();
+  private readonly horizonShowcase={value:0};
+  /** QA/DEV coast showcase: detailed distant massifs. */
+  setHorizonShowcase(enabled:boolean):void{this.horizonShowcase.value=enabled?1:0;}
   private lightingSelection:DevelopmentLightingProfile='original';
   private renderedLighting:DevelopmentLightingProfile='original';
   private lightingWeather=0;private lightingStorm=0;
@@ -102,10 +105,13 @@ export class Atmosphere {
         // Blend opaque distant terrain into the same mist as the low sky;
         // scene fog alone leaves bright cutouts against an unaffected sky.
         m.onBeforeCompile=shader=>{
-          shader.uniforms.mist=this.mist;shader.uniforms.mistTint={value:this.fog.color};
-          shader.fragmentShader='uniform float mist;uniform vec3 mistTint;\n'+shader.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,mistTint,1.-exp(-mist*mist*48.));\n#include <tonemapping_fragment>');
+          shader.uniforms.mist=this.mist;shader.uniforms.mistTint={value:this.fog.color};shader.uniforms.horizonShowcase=this.horizonShowcase;
+          shader.vertexShader='varying vec3 vHorizonPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHorizonPosition=position;');
+          // QA/DEV coast showcase only (uniform stays 0 otherwise): altitude-zoned vegetation/rock tone, gullies and base haze.
+          const showcase='if(horizonShowcase>.5){float hzH=clamp(vHorizonPosition.y/260.,0.,1.);float hzA=atan(vHorizonPosition.z,vHorizonPosition.x);float hzN=horizonNoise(vec2(hzA*90.,vHorizonPosition.y*.045))*.6+horizonNoise(vec2(hzA*260.,vHorizonPosition.y*.13))*.4;float hzGully=pow(abs(sin(hzA*140.+hzN*3.)),6.);float hzVeg=1.-smoothstep(.16,.52,hzH+(hzN-.5)*.28);vec3 hzTint=mix(vec3(1.04,1.01,.96),vec3(.66,.80,.64),hzVeg)*(.84+.24*hzN-hzGully*.14*(1.-hzVeg));gl_FragColor.rgb=mix(gl_FragColor.rgb*hzTint,mistTint,(1.-smoothstep(0.,.24,hzH))*.42);}\n';
+          shader.fragmentShader='uniform float mist;uniform vec3 mistTint;uniform float horizonShowcase;varying vec3 vHorizonPosition;float horizonHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float horizonNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(horizonHash(i),horizonHash(i+vec2(1.,0.)),f.x),mix(horizonHash(i+vec2(0.,1.)),horizonHash(i+1.),f.x),f.y);}\n'+shader.fragmentShader.replace('#include <tonemapping_fragment>',showcase+'gl_FragColor.rgb=mix(gl_FragColor.rgb,mistTint,1.-exp(-mist*mist*48.));\n#include <tonemapping_fragment>');
         };
-        m.customProgramCacheKey=()=> 'rev6-horizon-mist-v1';
+        m.customProgramCacheKey=()=> 'rev6-horizon-mist-v2';
       }
       const mesh=new THREE.Mesh(g,m);mesh.name=`Distant massif layer ${layer}`;mesh.userData.layer=layer;mesh.renderOrder=-5;mesh.frustumCulled=false;this.horizon.add(mesh);this.horizonGeometries.push(g);this.horizonMaterials.push(m);
     }
