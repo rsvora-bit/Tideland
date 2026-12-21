@@ -6,7 +6,8 @@ import { chromium } from 'playwright-core';
 
 const dryRun = process.argv.includes('--dry-run');
 const toktx = process.env.TOKTX_BIN || (fs.existsSync('T:\\tools\\ktx\\bin\\toktx.exe') ? 'T:\\tools\\ktx\\bin\\toktx.exe' : 'toktx');
-const texRoot = path.resolve('assets-qa/env-art/textures');
+const rootArg = process.argv.find(a => a.startsWith('--root='));
+const texRoot = path.resolve(rootArg ? rootArg.slice(7) : (fs.existsSync('assets-qa/env-art/textures-v2') ? 'assets-qa/env-art/textures-v2' : 'assets-qa/env-art/textures'));
 
 if (!fs.existsSync(texRoot)) {
   console.error(`Missing texture directory: ${texRoot}`);
@@ -21,7 +22,7 @@ for (const family of families) {
   for (const file of files) {
     const src = path.join(dir, file);
     const dst = src.replace(/\.(webp|png)$/i, '.ktx2');
-    const isNormal = file.startsWith('normal');
+    const isNormal = file.startsWith('normal') || file.startsWith('nr-');
     const isAlbedo = file.startsWith('albedo');
     plan.push({ family, file, src, dst, isNormal, isAlbedo });
   }
