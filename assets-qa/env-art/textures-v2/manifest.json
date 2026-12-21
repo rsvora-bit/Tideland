@@ -1,0 +1,116 @@
+{
+  "generator": "tools/env-art/make-textures-v2.mjs",
+  "derivedFrom": "tools/env-art/make-textures.mjs (1024 masters)",
+  "license": "Original work for Tideland (procedural, no external sources)",
+  "materials": {
+    "coastal-sand": {
+      "tileMeters": 2,
+      "files": {
+        "coastal-sand/albedo-512.webp": {
+          "bytes": 13776,
+          "sha256": "7da169efa0d4b85204d58097af9c96d2768f22b829f47547e5002472805ac013"
+        },
+        "coastal-sand/nr-512.webp": {
+          "bytes": 539668,
+          "sha256": "98ea3412957154c88c452ce9931079849b607aff31e8ed7bc80df13d0dae5295"
+        }
+      }
+    },
+    "wet-sand": {
+      "tileMeters": 2,
+      "files": {
+        "wet-sand/albedo-512.webp": {
+          "bytes": 7128,
+          "sha256": "5bc2287527ee6d8e6654b3b2164af83e226f126807cbfe65b59e19a680d7c44e"
+        },
+        "wet-sand/nr-512.webp": {
+          "bytes": 470242,
+          "sha256": "fad0a9a6b0aacfcbbd1182df83b0cd932e77cf56b3d52f3a3e60c3c3e2d29ab2"
+        }
+      }
+    },
+    "forest-soil": {
+      "tileMeters": 2.4,
+      "files": {
+        "forest-soil/albedo-512.webp": {
+          "bytes": 35422,
+          "sha256": "28c14a339f829472155e07efc65a0b40b65e3822ca9d748308805dff1affd452"
+        },
+        "forest-soil/nr-512.webp": {
+          "bytes": 608260,
+          "sha256": "51c2af6e3e59104f757e83b609d0df5cf8e769c27e6f9c4955d9c1a909787d21"
+        }
+      }
+    },
+    "bark": {
+      "tileMeters": 1.2,
+      "files": {
+        "bark/albedo-512.webp": {
+          "bytes": 11780,
+          "sha256": "2fce40edd6c80753b962e25e338397e7f664d4e2760449f204d8b00b69ed1f26"
+        },
+        "bark/nr-512.webp": {
+          "bytes": 345366,
+          "sha256": "afdb7b58617c5c769362bb9f8a312ef6b728575563d3f400dc1c68ba86121ad0"
+        }
+      }
+    },
+    "coastal-rock": {
+      "tileMeters": 3,
+      "files": {
+        "coastal-rock/albedo-512.webp": {
+          "bytes": 15812,
+          "sha256": "9c24b2c11a003bae8425f577c0369efdbcd34f209c87a97dcca33d837e94c1c4"
+        },
+        "coastal-rock/nr-512.webp": {
+          "bytes": 458390,
+          "sha256": "24ee68e71abe5d266c88ed90098d1b0878235114c6f72a149d193f002713e8fd"
+        }
+      }
+    },
+    "moss": {
+      "tileMeters": 1,
+      "files": {
+        "moss/albedo-512.webp": {
+          "bytes": 10996,
+          "sha256": "a67acf6abb938c7e98d606c62c9d892bd973568aad87e7e0733a51d2343eda28"
+        },
+        "moss/nr-512.webp": {
+          "bytes": 464884,
+          "sha256": "a99f1bf90e56073d33a3102d791256ad75b14c14fcdbb22cfcff5687b74a110e"
+        }
+      }
+    },
+    "gravel": {
+      "tileMeters": 1.5,
+      "files": {
+        "gravel/albedo-512.webp": {
+          "bytes": 17268,
+          "sha256": "fec77a0f9bf2b775c3921694b784f9ec8e49853fbc53e73a6b297c789649427c"
+        },
+        "gravel/nr-512.webp": {
+          "bytes": 448314,
+          "sha256": "51c1af85d05b713a0f1eb30a67330c568b9ee10c517a8d77ff740d6148104a03"
+        }
+      }
+    },
+    "foliage-atlas": {
+      "cells": [
+        "conifer-spray",
+        "broadleaf-cluster",
+        "shrub-leaves",
+        "coastal-grass"
+      ],
+      "files": {
+        "foliage-atlas/albedo-alpha-512.webp": {
+          "bytes": 120998,
+          "sha256": "819d5f0cf97a01b20ddfdd99db8bc2465aed8450508cddbee2b97275b2f72be6"
+        },
+        "foliage-atlas/albedo-alpha-256.webp": {
+          "bytes": 43504,
+          "sha256": "9db95cdeaa86cb1266bcc6602bac42e717f4af9ed6a33dec114d5ae9be1db1df"
+        }
+      }
+    }
+  }
+}

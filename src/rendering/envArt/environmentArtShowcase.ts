@@ -40,13 +40,18 @@ export interface EnvArtStats {
 
 type Part = { geometry: THREE.BufferGeometry; slot: 'bark' | 'foliage' | 'rock' };
 type AssetLods = Part[][]; // [lod][part]
-const LOD_DISTANCE = [38, 110, 480];
+const LOD_DISTANCE = [26, 100, 480];
+/** Small ground detail is culled early: it is invisible beyond this and would only cost draw calls. */
+const SMALL_CULL: Record<string, number> = { pebbles: 70, twigs: 55, fern: 70, bilberry: 60, seagrass: 80, marram: 120 };
 
 // ---------- materials ----------
 function tex(loader: THREE.TextureLoader, rel: string, srgb: boolean, anisotropy: number): Promise<THREE.Texture> {
   return loader.loadAsync(asset(rel)).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = anisotropy; t.needsUpdate = true; return t; });
 }
-type Pbr = { albedo: THREE.Texture; normal: THREE.Texture; roughness: THREE.Texture };
+/** albedo + normal + roughness. In the v2 integration set `normal` and `roughness` are the same packed texture (RGB normal, A roughness). */
+type Pbr = { albedo: THREE.Texture; normal: THREE.Texture; roughness: THREE.Texture; packed: boolean };
+/** Asset set: v1 = first delivery (1024 maps, models/), v2 = iteration 2 (packed 512 maps, models-v2/). v1 files are kept unchanged. */
+export type EnvArtSet = 'v1' | 'v2';
 
 function wetResponse(material: THREE.Material, wet: { value: number }, darken: number, minRough: number) {
   const prev = material.onBeforeCompile;
@@ -73,15 +78,15 @@ vec4 tri(sampler2D t,vec3 p,vec3 b){return texture2D(t,p.zy)*b.x+texture2D(t,p.x
       .replace('#include <map_fragment>', `vec3 envN=normalize(vWN);vec3 envB=tw(envN);vec3 envP=vW/tile;
 float envMoss=clamp(vColor.g*1.6*smoothstep(.35,.85,envN.y),0.,1.);
 vec3 envRock=tri(rA,envP,envB).rgb*mix(.82,1.12,vColor.b);vec3 envMossC=texture2D(mA,vW.xz/1.).rgb;
-diffuseColor.rgb*=mix(envRock,envMossC,envMoss)*mix(.55,1.,vColor.r);`)
+diffuseColor.rgb*=mix(envRock,envMossC,envMoss)*mix(.6,1.05,vColor.r);`)
       .replace('#include <color_fragment>', '')
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(tri(rR,envP,envB).g,texture2D(mR,vW.xz).g,envMoss);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(tri(rR,envP,envB).${rock.packed ? 'a' : 'g'},texture2D(mR,vW.xz).${moss.packed ? 'a' : 'g'},envMoss);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {vec3 n=envN;vec3 tx=texture2D(rN,envP.zy).xyz*2.-1.;vec3 ty=texture2D(rN,envP.xz).xyz*2.-1.;vec3 tz=texture2D(rN,envP.xy).xyz*2.-1.;
 tx=vec3(tx.xy+n.zy,abs(tx.z)*n.x);ty=vec3(ty.xy+n.xz,abs(ty.z)*n.y);tz=vec3(tz.xy+n.xy,abs(tz.z)*n.z);
 vec3 wn=normalize(tx.zyx*envB.x+ty.xzy*envB.y+tz.xyz*envB.z);wn=normalize(mix(wn,n,envMoss*.6));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`);
   };
-  m.customProgramCacheKey = () => 'env-art-rock-v1';
+  m.customProgramCacheKey = () => `env-art-rock-v2-${rock.packed}`;
   wetResponse(m, wet, .28, .32);
   return m;
 }
@@ -101,12 +106,12 @@ float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float g
 vec2 uA=q/tA,uB=q/tB;vec2 rotA=mat2(.8,.6,-.6,.8)*uA*.27+.31;
 vec3 cA=mix(texture2D(gA,uA).rgb,texture2D(gA,rotA).rgb,.35);vec3 cB=texture2D(gB,uB).rgb*${mode === 'coast' ? 'vec3(1.)' : 'vec3(.78,.80,.66)'};
 diffuseColor.rgb*=mix(cA,cB,gm)*(.9+.2*gn(q*.05));diffuseColor.a*=smoothstep(0.,1.,vRim)*smoothstep(.0,.25,n1+vRim*.6);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(texture2D(gAR,uA).g,texture2D(gBR,uB).g,gm);roughnessFactor=mix(roughnessFactor,.3,envWet*.75);')
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(texture2D(gAR,uA).${a.packed ? 'a' : 'g'},texture2D(gBR,uB).${b.packed ? 'a' : 'g'},gm);roughnessFactor=mix(roughnessFactor,.3,envWet*.75);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {vec3 ta=texture2D(gAN,uA).xyz*2.-1.;vec3 tb=texture2D(gBN,uB).xyz*2.-1.;vec3 t=normalize(mix(ta,tb,gm));vec3 wn=normalize(vec3(t.x,t.z,-t.y));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=1.-envWet*.3;');
   };
-  m.customProgramCacheKey = () => `env-art-ground-${mode}-v1`;
+  m.customProgramCacheKey = () => `env-art-ground-${mode}-v2-${a.packed}`;
   return m;
 }
 
@@ -152,7 +157,7 @@ export class EnvironmentArtShowcase {
   private lodCounts: [number, number, number] = [0, 0, 0];
   private sitesCache?: EnvArtSite[];
 
-  constructor(private readonly host: EnvArtHost) {}
+  constructor(private readonly host: EnvArtHost, private readonly set: EnvArtSet = 'v2') {}
 
   /** Deterministic sites and capture cameras for the current world (does not load anything). */
   sites(): EnvArtSite[] {
@@ -197,23 +202,39 @@ export class EnvironmentArtShowcase {
     if (this.root) return this.stats();
     const h = this.host, root = new THREE.Group(); root.name = 'Environment art showcase';
     const tl = new THREE.TextureLoader(), an = h.anisotropy, Q = 1024, q = 512;
+    const v2 = this.set === 'v2';
     const pbr = async (name: string, size: number): Promise<Pbr> => {
+      if (v2) {
+        const [albedo, nr] = await Promise.all([tex(tl, `textures-v2/${name}/albedo-512.webp`, true, an), tex(tl, `textures-v2/${name}/nr-512.webp`, false, an)]);
+        this.textureCount += 2; this.textureBytes += 512 * 512 * 4 * 4 / 3 * 2; this.disposables.push(albedo, nr); return { albedo, normal: nr, roughness: nr, packed: true };
+      }
       const [albedo, normal, roughness] = await Promise.all([tex(tl, `textures/${name}/albedo-${size}.webp`, true, an), tex(tl, `textures/${name}/normal-${size}.webp`, false, an), tex(tl, `textures/${name}/roughness-${size}.webp`, false, an)]);
-      this.textureCount += 3; this.textureBytes += size * size * 4 * 4 / 3 * 3; this.disposables.push(albedo, normal, roughness); return { albedo, normal, roughness };
+      this.textureCount += 3; this.textureBytes += size * size * 4 * 4 / 3 * 3; this.disposables.push(albedo, normal, roughness); return { albedo, normal, roughness, packed: false };
     };
+    const atlasSize = v2 ? 512 : 1024, modelDir = v2 ? 'models-v2' : 'models';
     const [sand, wetSand, soil, bark, rock, moss, gravel, atlas, vegGltf, rockGltf] = await Promise.all([
       pbr('coastal-sand', Q), pbr('wet-sand', q), pbr('forest-soil', Q), pbr('bark', q), pbr('coastal-rock', Q), pbr('moss', q), pbr('gravel', q),
-      tex(tl, 'textures/foliage-atlas/albedo-alpha-1024.webp', true, an),
-      new GLTFLoader().loadAsync(asset('models/vegetation.glb')), new GLTFLoader().loadAsync(asset('models/rocks.glb')),
+      tex(tl, v2 ? 'textures-v2/foliage-atlas/albedo-alpha-512.webp' : 'textures/foliage-atlas/albedo-alpha-1024.webp', true, an),
+      new GLTFLoader().loadAsync(asset(`${modelDir}/vegetation.glb`)), new GLTFLoader().loadAsync(asset(`${modelDir}/rocks.glb`)),
     ]);
-    this.textureCount += 1; this.textureBytes += 1024 * 1024 * 4 * 4 / 3; this.disposables.push(atlas); atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;
+    this.textureCount += 1; this.textureBytes += atlasSize * atlasSize * 4 * 4 / 3; this.disposables.push(atlas); atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;
     // glTF UVs have their origin at the image top: textures applied through GLB UVs must not be flipped.
     for (const t of [atlas, bark.albedo, bark.normal, bark.roughness]) { t.flipY = false; t.needsUpdate = true; }
 
     const barkMat = new THREE.MeshStandardMaterial({ name: 'env-art bark', map: bark.albedo, normalMap: bark.normal, roughnessMap: bark.roughness, vertexColors: true, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(1.1, 1.1) });
+    if (bark.packed) { const prevB = barkMat.onBeforeCompile; barkMat.onBeforeCompile = function (sh, r) { sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=texture2D(roughnessMap,vRoughnessMapUv).a;'); Reflect.apply(prevB, this, [sh, r]); }; barkMat.customProgramCacheKey = () => 'env-art-bark-packed'; }
     wetResponse(barkMat, h.wetness, .3, .4);
     const foliageMat = new THREE.MeshStandardMaterial({ name: 'env-art foliage', map: atlas, alphaTest: .45, side: THREE.DoubleSide, vertexColors: true, roughness: .82, metalness: 0 });
     addInstanceWindResponse(foliageMat, h.wind.time, h.wind.strength, .09, .32); wetResponse(foliageMat, h.wetness, .18, .45);
+    if (v2) {
+      // v2: the crown normals point out of the crown; three.js flips normals on back faces of DoubleSide
+      // materials, which turned half of every crown inward and black. Keep the authored normal on both sides and add a
+      // small transmitted-light lift so shaded interior leaves stay green instead of black.
+      foliageMat.emissive.set(0x24301a); foliageMat.emissiveMap = atlas; foliageMat.emissiveIntensity = .35;
+      const prevF = foliageMat.onBeforeCompile;
+      foliageMat.onBeforeCompile = function (sh, r) { Reflect.apply(prevF, this, [sh, r]); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);'); };
+      const prevKey = foliageMat.customProgramCacheKey; foliageMat.customProgramCacheKey = () => `${prevKey.call(foliageMat)}|env-art-foliage-v2`;
+    }
     const rockMat = rockMaterial(rock, moss, 3.0, h.wetness);
     const mats = { bark: barkMat, foliage: foliageMat, rock: rockMat };
     this.disposables.push(barkMat, foliageMat, rockMat);
@@ -225,7 +246,7 @@ export class EnvironmentArtShowcase {
       const lod = Number(lodTag.slice(3)); let e = lib.get(name); if (!e) { e = [[], [], []]; lib.set(name, e); }
       const geo = o.geometry as THREE.BufferGeometry; geo.applyMatrix4(o.matrixWorld); e[lod]!.push({ geometry: geo, slot: slot as Part['slot'] }); this.disposables.push(geo); (o.material as THREE.Material).dispose();
     });
-    const batch = (name: string, maxDistance?: number) => { let b = this.batches.find(x => x.name === name); if (!b) { b = new LodBatch(name, lib.get(name)!, mats, maxDistance); this.batches.push(b); } return b; };
+    const batch = (name: string, maxDistance?: number) => { let b = this.batches.find(x => x.name === name); if (!b) { b = new LodBatch(name, lib.get(name)!, mats, maxDistance ?? SMALL_CULL[name]); this.batches.push(b); } return b; };
     const place = (name: string, x: number, z: number, scale: number, yaw: number, sink = .05, tilt = 0, maxDistance?: number) => {
       const y = this.host.heightAt(x, z) - sink * scale; const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, yaw, tilt * .6, 'YXZ')), new THREE.Vector3(scale, scale, scale)); batch(name, maxDistance).add(m);
     };
@@ -256,8 +277,12 @@ export class EnvironmentArtShowcase {
       } else if (site.id === 'forest-clearing') {
         const gm = groundMaterial(soil, moss, 2.4, 1.0, 'forest', h.wetness); this.disposables.push(gm); patch(c.x, c.z, 36, gm);
         ring(46, 13, 40, (x, z) => { const k = r(); place(k < .38 ? 'spruce' : k < .58 ? 'fir' : k < .8 ? 'oak' : 'birch', x, z, .8 + r() * .45, r() * 6.28, .1); });
-        ring(30, 7, 30, (x, z) => place(r() < .55 ? 'fern' : 'bush', x, z, .8 + r() * .6, r() * 6.28, .02));
-        ring(80, 2, 34, (x, z) => place('fern', x, z, .6 + r() * .6, r() * 6.28, .02));
+        // undergrowth in clumps (around tree bases, logs and shade), not a uniform scatter
+        const clump = (n: number, cx: number, cz: number, spread: number, fn: (x: number, z: number) => void) => { for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * spread; fn(cx + Math.cos(a) * d, cz + Math.sin(a) * d); } };
+        const hasBilberry = !!lib.get('bilberry');
+        ring(14, 9, 32, (x, z) => { const k = r(); clump(k < .5 ? 9 : 6, x, z, 2.6, (fx, fz) => place(k < .5 ? 'fern' : hasBilberry ? 'bilberry' : 'bush', fx, fz, (k < .5 ? .7 : 1) + r() * .5, r() * 6.28, .02)); });
+        ring(10, 12, 30, (x, z) => place('bush', x, z, .8 + r() * .5, r() * 6.28, .05));
+        ring(30, 3, 34, (x, z) => place('fern', x, z, .55 + r() * .5, r() * 6.28, .02));
         ring(4, 4, 16, (x, z) => place('stump', x, z, .8 + r() * .5, r() * 6.28, .05));
         ring(3, 5, 18, (x, z) => place('log', x, z, .8 + r() * .3, r() * 6.28, .1, .02));
         ring(12, 2, 24, (x, z) => place('twigs', x, z, .8 + r() * .5, r() * 6.28, 0));
