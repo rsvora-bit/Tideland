@@ -1,0 +1,29 @@
+/** Sentence-case copy used only by the v0.19 interface candidate: [English, Czech]. */
+export const COPY = {
+  tagline: ['Survive, build a home and find out what the island kept.', 'Přežij, postav si domov a objev, co na ostrově zůstalo.'],
+  slotAndSeed: ['choose a slot and a seed', 'vybereš pozici a seed'], devIsland: ['test world, 6 zones', 'testovací svět, 6 zón'],
+  localSaves: ['Saved in this browser', 'Ukládá se v tomto prohlížeči'], close: ['Close', 'Zavřít'], back: ['Back', 'Zpět'],
+  paused: ['Paused', 'Pauza'], resume: ['Back to the game', 'Zpět do hry'], orEsc: ['or press Esc', 'nebo stiskni Esc'],
+  leave: ['Main menu', 'Hlavní menu'], leaveTitle: ['Leave to the main menu?', 'Odejít do hlavního menu?'],
+  leaveSaved: ['Your world is saved first. You can continue any time.', 'Svět se nejdřív uloží. Pokračovat můžeš kdykoli.'],
+  leaveUnsaved: ['This test session is not saved. Its progress will be lost after a reload.', 'Tato testovací relace se neukládá. Po obnovení stránky o postup přijdeš.'],
+  leaveYes: ['Save and leave', 'Uložit a odejít'], leaveYesUnsaved: ['Leave without saving', 'Odejít bez uložení'], stay: ['Stay in the game', 'Zůstat ve hře'],
+  inventory: ['Inventory', 'Inventář'], map: ['Map', 'Mapa'], equipment: ['Equipment', 'Výbava'], backpack: ['Backpack', 'Batoh'], belt: ['Quick belt', 'Rychlá výbava'], beltKeys: ['keys 1 to 6', 'klávesy 1 až 6'], crafting: ['Crafting', 'Výroba'],
+  hintDrag: ['Drag to move', 'Tažením přesuneš'], hintShift: ['Shift and drag splits', 'Shift a tažení rozdělí'], hintRight: ['Right click takes half', 'Pravé tlačítko vezme půlku'],
+  place: ['Place', 'Místo'], weather: ['Weather', 'Počasí'], health: ['Health', 'Zdraví'], water: ['Water', 'Voda'], food: ['Food', 'Jídlo'], time: ['Island time', 'Čas na ostrově'],
+  kInventory: ['Inventory', 'Inventář'], kMap: ['Map', 'Mapa'], kUse: ['Use', 'Použít'], kSprint: ['Sprint', 'Běh'], kCrouch: ['Crouch', 'Přikrčit'], kBelt: ['Quick belt', 'Rychlá výbava'],
+  lock: ['Click to look around', 'Klikni a rozhlížej se'], seed: ['World seed', 'Seed světa'], seedHint: ['Leave empty for a random island', 'Nech prázdné pro náhodný ostrov'],
+  legend: ['Markers', 'Značky'], landmark: ['Landmark', 'Významné místo'], home: ['Respawn point', 'Místo návratu'], pack: ['Lost pack', 'Ztracený batoh'], target: ['Your target', 'Vybraný cíl'], recycler: ['Recycler', 'Recyklér'], event: ['Event or signal', 'Událost nebo signál'], trail: ['Trail', 'Cesta'], you: ['You', 'Ty'],
+  noTarget: ['No target', 'Bez cíle'], noTargetHelp: ['Click the map to set one. Drag moves the map, the wheel zooms.', 'Nastavíš ho kliknutím do mapy. Tažením mapu posuneš, kolečkem přiblížíš.'], distance: ['Distance', 'Vzdálenost'], direction: ['Direction', 'Směr'], grid: ['Grid', 'Mřížka'], clear: ['Clear target', 'Zrušit cíl'], point: ['Point on the map', 'Místo na mapě'],
+  zoomIn: ['Zoom in', 'Přiblížit'], zoomOut: ['Zoom out', 'Oddálit'], centre: ['Centre on me', 'Na moji polohu'], whole: ['Whole island', 'Celý ostrov'], mapLabel: ['Island map', 'Mapa ostrova'],
+  clearSky: ['Clear', 'Jasno'], rain: ['Rain', 'Déšť'], fog: ['Fog', 'Mlha'], storm: ['Storm', 'Bouře'], firstLoad: ['The first load takes the longest', 'První načtení trvá nejdéle'], tip: ['Tip.', 'Tip.'],
+} as const satisfies Record<string, readonly [string, string]>;
+export type CopyKey = keyof typeof COPY;
+/** Facts taken from the item, station and autosave definitions. */
+export const TIPS: readonly (readonly [string, string])[] = [
+  ['A stone hatchet gathers wood two and a half times faster than a bare rock.', 'Kamennou sekerou získáš dřevo dvaapůlkrát rychleji než holým kamenem.'],
+  ['One piece of meat cooks on a campfire in 12 seconds.', 'Jeden kus masa se na ohništi upeče za 12 sekund.'],
+  ['The world saves itself every 60 seconds.', 'Svět se sám ukládá každých 60 sekund.'],
+];
+const BIOMES: Record<string, string> = { 'TEMPERATE FOREST': 'smíšený les', FOREST: 'les', COAST: 'pobřeží', ARID: 'suchá krajina', 'SNOW / ALPINE': 'sníh a hory', 'ROCKY MOUNTAIN': 'skalnaté hory', 'ROCKY UPLAND': 'skalnatá vrchovina', GRASSLAND: 'louky', 'TEMPERATE GRASSLAND': 'louky', 'WETLAND / MARSH': 'mokřad' };
+export const biomeText = (biome: string, cs: boolean): string => cs ? BIOMES[biome.toUpperCase()] ?? biome.toLowerCase() : biome.toLowerCase();
