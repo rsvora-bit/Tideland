@@ -31,6 +31,8 @@ export class VegetationSuppressor {
   /** Original matrix of every instance slot this suppressor zeroed, by mesh. */
   private saved = new Map<THREE.InstancedMesh, Map<number, Float32Array>>();
   private hidden = new Set<THREE.Mesh>();
+  /** Original layer mask of batches skipped because every drawn instance is suppressed. */
+  private readonly skipped = new Map<THREE.InstancedMesh, number>();
   private previous: THREE.Scene['onBeforeRender'] | undefined;
   private readonly m = new THREE.Matrix4();
   private readonly v = new THREE.Vector3();
@@ -66,15 +68,18 @@ export class VegetationSuppressor {
   enforce() {
     for (const mesh of this.instanced) {
       const a = mesh.instanceMatrix.array as Float32Array, n = Math.min(mesh.count, mesh.instanceMatrix.count), w = mesh.matrixWorld, identity = isIdentity(w);
-      let saved = this.saved.get(mesh), changed = false;
+      let saved = this.saved.get(mesh), changed = false, shown = false;
       for (let i = 0; i < n; i++) {
         const o = i * 16; if (a[o] === 0 && a[o + 5] === 0 && a[o + 10] === 0 && a[o + 1] === 0) continue;
         let x = a[o + 12]!, z = a[o + 14]!; if (!identity) { this.v.set(x, a[o + 13]!, z).applyMatrix4(w); x = this.v.x; z = this.v.z; }
-        if (!this.inZone(x, z)) continue;
+        if (!this.inZone(x, z)) { shown = true; continue; }
         if (!saved) { saved = new Map(); this.saved.set(mesh, saved); }
         saved.set(i, a.slice(o, o + 16)); for (let k = 0; k < 12; k++) a[o + k] = 0; changed = true;
       }
       if (changed) mesh.instanceMatrix.needsUpdate = true;
+      const mask = this.skipped.get(mesh);
+      if (!shown && n > 0 && mask === undefined) { this.skipped.set(mesh, mesh.layers.mask); mesh.layers.mask = 0; }
+      else if (shown && mask !== undefined) { mesh.layers.mask = mask; this.skipped.delete(mesh); }
     }
     for (const mesh of this.plain) if (mesh.visible) { mesh.visible = false; this.hidden.add(mesh); }
   }
@@ -93,6 +98,7 @@ export class VegetationSuppressor {
       mesh.instanceMatrix.needsUpdate = true;
     }
     for (const mesh of this.hidden) mesh.visible = true;
+    for (const [mesh, mask] of this.skipped) mesh.layers.mask = mask; this.skipped.clear();
     this.saved.clear(); this.hidden.clear(); this.instanced = []; this.plain = [];
   }
 }

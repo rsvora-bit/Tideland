@@ -57,7 +57,7 @@ function tex(loader: THREE.TextureLoader, rel: string, srgb: boolean, anisotropy
 /** albedo + normal + roughness. In the v2 integration set `normal` and `roughness` are the same packed texture (RGB normal, A roughness). */
 type Pbr = { albedo: THREE.Texture; normal: THREE.Texture; roughness: THREE.Texture; packed: boolean };
 /** Asset set: v1 = first delivery (1024 maps, models/), v2 = iteration 2 (packed 512 maps, models-v2/). v1 files are kept unchanged. */
-export type EnvArtSet = 'v1' | 'v2';
+export type EnvArtSet = 'v1' | 'v2' | 'v3' | 'industrial' | 'world';
 
 export function wetResponse(material: THREE.Material, wet: { value: number }, darken: number, minRough: number) {
   const prev = material.onBeforeCompile;
@@ -172,7 +172,8 @@ class LodBatch {
 
 function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-export class EnvironmentArtShowcase {
+/** v1/v2 implementation. */
+export class EnvironmentArtShowcaseV2 {
   private root?: THREE.Group;
   private batches: LodBatch[] = [];
   private disposables: { dispose(): void }[] = [];
@@ -348,4 +349,25 @@ export class EnvironmentArtShowcase {
     for (const d of this.disposables) d.dispose(); this.disposables = []; this.textureBytes = 0; this.textureCount = 0; this.lodCounts = [0, 0, 0];
     return this.stats();
   }
+}
+
+type Showcase = Pick<EnvironmentArtShowcaseV2, 'sites' | 'enable' | 'disable' | 'stats'>;
+/**
+ * Entry used by the QA bridge. The default stays v2; a QA script may select another set through
+ * `globalThis.__tidelandEnvArtSet` before the first call. Sets other than v1/v2 load as separate chunks.
+ */
+export class EnvironmentArtShowcase {
+  private impl?: Promise<Showcase>;
+  constructor(private readonly host: EnvArtHost, private readonly set: EnvArtSet = (globalThis as { __tidelandEnvArtSet?: EnvArtSet }).__tidelandEnvArtSet ?? 'v2') {}
+  private get(): Promise<Showcase> {
+    const { host, set } = this;
+    return this.impl ??= set === 'world' ? import('./worldArtShowcase').then(m => new m.WorldArtShowcase(host) as unknown as Showcase)
+      : set === 'v3' ? import('./environmentArtOverhaul').then(m => new m.EnvironmentArtOverhaul(host) as unknown as Showcase)
+      : set === 'industrial' ? import('./industrialArtShowcase').then(m => new m.IndustrialArtShowcase(host) as unknown as Showcase)
+      : Promise.resolve(new EnvironmentArtShowcaseV2(host, set));
+  }
+  async sites() { return (await this.get()).sites(); }
+  async enable() { return (await this.get()).enable(); }
+  async disable() { return (await this.get()).disable(); }
+  async stats() { return (await this.get()).stats(); }
 }

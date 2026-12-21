@@ -1,0 +1,191 @@
+{
+ "fern_a": {
+  "tris": [
+   272,
+   88,
+   32
+  ],
+  "height": 0.42,
+  "radius": 0.65
+ },
+ "fern_b": {
+  "tris": [
+   192,
+   64,
+   24
+  ],
+  "height": 0.27,
+  "radius": 0.39
+ },
+ "bilberry_a": {
+  "tris": [
+   372,
+   184,
+   12
+  ],
+  "height": 0.63,
+  "radius": 0.68
+ },
+ "bilberry_b": {
+  "tris": [
+   472,
+   206,
+   20
+  ],
+  "height": 0.71,
+  "radius": 0.84
+ },
+ "berry_bush": {
+  "tris": [
+   588,
+   232,
+   28
+  ],
+  "height": 1.09,
+  "radius": 1.05
+ },
+ "shrub_hazel": {
+  "tris": [
+   704,
+   258,
+   38
+  ],
+  "height": 2.11,
+  "radius": 1.7
+ },
+ "shrub_oak": {
+  "tris": [
+   516,
+   216,
+   24
+  ],
+  "height": 1.41,
+  "radius": 1.36
+ },
+ "shrub_willow": {
+  "tris": [
+   676,
+   252,
+   36
+  ],
+  "height": 1.85,
+  "radius": 1.44
+ },
+ "juniper": {
+  "tris": [
+   580,
+   230,
+   28
+  ],
+  "height": 1.41,
+  "radius": 1.13
+ },
+ "grass_a": {
+  "tris": [
+   64,
+   8,
+   4
+  ],
+  "height": 0.52,
+  "radius": 0.54
+ },
+ "grass_b": {
+  "tris": [
+   112,
+   14,
+   8
+  ],
+  "height": 0.4,
+  "radius": 0.67
+ },
+ "drygrass_a": {
+  "tris": [
+   72,
+   8,
+   4
+  ],
+  "height": 0.75,
+  "radius": 0.74
+ },
+ "drygrass_b": {
+  "tris": [
+   104,
+   14,
+   6
+  ],
+  "height": 0.52,
+  "radius": 0.78
+ },
+ "meadow_white": {
+  "tris": [
+   64,
+   8,
+   4
+  ],
+  "height": 0.54,
+  "radius": 0.67
+ },
+ "meadow_mix": {
+  "tris": [
+   96,
+   12,
+   6
+  ],
+  "height": 0.45,
+  "radius": 0.81
+ },
+ "flax_a": {
+  "tris": [
+   72,
+   8,
+   4
+  ],
+  "height": 0.81,
+  "radius": 0.58
+ },
+ "flax_b": {
+  "tris": [
+   48,
+   6,
+   4
+  ],
+  "height": 0.61,
+  "radius": 0.51
+ },
+ "heather_a": {
+  "tris": [
+   88,
+   12,
+   6
+  ],
+  "height": 0.38,
+  "radius": 0.57
+ },
+ "heather_b": {
+  "tris": [
+   136,
+   18,
+   10
+  ],
+  "height": 0.35,
+  "radius": 0.87
+ },
+ "reed_a": {
+  "tris": [
+   72,
+   8,
+   4
+  ],
+  "height": 1.53,
+  "radius": 1.08
+ },
+ "reed_b": {
+  "tris": [
+   112,
+   14,
+   8
+  ],
+  "height": 1.37,
+  "radius": 1.23
+ }
+}

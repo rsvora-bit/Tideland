@@ -1,0 +1,220 @@
+{
+ "set": "icons-v4",
+ "size": 256,
+ "license": "Original Tideland work",
+ "source": "tools/world-art/render_icons_v4.py",
+ "icons": {
+  "arrow.webp": {
+   "bytes": 3784,
+   "sha256": "5e80182b5c7eff786e1e7ae0d07dcf3462aacbfa362c3418ce2652cb9f8682a7"
+  },
+  "bandage.webp": {
+   "bytes": 11956,
+   "sha256": "4887333d7d254e8122205455917fb59b5641af310b24bd72ea0d92f63ec61c6e"
+  },
+  "bedroll.webp": {
+   "bytes": 7144,
+   "sha256": "54f3be18eb99e9c47969d0ba17b0e2bb06b5ba45eea601673d76462127cb6fcb"
+  },
+  "berries.webp": {
+   "bytes": 7932,
+   "sha256": "49f4164a13b0670b05e119889f410f97b20b660a868d35734fb54f5aa0ce827d"
+  },
+  "boots.webp": {
+   "bytes": 12500,
+   "sha256": "2416b6c83f1e1491117faee1e8f605c900bd11b3f419dc404ac2ac401bfdf5e8"
+  },
+  "bow.webp": {
+   "bytes": 7098,
+   "sha256": "2b7fe5d4e0415ee6dbb991463bffba2dd302a1441480ce55e7480cfbd562b8d7"
+  },
+  "campfire.webp": {
+   "bytes": 10780,
+   "sha256": "68b12350ff613e94395284a13c9b351c31cec0b2d3669ba497634aa440c43b86"
+  },
+  "canteen.webp": {
+   "bytes": 13846,
+   "sha256": "54ec0fa0d85b6036c914823d6d7a4bac5258a123ef8430bafebd7522d710c88f"
+  },
+  "cookedMeat.webp": {
+   "bytes": 10284,
+   "sha256": "ae3320c92923721b69eced69dab18a30ae2727ba1a183a97e1a91a68ef9c1eed"
+  },
+  "docksideCleaver.webp": {
+   "bytes": 7806,
+   "sha256": "db32b3fefbbd8a0dd8c160f598d8ea2339823cec52a272cf41d7a6929b090b0b"
+  },
+  "fiber.webp": {
+   "bytes": 8210,
+   "sha256": "87398767c2d54885a8a4d69e740c9cb382622409245ef0e62c6d0ceeffe83a9f"
+  },
+  "fieldShotgun.webp": {
+   "bytes": 6376,
+   "sha256": "ef583ec307377edf6fcde130f7b476399a716eb71f49a6e5390c2b68ea6f8d6c"
+  },
+  "furnace.webp": {
+   "bytes": 12552,
+   "sha256": "d8704aff1bdf0e523acb93d2d5dabba1f698b0e2376b506a6dac3b84d7d10968"
+  },
+  "gears.webp": {
+   "bytes": 9024,
+   "sha256": "fbd6da6623bacb4a390d5efaa31a25b05b796e871c53105c9c1caf422a540b1d"
+  },
+  "generator.webp": {
+   "bytes": 16370,
+   "sha256": "dc44388372a6ea014d950ee5598e7d70f6818014700ec227f63544a6328f77b2"
+  },
+  "hammer.webp": {
+   "bytes": 5692,
+   "sha256": "fd6a9d5aecfe4d98a5ca0d1242cb5c9cb3ada1cc23ff02ed7bbdb8197428e10a"
+  },
+  "hatchet.webp": {
+   "bytes": 6936,
+   "sha256": "7010a41d2a0262319c485431ddee11d6051f26dd821e8927495b02f74251498d"
+  },
+  "hide.webp": {
+   "bytes": 7672,
+   "sha256": "f75ac861c98631764b36b67b6409fe9283c8760ad4609cb7026ce248daba51dd"
+  },
+  "homesteadCore.webp": {
+   "bytes": 7306,
+   "sha256": "c9e472a6264b7789967b1c024ab60b41e1fe6197580ab99f38f722ddbb5454d9"
+  },
+  "hqMetalOre.webp": {
+   "bytes": 9704,
+   "sha256": "8a7a4dca8b41bd0d23b94595f58740dd5e1c2c06efaebc30d124f87461b454fb"
+  },
+  "lamp.webp": {
+   "bytes": 6292,
+   "sha256": "847d5d731b842c349e10ded17fb0dbbfbe8afc26235c8e1b3c7646dde7de0456"
+  },
+  "machineParts.webp": {
+   "bytes": 14590,
+   "sha256": "133cdb3b0acad7a9f8ee8e2966d899a15907c8488793b61549ec9681a80581db"
+  },
+  "metal.webp": {
+   "bytes": 7362,
+   "sha256": "3271ad0d661f90508e9effbbfa7b4425bb94367e57463dff582556cd0e118cf9"
+  },
+  "ore.webp": {
+   "bytes": 8550,
+   "sha256": "2fa8184d07a94b84ca65d4747682a948d1ec559876f53c173799d8d69bd9285e"
+  },
+  "pants.webp": {
+   "bytes": 9124,
+   "sha256": "f96df964017b15c1a50afc468f83a4e942c68c20ebca6011d7f6cbe6c78bf726"
+  },
+  "pickaxe.webp": {
+   "bytes": 5810,
+   "sha256": "cd44243d94813de9c494b31a3af724cf70ef046bf67b98f98239f05db3578252"
+  },
+  "pistolAmmo.webp": {
+   "bytes": 8012,
+   "sha256": "cb2e41ca2b27b1d8ec5b0a2aac05be3dea27ef9a5e9e5457d468c4d060f6c221"
+  },
+  "plan.webp": {
+   "bytes": 6810,
+   "sha256": "ccce43326d23981cfd4083dc15b6608d7e32583082883be7a18ce66324116ddd"
+  },
+  "powerSwitch.webp": {
+   "bytes": 6262,
+   "sha256": "0a05f82bc67113851469495ec1938579117bc97accd0930075cb6ccf5b9eb033"
+  },
+  "protectiveHood.webp": {
+   "bytes": 12092,
+   "sha256": "6364b99ccc43f18efd858648ce916d7c6fb63ced012fe084e984f765dc6e7d8f"
+  },
+  "quarryMaul.webp": {
+   "bytes": 6496,
+   "sha256": "d0da403e6c25df5f749458f9ca608e8d86860c07dc0b7611c74e6632e559ad7c"
+  },
+  "rawMeat.webp": {
+   "bytes": 9792,
+   "sha256": "9432373c06edd5f197bd50bb7695a0947d38a8f0caf6e72256e19252099db4b7"
+  },
+  "relayAccessCard.webp": {
+   "bytes": 6090,
+   "sha256": "8ca6a9bedc73a7e6427929e99de43a316fcecdcba158db4b922ae0902237b384"
+  },
+  "rock.webp": {
+   "bytes": 8216,
+   "sha256": "3cf60aac14c562e7a0851236639b7e5025bea514eda91c2881dfa521ae00af04"
+  },
+  "salvageRevolver.webp": {
+   "bytes": 6762,
+   "sha256": "89c2a4130929ddad853dcebe64a5e36c1b4842a78ee9dab2048fa9d53b988fd8"
+  },
+  "salvageVest.webp": {
+   "bytes": 8344,
+   "sha256": "b3a0be29830f579769df16a557c1e9e0a127350dd0f344923b5051401dc4a60e"
+  },
+  "scrap.webp": {
+   "bytes": 9990,
+   "sha256": "af2b8c56d5862c09b791f20e2218f01c40c9127753d99f6c8e6ed4a92c312baf"
+  },
+  "shirt.webp": {
+   "bytes": 8686,
+   "sha256": "afde1b990552a8f3e5e90b683cc10028e1efeddebf47871a33a529ef7836cbd4"
+  },
+  "shotgunShells.webp": {
+   "bytes": 8004,
+   "sha256": "656f7c5070f574f5d0805e7fbccab9426c2a38364617befc3bff7b874357ad7a"
+  },
+  "spear.webp": {
+   "bytes": 4570,
+   "sha256": "9d8f04312be43e7140ba7ff4465e3d8826b57f4633ecb7521506c2f2a79e6291"
+  },
+  "stone.webp": {
+   "bytes": 8272,
+   "sha256": "90ac1e2968c13a759d49e9694dbbc8dd46b784498bfdd902725d25e63b4fea99"
+  },
+  "storage.webp": {
+   "bytes": 13330,
+   "sha256": "b5570361f60aa49eb831bb0577d678c31cd17159d4a4e33ab3474c784a158f5b"
+  },
+  "sulfurOre.webp": {
+   "bytes": 9208,
+   "sha256": "a699ab04c02514da0f766ba87045a909b89783960af9609e1433df866a53edfc"
+  },
+  "techParts.webp": {
+   "bytes": 9396,
+   "sha256": "234e56be9a89cde942e7d9ccfb0d8b0c2391cf7b63250bcb7183add0587a7fc8"
+  },
+  "torch.webp": {
+   "bytes": 5982,
+   "sha256": "d1ca99d8049b81aab60057117fe69a18e6157dd8d082e58522ad02ad336d3c8d"
+  },
+  "traumaKit.webp": {
+   "bytes": 8648,
+   "sha256": "0ddf3ee7cc23caaa689ae194d4d44afd0945499ee3d36b1f232051f99329607f"
+  },
+  "warmJacket.webp": {
+   "bytes": 9248,
+   "sha256": "aa239433a5f1735f68cfc3a227d054d1cbcec61b3307c79e1ec9922fc71caf72"
+  },
+  "wiring.webp": {
+   "bytes": 12142,
+   "sha256": "b93beae95fe8b3b66758c35e462ca88127b3ee0020e3fbca041525816ac46889"
+  },
+  "wood.webp": {
+   "bytes": 8306,
+   "sha256": "7c2fd9422c563d257e5c2eff811488acfb60ca735e175dc9eaf8b9ff9ae54c3a"
+  },
+  "workbench1.webp": {
+   "bytes": 11312,
+   "sha256": "1d30ac4ee8fdc0352f46754d7cf978f057cd22910626c5ce8bfbdf1f3895b86d"
+  },
+  "workbench2.webp": {
+   "bytes": 11496,
+   "sha256": "c9d024bf8bc6b8717619207f4b42982ac1d1197bf23192a818079ffde5a384ed"
+  },
+  "workbench3.webp": {
+   "bytes": 9990,
+   "sha256": "553ad086ab776db828125965d44c06fab2a029c6f495a3da6e392d565700b578"
+  },
+  "yardPlate.webp": {
+   "bytes": 9614,
+   "sha256": "1222a939a4959ed817c75610c530f9b380b45ced6b3fffd05f2320749654a227"
+  }
+ }
+}

@@ -108,12 +108,16 @@ export class ViewmodelRig implements ViewmodelOverlay {
   readonly triangles:{arms:number;tool:number;tools:Partial<Record<ViewmodelTool,number>>};
 
   static async load(loader=new GLTFLoader()):Promise<ViewmodelRig>{
+    // QA review only: `globalThis.__tidelandHands='v4'` before the first load shows the v4 gloves on the same rig and clips.
+    const v4=(globalThis as {__tidelandHands?:string}).__tidelandHands==='v4',base=`${import.meta.env.BASE_URL}qa/env-art/`;
+    const extra=v4?await Promise.all([import('../envArt/worldArtMaterials'),import('../envArt/environmentArtOverhaul')]).then(([m,o])=>m.handMaterials(new o.TextureCache(8))):undefined;
     const [arms,hatchet,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver]=await Promise.all(
-      [armsUrl,hatchetUrl,pickaxeUrl,rockUrl,torchUrl,hammerUrl,bowUrl,spearUrl,revolverUrl].map(url=>loader.loadAsync(url)));
-    return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver});
+      [v4?`${base}models-v4/fp_arms_v4.glb`:armsUrl,hatchetUrl,pickaxeUrl,rockUrl,torchUrl,hammerUrl,bowUrl,spearUrl,revolverUrl].map(url=>loader.loadAsync(url)));
+    return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver},extra);
   }
 
-  constructor(sources:ViewmodelRigSources){
+  constructor(sources:ViewmodelRigSources,extraMaterials?:ReadonlyMap<string,THREE.MeshStandardMaterial>){
+    for(const [name,material] of extraMaterials??[])this.materials.set(name,material);
     this.root.name='CP03 viewmodel prototype';
     this.arms=sources.arms.scene;
     const armsTriangles=this.prepare(this.arms);

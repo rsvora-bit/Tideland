@@ -1,0 +1,15 @@
+// Replaces only the mesh of the approved CP03 arms: node <rig.glb> <mesh.glb> <out.glb>. Nodes, skin, inverse binds and every clip accessor are copied byte for byte.
+import { readFileSync, writeFileSync } from 'node:fs';
+const [rigP, meshP, outP] = process.argv.slice(2);
+const load = p => { const b = readFileSync(p), n = b.readUInt32LE(12); return { j: JSON.parse(b.subarray(20, 20 + n)), bin: b.subarray(20 + n + 8) }; };
+const A = load(rigP), B = load(meshP), chunks = []; let off = 0;
+const views = [], accs = []; const SZ = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+const take = (S, i, map) => { const a = S.j.accessors[i], v = S.j.bufferViews[a.bufferView], w = SZ[a.componentType] * NC[a.type], st = v.byteStride ?? w, s0 = (v.byteOffset ?? 0) + (a.byteOffset ?? 0); let d = Buffer.alloc(w * a.count); for (let k = 0; k < a.count; k++) S.bin.copy(d, k * w, s0 + k * st, s0 + k * st + w); if (map) d = map(d, a); while (d.length % 4) d = Buffer.concat([d, Buffer.alloc(1)]); views.push({ buffer: 0, byteOffset: off, byteLength: d.length, ...(v.target ? { target: v.target } : {}) }); chunks.push(d); off += d.length; const { bufferView, byteOffset, ...rest } = a; accs.push({ ...rest, bufferView: views.length - 1 }); return accs.length - 1; };
+const j = structuredClone(A.j), seen = new Map(), keep = i => { if (!seen.has(i)) seen.set(i, take(A, i)); return seen.get(i); };
+for (const s of j.skins) s.inverseBindMatrices = keep(s.inverseBindMatrices);
+for (const an of j.animations) for (const s of an.samplers) { s.input = keep(s.input); s.output = keep(s.output); }
+const names = j.skins[0].joints.map(n => j.nodes[n].name), bj = B.j.skins[0].joints.map(n => names.indexOf(B.j.nodes[n].name)); if (bj.includes(-1)) throw new Error('Unknown joint');
+const src = B.j.meshes.find(m => m.primitives[0].attributes.JOINTS_0 !== undefined); j.materials = B.j.materials; delete j.textures; delete j.images;
+const prims = src.primitives.map(p => ({ material: p.material, indices: take(B, p.indices), attributes: Object.fromEntries(Object.entries(p.attributes).map(([k, i]) => [k, take(B, i, k === 'JOINTS_0' ? (d, a) => { if (a.componentType === 5121) for (let q = 0; q < d.length; q++) d[q] = bj[d[q]]; else for (let q = 0; q < d.length; q += 2) d.writeUInt16LE(bj[d.readUInt16LE(q)], q); return d; } : undefined)])) }));
+const mi = j.nodes.find(n => n.skin !== undefined).mesh; j.meshes[mi].primitives = prims; j.accessors = accs; j.bufferViews = views; j.buffers = [{ byteLength: off }];
+let js = Buffer.from(JSON.stringify(j)); while (js.length % 4) js = Buffer.concat([js, Buffer.from(' ')]); const bin = Buffer.concat(chunks), h = Buffer.alloc(20); h.write('glTF', 0); h.writeUInt32LE(2, 4); h.writeUInt32LE(28 + js.length + bin.length, 8); h.writeUInt32LE(js.length, 12); h.write('JSON', 16); const h2 = Buffer.alloc(8); h2.writeUInt32LE(bin.length, 0); h2.write('BIN\0', 4); writeFileSync(outP, Buffer.concat([h, js, h2, bin])); console.log('SPLICED', j.animations.length, 'clips', prims.length, 'primitives', 28 + js.length + bin.length, 'bytes');

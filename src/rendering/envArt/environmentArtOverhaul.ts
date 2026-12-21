@@ -188,9 +188,10 @@ export class LodBatch {
   build(root: THREE.Group) {
     this.lods.forEach((parts, lod) => { this.meshes[lod] = parts.map(p => { const mesh = new THREE.InstancedMesh(p.geometry, this.materialFor(p.slot, this.name), Math.max(1, this.items.length)); mesh.name = `overhaul ${this.name} lod${lod} ${p.slot}`; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = lod < this.shadowLods && !NO_SHADOW.has(this.name); mesh.receiveShadow = true; root.add(mesh); return mesh; }); });
   }
-  update(cam: THREE.Vector3, counts: number[]) {
+  /** `visible` optionally skips instances outside the view (instanced meshes are not frustum culled per instance). */
+  update(cam: THREE.Vector3, counts: number[], visible?: (centre: THREE.Vector3, distance: number) => boolean) {
     const n = [0, 0, 0];
-    for (let i = 0; i < this.items.length; i++) { const d = this.centers[i]!.distanceTo(cam); if (d > this.maxDistance) continue; const lod = d < this.lodDistance[0]! ? 0 : d < this.lodDistance[1]! ? 1 : 2; for (const mesh of this.meshes[lod]!) mesh.setMatrixAt(n[lod]!, this.items[i]!); n[lod]!++; }
+    for (let i = 0; i < this.items.length; i++) { const d = this.centers[i]!.distanceTo(cam); if (d > this.maxDistance || visible && !visible(this.centers[i]!, d)) continue; const lod = d < this.lodDistance[0]! ? 0 : d < this.lodDistance[1]! ? 1 : 2; for (const mesh of this.meshes[lod]!) mesh.setMatrixAt(n[lod]!, this.items[i]!); n[lod]!++; }
     this.meshes.forEach((parts, lod) => parts.forEach(m => { m.count = n[lod]!; m.instanceMatrix.needsUpdate = true; }));
     for (let k = 0; k < 3; k++) counts[k]! += n[k]!;
   }

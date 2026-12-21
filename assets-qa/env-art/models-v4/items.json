@@ -1,0 +1,873 @@
+{
+ "ore": {
+  "triangles": [
+   1120,
+   280,
+   100
+  ],
+  "min": [
+   -0.166,
+   -0.007,
+   -0.122
+  ],
+  "max": [
+   0.101,
+   0.145,
+   0.127
+  ],
+  "slots": [
+   "oreiron"
+  ]
+ },
+ "sulfurOre": {
+  "triangles": [
+   1120,
+   280,
+   100
+  ],
+  "min": [
+   -0.134,
+   -0.007,
+   -0.113
+  ],
+  "max": [
+   0.108,
+   0.138,
+   0.123
+  ],
+  "slots": [
+   "oresulfur"
+  ]
+ },
+ "hqMetalOre": {
+  "triangles": [
+   1120,
+   280,
+   100
+  ],
+  "min": [
+   -0.127,
+   -0.005,
+   -0.113
+  ],
+  "max": [
+   0.101,
+   0.138,
+   0.127
+  ],
+  "slots": [
+   "orehq"
+  ]
+ },
+ "scrap": {
+  "triangles": [
+   1498,
+   357
+  ],
+  "metres": 0.34,
+  "slots": [
+   "poly",
+   "steel"
+  ]
+ },
+ "gears": {
+  "triangles": [
+   1500,
+   360
+  ],
+  "metres": 0.26,
+  "slots": [
+   "steel"
+  ]
+ },
+ "wiring": {
+  "triangles": [
+   1498,
+   356
+  ],
+  "metres": 0.26,
+  "slots": [
+   "leather",
+   "poly",
+   "steel"
+  ]
+ },
+ "machineParts": {
+  "triangles": [
+   1498,
+   358
+  ],
+  "metres": 0.3,
+  "slots": [
+   "poly",
+   "steel"
+  ]
+ },
+ "techParts": {
+  "triangles": [
+   1499,
+   348
+  ],
+  "metres": 0.22,
+  "slots": [
+   "poly",
+   "steel"
+  ]
+ },
+ "storage": {
+  "station": "storage",
+  "metres": 0.42
+ },
+ "furnace": {
+  "station": "furnace",
+  "metres": 0.42
+ },
+ "workbench1": {
+  "station": "workbench1",
+  "metres": 0.45
+ },
+ "workbench2": {
+  "station": "workbench2",
+  "metres": 0.45
+ },
+ "workbench3": {
+  "station": "workbench3",
+  "metres": 0.45
+ },
+ "bedroll": {
+  "station": "bedroll",
+  "metres": 0.62
+ },
+ "generator": {
+  "station": "generator",
+  "metres": 0.42
+ },
+ "powerSwitch": {
+  "station": "powerSwitch",
+  "metres": 0.3
+ },
+ "lamp": {
+  "station": "lamp",
+  "metres": 0.45
+ },
+ "rock": {
+  "triangles": [
+   1280,
+   320,
+   80
+  ],
+  "min": [
+   -0.099,
+   -0.007,
+   -0.074
+  ],
+  "max": [
+   0.084,
+   0.103,
+   0.069
+  ],
+  "slots": [
+   "stone"
+  ]
+ },
+ "torch": {
+  "triangles": [
+   980,
+   164,
+   68
+  ],
+  "min": [
+   -0.296,
+   -0.001,
+   -0.043
+  ],
+  "max": [
+   0.285,
+   0.085,
+   0.046
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "rust",
+   "wood"
+  ]
+ },
+ "wood": {
+  "triangles": [
+   584,
+   334,
+   50
+  ],
+  "min": [
+   -0.291,
+   0.004,
+   -0.15
+  ],
+  "max": [
+   0.291,
+   0.181,
+   0.15
+  ],
+  "slots": [
+   "bark",
+   "canvas",
+   "planks"
+  ]
+ },
+ "stone": {
+  "triangles": [
+   1120,
+   280,
+   100
+  ],
+  "min": [
+   -0.138,
+   -0.006,
+   -0.119
+  ],
+  "max": [
+   0.097,
+   0.143,
+   0.128
+  ],
+  "slots": [
+   "stone"
+  ]
+ },
+ "metal": {
+  "triangles": [
+   112,
+   112,
+   112
+  ],
+  "min": [
+   -0.093,
+   0.003,
+   -0.104
+  ],
+  "max": [
+   0.141,
+   0.067,
+   0.113
+  ],
+  "slots": [
+   "steel"
+  ]
+ },
+ "fiber": {
+  "triangles": [
+   556,
+   280,
+   256
+  ],
+  "min": [
+   -0.203,
+   -0.006,
+   -0.084
+  ],
+  "max": [
+   0.203,
+   0.086,
+   0.102
+  ],
+  "slots": [
+   "canvas"
+  ]
+ },
+ "berries": {
+  "triangles": [
+   1316,
+   356,
+   120
+  ],
+  "min": [
+   -0.055,
+   0.002,
+   -0.1
+  ],
+  "max": [
+   0.062,
+   0.047,
+   0.067
+  ],
+  "slots": [
+   "canvas",
+   "poly"
+  ]
+ },
+ "rawMeat": {
+  "triangles": [
+   1636,
+   420,
+   80
+  ],
+  "min": [
+   -0.105,
+   -0.001,
+   -0.083
+  ],
+  "max": [
+   0.106,
+   0.061,
+   0.077
+  ],
+  "slots": [
+   "hide"
+  ]
+ },
+ "cookedMeat": {
+  "triangles": [
+   1672,
+   420,
+   80
+  ],
+  "min": [
+   -0.115,
+   -0.001,
+   -0.082
+  ],
+  "max": [
+   0.114,
+   0.061,
+   0.079
+  ],
+  "slots": [
+   "hide"
+  ]
+ },
+ "hide": {
+  "triangles": [
+   1612,
+   412,
+   100
+  ],
+  "min": [
+   -0.275,
+   0.0,
+   -0.205
+  ],
+  "max": [
+   0.281,
+   0.1,
+   0.196
+  ],
+  "slots": [
+   "fur",
+   "leather"
+  ]
+ },
+ "shirt": {
+  "triangles": [
+   2368,
+   572,
+   120
+  ],
+  "min": [
+   -0.187,
+   -0.0,
+   -0.153
+  ],
+  "max": [
+   0.179,
+   0.133,
+   0.151
+  ],
+  "slots": [
+   "canvas",
+   "steel"
+  ]
+ },
+ "pants": {
+  "triangles": [
+   2412,
+   584,
+   120
+  ],
+  "min": [
+   -0.154,
+   -0.0,
+   -0.181
+  ],
+  "max": [
+   0.151,
+   0.133,
+   0.181
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel"
+  ]
+ },
+ "boots": {
+  "triangles": [
+   1056,
+   296,
+   96
+  ],
+  "min": [
+   -0.135,
+   0.0,
+   -0.117
+  ],
+  "max": [
+   0.135,
+   0.268,
+   0.169
+  ],
+  "slots": [
+   "canvas",
+   "fur",
+   "leather",
+   "plastic"
+  ]
+ },
+ "warmJacket": {
+  "triangles": [
+   3052,
+   744,
+   140
+  ],
+  "min": [
+   -0.211,
+   -0.0,
+   -0.174
+  ],
+  "max": [
+   0.213,
+   0.192,
+   0.173
+  ],
+  "slots": [
+   "canvas",
+   "fur",
+   "steel"
+  ]
+ },
+ "protectiveHood": {
+  "triangles": [
+   1576,
+   400,
+   92
+  ],
+  "min": [
+   -0.122,
+   -0.002,
+   -0.14
+  ],
+  "max": [
+   0.122,
+   0.275,
+   0.16
+  ],
+  "slots": [
+   "canvas",
+   "glass",
+   "paint",
+   "steel"
+  ]
+ },
+ "salvageVest": {
+  "triangles": [
+   2384,
+   540,
+   124
+  ],
+  "min": [
+   -0.205,
+   -0.0,
+   -0.23
+  ],
+  "max": [
+   0.205,
+   0.097,
+   0.23
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel"
+  ]
+ },
+ "yardPlate": {
+  "triangles": [
+   2632,
+   564,
+   148
+  ],
+  "min": [
+   -0.202,
+   -0.0,
+   -0.23
+  ],
+  "max": [
+   0.204,
+   0.098,
+   0.23
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "rust",
+   "steel"
+  ]
+ },
+ "bow": {
+  "triangles": [
+   388,
+   196,
+   160
+  ],
+  "min": [
+   -0.608,
+   0.0,
+   -0.144
+  ],
+  "max": [
+   0.608,
+   0.036,
+   0.022
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "wood"
+  ]
+ },
+ "spear": {
+  "triangles": [
+   696,
+   92,
+   64
+  ],
+  "min": [
+   -0.885,
+   -0.0,
+   -0.034
+  ],
+  "max": [
+   0.87,
+   0.042,
+   0.086
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "docksideCleaver": {
+  "triangles": [
+   208,
+   48,
+   36
+  ],
+  "min": [
+   -0.2,
+   0.001,
+   -0.055
+  ],
+  "max": [
+   0.265,
+   0.036,
+   0.095
+  ],
+  "slots": [
+   "steel",
+   "wood"
+  ]
+ },
+ "quarryMaul": {
+  "triangles": [
+   736,
+   164,
+   60
+  ],
+  "min": [
+   -0.477,
+   -0.002,
+   -0.14
+  ],
+  "max": [
+   0.445,
+   0.122,
+   0.14
+  ],
+  "slots": [
+   "leather",
+   "rust",
+   "steel",
+   "wood"
+  ]
+ },
+ "arrow": {
+  "triangles": [
+   72,
+   68,
+   32
+  ],
+  "min": [
+   -0.351,
+   -0.008,
+   -0.024
+  ],
+  "max": [
+   0.37,
+   0.034,
+   0.014
+  ],
+  "slots": [
+   "canvas",
+   "steel",
+   "wood"
+  ]
+ },
+ "salvageRevolver": {
+  "triangles": [
+   1560,
+   452
+  ],
+  "metres": 0.3,
+  "slots": [
+   "leather",
+   "poly",
+   "steel",
+   "wood"
+  ]
+ },
+ "fieldShotgun": {
+  "triangles": [
+   1494,
+   352
+  ],
+  "metres": 0.78,
+  "slots": [
+   "leather",
+   "poly",
+   "steel",
+   "wood"
+  ]
+ },
+ "pistolAmmo": {
+  "triangles": [
+   908,
+   492,
+   204
+  ],
+  "min": [
+   -0.046,
+   0.0,
+   -0.019
+  ],
+  "max": [
+   0.046,
+   0.039,
+   0.019
+  ],
+  "slots": [
+   "steel",
+   "wood"
+  ]
+ },
+ "shotgunShells": {
+  "triangles": [
+   748,
+   396,
+   140
+  ],
+  "min": [
+   -0.056,
+   0.0,
+   -0.031
+  ],
+  "max": [
+   0.056,
+   0.068,
+   0.031
+  ],
+  "slots": [
+   "paint",
+   "steel",
+   "wood"
+  ]
+ },
+ "relayAccessCard": {
+  "triangles": [
+   324,
+   324
+  ],
+  "metres": 0.1,
+  "slots": [
+   "poly",
+   "steel"
+  ]
+ },
+ "homesteadCore": {
+  "station": "homesteadCore",
+  "metres": 0.45
+ },
+ "hatchet": {
+  "triangles": [
+   628,
+   88,
+   72
+  ],
+  "min": [
+   -0.265,
+   -0.002,
+   -0.035
+  ],
+  "max": [
+   0.235,
+   0.046,
+   0.135
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "stone",
+   "wood"
+  ]
+ },
+ "pickaxe": {
+  "triangles": [
+   1436,
+   264,
+   128
+  ],
+  "min": [
+   -0.336,
+   -0.008,
+   -0.264
+  ],
+  "max": [
+   0.276,
+   0.056,
+   0.26
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "stone",
+   "wood"
+  ]
+ },
+ "hammer": {
+  "triangles": [
+   576,
+   124,
+   76
+  ],
+  "min": [
+   -0.196,
+   -0.003,
+   -0.082
+  ],
+  "max": [
+   0.18,
+   0.057,
+   0.087
+  ],
+  "slots": [
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "plan": {
+  "triangles": [
+   172,
+   72,
+   20
+  ],
+  "min": [
+   -0.2,
+   -0.002,
+   -0.029
+  ],
+  "max": [
+   0.2,
+   0.054,
+   0.14
+  ],
+  "slots": [
+   "canvas",
+   "hide",
+   "leather"
+  ]
+ },
+ "bandage": {
+  "triangles": [
+   104,
+   72,
+   24
+  ],
+  "min": [
+   -0.038,
+   0.001,
+   -0.034
+  ],
+  "max": [
+   0.038,
+   0.071,
+   0.1
+  ],
+  "slots": [
+   "canvas",
+   "poly"
+  ]
+ },
+ "traumaKit": {
+  "triangles": [
+   272,
+   96,
+   12
+  ],
+  "min": [
+   -0.152,
+   0.0,
+   -0.102
+  ],
+  "max": [
+   0.152,
+   0.168,
+   0.108
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "plastic",
+   "poly",
+   "steel"
+  ]
+ },
+ "canteen": {
+  "triangles": [
+   1512,
+   380,
+   96
+  ],
+  "min": [
+   -0.136,
+   -0.003,
+   -0.075
+  ],
+  "max": [
+   0.136,
+   0.242,
+   0.045
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "campfire": {
+  "station": "campfire",
+  "metres": 0.42
+ }
+}

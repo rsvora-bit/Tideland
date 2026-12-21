@@ -1,0 +1,92 @@
+{
+ "snag_conifer": {
+  "tris": [
+   590,
+   306,
+   84
+  ],
+  "height": 11.0,
+  "radius": 2.52
+ },
+ "snag_broad": {
+  "tris": [
+   590,
+   306,
+   84
+  ],
+  "height": 6.5,
+  "radius": 1.38
+ },
+ "stump_conifer": {
+  "tris": [
+   252,
+   143,
+   42
+  ],
+  "height": 0.44,
+  "radius": 0.79
+ },
+ "stump_oak": {
+  "tris": [
+   252,
+   143,
+   42
+  ],
+  "height": 0.53,
+  "radius": 1.21
+ },
+ "stump_birch": {
+  "tris": [
+   252,
+   143,
+   42
+  ],
+  "height": 0.38,
+  "radius": 0.56
+ },
+ "log_conifer": {
+  "tris": [
+   484,
+   260,
+   100
+  ],
+  "height": 1.44,
+  "radius": 4.02
+ },
+ "log_birch": {
+  "tris": [
+   484,
+   260,
+   100
+  ],
+  "height": 0.91,
+  "radius": 3.03
+ },
+ "log_mossy": {
+  "tris": [
+   484,
+   260,
+   100
+  ],
+  "height": 1.22,
+  "radius": 2.6
+ },
+ "windthrow_spruce": {
+  "tris": [
+   700,
+   408,
+   180
+  ],
+  "height": 1.8,
+  "radius": 6.55
+ },
+ "branch_litter": {
+  "tris": [
+   430,
+   198,
+   72
+  ],
+  "height": 0.29,
+  "radius": 2.27
+ }
+}

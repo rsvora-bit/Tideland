@@ -1,0 +1,5 @@
+// One self-contained HTML of the concepts for review: node tools/world-art/ui/pack-standalone.mjs <out.html>
+import { readFileSync as R, writeFileSync, readdirSync } from 'node:fs'; const D = 'docs/design/v0.19-ui-concepts/', b = (p, m) => `data:${m};base64,${R(p).toString('base64')}`;
+const img = s => s.replace(/img\/([a-z]+)\.webp/g, (_, n) => b(`${D}img/${n}.webp`, 'image/webp')), icons = Object.fromEntries(readdirSync('assets-qa/env-art/icons-v4').map(f => [f.slice(0, -5), b(`assets-qa/env-art/icons-v4/${f}`, 'image/webp')])); let h = R(D + 'index.html', 'utf8');
+h = img(h).replace(/url\(fonts\/([^)]+)\)/g, (_, f) => `url(${b(D + 'fonts/' + f, 'font/woff2')})`).replace('<link rel="stylesheet" href="concept.css">', () => `<style>${img(R(D + 'concept.css', 'utf8'))}</style>`).replace('<script src="data.js"></script><script src="concept.js"></script>', () => `<script>${R(D + 'data.js', 'utf8')}window.ICONS=${JSON.stringify(icons)};</script><script>${R(D + 'concept.js', 'utf8')}</script>`);
+writeFileSync(process.argv[2], h); console.log('STANDALONE', h.length);
