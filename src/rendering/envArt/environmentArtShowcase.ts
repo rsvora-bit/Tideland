@@ -228,19 +228,24 @@ export class EnvironmentArtShowcase {
     // glTF UVs have their origin at the image top: textures applied through GLB UVs must not be flipped.
     for (const t of [atlas, bark.albedo, bark.normal, bark.roughness]) { t.flipY = false; t.needsUpdate = true; }
 
-    const barkMat = new THREE.MeshStandardMaterial({ name: 'env-art bark', map: bark.albedo, normalMap: bark.normal, roughnessMap: bark.roughness, vertexColors: true, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(1.1, 1.1) });
+    const barkMat = new THREE.MeshStandardMaterial({ name: 'env-art bark', map: bark.albedo, normalMap: bark.normal, roughnessMap: bark.roughness, vertexColors: true, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(1.1, 1.1), shadowSide: THREE.FrontSide });
     if (bark.packed) { const prevB = barkMat.onBeforeCompile; barkMat.onBeforeCompile = function (sh, r) { sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=texture2D(roughnessMap,vRoughnessMapUv).a;'); Reflect.apply(prevB, this, [sh, r]); }; barkMat.customProgramCacheKey = () => 'env-art-bark-packed'; }
-    wetResponse(barkMat, h.wetness, .3, .4);
-    const foliageMat = new THREE.MeshStandardMaterial({ name: 'env-art foliage', map: atlas, alphaTest: .45, side: THREE.DoubleSide, vertexColors: true, roughness: .82, metalness: 0 });
-    addInstanceWindResponse(foliageMat, h.wind.time, h.wind.strength, .09, .32); wetResponse(foliageMat, h.wetness, .18, .45);
+    wetResponse(barkMat, h.wetness, .3, .45);
+    const foliageMat = new THREE.MeshStandardMaterial({ name: 'env-art foliage', map: atlas, alphaTest: .42, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: .82, metalness: 0 });
+    addInstanceWindResponse(foliageMat, h.wind.time, h.wind.strength, .09, .32); wetResponse(foliageMat, h.wetness, .18, .48);
     if (v2) {
       // v2: the crown normals point out of the crown; three.js flips normals on back faces of DoubleSide
       // materials, which turned half of every crown inward and black. Keep the authored normal on both sides and add a
-      // small transmitted-light lift so shaded interior leaves stay green instead of black.
+      // subtle view-dependent backlight translucency so shaded/backlit leaves have natural depth.
       foliageMat.emissive.set(0x24301a); foliageMat.emissiveMap = atlas; foliageMat.emissiveIntensity = .35;
       const prevF = foliageMat.onBeforeCompile;
-      foliageMat.onBeforeCompile = function (sh, r) { Reflect.apply(prevF, this, [sh, r]); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);'); };
-      const prevKey = foliageMat.customProgramCacheKey; foliageMat.customProgramCacheKey = () => `${prevKey.call(foliageMat)}|env-art-foliage-v2`;
+      foliageMat.onBeforeCompile = function (sh, r) {
+        Reflect.apply(prevF, this, [sh, r]);
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat envBacklight=pow(max(dot(-normalize(vViewPosition),normalize(vec3(0.4,0.75,0.5))),0.0),3.0);\ntotalEmissiveRadiance+=diffuseColor.rgb*envBacklight*0.24;');
+      };
+      const prevKey = foliageMat.customProgramCacheKey; foliageMat.customProgramCacheKey = () => `${prevKey.call(foliageMat)}|env-art-foliage-v2-translucency`;
     }
     const rockMat = rockMaterial(rock, moss, 3.0, h.wetness);
     const mats = { bark: barkMat, foliage: foliageMat, rock: rockMat };
