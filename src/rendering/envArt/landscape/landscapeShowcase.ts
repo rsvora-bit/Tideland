@@ -13,8 +13,8 @@ import { createHorizon, type HorizonHandle } from './landscapeHorizon';
 import { createSky, type SkyHandle } from './skyIdentity';
 import { IslandGallery } from './islandGallery';
 
-export interface LandscapeOptions { ground: boolean; horizon: boolean; sky: boolean; details: boolean; gallery: boolean; horizonLod: 0 | 1 | 2; colour: 512 | 1024; surface: 256 | 512 }
-export const LANDSCAPE_DEFAULTS: LandscapeOptions = { ground: true, horizon: true, sky: true, details: true, gallery: true, horizonLod: 1, colour: 512, surface: 256 };
+export interface LandscapeOptions { ground: boolean; horizon: boolean; sky: boolean; details: boolean; gallery: boolean; horizonLod: 0 | 1 | 2; colour: 512 | 1024; surface: 256 | 512; /** multiplies LOD distances, for LOD comparisons */ lodScale: number }
+export const LANDSCAPE_DEFAULTS: LandscapeOptions = { ground: true, horizon: true, sky: true, details: true, gallery: true, horizonLod: 1, colour: 512, surface: 256, lodScale: 1 };
 export interface LandscapeHost { scene: THREE.Scene; env: Environment; pois: readonly { position: { x: number; z: number } }[]; anisotropy: number }
 /** v0.19 landscape art over the real world, ordinary or Development Island (QA/DEV only). Swaps materials and adds meshes; heights, map, colliders,
  * simulation and saves are not touched, and disable() restores the original objects. */
@@ -33,7 +33,7 @@ export class LandscapeShowcase {
     if (horizon) { this.horizon = horizon; scene.add(horizon.group); const was = at.horizon.visible; at.horizon.visible = false; this.undo.push(() => { at.horizon.visible = was; horizon.dispose(); }); }
     if (sky) { this.sky = sky; const old = at.sky.material; at.sky.material = sky.material as typeof old; this.undo.push(() => { at.sky.material = old; sky.dispose(); }); }
     if (lib && o.details) {
-      const world = this.world(); const near = new LandscapeField('Landscape details', world, DETAIL_RULES, lib.parts, lib.material, { cell: 8, radius: 34, lod: [6, 14], seed: env.seed, shadowLods: 0, capacity: 420 }), far = new LandscapeField('Landscape coast pieces', world, LANDMARK_RULES, lib.parts, lib.material, { cell: 32, radius: 190, lod: [26, 80], seed: env.seed + 911, shadowLods: 2, capacity: 120 });
+      const world = this.world(); const near = new LandscapeField('Landscape details', world, DETAIL_RULES, lib.parts, lib.material, { cell: 8, radius: 34, lod: [6 * o.lodScale, 14 * o.lodScale], seed: env.seed, shadowLods: 0, capacity: 420 }), far = new LandscapeField('Landscape coast pieces', world, LANDMARK_RULES, lib.parts, lib.material, { cell: 32, radius: 190, lod: [26 * o.lodScale, 80 * o.lodScale], seed: env.seed + 911, shadowLods: 2, capacity: 120 });
       this.fields = [near, far]; this.fields.forEach(f => { scene.add(f.root); this.undo.push(() => f.dispose()); });
     }
     if (dev && o.gallery && lib && tex) { const g = this.gallery = new IslandGallery(env, tex, lib.parts, lib.material, wet, scene); scene.add(g.root); this.undo.push(() => g.dispose()); }

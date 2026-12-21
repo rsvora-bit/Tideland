@@ -6,10 +6,11 @@ import { drawCompass, type CompassMark } from './compass';
 import { biomeText, CONTROLS, COPY, TIPS, type CopyKey } from './copy';
 import { bearing, follow, wrap360 } from './heading';
 import { MapView, type MapFrame, type MapSource } from './MapView';
+import { PanelsV19 } from './PanelsV19';
 import './ui-v19.css';
 
 /** What UI.ts lends to the candidate. The candidate never owns game state; every command goes through the existing actions. */
-export interface UiHost { root: HTMLElement; actions: UIActions; settings: () => Settings; state: () => GameState | null; hud: () => HUDData | null; saves: () => SaveSlotSummary[]; savesLocked: () => boolean; screen: () => Screen; refresh: () => void }
+export interface UiHost { root: HTMLElement; actions: UIActions; settings: () => Settings; state: () => GameState | null; hud: () => HUDData | null; saves: () => SaveSlotSummary[]; savesLocked: () => boolean; screen: () => Screen; refresh: () => void; format: (name: string, value: number) => string }
 export interface UiGameHooks { canvas: HTMLCanvasElement; heading: () => number | null; openMap: () => void; openInventory: () => void; active: () => boolean; toolsOpen: () => boolean }
 export interface MapHost { attachCandidate: (make: (source: MapSource) => MapView) => void }
 
@@ -17,7 +18,7 @@ const base = import.meta.env.DEV ? '/assets-qa/env-art/' : `${import.meta.env.BA
 const mark = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21c4-4 8-4 13 0s9 4 13 0M3 27c4-4 8-4 13 0s9 4 13 0M8 16 16 4l8 12"/></svg>';
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 8 8-8 8"/></svg>';
 const PHASES = [['engine', 0, 14], ['terrain', 14, 23], ['world', 23, 81], ['physics', 81, 83], ['systems', 83, 90], ['gpu', 90, 100]] as const;
-const DIALOGS = ['.v9-leave', '.new-game-confirm', '.delete-slot-confirm', '.save-browser', '.history-panel', '.help-panel'];
+const DIALOGS = ['.v9-leave', '.new-game-confirm', '.delete-slot-confirm', '.save-browser', '.history-panel', '.help-panel', '.reset-confirm'];
 
 /**
  * v0.19 interface candidate (QA/DEV only, `?ui=v19`). It re-dresses the existing screens: hook classes, `data-action` values,
@@ -25,7 +26,7 @@ const DIALOGS = ['.v9-leave', '.new-game-confirm', '.delete-slot-confirm', '.sav
  */
 export class UiV19 {
   private map: MapView | null = null; private shown = 0; private drawn = NaN; private marksKey = ''; private lastFrame = 0; private opener: HTMLElement | null = null; private lockTimer = 0; private degrees = '';
-  private leave: HTMLElement; private strip: HTMLCanvasElement; private hint: HTMLElement;
+  private leave: HTMLElement; private strip: HTMLCanvasElement; private hint: HTMLElement; private panels: PanelsV19;
   constructor(private host: UiHost, private game: UiGameHooks) {
     const r = host.root; document.documentElement.classList.add('v19'); r.parentElement!.classList.add('v19');
     for (const s of ['.menu-screen', '.game-screen', '.inventory-screen', '.pause-screen', '.dead-screen', '.loading-screen', '.save-browser', '.new-game-confirm', '.delete-slot-confirm', '.notifications', '.history-panel', '.help-panel']) this.q(s).classList.add('v9');
@@ -45,6 +46,8 @@ export class UiV19 {
     // Slots and recipes are re-rendered on every change; put the keyboard focus back on the same slot, recipe or action.
     const inv = this.q('.inventory-screen'); let keep = ''; inv.addEventListener('focusin', e => { const d = (e.target as HTMLElement).dataset; keep = d.slot ? `[data-slot="${d.slot}"]` : d.recipe ? `[data-recipe="${d.recipe}"]` : d.action ? `[data-action="${d.action}"]` : ''; });
     new MutationObserver(() => { if (keep && host.screen() === 'inventory' && (!document.activeElement || document.activeElement === document.body)) inv.querySelector<HTMLElement>(keep)?.focus({ preventScroll: true }); }).observe(inv, { childList: true, subtree: true });
+    const rc = this.q('.reset-confirm'); rc.setAttribute('role', 'alertdialog'); rc.setAttribute('aria-modal', 'true');
+    this.panels = new PanelsV19({ root: r, settings: host.settings, screen: host.screen, format: host.format, cycle: (e, d) => this.cycle(e, d), arrows: (e, c) => this.arrows(e, c), first: e => this.focusables(e).find(x => !x.matches('.station-header button,[data-tech-action="close"],[data-hammer-action="close"]')) ?? this.focusables(e)[0] });
     host.refresh(); this.sync(); requestAnimationFrame(this.frame);
   }
   private q<T extends HTMLElement = HTMLElement>(s: string): T { return this.host.root.querySelector<T>(s)!; }
@@ -90,7 +93,7 @@ export class UiV19 {
     out('controls', CONTROLS.map(([k, en, czech]) => `<dt>${k.split(' ').map(x => `<kbd>${x.startsWith('{') ? keyLabel(s.keybinds[x.slice(1, -1) as keyof Settings['keybinds']]) : x}</kbd>`).join(' ')}</dt><dd>${cs ? czech : en}</dd>`).join(''));
     out('slots', cs ? `${used.length} z 5 pozic` : `${used.length} of 5 slots`); out('continue', last ? `${cs ? 'Svět' : 'World'} ${last.slot}, ${cs ? 'uloženo' : 'saved'} ${this.when(last.savedAt)}` : '');
     const min = Math.floor((last?.elapsed ?? 0) / 60), world = this.q('.menu-screen .world'); world.hidden = !last; out('world', last ? `<h3>${cs ? 'Svět' : 'World'} ${last.slot}</h3><p>${cs ? 'Odehráno' : 'Played'} ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`}<br>${cs ? 'Stavební díly' : 'Building parts'}: ${last.structures ?? 0}<br>Seed ${last.seed}</p>` : '');
-    this.map?.setLanguage(cs); this.side();
+    this.map?.setLanguage(cs); this.side(); this.panels.sync();
   }
   private side(): void {
     const s = this.host.state(), h = this.host.hud(), k = this.host.settings().keybinds, cs = this.cs; if (!s || !h) return; const w = s.progression?.weather.kind ?? 'clear', hour = h.timeOfDay, clock = `${Math.floor(hour)}:${String(Math.floor(hour % 1 * 60)).padStart(2, '0')}`, row = (a: CopyKey, v: string | number) => `<dt>${this.t(a)}</dt><dd>${v}</dd>`, key = (c: string, n: CopyKey) => `<kbd>${c}</kbd><span>${this.t(n)}</span>`, last = Math.max(0, ...this.host.saves().map(x => x.savedAt ?? 0));
@@ -106,7 +109,8 @@ export class UiV19 {
     window.clearTimeout(this.lockTimer); this.hint.hidden = true; this.leave.hidden = true;
     if (screen === 'pause') { this.side(); if (previous !== 'settings') this.opener = null; }
     // GameApp focuses the canvas in the same task; run after it.
-    if (screen === 'pause' || screen === 'menu') setTimeout(() => { if (this.host.screen() === screen && !this.dialog()) this.focusables(this.q(`.${screen}-screen`))[0]?.focus({ preventScroll: true }); }, 0);
+    if (screen === 'pause' || screen === 'menu') setTimeout(() => { if (this.host.screen() === screen && !this.dialog() && !this.game.toolsOpen()) this.focusables(this.q(`.${screen}-screen`))[0]?.focus({ preventScroll: true }); }, 0);
+    if (screen === 'settings') this.panels.opened();
     if (screen === 'playing') this.lockTimer = window.setTimeout(() => { void this.relock(); }, 60);
   }
   private wantsLock(): boolean { return this.host.screen() === 'playing' && this.game.active() && !this.game.toolsOpen() && !document.pointerLockElement; }
@@ -114,10 +118,10 @@ export class UiV19 {
   private async relock(): Promise<void> { if (!this.wantsLock()) return; try { await this.game.canvas.requestPointerLock(); } catch { /* the hint below covers a refusal */ } this.lockTimer = window.setTimeout(() => { this.hint.hidden = !this.wantsLock(); }, 200); }
   private lockChanged = (): void => { if (document.pointerLockElement) this.hint.hidden = true; };
   private dialog(): HTMLElement | null { for (const s of DIALOGS) { const e = this.host.root.querySelector<HTMLElement>(s); if (e && !e.hidden) return e; } return null; }
-  private focusables(e: HTMLElement): HTMLElement[] { return [...e.querySelectorAll<HTMLElement>('button,input,select,summary,a[href]')].filter(x => !(x as HTMLButtonElement).disabled && x.getClientRects().length > 0); }
+  private focusables(e: HTMLElement): HTMLElement[] { return [...e.querySelectorAll<HTMLElement>('button,input,select,summary,a[href]')].filter(x => !(x as HTMLButtonElement).disabled && x.tabIndex >= 0 && x.getClientRects().length > 0); }
   private dialogs = (list: MutationRecord[]): void => {
     for (const m of list) { const e = m.target as HTMLElement; if (!DIALOGS.some(s => e.matches(s))) continue;
-      if (!e.hidden) { if (!e.contains(document.activeElement)) { const a = document.activeElement as HTMLElement | null; if (a?.matches('button')) this.opener ??= a; const f = this.focusables(e); (f.find(x => x.matches('.danger-button~button,.primary-button,.save-slot-primary')) ?? f[0])?.focus({ preventScroll: true }); } }
+      if (!e.hidden) { if (!e.contains(document.activeElement)) { const a = document.activeElement as HTMLElement | null; if (a?.matches('button')) this.opener ??= a; const f = this.focusables(e); (f.find(x => x.matches('.danger-button~button:not(.danger-button),.primary-button,.save-slot-primary')) ?? f[0])?.focus({ preventScroll: true }); } }
       else if (!this.dialog() && this.opener?.isConnected) { this.opener.focus({ preventScroll: true }); this.opener = null; } }
   };
   private click = (event: MouseEvent): void => {
@@ -130,7 +134,7 @@ export class UiV19 {
     if (e.repeat && e.code === 'Escape' || this.game.toolsOpen()) return; const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); }, screen = this.host.screen(), k = this.host.settings().keybinds, at = document.activeElement as HTMLElement | null, typing = !!at?.matches('input,select,textarea') || !!at?.closest('.dev-terminal'), dlg = this.dialog();
     if (at?.closest('.dev-terminal') || document.querySelector('.benchmark-overlay')) return;
     if (dlg) {
-      if (e.code === 'Escape') { stop(); const close = dlg.querySelector<HTMLElement>('[data-v9="stay"],[data-action="cancelNew"],[data-action="deleteSlotCancel"],[data-action="saveBrowserClose"],.close-button'); close?.click(); }
+      if (e.code === 'Escape') { stop(); const close = dlg.querySelector<HTMLElement>('[data-v9="stay"],[data-action="cancelNew"],[data-action="deleteSlotCancel"],[data-action="saveBrowserClose"],[data-action="resetCancel"],.close-button'); close?.click(); }
       else if (e.code === 'Tab') { stop(); this.cycle(dlg, e.shiftKey ? -1 : 1); } return;
     }
     if (screen === 'inventory') {

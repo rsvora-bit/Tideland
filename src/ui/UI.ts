@@ -48,7 +48,7 @@ export class UI {
   private root: HTMLDivElement;
   /** Opt-in v0.19 interface candidate (src/ui/v19, QA/DEV only). Null in production, where every call below is a no-op. */
   candidate:{sync:()=>void;loading:(value:number)=>void;hud:(hud:HUDData)=>void;screenChanged:(screen:Screen,previous:Screen)=>void}|null=null;
-  candidateHost(){return{root:this.root as HTMLElement,actions:this.actions,settings:()=>this.settings,state:()=>this.state,hud:()=>this.hud,saves:()=>this.saveSlots,savesLocked:()=>this.testingSaveLocked,screen:()=>this.screen,refresh:()=>{this.inventoryHash='';this.hotbarHash='';this.craftHudHash='';this.buildHash='';this.setSettings(this.settings);this.renderSaveBrowser();}};}
+  candidateHost(){return{root:this.root as HTMLElement,actions:this.actions,settings:()=>this.settings,state:()=>this.state,hud:()=>this.hud,saves:()=>this.saveSlots,savesLocked:()=>this.testingSaveLocked,screen:()=>this.screen,format:(name:string,value:number)=>this.settingValue(name,value),refresh:()=>{this.inventoryHash='';this.hotbarHash='';this.craftHudHash='';this.buildHash='';this.setSettings(this.settings);this.renderSaveBrowser();}};}
   private actions: UIActions;
   private state: GameState | null = null;
   private settings: Settings = {...DEFAULT_SETTINGS,keybinds:{...DEFAULT_SETTINGS.keybinds}};
