@@ -32,20 +32,20 @@
  ],
  "files": {
   "albedo-alpha-512.webp": {
-   "bytes": 154068,
-   "sha256": "741c44b46cc1ab74dfce4125b2c93c86d676ec1e3a6dcf53c9e1813723afe1b3"
+   "bytes": 156038,
+   "sha256": "5dbd576d0cde5801dad75c36da5ec797a52122bd09c62b6c90fcc312635108ef"
   },
   "normal-1024.webp": {
-   "bytes": 152372,
-   "sha256": "a7f8a930738d40a72687c3d1f30e364c9964a98735a872f2b28c747e92ada051"
+   "bytes": 149382,
+   "sha256": "920529ee341d04b430ae1aecf38a452ee5724cae8e5224ab47d468bac1ffdfa1"
   },
   "albedo-alpha-1024.webp": {
-   "bytes": 457062,
-   "sha256": "1fef6832049d6ce2cb3da43632c4c31ab7ea520512013fefe83b06c50e89594f"
+   "bytes": 463724,
+   "sha256": "160f54bf3cf4045c65ab09d4b2524253170cc4b3d0160ae9e0a07f0f8c9be9f2"
   },
   "albedo-alpha-2048.webp": {
-   "bytes": 872110,
-   "sha256": "4d1436f27bb2f17f90b904b5753f748ef228290cc430f2608d8bf2c549060297"
+   "bytes": 883068,
+   "sha256": "3da5ef13596c7953e6e9620b338a17b22eefd3382126834b2fd3d49b1fdfe90c"
   }
  }
 }

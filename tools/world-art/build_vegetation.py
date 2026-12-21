@@ -229,7 +229,7 @@ def fern(name, seed, n, L):
     n = int(n * 1.35)
     for lod in range(3):
         r = random.Random(seed); T = Tree(); m = [n, int(n * .7), max(4, int(n * .5))][lod]
-        for k in range(m): t = k / m; a = k * 2.399; l = L * r.uniform(.8, 1.1) * (1 - .25 * t); T.card(hdir(a) * .03, hdir(a, 1.9 + 1.1 * t), Z - hdir(a) * .9, l, l * .36, 'fern', Vector((0, 0, -.25)), r.uniform(.85, 1.15), .16, .52, [4, 2, 1][lod], nmix=.75)
+        for k in range(m): t = k / m; a = k * 2.399; l = L * r.uniform(.8, 1.1) * (1 - .25 * t); T.card(hdir(a) * .03, hdir(a, 1.9 + 1.1 * t), Z - hdir(a) * .9, l, l * .50, 'fern', Vector((0, 0, -.25)), r.uniform(.85, 1.15), .16, .52, [4, 2, 1][lod], nmix=.75)
         T.emit(f'{name}__lod{lod}')
 def bush(name, seed, cell, R, h, n, slot='bark', tint=(.9, .85, .8), color=None, size=.62, up=.5):
     for lod in range(3):

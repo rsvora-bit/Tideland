@@ -19,6 +19,11 @@
    "loop": true,
    "metresPerSecond": 0.815
   },
+  "trot": {
+   "seconds": 0.533,
+   "loop": true,
+   "metresPerSecond": 4.221
+  },
   "run": {
    "seconds": 0.5,
    "loop": true,

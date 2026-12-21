@@ -127,14 +127,14 @@ def hazel(M, r): broad(M, r, HAZEL, .135, [(.15, .26, .070), (.12, .22, .06), (.
 
 def fern(M, r):
     main = curve(Vector((.5, 0, 0)), Vector((0, 1, 0)), .97, 20, r, Vector((0, 0, -.35)), .06); stem(M, main, .007, .0015, (.24, .27, .09))
-    n = 21
+    n = 15  # separated pinnae with clear gaps and a pointed tip, so the frond still reads as a fern in small mips
     for i in range(n):
-        t = .12 + .86 * i / n; p, d = along(main, t); L = .33 * math.sin(min(1, (t + .02) * 1.55) * math.pi / 2) ** 1.3 * (1 - t) ** .72 * 1.5 + .012
+        t = .10 + .87 * (i / n) ** .92; p, d = along(main, t); L = .36 * math.sin(min(1, (t + .10) * 2.1) * math.pi / 2) * (1 - t) ** .85 + .010
         for sg in (-1, 1):
-            pin = curve(p, Vector((sg, .38, r.uniform(-.1, .1))), L, 8, r, Vector((0, .2, -.2)), .05); stem(M, pin, .0022, .0007, (.24, .30, .09), 3); m = max(6, int(L * 74)); base = vary((.135, .255, .055), r, .15)
+            pin = curve(p, Vector((sg, .30 + .5 * t, r.uniform(-.1, .1))), L, 8, r, Vector((0, .15, -.2)), .04); stem(M, pin, .0028, .0008, (.24, .30, .09), 3); m = max(4, int(L * 58)); base = vary((.135, .255, .055), r, .15)
             for k in range(m):
-                tt = (k + .5) / m; q, dd = along(pin, tt); l2 = (.026 * (1 - tt) ** .8 + .009) * (.75 + L)
-                for s2 in (-1, 1): leaf(M, q, dd * .45 + Vector((-dd.y, dd.x, 0)) * s2, Vector((r.uniform(-.2, .2), r.uniform(-.2, .2), 1)), l2 * 1.5, [(0, .20), (.35, .26), (.75, .17), (1, .03)], base, r, .1, .1)
+                tt = (k + .4) / m; q, dd = along(pin, tt); l2 = (.035 * (1 - tt) ** .7 + .009) * (1 - .45 * t)
+                for s2 in (-1, 1): leaf(M, q, dd * .35 + Vector((-dd.y, dd.x, 0)) * s2, Vector((r.uniform(-.2, .2), r.uniform(-.2, .2), 1)), l2, [(0, .24), (.35, .30), (.75, .20), (1, .04)], base, r, .1, .1)
 
 def bilberry(M, r):
     for s in range(9):
