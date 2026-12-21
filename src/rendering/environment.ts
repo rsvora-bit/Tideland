@@ -35,9 +35,10 @@ function fitGeometryToBounds(geometry:THREE.BufferGeometry,reference:THREE.Buffe
   geometry.translate(-sourceCenter.x,-sourceCenter.y,-sourceCenter.z);geometry.scale(targetSize.x/Math.max(sourceSize.x,1e-5),targetSize.y/Math.max(sourceSize.y,1e-5),targetSize.z/Math.max(sourceSize.z,1e-5));geometry.translate(targetCenter.x,targetCenter.y,targetCenter.z);geometry.computeBoundingBox();geometry.computeBoundingSphere();
 }
 function terrainCandidateLayerFor(id:ApprovedDevelopmentMaterial,material:THREE.Material):TerrainCandidateLayer|null{
+  const showcaseBlend=material.userData.coastShowcaseBlend as TerrainCandidateLayer['blend']|undefined;
   const profile=DEVELOPMENT_MATERIAL_VARIANTS[id];if(profile?.surface!=='terrain'||!(material instanceof THREE.MeshStandardMaterial)||!material.map)return null;
   const blend:TerrainCandidateLayer['blend']=id.includes('snow')||id.includes('ice')?'snow':id.includes('coast')||id.includes('sand')||id.includes('beach')||id.includes('ground-056')||id.includes('ground-061')?'coast':id.includes('mud')?'mud':id==='gravel-ground-01'||id==='aerial-grass-rock'||id.includes('rock')?'rock':id.includes('forest')||id.includes('forrest')?'forest':'grass';
-  return{id,blend,albedo:material.map,normal:material.normalMap,roughness:material.roughnessMap,ao:material.aoMap,tileWidthMeters:profile.tileWidthMeters,tileHeightMeters:profile.tileHeightMeters??profile.tileWidthMeters};
+  return{id,blend:showcaseBlend??blend,albedo:material.map,normal:material.normalMap,roughness:material.roughnessMap,ao:material.aoMap,tileWidthMeters:profile.tileWidthMeters,tileHeightMeters:profile.tileHeightMeters??profile.tileWidthMeters};
 }
 type GrassChunk={mesh:THREE.InstancedMesh;center:THREE.Vector3;fullCount:number};
 type TreeFall={elapsed:number;duration:number;hold:number;fade:number;axis:THREE.Vector3;refs:InstanceRef[];node:ResourceNode};
@@ -171,6 +172,8 @@ export class Environment {
   windStrength=1;
   private readonly windUniform={value:0};
   private readonly windStrengthUniform={value:.12};
+  /** QA/DEV coast showcase: share the vegetation wind clock with showcase dressing. */
+  windUniformsForShowcase(){return{time:this.windUniform,strength:this.windStrengthUniform};}
   private generatedBarkMaps?:ReturnType<typeof woodSurfaceMaps>;
   private generatedTreeBarkMaterial?:THREE.MeshStandardMaterial;
   private generatedTreeFoliageMaterial?:THREE.MeshStandardMaterial;
