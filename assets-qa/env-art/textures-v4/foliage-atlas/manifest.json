@@ -1,0 +1,51 @@
+{
+ "family": "foliage-atlas-v4",
+ "grid": [
+  4,
+  4
+ ],
+ "cells": [
+  "spruce",
+  "fir",
+  "pine",
+  "dead",
+  "oak",
+  "birch",
+  "beech",
+  "palm",
+  "fern",
+  "bilberry",
+  "grass",
+  "drygrass",
+  "meadow",
+  "flax",
+  "heather",
+  "reed"
+ ],
+ "cellOrigin": "top-left",
+ "stemRoot": "bottom centre of each cell",
+ "alphaTest": 0.42,
+ "license": "Original Tideland work (procedural Blender geometry)",
+ "source": [
+  "tools/world-art/bake_foliage_atlas.py",
+  "tools/world-art/pack-foliage-atlas.mjs"
+ ],
+ "files": {
+  "albedo-alpha-512.webp": {
+   "bytes": 154068,
+   "sha256": "741c44b46cc1ab74dfce4125b2c93c86d676ec1e3a6dcf53c9e1813723afe1b3"
+  },
+  "normal-1024.webp": {
+   "bytes": 152372,
+   "sha256": "a7f8a930738d40a72687c3d1f30e364c9964a98735a872f2b28c747e92ada051"
+  },
+  "albedo-alpha-1024.webp": {
+   "bytes": 457062,
+   "sha256": "1fef6832049d6ce2cb3da43632c4c31ab7ea520512013fefe83b06c50e89594f"
+  },
+  "albedo-alpha-2048.webp": {
+   "bytes": 872110,
+   "sha256": "4d1436f27bb2f17f90b904b5753f748ef228290cc430f2608d8bf2c549060297"
+  }
+ }
+}

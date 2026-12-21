@@ -1,0 +1,38 @@
+{
+ "beech_a": {
+  "tris": [
+   8184,
+   2090,
+   400
+  ],
+  "height": 17.12,
+  "radius": 6.46
+ },
+ "beech_b": {
+  "tris": [
+   7766,
+   1990,
+   384
+  ],
+  "height": 14.13,
+  "radius": 5.8
+ },
+ "beech_young": {
+  "tris": [
+   2126,
+   1390,
+   310
+  ],
+  "height": 6.24,
+  "radius": 2.82
+ },
+ "beech_sapling": {
+  "tris": [
+   656,
+   998,
+   244
+  ],
+  "height": 1.88,
+  "radius": 1.22
+ }
+}
