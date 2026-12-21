@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { addInstanceWindResponse } from '../materials';
+import { EnvironmentArtOverhaul } from './environmentArtOverhaul';
 
 /**
  * v0.19 environment-art showcase (QA/DEV only).
@@ -51,7 +52,7 @@ function tex(loader: THREE.TextureLoader, rel: string, srgb: boolean, anisotropy
 /** albedo + normal + roughness. In the v2 integration set `normal` and `roughness` are the same packed texture (RGB normal, A roughness). */
 type Pbr = { albedo: THREE.Texture; normal: THREE.Texture; roughness: THREE.Texture; packed: boolean };
 /** Asset set: v1 = first delivery (1024 maps, models/), v2 = iteration 2 (packed 512 maps, models-v2/). v1 files are kept unchanged. */
-export type EnvArtSet = 'v1' | 'v2';
+export type EnvArtSet = 'v1' | 'v2' | 'v3';
 
 function wetResponse(material: THREE.Material, wet: { value: number }, darken: number, minRough: number) {
   const prev = material.onBeforeCompile;
@@ -147,7 +148,8 @@ class LodBatch {
 
 function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-export class EnvironmentArtShowcase {
+/** v1/v2 implementation (first delivery and iteration 2), kept unchanged for comparison. */
+export class EnvironmentArtShowcaseV2 {
   private root?: THREE.Group;
   private batches: LodBatch[] = [];
   private disposables: { dispose(): void }[] = [];
@@ -157,7 +159,7 @@ export class EnvironmentArtShowcase {
   private lodCounts: [number, number, number] = [0, 0, 0];
   private sitesCache?: EnvArtSite[];
 
-  constructor(private readonly host: EnvArtHost, private readonly set: EnvArtSet = 'v2') {}
+  constructor(private readonly host: EnvArtHost, private readonly set: 'v1' | 'v2' = 'v2') {}
 
   /** Deterministic sites and capture cameras for the current world (does not load anything). */
   sites(): EnvArtSite[] {
@@ -324,4 +326,17 @@ export class EnvironmentArtShowcase {
     for (const d of this.disposables) d.dispose(); this.disposables = []; this.textureBytes = 0; this.textureCount = 0; this.lodCounts = [0, 0, 0];
     return this.stats();
   }
+}
+
+/**
+ * Entry used by the QA bridge. Default set: v3 (visual overhaul: five scenes, shared texture cache).
+ * `new EnvironmentArtShowcase(host, 'v1' | 'v2')` stages the earlier deliveries unchanged.
+ */
+export class EnvironmentArtShowcase {
+  private readonly impl: EnvironmentArtOverhaul | EnvironmentArtShowcaseV2;
+  constructor(host: EnvArtHost, set: EnvArtSet = 'v3') { this.impl = set === 'v3' ? new EnvironmentArtOverhaul(host) : new EnvironmentArtShowcaseV2(host, set); }
+  sites() { return this.impl.sites(); }
+  enable() { return this.impl.enable(); }
+  disable() { return this.impl.disable(); }
+  stats() { return this.impl.stats(); }
 }

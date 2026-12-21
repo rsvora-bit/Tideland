@@ -61,6 +61,15 @@ At the end of each coherent work package, update the snapshot with the delivered
 ### v0.19 environment-art package (Claude, local)
 QA-only original vegetation (spruce, pine, fir, oak, birch, bush, fern, juniper, marram, seagrass, stump, log, twigs), rocks (pebbles, 2 boulders, sea cliff, strata) and 7 PBR ground/bark/rock materials, each with 3 LODs, staged by `envArtShowcaseForTest` in coast, forest-clearing and rocky-slope compositions. Details, measurements and limits: [`V0.19.0-ENVIRONMENT-ART.md`](worklog/2026-12-21/V0.19.0-ENVIRONMENT-ART.md). Not integrated. Iteration 2 (v2, default) adds volumetric crowns, a fix for black back-facing foliage, plane-cut rocks, bilberry undergrowth and a packed 512 texture set (≈21 MB uncompressed; KTX2 path described, not produced). v1 exports are kept unchanged.
 
+### v0.19 visual overhaul — environment art v3 (Claude, transfer branch)
+`transfer/claude-v019-visual-overhaul` adds:
+* new terrain, bark, industrial and building PBR families (1024 + 512, packed normal/roughness);
+* v3 vegetation, rocks and industrial models;
+* five QA-only scenes (coast + pier, dense forest, forest path, rocky slope, building yard) behind the existing `envArtShowcaseForTest`.
+
+Every capture view is within 550 draw calls / 2.6M triangles. Texture memory exceeds 32 MiB until KTX2 encoding (toktx not
+available on Mac). Details, budgets and Codex instructions: [`V0.19.0-VISUAL-OVERHAUL.md`](worklog/2026-12-21/V0.19.0-VISUAL-OVERHAUL.md).
+
 ## New chat prompt
 
 ```text
