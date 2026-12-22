@@ -8,13 +8,36 @@ The numeric limits and exact reference record are versioned in [`cp02-m5-high-sp
 
 ## Gate values
 
-- GPU p50 ≤ 11.5 ms; GPU p95 ≤ 12.5 ms, using supported timer queries with at least 30 samples and zero dropped/disjoint samples.
+- GPU p50 ≤ 11.5 ms; GPU p95 ≤ 14.5 ms (preliminary, see below; reference 12.5 ms), using supported timer queries with at least 30 samples and zero dropped/disjoint samples.
 - Draw calls ≤ 550; triangles ≤ 2.6 million.
 - Complete decoded scene-material texture estimate ≤ 32 MiB. This is an estimate, not physical VRAM, and excludes render targets and driver allocations.
 - Menu ready ≤ 5.5 s; prepared-world entry ≤ 350 ms.
 - RAF p95 and 1% low are reported for context and do not replace GPU timing or gate this budget.
 
 The limits leave margin above the exact-build baseline and observed repeated-run range. Recalibrate only using repeated matched measurements and a recorded exact build. Unsupported GPU timing, incomplete texture estimates, wrong settings, or missing samples fail the gate instead of silently substituting RAF data.
+
+## GPU p95 change, 2026-12-22
+
+Roman approved **14.5 ms as a preliminary GPU p95 limit for High on Apple M5**. The original **12.5 ms stays in the report as a reference**: `informational.reference` in the checker and `gpuP95Reference` in the startup benchmark summary show whether a run is within it. It does not decide the result. GPU p50 and all other limits are unchanged, and so are the limits of the other profiles. **Final performance approval follows the Windows RTX 5060 QA.**
+
+Measured on commit `6583868383171b6968f59091dbe76d7b4a295953`, 720 frames, 44 valid GPU samples per run, mains power, load average 4.0–4.6 (not an idle machine):
+
+| Run | GPU p50 | GPU p95 | Within the 12.5 ms reference | Menu | World entry | Checks |
+| --- | --- | --- | --- | --- | --- | --- |
+| cold 1 | 11.03 ms | 12.33 ms | yes | 4,760 ms | 34 ms | 17/17 |
+| cold 2 | 10.84 ms | 12.78 ms | no | 4,876 ms | 19 ms | 17/17 |
+| warm 1 | 10.61 ms | 12.23 ms | yes | 5,108 ms | 21 ms | 17/17 |
+| warm 2 | 11.17 ms | 12.75 ms | no | 5,164 ms | 23 ms | 17/17 |
+| warm 3 | 11.18 ms | 12.73 ms | no | 5,209 ms | 22 ms | 17/17 |
+
+Every run: 456 draw calls, 2,141,949 triangles, 17,257,584 bytes of scene textures (estimate).
+
+Why the limit changed:
+
+- 12.5 ms was set on 2026-12-15 above a p95 of 9.60 ms on `6c5944a`. The v0.19 island draws much more: location models, landforms, denser vegetation, weather and new materials.
+- Three of these five runs are over 12.5 ms. An earlier series the same evening, after the test suites, gave 13.09, 14.40 and 14.42 ms on `b404e7d7` (same game code apart from the budget checker). The old limit therefore fails depending on heat and load.
+- 14.5 ms covers all of those runs and stays below the 16.67 ms of a 60 Hz frame. The margin over the highest one is only 0.08 ms.
+- In that earlier series one warm run also missed GPU p50 (12.06 ms) and menu time (5,587 ms). Those limits were not changed and can still fail on a warm machine.
 
 ## Running the checker
 

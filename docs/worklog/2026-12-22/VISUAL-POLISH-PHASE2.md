@@ -70,7 +70,7 @@ Apple M5, 1920×1080, without the display limit, forest / meadow / location in c
 | High | ≤ 550 | ≤ 2.9 M | ≥ 90 |
 | Ultra | ≤ 620 | ≤ 5.5 M | ≥ 65 |
 
-For High the old GPU limit is p95 ≤ 12.5 ms in `m5-startup-benchmark.mjs`; 14.5 ms is proposed (see below). RTX budgets need a run on Roman's computer.
+For High the old GPU limit is p95 ≤ 12.5 ms in `m5-startup-benchmark.mjs`; 14.5 ms is proposed (see below). Update: Roman approved 14.5 ms as a preliminary limit for High on M5 only, see the [M5 budget](../../performance/CP02-M5-PERFORMANCE-BUDGET.md). The table above is still a proposal. RTX budgets need a run on Roman's computer.
 
 ## H. Validation
 
