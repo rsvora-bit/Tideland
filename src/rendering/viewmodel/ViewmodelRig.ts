@@ -5,6 +5,7 @@ import {disposeMaterialTextures,metalMaterial,woodMaterial} from '../materials';
 import {flameMaterial} from '../Flame';
 import {ViewmodelAnimator,type ViewmodelAnyClip,type ViewmodelClip,type ViewmodelClipDurations} from './ViewmodelAnimator';
 import type {ViewmodelOverlay,ViewmodelProceduralPose} from './types';
+import type {HeldItemsV4} from '../envArt/heldItemsV4';
 import manifest from './assets/viewmodel-proto-manifest.json';
 import armsUrl from './assets/fp_arms_proto.glb?url';
 import hatchetUrl from './assets/stone_hatchet_proto.glb?url';
@@ -87,7 +88,8 @@ interface ToolSlot {object:THREE.Object3D;animator:ViewmodelAnimator;actions:Map
 export class ViewmodelRig implements ViewmodelOverlay {
   readonly root=new THREE.Group();
   private readonly mixer:THREE.AnimationMixer;
-  private readonly tools=new Map<ItemId,ToolSlot>();
+  private readonly tools=new Map<ItemId|'empty',ToolSlot>();
+  private held:HeldItemsV4|null=null;
   private readonly materials=createMaterials();
   private readonly arms:THREE.Object3D;
   private item:ItemId|null=null;
@@ -110,13 +112,16 @@ export class ViewmodelRig implements ViewmodelOverlay {
   static async load(loader=new GLTFLoader()):Promise<ViewmodelRig>{
     // QA review only: `globalThis.__tidelandHands='v4'` before the first load shows the v4 gloves on the same rig and clips.
     const v4=(globalThis as {__tidelandHands?:string}).__tidelandHands==='v4',base=`${import.meta.env.BASE_URL}qa/env-art/`;
-    const extra=v4?await Promise.all([import('../envArt/worldArtMaterials'),import('../envArt/environmentArtOverhaul')]).then(([m,o])=>m.handMaterials(new o.TextureCache(8))):undefined;
+    const extra=v4?await Promise.all([import('../envArt/worldArtMaterials'),import('../envArt/environmentArtOverhaul')]).then(async([m,o])=>{
+      const cache=new o.TextureCache(8),{HeldItemsV4}=await import('../envArt/heldItemsV4');
+      const [materials,held]=await Promise.all([m.handMaterials(cache),HeldItemsV4.load(loader,cache,base)]);return {materials,held};
+    }):undefined;
     const [arms,hatchet,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver]=await Promise.all(
       [v4?`${base}models-v4/fp_arms_v4.glb`:armsUrl,hatchetUrl,pickaxeUrl,rockUrl,torchUrl,hammerUrl,bowUrl,spearUrl,revolverUrl].map(url=>loader.loadAsync(url)));
-    return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver},extra);
+    return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver},extra?.materials,extra?.held);
   }
 
-  constructor(sources:ViewmodelRigSources,extraMaterials?:ReadonlyMap<string,THREE.MeshStandardMaterial>){
+  constructor(sources:ViewmodelRigSources,extraMaterials?:ReadonlyMap<string,THREE.MeshStandardMaterial>,held?:HeldItemsV4){
     for(const [name,material] of extraMaterials??[])this.materials.set(name,material);
     this.root.name='CP03 viewmodel prototype';
     this.arms=sources.arms.scene;
@@ -149,18 +154,28 @@ export class ViewmodelRig implements ViewmodelOverlay {
       if(tool==='bow')this.attachBowString(object);
       if(tool==='salvageRevolver')this.attachRevolverParts(object);
     }
+    // v4 QA package: bare gloves and every item CP03 had no clips for, on the same skeleton.
+    if(held){
+      this.held=held;
+      for(const [item,entry] of held.entries()){
+        grip.add(entry.object);entry.object.visible=false;
+        const actions=new Map<ViewmodelAnyClip,THREE.AnimationAction>();
+        for(const [clip,source] of entry.clips){const action=this.mixer.clipAction(source);action.setLoop(clip==='idle'?THREE.LoopRepeat:THREE.LoopOnce,Infinity);action.clampWhenFinished=true;action.enabled=false;actions.set(clip,action);}
+        this.tools.set(item,{object:entry.object,animator:new ViewmodelAnimator(entry.durations),actions,triangles:entry.triangles});
+      }
+    }
     this.triangles={arms:armsTriangles,tool:0,tools:Object.fromEntries([...this.tools].map(([tool,slot])=>[tool,slot.triangles]))};
   }
 
   /** Animator of the active tool (QA/tests); null when the active item has no authored tool. */
   get animator():ViewmodelAnimator|null{return this.slot()?.animator??null;}
 
-  supports(item:ItemId|null){return item!==null&&this.tools.has(item);}
+  supports(item:ItemId|null){return this.key(item)!==null;}
 
   setItem(item:ItemId|null){
-    this.item=item;
+    this.item=item;const key=this.key(item);
     for(const [tool,slot] of this.tools){
-      const active=tool===item;slot.object.visible=active;
+      const active=tool===key;slot.object.visible=active;
       if(active)slot.animator.equip();else{slot.animator.hide();for(const action of slot.actions.values())action.enabled=false;}
     }
     this.triangles.tool=this.slot()?.triangles??0;
@@ -172,6 +187,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
   impact(){this.slot()?.animator.impact();}
   setHold(value:number){this.slot()?.animator.setHold(value);}
   fire(){
+    if(this.item==='fieldShotgun')this.held?.fire();
     if(this.item!=='salvageRevolver'||!this.revolver)return;
     this.fired++;this.revolver.flashTime=FLASH_SECONDS;this.revolver.target+=CHAMBER_STEP;
   }
@@ -200,6 +216,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
     }
     if(slot&&sample&&this.item==='bow'&&this.bow)this.updateBow(dt,slot,sample);
     if(this.revolver&&this.item==='salvageRevolver')this.updateRevolver(dt,slot,sample);
+    if(slot&&sample&&this.item==='fieldShotgun')this.held?.update(dt,sample.clip==='hold'?sample.time/Math.max(1e-6,slot.animator.durations.hold??1):0);
     if(this.flameMaterials.length&&this.item==='torch'&&this.root.visible){
       // Flames rise in view space whatever the torch does: cancel the parent's world rotation.
       this.flameTime+=dt;
@@ -230,14 +247,16 @@ export class ViewmodelRig implements ViewmodelOverlay {
       if(object instanceof THREE.Mesh)object.geometry.dispose();
     });
     for(const material of this.materials.values())disposeMaterialTextures(material);
-    this.materials.clear();
+    this.materials.clear();this.held?.dispose();
     for(const material of this.flameMaterials)material.dispose();
     this.flameMaterials.length=0;
     if(this.revolver)(this.revolver.flash.material as THREE.Material).dispose();
     this.root.removeFromParent();this.root.clear();
   }
 
-  private slot():ToolSlot|undefined{return this.item===null?undefined:this.tools.get(this.item);}
+  private slot():ToolSlot|undefined{const key=this.key(this.item);return key===null?undefined:this.tools.get(key);}
+  /** Items without a hand model of their own (raw materials, building kits, nothing) show the bare v4 gloves. */
+  private key(item:ItemId|null):ItemId|'empty'|null{return item!==null&&this.tools.has(item)?item:this.tools.has('empty')?'empty':null;}
 
   /** Two billboards like the legacy torch (outer plume + hotter core); not counted as tool triangles. */
   private attachFlame(torch:THREE.Object3D){

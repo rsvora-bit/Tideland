@@ -1,0 +1,78 @@
+import * as THREE from 'three';
+import type { GLTFLoader, GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import type { ItemId } from '../../core/types';
+import type { ViewmodelAnyClip, ViewmodelClipDurations } from '../viewmodel/ViewmodelAnimator';
+import type { TextureCache } from './environmentArtOverhaul';
+import { loadPair, propMaterial } from './worldArtMaterials';
+import { PROP_SLOT } from './worldArtCatalog';
+
+/** Clip set of every item the CP03 rig has no clips for; the models are in the space of the GripR socket. */
+export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
+  docksideCleaver: 'cleaver', quarryMaul: 'maul', fieldShotgun: 'shotgun', plan: 'plan', canteen: 'canteen', arrow: 'arrow',
+  berries: 'hold', bandage: 'hold', rawMeat: 'hold', cookedMeat: 'hold', relayAccessCard: 'hold', sulfurOre: 'hold', hqMetalOre: 'hold', homesteadCore: 'hold',
+  traumaKit: 'carry', shirt: 'carry', pants: 'carry', boots: 'carry', salvageVest: 'carry', yardPlate: 'carry', warmJacket: 'carry', protectiveHood: 'carry', hide: 'carry',
+};
+/** Items shown as bare gloves, exactly like the game's own viewmodel (materials and building kits have no hand model). */
+export const BARE_ITEMS: readonly ItemId[] = ['wood', 'stone', 'metal', 'ore', 'fiber', 'scrap', 'gears', 'wiring', 'machineParts', 'techParts', 'pistolAmmo', 'shotgunShells', 'campfire', 'storage', 'furnace', 'bedroll', 'workbench1', 'workbench2', 'workbench3', 'generator', 'powerSwitch', 'lamp'];
+const CLIPS: ViewmodelAnyClip[] = ['equip', 'idle', 'swing', 'impact', 'recovery', 'hold'], FLASH = .07, BREAK = .42;
+const step = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+export interface HeldEntry { object: THREE.Object3D; clips: Map<ViewmodelAnyClip, THREE.AnimationClip>; durations: ViewmodelClipDurations; triangles: number }
+interface ShotgunInfo { muzzle: number[]; bore: number[]; up: number[] }
+
+/** Clips of one set (`<set>_<clip>`) and their durations, read from the clips themselves. */
+export function clipSet(animations: readonly THREE.AnimationClip[], set: string): Pick<HeldEntry, 'clips' | 'durations'> {
+  const clips = new Map<ViewmodelAnyClip, THREE.AnimationClip>();
+  for (const c of CLIPS) { const a = animations.find(x => x.name === `${set}_${c}`); if (a) clips.set(c, a); else if (c !== 'hold') throw new Error(`v4 grips are missing clip ${set}_${c}`); }
+  const d = (c: ViewmodelAnyClip) => clips.get(c)!.duration;
+  return { clips, durations: { equip: d('equip'), idle: d('idle'), swing: d('swing'), impact: d('impact'), recovery: d('recovery'), ...(clips.has('hold') ? { hold: d('hold') } : {}) } };
+}
+
+/** QA only (`__tidelandHands='v4'`): models and clips for bare gloves, cleaver, maul, shotgun, plan, food, medicine and clothing. Visual only. */
+export class HeldItemsV4 {
+  private readonly items = new Map<ItemId | 'empty', HeldEntry>();
+  private readonly barrel: THREE.Object3D[] = [];
+  private readonly rest: THREE.Quaternion[] = [];
+  private readonly axis = new THREE.Vector3();
+  private readonly turn = new THREE.Quaternion();
+  private flash: THREE.Mesh<THREE.ConeGeometry, THREE.MeshBasicMaterial> | null = null;
+  private flashTime = 0;
+
+  static async load(loader: GLTFLoader, cache: TextureCache, base: string): Promise<HeldItemsV4> {
+    const [grips, held, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
+    const slots = new Set<string>(); held.scene.traverse(o => { if (o instanceof THREE.Mesh) slots.add(o.name.split('__')[1]!); });
+    const dry = { value: 0 }, materials = new Map(await Promise.all([...slots].map(async s => { const family = PROP_SLOT[s]?.family; return [s, propMaterial(s, family ? await loadPair(cache, family) : null, dry)] as const; })));
+    return new HeldItemsV4(grips, held, materials, info.shotgun);
+  }
+
+  constructor(grips: Pick<GLTF, 'animations'>, held: Pick<GLTF, 'scene'>, private readonly materials: ReadonlyMap<string, THREE.Material>, shotgun: ShotgunInfo) {
+    const groups = new Map<string, THREE.Group>(), triangles = new Map<string, number>(), meshes: THREE.Mesh[] = []; held.scene.traverse(o => { if (o instanceof THREE.Mesh) meshes.push(o); });
+    for (const m of meshes) {
+      const [item, slot, part] = m.name.split('__') as [string, string, string?], material = materials.get(slot); if (!material) throw new Error(`Unmapped held item material ${slot}`);
+      for (const old of Array.isArray(m.material) ? m.material : [m.material]) old.dispose();
+      m.material = material; m.frustumCulled = false; m.renderOrder = 100; m.castShadow = m.receiveShadow = false;
+      let g = groups.get(item); if (!g) { groups.set(item, g = new THREE.Group()); g.name = `v4 held ${item}`; } g.add(m);
+      triangles.set(item, (triangles.get(item) ?? 0) + (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3);
+      if (item === 'fieldShotgun' && part) { this.barrel.push(m); this.rest.push(m.quaternion.clone()); }
+    }
+    this.items.set('empty', { object: new THREE.Group(), ...clipSet(grips.animations, 'empty'), triangles: 0 });
+    for (const [item, set] of Object.entries(HELD_SETS) as [ItemId, string][]) { const object = groups.get(item); if (!object) throw new Error(`v4 held model missing: ${item}`); this.items.set(item, { object, ...clipSet(grips.animations, set), triangles: triangles.get(item)! }); }
+    const bore = new THREE.Vector3(...shotgun.bore as [number, number, number]), up = new THREE.Vector3(...shotgun.up as [number, number, number]); this.axis.crossVectors(up, bore).normalize();
+    const cone = new THREE.ConeGeometry(.05, .20, 9, 1, true); cone.rotateX(Math.PI); cone.translate(0, .10, 0);
+    this.flash = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: 0xffa94c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    this.flash.position.set(...shotgun.muzzle as [number, number, number]); this.flash.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), bore); this.flash.renderOrder = 104; this.flash.frustumCulled = false; this.flash.visible = false; groups.get('fieldShotgun')!.add(this.flash);
+  }
+
+  entries() { return this.items.entries(); }
+  fire() { this.flashTime = FLASH; }
+  /** Shotgun only: muzzle flash and the barrels tipping open while the reload hold (0-1) runs. */
+  update(dt: number, hold: number) {
+    this.flashTime = Math.max(0, this.flashTime - dt);
+    if (this.flash) { this.flash.visible = this.flashTime > 0; this.flash.material.opacity = Math.min(.9, this.flashTime / FLASH * 1.4); }
+    this.turn.setFromAxisAngle(this.axis, BREAK * step(.20, .32, hold) * (1 - step(.70, .80, hold)));
+    this.barrel.forEach((b, i) => b.quaternion.copy(this.turn).multiply(this.rest[i]!));
+  }
+  dispose() {
+    this.flash?.geometry.dispose(); this.flash?.material.dispose(); this.flash = null;
+    for (const m of this.materials.values()) { if (m instanceof THREE.MeshStandardMaterial) { m.map?.dispose(); m.normalMap?.dispose(); } m.dispose(); }
+  }
+}
