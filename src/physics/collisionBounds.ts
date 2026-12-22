@@ -41,6 +41,31 @@ export function treeAssetCollision(position: { x: number; y: number; z: number }
   };
 }
 
+/**
+ * Production V4 trunks: median bark radius at 0.6-1.4 m of LOD0, measured from the GLB files (tests/unit/gameplay/v4-tree-collision.test.ts
+ * checks every LOD). The proxies of the older models were boxes around roots and low branches, an invisible wall around most V4 trees.
+ */
+const V4_TREE_TRUNKS = [
+  { radius: .26, height: 15.5 }, // spruce_a
+  { radius: .27, height: 9.0 }, // oak_a
+  { radius: .25, height: 14.0 }, // fir_a
+  { radius: .30, height: 15.0 }, // pine_a
+  { radius: .34, height: 12.0 }, // birch_a
+  { radius: .19, height: 8.0 }, // palm_a
+  { radius: .12, height: 5.4 }, // spruce_alpine
+  { radius: .35, height: 10.0 }, // birch_b
+  { radius: .23, height: 12.0 }, // pine_b
+  { radius: .38, height: 14.0 }, // beech_a
+] as const;
+
+export function v4TreeCollision(position: { x: number; y: number; z: number }, scale: number, species: number): CollisionBounds {
+  const trunk = V4_TREE_TRUNKS[species];
+  if (!trunk) return treeAssetCollision(position, scale, species);
+  const radius = trunk.radius * scale, half = trunk.height * scale / 2;
+  // The capsule starts one radius below ground, so its full width is reached where the player walks.
+  return { position: { x: position.x, y: position.y + half - radius, z: position.z }, halfExtents: { x: radius, y: half, z: radius }, shape: 'capsule' };
+}
+
 /** Convert a world-space visual bound into a conservative, axis-aligned proxy. */
 export function collisionBoundsFromBox(box: THREE.Box3, padding = 0.06): CollisionBounds {
   const center = box.getCenter(new THREE.Vector3());

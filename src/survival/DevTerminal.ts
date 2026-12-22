@@ -9,13 +9,14 @@ export class DevTerminal {
   private panel=document.createElement('div');
   private heading=document.createElement('h3');
   private executeButton=document.createElement('button');
+  private closeButton=document.createElement('button');
   private history:string[]=[];
   private historyIndex=0;
   private historyDraft='';
   private suggestions:TerminalSuggestion[]=[];
   private selected=0;
   private busy=false;
-  constructor(parent:HTMLElement,private onOpen:(open:boolean)=>void,private session:()=>TerminalSession=()=>({testing:false,saveLocked:false}),private language:()=>string=()=> 'en'){
+  constructor(parent:HTMLElement,private onToggle:(open:boolean,restore:boolean)=>void,private session:()=>TerminalSession=()=>({testing:false,saveLocked:false}),private language:()=>string=()=> 'en'){
     this.root.className='dev-terminal';this.root.hidden=true;
     this.root.setAttribute('role','dialog');this.root.setAttribute('aria-label','Tideland Developer Console');
     this.heading.textContent='TIDELAND · CONSOLE / F1';
@@ -25,7 +26,13 @@ export class DevTerminal {
     this.input.placeholder='help';this.input.autocomplete='off';this.input.spellcheck=false;this.input.setAttribute('aria-label','Command');this.input.setAttribute('aria-autocomplete','list');this.input.setAttribute('aria-controls',this.panel.id);
     this.executeButton.type='submit';this.executeButton.textContent='EXECUTE';form.append(this.input,this.executeButton);
     const hint=document.createElement('small');hint.className='dev-terminal-hint';hint.textContent='↑ ↓ · TAB autocomplete · ENTER execute · ESC';
-    this.root.append(this.heading,this.log,this.panel,form,hint);parent.append(this.root);
+    this.closeButton.type='button';this.closeButton.className='dev-terminal-close';this.closeButton.addEventListener('click',()=>this.close());
+    const header=document.createElement('header');header.append(this.heading,this.closeButton);
+    // Every key pressed inside the console belongs to it, whichever part has focus.
+    this.root.addEventListener('keydown',e=>{if(e.target===this.input)return;if(e.key==='Escape'||e.code==='F1'){e.preventDefault();e.stopPropagation();this.close();}});
+    // Using the menu behind the console means the player is done with it.
+    window.addEventListener('pointerdown',e=>{if(this.isOpen&&e.target instanceof Node&&!this.root.contains(e.target))this.close(false);},true);
+    this.root.append(header,this.log,this.panel,form,hint);parent.append(this.root);
     this.register('help','List available commands',()=>[...this.commands.values()].filter(c=>terminalAccessAllowed(c.access,this.session())).map(c=>`${c.name}  ${c.help}`).join('\n'));
     this.register('clear','Clear console',()=>{this.log.replaceChildren();});
     this.register('history','Command history',()=>this.history.join('\n'));
@@ -71,6 +78,7 @@ export class DevTerminal {
     }catch(error){const message=error instanceof Error?error.message:String(error);this.write('[ERROR] '+message,'error');return message;}
   }
   get isOpen(){return !this.root.hidden;}
-  toggle(){if(this.isOpen)this.close();else{this.root.hidden=false;this.executeButton.textContent=this.language()==='cs'?'SPUSTIT':'EXECUTE';this.input.placeholder=this.language()==='cs'?'Zadej příkaz…':'Enter command…';this.onOpen(true);this.refreshSuggestions();this.input.focus();}}
-  close(){if(!this.isOpen)return;this.dismissSuggestions();const focused=document.activeElement;if(focused instanceof HTMLElement&&this.root.contains(focused))focused.blur();this.root.hidden=true;this.onOpen(false);}
+  toggle(){if(this.isOpen)this.close();else{this.root.hidden=false;this.executeButton.textContent=this.language()==='cs'?'SPUSTIT':'EXECUTE';this.closeButton.textContent=this.language()==='cs'?'ZAVŘÍT · F1':'CLOSE · F1';this.input.placeholder=this.language()==='cs'?'Zadej příkaz…':'Enter command…';this.onToggle(true,true);this.refreshSuggestions();this.input.focus();}}
+  /** restore=false: another screen or a starting world takes over, so the console must not bring back the screen it was opened from. */
+  close(restore=true){if(!this.isOpen)return;this.dismissSuggestions();const focused=document.activeElement;if(focused instanceof HTMLElement&&this.root.contains(focused))focused.blur();this.root.hidden=true;this.onToggle(false,restore);}
 }

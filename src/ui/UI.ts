@@ -645,6 +645,14 @@ export class UI {
     panel.hidden=false;panel.dataset.phase=phase;panel.querySelector<HTMLElement>('[data-benchmark-mode]')!.textContent=`TIDELAND · ${mode==='quick'?'QUICK':'CINEMATIC'} · ${cs?'LOKÁLNĚ':'LOCAL'}`;panel.querySelector<HTMLElement>('[data-benchmark-count]')!.textContent=`${String(index+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;panel.querySelector<HTMLElement>('[data-benchmark-scene]')!.textContent=scene;panel.querySelector<HTMLElement>('[data-benchmark-phase]')!.textContent=phaseLabel;panel.querySelector<HTMLElement>('[data-benchmark-fps]')!.textContent=currentFps>0?currentFps.toFixed(0):'—';panel.querySelector<HTMLElement>('[data-benchmark-average]')!.textContent=averageFps>0?averageFps.toFixed(1):'—';panel.querySelector<HTMLElement>('[data-benchmark-frame]')!.textContent=frameMs>0?frameMs.toFixed(1):'—';panel.querySelector<HTMLElement>('[data-benchmark-time]')!.textContent=`${Math.max(0,phaseRemaining).toFixed(1)}s`;panel.querySelector<HTMLElement>('[data-benchmark-time]')!.nextElementSibling!.textContent=time;panel.querySelector<HTMLElement>('.benchmark-escape-hint')!.textContent=cs?'ESC · ZRUŠIT':'ESC · CANCEL';
     const progress=panel.querySelector<HTMLProgressElement>('[data-benchmark-progress]')!;progress.max=100;progress.value=Math.max(0,Math.min(100,totalProgress));
   }
+  /** The run is paused until the game window has focus again; the current scene is then measured from its start. */
+  setBenchmarkWaiting(waiting:boolean):void{
+    const panel=this.root.querySelector<HTMLElement>('.benchmark-overlay'),card=panel?.querySelector<HTMLElement>('.benchmark-progress-card');if(!panel||!card)return;
+    panel.toggleAttribute('data-waiting',waiting);let note=card.querySelector<HTMLElement>('.benchmark-waiting');
+    if(!waiting){note?.remove();return;}
+    if(!note){note=document.createElement('p');note.className='benchmark-waiting';card.append(note);}
+    note.textContent=this.settings.language==='cs'?'Pozastaveno. Klikni do okna hry, tahle scéna se změří znovu od začátku.':'Paused. Click the game window and this scene is measured again from the start.';
+  }
   showBenchmarkResults(result:any,history:BenchmarkRecord[]):void{
     this.root.classList.remove('benchmark-running');
     this.benchmarkResult=result;

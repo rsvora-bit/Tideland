@@ -1,0 +1,92 @@
+// Regression suite for the v0.19 Windows playtest: tree trunks, world entry, console and benchmark focus.
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+
+const url=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173',angle=process.env.TIDELAND_QA_ANGLE||'swiftshader',scope=process.env.TIDELAND_QA_SCOPE||'full';
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle',`--use-angle=${angle}`]});
+const errors=[],pass=name=>console.log('PASS',name),check=(name,value,detail='')=>{assert.ok(value,`${name} ${detail}`);pass(name);};
+const open=async()=>{
+  const context=await browser.newContext({viewport:{width:1280,height:720}}),page=await context.newPage();page.setDefaultTimeout(12000);
+  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await page.goto(url);await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='menu'&&document.querySelector('.loading-screen')?.hidden,null,{timeout:300000});return page;
+};
+const screen=page=>page.evaluate(()=>window.__TIDELAND.getScreen());
+const playing=page=>page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&document.querySelector('.loading-screen')?.hidden,null,{timeout:300000});
+const newGame=async(page,slot)=>{await page.locator('.menu-screen [data-action="new"]').click();await page.locator(`[data-save-action="new"][data-save-slot="${slot}"]`).click();await playing(page);};
+const toMenu=async page=>{if(await screen(page)==='playing')await page.keyboard.press('Escape');await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='pause');await page.locator('.pause-screen [data-v9="leave"]').click();await page.locator('[data-action="menu"]:visible').click();await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='menu');};
+const stored=page=>page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
+const saved=page=>page.evaluate(()=>window.__TIDELAND.save()),world=page=>page.evaluate(()=>({seed:window.__TIDELAND.world().seed,testing:window.__TIDELAND.snapshot().testingMode??null}));
+
+const suites={
+  async trees(){
+    const page=await open();await newGame(page,1);
+    const result=await page.evaluate(()=>{
+      const api=window.__TIDELAND,art=api.worldArt(),bounds=new Map(art.treeColliderBounds.map(b=>[b.nodeId,b])),meta=art.trees,nodes=new Map(api.nodes().filter(n=>n.kind==='tree'&&n.remaining>0).map(n=>[n.id,n])),out=[];api.setCapturePaused(true);api.dev('god');
+      const others=[...(art.generatedRockColliderBounds??[]),...(art.generatedCliffColliderBounds??[]),...(art.resourceRockColliderBounds??[])];
+      for(const species of [...new Set(meta.map(t=>t.species))].sort((a,b)=>a-b)){
+        const sized=meta.filter(t=>t.species===species&&nodes.has(t.id)).map(t=>nodes.get(t.id)).sort((a,b)=>a.scale-b.scale),done=[];
+        for(const pool of [sized.slice(0,Math.ceil(sized.length/3)),sized.slice(-Math.ceil(sized.length/3))])search:for(const node of pool){const box=bounds.get(node.id);
+          for(let side=0;side<8;side++){const a=side/8*Math.PI*2,sx=node.position.x+Math.cos(a)*2.4,sz=node.position.z+Math.sin(a)*2.4,ground=api.height(sx,sz);
+            if(Math.abs(ground-node.position.y)>.35||api.slope(sx,sz)>.18||[...bounds.values()].some(b=>b.nodeId!==node.id&&Math.hypot(b.position.x-node.position.x,b.position.z-node.position.z)<4)||others.some(b=>Math.hypot(b.position.x-node.position.x,b.position.z-node.position.z)<4+Math.hypot(b.halfExtents.x,b.halfExtents.z)))continue;
+            api.teleport({x:sx,y:ground+.1,z:sz});for(let i=0;i<10;i++)api.physicsMoveForTest({x:0,y:-.05,z:0});let near=9;
+            for(let i=0;i<60;i++){api.physicsMoveForTest({x:-Math.cos(a)*.0733,y:-.03,z:-Math.sin(a)*.0733});const p=api.physics().position;near=Math.min(near,Math.hypot(p.x-node.position.x,p.z-node.position.z));}
+            done.push({species,id:node.id,scale:node.scale,radius:box.halfExtents.x,gap:near-box.halfExtents.x-.3,at:{x:sx,z:sz}});break search;}
+        }
+        out.push(...(done.length?done:[{species,missing:true,count:sized.length}]));
+      }
+      return out;
+    });
+    const seen=result.filter(r=>!r.missing);for(const r of seen)assert.ok(r.gap>-.06&&r.gap<.12,`species ${r.species}: player stops ${r.gap.toFixed(2)} m from the bark ${JSON.stringify(r)}`);
+    check(`player reaches the bark of ${new Set(seen.map(r=>r.species)).size} tree species, small and large`,new Set(seen.map(r=>r.species)).size>=7,JSON.stringify(result.filter(r=>r.missing)));
+    console.log('INFO',seen.map(r=>`s${r.species}×${r.scale.toFixed(2)} r${r.radius.toFixed(2)} gap ${r.gap.toFixed(3)}`).join(' · '));
+    // Harvest one tree of every species from where the player is stopped, with a real mouse click.
+    for(const tree of seen.filter((r,i)=>seen.findIndex(o=>o.species===r.species)===i)){
+      await page.evaluate(({tree})=>{const api=window.__TIDELAND,n=api.nodes().find(n=>n.id===tree.id);api.setCapturePaused(false);const dx=tree.at.x-n.position.x,dz=tree.at.z-n.position.z,l=Math.hypot(dx,dz),d=tree.radius+.4;api.teleport({x:n.position.x+dx/l*d,y:api.height(n.position.x+dx/l*d,n.position.z+dz/l*d)+.1,z:n.position.z+dz/l*d});api.selectSlot(0);api.lookAt({x:n.position.x,y:n.position.y+1.3,z:n.position.z});},{tree});
+      await page.waitForTimeout(350);const hit=await page.evaluate(async id=>{const api=window.__TIDELAND,left=()=>api.nodes().find(n=>n.id===id).remaining,before=left(),target=api.interaction?.();api.primaryUseForTest();await new Promise(r=>setTimeout(r,700));return{before,after:left(),target:target?.title??null};},tree.id);
+      assert.ok(hit.after<hit.before,`species ${tree.species} is not harvestable at its bark: ${JSON.stringify(hit)}`);
+    }
+    pass('every tested species is harvested from the closest reachable position');await page.context().close();
+  },
+  async entry(){
+    const page=await open();await newGame(page,1);await saved(page);const own=await world(page);await toMenu(page);const before=await stored(page);
+    await page.evaluate(()=>window.__TIDELAND.command('join island'));await playing(page);await page.waitForTimeout(300);await toMenu(page);
+    check('the test session never wrote into browser storage',await stored(page)===before);
+    await page.locator('.menu-screen .continue-game').click();await playing(page);
+    const back=await world(page);check('Continue opens the saved world after the Development Island',back.seed===own.seed,JSON.stringify({own,back}));
+    check('the player can save again',await page.evaluate(()=>window.__TIDELAND.save())!==false);
+    await toMenu(page);await page.evaluate(()=>window.__TIDELAND.command('join test'));await playing(page);await page.waitForTimeout(300);await toMenu(page);
+    await newGame(page,2);check('New Game starts after a Test World without a reload',await screen(page)==='playing');
+    const moved=await page.evaluate(()=>{const a=window.__TIDELAND;return{active:document.activeElement?.tagName,loading:!document.querySelector('.loading-screen').hidden,terminal:!document.querySelector('.dev-terminal').hidden,slots:a.save()};});
+    check('nothing covers the game after the start',!moved.loading&&!moved.terminal,JSON.stringify(moved));
+    check('the canvas takes the mouse',await page.evaluate(async()=>{const c=document.querySelector('canvas');for(let i=0;i<20&&document.pointerLockElement!==c;i++){c.click();await new Promise(r=>setTimeout(r,150));}return document.pointerLockElement===c||document.pointerLockElement===null&&!document.querySelector('.pause-screen')?.offsetParent;}));
+    await page.context().close();
+  },
+  async console(){
+    const page=await open(),terminal=page.locator('.dev-terminal');await page.keyboard.press('F1');await terminal.waitFor({state:'visible'});
+    const box=await terminal.boundingBox();check('the console sits at the bottom edge and leaves the middle free',box.y>360&&box.y+box.height<=720,JSON.stringify(box));
+    await newGame(page,1);check('starting a world closes the console',await terminal.isHidden());
+    await page.keyboard.press('F1');await terminal.waitFor({state:'visible'});check('the console pauses the game',await screen(page)==='pause');
+    await terminal.locator('.dev-terminal-close').click();await terminal.waitFor({state:'hidden'});check('the Close button returns to play',await screen(page)==='playing');
+    await page.keyboard.press('F1');await terminal.waitFor({state:'visible'});await page.keyboard.press('Escape');await terminal.waitFor({state:'hidden'});check('Escape closes the console and returns to play',await screen(page)==='playing');
+    await page.keyboard.press('F1');await page.evaluate(()=>document.activeElement.blur());await page.keyboard.press('Escape');check('Escape works when the input has lost focus',await terminal.isHidden()&&await screen(page)==='playing');
+    await page.keyboard.press('Escape');await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='pause');await page.keyboard.press('F1');await page.keyboard.press('F1');check('F1 in the pause menu returns to the pause menu',await terminal.isHidden()&&await screen(page)==='pause');
+    await page.context().close();
+  },
+  async benchmark(){
+    const page=await open(),state=()=>page.evaluate(()=>window.__TIDELAND.benchmarkStateForTest());
+    await page.evaluate(()=>{window.__focus=true;Object.defineProperty(document,'hasFocus',{value:()=>window.__focus});});
+    const lose=()=>page.evaluate(()=>{window.__focus=false;window.dispatchEvent(new Event('blur'));}),regain=()=>page.evaluate(()=>{window.__focus=true;window.dispatchEvent(new Event('focus'));});
+    await page.evaluate(()=>window.__TIDELAND.setBenchmarkQaModeForTest(true));
+    const run=async()=>{await page.locator('.menu-screen [data-action="benchmark"]').first().click();await page.locator('[data-action="benchmarkMode"][data-mode="quick"]').click();await page.locator('.benchmark-progress-card').waitFor({state:'visible',timeout:120000});};
+    const result=()=>page.locator('.benchmark-result-card,.benchmark-card:has(table)').first().waitFor({state:'visible',timeout:240000});
+    await run();await lose();await page.locator('.benchmark-waiting').waitFor({state:'visible'});await page.waitForTimeout(400);await regain();await page.locator('.benchmark-waiting').waitFor({state:'detached'});await result();
+    const text=await page.locator('.benchmark-overlay').innerText();check('a short loss of focus measures the scene again and the run stays valid',/VALID/.test(text)&&!/INVALID/.test(text),text.slice(0,200));
+    await page.locator('[data-action="benchmarkClose"]').first().click();check('the results lead back to the menu',await screen(page)==='menu');
+    await run();for(let i=0;i<4;i++){await lose();await page.waitForTimeout(120);await regain();await page.waitForTimeout(200);}await result();
+    check('repeated real focus loss stays INVALID with its reason',/INVALID|NEPLATN/.test(await page.locator('.benchmark-overlay').innerText()));await page.locator('[data-action="benchmarkClose"]').first().click();
+    await run();await page.keyboard.press('Escape');await page.waitForTimeout(400);const close=page.locator('[data-action="benchmarkClose"]').first();if(await close.isVisible())await close.click();check('Escape cancels and returns to the menu',await screen(page)==='menu');
+    await newGame(page,1);await toMenu(page);await run();await result();check('the benchmark also finishes after a played world',/VALID/.test(await page.locator('.benchmark-overlay').innerText()));
+    await page.context().close();
+  },
+};
+try{const names=scope==='full'?Object.keys(suites):scope.split(',');for(const name of names)await suites[name]();assert.deepEqual(errors,[],'browser console stays clean');pass(`playtest hotfix · ${names.join(', ')}`);}finally{await browser.close();}

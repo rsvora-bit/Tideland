@@ -39,5 +39,11 @@ export const CINEMATIC_SCENES:readonly BenchmarkSceneDefinition[]=[
   {id:'the-island',name:'The Island',nameCs:'Ostrov',anchor:'highland',timeOfDay:9.55,weather:'clear',cameraOffsets:[[-112,-56,92],[-72,-35,82],[-20,-12,74],[38,16,82],[96,47,98]],targetOffsets:[[-22,0,7],[-12,0,9],[0,0,11],[15,0,10],[28,0,8]]},
 ];
 
+/** Frames drawn without focus are never measured: their scene starts over. These limits decide when a run is INVALID instead. */
+export const BENCHMARK_MAX_INTERRUPTIONS=3;
+export const BENCHMARK_FOCUS_TIMEOUT_MS=60_000;
+export interface BenchmarkInterruption {scene:string;cause:'focus'|'hidden';phase:BenchmarkPhase;awayMs:number}
+export const benchmarkInterruptionReason=(cause:BenchmarkInterruption['cause']):string=>cause==='hidden'?'Browser tab was hidden':'Browser lost focus during measurement';
+
 export function benchmarkMode(mode:BenchmarkMode):BenchmarkModeDefinition{return BENCHMARK_MODES[mode];}
 export function benchmarkSceneIds():string[]{return CINEMATIC_SCENES.map(scene=>scene.id);}

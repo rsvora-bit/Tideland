@@ -16,12 +16,13 @@ import {IslandTerrain} from '../terrain/island';
 import {Atmosphere} from '../world/atmosphere';
 import {addInstanceWindResponse,addWeatherSurfaceResponse,disposeMaterialTextures,instanceWindDepthMaterial,materialWithSurfaceFamily,retainWoodSurfaceMaps,treeBarkMaterial,woodMaterial,woodSurfaceMaps} from './materials';
 import {disposeInstancedMeshes} from './disposeInstancedMeshes';
-import {collisionBoundsFromGeometries,collisionBoundsFromGeometry,collisionBoundsFromObject,treeAssetCollision,treeTrunkCollision} from '../physics/collisionBounds';
+import {collisionBoundsFromGeometries,collisionBoundsFromGeometry,collisionBoundsFromObject,treeAssetCollision,treeTrunkCollision,v4TreeCollision} from '../physics/collisionBounds';
 import {randomSource,smoothstep} from '../world/noise';
 import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as makeLeafMassTexture,liftFoliageBaseColor,stoneMaterial,rockMaterialStyle,rockInstanceTint,terrainMaterial,setTerrainCandidateLayers,groundDecalTexture,groundTexture,type TerrainCandidateLayer} from '../world/materials';
 import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,rockSeatDrop,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
 import {DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
+import {trunkHitGeometry} from './trunkHitGeometry';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundTextures} from './envArt/landscape/landscapeGround';
@@ -846,7 +847,7 @@ export class Environment {
   }
 
   /** Replace procedural tree silhouettes with the original Blender LOD0 meshes while retaining one instanced batch per surface. */
-  useGeneratedTreeModels(models:Record<string,THREE.Object3D>,options:{preserveCollisions?:boolean;foliageAtlas?:THREE.Texture}={}):number {
+  useGeneratedTreeModels(models:Record<string,THREE.Object3D>,options:{collision?:'authored'|'v4';foliageAtlas?:THREE.Texture}={}):number {
     return measureSync('env.useGeneratedTreeModels','world',()=>{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
       const assetBySpecies:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b'};let integrated=0;
@@ -865,7 +866,8 @@ export class Environment {
       const lodMeshes:TreeLodMeshes[]=[{trunks:batch.trunks,crowns:batch.crowns}];
       for(let index=1;index<generatedLods.length;index++){const level=generatedLods[index]!,trunks=new THREE.InstancedMesh(level.trunk,trunkMaterial,batch.fullCount),crowns=new THREE.InstancedMesh(level.foliage,foliageMaterial,batch.fullCount);trunks.name=`${trunkName} LOD${index}`;crowns.name=`${crownName} LOD${index}`;trunks.castShadow=trunks.receiveShadow=true;crowns.castShadow=false;crowns.receiveShadow=false;trunks.frustumCulled=crowns.frustumCulled=false;trunks.userData.generatedWorldAsset=crowns.userData.generatedWorldAsset=assetId;trunks.userData.generatedWorldLod=crowns.userData.generatedWorldLod=index;trunks.count=crowns.count=0;this.root.add(trunks,crowns);lodMeshes.push({trunks,crowns});}
       batch.trunks.userData.generatedWorldAsset=batch.crowns.userData.generatedWorldAsset=assetId;batch.trunks.userData.generatedWorldLod=batch.crowns.userData.generatedWorldLod=0;batch.lodMeshes=lodMeshes;
-      for(const tree of batch.instances){tree.lod=0;tree.renderIndex=tree.sourceIndex;if(!options.preserveCollisions){const node=this.nodesById.get(tree.id);if(node)Object.assign(tree.collision,treeAssetCollision(node.position,node.scale,batch.species));}const refs=this.instances.get(tree.id);if(refs){const trunkRef=refs[0],crownRef=refs[1];if(trunkRef){trunkRef.mesh=batch.trunks;trunkRef.index=tree.renderIndex;trunkRef.matrix=tree.matrix;}if(crownRef){crownRef.mesh=batch.crowns;crownRef.index=tree.renderIndex;crownRef.matrix=tree.crownMatrix;}}}
+      const hitGeometry=this.own(trunkHitGeometry(generatedLods[0]!.trunk));
+      for(const tree of batch.instances){tree.lod=0;tree.renderIndex=tree.sourceIndex;{const node=this.nodesById.get(tree.id);if(node)Object.assign(tree.collision,(options.collision==='v4'?v4TreeCollision:treeAssetCollision)(node.position,node.scale,batch.species));const hit=this.nodeObjects.get(tree.id);if(hit instanceof THREE.Mesh)hit.geometry=hitGeometry;}const refs=this.instances.get(tree.id);if(refs){const trunkRef=refs[0],crownRef=refs[1];if(trunkRef){trunkRef.mesh=batch.trunks;trunkRef.index=tree.renderIndex;trunkRef.matrix=tree.matrix;}if(crownRef){crownRef.mesh=batch.crowns;crownRef.index=tree.renderIndex;crownRef.matrix=tree.crownMatrix;}}}
       batch.trunks.computeBoundingSphere();batch.crowns.computeBoundingSphere();batch.crowns.instanceMatrix.needsUpdate=true;if(batch.masses){batch.masses.visible=false;batch.masses.count=0;}
       integrated+=batch.fullCount;
     }
