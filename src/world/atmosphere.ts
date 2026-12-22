@@ -3,6 +3,7 @@ import type {EffectQuality,GraphicsQuality,ShadowQuality} from '../core/types';
 import {mountainLayer} from './horizon';
 import {coastalAtmospherePalette} from './coastalAtmospherePalette';
 import {coastalLighting,naturalCoastalLighting,contactShadowBias,snapShadowTarget} from './coastalLighting';
+import {releaseSkyReflection} from '../rendering/skyReflection';
 import type {HorizonHandle} from '../rendering/envArt/landscape/landscapeHorizon';
 import {evaluateSkyTone} from './skyProfiles';
 import cloudsUrl from './assets/sky/clouds-512.webp?url';
@@ -210,5 +211,5 @@ export class Atmosphere {
     if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.mapSize.set(size,size);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}
     this.applyShadowPreview();
   }
-  dispose():void{this.disposed=true;this.landscapeHorizon?.dispose();this.landscapeHorizon=undefined;this.sky.geometry.dispose();this.sky.material.dispose();this.skyCloudTex.dispose();this.skyMoonTex.dispose();this.ocean.geometry.dispose();this.ocean.material.dispose();for(const g of this.horizonGeometries)g.dispose();for(const m of this.horizonMaterials)m.dispose();this.scene.remove(this.sky,this.horizon,this.ocean,this.sun,this.sun.target,this.fill);this.sun.shadow.map?.dispose();}
+  dispose():void{this.disposed=true;this.landscapeHorizon?.dispose();this.landscapeHorizon=undefined;this.sky.geometry.dispose();this.sky.material.dispose();releaseSkyReflection(this.sky.material.uniforms.cloudTex!.value as THREE.Texture);this.skyCloudTex.dispose();this.skyMoonTex.dispose();this.ocean.geometry.dispose();this.ocean.material.dispose();for(const g of this.horizonGeometries)g.dispose();for(const m of this.horizonMaterials)m.dispose();this.scene.remove(this.sky,this.horizon,this.ocean,this.sun,this.sun.target,this.fill);this.sun.shadow.map?.dispose();}
 }

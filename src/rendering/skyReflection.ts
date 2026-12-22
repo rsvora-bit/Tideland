@@ -7,6 +7,8 @@ export const SKY_REFLECTION={
   skHorizon:{value:new THREE.Color(.5,.6,.7)},skZenith:{value:new THREE.Color(.1,.3,.6)},skLit:{value:new THREE.Color(1,1,1)},skShade:{value:new THREE.Color(.5,.5,.55)},skSun:{value:new THREE.Color(0,0,0)},skSunDir:{value:new THREE.Vector3(0,1,0)},
   skLand:{value:new THREE.Color(.1,.12,.1)},skCloud:{value:white as THREE.Texture},skCover:{value:.5},skClock:{value:0},/** Rain falling right now, 0 to 1; wetness lasts longer. */skRain:{value:0},
 };
+/** The clouds belong to a world. Without this the next world would upload the freed picture again and never release it. */
+export function releaseSkyReflection(clouds:THREE.Texture):void{if(SKY_REFLECTION.skCloud.value===clouds)SKY_REFLECTION.skCloud.value=white;}
 /** x, y, z of whoever walks through the undergrowth. */
 export const TREAD={value:new THREE.Vector3(0,-1e4,0)};
 export function updateSkyReflection(a:Atmosphere,rain:number,walker:THREE.Vector3Like):void{

@@ -96,7 +96,7 @@ try {
   await page.keyboard.press('Shift+F3');
 
   assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 7, 'new test world must use revision 7');
-  assert.equal(initial.trees.length, 1500, 'revision 6 must retain its expected deterministic tree set');
+  assert.equal(initial.trees.length, 2900, 'revision 7 must retain its expected deterministic tree set');
   assert.ok(initial.generatedTreeModels.trees > 0, 'original Blender tree geometry should replace procedural silhouettes in runtime instanced batches');
   assert.ok(initial.generatedTreeModels.batches > 0, 'authored Blender tree variants should be active');
   const speciesAssets = { 0: 'conifer_a', 1: 'broadleaf_a', 2: 'conifer_b', 3: 'conifer_c', 4: 'broadleaf_c', 5: 'palm_tree_a', 6: 'alpine_conifer', 7: 'marsh_tree', 8: 'coastal_tree', 9: 'broadleaf_b' };
@@ -110,13 +110,8 @@ try {
   assert.ok(initial.generatedRockModels.assets.includes('coastal_rock') && initial.generatedRockModels.assets.includes('alpine_rock'), 'biome-specific authored rocks should replace their Rev6 batches');
   assert.ok(initial.outcropInstances.some(rock => rock.asset === 'coastal_rock' && rock.biome === 'COAST' && rock.temperature >= 0.25), 'coastal rock models should follow the coast climate band');
   assert.ok(initial.outcropInstances.some(rock => rock.asset === 'alpine_rock' && ['ROCKY MOUNTAIN', 'SNOW / ALPINE'].includes(rock.biome)), 'alpine rock models should follow exposed highland terrain');
-  const wreckDetails = await page.evaluate(() => window.__TIDELAND.worldArt().wreckDetailLods);
-  assert.ok(wreckDetails.some(item => item.name === 'Breakwater secondary Blender hull LOD' && item.levels.length === 3), 'the Breakwater secondary hull must use the generated three-level LOD asset');
-  assert.ok(wreckDetails.some(item => item.name === 'Breakwater Blender cargo drum LOD' && item.levels.length === 3), 'the Breakwater cargo drum must use the generated three-level prop asset');
-  const surfaceFamilies = await page.evaluate(() => window.__TIDELAND.authoredSurfaceFamiliesForTest());
-  assert.ok(surfaceFamilies['weathered-wood'] > 0, 'authored Breakwater timber should receive the shared weathered-wood PBR family');
-  assert.ok(surfaceFamilies['oxidized-metal'] > 0, 'authored Breakwater steel should receive the shared oxidized-metal PBR family');
-  assert.ok(surfaceFamilies['painted-metal'] > 0, 'authored coastal drum enamel should receive the shared painted-metal PBR family');
+  // Revision 7 locations are whole models; their surfaces, collisions and detail levels are checked by landmark-sites-qa.
+  assert.equal(await page.evaluate(() => window.__TIDELAND.sitesForTest().length), 8, 'all eight locations must use their own model');
 
   if (captureScreenshots) {
     const view = await page.evaluate(() => {

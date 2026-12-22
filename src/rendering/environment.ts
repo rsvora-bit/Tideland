@@ -1269,14 +1269,16 @@ export class Environment {
         if(this.nodes.some(node=>node.kind==='tree'&&Math.hypot(node.position.x-x,node.position.z-z)<8))continue;
         if(boulders.some(rock=>Math.hypot(rock.x-x,rock.z-z)<9)||centers.some(center=>Math.hypot(center.x-x,center.z-z)<52))continue;
         const chance=biome==='ROCKY MOUNTAIN'?.56:biome==='SNOW / ALPINE'?.34:.18;if(cliffRand()>chance)continue;
-        centers.push({x,z});const members=3+Math.floor(cliffRand()*2);
-        for(let member=0;member<members&&placements.length<22;member++){
+        centers.push({x,z});const members=3+Math.floor(cliffRand()*2),first=placements.length,grouped=this.worldRevision>=7;
+        // The denser woods of revision 7 often refuse a slab: try more places, and leave no lonely slab behind.
+        for(let member=0;member<(grouped?24:members)&&placements.length<22&&(!grouped||placements.length-first<members);member++){
           const angle=cliffRand()*Math.PI*2,radius=member===0?0:1.5+cliffRand()*2,cx=x+Math.cos(angle)*radius,cz=z+Math.sin(angle)*radius,ch=this.heightAt(cx,cz),cs=this.terrain.slopeAt(cx,cz),cb=this.biomeAt(cx,cz);
           if(ch<23||cs<.48||cs>1.45||!this.roadClear(cx,cz,8)||cb==='OCEAN'||cb==='BEACH')continue;
           if(this.nodes.some(node=>node.kind==='tree'&&Math.hypot(node.position.x-cx,node.position.z-cz)<7))continue;
           if(boulders.some(rock=>Math.hypot(rock.x-cx,rock.z-cz)<5.6)||placements.some(cliff=>Math.hypot(cliff.x-cx,cliff.z-cz)<1.35))continue;
           placements.push({x:cx,y:ch-.08,z:cz,scale:.82+cliffRand()*.48,rotation:cliffRand()*Math.PI*2,variant:Math.floor(cliffRand()*2)});
         }
+        if(grouped&&placements.length-first<3){placements.length=first;centers.pop();}
       }
       for(let variant=0;variant<2;variant++){
         const rocks=placements.filter(cliff=>cliff.variant===variant),mesh=new THREE.InstancedMesh(geos[variant]!,this.outcrop,rocks.length),collisionRefs:NaturalCollider[]=[];mesh.name='Mountain cliff slabs';mesh.castShadow=mesh.receiveShadow=true;

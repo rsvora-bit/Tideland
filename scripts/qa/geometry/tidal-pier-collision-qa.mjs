@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
+import {openRevision6} from '../lib/older-world.mjs';
 
 const base=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173';
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--enable-webgl','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'metal'}`]});
@@ -7,9 +8,8 @@ const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
 try{
-  await page.goto(base);await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='menu'&&document.querySelector('.loading-screen')?.hidden===true,null,{timeout:180000});
-  await page.locator('.menu-screen [data-action="new"]').click();await page.locator('#world-seed').fill('731942');await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
-  await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing',null,{timeout:180000});
+  // Revision 7 islands have a new pier (landmark-sites-qa); existing islands keep this one.
+  await openRevision6(page,base);
   const landing=await page.evaluate(()=>{
     const api=window.__TIDELAND,pier=api.world().pois.find(p=>p.kind===6),boxes=api.worldCollisionBoxesForTest();if(!pier)throw Error('Tidal Survey Pier is missing');
     const platformIndex=boxes.findIndex(box=>Math.abs(box.position.x-pier.position.x)<.01&&Math.abs(box.position.y-pier.position.y-.83)<.01&&Math.abs(box.position.z-pier.position.z-.9)<.01&&Math.abs(box.halfExtents.x-3.15)<.01&&Math.abs(box.halfExtents.z-2.1)<.01);if(platformIndex<0)throw Error('Tidal Survey Pier deck collider is missing');

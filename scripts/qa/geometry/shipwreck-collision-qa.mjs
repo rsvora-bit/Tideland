@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {openRevision6} from '../lib/older-world.mjs';
 import assert from 'node:assert/strict';
 
 const base=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173';
@@ -6,8 +7,8 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.CH
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];
 page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
 try{
-  await page.goto(base);await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='menu'&&document.querySelector('.loading-screen')?.hidden===true,null,{timeout:180000});
-  await page.keyboard.press('Shift+F3');await page.locator('[data-action="launchTestWorld"]').click();await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing'&&document.querySelector('[data-dev="testing"]')?.getAttribute('aria-pressed')==='true',null,{timeout:240000});
+  // Revision 7 islands have a new wreck (landmark-sites-qa); existing islands keep this one.
+  await openRevision6(page,base);
   const plans=await page.evaluate(()=>{
     const api=window.__TIDELAND,poi=api.landmarks().find(item=>item.kind===5),boxes=api.worldCollisionBoxesForTest();if(!poi)throw Error('Revision-6 Breakwater is missing');
     const target=boxes.map((box,index)=>({box,index})).filter(({box})=>Math.abs(box.position.x-poi.position.x)<1&&Math.abs(box.position.z-poi.position.z)<1.5&&box.position.y-poi.position.y<.9&&box.halfExtents.x>2.5&&box.halfExtents.z>.5).sort((a,b)=>b.box.halfExtents.x-a.box.halfExtents.x)[0];if(!target)throw Error('Breakwater lower hull/deck collision proxy is missing');

@@ -432,9 +432,7 @@ export class GameApp {
     const torchVisible=this.torchLight.visible;this.torchLight.visible=false;
     await measureAsync('warmup.viewsLoop','warmup',async()=>{
       let renderCpuMs=0,rafWaitMs=0;
-      for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
-      // First use of a linked program still costs a status query; spend it on the torch variants here too.
-      {const r0=performance.now();this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;renderCpuMs+=performance.now()-r0;}
+      for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();/* what casts a shadow depends on the heading, and the torch makes its own variants */if(i%2){this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;}renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
       if(!this.loopStarted){
         this.updateMenuCamera();
         this.environment.update(0,9.4,this.camera.position,this.camera.fov,this.camera);
