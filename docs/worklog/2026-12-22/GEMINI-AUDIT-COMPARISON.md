@@ -40,3 +40,14 @@ The audit also suggests merging and deleting branches. That was not done; it is 
 ## Checks
 
 1,104 unit tests and type checking pass. All 43 browser suites passed on `da7bae89`; the Czech texts were added after that. Save format, world generation and collision are unchanged.
+
+World-art, interface, settings and building-grade suites passed again on `72a4e081`.
+
+M5 budgets, old and new version measured alternately with cooling pauses, 12 runs each:
+
+| Version | Runs within all 17 budgets | GPU p50, mean | GPU p95, mean | GPU p95, worst |
+| --- | --- | --- | --- | --- |
+| `a1bcb672` | 11 of 12 | 8.52 ms | 11.05 ms | 12.79 ms |
+| `72a4e081` | 11 of 12 | 8.71 ms | 11.38 ms | 12.87 ms |
+
+The p95 limit is 12.5 ms. Both versions exceed it now and then, more often on a warm machine: a series right after the test run had 2 of 6 runs over, up to 13.46 ms. Texture memory is unchanged at 33,444,280 B. The limit was not relaxed.
