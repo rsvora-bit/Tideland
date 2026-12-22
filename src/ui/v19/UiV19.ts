@@ -64,7 +64,7 @@ export class UiV19 {
       <button class="cont continue-game" data-action="continue"><b data-i18n="continue"></b><span data-o="continue"></span><small class="continue-meta" hidden></small>${arrow}</button>
       <nav class="ml">${link('new-game', 'new', 'data-i18n="newGame"', '<small data-t="slotAndSeed"></small>')}${link('load-game', 'load', 'data-i18n="load"', '<small class="save-count" hidden></small><small data-o="slots"></small>')}${link('development-island-entry', 'developmentIsland', 'data-i18n="developmentIsland"', '<small data-t="devIsland"></small>')}${link('', 'settings', 'data-i18n="settings"', '')}${link('', 'help', 'data-i18n="controls"', '', true)}${link('', 'history', 'data-i18n="history"', '', true)}${link('', 'benchmark', 'data-benchmark-menu-title', '<small data-benchmark-menu-meta hidden></small>', true)}</nav>
       <footer class="ft menu-footer"><span>${meta}</span><span data-t="localSaves"></span><span class="save-footer-status" hidden></span></footer></main><aside class="world" data-o="world"></aside>`;
-    seed.innerHTML = '<label for="world-seed" data-t="seed"></label><input id="world-seed" type="text" inputmode="numeric" maxlength="10" placeholder="731942"><span data-t="seedHint"></span>'; this.q('.save-browser header').after(seed);
+    seed.innerHTML = '<label for="world-seed" data-t="seed"></label><input id="world-seed" type="text" maxlength="24" autocomplete="off" spellcheck="false"><span data-t="seedHint"></span>'; this.q('.save-browser header').after(seed);
   }
   private pause(): void {
     const b = (a: string, k: string, small = '') => `<button data-${a}><strong ${k}></strong>${small}</button>`;

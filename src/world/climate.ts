@@ -14,6 +14,11 @@ export function palmSuitability(c:ClimateSample,elevation:number,biome:string){
   const context=biome==='COAST'?1:biome==='ARID'?.85:.16;
   return smoothstep(.53,.65,c.temperature)*(1-smoothstep(12,26,elevation))*(1-smoothstep(.72,.9,c.moisture))*context;
 }
+/** Palms belong to the open shore: sandy lowland within sight of the sea, never inside a mixed or conifer forest. */
+export function palmShore(biome:string,elevation:number,x:number,z:number,heightAt:(x:number,z:number)=>number):boolean{
+  if(elevation>11||biome!=='COAST'&&biome!=='ARID')return false;
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;if(heightAt(x+Math.cos(a)*42,z+Math.sin(a)*42)<.2||heightAt(x+Math.cos(a)*22,z+Math.sin(a)*22)<.2)return true;}return false;
+}
 export function vegetationCover(c:ClimateSample,elevation:number,slope:number,wetlandNoise=0){
   const w=surfaceClimate(c,elevation,slope,wetlandNoise);return (.18+.70*w.forest)*(1-w.arid*.72)*(1-w.snow*.87)*(1-w.marsh*.82)*(1-smoothstep(.38,.72,slope))*(1-smoothstep(46,65,elevation));
 }

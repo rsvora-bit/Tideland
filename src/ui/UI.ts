@@ -1,3 +1,4 @@
+import {parseWorldSeed} from '../world/seed';
 import {CINEMATIC_SCENES} from '../benchmark/protocol';
 import {DEVELOPMENT_KTX2_VARIANTS} from '../rendering/developmentKtx2Manifest';
 import {DEVELOPMENT_MATERIAL_VARIANTS} from '../rendering/developmentMaterialVariants';
@@ -135,7 +136,7 @@ export class UI {
             <button class="menu-link" data-action="history"><span class="nav-index">06</span><strong data-i18n="history">HISTORY</strong><small class="menu-meta">v${DISPLAY_VERSION}</small>${chevron}</button>
             <button class="menu-link" data-action="benchmark"><span class="nav-index">07</span><strong data-benchmark-menu-title>CINEMATIC BENCHMARK</strong><small class="menu-meta" data-benchmark-menu-meta>QUICK · CINEMATIC · 6 SCENES</small>${chevron}</button>
           </nav>
-          <div class="seed-control"><label for="world-seed" data-i18n="worldSeed">WORLD SEED</label><input id="world-seed" type="text" inputmode="numeric" maxlength="10" placeholder="731942" aria-label="World seed"><span data-i18n="menuSeedHint">Leave empty for a random island</span></div>
+          <div class="seed-control"><label for="world-seed" data-i18n="worldSeed">WORLD SEED</label><input id="world-seed" type="text" inputmode="numeric" maxlength="10" aria-label="World seed"><span data-i18n="menuSeedHint">Leave empty for a random island</span></div>
         </main>
         <aside class="menu-location"><div class="menu-expedition"><span class="eyebrow" data-i18n="menuFieldNote">YOUR NEXT EXPEDITION</span><p data-i18n="menuFieldDetail">Gather resources, build a shelter and explore the island.</p><div class="menu-expedition-meta"><span data-i18n="fiveSlots">5 LOCAL SLOTS</span><span data-i18n="autosave60">AUTOSAVE · 60 SEC</span></div></div></aside>
         <footer class="menu-footer"><span>v${DISPLAY_VERSION}<i>•</i>${DISPLAY_BUILD}<i>•</i><span data-i18n="localBrowserSave">LOCAL BROWSER SAVE</span></span><div class="local-save-status"><i></i><span class="save-footer-status">NO LOCAL WORLDS</span></div><div class="menu-footer-actions"><button class="text-button" data-action="manageSaves"><span data-i18n="manageSaves">MANAGE SAVES</span></button><button class="text-button" data-action="help"><span data-i18n="controls">CONTROLS</span></button></div></footer>
@@ -695,7 +696,7 @@ export class UI {
   private downloadBenchmarkScreenshot(index:number):void{const shot=this.benchmarkResult?.screenshots?.[index];if(!shot||typeof shot.dataUrl!=='string')return;const link=document.createElement('a');link.href=shot.dataUrl;link.download=`tideland-${this.benchmarkResult.id}-${shot.sceneId}.webp`;link.click();}
   closeBenchmark():void{this.root.classList.remove('benchmark-running');const panel=this.root.querySelector<HTMLElement>('.benchmark-overlay');if(panel)panel.hidden=true;}
   benchmarkImportResult(message:string):void{const panel=this.root.querySelector<HTMLElement>('.benchmark-result-card');if(panel){const p=document.createElement('p');p.textContent=message;p.setAttribute('role','status');panel.append(p);}}
-  private startNewGame(slot=1):void{const seedText=this.find<HTMLInputElement>('#world-seed').value.trim(),seed=seedText?Number(seedText):undefined;this.closeSaveBrowser();this.actions.newGame(seed!==undefined&&Number.isFinite(seed)?Math.floor(seed):undefined,slot);}
+  private startNewGame(slot=1):void{const seed=parseWorldSeed(this.find<HTMLInputElement>('#world-seed').value);this.closeSaveBrowser();this.actions.newGame(seed,slot);}
   private openSaveBrowser(mode:'load'|'new'|'manage'):void{this.saveBrowserMode=mode;this.renderSaveBrowser();const browser=this.find<HTMLElement>('.save-browser');browser.dataset.mode=mode;browser.hidden=false;}
   private closeSaveBrowser():void{const browser=this.root.querySelector<HTMLElement>('.save-browser');if(browser)browser.hidden=true;}
   private handleSaveSlotAction(action:string,slot:number):void{
