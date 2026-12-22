@@ -1003,13 +1003,16 @@ export class Environment {
   /** Show how much of an ore is left. Runs after a hit and after a save is loaded. */
   private syncOre(node:ResourceNode):void{
     const entry=this.resourceRockMeshes.find(item=>item.nodeId===node.id);if(!entry||entry.mesh.userData.oreStage===undefined)return;const stage=oreStage(node.remaining,node.capacity);if(stage===entry.mesh.userData.oreStage)return;
-    const base=(entry.mesh.userData.oreBase??=entry.generatedLods) as THREE.BufferGeometry[],key=`${node.kind}:${entry.variant}:${stage}`;let levels=stage?this.oreStages.get(key):base;
-    if(!levels){const box=visibleBounds(base[0]!);levels=base.map(level=>minedGeometry(level,stage,entry.variant*7+node.kind.length+3,box));levels.forEach(geometry=>this.geometries.add(geometry));this.oreStages.set(key,levels);}
+    const base=(entry.mesh.userData.oreBase??=entry.generatedLods) as THREE.BufferGeometry[],shape=(at:number)=>{const key=`${node.kind}:${entry.variant}:${at}`;let levels=at?this.oreStages.get(key):base;
+      if(!levels){const box=visibleBounds(base[0]!);levels=base.map(level=>minedGeometry(level,at,entry.variant*7+node.kind.length+3,box));levels.forEach(geometry=>this.geometries.add(geometry));this.oreStages.set(key,levels);}return levels;},levels=shape(stage);
     entry.generatedLods=levels;entry.mesh.geometry=levels[(entry.mesh.userData.generatedWorldLod as number|undefined)??0]!;entry.mesh.userData.oreStage=stage;
-    const collider=this.colliders.find(item=>item.nodeId===node.id);if(collider&&stage){entry.mesh.updateWorldMatrix(true,false);const bounds=this.oreBounds(levels[0]!,entry.mesh.matrixWorld);
+    const collider=this.colliders.find(item=>item.nodeId===node.id);if(!collider)return;entry.mesh.updateWorldMatrix(true,false);
+    // Always worked out from the untouched rock through every stage, so a loaded save has the same solid shape as the rock that was mined.
+    const whole=(entry.mesh.userData.oreSolid??={position:{...collider.position},halfExtents:{...collider.halfExtents}}) as {position:Vec3;halfExtents:Vec3},solid={position:{...whole.position},halfExtents:{...whole.halfExtents}};
+    for(let at=1;at<=stage;at++){const bounds=this.oreBounds(shape(at)[0]!,entry.mesh.matrixWorld);
       // A tightly seated rock can show slightly more than its first box. Mining may only take solid space away.
-      for(const axis of ['x','y','z'] as const){const low=Math.max(bounds.position[axis]-bounds.halfExtents[axis],collider.position[axis]-collider.halfExtents[axis]),high=Math.min(bounds.position[axis]+bounds.halfExtents[axis],collider.position[axis]+collider.halfExtents[axis]);if(high-low<.1)continue;bounds.position[axis]=(low+high)/2;bounds.halfExtents[axis]=(high-low)/2;}
-      Object.assign(collider,bounds);this.onOreCollider?.(node.id,collider);}
+      for(const axis of ['x','y','z'] as const){const low=Math.max(bounds.position[axis]-bounds.halfExtents[axis],solid.position[axis]-solid.halfExtents[axis]),high=Math.min(bounds.position[axis]+bounds.halfExtents[axis],solid.position[axis]+solid.halfExtents[axis]);if(high-low<.1)continue;solid.position[axis]=(low+high)/2;solid.halfExtents[axis]=(high-low)/2;}}
+    Object.assign(collider,solid);this.onOreCollider?.(node.id,collider);
   }
   /** Exact v0.16 authored GLB placement and collision integration, used only
    * for ordinary Generation-5 Revision-6 worlds with immutable legacy blobs.

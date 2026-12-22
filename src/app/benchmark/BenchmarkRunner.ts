@@ -1,0 +1,138 @@
+import {blendHour,routePosition,sceneryRoute} from '../../benchmark/scenery';
+import {WorldSurvival} from '../../survival/WorldSurvival';
+import {Weather} from '../../survival/Weather';
+import {ensureProgression} from '../../survival/progression';
+import {StationRenderer} from '../../survival/StationRenderer';
+import * as THREE from 'three';
+import {Environment} from '../../rendering/environment';
+import {GameSimulation} from '../../simulation/GameSimulation';
+import {UI} from '../../ui/UI';
+import {StructureRenderer} from '../../building/StructureRenderer';
+import {BENCHMARK_PROTOCOL,BENCHMARK_PROTOCOL_VERSION,QUICK_BENCHMARK_PROTOCOL,QUICK_BENCHMARK_PROTOCOL_VERSION,summarizeFrames,compareBenchmarks} from '../../benchmark/metrics';
+import {readBenchmarkHistory,storeBenchmarkRecord} from '../../benchmark/history';
+import {graphicsSignature} from '../../benchmark/graphicsSignature';
+import {BENCHMARK_MODES,BENCHMARK_SEED,CINEMATIC_ROUTE_VERSION,CINEMATIC_SCENES,isSevereFrameGap,BENCHMARK_FOCUS_TIMEOUT_MS,BENCHMARK_MAX_INTERRUPTIONS,benchmarkInterruptionReason,type BenchmarkInterruption,type BenchmarkMode,type BenchmarkPhase,type BenchmarkSceneDefinition} from '../../benchmark/protocol';
+import {createWorldCameraRoute,type WorldCameraRoute} from '../../benchmark/routes';
+import {GAME_VERSION} from '../../config/version';
+import type {ResourceNode,Screen,Settings,Vec3} from '../../core/types';
+
+interface BenchmarkPrior {time:number;weather:any;weatherVisual:ReturnType<Weather['captureBenchmarkState']>;cameraPosition:number[];cameraQuaternion:number[];cameraFov:number;cameraUp:number[];capturePaused:boolean;}
+interface BenchmarkRun {mode:BenchmarkMode;scene:number;phase:BenchmarkPhase;phaseStartedAt:number;lastTimestamp:number;lastUiUpdate:number;completedSeconds:number;transitionSeconds:number;warmupSeconds:number;measurementSeconds:number;samples:number[];allSamples:number[];drawSamples:number[];triangleSamples:number[];results:any[];routes:WorldCameraRoute[];prior:BenchmarkPrior;captureScreenshots:boolean;screenshots:{sceneId:string;name:string;width:number;height:number;dataUrl:string}[];interruptions:BenchmarkInterruption[];waitingSince:number|null;invalid?:string;}
+/** What Benchmark needs from the running game. */
+export interface BenchmarkHost {
+  readonly simulation:GameSimulation;
+  readonly weather:Weather;
+  readonly camera:THREE.PerspectiveCamera;
+  capturePaused:boolean;
+  readonly environment:Environment;
+  readonly worldSurvival:WorldSurvival;
+  readonly stationRenderer:StationRenderer;
+  readonly structures:StructureRenderer;
+  readonly screen:Screen;
+  readonly loading:boolean;
+  readonly ui:UI;
+  readonly settings:Settings;
+  readonly renderer:THREE.WebGLRenderer;
+  readonly activeWorld:boolean;
+  prepareWorld():Promise<boolean>;
+}
+/** Runs the Quick and Cinematic measurements over the fixed island and puts the player's own view back afterwards. */
+export class BenchmarkRunner {
+  current:BenchmarkRun|null=null;
+  /** Shortened, never comparable runs for functional QA. */
+  qaMode=import.meta.env.DEV&&new URLSearchParams(location.search).get('qa-benchmark')==='1';
+  previewCamera:WorldCameraRoute|null=null;
+  private previewPrior:BenchmarkPrior|null=null;
+  private previewRoutes:WorldCameraRoute[]|null=null;
+  constructor(private readonly host:BenchmarkHost){}
+  get running():boolean{return this.current!==null;}
+  get previewFov():number|undefined{return this.previewPrior?.cameraFov;}
+  private timing(mode:BenchmarkMode){const timing=BENCHMARK_MODES[mode];return this.qaMode?{...timing,transitionSeconds:.02,warmupSeconds:.02,measurementSeconds:.08}:{...timing};}
+  private prior():BenchmarkPrior{return {time:this.host.simulation.state.timeOfDay,weather:structuredClone(ensureProgression(this.host.simulation.state).weather),weatherVisual:this.host.weather.captureBenchmarkState(),cameraPosition:this.host.camera.position.toArray(),cameraQuaternion:this.host.camera.quaternion.toArray(),cameraFov:this.host.camera.fov,cameraUp:this.host.camera.up.toArray(),capturePaused:this.host.capturePaused};}
+  features(){
+    const terrain=this.host.environment.terrain,pois=this.host.worldSurvival.pois,spawn=this.host.environment.spawn,trees=this.host.environment.nodes.filter(node=>node.kind==='tree'),coast=pois.filter(poi=>poi.kind===5||poi.kind===6).sort((a,b)=>Math.hypot(a.position.x-spawn.x,a.position.z-spawn.z)-Math.hypot(b.position.x-spawn.x,b.position.z-spawn.z))[0]??pois.find(poi=>this.host.environment.biomeAt(poi.position.x,poi.position.z)==='COAST')??{position:spawn,name:'Starter shore',id:'starter-shore',kind:0},settlement=pois.find(poi=>poi.kind!==5&&poi.kind!==6)??coast;
+    const forest=trees.filter(node=>this.host.environment.biomeAt(node.position.x,node.position.z)==='TEMPERATE FOREST');let forestAnchor=forest[Math.floor(forest.length/2)]??trees[0];if(forest.length){let best=-1;for(let i=0;i<forest.length;i+=Math.max(1,Math.floor(forest.length/96))){const candidate=forest[i]!,nearby=forest.reduce((count,node)=>count+(Math.abs(node.position.x-candidate.position.x)<32&&Math.abs(node.position.z-candidate.position.z)<32?1:0),0);if(nearby>best){best=nearby;forestAnchor=candidate;}}}
+    let high={x:spawn.x,y:this.host.environment.heightAt(spawn.x,spawn.z),z:spawn.z},max=-Infinity;for(let x=-terrain.halfSize+60;x<terrain.halfSize-60;x+=48)for(let z=-terrain.halfSize+60;z<terrain.halfSize-60;z+=48){const y=this.host.environment.heightAt(x,z);if(y>max){max=y;high={x,y,z};}}
+    return {coast:coast.position,forest:forestAnchor?.position??spawn,settlement:settlement.position,highland:high,trees};
+  }
+  private direction(scene:BenchmarkSceneDefinition,anchor:Vec3,index:number):{x:number;z:number}{
+    if(scene.anchor==='coast'||scene.anchor==='highland'){const length=Math.hypot(anchor.x,anchor.z);if(length>1){const inward=scene.anchor==='coast'?-1:1;return{x:anchor.x/length*inward,z:anchor.z/length*inward};}}
+    const angle=(BENCHMARK_SEED*.000173+index*1.791)%(Math.PI*2);return{x:Math.cos(angle),z:Math.sin(angle)};
+  }
+  scenery(trees:ResourceNode[],colliders:{position:Vec3;halfExtents:Vec3}[]){return {halfSize:this.host.environment.terrain.halfSize,heightAt:(x:number,z:number)=>this.host.environment.heightAt(x,z),biomeAt:(x:number,z:number)=>this.host.environment.biomeAt(x,z),trees:trees.map(node=>({position:node.position,scale:node.scale})),colliders};}
+  private buildRoutes(mode:BenchmarkMode,duration=this.timing(mode).measurementSeconds):WorldCameraRoute[]{
+    const features=this.features(),colliders=[...this.host.environment.colliders,...this.host.worldSurvival.collisionBoxes(),...ensureProgression(this.host.simulation.state).stations.flatMap(station=>this.host.stationRenderer.boxes(station)),...this.host.simulation.state.structures.flatMap(structure=>this.host.structures.boxes(structure))].map(box=>({position:box.position,halfExtents:box.halfExtents}));
+    const scenery=this.scenery(features.trees,colliders);
+    return CINEMATIC_SCENES.map((scene,index)=>sceneryRoute(scene,scenery,duration)??createWorldCameraRoute({scene,anchor:features[scene.anchor],direction:this.direction(scene,features[scene.anchor],index),durationSeconds:duration,halfSize:this.host.environment.terrain.halfSize,heightAt:(x,z)=>this.host.environment.heightAt(x,z),trees:features.trees.map(node=>({position:node.position,scale:node.scale})),colliders}));
+  }
+  /** The hour and weather move to the next scene during its transition only; warm-up and measurement see them fixed. */
+  private blendEnvironment(run:BenchmarkRun,timestamp:number){
+    const to=CINEMATIC_SCENES[run.scene]!,from=run.scene?CINEMATIC_SCENES[run.scene-1]!:null;if(run.phase!=='transition'||!from){if(this.host.simulation.state.timeOfDay!==to.timeOfDay)this.setSceneEnvironment(to);return;}
+    const t=THREE.MathUtils.smoothstep((timestamp-run.phaseStartedAt)/1000,0,run.transitionSeconds*.9),mix=(a:boolean,b:boolean)=>THREE.MathUtils.lerp(Number(a),Number(b),t),wet=(scene:BenchmarkSceneDefinition)=>scene.weather==='rain'||scene.weather==='storm';
+    if(t>=1){this.setSceneEnvironment(to);return;}this.host.simulation.state.timeOfDay=blendHour(from.timeOfDay,to.timeOfDay,t);
+    const weather=ensureProgression(this.host.simulation.state).weather;weather.kind=t<.5?from.weather:to.weather;weather.remaining=9999;weather.blend=mix(from.weather!=='clear',to.weather!=='clear');weather.rain=mix(wet(from),wet(to));weather.storm=mix(from.weather==='storm',to.weather==='storm');weather.mist=mix(from.weather==='fog',to.weather==='fog');
+  }
+  private setSceneEnvironment(scene:BenchmarkSceneDefinition){this.host.simulation.state.timeOfDay=scene.timeOfDay;const weather=ensureProgression(this.host.simulation.state).weather;weather.kind=scene.weather;weather.remaining=9999;weather.blend=scene.weather==='clear'?0:1;weather.rain=scene.weather==='rain'||scene.weather==='storm'?1:0;weather.storm=scene.weather==='storm'?1:0;weather.mist=scene.weather==='fog'?1:0;}
+  async start(mode:BenchmarkMode,captureScreenshots=false){
+    if(this.host.screen!=='menu'||this.current||this.host.loading)return;
+    if(!await this.host.prepareWorld())return;
+    try{const prior=this.prior(),timing=this.timing(mode),routes=this.buildRoutes(mode);this.current={mode,scene:0,phase:'transition',phaseStartedAt:performance.now(),lastTimestamp:0,lastUiUpdate:0,completedSeconds:0,transitionSeconds:timing.transitionSeconds,warmupSeconds:timing.warmupSeconds,measurementSeconds:timing.measurementSeconds,samples:[],allSamples:[],drawSamples:[],triangleSamples:[],results:[],routes,prior,captureScreenshots,screenshots:[],interruptions:[],waitingSince:null};this.host.capturePaused=true;if(!document.hasFocus())this.interrupt('focus');this.setSceneEnvironment(CINEMATIC_SCENES[0]!);this.updateProgress(performance.now(),0);}
+    catch(error){this.host.ui.notify(`Benchmark could not prepare the seeded world route: ${error instanceof Error?error.message:String(error)}`);}
+  }
+  applyCamera(timestamp:number){const run=this.current;if(!run)return;const route=run.routes[run.scene]!,seconds=Math.max(0,(timestamp-run.phaseStartedAt)/1000),before=run.transitionSeconds+run.warmupSeconds,t=run.phase==='measure'?routePosition('measure',seconds,before,run.measurementSeconds):routePosition('before',run.phase==='transition'?Math.min(seconds,run.transitionSeconds):run.transitionSeconds+seconds,before,run.measurementSeconds);this.blendEnvironment(run,timestamp);this.host.camera.position.copy(route.positions.getPointAt(t));this.host.camera.lookAt(route.targets.getPointAt(t));this.host.camera.fov=run.prior.cameraFov;this.host.camera.up.fromArray(run.prior.cameraUp);this.host.camera.updateProjectionMatrix();}
+  private updateProgress(timestamp:number,interval:number){const run=this.current;if(!run)return;const definition=CINEMATIC_SCENES[run.scene]!,elapsed=Math.max(0,(timestamp-run.phaseStartedAt)/1000),phaseDuration=run.phase==='transition'?run.transitionSeconds:run.phase==='warmup'?run.warmupSeconds:run.measurementSeconds,totalSeconds=CINEMATIC_SCENES.length*(run.transitionSeconds+run.warmupSeconds+run.measurementSeconds),progress=(run.completedSeconds+Math.min(elapsed,phaseDuration))/totalSeconds,remaining=totalSeconds-run.completedSeconds-Math.min(elapsed,phaseDuration),average=summarizeFrames(run.samples).averageFps;this.host.ui.showBenchmarkProgress(this.host.settings.language==='cs'?definition.nameCs:definition.name,run.scene,CINEMATIC_SCENES.length,run.phase,remaining,progress,interval>0?1000/interval:0,average,interval,run.mode);}
+  advance(timestamp:number,_dt:number,renderStats:THREE.WebGLInfo['render']){
+    const run=this.current;if(!run)return;if(run.waitingSince!==null&&!this.resume(timestamp))return;
+    const elapsed=Math.max(0,(timestamp-run.phaseStartedAt)/1000),definition=CINEMATIC_SCENES[run.scene]!;
+    if(run.phase==='measure'){
+      const interval=run.lastTimestamp?timestamp-run.lastTimestamp:0;run.lastTimestamp=timestamp;
+      if(isSevereFrameGap(interval,this.qaMode?10_000:1000)){this.finish(`Severe frame interruption: ${interval.toFixed(0)} ms`);return;}
+      if(interval>0){run.samples.push(interval);run.drawSamples.push(renderStats.calls);run.triangleSamples.push(renderStats.triangles);}
+    }
+    if(timestamp-run.lastUiUpdate>=100||run.lastUiUpdate===0){this.updateProgress(timestamp,run.samples.at(-1)??0);run.lastUiUpdate=timestamp;}
+    const phaseDuration=run.phase==='transition'?run.transitionSeconds:run.phase==='warmup'?run.warmupSeconds:run.measurementSeconds;if(elapsed<phaseDuration)return;
+    if(run.phase==='transition'){run.phase='warmup';run.phaseStartedAt=timestamp;this.updateProgress(timestamp,0);return;}
+    if(run.phase==='warmup'){const cover=this.host.ui.benchmarkCover();if(cover){this.finish(`Scene hidden by the ${cover}`);return;}run.phase='measure';run.phaseStartedAt=timestamp;run.lastTimestamp=timestamp;run.samples=[];run.drawSamples=[];run.triangleSamples=[];this.updateProgress(timestamp,0);return;}
+    const metrics=summarizeFrames(run.samples),route=run.routes[run.scene]!;run.allSamples.push(...run.samples);run.results.push({id:definition.id,name:this.host.settings.language==='cs'?definition.nameCs:definition.name,weather:definition.weather,timeOfDay:definition.timeOfDay,durationSeconds:run.measurementSeconds,metrics,drawCalls:Math.round(run.drawSamples.reduce((a,b)=>a+b,0)/Math.max(1,run.drawSamples.length)),triangles:Math.round(run.triangleSamples.reduce((a,b)=>a+b,0)/Math.max(1,run.triangleSamples.length)),routeLength:route.length,cameraSpeed:route.speed,minimumTerrainClearance:route.minimumTerrainClearance,minimumObstacleClearance:route.minimumObstacleClearance,correctedSamples:route.correctedSamples});
+    this.host.ui.keepBenchmarkPicture(definition.id,this.host.renderer.domElement);if(run.captureScreenshots)this.captureScene(definition);run.completedSeconds+=run.transitionSeconds+run.warmupSeconds+run.measurementSeconds;
+    if(run.scene+1<CINEMATIC_SCENES.length){this.host.ui.dissolveBenchmark(this.host.renderer.domElement,Math.min(1.1,run.transitionSeconds*.75));run.scene++;run.phase='transition';run.phaseStartedAt=timestamp;run.lastTimestamp=0;this.updateProgress(timestamp,0);return;}
+    this.finish();
+  }
+  private captureScene(scene:BenchmarkSceneDefinition){const run=this.current;if(!run)return;try{const source=this.host.renderer.domElement,scale=Math.min(1,960/source.width),capture=document.createElement('canvas');capture.width=Math.max(1,Math.round(source.width*scale));capture.height=Math.max(1,Math.round(source.height*scale));const context=capture.getContext('2d');if(!context)throw new Error('2D canvas unavailable');context.drawImage(source,0,0,capture.width,capture.height);const dataUrl=capture.toDataURL('image/webp',.68);if(dataUrl.length<=700_000)run.screenshots.push({sceneId:scene.id,name:this.host.settings.language==='cs'?scene.nameCs:scene.name,width:capture.width,height:capture.height,dataUrl});}
+    catch(error){console.warn(`Optional ${scene.id} capture could not be retained`,error);}}
+  private finish(invalid?:string){
+    const run=this.current;if(!run)return;const prior=run.prior;this.host.simulation.state.timeOfDay=prior.time;Object.assign(ensureProgression(this.host.simulation.state).weather,prior.weather);this.host.weather.restoreBenchmarkState(prior.weatherVisual);this.host.camera.position.fromArray(prior.cameraPosition);this.host.camera.quaternion.fromArray(prior.cameraQuaternion);this.host.camera.fov=prior.cameraFov;this.host.camera.up.fromArray(prior.cameraUp);this.host.camera.updateProjectionMatrix();this.host.capturePaused=prior.capturePaused;this.current=null;
+    const protocol=run.mode==='quick'?QUICK_BENCHMARK_PROTOCOL:BENCHMARK_PROTOCOL,protocolVersion=run.mode==='quick'?QUICK_BENCHMARK_PROTOCOL_VERSION:BENCHMARK_PROTOCOL_VERSION,sceneIds=CINEMATIC_SCENES.map(scene=>scene.id).join(','),width=this.host.renderer.domElement.width,height=this.host.renderer.domElement.height,pixelRatio=this.host.renderer.getPixelRatio(),gl=this.host.renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info') as {UNMASKED_RENDERER_WEBGL:number;UNMASKED_VENDOR_WEBGL:number}|null,renderer=String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)??'Unknown WebGL renderer'),vendor=String(gl.getParameter(debug?.UNMASKED_VENDOR_WEBGL??gl.VENDOR)??'Unknown vendor'),rendererClass=/swiftshader|llvmpipe|softpipe|software/i.test(`${renderer} ${vendor}`)?'software':'hardware-unverified',browser=navigator.userAgent,hardwareSignature=`${navigator.platform}|${vendor}|${renderer}|${browser}`,graphics=graphicsSignature(this.host.settings),settings=JSON.stringify(graphics),summary=summarizeFrames(run.allSamples),history=readBenchmarkHistory();
+    const base:any={id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,protocol,protocolVersion,mode:run.mode,seed:BENCHMARK_SEED,routeVersion:CINEMATIC_ROUTE_VERSION,sceneIds,width,height,pixelRatio,settings,renderer,createdAt:new Date().toISOString(),results:run.results,summary,gameVersion:GAME_VERSION,commit:__TIDELAND_COMMIT__,renderScale:this.host.settings.renderScale,graphicsPreset:this.host.settings.quality,vsync:this.host.settings.vsync,browser,hardwareSignature,rendererClass,measurementType:'animation-frame',classification:rendererClass==='software'?'software-qa':'hardware-unverified',capStatus:this.host.settings.vsync?'Refresh-capped or unknown · VSync enabled':'Uncapped requested · browser/display scheduling may still cap FPS',validity:invalid?`INVALID · ${invalid}`:this.qaMode?'QA ONLY · accelerated functional run':`VALID · all ${CINEMATIC_SCENES.length} ${run.mode} scenes completed${run.interruptions.length?` · ${run.interruptions.length} interrupted and measured again`:''}`,interruptions:run.interruptions,...(this.qaMode?{qaOnly:true}:{}),...(run.screenshots.length?{screenshots:run.screenshots}:{})};
+    if(invalid){this.host.ui.showBenchmarkResults(base,history);return;}if(this.qaMode){this.host.ui.showBenchmarkResults(base,history);return;}
+    const previous=[...history].reverse().find(record=>record.protocol===base.protocol&&record.protocolVersion===base.protocolVersion&&record.routeVersion===base.routeVersion&&record.mode===base.mode&&record.sceneIds===base.sceneIds&&record.width===base.width&&record.height===base.height&&record.pixelRatio===base.pixelRatio&&record.settings===base.settings&&record.renderer===base.renderer&&record.browser===base.browser&&record.hardwareSignature===base.hardwareSignature),comparison=previous?compareBenchmarks(previous as any,base as any):null;if(comparison)base.comparison={previousId:previous!.id,...comparison};
+    storeBenchmarkRecord(base);this.host.ui.showBenchmarkResults(base,readBenchmarkHistory());
+  }
+  /**
+   * Frames drawn without focus say nothing about the game. Their scene is thrown away and measured again from the start
+   * once the player is back, and the report lists it. Too many interruptions, or no return, end the run as INVALID.
+   */
+  interrupt(cause:BenchmarkInterruption['cause']){
+    const run=this.current;if(!run||run.waitingSince!==null)return;
+    run.waitingSince=performance.now();run.interruptions.push({scene:CINEMATIC_SCENES[run.scene]!.id,cause,phase:run.phase,awayMs:0});
+    run.samples=[];run.drawSamples=[];run.triangleSamples=[];run.lastTimestamp=0;
+    if(run.interruptions.length>BENCHMARK_MAX_INTERRUPTIONS){this.finish(benchmarkInterruptionReason(cause));return;}
+    this.host.ui.setBenchmarkWaiting(true);
+  }
+  /** True once the run may go on. The current scene starts over, including its warm-up. */
+  private resume(timestamp:number):boolean{
+    const run=this.current!,last=run.interruptions.at(-1)!,now=performance.now();last.awayMs=Math.round(now-run.waitingSince!);
+    if(document.hidden||!document.hasFocus()){if(last.awayMs>BENCHMARK_FOCUS_TIMEOUT_MS)this.finish(benchmarkInterruptionReason(last.cause));return false;}
+    run.waitingSince=null;run.phase='transition';run.phaseStartedAt=timestamp;run.lastTimestamp=0;this.host.ui.setBenchmarkWaiting(false);this.updateProgress(timestamp,0);return true;
+  }
+  cancel(reason:string){if(this.current)this.finish(reason);}
+  previewScene(sceneId:string){
+    if(!(import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1')||this.host.activeWorld||this.host.screen!=='menu')throw new Error('Benchmark previews are available only in the isolated development menu world');
+    const index=CINEMATIC_SCENES.findIndex(scene=>scene.id===sceneId);if(index<0)throw new Error(`Unknown benchmark scene: ${sceneId}`);
+    if(!this.previewPrior)this.previewPrior=this.prior();
+    const routes=this.previewRoutes??(this.previewRoutes=this.buildRoutes('cinematic',BENCHMARK_MODES.cinematic.measurementSeconds)),definition=CINEMATIC_SCENES[index]!,route=routes[index]!;
+    this.previewCamera=route;this.setSceneEnvironment(definition);this.host.camera.position.copy(route.positions.getPointAt(.2));this.host.camera.lookAt(route.targets.getPointAt(.2));this.host.camera.fov=this.previewPrior.cameraFov;this.host.camera.updateProjectionMatrix();
+    return {sceneId,seed:this.host.environment.seed,routeVersion:CINEMATIC_ROUTE_VERSION,timeOfDay:this.host.simulation.state.timeOfDay,weather:ensureProgression(this.host.simulation.state).weather.kind,routeLength:route.length,cameraSpeed:route.speed,cameraPosition:this.host.camera.position.toArray(),minimumTerrainClearance:route.minimumTerrainClearance,minimumObstacleClearance:route.minimumObstacleClearance,correctedSamples:route.correctedSamples};
+  }
+  restorePreview(){if(!this.previewPrior)return;const prior=this.previewPrior;this.host.simulation.state.timeOfDay=prior.time;Object.assign(ensureProgression(this.host.simulation.state).weather,prior.weather);this.host.weather.restoreBenchmarkState(prior.weatherVisual);this.host.camera.position.fromArray(prior.cameraPosition);this.host.camera.quaternion.fromArray(prior.cameraQuaternion);this.host.camera.fov=prior.cameraFov;this.host.camera.up.fromArray(prior.cameraUp);this.host.camera.updateProjectionMatrix();this.previewPrior=null;this.previewRoutes=null;this.previewCamera=null;}
+}
