@@ -127,8 +127,8 @@ try {
   const device = await page.evaluate(() => window.__TIDELAND.graphicsDeviceInfo());
 
   // Create and reload a new save only in this fresh, isolated browser context.
+  await page.locator('.menu-screen [data-action="new"]').click();
   await page.locator('#world-seed').fill('731942');
-  await page.locator('[data-action="new"]').click();
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   const confirmation = page.locator('.new-game-confirm:not([hidden]) [data-action="confirmNew"]');
   if (await confirmation.count()) await confirmation.click();

@@ -23,7 +23,7 @@ try{
     const suffix=`${viewport.width}x${viewport.height}`;
     if(viewIndex===0){
       pass(`${suffix}: menu is actionable`,await page.locator('[data-action="new"]').isVisible());
-      await page.locator('.menu-link[data-action="settings"]').dispatchEvent('click');
+      await page.locator('.menu-screen [data-action="settings"]').dispatchEvent('click');
     }else{
       await page.keyboard.press('Escape');
       await page.locator('.pause-nav [data-action="settings"]').dispatchEvent('click');
@@ -36,7 +36,7 @@ try{
     await page.screenshot({path:`${out}/settings-${suffix}.png`,fullPage:false});
     if(viewIndex===0){
       await page.locator('[data-action="settingsBack"]').dispatchEvent('click');
-      await page.locator('[data-action="new"]').dispatchEvent('click');
+      await page.locator('.menu-screen [data-action="new"]').dispatchEvent('click');
       await page.locator('#world-seed').fill('731942');
       await page.locator('#world-seed').evaluate(el=>el.blur());
       await page.locator('[data-save-action="new"][data-save-slot="1"]').dispatchEvent('click');
@@ -50,9 +50,9 @@ try{
     await page.screenshot({path:`${out}/hud-${suffix}.png`,fullPage:false});
 
     await page.keyboard.press('KeyM');
-    await page.locator('.world-map').waitFor({state:'visible'});
-    pass(`${suffix}: map legend and live player readouts render`,await page.locator('.map-legend li').count()>=8&&await page.locator('[data-map-readout="position"]').innerText().then(v=>v.includes('X')&&v.includes('Z')));
-    const mapBox=await page.locator('.map-canvas-frame canvas').boundingBox();
+    await page.locator('.map-v19').waitFor({state:'visible'});
+    pass(`${suffix}: map legend and live player readouts render`,await page.locator('.map-v19 .key li').count()>=8&&/[A-L](1[0-2]|[1-9])\b/.test(await page.locator('.map-v19 .tgt').innerText()));
+    const mapBox=await page.locator('.map-v19 canvas').boundingBox();
     if(!mapBox)throw Error(`${suffix}: map canvas has no rendered bounds`);
     await page.mouse.click(mapBox.x+mapBox.width*.62,mapBox.y+mapBox.height*.43);
     await wait(page,()=>Boolean(window.__TIDELAND.snapshot().progression.waypoint),10000);
@@ -62,7 +62,7 @@ try{
 
     await page.keyboard.press('Tab');
     await page.locator('.inventory-screen').waitFor({state:'visible'});
-    pass(`${suffix}: 24 backpack slots and crafting panel remain active`,await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.crafting-panel').isVisible());
+    pass(`${suffix}: 24 backpack slots and crafting panel remain active`,await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.inventory-screen .p-cr').isVisible());
     await page.screenshot({path:`${out}/inventory-${suffix}.png`,fullPage:false});
     await page.keyboard.press('Tab');
 

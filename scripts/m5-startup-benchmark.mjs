@@ -140,9 +140,10 @@ async function runSingle({ url, label, userDataDir, mode, outDir, budget, chrome
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.evaluate(() => {
+    document.querySelector('.menu-screen [data-action="new"]')?.click();
     const seed = document.querySelector('#world-seed');
-    if (seed) seed.value = '731942';
-    document.querySelector('[data-action="new"]')?.click();
+    if (!seed) throw new Error('Missing world seed input');
+    seed.value = '731942';
   });
 
   const gameStarted = Date.now();

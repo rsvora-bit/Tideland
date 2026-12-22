@@ -161,8 +161,8 @@ try{
   deviceInfo=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo());console.log('WEBGL DEVICE',JSON.stringify(deviceInfo));
 
   // Create one ordinary save first so the fixture proves it preserves real slot data.
+  await click('.menu-screen [data-action="new"]');
   await page.locator('#world-seed').fill('731942');
-  await click('[data-action="new"]');
   await click('[data-save-action="new"][data-save-slot="1"]');
   if(await page.locator('.new-game-confirm:not([hidden])').count())await click('.new-game-confirm [data-action="confirmNew"]');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});

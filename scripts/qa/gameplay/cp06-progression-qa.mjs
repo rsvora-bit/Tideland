@@ -61,9 +61,9 @@ try{
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='station',null,{timeout:8000});
   await page.locator('.container-context[data-container-kind="loot"]').waitFor({state:'visible'});
   const container=await page.locator('.container-context').innerText();
-  const containerLayout=await page.locator('.container-context').evaluate(node=>({display:getComputedStyle(node).display,gap:getComputedStyle(node).gap,padding:getComputedStyle(node).padding,detailDisplay:getComputedStyle(node.querySelector(':scope > div')).display,detailGap:getComputedStyle(node.querySelector(':scope > div')).gap}));
-  assert.equal(containerLayout.display,'flex',`Container context layout is not styled: ${JSON.stringify(containerLayout)}`);
-  assert.equal(containerLayout.detailDisplay,'grid',`Container detail should stack label, POI and status: ${JSON.stringify(containerLayout)}`);
+  const containerLayout=await page.locator('.container-context').evaluate(node=>({display:getComputedStyle(node).display,gap:getComputedStyle(node).gap,padding:getComputedStyle(node).padding,accent:parseFloat(getComputedStyle(node).borderLeftWidth),detailDisplay:getComputedStyle(node.querySelector(':scope > div')).display,detailGap:getComputedStyle(node.querySelector(':scope > div')).gap}));
+  assert.ok(containerLayout.accent>=2&&containerLayout.padding!=='0px',`Container context layout is not styled: ${JSON.stringify(containerLayout)}`);
+  assert.ok(containerLayout.detailDisplay==='flex'&&parseFloat(containerLayout.detailGap)>0,`Container detail should set label, POI and status apart: ${JSON.stringify(containerLayout)}`);
   assert.ok(await page.locator('.container-poi').innerText(),'POI name must be visible in the container panel');
   assert.match(container,new RegExp(`${loot.filled}\\s*/\\s*${loot.slots}`));
   pass('Aimed interaction opens the POI salvage container with location and slot guidance',`${prompt.title} · ${prompt.detail} · ${container.replace(/\s+/g,' ')}`);
@@ -85,16 +85,21 @@ try{
   assert.equal(await tierNav.locator('[data-tech-tier-jump]').count(),3);
   assert.equal(await page.locator('.tech-tier').count(),3);
   assert.ok(await page.locator('.tech-node-prereq').count()>0);
+  // Wide windows show the three tiers side by side; the jump bar belongs to the single-column layout.
+  const tiers=await page.locator('.tech-tier').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{x:r.x,top:r.top,right:r.right};}));
+  assert.ok(tiers.every((tier,i)=>tier.top<720&&tier.right<=1280&&(!i||tier.x>=tiers[i-1].right)),`All tiers must be visible side by side: ${JSON.stringify(tiers)}`);
+  await page.setViewportSize({width:900,height:720});await tierNav.waitFor({state:'visible'});
   await page.locator('[data-tech-tier-jump="3"]').click();
   assert.equal(await page.locator('[data-tech-tier-jump="3"]').getAttribute('aria-current'),'location');
   await page.waitForFunction(()=>{const r=document.querySelector('#tech-tier-3')?.getBoundingClientRect();return !!r&&r.top>=-2&&r.top<window.innerHeight;},null,{timeout:5000});
   pass('Tech Tree exposes tier navigation and names prerequisite research');
   await page.screenshot({path:path.join(out,`${language}-tech-tree-tier-3.png`),animations:'disabled'});
-  await page.setViewportSize({width:1920,height:1080});
-  await page.locator('.tech-tree-shell').waitFor({state:'visible'});
   const navBox=await tierNav.boundingBox(),shellBox=await page.locator('.tech-tree-shell').boundingBox();
   assert.ok(navBox&&shellBox&&navBox.width<=shellBox.width&&navBox.x>=shellBox.x-1);
-  pass('Tech Tree navigation remains within the desktop panel at 1920×1080');
+  pass('Tech Tree navigation remains within the narrow panel');
+  await page.setViewportSize({width:1920,height:1080});
+  const wide=await page.locator('.tech-tree-shell').boundingBox();assert.ok(wide&&wide.x>=0&&wide.x+wide.width<=1920);
+  pass('Tech Tree stays inside the window at 1920×1080');
 
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');

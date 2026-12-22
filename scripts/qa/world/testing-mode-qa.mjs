@@ -120,8 +120,8 @@ try{
     await page.reload();await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});
     await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   }
+  await page.locator('.menu-screen [data-action="new"]').click();
   await page.locator('#world-seed').fill('731942');
-  await page.locator('[data-action="new"]').click();
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});
   const readSlots=()=>page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key])=>key.includes(':slot:')).sort())));
@@ -150,8 +150,8 @@ try{
   // world has actually finished loading and can be saved successfully.
   const oldSeed=JSON.parse(Object.values(JSON.parse(normalSave))[0]).state.seed;
   const newSeed=oldSeed===731942?731943:731942;
+  await page.locator('.menu-screen [data-action="new"]').click();
   await page.locator('#world-seed').fill(String(newSeed));
-  await page.locator('[data-action="new"]').click();
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.locator('.new-game-confirm:not([hidden])').waitFor();
   const duringLoad=await page.evaluate(()=>{

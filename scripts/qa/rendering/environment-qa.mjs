@@ -14,8 +14,8 @@ try {
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());if(m.type()==='warning')warnings.push(m.text());});
   await page.goto(process.env.TIDELAND_URL||'http://127.0.0.1:5173');
   await page.waitForFunction(()=>window.__TIDELAND,{},{timeout:90000});
+  await page.locator('.menu-screen [data-action="new"]').click();
   await page.locator('#world-seed').fill('731942');
-  await page.locator('[data-action="new"]').click();
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',{},{timeout:90000});
   await page.evaluate(()=>{window.__TIDELAND.setCapturePaused(true);});

@@ -40,7 +40,7 @@ const observe=async(url,fn)=>{
   finally{await page.close();}
 };
 const enter=async(page,number,seed)=>{
-  if(seed!==undefined){await page.locator('#world-seed').fill(String(seed));await page.locator('[data-action="new"]').click();}
+  if(seed!==undefined){await page.locator('.menu-screen [data-action="new"]').click();await page.locator('#world-seed').fill(String(seed));}
   else await page.locator('[data-action="load"]').click();
   await page.locator('[data-save-action="'+(seed===undefined?'load':'new')+'"][data-save-slot="'+number+'"]').click();
   await page.waitForFunction(()=>window.__TIDELAND?.getScreen?.()==='playing'&&window.__TIDELAND.stats().drawCalls>0,undefined,{timeout});

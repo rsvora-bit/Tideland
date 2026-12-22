@@ -71,7 +71,7 @@ try{
   await page.locator('[data-action="new"]').click();await page.locator('.save-browser:not([hidden])').waitFor({state:'visible'});
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing');
-  await page.keyboard.press('Escape');await page.locator('.pause-nav [data-action="menu"]').click();await waitForMenu();
+  await page.keyboard.press('Escape');await page.locator('.pause-nav [data-v9="leave"]').click();await page.locator('.v9-leave [data-action="menu"]').click();await waitForMenu();
   pass('Returning to Main Menu from gameplay retains a rendered world',(await menuRenderState()).drawCalls>0);
 
   await page.reload();await page.waitForFunction(()=>window.__TIDELAND);await page.locator('.loading-screen').waitFor({state:'hidden'});await waitForMenu();

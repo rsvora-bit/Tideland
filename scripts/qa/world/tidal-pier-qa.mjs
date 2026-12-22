@@ -14,7 +14,7 @@ const pass=(name,condition)=>{assert.ok(condition,name);checks.push(name);consol
 try{
   await page.goto(appUrl);await page.waitForFunction(()=>window.__TIDELAND,{timeout:150000});
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:150000});
-  await page.locator('#world-seed').fill('731942');await page.locator('[data-action="new"]').click();
+  await page.locator('.menu-screen [data-action="new"]').click();await page.locator('#world-seed').fill('731942');
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',{timeout:150000});
   const pier=await page.evaluate(()=>{const a=window.__TIDELAND,p=a.world().pois.find(site=>site.kind===6);if(!p)throw new Error('Tidal Survey Pier is missing');a.setCapturePaused(true);a.dev('god');a.dev('fly');a.dev('time',10);a.teleport({x:p.position.x-1.8,y:p.position.y+2.7,z:p.position.z+2.7});a.lookAt({x:p.position.x+.78,y:p.position.y+1.22,z:p.position.z+.23});return {name:p.name,revision:a.world().revision,position:p.position};});

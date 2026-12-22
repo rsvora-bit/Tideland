@@ -11,7 +11,7 @@ const pass=(name,value)=>{assert.ok(value,name);results.push(name);console.log('
 try{
   await page.goto(base);await page.waitForFunction(()=>!!window.__TIDELAND,null,{timeout:600000});
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:600000});
-  await page.locator('#world-seed').fill('731942');await page.locator('[data-action="new"]').click();
+  await page.locator('.menu-screen [data-action="new"]').click();await page.locator('#world-seed').fill('731942');
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing',null,{timeout:600000});
   const cache=await page.evaluate(()=>{
