@@ -32,6 +32,7 @@ import {Input} from '../input/Input';
 import {IntentionalPointerUnlock,shouldPauseAfterPointerUnlock} from '../input/IntentionalPointerUnlock';
 import {GameSimulation} from '../simulation/GameSimulation';
 import {UI,GRAPHICS_PRESETS} from '../ui/UI';
+import {LOST_PACK_HINT_SECONDS,lostPackHint,progressionHint} from '../ui/progressionOnboarding';
 import {starterShoreHint} from '../ui/survivalOnboarding';
 import {urgentSurvivalHint} from '../ui/survivalStatusGuidance';
 import {keyLabel} from '../ui/i18n';
@@ -770,10 +771,12 @@ export class GameApp {
     if(urgent)return urgent;
     if(this.stationPlacement)return language==='cs'?`${STATIONS[this.stationPlacement.kind].name} · LMB: umístit · R: otočit · ${this.stationPlacement.valid?'HOTOVO':'Zamiř na volné místo'}`:`${STATIONS[this.stationPlacement.kind].name} · LMB place · R rotate · ${this.stationPlacement.valid?'READY':'Aim at a clear surface'}`;
     if(waypoint)return language==='cs'?`TRASA ${Math.round(Math.hypot(waypoint.x-state.player.position.x,waypoint.z-state.player.position.z))} m · M: mapa · kladivo + RMB: údržba`:`WAYPOINT ${Math.round(Math.hypot(waypoint.x-state.player.position.x,waypoint.z-state.player.position.z))} m · M map · Hammer + RMB maintenance`;
+    const death=progress.death,pack=death?.phase==='respawned'&&death.packId&&state.elapsed-death.occurredAt<LOST_PACK_HINT_SECONDS?this.station(death.packId):undefined;
+    if(pack)return lostPackHint(language,Math.hypot(pack.position.x-state.player.position.x,pack.position.z-state.player.position.z),keyLabel(this.settings.keybinds.map));
     if(progress.radioSignal&&!progress.radioSignal.resolved)return language==='cs'?'Zachytil se šifrovaný signál. · M otevře mapu a ukáže rádiovou zásilku':'Encrypted salvage signal marked on your map. · M to locate the relay cache';
     if(this.simulation.count('relayAccessCard')>0&&progress.stations.some(station=>station.kind==='secureCache'&&station.locked))return language==='cs'?'Karta odemyká zapečetěné zásoby u POI. · M zobrazí jejich polohu':'Use the relay access card at a secured POI cache. · M to find marked sites';
     if(this.simulation.count('rawMeat')>0){const campfire=progress.stations.find(station=>station.kind==='campfire');return campfire?(language==='cs'?'Uvař syrové maso na ohni. · Přidej dřevo + maso a nech ho 12 s hořet':'Cook raw meat at your campfire. · Add wood + meat, then leave it burning 12s'):(language==='cs'?'Syrové maso je potřeba uvařit. · Vyrob a umísti táborák':'Cook raw meat before eating it. · Craft and place a campfire');}
-    if(state.structures.length>=5)return language==='cs'?'Vybav stavební kladivo a RMB vylepšuj svůj úkryt.':'Equip a builder\'s hammer and use RMB to improve your shelter.';
+    if(state.structures.length>=5)return progressionHint(language,{count:item=>this.simulation.count(item),stationKinds:new Set(progress.stations.map(station=>station.kind))});
     if(state.structures.length>0)return language==='cs'?'Postav si úkryt. · Q: vybrat díl · R: otočit':'Build your shelter. · Q selects a piece · R rotates';
     if(this.simulation.count('plan'))return language==='cs'?'Vybav stavební plán. · B: stavět':'Equip your building plan. · B to build';
     if(this.simulation.count('wood')>=25&&this.simulation.count('fiber')>=10)return language==='cs'?'Máš základní suroviny. · TAB: vyrobit stavební plán':'Starter materials ready. · TAB: craft a building plan';
