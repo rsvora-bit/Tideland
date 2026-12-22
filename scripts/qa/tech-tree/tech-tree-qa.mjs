@@ -381,7 +381,7 @@ try {
   endPhase = startPhase('tier2-dockside-cleaver');
   await page.keyboard.press('Tab');
   await page.locator('[data-recipe="dockside_cleaver"]').click();
-  pass('Dockside cleaver recipe appears in the crafting interface', await page.locator('.recipe-detail').innerText().then(t => t.includes('Dockside cleaver') && t.includes('65')));
+  pass('Dockside cleaver recipe appears in the crafting interface', await page.locator('.recipe-detail').innerText().then(t => /dockside cleaver/i.test(t) && /\b65\b/.test(t)));
   const craftStatus = await page.evaluate(() => window.__TIDELAND.sim().craftStatus('dockside_cleaver'));
   pass('Workbench, recipe and salvage materials permit crafting', craftStatus.craftable && await page.locator('.craft-button').isEnabled());
   await page.locator('.craft-button').dispatchEvent('click');

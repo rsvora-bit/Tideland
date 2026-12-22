@@ -24,7 +24,7 @@ try{
   }
   await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='menu'&&window.__TIDELAND.stats().drawCalls>0,undefined,{timeout:60000});
-  check('Renaissance menu keeps the canvas and primary actions visible',await page.locator('.menu-renaissance').isVisible()&&await page.locator('[data-action="new"]').isVisible()&&await page.locator('.menu-renaissance [data-action="manageSaves"]').isVisible());
+  check('Renaissance menu keeps the canvas and primary actions visible',await page.locator('.menu-screen').isVisible()&&await page.locator('[data-action="new"]').isVisible()&&await page.locator('.menu-screen [data-action="load"]').isVisible());
   await capture('02-menu-1280');
   await page.setViewportSize({width:1920,height:1080});await capture('03-menu-1920');
   await page.setViewportSize({width:760,height:560});
@@ -36,9 +36,7 @@ try{
   check('new world browser exposes all five slots',await page.locator('.save-browser .save-slot-card').count()===5);
   await capture('05-save-browser-empty');
   await page.locator('[data-action="saveBrowserClose"]').click();
-  await page.locator('.menu-renaissance [data-action="manageSaves"]').click();
-  check('direct save management opens all five slots without creation controls',await page.locator('.save-browser .save-slot-card').count()===5&&await page.locator('.save-browser [data-save-action="new"]').count()===0);
-  await page.locator('[data-action="saveBrowserClose"]').click();
+  check('Load stays disabled until a world is saved',await page.locator('.menu-screen [data-action="load"]').isDisabled());
   if(scope!=='save'){
   const savesBefore=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
   await page.keyboard.press('Shift+F3');
@@ -131,11 +129,14 @@ try{
   await page.keyboard.press('Tab');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='inventory',undefined,{timeout:30000});
   check('Inventory keeps 24 backpack slots, six belt slots and four equipment slots',await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.inventory-belt .item-slot').count()===6&&await page.locator('.equipment-slots .equipment-slot').count()===4);
-  check('crafting panel retains recipe and queue controls',await page.locator('.recipe-grid [data-recipe]').count()>0&&await page.locator('.craft-queue').isVisible());
+  check('crafting panel retains recipe and queue controls',await page.locator('.recipe-grid [data-recipe]').count()>0&&await page.locator('.inventory-screen .recipe-detail').isVisible()&&await page.locator('.inventory-screen .craft-queue').count()===1);
   await capture('07-inventory-1280');
   await page.keyboard.press('Tab');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:30000});
   check('new world is saved immediately after successful creation',Object.keys(JSON.parse(initialSlots)).length===1);
+  await page.keyboard.press('Escape');await page.locator('.pause-nav [data-action="manageSaves"]').click();
+  check('direct save management opens all five slots without creation controls',await page.locator('.save-browser .save-slot-card').count()===5&&await page.locator('.save-browser [data-save-action="new"]').count()===0);
+  await page.locator('[data-action="saveBrowserClose"]').click();await page.locator('.pause-screen [data-action="resume"]').click();await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:30000});
   await page.evaluate(()=>{window.__TIDELAND.setCapturePaused(true);window.__TIDELAND.sim().state.player.stats.health=87;window.dispatchEvent(new Event('beforeunload'));});
   const normalSave=await readSlots();
   check('normal session unload writes updated player state',normalSave!==initialSlots&&JSON.parse(Object.values(JSON.parse(normalSave))[0]).state.player.stats.health===87);
