@@ -103,5 +103,22 @@ const suites={
     await newGame(page,1);await toMenu(page);await run();await result();check('the benchmark also finishes after a played world',/VALID/.test(await page.locator('.benchmark-overlay').innerText()));
     await page.context().close();
   },
+  async testmode(){
+    const {page}=await open().then(value=>value.page?value:{page:value});await newGame(page,1);
+    const run=async line=>{if(!await page.locator('.dev-terminal').isVisible())await page.keyboard.press('F1');await page.locator('.dev-terminal input').fill(line);await page.keyboard.press('Enter');await page.waitForTimeout(150);return page.locator('.dev-terminal-log').innerText().catch(()=>'');};
+    const state=()=>page.evaluate(()=>{const s=window.__TIDELAND.sim().state;return{time:s.timeOfDay,position:{...s.player.position},health:s.player.stats.health,stamina:s.player.stats.stamina,wood:s.inventory.filter(i=>i?.itemId==='wood').reduce((n,i)=>n+i.count,0)};}),stored=()=>page.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([key])=>/save|slot/i.test(key)).sort()));
+    check('locked commands say what they need',/testmode on/.test(await run('time night')));check('help separates allowed and locked commands',/ALLOWED NOW[\s\S]*testmode[\s\S]*NEED TEST MODE[\s\S]*weather/.test(await run('help')));
+    const before=await state();await run('testmode on');check('one command turns the mode on and the badge shows it',/TEST MODE/.test(await page.locator('.test-badge').innerText()));const saved=await stored();
+    await run('time 22');await run('weather storm');await run('give wood 50');let log=await run('tp coast');check('time, weather, items and travel work on the main island',Math.abs((await state()).time-22)<.3&&(await state()).wood>=50&&/→ coast/.test(log),log.slice(-200));
+    for(const place of ['forest','mountain','marsh'])log=await run(`tp ${place}`);check('biome names lead to free, dry ground',!/ERROR/.test(log.split('→').slice(1).join()),log.slice(-300));
+    await run('tp spawn');await run('fly on');await page.keyboard.press('Escape');if(await page.locator('.dev-terminal').isVisible())await page.keyboard.press('F1');await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing');
+    const low=(await state()).position.y;await page.keyboard.down('Space');await page.waitForTimeout(900);await page.keyboard.up('Space');check('flight lifts the player',(await state()).position.y>low+3);
+    await page.evaluate(()=>{const s=window.__TIDELAND.sim().state.player.stats;s.stamina=5;s.health=40;});await page.waitForTimeout(300);const strong=await state();check('health and stamina stay full',strong.health===100&&strong.stamina===100,JSON.stringify(strong));
+    check('nothing is written while testing',await stored()===saved);
+    await page.keyboard.press('F1');await page.locator('.dev-terminal input').fill('testmode off');await page.keyboard.press('Enter');await page.waitForFunction(()=>document.querySelector('.test-badge')?.hidden&&window.__TIDELAND.getScreen()==='playing',null,{timeout:90000});
+    const after=await state();check('leaving brings the saved world back exactly',after.wood===before.wood&&Math.hypot(after.position.x-before.position.x,after.position.z-before.position.z)<2&&Math.abs(after.time-before.time)<1,JSON.stringify({before,after}));
+    check('commands are locked again and saving works',/testmode on/.test(await run('god on'))&&/Saved/.test(await run('save')));
+    await page.context().close();
+  },
 };
 try{const names=scope==='full'?Object.keys(suites):scope.split(',');for(const name of names)await suites[name]();assert.deepEqual(errors,[],'browser console stays clean');pass(`playtest hotfix · ${names.join(', ')}`);}finally{await browser.close();}

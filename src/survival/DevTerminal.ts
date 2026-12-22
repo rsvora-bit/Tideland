@@ -1,6 +1,14 @@
 import {terminalAccessAllowed,terminalSuggestions,type TerminalCommandOptions,type TerminalSession,type TerminalSuggestion} from './terminalSuggestions';
 
 type Command=TerminalCommandOptions & {name:string;help:string;run:(args:string[])=>string|void|Promise<string|void>};
+/** Czech wording of the command list. Command names and values stay the same in both languages. */
+const COMMAND_HELP_CS:Readonly<Record<string,string>>={
+  help:'[příkaz] · seznam příkazů a co který vyžaduje',clear:'Vyčistí konzoli',history:'Dříve zadané příkazy',
+  testmode:'on | off | status · létání, nesmrtelnost, nekonečná výdrž, čas, počasí, přesun',fly:'on | off · létání: WASD, mezerník nahoru, dřep dolů, Shift rychleji',god:'on | off · bez zranění, hladu a žízně',stamina:'on | off · nekonečná výdrž',noclip:'Přepne létání',heal:'Doplní všechny hodnoty',
+  time:'0–24 | dawn | day | noon | evening | sunset | night',timespeed:'0–200 · 1 je běžná rychlost, 0 zastaví den',day:'Nastaví den',night:'Nastaví noc',weather:'clear | rain | fog | storm',
+  teleport:'spawn | <biom> | <místo> · názvy vypíše places',tp:'spawn | <biom> | <místo> · zkratka teleport',places:'Místa a biomy, kam se dá přesunout',
+  give:'<předmět> [1–1000] | resources | buildkit',spawn:'<stanice> · postaví stanici před tebe',camdebug:'on | off · údaje o kameře',fov:'60–100 · zorné pole',join:'island | test · testovací světy','join.island':'Vývojový ostrov','join.test':'Dočasný testovací svět',status:'Verze a stav relace',worldart:'sites | enable | disable | stats | go · náhled výtvarných ukázek',save:'Uloží svět',load:'Načte poslední uložený svět',
+};
 export class DevTerminal {
   private commands=new Map<string,Command>();
   readonly root=document.createElement('section');
@@ -33,7 +41,7 @@ export class DevTerminal {
     // Using the menu behind the console means the player is done with it.
     window.addEventListener('pointerdown',e=>{if(this.isOpen&&e.target instanceof Node&&!this.root.contains(e.target))this.close(false);},true);
     this.root.append(header,this.log,this.panel,form,hint);parent.append(this.root);
-    this.register('help','List available commands',()=>[...this.commands.values()].filter(c=>terminalAccessAllowed(c.access,this.session())).map(c=>`${c.name}  ${c.help}`).join('\n'));
+    this.register('help','[command] · list commands and what each one needs',args=>this.help(args[0]?.toLowerCase()),{suggest:(_args,index)=>index===0?[...this.commands.keys()]:[]});
     this.register('clear','Clear console',()=>{this.log.replaceChildren();});
     this.register('history','Command history',()=>this.history.join('\n'));
     this.input.addEventListener('input',()=>{this.historyIndex=this.history.length;this.refreshSuggestions();});
@@ -49,6 +57,13 @@ export class DevTerminal {
         else{if(this.historyIndex===this.history.length)this.historyDraft=this.input.value;this.historyIndex=Math.max(0,Math.min(this.history.length,this.historyIndex+delta));this.input.value=this.historyIndex===this.history.length?this.historyDraft:this.history[this.historyIndex]??'';}
       }
     });
+  }
+  /** Ready commands first, then those waiting for test mode, so the list doubles as the permission overview. */
+  private help(name?:string):string{
+    const cs=this.language()==='cs',session=this.session(),line=(c:Command)=>`  ${c.name}  ${(cs&&COMMAND_HELP_CS[c.name])||c.help}`,all=[...this.commands.values()].sort((a,b)=>a.name.localeCompare(b.name));
+    if(name){const c=this.commands.get(name);if(!c)throw Error(cs?'Neznámý příkaz. Napiš help.':'Unknown command. Type help.');const values=c.suggest?.([],0)??[];return `${line(c).trim()}\n${terminalAccessAllowed(c.access,session)?(cs?'Teď je povolený.':'Allowed now.'):(cs?'Vyžaduje testmode on.':'Needs testmode on.')}${values.length?`\n${cs?'Hodnoty':'Values'}: ${values.slice(0,40).join(', ')}`:''}`;}
+    const open=all.filter(c=>terminalAccessAllowed(c.access,session)),locked=all.filter(c=>!terminalAccessAllowed(c.access,session));
+    return [cs?'POVOLENÉ TEĎ':'ALLOWED NOW',...open.map(line),...(locked.length?['',cs?'VYŽADUJÍ TESTOVACÍ REŽIM · testmode on':'NEED TEST MODE · testmode on',...locked.map(line)]:[])].join('\n');
   }
   register(name:string,help:string,run:Command['run'],options:TerminalCommandOptions={}){this.commands.set(name,{name,help,run,...options});}
   private refreshSuggestions(){this.selected=0;this.suggestions=terminalSuggestions(this.input.value,[...this.commands.values()],this.session());this.renderSuggestions();}
@@ -73,7 +88,7 @@ export class DevTerminal {
     const c=this.commands.get(name.toLowerCase());this.write('> '+line,'input');
     try{
       if(!c)throw Error(this.language()==='cs'?'Neznámý příkaz. Napiš help.':'Unknown command. Type help.');
-      if(!terminalAccessAllowed(c.access,this.session())&&!(qa&&c.qaFixture))throw Error(this.language()==='cs'?'Příkaz v tomto režimu není povolen. Použij join test.':'Command unavailable in this session. Use join test.');
+      if(!terminalAccessAllowed(c.access,this.session())&&!(qa&&c.qaFixture))throw Error(this.language()==='cs'?'Tento příkaz vyžaduje testovací režim. Napiš testmode on.':'This command needs test mode. Type testmode on.');
       const result=await c.run(args);this.write(result??'OK','ok');return result;
     }catch(error){const message=error instanceof Error?error.message:String(error);this.write('[ERROR] '+message,'error');return message;}
   }

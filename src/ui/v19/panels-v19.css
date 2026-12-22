@@ -72,6 +72,10 @@
     .benchmark-live-metrics, .benchmark-summary { display: flex; flex-wrap: wrap; gap: .8rem 1.8rem; margin: .8rem 0; } :is(.benchmark-live-metrics, .benchmark-summary) b { font: 700 1.6rem/1 var(--v-head); font-variant-numeric: tabular-nums; } :is(.benchmark-live-metrics, .benchmark-summary) small { font: 400 1rem/1 var(--v-body); color: var(--v-soft); margin-left: .3rem; } table { width: 100%; border-collapse: collapse; margin-block: 1rem; } :is(th, td) { padding: .5rem .6rem; border-bottom: 1px solid var(--v-line); text-align: left; font-variant-numeric: tabular-nums; } th { color: var(--v-soft); font-weight: 500; } .benchmark-escape-cancel { position: fixed; right: 1.6rem; top: 1.6rem; } .benchmark-waiting { color: var(--v-copper); max-width: 26rem; margin: .6rem 0 0; }
   }
 
+  /* --- test mode --- */
+  .v9.test-badge { position: fixed; left: 1.6rem; bottom: 1.6rem; z-index: 40; max-width: 24rem; padding: .55rem .85rem; background: var(--v-copper); color: var(--v-copper-ink); pointer-events: none; strong { display: block; font: 700 1.05rem/1.2 var(--v-head); letter-spacing: .05em; } span { display: block; font: 500 1rem/1.35 var(--v-body); color: inherit; } }
+  .v9.test-badge[hidden] { display: none; }
+
   /* --- console --- */
   .v9.dev-terminal { position: fixed; left: 50%; top: auto; right: auto; bottom: 1.2rem; transform: translateX(-50%); z-index: 90; width: min(84rem, 94vw); max-height: 46vh; padding: 1rem 1.2rem; background: rgb(8 15 13 / 96%); border: 1px solid var(--v-line-2); pointer-events: auto;
     h3 { font-size: 1.2rem; color: var(--v-soft); margin-bottom: .7rem; } header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; } header h3 { margin: 0; } .dev-terminal-close { font: 600 1.05rem/1 var(--v-head); letter-spacing: .05em; padding: .6rem 1rem; border: 1px solid var(--v-line-2); background: rgb(131 185 178 / 8%); } .dev-terminal-close:hover { border-color: var(--v-sea); background: rgb(131 185 178 / 20%); }
