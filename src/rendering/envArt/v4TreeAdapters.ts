@@ -1,0 +1,92 @@
+import * as THREE from 'three';
+
+/**
+ * Builds the legacy renderer's small adapter shape from the approved V4 tree
+ * collection. The renderer still owns its existing instance identities and
+ * collision proxies. Only the visual source geometry is substituted.
+ */
+export const V4_TREE_ADAPTERS = {
+  broadleaf_a: ['oak', 'oak_a'],
+  broadleaf_b: ['beech', 'beech_a'],
+  broadleaf_c: ['birch', 'birch_a'],
+  conifer_a: ['spruce', 'spruce_a'],
+  conifer_b: ['fir', 'fir_a'],
+  conifer_c: ['pine', 'pine_a'],
+  alpine_conifer: ['spruce', 'spruce_alpine'],
+  marsh_tree: ['birch', 'birch_b'],
+  coastal_tree: ['pine', 'pine_b'],
+  palm_tree_a: ['palm', 'palm_a'],
+} as const;
+
+export type V4TreeAdapterId = keyof typeof V4_TREE_ADAPTERS;
+
+/** Adapt one named V4 asset variant to the existing LOD0/1/2 object contract. */
+export function createV4LodAdapter(source: THREE.Object3D, variant: string, label = variant): THREE.Group {
+  source.updateMatrixWorld(true);
+  const root = new THREE.Group(); root.name = `V4 visual adapter ${label}`;
+  for (let lod = 0; lod < 3; lod++) {
+    const level = new THREE.Group(); level.name = `LOD${lod}`; let found = false;
+    source.traverse(object => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const prefix = `${variant}__lod${lod}__`; if (!object.name.startsWith(prefix)) return; found = true;
+      const slot = object.name.slice(prefix.length).split('__')[0] ?? '', mesh = object.clone(false);
+      mesh.matrix.copy(object.matrixWorld); mesh.matrix.decompose(mesh.position, mesh.quaternion, mesh.scale); mesh.matrixAutoUpdate = true;
+      const materials = (Array.isArray(object.material) ? object.material : [object.material]).map(material => {
+        const clone = material.clone(); clone.name = /bark|cbark|timber|wood/i.test(slot) ? 'bark' : /ore/i.test(slot) ? slot : 'foliage';
+        clone.color.setHex(/bark|cbark|timber|wood/i.test(slot) ? (variant.startsWith('birch') ? 0x735b42 : 0x5a432e) : FOLIAGE_TINT[variant.split('_')[0]!] ?? 0x68745b);
+        return clone;
+      });
+      mesh.material = Array.isArray(object.material) ? materials : materials[0]!; level.add(mesh);
+    });
+    if (!found) throw new Error(`Missing V4 asset ${variant} LOD${lod}`); root.add(level);
+  }
+  return root;
+}
+
+const FOLIAGE_TINT: Record<string, number> = {
+  oak: 0x607a3e, beech: 0x587345, birch: 0x71864b,
+  spruce: 0x465d36, fir: 0x4a633a, pine: 0x5a703d, palm: 0x597447,
+};
+
+export function createV4TreeAdapters(sources: Readonly<Record<string, THREE.Object3D>>): Record<V4TreeAdapterId, THREE.Group> {
+  const result = {} as Record<V4TreeAdapterId, THREE.Group>;
+  for (const [adapterId, [family, variant]] of Object.entries(V4_TREE_ADAPTERS) as [V4TreeAdapterId, (typeof V4_TREE_ADAPTERS)[V4TreeAdapterId]][]) {
+    const source = sources[family];
+    if (!source) throw new Error(`Missing V4 tree family ${family}`);
+    source.updateMatrixWorld(true);
+    const root = new THREE.Group();
+    root.name = `V4 tree adapter ${adapterId}`;
+    for (let lod = 0; lod < 3; lod++) {
+      const level = new THREE.Group();
+      level.name = `LOD${lod}`;
+      let found = false;
+      source.traverse(object => {
+        if (!(object instanceof THREE.Mesh)) return;
+        const prefix = `${variant}__lod${lod}__`;
+        if (!object.name.startsWith(prefix)) return;
+        found = true;
+        const slot = object.name.slice(prefix.length).split('__')[0] ?? '';
+        const mesh = object.clone(false);
+        mesh.matrix.copy(object.matrixWorld);
+        mesh.matrix.decompose(mesh.position, mesh.quaternion, mesh.scale);
+        mesh.matrixAutoUpdate = true;
+        const materials = (Array.isArray(object.material) ? object.material : [object.material]).map(material => {
+          const clone = material.clone();
+          const bark = /bark|cbark|timber|wood/i.test(slot);
+          clone.name = bark ? 'bark' : 'foliage';
+          // Blender source nodes intentionally export neutral materials. The
+          // shared renderer applies vertex colour and seasonal lighting, so
+          // give each family a restrained species base tint before that pass.
+          clone.color.setHex(bark ? (family === 'birch' ? 0x735b42 : 0x5a432e) : FOLIAGE_TINT[family] ?? 0x5c7440);
+          return clone;
+        });
+        mesh.material = Array.isArray(object.material) ? materials : materials[0]!;
+        level.add(mesh);
+      });
+      if (!found) throw new Error(`Missing V4 tree adapter ${adapterId} LOD${lod}`);
+      root.add(level);
+    }
+    result[adapterId] = root;
+  }
+  return result;
+}

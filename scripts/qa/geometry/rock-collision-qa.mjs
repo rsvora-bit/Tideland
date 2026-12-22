@@ -47,11 +47,11 @@ try{
 
   const approach=await page.evaluate(()=>{
     const api=window.__TIDELAND,art=api.worldArt(),boxes=art.generatedRockColliderBounds??[],cliffs=art.cliffInstances??[],cliffBoxes=art.generatedCliffColliderBounds??[],trees=api.nodes().filter(n=>n.kind==='tree').map(n=>n.position);
-    // Ordinary worlds must retain the exact v0.16 authored library and must
-    // never load or activate the island-only CP28 candidates.
+    // V4 visual meshes are active in the ordinary world, while the established
+    // v0.16 collision envelopes and the island-only geometry switch stay fixed.
     const rockAssets=[...new Set(boxes.map(box=>box.asset))].sort(),cliffAssets=[...new Set(cliffBoxes.map(box=>box.asset))].sort();
     const geometryBefore=api.developmentGeometrySnapshotForTest();
-    if(geometryBefore.library!=='legacy-v0.16'||geometryBefore.enabled||geometryBefore.mode!=='original'||geometryBefore.candidateApplied||geometryBefore.candidateInstances!==0||art.generatedRockModels.batches!==5||art.generatedCliffModels.batches!==2)throw Error('Ordinary test world must use all legacy v0.16 authored rock/cliff batches, without CP28 candidates');
+    if(geometryBefore.library!=='legacy-v0.16'||geometryBefore.enabled||geometryBefore.mode!=='original'||geometryBefore.candidateApplied||geometryBefore.candidateInstances!==0||art.generatedRockModels.batches!==5||art.generatedCliffModels.batches!==2||!art.generatedRockModels.assets.includes('alpine_rock')||!art.generatedCliffModels.assets.includes('cliff_slab_a')||art.generatedResourceRockModels.visibleInstances!==art.generatedResourceRockModels.instances||art.generatedResourceRockModels.visibleInstances===0)throw Error('Ordinary test world must render the V4 rock, cliff and resource visuals while preserving the original collision library');
     api.developmentGeometryForTest('candidate');
     if(JSON.stringify(api.developmentGeometrySnapshotForTest())!==JSON.stringify(geometryBefore))throw Error('Ordinary world accepted a candidate geometry request');
     if(api.world().revision<6||rockAssets.join(',')!=='alpine_rock,coastal_rock,large_boulder_a,large_boulder_b,large_boulder_c'||!boxes.length)throw Error('Revision-6 original rock collider variants are missing: '+JSON.stringify(rockAssets));
@@ -122,7 +122,7 @@ try{
     api.dev('testing');api.dev('god');api.teleport({x:plan.start.x,y:y+.08,z:plan.start.z});api.lookAt({x:plan.start.x+plan.axis.x,y:y+1.72,z:plan.start.z+plan.axis.z});api.setCapturePaused(false);
     return{plans:selected.map(({index,asset,side,axis,distance,start,extent,lateralExtent,box})=>({index,asset,side,axis,distance,start,extent,lateralExtent,center:box.position})),cliffPlan,cliffPlanRanking:rankedCliffPlans.map(({asset,index,predictedOverlap,direction})=>({asset,index,predictedOverlap,direction})),resourcePlans,assets:rockAssets,cliffs,cliffBoxes,rockBoxes:boxes,resourceBoxes};
   });
-  console.log('PASS ordinary world rejects CP28 candidate geometry');
+  console.log('PASS ordinary world renders V4 rock visuals and rejects Development Island geometry-mode changes');
   console.log(`PASS ${approach.cliffs.length} cliff slabs on rocky high slopes with ${approach.cliffBoxes.length} live collider bounds`);
   const results=await page.evaluate(({plans})=>{const api=window.__TIDELAND;return plans.map(plan=>{const y=api.height(plan.start.x,plan.start.z);api.teleport({x:plan.start.x,y:y+.08,z:plan.start.z});for(let i=0;i<10;i++)api.physicsMoveForTest({x:0,y:-.04,z:0});for(let i=0;i<100;i++)api.physicsMoveForTest({x:plan.axis.x*.12,y:0,z:plan.axis.z*.12});const p=api.physics().position,dx=p.x-plan.center.x,dz=p.z-plan.center.z,depth=dx*plan.axis.x+dz*plan.axis.z,lateral=Math.abs(dx*plan.axis.z-dz*plan.axis.x);return{asset:plan.asset,side:plan.side,position:p,depth,lateral,extent:plan.extent,lateralExtent:plan.lateralExtent};});},approach);
   for(const result of results){

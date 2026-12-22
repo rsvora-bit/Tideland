@@ -22,6 +22,9 @@ import {DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFAC
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
+import {landscapeGroundMaterial,loadGroundTextures,type GroundTextures} from './envArt/landscape/landscapeGround';
+import {createHorizon,type HorizonHandle} from './envArt/landscape/landscapeHorizon';
+import {envArtAssetUrl} from './envArt/envArtAssetPath';
 
 type InstanceRef={mesh:THREE.InstancedMesh;index:number;matrix:THREE.Matrix4};
 type NaturalCollider={position:Vec3;halfExtents:Vec3;rotation?:number;nodeId?:string;rainSurface?:boolean};
@@ -118,6 +121,9 @@ export class Environment {
   readonly colliders:NaturalCollider[]=[];
   readonly terrainGeometry:THREE.BufferGeometry;
   private readonly groundMeshes:THREE.Mesh[]=[];
+  private landscapeGroundTextures?:GroundTextures;
+  private landscapeGroundActive=false;
+  private landscapeHorizon?:HorizonHandle;
   readonly terrainTileCells:number|null;
   terrainRenderSnapshot(camera:THREE.Camera):{tileCells:number|null;meshes:number;frustumIntersections:number;totalTriangles:number;intersectingTriangles:number}{
     camera.updateWorldMatrix(true,false);
@@ -247,9 +253,10 @@ export class Environment {
   get generatedCliffColliderBounds():{position:Vec3;halfExtents:Vec3;rotation:number;asset:string}[]{return this.cliffBatches.flatMap(batch=>batch.collisionRefs.map(collider=>({position:{...collider.position},halfExtents:{...collider.halfExtents},rotation:collider.rotation??0,asset:['cliff_slab_a','cliff_slab_b'][batch.variant]!})));}
   /** Rock-resource proxies exposed only through the explicit Testing Mode snapshot. */
   get resourceRockColliderBounds():{position:Vec3;halfExtents:Vec3;rotation:number;asset:string;nodeId:string}[]{const kinds=new Map(this.nodes.map(node=>[node.id,node.kind]));return this.colliders.flatMap(collider=>{const kind=collider.nodeId?kinds.get(collider.nodeId):undefined;return collider.nodeId&&(kind==='stone'||kind==='metal'||kind==='sulfur'||kind==='hqmetal')?[{position:{...collider.position},halfExtents:{...collider.halfExtents},rotation:collider.rotation??0,asset:kind,nodeId:collider.nodeId}]:[];});}
+  get treeColliderBounds():{position:Vec3;halfExtents:Vec3;rotation:number;nodeId:string}[]{const treeIds=new Set(this.nodes.filter(node=>node.kind==='tree').map(node=>node.id));return this.colliders.flatMap(collider=>collider.nodeId&&treeIds.has(collider.nodeId)?[{position:{...collider.position},halfExtents:{...collider.halfExtents},rotation:collider.rotation??0,nodeId:collider.nodeId}]:[]);}
   get generatedShoreModelStats():{instances:number;triangles:number;lod:number;asset:string|null}{const batch=this.shoreDriftwoodBatch,mesh=batch?.mesh;return{instances:mesh?.count??0,triangles:mesh?((mesh.geometry.index?.count??mesh.geometry.getAttribute('position').count)/3)*mesh.count:0,lod:this.quality==='low'?2:this.quality==='medium'?1:0,asset:mesh?.userData.generatedWorldAsset??null};}
   get generatedShorePebbleStats():{instances:number;batches:number;triangles:number;lod:number;assets:string[]}{const batches=this.shorePebbleBatches.filter(batch=>batch.mesh.userData.generatedWorldAsset);return{instances:batches.reduce((sum,batch)=>sum+batch.mesh.count,0),batches:batches.length,triangles:batches.reduce((sum,batch)=>sum+(batch.mesh.geometry.index?.count??batch.mesh.geometry.getAttribute('position').count)/3*batch.mesh.count,0),lod:this.quality==='low'?2:this.quality==='medium'?1:0,assets:[...new Set(batches.map(batch=>batch.mesh.userData.generatedWorldAsset as string))].sort()};}
-  get generatedResourceRockStats():{instances:number;batches:number;triangles:number;lod:number;assets:string[]}{const meshes=this.resourceRockMeshes.filter(batch=>batch.mesh.userData.generatedWorldAsset);return{instances:meshes.length,batches:new Set(meshes.map(batch=>batch.mesh.userData.generatedWorldAsset)).size,triangles:meshes.reduce((sum,batch)=>sum+(batch.mesh.geometry.index?.count??batch.mesh.geometry.getAttribute('position').count)/3,0),lod:this.quality==='low'?2:this.quality==='medium'?1:0,assets:[...new Set(meshes.map(batch=>batch.mesh.userData.generatedWorldAsset as string))].sort()};}
+  get generatedResourceRockStats():{instances:number;visibleInstances:number;batches:number;triangles:number;lod:number;assets:string[]}{const meshes=this.resourceRockMeshes.filter(batch=>batch.mesh.userData.generatedWorldAsset);return{instances:meshes.length,visibleInstances:meshes.filter(batch=>batch.mesh.visible).length,batches:new Set(meshes.map(batch=>batch.mesh.userData.generatedWorldAsset)).size,triangles:meshes.reduce((sum,batch)=>sum+(batch.mesh.geometry.index?.count??batch.mesh.geometry.getAttribute('position').count)/3,0),lod:this.quality==='low'?2:this.quality==='medium'?1:0,assets:[...new Set(meshes.map(batch=>batch.mesh.userData.generatedWorldAsset as string))].sort()};}
   get developmentGeometryDiagnostics():{library:'legacy-v0.16'|'procedural'|'cp28-island';enabled:boolean;mode:'original'|'candidate';candidateApplied:boolean;lod:number;originalInstances:number;originalTriangles:number;candidateInstances:number;candidateTriangles:number;assets:string[];placements:{asset:string;position:Vec3;scale:Vec3}[];colliders:{rocks:unknown[];cliffs:unknown[];resources:unknown[]};contact:{sampleCount:number;maxAbsAdjustment:number;meanAbsAdjustment:number}}{
     const library=this.developmentIsland?'cp28-island':this.legacyRockLibraryLoaded?'legacy-v0.16':'procedural';
     if(!this.developmentIsland)return{library,enabled:false,mode:'original',candidateApplied:false,lod:this.quality==='low'?2:this.quality==='medium'?1:0,originalInstances:0,originalTriangles:0,candidateInstances:0,candidateTriangles:0,assets:[],placements:[],colliders:{rocks:this.generatedRockColliderBounds,cliffs:this.generatedCliffColliderBounds,resources:this.resourceRockColliderBounds},contact:{sampleCount:0,maxAbsAdjustment:0,meanAbsAdjustment:0}};
@@ -741,6 +748,18 @@ export class Environment {
     measureSync('env.setQualityAndUpdate','world',()=>{this.setQuality('high');this.update(0,9.4,new THREE.Vector3(this.spawn.x,this.spawn.y,this.spawn.z));});this.populated=true;
     await stage(65,'World vegetation ready','Terrain resources are ready for gameplay systems');
   }
+  /** Applies the owner-approved landscape surface to existing terrain meshes without touching terrain data, colliders or save state. */
+  async applyLandscapeGround(anisotropy:number):Promise<boolean>{
+    if(this.disposed)return false;if(this.landscapeGroundActive)return true;
+    const textures=await loadGroundTextures(Math.max(1,Math.min(8,anisotropy)),512,256);
+    if(this.disposed){textures.dispose();return false;}
+    const material=landscapeGroundMaterial(textures,this.surfaceWetness).material;
+    material.userData.landscapeTextureBytes=textures.bytes;
+    this.landscapeGroundTextures=textures;this.materials.add(material);for(const mesh of this.groundMeshes)mesh.material=material;this.landscapeGroundActive=true;return true;
+  }
+  get landscapeGroundStats():{active:boolean;textureBytes:number;layers:number}{return{active:this.landscapeGroundActive,textureBytes:this.landscapeGroundTextures?.bytes??0,layers:this.landscapeGroundActive?12:0};}
+  async applyLandscapeHorizon():Promise<boolean>{if(this.disposed)return false;if(this.landscapeHorizon)return true;const horizon=await createHorizon(this.seed,1,512,relativePath=>envArtAssetUrl(import.meta.env.BASE_URL,'world',relativePath,import.meta.env.DEV));if(this.disposed){horizon.dispose();return false;}this.landscapeHorizon=horizon;this.atmosphere.setLandscapeHorizon(horizon);return true;}
+  get landscapeHorizonStats():{active:boolean;triangles:number;textureBytes:number}{return{active:!!this.landscapeHorizon,triangles:this.landscapeHorizon?.triangles??0,textureBytes:this.landscapeHorizon?.bytes??0};}
   heightAt(x:number,z:number):number{return this.terrain.heightAt(x,z);}
   biomeAt(x:number,z:number):string{return this.terrain.biomeAt(x,z);}
   private foliageMaterial(tex:THREE.Texture,color:number,emissiveIntensity=.055):THREE.MeshLambertMaterial {
@@ -819,7 +838,7 @@ export class Environment {
   }
 
   /** Replace procedural tree silhouettes with the original Blender LOD0 meshes while retaining one instanced batch per surface. */
-  useGeneratedTreeModels(models:Record<string,THREE.Object3D>):number {
+  useGeneratedTreeModels(models:Record<string,THREE.Object3D>,options:{preserveCollisions?:boolean}={}):number {
     return measureSync('env.useGeneratedTreeModels','world',()=>{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
       const assetBySpecies:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b'};let integrated=0;
@@ -838,7 +857,7 @@ export class Environment {
       const lodMeshes:TreeLodMeshes[]=[{trunks:batch.trunks,crowns:batch.crowns}];
       for(let index=1;index<generatedLods.length;index++){const level=generatedLods[index]!,trunks=new THREE.InstancedMesh(level.trunk,trunkMaterial,batch.fullCount),crowns=new THREE.InstancedMesh(level.foliage,foliageMaterial,batch.fullCount);trunks.name=`${trunkName} LOD${index}`;crowns.name=`${crownName} LOD${index}`;trunks.castShadow=trunks.receiveShadow=true;crowns.castShadow=false;crowns.receiveShadow=false;trunks.frustumCulled=crowns.frustumCulled=false;trunks.userData.generatedWorldAsset=crowns.userData.generatedWorldAsset=assetId;trunks.userData.generatedWorldLod=crowns.userData.generatedWorldLod=index;trunks.count=crowns.count=0;this.root.add(trunks,crowns);lodMeshes.push({trunks,crowns});}
       batch.trunks.userData.generatedWorldAsset=batch.crowns.userData.generatedWorldAsset=assetId;batch.trunks.userData.generatedWorldLod=batch.crowns.userData.generatedWorldLod=0;batch.lodMeshes=lodMeshes;
-      for(const tree of batch.instances){tree.lod=0;tree.renderIndex=tree.sourceIndex;const node=this.nodesById.get(tree.id);if(node)Object.assign(tree.collision,treeAssetCollision(node.position,node.scale,batch.species));const refs=this.instances.get(tree.id);if(refs){const trunkRef=refs[0],crownRef=refs[1];if(trunkRef){trunkRef.mesh=batch.trunks;trunkRef.index=tree.renderIndex;trunkRef.matrix=tree.matrix;}if(crownRef){crownRef.mesh=batch.crowns;crownRef.index=tree.renderIndex;crownRef.matrix=tree.crownMatrix;}}}
+      for(const tree of batch.instances){tree.lod=0;tree.renderIndex=tree.sourceIndex;if(!options.preserveCollisions){const node=this.nodesById.get(tree.id);if(node)Object.assign(tree.collision,treeAssetCollision(node.position,node.scale,batch.species));}const refs=this.instances.get(tree.id);if(refs){const trunkRef=refs[0],crownRef=refs[1];if(trunkRef){trunkRef.mesh=batch.trunks;trunkRef.index=tree.renderIndex;trunkRef.matrix=tree.matrix;}if(crownRef){crownRef.mesh=batch.crowns;crownRef.index=tree.renderIndex;crownRef.matrix=tree.crownMatrix;}}}
       batch.trunks.computeBoundingSphere();batch.crowns.computeBoundingSphere();batch.crowns.instanceMatrix.needsUpdate=true;if(batch.masses){batch.masses.visible=false;batch.masses.count=0;}
       integrated+=batch.fullCount;
     }
@@ -903,7 +922,7 @@ export class Environment {
     }
     const resourceIds=['medium_rock_a','medium_rock_b','medium_rock_c'],resourceLods=new Map<number,THREE.BufferGeometry[]>(),resourceMaterial=(kind:ResourceNode['kind'])=>kind==='stone'?this.stone:kind==='metal'?this.metal:kind==='sulfur'?this.sulfur:this.hqmetal;
     for(const node of this.nodes){if(!['stone','metal','sulfur','hqmetal'].includes(node.kind))continue;const group=this.nodeObjects.get(node.id);if(!group)continue;
-      const baseMeshes=group.children.filter((object):object is THREE.Mesh=>object instanceof THREE.Mesh).slice(0,2);if(baseMeshes.length<2)continue;
+      const previous=[...this.resourceRockMeshes].reverse().find(entry=>entry.nodeId===node.id),baseMeshes=previous?.originalMeshes??group.children.filter((object):object is THREE.Mesh=>object instanceof THREE.Mesh&&object.name!=='Authored resource rock').slice(0,2);if(!previous&&baseMeshes.length<2)continue;
       const variant=Math.floor(Math.abs(Math.sin(node.position.x*12.9898+node.position.z*78.233))*resourceIds.length),assetId=resourceIds[variant]!,asset=models[assetId];if(!asset)continue;
       let levels=resourceLods.get(variant);if(!levels){levels=this.authoredResourceRockLods(asset,variant)??undefined;if(!levels)continue;resourceLods.set(variant,levels);}
       const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0,mesh=new THREE.Mesh(levels[lodIndex]!,resourceMaterial(node.kind));mesh.name='Authored resource rock';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;mesh.userData.generatedWorldAsset=assetId;mesh.userData.generatedWorldLod=lodIndex;
@@ -927,7 +946,7 @@ export class Environment {
     });
   }
   /** Use the authored fractured-stone library for landscape and harvest visuals without changing resource identity or collider placement. */
-  useGeneratedRockModels(models:Record<string,THREE.Object3D>):number {
+  useGeneratedRockModels(models:Record<string,THREE.Object3D>,options:{resourceModelIds?:Partial<Record<ResourceNode['kind'],readonly string[]>>}={}):number {
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
     const assetIds=['large_boulder_a','large_boulder_b','large_boulder_c','coastal_rock','alpine_rock'];let integrated=0;
     for(const batch of this.outcropBatches){const assetId=assetIds[batch.variant]!,asset=models[assetId];if(!asset)continue;asset.updateMatrixWorld(true);const levels:THREE.BufferGeometry[]=[];let valid=true;batch.baseGeometry??=batch.mesh.geometry;
@@ -960,15 +979,15 @@ export class Environment {
       }
       if(!valid||levels.length!==3){levels.forEach(geometry=>geometry.dispose());continue;}for(const geometry of levels){fitGeometryToBounds(geometry,batch.baseGeometry);this.geometries.add(geometry);}batch.generatedLods=levels;const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0;batch.mesh.geometry=levels[lodIndex]!;batch.mesh.userData.generatedWorldAsset=assetId;batch.mesh.userData.generatedWorldLod=lodIndex;batch.mesh.computeBoundingSphere();integrated+=batch.mesh.count;
     }
-    const resourceIds=['medium_rock_a','medium_rock_b','medium_rock_c'],resourceLods=new Map<number,THREE.BufferGeometry[]>(),resourceMaterial=(kind:ResourceNode['kind'])=>kind==='stone'?this.stone:kind==='metal'?this.metal:kind==='sulfur'?this.sulfur:this.hqmetal;
+    const resourceIds=['medium_rock_a','medium_rock_b','medium_rock_c'],resourceLods=new Map<string,THREE.BufferGeometry[]>(),resourceMaterial=(kind:ResourceNode['kind'])=>kind==='stone'?this.stone:kind==='metal'?this.metal:kind==='sulfur'?this.sulfur:this.hqmetal;
     for(const node of this.nodes){if(!['stone','metal','sulfur','hqmetal'].includes(node.kind))continue;const group=this.nodeObjects.get(node.id);if(!group)continue;
-      const baseMeshes=group.children.filter((object):object is THREE.Mesh=>object instanceof THREE.Mesh).slice(0,2);if(baseMeshes.length<2)continue;
-      const variant=Math.floor(Math.abs(Math.sin(node.position.x*12.9898+node.position.z*78.233))*resourceIds.length),assetId=resourceIds[variant]!,asset=models[assetId];if(!asset)continue;
-      const baseGeometry=(baseMeshes[0]!.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??baseMeshes[0]!.geometry;for(const base of baseMeshes)base.userData.authoredRockBaseGeometry=baseGeometry;
-      let levels=resourceLods.get(variant);if(!levels){levels=this.authoredResourceRockLods(asset,variant)??undefined;if(!levels)continue;for(const level of levels)fitGeometryToBounds(level,baseGeometry);resourceLods.set(variant,levels);}
+      const previous=[...this.resourceRockMeshes].reverse().find(entry=>entry.nodeId===node.id),baseMeshes=previous?.originalMeshes??group.children.filter((object):object is THREE.Mesh=>object instanceof THREE.Mesh&&object.name!=='Authored resource rock').slice(0,2);if(!previous&&baseMeshes.length<2)continue;
+      const variant=Math.floor(Math.abs(Math.sin(node.position.x*12.9898+node.position.z*78.233))*resourceIds.length),assetId=options.resourceModelIds?.[node.kind]?.[variant]??resourceIds[variant]!,asset=models[assetId];if(!asset)continue;
+      const baseGeometry=(previous?.mesh.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??previous?.mesh.geometry??(baseMeshes[0]!.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??baseMeshes[0]!.geometry;for(const base of baseMeshes)base.userData.authoredRockBaseGeometry=baseGeometry;
+      const lodKey=`${node.kind}:${variant}:${assetId}`;let levels=resourceLods.get(lodKey);if(!levels){levels=this.authoredResourceRockLods(asset,variant)??undefined;if(!levels)continue;for(const level of levels)fitGeometryToBounds(level,baseGeometry);resourceLods.set(lodKey,levels);}
       const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0,mesh=new THREE.Mesh(levels[lodIndex]!,resourceMaterial(node.kind));mesh.name='Authored resource rock';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;mesh.userData.generatedWorldAsset=assetId;mesh.userData.generatedWorldLod=lodIndex;
-      mesh.userData.authoredRockBaseGeometry=baseGeometry;mesh.visible=false;group.add(mesh);group.updateMatrixWorld(true);
-      this.resourceRockMeshes.push({mesh,originalMeshes:baseMeshes,nodeId:node.id,variant,generatedLods:levels});integrated++;
+      mesh.userData.authoredRockBaseGeometry=baseGeometry;mesh.visible=!this.developmentIsland;if(previous)previous.mesh.removeFromParent();else for(const original of baseMeshes)original.visible=this.developmentIsland;group.add(mesh);group.updateMatrixWorld(true);
+      const previousIndex=this.resourceRockMeshes.findIndex(entry=>entry.nodeId===node.id);if(previousIndex>=0)this.resourceRockMeshes.splice(previousIndex,1);this.resourceRockMeshes.push({mesh,originalMeshes:baseMeshes,nodeId:node.id,variant,generatedLods:levels});integrated++;
     }
     const debrisAsset=models.broken_stone;
     if(this.brokenStonePositions?.length&&debrisAsset){
@@ -1343,7 +1362,7 @@ export class Environment {
   }
   setQuality(quality:'low'|'medium'|'high'|'ultra',modelQuality:'low'|'medium'|'high'|'ultra'=quality):void {
     this.renderQuality=quality;this.quality=modelQuality;this.atmosphere.setQuality(quality);this.grassDistanceUniform.value=scaledFoliageDistance(modelQuality==='low'?62:modelQuality==='medium'?86:modelQuality==='high'?112:128,this.foliageDistance);
-    const treeLod=modelQuality==='ultra'?0:modelQuality==='high'?1:2,rockLod=modelQuality==='low'?2:modelQuality==='medium'?1:0;for(const batch of this.treeBatches){const level=batch.generatedLods?.[treeLod];if(level&&!batch.lodMeshes){batch.trunks.geometry=level.trunk;batch.crowns.geometry=level.foliage;batch.trunks.userData.generatedWorldLod=treeLod;batch.crowns.userData.generatedWorldLod=treeLod;}}for(const batch of [...this.outcropBatches,...this.cliffBatches,...this.shorePebbleBatches]){const level=batch.generatedLods?.[rockLod];if(level){batch.mesh.geometry=this.developmentGeometryMode==='candidate'?level:(batch.baseGeometry??level);batch.mesh.userData.generatedWorldLod=rockLod;}}if(this.brokenStoneDebris){this.brokenStoneDebris.mesh.geometry=this.brokenStoneDebris.generatedLods[rockLod]!;this.brokenStoneDebris.mesh.userData.generatedWorldLod=rockLod;}const shoreLod=this.shoreDriftwoodBatch?.generatedLods?.[rockLod];if(shoreLod&&this.shoreDriftwoodBatch){this.shoreDriftwoodBatch.mesh.geometry=shoreLod;this.shoreDriftwoodBatch.mesh.userData.generatedWorldLod=rockLod;}for(const batch of this.resourceRockMeshes){batch.mesh.geometry=batch.generatedLods[rockLod]!;batch.mesh.userData.generatedWorldLod=rockLod;}
+    const treeLod=modelQuality==='ultra'?0:modelQuality==='high'?1:2,rockLod=modelQuality==='low'?2:modelQuality==='medium'?1:0;for(const batch of this.treeBatches){const level=batch.generatedLods?.[treeLod];if(level&&!batch.lodMeshes){batch.trunks.geometry=level.trunk;batch.crowns.geometry=level.foliage;batch.trunks.userData.generatedWorldLod=treeLod;batch.crowns.userData.generatedWorldLod=treeLod;}}for(const batch of [...this.outcropBatches,...this.cliffBatches,...this.shorePebbleBatches]){const level=batch.generatedLods?.[rockLod];if(level){batch.mesh.geometry=!this.developmentIsland||this.developmentGeometryMode==='candidate'?level:(batch.baseGeometry??level);batch.mesh.userData.generatedWorldLod=rockLod;}}if(this.brokenStoneDebris){this.brokenStoneDebris.mesh.geometry=this.brokenStoneDebris.generatedLods[rockLod]!;this.brokenStoneDebris.mesh.userData.generatedWorldLod=rockLod;}const shoreLod=this.shoreDriftwoodBatch?.generatedLods?.[rockLod];if(shoreLod&&this.shoreDriftwoodBatch){this.shoreDriftwoodBatch.mesh.geometry=shoreLod;this.shoreDriftwoodBatch.mesh.userData.generatedWorldLod=rockLod;}for(const batch of this.resourceRockMeshes){batch.mesh.geometry=batch.generatedLods[rockLod]!;batch.mesh.userData.generatedWorldLod=rockLod;}
     const fraction=(modelQuality==='low'?.30:modelQuality==='medium'?.58:modelQuality==='high'?.82:1)*this.foliageDensity;for(const c of this.grassChunks)c.mesh.count=Math.floor(c.fullCount*fraction);
     const rank={low:0,medium:1,high:2,ultra:3} as const;for(const d of this.detailMeshes){const allowed=rank[modelQuality]>=rank[d.minimum],f=modelQuality==='low'?.25:modelQuality==='medium'?.55:modelQuality==='high'?.82:1;d.mesh.count=allowed?Math.floor(d.fullCount*f):0;}
     this.root.traverse(o=>{if(o instanceof THREE.InstancedMesh&&(o.name==='Oak canopy'||o.name==='Pine canopy'||o.name==='Oak canopy masses')&&!o.userData.generatedWorldAsset)o.castShadow=modelQuality==='ultra'||(this.worldRevision<6&&modelQuality==='high');});this.cullClock=0;this.developmentDiversity?.invalidateCull();
@@ -1391,7 +1410,7 @@ export class Environment {
   uncoverArea(id:string):void {this.grassCoverage.remove(id);this.showcaseUnderstoryCoverage.remove(id);}
   dispose():void {
     if(this.disposed)return;
-    this.disposed=true;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();
+    this.disposed=true;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();this.landscapeGroundTextures?.dispose();this.landscapeGroundTextures=undefined;
     for(const mat of this.materials)disposeMaterialTextures(mat);
     this.root.clear();
   }

@@ -55,9 +55,10 @@ try {
     null,
     { timeout: bootTimeoutMs, polling: 250 },
   );
-  await page.locator('#world-seed').fill(seed);
   await page.locator('[data-action="new"]').click();
   await page.locator('.save-browser:not([hidden])').waitFor({ state: 'visible' });
+  // The v19 menu opens the new-game/save dialog before exposing its seed input.
+  await page.locator('#world-seed').fill(seed);
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(() => window.__TIDELAND?.getScreen() === 'playing', null, { timeout: bootTimeoutMs, polling: 250 });
   await page.evaluate(() => window.__TIDELAND.setCapturePaused(true));
@@ -162,9 +163,9 @@ try {
   await page.evaluate(settings => window.__TIDELAND.settingsForTest({ quality: settings.quality, modelQuality: settings.modelQuality }), previousSettings);
   await waitFrames(2);
   assert.deepEqual([lods.low.rocks.lod, lods.medium.rocks.lod, lods.high.rocks.lod, lods.ultra.rocks.lod], [2, 1, 0, 0]);
-  assert.ok(lods.ultra.rocks.triangles >= lods.high.rocks.triangles && lods.high.rocks.triangles > lods.medium.rocks.triangles && lods.medium.rocks.triangles > lods.low.rocks.triangles, 'graphics presets should select progressively lighter original rock LOD geometry');
+  assert.ok(lods.ultra.rocks.triangles >= lods.high.rocks.triangles && lods.high.rocks.triangles > lods.medium.rocks.triangles && lods.medium.rocks.triangles > lods.low.rocks.triangles, `graphics presets should select progressively lighter original rock LOD geometry, got ${JSON.stringify(Object.fromEntries(Object.entries(lods).map(([preset, state]) => [preset, { lod: state.rocks.lod, triangles: state.rocks.triangles, assets: state.rocks.assets }])))}`);
   console.log(`PASS authored per-instance tree LODs · HIGH ${lods.high.trees.lodDistribution.join('/')} · ULTRA ${lods.ultra.trees.lodDistribution.join('/')} · ${Math.round(lods.high.trees.triangles).toLocaleString()} / ${Math.round(lods.ultra.trees.triangles).toLocaleString()} visible triangles`);
-  console.log(`PASS five original climate-specific instanced rock variants · ${initial.generatedRockModels.instances} outcrops · ${Math.round(lods.high.rocks.triangles).toLocaleString()} HIGH / ${Math.round(lods.ultra.rocks.triangles).toLocaleString()} ULTRA triangles`);
+  console.log(`PASS five V4 climate-specific instanced rock variants · ${initial.generatedRockModels.instances} outcrops · ${Math.round(lods.high.rocks.triangles).toLocaleString()} HIGH / ${Math.round(lods.ultra.rocks.triangles).toLocaleString()} ULTRA triangles`);
   assert.ok(initial.renderedTrees > 0 && initial.renderedTrees < initial.trees.length, 'distance culling should trim remote trees');
   if (process.env.TIDELAND_EXPECT_SPATIAL !== '0') {
     assert.equal(initial.vegetationSpatial.indexedTrees, initial.trees.length, 'spatial index must include every deterministic tree');

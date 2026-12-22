@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { asset } from '../environmentArtOverhaul';
+import { envArtAssetUrl } from '../envArtAssetPath';
 import { GROUND_LAYERS, GROUND_TILE } from './landscapeCatalog';
 
 /** Terrain material of the v0.19 landscape art. It reads the attributes the island already has (surfaceWeights, surfaceClimate),
  * keeps two texture arrays (two samplers for twelve PBR layers), blends the three strongest layers by height and needs no new terrain data. */
 export interface GroundTextures { albedo: THREE.DataArrayTexture; surface: THREE.DataArrayTexture; bytes: number; dispose(): void }
 async function pixels(rel: string, size: number): Promise<Uint8ClampedArray> {
-  const r = await fetch(asset(rel)); if (!r.ok) throw new Error(`landscape: ${rel} ${r.status}`); const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(size, size), g = c.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, size, size); bmp.close(); return g.getImageData(0, 0, size, size).data;
+  const url = import.meta.env.DEV ? asset(rel) : envArtAssetUrl(import.meta.env.BASE_URL, 'world', rel, false);
+  const r = await fetch(url); if (!r.ok) throw new Error(`landscape: ${rel} ${r.status}`); const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(size, size), g = c.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, size, size); bmp.close(); return g.getImageData(0, 0, size, size).data;
 }
 /** albedo array: RGB colour, A height. surface array: RG normal, B roughness, A occlusion. */
 export async function loadGroundTextures(anisotropy: number, colour: 512 | 1024 = 512, surface: 256 | 512 = 256): Promise<GroundTextures> {

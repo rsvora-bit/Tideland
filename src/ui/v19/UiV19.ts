@@ -14,14 +14,14 @@ export interface UiHost { root: HTMLElement; actions: UIActions; settings: () =>
 export interface UiGameHooks { canvas: HTMLCanvasElement; heading: () => number | null; openMap: () => void; openInventory: () => void; active: () => boolean; toolsOpen: () => boolean }
 export interface MapHost { attachCandidate: (make: (source: MapSource) => MapView) => void }
 
-const base = import.meta.env.DEV ? '/assets-qa/env-art/' : `${import.meta.env.BASE_URL}qa/env-art/`;
+const base = import.meta.env.DEV ? '/assets-qa/env-art/' : `${import.meta.env.BASE_URL}assets/world-art/`;
 const mark = '<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21c4-4 8-4 13 0s9 4 13 0M3 27c4-4 8-4 13 0s9 4 13 0M8 16 16 4l8 12"/></svg>';
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 8 8-8 8"/></svg>';
 const PHASES = [['engine', 0, 14], ['terrain', 14, 23], ['world', 23, 81], ['physics', 81, 83], ['systems', 83, 90], ['gpu', 90, 100]] as const;
 const DIALOGS = ['.v9-leave', '.new-game-confirm', '.delete-slot-confirm', '.save-browser', '.history-panel', '.help-panel', '.reset-confirm'];
 
 /**
- * v0.19 interface candidate (QA/DEV only, `?ui=v19`). It re-dresses the existing screens: hook classes, `data-action` values,
+ * v0.19 interface. It re-dresses the existing screens: hook classes, `data-action` values,
  * translations and render functions of UI.ts stay the single source of behaviour, so saves and gameplay are untouched.
  */
 export class UiV19 {
