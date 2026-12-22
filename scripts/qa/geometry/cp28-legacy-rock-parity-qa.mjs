@@ -12,8 +12,11 @@ await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:!headed,executablePath:process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined),args:['--enable-webgl',...(!headed?['--enable-unsafe-swiftshader']:[]),'--use-gl=angle',`--use-angle=${angle}`]});
 const records=[];
 const seatedKeys=new Set(['outcrops','cliffs','rockColliders','cliffColliders','resourceColliders']);
-async function capture(url,seed,candidate){
-  const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage(),errors=[],requests=[];
+// New worlds are revision 7 now. The promise to keep v0.16 rocks is about islands that already exist, so the candidate opens the very save v0.16 wrote.
+async function capture(url,seed,savedWorld){
+  const candidate=!!savedWorld;
+  const context=await browser.newContext({viewport:{width:1280,height:800}});if(candidate)await context.addInitScript(entries=>{for(const [key,value] of entries)localStorage.setItem(key,value);},savedWorld);
+  const page=await context.newPage(),errors=[],requests=[];
   page.setDefaultTimeout(60000);
   page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
   page.on('response',response=>{if(response.url().includes('/assets/world/')&&response.url().endsWith('.glb'))requests.push({path:new URL(response.url()).pathname,status:response.status()});});
@@ -38,13 +41,15 @@ async function capture(url,seed,candidate){
       },undefined,{timeout});
       console.log('MENU ACTION',seed,candidate?'candidate':'baseline',selector);
     };
-    // v0.16 keeps the seed field on the menu; v0.19 moved it into the New Game panel.
-    const seedOnMenu=await page.locator('#world-seed').isVisible();if(!seedOnMenu)await activate('.menu-screen [data-action="new"]');
-    await page.locator('#world-seed').fill(String(seed),{timeout});
-    assert.equal(await page.locator('#world-seed').inputValue(),String(seed));
-    if(seedOnMenu)await activate('[data-action="new"]');
-    await activate('[data-save-action="new"][data-save-slot="1"]');
-    if(await page.locator('.new-game-confirm:not([hidden])').count())await activate('.new-game-confirm [data-action="confirmNew"]');
+    if(candidate)await activate('.menu-screen .continue-game');
+    else{
+      const seedOnMenu=await page.locator('#world-seed').isVisible();if(!seedOnMenu)await activate('.menu-screen [data-action="new"]');
+      await page.locator('#world-seed').fill(String(seed),{timeout});
+      assert.equal(await page.locator('#world-seed').inputValue(),String(seed));
+      if(seedOnMenu)await activate('[data-action="new"]');
+      await activate('[data-save-action="new"][data-save-slot="1"]');
+      if(await page.locator('.new-game-confirm:not([hidden])').count())await activate('.new-game-confirm [data-action="confirmNew"]');
+    }
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout,polling:200});
     await page.locator('.loading-screen').waitFor({state:'hidden',timeout});
     await page.waitForFunction(()=>window.__TIDELAND.stats().drawCalls>0,undefined,{timeout,polling:200});
@@ -71,6 +76,7 @@ async function capture(url,seed,candidate){
         assert.ok(!requests.some(r=>r.path.endsWith('/world/'+entry.id+'.glb')),'ordinary world loaded CP28 asset '+entry.id);
       }
     }
+    if(!candidate){snapshot.saved=await page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.includes(':slot:')));assert.equal(snapshot.saved.length,1,'v0.16 wrote its new world');}
     return snapshot;
   }catch(error){
     console.error('PARITY FAILURE',seed,candidate?'candidate':'baseline',String(error),JSON.stringify(errors));
@@ -81,7 +87,7 @@ async function capture(url,seed,candidate){
 }
 try{
   for(const seed of seeds){
-    const original=await capture(baselineUrl,seed,false),candidate=await capture(candidateUrl,seed,true);
+    const original=await capture(baselineUrl,seed),candidate=await capture(candidateUrl,seed,original.saved);
     if(headed)assert.equal(original.gpu.renderer,candidate.gpu.renderer,'baseline and candidate use the same reported GPU renderer');
     const keys=['nodes','outcrops','cliffs','rockColliders','cliffColliders','resourceColliders','rockModels','cliffModels'];
     for(const key of keys){
