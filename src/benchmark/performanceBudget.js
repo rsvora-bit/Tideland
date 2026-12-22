@@ -21,5 +21,7 @@ export function evaluatePerformanceBudget(observation,budget){
   check('complete scene texture estimate',estimate?.complete===true&&estimate.scope==='scene-material-textures'&&Number.isFinite(estimate.estimatedBytes)&&estimate.estimatedBytes<=limits.sceneTextureEstimateBytesMax,estimate??null,`complete estimate <= ${limits.sceneTextureEstimateBytesMax} decoded bytes`);
   check('menu readiness',Number.isFinite(observation.menuReadyMs)&&observation.menuReadyMs<=limits.menuReadyMsMax,observation.menuReadyMs,`<= ${limits.menuReadyMsMax} ms`);
   check('prepared world entry',Number.isFinite(observation.inGameStartupMs)&&observation.inGameStartupMs<=limits.inGameStartupMsMax,observation.inGameStartupMs,`<= ${limits.inGameStartupMsMax} ms`);
-  return{profile:budget.id,pass:checks.every(item=>item.pass),checks,informational:{rafP95FrameMs:observation.rafP95FrameMs??null,rafOnePercentLow:observation.rafOnePercentLow??null,note:'RAF metrics are informational and do not substitute for GPU timer results.'}};
+  // An earlier limit kept for comparison. It is reported and never decides the result.
+  const p95Reference=budget.reference?.gpuP95Ms,reference=Number.isFinite(p95Reference)?{gpuP95Ms:p95Reference,within:Number.isFinite(gpu.p95Ms)&&gpu.p95Ms<=p95Reference}:null;
+  return{profile:budget.id,pass:checks.every(item=>item.pass),checks,informational:{reference,rafP95FrameMs:observation.rafP95FrameMs??null,rafOnePercentLow:observation.rafOnePercentLow??null,note:'RAF metrics are informational and do not substitute for GPU timer results.'}};
 }

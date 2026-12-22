@@ -22,4 +22,9 @@ describe('M5 High spawn performance budget',()=>{
   it('rejects a different render resolution or device pixel ratio',()=>{
     const result=evaluatePerformanceBudget({...baseline,postFX:{aoParameters:{resolution:[1920,1080]}},device:{...baseline.device,dpr:2}},budget);expect(result.pass).toBe(false);expect(result.checks.find(check=>check.name==='render resolution')?.pass).toBe(false);expect(result.checks.find(check=>check.name==='device pixel ratio')?.pass).toBe(false);
   });
+  it('reports the earlier p95 limit without letting it decide the result',()=>{
+    const measured=(p95Ms:number)=>evaluatePerformanceBudget({...baseline,gpuTiming:{...baseline.gpuTiming,p95Ms}},{...budget,budgets:{...budget.budgets,gpuP95MsMax:14.5},reference:{gpuP95Ms:12.5}});
+    expect(measured(13).pass).toBe(true);expect(measured(13).informational.reference).toEqual({gpuP95Ms:12.5,within:false});expect(measured(12).informational.reference?.within).toBe(true);
+    expect(measured(14.6).pass).toBe(false);expect(evaluatePerformanceBudget(baseline,budget).informational.reference).toBeNull();
+  });
 });

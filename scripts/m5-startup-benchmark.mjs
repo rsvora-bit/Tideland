@@ -396,6 +396,7 @@ async function main() {
         rafOnePercentLow: r.rafOnePercentLow,
         budgetPassed: r.budgetResult.checks.filter(c => c.pass).length,
         budgetTotal: r.budgetResult.checks.length,
+        gpuP95Reference: r.budgetResult.informational.reference,
         failedChecks: r.budgetResult.checks.filter(c => !c.pass).map(c => c.name),
         counters: r.startupProfile?.trace?.counters ?? {},
         topSpans: (r.startupProfile?.trace?.spans ?? [])
