@@ -95,7 +95,7 @@ try {
   assert.match(diagnostics, /CULL\s+[\d.]+ms/i);
   await page.keyboard.press('Shift+F3');
 
-  assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 6, 'new test world must use revision 6');
+  assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 7, 'new test world must use revision 7');
   assert.equal(initial.trees.length, 1500, 'revision 6 must retain its expected deterministic tree set');
   assert.ok(initial.generatedTreeModels.trees > 0, 'original Blender tree geometry should replace procedural silhouettes in runtime instanced batches');
   assert.ok(initial.generatedTreeModels.batches > 0, 'authored Blender tree variants should be active');

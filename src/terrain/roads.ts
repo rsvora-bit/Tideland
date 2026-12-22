@@ -11,7 +11,7 @@ export class TerrainRoadRouter {
   constructor(private readonly terrain:IslandTerrain){
     this.n=Math.floor(terrain.size/this.step)+1;this.heights=new Float32Array(this.n*this.n);this.cost=new Float32Array(this.heights.length);
     for(let i=0;i<this.heights.length;i++){const p=this.point(i);this.heights[i]=terrain.heightAt(p.x,p.z);}
-    for(let i=0;i<this.cost.length;i++){const p=this.point(i),h=this.heights[i]!,s=terrain.slopeAt(p.x,p.z);this.cost[i]=h<1.4||s>1.2?Infinity:1+s*s*45+Math.pow(Math.max(0,h-18)/24,2)*3;}
+    for(let i=0;i<this.cost.length;i++){const p=this.point(i),h=this.heights[i]!,s=terrain.slopeAt(p.x,p.z);this.cost[i]=h<1.4||s>1.2?Infinity:1+s*s*45+Math.pow(Math.max(0,h-18)/24,2)*3+(terrain.revision>=7?Math.max(0,1-(h-1.4)/4)*7:0);}
   }
   private point(i:number):Vec3{return {x:(i%this.n)*this.step-this.terrain.halfSize,y:0,z:Math.floor(i/this.n)*this.step-this.terrain.halfSize};}
   private cell(p:Vec3):number{

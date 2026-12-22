@@ -77,7 +77,7 @@ try{
       const expectedMeshes=variant.cells===null?1:Math.ceil(500/variant.cells)**2;
       assert.equal(sample.snapshot.build?.commit,sourceCommit,`${variant.id}/${scene.id} browser build commit`);
       assert.equal(sample.snapshot.seed,731942,`${variant.id}/${scene.id} seed`);
-      assert.equal(sample.snapshot.worldRevision,6,`${variant.id}/${scene.id} world revision`);
+      assert.equal(sample.snapshot.worldRevision,7,`${variant.id}/${scene.id} world revision`);
       fixedCamera.position.forEach((value,index)=>assert.ok(Math.abs(value-sample.snapshot.camera.position[index])<.001,`${variant.id}/${scene.id} camera position stays fixed during sampling`));
       fixedCamera.quaternion.forEach((value,index)=>assert.ok(Math.abs(value-sample.snapshot.camera.quaternion[index])<.00001,`${variant.id}/${scene.id} camera orientation stays fixed during sampling`));
       assert.equal(sample.snapshot.terrainRender.tileCells,variant.cells,`${variant.id}/${scene.id} selected cell size`);

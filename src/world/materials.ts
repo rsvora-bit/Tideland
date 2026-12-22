@@ -346,7 +346,7 @@ export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,la
   material.userData.terrainCandidateLayers=entries.map(({id,blend,ao,normal})=>({id,blend,hasAo:!!ao,hasNormal:!!normal}));material.needsUpdate=true;
 }
 export function rockMaterialStyle(worldRevision:number):{resourceTint:number;outcropTint:number;vertexColors:boolean} {
-  const revision6=worldRevision>=6;return{resourceTint:revision6?0x999b93:0xd5d0bf,outcropTint:0xd5d0bf,vertexColors:revision6};
+  const revision6=worldRevision>=6;return{resourceTint:revision6?0x999b93:0xd5d0bf,outcropTint:worldRevision>=7?0xa6a398:0xd5d0bf,vertexColors:revision6};
 }
 /** Linear vertex tint for instanced Revision-6 outcrops. Keep it near neutral
  * because it multiplies the material albedo and the rock's authored facet colors. */

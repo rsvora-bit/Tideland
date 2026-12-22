@@ -1,5 +1,6 @@
 import {ensureProgression} from '../survival/progression';
 import {tickStation,nearbyWorkbench,migrateStationInventories} from '../survival/stations';
+import { LATEST_WORLD_REVISION } from '../core/types';
 import type { BuildCandidate, CraftJob, DroppedItem, GameState, ItemId, ResourceNode, Structure, Vec3 } from '../core/types';
 import { BUILD, PLAYER } from '../config/balance';
 import { BUILDING_RULES, CONSUMABLES, GATHERING, INVENTORY, SAVE, SURVIVAL } from '../config/gameplay';
@@ -30,7 +31,7 @@ export class GameSimulation implements Damageable {
 
   constructor(seed: number, spawn: Vec3, saved?: GameState) {
     this.state = saved ? structuredClone(saved) : {
-      version: 1, worldGeneration: 5, worldRevision: 6, seed, elapsed: 0, timeOfDay: SURVIVAL.START_HOUR,
+      version: 1, worldGeneration: 5, worldRevision: LATEST_WORLD_REVISION, seed, elapsed: 0, timeOfDay: SURVIVAL.START_HOUR,
       player: { position: { ...spawn }, yaw: 0, pitch: 0, stats: { ...SURVIVAL.STARTING_STATS } },
       inventory: createStarterInventory(),
       activeSlot: 0, structures: [], nodeChanges: {}, drops: [], craftQueue: [], nextId: 1,

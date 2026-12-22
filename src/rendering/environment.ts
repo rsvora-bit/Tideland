@@ -4,6 +4,11 @@ import {buildVegetationCellIndex,cameraNeedsVegetationRecull,cellIntersectsHoriz
 import {TreeImpostorLayer,resolveImpostorHysteresis,type TreeImpostorPlacement} from './impostorBillboard';
 import {WorldDiversityLayer,buildDiversityScatterPlan,type DiversityFloraId,type DiversityLandmarkId,type WorldDiversityStats} from './worldDiversity';
 import {GrassCoverage} from './grassCoverage';
+import {IslandLandforms} from './nature/islandLandforms';
+import {GroundCover,COVER_PLANTS} from './nature/groundCover';
+import {loadNatureParts,loadPlantParts,natureMaterials,type NatureTextures} from './nature/natureAssets';
+import {landformCollider,planLandforms,type Landform,type LandformHulls} from '../world/landforms';
+import landformHulls from '../world/landformHulls.json';
 import {DistanceInstances} from './distanceInstances';
 import {NearGrass} from './nearGrass';
 import {GRASS_VARIANTS,UNDERSTORY_BATCHES,grassVariantForBiome,keepAuthoredNormals,understoryGeometry,understoryMaterial} from './envArt/v4Understory';
@@ -30,7 +35,7 @@ import {propMaterial,type PackedPair} from './envArt/worldArtMaterials';
 import {minedGeometry,oreLevels,oreMaterial,oreStage,visibleBounds,type OreKind} from './oreVisuals';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
-import {landscapeGroundMaterial,loadGroundTextures,type GroundTextures} from './envArt/landscape/landscapeGround';
+import {landscapeGroundMaterial,loadGroundTextures,type GroundTextures,roadField,type RoadField} from './envArt/landscape/landscapeGround';
 import {createHorizon,type HorizonHandle} from './envArt/landscape/landscapeHorizon';
 import {envArtAssetUrl} from './envArt/envArtAssetPath';
 
@@ -66,7 +71,7 @@ export function revisionTreeCover(cover:number,forest:number,revision:number):nu
   // their exact distribution, while open biomes become readable and forests
   // gain enough clustered canopy to feel intentional.
   if(revision<6)return cover;
-  return Math.min(.98,cover*(forest>.52?1.3:.42));
+  return Math.min(.98,cover*(revision>=7?(forest>.50?1.55:forest>.40?.8:.42):forest>.52?1.3:.42));
 }
 /** Stable per-tree foliage tones widen Rev6 forest variation without changing legacy palettes. */
 export function treeCrownTint(species:number,hueRoll:number,brightnessRoll:number,revision:number):THREE.Color {
@@ -225,7 +230,10 @@ export class Environment {
   private readonly pine:THREE.MeshLambertMaterial;
   private readonly palm:THREE.MeshLambertMaterial;
   readonly layout?:WorldLayout;
+  /** Solid landforms of revision 7; earlier worlds have none. */
+  readonly landforms:readonly Landform[]=[];private readonly landformCells=new Map<string,Landform[]>();private islandLandforms?:IslandLandforms;private groundCover?:GroundCover;private roads?:RoadField;private readonly footprints=new Map<string,{x:number;z:number;width:number;depth:number;c:number;s:number}>();
   readonly developmentIsland:boolean;
+  private readonly landformFrustum=new THREE.Frustum();private readonly landformProjection=new THREE.Matrix4();private readonly landformDirection=new THREE.Vector3();
   private readonly roadCells=new Map<string,Vec3[]>();
   private readonly bark:THREE.MeshStandardMaterial;
   private readonly shoreWood:THREE.MeshStandardMaterial;
@@ -333,6 +341,7 @@ export class Environment {
     const sLayout=beginSpan('env.layout','world');
     if(!developmentIsland&&worldGeneration===5&&worldRevision>=2)this.layout=generateWorldLayout(this.terrain,this.spawn,[],seed,worldRevision);
     if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`;const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
+    if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
     endSpan(sLayout);
     const terrainMat=measureSync('env.terrainMaterial','world',()=>terrainMaterial(this.worldRevision));this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
     measureSync('env.terrainTiles','world',()=>{
@@ -791,7 +800,7 @@ export class Environment {
     if(this.disposed)return false;if(this.landscapeGroundActive)return true;
     const textures=await loadGroundTextures(Math.max(1,Math.min(8,anisotropy)),512,256);
     if(this.disposed){textures.dispose();return false;}
-    const material=landscapeGroundMaterial(textures,this.surfaceWetness).material;
+    this.roads=this.layout?roadField(this.layout.trails,this.terrain.size):undefined;const material=landscapeGroundMaterial(textures,this.surfaceWetness,this.roads).material;
     material.userData.landscapeTextureBytes=textures.bytes;
     this.landscapeGroundTextures=textures;this.materials.add(material);for(const mesh of this.groundMeshes)mesh.material=material;this.landscapeGroundActive=true;return true;
   }
@@ -824,8 +833,31 @@ export class Environment {
   private place(object:THREE.Object3D,node:ResourceNode):void {
     object.position.set(node.position.x,node.position.y,node.position.z);object.rotation.y=node.rotation;object.scale.setScalar(node.scale);object.userData.nodeId=node.id;object.traverse(o=>{o.userData.nodeId=node.id;});this.nodeObjects.set(node.id,object);this.resources.push(object);this.root.add(object);
   }
+  private landformClear(x:number,z:number,margin:number):boolean{for(const form of this.landformCells.get(`${Math.floor(x/16)},${Math.floor(z/16)}`)??[])if(Math.hypot(form.x-x,form.z-z)<form.radius*.92+margin)return false;return true;}
+  /** Climate cover sampled on a 4 m grid: neighbouring plants share it, and planning a cell stays cheap. */
+  private coverClimate():(x:number,z:number)=>{arid:number;snow:number;forest:number;marsh:number}{const cache=new Map<number,{arid:number;snow:number;forest:number;marsh:number}>();return (x,z)=>{const i=Math.round(x/4),j=Math.round(z/4),key=(i+4096)*8192+j+4096;let value=cache.get(key);if(!value){if(cache.size>20000)cache.clear();const px=i*4,pz=j*4,h=this.heightAt(px,pz);value=surfaceClimate(this.terrain.climateAtSample(px,pz,h),h,this.terrain.slopeAt(px,pz),this.terrain.noise.at(px*.0071+72,pz*.0071-31));cache.set(key,value);}return value;};}
+  /** Models of the planned landforms and their exact colliders. Call before physics is built. */
+  async loadLandforms(textures:NatureTextures):Promise<number>{
+    if(!this.landforms.length||this.islandLandforms||this.disposed)return 0;const sand=new Set(['mesa_a','arch_a','hoodoo_a']),library=await loadNatureParts(['models-v4/arid','models-v4/coastal','models-v4/mountain','models-v4/boulders','models-v4/deadwood','models-land/coastal_b'],sand);
+    if(this.disposed)return 0;const materials=natureMaterials(textures,{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}),drawn=new IslandLandforms(this.landforms,library,materials,(x,z)=>this.heightAt(x,z));
+    for(const material of Object.values(materials))this.materials.add(material);for(const levels of library.values())for(const parts of levels)for(const part of parts)this.geometries.add(part.geometry);
+    drawn.setQuality(this.quality);this.root.add(drawn.root);this.islandLandforms=drawn;for(const form of this.landforms)this.colliders.push(landformCollider(form,landformHulls as LandformHulls,(x,z)=>this.heightAt(x,z)));return this.landforms.length;
+  }
+  /** Dense small plants and litter around the player, in every world of the current terrain. */
+  async loadGroundCover(textures:Omit<NatureTextures,'atlas'>):Promise<boolean>{
+    const atlas=this.generatedTreeFoliageMaterial?.map;if(this.disposed||this.groundCover||!atlas||this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6)return false;
+    const [details,plants]=await Promise.all([loadNatureParts(['models-land/details_forest','models-land/details_meadow','models-land/details_stone','models-land/details_shore']),loadPlantParts('models-v4/understory',COVER_PLANTS)]);if(this.disposed)return false;for(const [asset,levels] of plants)details.set(asset,levels);
+    const climateAt=this.coverClimate(),pois=this.layout?.pois??[];this.groundCover=new GroundCover({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt,dryness:(x,z)=>smoothstep(.46,.72,this.terrain.noise.fbm(x*.03+17,z*.03+53,2)),
+      free:(x,z)=>pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>8.5)&&this.trailDistance(x,z)>1.7+this.terrain.noise.at(x*.5,z*.5)*1.4&&!this.built(x,z)},this.seed,details,natureMaterials({...textures,atlas},{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}));
+    this.root.add(this.groundCover.root);this.groundCover.setQuality(this.quality,this.foliageDensity,this.foliageDistance);return true;
+  }
+  prepareGroundCover(eye:THREE.Vector3):void{this.groundCover?.prepare(eye);}
+  get natureStats(){return{landforms:this.islandLandforms?.stats()??null,cover:this.groundCover?.stats()??null};}
+  private built(x:number,z:number):boolean{for(const f of this.footprints.values()){const dx=x-f.x,dz=z-f.z;if(Math.abs(dx*f.c-dz*f.s)<f.width/2+.15&&Math.abs(dx*f.s+dz*f.c)<f.depth/2+.15)return true;}return false;}
+  private trailDistance(x:number,z:number):number{let best=Infinity;const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const p of this.roadCells.get(`${cx+i},${cz+j}`)??[])best=Math.min(best,Math.hypot(x-p.x,z-p.z));return best;}
   private roadClear(x:number,z:number,margin=4):boolean {
     if(!this.layout)return true;
+    if(this.landformCells.size&&!this.landformClear(x,z,Math.min(1.6,margin*.3)))return false;
     if(this.layout.pois.some(p=>Math.hypot(x-p.position.x,z-p.position.z)<9))return false;
     const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const cell=this.roadCells.get(`${cx+dx},${cz+dz}`);if(cell)for(const p of cell)if(Math.hypot(x-p.x,z-p.z)<margin+1.25)return false;}return true;
   }
@@ -839,7 +871,7 @@ export class Environment {
     const starterTrees=this.terrain.generation>=3?[[this.spawn.x-22,this.spawn.z-11,.86,0],[this.spawn.x+23,this.spawn.z-9,.96,1],[this.spawn.x-18,this.spawn.z+18,1.02,0],[this.spawn.x+20,this.spawn.z+17,.84,0]] as const:[[6,198,.86,0],[55,200,.96,1],[-4,190,1.02,0],[53,181,.84,0]] as const;
     for(const [x,z,scale,species] of starterTrees)if((!this.developmentIsland||!isInsideDevelopmentFernShowcase(x,z,2))&&this.roadClear(x,z,4.4))rememberTree({node:this.addNode('tree',x,z,scale,rand()*6.28,300),species});
     const modern=this.terrain.generation===2,expanded=this.terrain.generation>=4,g5=this.terrain.generation===5;
-    const treeLimit=g5?(this.developmentIsland?80:this.worldRevision>=6?1500:this.worldRevision>=3?1180:900):expanded?620:modern?820:560,treeAttempts=g5?(this.developmentIsland?5000:this.worldRevision>=6?43000:this.worldRevision>=3?27000:18000):expanded?9000:modern?12000:7000;
+    const treeLimit=g5?(this.developmentIsland?80:this.worldRevision>=7?2900:this.worldRevision>=6?1500:this.worldRevision>=3?1180:900):expanded?620:modern?820:560,treeAttempts=g5?(this.developmentIsland?5000:this.worldRevision>=7?64000:this.worldRevision>=6?43000:this.worldRevision>=3?27000:18000):expanded?9000:modern?12000:7000;
     for(let i=0;i<treeAttempts&&treeNodes.length<treeLimit;i++){
       const span=g5?this.terrain.size*.94:expanded?650:580,x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z),slope=this.terrain.slopeAt(x,z),forest=this.terrain.forestAtSample(x,z,h);
       if(h<4||h>(g5?58:38)||slope>.68||Math.hypot(x-this.spawn.x,z-this.spawn.z)<30||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2))||!this.roadClear(x,z,4.4))continue;
@@ -1511,6 +1543,8 @@ export class Environment {
     }
     if(this.developmentDiversity?.group.visible)this.developmentDiversity.update(cameraPosition,cameraFov,camera,this.quality);
     for(const instances of this.distanceInstances)instances.update(cameraPosition);
+    if(this.islandLandforms){const seen=camera?this.landformFrustum.setFromProjectionMatrix(this.landformProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)):null;this.islandLandforms.update(cameraPosition,camera?camera.getWorldDirection(this.landformDirection):null,seen);}
+    this.groundCover?.update(cameraPosition);
     this.nearGrass?.update(cameraPosition,this.grassChunks,this.quality==='high'||this.quality==='ultra');
     this.atmosphere.update(dt,timeOfDay,cameraPosition);this.cullClock-=dt;
     if(camera){camera.updateMatrixWorld(true);camera.getWorldDirection(this.cullCameraDirection);if(cameraNeedsVegetationRecull(cameraPosition,this.cullCameraDirection,cameraFov,this.lastCullPosition,this.lastCullDirection,this.lastCullFov,2.0,.9965))this.cullClock=0;}
@@ -1525,7 +1559,7 @@ export class Environment {
     }
   }
   setQuality(quality:'low'|'medium'|'high'|'ultra',modelQuality:'low'|'medium'|'high'|'ultra'=quality):void {
-    this.renderQuality=quality;this.quality=modelQuality;this.atmosphere.setQuality(quality);this.grassDistanceUniform.value=scaledFoliageDistance(modelQuality==='low'?62:modelQuality==='medium'?86:modelQuality==='high'?112:128,this.foliageDistance);
+    this.renderQuality=quality;this.quality=modelQuality;this.islandLandforms?.setQuality(modelQuality);this.groundCover?.setQuality(modelQuality,this.foliageDensity,this.foliageDistance);this.atmosphere.setQuality(quality);this.grassDistanceUniform.value=scaledFoliageDistance(modelQuality==='low'?62:modelQuality==='medium'?86:modelQuality==='high'?112:128,this.foliageDistance);
     const treeLod=modelQuality==='ultra'?0:modelQuality==='high'?1:2,rockLod=modelQuality==='low'?2:modelQuality==='medium'?1:0;for(const batch of this.treeBatches){const level=batch.generatedLods?.[treeLod];if(level&&!batch.lodMeshes){batch.trunks.geometry=level.trunk;batch.crowns.geometry=level.foliage;batch.trunks.userData.generatedWorldLod=treeLod;batch.crowns.userData.generatedWorldLod=treeLod;}}for(const batch of [...this.outcropBatches,...this.cliffBatches,...this.shorePebbleBatches]){const level=batch.generatedLods?.[rockLod];if(level){batch.mesh.geometry=!this.developmentIsland||this.developmentGeometryMode==='candidate'?level:(batch.baseGeometry??level);batch.mesh.userData.generatedWorldLod=rockLod;}}if(this.brokenStoneDebris){this.brokenStoneDebris.mesh.geometry=this.brokenStoneDebris.generatedLods[rockLod]!;this.brokenStoneDebris.mesh.userData.generatedWorldLod=rockLod;}const shoreLod=this.shoreDriftwoodBatch?.generatedLods?.[rockLod];if(shoreLod&&this.shoreDriftwoodBatch){this.shoreDriftwoodBatch.mesh.geometry=shoreLod;this.shoreDriftwoodBatch.mesh.userData.generatedWorldLod=rockLod;}for(const batch of this.resourceRockMeshes){batch.mesh.geometry=batch.generatedLods[rockLod]!;batch.mesh.userData.generatedWorldLod=rockLod;}
     const fraction=(modelQuality==='low'?.30:modelQuality==='medium'?.58:modelQuality==='high'?.82:1)*this.foliageDensity;for(const c of this.grassChunks)c.mesh.count=Math.floor(c.fullCount*fraction);
     const rank={low:0,medium:1,high:2,ultra:3} as const;for(const d of this.detailMeshes){const allowed=rank[modelQuality]>=rank[d.minimum],f=modelQuality==='low'?.25:modelQuality==='medium'?.55:modelQuality==='high'?.82:1;d.mesh.count=allowed?Math.floor(d.fullCount*f):0;}
@@ -1563,6 +1597,7 @@ export class Environment {
     this.foundationGrassIds=current;
   }
   coverArea(id:string,p:{x:number;z:number},width:number,depth:number,rotation=0):void {
+    const known=this.footprints.get(id);if(!known||known.x!==p.x||known.z!==p.z||known.width!==width||known.depth!==depth){this.footprints.set(id,{x:p.x,z:p.z,width,depth,c:Math.cos(rotation),s:Math.sin(rotation)});this.groundCover?.invalidate(p.x,p.z,Math.max(width,depth));}
     this.grassCoverage.cover(id,p,width,depth,rotation,this.grassChunks,this.worldRevision>=6?64:40);
     if(id.startsWith('unified-env:')){
       // These non-interactive understory batches span the whole island. Keep their
@@ -1571,10 +1606,10 @@ export class Environment {
       this.showcaseUnderstoryCoverage.cover(id,p,width,depth,rotation,details.map(d=>({...d,center:{x:0,z:0}})),this.terrain.size*2+2000);
     }
   }
-  uncoverArea(id:string):void {this.grassCoverage.remove(id);this.showcaseUnderstoryCoverage.remove(id);}
+  uncoverArea(id:string):void {const area=this.footprints.get(id);if(area){this.footprints.delete(id);this.groundCover?.invalidate(area.x,area.z,Math.max(area.width,area.depth));}this.grassCoverage.remove(id);this.showcaseUnderstoryCoverage.remove(id);}
   dispose():void {
     if(this.disposed)return;
-    this.disposed=true;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();this.landscapeGroundTextures?.dispose();this.landscapeGroundTextures=undefined;
+    this.disposed=true;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();this.groundCover?.dispose();this.roads?.texture.dispose();this.landscapeGroundTextures?.dispose();this.landscapeGroundTextures=undefined;
     for(const mat of this.materials)disposeMaterialTextures(mat);
     this.root.clear();
   }
