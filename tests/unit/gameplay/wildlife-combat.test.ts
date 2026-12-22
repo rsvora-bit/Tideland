@@ -59,6 +59,14 @@ describe('seeded island wildlife',()=>{
     for(const actor of system.actors){const root=system.root(actor.id);expect(root).toBeTruthy();expect(root).not.toBe(models[actor.species].scene);expect(root!.parent).toBe(scene);expect(system.object(actor.id)).toBeInstanceOf(THREE.Mesh);}
     system.dispose();
   });
+  it('shows one detail level and one role, and frees every bone texture with the world',()=>{
+    const skinned=(name:string)=>{const bone=new THREE.Bone(),geometry=new THREE.BoxGeometry(.4,.8,.3),n=geometry.getAttribute('position').count;geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(new Uint16Array(n*4),4));geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(Float32Array.from({length:n*4},(_,i)=>i%4?0:1),4));const mesh=new THREE.SkinnedMesh(geometry,new THREE.MeshStandardMaterial());mesh.name=name;mesh.add(bone);mesh.bind(new THREE.Skeleton([bone]));return mesh;};
+    const source=(name:string,roles:string[]=[])=>{const root=new THREE.Group();for(const lod of [0,1,2]){root.add(skinned(`${name}__lod${lod}__hide`));for(const role of roles)root.add(skinned(`${name}__lod${lod}__cloth__${role}`));}return{scene:root,animations:[new THREE.AnimationClip('idle',1,[])]};};
+    const system=new WildlifeSystem(new THREE.Scene(),{...context,scavengerSites:[{x:180,y:3,z:40},{x:-220,y:3,z:60}]});system.useAuthoredModels({islandWolf:source('wolf'),coastalBoar:source('boar'),islandDeer:source('deer'),islandScavenger:source('scavenger',['scavenger','guard','lookout'])});
+    let live=0;for(const actor of system.actors){const shown:string[]=[];system.root(actor.id)!.traverse(object=>{if(!(object instanceof THREE.SkinnedMesh))return;if(object.visible)shown.push(object.name);object.skeleton.computeBoneTexture();live++;object.skeleton.boneTexture!.addEventListener('dispose',()=>{live--;});});
+      expect(shown.every(name=>name.includes('__lod0__'))).toBe(true);expect(shown).toHaveLength(actor.species==='islandScavenger'?2:1);if(actor.species==='islandScavenger')expect(shown.some(name=>name.endsWith(`__${actor.archetype}`))).toBe(true);}
+    expect(live).toBeGreaterThan(0);system.dispose();expect(live).toBe(0);
+  });
   it('gives wolves and boars distinct shared low-poly silhouettes within a small geometry budget',()=>{
     const forestScene=new THREE.Scene(),coastScene=new THREE.Scene(),wolves=new WildlifeSystem(forestScene,context),boars=new WildlifeSystem(coastScene,{...context,biomeAt:()=>'COAST'}),wolfActors=wolves.actors.filter(actor=>actor.species==='islandWolf'),boarActors=boars.actors.filter(actor=>actor.species==='coastalBoar');
     expect(wolfActors.length).toBeGreaterThan(0);expect(boarActors.length).toBeGreaterThan(0);
