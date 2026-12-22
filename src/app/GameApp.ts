@@ -857,7 +857,7 @@ export class GameApp {
   /** Driftwood and rain barrels share the station texture pairs, so they add no texture memory. */
   private async loadCampProps():Promise<(()=>THREE.Group)|undefined>{
     if(this.environment.terrain.generation!==5||this.environment.worldRevision<6||!this.v4Surfaces)return undefined;
-    try{const library=this.v4Surfaces,[wood,steel,stone]=await Promise.all((['wood','steel','stone'] as const).map(slot=>library.pair(slot)));this.environment.useAuthoredDriftwood(wood!);return rainCollector({wood:wood!,steel:steel!,stone:stone!},this.environment.windUniformsForShowcase().time,this.environment.wetness);}
+    try{const library=this.v4Surfaces,[wood,steel]=await Promise.all((['wood','steel'] as const).map(slot=>library.pair(slot)));this.environment.useAuthoredDriftwood(wood!);return rainCollector({wood:wood!,steel:steel!,stone:this.environment.campStone()},this.environment.windUniformsForShowcase().time,this.environment.wetness);}
     catch(error){console.warn('Driftwood and rain barrel surfaces unavailable; keeping the simple models.',error);return undefined;}
   }
   private createWaterSources(collector?:()=>THREE.Group){

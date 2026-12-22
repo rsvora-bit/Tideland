@@ -79,8 +79,9 @@ vec2 bwRing(float k){float c=bwTime*(.32+.05*k)+k*.37+vBarrelSeed,n=floor(c),f=f
   };
   material.customProgramCacheKey=()=>'tideland-barrel-water';return material;
 }
-export type CampPairs=Record<'wood'|'steel'|'stone',PackedPair>;
+/** The few stones around a barrel wear the world's own rock surface; a texture pair of their own would cost 2.7 MB. */
+export type CampPairs=Record<'wood'|'steel',PackedPair>&{stone:THREE.Material};
 export function rainCollector(pairs:CampPairs,time:{value:number},wetness:{value:number}):()=>THREE.Group{
-  const shape=rainCollectorGeometry(),wood=propMaterial('wood',pairs.wood,wetness),iron=propMaterial('steel',pairs.steel,wetness),stone=propMaterial('stone',pairs.stone,wetness),water=barrelWaterMaterial(time,wetness);iron.color.multiply(new THREE.Color(.62,.5,.42));
+  const shape=rainCollectorGeometry(),wood=propMaterial('wood',pairs.wood,wetness),iron=propMaterial('steel',pairs.steel,wetness),stone=pairs.stone,water=barrelWaterMaterial(time,wetness);iron.color.multiply(new THREE.Color(.62,.5,.42));
   return()=>{const group=new THREE.Group();for(const [name,geometry,material] of [['staves',shape.wood,wood],['hoops',shape.iron,iron],['stones',shape.stone,stone],['water',shape.water,water]] as const){const mesh=new THREE.Mesh(geometry,material);mesh.name=`Rain collector ${name}`;mesh.castShadow=name==='staves';mesh.receiveShadow=true;group.add(mesh);}return group;};
 }
