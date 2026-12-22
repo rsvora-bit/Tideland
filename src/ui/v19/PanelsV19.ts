@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS } from '../../config/balance';
 import type { Settings } from '../../core/types';
+import { messageText } from './messages';
 import { HAMMER_CS, PANEL_COPY, type PanelKey } from './panelCopy';
 import './panels-v19.css';
 
@@ -22,6 +23,7 @@ export class PanelsV19 {
     this.top = host.root.parentElement!; this.settingsScreen(); this.tip.className = 'v9 v9-tip'; this.tip.setAttribute('role', 'tooltip'); this.tip.id = 'v9-tip'; this.tip.hidden = true; this.top.append(this.tip);
     this.top.addEventListener('pointerover', e => this.hover(e.target as HTMLElement, 420)); this.top.addEventListener('focusin', e => { if ((e.target as HTMLElement).matches(':focus-visible')) this.hover(e.target as HTMLElement, 650); }); for (const n of ['pointerdown', 'dragstart', 'wheel']) this.top.addEventListener(n, () => this.hideTip(), { capture: true, passive: true });
     window.addEventListener('keydown', this.key, true); this.adopt();
+    const notes = this.top.querySelector('.notifications'); if (notes) new MutationObserver(l => { for (const r of l) for (const n of r.addedNodes) { const m = (n as HTMLElement).querySelector?.('.notification-message'); if (m) m.textContent = messageText(m.textContent!, this.cs); } }).observe(notes, { childList: true });
     // The game appends these panels at different moments; dress each one when it arrives.
     new MutationObserver(() => this.adopt()).observe(this.top, { childList: true }); new MutationObserver(() => this.adopt()).observe(host.root, { childList: true });
   }
@@ -80,6 +82,9 @@ export class PanelsV19 {
     if (this.host.root.querySelector('.reset-confirm:not([hidden])')) return; // handled as a dialog by UiV19
     const open = this.all(OVERLAYS.join()).filter(x => !x.hidden && x.getClientRects().length).sort((a, b) => OVERLAYS.findIndex(s => a.matches(s)) - OVERLAYS.findIndex(s => b.matches(s)))[0];
     if (open) { if (e.code === 'Tab') { stop(); this.host.cycle(open, e.shiftKey ? -1 : 1); } else if (e.code.startsWith('Arrow')) { stop(); this.host.arrows(open, e.code); } return; }
+    // Benchmark chooser and results: Escape leaves, Tab and arrows stay inside (a running benchmark has no buttons and keeps its own keys)
+    const bench = this.top.querySelector<HTMLElement>('.benchmark-overlay:not([hidden]):has(.benchmark-card)');
+    if (bench?.getClientRects().length) { if (e.code === 'Escape') { stop(); bench.querySelector<HTMLElement>('[data-action="benchmarkModeCancel"],[data-action="benchmarkClose"]')?.click(); this.host.root.querySelector<HTMLElement>('.menu-screen [data-action="benchmark"]')?.focus(); } else if (e.code === 'Tab') { stop(); this.host.cycle(bench, e.shiftKey ? -1 : 1); } else if (e.code.startsWith('Arrow') && !at?.matches('input')) { stop(); this.host.arrows(bench, e.code); } return; }
     if (this.host.screen() !== 'settings') return; const s = this.host.root.querySelector<HTMLElement>('.settings-screen')!;
     if (e.code === 'Tab') { stop(); this.host.cycle(s, e.shiftKey ? -1 : 1); return; }
     if (at?.matches('[data-settings-tab]') && /^Arrow(Up|Down)|^(Home|End)$/.test(e.code)) { stop(); const t = [...s.querySelectorAll<HTMLElement>('[data-settings-tab]')], i = t.indexOf(at), n = e.code === 'Home' ? 0 : e.code === 'End' ? t.length - 1 : (i + (e.code === 'ArrowDown' ? 1 : -1) + t.length) % t.length; t[n]!.click(); t[n]!.focus(); }
