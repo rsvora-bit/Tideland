@@ -21,8 +21,9 @@ export class DistanceInstances {
   private readonly matrix=new THREE.Matrix4();private readonly color=new THREE.Color();private readonly scale=new THREE.Vector3();
 
   constructor(private readonly source:THREE.InstancedMesh,private readonly options:DistanceInstanceOptions){
+    // Copies carry their own name, so counts by name see every placement once.
     const capacity=source.instanceMatrix.count,create=(geometry:THREE.BufferGeometry,shadow:boolean)=>{
-      const mesh=new THREE.InstancedMesh(geometry,source.material,capacity);mesh.name=source.name;mesh.castShadow=shadow;mesh.receiveShadow=source.receiveShadow;mesh.renderOrder=source.renderOrder;mesh.frustumCulled=false;mesh.count=0;
+      const mesh=new THREE.InstancedMesh(geometry,source.material,capacity);mesh.name=`Drawn · ${source.name}`;mesh.castShadow=shadow;mesh.receiveShadow=source.receiveShadow;mesh.renderOrder=source.renderOrder;mesh.frustumCulled=false;mesh.count=0;
       if(source.instanceColor)mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3);
       source.parent?.add(mesh);return mesh;
     };

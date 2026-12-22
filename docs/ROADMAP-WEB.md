@@ -84,6 +84,17 @@ Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PL
 - [ ] **CP07 — Graphics, Architecture & Technical Debt (Planned):** Shared procedural material registry and `GameApp` module extraction (preserving opt-in isolation of `v0.18.0` experimental art profiles).
 - [ ] **CP08 — Final Hardware QA, Independent Audit & Release (Deferred):** CP08 evidence is diagnostic only; release is postponed while the owner-requested visual work is completed. Windows RTX 5060 resource-soak evidence and the M-key map redesign are recorded in [CP08 map worklog](worklog/2026-12-21/CP08-MAP-REDESIGN.md). Full Release QA, Apple M5 + Windows RTX 5060 release validation, and owner-authorized publication remain pending.
 
+#### Left over from the v0.19 visual audit
+
+Not started. Evidence: [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUDIT.md).
+
+- KTX2 textures in production. The scene texture budget is 99.7% used, so this comes before new art.
+- Authored models for the eight landmarks.
+- V4 sets that are still QA-only: desert, deadwood, second coast set, ground details and flowers, tree variants.
+- Safe removal of Development Island assets, old trees and unused rocks from the download, after checking archives and fallbacks.
+- UVs on V4 rocks so the QA material preview works again.
+- Browser suites in CI.
+
 ### v0.20 — Building 2.0
 Extend snapping and support rules, triangle foundations, stairs and half walls incrementally; preserve old structures. Expand Homestead authorization and upkeep. Test placement, collision, demolition, repair and saves.
 

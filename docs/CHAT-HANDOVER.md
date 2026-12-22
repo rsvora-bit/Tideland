@@ -107,3 +107,7 @@ Candidate base `22587f29faf797df0648ef47205bf546073d8fd2` received Antigravity c
 ## World art and UI concepts (2026-12-21)
 
 Branch `transfer/claude-v019-world-art` (from dev `c1cd6e9`, not merged) holds the v4 set: vegetation, rocks and ore nodes, animated animals, stations, building pieces, items, icons, first-person gloves and interactive UI concepts. All of it is QA-only. Integration steps, ID mapping, measurements and open limits: [worklog](worklog/2026-12-21/V0.19.0-WORLD-ART.md). Roman approved the landscape look and UI direction on 2026-12-22. The QA forest is now within the CP02 budgets with originals suppressed; the camp scene was not measured again.
+
+## Final v0.19 integration (2026-12-22)
+
+Branch `transfer/claude-v019-final-integration` (base `eab9e6ca`, not merged) is the current v0.19 candidate. It puts the V4 art into production, fixes floating rocks, startup, benchmarks, aiming through planks and Czech prompts. Results, limits and open items: [final integration](worklog/2026-12-22/V0.19.0-FINAL-INTEGRATION.md) and [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUDIT.md). Waiting for: owner approval, an RTX run and CI. Gemini's visual audit and Roman's screenshot findings were not available to this work.

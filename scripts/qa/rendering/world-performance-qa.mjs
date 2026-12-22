@@ -42,7 +42,7 @@ const measure=async(url,label)=>{
   assert.equal(errors.length,0,errors.join('\n'));await context.close();return {label,url,startupMs,errors,precompileTimedOut:warnings.some(w=>w.includes('GPU shader precompile exceeded')),warnings,...result};
 };
 try{
-  const baselineUrl=process.env.TIDELAND_BASELINE_URL||'https://rsvora-bit.github.io/RUST---clon/versions/v0.9.0/';
+  const baselineUrl=process.env.TIDELAND_BASELINE_URL||'https://rsvora-bit.github.io/Tideland/versions/v0.9.0/';
   const baselineLabel=process.env.TIDELAND_BASELINE_LABEL||'v090';
   const baseline=process.env.TIDELAND_BASELINE_FILE?JSON.parse(fs.readFileSync(process.env.TIDELAND_BASELINE_FILE,'utf8')):await measure(baselineUrl,baselineLabel);
   fs.writeFileSync(`${out}/baseline.json`,JSON.stringify(baseline,null,2));
