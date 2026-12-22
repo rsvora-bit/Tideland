@@ -59,7 +59,7 @@ export class AudioMixer {
   private listener={x:0,y:0,z:0,fx:0,fy:0,fz:-1};
   private heightSampler:HeightSampler|null=null;
   private random=seededRandom(0x0c04);
-  private lastRain=0;private biome='TEMPERATE GRASSLAND';private wind01=0;private storm=0;private shore:ShoreProbe={proximity:0,distance:Infinity,dirX:0,dirZ:0};private worldActive=false;
+  private lastRain=0;private biome='TEMPERATE GRASSLAND';private wind01=0;private storm=0;private shore:ShoreProbe={proximity:0,distance:Infinity,dirX:0,dirZ:0};private smoothedShore:ShoreProbe={proximity:0,distance:Infinity,dirX:0,dirZ:0};private hasSmoothedShore=false;private worldActive=false;
   private state:AudioState='idle';private starting:Promise<void>|null=null;private visibilityBound=false;private hidden=false;
   private stats={voicesStarted:0,voicesReleased:0,voicesStolen:0,voicesCulled:0,loopsStarted:0,loopsReleased:0,renderMs:0,workerRenderMs:0,renderedBuffers:0,syncRenders:0,warmSliceMaxMs:0,warmComplete:false,synthesis:'main' as 'main'|'worker',peakVoices:0,peakLoops:0,updateMs:0,updates:0};
   constructor(private settings:Settings){}
@@ -90,7 +90,7 @@ export class AudioMixer {
     this.worker=createSynthWorker();this.stats.synthesis=this.worker?'worker':'main';
     if(this.worker)this.worker.onmessage=(event:MessageEvent<SynthResult>)=>this.onSynthResult(event.data);
     // Bed sources start as soon as their buffer exists (immediately on the fallback path).
-    const bed=(kind:LoopKind,filter?:BiquadFilterNode)=>{const gain=ctx.createGain();gain.gain.value=0;if(filter)filter.connect(gain);gain.connect(this.beds!);this.withLoopBuffer(kind,buffer=>{if(this.ctx!==ctx)return;const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(filter??gain);source.start(ctx.currentTime,this.random()*buffer.duration);this.bedSources.push(source);});return gain;};
+    const bed=(kind:LoopKind,filter?:BiquadFilterNode)=>{const gain=ctx.createGain();gain.gain.value=0;if(filter)filter.connect(gain);gain.connect(this.beds!);this.withLoopBuffer(kind,buffer=>{if(this.ctx!==ctx)return;const now=ctx.currentTime,entry=ctx.createGain();entry.gain.setValueAtTime(0,now);entry.gain.setTargetAtTime(1,now,.08);const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(entry);entry.connect(filter??gain);source.start(now,this.random()*buffer.duration);this.bedSources.push(source);});return gain;};
     const windFilter=ctx.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=700;windFilter.Q.value=.4;
     const rainFilter=ctx.createBiquadFilter();rainFilter.type='lowpass';rainFilter.frequency.value=1400;rainFilter.Q.value=.35;
     const oceanFilter=ctx.createBiquadFilter();oceanFilter.type='lowpass';oceanFilter.frequency.value=750;oceanFilter.Q.value=.35;
@@ -129,22 +129,43 @@ export class AudioMixer {
   /** Terrain sampler used for gentle line-of-sight occlusion (null disables it). */
   setOcclusionSampler(sampler:HeightSampler|null){this.heightSampler=sampler;}
   /** Whether a world is loaded; outside a world only wind, the distant ocean and music play. */
-  setWorldActive(active:boolean){if(this.worldActive===active)return;this.worldActive=active;if(!active){this.emitters=[];this.shore={proximity:0,distance:Infinity,dirX:0,dirZ:0};}this.updateBeds();}
-  setShore(probe:ShoreProbe){this.shore=probe;this.updateBeds();}
+  setWorldActive(active:boolean){if(this.worldActive===active)return;this.worldActive=active;if(!active){this.emitters=[];this.shore={proximity:0,distance:Infinity,dirX:0,dirZ:0};this.smoothedShore={proximity:0,distance:Infinity,dirX:0,dirZ:0};this.hasSmoothedShore=false;}this.updateBeds();}
+  setShore(probe:ShoreProbe){
+    this.shore=probe;
+    if(!this.hasSmoothedShore){
+      this.smoothedShore={...probe};
+      this.hasSmoothedShore=true;
+    }
+    this.updateBeds();
+  }
+
+  private dampShore(dt:number){
+    const k=1-Math.exp(-Math.max(0,dt)/.40);
+    const target=this.shore;
+    const cur=this.smoothedShore;
+    cur.proximity+=(target.proximity-cur.proximity)*k;
+    if(cur.proximity<.002&&target.proximity===0)cur.proximity=0;
+    const targetDist=Number.isFinite(target.distance)?target.distance:80;
+    const curDist=Number.isFinite(cur.distance)?cur.distance:targetDist;
+    cur.distance=Number.isFinite(target.distance)||cur.proximity>.01?curDist+(targetDist-curDist)*k:Infinity;
+    const dx=cur.dirX+(target.dirX-cur.dirX)*k,dz=cur.dirZ+(target.dirZ-cur.dirZ)*k,len=Math.hypot(dx,dz);
+    if(len>1e-4){cur.dirX=dx/len;cur.dirZ=dz/len;}
+    else{cur.dirX=target.dirX;cur.dirZ=target.dirZ;}
+  }
 
   private updateBeds(){
     if(!this.ctx||!this.wind)return;const t=this.ctx.currentTime,rain=this.lastRain,wind=this.wind01,storm=this.storm,layers=ambientLayerLevels(this.biome);
     const altitude=clamp01((this.listener.y-10)/45);
-    setParam(this.beds?.gain,1,t,.4);
-    setParam(this.wind.gain.gain,(.075+wind*.2+storm*.12)*(1+altitude*.7),t,.8);
-    setParam(this.wind.filter.frequency,420+wind*1100+storm*500,t,.8);
+    setParam(this.beds?.gain,1,t,.45);
+    setParam(this.wind.gain.gain,(.058+wind*.18+storm*.13)*(1+altitude*(.36+.34*wind)),t,.85);
+    setParam(this.wind.filter.frequency,400+wind*1050+storm*480,t,.85);
     setParam(this.foliage?.gain,layers.foliage*(.38+wind*.75)*(this.worldActive?1:.6),t,1.4);
-    setParam(this.rain?.gain.gain,rain*(.55+storm*.4),t,.6);
-    setParam(this.rain?.filter.frequency,computeRainFilterHz(rain,storm),t,.6);
-    // Distant non-directional ocean bed; the directional surf comes from the shore emitter.
-    const near=this.worldActive?this.shore.proximity:0;
-    setParam(this.oceanBed?.gain.gain,(layers.ocean*.14+.013)*(1-near*.5),t,1.1);
-    setParam(this.oceanBed?.filter.frequency,computeOceanFilterHz(near,storm),t,1.1);
+    setParam(this.rain?.gain.gain,Math.pow(rain,1.15)*(.52+storm*.40),t,.70);
+    setParam(this.rain?.filter.frequency,computeRainFilterHz(rain,storm),t,.70);
+    // Distant non-directional ocean bed crossfades smoothly into the directional surf emitter near shore.
+    const near=this.worldActive?this.smoothedShore.proximity:0;
+    setParam(this.oceanBed?.gain.gain,(layers.ocean*.15+.012)*(1-near*.60)*(1+storm*.25),t,1.15);
+    setParam(this.oceanBed?.filter.frequency,computeOceanFilterHz(near,storm),t,1.15);
   }
 
   setListener(position:Vec3Like,forward:Vec3Like){
@@ -164,6 +185,7 @@ export class AudioMixer {
   update(dt:number){
     if(!this.ctx||this.state==='unavailable')return;
     const started=performance.now();
+    if(this.hasSmoothedShore){this.dampShore(dt);this.updateBeds();}
     this.emitterTimer-=dt;
     if(this.emitterTimer<=0){this.emitterTimer=EMITTER_INTERVAL;this.syncLoops();}
     this.stats.updateMs+=performance.now()-started;this.stats.updates++;
@@ -171,9 +193,10 @@ export class AudioMixer {
 
   private allEmitters():LoopEmitter[]{
     const list=this.worldActive?[...this.emitters]:[];
-    if(this.worldActive&&this.shore.proximity>0){
-      const d=Math.max(6,Math.min(this.shore.distance,40));
-      list.push({id:SHORE_EMITTER,kind:'surf',position:{x:this.listener.x+this.shore.dirX*d,y:0,z:this.listener.z+this.shore.dirZ*d},gain:(.5+this.storm*.25)*Math.pow(this.shore.proximity,1.15),max:80,ref:8});
+    const shore=this.hasSmoothedShore?this.smoothedShore:this.shore;
+    if(this.worldActive&&shore.proximity>.005){
+      const d=Math.max(6,Math.min(shore.distance,40));
+      list.push({id:SHORE_EMITTER,kind:'surf',position:{x:this.listener.x+shore.dirX*d,y:0,z:this.listener.z+shore.dirZ*d},gain:(.48+this.storm*.26)*Math.pow(shore.proximity,1.08),max:80,ref:8});
     }
     return list;
   }
@@ -184,30 +207,31 @@ export class AudioMixer {
     const keep=new Set(ranked.map(x=>x.e.id));
     for(const {e,d} of ranked){
       let voice=this.loops.get(e.id);
+      const occlusion=this.occlusion({x:e.position.x,y:e.position.y+.4,z:e.position.z}),filter=occlusionFilter(occlusion);
       if(!voice||voice.kind!==e.kind){
         if(!this.loopBuffers.has(e.kind)){this.withLoopBuffer(e.kind,()=>{});if(!this.loopBuffers.has(e.kind)){keep.delete(e.id);continue;}}
-        if(voice)this.releaseLoop(voice);voice=this.createLoop(e);
+        if(voice)this.releaseLoop(voice);voice=this.createLoop(e,filter.cutoff);
       }
       voice.emitter=e;voice.dyingUntil=null;
-      const occlusion=this.occlusion({x:e.position.x,y:e.position.y+.4,z:e.position.z}),filter=occlusionFilter(occlusion);
-      setParam(voice.gain.gain,e.gain*edgeFade(d,e.max)*filter.gain,t,.15);
-      setParam(voice.filter.frequency,filter.cutoff,t,.2);
-      if(voice.panner)setPannerPosition(voice.panner,e.position,t,.08);
+      const tau=e.id===SHORE_EMITTER?.38:.16;
+      setParam(voice.gain.gain,e.gain*edgeFade(d,e.max)*filter.gain,t,tau);
+      setParam(voice.filter.frequency,filter.cutoff,t,e.id===SHORE_EMITTER?.42:.2);
+      if(voice.panner)setPannerPosition(voice.panner,e.position,t,e.id===SHORE_EMITTER?.32:.08);
     }
     for(const voice of [...this.loops.values()]){
       if(keep.has(voice.id))continue;
-      if(voice.dyingUntil===null){voice.dyingUntil=t+.6;setParam(voice.gain.gain,0,t,.15);}
+      if(voice.dyingUntil===null){voice.dyingUntil=t+.6;setParam(voice.gain.gain,0,t,.20);}
       else if(t>=voice.dyingUntil)this.releaseLoop(voice);
     }
     this.stats.peakLoops=Math.max(this.stats.peakLoops,this.loops.size);
   }
 
-  private createLoop(e:LoopEmitter):LoopVoice{
+  private createLoop(e:LoopEmitter,initialCutoff=16000):LoopVoice{
     const ctx=this.ctx!,source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
     source.buffer=this.loopBuffers.get(e.kind)!;source.loop=true;
     // Random start offset so two campfires never phase-lock.
     const offset=this.random()*source.buffer.duration;
-    gain.gain.value=0;filter.type='lowpass';filter.frequency.value=16000;
+    gain.gain.value=0;filter.type='lowpass';filter.frequency.value=initialCutoff;
     const panner=ctx.createPanner();panner.panningModel='equalpower';panner.distanceModel='inverse';panner.refDistance=e.ref??3;panner.maxDistance=10000;panner.rolloffFactor=1;
     setPannerPosition(panner,e.position,ctx.currentTime);
     source.connect(gain);gain.connect(filter);filter.connect(panner);panner.connect(this.emitterBus!);
