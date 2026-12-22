@@ -13,15 +13,6 @@ export function shouldIgnoreGameplayKey(target:EventTarget|null,code:string):boo
   return !!(target as Element).closest(INTERACTIVE_INPUT_SELECTOR);
 }
 
-/**
- * Crouch defaults to Ctrl, so crouched play produces Ctrl+R/S/D/F and similar browser
- * shortcuts. They are suppressed only while the pointer is locked to the game.
- * Chrome handles Ctrl+W/T/N before the page; GameApp guards those with beforeunload.
- */
-export function shouldSuppressBrowserShortcut(code:string,ctrlKey:boolean):boolean{
-  return ctrlKey&&/^(Key[A-Z]|Digit\d)$/.test(code);
-}
-
 export class Input {
   readonly keys = new Set<string>();
   locked = false;
@@ -79,4 +70,13 @@ export class Input {
   async lock() {try {await this.canvas.requestPointerLock();this.lastLockError=null;}catch(error) {this.lastLockError=error instanceof Error?`${error.name}: ${error.message}`:String(error);console.warn('[Tideland] Pointer Lock request failed',this.lastLockError);}}
   release(){if(document.pointerLockElement)document.exitPointerLock();this.keys.clear();this.resetLook();}
   dispose(){this.resetLook();this.handlers.forEach(fn=>fn());}
+}
+
+/**
+ * Crouch defaults to Ctrl, so crouched play produces Ctrl+R/S/D/F and similar browser
+ * shortcuts. They are suppressed only while the pointer is locked to the game.
+ * Chrome handles Ctrl+W/T/N before the page; GameApp guards those with beforeunload.
+ */
+export function shouldSuppressBrowserShortcut(code:string,ctrlKey:boolean):boolean{
+  return ctrlKey&&/^(Key[A-Z]|Digit\d)$/.test(code);
 }
