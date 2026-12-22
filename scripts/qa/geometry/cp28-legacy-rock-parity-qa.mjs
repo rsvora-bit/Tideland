@@ -11,6 +11,7 @@ const legacyManifest=JSON.parse(await readFile('public/assets/world/legacy-v0.16
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:!headed,executablePath:process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined),args:['--enable-webgl',...(!headed?['--enable-unsafe-swiftshader']:[]),'--use-gl=angle',`--use-angle=${angle}`]});
 const records=[];
+const seatedKeys=new Set(['outcrops','cliffs','rockColliders','cliffColliders','resourceColliders']);
 async function capture(url,seed,candidate){
   const context=await browser.newContext({viewport:{width:1280,height:800}}),page=await context.newPage(),errors=[],requests=[];
   page.setDefaultTimeout(60000);
@@ -37,9 +38,11 @@ async function capture(url,seed,candidate){
       },undefined,{timeout});
       console.log('MENU ACTION',seed,candidate?'candidate':'baseline',selector);
     };
+    // v0.16 keeps the seed field on the menu; v0.19 moved it into the New Game panel.
+    const seedOnMenu=await page.locator('#world-seed').isVisible();if(!seedOnMenu)await activate('.menu-screen [data-action="new"]');
     await page.locator('#world-seed').fill(String(seed),{timeout});
     assert.equal(await page.locator('#world-seed').inputValue(),String(seed));
-    await activate('[data-action="new"]');
+    if(seedOnMenu)await activate('[data-action="new"]');
     await activate('[data-save-action="new"][data-save-slot="1"]');
     if(await page.locator('.new-game-confirm:not([hidden])').count())await activate('.new-game-confirm [data-action="confirmNew"]');
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout,polling:200});
@@ -82,14 +85,19 @@ try{
     if(headed)assert.equal(original.gpu.renderer,candidate.gpu.renderer,'baseline and candidate use the same reported GPU renderer');
     const keys=['nodes','outcrops','cliffs','rockColliders','cliffColliders','resourceColliders','rockModels','cliffModels'];
     for(const key of keys){
-      assert.deepEqual(candidate[key],original[key],seed+' '+key+' must match immutable v0.16 exactly');
+      // v0.19 seats floating rocks: they may only be lower than in v0.16, by less than their own height. Everything else is exact.
+      if(seatedKeys.has(key)){
+        assert.equal(candidate[key].length,original[key].length,seed+' '+key+' count');let lowered=0,deepest=0;
+        const level=candidate[key].map((entry,index)=>{const before=original[key][index],drop=before.position.y-entry.position.y,limit=before.halfExtents?before.halfExtents.y*2:Infinity;assert.ok(drop>=-1e-6&&drop<=limit,`${seed} ${key}[${index}] moved ${drop} m down (allowed 0 to ${limit})`);if(drop>1e-6)lowered++;deepest=Math.max(deepest,drop);return{...entry,position:{...entry.position,y:before.position.y}};});
+        assert.deepEqual(level,original[key],seed+' '+key+' may differ from immutable v0.16 in height only');console.log('SEATED',seed,key,lowered,'of',level.length,'deepest',deepest.toFixed(3),'m');
+      }else assert.deepEqual(candidate[key],original[key],seed+' '+key+' must match immutable v0.16 exactly');
       console.log('PASS parity',seed,key,Array.isArray(candidate[key])?candidate[key].length:candidate[key].instances);
     }
     if(seed===731942){
       assert.equal(original.outcrops.length,192);assert.equal(original.cliffs.length,20);assert.equal(original.rockColliders.length,134);assert.equal(original.cliffColliders.length,20);assert.equal(original.resourceColliders.length,198);
     }
-    records.push({seed,identical:true,counts:Object.fromEntries(keys.map(key=>[key,Array.isArray(candidate[key])?candidate[key].length:candidate[key].instances]))});
+    records.push({seed,identicalExceptSeatedHeight:true,counts:Object.fromEntries(keys.map(key=>[key,Array.isArray(candidate[key])?candidate[key].length:candidate[key].instances]))});
   }
   await writeFile(output+'/summary.json',JSON.stringify({baseline:legacyManifest.baselineCommit,candidate:process.env.GITHUB_SHA,seeds:records},null,2));
-  console.log('PASS exact v0.16 rock/cliff placement and collider parity on '+seeds.length+' seeds');
+  console.log('PASS v0.16 rock/cliff placement and collider parity, seated height aside, on '+seeds.length+' seeds');
 }finally{await browser.close();}

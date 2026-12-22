@@ -17,7 +17,7 @@ import {disposeInstancedMeshes} from './disposeInstancedMeshes';
 import {collisionBoundsFromGeometries,collisionBoundsFromGeometry,collisionBoundsFromObject,treeAssetCollision,treeTrunkCollision} from '../physics/collisionBounds';
 import {randomSource,smoothstep} from '../world/noise';
 import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as makeLeafMassTexture,liftFoliageBaseColor,stoneMaterial,rockMaterialStyle,rockInstanceTint,terrainMaterial,setTerrainCandidateLayers,groundDecalTexture,groundTexture,type TerrainCandidateLayer} from '../world/materials';
-import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
+import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,rockSeatDrop,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
 import {DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
@@ -947,6 +947,25 @@ export class Environment {
     });
   }
   /** Use the authored fractured-stone library for landscape and harvest visuals without changing resource identity or collider placement. */
+  /**
+   * Sink outcrops, cliff slabs and ore rocks until their lower rim meets the ground all the way round. World
+   * generation leaves them balanced a little above their highest contact point. Only the height changes, for the
+   * mesh and its collider alike, so sizes, headings, map positions, node identities and saves are unaffected.
+   */
+  seatRocks():{instances:number;maximumDrop:number} {
+    let instances=0,maximumDrop=0;if(this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6)return {instances,maximumDrop};
+    const matrix=new THREE.Matrix4(),heightAt=(x:number,z:number)=>this.heightAt(x,z),seated=(drop:number,collider?:NaturalCollider)=>{if(collider)collider.position.y-=drop;instances++;maximumDrop=Math.max(maximumDrop,drop);};
+    for(const batch of [...this.outcropBatches,...this.cliffBatches]){const geometry=batch.generatedLods?.[0]??batch.mesh.geometry,maximum=this.cliffBatches.includes(batch as typeof this.cliffBatches[number])?.7:.5;
+      for(let index=0;index<batch.mesh.count;index++){batch.mesh.getMatrixAt(index,matrix);const drop=rockSeatDrop(geometry,matrix,heightAt,.06,maximum);if(drop<=0)continue;
+        matrix.elements[13]!-=drop;batch.mesh.setMatrixAt(index,matrix);seated(drop,batch.collisionRefs[index]);}
+      batch.mesh.instanceMatrix.needsUpdate=true;batch.mesh.computeBoundingSphere();
+    }
+    const nodeColliders=new Map(this.colliders.filter(collider=>collider.nodeId).map(collider=>[collider.nodeId,collider]));
+    for(const {mesh,nodeId,generatedLods} of this.resourceRockMeshes){const group=mesh.parent;if(!group)continue;mesh.updateWorldMatrix(true,false);
+      // Keep ore easy to see and reach: it settles at most a quarter of its height.
+      const drop=rockSeatDrop(generatedLods[0]!,mesh.matrixWorld,heightAt,.04,.25);if(drop<=0)continue;group.position.y-=drop;group.updateMatrixWorld(true);seated(drop,nodeColliders.get(nodeId));}
+    return {instances,maximumDrop};
+  }
   useGeneratedRockModels(models:Record<string,THREE.Object3D>,options:{resourceModelIds?:Partial<Record<ResourceNode['kind'],readonly string[]>>}={}):number {
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
     const assetIds=['large_boulder_a','large_boulder_b','large_boulder_c','coastal_rock','alpine_rock'];let integrated=0;
