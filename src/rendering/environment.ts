@@ -20,7 +20,7 @@ import {collisionBoundsFromGeometries,collisionBoundsFromGeometry,collisionBound
 import {randomSource,smoothstep} from '../world/noise';
 import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as makeLeafMassTexture,liftFoliageBaseColor,stoneMaterial,rockMaterialStyle,rockInstanceTint,terrainMaterial,setTerrainCandidateLayers,groundDecalTexture,groundTexture,type TerrainCandidateLayer} from '../world/materials';
 import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,rockSeatDrop,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
-import {DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
+import {DEVELOPMENT_EXHIBITS,DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 import {trunkHitGeometry} from './trunkHitGeometry';
 import {DRIFTWOOD_VARIANTS,driftwoodGeometry} from './campProps';
@@ -718,15 +718,38 @@ export class Environment {
       // attributes. A direct UV-mapped copy on these ordinary meshes samples
       // meaningless coordinates and renders nearly black. Keep zone markers on
       // a dedicated neutral PBR profile while retaining shared weather response.
-      const markerMaterial=new THREE.MeshStandardMaterial({name:'Development Island marker stone',color:0x9b9d94,roughness:.82,metalness:.015});markerMaterial.userData.developmentMarkerMaterial=true;addWeatherSurfaceResponse(markerMaterial,this.surfaceWetness,.68,.38);this.materials.add(markerMaterial);const pad=new THREE.Mesh(this.own(new THREE.BoxGeometry(1.4,.12,1.4)),markerMaterial);pad.name=`Development Island zone · ${zone.id}`;pad.position.set(markerX,markerGround+.12,markerZ);pad.receiveShadow=true;pad.userData.developmentZone=zone.id;this.root.add(pad);
-      const postHeight=1.35,post=new THREE.Mesh(this.own(new THREE.CylinderGeometry(.12,.18,postHeight,6)),markerMaterial);post.name=`Development Island marker · ${zone.id}`;post.position.set(markerX,pad.position.y+.06+postHeight/2,markerZ);post.castShadow=true;post.userData.developmentZone=zone.id;this.root.add(post);
+      const markerMaterial=new THREE.MeshStandardMaterial({name:'Development Island marker stone',color:0x6d6f68,roughness:.9,metalness:.015});markerMaterial.userData.developmentMarkerMaterial=true;addWeatherSurfaceResponse(markerMaterial,this.surfaceWetness,.68,.38);this.materials.add(markerMaterial);const pad=new THREE.Mesh(this.own(new THREE.CylinderGeometry(.34,.46,.2,7)),markerMaterial);pad.name=`Development Island zone · ${zone.id}`;pad.position.set(markerX,markerGround+.02,markerZ);pad.receiveShadow=true;pad.userData.developmentZone=zone.id;this.root.add(pad);
+      const postHeight=2.1,post=new THREE.Mesh(this.own(new THREE.CylinderGeometry(.075,.1,postHeight,9)),markerMaterial);post.name=`Development Island marker · ${zone.id}`;post.position.set(markerX,pad.position.y+.06+postHeight/2,markerZ);post.castShadow=true;post.userData.developmentZone=zone.id;post.userData.developmentTimber=true;this.root.add(post);
+      // The board faces the spot where the zone teleport puts the tester down.
+      const stand=zone.viewPosition??zone.position,face=Math.atan2(stand.x-markerX,stand.z-markerZ),board=new THREE.Mesh(this.own(new THREE.BoxGeometry(1.5,.46,.06)),this.developmentSign(zone.name.en,zone.name.cs));board.name=`Development Island sign · ${zone.id}`;board.position.set(markerX+Math.sin(face)*.12,pad.position.y+postHeight-.22,markerZ+Math.cos(face)*.12);board.rotation.y=face;board.castShadow=true;board.userData.developmentZone=zone.id;this.root.add(board);
     }
+    this.addDevelopmentExhibitFence();
+  }
+  private developmentSign(en:string,cs:string):THREE.Material{
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;const c=canvas.getContext('2d');
+    if(c){c.fillStyle='#3b3226';c.fillRect(0,0,512,160);for(let y=0;y<160;y+=3){c.fillStyle=`rgba(${y%9?20:150},${y%9?16:126},${y%9?10:92},.13)`;c.fillRect(0,y,512,1.6);}c.strokeStyle='#d98f62';c.lineWidth=5;c.strokeRect(9,9,494,142);c.fillStyle='#ebeadd';c.textAlign='center';c.textBaseline='middle';c.font="700 66px 'Barlow Condensed',sans-serif";c.fillText(cs.toUpperCase(),256,66);c.font="500 34px 'Barlow Condensed',sans-serif";c.fillStyle='#cbbf9f';c.fillText(en,256,120);}
+    const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;this.developmentPreviewTextures.add(map);
+    const material=new THREE.MeshStandardMaterial({name:'Development Island zone sign',map,roughness:.88});this.materials.add(material);return material;
+  }
+  /** Low posts mark where the comparison samples stand, so exhibits read as a yard and not as part of the landscape. */
+  private addDevelopmentExhibitFence():void{
+    const points:{x:number;z:number}[]=[];
+    for(const area of DEVELOPMENT_EXHIBITS){const count=Math.round(Math.PI*2*area.radiusMeters/4.2);for(let i=0;i<count;i++){const a=i/count*Math.PI*2,x=area.x+Math.cos(a)*area.radiusMeters,z=area.z+Math.sin(a)*area.radiusMeters;if(this.heightAt(x,z)>1.2&&!DEVELOPMENT_EXHIBITS.some(other=>other!==area&&Math.hypot(x-other.x,z-other.z)<other.radiusMeters))points.push({x,z});}}
+    const material=new THREE.MeshStandardMaterial({name:'Development Island exhibit posts',color:0x8a7355,roughness:.9});this.materials.add(material);
+    const posts=new THREE.InstancedMesh(this.own(new THREE.CylinderGeometry(.05,.065,.95,7)),material,points.length);posts.name='Development Island exhibit boundary';posts.castShadow=posts.receiveShadow=true;posts.userData.developmentTimber=true;
+    const place=new THREE.Object3D();points.forEach((p,i)=>{place.position.set(p.x,this.heightAt(p.x,p.z)+.32,p.z);place.rotation.set(Math.sin(i*7.1)*.05,i*2.4,Math.cos(i*5.3)*.05);place.updateMatrix();posts.setMatrixAt(i,place.matrix);});posts.computeBoundingSphere();this.root.add(posts);
   }
   private addDevelopmentPaths():void {
-    const material=new THREE.MeshStandardMaterial({name:'Development Island walkable dirt test paths',map:groundTexture('dirt',DEVELOPMENT_ISLAND.seed),color:0xffffff,roughness:.98});this.materials.add(material);
-    for(const zone of DEVELOPMENT_ZONES){if(zone.id==='hub')continue;const dx=zone.position.x, dz=zone.position.z, distance=Math.hypot(dx,dz)-7, segments=Math.max(2,Math.ceil(distance/4)), vertices:number[]=[],uvs:number[]=[],indices:number[]=[];
-      for(let i=0;i<=segments;i++){const t=i/segments,x=dx*t,z=dz*t,halfWidth=1.35,nx=-dz/(distance+7),nz=dx/(distance+7),y=this.heightAt(x,z)+.12;vertices.push(x+nx*halfWidth,y,z+nz*halfWidth,x-nx*halfWidth,y,z-nz*halfWidth);uvs.push(0,t*distance/5,1,t*distance/5);if(i<segments){const v=i*2;indices.push(v,v+2,v+1,v+1,v+2,v+3);}}
-      const geometry=this.own(new THREE.BufferGeometry());geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);geometry.computeVertexNormals();const mesh=new THREE.Mesh(geometry,material);mesh.name=`Development Island path · hub to ${zone.id}`;mesh.receiveShadow=true;mesh.userData.developmentZone=zone.id;this.root.add(mesh);
+    // Worn earth that fades into the grass: five vertices across follow the ground, the outer ones are transparent.
+    const material=new THREE.MeshStandardMaterial({name:'Development Island walkable dirt test paths',map:groundTexture('dirt',DEVELOPMENT_ISLAND.seed),color:0xffffff,roughness:.98,vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});addWeatherSurfaceResponse(material,this.surfaceWetness,.72,.28);this.materials.add(material);
+    const across=[-1,-.55,0,.55,1],columns=across.length;
+    for(const zone of DEVELOPMENT_ZONES){if(zone.id==='hub')continue;const dx=zone.position.x,dz=zone.position.z,full=Math.hypot(dx,dz),segments=Math.max(4,Math.ceil(full/1.6)),nx=-dz/full,nz=dx/full,vertices:number[]=[],uvs:number[]=[],colors:number[]=[],indices:number[]=[];
+      for(let i=0;i<=segments;i++){const t=i/segments,along=t*full,fade=Math.min(1,along/3,(full-along)/3),wander=Math.sin(along*.21+dx)*.55*fade,halfWidth=1.25+this.terrain.noise.at(along*.35+dx,dz)*.5;
+        for(const side of across){const offset=wander+side*halfWidth,x=dx*t+nx*offset,z=dz*t+nz*offset;vertices.push(x,this.heightAt(x,z)+.045,z);uvs.push((side+1)*.5,along/2.7);colors.push(.86,.86,.86,Math.abs(side)===1?0:.92*fade);}
+        if(i<segments)for(let c=0;c<columns-1;c++){const v=i*columns+c;indices.push(v,v+1,v+columns,v+1,v+columns+1,v+columns);}}
+      const geometry=this.own(new THREE.BufferGeometry());geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));geometry.setIndex(indices);geometry.computeVertexNormals();
+      if(geometry.getAttribute('normal').getY(columns*2)<0){geometry.setIndex(indices.map((_,i)=>indices[i-i%3+2-i%3]!));geometry.computeVertexNormals();}
+      const mesh=new THREE.Mesh(geometry,material);mesh.name=`Development Island path · hub to ${zone.id}`;mesh.receiveShadow=true;mesh.userData.developmentZone=zone.id;this.root.add(mesh);
     }
   }
   private populateNow():void {
@@ -912,7 +935,8 @@ export class Environment {
    * invisible rest beside it; the box itself, the node and the save stay as they were.
    */
   private settleOre(group:THREE.Object3D,mesh:THREE.Mesh,geometry:THREE.BufferGeometry,nodeId:string):void{
-    for(const child of [...group.children])if(child!==mesh&&!child.name)child.removeFromParent();
+    // The test island keeps the procedural originals for its Original/Candidate switch.
+    if(!this.developmentIsland)for(const child of [...group.children])if(child!==mesh&&!child.name)child.removeFromParent();
     const collider=this.colliders.find(entry=>entry.nodeId===nodeId);if(!collider)return;group.updateMatrixWorld(true);
     const drawn=collisionBoundsFromGeometry(geometry,mesh.matrixWorld),ratio=(solid:number,seen:number)=>THREE.MathUtils.clamp((solid-.08)/Math.max(.05,seen),.8,1.5),side=Math.min(ratio(collider.halfExtents.x,drawn.halfExtents.x),ratio(collider.halfExtents.z,drawn.halfExtents.z)),up=ratio(collider.halfExtents.y,drawn.halfExtents.y);
     mesh.scale.set(side,Math.min(up,side*1.2),side);mesh.updateMatrixWorld(true);
@@ -1011,7 +1035,7 @@ export class Environment {
   }
   /** Give the existing ground cover its V4 plants. Every position, count and resource node stays; only geometry, material and tint change. */
   useAuthoredUnderstory(model:THREE.Object3D):number {
-    if(this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6||this.authoredUnderstory.size)return 0;
+    if(this.terrain.generation!==5||this.worldRevision<6||this.authoredUnderstory.size)return 0;
     const atlas=this.generatedTreeFoliageMaterial?.map;if(!atlas)throw new Error('The V4 foliage atlas is not loaded');
     const geometries=new Map<string,THREE.BufferGeometry>();
     try{
@@ -1045,6 +1069,7 @@ export class Environment {
   useAuthoredDriftwood(pair:PackedPair):number{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
     const shapes=Array.from({length:DRIFTWOOD_VARIANTS},(_,i)=>this.own(driftwoodGeometry(i))),material=propMaterial('wood',pair,this.surfaceWetness);this.materials.add(material);let count=0;
+    this.root.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.userData.developmentTimber)return;const geometry=object.geometry as THREE.BufferGeometry;geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(geometry.getAttribute('position').count*3).fill(.5),3));object.material=material;});
     for(const node of this.nodes){const group=this.nodeObjects.get(node.id);if(node.kind!=='wood'||!group)continue;
       const mesh=new THREE.Mesh(shapes[count%shapes.length]!,material);mesh.name='Driftwood';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;group.clear();group.add(mesh);
       // Lie on the slope instead of hovering over its lower side.
@@ -1097,7 +1122,7 @@ export class Environment {
       const previous=[...this.resourceRockMeshes].reverse().find(entry=>entry.nodeId===node.id),baseMeshes=previous?.originalMeshes??group.children.filter((object):object is THREE.Mesh=>object instanceof THREE.Mesh&&object.name!=='Authored resource rock').slice(0,2);if(!previous&&baseMeshes.length<2)continue;
       const variant=Math.floor(Math.abs(Math.sin(node.position.x*12.9898+node.position.z*78.233))*resourceIds.length),assetId=options.resourceModelIds?.[node.kind]?.[variant]??resourceIds[variant]!,asset=models[assetId];if(!asset)continue;
       const baseGeometry=(previous?.mesh.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??previous?.mesh.geometry??(baseMeshes[0]!.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??baseMeshes[0]!.geometry;for(const base of baseMeshes)base.userData.authoredRockBaseGeometry=baseGeometry;
-      const v4=!!options.resourceModelIds&&!this.developmentIsland,lodKey=`${node.kind}:${variant}:${assetId}`;let levels=resourceLods.get(lodKey);if(!levels){levels=(v4?this.ownOreLevels(asset):this.authoredResourceRockLods(asset,variant))??undefined;if(!levels)continue;for(const level of levels)fitGeometryToBounds(level,baseGeometry);resourceLods.set(lodKey,levels);}
+      const v4=!!options.resourceModelIds,lodKey=`${node.kind}:${variant}:${assetId}`;let levels=resourceLods.get(lodKey);if(!levels){levels=(v4?this.ownOreLevels(asset):this.authoredResourceRockLods(asset,variant))??undefined;if(!levels)continue;for(const level of levels)fitGeometryToBounds(level,baseGeometry);resourceLods.set(lodKey,levels);}
       const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0,mesh=new THREE.Mesh(levels[lodIndex]!,v4?this.oreSurface(node.kind as OreKind):resourceMaterial(node.kind));mesh.name='Authored resource rock';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;mesh.userData.generatedWorldAsset=assetId;mesh.userData.generatedWorldLod=lodIndex;if(v4)mesh.userData.oreStage=0;
       mesh.userData.authoredRockBaseGeometry=baseGeometry;mesh.visible=!this.developmentIsland;if(previous)previous.mesh.removeFromParent();else for(const original of baseMeshes)original.visible=this.developmentIsland;group.add(mesh);if(v4)this.settleOre(group,mesh,levels[0]!,node.id);group.updateMatrixWorld(true);
       const previousIndex=this.resourceRockMeshes.findIndex(entry=>entry.nodeId===node.id);if(previousIndex>=0)this.resourceRockMeshes.splice(previousIndex,1);this.resourceRockMeshes.push({mesh,originalMeshes:baseMeshes,nodeId:node.id,variant,generatedLods:levels});integrated++;
@@ -1282,7 +1307,7 @@ export class Environment {
 
   private populateForestDeadfall():void {
     if(this.terrain.generation!==5||this.worldRevision<6)return;
-    const rand=randomSource(this.seed+93241),span=this.terrain.size*.94,target=220,positions:{x:number;y:number;z:number;s:number;r:number}[]=[];
+    const rand=randomSource(this.seed+93241),span=this.terrain.size*.94,target=this.developmentIsland?26:220,positions:{x:number;y:number;z:number;s:number;r:number}[]=[];
     for(let tries=0;tries<target*80&&positions.length<target;tries++){
       const ax=(rand()-.5)*span,az=(rand()-.5)*span,ah=this.heightAt(ax,az),aslope=this.terrain.slopeAt(ax,az);
       if(ah<3.6||ah>31||aslope>.36||Math.hypot(ax-this.spawn.x,az-this.spawn.z)<24||(this.developmentIsland&&isInsideDevelopmentFernShowcase(ax,az,2))||!this.roadClear(ax,az,6))continue;
@@ -1297,8 +1322,10 @@ export class Environment {
         positions.push({x,y:y+.035,z,s:.72+rand()*.62,r:rand()*Math.PI*2});
       }
     }
-    const geometry=this.own(fallenLogGeometry()),mesh=new THREE.InstancedMesh(geometry,this.bark,positions.length);mesh.name='Forest fallen logs';mesh.castShadow=false;mesh.receiveShadow=false;
-    positions.forEach((p,i)=>{const gradeX=(this.heightAt(p.x+1.5,p.z)-this.heightAt(p.x-1.5,p.z))/3,gradeZ=(this.heightAt(p.x,p.z+1.5)-this.heightAt(p.x,p.z-1.5))/3,normal=new THREE.Vector3(-gradeX,1,-gradeZ).normalize();this.matrixDummy.position.set(p.x,p.y,p.z);this.matrixDummy.quaternion.copy(surfaceAlignedQuaternion(normal,p.r));this.matrixDummy.scale.setScalar(p.s);this.matrixDummy.updateMatrix();this.matrixDummy.position.y+=terrainContactOffset(geometry,this.matrixDummy.matrix,(x,z)=>this.heightAt(x,z),.025);this.matrixDummy.updateMatrix();mesh.setMatrixAt(i,this.matrixDummy.matrix);mesh.setColorAt(i,new THREE.Color().setHSL(.055+rand()*.035,.22+rand()*.12,.43+rand()*.11));});
+    const geometry=this.own(fallenLogGeometry()),mesh=new THREE.InstancedMesh(geometry,this.bark,positions.length);mesh.name='Forest fallen logs';geometry.computeBoundingBox();const size=geometry.boundingBox!.getSize(new THREE.Vector3()),half=size.x>size.z?new THREE.Vector3(size.x/2,0,0):new THREE.Vector3(0,0,size.z/2),girth=Math.min(size.x,size.y,size.z)/2;mesh.castShadow=false;mesh.receiveShadow=false;
+    positions.forEach((p,i)=>{const gradeX=(this.heightAt(p.x+1.5,p.z)-this.heightAt(p.x-1.5,p.z))/3,gradeZ=(this.heightAt(p.x,p.z+1.5)-this.heightAt(p.x,p.z-1.5))/3,normal=new THREE.Vector3(-gradeX,1,-gradeZ).normalize();this.matrixDummy.position.set(p.x,p.y,p.z);this.matrixDummy.quaternion.copy(surfaceAlignedQuaternion(normal,p.r));this.matrixDummy.scale.setScalar(p.s);this.matrixDummy.updateMatrix();this.matrixDummy.position.y+=terrainContactOffset(geometry,this.matrixDummy.matrix,(x,z)=>this.heightAt(x,z),.025);
+      // On a rounded crest a straight log would hang free at both ends: let the ground take its middle, at most to half its girth.
+      this.matrixDummy.updateMatrix();const reach=half.clone().applyMatrix4(new THREE.Matrix4().extractRotation(this.matrixDummy.matrix)).multiplyScalar(p.s),crest=this.heightAt(p.x,p.z)-(this.heightAt(p.x+reach.x,p.z+reach.z)+this.heightAt(p.x-reach.x,p.z-reach.z))/2;this.matrixDummy.position.y-=THREE.MathUtils.clamp(crest*.5,0,girth*p.s);this.matrixDummy.updateMatrix();mesh.setMatrixAt(i,this.matrixDummy.matrix);mesh.setColorAt(i,new THREE.Color().setHSL(.055+rand()*.035,.22+rand()*.12,.43+rand()*.11));});
     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();this.root.add(mesh);this.detailMeshes.push({mesh,fullCount:positions.length,minimum:'medium'});
   }
 
@@ -1421,9 +1448,9 @@ export class Environment {
       addInstanceWindResponse(mat,this.windUniform,this.windStrengthUniform,1,.13);addWeatherSurfaceResponse(mat,this.surfaceWetness,.54,.66);
       this.grassMaterials.push(mat);this.materials.add(mat);
     }
-    const total=this.developmentIsland?5200:this.terrain.generation===5?(this.worldRevision>=6?84000:68000):16000;
+    const total=this.developmentIsland?9000:this.terrain.generation===5?(this.worldRevision>=6?84000:68000):16000;
     for(let attempt=0,count=0;attempt<total*8&&count<total;attempt++){
-      const near=count<(this.terrain.generation===5?(this.worldRevision>=6?18000:15000):2800),span=this.terrain.generation===5?this.terrain.size*.94:this.terrain.generation>=4?650:560,x=near?this.spawn.x+(rand()-.5)*82:(rand()-.5)*span,z=near?this.spawn.z+(rand()-.5)*82:(rand()-.5)*span;
+      const near=count<(this.developmentIsland?1500:this.terrain.generation===5?(this.worldRevision>=6?18000:15000):2800),span=this.terrain.generation===5?this.terrain.size*.94:this.terrain.generation>=4?650:560,x=near?this.spawn.x+(rand()-.5)*82:(rand()-.5)*span,z=near?this.spawn.z+(rand()-.5)*82:(rand()-.5)*span;
       const h=this.heightAt(x,z);if(h<2||h>48||this.terrain.slopeAt(x,z)>.55||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2))||!this.roadClear(x,z,3.1))continue;
       const n=this.terrain.noise.at(x*.12,z*.12),patch=this.terrain.noise.fbm(x*.035+41,z*.035-17,3),slope=this.terrain.slopeAt(x,z),wetlandNoise=this.worldRevision>=6?this.terrain.noise.at(x*.0071+72,z*.0071-31):0,climateSample=this.terrain.generation===5?this.terrain.climateAtSample(x,z,h):null;const climate=climateSample?surfaceClimate(climateSample,h,slope,wetlandNoise):null;const legacyCover=climate?(1-climate.arid*.80)*(1-climate.snow*.94)*(1-climate.marsh*.52):1,cover=climateSample&&revision6?grassSurfaceCover(climateSample,h,slope,wetlandNoise):legacyCover;if(rand()>(smoothstep(.2,.73,n)*smoothstep(.24,.68,patch)*.94+.035)*cover)continue;
       const cx=Math.floor(x/chunkSize),cz=Math.floor(z/chunkSize),type=rand()<Math.max(climate?.arid??0,smoothstep(.44,.7,patch)*.36)?1:0,key=revision6?`${cx},${cz}`:`${cx},${cz},${type}`;let chunk=chunks.get(key);if(!chunk){const variant=revision6?(((cx*73856093)^(cz*19349663)^this.seed)>>>0)%grassVariants.length:0;chunk={positions:[],x:cx*chunkSize+chunkSize/2,z:cz*chunkSize+chunkSize/2,type:revision6?0:type,variant};chunks.set(key,chunk);}

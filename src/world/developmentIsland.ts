@@ -14,6 +14,12 @@ export const DEVELOPMENT_MATERIAL_SURFACES=Object.freeze({ground085:Object.freez
  * It only affects deterministic Development Island decoration placement. */
 export const DEVELOPMENT_FERN_SHOWCASE=Object.freeze({x:20,z:37,radiusMeters:19});
 
+/** Where comparison samples stand. Everything outside is ordinary landscape with the same art as the main island. */
+export const DEVELOPMENT_EXHIBITS:readonly Readonly<{id:'materials'|'plants';name:{en:string;cs:string};x:number;z:number;radiusMeters:number}>[]=Object.freeze([
+  {id:'materials',name:{en:'Material samples',cs:'Vzorky materiálů'},x:10,z:8,radiusMeters:14.5},
+  {id:'plants',name:{en:'Plant samples',cs:'Vzorky rostlin'},x:DEVELOPMENT_FERN_SHOWCASE.x,z:DEVELOPMENT_FERN_SHOWCASE.z,radiusMeters:DEVELOPMENT_FERN_SHOWCASE.radiusMeters-1},
+]);
+
 export function isInsideDevelopmentFernShowcase(x:number,z:number,marginMeters=0):boolean {
   const radius=DEVELOPMENT_FERN_SHOWCASE.radiusMeters+Math.max(0,marginMeters);
   return Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x-DEVELOPMENT_FERN_SHOWCASE.x,z-DEVELOPMENT_FERN_SHOWCASE.z)<radius;

@@ -4,7 +4,7 @@ import { COPY, type CopyKey } from './copy';
 import { bearing, cardinal, gridCell, yawToHeading } from './heading';
 
 type P = { x: number; z: number };
-export interface MapSource { root: HTMLElement; base: HTMLCanvasElement; size: number; pois: readonly { name: string; position: Vec3; kind: number }[]; trails: readonly Vec3[][]; recyclers: readonly Vec3[]; setWaypoint: (p: P | null) => void; close: () => void }
+export interface MapSource { root: HTMLElement; base: HTMLCanvasElement; size: number; pois: readonly { name: string; position: Vec3; kind: number }[]; trails: readonly Vec3[][]; recyclers: readonly Vec3[]; zones?: readonly { name: { en: string; cs: string }; position: Vec3 }[]; exhibits?: readonly { name: { en: string; cs: string }; x: number; z: number; radiusMeters: number }[]; setWaypoint: (p: P | null) => void; close: () => void }
 export interface MapFrame { player: Vec3; yaw: number; waypoint?: P; packs: readonly Vec3[]; event?: Vec3; signal?: Vec3 }
 const COLOR = { ink: '#0a1311', text: '#ebeadd', sea: '#83b9b2', copper: '#d98f62', danger: '#e27f72', recycler: '#b6d77f' };
 const SEA = '#28535f';
@@ -51,6 +51,8 @@ export class MapView {
     c.fillStyle = 'rgb(235 234 221 / 58%)'; c.font = `600 ${u * .95}px 'Barlow Condensed', sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top'; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) c.fillText(`${String.fromCharCode(65 + i)}${j + 1}`, X(-S / 2 + S * i / 12) + 5, Y(-S / 2 + S * j / 12) + 5);
     // Trails
     c.lineJoin = c.lineCap = 'round'; for (const [style, width] of [['rgb(40 34 24 / 65%)', 4.6], ['#ead9ac', 2.2]] as const) { c.strokeStyle = style; c.lineWidth = width; for (const t of this.source.trails) { c.beginPath(); t.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); } }
+    // Test island: exhibit yards are outlined, so samples are not mistaken for landscape
+    for (const a of this.source.exhibits ?? []) { c.beginPath(); c.arc(X(a.x), Y(a.z), a.radiusMeters * k, 0, 7); c.fillStyle = 'rgb(217 143 98 / 16%)'; c.fill(); c.strokeStyle = COLOR.copper; c.lineWidth = 1.8; c.setLineDash([6, 5]); c.stroke(); c.setLineDash([]); }
     const px = X(f.player.x), py = Y(f.player.z);
     if (f.waypoint) { c.strokeStyle = COLOR.copper; c.lineWidth = 2.6; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(px, py); c.lineTo(X(f.waypoint.x), Y(f.waypoint.z)); c.stroke(); c.setLineDash([]); }
     // Labels avoid each other: right, left, above, below
@@ -59,6 +61,10 @@ export class MapView {
     const diamond = (x: number, y: number, s: number, fill: string, edge: string) => { c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x - s, y); c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = 2.4; c.strokeStyle = edge; c.stroke(); };
     const q = u * .55; for (const p of this.source.pois) { diamond(X(p.position.x), Y(p.position.z), q, COLOR.ink, COLOR.text); boxes.push([X(p.position.x) - q, Y(p.position.z) - q, q * 2, q * 2]); }
     for (const p of this.source.pois) label(poiName(this.cs ? 'cs' : 'en', p.kind), X(p.position.x), Y(p.position.z));
+    const zones = this.source.zones ?? [], own = (n: { en: string; cs: string }) => this.cs ? n.cs : n.en;
+    for (const z of zones) { diamond(X(z.position.x), Y(z.position.z), q, COLOR.ink, COLOR.text); boxes.push([X(z.position.x) - q, Y(z.position.z) - q, q * 2, q * 2]); }
+    for (const z of zones) label(own(z.name), X(z.position.x), Y(z.position.z));
+    for (const a of this.source.exhibits ?? []) label(own(a.name), X(a.x), Y(a.z));
     for (const p of this.source.recyclers) { c.fillStyle = COLOR.recycler; c.strokeStyle = COLOR.ink; c.lineWidth = 2; c.beginPath(); c.rect(X(p.x) - q * .7, Y(p.z) - q * .7, q * 1.4, q * 1.4); c.fill(); c.stroke(); }
     const home = this.home(); if (home) { c.beginPath(); c.arc(X(home.x), Y(home.z), q * .9, 0, 7); c.fillStyle = COLOR.sea; c.fill(); c.lineWidth = 2.2; c.strokeStyle = '#fff'; c.stroke(); label(this.t('home'), X(home.x), Y(home.z)); }
     for (const p of f.packs) { c.beginPath(); c.rect(X(p.x) - q * .8, Y(p.z) - q * .8, q * 1.6, q * 1.6); c.fillStyle = COLOR.danger; c.fill(); c.lineWidth = 2.2; c.strokeStyle = '#fff'; c.stroke(); label(this.t('pack'), X(p.x), Y(p.z)); }
@@ -70,9 +76,9 @@ export class MapView {
     this.target(f);
   }
   private target(f: MapFrame): void {
-    const S = this.source.size, t = f.waypoint, near = t && this.source.pois.find(p => Math.hypot(p.position.x - t.x, p.position.z - t.z) < 45), b = t ? bearing(f.player, t) : 0, dir = (d: number) => `${cardinal(d, this.cs)}, ${Math.round(d) % 360}°`, here = `${gridCell(f.player, S)}, ${dir(yawToHeading(f.yaw))}`;
+    const S = this.source.size, t = f.waypoint, near = t && this.source.pois.find(p => Math.hypot(p.position.x - t.x, p.position.z - t.z) < 45), zone = t && this.source.zones?.find(z => Math.hypot(z.position.x - t.x, z.position.z - t.z) < 14), b = t ? bearing(f.player, t) : 0, dir = (d: number) => `${cardinal(d, this.cs)}, ${Math.round(d) % 360}°`, here = `${gridCell(f.player, S)}, ${dir(yawToHeading(f.yaw))}`;
     const row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
-    const html = `<span>${this.t('target')}</span><h3>${t ? near ? poiName(this.cs ? 'cs' : 'en', near.kind) : this.t('point') : this.t('noTarget')}</h3>${t ? `<dl>${row(this.t('distance'), `${Math.round(Math.hypot(t.x - f.player.x, t.z - f.player.z))} m`)}${row(this.t('direction'), dir(b))}${row(this.t('grid'), gridCell(t, S))}${row(this.t('you'), here)}</dl><button class="btn" data-map="clear">${this.t('clear')}</button>` : `<p>${this.t('noTargetHelp')}</p><dl>${row(this.t('you'), here)}</dl>`}`;
+    const html = `<span>${this.t('target')}</span><h3>${t ? near ? poiName(this.cs ? 'cs' : 'en', near.kind) : zone ? zone.name[this.cs ? 'cs' : 'en'] : this.t('point') : this.t('noTarget')}</h3>${t ? `<dl>${row(this.t('distance'), `${Math.round(Math.hypot(t.x - f.player.x, t.z - f.player.z))} m`)}${row(this.t('direction'), dir(b))}${row(this.t('grid'), gridCell(t, S))}${row(this.t('you'), here)}</dl><button class="btn" data-map="clear">${this.t('clear')}</button>` : `<p>${this.t('noTargetHelp')}</p><dl>${row(this.t('you'), here)}</dl>`}`;
     if (html === this.card) return; this.card = html; const el = this.source.root.querySelector<HTMLElement>('.tgt')!;
     // Keep the clear button alive under the pointer: replace only the text when the shape is unchanged.
     const dd = el.querySelectorAll('dd'), tpl = document.createElement('div'); tpl.innerHTML = html; const nd = tpl.querySelectorAll('dd');

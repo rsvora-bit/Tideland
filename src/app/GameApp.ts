@@ -307,7 +307,7 @@ export class GameApp {
   private v4Surfaces?:V4SurfaceLibrary;
   private applyV4Surfaces(roots:readonly THREE.Object3D[],kind:'prop'|'skin'){this.v4Surfaces??=new V4SurfaceLibrary(Math.min(4,this.renderer.capabilities.getMaxAnisotropy()));return this.v4Surfaces.apply(roots,kind,this.environment.wetness);}
   private async loadAuthoredUnderstory():Promise<void>{
-    if(this.environment.developmentIsland||this.environment.terrain.generation!==5||this.environment.worldRevision<6)return;
+    if(this.environment.terrain.generation!==5||this.environment.worldRevision<6)return;
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);let model:THREE.Object3D|undefined;
     try{model=(await measureAsync('world.glbV4Understory','world',()=>loader.loadAsync(new URL('assets/world-art/models-v4/understory.glb',document.baseURI).toString()))).scene;const instances=measureSync('world.v4Understory','world',()=>this.environment.useAuthoredUnderstory(model!));console.info(`V4 ground cover ready · ${instances} existing plants · placements and resource nodes unchanged`);}
     catch(error){console.warn('V4 ground cover unavailable; keeping the procedural plants.',error);}finally{if(model)disposeObject3DResources(model);}
@@ -1110,6 +1110,8 @@ export class GameApp {
     if(this.environment?.developmentIsland&&this.activeWorld&&!this.simulation.state.structures.some(item=>item.id.startsWith('development-island-fixture-'))){
       this.seedDevelopmentConstruction();this.syncStructures();
     }
+    // The island opens with the art of the main island; the procedural originals stay one switch away.
+    if(this.environment?.developmentIsland&&this.activeWorld)this.ui.showDevelopmentGeometry('candidate',this.setDevelopmentGeometry('candidate'));
   }
   private seedDevelopmentConstruction(){
     const center={x:64,z:61},pieces=[{pieceType:'foundation' as const,x:0,z:0,grade:'wood' as const},{pieceType:'wall' as const,x:0,z:-1.55,grade:'wood' as const},{pieceType:'doorway' as const,x:3,z:0,grade:'wood' as const},{pieceType:'roof' as const,x:0,z:0,grade:'wood' as const},{pieceType:'wall' as const,x:-6,z:0,grade:'stone' as const},{pieceType:'wall' as const,x:6,z:0,grade:'metal' as const}];
