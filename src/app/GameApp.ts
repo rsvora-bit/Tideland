@@ -316,13 +316,13 @@ export class GameApp {
     await this.loadingStage(94,'Uploading visible geometry','Rendering the island from multiple headings so buffers are resident on the GPU');
     const originalPosition=this.camera.position.clone(),original=this.camera.quaternion.clone(),up=new THREE.Vector3(0,1,0);
     const torchVisible=this.torchLight.visible;this.torchLight.visible=false;
-      let renderCpuMs=0,rafWaitMs=0;
     await measureAsync('warmup.viewsLoop','warmup',async()=>{
+      let renderCpuMs=0,rafWaitMs=0;
       for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
       // First use of a linked program still costs a status query; spend it on the torch variants here too.
       {const r0=performance.now();this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;renderCpuMs+=performance.now()-r0;}
-        this.updateMenuCamera();
       if(!this.loopStarted){
+        this.updateMenuCamera();
         this.environment.update(0,9.4,this.camera.position,this.camera.fov,this.camera);
         const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;
         this.camera.position.copy(originalPosition);this.camera.quaternion.copy(original);
@@ -337,8 +337,8 @@ export class GameApp {
       setSpanMeta('warmup.stabilizeLoop',{iterations,stable,renderCpuMs:Number(renderCpuMs.toFixed(2)),rafWaitMs:Number(rafWaitMs.toFixed(2))});
     });
     this.torchLight.visible=torchVisible;
-    this.frameMs=16.7;this.fps=60;this.last=performance.now();this.accumulator=0;
     this.ui.setLoadingProgress(100,'Ready','Renderer warm-up complete · entering the island with clean FPS timing');
+    this.frameMs=16.7;this.fps=60;this.last=performance.now();this.accumulator=0;
   }
   private setScreen(screen:Screen,requestPointerLock=true){if(screen==='playing'&&!this.activeWorld)return;const previous=this.screen;if(screen!=='playing')this.screenTransitionUnlock.expect(this.input.locked||document.pointerLockElement===this.canvas);else if(previous!=='playing'&&requestPointerLock)this.screenTransitionUnlock.expectNext();this.screen=screen;this.ui.setScreen(screen);this.input.keys.clear();this.leftDown=false;if(screen==='playing'||screen==='pause')this.canvas.focus({preventScroll:true});if(screen==='playing'){void this.audio.start();if(this.environment&&this.simulation){this.uiTimer=0;this.updateHudSnapshot(this.simulation.state.timeOfDay);}if(requestPointerLock&&!this.ui.developerToolsInteractive)void this.input.lock();}else{this.input.release();this.structures?.preview(null);}this.refreshSaveSlots();}
   private onKey(code:string,shift=false){
