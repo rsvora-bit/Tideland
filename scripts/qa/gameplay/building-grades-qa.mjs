@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const outputDir=process.env.TIDELAND_QA_DIR||'test-results/building-grades';fs.mkdirSync(outputDir,{recursive:true});
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--enable-webgl','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
+const browser=await chromium.launch({headless:process.env.TIDELAND_QA_HEADED!=='1',executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--enable-webgl','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
 const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
 const pass=(label,value)=>{assert.ok(value,label);console.log('PASS',label);};
 const shot=async name=>{await page.waitForTimeout(250);await page.screenshot({path:`${outputDir}/${name}.png`,timeout:60000});};
-const start=async()=>{await page.goto('http://localhost:5173');await page.waitForFunction(()=>window.__TIDELAND,null,{timeout:120000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:120000});await page.locator('[data-action="new"]').click();await page.locator('[data-save-action="new"][data-save-slot="1"]').click();await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',null,{timeout:120000});};
+const start=async()=>{await page.goto(process.env.TIDELAND_QA_URL||'http://localhost:5173');await page.waitForFunction(()=>window.__TIDELAND,null,{timeout:120000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:120000});await page.locator('[data-action="new"]').click();await page.locator('[data-save-action="new"][data-save-slot="1"]').click();await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',null,{timeout:120000});};
 const aim=async id=>{await page.evaluate(id=>{const a=window.__TIDELAND,s=a.sim().state.structures.find(entry=>entry.id===id);a.teleport({x:s.position.x,y:s.position.y+.55,z:s.position.z+2.6});a.lookAt({x:s.position.x,y:s.position.y+.24,z:s.position.z});},id);await page.waitForFunction(id=>window.__TIDELAND.interaction()?.structure&&window.__TIDELAND.sim().state.structures.some(s=>s.id===id),id,{timeout:10000});};
-const openHammer=async()=>{await page.mouse.click(640,360,{button:'right'});try{await page.locator('.hammer-overlay').waitFor({state:'visible',timeout:800});}catch{await page.mouse.click(640,360,{button:'right'});await page.locator('.hammer-overlay').waitFor({state:'visible',timeout:3000});}};
+const openHammer=async()=>{if(!await page.evaluate(()=>document.pointerLockElement!==null)){await page.mouse.click(640,360);await page.waitForFunction(()=>document.pointerLockElement!==null,null,{timeout:5000}).catch(()=>{throw Error('Environment: this browser does not grant pointer lock; use Chrome, not headless shell');});}await page.mouse.click(640,360,{button:'right'});try{await page.locator('.hammer-overlay').waitFor({state:'visible',timeout:800});}catch{await page.mouse.click(640,360,{button:'right'});await page.locator('.hammer-overlay').waitFor({state:'visible',timeout:3000});}};
 
 try{
   await start();
