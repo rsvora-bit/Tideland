@@ -2,7 +2,8 @@ import * as THREE from 'three';
 
 export interface AlphaCoverageMipLevel {width:number;height:number;data:Uint8Array;coverage:number;alphaScale:number;}
 
-const decodeSrgb=(value:number)=>{const channel=value/255;return channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;};
+const SRGB=Float64Array.from({length:256},(_,value)=>{const channel=value/255;return channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;});
+const decodeSrgb=(value:number)=>SRGB[value]!;
 const encodeSrgb=(value:number)=>{const channel=value<=.0031308?12.92*value:1.055*value**(1/2.4)-.055;return Math.max(0,Math.min(255,Math.round(channel*255)));};
 const coverageOf=(data:Uint8Array,threshold:number)=>{let covered=0;for(let i=3;i<data.length;i+=4)if(data[i]!>=threshold)covered++;return covered/(data.length/4);};
 
@@ -71,4 +72,38 @@ export function createAlphaCoverageDataTexture(source:THREE.Texture,alphaTest=.5
   dataTexture.generateMipmaps=false;dataTexture.unpackAlignment=1;dataTexture.minFilter=source.minFilter;dataTexture.magFilter=source.magFilter;dataTexture.colorSpace=source.colorSpace;dataTexture.name=`${source.name} · alpha-coverage mip chain`;
   const target=mipmaps[0]!.coverage;dataTexture.userData.tidelandAlphaCoverage={alphaTest,base:target,levels:mipmaps.map(({width,height,coverage,alphaScale})=>({width,height,coverage,error:Math.abs(coverage-target),alphaScale}))};dataTexture.needsUpdate=true;
   return dataTexture;
+}
+
+/**
+ * Mip chain of a plant atlas that keeps the leaf cover of every cell on its own. Ordinary mips average a thin spray
+ * to an alpha below the cutout threshold, so distant pines and birches lost all leaves. A cell a few pixels wide can
+ * only be shown or hidden as a whole, so there the cover is raised to about a third.
+ */
+export function buildAtlasCoverageMipmaps(source:Uint8Array,size:number,cells:number,alphaTest:number):{data:Uint8Array;width:number;height:number}[]{
+  if(!Number.isInteger(size/cells)||source.length!==size*size*4)throw new Error('Expected a square atlas with whole cells');
+  const threshold=Math.ceil(alphaTest*255),mips=[{data:source,width:size,height:size}],histogram=new Uint32Array(256);let raw=mips[0]!;
+  const eachTexel=(width:number,column:number,row:number,visit:(x:number,y:number)=>void)=>{const cell=width/cells;for(let y=row*cell;y<(row+1)*cell;y++)for(let x=column*cell;x<(column+1)*cell;x++)visit(x,y);};
+  const target=Array.from({length:cells*cells},(_,index)=>{let covered=0;eachTexel(size,index%cells,Math.floor(index/cells),(x,y)=>{if(source[(y*size+x)*4+3]!>=threshold)covered++;});return covered/(size/cells)**2;});
+  while(raw.width>1){
+    raw=downsample(raw.data,raw.width,raw.height);const width=raw.width,data=raw.data.slice(),cell=width/cells,alpha=(x:number,y:number)=>raw.data[(y*width+x)*4+3]!;
+    if(cell>=1)for(let index=0;index<cells*cells;index++){
+      if(!target[index])continue;const column=index%cells,row=Math.floor(index/cells),endX=(column+1)*cell-1,endY=(row+1)*cell-1;let samples=0;
+      // The GPU blends between texels, so the cover is measured on blended samples; texels alone would make leaves too fat.
+      histogram.fill(0);eachTexel(width,column,row,(x,y)=>{const right=Math.min(endX,x+1),below=Math.min(endY,y+1),a=alpha(x,y),b=alpha(right,y),c=alpha(x,below),d=alpha(right,below);for(const value of [a,(a+b)/2,(a+c)/2,(a+b+c+d)/4]){histogram[Math.round(value)]!++;samples++;}});
+      const wanted=Math.max(1,Math.round((cell<=8?Math.max(target[index]!,.3):target[index]!)*samples));
+      let cut=255,covered=histogram[255]!;while(cut>1&&covered<wanted)covered+=histogram[--cut]!;
+      if(cut<threshold){const scale=threshold/cut;eachTexel(width,column,row,(x,y)=>{const offset=(y*width+x)*4+3;data[offset]=Math.min(255,Math.ceil(data[offset]!*scale));});}
+    }
+    mips.push({data,width,height:raw.height});
+  }
+  return mips;
+}
+
+/** The decoded atlas with cover-preserving mips; takes the same texture memory as the automatic chain. */
+export function createAtlasCoverageTexture(source:THREE.Texture,cells:number,alphaTest:number):THREE.DataTexture{
+  const image=source.image as CanvasImageSource&{width:number;height:number},canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+  const context=canvas.getContext('2d',{willReadFrequently:true});if(!context)throw new Error('Canvas 2D context unavailable for alpha mip generation');context.drawImage(image,0,0);
+  const mipmaps=buildAtlasCoverageMipmaps(new Uint8Array(context.getImageData(0,0,image.width,image.height).data.buffer),image.width,cells,alphaTest),texture=new THREE.DataTexture(mipmaps[0]!.data,image.width,image.height,THREE.RGBAFormat,THREE.UnsignedByteType);
+  texture.copy(source as THREE.DataTexture);texture.image={data:mipmaps[0]!.data,width:image.width,height:image.height};texture.mipmaps=mipmaps;texture.generateMipmaps=false;texture.unpackAlignment=1;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
+  return texture;
 }

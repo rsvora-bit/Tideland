@@ -48,6 +48,23 @@ const FOLIAGE_TINT: Record<string, number> = {
   spruce: 0x465d36, fir: 0x4a633a, pine: 0x5a703d, palm: 0x597447,
 };
 
+/**
+ * Conifer leaders end in a tuft on a 3 cm stem, thinner than a pixel from 15 m, so the tuft seemed to float in the sky.
+ * The upper stem is widened by up to `width` metres along its normals (it leans, so its centre is not the tree axis).
+ */
+export function thickenLeader(source: THREE.BufferGeometry, width: number): THREE.BufferGeometry {
+  const geometry = source.clone(), p = geometry.getAttribute('position'), n = geometry.getAttribute('normal'); geometry.computeBoundingBox(); const top = geometry.boundingBox!.max.y;
+  const end: number[] = [], centre = new THREE.Vector2(); for (let i = 0; i < p.count; i++) if (p.getY(i) > top - .06) { end.push(i); centre.x += p.getX(i); centre.y += p.getZ(i); } centre.divideScalar(end.length);
+  for (let i = 0; i < p.count; i++) {
+    if (end.includes(i)) { // The last ring has upward normals: open it around its centre and run it into the tuft.
+      const dx = p.getX(i) - centre.x, dz = p.getZ(i) - centre.y, r = Math.hypot(dx, dz) || 1; p.setXYZ(i, centre.x + dx / r * width, p.getY(i) + .3, centre.y + dz / r * width); continue;
+    }
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), amount = width * THREE.MathUtils.smoothstep(y / top, .6, .95);
+    if (amount > 0 && Math.hypot(x, z) < .16) p.setXYZ(i, x + n.getX(i) * amount, y, z + n.getZ(i) * amount);
+  }
+  return geometry;
+}
+
 export function createV4TreeAdapters(sources: Readonly<Record<string, THREE.Object3D>>): Record<V4TreeAdapterId, THREE.Group> {
   const result = {} as Record<V4TreeAdapterId, THREE.Group>;
   for (const [adapterId, [family, variant]] of Object.entries(V4_TREE_ADAPTERS) as [V4TreeAdapterId, (typeof V4_TREE_ADAPTERS)[V4TreeAdapterId]][]) {
@@ -82,6 +99,7 @@ export function createV4TreeAdapters(sources: Readonly<Record<string, THREE.Obje
           clone.color.setHex(bark ? (family === 'birch' ? 0x735b42 : 0x5a432e) : FOLIAGE_TINT[family] ?? 0x5c7440);
           return clone;
         });
+        if (slot === 'cbark' && (family === 'spruce' || family === 'fir')) mesh.geometry = thickenLeader(object.geometry, [.1, .17, .24][lod]!);
         mesh.material = Array.isArray(object.material) ? materials : materials[0]!;
         level.add(mesh);
       });
