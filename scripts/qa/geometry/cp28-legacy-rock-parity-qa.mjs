@@ -92,7 +92,13 @@ try{
     const keys=['nodes','outcrops','cliffs','rockColliders','cliffColliders','resourceColliders','rockModels','cliffModels'];
     for(const key of keys){
       // v0.19 seats floating rocks: they may only be lower than in v0.16, by less than their own height. Everything else is exact.
-      if(seatedKeys.has(key)){
+      if(key==='resourceColliders'){
+        // v0.19 has new ore models, and the solid shape follows the model. Which ore stands where may not change: same ids, kinds and order,
+        // and every new shape stays centred inside the old rock.
+        assert.deepEqual(candidate[key].map(({nodeId,asset})=>({nodeId,asset})),original[key].map(({nodeId,asset})=>({nodeId,asset})),seed+' ore ids and kinds must match v0.16');let farthest=0;
+        candidate[key].forEach((entry,index)=>{const before=original[key][index],shift=Math.hypot(entry.position.x-before.position.x,entry.position.z-before.position.z);farthest=Math.max(farthest,shift);assert.ok(shift<Math.min(before.halfExtents.x,before.halfExtents.z),`${seed} ${entry.nodeId} moved ${shift} m sideways`);});
+        console.log('RESHAPED',seed,key,candidate[key].length,'farthest centre',farthest.toFixed(3),'m');
+      }else if(seatedKeys.has(key)){
         assert.equal(candidate[key].length,original[key].length,seed+' '+key+' count');let lowered=0,deepest=0;
         const level=candidate[key].map((entry,index)=>{const before=original[key][index],drop=before.position.y-entry.position.y,limit=before.halfExtents?before.halfExtents.y*2:Infinity;assert.ok(drop>=-1e-6&&drop<=limit,`${seed} ${key}[${index}] moved ${drop} m down (allowed 0 to ${limit})`);if(drop>1e-6)lowered++;deepest=Math.max(deepest,drop);return{...entry,position:{...entry.position,y:before.position.y}};});
         assert.deepEqual(level,original[key],seed+' '+key+' may differ from immutable v0.16 in height only');console.log('SEATED',seed,key,lowered,'of',level.length,'deepest',deepest.toFixed(3),'m');
@@ -102,8 +108,8 @@ try{
     if(seed===731942){
       assert.equal(original.outcrops.length,192);assert.equal(original.cliffs.length,20);assert.equal(original.rockColliders.length,134);assert.equal(original.cliffColliders.length,20);assert.equal(original.resourceColliders.length,198);
     }
-    records.push({seed,identicalExceptSeatedHeight:true,counts:Object.fromEntries(keys.map(key=>[key,Array.isArray(candidate[key])?candidate[key].length:candidate[key].instances]))});
+    records.push({seed,identicalExceptSeatedHeightAndOreShape:true,counts:Object.fromEntries(keys.map(key=>[key,Array.isArray(candidate[key])?candidate[key].length:candidate[key].instances]))});
   }
   await writeFile(output+'/summary.json',JSON.stringify({baseline:legacyManifest.baselineCommit,candidate:process.env.GITHUB_SHA,seeds:records},null,2));
-  console.log('PASS v0.16 rock/cliff placement and collider parity, seated height aside, on '+seeds.length+' seeds');
+  console.log('PASS v0.16 rock/cliff placement and collider parity, seated height and new ore shapes aside, on '+seeds.length+' seeds');
 }finally{await browser.close();}
