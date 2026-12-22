@@ -13,6 +13,8 @@ const PLAIN = new Set(['glow', 'fire', 'glass']);
  */
 export class V4SurfaceLibrary {
   private readonly cache: TextureCache;
+  /** One repeated pair per slot: materials of stations, buildings, items and landmarks use the same texture objects. */
+  private readonly pairs = new Map<string, Promise<PackedPair>>();
   constructor(anisotropy: number, assetBase = new URL('assets/world-art', document.baseURI).toString()) { this.cache = new TextureCache(anisotropy, assetBase); }
 
   /** Gives every mesh under the roots the material of its slot. Rejects when a slot is unknown or a texture is missing. */
@@ -24,11 +26,14 @@ export class V4SurfaceLibrary {
     return materials;
   }
   /** Texture pair of a prop slot, repeated in metres, for surfaces that keep their own material. */
-  pair(slot: string): Promise<PackedPair> { const surface = PROP_SLOT[slot]; if (!surface) return Promise.reject(new Error(`V4 prop surface "${slot}" is unknown`)); return loadPair(this.cache, surface.family, surface.tile); }
+  pair(slot: string): Promise<PackedPair> {
+    const surface = PROP_SLOT[slot]; if (!surface) return Promise.reject(new Error(`V4 prop surface "${slot}" is unknown`));
+    const key = `${surface.family}|${surface.tile}`, known = this.pairs.get(key); if (known) return known;
+    const pair = loadPair(this.cache, surface.family, surface.tile); this.pairs.set(key, pair); pair.catch(() => this.pairs.delete(key)); return pair;
+  }
   private async prop(slot: string, wetness: { value: number }): Promise<THREE.Material> {
     if (PLAIN.has(slot)) return propMaterial(slot, null, wetness);
-    const surface = PROP_SLOT[slot]; if (!surface) throw new Error(`V4 prop surface "${slot}" is unknown`);
-    return propMaterial(slot, await loadPair(this.cache, surface.family, surface.tile), wetness);
+    return propMaterial(slot, await this.pair(slot), wetness);
   }
   private async skin(slot: string, wetness: { value: number }): Promise<THREE.Material> {
     if (slot === 'eye') return surfaceMaterial('eye', null, { gain: 1, rough: .12 });

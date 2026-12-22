@@ -28,3 +28,19 @@ export function messageText(text: string, cs: boolean): string {
   if (!cs) return text; const fixed = FIXED[text]; if (fixed) return fixed;
   for (const [r, f] of PATTERNS) { const m = r.exec(text); if (m) return f(...m.slice(1)); } return text;
 }
+
+const TARGETS: Readonly<Record<string, string>> = {
+  Tree: 'Strom', Driftwood: 'Naplavené dřevo', Stone: 'Kámen', 'Metal Ore': 'Kovová ruda', 'Sulfur Ore': 'Sirná ruda', 'High Quality Metal Ore': 'Ruda kvalitního kovu', 'Wild flax': 'Divoký len', 'Berry bush': 'Keř s bobulemi',
+  FOUNDATION: 'ZÁKLAD', WALL: 'STĚNA', DOORWAY: 'DVEŘNÍ RÁM', DOOR: 'DVEŘE', FLOOR: 'PODLAHA', ROOF: 'STŘECHA', 'Timber door': 'Dveře', 'Rain collector': 'Sběrač dešťové vody', 'Unlock with the builder’s hammer': 'Odemkneš je stavebním kladivem',
+  'Armored scavenger guard': 'Obrněný strážce', 'Scavenger lookout': 'Hlídka sběračů', 'Island scavenger': 'Ostrovní sběrač', 'Island wolf': 'Ostrovní vlk', 'Coastal boar': 'Pobřežní kanec', 'Island deer': 'Ostrovní jelen',
+  'Timber storage': 'Úložná bedna', 'Field processor': 'Polní pec', 'Workbench level 1': 'Pracovní stůl I', 'Workbench level 2': 'Pracovní stůl II', 'Workbench level 3': 'Pracovní stůl III', Campfire: 'Táborový oheň', 'Sleeping roll': 'Spací vak',
+  'SALVAGE RECYCLER': 'RECYKLÉR', 'FIELD GENERATOR': 'POLNÍ GENERÁTOR', 'FIELD SWITCH': 'POLNÍ VYPÍNAČ', 'CAGED UTILITY LAMP': 'KRYTÉ PRACOVNÍ SVĚTLO', 'HOMESTEAD BEACON': 'MAJÁK USEDLOSTI', RECOVER: 'VYZVEDNOUT', UNLOCK: 'ODEMKNOUT',
+  LOCKED: 'ZAMČENO', SHOOT: 'VYSTŘELIT', STRIKE: 'UDEŘIT', MAINTENANCE: 'ÚDRŽBA', WOOD: 'DŘEVO', STONE: 'KÁMEN', METAL: 'KOV',
+};
+/** Names, details and actions under the crosshair, which the game only builds in English. Unknown texts are returned unchanged. */
+export function targetText(text: string, cs: boolean): string {
+  if (!cs) return text; const fixed = TARGETS[text]; if (fixed) return fixed; const named = item(text); if (named !== text) return named;
+  let m = /^(.+) · (\d+) REMAINING$/.exec(text); if (m) return `${item(m[1]!)} · zbývá ${m[2]}`;
+  m = /^(?:(FIREARM|BOW) · )?(\d+) \/ (\d+) HEALTH$/.exec(text); if (m) return `${m[1] ? `${m[1] === 'BOW' ? 'LUK' : 'STŘELNÁ ZBRAŇ'} · ` : ''}zdraví ${m[2]} / ${m[3]}`;
+  return text;
+}
