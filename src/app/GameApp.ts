@@ -334,11 +334,18 @@ export class GameApp {
       const programsBefore=this.renderer.info.programs?.length??0;
       const timeoutMs=this.environment.worldRevision>=6?2000:8000;
       try{
-        this.renderer.compile(this.scene,this.camera);
+        // Program keys include the output target and the number of visible lights. Compile for the
+        // composer's target when it is active, once with and once without the torch, so neither the
+        // first menu/gameplay frame nor equipping the torch has to link shaders.
+        const torchVisible=this.torchLight.visible,previousTarget=this.renderer.getRenderTarget(),offscreen=this.postFX.diagnostics().renderPath==='composer'?new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType}):null;
+        try{
+          if(offscreen)this.renderer.setRenderTarget(offscreen);
+          for(const lit of [true,false]){this.torchLight.visible=lit;this.renderer.compile(this.scene,this.camera);}
+        }finally{this.renderer.setRenderTarget(previousTarget);offscreen?.dispose();this.torchLight.visible=torchVisible;}
       }catch{ /* Warm-up renders below still initialize the pipeline. */ }
       const programsAfterScene=this.renderer.info.programs?.length??0;
       try{
-        this.held.warmup(this.renderer);
+        this.held.warmupTools(this.renderer);this.held.warmup(this.renderer);
       }catch{ /* Fallback if held scene warmup cannot run cleanly. */ }
       const elapsed=performance.now()-precompileStart;
       this.precompileTimedOut=elapsed>timeoutMs;
@@ -349,9 +356,12 @@ export class GameApp {
     await this.loadingStage(94,'Uploading visible geometry','Rendering the island from multiple headings so buffers are resident on the GPU');
     const originalPosition=this.camera.position.clone(),original=this.camera.quaternion.clone(),up=new THREE.Vector3(0,1,0);
     await measureAsync('warmup.viewsLoop','warmup',async()=>{
+    const torchVisible=this.torchLight.visible;this.torchLight.visible=false;
       let renderCpuMs=0,rafWaitMs=0;
       for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
       if(!this.loopStarted){
+      // First use of a linked program still costs a status query; spend it on the torch variants here too.
+      {const r0=performance.now();this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;renderCpuMs+=performance.now()-r0;}
         this.updateMenuCamera();
         this.environment.update(0,9.4,this.camera.position,this.camera.fov,this.camera);
         const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;
@@ -367,6 +377,7 @@ export class GameApp {
       setSpanMeta('warmup.stabilizeLoop',{iterations,stable,renderCpuMs:Number(renderCpuMs.toFixed(2)),rafWaitMs:Number(rafWaitMs.toFixed(2))});
     });
     this.ui.setLoadingProgress(100,'Ready','Renderer warm-up complete · entering the island with clean FPS timing');
+    this.torchLight.visible=torchVisible;
     this.frameMs=16.7;this.fps=60;this.last=performance.now();this.accumulator=0;
   }
   private uiCandidate:UiV19|null=null;

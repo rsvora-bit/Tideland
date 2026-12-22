@@ -39,6 +39,8 @@ function detailedMetal(color:string,roughness:number,metalness:number,seed:numbe
 }
 const hiddenItems:ItemId[]=['wood','stone','metal','ore','fiber','scrap','gears','wiring','machineParts','techParts','pistolAmmo','shotgunShells','campfire','storage','furnace','bedroll','workbench1','workbench2','workbench3','generator','powerSwitch','lamp'];
 
+const WARMUP_ITEMS:readonly ItemId[]=['rock','torch','hatchet','pickaxe','hammer','spear','bow','plan','salvageRevolver','fieldShotgun','docksideCleaver','quarryMaul','berries','bandage','canteen'];
+
 export class HeldItem {
   readonly scene=new THREE.Scene();
   readonly camera=new THREE.PerspectiveCamera(50,1,.01,5);
@@ -58,6 +60,11 @@ export class HeldItem {
   private aspectOffset=0;
   private flameOuter:THREE.Mesh|null=null;
   private flameInner:THREE.Mesh|null=null;
+  // Kept for the session: disposing the only user of a program relinks it on every equip.
+  private readonly paper=new THREE.MeshStandardMaterial({color:'#638b97',roughness:1,side:THREE.DoubleSide});
+  private readonly planLine=new THREE.MeshBasicMaterial({color:'#c6d5ca'});
+  private readonly muzzleFlashes={shotgun:HeldItem.flash(0xffa94c),revolver:HeldItem.flash(0xffd17a)};
+  private readonly flameMaterials=[flameMaterial(),flameMaterial()] as const;
   private bowString:THREE.Mesh|null=null;
   private bowArrow:THREE.Group|null=null;
   private bowDraw=0;
@@ -100,9 +107,11 @@ export class HeldItem {
     const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.frustumCulled=false;o.renderOrder=100;parent.add(o);return o;
   }
 
+  private static flash(color:number){return new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});}
+
   private clearHand(){
-    const shared=[this.skin,this.sleeve,this.glove,this.gloveWear,this.wood,this.stone,this.pickaxeStone,this.metal,this.shellCasing,this.brass,this.cylinderBore,this.wrap,this.rust,this.cleaverBlade,this.quarrySteel];
-    this.hand.traverse(o=>{if(!(o instanceof THREE.Mesh))return;o.geometry.dispose();const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(!shared.includes(material as THREE.MeshStandardMaterial))material.dispose();});
+    const shared=[this.skin,this.sleeve,this.glove,this.gloveWear,this.wood,this.stone,this.pickaxeStone,this.metal,this.shellCasing,this.brass,this.cylinderBore,this.wrap,this.rust,this.cleaverBlade,this.quarrySteel,this.paper,this.planLine,this.muzzleFlashes.shotgun,this.muzzleFlashes.revolver,...this.flameMaterials] as THREE.Material[];
+    this.hand.traverse(o=>{if(!(o instanceof THREE.Mesh))return;o.geometry.dispose();const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(!shared.includes(material))material.dispose();});
     this.hand.clear();this.flameOuter=null;this.flameInner=null;this.bowString=null;this.bowArrow=null;this.muzzleFlash=null;this.muzzleFlashTime=0;
   }
 
@@ -165,8 +174,8 @@ export class HeldItem {
       if(item==='torch'){
         const collar=this.mesh(new THREE.CylinderGeometry(.042,.038,.13,12),this.wrap,.335,.33,-.64);collar.rotation.z=-.18;
         for(let i=0;i<7;i++){const ring=this.mesh(new THREE.TorusGeometry(.039,.005,5,16),this.wrap,.329+i*.003,.285+i*.014,-.64);ring.rotation.x=Math.PI/2;ring.rotation.y=-.18;}
-        this.flameOuter=this.mesh(new THREE.PlaneGeometry(.19,.29),flameMaterial(),.34,.525,-.65);this.flameOuter.renderOrder=102;
-        this.flameInner=this.mesh(new THREE.PlaneGeometry(.11,.22),flameMaterial(),.345,.48,-.635);this.flameInner.renderOrder=103;
+        this.flameOuter=this.mesh(new THREE.PlaneGeometry(.19,.29),this.flameMaterials[0],.34,.525,-.65);this.flameOuter.renderOrder=102;
+        this.flameInner=this.mesh(new THREE.PlaneGeometry(.11,.22),this.flameMaterials[1],.345,.48,-.635);this.flameInner.renderOrder=103;
       }
     }else if(item==='spear'){
       const haft=this.mesh(new THREE.CylinderGeometry(.018,.027,.92,9),this.wood,.27,.10,-.66);haft.rotation.z=-.16;
@@ -231,7 +240,7 @@ export class HeldItem {
         const barrel=this.mesh(new THREE.CylinderGeometry(.033,.037,.31,12),this.metal,.27,.07,-.96,weapon);barrel.rotation.x=Math.PI/2;const muzzle=this.mesh(new THREE.CylinderGeometry(.038,.038,.035,10),this.wrap,.27,.07,-1.12,weapon);muzzle.rotation.x=Math.PI/2;const cylinder=this.mesh(new THREE.CylinderGeometry(.066,.066,.14,12),this.metal,.27,.035,-.55,weapon);cylinder.rotation.x=Math.PI/2;cylinder.name='Revolver cylinder';
         const chamberParts:THREE.BufferGeometry[]=[];for(let i=0;i<6;i++){const angle=i*Math.PI/3,disc=new THREE.CircleGeometry(.012,8);disc.translate(Math.cos(angle)*.044,Math.sin(angle)*.044,.071);chamberParts.push(disc);}const chamberGeometry=mergeGeometries(chamberParts,false);chamberParts.forEach(part=>part.dispose());if(!chamberGeometry)throw new Error('Could not assemble revolver cylinder chambers');const chamberFace=this.mesh(chamberGeometry,this.cylinderBore,.27,.035,-.55,weapon);chamberFace.name='Revolver six chamber face';
         const hammer=this.mesh(new THREE.BoxGeometry(.065,.085,.075),this.metal,.27,.15,-.59,weapon);hammer.rotation.x=-.25;const sight=this.mesh(new THREE.BoxGeometry(.035,.035,.045),this.rust,.27,.135,-1.08,weapon);const trigger=this.mesh(new THREE.TorusGeometry(.046,.007,6,14,Math.PI),this.wrap,.27,-.01,-.72,weapon);trigger.rotation.x=Math.PI/2;this.addArm(-1,-.13,-.13,-.59,.18,true);}
-      const flashMaterial=new THREE.MeshBasicMaterial({color:shotgun?0xffa94c:0xffd17a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});this.muzzleFlash=this.mesh(new THREE.ConeGeometry(.075,.24,7),flashMaterial,shotgun?.27:.27,.08,shotgun?-1.34:-1.18,weapon);this.muzzleFlash.rotation.x=-Math.PI/2;this.muzzleFlash.renderOrder=104;this.muzzleFlash.visible=false;
+      const flashMaterial=shotgun?this.muzzleFlashes.shotgun:this.muzzleFlashes.revolver;flashMaterial.opacity=0;this.muzzleFlash=this.mesh(new THREE.ConeGeometry(.075,.24,7),flashMaterial,shotgun?.27:.27,.08,shotgun?-1.34:-1.18,weapon);this.muzzleFlash.rotation.x=-Math.PI/2;this.muzzleFlash.renderOrder=104;this.muzzleFlash.visible=false;
     }else if(item==='bow'){
       const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.05,-.30,0),new THREE.Vector3(.37,.02,-.05),new THREE.Vector3(.05,.34,0));
       this.mesh(new THREE.TubeGeometry(curve,18,.018,8,false),this.wood,.20,.04,-.68);
@@ -247,8 +256,8 @@ export class HeldItem {
       for(let vane=0;vane<3;vane++){const feather=this.mesh(new THREE.PlaneGeometry(.105,.05),this.wrap,-.165,0,0,this.bowArrow);feather.rotation.set(vane*Math.PI*2/3,0,.08);}
       this.addArm(-1,-.16,-.10,-.61,.21,true);
     }else if(item==='plan'){
-      const paper=new THREE.MeshStandardMaterial({color:'#638b97',roughness:1,side:THREE.DoubleSide});const plane=this.mesh(new THREE.BoxGeometry(.37,.28,.009),paper,.05,-.055,-.66);plane.rotation.set(-.4,0,-.04);
-      for(let i=0;i<4;i++){const line=this.mesh(new THREE.BoxGeometry(.29,.004,.003),new THREE.MeshBasicMaterial({color:'#c6d5ca'}),.05,-.11+i*.045,-.641);line.rotation.z=-.04;}
+      const plane=this.mesh(new THREE.BoxGeometry(.37,.28,.009),this.paper,.05,-.055,-.66);plane.rotation.set(-.4,0,-.04);
+      for(let i=0;i<4;i++){const line=this.mesh(new THREE.BoxGeometry(.29,.004,.003),this.planLine,.05,-.11+i*.045,-.641);line.rotation.z=-.04;}
       this.addArm(-1,-.18,-.055,-.61,.12,true);
     }else if(item==='berries'){
       for(let i=0;i<7;i++)this.mesh(new THREE.SphereGeometry(.022,8,6),new THREE.MeshStandardMaterial({color:'#954443',roughness:.6}),.23+(i%3)*.03,-.02-Math.floor(i/3)*.023,-.64);
@@ -259,6 +268,12 @@ export class HeldItem {
     if(item===this.active&&this.pending===undefined)return;
     if(!immediate&&this.hand.children.length&&this.active!==item){this.pending=item;this.unequip=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.unequip();return;}
     this.build(item);
+  }
+  /** Tools differ in surface maps and blending, so link every variant behind the loading screen. */
+  warmupTools(renderer:THREE.WebGLRenderer):void{
+    const item=this.active,equip=this.equip,pending=this.pending,unequip=this.unequip;
+    try{for(const tool of WARMUP_ITEMS){this.build(tool);renderer.compile(this.scene,this.camera);}}
+    finally{this.build(item);this.equip=equip;this.pending=pending;this.unequip=unequip;}
   }
   warmup(renderer:THREE.WebGLRenderer):void{
     if(!this.hand.children.length)return;
