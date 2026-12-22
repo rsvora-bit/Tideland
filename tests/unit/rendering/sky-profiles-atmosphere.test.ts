@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { evaluateSkyTone } from '../../../src/world/skyProfiles';
 import { Atmosphere } from '../../../src/world/atmosphere';
+import { Weather } from '../../../src/survival/Weather';
+import { GameSimulation } from '../../../src/simulation/GameSimulation';
+import { ensureProgression } from '../../../src/survival/progression';
 
 describe('skyProfiles and Atmosphere integration', () => {
   it('interpolates coherent linear sky tones across rise, set, night, overcast, and storm without NaN', () => {
@@ -54,6 +57,39 @@ describe('skyProfiles and Atmosphere integration', () => {
       expect(oceanFrag).toContain('float moonSpec=pow(max(0.,dot(reflect(-moonDir,normal),view)),110.)');
       expect(atmosphere.sky.material.fragmentShader).toContain('cloudBody');
     } finally {
+      atmosphere.dispose();
+      heightMap.dispose();
+    }
+  });
+
+  it('keeps storm/sunset and night fog dark on rev6 coastal worlds without bright Weather fog tint washout', () => {
+    const scene = new THREE.Scene();
+    const heightMap = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
+    const atmosphere = new Atmosphere(scene, heightMap, 720, 731942, 6);
+    const weather = new Weather(scene);
+    const state = new GameSimulation(731942, { x: 0, y: 4, z: 0 }).state;
+    const progressionWeather = ensureProgression(state).weather;
+    const camera = new THREE.Vector3(0, 8, 0);
+    try {
+      Object.assign(progressionWeather, { kind: 'storm', blend: 1, rain: 1, storm: 1, mist: 0, remaining: 300 });
+      weather.update(0.016, state, atmosphere, camera, 'high');
+      atmosphere.update(0.016, 17.75, camera);
+      const beforeWeatherFog = atmosphere.fog.color.clone();
+      weather.update(0.016, state, atmosphere, camera, 'high');
+      // Storm fog in rev6 must not wash out toward daylight grey 0x89989a
+      expect(atmosphere.fog.color.r).toBeCloseTo(beforeWeatherFog.r, 5);
+      expect(atmosphere.fog.color.g).toBeCloseTo(beforeWeatherFog.g, 5);
+      expect(atmosphere.fog.color.b).toBeCloseTo(beforeWeatherFog.b, 5);
+      expect(atmosphere.fog.color.b).toBeLessThan(0.20);
+
+      // Night dry fog remains dark instead of shifting toward daylight grey 0x89989a
+      Object.assign(progressionWeather, { kind: 'fog', blend: 1, rain: 0, storm: 0, mist: 1, remaining: 300 });
+      atmosphere.sky.material.uniforms.storm.value = 0;
+      atmosphere.update(0.016, 0.0, camera);
+      weather.update(0.016, state, atmosphere, camera, 'high');
+      expect(atmosphere.fog.color.b).toBeLessThan(0.08);
+    } finally {
+      weather.dispose();
       atmosphere.dispose();
       heightMap.dispose();
     }
