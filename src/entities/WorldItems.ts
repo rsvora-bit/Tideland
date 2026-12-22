@@ -15,6 +15,8 @@ export class WorldItems {
     for(const d of drops){if(this.objects.has(d.id))continue;const g=new THREE.Group();g.position.set(d.position.x,d.position.y,d.position.z);this.items.set(d.id,d.stack.itemId);this.fill(g,d.id);this.root.add(g);this.objects.set(d.id,g);}
     if(drops.length)this.request();
   }
+  /** A copy of an item model for other uses, such as an arrow in flight; null until the models are loaded. */
+  model(itemId:string):THREE.Object3D|null{this.request();const lod=this.itemModel(itemId);if(!lod)return null;lod.position.y=0;return lod;}
   private request(){
     if(this.requested||!this.loadModels)return;this.requested=true;
     this.loadModels().then(models=>{if(this.disposed){disposeGeometries(models);return;}models.updateMatrixWorld(true);this.models=models;for(const [id,g] of this.objects){this.clear(g);this.fill(g,id);}})
@@ -30,7 +32,7 @@ export class WorldItems {
     if(!this.models)return null;const lod=new THREE.LOD(),bounds=new THREE.Box3();
     for(const [index,distance] of ITEM_LODS.entries()){
       const level=new THREE.Group(),prefix=`${itemId}__lod${index}__`;
-      this.models.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.name.startsWith(prefix))return;const mesh=new THREE.Mesh(object.geometry,object.material);object.matrixWorld.decompose(mesh.position,mesh.quaternion,mesh.scale);mesh.castShadow=index===0;mesh.receiveShadow=true;level.add(mesh);if(index===0)bounds.expandByObject(mesh);});
+      this.models.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.name.startsWith(prefix))return;const mesh=new THREE.Mesh(object.geometry,object.material);mesh.name=object.name;object.matrixWorld.decompose(mesh.position,mesh.quaternion,mesh.scale);mesh.castShadow=index===0;mesh.receiveShadow=true;level.add(mesh);if(index===0)bounds.expandByObject(mesh);});
       if(!level.children.length)return null;lod.addLevel(level,distance);
     }
     lod.position.y=-bounds.min.y;return lod;

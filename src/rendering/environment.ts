@@ -32,7 +32,9 @@ import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './
 import {trunkHitGeometry} from './trunkHitGeometry';
 import {berryClusterGeometry,berryMaterial,fullerBush} from './berryVisuals';
 import {DRIFTWOOD_VARIANTS,driftwoodGeometry,fallenTrunkGeometry,looseWoodMaterial,strandedBranchGeometry,WOOD_FAR,WOOD_MIDDLE,WOOD_NEAR} from './woodVisuals';
-import {propMaterial,type PackedPair} from './envArt/worldArtMaterials';
+import {matte,propMaterial,trunkBark,type PackedPair} from './envArt/worldArtMaterials';
+import {triplanar} from './envArt/environmentArtOverhaul';
+import {addPoolDepth,detailGeometry,marshPoolMaterial,ROCK_DATA,rockPlacementTint,stoneInBounds,useRockData} from './nature/sceneryDetail';
 import {minedGeometry,oreLevels,oreMaterial,oreStage,visibleBounds,type OreKind} from './oreVisuals';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
@@ -104,7 +106,7 @@ export function climateRockAssetVariant(biome:string,temperature:number,elevatio
 
 type TreeAssetParts={trunk:THREE.BufferGeometry[];foliage:THREE.BufferGeometry[]};
 /** Split authored GLB material groups before merging so bark and canopy never inherit the first GLB material by accident. */
-export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4):TreeAssetParts{
+export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4,authoredBark=false):TreeAssetParts{
   const source=mesh.geometry,indexed=source.index!==null,flat=indexed?null:source.clone(),parts:TreeAssetParts={trunk:[],foliage:[]};
   const groups=source.groups.length?source.groups:[{start:0,count:source.index?.count??source.getAttribute('position').count,materialIndex:0}];
   for(const group of groups){if(group.count<=0)continue;const material=Array.isArray(mesh.material)?mesh.material[group.materialIndex??0]:mesh.material;if(!material)continue;
@@ -117,6 +119,7 @@ export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4):TreeA
     else{tint.copy(liftFoliageBaseColor(tint));if(/needle/i.test(material.name))tint.setRGB(tint.r*.9,tint.g*.94,tint.b*.66);}
     // Generated tree foliage has no sampled texture; its material uses only
     // base color, vertex color and position for wind. Keep UVs on bark only.
+    if(isTrunk&&authoredBark)tint.setScalar(1);
     const atlasFoliage=!isTrunk&&material.userData.foliageAtlas===true;if(atlasFoliage)tint.setScalar(2); // V4 COLOR_0 is half range and the atlas carries the hue.
     if(!isTrunk&&!atlasFoliage)geometry.deleteAttribute('uv');
     const existing=geometry.getAttribute('color'),vertexCount=geometry.getAttribute('position').count,colors=new Float32Array(vertexCount*3);for(let i=0;i<vertexCount;i++){const r=existing?.getX(i)??1,g=existing?.getY(i)??1,b=existing?.getZ(i)??1;colors[i*3]=r*tint.r;colors[i*3+1]=g*tint.g;colors[i*3+2]=b*tint.b;}
@@ -924,20 +927,20 @@ export class Environment {
   }
 
   /** Replace procedural tree silhouettes with the original Blender LOD0 meshes while retaining one instanced batch per surface. */
-  useGeneratedTreeModels(models:Record<string,THREE.Object3D>,options:{collision?:'authored'|'v4';foliageAtlas?:THREE.Texture}={}):number {
+  useGeneratedTreeModels(models:Record<string,THREE.Object3D>,options:{collision?:'authored'|'v4';foliageAtlas?:THREE.Texture;barks?:Readonly<Record<string,PackedPair>>}={}):number {
     return measureSync('env.useGeneratedTreeModels','world',()=>{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
       const assetBySpecies:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b'};let integrated=0;
     for(const batch of this.treeBatches){
       const assetId=assetBySpecies[batch.species],asset=models[assetId],lod=asset?.getObjectByName('LOD0');if(!asset||!lod)continue;
-      asset.updateMatrixWorld(true);const generatedLods:{trunk:THREE.BufferGeometry;foliage:THREE.BufferGeometry}[]=[],treeBarkGeometries:THREE.BufferGeometry[]=[],treeFoliageGeometries:THREE.BufferGeometry[]=[];let valid=true;
+      asset.updateMatrixWorld(true);const generatedLods:{trunk:THREE.BufferGeometry;foliage:THREE.BufferGeometry}[]=[],treeBarkGeometries:THREE.BufferGeometry[]=[],treeFoliageGeometries:THREE.BufferGeometry[]=[];let valid=true,barkSlot='bark';
       for(const lodName of ['LOD0','LOD1','LOD2']){const level=asset.getObjectByName(lodName);if(!level){valid=false;break;}level.updateMatrixWorld(true);const inverseLod=level.matrixWorld.clone().invert(),trunkGeometries:THREE.BufferGeometry[]=[],foliageGeometries:THREE.BufferGeometry[]=[];
-        level.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const parts=splitTreeAssetMesh(object,inverseLod.clone().multiply(object.matrixWorld));trunkGeometries.push(...parts.trunk);foliageGeometries.push(...parts.foliage);});
+        level.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const parts=splitTreeAssetMesh(object,inverseLod.clone().multiply(object.matrixWorld),!!options.barks);const slot=(object.material as THREE.Material).userData?.barkSlot as string|undefined;if(slot)barkSlot=slot;trunkGeometries.push(...parts.trunk);foliageGeometries.push(...parts.foliage);});
         const trunk=trunkGeometries.length?mergeGeometries(trunkGeometries,false):null,foliage=foliageGeometries.length?mergeGeometries(foliageGeometries,false):null;treeBarkGeometries.push(...trunkGeometries);treeFoliageGeometries.push(...foliageGeometries);if(!trunk||!foliage){trunk?.dispose();foliage?.dispose();valid=false;break;}trunk.computeBoundingSphere();foliage.computeBoundingSphere();generatedLods.push({trunk,foliage});
       }
       if(!valid||generatedLods.length!==3){generatedLods.forEach(level=>{level.trunk.dispose();level.foliage.dispose();});[...treeBarkGeometries,...treeFoliageGeometries].forEach(geometry=>geometry.dispose());continue;}
       [...treeBarkGeometries,...treeFoliageGeometries].forEach(geometry=>geometry.dispose());for(const level of generatedLods){this.geometries.add(level.trunk);this.geometries.add(level.foliage);}
-      const maps=this.generatedBarkMaps!,trunkMaterial=this.generatedTreeBarkMaterial??=treeBarkMaterial(this.bark.map!,retainWoodSurfaceMaps(maps),true);trunkMaterial.shadowSide=THREE.FrontSide;if(!trunkMaterial.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(trunkMaterial,this.surfaceWetness,.58,.58);this.materials.add(trunkMaterial);
+      const trunkMaterial=options.barks?this.authoredBark(barkSlot,options.barks):this.generatedTreeBarkMaterial??=treeBarkMaterial(this.bark.map!,retainWoodSurfaceMaps(this.generatedBarkMaps!),true);trunkMaterial.shadowSide=THREE.FrontSide;if(!options.barks&&!trunkMaterial.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(trunkMaterial,this.surfaceWetness,.58,.58);this.materials.add(trunkMaterial);
       const foliageMaterial=this.generatedTreeFoliageMaterial??=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,vertexColors:true,side:THREE.DoubleSide,...(options.foliageAtlas?{map:options.foliageAtlas,alphaTest:.42}:{})});if(options.foliageAtlas){keepAuthoredNormals(foliageMaterial);foliageMaterial.color.setScalar(.76);}if(!foliageMaterial.userData.tidelandWindResponse)addInstanceWindResponse(foliageMaterial,this.windUniform,this.windStrengthUniform,.095,.34);if(!foliageMaterial.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(foliageMaterial,this.surfaceWetness,.62,.58);this.materials.add(foliageMaterial);
       batch.generatedLods=generatedLods;const broadleaf=[1,4,7,8,9].includes(batch.species),trunkName=batch.species===5?'Palm trunks':broadleaf?'Oak trunks':'Pine trunks',crownName=batch.species===5?'Palm canopy':broadleaf?'Oak canopy':'Pine canopy';batch.trunks.geometry=generatedLods[0]!.trunk;batch.trunks.material=trunkMaterial;batch.crowns.geometry=generatedLods[0]!.foliage;batch.crowns.material=foliageMaterial;batch.trunks.name=trunkName;batch.crowns.name=crownName;batch.trunks.castShadow=batch.trunks.receiveShadow=true;batch.crowns.castShadow=false;batch.crowns.receiveShadow=false;batch.trunks.frustumCulled=batch.crowns.frustumCulled=false;if(batch.masses)batch.masses.frustumCulled=false;
       const lodMeshes:TreeLodMeshes[]=[{trunks:batch.trunks,crowns:batch.crowns}];
@@ -950,6 +953,10 @@ export class Environment {
     }
     this.cullClock=0;return integrated;
     });
+  }
+  private readonly trunkBarks=new Map<string,THREE.MeshStandardMaterial>();
+  private authoredBark(slot:string,barks:Readonly<Record<string,PackedPair>>):THREE.MeshStandardMaterial{
+    const known=this.trunkBarks.get(slot);if(known)return known;const pair=barks[slot];if(!pair)throw new Error(`Bark surface "${slot}" is missing`);const material=trunkBark(slot,pair,this.surfaceWetness);this.trunkBarks.set(slot,material);return material;
   }
   /** Convert authored ore-rock material groups into one shared, biome-ready mesh per LOD. */
   private authoredResourceRockLods(asset:THREE.Object3D,variant:number):THREE.BufferGeometry[]|null {
@@ -1132,7 +1139,7 @@ export class Environment {
     mesh.instanceColor!.needsUpdate=true;
   }
   /** World rock for small camp stones, twice as bright because their vertex colours use the half-range prop convention. */
-  campStone():THREE.Material{const material=stoneMaterial(0xffffff,true,this.surfaceWetness);material.color.multiplyScalar(1.5);this.materials.add(material);return material;}
+  campStone(pair:PackedPair):THREE.Material{const material=matte(triplanar('camp stone',{name:'granite',albedo:pair.albedo,nr:pair.nr},{wet:this.surfaceWetness,cavity:.6,tint:new THREE.Color().setScalar(1.35)}),.5);this.materials.add(material);return material;}
   /** Natural wood in place of plain cylinders: pickups, stranded branches and fallen logs. Same nodes, positions and yields. */
   useAuthoredDriftwood(pair:PackedPair,bark:PackedPair):number{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
@@ -1144,9 +1151,35 @@ export class Environment {
       group.clear();group.add(lod);
       // Lie on the slope instead of hovering over its lower side, a little sunk into the soil.
       group.quaternion.copy(surfaceAlignedQuaternion(new THREE.Vector3(this.heightAt(x-.6,z)-this.heightAt(x+.6,z),1.2,this.heightAt(x,z-.6)-this.heightAt(x,z+.6)).normalize(),node.rotation));group.updateMatrixWorld(true);group.position.y+=terrainContactOffset(levels[1]!,lod.matrixWorld,(px,pz)=>this.heightAt(px,pz),.03);count++;}
-    const shore=this.shoreDriftwoodBatch?.mesh;if(shore&&!shore.userData.generatedWorldAsset){shore.geometry=this.own(strandedBranchGeometry(WOOD_MIDDLE));shore.material=worn;shore.castShadow=true;shore.computeBoundingSphere();if(this.distanceDetail)this.distanceInstances.push(new DistanceInstances(shore,{near:38,distant:this.own(strandedBranchGeometry(WOOD_FAR))}));}
+    const shore=this.shoreDriftwoodBatch?.mesh;if(shore&&!this.developmentIsland){delete shore.userData.generatedWorldAsset;shore.geometry=this.own(strandedBranchGeometry(WOOD_MIDDLE));shore.material=worn;shore.castShadow=true;shore.computeBoundingSphere();if(this.distanceDetail)this.distanceInstances.push(new DistanceInstances(shore,{near:38,distant:this.own(strandedBranchGeometry(WOOD_FAR))}));}
     const logs=this.root.getObjectByName('Forest fallen logs');if(logs instanceof THREE.InstancedMesh){logs.geometry=this.own(fallenTrunkGeometry(WOOD_MIDDLE));logs.material=fresh;logs.receiveShadow=true;logs.castShadow=true;for(let i=0;i<logs.count;i++)logs.setColorAt(i,new THREE.Color().setScalar(.8+(Math.sin(i*12.9)*.5+.5)*.3));logs.instanceColor!.needsUpdate=true;logs.computeBoundingSphere();if(this.distanceDetail)this.distanceInstances.push(new DistanceInstances(logs,{near:38,distant:this.own(fallenTrunkGeometry(WOOD_FAR))}));}
     return count;
+  }
+  /**
+   * The surfaces and small shapes that still came from the first renderer: rocks and pebbles take the stone of the landforms, the tide line
+   * its kelp, the forest floor its fallen twigs and the marsh real water. Placements, counts, colliders and nodes stay as they are.
+   */
+  async useAuthoredScenery(textures:Omit<NatureTextures,'atlas'>):Promise<number>{
+    if(this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6||this.disposed)return 0;
+    const library=await loadNatureParts(['models-v4/deadwood','models-land/details_shore','models-land/details_stone']);if(this.disposed)return 0;
+    const surfaces=natureMaterials({...textures,atlas:null},{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}),{rock,plain,bark}=surfaces;for(const material of Object.values(surfaces))this.materials.add(material);
+    let changed=0;const matrix=new THREE.Matrix4(),tint=new THREE.Color(),tinted=(mesh:THREE.InstancedMesh)=>{for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,matrix);const x=matrix.elements[12]!,z=matrix.elements[14]!;mesh.setColorAt(i,rockPlacementTint(this.biomeAt(x,z),x,z,tint));}mesh.material=rock;mesh.instanceColor!.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true;changed+=mesh.count;};
+    for(const batch of [...this.outcropBatches,...this.cliffBatches])if(batch.generatedLods?.map(useRockData).every(Boolean))tinted(batch.mesh);
+    const stones=this.outcropBatches.map(batch=>batch.generatedLods?.[2]).filter((geometry):geometry is THREE.BufferGeometry=>geometry?.userData.rockSurface===true);
+    const reshape=(mesh:THREE.InstancedMesh,geometry:THREE.BufferGeometry)=>{mesh.geometry=this.own(geometry);mesh.computeBoundingSphere();};
+    if(stones.length)for(const batch of this.shorePebbleBatches){const geometry=stoneInBounds(stones[batch.variant%stones.length]!,batch.mesh.geometry,.72);batch.generatedLods=[geometry,geometry,geometry];batch.mesh.userData.generatedWorldAsset='boulder';reshape(batch.mesh,geometry);tinted(batch.mesh);}
+    if(this.brokenStoneDebris){const {mesh,generatedLods}=this.brokenStoneDebris,levels=[0,1,2].map(lod=>stoneInBounds(detailGeometry(library,'stones_c',lod,1),generatedLods[0]!));this.brokenStoneDebris.generatedLods=levels;mesh.userData.generatedWorldAsset='stones_c';for(const level of levels)this.own(level);reshape(mesh,levels[this.quality==='low'?2:this.quality==='medium'?1:0]!);tinted(mesh);}
+    // Flat things lie on the slope instead of cutting through it.
+    const lay=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,lift:number,near:number)=>{
+      const mesh=this.root.getObjectByName(name);if(!(mesh instanceof THREE.InstancedMesh))return;const euler=new THREE.Euler(),up=new THREE.Vector3(),d=this.matrixDummy;
+      for(let i=0;i<mesh.instanceMatrix.count;i++){mesh.getMatrixAt(i,matrix);matrix.decompose(d.position,d.quaternion,d.scale);const {x,z}=d.position,turn=euler.setFromQuaternion(d.quaternion,'YXZ').y;up.set(this.heightAt(x-.5,z)-this.heightAt(x+.5,z),1,this.heightAt(x,z-.5)-this.heightAt(x,z+.5)).normalize();
+        d.position.y=this.heightAt(x,z)+lift;d.quaternion.copy(surfaceAlignedQuaternion(up,turn));d.scale.setScalar(d.scale.x);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);}
+      mesh.instanceMatrix.needsUpdate=true;mesh.material=material;reshape(mesh,geometry);if(this.distanceDetail)this.distanceInstances.push(new DistanceInstances(mesh,{near,fade:true}));changed+=mesh.count;
+    };
+    lay('Tidal seaweed',detailGeometry(library,'kelp_b',1,.95),plain,.012,60);lay('Fallen twig litter',detailGeometry(library,'branch_litter',2,.42),bark,.01,45);
+    const pools=this.root.getObjectByName('Marsh pools');if(pools instanceof THREE.InstancedMesh){const water=marshPoolMaterial(this.windUniform);this.materials.add(water);addPoolDepth(pools.geometry);pools.material=water;pools.instanceColor=null;changed+=pools.count;}
+    const used=new Set<THREE.BufferGeometry>();for(const levels of library.values())for(const parts of levels)for(const part of parts)if(!used.has(part.geometry)){used.add(part.geometry);part.geometry.dispose();}
+    return changed;
   }
   /** Draw island-wide rocks and shore scatter by distance. Call once all geometry and matrices are final. */
   enableDistanceDetail():void {
@@ -1162,7 +1195,7 @@ export class Environment {
     const assetIds=['large_boulder_a','large_boulder_b','large_boulder_c','coastal_rock','alpine_rock'];let integrated=0;
     for(const batch of this.outcropBatches){const assetId=assetIds[batch.variant]!,asset=models[assetId];if(!asset)continue;asset.updateMatrixWorld(true);const levels:THREE.BufferGeometry[]=[];let valid=true;batch.baseGeometry??=batch.mesh.geometry;
       for(const lodName of ['LOD0','LOD1','LOD2']){const lod=asset.getObjectByName(lodName);if(!lod){valid=false;break;}lod.updateMatrixWorld(true);const inverseLod=lod.matrixWorld.clone().invert(),parts:THREE.BufferGeometry[]=[];
-        lod.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const material=Array.isArray(object.material)?object.material[0]:object.material,geometry=object.geometry.clone();geometry.applyMatrix4(inverseLod.clone().multiply(object.matrixWorld));geometry.scale(.38,.22,.40);const materialName=material?.name.toLowerCase()??'',tint=materialName.includes('moss')?[.76,.94,.70]:materialName.includes('fracture')?[1.13,1.08,1.02]:[1,1,1],colors=new Float32Array(geometry.getAttribute('position').count*3);for(let i=0;i<colors.length;i+=3){colors[i]=tint[0]!;colors[i+1]=tint[1]!;colors[i+2]=tint[2]!;}geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.clearGroups();parts.push(geometry);});
+        lod.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const material=Array.isArray(object.material)?object.material[0]:object.material,geometry=object.geometry.clone();geometry.applyMatrix4(inverseLod.clone().multiply(object.matrixWorld));geometry.scale(.38,.22,.40);if(options.resourceModelIds&&geometry.getAttribute('color'))geometry.setAttribute(ROCK_DATA,geometry.getAttribute('color'));const materialName=material?.name.toLowerCase()??'',tint=materialName.includes('moss')?[.76,.94,.70]:materialName.includes('fracture')?[1.13,1.08,1.02]:[1,1,1],colors=new Float32Array(geometry.getAttribute('position').count*3);for(let i=0;i<colors.length;i+=3){colors[i]=tint[0]!;colors[i+1]=tint[1]!;colors[i+2]=tint[2]!;}geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.clearGroups();parts.push(geometry);});
         const merged=parts.length?mergeGeometries(parts,false):null;parts.forEach(geometry=>geometry.dispose());if(!merged){valid=false;break;}merged.computeBoundingSphere();levels.push(merged);
       }
       if(!valid||levels.length!==3){levels.forEach(geometry=>geometry.dispose());continue;}for(const geometry of levels){fitGeometryToBounds(geometry,batch.baseGeometry);this.geometries.add(geometry);}batch.generatedLods=levels;const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0;batch.mesh.geometry=levels[lodIndex]!;batch.mesh.userData.generatedWorldAsset=assetId;batch.mesh.userData.generatedWorldLod=lodIndex;
@@ -1174,7 +1207,7 @@ export class Environment {
     const cliffIds=['cliff_slab_a','cliff_slab_b'];
     for(const batch of this.cliffBatches){const assetId=cliffIds[batch.variant]!,asset=models[assetId];if(!asset)continue;asset.updateMatrixWorld(true);const levels:THREE.BufferGeometry[]=[];let valid=true;batch.baseGeometry??=batch.mesh.geometry;
       for(const lodName of ['LOD0','LOD1','LOD2']){const lod=asset.getObjectByName(lodName);if(!lod){valid=false;break;}lod.updateMatrixWorld(true);const inverseLod=lod.matrixWorld.clone().invert(),parts:THREE.BufferGeometry[]=[];
-        lod.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const material=Array.isArray(object.material)?object.material[0]:object.material,geometry=object.geometry.clone();geometry.applyMatrix4(inverseLod.clone().multiply(object.matrixWorld));geometry.scale(.54,.54,.54);const materialName=material?.name.toLowerCase()??'',tint=materialName.includes('moss')?[.62,.80,.49]:materialName.includes('light')?[1.07,1.05,.99]:[1,1,1],colors=new Float32Array(geometry.getAttribute('position').count*3);for(let i=0;i<colors.length;i+=3){colors[i]=tint[0]!;colors[i+1]=tint[1]!;colors[i+2]=tint[2]!;}geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.clearGroups();parts.push(geometry);});
+        lod.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const material=Array.isArray(object.material)?object.material[0]:object.material,geometry=object.geometry.clone();geometry.applyMatrix4(inverseLod.clone().multiply(object.matrixWorld));geometry.scale(.54,.54,.54);if(options.resourceModelIds&&geometry.getAttribute('color'))geometry.setAttribute(ROCK_DATA,geometry.getAttribute('color'));const materialName=material?.name.toLowerCase()??'',tint=materialName.includes('moss')?[.62,.80,.49]:materialName.includes('light')?[1.07,1.05,.99]:[1,1,1],colors=new Float32Array(geometry.getAttribute('position').count*3);for(let i=0;i<colors.length;i+=3){colors[i]=tint[0]!;colors[i+1]=tint[1]!;colors[i+2]=tint[2]!;}geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.clearGroups();parts.push(geometry);});
         const merged=parts.length?mergeGeometries(parts,false):null;parts.forEach(geometry=>geometry.dispose());if(!merged){valid=false;break;}merged.computeBoundingSphere();levels.push(merged);
       }
       if(!valid||levels.length!==3){levels.forEach(geometry=>geometry.dispose());continue;}for(const geometry of levels){fitGeometryToBounds(geometry,batch.baseGeometry);this.geometries.add(geometry);}batch.generatedLods=levels;const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0;batch.mesh.geometry=levels[lodIndex]!;batch.mesh.userData.generatedWorldAsset=assetId;batch.mesh.userData.generatedWorldLod=lodIndex;
@@ -1213,19 +1246,6 @@ export class Environment {
       }else levels.forEach(geometry=>geometry.dispose());
     }
     return integrated;
-  }
-  /** Replace the simple beach-log proxy with the authored, weather-reactive GLB while keeping one instanced batch. */
-  useGeneratedShoreDriftwood(asset:THREE.Object3D):number {
-    const batch=this.shoreDriftwoodBatch;if(!batch||this.terrain.generation!==5||this.worldRevision<6)return 0;
-    asset.updateMatrixWorld(true);const lods:THREE.BufferGeometry[]=[];let sourceMaterials:THREE.Material[]|undefined;
-    for(const name of ['LOD0','LOD1','LOD2']){
-      const level=asset.getObjectByName(name);if(!level)break;level.updateMatrixWorld(true);const inverse=level.matrixWorld.clone().invert(),parts:THREE.BufferGeometry[]=[],partMaterials:THREE.Material[]=[];
-      level.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const source=object.geometry.clone();source.applyMatrix4(inverse.clone().multiply(object.matrixWorld));parts.push(source);for(const material of Array.isArray(object.material)?object.material:[object.material])if(!partMaterials.some(existing=>existing===material))partMaterials.push(material);});
-      const geometry=parts.length===1?parts[0]!:parts.length?mergeGeometries(parts,true):null;if(parts.length>1)parts.forEach(part=>part.dispose());if(!geometry)break;geometry.computeBoundingSphere();lods.push(geometry);sourceMaterials??=partMaterials;
-    }
-    if(lods.length!==3||!sourceMaterials?.length){lods.forEach(geometry=>geometry.dispose());return 0;}
-    const materials=sourceMaterials.map(source=>{const material=materialWithSurfaceFamily(source,this.shoreWood,'weathered-wood');addWeatherSurfaceResponse(material,this.surfaceWetness,.48,.50);this.materials.add(material);return material;});
-    lods.forEach(geometry=>this.geometries.add(geometry));batch.generatedLods=lods;const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0;batch.mesh.geometry=lods[lodIndex]!;batch.mesh.material=materials;batch.mesh.userData.generatedWorldAsset='driftwood_a';batch.mesh.userData.generatedWorldLod=lodIndex;batch.mesh.computeBoundingSphere();this.shoreDriftwoodBatch=batch;return batch.mesh.count;
   }
   private populateRocks():void {
     const rand=randomSource(this.seed+283),revision6Shape=this.terrain.generation===5&&this.worldRevision>=6,geos=[this.own(rockGeometry(51,revision6Shape,revision6Shape)),this.own(rockGeometry(114,revision6Shape,revision6Shape)),this.own(rockGeometry(221,revision6Shape,revision6Shape))];if(revision6Shape)geos.push(this.own(rockGeometry(316,true,true)),this.own(rockGeometry(417,true,true)));

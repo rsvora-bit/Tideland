@@ -17,3 +17,8 @@ export async function loadGroundCover(environment:Environment,library:V4SurfaceL
   try{await measureAsync('world.groundCover','world',async()=>environment.loadGroundCover(await surfaces(library)));}
   catch(error){console.warn('Dense ground cover unavailable; keeping the scattered plants.',error);}
 }
+/** Surfaces and small shapes that would otherwise stay from the first renderer. Run after the rocks have their final form. */
+export async function loadScenery(environment:Environment,library:V4SurfaceLibrary):Promise<void>{
+  try{const count=await measureAsync('world.scenery','world',async()=>environment.useAuthoredScenery(await surfaces(library)));console.info(`Authored scenery ready · ${count} placements unchanged`);}
+  catch(error){console.warn('Authored scenery unavailable; keeping the simple stones, seaweed and pools.',error);}
+}

@@ -40,6 +40,8 @@ export interface RangedCombatHost {
   save(notify?:boolean,allowCreate?:boolean):boolean;
   activeItem():ItemId|null;
   syncWorldItems():void;
+  /** Authored arrow along +X, or null while it is still loading. */
+  arrowModel?():THREE.Object3D|null;
 }
 /** Bow and firearms: drawing, flight, hits and reloading. */
 export class RangedCombat {
@@ -55,7 +57,7 @@ export class RangedCombat {
   get reloading():boolean{return this.reloadRemaining>0;}
   reloadProgress(item:ItemId|null):number{return this.reloadRemaining>0?1-this.reloadRemaining/(FIREARMS[item as keyof typeof FIREARMS]?.reloadSeconds??1):0;}
   /** An already drawn bow keeps its draw. */
-  drawBow(startedAt=performance.now()){this.bowDrawStarted??=startedAt;}
+  drawBow(startedAt=performance.now()){if(this.bowDrawStarted===null)this.host.arrowModel?.();this.bowDrawStarted??=startedAt;}
   /** Leaves no arrow behind when the world changes. */
   reset(){this.bowDrawStarted=null;for(const arrow of this.arrows)arrow.mesh.removeFromParent();this.arrows=[];}
   beginReload(){
@@ -87,7 +89,8 @@ export class RangedCombat {
     const strength=bowStrength((performance.now()-started)/1000);this.host.camera.getWorldDirection(this.direction);
     const origin={x:this.host.camera.position.x+this.direction.x*.42,y:this.host.camera.position.y+this.direction.y*.42,z:this.host.camera.position.z+this.direction.z*.42};
     const velocity=arrowLaunchVelocity({x:this.direction.x,y:this.direction.y,z:this.direction.z},strength),mesh=new THREE.Group();
-    const shaft=new THREE.Mesh(this.arrowShaftGeometry,this.arrowShaftMaterial),head=new THREE.Mesh(this.arrowHeadGeometry,this.arrowHeadMaterial);shaft.rotation.z=-Math.PI/2;head.rotation.z=-Math.PI/2;head.position.x=.39;mesh.add(shaft,head);mesh.position.set(origin.x,origin.y,origin.z);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(velocity.x,velocity.y,velocity.z).normalize());this.host.scene.add(mesh);
+    const model=this.host.arrowModel?.();if(model){model.rotation.z=Math.PI/2;mesh.add(model);}
+    else{const shaft=new THREE.Mesh(this.arrowShaftGeometry,this.arrowShaftMaterial),head=new THREE.Mesh(this.arrowHeadGeometry,this.arrowHeadMaterial);head.position.y=.39;mesh.add(shaft,head);}mesh.position.set(origin.x,origin.y,origin.z);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(velocity.x,velocity.y,velocity.z).normalize());this.host.scene.add(mesh);
     this.arrows.push({flight:{position:origin,velocity,age:0},mesh,strength:strength*conditionScale});const bowBroken=this.host.simulation.wearItem(this.host.simulation.state.activeSlot,1);if(bowBroken)this.host.syncHeld();this.host.held.hit();this.host.audio.combat('bow',strength);this.host.emitCombatNoise(10+strength*7,2.8);this.host.cooldown=.25;this.host.syncHeld();
   }
   private dropArrow(position:Vec3){this.host.simulation.state.drops.push({id:`drop-${this.host.simulation.state.nextId++}`,stack:{itemId:'arrow',count:1},position:{x:position.x,y:Math.max(this.host.environment.heightAt(position.x,position.z),position.y),z:position.z}});this.host.syncWorldItems();this.host.save(false,false);}

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import type {ItemId} from '../../core/types';
 import {disposeMaterialTextures,metalMaterial,woodMaterial} from '../materials';
 import {flameMaterial} from '../Flame';
@@ -7,16 +8,7 @@ import {ViewmodelAnimator,type ViewmodelAnyClip,type ViewmodelClip,type Viewmode
 import type {ViewmodelOverlay,ViewmodelProceduralPose} from './types';
 import type {HeldItemsV4} from '../envArt/heldItemsV4';
 import manifest from './assets/viewmodel-proto-manifest.json';
-import armsUrl from './assets/fp_arms_proto.glb?url';
-import hatchetUrl from './assets/stone_hatchet_proto.glb?url';
-import pickaxeUrl from './assets/stone_pickaxe_proto.glb?url';
 import {faceOutwards} from './outwardFaces';
-import rockUrl from './assets/held_rock_proto.glb?url';
-import torchUrl from './assets/hand_torch_proto.glb?url';
-import hammerUrl from './assets/builders_hammer_proto.glb?url';
-import bowUrl from './assets/hunting_bow_proto.glb?url';
-import spearUrl from './assets/field_spear_proto.glb?url';
-import revolverUrl from './assets/salvage_revolver_proto.glb?url';
 
 /**
  * CP03 prototype rig: original authored arms (GLB, skinned) + socket-space tools
@@ -82,7 +74,8 @@ function createMaterials():Map<string,THREE.MeshStandardMaterial>{
 }
 
 /** Every tool but the hatchet is optional so a rig can be validated with the hatchet alone. */
-export interface ViewmodelRigSources {arms:GLTF;hatchet:GLTF;pickaxe?:GLTF;rock?:GLTF;torch?:GLTF;hammer?:GLTF;bow?:GLTF;spear?:GLTF;salvageRevolver?:GLTF}
+type ToolSource=Pick<GLTF,'scene'>;
+export interface ViewmodelRigSources {arms:GLTF;hatchet:ToolSource;pickaxe?:ToolSource;rock?:ToolSource;torch?:ToolSource;hammer?:ToolSource;bow?:ToolSource;spear?:ToolSource;salvageRevolver?:ToolSource}
 
 interface ToolSlot {object:THREE.Object3D;animator:ViewmodelAnimator;actions:Map<ViewmodelAnyClip,THREE.AnimationAction>;triangles:number}
 
@@ -122,14 +115,23 @@ export class ViewmodelRig implements ViewmodelOverlay {
   }
 
   private static async loadWithOptions(loader:GLTFLoader,v4:boolean,base:string):Promise<ViewmodelRig>{
-    const extra=v4?await Promise.all([import('../envArt/worldArtMaterials'),import('../envArt/environmentArtOverhaul')]).then(async([m,o])=>{
-      const cache=new o.TextureCache(8,base),{HeldItemsV4}=await import('../envArt/heldItemsV4');
-      const [materials,held]=await Promise.all([m.handMaterials(cache),HeldItemsV4.load(loader,cache,base)]);return {materials,held};
-    }):undefined;
-    const [arms,hatchet,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver]=await Promise.all(
-      [v4?`${base}models-v4/fp_arms_v4.glb`:armsUrl,hatchetUrl,pickaxeUrl,rockUrl,torchUrl,hammerUrl,bowUrl,spearUrl,revolverUrl].map(url=>loader.loadAsync(url)));
-    try{return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver},extra?.materials,extra?.held);}
-    catch(error){extra?.held?.dispose();for(const material of extra?.materials.values()??[])disposeMaterialTextures(material);throw error;}
+    if(!v4)return this.loadPrototype(loader);
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const [m,o,{HeldItemsV4},{loadToolsV4}]=await Promise.all([import('../envArt/worldArtMaterials'),import('../envArt/environmentArtOverhaul'),import('../envArt/heldItemsV4'),import('../envArt/heldToolsV4')]);
+    const cache=new o.TextureCache(8,base),art=`${import.meta.env.BASE_URL}assets/world-art/`;
+    const [arms,hands,held,pack]=await Promise.all([loader.loadAsync(`${base}models-v4/fp_arms_v4.glb`),m.handMaterials(cache),HeldItemsV4.load(loader,cache,base),loadToolsV4(loader,base===art?cache:new o.TextureCache(8,art),art)]);
+    const extra={held,materials:new Map([...hands,...pack.materials])},tool=(name:ViewmodelTool)=>({scene:pack.tools.get(name)!});
+    try{return new ViewmodelRig({arms,hatchet:tool('hatchet'),pickaxe:tool('pickaxe'),rock:tool('rock'),torch:tool('torch'),hammer:tool('hammer'),bow:tool('bow'),spear:tool('spear'),salvageRevolver:tool('salvageRevolver')},extra.materials,held);}
+    catch(error){held.dispose();for(const material of extra.materials.values())disposeMaterialTextures(material);throw error;}
+  }
+
+  private static async loadPrototype(loader:GLTFLoader):Promise<ViewmodelRig>{
+    if(import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1'){
+      const {PROTOTYPE_URLS}=await import('./prototypeSources');
+      const [arms,hatchet,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver]=await Promise.all(PROTOTYPE_URLS.map(url=>loader.loadAsync(url)));
+      return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver});
+    }
+    throw new Error('The CP03 prototype models are not part of this build');
   }
 
   constructor(sources:ViewmodelRigSources,extraMaterials?:ReadonlyMap<string,THREE.MeshStandardMaterial>,held?:HeldItemsV4){
@@ -142,14 +144,14 @@ export class ViewmodelRig implements ViewmodelOverlay {
     this.gripR=grip;
     this.root.add(this.arms);this.root.visible=false;
     this.mixer=new THREE.AnimationMixer(this.arms);
-    const tools:[ViewmodelTool,GLTF|undefined][]=[['hatchet',sources.hatchet],['pickaxe',sources.pickaxe],['rock',sources.rock],['torch',sources.torch],['hammer',sources.hammer],
+    const tools:[ViewmodelTool,ToolSource|undefined][]=[['hatchet',sources.hatchet],['pickaxe',sources.pickaxe],['rock',sources.rock],['torch',sources.torch],['hammer',sources.hammer],
       ['bow',sources.bow],['spear',sources.spear],['salvageRevolver',sources.salvageRevolver]];
     for(const [tool,gltf] of tools){
       if(!gltf)continue;
       const object=gltf.scene;object.name=TOOL_NAMES[tool];object.visible=false;
       const triangles=this.prepare(object);
       // The rock was exported inside out; with single-sided stone its far inner wall and the fingers behind it showed.
-      if(tool==='rock')object.traverse(part=>{if(part instanceof THREE.Mesh)faceOutwards(part.geometry);});
+      if(tool==='rock'&&!extraMaterials)object.traverse(part=>{if(part instanceof THREE.Mesh)faceOutwards(part.geometry);});
       // Tools are authored in socket space: identity transform under the socket node.
       const socketName=TOOL_SOCKET[tool]??'GripR',socket=socketName==='GripR'?grip:this.arms.getObjectByName(socketName);
       if(!socket)throw new Error(`Viewmodel prototype arms are missing the ${socketName} socket`);
@@ -299,8 +301,8 @@ export class ViewmodelRig implements ViewmodelOverlay {
   private attachBowString(bow:THREE.Object3D){
     const node=bow.getObjectByName('HuntingBow'),arrow=bow.getObjectByName('BowArrow');
     if(!node||!arrow)throw new Error('Viewmodel bow is missing its HuntingBow / BowArrow nodes');
-    const geometry=new THREE.CylinderGeometry(.0016,.0016,1,4,1,true);
-    const material=this.materials.get('TL_lashing')!;
+    const geometry=new THREE.CylinderGeometry(.0016,.0016,1,4,1,true);geometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(geometry.getAttribute('position').count*3).fill(.62),3));
+    const material=this.materials.get('V4_tool_canvas')??this.materials.get('TL_lashing')!;
     const segment=()=>{const mesh=new THREE.Mesh(geometry,material);mesh.name='CP03 bow string';mesh.renderOrder=100;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=false;node.add(mesh);return mesh;};
     arrow.visible=false;
     this.bow={node,arrow,strings:[segment(),segment()],geometry,nock:this.braced(BOW_REST.y,new THREE.Vector3()),pull:0,arrowVisible:false};

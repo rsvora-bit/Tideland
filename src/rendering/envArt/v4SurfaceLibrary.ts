@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TextureCache } from './environmentArtOverhaul';
-import { PROP_SLOT, SKIN_SLOT } from './worldArtCatalog';
+import { PROP_SLOT, SKIN_SLOT, TREE_SLOT } from './worldArtCatalog';
 import { enamelMaterial, loadPair, loadTerrainPair, matte, propMaterial, surfaceMaterial, type PackedPair } from './worldArtMaterials';
 
 /** V4 models carry no glTF materials: the third part of `family__lodN__slot[__detail]` names the surface. */
@@ -31,6 +31,8 @@ export class V4SurfaceLibrary {
     const key = `${surface.family}|${surface.tile}`, known = this.pairs.get(key); if (known) return known;
     const pair = loadPair(this.cache, surface.family, surface.tile); this.pairs.set(key, pair); pair.catch(() => this.pairs.delete(key)); return pair;
   }
+  /** Bark pairs by trunk slot, in the metric layout of the tree models. */
+  async barks(): Promise<Record<string, PackedPair>> { return Object.fromEntries(await Promise.all(Object.entries(TREE_SLOT).map(async ([slot, family]) => [slot, await loadPair(this.cache, family)] as const))); }
   /** Texture pair of a whole family for materials that project it in world space. */
   family(name: string): Promise<PackedPair> { const known = this.pairs.get(name); if (known) return known; const pair = loadTerrainPair(this.cache, name); this.pairs.set(name, pair); pair.catch(() => this.pairs.delete(name)); return pair; }
   private async prop(slot: string, wetness: { value: number }): Promise<THREE.Material> {

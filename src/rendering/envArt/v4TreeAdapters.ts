@@ -92,7 +92,7 @@ export function createV4TreeAdapters(sources: Readonly<Record<string, THREE.Obje
           const bark = /bark|cbark|timber|wood/i.test(slot);
           clone.name = bark ? 'bark' : 'foliage';
           // Leaf cards are cut out by the shared atlas; the renderer keeps their UVs because of this flag.
-          if (!bark) clone.userData.foliageAtlas = true;
+          if (!bark) clone.userData.foliageAtlas = true; else clone.userData.barkSlot = slot;
           // Blender source nodes intentionally export neutral materials. The
           // shared renderer applies vertex colour and seasonal lighting, so
           // give each family a restrained species base tint before that pass.

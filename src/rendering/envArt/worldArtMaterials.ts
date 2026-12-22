@@ -59,6 +59,12 @@ function sway(m: THREE.Material, wind: { time: { value: number }; strength: { va
   m.onBeforeCompile = function (s, r) { Reflect.apply(prev, this, [s, r]); s.vertexShader = s.vertexShader.replace(/float windHeight=([^;]+);/, 'float windHeight=($1)*(1.-color.a);'); };
   m.customProgramCacheKey = () => `${key.call(m)}|sway`;
 }
+/** Bark of standing and falling instanced trunks: every tree reads it from its own offset, so neighbours never repeat the same marks. */
+export function trunkBark(name: string, pair: PackedPair, wet: { value: number }): THREE.MeshStandardMaterial {
+  const m = surfaceMaterial(`trunk ${name}`, pair, { gain: 2, normal: 1.3, wet }), prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = function (s, r) { Reflect.apply(prev, this, [s, r]); s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_INSTANCING\n{vec2 q=floor(instanceMatrix[3].xz*8.+.5);vec2 o=fract(sin(vec2(dot(q,vec2(12.71,31.17)),dot(q,vec2(26.95,18.33))))*4375.85453);vMapUv+=o;vNormalMapUv+=o;vRoughnessMapUv+=o;}\n#endif'); };
+  m.customProgramCacheKey = () => `${key.call(m)}|trunk`; return m;
+}
 export function barkV4(name: string, pair: PackedPair, host: { wind: { time: { value: number }; strength: { value: number } }; wetness: { value: number } }) { const m = surfaceMaterial(name, pair, { gain: 2, normal: 1.3, wet: host.wetness }); sway(m, host.wind); const prev = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = function (s, r) { Reflect.apply(prev, this, [s, r]); s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_INSTANCING\n{vec2 q=instanceMatrix[3].xz;vec2 o=fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5453);vMapUv+=o;vNormalMapUv+=o;vRoughnessMapUv+=o;}\n#endif'); }; m.customProgramCacheKey = () => `${key.call(m)}|offset`; return matte(m, .3); }
 export function foliageV4(atlas: THREE.Texture, host: { wind: { time: { value: number }; strength: { value: number } }; wetness: { value: number } }) {
   const m = new THREE.MeshStandardMaterial({ name: 'world-art foliage', map: atlas, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .8 }); m.color.setScalar(2);
