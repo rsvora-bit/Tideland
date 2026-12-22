@@ -1,5 +1,7 @@
 # Material and model inventory — v0.17.0 candidate
 
+> Historical v0.17 list. The current state of every model and material is in the [visual catalogue](VISUAL-CATALOGUE.md).
+
 This inventory documents the existing renderer/model paths and the selected v0.17.0 candidate set. The `rock_01` and `Ground085` rows describe the first two-material pilot; the current verified batch and its stricter owner-review boundary are summarized at the end. No row grants approval to promote a candidate into ordinary worlds.
 
 ## Runtime material families
