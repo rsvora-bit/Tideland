@@ -161,7 +161,10 @@ export class GameApp {
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();this.gpuTimer?.handleContextLost();if(this.benchmarkRun)this.cancelBenchmark('WebGL context was interrupted');this.setScreen('pause');this.ui.notify('Graphics context interrupted. Restoring…');});canvas.addEventListener('webglcontextrestored',()=>{this.initGpuTimer();this.applySettings(this.settings,false);this.ui.notify('Graphics restored. Resume when ready.');});
     // Unload must respect the same sticky Testing Mode lock as manual saves.
     // During a world transition, the simulation may already belong to another slot.
-    window.addEventListener('beforeunload',()=>{if(!this.loading&&!this.testingSessionDirty&&this.activeWorld&&this.activeSaveSlot!==null)saveGame(this.simulation.state,this.activeSaveSlot);});
+    window.addEventListener('beforeunload',event=>{
+      // Crouching holds Ctrl, so Ctrl+W while walking closes the tab. Ask before leaving live play that way.
+      if(this.activeWorld&&this.screen==='playing'&&this.input.down('ControlLeft','ControlRight')){event.preventDefault();event.returnValue='';}
+      if(!this.loading&&!this.testingSessionDirty&&this.activeWorld&&this.activeSaveSlot!==null)saveGame(this.simulation.state,this.activeSaveSlot);});
     this.ui.setSettings(this.settings);this.refreshSaveSlots();this.ui.setLoading(true);this.projection.setBaseFov(this.settings.fov);this.resize();
     endSpan(sUi);
   }
@@ -330,7 +333,7 @@ export class GameApp {
     if(code==='Escape'&&this.benchmarkRun){this.cancelBenchmark('Cancelled by user');return;}
     const keys=this.settings.keybinds;
     if(this.screen==='dead')return;
-    if((code===keys.map||code==='Escape')&&this.islandMap?.isOpen){this.islandMap.close();this.setScreen('playing',false);return;}
+    if((code===keys.map||code==='Escape')&&this.islandMap?.isOpen){this.islandMap.close();this.setScreen('playing',code!=='Escape');return;}
     if(code===keys.map&&this.screen==='playing'){this.islandMap.show();this.setScreen('station');return;}
     if(code==='F1'||code==='F10'||code==='Backquote'){if(!this.loading)this.terminal.toggle();return;}
     if(this.terminal.isOpen)return;
@@ -341,7 +344,7 @@ export class GameApp {
     if(code==='F3'){if(shift)this.toggleDiagnostics();else this.ui.toggleCompactDiagnostics();return;}
     if(code==='F4'){const opening=this.ui.toggleLookDev();if(opening&&this.input.locked){this.diagnosticsUnlockPending=true;this.input.release();}return;}
     if(code==='Escape'){if(this.screen==='playing'||this.screen==='inventory')this.setScreen('pause');else if(this.screen==='pause')this.setScreen('playing',false);else if(this.screen==='settings')this.setScreen(this.activeWorld?'pause':'menu');return;}
-    if(code===keys.inventory){if(this.screen==='playing')this.setScreen('inventory');else if(this.screen==='inventory')this.setScreen('playing',false);return;}
+    if(code===keys.inventory){if(this.screen==='playing')this.setScreen('inventory');else if(this.screen==='inventory')this.setScreen('playing');return;}
     if(this.screen!=='playing')return;
     if(code==='KeyR'&&isFirearm(this.activeItem())&&!this.building&&!this.stationPlacement){this.beginReload();return;}
     if(/^Digit[1-6]$/.test(code)){this.simulation.selectSlot(Number(code.slice(-1))-1);this.building=false;this.syncHeld();}

@@ -13,6 +13,15 @@ export function shouldIgnoreGameplayKey(target:EventTarget|null,code:string):boo
   return !!(target as Element).closest(INTERACTIVE_INPUT_SELECTOR);
 }
 
+/**
+ * Crouch defaults to Ctrl, so crouched play produces Ctrl+R/S/D/F and similar browser
+ * shortcuts. They are suppressed only while the pointer is locked to the game.
+ * Chrome handles Ctrl+W/T/N before the page; GameApp guards those with beforeunload.
+ */
+export function shouldSuppressBrowserShortcut(code:string,ctrlKey:boolean):boolean{
+  return ctrlKey&&/^(Key[A-Z]|Digit\d)$/.test(code);
+}
+
 export class Input {
   readonly keys = new Set<string>();
   locked = false;
@@ -31,17 +40,24 @@ export class Input {
     bind(window,'keydown',((e:KeyboardEvent)=>{
       if(shouldIgnoreGameplayKey(e.target,e.code))return;
       if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F4','F10'].includes(e.code)) e.preventDefault();
-      if(this.locked&&e.code==='AltLeft')e.preventDefault();
+      if(this.locked&&(e.code==='AltLeft'||shouldSuppressBrowserShortcut(e.code,e.ctrlKey)))e.preventDefault();
       this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);
     }) as EventListener);
-    bind(window,'keyup',((e:KeyboardEvent)=>{this.keys.delete(e.code);}) as EventListener);
+    bind(window,'keyup',((e:KeyboardEvent)=>{
+      this.keys.delete(e.code);
+      // macOS never reports keyup for keys released while Command is held, so a
+      // walk key would stay pressed. Physically held keys return via key repeat.
+      if(e.code==='MetaLeft'||e.code==='MetaRight')this.keys.clear();
+    }) as EventListener);
     bind(document,'mousemove',((e:MouseEvent)=>{
       if(!this.locked||performance.now()<this.ignoreLookUntil)return;
       this.lookFilter.add(e.movementX,e.movementY,window.devicePixelRatio||1);
       if(!this.lookFrame)this.lookFrame=requestAnimationFrame(()=>this.flushLook());
     }) as EventListener);
     bind(document,'pointerlockchange',()=>{
-      this.locked=document.pointerLockElement===canvas;this.keys.clear();this.resetLook();
+      this.locked=document.pointerLockElement===canvas;this.resetLook();
+      // Keys pressed while the lock was being granted are still held; only losing it invalidates them.
+      if(!this.locked)this.keys.clear();
       if(this.locked)this.ignoreLookUntil=performance.now()+80;
       this.onLockChange(this.locked);
     });
