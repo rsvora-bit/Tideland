@@ -40,6 +40,7 @@ export class PlayerController {
   private currentEye=new THREE.Vector3();
   private stepDistance=0;
   private suppressLanding=true;
+  private blocked=false;
 
   onStep:(speed:number)=>void=()=>{};
   onLand:(impactSpeed:number)=>void=()=>{};
@@ -93,7 +94,7 @@ export class PlayerController {
     const sprintGroundState=this.grounded||wasSprinting;
     if((wasSprinting||sprintHeld)&&state.player.stats.stamina<=3)this.sprintRecoveryLocked=true;
     if(this.sprintRecoveryLocked&&state.player.stats.stamina>=PLAYER.SPRINT_RESUME_STAMINA)this.sprintRecoveryLocked=false;
-    this.sprinting=Boolean(sprintHeld&&sprintDirection&&sprintPosture&&sprintGroundState&&!this.sprintRecoveryLocked&&state.player.stats.stamina>3);
+    this.sprinting=Boolean(sprintHeld&&sprintDirection&&sprintPosture&&sprintGroundState&&!this.sprintRecoveryLocked&&!this.blocked&&state.player.stats.stamina>3);
 
     const postureSpeed=THREE.MathUtils.lerp(PLAYER.WALK_SPEED,PLAYER.CROUCH_SPEED,this.crouchBlend);
     const moveSpeed=this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed;
@@ -137,9 +138,12 @@ export class PlayerController {
     else this.vertical-=PLAYER.GRAVITY*dt;
     this.vertical=Math.max(this.vertical,-32);
 
-    const impactVelocity=this.vertical;
+    const impactVelocity=this.vertical,before=this.physics.position();
     this.grounded=this.physics.move({x:this.velocity.x*dt,y:this.vertical*dt,z:this.velocity.y*dt});
     if(this.grounded&&this.vertical<0)this.vertical=-1.2;
+    const after=this.physics.position();
+    // A ceiling ends the ascent; otherwise the player hangs under it until gravity catches up.
+    if(impactVelocity>0&&after.y-before.y<impactVelocity*dt*.25)this.vertical=0;
 
     if(wasGrounded&&!this.grounded)this.suppressLanding=false;
 
@@ -153,8 +157,13 @@ export class PlayerController {
       else this.onLand(impactSpeed);
     }
 
-    this.speed=Math.hypot(this.velocity.x,this.velocity.y);
-    state.player.position=this.physics.position();
+    // Report the distance actually covered: pushing against a wall must not play
+    // footsteps, bob the camera or spend sprint stamina.
+    const wanted=Math.hypot(this.velocity.x,this.velocity.y),covered=Math.hypot(after.x-before.x,after.z-before.z)/dt;
+    const travelled=this.grounded?Math.hypot(covered,(after.y-before.y)/dt):covered;
+    this.blocked=wanted>1&&covered<wanted*.12;
+    this.speed=Math.min(wanted,travelled);
+    state.player.position=after;
     state.player.yaw=this.yaw;
     state.player.pitch=this.pitch;
 
@@ -216,6 +225,6 @@ export class PlayerController {
   debugText(){const d=this.cameraDebug(),v=(a:number[])=>a.map(n=>n.toFixed(3)).join(', ');return `CAMERA BASIS\nEYES ${v(d.world)}\nLOCAL ${v(d.local)}\nYAW ${d.yaw.toFixed(3)} / CAMERA ${d.cameraYaw.toFixed(3)}\nPITCH ${d.pitch.toFixed(3)} ROLL ${d.roll.toFixed(3)}\nQUAT ${v(d.quaternion)}\nCAM FWD ${v(d.forward)}\nMOVE FWD ${v(d.movementForward)}\nANGLE ${d.angle.toFixed(5)}°\nVELOCITY ${v(d.velocity)}\nEYE XZ OFFSET ${d.horizontalEyeOffset.toFixed(4)} m\nFOV V ${d.fov.toFixed(2)} ASPECT ${d.aspect.toFixed(3)}\nAUTO-RUN ${d.autoRun?'ON':'OFF'}  CROUCH ${d.crouching?'ON':'OFF'}\n${d.hierarchy.join(' ← ')}`;}
   teleport(p:Vec3,suppressLanding=true){this.physics.teleport(p);this.vertical=0;this.velocity.set(0,0);this.targetVelocity.set(0,0);this.grounded=false;this.coyoteRemaining=0;this.jumpBufferRemaining=0;this.landingKick=0;this.landingAge=10;this.suppressLanding=suppressLanding;this.currentEye.set(p.x,p.y+PLAYER.EYE_HEIGHT-this.crouchBlend*PLAYER.CROUCH_EYE_DROP,p.z);this.previousEye.copy(this.currentEye);this.renderCamera(1);}
   resetForRespawn(p:Vec3){
-    this.autoRun=false;this.sprinting=false;this.sprintRecoveryLocked=false;this.crouching=false;this.grounded=false;this.jumpBufferRemaining=0;this.coyoteRemaining=0;this.jumpCooldown=0;this.crouchBlend=0;this.freeLookReturnPending=false;this.cameraYaw=this.yaw;this.crouchBlend=0;this.physics.setCrouched(false);this.stride=0;this.stepDistance=0;this.swayX=this.swayY=this.swayRoll=0;this.speed=0;this.teleport(p);
+    this.autoRun=false;this.blocked=false;this.sprinting=false;this.sprintRecoveryLocked=false;this.crouching=false;this.grounded=false;this.jumpBufferRemaining=0;this.coyoteRemaining=0;this.jumpCooldown=0;this.crouchBlend=0;this.freeLookReturnPending=false;this.cameraYaw=this.yaw;this.crouchBlend=0;this.physics.setCrouched(false);this.stride=0;this.stepDistance=0;this.swayX=this.swayY=this.swayRoll=0;this.speed=0;this.teleport(p);
   }
 }
