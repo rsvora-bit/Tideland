@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {propMaterial,type PackedPair} from './envArt/worldArtMaterials';
 
-/** Driftwood pickups and rain collectors of the ordinary world. Built in code, dressed with the texture pairs the V4 stations already use. */
+/** Rain collectors of the ordinary world (loose wood lives in woodVisuals). Built in code, dressed with the texture pairs the V4 stations already use. */
 type Shade=(position:THREE.Vector3,part:number)=>number;
 const random=(seed:number)=>{let state=(seed*2654435761)>>>0||1;return()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};};
 /** COLOR_0 follows the V4 convention: half range, .5 is the unchanged surface. */
@@ -13,30 +13,7 @@ function shade(geometry:THREE.BufferGeometry,value:Shade,part=0):THREE.BufferGeo
 }
 function join(parts:THREE.BufferGeometry[]):THREE.BufferGeometry{const merged=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());if(!merged)throw new Error('Prop parts could not be merged');merged.computeBoundingBox();merged.computeBoundingSphere();return merged;}
 
-/** A bent, tapering branch with a splintered end: rings along a curve, UVs in metres. */
-function limb(points:THREE.Vector3[],radius:(t:number)=>number,rings:number,sides:number,rand:()=>number):THREE.BufferGeometry{
-  const curve=new THREE.CatmullRomCurve3(points),length=curve.getLength(),frames=curve.computeFrenetFrames(rings,false),position:number[]=[],uv:number[]=[],index:number[]=[],lobes=Array.from({length:sides},()=>.86+rand()*.28),p=new THREE.Vector3(),n=new THREE.Vector3();
-  for(let i=0;i<=rings;i++){
-    const t=i/rings;curve.getPointAt(t,p);const swell=.93+rand()*.14;
-    for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2,r=radius(t)*swell*lobes[j%sides]!,tip=i===rings||i===0?(lobes[(j*3+i)%sides]!-1)*radius(t)*1.6:0;n.copy(frames.normals[i]!).multiplyScalar(Math.cos(a)).addScaledVector(frames.binormals[i]!,Math.sin(a));position.push(p.x+n.x*r+frames.tangents[i]!.x*tip,p.y+n.y*r+frames.tangents[i]!.y*tip,p.z+n.z*r+frames.tangents[i]!.z*tip);uv.push(j/sides*Math.max(.25,radius(.3)*6.28),t*length);}
-  }
-  for(let i=0;i<rings;i++)for(let j=0;j<sides;j++){const a=i*(sides+1)+j,b=a+sides+1;index.push(a,a+1,b,b,a+1,b+1);}
-  for(const end of [0,rings]){curve.getPointAt(end/rings,p);const centre=position.length/3,start=end*(sides+1);position.push(p.x,p.y,p.z);uv.push(.1,.1);for(let j=0;j<sides;j++)index.push(...(end?[start+j,start+j+1,centre]:[start+j+1,start+j,centre]));}
-  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setIndex(index);geometry.computeVertexNormals();return geometry;
-}
-export const DRIFTWOOD_VARIANTS=3;
-/** Washed-up wood: one heavy bent log with a forked root end and two loose branches resting on it. Fits the old 1.5 m pile. */
-export function driftwoodGeometry(variant:number):THREE.BufferGeometry{
-  const rand=random(variant*31+7),bow=(rand()-.5)*.22,V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z),parts:THREE.BufferGeometry[]=[];
-  const wood=(points:THREE.Vector3[],from:number,to:number,rings:number,sides:number,tone:number)=>parts.push(shade(limb(points,t=>THREE.MathUtils.lerp(from,to,t**.8),rings,sides,rand),v=>tone*(.72+.28*THREE.MathUtils.smoothstep(v.y,-.02,.16))));
-  wood([V(-.78,.10,.02),V(-.3,.13,bow),V(.25,.12,bow*.8),V(.8,.16,-.05)],.135,.075,9,9,.62);
-  wood([V(-.6,.12,.02),V(-.86,.22,.12),V(-.98,.36,.17)],.075,.022,4,6,.6);
-  wood([V(-.62,.09,-.02),V(-.84,.09,-.17),V(-.99,.05,-.24)],.07,.02,4,6,.57);
-  wood([V(.2,.15,bow*.8),V(.33,.27,.13),V(.37,.4,.19)],.036,.012,3,5,.6);
-  wood([V(-.55,.05,.31+rand()*.05),V(0,.075,.25),V(.62,.06,.37+rand()*.06)],.062,.03,7,7,.7);
-  wood([V(-.42,.29,-.2),V(.02,.265,.03),V(.5,.07,.3)],.045,.018,6,6,.75);
-  return join(parts);
-}
+export {DRIFTWOOD_VARIANTS,driftwoodGeometry} from './woodVisuals';
 
 const HEIGHT=.88,RADIUS=.43,LEVEL=.74;
 /** Stave radius at a height: a cooper's belly that stays inside the unchanged collision box. */

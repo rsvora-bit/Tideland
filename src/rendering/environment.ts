@@ -24,9 +24,10 @@ import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGe
 import {DEVELOPMENT_EXHIBITS,DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 import {trunkHitGeometry} from './trunkHitGeometry';
-import {DRIFTWOOD_VARIANTS,driftwoodGeometry} from './campProps';
+import {berryClusterGeometry,berryMaterial,fullerBush} from './berryVisuals';
+import {DRIFTWOOD_VARIANTS,driftwoodGeometry,fallenTrunkGeometry,looseWoodMaterial,strandedBranchGeometry,WOOD_FAR,WOOD_MIDDLE,WOOD_NEAR} from './woodVisuals';
 import {propMaterial,type PackedPair} from './envArt/worldArtMaterials';
-import {minedGeometry,oreLevels,oreMaterial,oreStage,type OreKind} from './oreVisuals';
+import {minedGeometry,oreLevels,oreMaterial,oreStage,visibleBounds,type OreKind} from './oreVisuals';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundTextures} from './envArt/landscape/landscapeGround';
@@ -930,19 +931,26 @@ export class Environment {
   /** Called with the new bounds whenever a mined ore gets smaller, so its live collider can follow. */
   onOreCollider:((nodeId:string,bounds:NaturalCollider)=>void)|null=null;
   private ownOreLevels(asset:THREE.Object3D):THREE.BufferGeometry[]|null{const levels=oreLevels(asset);levels?.forEach(geometry=>this.geometries.add(geometry));return levels;}
-  private oreSurface(kind:OreKind):THREE.MeshStandardMaterial{let material=this.oreMaterials.get(kind);if(!material){material=oreMaterial(kind,this.surfaceWetness);this.oreMaterials.set(kind,material);this.materials.add(material);}return material;}
+  private orePair:PackedPair|null=null;
+  private oreSurface(kind:OreKind):THREE.MeshStandardMaterial{let material=this.oreMaterials.get(kind);if(!material){if(!this.orePair)throw new Error('The ore rock surface is not loaded');material=oreMaterial(kind,this.orePair,this.surfaceWetness);this.oreMaterials.set(kind,material);this.materials.add(material);}return material;}
   /**
-   * The solid box of an ore was measured on its first model. Fill that box with the visible rock instead of leaving an
-   * invisible rest beside it; the box itself, the node and the save stay as they were.
+   * Seat an ore in the ground and make its solid box match what is drawn. The model grows from its ground plane down to 0.7 m below
+   * it; the plane lies on the slope and sinks until the whole visible outline meets the soil. Node, position and yield stay as they were.
    */
   private settleOre(group:THREE.Object3D,mesh:THREE.Mesh,geometry:THREE.BufferGeometry,nodeId:string):void{
     // The test island keeps the procedural originals for its Original/Candidate switch.
     if(!this.developmentIsland)for(const child of [...group.children])if(child!==mesh&&!child.name)child.removeFromParent();
-    const collider=this.colliders.find(entry=>entry.nodeId===nodeId);if(!collider)return;group.updateMatrixWorld(true);
-    const drawn=collisionBoundsFromGeometry(geometry,mesh.matrixWorld),ratio=(solid:number,seen:number)=>THREE.MathUtils.clamp((solid-.08)/Math.max(.05,seen),.8,1.5),side=Math.min(ratio(collider.halfExtents.x,drawn.halfExtents.x),ratio(collider.halfExtents.z,drawn.halfExtents.z)),up=ratio(collider.halfExtents.y,drawn.halfExtents.y);
-    mesh.scale.set(side,Math.min(up,side*1.2),side);mesh.updateMatrixWorld(true);
-    const now=collisionBoundsFromGeometry(geometry,mesh.matrixWorld),shift=new THREE.Vector3(collider.position.x-now.position.x,(collider.position.y-collider.halfExtents.y)-(now.position.y-now.halfExtents.y)+.08,collider.position.z-now.position.z);
-    mesh.position.add(shift.divideScalar(group.scale.x).applyQuaternion(group.quaternion.clone().invert()));mesh.updateMatrixWorld(true);
+    const collider=this.colliders.find(entry=>entry.nodeId===nodeId),node=this.nodes.find(entry=>entry.id===nodeId);if(!collider||!node)return;const x=node.position.x,z=node.position.z,ground=(px:number,pz:number)=>this.heightAt(px,pz);
+    const local=visibleBounds(geometry).getSize(new THREE.Vector3()),wanted=(collider.halfExtents.x+collider.halfExtents.z)/((local.x+local.z)/2*group.scale.x);mesh.scale.setScalar(THREE.MathUtils.clamp(wanted*1.06,.62,1.5));
+    const reach=(local.x+local.z)/4*group.scale.x*mesh.scale.x,up=new THREE.Vector3(ground(x-reach,z)-ground(x+reach,z),reach*2,ground(x,z-reach)-ground(x,z+reach)).normalize(),lean=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),up.lerp(new THREE.Vector3(0,1,0),.25).normalize()),turned=lean.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),node.rotation));
+    // The group keeps its transform for the save and the strike reaction; only the mesh inside it moves.
+    group.updateMatrixWorld(true);mesh.quaternion.copy(group.quaternion).invert().multiply(turned);let sink=0;for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=new THREE.Vector3(Math.cos(a)*reach,0,Math.sin(a)*reach).applyQuaternion(turned);sink=Math.max(sink,this.heightAt(x,z)+p.y-ground(x+p.x,z+p.z));}
+    mesh.position.copy(group.worldToLocal(new THREE.Vector3(x,this.heightAt(x,z)-Math.min(.32,sink)-.02,z)));mesh.updateMatrixWorld(true);Object.assign(collider,this.oreBounds(geometry,mesh.matrixWorld));
+  }
+  private oreBounds(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4):Pick<NaturalCollider,'position'|'halfExtents'>{
+    const box=visibleBounds(geometry,matrix,(x,z)=>this.heightAt(x,z)),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3()),low=box.min.y-.15,high=box.max.y-.03;
+    // Outlying chips and corners of the box are thin air: the solid part covers nine tenths of the outline.
+    return {position:{x:centre.x,y:(low+high)/2,z:centre.z},halfExtents:{x:size.x*.45,y:(high-low)/2,z:size.z*.45}};
   }
   /** Saves are read before the models exist: bring partly mined ores to their size once the rocks are seated. */
   restoreOreStages():void{for(const node of this.nodes)if(node.remaining>0&&node.remaining<node.capacity)this.syncOre(node);}
@@ -951,9 +959,9 @@ export class Environment {
   private syncOre(node:ResourceNode):void{
     const entry=this.resourceRockMeshes.find(item=>item.nodeId===node.id);if(!entry||entry.mesh.userData.oreStage===undefined)return;const stage=oreStage(node.remaining,node.capacity);if(stage===entry.mesh.userData.oreStage)return;
     const base=(entry.mesh.userData.oreBase??=entry.generatedLods) as THREE.BufferGeometry[],key=`${node.kind}:${entry.variant}:${stage}`;let levels=stage?this.oreStages.get(key):base;
-    if(!levels){base[0]!.computeBoundingBox();const box=base[0]!.boundingBox!;levels=base.map(level=>minedGeometry(level,stage,entry.variant*7+node.kind.length+3,box));levels.forEach(geometry=>this.geometries.add(geometry));this.oreStages.set(key,levels);}
+    if(!levels){const box=visibleBounds(base[0]!);levels=base.map(level=>minedGeometry(level,stage,entry.variant*7+node.kind.length+3,box));levels.forEach(geometry=>this.geometries.add(geometry));this.oreStages.set(key,levels);}
     entry.generatedLods=levels;entry.mesh.geometry=levels[(entry.mesh.userData.generatedWorldLod as number|undefined)??0]!;entry.mesh.userData.oreStage=stage;
-    const collider=this.colliders.find(item=>item.nodeId===node.id);if(collider&&stage){entry.mesh.updateWorldMatrix(true,false);const bounds=collisionBoundsFromGeometry(levels[0]!,entry.mesh.matrixWorld,.04);
+    const collider=this.colliders.find(item=>item.nodeId===node.id);if(collider&&stage){entry.mesh.updateWorldMatrix(true,false);const bounds=this.oreBounds(levels[0]!,entry.mesh.matrixWorld);
       // A tightly seated rock can show slightly more than its first box. Mining may only take solid space away.
       for(const axis of ['x','y','z'] as const){const low=Math.max(bounds.position[axis]-bounds.halfExtents[axis],collider.position[axis]-collider.halfExtents[axis]),high=Math.min(bounds.position[axis]+bounds.halfExtents[axis],collider.position[axis]+collider.halfExtents[axis]);if(high-low<.1)continue;bounds.position[axis]=(low+high)/2;bounds.halfExtents[axis]=(high-low)/2;}
       Object.assign(collider,bounds);this.onOreCollider?.(node.id,collider);}
@@ -1045,7 +1053,7 @@ export class Environment {
     try{
       for(const [name,choice] of Object.entries(UNDERSTORY_BATCHES))geometries.set(name,understoryGeometry(model,choice.variant,choice.lod,choice.scale));
       for(const variant of GRASS_VARIANTS){geometries.set(variant,understoryGeometry(model,variant,1,1.5));geometries.set(`${variant}:near`,understoryGeometry(model,variant,0,1.5));}
-      geometries.set('fiber',understoryGeometry(model,'flax_a',0,1.25));geometries.set('berries',understoryGeometry(model,'berry_bush',0,.9));
+      geometries.set('fiber',understoryGeometry(model,'flax_a',0,1.25));const berryBush=understoryGeometry(model,'berry_bush',0,.9);geometries.set('berries',fullerBush(berryBush));berryBush.dispose();for(let i=0;i<3;i++)geometries.set(`fruit:${i}`,berryClusterGeometry(geometries.get('berries')!,i*17+5));geometries.set('fruit:far',berryClusterGeometry(geometries.get('berries')!,5,30,false));
     }catch(error){for(const geometry of geometries.values())geometry.dispose();throw error;}
     for(const geometry of geometries.values())this.geometries.add(geometry);
     const material=understoryMaterial(atlas),still=understoryMaterial(atlas);this.addFoliageWeatherResponse(material,.42);this.addFoliageWeatherResponse(still,.42);this.addRevision6FoliageWindResponse(material,1,.13);this.materials.add(material);this.materials.add(still);
@@ -1059,9 +1067,10 @@ export class Environment {
     const meadow=understoryMaterial(atlas);this.addFoliageWeatherResponse(meadow,.42);this.addRevision6FoliageWindResponse(meadow,1,.13);this.materials.add(meadow);
     this.nearGrass=new NearGrass(this.root,new Map(GRASS_VARIANTS.map(variant=>[variant,geometries.get(`${variant}:near`)!])),material,grassReceivesShadows(this.worldRevision));this.nearGrass.skipNear(meadow);
     for(const [index,chunk] of this.grassChunks.entries()){const variant=grassVariantForBiome(this.biomeAt(chunk.center.x,chunk.center.z),index);chunk.detail=variant;chunk.mesh.geometry=geometries.get(variant)!;chunk.mesh.material=meadow;this.blendGrassWithGround(chunk.mesh);chunk.mesh.computeBoundingSphere();instances+=chunk.fullCount;}
+    const berrySkin=berryMaterial();this.materials.add(berrySkin);
     for(const node of this.nodes){
       if(node.kind!=='fiber'&&node.kind!=='berries')continue;const [plant,detail]=(this.nodeObjects.get(node.id)?.children??[]) as THREE.Mesh[];if(!plant)continue;
-      plant.geometry=geometries.get(node.kind)!;plant.material=still;plant.scale.setScalar(1);if(node.kind==='fiber'&&detail)detail.visible=false;instances++;
+      plant.geometry=geometries.get(node.kind)!;plant.material=still;plant.scale.setScalar(1);if(node.kind==='fiber'&&detail)detail.visible=false;if(node.kind==='berries'&&detail){detail.removeFromParent();const fruit=new THREE.LOD();fruit.name='Berries';for(const [key,at] of [[`fruit:${instances%3}`,0],['fruit:far',16]] as const){const mesh=new THREE.Mesh(geometries.get(key)!,berrySkin);mesh.name='Berries';mesh.castShadow=false;mesh.receiveShadow=true;fruit.addLevel(mesh,at,.08);}fruit.addLevel(new THREE.Object3D(),70);plant.parent!.add(fruit);}instances++;
     }
     return instances;
   }
@@ -1073,15 +1082,19 @@ export class Environment {
   }
   /** World rock for small camp stones, twice as bright because their vertex colours use the half-range prop convention. */
   campStone():THREE.Material{const material=stoneMaterial(0xffffff,true,this.surfaceWetness);material.color.multiplyScalar(1.5);this.materials.add(material);return material;}
-  /** Real driftwood in place of three plain cylinders. Same nodes, positions and yields. */
-  useAuthoredDriftwood(pair:PackedPair):number{
+  /** Natural wood in place of plain cylinders: pickups, stranded branches and fallen logs. Same nodes, positions and yields. */
+  useAuthoredDriftwood(pair:PackedPair,bark:PackedPair):number{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
-    const shapes=Array.from({length:DRIFTWOOD_VARIANTS},(_,i)=>this.own(driftwoodGeometry(i))),material=propMaterial('wood',pair,this.surfaceWetness);this.materials.add(material);let count=0;
-    this.root.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.userData.developmentTimber)return;const geometry=object.geometry as THREE.BufferGeometry;geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(geometry.getAttribute('position').count*3).fill(.5),3));object.material=material;});
+    const shapes=Array.from({length:DRIFTWOOD_VARIANTS},(_,i)=>[WOOD_NEAR,WOOD_MIDDLE,WOOD_FAR].map(detail=>this.own(driftwoodGeometry(i,detail)))),fresh=looseWoodMaterial('loose bark',bark,this.surfaceWetness,{tint:0xd9dccb,light:1.6}),worn=looseWoodMaterial('driftwood',pair,this.surfaceWetness,{tint:0xe2dccf,heart:0xb3a184}),plain=propMaterial('wood',pair,this.surfaceWetness);for(const material of [fresh,worn,plain])this.materials.add(material);let count=0;
+    this.root.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.userData.developmentTimber)return;const geometry=object.geometry as THREE.BufferGeometry;geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(geometry.getAttribute('position').count*3).fill(.5),3));object.material=plain;});
     for(const node of this.nodes){const group=this.nodeObjects.get(node.id);if(node.kind!=='wood'||!group)continue;
-      const mesh=new THREE.Mesh(shapes[count%shapes.length]!,material);mesh.name='Driftwood';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;group.clear();group.add(mesh);
-      // Lie on the slope instead of hovering over its lower side.
-      group.quaternion.copy(surfaceAlignedQuaternion(new THREE.Vector3(this.heightAt(node.position.x-.5,node.position.z)-this.heightAt(node.position.x+.5,node.position.z),1,this.heightAt(node.position.x,node.position.z-.5)-this.heightAt(node.position.x,node.position.z+.5)).normalize(),node.rotation));count++;}
+      const x=node.position.x,z=node.position.z,lod=new THREE.LOD(),levels=shapes[count%shapes.length]!;lod.name='Driftwood';
+      for(const [i,geometry] of levels.entries()){const mesh=new THREE.Mesh(geometry,node.position.y<2.6?worn:fresh);mesh.name='Driftwood';mesh.castShadow=i<2;mesh.receiveShadow=true;mesh.userData.nodeId=node.id;lod.addLevel(mesh,[0,14,42][i]!,.08);}
+      group.clear();group.add(lod);
+      // Lie on the slope instead of hovering over its lower side, a little sunk into the soil.
+      group.quaternion.copy(surfaceAlignedQuaternion(new THREE.Vector3(this.heightAt(x-.6,z)-this.heightAt(x+.6,z),1.2,this.heightAt(x,z-.6)-this.heightAt(x,z+.6)).normalize(),node.rotation));group.updateMatrixWorld(true);group.position.y+=terrainContactOffset(levels[1]!,lod.matrixWorld,(px,pz)=>this.heightAt(px,pz),.03);count++;}
+    const shore=this.shoreDriftwoodBatch?.mesh;if(shore&&!shore.userData.generatedWorldAsset){shore.geometry=this.own(strandedBranchGeometry(WOOD_MIDDLE));shore.material=worn;shore.castShadow=true;shore.computeBoundingSphere();if(this.distanceDetail)this.distanceInstances.push(new DistanceInstances(shore,{near:38,distant:this.own(strandedBranchGeometry(WOOD_FAR))}));}
+    const logs=this.root.getObjectByName('Forest fallen logs');if(logs instanceof THREE.InstancedMesh){logs.geometry=this.own(fallenTrunkGeometry(WOOD_MIDDLE));logs.material=fresh;logs.receiveShadow=true;logs.castShadow=true;for(let i=0;i<logs.count;i++)logs.setColorAt(i,new THREE.Color().setScalar(.8+(Math.sin(i*12.9)*.5+.5)*.3));logs.instanceColor!.needsUpdate=true;logs.computeBoundingSphere();if(this.distanceDetail)this.distanceInstances.push(new DistanceInstances(logs,{near:38,distant:this.own(fallenTrunkGeometry(WOOD_FAR))}));}
     return count;
   }
   /** Draw island-wide rocks and shore scatter by distance. Call once all geometry and matrices are final. */
@@ -1090,9 +1103,10 @@ export class Environment {
     // Shadows reach 72 m on High; beyond that the full rock geometry and its shadow pass cannot be told apart.
     for(const batch of [...this.outcropBatches,...this.cliffBatches])if(batch.generatedLods?.[2])this.distanceInstances.push(new DistanceInstances(batch.mesh,{near:85,distant:batch.generatedLods[2]}));
     // Pebbles and branches are thinner than a pixel here.
-    for(const mesh of [...this.shorePebbleBatches.map(batch=>batch.mesh),this.shoreDriftwoodBatch?.mesh])if(mesh)this.distanceInstances.push(new DistanceInstances(mesh,{near:140,fade:true}));
+    for(const {mesh} of this.shorePebbleBatches)this.distanceInstances.push(new DistanceInstances(mesh,{near:140,fade:true}));
   }
-  useGeneratedRockModels(models:Record<string,THREE.Object3D>,options:{resourceModelIds?:Partial<Record<ResourceNode['kind'],readonly string[]>>}={}):number {
+  useGeneratedRockModels(models:Record<string,THREE.Object3D>,options:{resourceModelIds?:Partial<Record<ResourceNode['kind'],readonly string[]>>;orePair?:PackedPair}={}):number {
+    if(options.orePair)this.orePair=options.orePair;
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
     const assetIds=['large_boulder_a','large_boulder_b','large_boulder_c','coastal_rock','alpine_rock'];let integrated=0;
     for(const batch of this.outcropBatches){const assetId=assetIds[batch.variant]!,asset=models[assetId];if(!asset)continue;asset.updateMatrixWorld(true);const levels:THREE.BufferGeometry[]=[];let valid=true;batch.baseGeometry??=batch.mesh.geometry;
@@ -1130,7 +1144,7 @@ export class Environment {
       const previous=[...this.resourceRockMeshes].reverse().find(entry=>entry.nodeId===node.id),baseMeshes=previous?.originalMeshes??group.children.filter((object):object is THREE.Mesh=>object instanceof THREE.Mesh&&object.name!=='Authored resource rock').slice(0,2);if(!previous&&baseMeshes.length<2)continue;
       const variant=Math.floor(Math.abs(Math.sin(node.position.x*12.9898+node.position.z*78.233))*resourceIds.length),assetId=options.resourceModelIds?.[node.kind]?.[variant]??resourceIds[variant]!,asset=models[assetId];if(!asset)continue;
       const baseGeometry=(previous?.mesh.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??previous?.mesh.geometry??(baseMeshes[0]!.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??baseMeshes[0]!.geometry;for(const base of baseMeshes)base.userData.authoredRockBaseGeometry=baseGeometry;
-      const v4=!!options.resourceModelIds,lodKey=`${node.kind}:${variant}:${assetId}`;let levels=resourceLods.get(lodKey);if(!levels){levels=(v4?this.ownOreLevels(asset):this.authoredResourceRockLods(asset,variant))??undefined;if(!levels)continue;for(const level of levels)fitGeometryToBounds(level,baseGeometry);resourceLods.set(lodKey,levels);}
+      const v4=!!options.resourceModelIds,lodKey=`${node.kind}:${variant}:${assetId}`;let levels=resourceLods.get(lodKey);if(!levels){levels=(v4?this.ownOreLevels(asset):this.authoredResourceRockLods(asset,variant))??undefined;if(!levels)continue;if(!v4)for(const level of levels)fitGeometryToBounds(level,baseGeometry);resourceLods.set(lodKey,levels);}
       const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0,mesh=new THREE.Mesh(levels[lodIndex]!,v4?this.oreSurface(node.kind as OreKind):resourceMaterial(node.kind));mesh.name='Authored resource rock';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;mesh.userData.generatedWorldAsset=assetId;mesh.userData.generatedWorldLod=lodIndex;if(v4)mesh.userData.oreStage=0;
       mesh.userData.authoredRockBaseGeometry=baseGeometry;mesh.visible=!this.developmentIsland;if(previous)previous.mesh.removeFromParent();else for(const original of baseMeshes)original.visible=this.developmentIsland;group.add(mesh);if(v4)this.settleOre(group,mesh,levels[0]!,node.id);group.updateMatrixWorld(true);
       const previousIndex=this.resourceRockMeshes.findIndex(entry=>entry.nodeId===node.id);if(previousIndex>=0)this.resourceRockMeshes.splice(previousIndex,1);this.resourceRockMeshes.push({mesh,originalMeshes:baseMeshes,nodeId:node.id,variant,generatedLods:levels});integrated++;
