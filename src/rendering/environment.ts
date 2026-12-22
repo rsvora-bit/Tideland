@@ -4,6 +4,7 @@ import {buildVegetationCellIndex,cameraNeedsVegetationRecull,cellIntersectsHoriz
 import {TreeImpostorLayer,resolveImpostorHysteresis,type TreeImpostorPlacement} from './impostorBillboard';
 import {WorldDiversityLayer,buildDiversityScatterPlan,type DiversityFloraId,type DiversityLandmarkId,type WorldDiversityStats} from './worldDiversity';
 import {GrassCoverage} from './grassCoverage';
+import {DistanceInstances} from './distanceInstances';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
 import {generateWorldLayout,type WorldLayout} from '../survival/WorldSurvival';
@@ -147,6 +148,7 @@ export class Environment {
   private rainPuddleMaterial?:THREE.MeshStandardMaterial;
   private readonly treeBatches:TreeRenderBatch[]=[];
   private readonly outcropBatches:{mesh:THREE.InstancedMesh;variant:number;collisionRefs:(NaturalCollider|undefined)[];baseGeometry?:THREE.BufferGeometry;generatedLods?:THREE.BufferGeometry[]}[]=[];
+  private readonly distanceInstances:DistanceInstances[]=[];
   private readonly cliffBatches:{mesh:THREE.InstancedMesh;variant:number;collisionRefs:NaturalCollider[];baseGeometry?:THREE.BufferGeometry;generatedLods?:THREE.BufferGeometry[]}[]=[];
   private readonly shorePebbleBatches:{mesh:THREE.InstancedMesh;variant:number;baseGeometry?:THREE.BufferGeometry;generatedLods?:THREE.BufferGeometry[]}[]=[];
   private brokenStoneDebris:{mesh:THREE.InstancedMesh;originalMesh?:THREE.InstancedMesh;generatedLods:THREE.BufferGeometry[];positions:Vec3[]}|undefined;
@@ -970,6 +972,14 @@ export class Environment {
       const drop=rockSeatDrop(generatedLods[0]!,mesh.matrixWorld,heightAt,.04,.25);if(drop<=0)continue;group.position.y-=drop;group.updateMatrixWorld(true);seated(drop,nodeColliders.get(nodeId));}
     return {instances,maximumDrop};
   }
+  /** Draw island-wide rocks and shore scatter by distance. Call once all geometry and matrices are final. */
+  enableDistanceDetail():void {
+    if(this.distanceInstances.length||this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6)return;
+    // Shadows reach 72 m on High; beyond that the full rock geometry and its shadow pass cannot be told apart.
+    for(const batch of [...this.outcropBatches,...this.cliffBatches])if(batch.generatedLods?.[2])this.distanceInstances.push(new DistanceInstances(batch.mesh,{near:85,distant:batch.generatedLods[2]}));
+    // Pebbles and branches are thinner than a pixel here.
+    for(const mesh of [...this.shorePebbleBatches.map(batch=>batch.mesh),this.shoreDriftwoodBatch?.mesh])if(mesh)this.distanceInstances.push(new DistanceInstances(mesh,{near:140,fade:true}));
+  }
   useGeneratedRockModels(models:Record<string,THREE.Object3D>,options:{resourceModelIds?:Partial<Record<ResourceNode['kind'],readonly string[]>>}={}):number {
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
     const assetIds=['large_boulder_a','large_boulder_b','large_boulder_c','coastal_rock','alpine_rock'];let integrated=0;
@@ -1372,6 +1382,7 @@ export class Environment {
       }
     }
     if(this.developmentDiversity?.group.visible)this.developmentDiversity.update(cameraPosition,cameraFov,camera,this.quality);
+    for(const instances of this.distanceInstances)instances.update(cameraPosition);
     this.atmosphere.update(dt,timeOfDay,cameraPosition);this.cullClock-=dt;
     if(camera){camera.updateMatrixWorld(true);camera.getWorldDirection(this.cullCameraDirection);if(cameraNeedsVegetationRecull(cameraPosition,this.cullCameraDirection,cameraFov,this.lastCullPosition,this.lastCullDirection,this.lastCullFov,2.0,.9965))this.cullClock=0;}
     else if(!Number.isFinite(this.lastCullPosition.x)||cameraPosition.distanceToSquared(this.lastCullPosition)>4||Math.abs(cameraFov-this.lastCullFov)>.5)this.cullClock=0;

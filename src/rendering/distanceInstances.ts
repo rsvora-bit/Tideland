@@ -1,0 +1,45 @@
+import * as THREE from 'three';
+
+export interface DistanceInstanceOptions {
+  /** Metres up to which the source geometry is drawn, with the shadow setting of the source. */
+  near:number;
+  /** Coarser geometry drawn beyond `near`, without shadows. Without it nothing is drawn there. */
+  distant?:THREE.BufferGeometry;
+  /** Shrink instances over the last part of `near` instead of removing them at full size. */
+  fade?:boolean;
+}
+
+/**
+ * Draws a static island-wide InstancedMesh by distance. The source stays the owner of every matrix, colour and count, so
+ * statistics, colliders and quality settings keep reading it; it is only taken out of rendering through its layers.
+ */
+export class DistanceInstances {
+  readonly near:THREE.InstancedMesh;
+  readonly distant:THREE.InstancedMesh|null=null;
+  private readonly last=new THREE.Vector3(Infinity,Infinity,Infinity);private lastCount=-1;
+  private readonly nearNow:Uint8Array;
+  private readonly matrix=new THREE.Matrix4();private readonly color=new THREE.Color();private readonly scale=new THREE.Vector3();
+
+  constructor(private readonly source:THREE.InstancedMesh,private readonly options:DistanceInstanceOptions){
+    const capacity=source.instanceMatrix.count,create=(geometry:THREE.BufferGeometry,shadow:boolean)=>{
+      const mesh=new THREE.InstancedMesh(geometry,source.material,capacity);mesh.name=source.name;mesh.castShadow=shadow;mesh.receiveShadow=source.receiveShadow;mesh.renderOrder=source.renderOrder;mesh.frustumCulled=false;mesh.count=0;
+      if(source.instanceColor)mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3);
+      source.parent?.add(mesh);return mesh;
+    };
+    this.near=create(source.geometry,source.castShadow);if(options.distant)this.distant=create(options.distant,false);
+    this.nearNow=new Uint8Array(capacity);source.layers.disableAll();
+  }
+
+  update(camera:THREE.Vector3):void {
+    const {source,near,distant}=this;near.visible=source.visible;near.geometry=source.geometry;near.material=source.material;if(distant){distant.visible=source.visible;distant.material=source.material;}
+    if(this.lastCount===source.count&&this.last.distanceToSquared(camera)<9)return;this.last.copy(camera);this.lastCount=source.count;
+    const array=source.instanceMatrix.array,limit=this.options.near,fadeStart=limit*.8;let nearCount=0,distantCount=0;
+    for(let index=0;index<source.count;index++){
+      const o=index*16,distance=Math.hypot(array[o+12]!-camera.x,array[o+13]!-camera.y,array[o+14]!-camera.z),isNear=distance<(this.nearNow[index]?limit*1.06:limit);this.nearNow[index]=isNear?1:0;
+      const target=isNear?near:distant;if(!target)continue;const slot=isNear?nearCount++:distantCount++;source.getMatrixAt(index,this.matrix);
+      if(isNear&&this.options.fade&&distance>fadeStart)this.matrix.scale(this.scale.setScalar(Math.max(.05,1-(distance-fadeStart)/(limit*1.06-fadeStart))));
+      target.setMatrixAt(slot,this.matrix);if(source.instanceColor){source.getColorAt(index,this.color);target.setColorAt(slot,this.color);}
+    }
+    for(const [mesh,count] of [[near,nearCount],[distant,distantCount]] as const){if(!mesh)continue;mesh.count=count;mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,count*16);mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor){mesh.instanceColor.clearUpdateRanges();mesh.instanceColor.addUpdateRange(0,count*3);mesh.instanceColor.needsUpdate=true;}}
+  }
+}
