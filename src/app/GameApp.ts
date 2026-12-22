@@ -263,6 +263,7 @@ export class GameApp {
     }
     if(token!==this.developmentDiversityLoadToken||environment!==this.environment||environment.isDisposed)return this.settings.language==='cs'?'Načítání rozmanitosti biomů bylo přerušeno.':'Biome diversity load superseded.';
     const stats=environment.setDevelopmentDiversityMode(mode);
+    if(mode==='candidate')this.applyTextureFiltering(this.settings.textureFiltering);
     return mode==='candidate'?(this.settings.language==='cs'?`CP07 rozmanitost biomů aktivní · ${stats.understoryInstances} podrostů · ${stats.landmarkInstances} přírodních prvků · ${stats.drawCalls} draw calls`:`CP07 biome diversity active · ${stats.understoryInstances} understory · ${stats.landmarkInstances} landmarks · ${stats.drawCalls} draw calls`):(this.settings.language==='cs'?'Původní rozmístění biomů aktivní · semena i kolize beze změny':'Original biome layout active · seeds and colliders unchanged');
   }
   private developmentLeafAtlasLoadToken=0;private developmentLeafAtlasQuality:512|1024|null=null;
@@ -277,7 +278,7 @@ export class GameApp {
       if(token!==this.developmentLeafAtlasLoadToken||environment!==this.environment||!this.developmentIslandActive){maps.forEach(texture=>texture.dispose());return;}
       if(!environment.useDevelopmentLeafAtlas(id,...maps)){console.warn(`Development Island ${id} atlas preview could not be installed.`);return;}
     }
-    if(token===this.developmentLeafAtlasLoadToken&&environment===this.environment)this.developmentLeafAtlasQuality=quality;
+    if(token===this.developmentLeafAtlasLoadToken&&environment===this.environment){this.developmentLeafAtlasQuality=quality;this.applyTextureFiltering(this.settings.textureFiltering);}
   }
   private async start(seed:number,saved?:GameState,slot:number|null=1,testing=false,developmentIsland=false){
     if(this.loading)return;if(this.worldStartFailed){this.ui.notify('Reload the page before creating another island');return;}await this.stopWorldArtPreview();this.releaseDevelopmentTextures();this.developmentStaticPropsReturn=undefined;this.postFX.setDevelopmentProfiles('original','original');this.loading=true;this.lastYieldMs=0;this.testingSessionDirty=this.testingSessionDirty||testing;this.developmentIslandActive=developmentIsland;this.ui.setDevelopmentIslandActive(developmentIsland);this.ui.setDevelopmentWorldPreviewActive(testing&&!developmentIsland);this.flyMode=false;this.godMode=false;this.debug.grounding=false;this.debug.shadowCasters=false;this.debug.lod=false;this.timeMultiplier=1;this.ui.setTestingMode(testing);this.ui.setDevModes(false,false,false,false,false,false);this.ui.setLoading(true);void this.audio.start();if(!testing&&!this.ui.developerToolsInteractive)void this.input.lock();

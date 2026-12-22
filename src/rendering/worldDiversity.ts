@@ -373,6 +373,7 @@ export class WorldDiversityLayer {
           mesh.name = name;
           mesh.castShadow = castShadow;
           mesh.receiveShadow = true;
+          mesh.frustumCulled = false;
           matrices.forEach((matrix, idx) => mesh.setMatrixAt(idx, matrix));
           mesh.instanceMatrix.needsUpdate = true;
           mesh.computeBoundingSphere();
@@ -473,8 +474,8 @@ export class WorldDiversityLayer {
         this.lastCullPos,
         this.lastCullDir,
         this.lastCullFov,
-        2.5,
-        0.99,
+        1.8,
+        0.9965,
       )
     ) {
       return;
