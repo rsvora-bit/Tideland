@@ -10,6 +10,7 @@ import manifest from './assets/viewmodel-proto-manifest.json';
 import armsUrl from './assets/fp_arms_proto.glb?url';
 import hatchetUrl from './assets/stone_hatchet_proto.glb?url';
 import pickaxeUrl from './assets/stone_pickaxe_proto.glb?url';
+import {faceOutwards} from './outwardFaces';
 import rockUrl from './assets/held_rock_proto.glb?url';
 import torchUrl from './assets/hand_torch_proto.glb?url';
 import hammerUrl from './assets/builders_hammer_proto.glb?url';
@@ -147,6 +148,8 @@ export class ViewmodelRig implements ViewmodelOverlay {
       if(!gltf)continue;
       const object=gltf.scene;object.name=TOOL_NAMES[tool];object.visible=false;
       const triangles=this.prepare(object);
+      // The rock was exported inside out; with single-sided stone its far inner wall and the fingers behind it showed.
+      if(tool==='rock')object.traverse(part=>{if(part instanceof THREE.Mesh)faceOutwards(part.geometry);});
       // Tools are authored in socket space: identity transform under the socket node.
       const socketName=TOOL_SOCKET[tool]??'GripR',socket=socketName==='GripR'?grip:this.arms.getObjectByName(socketName);
       if(!socket)throw new Error(`Viewmodel prototype arms are missing the ${socketName} socket`);
