@@ -314,14 +314,14 @@ export class GameApp {
     this.precompileDurationMs=Math.round(performance.now()-precompileStart);
     await this.loadingStage(94,'Uploading visible geometry','Rendering the island from multiple headings so buffers are resident on the GPU');
     const originalPosition=this.camera.position.clone(),original=this.camera.quaternion.clone(),up=new THREE.Vector3(0,1,0);
-    await measureAsync('warmup.viewsLoop','warmup',async()=>{
     const torchVisible=this.torchLight.visible;this.torchLight.visible=false;
       let renderCpuMs=0,rafWaitMs=0;
+    await measureAsync('warmup.viewsLoop','warmup',async()=>{
       for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
-      if(!this.loopStarted){
       // First use of a linked program still costs a status query; spend it on the torch variants here too.
       {const r0=performance.now();this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;renderCpuMs+=performance.now()-r0;}
         this.updateMenuCamera();
+      if(!this.loopStarted){
         this.environment.update(0,9.4,this.camera.position,this.camera.fov,this.camera);
         const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;
         this.camera.position.copy(originalPosition);this.camera.quaternion.copy(original);
@@ -335,9 +335,9 @@ export class GameApp {
       let stable=0,previous=performance.now(),iterations=0,renderCpuMs=0,rafWaitMs=0;for(let i=0;i<8&&stable<2;i++){iterations++;const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const now=performance.now();rafWaitMs+=now-w0;const frame=now-previous;previous=now;stable=frame<34?stable+1:0;const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(97+Math.min(2.4,(i+1)*.3),'Stabilizing frame pacing',`Stable frames ${stable} / 2 · last ${frame.toFixed(1)} ms`);}
       setSpanMeta('warmup.stabilizeLoop',{iterations,stable,renderCpuMs:Number(renderCpuMs.toFixed(2)),rafWaitMs:Number(rafWaitMs.toFixed(2))});
     });
-    this.ui.setLoadingProgress(100,'Ready','Renderer warm-up complete · entering the island with clean FPS timing');
     this.torchLight.visible=torchVisible;
     this.frameMs=16.7;this.fps=60;this.last=performance.now();this.accumulator=0;
+    this.ui.setLoadingProgress(100,'Ready','Renderer warm-up complete · entering the island with clean FPS timing');
   }
   private setScreen(screen:Screen,requestPointerLock=true){if(screen==='playing'&&!this.activeWorld)return;const previous=this.screen;if(screen!=='playing')this.screenTransitionUnlock.expect(this.input.locked||document.pointerLockElement===this.canvas);else if(previous!=='playing'&&requestPointerLock)this.screenTransitionUnlock.expectNext();this.screen=screen;this.ui.setScreen(screen);this.input.keys.clear();this.leftDown=false;if(screen==='playing'||screen==='pause')this.canvas.focus({preventScroll:true});if(screen==='playing'){void this.audio.start();if(this.environment&&this.simulation){this.uiTimer=0;this.updateHudSnapshot(this.simulation.state.timeOfDay);}if(requestPointerLock&&!this.ui.developerToolsInteractive)void this.input.lock();}else{this.input.release();this.structures?.preview(null);}this.refreshSaveSlots();}
   private onKey(code:string,shift=false){
@@ -366,7 +366,7 @@ export class GameApp {
     if(code===keys.build)this.toggleBuild();
     if(code===keys.rotate&&(this.building||this.stationPlacement))this.buildRotation+=Math.PI/2;
     if(code===keys.cycleBuild&&this.building)this.cyclePiece(1);
-    if(code===keys.use){const slot=this.simulation.state.activeSlot;if(this.simulation.consume(slot)){this.audio.play('eat');this.syncHeld();}}
+    if(code===keys.use){const slot=this.simulation.state.activeSlot;this.consumeSlot(slot);}
   }
   private toggleDiagnostics(){
     const opening=!this.ui.diagnosticsVisible;
@@ -496,7 +496,7 @@ export class GameApp {
   private gather(node:ResourceNode,animate=true,strike?:GatherStrike){
     if(this.cooldown>0)return;const actual=strike??this.resourceStrike(node,this.environment.nodeObjects.get(node.id));const active=this.simulation.state.inventory[this.simulation.state.activeSlot]?.itemId;
     const result=this.simulation.gather(node,actual.weakSpot);if(result.amount<=0)return;if(['tree','stone','metal','sulfur','hqmetal'].includes(node.kind))this.projection.triggerImpact(actual.weakSpot?1.15:.8);this.syncHeld();
-    this.cooldown=['fiber','berries','wood'].includes(node.kind)?.22:.62;if(animate)this.held.hit();if(['tree','stone','metal','wood'].includes(node.kind))this.held.impact();
+    this.cooldown=['fiber','berries','wood'].includes(node.kind)?.22:.62;if(animate)this.held.hit();if(['tree','stone','metal','sulfur','hqmetal','wood'].includes(node.kind))this.held.impact();
     const kind=node.kind==='tree'||node.kind==='wood'?'wood':node.kind==='stone'?'stone':node.kind==='metal'||node.kind==='sulfur'||node.kind==='hqmetal'?'metal':node.kind as 'fiber'|'berries';
     this.impactFx.burst(actual.point,kind,actual.weakSpot?1.55:1);this.gatheringFeedback.onHit(node,actual.point,actual.weakSpot,result.depleted,actual.normal);this.ui.resourceHit(node.kind,result.amount,result.depleted,actual.weakSpot);
     if(['tree','stone','metal','sulfur','hqmetal'].includes(node.kind))this.audio.gather((active==='rock'||active==='hatchet'||active==='pickaxe'?active:null) as GatherTool|null,(node.kind==='sulfur'||node.kind==='hqmetal'?'metal':node.kind) as 'tree'|'stone'|'metal',actual.weakSpot,{x:node.position.x,y:node.position.y+1,z:node.position.z});else this.audio.play('pickup');
@@ -511,9 +511,14 @@ export class GameApp {
     if(isFirearm(this.activeItem())){this.fireFirearm();return;}
     const target=this.interactions.current;
     if(target?.kind==='wildlife'){const actor=this.wildlife.actors.find(entry=>entry.id===target.id);if(actor)this.attackWildlife(actor);return;}
-    if(target?.kind==='resource'){const node=this.environment.nodes.find(n=>n.id===target.id);if(node&&['tree','stone','metal','sulfur','hqmetal'].includes(node.kind)){const active=this.simulation.state.inventory[this.simulation.state.activeSlot]?.itemId;if(active==='rock'||active==='hatchet'||active==='pickaxe'){this.held.hit();this.pendingHit={node,remaining:.13,strike:this.resourceStrike(node,target.object)};this.cooldown=.62;}else target.interact();}else target.interact();return;}
+    if(target?.kind==='resource'){const node=this.environment.nodes.find(n=>n.id===target.id);if(node&&['tree','stone','metal','sulfur','hqmetal'].includes(node.kind)){const active=this.simulation.state.inventory[this.simulation.state.activeSlot]?.itemId;if(active==='rock'||active==='hatchet'||active==='pickaxe'){this.held.hit();this.pendingHit={node,remaining:.13,strike:this.resourceStrike(node,target.object)};this.cooldown=.62;return;}if(!active||!ITEMS[active].consumable){this.held.hit();this.cooldown=.62;this.ui.notify(this.settings.language==='cs'?'Vezmi do ruky kámen, sekeru nebo krumpáč':'Equip a rock, hatchet or pickaxe');return;}}else{target.interact();return;}}else if(target){target.interact();return;}
     const slot=this.simulation.state.activeSlot,item=this.simulation.state.inventory[slot]?.itemId;
-    if(item&&ITEMS[item].consumable){if(this.simulation.consume(slot)){this.audio.play('eat');this.cooldown=.7;this.syncHeld();}}else{this.held.hit();this.cooldown=.5;}
+    if(item&&ITEMS[item].consumable){if(this.consumeSlot(slot))this.cooldown=.7;}else{this.held.hit();this.cooldown=.5;}
+  }
+  /** One path for hotkey and mouse so eating, drinking and healing always move the hand. */
+  private consumeSlot(slot:number):boolean{
+    if(!this.simulation.consume(slot))return false;
+    this.held.hit();this.audio.play('eat');this.syncHeld();return true;
   }
   private syncStructures(){
     const state=this.simulation.state;for(const id of this.knownStructures.keys())if(!state.structures.some(s=>s.id===id)){this.physics.removeStructure(id);this.interactions.remove(id);this.knownStructures.delete(id);}this.structures.sync(state.structures);this.environment.coverGrass(state.structures);
@@ -704,7 +709,9 @@ export class GameApp {
   private frame(timestamp:number){
     const rawInterval=this.last?timestamp-this.last:0;this.performanceMonitor.push(timestamp);const dt=Math.min(rawInterval/1000,.1);this.last=timestamp;if(!this.environment||this.loading||this.worldStartFailed)return;this.frameCount++;this.elapsed+=dt;this.frameMs=THREE.MathUtils.lerp(this.frameMs,dt*1000,.04);this.fps=1000/Math.max(this.frameMs,1);this.cooldown=Math.max(0,this.cooldown-dt);
     const playing=this.screen==='playing',running=(playing||this.screen==='inventory'||this.screen==='station')&&!this.developmentMaterialPaletteReturn;
-    if(this.pendingHit){if(!playing)this.pendingHit=null;else{this.pendingHit.remaining-=dt;if(this.pendingHit.remaining<=0){const {node,strike}=this.pendingHit;this.pendingHit=null;const p=this.simulation.state.player.position;if(Math.hypot(p.x-node.position.x,p.z-node.position.z)<=PLAYER.INTERACT_DISTANCE+node.scale){this.cooldown=0;this.gather(node,false,strike);}}}}
+    if(this.pendingHit){if(!playing)this.pendingHit=null;else{this.pendingHit.remaining-=dt;if(this.pendingHit.remaining<=0){const {node,strike}=this.pendingHit;this.pendingHit=null;const p=this.simulation.state.player.position;if(Math.hypot(p.x-node.position.x,p.z-node.position.z)<=PLAYER.INTERACT_DISTANCE+node.scale){this.cooldown=0;this.gather(node,false,strike);
+      // A refused hit (full inventory) keeps the normal cadence instead of swinging and warning every contact.
+      if(this.cooldown<=0)this.cooldown=.62;}}}}
     if(running&&this.activeWorld){
       if(this.reloadRemaining>0&&playing&&!this.capturePaused){const slot=this.reloadSlot,stack=this.simulation.state.inventory[slot];if(slot!==this.simulation.state.activeSlot||!stack||!isFirearm(stack.itemId)){this.reloadRemaining=0;this.reloadSlot=-1;}else{this.reloadRemaining=Math.max(0,this.reloadRemaining-dt);if(this.reloadRemaining===0){const weapon=FIREARMS[stack.itemId],amount=roundsToLoad(stack,this.simulation.count(weapon.ammoItemId),weapon);if(amount>0&&this.simulation.removeItem(weapon.ammoItemId,amount)){stack.loadedAmmo=loadedRounds(stack,weapon)+amount;this.ui.notify(`Reloaded · ${loadedRounds(stack,weapon)} / ${weapon.magazineSize}`);this.save(false,false);}else this.ui.notify('Reload interrupted · no reserve ammunition');this.reloadSlot=-1;}}}
       this.accumulator+=this.capturePaused?0:dt;let steps=0;while(this.accumulator>=1/60&&steps<6){if(this.flyMode)this.tickFly(1/60,playing);else this.player.tick(1/60,this.simulation.state,playing);this.simulation.tick(1/60,this.flyMode?false:this.player.sprinting);if(this.godMode){const stats=this.simulation.state.player.stats;stats.health=stats.hunger=stats.thirst=stats.stamina=100;}this.accumulator-=1/60;steps++;}
