@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
-const expectedVersion=JSON.parse(readFileSync(new URL('../../../package.json',import.meta.url))).version;
+// The interface shows the version in development; package.json keeps the published one until the release.
+const expectedVersion=readFileSync(new URL('../../../src/config/version.ts',import.meta.url),'utf8').match(/NEXT_VERSION='([^']+)'/)[1];
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

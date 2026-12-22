@@ -2,6 +2,15 @@ export const GAME_VERSION='0.18.0';
 export const GAME_BUILD='EA-18.0';
 export const GAME_RELEASE_DATE='2026-12-17';
 
+/**
+ * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
+ * (`scripts/verify-release-metadata.mjs` checks that they agree), so an unreleased candidate never passes for the published v0.18.0.
+ */
+export const NEXT_VERSION='0.19.0';
+const RELEASED=GAME_VERSION===(NEXT_VERSION as string);
+export const DISPLAY_VERSION=NEXT_VERSION;
+export const DISPLAY_BUILD=`EA-19.0${RELEASED?'':` · candidate ${typeof __TIDELAND_COMMIT__==='string'?__TIDELAND_COMMIT__.replace(/^([0-9a-f]{8})[0-9a-f]*/,'$1'):'local'}`}`;
+
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
   {version:'0.18.0',date:'2026-12-17',title:'Living World',changes:[
@@ -269,3 +278,11 @@ export const CHANGELOG:ChangeEntry[]=[
     'Performance/visual polish, diagnostics and deterministic browser QA tooling.'
   ]}
 ];
+/** Shown first in the in-game history while the version is a candidate. Moves into CHANGELOG with the release. */
+export const UPCOMING:ChangeEntry={version:NEXT_VERSION,date:'2026-12-22',title:'Player Experience',changes:[
+  'New authored trees, rocks, ground cover, buildings, stations, items, wildlife, hands and tools across the ordinary island, inside the same performance budgets.',
+  'Rebuilt interface: loading, menu, pause, inventory, map, settings and consoles in one style, in Czech and English.',
+  'Positional audio, stronger harvesting feedback, tree trunks and rocks that are solid exactly where they are drawn.',
+  'Ores with their own veins that wear away while you mine, a weak-spot mark that lies on the surface, new driftwood and rain barrels.',
+  'Fixes from the first Windows playtest: entering a world after testing, benchmarks that survive a short loss of focus, and a console that stays out of the way.'
+]};
