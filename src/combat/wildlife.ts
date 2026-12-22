@@ -14,7 +14,7 @@ export type WildlifeState='wander'|'investigate'|'chase'|'reposition'|'stagger'|
 export type ScavengerArchetype='scavenger'|'lookout'|'guard';
 export interface WildlifeRaidTarget {id:string;position:Vec3}
 export interface WildlifeActor extends Damageable {id:string;species:WildlifeSpecies;archetype?:ScavengerArchetype;state:WildlifeState;position:Vec3;health:number;maxHealth:number;yaw:number;angered:boolean;alerted:boolean;attackCooldown:number;shotSequence?:number;combatMoveTime:number;combatMoveDirection:number;wanderTime:number;wanderCycle:number;wanderPause:number;wanderX:number;wanderZ:number;hitReaction:number;staggerSeconds:number;perceptionCooldown:number;canSeePlayer:boolean;awareness:number;memorySeconds:number;lastKnownPlayer:Vec3;blockedRaidDoor?:WildlifeRaidTarget;readonly home:Vec3;readonly seed:number}
-export interface WildlifeSpawnContext {seed:number;generation:WorldGeneration;spawn:Vec3;halfSize:number;/** Adds hares, foxes, goats and bears. Bears come only to islands that were made with them. */fauna?:'varied'|'varied-with-bears';heightAt:(x:number,z:number)=>number;biomeAt:(x:number,z:number)=>string;temperatureAt?:(x:number,z:number)=>number;moistureAt?:(x:number,z:number)=>number;slopeAt?:(x:number,z:number)=>number;scavengerSites?:readonly Vec3[];nodeChanges?:Record<string,number>}
+export interface WildlifeSpawnContext {seed:number;generation:WorldGeneration;spawn:Vec3;halfSize:number;/** Adds hares, foxes, goats and bears. Bears come only to islands that were made with them. */fauna?:'varied'|'varied-with-bears';heightAt:(x:number,z:number)=>number;biomeAt:(x:number,z:number)=>string;temperatureAt?:(x:number,z:number)=>number;moistureAt?:(x:number,z:number)=>number;slopeAt?:(x:number,z:number)=>number;scavengerSites?:readonly Vec3[];nodeChanges?:Record<string,number>;/** Rock that never goes away, `margin` metres around it included. Given only for islands whose animals keep out of it. */solidAt?:(x:number,z:number,margin:number)=>boolean}
 
 const SPECIES:Record<WildlifeSpecies,{health:number;radius:number;scale:number;speed:number;damage:number;aggro:number;name:string;color:number;/** Strolling pace; the first species walk at 18 % of their speed. */stroll?:number}>={
   islandWolf:{health:78,radius:.64,scale:1.05,speed:3.25,damage:17,aggro:24,name:'Island wolf',color:0x696d69},
@@ -98,7 +98,17 @@ export function createWildlifePopulation(context:WildlifeSpawnContext):WildlifeA
     }
   }
   if(context.generation===5&&context.fauna)addVariedFauna(context,actors);
+  if(context.solidAt)for(const actor of actors)leaveRock(actor,context,context.solidAt);
   return actors;
+}
+
+/** Moves a home that landed inside a rock to the nearest free ground. Everything else about the animal stays. */
+function leaveRock(actor:WildlifeActor,context:WildlifeSpawnContext,solidAt:NonNullable<WildlifeSpawnContext['solidAt']>):void{
+  const {x,z}=actor.home,margin=SPECIES[actor.species].radius+.3;if(!solidAt(x,z,margin))return;
+  for(let ring=1;ring<=24;ring++)for(let step=0;step<16;step++){
+    const angle=step/16*Math.PI*2+actor.seed%7,px=x+Math.cos(angle)*ring*.75,pz=z+Math.sin(angle)*ring*.75,y=context.heightAt(px,pz);if(!Number.isFinite(y)||y<1.2||solidAt(px,pz,margin))continue;
+    Object.assign(actor.home,{x:px,y,z:pz});actor.position={x:px,y,z:pz};actor.wanderX=px;actor.wanderZ=pz;actor.lastKnownPlayer={x:px,y,z:pz};return;
+  }
 }
 
 /** Hares, foxes, goats and bears use their own random stream and ids, so everything placed before them stays where it was. */
@@ -221,7 +231,9 @@ export class WildlifeSystem {
   private readonly authored=new Map<string,{mixer:THREE.AnimationMixer;actions:Map<string,THREE.AnimationAction>;current:string|null;lods:THREE.Mesh[][];lod:number}>();
   private authoredSources:THREE.Object3D[]=[];
   private readonly raidAlarmSources=new Set<string>();
+  private readonly solidAt:WildlifeSpawnContext['solidAt'];
   constructor(private scene:THREE.Scene,context:WildlifeSpawnContext){
+    this.solidAt=context.solidAt;
     this.actors=createWildlifePopulation(context);
     for(const actor of this.actors){const object=this.createModel(actor);this.objects.set(actor.id,object);scene.add(object);}
   }
@@ -434,7 +446,10 @@ export class WildlifeSystem {
   update(dt:number,player:Vec3,heightAt:(x:number,z:number)=>number,onAttack:(damage:number,sourceId:string,type?:DamageType)=>void,lineOfSight?:(actor:WildlifeActor,player:Vec3)=>boolean,raidTarget?:(actor:WildlifeActor,player:Vec3)=>WildlifeRaidTarget|null,onRaid?:(targetId:string,damage:number,actor:WildlifeActor)=>void){
     for(const actor of this.actors){const object=this.objects.get(actor.id);if(actor.state==='dead'){if(object)object.visible=false;this.raidAlarmSources.delete(actor.id);continue;}const distance=Math.hypot(player.x-actor.position.x,player.z-actor.position.z);if(distance>100){if(object)object.visible=false;continue;}let canSeePlayer=true;if(actor.species==='islandScavenger'){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){const dx=player.x-actor.position.x,dz=player.z-actor.position.z,forwardX=Math.sin(actor.yaw),forwardZ=Math.cos(actor.yaw),inView=distance<.01||(dx*forwardX+dz*forwardZ)/distance>=.5;actor.canSeePlayer=distance<SPECIES.islandScavenger.aggro+5&&inView&&(lineOfSight?.(actor,player)??true);actor.blockedRaidDoor=!actor.canSeePlayer&&(actor.alerted||actor.angered)?raidTarget?.(actor,player)??undefined:undefined;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;if(canSeePlayer){actor.awareness=Math.min(1,actor.awareness+dt*(distance<8?.85:.42));if(actor.awareness>=1&&!actor.alerted){actor.alerted=true;shareScavengerAlarm(actor,this.actors,player);}actor.lastKnownPlayer.x=player.x;actor.lastKnownPlayer.y=player.y;actor.lastKnownPlayer.z=player.z;actor.memorySeconds=3.25;}else{actor.awareness=Math.max(0,actor.awareness-dt*.16);actor.memorySeconds=Math.max(0,actor.memorySeconds-dt);}}
       else if(distance<38&&(actor.angered||distance<SPECIES[actor.species].aggro)){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){actor.canSeePlayer=lineOfSight?.(actor,player)??true;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;}
-      const beforeX=actor.position.x,beforeZ=actor.position.z;tickWildlife(actor,dt,player,heightAt,onAttack,canSeePlayer,(id,damage)=>onRaid?.(id,damage,actor));if(actor.species==='islandScavenger'&&actor.state==='raid'&&!this.raidAlarmSources.has(actor.id)){actor.alerted=true;actor.awareness=Math.max(actor.awareness,.5);shareScavengerAlarm(actor,this.actors,player);this.raidAlarmSources.add(actor.id);}else if(actor.state!=='raid')this.raidAlarmSources.delete(actor.id);actor.hitReaction=Math.max(0,actor.hitReaction-dt*4.2);const gallopPhase=actor.species==='islandDeer'&&actor.state==='flee'?actor.combatMoveTime*15+actor.seed*.0001:0,gallopLift=gallopPhase?.025+Math.abs(Math.sin(gallopPhase))*.075:0;if(object){object.visible=true;object.position.set(actor.position.x,actor.position.y+(actor.state==='attack'?Math.sin(actor.attackCooldown*7)*.018:0)+actor.hitReaction*.055+gallopLift,actor.position.z);object.rotation.y=actor.yaw+Math.PI;object.rotation.x=-actor.hitReaction*.13-(actor.state==='stagger'?.2:0)+(gallopPhase?Math.sin(gallopPhase+1)*.06:0);object.rotation.z=actor.state==='stagger'?((actor.seed&1)?1:-1)*.2:0;this.updateAuthored(actor,dt>0?Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)/dt:0,dt,Math.hypot(actor.position.x-player.x,actor.position.z-player.z));}}
+      const beforeX=actor.position.x,beforeZ=actor.position.z;tickWildlife(actor,dt,player,heightAt,onAttack,canSeePlayer,(id,damage)=>onRaid?.(id,damage,actor));
+      // A stroll ends at the rock and goes elsewhere next time.
+      if(this.solidAt&&actor.state==='wander'){const radius=SPECIES[actor.species].radius;if(this.solidAt(actor.position.x,actor.position.z,radius)&&!this.solidAt(beforeX,beforeZ,radius)){actor.position.x=beforeX;actor.position.z=beforeZ;actor.position.y=heightAt(beforeX,beforeZ)+.05;actor.wanderX=beforeX;actor.wanderZ=beforeZ;}}
+      if(actor.species==='islandScavenger'&&actor.state==='raid'&&!this.raidAlarmSources.has(actor.id)){actor.alerted=true;actor.awareness=Math.max(actor.awareness,.5);shareScavengerAlarm(actor,this.actors,player);this.raidAlarmSources.add(actor.id);}else if(actor.state!=='raid')this.raidAlarmSources.delete(actor.id);actor.hitReaction=Math.max(0,actor.hitReaction-dt*4.2);const gallopPhase=actor.species==='islandDeer'&&actor.state==='flee'?actor.combatMoveTime*15+actor.seed*.0001:0,gallopLift=gallopPhase?.025+Math.abs(Math.sin(gallopPhase))*.075:0;if(object){object.visible=true;object.position.set(actor.position.x,actor.position.y+(actor.state==='attack'?Math.sin(actor.attackCooldown*7)*.018:0)+actor.hitReaction*.055+gallopLift,actor.position.z);object.rotation.y=actor.yaw+Math.PI;object.rotation.x=-actor.hitReaction*.13-(actor.state==='stagger'?.2:0)+(gallopPhase?Math.sin(gallopPhase+1)*.06:0);object.rotation.z=actor.state==='stagger'?((actor.seed&1)?1:-1)*.2:0;this.updateAuthored(actor,dt>0?Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)/dt:0,dt,Math.hypot(actor.position.x-player.x,actor.position.z-player.z));}}
   }
   dispose(){
     // Each cloned actor owns its skeletons, and with them one bone texture per skinned mesh on the graphics card.

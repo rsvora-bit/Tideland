@@ -9,19 +9,27 @@ Candidate after Roman's Windows playtest. Not published.
 - The console sits at the bottom edge, has a Close button, closes when a game starts and returns focus to the game.
 - A benchmark that loses focus measures that scene again. Repeated loss still ends as INVALID with the reason.
 - Fallen logs, driftwood and ores sit on the ground.
+- One texture was kept in memory for every world opened. Taking out the torch no longer compiles a shader.
 
 ### Changed
 
 - Stone, metal, sulfur and high-quality metal have their own shape and veins and get smaller as they are mined. A surface cross marks the weak spot.
 - New driftwood and rain barrel, detailed grass near the player, palms only on the low shore, wind gusts that grow with a storm, small flocks of birds.
 - Sharper loading picture, moving menu background, logo and the v0.19.0 candidate version.
-- Cinematic benchmark uses six places on the island with changing time and weather. Changes happen only between measured scenes. Route version 3.0.0: earlier cinematic results are not comparable.
+- Quick and Cinematic benchmarks show the real island at six places, with cross-fades between them. Time and weather change only between measured scenes. Route version 4.0.0: earlier results are not comparable.
 - Clearer benchmark selection and results. The sun has a soft glare on High and Ultra.
 - A new world starts at a safe place on the shore chosen by its seed. Existing saves keep their position. World seed accepts words; an empty seed is random.
 - The Development Island uses the art of the main island, with zone signs, marked sample yards and a map with zones.
 
 ### Added
 
+- Main menu over the live island, and an animated loading picture from the first moment.
+- New worlds have more varied land: rock arches, sea stacks, crags and hills, denser woods, undergrowth by biome and roads that follow the ground. Existing worlds keep their island.
+- All eight locations have their own model, collisions and detail levels in new worlds.
+- Hare, fox and mountain goat; brown bear in new worlds.
+- Each packed station has its own model. Berry bushes, driftwood and all four ores are rebuilt.
+- Rain with depth, wet ground, standing water and sky reflections. Grass gives way to the player.
+- Ultra profile with finer ground, longer shadows and detailed trees farther away. Compressed KTX2 textures with a WebP fallback.
 - `testmode on` in any world: god mode, endless stamina, flight, time, weather and travel. The save is untouched. See [console commands](docs/CONSOLE-COMMANDS.md).
 
 ## v0.18.0 / EA-18.0 — Living World (2026-12-17)

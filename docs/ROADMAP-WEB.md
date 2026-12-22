@@ -86,13 +86,13 @@ Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PL
 
 #### Left over from the v0.19 visual audit
 
-Not started. Evidence: [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUDIT.md).
+Evidence: [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUDIT.md). Items marked done are on `transfer/claude-v019-final-integration`, not on dev; see the [phase 2 log](worklog/2026-12-22/VISUAL-POLISH-PHASE2.md).
 
-- KTX2 textures in production. The scene texture budget is 99.7% used, so this comes before new art.
-- Authored models for the eight landmarks. The QA harbour, scrapyard and warehouse models are a starting point; they need collision and the live layouts.
-- Drop models for the eleven placeable stations.
+- *(Done on the transfer branch)* KTX2 textures in production.
+- *(Done on the transfer branch)* Authored models for the eight landmarks. The QA harbour, scrapyard and warehouse models are a starting point; they need collision and the live layouts.
+- *(Done on the transfer branch)* Drop models for the eleven placeable stations.
 - Splitting the 4.1 MB main script.
-- Puddle reflections and rain on the GPU.
+- *(Done on the transfer branch)* Puddle reflections and rain on the GPU.
 - V4 sets that are still QA-only: desert, deadwood, second coast set, ground details and flowers, tree variants.
 - Safe removal of Development Island assets, old trees and unused rocks from the download, after checking archives and fallbacks. About 499 of 540 MB was not loaded in one play session.
 - UVs on V4 rocks so the QA material preview works again.
