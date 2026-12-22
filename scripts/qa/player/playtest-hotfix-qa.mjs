@@ -47,6 +47,21 @@ const suites={
     }
     pass('every tested species is harvested from the closest reachable position');await page.context().close();
   },
+  async ores(){
+    const page=await open();await newGame(page,1);
+    // Every ore keeps its place while it is struck (steep and turned ones used to flip under the ground), wears away and keeps that after a reload.
+    const struck=await page.evaluate(async()=>{const a=window.__TIDELAND,out=[];for(const kind of ['stone','metal','sulfur','hqmetal']){const nodes=a.nodes().filter(n=>n.kind===kind&&n.remaining===n.capacity).slice(0,5);for(const n of nodes){a.sim().state.inventory[0].durability=100;const before=a.oreForTest(n.id),box=()=>a.worldArt().resourceRockColliderBounds.find(b=>b.nodeId===n.id),solid=box().halfExtents;a.gather(n.id);out.push({kind,id:n.id,before,solid});}}
+      await new Promise(r=>setTimeout(r,900));return out.map(o=>({...o,after:a.oreForTest(o.id)}));});
+    for(const o of struck)assert.ok(o.after.visible===o.before.visible&&o.after.quaternion.every((v,i)=>Math.abs(v-o.before.quaternion[i])<1e-6)&&Math.abs(o.after.top-o.before.top)<.35,`ore moved after a strike ${JSON.stringify(o)}`);
+    pass(`${struck.length} ores of four kinds stay in place after a strike`);
+    const mined=await page.evaluate(ids=>{const a=window.__TIDELAND,out=[],tool=structuredClone(a.sim().state.inventory[a.sim().state.activeSlot]??a.sim().state.inventory[0]);for(const id of ids){const n=()=>a.nodes().find(n=>n.id===id),stages=[a.oreForTest(id)];for(let i=0;i<60&&n().remaining>n().capacity*.24;i++){a.sim().state.inventory[a.sim().state.activeSlot??0]=structuredClone(tool);a.gather(id);const now=a.oreForTest(id);if(now.stage!==stages.at(-1).stage)stages.push(now);}out.push({id,stages,left:n().remaining,solid:a.worldArt().resourceRockColliderBounds.find(b=>b.nodeId===id).halfExtents});}return out;},struck.filter((o,i)=>struck.findIndex(x=>x.kind===o.kind)===i).map(o=>o.id));
+    for(const m of mined){const before=struck.find(o=>o.id===m.id);assert.deepEqual(m.stages.map(s=>s.stage),[0,1,2,3],JSON.stringify(m));assert.ok(m.stages[3].height<m.stages[0].height,'ore gets lower');assert.ok(m.solid.y<before.solid.y&&m.solid.x<=before.solid.x+.05,'its collider shrinks with it '+JSON.stringify([m.solid,before.solid]));}
+    pass('stone, metal, sulfur and high quality metal wear away in three visible steps, collider included');
+    await saved(page);await page.reload();await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='menu'&&document.querySelector('.loading-screen')?.hidden,null,{timeout:300000});await page.locator('.menu-screen .continue-game').click();await playing(page);
+    const again=await page.evaluate(ids=>ids.map(id=>({id,ore:window.__TIDELAND.oreForTest(id),left:window.__TIDELAND.nodes().find(n=>n.id===id).remaining,solid:window.__TIDELAND.worldArt().resourceRockColliderBounds.find(b=>b.nodeId===id).halfExtents})),mined.map(m=>m.id));
+    for(const o of again){const m=mined.find(x=>x.id===o.id);assert.equal(o.left,m.left);assert.equal(o.ore.stage,3);assert.ok(Math.abs(o.solid.y-m.solid.y)<.01&&Math.abs(o.ore.top-m.stages[3].top)<.1,JSON.stringify([o,m]));}
+    pass('mined shape, amount and collider come back with the save');await page.context().close();
+  },
   async entry(){
     const page=await open();await newGame(page,1);await saved(page);const own=await world(page);await toMenu(page);const before=await stored(page);
     await page.evaluate(()=>window.__TIDELAND.command('join island'));await playing(page);await page.waitForTimeout(300);await toMenu(page);

@@ -40,6 +40,8 @@ export class PhysicsWorld {
   setStructure(id:string,boxes:CollisionBox[]){this.removeStructure(id);const colliders=boxes.map(b=>this.createCollider(b));this.structureColliders.set(id,colliders);colliders.forEach(c=>this.pendingStructureColliders.add(c));}
   removeStructure(id:string){for(const c of this.structureColliders.get(id)??[]){this.pendingStructureColliders.delete(c);this.world.removeCollider(c,true);}this.structureColliders.delete(id);}
   hasStructure(id:string){return this.structureColliders.has(id);}
+  /** A mined ore became smaller: swap its solid box for the new one. */
+  resizeNodeCollider(id:string,box:CollisionBox){if(!this.naturalColliders.has(id))return;this.removeNodeCollider(id);const collider=this.createCollider(box);this.naturalColliders.set(id,collider);this.excludedRainSurfaces.add(collider.handle);}
   removeNodeCollider(id:string){const collider=this.naturalColliders.get(id);if(collider){this.world.removeCollider(collider,true);this.naturalColliders.delete(id);this.excludedRainSurfaces.delete(collider.handle);}}
   rainSurfaceAt(x:number,z:number,originY:number,maxDistance:number,point:THREE.Vector3,normal:THREE.Vector3):boolean{
     this.rainRay.origin.x=x;this.rainRay.origin.y=originY;this.rainRay.origin.z=z;

@@ -23,6 +23,9 @@ import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGe
 import {DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 import {trunkHitGeometry} from './trunkHitGeometry';
+import {DRIFTWOOD_VARIANTS,driftwoodGeometry} from './campProps';
+import {propMaterial,type PackedPair} from './envArt/worldArtMaterials';
+import {minedGeometry,oreLevels,oreMaterial,oreStage,type OreKind} from './oreVisuals';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundTextures} from './envArt/landscape/landscapeGround';
@@ -37,6 +40,7 @@ type TreeLodMeshes={trunks:THREE.InstancedMesh;crowns:THREE.InstancedMesh;masses
 const SOLID_ROCK_HEIGHT=1.15;
 type TreeRenderBatch={trunks:THREE.InstancedMesh;crowns:THREE.InstancedMesh;masses?:THREE.InstancedMesh;species:number;fullCount:number;generatedLods?:{trunk:THREE.BufferGeometry;foliage:THREE.BufferGeometry}[];lodMeshes?:TreeLodMeshes[];instances:TreeRenderInstance[];cells:Map<string,VegetationCell<TreeRenderInstance>>;visibleInstances:Set<TreeRenderInstance>};
 const TREE_RENDER_CELL_SIZE=128;
+const HIT_AXIS=new THREE.Vector3(0,0,1);
 function fitGeometryToBounds(geometry:THREE.BufferGeometry,reference:THREE.BufferGeometry):void{
   geometry.computeBoundingBox();reference.computeBoundingBox();const source=geometry.boundingBox,target=reference.boundingBox;if(!source||!target)return;
   const sourceSize=source.getSize(new THREE.Vector3()),targetSize=target.getSize(new THREE.Vector3()),sourceCenter=source.getCenter(new THREE.Vector3()),targetCenter=target.getCenter(new THREE.Vector3());
@@ -194,7 +198,7 @@ export class Environment {
   private generatedTreeFoliageMaterial?:THREE.MeshStandardMaterial;
   private readonly cameraUniform={value:new THREE.Vector3()};
   private readonly grassDistanceUniform={value:110};
-  private readonly hits=new Map<string,{elapsed:number;intensity:number}>();
+  private readonly hits=new Map<string,{elapsed:number;intensity:number;rest?:THREE.Quaternion}>();private readonly hitTurn=new THREE.Quaternion();
   private readonly fallingTrees=new Map<string,TreeFall>();
   private populated=false;
   private disposed=false;
@@ -898,6 +902,34 @@ export class Environment {
     }
     levels.forEach(geometry=>this.geometries.add(geometry));return levels;
   }
+  private readonly oreMaterials=new Map<OreKind,THREE.MeshStandardMaterial>();private readonly oreStages=new Map<string,THREE.BufferGeometry[]>();
+  /** Called with the new bounds whenever a mined ore gets smaller, so its live collider can follow. */
+  onOreCollider:((nodeId:string,bounds:NaturalCollider)=>void)|null=null;
+  private ownOreLevels(asset:THREE.Object3D):THREE.BufferGeometry[]|null{const levels=oreLevels(asset);levels?.forEach(geometry=>this.geometries.add(geometry));return levels;}
+  private oreSurface(kind:OreKind):THREE.MeshStandardMaterial{let material=this.oreMaterials.get(kind);if(!material){material=oreMaterial(kind,this.surfaceWetness);this.oreMaterials.set(kind,material);this.materials.add(material);}return material;}
+  /**
+   * The solid box of an ore was measured on its first model. Fill that box with the visible rock instead of leaving an
+   * invisible rest beside it; the box itself, the node and the save stay as they were.
+   */
+  private settleOre(group:THREE.Object3D,mesh:THREE.Mesh,geometry:THREE.BufferGeometry,nodeId:string):void{
+    for(const child of [...group.children])if(child!==mesh&&!child.name)child.removeFromParent();
+    const collider=this.colliders.find(entry=>entry.nodeId===nodeId);if(!collider)return;group.updateMatrixWorld(true);
+    const drawn=collisionBoundsFromGeometry(geometry,mesh.matrixWorld),ratio=(solid:number,seen:number)=>THREE.MathUtils.clamp((solid-.08)/Math.max(.05,seen),.8,1.5),side=Math.min(ratio(collider.halfExtents.x,drawn.halfExtents.x),ratio(collider.halfExtents.z,drawn.halfExtents.z)),up=ratio(collider.halfExtents.y,drawn.halfExtents.y);
+    mesh.scale.set(side,Math.min(up,side*1.2),side);mesh.updateMatrixWorld(true);
+    const now=collisionBoundsFromGeometry(geometry,mesh.matrixWorld),shift=new THREE.Vector3(collider.position.x-now.position.x,(collider.position.y-collider.halfExtents.y)-(now.position.y-now.halfExtents.y)+.08,collider.position.z-now.position.z);
+    mesh.position.add(shift.divideScalar(group.scale.x).applyQuaternion(group.quaternion.clone().invert()));mesh.updateMatrixWorld(true);
+  }
+  /** Saves are read before the models exist: bring partly mined ores to their size once the rocks are seated. */
+  restoreOreStages():void{for(const node of this.nodes)if(node.remaining>0&&node.remaining<node.capacity)this.syncOre(node);}
+  oreForTest(id:string){const entry=this.resourceRockMeshes.find(item=>item.nodeId===id),group=this.nodeObjects.get(id),box=entry&&new THREE.Box3().setFromObject(entry.mesh);return entry&&group&&box?{stage:entry.mesh.userData.oreStage as number|undefined,quaternion:group.quaternion.toArray(),top:box.max.y,height:box.max.y-box.min.y,visible:group.visible&&entry.mesh.visible}:null;}
+  /** Show how much of an ore is left. Runs after a hit and after a save is loaded. */
+  private syncOre(node:ResourceNode):void{
+    const entry=this.resourceRockMeshes.find(item=>item.nodeId===node.id);if(!entry||entry.mesh.userData.oreStage===undefined)return;const stage=oreStage(node.remaining,node.capacity);if(stage===entry.mesh.userData.oreStage)return;
+    const base=(entry.mesh.userData.oreBase??=entry.generatedLods) as THREE.BufferGeometry[],key=`${node.kind}:${entry.variant}:${stage}`;let levels=stage?this.oreStages.get(key):base;
+    if(!levels){base[0]!.computeBoundingBox();const box=base[0]!.boundingBox!;levels=base.map(level=>minedGeometry(level,stage,entry.variant*7+node.kind.length+3,box));levels.forEach(geometry=>this.geometries.add(geometry));this.oreStages.set(key,levels);}
+    entry.generatedLods=levels;entry.mesh.geometry=levels[(entry.mesh.userData.generatedWorldLod as number|undefined)??0]!;entry.mesh.userData.oreStage=stage;
+    const collider=this.colliders.find(item=>item.nodeId===node.id);if(collider&&stage){entry.mesh.updateWorldMatrix(true,false);const bounds=collisionBoundsFromGeometry(levels[0]!,entry.mesh.matrixWorld,.04);Object.assign(collider,bounds);this.onOreCollider?.(node.id,collider);}
+  }
   /** Exact v0.16 authored GLB placement and collision integration, used only
    * for ordinary Generation-5 Revision-6 worlds with immutable legacy blobs.
    * Keep separate from the opt-in island geometry experiment. */
@@ -1003,6 +1035,16 @@ export class Environment {
     }
     return instances;
   }
+  /** Real driftwood in place of three plain cylinders. Same nodes, positions and yields. */
+  useAuthoredDriftwood(pair:PackedPair):number{
+    if(this.terrain.generation!==5||this.worldRevision<6)return 0;
+    const shapes=Array.from({length:DRIFTWOOD_VARIANTS},(_,i)=>this.own(driftwoodGeometry(i))),material=propMaterial('wood',pair,this.surfaceWetness);this.materials.add(material);let count=0;
+    for(const node of this.nodes){const group=this.nodeObjects.get(node.id);if(node.kind!=='wood'||!group)continue;
+      const mesh=new THREE.Mesh(shapes[count%shapes.length]!,material);mesh.name='Driftwood';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;group.clear();group.add(mesh);
+      // Lie on the slope instead of hovering over its lower side.
+      group.quaternion.copy(surfaceAlignedQuaternion(new THREE.Vector3(this.heightAt(node.position.x-.5,node.position.z)-this.heightAt(node.position.x+.5,node.position.z),1,this.heightAt(node.position.x,node.position.z-.5)-this.heightAt(node.position.x,node.position.z+.5)).normalize(),node.rotation));count++;}
+    return count;
+  }
   /** Draw island-wide rocks and shore scatter by distance. Call once all geometry and matrices are final. */
   enableDistanceDetail():void {
     if(this.distanceDetail||this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6)return;this.distanceDetail=true;
@@ -1049,9 +1091,9 @@ export class Environment {
       const previous=[...this.resourceRockMeshes].reverse().find(entry=>entry.nodeId===node.id),baseMeshes=previous?.originalMeshes??group.children.filter((object):object is THREE.Mesh=>object instanceof THREE.Mesh&&object.name!=='Authored resource rock').slice(0,2);if(!previous&&baseMeshes.length<2)continue;
       const variant=Math.floor(Math.abs(Math.sin(node.position.x*12.9898+node.position.z*78.233))*resourceIds.length),assetId=options.resourceModelIds?.[node.kind]?.[variant]??resourceIds[variant]!,asset=models[assetId];if(!asset)continue;
       const baseGeometry=(previous?.mesh.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??previous?.mesh.geometry??(baseMeshes[0]!.userData.authoredRockBaseGeometry as THREE.BufferGeometry|undefined)??baseMeshes[0]!.geometry;for(const base of baseMeshes)base.userData.authoredRockBaseGeometry=baseGeometry;
-      const lodKey=`${node.kind}:${variant}:${assetId}`;let levels=resourceLods.get(lodKey);if(!levels){levels=this.authoredResourceRockLods(asset,variant)??undefined;if(!levels)continue;for(const level of levels)fitGeometryToBounds(level,baseGeometry);resourceLods.set(lodKey,levels);}
-      const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0,mesh=new THREE.Mesh(levels[lodIndex]!,resourceMaterial(node.kind));mesh.name='Authored resource rock';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;mesh.userData.generatedWorldAsset=assetId;mesh.userData.generatedWorldLod=lodIndex;
-      mesh.userData.authoredRockBaseGeometry=baseGeometry;mesh.visible=!this.developmentIsland;if(previous)previous.mesh.removeFromParent();else for(const original of baseMeshes)original.visible=this.developmentIsland;group.add(mesh);group.updateMatrixWorld(true);
+      const v4=!!options.resourceModelIds&&!this.developmentIsland,lodKey=`${node.kind}:${variant}:${assetId}`;let levels=resourceLods.get(lodKey);if(!levels){levels=(v4?this.ownOreLevels(asset):this.authoredResourceRockLods(asset,variant))??undefined;if(!levels)continue;for(const level of levels)fitGeometryToBounds(level,baseGeometry);resourceLods.set(lodKey,levels);}
+      const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0,mesh=new THREE.Mesh(levels[lodIndex]!,v4?this.oreSurface(node.kind as OreKind):resourceMaterial(node.kind));mesh.name='Authored resource rock';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;mesh.userData.generatedWorldAsset=assetId;mesh.userData.generatedWorldLod=lodIndex;if(v4)mesh.userData.oreStage=0;
+      mesh.userData.authoredRockBaseGeometry=baseGeometry;mesh.visible=!this.developmentIsland;if(previous)previous.mesh.removeFromParent();else for(const original of baseMeshes)original.visible=this.developmentIsland;group.add(mesh);if(v4)this.settleOre(group,mesh,levels[0]!,node.id);group.updateMatrixWorld(true);
       const previousIndex=this.resourceRockMeshes.findIndex(entry=>entry.nodeId===node.id);if(previousIndex>=0)this.resourceRockMeshes.splice(previousIndex,1);this.resourceRockMeshes.push({mesh,originalMeshes:baseMeshes,nodeId:node.id,variant,generatedLods:levels});integrated++;
     }
     const debrisAsset=models.broken_stone;
@@ -1418,7 +1460,7 @@ export class Environment {
     if(camera){camera.updateMatrixWorld(true);camera.getWorldDirection(this.cullCameraDirection);if(cameraNeedsVegetationRecull(cameraPosition,this.cullCameraDirection,cameraFov,this.lastCullPosition,this.lastCullDirection,this.lastCullFov,2.0,.9965))this.cullClock=0;}
     else if(!Number.isFinite(this.lastCullPosition.x)||cameraPosition.distanceToSquared(this.lastCullPosition)>4||Math.abs(cameraFov-this.lastCullFov)>.5)this.cullClock=0;
     if(this.cullClock<=0){this.cullClock=.28;this.lastCullPosition.copy(cameraPosition);if(camera)this.lastCullDirection.copy(this.cullCameraDirection);this.lastCullFov=cameraFov;this.lastVegetationCandidateCount=0;const vegetationCullStart=performance.now(),d=scaledFoliageDistance(this.quality==='low'?68:this.quality==='medium'?92:this.quality==='high'?118:136,this.foliageDistance);for(const c of this.grassChunks){const distance=c.center.distanceTo(cameraPosition);const fade=1-smoothstep(d*.35,d+28,distance);const fraction=(this.quality==='low'?.30:this.quality==='medium'?.58:this.quality==='high'?.82:1)*this.foliageDensity;c.mesh.count=Math.floor(c.fullCount*fraction*fade);c.mesh.visible=c.mesh.count>0;}if(camera){this.vegetationFrustum.setFromProjectionMatrix(this.vegetationProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));}const treeDistance=scaledFoliageDistance(this.quality==='low'?250:this.quality==='medium'?360:this.quality==='high'?520:720,this.foliageDistance),treeDistanceSq=treeDistance*treeDistance,nearKeepRadius=camera?nearbyShadowKeepRadius(treeDistance,this.atmosphere.sun.shadow.camera.right,this.atmosphere.sun.castShadow):treeDistance,nearKeepRadiusSq=nearKeepRadius*nearKeepRadius;const treeLodThresholds=worldTreeLodThresholds(this.quality,cameraFov);for(const batch of this.treeBatches){const candidates=new Set(queryVegetationCells(batch.cells,cameraPosition.x,cameraPosition.z,treeDistance,TREE_RENDER_CELL_SIZE,camera?cell=>cellIntersectsHorizontalRadius(cell,cameraPosition.x,cameraPosition.z,nearKeepRadius,TREE_RENDER_CELL_SIZE)||vegetationCellIntersectsFrustum(cell,this.vegetationFrustum,TREE_RENDER_CELL_SIZE):undefined));for(const tree of batch.visibleInstances)candidates.add(tree);for(const fallingId of this.fallingTrees.keys()){const fallingTree=this.treeInstancesById.get(fallingId);if(fallingTree&&fallingTree.species===batch.species)candidates.add(fallingTree);}this.lastVegetationCandidateCount+=candidates.size;if(batch.lodMeshes){this.updateGeneratedTreeBatch(batch,candidates,cameraPosition,treeDistanceSq,nearKeepRadiusSq,treeLodThresholds,camera!==undefined);continue;}let visibleCount=0,changedTrunks=false,changedCrowns=false,changedMasses=false,changedTrunkColors=false,changedCrownColors=false;const nowVisible=new Set<TreeRenderInstance>();for(const tree of [...candidates].sort((a,b)=>a.sourceIndex-b.sourceIndex)){const dx=tree.x-cameraPosition.x,dz=tree.z-cameraPosition.z,fall=this.fallingTrees.get(tree.id);this.vegetationTreeBounds.center.set(tree.x,tree.y+8*tree.scale,tree.z);this.vegetationTreeBounds.radius=18*tree.scale;const inView=!camera||this.vegetationFrustum.intersectsSphere(this.vegetationTreeBounds),show=shouldRenderTreeInCull(dx*dx+dz*dz,treeDistanceSq,nearKeepRadiusSq,inView,tree.active,fall!==undefined),wasVisible=tree.visible;tree.visible=show;if(!show){tree.renderIndex=-1;const refs=this.instances.get(tree.id);if(refs)for(const ref of refs)ref.index=-1;continue;}nowVisible.add(tree);const index=visibleCount++;if(!wasVisible||tree.renderIndex!==index){if(fall){this.computeFallingTransform(fall,tree.matrix,this.matrixDummy.matrix);batch.trunks.setMatrixAt(index,this.matrixDummy.matrix);this.computeFallingTransform(fall,tree.crownMatrix,this.matrixDummy.matrix);batch.crowns.setMatrixAt(index,this.matrixDummy.matrix);batch.masses?.setMatrixAt(index,this.matrixDummy.matrix);}else{batch.trunks.setMatrixAt(index,tree.matrix);batch.crowns.setMatrixAt(index,tree.crownMatrix);batch.masses?.setMatrixAt(index,tree.crownMatrix);}batch.trunks.setColorAt(index,tree.trunkColor);batch.crowns.setColorAt(index,tree.crownColor);batch.masses?.setColorAt(index,tree.crownColor);const refs=this.instances.get(tree.id);if(refs)for(const ref of refs)ref.index=index;tree.renderIndex=index;changedTrunks=changedCrowns=changedTrunkColors=changedCrownColors=true;if(batch.masses)changedMasses=true;}}batch.visibleInstances=nowVisible;batch.trunks.count=batch.crowns.count=visibleCount;if(batch.masses)batch.masses.count=visibleCount;if(changedTrunks)batch.trunks.instanceMatrix.needsUpdate=true;if(changedCrowns)batch.crowns.instanceMatrix.needsUpdate=true;if(changedMasses&&batch.masses)batch.masses.instanceMatrix.needsUpdate=true;if(changedTrunkColors&&batch.trunks.instanceColor)batch.trunks.instanceColor.needsUpdate=true;if(changedCrownColors&&batch.crowns.instanceColor)batch.crowns.instanceColor.needsUpdate=true;if(changedCrownColors&&batch.masses?.instanceColor)batch.masses.instanceColor.needsUpdate=true;}this.lastVegetationCullCpuMs=performance.now()-vegetationCullStart;const resourceDistance=this.quality==='low'?115:this.quality==='medium'?165:215;for(const obj of this.resources){const node=this.nodesById.get(obj.userData.nodeId as string);obj.visible=!!node&&node.remaining>0&&obj.position.distanceToSquared(cameraPosition)<resourceDistance*resourceDistance;}}
-    for(const [id,hit] of this.hits){const tree=this.treeInstancesById.get(id),refs=tree&&(!tree.visible||tree.renderIndex<0)?undefined:this.instances.get(id);const elapsed=hit.elapsed+dt,obj=this.nodeObjects.get(id);if(elapsed>.4){this.hits.delete(id);if(obj)obj.rotation.z=0;if(refs)for(const ref of refs){if(ref.index>=0){ref.mesh.setMatrixAt(ref.index,ref.matrix);ref.mesh.instanceMatrix.needsUpdate=true;}}}else{hit.elapsed=elapsed;const amount=Math.sin(elapsed*34)*(1-elapsed/.4)*.022*hit.intensity;if(obj)obj.rotation.z=amount;if(refs){this.hitRotation.makeRotationZ(amount);for(const ref of refs){if(ref.index<0)continue;this.matrixDummy.matrix.copy(ref.matrix).multiply(this.hitRotation);ref.mesh.setMatrixAt(ref.index,this.matrixDummy.matrix);ref.mesh.instanceMatrix.needsUpdate=true;}}}}
+    for(const [id,hit] of this.hits){const tree=this.treeInstancesById.get(id),refs=tree&&(!tree.visible||tree.renderIndex<0)?undefined:this.instances.get(id);const elapsed=hit.elapsed+dt,obj=this.nodeObjects.get(id);const wobble=(angle:number)=>{if(obj)obj.quaternion.copy(hit.rest??=obj.quaternion.clone()).multiply(this.hitTurn.setFromAxisAngle(HIT_AXIS,angle));};if(elapsed>.4){wobble(0);this.hits.delete(id);if(refs)for(const ref of refs){if(ref.index>=0){ref.mesh.setMatrixAt(ref.index,ref.matrix);ref.mesh.instanceMatrix.needsUpdate=true;}}}else{hit.elapsed=elapsed;const amount=Math.sin(elapsed*34)*(1-elapsed/.4)*.022*hit.intensity;wobble(amount);if(refs){this.hitRotation.makeRotationZ(amount);for(const ref of refs){if(ref.index<0)continue;this.matrixDummy.matrix.copy(ref.matrix).multiply(this.hitRotation);ref.mesh.setMatrixAt(ref.index,this.matrixDummy.matrix);ref.mesh.instanceMatrix.needsUpdate=true;}}}}
     for(const [id,fall] of this.fallingTrees){
       fall.elapsed+=dt;const fadeStart=fall.duration+fall.hold,total=fadeStart+fall.fade,tree=this.treeInstancesById.get(id);
       if(fall.elapsed>=total){for(const ref of fall.refs){if(ref.index>=0&&(!tree||tree.visible)){ref.mesh.setMatrixAt(ref.index,this.hiddenMatrix);ref.mesh.instanceMatrix.needsUpdate=true;}}this.removeTreeInstance(id);this.fallingTrees.delete(id);this.cullClock=0;continue;}
@@ -1439,7 +1481,7 @@ export class Environment {
   syncNodes(nodeChanges:Record<string,number>):void {
     for(const node of this.nodes){
       const remaining=nodeChanges[node.id]??node.remaining;node.remaining=remaining;
-      if(remaining>0)continue;
+      if(remaining>0){if(remaining<node.capacity)this.syncOre(node);continue;}
       const obj=this.nodeObjects.get(node.id);if(obj)obj.visible=false;
       const refs=this.instances.get(node.id),falling=this.fallingTrees.has(node.id),tree=this.treeInstancesById.get(node.id);if(tree)tree.active=remaining>0;
       if(tree&&!falling){this.removeTreeInstance(node.id);this.cullClock=0;}
@@ -1447,7 +1489,7 @@ export class Environment {
       this.hits.delete(node.id);
     }
   }
-  hitNode(id:string,intensity=1):void {this.hits.set(id,{elapsed:0,intensity:Math.max(.7,Math.min(1.6,intensity))});}
+  hitNode(id:string,intensity=1):void {const rest=this.hits.get(id)?.rest;this.hits.set(id,{...(rest?{rest}:{}),elapsed:0,intensity:Math.max(.7,Math.min(1.6,intensity))});}
   fallTree(id:string,source:Vec3):void {
     const node=this.nodes.find(n=>n.id===id),refs=this.instances.get(id);if(!node||node.kind!=='tree'||!refs||this.fallingTrees.has(id))return;
     this.hits.delete(id);const tree=this.treeInstancesById.get(id);if(tree)tree.active=false;const away=treeFallDirection(node.position,source);
