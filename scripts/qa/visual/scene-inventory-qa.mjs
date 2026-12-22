@@ -19,8 +19,10 @@ try{
   await page.evaluate(()=>{document.querySelector('.menu-screen [data-action="new"]').click();document.querySelector('#world-seed').value='731942';document.querySelector('[data-save-action="new"][data-save-slot="1"]').click();});
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&document.querySelector('.loading-screen')?.hidden,null,{timeout:120000});await page.waitForTimeout(2500);
   report.stations=await page.evaluate(()=>{const a=window.__TIDELAND,s=a.world().spawn;a.dev('testing');a.dev('god');const list=a.sim().state.progression.stations;
+    // The dropped pack first: placing a station refreshes the scene.
+    const model=list.find(s=>s.kind==='loot'),x=s.x+3,z=s.z+3;if(model)list.push({...structuredClone(model),id:'deathbag-99990',kind:'deathbag',position:{x,y:a.height(x,z),z}});
     for(const [i,kind] of ['campfire','storage','furnace','workbench1','workbench2','workbench3','bedroll','generator','powerSwitch','lamp','homesteadCore'].entries()){const x=s.x+Math.cos(i)*(5+i%3*2),z=s.z+Math.sin(i)*(5+i%3*2);a.stationPlace(kind,{x,y:a.height(x,z),z});}
-    const model=list.find(s=>s.kind==='loot'),x=s.x+3,z=s.z+3;if(model)list.push({...structuredClone(model),id:'deathbag-99990',kind:'deathbag',position:{x,y:a.height(x,z),z}});return[...new Set(list.map(s=>s.kind))].sort();});
+    return[...new Set(list.map(s=>s.kind))].sort();});
   await page.waitForTimeout(3500);
   const rows=await page.evaluate(()=>window.__TIDELAND.sceneInventoryForTest().world);report.rows=rows;
   const drawn=rows.filter(r=>r.visible),old=drawn.filter(r=>!CURRENT.test(r.material)&&!REVIEWED.some(rule=>rule.test(r.path))&&!(r.type==='ShaderMaterial'&&!r.path));
