@@ -806,7 +806,10 @@ export class Environment {
     if(this.disposed){textures.dispose();return false;}
     this.roads=this.layout?roadField(this.layout.trails,this.terrain.size):undefined;const handle=landscapeGroundMaterial(textures,this.surfaceWetness,this.roads),material=handle.material;this.groundHandle=handle;
     material.userData.landscapeTextureBytes=textures.bytes;
-    this.landscapeGroundTextures=textures;this.materials.add(material);for(const mesh of this.groundMeshes)mesh.material=material;this.landscapeGroundActive=true;/* the new ground carries its own standing water */if(this.rainPuddleMaterial)this.rainPuddleMaterial.visible=false;return true;
+    this.landscapeGroundTextures=textures;this.materials.add(material);for(const mesh of this.groundMeshes)mesh.material=material;this.landscapeGroundActive=true;/* the new ground carries its own standing water */if(this.rainPuddleMaterial)this.rainPuddleMaterial.visible=false;
+    // It also paints its own soil, litter, stones, mud and moss; the old flat patches only showed as bright ovals on it. Oil and rust stay.
+    for(const mesh of this.decalMeshes)if(/^(soil|leaves|stone|mud|moss) ground/.test(mesh.name))(mesh.material as THREE.Material).visible=false;
+    return true;
   }
   private groundFine=false;private groundHandle?:GroundMaterialHandle;private groundRequest=0;
   /** Ultra reads the ground at twice the resolution. Switching loads the other set first, so the old one stays visible until then. */

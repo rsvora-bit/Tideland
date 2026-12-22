@@ -41,7 +41,7 @@ export class GroundCover{
   /** Something was built or removed here: plan the touched cells again. */
   invalidate(x:number,z:number,radius:number):void{for(const [key,cell] of this.cells)if(Math.abs((cell.cx+.5)*CELL-x)<radius+CELL&&Math.abs((cell.cz+.5)*CELL-z)<radius+CELL){this.cells.delete(key);this.dirty=true;}}
   private plan(cx:number,cz:number):Cell{
-    const lists=new Map<string,ReturnType<typeof placeCell>>();for(const p of placeCell(this.world,cx,cz,CELL,this.seed+631,COVER_RULES)){if(COVER_PLANTS[p.asset]===undefined&&this.world.climateAt(p.x,p.z).snow>.4)continue;const list=lists.get(p.asset);if(list)list.push(p);else lists.set(p.asset,[p]);}
+    const lists=new Map<string,ReturnType<typeof placeCell>>();for(const p of placeCell(this.world,cx,cz,CELL,this.seed+631,COVER_RULES)){const snow=this.world.climateAt(p.x,p.z).snow;if(COVER_PLANTS[p.asset]===undefined?snow>.4:/* plants thin out where the snow closes */hash2(Math.round(p.x*32),Math.round(p.z*32),17)<(snow-.18)/.24)continue;const list=lists.get(p.asset);if(list)list.push(p);else lists.set(p.asset,[p]);}
     const up=new THREE.Vector3(0,1,0),normal=new THREE.Vector3(),turn=new THREE.Quaternion(),tilt=new THREE.Quaternion(),matrix=new THREE.Matrix4(),at=new THREE.Vector3(),scale=new THREE.Vector3(),e=.35,batches:Batch[]=[];
     for(const [asset,list] of lists){const matrices=new Float32Array(list.length*16),tones=new Float32Array(list.length*3),ranks=new Float32Array(list.length),plant=COVER_PLANTS[asset]!==undefined;
       // Rank order lets a lower density keep a stable, evenly thinned subset.
