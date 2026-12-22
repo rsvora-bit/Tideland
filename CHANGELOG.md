@@ -21,6 +21,10 @@ Candidate after Roman's Windows playtest. Not published.
 - A new world starts at a safe place on the shore chosen by its seed. Existing saves keep their position. World seed accepts words; an empty seed is random.
 - The Development Island uses the art of the main island, with zone signs, marked sample yards and a map with zones.
 
+- Outcrops, cliff slabs, pebbles, stranded branches, kelp, twigs and marsh pools use the new art. Oak, conifer and birch have their own bark.
+- New hatchet, pickaxe, rock, torch, hammer, bow, spear and revolver in the hand; the arrow in flight is the same model as the item.
+- The shipwreck in older worlds has new wood and metal. New worlds no longer download it.
+
 ### Added
 
 - Main menu over the live island, and an animated loading picture from the first moment.
