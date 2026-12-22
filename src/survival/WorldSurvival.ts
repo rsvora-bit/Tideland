@@ -35,6 +35,16 @@ export function generateWorldLayout(terrain:IslandTerrain,spawn:Vec3,colliders:C
   return {pois,trails};
 }
 
+/** Each triangle is mapped along its dominant axis in metres; wood grain runs upwards on walls. */
+export function metricPlanarUv(source:T.BufferGeometry,scale=new T.Vector3(1,1,1)):T.BufferGeometry{
+  const geometry=source.index?source.toNonIndexed():source.clone(),p=geometry.getAttribute('position'),uv=new Float32Array(p.count*2),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3();
+  for(let i=0;i+2<p.count;i+=3){
+    a.fromBufferAttribute(p,i).multiply(scale);b.fromBufferAttribute(p,i+1).multiply(scale);c.fromBufferAttribute(p,i+2).multiply(scale);n.copy(b).sub(a).cross(c.clone().sub(a));const x=Math.abs(n.x),y=Math.abs(n.y),z=Math.abs(n.z);
+    for(const [k,v] of [a,b,c].entries())uv.set(y>=x&&y>=z?[v.x,v.z]:x>=z?[v.z,v.y]:[v.x,v.y],(i+k)*2);
+  }
+  geometry.setAttribute('uv',new T.BufferAttribute(uv,2));source.dispose();return geometry;
+}
+
 export class WorldSurvival {
   readonly pois:Landmark[]=[];readonly recyclers:Vec3[]=[];readonly group=new T.Group();readonly trails:Vec3[][]=[];
   private readonly weatherWetness={value:0};
@@ -53,6 +63,18 @@ export class WorldSurvival {
     for(const [mesh,original] of this.showcaseOriginals)mesh.material=original;this.showcaseOriginals.clear();if(!map?.size)return 0;
     this.group.traverse(object=>{if(!(object instanceof T.Mesh))return;const current=object.material;if(Array.isArray(current)){if(!current.some(m=>map.has(m)))return;this.showcaseOriginals.set(object,current);object.material=current.map(m=>map.get(m)??m);return;}const next=map.get(current);if(!next)return;this.showcaseOriginals.set(object,current);object.material=next;});
     return this.showcaseOriginals.size;
+  }
+  /**
+   * Landmark walls, posts and decks share the authored surfaces of the stations and buildings. Materials keep their identity, so
+   * weather response, batching and colliders stay; only maps change, and flat faces get texture coordinates in metres.
+   */
+  useAuthoredSurfaces(surfaces:Readonly<Record<'wood'|'metal'|'rust'|'paint',{albedo:T.Texture;nr:T.Texture}>>):number{
+    const slots=new Set<T.Material>();
+    for(const [slot,pair] of Object.entries(surfaces) as ['wood'|'metal'|'rust'|'paint',{albedo:T.Texture;nr:T.Texture}][]){
+      const material=this[slot] as T.MeshStandardMaterial;for(const map of [material.map,material.normalMap,material.bumpMap,material.roughnessMap,material.metalnessMap])map?.dispose();
+      material.map=pair.albedo;material.normalMap=pair.nr;material.bumpMap=material.roughnessMap=material.metalnessMap=null;material.color.set(0xffffff);material.roughness=slot==='wood'?.92:.72;material.metalness=slot==='wood'?0:.12;material.needsUpdate=true;slots.add(material);
+    }
+    let meshes=0;this.group.traverse(object=>{if(!(object instanceof T.Mesh)||Array.isArray(object.material)||!slots.has(object.material))return;object.geometry=metricPlanarUv(object.geometry,object.scale);meshes++;});return meshes;
   }
   setWeatherWetness(rain:number,storm=0):void{this.weatherWetness.value=T.MathUtils.clamp(rain*.58+storm*.42,0,1);}
   private makeRoad(points:Vec3[]){if(points.length<2)return;if(this.env.terrain.generation===5&&this.env.worldRevision>=2){const mesh=new T.Mesh(roadGeometry(points,this.env.terrain),this.road);mesh.receiveShadow=true;mesh.name='Terrain-following island road';this.group.add(mesh);return;}const vertices:number[]=[],indices:number[]=[],width=this.env.terrain.generation===5?2.8:1.5;for(let i=0;i<points.length;i++){const p=points[i]!,a=points[Math.max(0,i-1)]!,b=points[Math.min(points.length-1,i+1)]!,dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;vertices.push(p.x+nx*width,p.y,p.z+nz*width,p.x-nx*width,p.y,p.z-nz*width);if(i<points.length-1){const j=i*2;indices.push(j,j+1,j+2,j+1,j+3,j+2);}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();const mesh=new T.Mesh(g,this.road);mesh.receiveShadow=true;mesh.name='Terrain-following island road';this.group.add(mesh);}

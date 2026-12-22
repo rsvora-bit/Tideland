@@ -1,10 +1,42 @@
 import * as THREE from 'three';
 import type {DroppedItem} from '../core/types';
+
+type ItemModels=()=>Promise<THREE.Object3D>;
+/** Metres at which a lying item changes its level of detail. */
+const ITEM_LODS=[0,6,14] as const;
+
+/** Dropped stacks. Items with an authored model show it; the bag stays for the rest and while the models load. */
 export class WorldItems {
   readonly root=new THREE.Group();readonly objects=new Map<string,THREE.Group>();private mat=new THREE.MeshStandardMaterial({color:'#bbb093',roughness:1});private strapMat=new THREE.MeshStandardMaterial({color:'#625b47',roughness:.92});
-  constructor(scene:THREE.Scene){scene.add(this.root);}
-  sync(drops:DroppedItem[]){const ids=new Set(drops.map(d=>d.id));for(const [id,g]of this.objects)if(!ids.has(id)){g.removeFromParent();g.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});this.objects.delete(id);}
-    for(const d of drops){if(this.objects.has(d.id))continue;const g=new THREE.Group();const bag=new THREE.Mesh(new THREE.DodecahedronGeometry(.18,1),this.mat);bag.scale.set(1,.65,.85);bag.position.y=.12;bag.castShadow=true;g.add(bag);const strap=new THREE.Mesh(new THREE.BoxGeometry(.025,.22,.30),this.strapMat);strap.position.y=.13;g.add(strap);g.position.set(d.position.x,d.position.y,d.position.z);g.traverse(o=>o.userData.dropId=d.id);this.root.add(g);this.objects.set(d.id,g);}
+  private models?:THREE.Object3D;private requested=false;private disposed=false;private readonly items=new Map<string,string>();
+  /** `loadModels` runs once, at the first drop, so a world without drops loads nothing. */
+  constructor(scene:THREE.Scene,private readonly loadModels?:ItemModels){scene.add(this.root);}
+  sync(drops:DroppedItem[]){const ids=new Set(drops.map(d=>d.id));for(const [id,g]of this.objects)if(!ids.has(id)){g.removeFromParent();this.clear(g);this.objects.delete(id);this.items.delete(id);}
+    for(const d of drops){if(this.objects.has(d.id))continue;const g=new THREE.Group();g.position.set(d.position.x,d.position.y,d.position.z);this.items.set(d.id,d.stack.itemId);this.fill(g,d.id);this.root.add(g);this.objects.set(d.id,g);}
+    if(drops.length)this.request();
   }
-  dispose(){this.root.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});this.mat.dispose();this.strapMat.dispose();this.root.removeFromParent();}
+  private request(){
+    if(this.requested||!this.loadModels)return;this.requested=true;
+    this.loadModels().then(models=>{if(this.disposed){disposeGeometries(models);return;}models.updateMatrixWorld(true);this.models=models;for(const [id,g] of this.objects){this.clear(g);this.fill(g,id);}})
+      .catch(error=>console.warn('V4 item models unavailable; dropped items keep the bag.',error));
+  }
+  private fill(g:THREE.Group,id:string){
+    const lod=this.itemModel(this.items.get(id)!);
+    if(lod){lod.rotation.y=[...id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%628,7)/100;g.add(lod);}
+    else{const bag=new THREE.Mesh(new THREE.DodecahedronGeometry(.18,1),this.mat);bag.scale.set(1,.65,.85);bag.position.y=.12;bag.castShadow=true;bag.userData.ownGeometry=true;g.add(bag);const strap=new THREE.Mesh(new THREE.BoxGeometry(.025,.22,.30),this.strapMat);strap.position.y=.13;strap.userData.ownGeometry=true;g.add(strap);}
+    g.traverse(o=>{o.userData.dropId=id;});
+  }
+  private itemModel(itemId:string):THREE.LOD|null{
+    if(!this.models)return null;const lod=new THREE.LOD(),bounds=new THREE.Box3();
+    for(const [index,distance] of ITEM_LODS.entries()){
+      const level=new THREE.Group(),prefix=`${itemId}__lod${index}__`;
+      this.models.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.name.startsWith(prefix))return;const mesh=new THREE.Mesh(object.geometry,object.material);object.matrixWorld.decompose(mesh.position,mesh.quaternion,mesh.scale);mesh.castShadow=index===0;mesh.receiveShadow=true;level.add(mesh);if(index===0)bounds.expandByObject(mesh);});
+      if(!level.children.length)return null;lod.addLevel(level,distance);
+    }
+    lod.position.y=-bounds.min.y;return lod;
+  }
+  private clear(g:THREE.Group){g.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownGeometry)o.geometry.dispose();});g.clear();}
+  dispose(){if(this.disposed)return;this.disposed=true;for(const g of this.objects.values())this.clear(g);if(this.models)disposeGeometries(this.models);this.mat.dispose();this.strapMat.dispose();this.root.removeFromParent();}
 }
+/** Textures belong to the session-wide surface library and stay loaded. */
+function disposeGeometries(root:THREE.Object3D){root.traverse(o=>{if(!(o instanceof THREE.Mesh))return;o.geometry.dispose();for(const material of Array.isArray(o.material)?o.material:[o.material])material.dispose();});}

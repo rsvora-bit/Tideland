@@ -23,6 +23,8 @@ export class V4SurfaceLibrary {
     for (const mesh of meshes) { const previous = mesh.material; mesh.material = materials.get(v4Slot(mesh.name) ?? '')!; for (const material of Array.isArray(previous) ? previous : [previous]) material.dispose(); }
     return materials;
   }
+  /** Texture pair of a prop slot, repeated in metres, for surfaces that keep their own material. */
+  pair(slot: string): Promise<PackedPair> { const surface = PROP_SLOT[slot]; if (!surface) return Promise.reject(new Error(`V4 prop surface "${slot}" is unknown`)); return loadPair(this.cache, surface.family, surface.tile); }
   private async prop(slot: string, wetness: { value: number }): Promise<THREE.Material> {
     if (PLAIN.has(slot)) return propMaterial(slot, null, wetness);
     const surface = PROP_SLOT[slot]; if (!surface) throw new Error(`V4 prop surface "${slot}" is unknown`);
