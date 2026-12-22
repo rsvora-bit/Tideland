@@ -35,6 +35,8 @@ export class WorldItems {
     }
     lod.position.y=-bounds.min.y;return lod;
   }
+  /** Detail levels shown per lying item id; zero means it still wears the bag. */
+  get modelLevels():Record<string,number>{return Object.fromEntries([...this.objects].map(([id,g])=>[this.items.get(id)!,g.children[0] instanceof THREE.LOD?g.children[0].levels.length:0]));}
   private clear(g:THREE.Group){g.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownGeometry)o.geometry.dispose();});g.clear();}
   dispose(){if(this.disposed)return;this.disposed=true;for(const g of this.objects.values())this.clear(g);if(this.models)disposeGeometries(this.models);this.mat.dispose();this.strapMat.dispose();this.root.removeFromParent();}
 }

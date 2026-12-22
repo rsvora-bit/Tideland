@@ -67,10 +67,10 @@ export function fillSecureCacheLoot(station:Station,kind:number,rand:()=>number)
 
 interface EconomyLandmark {id:string;position:Vec3;kind:number}
 type StationFactory=(id:string,kind:StationKind,position:Vec3,rotation?:number)=>Station;
-export function initializeWorldEconomy(state:GameState,pois:EconomyLandmark[],heightAt:(x:number,z:number)=>number,seed:number,factory:StationFactory,legacy=ensureProgression(state).lootGenerated&&ensureProgression(state).economyVersion===undefined):Vec3[]{
+export function initializeWorldEconomy(state:GameState,pois:EconomyLandmark[],heightAt:(x:number,z:number)=>number,seed:number,factory:StationFactory,legacy=ensureProgression(state).lootGenerated&&ensureProgression(state).economyVersion===undefined,place:(poi:EconomyLandmark)=>{position:Vec3;rotation:number}|null=()=>null):Vec3[]{
   const progress=ensureProgression(state),existing=new Set(progress.stations.map(s=>s.id));
   if(legacy)for(let index=0;index<Math.min(3,pois.length);index++){const poi=pois[index]!,id=`salvage-v079-${index}`,angle=index*2.17+.45,x=poi.position.x+Math.cos(angle)*6,z=poi.position.z+Math.sin(angle)*6,pos={x,y:heightAt(x,z)+.02,z},rand=randomSource(seed+79000+index*421);if(!existing.has(id)){const station=factory(id,'loot',pos,rand()*Math.PI*2);fillSalvageLoot(station,index===2?'lucky':index===1?'decent':'common',rand);progress.stations.push(station);existing.add(id);}}
   const targets=[pois.find(p=>p.kind===0),pois.find(p=>p.kind===2)].filter((p):p is EconomyLandmark=>!!p);for(const poi of pois)if(targets.length<2&&!targets.includes(poi))targets.push(poi);
-  const positions:Vec3[]=[];for(let index=0;index<Math.min(2,targets.length);index++){const poi=targets[index]!,side=index?-1:1,x=poi.position.x+side*5.6,z=poi.position.z+4.7,pos={x,y:heightAt(x,z)+.02,z},id=`world-recycler-${index}`;positions.push(pos);if(!existing.has(id)){progress.stations.push(factory(id,'recycler',pos,index?Math.PI*.82:-Math.PI*.18));existing.add(id);}}
+  const positions:Vec3[]=[];for(let index=0;index<Math.min(2,targets.length);index++){const poi=targets[index]!,side=index?-1:1,x=poi.position.x+side*5.6,z=poi.position.z+4.7,at=place(poi),pos=at?.position??{x,y:heightAt(x,z)+.02,z},id=`world-recycler-${index}`;positions.push(pos);if(!existing.has(id)){progress.stations.push(factory(id,'recycler',pos,at?.rotation??(index?Math.PI*.82:-Math.PI*.18)));existing.add(id);}}
   progress.economyVersion=ECONOMY_VERSION;return positions;
 }

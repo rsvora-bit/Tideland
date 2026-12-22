@@ -23,17 +23,20 @@ export function stationEmitters(stations:readonly Station[]):LoopEmitter[]{
 }
 
 const ALERT_STATES:ReadonlySet<WildlifeState>=new Set(['chase','attack','flee','investigate','raid']);
-const VOCAL:Record<WildlifeSpecies,{alert:string;idle?:string;idleChance:number}>={
+// Hares and foxes run without a sound; goats and bears use the closest recorded-in-code voice.
+const VOCAL:Partial<Record<WildlifeSpecies,{alert:string;idle?:string;idleChance:number}>>={
   islandWolf:{alert:'wildlife.wolf.growl',idleChance:0},
   coastalBoar:{alert:'wildlife.boar.grunt',idle:'wildlife.boar.grunt',idleChance:.035},
   islandDeer:{alert:'wildlife.deer.snort',idleChance:0},
+  mountainGoat:{alert:'wildlife.deer.snort',idleChance:0},
+  brownBear:{alert:'wildlife.wolf.growl',idleChance:0},
   islandScavenger:{alert:'wildlife.scavenger.whistle',idleChance:0},
 };
 
 /** Cue to emit when an actor changes state, or null. Pure so it can be unit tested. */
 export function wildlifeVocal(species:WildlifeSpecies,previous:WildlifeState|undefined,next:WildlifeState){
   if(previous===undefined||previous===next||next==='dead')return null;
-  if(ALERT_STATES.has(next)&&!ALERT_STATES.has(previous))return VOCAL[species].alert;
+  if(ALERT_STATES.has(next)&&!ALERT_STATES.has(previous))return VOCAL[species]?.alert??null;
   return null;
 }
 
@@ -68,7 +71,7 @@ export class WorldAudio {
       const cue=wildlifeVocal(actor.species,previous,actor.state);
       if(cue){this.mixer.emit({cueId:cue,position:at});continue;}
       const idle=VOCAL[actor.species];
-      if(idle.idle&&actor.state==='wander'&&this.random()<idle.idleChance*frame.dt)this.mixer.emit({cueId:idle.idle,position:at,volume:.7});
+      if(idle?.idle&&actor.state==='wander'&&this.random()<idle.idleChance*frame.dt)this.mixer.emit({cueId:idle.idle,position:at,volume:.7});
     }
   }
 

@@ -56,7 +56,7 @@ describe('seeded island wildlife',()=>{
     const models={islandWolf:source('wolf'),coastalBoar:source('boar'),islandDeer:source('deer'),islandScavenger:source('scavenger')},actors=system.actors.map(actor=>({id:actor.id,species:actor.species,position:{...actor.position}}));
     expect(system.useAuthoredModels(models)).toBe(actors.length);
     expect(system.actors.map(actor=>({id:actor.id,species:actor.species,position:actor.position}))).toEqual(actors);
-    for(const actor of system.actors){const root=system.root(actor.id);expect(root).toBeTruthy();expect(root).not.toBe(models[actor.species].scene);expect(root!.parent).toBe(scene);expect(system.object(actor.id)).toBeInstanceOf(THREE.Mesh);}
+    for(const actor of system.actors){const root=system.root(actor.id);expect(root).toBeTruthy();expect(root).not.toBe(models[actor.species as keyof typeof models].scene);expect(root!.parent).toBe(scene);expect(system.object(actor.id)).toBeInstanceOf(THREE.Mesh);}
     system.dispose();
   });
   it('shows one detail level and one role, and frees every bone texture with the world',()=>{

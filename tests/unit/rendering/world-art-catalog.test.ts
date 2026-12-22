@@ -14,7 +14,7 @@ const nodes = new Map(readdirSync(DIR).filter(f => f.endsWith('.glb')).map(f => 
 const names = (f: string) => new Set(nodes.get(f)!.nodes.filter(n => n.mesh !== undefined).map(n => n.name.split('__')[0]!));
 const world = new Set([...nodes.keys()].filter(f => !/^(items|stations|building|fp_|island|coastalBoar)/.test(f)).flatMap(f => [...names(f)]));
 const BIOMES = ['COAST', 'TEMPERATE FOREST', 'TEMPERATE GRASSLAND', 'WETLAND / MARSH', 'ARID', 'SNOW / ALPINE', 'ROCKY MOUNTAIN', 'ROCKY UPLAND', 'FOREST', 'GRASSLAND'];
-const SPEED: Record<WildlifeSpecies, number> = { islandWolf: 3.25, coastalBoar: 2.8, islandScavenger: 2.55, islandDeer: 4.15 }; // src/combat/wildlife.ts SPECIES
+const SPEED = { islandWolf: 3.25, coastalBoar: 2.8, islandScavenger: 2.55, islandDeer: 4.15 } satisfies Partial<Record<WildlifeSpecies, number>>; // src/combat/wildlife.ts SPECIES
 
 describe('world art catalog', () => {
   it('names only assets that exist in the v4 GLBs', () => {
@@ -59,7 +59,7 @@ describe('world art catalog', () => {
   });
   it('uses all three variants of each ore', () => { for (const k of ['stone', 'metal', 'sulfur', 'hqmetal'] as const) expect(new Set(Array.from({ length: 60 }, (_, i) => pickNode(k, i * 3.1, i * 1.7, 5))).size).toBe(3); });
   it('matches the gait speeds exported from Blender and keeps playback near natural at game speeds', () => {
-    for (const s of Object.keys(GAITS) as WildlifeSpecies[]) {
+    for (const s of Object.keys(SPEED) as (keyof typeof SPEED)[]) { // the later species: tests/unit/gameplay/varied-fauna.test.ts
       const meta = JSON.parse(readFileSync(`${DIR}${s}.json`, 'utf8')) as { clips: Record<string, { metresPerSecond?: number }> }; for (const g of GAITS[s]) expect(meta.clips[g.clip]!.metresPerSecond).toBe(g.speed);
       const chase = gaitFor(s, SPEED[s]); expect(chase.timeScale).toBeGreaterThan(.7); expect(chase.timeScale).toBeLessThan(1.3); const wander = gaitFor(s, SPEED[s] * .18); expect(wander.clip).toBe('walk'); expect(wander.timeScale).toBeGreaterThan(.45); expect(wander.timeScale).toBeLessThan(1.3);
     }
@@ -67,6 +67,6 @@ describe('world art catalog', () => {
   });
   it('maps every wildlife state to a clip that exists in the model', () => {
     const states: WildlifeState[] = ['wander', 'investigate', 'chase', 'reposition', 'stagger', 'return', 'raid', 'attack', 'flee', 'dead'];
-    for (const s of Object.keys(GAITS) as WildlifeSpecies[]) { const clips = new Set(nodes.get(`${s}.glb`)!.animations!.map(a => a.name)); for (const st of states) for (const v of [0, .5, 3]) for (const w of ['melee', 'rifle', 'bow'] as const) { const c = wildlifeClip(s, st, v, w); expect(clips.has(c.clip), `${s} ${st} ${v} ${w} -> ${c.clip}`).toBe(true); } }
+    for (const s of Object.keys(SPEED) as (keyof typeof SPEED)[]) { const clips = new Set(nodes.get(`${s}.glb`)!.animations!.map(a => a.name)); for (const st of states) for (const v of [0, .5, 3]) for (const w of ['melee', 'rifle', 'bow'] as const) { const c = wildlifeClip(s, st, v, w); expect(clips.has(c.clip), `${s} ${st} ${v} ${w} -> ${c.clip}`).toBe(true); } }
   });
 });

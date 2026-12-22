@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TextureCache } from './environmentArtOverhaul';
 import { PROP_SLOT, SKIN_SLOT } from './worldArtCatalog';
-import { loadPair, loadTerrainPair, matte, propMaterial, surfaceMaterial, type PackedPair } from './worldArtMaterials';
+import { enamelMaterial, loadPair, loadTerrainPair, matte, propMaterial, surfaceMaterial, type PackedPair } from './worldArtMaterials';
 
 /** V4 models carry no glTF materials: the third part of `family__lodN__slot[__detail]` names the surface. */
 export const v4Slot = (name: string): string | undefined => name.split('__')[2];
@@ -35,6 +35,7 @@ export class V4SurfaceLibrary {
   family(name: string): Promise<PackedPair> { const known = this.pairs.get(name); if (known) return known; const pair = loadTerrainPair(this.cache, name); this.pairs.set(name, pair); pair.catch(() => this.pairs.delete(name)); return pair; }
   private async prop(slot: string, wetness: { value: number }): Promise<THREE.Material> {
     if (PLAIN.has(slot)) return propMaterial(slot, null, wetness);
+    if (slot === 'enamel') return enamelMaterial(await this.pair('paint'), wetness);
     return propMaterial(slot, await this.pair(slot), wetness);
   }
   private async skin(slot: string, wetness: { value: number }): Promise<THREE.Material> {

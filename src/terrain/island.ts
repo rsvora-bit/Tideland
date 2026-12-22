@@ -36,20 +36,31 @@ export class IslandTerrain {
     const n=this.resolution;
     this.geometry=new THREE.PlaneGeometry(this.size,this.size,n,n);this.geometry.rotateX(-Math.PI/2);
     const p=this.geometry.getAttribute('position');this.heights=new Float32Array((n+1)*(n+1));
-    const colors=new Float32Array(p.count*3),weights=new Float32Array(p.count*3),climateWeights=new Float32Array(p.count*4),texData=new Uint8Array(p.count*4);
+    const texData=new Uint8Array(p.count*4);
     for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=this.rawHeight(x,z);p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);texData.set([v,v,v,255],i*4);}
-    this.geometry.computeVertexNormals();const normals=this.geometry.getAttribute('normal');
-    for(let i=0;i<p.count;i++){
+    this.geometry.computeVertexNormals();
+    this.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(p.count*3),3));this.geometry.setAttribute('surfaceWeights',new THREE.BufferAttribute(new Float32Array(p.count*3),3));this.geometry.setAttribute('surfaceClimate',new THREE.BufferAttribute(new Float32Array(p.count*4),4));
+    for(let i=0;i<p.count;i++)this.describeSurface(i);
+    this.heightTexture=new THREE.DataTexture(texData,n+1,n+1,THREE.RGBAFormat);this.heightTexture.minFilter=THREE.LinearFilter;this.heightTexture.magFilter=THREE.LinearFilter;this.heightTexture.needsUpdate=true;
+    this.spawn.y=this.heightAt(this.spawn.x,this.spawn.z)+2;
+  }
+  /** Vertex colour, surface weights and climate of one terrain vertex, from its height and normal. */
+  private describeSurface(i:number):void{
+      const p=this.geometry.getAttribute('position'),normals=this.geometry.getAttribute('normal'),colors=this.geometry.getAttribute('color').array as Float32Array,weights=this.geometry.getAttribute('surfaceWeights').array as Float32Array,climateWeights=this.geometry.getAttribute('surfaceClimate').array as Float32Array;
       const x=p.getX(i),z=p.getZ(i),h=p.getY(i),slope=1-normals.getY(i),n1=this.noise.fbm(x*.09,z*.09,3);
       const rock=terrainRockWeight(slope,h,this.generation);
       const sand=(1-smoothstep(1.6,4.8,h))*(1-rock);
       weights.set([sand,rock,1-sand-rock],i*3);
       const variation=.87+n1*.24;let tr=1,tg=1,tb=1,arid=0,snow=0,forest=0,marsh=0;if(this.generation===5){const c=this.climateAtRaw(x,z,h),wetlandNoise=this.revision>=6?this.noise.at(x*.0071+72,z*.0071-31):0;({snow,arid,forest,marsh}=surfaceClimate(c,h,slope,wetlandNoise));tr=.95+(.78-.95)*forest;tg=1+(.94-1)*forest;tb=.86+(.72-.86)*forest;tr+=(1.08-tr)*arid;tg+=(.93-tg)*arid;tb+=(.70-tb)*arid;tr+=(1.28-tr)*snow;tg+=(1.30-tg)*snow;tb+=(1.34-tb)*snow;tr+=(.91-tr)*rock;tg+=(.94-tg)*rock;tb+=(.96-tb)*rock;tr+=(1.03-tr)*marsh;tg+=(.99-tg)*marsh;tb+=(.87-tb)*marsh;}colors.set([variation*tr,variation*tg,variation*tb],i*3);
       climateWeights.set([arid,snow,forest,marsh],i*4);
-    }
-    this.geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));this.geometry.setAttribute('surfaceWeights',new THREE.BufferAttribute(weights,3));this.geometry.setAttribute('surfaceClimate',new THREE.BufferAttribute(climateWeights,4));
-    this.heightTexture=new THREE.DataTexture(texData,n+1,n+1,THREE.RGBAFormat);this.heightTexture.minFilter=THREE.LinearFilter;this.heightTexture.magFilter=THREE.LinearFilter;this.heightTexture.needsUpdate=true;
-    this.spawn.y=this.heightAt(this.spawn.x,this.spawn.z)+2;
+  }
+  /** Levels the yards of landmark sites into terraces that blend into the slope around them. Heights, normals and surface weights follow. */
+  levelSites(yards:readonly {x:number;z:number;y:number;inner:number;outer:number}[]):void{
+    const n=this.resolution,p=this.geometry.getAttribute('position') as THREE.BufferAttribute,touched=new Set<number>(),texture=this.heightTexture.image.data as Uint8Array;
+    for(const yard of yards){const x0=Math.max(0,Math.floor((yard.x-yard.outer+this.halfSize)/this.step)),x1=Math.min(n,Math.ceil((yard.x+yard.outer+this.halfSize)/this.step)),z0=Math.max(0,Math.floor((yard.z-yard.outer+this.halfSize)/this.step)),z1=Math.min(n,Math.ceil((yard.z+yard.outer+this.halfSize)/this.step));
+      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const i=j*(n+1)+k,d=Math.hypot(p.getX(i)-yard.x,p.getZ(i)-yard.z);if(d>=yard.outer)continue;const h=this.heights[i]!,w=1-smoothstep(yard.inner,yard.outer,d);this.heights[i]=h+(yard.y-h)*w;touched.add(i);}}
+    if(!touched.size)return;for(const i of touched){p.setY(i,this.heights[i]!);const v=Math.round(Math.max(0,Math.min(1,(this.heights[i]!+20)/100))*255);texture.set([v,v,v,255],i*4);}
+    this.geometry.computeVertexNormals();for(const i of touched)this.describeSurface(i);p.needsUpdate=true;this.heightTexture.needsUpdate=true;for(const name of ['color','surfaceWeights','surfaceClimate','normal'])this.geometry.getAttribute(name).needsUpdate=true;
   }
   private rawHeight(x:number,z:number):number {
     if(this.developmentIsland)return developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z);

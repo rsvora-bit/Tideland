@@ -8,6 +8,7 @@ import {IslandLandforms} from './nature/islandLandforms';
 import {GroundCover,COVER_PLANTS} from './nature/groundCover';
 import {loadNatureParts,loadPlantParts,natureMaterials,type NatureTextures} from './nature/natureAssets';
 import {landformCollider,planLandforms,type Landform,type LandformHulls} from '../world/landforms';
+import {placeLandmarkSites,siteCovers,type LandmarkSite} from '../world/landmarkSites';
 import landformHulls from '../world/landformHulls.json';
 import {DistanceInstances} from './distanceInstances';
 import {NearGrass} from './nearGrass';
@@ -230,6 +231,8 @@ export class Environment {
   private readonly pine:THREE.MeshLambertMaterial;
   private readonly palm:THREE.MeshLambertMaterial;
   readonly layout?:WorldLayout;
+  /** Authored landmark sites of revision 7; earlier worlds keep the simple landmarks of WorldSurvival. */
+  readonly sites:readonly LandmarkSite[]=[];
   /** Solid landforms of revision 7; earlier worlds have none. */
   readonly landforms:readonly Landform[]=[];private readonly landformCells=new Map<string,Landform[]>();private islandLandforms?:IslandLandforms;private groundCover?:GroundCover;private roads?:RoadField;private readonly footprints=new Map<string,{x:number;z:number;width:number;depth:number;c:number;s:number}>();
   readonly developmentIsland:boolean;
@@ -341,7 +344,8 @@ export class Environment {
     const sLayout=beginSpan('env.layout','world');
     if(!developmentIsland&&worldGeneration===5&&worldRevision>=2)this.layout=generateWorldLayout(this.terrain,this.spawn,[],seed,worldRevision);
     if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`;const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
-    if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
+    if(this.layout&&worldRevision>=7)this.sites=measureSync('env.sites','world',()=>placeLandmarkSites(this.terrain,this.layout!));
+    if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&!this.sites.some(site=>siteCovers(site,x,z,r+3))&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
     endSpan(sLayout);
     const terrainMat=measureSync('env.terrainMaterial','world',()=>terrainMaterial(this.worldRevision));this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
     measureSync('env.terrainTiles','world',()=>{
@@ -848,7 +852,7 @@ export class Environment {
     const atlas=this.generatedTreeFoliageMaterial?.map;if(this.disposed||this.groundCover||!atlas||this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6)return false;
     const [details,plants]=await Promise.all([loadNatureParts(['models-land/details_forest','models-land/details_meadow','models-land/details_stone','models-land/details_shore']),loadPlantParts('models-v4/understory',COVER_PLANTS)]);if(this.disposed)return false;for(const [asset,levels] of plants)details.set(asset,levels);
     const climateAt=this.coverClimate(),pois=this.layout?.pois??[];this.groundCover=new GroundCover({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt,dryness:(x,z)=>smoothstep(.46,.72,this.terrain.noise.fbm(x*.03+17,z*.03+53,2)),
-      free:(x,z)=>pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>8.5)&&this.trailDistance(x,z)>1.7+this.terrain.noise.at(x*.5,z*.5)*1.4&&!this.built(x,z)},this.seed,details,natureMaterials({...textures,atlas},{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}));
+      free:(x,z)=>(this.sites.length?!this.sites.some(site=>siteCovers(site,x,z,.25)):pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>8.5))&&this.trailDistance(x,z)>1.7+this.terrain.noise.at(x*.5,z*.5)*1.4&&!this.built(x,z)},this.seed,details,natureMaterials({...textures,atlas},{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}));
     this.root.add(this.groundCover.root);this.groundCover.setQuality(this.quality,this.foliageDensity,this.foliageDistance);return true;
   }
   prepareGroundCover(eye:THREE.Vector3):void{this.groundCover?.prepare(eye);}
@@ -858,7 +862,8 @@ export class Environment {
   private roadClear(x:number,z:number,margin=4):boolean {
     if(!this.layout)return true;
     if(this.landformCells.size&&!this.landformClear(x,z,Math.min(1.6,margin*.3)))return false;
-    if(this.layout.pois.some(p=>Math.hypot(x-p.position.x,z-p.position.z)<9))return false;
+    if(this.layout.pois.some(p=>Math.hypot(x-p.position.x,z-p.position.z)<(this.sites.length?12.5:9)))return false;
+    if(this.sites.some(site=>siteCovers(site,x,z,1.8)))return false;
     const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const cell=this.roadCells.get(`${cx+dx},${cz+dz}`);if(cell)for(const p of cell)if(Math.hypot(x-p.x,z-p.z)<margin+1.25)return false;}return true;
   }
   private populateTrees():void {
@@ -1429,7 +1434,7 @@ export class Environment {
     if(revision6&&this.layout?.pois.length){
       const groups=[{kind:'oil' as const,seed:5107,sites:[0,2,5] as const},{kind:'rust' as const,seed:7319,sites:[0,1,2,4,5,6,7] as const}];
       for(const group of groups){const rand=randomSource(this.seed+group.seed),texture=groundDecalTexture(group.seed,group.kind),material=new THREE.MeshStandardMaterial({map:texture,transparent:true,opacity:group.kind==='oil'?.34:.31,depthWrite:false,roughness:group.kind==='oil'?.45:.96,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),matrices:THREE.Matrix4[]=[];this.materials.add(material);
-        for(const poi of this.layout.pois){if(!group.sites.some(kind=>kind===poi.kind))continue;for(let stain=0;stain<4;stain++){for(let attempt=0;attempt<5;attempt++){const angle=rand()*Math.PI*2,radius=group.kind==='oil'?2.5+rand()*4.5:3.4+rand()*6.2,x=poi.position.x+Math.cos(angle)*radius,z=poi.position.z+Math.sin(angle)*radius,y=this.heightAt(x,z);if(y<.35||y>(poi.kind===7?48:28)||this.terrain.slopeAt(x,z)>.28)continue;const gradeX=(this.heightAt(x+2,z)-this.heightAt(x-2,z))*.25,gradeZ=(this.heightAt(x,z+2)-this.heightAt(x,z-2))*.25;normal.set(-gradeX,1,-gradeZ).normalize();this.matrixDummy.position.set(x,y+.032,z);this.matrixDummy.quaternion.copy(surfaceAlignedQuaternion(normal,rand()*Math.PI*2));const size=group.kind==='oil'?.58+rand()*.82:.42+rand()*.72;this.matrixDummy.scale.set(size,1,size*(.56+rand()*.5));this.matrixDummy.updateMatrix();matrices.push(this.matrixDummy.matrix.clone());break;}}}
+        for(const poi of this.layout.pois){if(!group.sites.some(kind=>kind===poi.kind)||this.sites.length&&(poi.kind===5||poi.kind===6))continue;for(let stain=0;stain<4;stain++){for(let attempt=0;attempt<5;attempt++){const angle=rand()*Math.PI*2,radius=group.kind==='oil'?2.5+rand()*4.5:3.4+rand()*6.2,x=poi.position.x+Math.cos(angle)*radius,z=poi.position.z+Math.sin(angle)*radius,y=this.heightAt(x,z);if(y<.35||y>(poi.kind===7?48:28)||this.terrain.slopeAt(x,z)>.28)continue;const gradeX=(this.heightAt(x+2,z)-this.heightAt(x-2,z))*.25,gradeZ=(this.heightAt(x,z+2)-this.heightAt(x,z-2))*.25;normal.set(-gradeX,1,-gradeZ).normalize();this.matrixDummy.position.set(x,y+.032,z);this.matrixDummy.quaternion.copy(surfaceAlignedQuaternion(normal,rand()*Math.PI*2));const size=group.kind==='oil'?.58+rand()*.82:.42+rand()*.72;this.matrixDummy.scale.set(size,1,size*(.56+rand()*.5));this.matrixDummy.updateMatrix();matrices.push(this.matrixDummy.matrix.clone());break;}}}
         if(!matrices.length)continue;const mesh=new THREE.InstancedMesh(geometry,material,matrices.length);mesh.name=`${group.kind} POI ground decals`;matrices.forEach((matrix,index)=>mesh.setMatrixAt(index,matrix));mesh.renderOrder=1;mesh.computeBoundingSphere();this.root.add(mesh);this.decalMeshes.push(mesh);this.detailMeshes.push({mesh,fullCount:matrices.length,minimum:'high'});
       }
     }
@@ -1565,8 +1570,8 @@ export class Environment {
     const rank={low:0,medium:1,high:2,ultra:3} as const;for(const d of this.detailMeshes){const allowed=rank[modelQuality]>=rank[d.minimum],f=modelQuality==='low'?.25:modelQuality==='medium'?.55:modelQuality==='high'?.82:1;d.mesh.count=allowed?Math.floor(d.fullCount*f):0;}
     this.root.traverse(o=>{if(o instanceof THREE.InstancedMesh&&(o.name==='Oak canopy'||o.name==='Pine canopy'||o.name==='Oak canopy masses')&&!o.userData.generatedWorldAsset)o.castShadow=modelQuality==='ultra'||(this.worldRevision<6&&modelQuality==='high');});this.cullClock=0;this.developmentDiversity?.invalidateCull();
   }
-  setFoliageDensity(value:number):void {this.foliageDensity=Math.max(.25,Math.min(1,value));this.setQuality(this.renderQuality,this.quality);}
-  setFoliageDistance(value:number):void {this.foliageDistance=Math.max(.5,Math.min(1.5,value));this.setQuality(this.renderQuality,this.quality);}
+  setFoliageDensity(value:number):void {this.foliageDensity=Math.max(.25,Math.min(1,value));this.groundCover?.setQuality(this.quality,this.foliageDensity,this.foliageDistance);this.setQuality(this.renderQuality,this.quality);}
+  setFoliageDistance(value:number):void {this.foliageDistance=Math.max(.5,Math.min(1.5,value));this.groundCover?.setQuality(this.quality,this.foliageDensity,this.foliageDistance);this.setQuality(this.renderQuality,this.quality);}
   setWeatherWetness(rain:number,storm=0):void {this.surfaceWetness.value=THREE.MathUtils.clamp(rain*.58+storm*.42,0,1);if(this.rainPuddleMaterial)this.rainPuddleMaterial.opacity=rainPuddleOpacity(this.surfaceWetness.value);}
   syncNodes(nodeChanges:Record<string,number>):void {
     for(const node of this.nodes){

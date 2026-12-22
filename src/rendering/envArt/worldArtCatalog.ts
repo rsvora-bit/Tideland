@@ -139,6 +139,11 @@ export const GAITS: Record<WildlifeSpecies, readonly { clip: 'walk' | 'trot' | '
   islandWolf: [{ clip: 'walk', speed: .719 }, { clip: 'trot', speed: 3.319 }, { clip: 'run', speed: 7.609 }],
   coastalBoar: [{ clip: 'walk', speed: .592 }, { clip: 'trot', speed: 2.784 }, { clip: 'run', speed: 6.349 }],
   islandDeer: [{ clip: 'walk', speed: .815 }, { clip: 'trot', speed: 4.221 }, { clip: 'run', speed: 9.667 }],
+  // Authored about one metre long, so these are the exported speeds times SPECIES.scale.
+  islandFox: [{ clip: 'walk', speed: 0.48 }, { clip: 'trot', speed: 2.2 }, { clip: 'run', speed: 5.238 }],
+  islandHare: [{ clip: 'walk', speed: 0.348 }, { clip: 'trot', speed: 1.697 }, { clip: 'run', speed: 5.044 }],
+  mountainGoat: [{ clip: 'walk', speed: 0.64 }, { clip: 'trot', speed: 3.234 }, { clip: 'run', speed: 7.457 }],
+  brownBear: [{ clip: 'walk', speed: 0.74 }, { clip: 'trot', speed: 3.077 }, { clip: 'run', speed: 7.269 }],
   islandScavenger: [{ clip: 'walk', speed: .939 }, { clip: 'run', speed: 3.451 }],
 };
 /** Gait whose natural speed is closest (as a ratio) to the measured actor speed; timeScale keeps the feet planted. */
@@ -155,7 +160,7 @@ export const STATE_ANIMATION: Record<WildlifeState, { mode: 'gait' | 'once' | 'h
 /** Clip to play. The deer has no attack, scavengers have weapon-specific clips. */
 export function wildlifeClip(species: WildlifeSpecies, state: WildlifeState, metresPerSecond: number, weapon: 'melee' | 'rifle' | 'bow' = 'melee'): { clip: AnimalClip | ScavengerClip; timeScale: number; loop: boolean } {
   const rule = STATE_ANIMATION[state], human = species === 'islandScavenger';
-  if (rule.mode !== 'gait' && !(rule.clip === 'attack' && species === 'islandDeer')) {
+  if (rule.mode !== 'gait' && !(rule.clip === 'attack' && (species === 'islandDeer' || species === 'mountainGoat'))) {
     const clip = human && rule.clip === 'attack' ? (state === 'raid' || weapon === 'melee' ? 'attack_melee' : weapon === 'rifle' ? 'fire_rifle' : 'fire_bow') : rule.clip!; return { clip, timeScale: 1, loop: false };
   }
   const g = gaitFor(species, metresPerSecond); if (g.clip === 'idle') return { clip: human ? (weapon === 'rifle' ? 'idle_rifle' : 'idle') : rule.rest, timeScale: 1, loop: true };

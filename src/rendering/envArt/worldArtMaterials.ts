@@ -116,6 +116,12 @@ export function propMaterial(slot: string, pair: PackedPair | null, wet: { value
   if (slot === 'glass') return new THREE.MeshStandardMaterial({ name: 'world-art glass', color: 0xbfd0c8, roughness: .12, transparent: true, opacity: .45 });
   return surfaceMaterial(slot, pair, { gain: PROP_SLOT[slot]?.metal ? 2.7 : 2, metal: PROP_SLOT[slot]?.metal, double: slot === 'canvas' || slot === 'leather' || slot === 'sheet', wet });
 }
+/** Worn paint in any colour: the painted-metal texture gives only its scratches and dirt, the hue comes from COLOR_0. */
+export function enamelMaterial(pair: PackedPair, wet: { value: number }): THREE.MeshStandardMaterial {
+  const m = surfaceMaterial('enamel', pair, { gain: 1.1, wet }), prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = function (s, r) { Reflect.apply(prev, this, [s, r]); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'float enamelWear=dot(texture2D(map,vMapUv).rgb,vec3(.3,.59,.11));diffuseColor.rgb*=clamp(enamelWear*5.5,.42,1.18);'); };
+  m.customProgramCacheKey = () => `${key.call(m)}|enamel`; return m;
+}
 /** Materials for fp_arms_v4.glb by authored name (V4_*). */
 export async function handMaterials(cache: TextureCache): Promise<Map<string, THREE.MeshStandardMaterial>> {
   return new Map(await Promise.all(Object.entries(HAND_SLOT).map(async ([slot, family]) => [slot, surfaceMaterial(slot, await loadPair(cache, family), { gain: 2, metal: slot === 'V4_metal' ? .12 : 0 })] as const)));
