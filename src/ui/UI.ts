@@ -43,7 +43,7 @@ export const GRAPHICS_PRESETS:Record<Settings['quality'],Pick<Settings,'textureQ
   low:{textureQuality:512,textureFiltering:2,modelQuality:'low',renderScale:.7,shadows:false,shadowQuality:'low',shadowDistance:45,foliageDensity:.38,foliageDistance:.65,waterQuality:'low',weatherEffectsQuality:'low',postProcessing:false,ambientOcclusion:false,bloom:false,motionBlur:false},
   medium:{textureQuality:1024,textureFiltering:4,modelQuality:'medium',renderScale:.85,shadows:true,shadowQuality:'low',shadowDistance:58,foliageDensity:.55,foliageDistance:.8,waterQuality:'medium',weatherEffectsQuality:'medium',postProcessing:false,ambientOcclusion:false,bloom:false,motionBlur:false},
   high:{textureQuality:2048,textureFiltering:8,modelQuality:'high',renderScale:1,shadows:true,shadowQuality:'medium',shadowDistance:72,foliageDensity:.72,foliageDistance:1,waterQuality:'high',weatherEffectsQuality:'high',postProcessing:true,ambientOcclusion:true,bloom:true,motionBlur:false},
-  ultra:{textureQuality:2048,textureFiltering:16,modelQuality:'ultra',renderScale:1,shadows:true,shadowQuality:'high',shadowDistance:92,foliageDensity:.88,foliageDistance:1.2,waterQuality:'high',weatherEffectsQuality:'high',postProcessing:true,ambientOcclusion:true,bloom:true,motionBlur:true}
+  ultra:{textureQuality:2048,textureFiltering:16,modelQuality:'ultra',renderScale:1,shadows:true,shadowQuality:'high',shadowDistance:110,foliageDensity:1,foliageDistance:1.35,waterQuality:'high',weatherEffectsQuality:'high',postProcessing:true,ambientOcclusion:true,bloom:true,motionBlur:true}
 };
 const labels: Record<PieceType, string> = { foundation:'Foundation',wall:'Wall',doorway:'Doorway',floor:'Floor',roof:'Roof',door:'Door' };
 

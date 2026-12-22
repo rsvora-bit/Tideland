@@ -1,35 +1,42 @@
 import type * as THREE from 'three';
-import { DevelopmentKtx2Loader } from '../developmentKtx2Loader';
+import files from './ktx2Files.json';
 
 /**
- * Optional KTX2 (UASTC -> BC7 / ASTC on the GPU) versions of the environment-art textures, QA/DEV only.
- * Opt in with `globalThis.__tidelandCompressed = true` before a showcase is enabled. Files without a KTX2 version keep loading from WebP.
+ * KTX2 (UASTC -> BC7 or ASTC 4x4 on the GPU) versions of the world-art textures: a quarter of the memory of RGBA8 and ready-made mip levels.
+ * Only GPUs with one of these two formats use them; everything else, every missing file and every failure keeps the WebP picture.
  * Compressed data cannot be flipped at upload, so textures used with flipY = true have their own, already flipped file (`flip/...`).
  */
 export interface CompressedSource {
-  /** Same colour space, wrapping and filtering are left to the caller; `bytes` is the size of all mip levels as uploaded. */
-  load(rel: string, flipY: boolean): Promise<{ texture: THREE.CompressedTexture; bytes: number }> | undefined;
+  /** Colour space, wrapping and filtering are left to the caller; `bytes` is the size of all mip levels as uploaded. Resolves to undefined when the WebP file has to be used. */
+  load(rel: string, flipY: boolean): Promise<{ texture: THREE.CompressedTexture; bytes: number } | undefined>;
 }
-interface Manifest { files: Record<string, { bytes: number }> }
-const BASE = `${import.meta.env.BASE_URL}qa/env-art/ktx2/`;
-let shared: Promise<CompressedSource> | undefined;
+const BASE = `${import.meta.env.BASE_URL}assets/world-art/ktx2/`, KNOWN = files as Record<string, number>;
+let shared: Promise<CompressedSource | undefined> | undefined;
+const state = { active: false, format: 'webp', loaded: 0, failed: 0, reason: '' };
 export const ktx2Key = (rel: string, flipY: boolean) => `${flipY ? 'flip/' : ''}${rel.replace(/\.webp$/, '.ktx2')}`;
+/** Which path the running game took, for telemetry and QA. */
+export const compressedTextureStats = () => ({ ...state });
+/** BC7 or ASTC; the older formats would visibly band normal maps and gradients. */
+export const preferredFormat = (has: (name: string) => boolean): 'astc' | 'bc7' | null => has('WEBGL_compressed_texture_astc') ? 'astc' : has('EXT_texture_compression_bptc') ? 'bc7' : null;
 
 /** three's loader only asks the renderer which formats exist, so a throwaway context of the same GPU is enough. */
 function formats() {
   const gl = document.createElement('canvas').getContext('webgl2'), known = new Map<string, unknown>();
-  for (const n of ['WEBGL_compressed_texture_astc', 'WEBGL_compressed_texture_etc1', 'WEBGL_compressed_texture_etc', 'WEBGL_compressed_texture_s3tc', 'EXT_texture_compression_bptc', 'WEBGL_compressed_texture_pvrtc', 'WEBKIT_WEBGL_compressed_texture_pvrtc']) known.set(n, gl?.getExtension(n) ?? null);
-  return { renderer: { extensions: { has: (n: string) => !!known.get(n), get: (n: string) => known.get(n) } } as unknown as THREE.WebGLRenderer, release: () => gl?.getExtension('WEBGL_lose_context')?.loseContext() };
+  for (const n of ['WEBGL_compressed_texture_astc', 'EXT_texture_compression_bptc']) known.set(n, gl?.getExtension(n) ?? null);
+  return { has: (n: string) => !!known.get(n), renderer: { extensions: { has: (n: string) => !!known.get(n), get: (n: string) => known.get(n) } } as unknown as THREE.WebGLRenderer, release: () => gl?.getExtension('WEBGL_lose_context')?.loseContext() };
 }
-/** undefined unless the QA switch is on. */
-export async function compressedSource(): Promise<CompressedSource | undefined> {
-  if (!(globalThis as { __tidelandCompressed?: boolean }).__tidelandCompressed) return undefined;
+export function compressedSource(): Promise<CompressedSource | undefined> {
   return shared ??= (async () => {
-    const r = await fetch(`${BASE}manifest.json`); if (!r.ok) throw new Error(`ktx2 manifest ${r.status}`);
-    const { files } = await r.json() as Manifest, probe = formats(), loader = new DevelopmentKtx2Loader(probe.renderer); probe.release();
-    return { load(rel, flipY) {
-      const key = ktx2Key(rel, flipY); if (!files[key]) return undefined;
-      return loader.load(BASE + key).then(t => { const texture = t as THREE.CompressedTexture; texture.flipY = false; let bytes = 0; for (const m of texture.mipmaps ?? []) bytes += (m as { data: ArrayBufferView }).data.byteLength; return { texture, bytes }; });
+    // QA can compare both paths with `globalThis.__tidelandCompressed = false` before the page starts.
+    if (typeof document === 'undefined' || (globalThis as { __tidelandCompressed?: boolean }).__tidelandCompressed === false) { state.reason = 'switched off'; return undefined; }
+    const probe = formats(), format = preferredFormat(probe.has); if (!format) { probe.release(); state.reason = 'neither ASTC nor BC7'; return undefined; }
+    const { DevelopmentKtx2Loader } = await import('../developmentKtx2Loader'), loader = new DevelopmentKtx2Loader(probe.renderer); probe.release(); state.active = true; state.format = format;
+    return { async load(rel: string, flipY: boolean) {
+      const key = ktx2Key(rel, flipY); if (!(key in KNOWN)) return undefined;
+      try {
+        const texture = await loader.load(BASE + key) as THREE.CompressedTexture; if (!texture.mipmaps?.length) throw new Error('no mip levels'); texture.flipY = false; let bytes = 0;
+        for (const m of texture.mipmaps) bytes += (m as { data: ArrayBufferView }).data.byteLength; state.loaded++; return { texture, bytes };
+      } catch (error) { state.failed++; state.reason = String(error); console.warn(`KTX2 ${key} unavailable, using WebP`); return undefined; }
     } };
-  })();
+  })().catch(error => { state.active = false; state.reason = String(error); return undefined; });
 }

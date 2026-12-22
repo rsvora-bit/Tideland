@@ -63,7 +63,7 @@ describe('vegetation spatial updates',()=>{
     expect(worldTreeLodThresholds('low',90)).toEqual([34,88]);
     expect(worldTreeLodThresholds('medium',90)).toEqual([46,118]);
     expect(worldTreeLodThresholds('high',90)).toEqual([60,154]);
-    expect(worldTreeLodThresholds('ultra',90)).toEqual([78,198]);
+    expect(worldTreeLodThresholds('ultra',90)).toEqual([110,260]);
     expect(worldTreeLodThresholds('high',60)).toEqual([90,231]);
     expect(()=>worldTreeLodThresholds('high',0)).toThrow(/FOV/);
   });

@@ -24,7 +24,7 @@ describe('vegetation spatial helpers',()=>{
   it('derives ordinary tree LOD thresholds from preset and clamped camera FOV',()=>{
     expect(worldTreeLodThresholds('high',90)).toEqual([60,154]);
     expect(worldTreeLodThresholds('low',90)).toEqual([34,88]);
-    expect(worldTreeLodThresholds('ultra',45)).toEqual([156,396]);
+    expect(worldTreeLodThresholds('ultra',45)).toEqual([220,520]);
     expect(worldTreeLodThresholds('medium',120)).toEqual([34.5,88.5]);
     expect(()=>worldTreeLodThresholds('high',Number.NaN)).toThrow('Camera FOV must be positive');
   });

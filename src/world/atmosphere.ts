@@ -192,6 +192,8 @@ export class Atmosphere {
   /** Strength of the glare around the sun: gone below the horizon, behind clouds and under water. */
   sunGlare():number{const u=this.sky.material.uniforms,cover=Math.max(u.weather.value as number,u.storm.value as number);return this.worldRevision>=6?THREE.MathUtils.smoothstep(this.sunDirection.y,-.03,.05)*(1-THREE.MathUtils.smoothstep(cover,0,.45))*(1-this.underwater):0;}
   get sunTint():THREE.Color{return this.skySun.value;}
+  /** Colours of the sky drawn this frame, for surfaces that mirror it. */
+  get reflectedSky(){return{horizon:this.skyHorizon.value,zenith:this.skyZenith.value,sun:this.skySun.value,cloudLit:this.skyCloudLit.value,cloudShade:this.skyCloudShade.value};}
   setSubmerged(cameraHeight:number):void{this.underwaterTarget=this.underwaterTarget>.5?(cameraHeight>.28?0:1):(cameraHeight<-.38?1:0);}
 
   setMist(amount:number):void{this.mist.value=this.worldRevision>=6?THREE.MathUtils.clamp(amount,0,1):0;}
@@ -203,7 +205,7 @@ export class Atmosphere {
     this.applyShadowPreview();
   }
   setShadowSettings(enabled:boolean,quality:ShadowQuality,distance:number):void{
-    this.sun.castShadow=enabled;const size=quality==='high'?3072:quality==='medium'?2048:1024,d=Math.max(35,Math.min(120,distance));this.sun.shadow.radius=quality==='high'?4:quality==='medium'?3:2;
+    this.sun.castShadow=enabled;const size=quality==='high'?4096:quality==='medium'?2048:1024,d=Math.max(35,Math.min(120,distance));this.sun.shadow.radius=quality==='high'?4:quality==='medium'?3:2;
     this.sun.shadow.camera.left=this.sun.shadow.camera.bottom=-d;this.sun.shadow.camera.right=this.sun.shadow.camera.top=d;this.sun.shadow.camera.far=Math.max(150,d*3.1);this.sun.shadow.camera.updateProjectionMatrix();
     if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.mapSize.set(size,size);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;}
     this.applyShadowPreview();

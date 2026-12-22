@@ -1,17 +1,22 @@
 import * as THREE from 'three';
 import { asset } from '../environmentArtOverhaul';
 import { envArtAssetUrl } from '../envArtAssetPath';
+import { compressedSource } from '../compressedTextures';
+import { bindSkyReflection, SKY_REFLECTION_GLSL } from '../../skyReflection';
 import { GROUND_LAYERS, GROUND_TILE } from './landscapeCatalog';
 
 /** Terrain material of the v0.19 landscape art. It reads the attributes the island already has (surfaceWeights, surfaceClimate),
  * keeps two texture arrays (two samplers for twelve PBR layers), blends the three strongest layers by height and needs no new terrain data. */
-export interface GroundTextures { albedo: THREE.DataArrayTexture; surface: THREE.DataArrayTexture; bytes: number; dispose(): void }
+export interface GroundTextures { albedo: THREE.Texture; surface: THREE.Texture; bytes: number; dispose(): void }
 async function pixels(rel: string, size: number): Promise<Uint8ClampedArray> {
   const url = import.meta.env.DEV ? asset(rel) : envArtAssetUrl(import.meta.env.BASE_URL, 'world', rel, false);
   const r = await fetch(url); if (!r.ok) throw new Error(`landscape: ${rel} ${r.status}`); const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(size, size), g = c.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, size, size); bmp.close(); return g.getImageData(0, 0, size, size).data;
 }
 /** albedo array: RGB colour, A height. surface array: RG normal, B roughness, A occlusion. */
 export async function loadGroundTextures(anisotropy: number, colour: 512 | 1024 = 512, surface: 256 | 512 = 256): Promise<GroundTextures> {
+  const packed = await compressedSource(), pair = packed && await Promise.all([packed.load(`textures-land/ground-albedo-${colour}.webp`, false), packed.load(`textures-land/ground-surface-${surface}.webp`, false)]);
+  if (pair?.[0] && pair[1]) { const [a, b] = [pair[0], pair[1]]; for (const [t, srgb] of [[a.texture, true], [b.texture, false]] as const) { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = anisotropy; t.needsUpdate = true; } return { albedo: a.texture, surface: b.texture, bytes: a.bytes + b.bytes, dispose() { a.texture.dispose(); b.texture.dispose(); } }; }
+  pair?.forEach(half => half?.texture.dispose());
   const n = GROUND_LAYERS.length, A = new Uint8Array(colour * colour * 4 * n), S = new Uint8Array(surface * surface * 4 * n), src = colour === 1024 ? 1024 : 512;
   await Promise.all(GROUND_LAYERS.map(async (name, i) => { const d = `textures-land/${name}`, [a, h, m, o] = await Promise.all([pixels(`${d}/albedo-${src}.webp`, colour), pixels(`${d}/ha-${src}.webp`, colour), pixels(`${d}/nrm-512.webp`, surface), pixels(`${d}/ha-512.webp`, surface)]);
     for (let p = 0, q = i * colour * colour * 4; p < a.length; p += 4, q += 4) { A[q] = a[p]!; A[q + 1] = a[p + 1]!; A[q + 2] = a[p + 2]!; A[q + 3] = h[p]!; } for (let p = 0, q = i * surface * surface * 4; p < m.length; p += 4, q += 4) { S[q] = m[p]!; S[q + 1] = m[p + 1]!; S[q + 2] = m[p + 2]!; S[q + 3] = o[p + 1]!; } }));
@@ -55,10 +60,14 @@ col*=mix(1.,1.55,clamp(W[0]+W[2]+W[3]*.7+W[4]*.8+W[5]*.5+W[11]*.7+W[1]*.3,0.,1.)
 // water: swash and tide line, wrack, rain. Loose ground darkens, hollows hold a film of water
 col*=1.-rut*.24;
 float porous=1.-clamp(W[${L.cliff}]*.6+snowW*.7,0.,1.),shore=(1.-smoothstep(.35,1.15,gp.y+(n2-.5)*.7+(n3-.5)*.25))*clamp(vLW.x*1.4+vLW.y,0.,1.),wrack=smoothstep(.95,1.08,gp.y+(n2-.5)*.55)*(1.-smoothstep(1.12,1.42,gp.y+(n2-.5)*.55))*smoothstep(.42,.62,n3)*clamp(vLW.x*1.6,0.,1.);col=mix(col,vec3(.055,.043,.026),wrack*.62*(1.-snowW));
-float damp=max(max(lsWet*(.85+rut*.15),shore),cl.w*.55*W[${L.mud}]);col*=mix(vec3(1.),mix(vec3(.72,.74,.76),vec3(.46,.50,.52),porous),damp);float film=damp*smoothstep(.55,.15,relief-rut*lsWet*.30+(1.-lsWet)*(1.-shore)*.4)*(1.-smoothstep(.05,.14,steep))*(1.-snowW);float ao=mix(1.,sf.w,.85);
+float damp=max(max(lsWet*(.85+rut*.15),shore),cl.w*.55*W[${L.mud}]);col*=mix(vec3(1.),mix(vec3(.72,.74,.76),vec3(.46,.50,.52),porous),damp);float film=damp*smoothstep(.55,.15,relief-rut*lsWet*.30+(1.-lsWet)*(1.-shore)*.4)*(1.-smoothstep(.05,.14,steep))*(1.-snowW);// Standing water: ruts and hollows of flat ground fill first and spread as the rain goes on. Sand, gravel and snow let it through.
+float hold=(1.-smoothstep(.012,.045,steep))*(1.-snowW)*(1.-clamp(W[${L.sand}]*1.3+W[${L.shingle}]*.8*(1.-road)+W[${L.scree}]+W[${L.cliff}],0.,1.))*(1.-shore),basin=lsF(gp.xz*.21+61.)*.62+lsF(gp.xz*.83-23.)*.25+(1.-relief)*.13+rut*.17+road*.03+cl.w*.06;
+float pool=lsWet>.05?smoothstep(0.,.035,basin-mix(.80,.615,smoothstep(.05,.85,lsWet)))*hold:0.;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));
+col=mix(col,col*vec3(.50,.50,.47),pool*.85);film=max(film,pool);
+float ao=mix(1.,sf.w,.85);
 diffuseColor.rgb=col*mix(1.,ao,.35);if(lsDebug>.5){vec3 dc=vec3(0.);for(int i=0;i<12;i++){float a=float(i)*2.399;dc+=W[i]*(.5+.5*cos(vec3(a,a+2.09,a+4.19)));}diffuseColor.rgb=mix(dc,vec3(1.),snowW);}`;
 
-export interface GroundMaterialHandle { material: THREE.MeshStandardMaterial; debug: { value: number } }
+export interface GroundMaterialHandle { material: THREE.MeshStandardMaterial; debug: { value: number }; /** Swaps the texture arrays in place; the caller disposes the old ones. */ use(tex: GroundTextures): void }
 /** Distance to the nearest trail over the whole island: 1 on its centre line, 0 at 6 m. */
 export interface RoadField { texture: THREE.DataTexture; size: number }
 export function roadField(trails: readonly (readonly { x: number; z: number }[])[], size: number, resolution = 2048): RoadField {
@@ -69,16 +78,17 @@ export function roadField(trails: readonly (readonly { x: number; z: number }[])
   const texture = new THREE.DataTexture(data, resolution, resolution, THREE.RedFormat); texture.magFilter = texture.minFilter = THREE.LinearFilter; texture.needsUpdate = true; return { texture, size };
 }
 export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: number }, road?: RoadField): GroundMaterialHandle {
-  const m = new THREE.MeshStandardMaterial({ name: 'landscape ground', roughness: 1, metalness: 0 }), debug = { value: 0 };
+  const m = new THREE.MeshStandardMaterial({ name: 'landscape ground', roughness: 1, metalness: 0 }), debug = { value: 0 }, albedo = { value: tex.albedo }, surface = { value: tex.surface };
   m.userData.surfaceWetness = wetness;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { lsA: { value: tex.albedo }, lsS: { value: tex.surface }, lsWet: wetness, lsDebug: debug, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 } });
+    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsDebug: debug, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 surfaceWeights;attribute vec4 surfaceClimate;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP=position;vLN=normal;vLW=surfaceWeights;vLC=surfaceClimate;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <map_fragment>', BODY)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sf.z,.05,1.);roughnessFactor=mix(roughnessFactor,.42,damp*.6);roughnessFactor=mix(roughnessFactor,.10,film*.85);')
-      .replace('#include <normal_fragment_maps>', 'float nk=mix(1.25,.35,smoothstep(12.,90.,viewD))*(1.-film*.9);normal=normalize(mat3(viewMatrix)*normalize(gN+pert*nk));')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SKY_REFLECTION_GLSL}\n${HEAD}`).replace('#include <map_fragment>', BODY)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sf.z,.05,1.);roughnessFactor=mix(roughnessFactor,.42,damp*.6);roughnessFactor=mix(roughnessFactor,.10,film*.85);roughnessFactor=mix(roughnessFactor,.04,pool);')
+      .replace('#include <normal_fragment_maps>', 'float nk=mix(1.25,.35,smoothstep(12.,90.,viewD))*(1.-film*.9);vec3 wN=normalize(gN+pert*nk*(1.-pool)+vec3(rings.x,0.,rings.y)*.16*pool);normal=normalize(mat3(viewMatrix)*wN);')
+      .replace('#include <opaque_fragment>', `{float k=clamp(film*.55+pool*.6+damp*.10,0.,1.);if(k>.012){vec3 V=normalize(cameraPosition-gp),R=reflect(-V,wN);float F=.03+.97*pow(1.-clamp(dot(wN,V),0.,1.),5.);outgoingLight=mix(outgoingLight,skyMirror(R,mix(.42,.03,max(pool,film*.7))),F*k);}}\n#include <opaque_fragment>`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.45,1.,damp);material.specularF90*=mix(.35,1.,damp);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(1.,ao,.6)*1.25;reflectedLight.indirectSpecular*=ao;');
   };
-  m.customProgramCacheKey = () => 'landscape-ground-v2'; return { material: m, debug };
+  m.customProgramCacheKey = () => 'landscape-ground-v3'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
 }

@@ -36,7 +36,7 @@ import {propMaterial,type PackedPair} from './envArt/worldArtMaterials';
 import {minedGeometry,oreLevels,oreMaterial,oreStage,visibleBounds,type OreKind} from './oreVisuals';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
-import {landscapeGroundMaterial,loadGroundTextures,type GroundTextures,roadField,type RoadField} from './envArt/landscape/landscapeGround';
+import {landscapeGroundMaterial,loadGroundTextures,type GroundMaterialHandle,type GroundTextures,roadField,type RoadField} from './envArt/landscape/landscapeGround';
 import {createHorizon,type HorizonHandle} from './envArt/landscape/landscapeHorizon';
 import {envArtAssetUrl} from './envArt/envArtAssetPath';
 
@@ -800,13 +800,21 @@ export class Environment {
     await stage(65,'World vegetation ready','Terrain resources are ready for gameplay systems');
   }
   /** Applies the owner-approved landscape surface to existing terrain meshes without touching terrain data, colliders or save state. */
-  async applyLandscapeGround(anisotropy:number):Promise<boolean>{
-    if(this.disposed)return false;if(this.landscapeGroundActive)return true;
-    const textures=await loadGroundTextures(Math.max(1,Math.min(8,anisotropy)),512,256);
+  async applyLandscapeGround(anisotropy:number,fine=false):Promise<boolean>{
+    if(this.disposed)return false;if(this.landscapeGroundActive)return this.setGroundDetail(anisotropy,fine);
+    const textures=await loadGroundTextures(Math.max(1,Math.min(16,anisotropy)),fine?1024:512,fine?512:256);this.groundFine=fine;
     if(this.disposed){textures.dispose();return false;}
-    this.roads=this.layout?roadField(this.layout.trails,this.terrain.size):undefined;const material=landscapeGroundMaterial(textures,this.surfaceWetness,this.roads).material;
+    this.roads=this.layout?roadField(this.layout.trails,this.terrain.size):undefined;const handle=landscapeGroundMaterial(textures,this.surfaceWetness,this.roads),material=handle.material;this.groundHandle=handle;
     material.userData.landscapeTextureBytes=textures.bytes;
-    this.landscapeGroundTextures=textures;this.materials.add(material);for(const mesh of this.groundMeshes)mesh.material=material;this.landscapeGroundActive=true;return true;
+    this.landscapeGroundTextures=textures;this.materials.add(material);for(const mesh of this.groundMeshes)mesh.material=material;this.landscapeGroundActive=true;/* the new ground carries its own standing water */if(this.rainPuddleMaterial)this.rainPuddleMaterial.visible=false;return true;
+  }
+  private groundFine=false;private groundHandle?:GroundMaterialHandle;private groundRequest=0;
+  /** Ultra reads the ground at twice the resolution. Switching loads the other set first, so the old one stays visible until then. */
+  async setGroundDetail(anisotropy:number,fine:boolean):Promise<boolean>{
+    if(!this.groundHandle||fine===this.groundFine){this.groundRequest++;return this.landscapeGroundActive;}
+    const request=++this.groundRequest,next=await loadGroundTextures(Math.max(1,Math.min(16,anisotropy)),fine?1024:512,fine?512:256);
+    if(this.disposed||request!==this.groundRequest){next.dispose();return false;}
+    const old=this.landscapeGroundTextures;this.landscapeGroundTextures=next;this.groundFine=fine;this.groundHandle.use(next);this.groundHandle.material.userData.landscapeTextureBytes=next.bytes;old?.dispose();return true;
   }
   get landscapeGroundStats():{active:boolean;textureBytes:number;layers:number}{return{active:this.landscapeGroundActive,textureBytes:this.landscapeGroundTextures?.bytes??0,layers:this.landscapeGroundActive?12:0};}
   async applyLandscapeHorizon():Promise<boolean>{if(this.disposed)return false;if(this.landscapeHorizon)return true;const horizon=await createHorizon(this.seed,1,512,relativePath=>envArtAssetUrl(import.meta.env.BASE_URL,'world',relativePath,import.meta.env.DEV));if(this.disposed){horizon.dispose();return false;}this.landscapeHorizon=horizon;this.atmosphere.setLandscapeHorizon(horizon);return true;}
