@@ -28,7 +28,15 @@ const load = (url: string) => new Promise<HTMLImageElement>((done, fail) => { co
 
 export class LivingArt {
   private canvas: HTMLCanvasElement | null = null; private gl: WebGL2RenderingContext | null = null; private raf = 0; private last = 0; private token = 0; private kind = '';
-  constructor(private readonly host: HTMLElement, private readonly url: (file: string) => string) {}
+  private prepared: { canvas: HTMLCanvasElement; gl: WebGL2RenderingContext; program: WebGLProgram } | null;
+  /** The shader is linked here, while the loading screen is up, so the first menu frames stay smooth. */
+  constructor(private readonly host: HTMLElement, private readonly url: (file: string) => string) { this.prepared = this.prepare(); }
+  private prepare(): LivingArt['prepared'] {
+    const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!gl) return null;
+    canvas.className = 'living'; canvas.setAttribute('aria-hidden', 'true');
+    const program = gl.createProgram()!; for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) { const shader = gl.createShader(type)!; gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader); } gl.linkProgram(program);
+    return { canvas, gl, program };
+  }
   get running(): boolean { return this.raf !== 0; }
   /** Call with the wanted picture, or null to stop and give the memory back. Repeated calls are free. */
   show(kind: 'coast' | 'forest' | null): void {
@@ -38,9 +46,8 @@ export class LivingArt {
     const token = ++this.token;
     try {
       const [art, mask] = await Promise.all([load(this.url(`${kind}.webp`)), load(this.url(`${kind}-mask.webp`))]); if (token !== this.token) return;
-      const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!gl) return;
-      canvas.className = 'living'; canvas.setAttribute('aria-hidden', 'true'); this.canvas = canvas; this.gl = gl;
-      const program = gl.createProgram()!; for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) { const s = gl.createShader(type)!; gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(program, s); } gl.linkProgram(program);
+      this.prepared ??= this.prepare(); const prepared = this.prepared; this.prepared = null; if (!prepared) return;
+      const { canvas, gl, program } = prepared; this.canvas = canvas; this.gl = gl;
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`Menu picture shader: ${gl.getProgramInfoLog(program) ?? ''}`);
       gl.useProgram(program); for (const [unit, image, name] of [[0, art, 'art'], [1, mask, 'mask']] as const) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, unit ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); if (!unit) gl.generateMipmap(gl.TEXTURE_2D); gl.uniform1i(gl.getUniformLocation(program, name), unit); }
       const cover = gl.getUniformLocation(program, 'cover'), clock = gl.getUniformLocation(program, 'time'), aspect = art.width / art.height, begun = performance.now(); this.host.append(canvas);

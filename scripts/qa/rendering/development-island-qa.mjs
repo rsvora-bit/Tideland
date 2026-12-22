@@ -181,15 +181,15 @@ try{
   await page.locator('.dev-terminal-error').waitFor({state:'visible'});
   pass('F1 refuses give in a normal saved world',await page.evaluate(before=>window.__TIDELAND.sim().count('wood')===before,beforeConsole.wood));
   await consoleInput.press('F1');await page.locator('.dev-terminal').waitFor({state:'hidden'});
-  await page.waitForFunction(()=>{const s=window.__TIDELAND.inputStateForTest();return s.screen==='playing'&&!s.locked&&!s.pointerLocked;},undefined,{timeout:60000});
+  await page.waitForFunction(()=>{const s=window.__TIDELAND.inputStateForTest();return s.screen==='playing'&&((s.locked&&s.pointerLocked)||s.lockError!==null);},undefined,{timeout:60000});
   pass('F1 closes without changing saved-world storage',await page.evaluate(before=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===before,baseline));
   const consoleCanvasHit=await page.evaluate(()=>{for(let y=80;y<innerHeight-60;y+=80){for(let x=460;x<innerWidth-40;x+=80){if(document.elementFromPoint(x,y)?.id==='game-canvas')return{x,y};}}return null;});
   assert.ok(consoleCanvasHit,'Find a real canvas hit after closing F1');
-  await page.mouse.click(consoleCanvasHit.x,consoleCanvasHit.y);
-  await page.waitForFunction(()=>{const s=window.__TIDELAND.inputStateForTest();return s.locked||s.lockError!==null;},undefined,{timeout:60000});
+  // Closing the console gives the controls straight back. A click is needed only where the browser refused the lock.
+  if(!await page.evaluate(()=>window.__TIDELAND.inputStateForTest().locked)){await page.mouse.click(consoleCanvasHit.x,consoleCanvasHit.y);await page.waitForFunction(()=>{const s=window.__TIDELAND.inputStateForTest();return s.locked||s.lockError!==null;},undefined,{timeout:60000});}
   const afterConsole=await page.evaluate(()=>window.__TIDELAND.inputStateForTest());
-  if(requirePointerLock)pass('real canvas click reacquires Pointer Lock after F1',afterConsole.locked&&afterConsole.pointerLocked);
-  pass('F1 return click does not trigger a gameplay action',afterConsole.screen==='playing'&&!afterConsole.leftDown&&afterConsole.gameplayMouseActions===beforeConsole.input.gameplayMouseActions);
+  if(requirePointerLock)pass('closing F1 returns Pointer Lock to the game',afterConsole.locked&&afterConsole.pointerLocked);
+  pass('returning from F1 does not trigger a gameplay action',afterConsole.screen==='playing'&&!afterConsole.leftDown&&afterConsole.gameplayMouseActions===beforeConsole.input.gameplayMouseActions);
   }
   const settingKey=await page.evaluate(()=>Object.keys(localStorage).find(key=>key.endsWith(':settings:v1'))??null);
 

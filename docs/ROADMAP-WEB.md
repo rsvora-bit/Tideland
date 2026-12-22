@@ -253,3 +253,14 @@ Static core source audit recorded in [WORLD-OVERHAUL-SOURCE-AUDIT.md](WORLD-OVER
 The active `dev/v0.17.0-world-overhaul` branch now has source-backed candidates for 62 material sets (376 verified family WebP variants), two additional pilot materials, 61 runtime material profiles, and 14 selected model candidates. Candidate families include rocks, terrain, vegetation, bark, construction, equipment and water foam. A reversible null-slot Test World preview exercises representative full-world material paths while Development Island supports individual profile review. Recent vegetation payload improvements retain verified LOD counts and source provenance. This remains development-only and does not change ordinary-world defaults.
 
 The remaining selected-source geometry blocker is the very large `pine_tree_01` package; `fir_tree_01` now has a bounded, compressed island candidate. `LeafSet005`, `LeafSet023`, and `periwinkle_plant` are available as atlas-inspection-only previews; the leaf sets have no provider physical scale, and Periwinkle's model use is not approved. Roman's visual approval, final combined-world review, Windows RTX 5060 validation, and historical/save compatibility release gates remain outstanding. See the [dated worklog](worklog/2026-12-12/STATUS.md) and [material/model inventory](MATERIAL-MODEL-INVENTORY.md) for verified detail. Source and public versions remain at v0.16.0 / EA-16.0.
+
+## After v0.19 — ideas from the Windows playtest (22 December 2026)
+
+Recorded, not started. Each needs its own approval and measurement.
+
+- Ground birds and small animals that react to the player. The candidate has distant flocks only.
+- Rain drops and running water on nearby surfaces and glass; puddles that fill over time.
+- Trees that shed leaves and branches in a storm, and stronger surf during it.
+- Spreading paths and flattened grass where players walk.
+- A choice of landing place on the map before a new game.
+- One weak-spot cross per ore face: on a deep crevice the cross can still span two surfaces.

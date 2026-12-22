@@ -91,7 +91,7 @@ const suites={
     const page=await open(),state=()=>page.evaluate(()=>window.__TIDELAND.benchmarkStateForTest());
     await page.evaluate(()=>{window.__focus=true;Object.defineProperty(document,'hasFocus',{value:()=>window.__focus});});
     const lose=()=>page.evaluate(()=>{window.__focus=false;window.dispatchEvent(new Event('blur'));}),regain=()=>page.evaluate(()=>{window.__focus=true;window.dispatchEvent(new Event('focus'));});
-    await page.evaluate(()=>window.__TIDELAND.setBenchmarkQaModeForTest(true));
+    
     const run=async()=>{await page.locator('.menu-screen [data-action="benchmark"]').first().click();await page.locator('[data-action="benchmarkMode"][data-mode="quick"]').click();await page.locator('.benchmark-progress-card').waitFor({state:'visible',timeout:120000});};
     const result=()=>page.locator('.benchmark-result-card,.benchmark-card:has(table)').first().waitFor({state:'visible',timeout:240000});
     await run();await lose();await page.locator('.benchmark-waiting').waitFor({state:'visible'});await page.waitForTimeout(400);await regain();await page.locator('.benchmark-waiting').waitFor({state:'detached'});await result();

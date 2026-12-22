@@ -1,3 +1,29 @@
+## Unreleased — v0.19.0
+
+Candidate after Roman's Windows playtest. Not published.
+
+### Fixed
+
+- Trees no longer push the player away: trunk colliders follow the V4 trunk of each species and size.
+- A world opens again after a session on the Development Island or in the test world, without reloading the page.
+- The console sits at the bottom edge, has a Close button, closes when a game starts and returns focus to the game.
+- A benchmark that loses focus measures that scene again. Repeated loss still ends as INVALID with the reason.
+- Fallen logs, driftwood and ores sit on the ground.
+
+### Changed
+
+- Stone, metal, sulfur and high-quality metal have their own shape and veins and get smaller as they are mined. A surface cross marks the weak spot.
+- New driftwood and rain barrel, detailed grass near the player, palms only on the low shore, wind gusts that grow with a storm, small flocks of birds.
+- Sharper loading picture, moving menu background, logo and the v0.19.0 candidate version.
+- Cinematic benchmark uses six places on the island with changing time and weather. Changes happen only between measured scenes. Route version 3.0.0: earlier cinematic results are not comparable.
+- Clearer benchmark selection and results. The sun has a soft glare on High and Ultra.
+- A new world starts at a safe place on the shore chosen by its seed. Existing saves keep their position. World seed accepts words; an empty seed is random.
+- The Development Island uses the art of the main island, with zone signs, marked sample yards and a map with zones.
+
+### Added
+
+- `testmode on` in any world: god mode, endless stamina, flight, time, weather and travel. The save is untouched. See [console commands](docs/CONSOLE-COMMANDS.md).
+
 ## v0.18.0 / EA-18.0 — Living World (2026-12-17)
 
 - Integrated `128 m` spatial tree cell culling, per-instance authored LOD transitions with immediate camera-pose invalidation, a 360° nearby shadow-caster keep ring, and exclusive falling-tree instance ownership while preserving save, collider, harvest, and LOS parity (`RB-1`, `CP03`).

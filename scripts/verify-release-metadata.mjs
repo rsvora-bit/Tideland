@@ -13,7 +13,10 @@ assert.equal(field('GAME_BUILD'),build);
 const date=field('GAME_RELEASE_DATE');assert.match(date,/^\d{4}-\d{2}-\d{2}$/);
 const entry=source.match(/CHANGELOG:ChangeEntry\[\]=\[\s*\{version:'([^']+)',date:'([^']+)',title:'([^']+)'/);
 assert.ok(entry);assert.equal(entry[1],version);assert.equal(entry[2],date);
-assert.ok(read('CHANGELOG.md').startsWith(`## v${version} / ${build} — ${entry[3]} (${date})\n`));
+// Work on the next version may head the changelog, but only under its own number. A release leaves no such section behind.
+const next=field('NEXT_VERSION'),unreleased=next&&next!==version?`## Unreleased — v${next}\n`:null;
+let log=read('CHANGELOG.md');if(unreleased&&log.startsWith(unreleased))log=log.slice(log.indexOf('\n## ')+1);
+assert.ok(log.startsWith(`## v${version} / ${build} — ${entry[3]} (${date})\n`));
 assert.ok(read('README.md').includes(`**Source version:** v${version} / ${build}`));
 assert.ok(!read('scripts/release-notes.mjs').includes('github.io/RUST---clon/'));
 console.log('PASS release metadata',version,build,date);
