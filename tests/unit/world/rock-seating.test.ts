@@ -24,6 +24,13 @@ describe('rock seating',()=>{
     for(let i=0;i<16;i++)if(i!==13)expect(after.elements[i]).toBeCloseTo(before.elements[i]!,5);
     expect(environment.seatRocks().maximumDrop).toBeLessThan(1e-3);
   });
+  it('keeps a small solid rock too tall to step over, yet touching the ground',()=>{
+    const flat=(x:number)=>x*.35,mesh=new THREE.InstancedMesh(rock(),new THREE.MeshBasicMaterial(),1);mesh.setMatrixAt(0,new THREE.Matrix4().compose(new THREE.Vector3(0,.95,0),new THREE.Quaternion(),new THREE.Vector3(1.6,.7,1.6)));
+    const collider={position:{x:0,y:.95,z:0},halfExtents:{x:1.6,y:.7,z:1.6},rotation:0},environment=Object.create(Environment.prototype) as Environment;
+    Object.assign(environment,{developmentIsland:false,worldRevision:6,terrain:{generation:5,heightAt:flat},heightAt:flat,outcropBatches:[{mesh,variant:0,collisionRefs:[collider]}],cliffBatches:[],resourceRockMeshes:[],colliders:[]});
+    environment.seatRocks();expect(collider.position.y+.7).toBeGreaterThan(1.1);
+    const matrix=new THREE.Matrix4();mesh.getMatrixAt(0,matrix);const p=mesh.geometry.getAttribute('position'),v=new THREE.Vector3();let low=Infinity;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(matrix);low=Math.min(low,v.y-flat(v.x));}expect(low).toBeLessThan(0);
+  });
   it('settles an ore node with its collider by at most a quarter of its height',()=>{
     const group=new THREE.Group(),mesh=new THREE.Mesh(rock());group.position.set(3,slope(3,2)+1.6,2);group.add(mesh);const collider={nodeId:'ore-1',position:{x:3,y:4,z:2},halfExtents:{x:1,y:1,z:1},rotation:0},other={position:{x:3,y:4,z:2},halfExtents:{x:1,y:1,z:1},rotation:0},start=group.position.y,environment=Object.create(Environment.prototype) as Environment;
     Object.assign(environment,{developmentIsland:false,worldRevision:6,terrain:{generation:5,heightAt:slope},heightAt:slope,outcropBatches:[],cliffBatches:[],resourceRockMeshes:[{mesh,nodeId:'ore-1',generatedLods:[mesh.geometry]}],colliders:[other,collider]});

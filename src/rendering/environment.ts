@@ -30,6 +30,8 @@ type InstanceRef={mesh:THREE.InstancedMesh;index:number;matrix:THREE.Matrix4};
 type NaturalCollider={position:Vec3;halfExtents:Vec3;rotation?:number;nodeId?:string;rainSurface?:boolean};
 type TreeRenderInstance={id:string;species:number;x:number;y:number;z:number;scale:number;sourceIndex:number;matrix:THREE.Matrix4;crownMatrix:THREE.Matrix4;active:boolean;visible:boolean;lod:number;renderIndex:number;trunkColor:THREE.Color;crownColor:THREE.Color;collision:NaturalCollider};
 type TreeLodMeshes={trunks:THREE.InstancedMesh;crowns:THREE.InstancedMesh;masses?:THREE.InstancedMesh};
+/** Metres a solid rock keeps above the ground at its centre; the character steps over 0.56 m. */
+const SOLID_ROCK_HEIGHT=1.15;
 type TreeRenderBatch={trunks:THREE.InstancedMesh;crowns:THREE.InstancedMesh;masses?:THREE.InstancedMesh;species:number;fullCount:number;generatedLods?:{trunk:THREE.BufferGeometry;foliage:THREE.BufferGeometry}[];lodMeshes?:TreeLodMeshes[];instances:TreeRenderInstance[];cells:Map<string,VegetationCell<TreeRenderInstance>>;visibleInstances:Set<TreeRenderInstance>};
 const TREE_RENDER_CELL_SIZE=128;
 function fitGeometryToBounds(geometry:THREE.BufferGeometry,reference:THREE.BufferGeometry):void{
@@ -956,8 +958,10 @@ export class Environment {
     let instances=0,maximumDrop=0;if(this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6)return {instances,maximumDrop};
     const matrix=new THREE.Matrix4(),heightAt=(x:number,z:number)=>this.heightAt(x,z),seated=(drop:number,collider?:NaturalCollider)=>{if(collider)collider.position.y-=drop;instances++;maximumDrop=Math.max(maximumDrop,drop);};
     for(const batch of [...this.outcropBatches,...this.cliffBatches]){const geometry=batch.generatedLods?.[0]??batch.mesh.geometry,maximum=this.cliffBatches.includes(batch as typeof this.cliffBatches[number])?.7:.5;
-      for(let index=0;index<batch.mesh.count;index++){batch.mesh.getMatrixAt(index,matrix);const drop=rockSeatDrop(geometry,matrix,heightAt,.06,maximum);if(drop<=0)continue;
-        matrix.elements[13]!-=drop;batch.mesh.setMatrixAt(index,matrix);seated(drop,batch.collisionRefs[index]);}
+      for(let index=0;index<batch.mesh.count;index++){batch.mesh.getMatrixAt(index,matrix);const collider=batch.collisionRefs[index];let drop=rockSeatDrop(geometry,matrix,heightAt,.06,maximum);
+        // A solid rock must stay an obstacle, not become a step: keep its top above the character's step height, but always let it touch the ground.
+        if(collider)drop=Math.min(drop,Math.max(-terrainContactOffset(geometry,matrix,heightAt,-.06),collider.position.y+collider.halfExtents.y-this.heightAt(collider.position.x,collider.position.z)-SOLID_ROCK_HEIGHT));if(drop<=0)continue;
+        matrix.elements[13]!-=drop;batch.mesh.setMatrixAt(index,matrix);seated(drop,collider);}
       batch.mesh.instanceMatrix.needsUpdate=true;batch.mesh.computeBoundingSphere();
     }
     const nodeColliders=new Map(this.colliders.filter(collider=>collider.nodeId).map(collider=>[collider.nodeId,collider]));
