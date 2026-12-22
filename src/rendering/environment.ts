@@ -100,7 +100,8 @@ export function splitTreeAssetMesh(mesh:THREE.Mesh,relative:THREE.Matrix4):TreeA
     else{tint.copy(liftFoliageBaseColor(tint));if(/needle/i.test(material.name))tint.setRGB(tint.r*.9,tint.g*.94,tint.b*.66);}
     // Generated tree foliage has no sampled texture; its material uses only
     // base color, vertex color and position for wind. Keep UVs on bark only.
-    if(!isTrunk)geometry.deleteAttribute('uv');
+    const atlasFoliage=!isTrunk&&material.userData.foliageAtlas===true;if(atlasFoliage)tint.setScalar(2); // V4 COLOR_0 is half range and the atlas carries the hue.
+    if(!isTrunk&&!atlasFoliage)geometry.deleteAttribute('uv');
     const existing=geometry.getAttribute('color'),vertexCount=geometry.getAttribute('position').count,colors=new Float32Array(vertexCount*3);for(let i=0;i<vertexCount;i++){const r=existing?.getX(i)??1,g=existing?.getY(i)??1,b=existing?.getZ(i)??1;colors[i*3]=r*tint.r;colors[i*3+1]=g*tint.g;colors[i*3+2]=b*tint.b;}
     geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));(isTrunk?parts.trunk:parts.foliage).push(geometry);
   }
@@ -838,7 +839,7 @@ export class Environment {
   }
 
   /** Replace procedural tree silhouettes with the original Blender LOD0 meshes while retaining one instanced batch per surface. */
-  useGeneratedTreeModels(models:Record<string,THREE.Object3D>,options:{preserveCollisions?:boolean}={}):number {
+  useGeneratedTreeModels(models:Record<string,THREE.Object3D>,options:{preserveCollisions?:boolean;foliageAtlas?:THREE.Texture}={}):number {
     return measureSync('env.useGeneratedTreeModels','world',()=>{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
       const assetBySpecies:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b'};let integrated=0;
@@ -852,7 +853,7 @@ export class Environment {
       if(!valid||generatedLods.length!==3){generatedLods.forEach(level=>{level.trunk.dispose();level.foliage.dispose();});[...treeBarkGeometries,...treeFoliageGeometries].forEach(geometry=>geometry.dispose());continue;}
       [...treeBarkGeometries,...treeFoliageGeometries].forEach(geometry=>geometry.dispose());for(const level of generatedLods){this.geometries.add(level.trunk);this.geometries.add(level.foliage);}
       const maps=this.generatedBarkMaps!,trunkMaterial=this.generatedTreeBarkMaterial??=treeBarkMaterial(this.bark.map!,retainWoodSurfaceMaps(maps),true);trunkMaterial.shadowSide=THREE.FrontSide;if(!trunkMaterial.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(trunkMaterial,this.surfaceWetness,.58,.58);this.materials.add(trunkMaterial);
-      const foliageMaterial=this.generatedTreeFoliageMaterial??=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,vertexColors:true,side:THREE.DoubleSide});if(!foliageMaterial.userData.tidelandWindResponse)addInstanceWindResponse(foliageMaterial,this.windUniform,this.windStrengthUniform,.095,.34);if(!foliageMaterial.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(foliageMaterial,this.surfaceWetness,.62,.58);this.materials.add(foliageMaterial);
+      const foliageMaterial=this.generatedTreeFoliageMaterial??=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,vertexColors:true,side:THREE.DoubleSide,...(options.foliageAtlas?{map:options.foliageAtlas,alphaTest:.42}:{})});if(!foliageMaterial.userData.tidelandWindResponse)addInstanceWindResponse(foliageMaterial,this.windUniform,this.windStrengthUniform,.095,.34);if(!foliageMaterial.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(foliageMaterial,this.surfaceWetness,.62,.58);this.materials.add(foliageMaterial);
       batch.generatedLods=generatedLods;const broadleaf=[1,4,7,8,9].includes(batch.species),trunkName=batch.species===5?'Palm trunks':broadleaf?'Oak trunks':'Pine trunks',crownName=batch.species===5?'Palm canopy':broadleaf?'Oak canopy':'Pine canopy';batch.trunks.geometry=generatedLods[0]!.trunk;batch.trunks.material=trunkMaterial;batch.crowns.geometry=generatedLods[0]!.foliage;batch.crowns.material=foliageMaterial;batch.trunks.name=trunkName;batch.crowns.name=crownName;batch.trunks.castShadow=batch.trunks.receiveShadow=true;batch.crowns.castShadow=false;batch.crowns.receiveShadow=false;batch.trunks.frustumCulled=batch.crowns.frustumCulled=false;if(batch.masses)batch.masses.frustumCulled=false;
       const lodMeshes:TreeLodMeshes[]=[{trunks:batch.trunks,crowns:batch.crowns}];
       for(let index=1;index<generatedLods.length;index++){const level=generatedLods[index]!,trunks=new THREE.InstancedMesh(level.trunk,trunkMaterial,batch.fullCount),crowns=new THREE.InstancedMesh(level.foliage,foliageMaterial,batch.fullCount);trunks.name=`${trunkName} LOD${index}`;crowns.name=`${crownName} LOD${index}`;trunks.castShadow=trunks.receiveShadow=true;crowns.castShadow=false;crowns.receiveShadow=false;trunks.frustumCulled=crowns.frustumCulled=false;trunks.userData.generatedWorldAsset=crowns.userData.generatedWorldAsset=assetId;trunks.userData.generatedWorldLod=crowns.userData.generatedWorldLod=index;trunks.count=crowns.count=0;this.root.add(trunks,crowns);lodMeshes.push({trunks,crowns});}
