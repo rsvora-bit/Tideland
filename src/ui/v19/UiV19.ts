@@ -1,4 +1,4 @@
-import { LivingArt } from './LivingArt';
+import { LoadingVeil } from './LoadingVeil';
 import type { GameState, HUDData, ItemId, SaveSlotSummary, Screen, Settings, UIActions, Vec3 } from '../../core/types';
 import { ITEMS } from '../../items/definitions';
 import { activeLostPacks } from '../../survival/death';
@@ -27,14 +27,14 @@ const DIALOGS = ['.v9-leave', '.new-game-confirm', '.delete-slot-confirm', '.sav
  */
 export class UiV19 {
   private map: MapView | null = null; private shown = 0; private drawn = NaN; private marksKey = ''; private lastFrame = 0; private opener: HTMLElement | null = null; private lockTimer = 0; private degrees = '';
-  private leave: HTMLElement; private strip: HTMLCanvasElement; private hint: HTMLElement; private panels: PanelsV19; private art!: LivingArt; private artCheck = 0;
+  private leave: HTMLElement; private strip: HTMLCanvasElement; private hint: HTMLElement; private panels: PanelsV19; private veil!: LoadingVeil;
   constructor(private host: UiHost, private game: UiGameHooks) {
     const r = host.root; document.documentElement.classList.add('v19'); r.parentElement!.classList.add('v19');
     for (const s of ['.menu-screen', '.game-screen', '.inventory-screen', '.pause-screen', '.dead-screen', '.loading-screen', '.save-browser', '.new-game-confirm', '.delete-slot-confirm', '.notifications', '.history-panel', '.help-panel']) this.q(s).classList.add('v9');
     r.parentElement!.querySelector('.station-ui')?.classList.add('v9');
     for (const id of Object.keys(ITEMS) as ItemId[]) (ITEMS[id] as { icon: string }).icon = `${base}icons-v4/${id}.webp`;
     r.style.setProperty('--art-coast', `url("${new URL(`${base}ui-v19/coast.webp`, location.href)}")`); r.style.setProperty('--art-forest', `url("${new URL(`${base}ui-v19/forest.webp`, location.href)}")`); r.style.setProperty('--art-survivor', `url("${new URL(`${base}ui-v19/survivor.webp`, location.href)}")`);
-    this.menu(); this.art = new LivingArt(this.q('.menu-screen .art'), file => new URL(`${base}ui-v19/${file}`, location.href).toString()); this.pause(); this.inventory(); this.loadingScreen();
+    this.menu(); this.veil = new LoadingVeil(r, file => new URL(`${base}ui-v19/${file}`, location.href).toString(), () => matchMedia('(prefers-reduced-motion: reduce)').matches); this.pause(); this.inventory(); this.loadingScreen();
     this.q('.help-panel').innerHTML = '<div class="section-heading"><h2 data-t="controls"></h2><button class="close-button" data-action="help" data-l="close">×</button></div><dl data-o="controls"></dl><div class="field-guide-tip" data-t="controlsTip"></div>'; this.q('.history-panel .close-button').dataset.l = 'close';
     const dead = this.q('.dead-screen'); dead.querySelector('.eyebrow')!.remove(); dead.querySelector<HTMLElement>('h2')!.dataset.t = 'deadTitle'; dead.querySelector<HTMLElement>('p')!.dataset.t = 'deadText'; dead.querySelector<HTMLElement>('.text-button')!.dataset.t = 'leave';
     this.leave = document.createElement('div'); this.leave.className = 'confirm-overlay v9 v9-leave'; this.leave.hidden = true; this.leave.setAttribute('role', 'dialog'); this.leave.setAttribute('aria-modal', 'true');
@@ -60,7 +60,7 @@ export class UiV19 {
   private menu(): void {
     const m = this.q('.menu-screen'), seed = this.q('.seed-control'), meta = [...m.querySelectorAll('.menu-footer>span:first-child')].map(e => e.textContent!.split('•').slice(0, 2).join(', '))[0] ?? '';
     const link = (cls: string, action: string, i18n: string, small: string, sub = false) => `<button class="${cls}${sub ? ' sec' : ''}" data-action="${action}"><strong ${i18n}></strong>${small}</button>`;
-    m.innerHTML = `<div class="art"></div><div class="shade"></div><main class="in"><div class="brand">${mark}<h1>Tideland</h1></div><p class="sub" data-t="tagline"></p>
+    m.innerHTML = `<div class="shade"></div><main class="in"><div class="brand">${mark}<h1>Tideland</h1></div><p class="sub" data-t="tagline"></p>
       <button class="cont continue-game" data-action="continue"><b data-i18n="continue"></b><span data-o="continue"></span><small class="continue-meta" hidden></small>${arrow}</button>
       <nav class="ml">${link('new-game', 'new', 'data-i18n="newGame"', '<small data-t="slotAndSeed"></small>')}${link('load-game', 'load', 'data-i18n="load"', '<small class="save-count" hidden></small><small data-o="slots"></small>')}${link('development-island-entry', 'developmentIsland', 'data-i18n="developmentIsland"', '<small data-t="devIsland"></small>')}${link('', 'settings', 'data-i18n="settings"', '')}${link('', 'help', 'data-i18n="controls"', '', true)}${link('', 'history', 'data-i18n="history"', '', true)}${link('', 'benchmark', 'data-benchmark-menu-title', '<small data-benchmark-menu-meta hidden></small>', true)}</nav>
       <footer class="ft menu-footer"><span>${meta}</span><span data-t="localSaves"></span><span class="save-footer-status" hidden></span></footer></main><aside class="world" data-o="world"></aside>`;
@@ -83,6 +83,9 @@ export class UiV19 {
     s.innerHTML = `<div class="shade"></div><header class="top">${mark}<b>Tideland</b><small>${v.replace(' · ', ', ')}</small></header><div class="low"><div class="now"><h1 class="loading-status"></h1><p class="loading-detail"></p></div><p class="pct"><span class="loading-percent"></span></p>
       <div class="loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="loading-bar-fill" hidden></i>${PHASES.map(([k]) => `<div data-load-phase="${k}"><span></span><b hidden></b></div>`).join('')}</div><p class="tip"><span><b data-t="tip"></b> <span data-tip="${TIPS.indexOf(tip)}"></span></span><span data-t="firstLoad"></span></p><span class="loading-phase" hidden></span></div>`;
   }
+  /** The same picture from the first paint until the live world shows through. */
+  setLoading(loading: boolean): void { if (loading) this.veil.show(); else this.veil.hide(); }
+  get veilCovers(): boolean { return this.veil.covers; }
   loading(value: number): void { for (const [k, a, b] of PHASES) this.q(`[data-load-phase="${k}"]`)?.style.setProperty('--p', `${Math.max(0, Math.min(1, (value - a) / (b - a))) * 100}%`); }
 
   /** Language, saves and key labels. Called by UI.ts after setSettings and setSaveSlots. */
@@ -113,11 +116,6 @@ export class UiV19 {
     if (screen === 'pause' || screen === 'menu') setTimeout(() => { if (this.host.screen() === screen && !this.dialog() && !this.game.toolsOpen()) this.focusables(this.q(`.${screen}-screen`))[0]?.focus({ preventScroll: true }); }, 0);
     if (screen === 'settings') this.panels.opened();
     if (screen === 'playing') this.lockTimer = window.setTimeout(() => { void this.relock(); }, 60);
-  }
-  /** The menu picture moves only while it is the thing on screen: not under the loader, a benchmark, or for people who asked for less motion. */
-  private animateMenu(): void {
-    const s = this.host.settings(), root = this.host.root, menu = this.host.screen() === 'menu' && this.q('.loading-screen').hidden && !root.classList.contains('benchmark-running') && !root.parentElement?.querySelector('.benchmark-overlay'), kind = s.menuBackdrop;
-    this.art.show(menu && s.menuMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches && (kind === 'coast' || kind === 'forest') ? kind : null);
   }
   private wantsLock(): boolean { return this.host.screen() === 'playing' && this.game.active() && !this.game.toolsOpen() && !document.pointerLockElement; }
   /** Screens close without a lock request today, so the player had to guess that a click is needed. Ask once; show a hint if the browser refuses (Esc cool-down). */
@@ -163,7 +161,7 @@ export class UiV19 {
 
   // ---- compass: reads the live view direction every frame, not the 10 Hz HUD snapshot ----
   private frame = (now: number): void => {
-    requestAnimationFrame(this.frame); const dt = Math.min(.1, (now - this.lastFrame) / 1000); this.lastFrame = now; if (now - this.artCheck > 200) { this.artCheck = now; this.animateMenu(); } if (this.host.screen() !== 'playing' || !this.host.settings().showCompass) return;
+    requestAnimationFrame(this.frame); const dt = Math.min(.1, (now - this.lastFrame) / 1000); this.lastFrame = now; if (this.host.screen() !== 'playing' || !this.host.settings().showCompass) return;
     const h = this.game.heading(), s = this.host.state(); if (h === null || !s) return; this.shown = Math.abs(this.shown) > 1e4 ? wrap360(h) : follow(this.shown, h, dt);
     const p = s.player.position, g = s.progression, marks: CompassMark[] = [], home = g?.stations.find(x => x.id === g.spawnId), add = (kind: CompassMark['kind'], q: { x: number; z: number }) => { if (Math.hypot(q.x - p.x, q.z - p.z) > 3) marks.push({ kind, heading: bearing(p, q) }); };
     if (home) add('home', home.position); for (const b of activeLostPacks(s)) add('pack', b.position as Vec3); if (g?.waypoint) add('target', g.waypoint);

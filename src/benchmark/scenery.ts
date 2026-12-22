@@ -56,8 +56,8 @@ function survey(scene:BenchmarkSceneDefinition,rule:Rule,world:SceneryWorld){
  * QA tool: finds the best paths for a scene: a gentle arc on walkable ground that keeps clear of every trunk and solid box, then the
  * views that score highest for its theme.
  */
-export function searchScenery(scene:BenchmarkSceneDefinition,world:SceneryWorld,count=6):(SceneryPath&{score:number})[]{
-  const rule=RULES[scene.id];if(!rule)return [];const {path,clearance,view}=survey(scene,rule,world),{heightAt,biomeAt,halfSize}=world,found:(SceneryPath&{score:number})[]=[],step=20;
+export function searchScenery(scene:BenchmarkSceneDefinition,world:SceneryWorld,count=6,step=20):(SceneryPath&{score:number})[]{
+  const rule=RULES[scene.id];if(!rule)return [];const {path,clearance,view}=survey(scene,rule,world),{heightAt,biomeAt,halfSize}=world,found:(SceneryPath&{score:number})[]=[];
   for(let x=-halfSize+40;x<halfSize-40;x+=step)for(let z=-halfSize+40;z<halfSize-40;z+=step){
     const h=heightAt(x,z);if(h<rule.ground[0]||h>rule.ground[1]||!rule.biome.test(biomeAt(x,z)))continue;
     for(let d=0;d<12;d++){const direction=d/12*Math.PI*2,bend=rule.bend*(d%2?1:-1),points=path(x,z,direction,bend),free=clearance(points);if(free<0)continue;

@@ -1,5 +1,5 @@
 export const BENCHMARK_SEED=731942;
-export const CINEMATIC_ROUTE_VERSION='3.0.0';
+export const CINEMATIC_ROUTE_VERSION='4.0.0';
 export const SEVERE_FRAME_GAP_MS=1000;
 export const isSevereFrameGap=(intervalMs:number,thresholdMs=SEVERE_FRAME_GAP_MS):boolean=>!Number.isFinite(intervalMs)||intervalMs>thresholdMs;
 
@@ -26,12 +26,13 @@ export interface BenchmarkModeDefinition {
 }
 
 export const BENCHMARK_MODES:Record<BenchmarkMode,BenchmarkModeDefinition>={
-  quick:{id:'quick',protocol:'tideland-quick',protocolVersion:1,measurementSeconds:6,warmupSeconds:.5,transitionSeconds:.35},
-  cinematic:{id:'cinematic',protocol:'tideland-cinematic',protocolVersion:2,measurementSeconds:20,warmupSeconds:1.5,transitionSeconds:3},
+  quick:{id:'quick',protocol:'tideland-quick',protocolVersion:2,measurementSeconds:5,warmupSeconds:.5,transitionSeconds:1.35},
+  cinematic:{id:'cinematic',protocol:'tideland-cinematic',protocolVersion:3,measurementSeconds:20,warmupSeconds:1.5,transitionSeconds:4},
 };
 
 /**
- * Six places of the new island, from a sunrise on the coast to a sunset and a storm. `scenery.ts` holds each path
+ * Six places of the new island on one day: sunrise, noon, rain, storm and a clear sunset. Hours only move forward by day, so no scene
+ * change passes through the night. `scenery.ts` holds each path
  * in the fixed world; anchor and offsets are the older flyover, used only when the island offers no such place.
  */
 export const CINEMATIC_SCENES:readonly BenchmarkSceneDefinition[]=[
@@ -39,8 +40,8 @@ export const CINEMATIC_SCENES:readonly BenchmarkSceneDefinition[]=[
   {id:'into-the-wilderness',name:'Into the Wilderness',nameCs:'Do divočiny',anchor:'forest',timeOfDay:10.4,weather:'clear',cameraOffsets:[[-54,-17,18],[-28,-9,18],[0,0,18],[29,10,19],[55,19,21]],targetOffsets:[[-18,0,7],[-8,0,8],[3,0,8],[15,0,10],[26,0,12]]},
   {id:'open-country',name:'Open Country',nameCs:'Otevřená krajina',anchor:'settlement',timeOfDay:13.2,weather:'clear',cameraOffsets:[[-54,-26,21],[-34,-15,14],[-10,-2,9],[17,13,12],[42,26,20]],targetOffsets:[[-14,0,5],[-7,0,4],[0,0,4],[8,0,6],[15,0,9]]},
   {id:'wetland-rain',name:'Rain over the Wetland',nameCs:'Déšť nad mokřadem',anchor:'settlement',timeOfDay:15.4,weather:'rain',cameraOffsets:[[-46,30,19],[-31,18,12],[-12,5,8],[11,-8,9],[31,-19,16]],targetOffsets:[[-9,0,4],[-5,0,4],[0,0,5],[7,0,6],[12,0,8]]},
-  {id:'mountain-horizon',name:'Mountain Horizon',nameCs:'Horský horizont',anchor:'highland',timeOfDay:17.6,weather:'clear',cameraOffsets:[[-112,-56,92],[-72,-35,82],[-20,-12,74],[38,16,82],[96,47,98]],targetOffsets:[[-22,0,7],[-12,0,9],[0,0,11],[15,0,10],[28,0,8]]},
   {id:'against-the-storm',name:'Against the Storm',nameCs:'Proti bouři',anchor:'coast',timeOfDay:16.4,weather:'storm',cameraOffsets:[[-76,23,12],[-42,15,8],[-10,5,6],[24,-5,9],[57,-15,16]],targetOffsets:[[-30,0,3],[-15,0,3],[0,0,3],[18,0,5],[30,0,10]]},
+  {id:'mountain-horizon',name:'Mountain Horizon',nameCs:'Horský horizont',anchor:'highland',timeOfDay:17.6,weather:'clear',cameraOffsets:[[-112,-56,92],[-72,-35,82],[-20,-12,74],[38,16,82],[96,47,98]],targetOffsets:[[-22,0,7],[-12,0,9],[0,0,11],[15,0,10],[28,0,8]]},
 ];
 
 /** Frames drawn without focus are never measured: their scene starts over. These limits decide when a run is INVALID instead. */

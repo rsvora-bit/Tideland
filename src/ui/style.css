@@ -217,8 +217,6 @@
 .tide-ui.benchmark-running .menu-screen{opacity:0;pointer-events:none;transition:opacity .2s ease}
 .benchmark-overlay:has(.benchmark-chooser),.benchmark-overlay:has(.benchmark-result-card){place-items:center;background:rgba(4,10,8,.88);backdrop-filter:blur(12px);pointer-events:auto}
 .benchmark-progress-card{width:min(390px,calc(100vw - 32px));padding:16px 18px 13px;border:1px solid rgba(204,218,190,.18);background:linear-gradient(125deg,rgba(13,23,19,.78),rgba(8,15,12,.54));box-shadow:0 14px 38px #0005;backdrop-filter:blur(7px);color:#e4eadc;pointer-events:none;transition:opacity .25s,transform .25s}
-.benchmark-overlay[data-phase="transition"] .benchmark-progress-card{opacity:.42;transform:translateY(-3px)}
-.benchmark-overlay[data-phase="transition"]:after{content:"";position:fixed;inset:0;z-index:2;background:#030807;pointer-events:none;animation:benchmark-scene-cut .75s ease-out forwards}@keyframes benchmark-scene-cut{0%{opacity:1}100%{opacity:0}}
 .benchmark-progress-card .eyebrow{font:600 9px var(--title-font);letter-spacing:.15em;color:#d2c49a}
 .benchmark-progress-card h2{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px;font:600 22px var(--title-font);letter-spacing:.035em}
 .benchmark-progress-card h2 small{font:600 9px var(--title-font);letter-spacing:.12em;color:#aabd94}
@@ -256,3 +254,6 @@
 .onboarding{width:min(20vw,260px);max-width:calc(100vw - 45px)}.tutorial-copy{min-width:0;overflow-wrap:anywhere}@media(max-width:850px){.onboarding{width:min(42vw,280px);bottom:150px}}
 /* Hold the loading text back until the v0.19 interface has styled it, so one loading screen is shown, not two. */
 :not(.base-interface)>.tide-ui .loading-screen:not(.v9) .loading-shell{visibility:hidden}
+
+/* Until the interface is ready the page's first picture (#boot) shows through. */
+.loading-screen:not(.v9){background:none}
