@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { bearing, cardinal, follow, gridCell, turn, wrap360, yawToHeading } from '../../src/ui/v19/heading';
 import { biomeText, CONTROLS, COPY, TIPS } from '../../src/ui/v19/copy';
+import { HAMMER_CS, PANEL_COPY } from '../../src/ui/v19/panelCopy';
+import { hammerText, sentence } from '../../src/ui/v19/PanelsV19';
 import { DEFAULT_SETTINGS } from '../../src/config/balance';
 
 describe('v0.19 compass and map maths', () => {
@@ -16,4 +18,9 @@ describe('v0.19 compass and map maths', () => {
 describe('v0.19 copy', () => {
   it('has both languages everywhere', () => { for (const pair of [...Object.values(COPY), ...TIPS]) { expect(pair).toHaveLength(2); expect(pair.every(t => t.trim().length > 0)).toBe(true); } expect(biomeText('WETLAND / MARSH', true)).toBe('mokřad'); });
   it('lists only actions the game can bind', () => { for (const [keys] of CONTROLS) for (const m of keys.matchAll(/\{(\w+)\}/g)) expect(DEFAULT_SETTINGS.keybinds).toHaveProperty(m[1]!); });
+});
+describe('v0.19 panels', () => {
+  it('turns capital labels into sentences and keeps abbreviations', () => { expect(sentence('VELIKOST HUD')).toBe('Velikost HUD'); expect(sentence('FOV SVĚTA')).toBe('FOV světa'); expect(sentence('SVĚTLO & STÍNY')).toBe('Světlo + stíny'); expect(sentence('Už hotovo')).toBe('Už hotovo'); });
+  it('has both languages', () => { for (const p of Object.values(PANEL_COPY)) expect(p.every(t => t.length > 0)).toBe(true); });
+  it('translates the maintenance panel only in Czech', () => { expect(hammerText('UPGRADE TO STONE', true)).toBe('VYLEPŠIT: KÁMEN'); expect(hammerText('REPAIR +63 HP', true)).toBe('OPRAVIT +63'); expect(hammerText('100 STONE ', true)).toBe('100 KÁMEN '); expect(hammerText('HOLD TO DEMOLISH', false)).toBe('HOLD TO DEMOLISH'); expect(HAMMER_CS.length).toBeGreaterThan(15); });
 });

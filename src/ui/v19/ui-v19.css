@@ -168,10 +168,7 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
     .station-research-summary { display: flex; justify-content: space-between; padding: .8rem 0; } button:not(.station-slot):hover { border-color: var(--v-sea); }
   }
 
-  /* --- screens that keep their layout: same type and colours --- */
-  :is(.settings-screen, .tech-tree-overlay, .hammer-overlay, .benchmark-overlay) { font-family: var(--v-body); }
   .settings-screen :is(.toggle-options, .language-options, .quality-options, .shadow-quality-options) button:is(.active, [aria-pressed='true']), .settings-screen :is(.toggle-options, .language-options, .quality-options, .shadow-quality-options) button:is(.active, [aria-pressed='true']) * { background: var(--v-copper) !important; color: var(--v-copper-ink) !important; opacity: 1; }
-  :is(.settings-back-button, .hammer-card header button) { border: 1px solid var(--v-line-2); } :is(.settings-back-button, .hammer-card header button):hover { border-color: var(--v-copper); color: var(--v-copper); }
 }
 @keyframes v9-hurt { from { opacity: var(--damage, .6); } to { opacity: 0; } }
 @keyframes v9-low { to { outline-color: transparent; } }
