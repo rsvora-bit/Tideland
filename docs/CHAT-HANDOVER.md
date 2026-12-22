@@ -102,3 +102,7 @@ připrav krátkou aktualizaci předání pro Romana nebo zapisujícího agenta.
 ## Final integration follow-up (2026-12-21)
 
 Candidate base `22587f29faf797df0648ef47205bf546073d8fd2` received Antigravity commits `503382313d7d77da73bba48aeb7461c9be21c831`, `2178608da0cecaa81dc2d4a7e09e2271185a0595` and `97b31ae6bf3abbcb52317d27c13c011547ee2c71`. The V3 foliage/packed-material path was retained during manual conflict resolution. A QA/DEV-only Testing Mode bridge now applies the four sky/weather presets through a dynamic import, keeping the module out of production output. TypeScript and QA/production builds passed. Unit tests remain blocked by `ReferenceError: readFileSync is not defined` in `tests/unit/rendering/environment-asset-profile.test.ts`. RTX-headed QA and matched screenshots remain outstanding because no RTX browser session was available. Details are in [`V0.19-FINAL-INTEGRATION-FOLLOWUP.md`](worklog/2026-12-21/V0.19-FINAL-INTEGRATION-FOLLOWUP.md). Current local integration branch is `integration/codex-v019-final`.
+
+## Player experience polish (2026-12-22)
+
+Branch `transfer/claude-v019-player-polish`. Fixes, measurements, CP01-CP08 review and four blockers of the Codex candidate `e89bc17b`: `docs/worklog/2026-12-22/PLAYER-EXPERIENCE-POLISH.md`. RTX and CI were not run.
