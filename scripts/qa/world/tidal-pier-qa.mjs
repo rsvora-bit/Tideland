@@ -17,8 +17,8 @@ try{
   await page.locator('.menu-screen [data-action="new"]').click();await page.locator('#world-seed').fill('731942');
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',{timeout:150000});
-  const pier=await page.evaluate(()=>{const a=window.__TIDELAND,p=a.world().pois.find(site=>site.kind===6);if(!p)throw new Error('Tidal Survey Pier is missing');a.setCapturePaused(true);a.dev('god');a.dev('fly');a.dev('time',10);a.teleport({x:p.position.x-1.8,y:p.position.y+2.7,z:p.position.z+2.7});a.lookAt({x:p.position.x+.78,y:p.position.y+1.22,z:p.position.z+.23});return {name:p.name,revision:a.world().revision,position:p.position};});
-  pass('Seeded Generation 5 Revision 6 includes Tidal Survey Pier',pier.name==='Tidal Survey Pier'&&pier.revision===6);
+  const pier=await page.evaluate(()=>{const a=window.__TIDELAND,p=a.world().pois.find(site=>site.kind===6);if(!p)throw new Error('Tidal Survey Pier is missing');a.setCapturePaused(true);a.dev('god');a.dev('fly');a.dev('time',10);const s=a.sitesForTest().find(site=>site.kind===6),sin=Math.sin(s.yaw),cos=Math.cos(s.yaw),at=(x,y,z)=>({x:s.x+x*cos+z*sin,y:s.y+y,z:s.z-x*sin+z*cos});a.teleport(at(-7,3.2,-5));a.lookAt(at(0,1,9));return {name:p.name,revision:a.world().revision,position:p.position};});
+  pass('Seeded Generation 5 Revision 7 includes Tidal Survey Pier',pier.name==='Tidal Survey Pier'&&pier.revision===7);
   await page.waitForTimeout(300);if(captureScreenshots)await page.screenshot({path:`${outputDir}/tidal-survey-pier-detail.png`,timeout:60000});
   pass('Browser capture has no application or WebGL errors',errors.length===0);
   fs.writeFileSync(`${outputDir}/results.json`,JSON.stringify({passed:true,pier,checks,errors},null,2));

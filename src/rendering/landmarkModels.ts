@@ -46,6 +46,6 @@ export class LandmarkModels{
     }catch(error){models.dispose();throw error;}
   }
   setQuality(quality:keyof typeof SITE_LOD):void{const [near,middle]=SITE_LOD[quality];for(const lod of this.lods){lod.levels[1]!.distance=near;lod.levels[2]!.distance=middle;}}
-  get level():number[]{return this.lods.map(lod=>lod.getCurrentLevel());}
+  get levels():Record<string,number>{return Object.fromEntries(this.lods.map(lod=>[lod.name,lod.getCurrentLevel()]));}
   dispose():void{this.root.removeFromParent();this.root.traverse(object=>{if(object instanceof THREE.Mesh)(object.geometry as THREE.BufferGeometry).dispose();});for(const material of this.materials.values())material.dispose();this.far.dispose();}
 }

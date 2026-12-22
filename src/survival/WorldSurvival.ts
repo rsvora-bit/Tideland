@@ -349,8 +349,9 @@ export class WorldSurvival {
   private site(poi:{id:string}){return this.env.sites?.find(site=>site.id===poi.id);}
   private atSite(poi:{id:string},name:'loot'|'cache'|'recycler'):Vec3|null{const site=this.site(poi),at=site&&siteAnchor(site,name);return at?{x:at.x,y:this.env.heightAt(at.x,at.z)+.02+at.lift,z:at.z}:null;}
   private siteTurn(poi:{id:string},name:'loot'|'cache'|'recycler'):number|null{const site=this.site(poi);return site?siteAnchor(site,name)?.yaw??null:null;}
-  private siteBoxes?:CollisionBox[];private siteModels?:{root:T.Group;dispose():void;setQuality(quality:'low'|'medium'|'high'|'ultra'):void};
+  private siteBoxes?:CollisionBox[];private siteModels?:{root:T.Group;levels:Record<string,number>;dispose():void;setQuality(quality:'low'|'medium'|'high'|'ultra'):void};
   useLandmarkModels(models:NonNullable<WorldSurvival['siteModels']>):void{this.siteModels=models;this.group.add(models.root);}
+  siteLevel(id:string):number|null{return this.siteModels?.levels[id]??null;}
   setQuality(quality:'low'|'medium'|'high'|'ultra'):void{this.siteModels?.setQuality(quality);}
   populate(state:GameState){
     if(this.env.developmentIsland)return;

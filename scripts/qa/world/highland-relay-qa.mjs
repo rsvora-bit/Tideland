@@ -18,13 +18,13 @@ try{
     const a=window.__TIDELAND,poi=a.world().pois.find(p=>p.kind===7),state=a.snapshot(),station=state.progression.stations.find(s=>s.id===`secure-cache-${poi?.id}`);
     return {revision:a.world().revision,poi,station,registered:station? a.hasInteraction(station.id):false};
   });
-  pass('Highland Relay is present in Revision 6',cache.revision===6&&cache.poi?.name==='Highland Relay');
+  pass('Highland Relay is present in Revision 7',cache.revision===7&&cache.poi?.name==='Highland Relay');
   pass('Relay has a generated locked cache with salvage',cache.station?.kind==='secureCache'&&cache.station.locked===true&&cache.station.inventory.some(Boolean));
   pass('Relay cache is registered as a live station interaction',cache.registered===true);
-  await page.evaluate(({position})=>{
-    const a=window.__TIDELAND,p={x:position.x,y:a.height(position.x,position.z+2.6)+.05,z:position.z+2.6};
+  await page.evaluate(({position,rotation})=>{
+    const a=window.__TIDELAND,x=position.x+Math.sin(rotation)*1.8,z=position.z+Math.cos(rotation)*1.8,p={x,y:a.height(x,z)+.05,z};
     a.teleport(p);a.lookAt({x:position.x,y:position.y+.38,z:position.z});
-  },{position:cache.station.position});
+  },{position:cache.station.position,rotation:cache.station.rotation});
   await page.waitForFunction(()=>window.__TIDELAND.interaction()?.action==='LOCKED',null,{timeout:15000});
   const prompt=await page.evaluate(()=>window.__TIDELAND.interaction());
   pass('Player receives the locked-cache interaction prompt',prompt.title==='Sealed salvage case'&&prompt.action==='LOCKED');
