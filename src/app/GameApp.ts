@@ -58,6 +58,7 @@ import {readBenchmarkHistory,storeBenchmarkRecord,importBenchmarkRecords} from '
 import {FrameIntervalMonitor} from '../benchmark/FrameIntervalMonitor';
 import {graphicsSignature} from '../benchmark/graphicsSignature';
 import {BENCHMARK_MODES,BENCHMARK_SEED,CINEMATIC_ROUTE_VERSION,CINEMATIC_SCENES,isSevereFrameGap,type BenchmarkMode,type BenchmarkPhase,type BenchmarkSceneDefinition} from '../benchmark/protocol';
+import {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import {planMenuPreview,PREVIEW_ATTEMPT_KEY} from './menuPreview';
 import {createWorldCameraRoute,type WorldCameraRoute} from '../benchmark/routes';
 import {GAME_VERSION} from '../config/version';
@@ -293,6 +294,8 @@ export class GameApp {
     return mode==='candidate'?(this.settings.language==='cs'?`CP07 rozmanitost biomů aktivní · ${stats.understoryInstances} podrostů · ${stats.landmarkInstances} přírodních prvků · ${stats.drawCalls} draw calls`:`CP07 biome diversity active · ${stats.understoryInstances} understory · ${stats.landmarkInstances} landmarks · ${stats.drawCalls} draw calls`):(this.settings.language==='cs'?'Původní rozmístění biomů aktivní · semena i kolize beze změny':'Original biome layout active · seeds and colliders unchanged');
   }
   private developmentLeafAtlasLoadToken=0;private developmentLeafAtlasQuality:512|1024|null=null;
+  private v4Surfaces?:V4SurfaceLibrary;
+  private applyV4Surfaces(roots:readonly THREE.Object3D[],kind:'prop'|'skin'){this.v4Surfaces??=new V4SurfaceLibrary(Math.min(4,this.renderer.capabilities.getMaxAnisotropy()));return this.v4Surfaces.apply(roots,kind,this.environment.wetness);}
   /** Swap only wildlife visuals to the authored V4 GLBs. Actor state, IDs and hit/collision volumes remain simulation-owned. */
   private async loadAuthoredWildlife():Promise<void>{
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
@@ -303,6 +306,7 @@ export class GameApp {
         const gltf=await loader.loadAsync(new URL(`assets/world-art/models-v4/${id}.glb`,document.baseURI).toString());loaded.push(gltf);
         return[id,{scene:gltf.scene,animations:gltf.animations}] as const;
       })));
+      await measureAsync('world.v4WildlifeSurfaces','world',()=>this.applyV4Surfaces(entries.map(([,model])=>model.scene),'skin'));
       const models=Object.fromEntries(entries) as unknown as Record<WildlifeSpecies,{scene:THREE.Object3D;animations:readonly THREE.AnimationClip[]}>;
       const installed=this.wildlife.useAuthoredModels(models);
       console.info(`V4 wildlife visuals ready · ${installed} existing actors · AI, IDs, colliders and save state unchanged`);
@@ -315,13 +319,14 @@ export class GameApp {
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);const grades=['wood','stone','metal'] as const,loaded:THREE.Object3D[]=[];
     try{
       const entries=await measureAsync('world.glbV4Buildings','world',()=>Promise.all(grades.map(async grade=>{const gltf=await loader.loadAsync(new URL(`assets/world-art/models-v4/building_${grade}.glb`,document.baseURI).toString());loaded.push(gltf.scene);return[grade,gltf.scene] as const;})));
+      await measureAsync('world.v4BuildingSurfaces','world',()=>this.applyV4Surfaces(loaded,'prop'));
       console.info('V4 structural model families ready · wood, stone and metal · analytic placement and collision rules retained');
       return Object.fromEntries(entries) as unknown as Partial<Record<'wood'|'stone'|'metal',THREE.Object3D>>;
     }catch(error){for(const root of loaded)disposeObject3DResources(root);console.warn('V4 building models unavailable; retaining the procedural structure renderer.',error);return{};}
   }
   private async loadV4StationModels():Promise<THREE.Object3D|undefined>{
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-    try{const model=await measureAsync('world.glbV4Stations','world',()=>loader.loadAsync(new URL('assets/world-art/models-v4/stations.glb',document.baseURI).toString()));console.info('V4 station model family ready · existing station IDs, inventories, interactions and cached collision bounds retained');return model.scene;}
+    try{const model=await measureAsync('world.glbV4Stations','world',()=>loader.loadAsync(new URL('assets/world-art/models-v4/stations.glb',document.baseURI).toString()));await measureAsync('world.v4StationSurfaces','world',()=>this.applyV4Surfaces([model.scene],'prop'));console.info('V4 station model family ready · existing station IDs, inventories, interactions and cached collision bounds retained');return model.scene;}
     catch(error){console.warn('V4 station models unavailable; retaining the procedural station renderer.',error);return undefined;}
   }
   private async loadDevelopmentLeafAtlases():Promise<void>{
@@ -1144,7 +1149,9 @@ export class GameApp {
   private runtimeViewmodelAttempted=false;
   /** Production-only V4 viewmodel. A failed asset load leaves the legacy hands untouched. */
   private async ensureRuntimeV4Viewmodel():Promise<void>{
-    if(import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1'||this.runtimeViewmodelAttempted)return;
+    const qaBuild=import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1';
+    // QA builds compare against the legacy hands unless a suite asks for the shipped ones.
+    if(this.runtimeViewmodelAttempted||qaBuild&&new URLSearchParams(location.search).get('viewmodel')!=='production')return;
     this.runtimeViewmodelAttempted=true;
     try{
       const {loadRuntimeV4Viewmodel}=await import('../rendering/viewmodel/runtimeV4Viewmodel');

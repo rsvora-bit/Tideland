@@ -169,7 +169,7 @@ export class WildlifeSystem {
   private readonly objects=new Map<string,THREE.Object3D>();
   private readonly materials=new Map<string,THREE.MeshStandardMaterial>();
   private readonly geometries=new Map<string,THREE.BufferGeometry>();
-  private readonly authored=new Map<string,{mixer:THREE.AnimationMixer;actions:Map<string,THREE.AnimationAction>;current:string|null}>();
+  private readonly authored=new Map<string,{mixer:THREE.AnimationMixer;actions:Map<string,THREE.AnimationAction>;current:string|null;lods:THREE.Mesh[][];lod:number}>();
   private authoredSources:THREE.Object3D[]=[];
   private readonly raidAlarmSources=new Set<string>();
   constructor(private scene:THREE.Scene,context:WildlifeSpawnContext){
@@ -349,25 +349,29 @@ export class WildlifeSystem {
   useAuthoredModels(models:Readonly<Record<WildlifeSpecies,{scene:THREE.Object3D;animations:readonly THREE.AnimationClip[]}>>):number{
     if(this.authored.size)throw new Error('Authored wildlife models have already been installed');
     for(const species of Object.keys(SPECIES) as WildlifeSpecies[]){const source=models[species];if(!source)throw new Error(`Missing authored wildlife model for ${species}`);const names=new Set(source.animations.map(clip=>clip.name));if(!names.has('idle')&&!names.has('forage'))throw new Error(`Authored wildlife model ${species} is missing idle clips`);}
-    const staged:{actor:WildlifeActor;root:THREE.Object3D;mixer:THREE.AnimationMixer;actions:Map<string,THREE.AnimationAction>}[]=[];
+    const staged:{actor:WildlifeActor;root:THREE.Object3D;mixer:THREE.AnimationMixer;actions:Map<string,THREE.AnimationAction>;lods:THREE.Mesh[][]}[]=[];
     for(const actor of this.actors){
       const source=models[actor.species];if(!source)throw new Error(`Missing authored wildlife model for ${actor.species}`);
       const previous=this.objects.get(actor.id);if(!previous)continue;
       const root=cloneSkinned(source.scene);root.name=`V4 wildlife ${actor.species} ${actor.id}`;root.scale.setScalar(SPECIES[actor.species].scale);root.position.copy(previous.position);root.rotation.copy(previous.rotation);
-      root.traverse(object=>{object.userData.wildlifeActorId=actor.id;if(object instanceof THREE.Mesh){object.castShadow=false;object.receiveShadow=false;}});
+      const lods:THREE.Mesh[][]=[[],[],[]];
+      // The file holds every detail level and, for scavengers, the gear of every role: `species__lodN__slot[__role]`.
+      root.traverse(object=>{object.userData.wildlifeActorId=actor.id;if(!(object instanceof THREE.Mesh))return;const [,level,,role]=object.name.split('__'),lod=level?Number(level.slice(3)):0;object.receiveShadow=true;object.castShadow=lod===0;
+        if(role&&role!==(actor.archetype??'scavenger')){object.visible=false;return;}object.visible=lod===0;lods[lod]?.push(object);});
       const mixer=new THREE.AnimationMixer(root),actions=new Map<string,THREE.AnimationAction>();
       for(const clip of source.animations)actions.set(clip.name,mixer.clipAction(clip));
-      staged.push({actor,root,mixer,actions});
+      staged.push({actor,root,mixer,actions,lods});
     }
     this.authoredSources=Object.values(models).map(model=>model.scene);
-    for(const {actor,root,mixer,actions} of staged){this.objects.get(actor.id)?.removeFromParent();this.scene.add(root);this.objects.set(actor.id,root);this.authored.set(actor.id,{mixer,actions,current:null});}
+    for(const {actor,root,mixer,actions,lods} of staged){this.objects.get(actor.id)?.removeFromParent();this.scene.add(root);this.objects.set(actor.id,root);this.authored.set(actor.id,{mixer,actions,current:null,lods,lod:0});}
     // Every species is represented by authored assets, so release the replaced merged fallback geometry.
     for(const geometry of this.geometries.values())geometry.dispose();this.geometries.clear();
     for(const material of this.materials.values())material.dispose();this.materials.clear();
     return this.authored.size;
   }
-  private updateAuthored(actor:WildlifeActor,speed:number,dt:number):void{
+  private updateAuthored(actor:WildlifeActor,speed:number,dt:number,distance:number):void{
     const visual=this.authored.get(actor.id);if(!visual)return;
+    const lod=distance<22+(visual.lod===0?2:0)?0:distance<60+(visual.lod<=1?4:0)?1:2;if(lod!==visual.lod&&visual.lods[lod]!.length){visual.lod=lod;visual.lods.forEach((meshes,level)=>{for(const mesh of meshes)mesh.visible=level===lod;});}
     const weapon=actor.species==='islandScavenger'?(actor.archetype==='guard'?'rifle':actor.archetype==='lookout'?'bow':'melee'):'melee';
     const intent=wildlifeClip(actor.species,actor.state,speed,weapon),clip=visual.actions.has(intent.clip)?intent.clip:visual.actions.has('idle')?'idle':'forage';
     if(visual.current!==clip){visual.actions.get(visual.current??'')?.fadeOut(.16);const action=visual.actions.get(clip);if(action){action.reset();action.enabled=true;action.setLoop(intent.loop?THREE.LoopRepeat:THREE.LoopOnce,intent.loop?Infinity:1);action.clampWhenFinished=!intent.loop;action.fadeIn(.16).play();visual.current=clip;}}
@@ -381,7 +385,7 @@ export class WildlifeSystem {
   update(dt:number,player:Vec3,heightAt:(x:number,z:number)=>number,onAttack:(damage:number,sourceId:string,type?:DamageType)=>void,lineOfSight?:(actor:WildlifeActor,player:Vec3)=>boolean,raidTarget?:(actor:WildlifeActor,player:Vec3)=>WildlifeRaidTarget|null,onRaid?:(targetId:string,damage:number,actor:WildlifeActor)=>void){
     for(const actor of this.actors){const object=this.objects.get(actor.id);if(actor.state==='dead'){if(object)object.visible=false;this.raidAlarmSources.delete(actor.id);continue;}const distance=Math.hypot(player.x-actor.position.x,player.z-actor.position.z);if(distance>100){if(object)object.visible=false;continue;}let canSeePlayer=true;if(actor.species==='islandScavenger'){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){const dx=player.x-actor.position.x,dz=player.z-actor.position.z,forwardX=Math.sin(actor.yaw),forwardZ=Math.cos(actor.yaw),inView=distance<.01||(dx*forwardX+dz*forwardZ)/distance>=.5;actor.canSeePlayer=distance<SPECIES.islandScavenger.aggro+5&&inView&&(lineOfSight?.(actor,player)??true);actor.blockedRaidDoor=!actor.canSeePlayer&&(actor.alerted||actor.angered)?raidTarget?.(actor,player)??undefined:undefined;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;if(canSeePlayer){actor.awareness=Math.min(1,actor.awareness+dt*(distance<8?.85:.42));if(actor.awareness>=1&&!actor.alerted){actor.alerted=true;shareScavengerAlarm(actor,this.actors,player);}actor.lastKnownPlayer.x=player.x;actor.lastKnownPlayer.y=player.y;actor.lastKnownPlayer.z=player.z;actor.memorySeconds=3.25;}else{actor.awareness=Math.max(0,actor.awareness-dt*.16);actor.memorySeconds=Math.max(0,actor.memorySeconds-dt);}}
       else if(distance<38&&(actor.angered||distance<SPECIES[actor.species].aggro)){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){actor.canSeePlayer=lineOfSight?.(actor,player)??true;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;}
-      const beforeX=actor.position.x,beforeZ=actor.position.z;tickWildlife(actor,dt,player,heightAt,onAttack,canSeePlayer,(id,damage)=>onRaid?.(id,damage,actor));if(actor.species==='islandScavenger'&&actor.state==='raid'&&!this.raidAlarmSources.has(actor.id)){actor.alerted=true;actor.awareness=Math.max(actor.awareness,.5);shareScavengerAlarm(actor,this.actors,player);this.raidAlarmSources.add(actor.id);}else if(actor.state!=='raid')this.raidAlarmSources.delete(actor.id);actor.hitReaction=Math.max(0,actor.hitReaction-dt*4.2);const gallopPhase=actor.species==='islandDeer'&&actor.state==='flee'?actor.combatMoveTime*15+actor.seed*.0001:0,gallopLift=gallopPhase?.025+Math.abs(Math.sin(gallopPhase))*.075:0;if(object){object.visible=true;object.position.set(actor.position.x,actor.position.y+(actor.state==='attack'?Math.sin(actor.attackCooldown*7)*.018:0)+actor.hitReaction*.055+gallopLift,actor.position.z);object.rotation.y=actor.yaw+Math.PI;object.rotation.x=-actor.hitReaction*.13-(actor.state==='stagger'?.2:0)+(gallopPhase?Math.sin(gallopPhase+1)*.06:0);object.rotation.z=actor.state==='stagger'?((actor.seed&1)?1:-1)*.2:0;this.updateAuthored(actor,dt>0?Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)/dt:0,dt);}}
+      const beforeX=actor.position.x,beforeZ=actor.position.z;tickWildlife(actor,dt,player,heightAt,onAttack,canSeePlayer,(id,damage)=>onRaid?.(id,damage,actor));if(actor.species==='islandScavenger'&&actor.state==='raid'&&!this.raidAlarmSources.has(actor.id)){actor.alerted=true;actor.awareness=Math.max(actor.awareness,.5);shareScavengerAlarm(actor,this.actors,player);this.raidAlarmSources.add(actor.id);}else if(actor.state!=='raid')this.raidAlarmSources.delete(actor.id);actor.hitReaction=Math.max(0,actor.hitReaction-dt*4.2);const gallopPhase=actor.species==='islandDeer'&&actor.state==='flee'?actor.combatMoveTime*15+actor.seed*.0001:0,gallopLift=gallopPhase?.025+Math.abs(Math.sin(gallopPhase))*.075:0;if(object){object.visible=true;object.position.set(actor.position.x,actor.position.y+(actor.state==='attack'?Math.sin(actor.attackCooldown*7)*.018:0)+actor.hitReaction*.055+gallopLift,actor.position.z);object.rotation.y=actor.yaw+Math.PI;object.rotation.x=-actor.hitReaction*.13-(actor.state==='stagger'?.2:0)+(gallopPhase?Math.sin(gallopPhase+1)*.06:0);object.rotation.z=actor.state==='stagger'?((actor.seed&1)?1:-1)*.2:0;this.updateAuthored(actor,dt>0?Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)/dt:0,dt,Math.hypot(actor.position.x-player.x,actor.position.z-player.z));}}
   }
   dispose(){for(const object of this.objects.values())object.removeFromParent();for(const visual of this.authored.values())visual.mixer.stopAllAction();for(const geometry of this.geometries.values())geometry.dispose();for(const material of this.materials.values())material.dispose();if(this.authoredSources.length)disposeObject3DResources(this.authoredSources);this.authoredSources=[];this.authored.clear();this.materials.clear();this.geometries.clear();this.objects.clear();this.raidAlarmSources.clear();}
 }

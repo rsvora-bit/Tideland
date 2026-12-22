@@ -158,6 +158,8 @@ export class Environment {
   private readonly treeInstancesById=new Map<string,TreeRenderInstance>();
   private readonly grassMaterials:THREE.MeshLambertMaterial[]=[];
   private readonly surfaceWetness:{value:number};
+  /** Shared weather wetness uniform for surfaces owned by other systems. */
+  get wetness():{value:number}{return this.surfaceWetness;}
   private readonly detailMeshes:{mesh:THREE.InstancedMesh;fullCount:number;minimum:'low'|'medium'|'high'}[]=[];
   private readonly decalMeshes:THREE.InstancedMesh[]=[];
   private readonly materials=new Set<THREE.Material>();
