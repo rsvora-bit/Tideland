@@ -183,6 +183,9 @@ export class GameApp {
       this.ui.setLoading(true);
       await this.loadingStage(3,'Bootstrapping renderer','Creating the WebGL pipeline and interface');
       await this.loadingStage(8,'Starting physics engine','Loading Rapier and preparing collision workers');
+      // Opening the audio device blocks for 130-400 ms on macOS. Do it behind the loading screen; the
+      // context stays suspended until the first gesture, when start() only has to resume it.
+      measureSync('init.audioContext','init',()=>{void this.audio.start();});
       await measureAsync('init.physics','init',()=>initPhysics());
       await this.loadingStage(13,'Preparing preview island','Generating a ready-to-play world behind the main menu');
       await measureAsync('init.makeWorld','init',()=>this.makeWorld(WORLD.SEED));
