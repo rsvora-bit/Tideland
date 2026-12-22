@@ -1,0 +1,569 @@
+{
+ "generator": "tools/world-art/encode-ktx2.mjs",
+ "encoder": "Khronos ktx version: v4.4.2",
+ "encoding": "UASTC, RDO, Zstandard; full mip chain; box filter",
+ "files": {
+  "flip/textures-ind/wood-weathered/albedo-512.ktx2": {
+   "bytes": 169711,
+   "sha256": "262c61daafc3358cd4d1fa7d83f966927bdc8d6e1baf1f03d86bc9c09e859fd5",
+   "sourceHash": "dc936195bf5fef3c470a3b32e9e52f1a8a3505be9f59af6bfe9761e85cba2a51",
+   "colour": "srgb",
+   "psnr": 40.574978
+  },
+  "flip/textures-ind/wood-weathered/nr-512.ktx2": {
+   "bytes": 199565,
+   "sha256": "bf9bc83c411b279ef2fed4d2a532bb063accd5a94f11807fe72eb64791f414a6",
+   "sourceHash": "c03ae6bc569b7fa05132b9eb62984c04dfc0d56fba94cbe156a6e29a812090ef",
+   "colour": "linear",
+   "psnr": 36.17569
+  },
+  "flip/textures-land/sky/clouds-512.ktx2": {
+   "bytes": 246454,
+   "sha256": "dbf99a581ffe467514796d51e377beb7491e52460d8e03272b7b629a6f570dde",
+   "sourceHash": "840fc3fb11387efd49f0e5f36c5a569987d17aee6487fc5f112269bc67fb13c5",
+   "colour": "linear",
+   "psnr": 32.326721
+  },
+  "flip/textures-land/sky/moon-256.ktx2": {
+   "bytes": 43381,
+   "sha256": "002e696f289a134c03d2dcf05cd4b0ca855b559e125b55bdb5c2cfabd7037981",
+   "sourceHash": "67bf3a2c77fdb507c8ea5eac5a73c760074299819d6b3db905e8cd464343421a",
+   "colour": "linear",
+   "psnr": 36.980942
+  },
+  "flip/textures-v2/coastal-sand/albedo-512.ktx2": {
+   "bytes": 116559,
+   "sha256": "308677b678172f4f5c51169d811dc1e570044954038314bdf3f92eef53d99969",
+   "sourceHash": "f9db0bc5c3f7f5a6031d2d7bac3b033aae111c57289bbc6bd7f18ebb68eee3c9",
+   "colour": "srgb",
+   "psnr": 45.311241
+  },
+  "flip/textures-v2/coastal-sand/nr-512.ktx2": {
+   "bytes": 292708,
+   "sha256": "c418c9515aa64f79e85b560be37d4866165dacf1856e8bff605507ebf65f22df",
+   "sourceHash": "d0e53fccc2b0688b6e3edcf5d16df4ac623a1978f22d5158df7c1dd972b432f0",
+   "colour": "linear",
+   "psnr": 34.368366
+  },
+  "flip/textures-v2/forest-soil/albedo-512.ktx2": {
+   "bytes": 219567,
+   "sha256": "993e72875487fe6d84dd8bfd6596177289efa4338566ec93228d8cfc7ccbec45",
+   "sourceHash": "77335cacf8d7aa1862a063f7f871f6f1ef6184442157cbcaa51e33e758364dd7",
+   "colour": "srgb",
+   "psnr": 42.044239
+  },
+  "flip/textures-v2/forest-soil/nr-512.ktx2": {
+   "bytes": 289439,
+   "sha256": "c1697de9c34c90defa2f7fd0b1919e1cd204508df63d79e2c233c3e6be6d6b30",
+   "sourceHash": "fa966177cb17b3ae6806c807d71e78ce49db04d0c97db88cadccb661af76f0e7",
+   "colour": "linear",
+   "psnr": 32.134617
+  },
+  "flip/textures-v2/gravel/albedo-512.ktx2": {
+   "bytes": 159100,
+   "sha256": "9adc62adc58560033fbadaced2d28dd491e6ebaab382bb39ec50f869fc2a626d",
+   "sourceHash": "ac2f636a7416e696dbb9f94eb44ab78dc253be4f1451009b5a4d1dc53db23399",
+   "colour": "srgb",
+   "psnr": 46.032887
+  },
+  "flip/textures-v2/gravel/nr-512.ktx2": {
+   "bytes": 280125,
+   "sha256": "9d6794dbb6f8ee829bcf7b2ed53a2f4ae1c4c2734d7082034072ed3e660402f7",
+   "sourceHash": "3bc6b68d95155390bc08dc933b52a99285ed8f3d23dfcd2b75c59ce85711c147",
+   "colour": "linear",
+   "psnr": 31.165985
+  },
+  "flip/textures-v2/wet-sand/albedo-512.ktx2": {
+   "bytes": 59838,
+   "sha256": "893b4e0fd282e07d5971e922b353ea771aef2b7373ff67f46d27f1a3d071b522",
+   "sourceHash": "903ae25d80e7bb6752b28ea336999b201bcb3c023e0781585033175781a83cea",
+   "colour": "srgb",
+   "psnr": 45.1717
+  },
+  "flip/textures-v2/wet-sand/nr-512.ktx2": {
+   "bytes": 282987,
+   "sha256": "fcb36d9ae6ba0c5b101e062dba0e658b1bbf9d758ac91e737422ed1c39b17159",
+   "sourceHash": "2eb2f26bdc40c9932a9c06cf2026bf5b14da9e1283f2d408c02ec4e85c0d7ed8",
+   "colour": "linear",
+   "psnr": 39.482819
+  },
+  "flip/textures-v3/cliff-rock/albedo-512.ktx2": {
+   "bytes": 111841,
+   "sha256": "15701be624103782c8aeace75f2bf49568672d22cac655d03133eebf7992c56f",
+   "sourceHash": "d36f1dfee03eec8a1ce5039dbf0b106f01cca87655c1119640f413b0e9ce3c29",
+   "colour": "srgb",
+   "psnr": 46.619373
+  },
+  "flip/textures-v3/cliff-rock/nr-512.ktx2": {
+   "bytes": 284510,
+   "sha256": "91bf1564a1ddcb7a5c2942c00d53351de38d089d33e2e04aa7643685e3448a6f",
+   "sourceHash": "ecacf6a14ea7527ed2d0ccf15365abfda727d403c2e2aa00f91bb2211e7bd5cd",
+   "colour": "linear",
+   "psnr": 36.178005
+  },
+  "flip/textures-v3/dirt/albedo-512.ktx2": {
+   "bytes": 176880,
+   "sha256": "12baab4cff8c212a7dce83a75da63fc518bdf502d91d0624b5f6167304e27a1b",
+   "sourceHash": "e4ec4108545358947e39d534d6a4de3f8e9246eb17caf01aaaa5c009c9a6ce63",
+   "colour": "srgb",
+   "psnr": 45.682247
+  },
+  "flip/textures-v3/dirt/nr-512.ktx2": {
+   "bytes": 290222,
+   "sha256": "dc42e6b5fe2a49653f1f29428a1d17a1d28b50ecf23b85904435de104f1973e5",
+   "sourceHash": "6531bb0f105aae85fa0baac6fae8af46b2734e0f80f9fce10b705e240e7e935d",
+   "colour": "linear",
+   "psnr": 35.664719
+  },
+  "flip/textures-v3/dry-grass/albedo-512.ktx2": {
+   "bytes": 313595,
+   "sha256": "45bb7ac5d08faa012698776007dc3506539b43a5c71513b2c81d4137171f0708",
+   "sourceHash": "be50c0d69540e44e3dbc19392199092e52fb8cb99b59657eea6db109ccaa1114",
+   "colour": "srgb",
+   "psnr": 45.411575
+  },
+  "flip/textures-v3/dry-grass/nr-512.ktx2": {
+   "bytes": 321078,
+   "sha256": "6ff895e21a931c5e369c4d6ce52455b0d1248f25d6f7b74a1b170d724eb92fcc",
+   "sourceHash": "10ac863659921fac443f8a7b6021edac8df2e2297300137edf2ca84cf9ac41cc",
+   "colour": "linear",
+   "psnr": 30.164976
+  },
+  "flip/textures-v3/green-grass/albedo-512.ktx2": {
+   "bytes": 301597,
+   "sha256": "c73d88da7e565ecee754c8d34dd67326623a2e9c2da9c2066e14ea7be13be294",
+   "sourceHash": "fc42863753055db444ec51074ad8401b5fe635d0ae5d5ba4fd6e8d839c18dbf4",
+   "colour": "srgb",
+   "psnr": 44.025997
+  },
+  "flip/textures-v3/green-grass/nr-512.ktx2": {
+   "bytes": 318788,
+   "sha256": "32b36a8e0f5e8e6b9fa5fd9523c4be81480602c1d8e13adff302c6f4c9da63e6",
+   "sourceHash": "69420e4121f3e61d29b3709e9eb906de7e086086f807ebfaf1de7aeffba7feee",
+   "colour": "linear",
+   "psnr": 30.71542
+  },
+  "flip/textures-v3/snow/albedo-512.ktx2": {
+   "bytes": 57169,
+   "sha256": "2d2d8eef58c17b3daf6a78fac6f5e42a0d76eb153b2f9448f9fa4f315c83bebb",
+   "sourceHash": "4b656f9335cd36f53a5b03fc2998fe9c9788d5865a28637cdb0fa3aac4d1bfdb",
+   "colour": "srgb",
+   "psnr": 45.252369
+  },
+  "flip/textures-v3/snow/nr-512.ktx2": {
+   "bytes": 173737,
+   "sha256": "168f192750c2940d89cd14a3e3b8885f9b86ac325d137ded4f8b81f3018762e1",
+   "sourceHash": "699768f614ba2b5e1ae9dbafc3b9f78a16ed04907d73f396b75a35b2496f708f",
+   "colour": "linear",
+   "psnr": 46.936905
+  },
+  "flip/textures-v4/granite/albedo-512.ktx2": {
+   "bytes": 230406,
+   "sha256": "d2aea2d85b2cd2d938912abcbc9332b50920219cacd3ef34ddfe8a82044e0bb8",
+   "sourceHash": "b797eaaf28ca8ce306d37b150358de5046bac5806804cc47e8f42067c5c94584",
+   "colour": "srgb",
+   "psnr": 46.393356
+  },
+  "flip/textures-v4/granite/nr-512.ktx2": {
+   "bytes": 286441,
+   "sha256": "614fbf114b830729851dad2daf849a2f7e76da52f8912379369bd5bb8f4b845a",
+   "sourceHash": "d89d7f25e9b9166f5a586d5c9d4531f4f181e8eeb558722cd03561020e902ef5",
+   "colour": "linear",
+   "psnr": 37.291378
+  },
+  "flip/textures-v4/moss/albedo-512.ktx2": {
+   "bytes": 316203,
+   "sha256": "aa0d0339d19caf989de3e1ec4792ced2e2030ca721fbdbe32e4c059278a403f2",
+   "sourceHash": "6c0ab1af80a627b9a145367470bf36a175863a924f83a497cce9460dcbdb9c71",
+   "colour": "srgb",
+   "psnr": 44.459579
+  },
+  "flip/textures-v4/moss/nr-512.ktx2": {
+   "bytes": 325024,
+   "sha256": "96c8e4ef6010ecd25e2d6eb057158e9955b509eff52e8a53c38e27d7e88eeca5",
+   "sourceHash": "93052d07aa92f420ec5f9e0bcba99c7374bc7af7b61ab0a5c7a2cf873d9836af",
+   "colour": "linear",
+   "psnr": 29.776087
+  },
+  "flip/textures-v4/ore-hq/albedo-512.ktx2": {
+   "bytes": 215072,
+   "sha256": "679fc48f11aea6b67411f9ad87ab695a2ea00715bd39223406b9141801adb5e9",
+   "sourceHash": "ef8d552d3f20be986b0ceedcd6d457e7b104cd6774f1ed39f23f22c4e97ef42c",
+   "colour": "srgb",
+   "psnr": 44.682911
+  },
+  "flip/textures-v4/ore-hq/nr-512.ktx2": {
+   "bytes": 234350,
+   "sha256": "d1c0ed06dee6316279556a806d2f7f13bd1836d8fbc777257af2493bf760ffa1",
+   "sourceHash": "917b2f1630c6f99896cff78cd1782045abc27de7fa6e665579536779575c76c2",
+   "colour": "linear",
+   "psnr": 33.314259
+  },
+  "flip/textures-v4/ore-iron/albedo-512.ktx2": {
+   "bytes": 190034,
+   "sha256": "584ba57dce36ffa5dced4c9fa4f7d612916b5738a54e164989e21df3fb1b73ac",
+   "sourceHash": "4de81f8d28012244a0e8b799e148e2ecff4d484a0ef6b02fc1277b03702b44c3",
+   "colour": "srgb",
+   "psnr": 40.142246
+  },
+  "flip/textures-v4/ore-iron/nr-512.ktx2": {
+   "bytes": 276194,
+   "sha256": "bf2ffe508dc9db9121883502724c7df52ef6ec2a2291173020c944bec1192fe8",
+   "sourceHash": "e6d54dbc2b4885614f5867a99d586e044256639d5c623fccbeeeb0eaa3a49715",
+   "colour": "linear",
+   "psnr": 30.212362
+  },
+  "flip/textures-v4/ore-sulfur/albedo-512.ktx2": {
+   "bytes": 213840,
+   "sha256": "2d0fdcbc921709bee0510f2b3f15e7c2ccb40d41271920c3377ceb6d8a21198c",
+   "sourceHash": "a3cd82ca495397f87939b45009fab66480b8dd8ace51b558285d2c3989b5411a",
+   "colour": "srgb",
+   "psnr": 44.032597
+  },
+  "flip/textures-v4/ore-sulfur/nr-512.ktx2": {
+   "bytes": 289639,
+   "sha256": "95b1723e4d3dcb410e61ca63e4d84b0b9345259f42689c49fbef4a8d8e7573b0",
+   "sourceHash": "c5c6c0c15063f546ac1550751df94e5547aba7acab0ec176e61288ffa1c72767",
+   "colour": "linear",
+   "psnr": 38.567692
+  },
+  "flip/textures-v4/sandstone/albedo-512.ktx2": {
+   "bytes": 194870,
+   "sha256": "1bd1d5737fa28bfc724b6b5218f38052c714d0b63c5196fedb3174bacaa8399f",
+   "sourceHash": "9e622d7bb77c6fb5118a39a9940de937436e308a596b704cd556ae48a6b96e02",
+   "colour": "srgb",
+   "psnr": 44.647587
+  },
+  "flip/textures-v4/sandstone/nr-512.ktx2": {
+   "bytes": 267399,
+   "sha256": "77e43a2f67bf922ccc95ab962ebc576145181c64c27b53eec8d3844a73dbfdd2",
+   "sourceHash": "29f4c6c5a68a3930b87ac722439988b9c9adbd77e457c342677a7b595ffeaa2f",
+   "colour": "linear",
+   "psnr": 36.128628
+  },
+  "textures-ind/concrete-old/albedo-512.ktx2": {
+   "bytes": 170290,
+   "sha256": "fd59ac298bfa4dd1ba471b726760c4f646661d2c9551f51661345dc92dcaf55a",
+   "sourceHash": "2bec19135a6dd1b6be737858b3a7516041c45569fd052bb131e6e4ecad37493f",
+   "colour": "srgb",
+   "psnr": 46.467014
+  },
+  "textures-ind/plastic-dark/albedo-512.ktx2": {
+   "bytes": 76614,
+   "sha256": "b6373d3b711088f2f0e55c3e5e79608057d1cd2598f5ac04dee895f9599bf364",
+   "sourceHash": "cb37a824dafcc6d7267da4328e0b3997f48fd1fe3fb971f1591169c9525633ad",
+   "colour": "srgb",
+   "psnr": 46.797409
+  },
+  "textures-ind/steel-sheet-rust/albedo-512.ktx2": {
+   "bytes": 188124,
+   "sha256": "a90063f3975d4d0dec0e536de3f794b25d9fe015e581e2186403629dc30220fe",
+   "sourceHash": "b5b3da437170f5eaf6522621f44c35d50171f690b695497e2b02ea2cca4f3f26",
+   "colour": "srgb",
+   "psnr": 43.212265
+  },
+  "textures-land/ground-albedo-512.ktx2": {
+   "bytes": 3653098,
+   "sha256": "ea5061317bd8cf356663d10ed57b1fbab6367d2dc3c95d0d951f7d582d6074f5",
+   "sourceHash": "7176e6f96b3880b03fc15a29e13116d72ddeac07ef257bc44ea28ac551d8cdc0",
+   "colour": "srgb",
+   "layers": 12,
+   "psnr": 31.745869
+  },
+  "textures-land/ground-surface-256.ktx2": {
+   "bytes": 984195,
+   "sha256": "f17050799b7169af28543e4daa946c34a4f71209090146aebc90d65e4ace4b93",
+   "sourceHash": "ffa3fb6e8120449e857aaccdab75b39deebfbba2239e7bd238e219665326ec68",
+   "colour": "linear",
+   "layers": 12,
+   "psnr": 20.92169
+  },
+  "textures-land/horizon/atlas-1024.ktx2": {
+   "bytes": 928204,
+   "sha256": "5fcd07fdad02c6378ffb4463dacf71fa631d4f5110d21a2a5c7e6b40523c1408",
+   "sourceHash": "5f56312b50ab702df6d4d2c6b4fea855a428a957a6b00aa9d879d1913dc561be",
+   "colour": "linear",
+   "psnr": 31.47373
+  },
+  "textures-v2/bark/albedo-512.ktx2": {
+   "bytes": 147768,
+   "sha256": "567416778e1b637672e8e7340b82f8b064c667cfe6a6938ec9f262432ed67161",
+   "sourceHash": "66c280071a93888db41867f9cf6e6c1603f507c49f3cf574bf6191c63de8016b",
+   "colour": "srgb",
+   "psnr": 43.65839
+  },
+  "textures-v3/building-wood/albedo-512.ktx2": {
+   "bytes": 136990,
+   "sha256": "eaabbb0befc096b1bb9ada332e2cec8157176b08deff6bb18e016f69463721b2",
+   "sourceHash": "fff70c0ab821f6413e2e08b0bc2bba86e72408cd02becdc92784d275991e475a",
+   "colour": "srgb",
+   "psnr": 41.959312
+  },
+  "textures-v3/conifer-bark/albedo-512.ktx2": {
+   "bytes": 174853,
+   "sha256": "42025052401643763f879cc97d246e87a81e217d938074128555fc614e38295e",
+   "sourceHash": "306d106bfb300e9bce6ffbbc85c6111ab97fa49f1e34e7bd7132631339d1b243",
+   "colour": "srgb",
+   "psnr": 40.545204
+  },
+  "textures-v3/old-wood/albedo-512.ktx2": {
+   "bytes": 162022,
+   "sha256": "212811dc41f7c616c31a3b94ad5442043f29a69e5e9a802a9348a5aa41ed5d13",
+   "sourceHash": "72ed97c67c33f0799803ba1e3e35cceb6bc3169da5a10e3441682730123fe4ed",
+   "colour": "srgb",
+   "psnr": 41.914169
+  },
+  "textures-v3/painted-metal/albedo-512.ktx2": {
+   "bytes": 77861,
+   "sha256": "de4a32b855289c6c85880ea5dab5801ad23c554c9205deada6ef2bce212da784",
+   "sourceHash": "9a34b68fbf264bc5427af4a05019ea22d4c860d56c407b658852d8d1ce39bf65",
+   "colour": "srgb",
+   "psnr": 44.705708
+  },
+  "textures-v3/rust-metal/albedo-512.ktx2": {
+   "bytes": 210306,
+   "sha256": "dee756752c8845489bdf2fd2c202cb1206b1bfa74aad9c84ebd76450eec0c91d",
+   "sourceHash": "5aa2ceddaedad9ace06304d5085759e4e04572587d55cf08fa27619dd576f690",
+   "colour": "srgb",
+   "psnr": 40.811268
+  },
+  "textures-v4/birch-bark-b/albedo-512.ktx2": {
+   "bytes": 147301,
+   "sha256": "dd6dbcdc6232fc1e28519a089ff192f201a4bde11e84dde5a44980ab62de30f6",
+   "sourceHash": "4aeca31692c391f19b4398ffba5667e90c225c4e56ec3ea0921ce1fee64df0c9",
+   "colour": "srgb",
+   "psnr": 44.059605
+  },
+  "textures-v4/foliage-atlas/albedo-alpha-1024.ktx2": {
+   "bytes": 597858,
+   "sha256": "e713dc7e41131252e66864837a060c075aab4f1fc67b97dfdfd3c2e838cf3a0a",
+   "sourceHash": "3ea2b90cd8d4a98c2ea28ce87cf68715cc53330f2b8f557b23e39599422de7e1",
+   "colour": "srgb",
+   "psnr": 30.888365
+  },
+  "textures-v4/granite/albedo-512.ktx2": {
+   "bytes": 230049,
+   "sha256": "76cafb0f8e70451937b9139bf32ad0b98da3fec9e92b6ab18aa2d24a0ace1e57",
+   "sourceHash": "b797eaaf28ca8ce306d37b150358de5046bac5806804cc47e8f42067c5c94584",
+   "colour": "srgb",
+   "psnr": 46.368145
+  },
+  "textures-v4/metal-worn/albedo-512.ktx2": {
+   "bytes": 226615,
+   "sha256": "506c931b5be914a592918863996ddb447bd900160595b9685a12d34f49271cbb",
+   "sourceHash": "ae6a634901b382862c1114b118ecef46001dcf5eb7f5176a2aae9547cc201834",
+   "colour": "srgb",
+   "psnr": 46.071484
+  },
+  "textures-v4/small/bark/nr-256.ktx2": {
+   "bytes": 74327,
+   "sha256": "9581a6485ad09fb2bfcc2bef5412c06d3bc003d8ca13a3cb8fffbbabd66ed2db",
+   "sourceHash": "8f22a7265e15b350ef24cf53b82e91e1abac2b82533a634f1dcffe5a1c464997",
+   "colour": "linear",
+   "psnr": 34.794746
+  },
+  "textures-v4/small/birch-bark-b/nr-256.ktx2": {
+   "bytes": 66261,
+   "sha256": "3dc34533883a25f10b25646d14335eee39b5a81aef92e06b41879c6e91618582",
+   "sourceHash": "3f3c82ec6928a6759319cc1ae1b2199b08739cb2676cb9a563a855a89d5883b8",
+   "colour": "linear",
+   "psnr": 41.788727
+  },
+  "textures-v4/small/building-wood/nr-256.ktx2": {
+   "bytes": 58240,
+   "sha256": "f9fd84dbee9968452c789dacf8ae325ec3826de1e87dbba8f8607553e950fc05",
+   "sourceHash": "e093e4f8f1f26c2130e63c1705493e0b1e7a03a78911d044435a744163a6d288",
+   "colour": "linear",
+   "psnr": 35.969978
+  },
+  "textures-v4/small/canvas/albedo-256.ktx2": {
+   "bytes": 71996,
+   "sha256": "7ea6944e9e6aa2552bf0716ef29c5915860b94db8cdd028719e2789e7c1ca266",
+   "sourceHash": "d7316ba2dbd709aba797c6dc9d9e873a75de1b5f78cdb7fc3be574057445a1c1",
+   "colour": "srgb",
+   "psnr": 51.311119
+  },
+  "textures-v4/small/canvas/nr-256.ktx2": {
+   "bytes": 12284,
+   "sha256": "619b334b515529bbaff015095b2d409e163d0955326936d495606dc0025dc294",
+   "sourceHash": "55f2f1092842e3465ab2faace25801718dc2846483eb6a4c3dce1b032bcd4677",
+   "colour": "linear",
+   "psnr": 35.946285
+  },
+  "textures-v4/small/concrete-old/nr-256.ktx2": {
+   "bytes": 75393,
+   "sha256": "be0e7dd7a83395787fc33d7d52797993e70a0ba55c2827407504f2cd96ea8978",
+   "sourceHash": "43bdf44056f79dd8e5a0fe8697d5a18f4a499c45774bf184c0e424f2f5d748b0",
+   "colour": "linear",
+   "psnr": 37.783039
+  },
+  "textures-v4/small/conifer-bark/nr-256.ktx2": {
+   "bytes": 76552,
+   "sha256": "132a8ccbe5652218f126562da63bde4440d535d514c44c1085ef2c11fc93ed1a",
+   "sourceHash": "34800f40e8a8ac9003990418b2bcf8eafccc5e3c6db758c1d8d8efcfb5211a8d",
+   "colour": "linear",
+   "psnr": 33.564274
+  },
+  "textures-v4/small/fur/albedo-256.ktx2": {
+   "bytes": 67218,
+   "sha256": "1ef1a5ed0f354583fb8c0016126e9342caa901dd69fa6ab9fff81230ee296a53",
+   "sourceHash": "a89beee573829ed60ea1a2f73db6eb9eb097a51e5e5bc4294caf801e9b99f8f7",
+   "colour": "srgb",
+   "psnr": 48.009583
+  },
+  "textures-v4/small/fur/nr-256.ktx2": {
+   "bytes": 71479,
+   "sha256": "a1cdd791c646e34af1919409af5bc3f9ad1b5aa8897e64dfe1f9390c5f80a834",
+   "sourceHash": "d8ac90139c34bf3b04cb8f7d6ec3c460fe795962f382820896caa5792538f4bd",
+   "colour": "linear",
+   "psnr": 40.338989
+  },
+  "textures-v4/small/granite/nr-256.ktx2": {
+   "bytes": 74967,
+   "sha256": "4095bf44134c68b1b8d1a62082ce578c1a23cadbed7b90ebf4913d0c04d2ead5",
+   "sourceHash": "48ff553b0612990e91cdad925acb30c0225dbeb57ccace222ff36a6ae246aab6",
+   "colour": "linear",
+   "psnr": 39.315922
+  },
+  "textures-v4/small/hide/albedo-256.ktx2": {
+   "bytes": 71989,
+   "sha256": "f51de020f0c4de37c0c90838303da5f688b287ff129783a197c10f7e9d56b170",
+   "sourceHash": "f0db476bdbd359d748005ca579f9932e12a475627427bf6a2f4eceb8c0ed9b24",
+   "colour": "srgb",
+   "psnr": 48.680534
+  },
+  "textures-v4/small/hide/nr-256.ktx2": {
+   "bytes": 76845,
+   "sha256": "bc8ca44097f0ce52663c940e13c3ae769a0fb6b59ca39b47b3da29aef0288ee4",
+   "sourceHash": "8d18ab3e74988ec42438f08de6fb4f41bcb6d3e3ddf4ec4e75be1cd9c01b3a90",
+   "colour": "linear",
+   "psnr": 35.665867
+  },
+  "textures-v4/small/leather/albedo-256.ktx2": {
+   "bytes": 64357,
+   "sha256": "d140695b85c3bb82bfe18287466a386b5a901802d08f917c36cf64ebbfd4c4fd",
+   "sourceHash": "3c01135d00a62e03aa55a06bb41cba229d3e1a7cba0f5b179b08a37b1d9a92f0",
+   "colour": "srgb",
+   "psnr": 46.54147
+  },
+  "textures-v4/small/leather/nr-256.ktx2": {
+   "bytes": 81040,
+   "sha256": "62b5f69056e104b5c4aa20454f9aed92e26e6d7f14bece926174d7bcc695f5e0",
+   "sourceHash": "b5973613f3d20550d09e7477ab37c4352c2731dae4975183de2531a95ae12045",
+   "colour": "linear",
+   "psnr": 35.814617
+  },
+  "textures-v4/small/metal-worn/nr-256.ktx2": {
+   "bytes": 63429,
+   "sha256": "2067f27439e5d73d1d2443f6f82ba3c722ed77245069e5f90846b61149cc88c3",
+   "sourceHash": "7498a9beef530986f24d5c4f566cc89b4aaa031a5bc1206c73d43d3465942dc6",
+   "colour": "linear",
+   "psnr": 41.095539
+  },
+  "textures-v4/small/old-wood/nr-256.ktx2": {
+   "bytes": 58695,
+   "sha256": "e1621928122c936c45121a32d2c809714c2c9915aac883bb4c2ac6e13a705322",
+   "sourceHash": "340cbd89c36db77174310340c118166cd6ebac3736f19c4384820ddb3fe4e6a3",
+   "colour": "linear",
+   "psnr": 38.495628
+  },
+  "textures-v4/small/ore-hq/albedo-256.ktx2": {
+   "bytes": 68298,
+   "sha256": "0d1d752656dc34249202e28c1728149eb315f3377df99187e5be11edcb673bb3",
+   "sourceHash": "abe9c5adae7ec2ae7e9c7d817dfe8cb4da4b29851a2baec6806252efb93ad29c",
+   "colour": "srgb",
+   "psnr": 45.327995
+  },
+  "textures-v4/small/ore-hq/nr-256.ktx2": {
+   "bytes": 69648,
+   "sha256": "81325a9bd56c2d3c76c5c748261acbb363356446af675428b49eb4d4840c5fc0",
+   "sourceHash": "feb192cc4e89c4a0e324ba741f349bd5d173e0468dd766bacc7265d731d14a07",
+   "colour": "linear",
+   "psnr": 35.851425
+  },
+  "textures-v4/small/ore-iron/albedo-256.ktx2": {
+   "bytes": 61711,
+   "sha256": "6f89e84baf82a49a2426b9d540ccec2867d01d75f430f5218a5d1011e4c2db34",
+   "sourceHash": "a07f9f2fa94b7c82eab6bcee429c4b69f4262287120836b05f0909f12674f14e",
+   "colour": "srgb",
+   "psnr": 39.586319
+  },
+  "textures-v4/small/ore-iron/nr-256.ktx2": {
+   "bytes": 74240,
+   "sha256": "b0ecb8d6841554a5d76b09b28e8974550aa21f3cd1956b899ab6fac43105ec75",
+   "sourceHash": "1bf8cd2fc8abfbcef6ba7b9b557c554e591ddc4902b45379777a80fa422eeeb9",
+   "colour": "linear",
+   "psnr": 30.69208
+  },
+  "textures-v4/small/ore-sulfur/albedo-256.ktx2": {
+   "bytes": 66554,
+   "sha256": "1c5e659ea309207629f802327d43e449db18b5bbfa6442d967b063ecfcaa1d5c",
+   "sourceHash": "d91b67d58639ee486fea4936b0ee07768a1523f7ef9bde842da4d2f4b88330bf",
+   "colour": "srgb",
+   "psnr": 44.097454
+  },
+  "textures-v4/small/ore-sulfur/nr-256.ktx2": {
+   "bytes": 75601,
+   "sha256": "459f5e76550fa28809739a9d77f58182b0af2cec09147e3e464944235b6481d5",
+   "sourceHash": "164fb9942beec10aadc5ef11f5435809427617dff2bc99655ed73f8bfcc43760",
+   "colour": "linear",
+   "psnr": 38.191021
+  },
+  "textures-v4/small/painted-metal/nr-256.ktx2": {
+   "bytes": 62895,
+   "sha256": "aaec128795dfd65f0d895a534d51d30a63577f5a67e452d80d7e7c02611a586a",
+   "sourceHash": "750653f6be02457138e1844c953437ff8101e373ebd39ed7bee48e87ed57b5d2",
+   "colour": "linear",
+   "psnr": 43.577744
+  },
+  "textures-v4/small/plastic-dark/nr-256.ktx2": {
+   "bytes": 55655,
+   "sha256": "00730cafec64062581ef97e18a23672758f724c99cecf892f7b26ee9be3b4dc0",
+   "sourceHash": "9eed466f17895331c2329efcee76a7ee4cbd25b7a1b4ef0cf2369f7518024a6d",
+   "colour": "linear",
+   "psnr": 46.149391
+  },
+  "textures-v4/small/rust-metal/nr-256.ktx2": {
+   "bytes": 79043,
+   "sha256": "d8d36877af52ab91cf4b43983b14e17bbbc3bef7ecfd09c79e688da2847ee217",
+   "sourceHash": "2499645b9aed78a5530dad9fde334fe81c914321b3db468bb323788df3dded97",
+   "colour": "linear",
+   "psnr": 36.679115
+  },
+  "textures-v4/small/skin/albedo-256.ktx2": {
+   "bytes": 43044,
+   "sha256": "589aa033b8badafcfa3d5df0ae4de821d8cf448c7d3650c37f4a28cac75be8b3",
+   "sourceHash": "bd4a6f98e815c1f35052153f37cd285d87cf874f4caf28cac753068dc47bd2b1",
+   "colour": "srgb",
+   "psnr": 45.404751
+  },
+  "textures-v4/small/skin/nr-256.ktx2": {
+   "bytes": 70603,
+   "sha256": "dd0337ab7529c21698182b2199232bb165640963e69bf12a8278e5b7234679e2",
+   "sourceHash": "df0950df3c97b621723a2a2d7cd44ce495b82aa5ae3c20edbcb7f2839cfea0bf",
+   "colour": "linear",
+   "psnr": 41.987743
+  },
+  "textures-v4/small/steel-sheet-rust/nr-256.ktx2": {
+   "bytes": 59339,
+   "sha256": "b33b32f05db7c943d18c42ce021248720877895faa069e9960022e92eddd7fdb",
+   "sourceHash": "05888af6e9a1295942695ee996b25dbc1573b3e3551eacfb8634aba6d07134e6",
+   "colour": "linear",
+   "psnr": 35.664944
+  },
+  "textures-v4/small/suede/albedo-256.ktx2": {
+   "bytes": 69069,
+   "sha256": "62245887a258bd730a5e26e43447bec96718ef56f5d5e5792990673a1593c038",
+   "sourceHash": "70a8a55d11dc6606ade7ab7bc568bd2df7be337e60232df0297e716060019eb3",
+   "colour": "srgb",
+   "psnr": 50.284676
+  },
+  "textures-v4/small/suede/nr-256.ktx2": {
+   "bytes": 73183,
+   "sha256": "40d14c9c73925b2508b5f734ebfcfb9bbddb688a1d13e4c28809f6acd4b75859",
+   "sourceHash": "688e3b0fd5ca50075364926f313b6dc27663074f31703804e94baa11b9e14cb0",
+   "colour": "linear",
+   "psnr": 41.733887
+  }
+ }
+}

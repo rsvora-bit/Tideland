@@ -6,7 +6,7 @@ import type { EnvArtHost, EnvArtStats, EnvArtView } from './environmentArtShowca
 import { asset, groundMaterial, LodBatch, rng, TextureCache, TILE, triplanar, type GroundMode, type Part, type Pbr } from './environmentArtOverhaul';
 import { VegetationSuppressor, type SuppressionStats, type VegetationSuppressionZone } from './vegetationSuppression';
 import { gaitFor, hash01, ORE_FAMILY, pickNode, pickRock, pickTree, pickUnderstory, PROP_SLOT, rockFamily, SKIN_SLOT, TREE_SLOT, type MinedKind } from './worldArtCatalog';
-import { barkV4, familyFiles, foliageV4, loadPair, matte, propMaterial, surfaceFiles, surfaceMaterial } from './worldArtMaterials';
+import { barkV4, familyFiles, foliageV4, loadPair, matte, mergePlant, plantV4, propMaterial, surfaceFiles, surfaceMaterial, withShadowLod } from './worldArtMaterials';
 
 /**
  * v0.19 complete world art showcase (QA/DEV only): v4 vegetation chosen by the biome rules of worldArtCatalog,
@@ -75,7 +75,7 @@ export class WorldArtShowcase {
       Promise.all(groundNames.map(async n => [n, await tri(groundFamily(n))] as const)).then(e => new Map(e)), Promise.all(triNames.map(async n => [n, await tri(n)] as const)).then(e => new Map(e)),
       Promise.all(Object.entries(TREE_SLOT).map(async ([s, f]) => [s, await loadPair(cache, f)] as const)), Promise.all(Object.entries(PROP_SLOT).map(async ([s, d]) => [s, await loadPair(cache, d.family, d.tile)] as const)), Promise.all(Object.entries(SKIN_SLOT).map(async ([s, f]) => [s, await loadPair(cache, f)] as const)),
     ]);
-    const M = new Map<string, THREE.Material>(), treeMat = new Map<string, THREE.Material>([['foliage', own(foliageV4(atlas, h))], ...trees.map(([s, p]) => [s, own(barkV4(s, p, h))] as const)]);
+    const M = new Map<string, THREE.Material>(), treeMat = new Map<string, THREE.Material>([['foliage', own(foliageV4(atlas, h))], ...trees.map(([s, p]) => [s, own(barkV4(s, p, h))] as const), ...trees.map(([s, p]) => [`foliage+${s}`, own(plantV4(s, atlas, p, h, s === 'birchbark'))] as const)]);
     for (const [s, p] of props) M.set(s, own(propMaterial(s, p, wet))); for (const s of ['glow', 'fire', 'glass']) M.set(s, own(propMaterial(s, null, wet)));
     const skin = new Map<string, THREE.Material>(skins.map(([s, p]) => [s, own(matte(surfaceMaterial(`skin ${s}`, p, { gain: s === 'canvas' ? 1.15 : 1.9, metal: s === 'steel' ? .12 : 0, double: s === 'canvas', wet }), s === 'steel' ? 1 : .35))])); skin.set('eye', own(surfaceMaterial('eye', null, { gain: 1, rough: .12 })));
     const rock = new Map<string, THREE.Material>(), rockMat = (family: string, cover: 'moss' | 'snow' | '') => { const k = `${family}|${cover}`; let m = rock.get(k); if (!m) { m = own(matte(triplanar(k, tris.get(family)!, { wet, moss: cover ? grounds.get(cover) : undefined, cavity: .62, tint: new THREE.Color().setScalar(family.endsWith('cliff-rock') ? 2.1 : family.endsWith('granite') ? 1.35 : 1.15) }), .5)); rock.set(k, m); } return m; };
@@ -86,15 +86,18 @@ export class WorldArtShowcase {
       if (!(o instanceof THREE.Mesh)) return; const [name, tag, slot] = o.name.split('__'); if (!name || !tag || !slot) return; const key = file === 'items' ? `item:${name}` : name; let e = lib.get(key); if (!e) lib.set(key, e = { lods: [[], [], []], file });
       const geometry = own((o.geometry as THREE.BufferGeometry).clone()); geometry.applyMatrix4(o.matrixWorld); e.lods[Number(tag.slice(3))]!.push({ geometry, slot }); (o.material as THREE.Material).dispose(); (o.geometry as THREE.BufferGeometry).dispose();
     }); });
+    // plants with leaves and bark become one mesh and one material per LOD
+    for (const e of lib.values()) if (TREE_FILES.includes(e.file)) e.lods = e.lods.map(parts => { const leaf = parts.find(p => p.slot === 'foliage'), bark = parts.find(p => p.slot !== 'foliage'); return parts.length === 2 && leaf && bark ? [{ geometry: own(mergePlant(leaf.geometry, bark.geometry)), slot: `foliage+${bark.slot}` }] : parts; });
+    for (const e of lib.values()) if (TREE_FILES.includes(e.file) && e.file !== 'understory') { const a = e.lods[0]!, b = e.lods[1]!; if (a.length === 1 && b.length === 1) a[0] = { geometry: own(withShadowLod(a[0]!.geometry, b[0]!.geometry)), slot: a[0]!.slot }; }
     const root = new THREE.Group(); root.name = 'World art showcase';
     const batch = (name: string, site: WorldSite) => {
       const e = lib.get(name); if (!e) throw new Error(`world art: missing asset ${name}`); const isTree = TREE_FILES.includes(e.file), isRock = ROCK_FILES.includes(e.file), family = isRock ? rockFamily(site.biome) : '', cover = !isRock ? '' : site.id === 'alpine' ? 'snow' : site.id === 'arid' ? '' : 'moss', key = isRock ? `${name}@${site.id}` : name;
       const kind = /^node_([a-z]+)_/.exec(name)?.[1] as MinedKind | undefined, ore = kind && ORE_FAMILY[kind];
-      for (const parts of e.lods) for (const p of parts) { if (p.slot === 'foliage') this.use(site.id, { atlas: ATLAS }); else if (isRock) this.use(site.id, familyFiles(p.slot === 'ore' ? ore! : family)); else { const f = isTree ? TREE_SLOT[p.slot] : PROP_SLOT[p.slot]?.family; if (f) this.use(site.id, surfaceFiles(f)); } } if (cover) this.use(site.id, familyFiles(groundFamily(cover)));
+      for (const slot of new Set(e.lods.flat().flatMap(p => p.slot.split('+')))) { const p = { slot }; if (p.slot === 'foliage') this.use(site.id, { atlas: ATLAS }); else if (isRock) this.use(site.id, familyFiles(p.slot === 'ore' ? ore! : family)); else { const f = isTree ? TREE_SLOT[p.slot] : PROP_SLOT[p.slot]?.family; if (f) this.use(site.id, surfaceFiles(f)); } } if (cover) this.use(site.id, familyFiles(groundFamily(cover)));
       let b = this.batches.find(x => x.name === key); if (b) return b;
       const mat = (slot: string): THREE.Material => slot === 'ore' ? rockMat(ore!, '') : isRock ? rockMat(family, cover as 'moss') : isTree ? treeMat.get(slot)! : M.get(slot)!;
       const ground = GROUND_PLANT.test(name), big = LANDMARK.test(name) || e.file.startsWith('building'), item = e.file === 'items', cull = ground ? 42 : item ? 30 : big ? 170 : MINERAL.test(name) ? 90 : e.file === 'stations' ? 90 : 150;
-      b = new LodBatch(key, e.lods, mat, cull, ground ? [6, 14, cull] : item ? [6, 14, cull] : big ? [30, 90, cull] : isTree ? [13, 44, cull] : [14, 40, cull], ground || item || e.file === 'understory' ? 0 : 1); this.batches.push(b); return b;
+      b = new LodBatch(key, e.lods, mat, cull, ground ? [6, 14, cull] : item ? [6, 14, cull] : big ? [30, 90, cull] : isTree ? [name === 'birch_b' ? 9 : 13, 37, cull] : [14, 40, cull], ground || item || e.file === 'understory' ? 0 : 1); this.batches.push(b); return b;
     };
     const place = (site: WorldSite, name: string, x: number, z: number, yaw = 0, o: { y?: number; s?: number; sink?: number; lean?: number } = {}) => { const s = o.s ?? 1; batch(name, site).add(new THREE.Matrix4().compose(new THREE.Vector3(x, (o.y ?? h.heightAt(x, z)) - (o.sink ?? 0), z), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.lean ?? 0, yaw, (o.lean ?? 0) * .6, 'YXZ')), new THREE.Vector3(s, s, s))); };
     const disc = (site: WorldSite, R: number, inner: number) => {
@@ -165,7 +168,7 @@ export class WorldArtShowcase {
     const frustum = new THREE.Frustum(), view = new THREE.Matrix4(), sphere = new THREE.Sphere(new THREE.Vector3(), 10);
     const driver = new THREE.Mesh(own(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Array(9).fill(0), 3))), own(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))); driver.frustumCulled = false; driver.name = 'world art driver';
     driver.onBeforeRender = (_r, _s, cam) => { this.animate(cam.position); const now = performance.now(); if (now - this.lastLod > 50) { this.lastLod = now; const n = [0, 0, 0];
-      frustum.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const seen = (p: THREE.Vector3, d: number) => { if (d < 9) return true; sphere.center.copy(p); sphere.center.y += 5; return frustum.intersectsSphere(sphere); }; // near instances stay: they cast shadows into view
+      frustum.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const seen = (p: THREE.Vector3, d: number, radius: number, height: number, caster: boolean) => { if (caster && d < 13) return true; sphere.center.copy(p); sphere.center.y += height; sphere.radius = radius * 1.15 + .3; return frustum.intersectsSphere(sphere); }; // near casters stay: their shadows reach into view
       for (const b of this.batches) b.update(cam.position, n, seen); this.lodCounts = [n[0]!, n[1]!, n[2]!]; } };
     root.add(driver); h.scene.add(root); this.root = root; this.suppressor = new VegetationSuppressor(h.scene, this.suppressionZones(), root); return this.stats();
   }
@@ -182,7 +185,7 @@ export class WorldArtShowcase {
   }
   stats(): WorldStats {
     const instances: Record<string, number> = {}, batches: WorldStats['batches'] = {}, cache = this.cache; let draw = 0, total = 0;
-    for (const b of this.batches) { instances[b.name] = b.size; const e = batches[b.name] = { lod: b.meshes.map(p => p[0]?.count ?? 0), triangles: 0 }; for (const parts of b.meshes) for (const m of parts) if (m.count) { draw++; const t = (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3 * m.count; e.triangles += t; total += t; } }
+    for (const b of this.batches) { instances[b.name] = b.size; const e = batches[b.name] = { lod: b.meshes.map(p => p[0]?.count ?? 0), triangles: 0 }; for (const parts of b.meshes) for (const m of parts) if (m.count) { draw++; const t = Math.min(m.geometry.drawRange.count, m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3 * m.count; e.triangles += t; total += t; } }
     const files = cache ? [...cache.entries.keys()].map(k => k.split('|')[0]!) : [], sceneTextures: WorldStats['sceneTextures'] = {};
     for (const [id, set] of this.used) { const list = [...set]; sceneTextures[id] = { materials: [...new Set(list.map(f => f.split('/').at(-2)!))], textures: list.length, bytes: cache?.bytesOf(list) ?? 0 }; }
     return { set: 'world', active: !!this.root, sites: this.sites() as unknown as EnvArtStats['sites'], instances, drawCalls: draw, lodCounts: this.lodCounts, textures: files.length, textureBytesEstimate: cache?.bytes ?? 0, geometryTriangles: Math.round(total), textureCache: { entries: files.length, bytes: cache?.bytes ?? 0, files }, sceneTextures, batches,

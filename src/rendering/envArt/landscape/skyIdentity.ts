@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { asset } from '../environmentArtOverhaul';
+import { compressedSource } from '../compressedTextures';
 export { skyTone, type SkyTone } from './skyTone';
 import { skyTone, type SkyTone } from './skyTone';
 export interface SkyHandle { material: THREE.ShaderMaterial; tone: SkyTone; bytes: number; update(sun: THREE.Vector3): SkyTone; dispose(): void }
 export async function createSky(live: THREE.ShaderMaterial): Promise<SkyHandle> {
-  const load = async (f: string, repeat: boolean) => { const t = await new THREE.TextureLoader().loadAsync(asset(`textures-land/sky/${f}`)); t.colorSpace = THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  let bytes = 0; const load = async (f: string, repeat: boolean) => { const rel = `textures-land/sky/${f}`, size = Number(/-(\d+)\./.exec(f)![1]), packed = await (await compressedSource())?.load(rel, true), t: THREE.Texture = packed?.texture ?? await new THREE.TextureLoader().loadAsync(asset(rel)); bytes += packed?.bytes ?? Math.round(size * size * 4 * 4 / 3); t.colorSpace = THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
   const [clouds, moon] = await Promise.all([load('clouds-512.webp', true), load('moon-256.webp', false)]), u = live.uniforms, tone = Object.fromEntries(['zenith', 'mid', 'horizon', 'glow', 'sun', 'cloudLit', 'cloudShade'].map(f => [`t_${f}`, { value: new THREE.Vector3() }]));
   const material = new THREE.ShaderMaterial({ name: 'landscape sky proposal', side: THREE.BackSide, depthWrite: false,
     uniforms: { sunDir: u.sunDir!, daylight: u.daylight!, clock: u.clock!, weather: u.weather!, storm: u.storm!, lightning: u.lightning!, mist: u.mist!, mistTint: u.mistTint!, cloudTex: { value: clouds }, moonTex: { value: moon }, ...tone },

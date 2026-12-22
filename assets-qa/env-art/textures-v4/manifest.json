@@ -272,6 +272,29 @@
      "sha256": "c6ca1e2bf62290505ace5fb265c9ece4488f82d2c7f4260bf31f8f9140488a1d"
     }
    }
+  },
+  "birch-bark-b": {
+   "group": "bark",
+   "tileMeters": 1,
+   "note": "replaces textures-v3/birch-bark in the v4 trees; generator make-birch-bark.mjs",
+   "files": {
+    "birch-bark-b/albedo-1024.webp": {
+     "bytes": 50494,
+     "sha256": "b2dd80fbc85f2c4001cc694598e23530013eeb076fb6fdf7644ace179e7ae424"
+    },
+    "birch-bark-b/nr-1024.webp": {
+     "bytes": 351546,
+     "sha256": "3d3391a420f691922189634b7376ef1425e2eccb9d538859e5678bd093ca79f8"
+    },
+    "birch-bark-b/albedo-512.webp": {
+     "bytes": 22096,
+     "sha256": "b64bf6ddd25daa77af5711c5c7430cb390ce78c047ff28b8f8f0a9ead41968b4"
+    },
+    "birch-bark-b/nr-512.webp": {
+     "bytes": 135214,
+     "sha256": "8b3d2bc99883d7d57f79011aaa8dd746f99bde5c5849dd8b3f282f5a5a83a3eb"
+    }
+   }
   }
  }
 }

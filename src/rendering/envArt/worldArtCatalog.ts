@@ -182,4 +182,4 @@ export const PROP_SLOT: Readonly<Record<string, { family: string; tile: number; 
 /** Skinned slots: the tile is baked into the UVs. `eye` uses vertex colour only. */
 export const SKIN_SLOT: Readonly<Record<string, string>> = { fur: 'textures-v4/fur', hide: 'textures-v4/hide', canvas: 'textures-v4/canvas', leather: 'textures-v4/leather', skin: 'textures-v4/skin', steel: 'textures-v4/metal-worn', wood: 'textures-v3/old-wood' };
 export const HAND_SLOT: Readonly<Record<string, string>> = { V4_glove: 'textures-v4/suede', V4_sleeve: 'textures-v4/canvas', V4_strap: 'textures-v4/leather', V4_metal: 'textures-v4/metal-worn' };
-export const TREE_SLOT: Readonly<Record<string, string>> = { cbark: 'textures-v3/conifer-bark', bark: 'textures-v2/bark', birchbark: 'textures-v3/birch-bark' };
+export const TREE_SLOT: Readonly<Record<string, string>> = { cbark: 'textures-v3/conifer-bark', bark: 'textures-v2/bark', birchbark: 'textures-v4/birch-bark-b' };

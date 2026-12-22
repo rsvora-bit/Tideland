@@ -4,6 +4,7 @@ import { addInstanceWindResponse } from '../materials';
 import { StructureRenderer } from '../../building/StructureRenderer';
 import type { PieceType, StructureGrade } from '../../core/types';
 import type { EnvArtHost, EnvArtStats, EnvArtView } from './environmentArtShowcase';
+import { compressedSource } from './compressedTextures';
 import { VegetationSuppressor, type SuppressionStats, type VegetationSuppressionZone } from './vegetationSuppression';
 import {envArtAssetUrl} from './envArtAssetPath';
 
@@ -59,8 +60,11 @@ export class TextureCache {
   get(rel: string, srgb: boolean, flipY = true): Promise<THREE.Texture> {
     const key = `${rel}|${flipY}`; const hit = this.entries.get(key); if (hit) return hit.texture;
     const size = Number(/-(\d+)\.webp$/.exec(rel)?.[1] ?? 512);
-    const texture = this.loader.loadAsync(asset(rel)).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = this.anisotropy; t.flipY = flipY; t.needsUpdate = true; return t; });
-    this.entries.set(key, { texture, bytes: Math.round(size * size * 4 * 4 / 3) }); // RGBA8 + full mip chain
+    (globalThis as { __tidelandTextureLog?: Set<string> }).__tidelandTextureLog?.add(key);
+    const entry = { texture: undefined as unknown as Promise<THREE.Texture>, bytes: Math.round(size * size * 4 * 4 / 3) }; // RGBA8 + full mip chain
+    const setup = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = this.anisotropy; t.needsUpdate = true; return t; };
+    const texture = entry.texture = compressedSource().then(c => c?.load(rel, flipY)).then(async c => { if (c) { entry.bytes = c.bytes; return setup(c.texture); } const t = await this.loader.loadAsync(asset(rel)); t.flipY = flipY; return setup(t); });
+    this.entries.set(key, entry);
     return texture;
   }
   bytesOf(rels: string[]) { let b = 0; for (const r of new Set(rels)) b += this.entries.get(`${r}|true`)?.bytes ?? this.entries.get(`${r}|false`)?.bytes ?? 0; return b; }
@@ -186,16 +190,20 @@ export class LodBatch {
   private readonly items: THREE.Matrix4[] = [];
   private readonly centers: THREE.Vector3[] = [];
   constructor(readonly name: string, readonly lods: Part[][], private readonly materialFor: (slot: string, asset: string) => THREE.Material, private readonly maxDistance: number, private readonly lodDistance: readonly number[] = LOD_DISTANCE, private readonly shadowLods = 1) {}
-  add(m: THREE.Matrix4) { this.items.push(m); this.centers.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+  /** Radius and height of the bounding sphere for a unit-scale instance (view culling). */
+  private bound = { r: 0, y: 0 };
+  private readonly scales: number[] = [];
+  add(m: THREE.Matrix4) { this.scales.push(m.getMaxScaleOnAxis()); this.items.push(m); this.centers.push(new THREE.Vector3().setFromMatrixPosition(m)); }
   get size() { return this.items.length; }
   build(root: THREE.Group) {
-    this.lods.forEach((parts, lod) => { this.meshes[lod] = parts.map(p => { const mesh = new THREE.InstancedMesh(p.geometry, this.materialFor(p.slot, this.name), Math.max(1, this.items.length)); mesh.name = `overhaul ${this.name} lod${lod} ${p.slot}`; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = lod < this.shadowLods && !NO_SHADOW.has(this.name); mesh.receiveShadow = true; root.add(mesh); return mesh; }); });
+    for (const p of this.lods[0] ?? []) { if (!p.geometry.boundingSphere) p.geometry.computeBoundingSphere(); const s = p.geometry.boundingSphere!, r = s.radius + Math.hypot(s.center.x, s.center.z); if (r > this.bound.r) this.bound = { r, y: s.center.y }; }
+    this.lods.forEach((parts, lod) => { this.meshes[lod] = parts.map(p => { const mesh = new THREE.InstancedMesh(p.geometry, this.materialFor(p.slot, this.name), Math.max(1, this.items.length)); mesh.name = `overhaul ${this.name} lod${lod} ${p.slot}`; mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.customDepthMaterial = (mesh.material as THREE.Material).userData.shadowDepth as THREE.Material | undefined; mesh.castShadow = lod < this.shadowLods && !NO_SHADOW.has(this.name); mesh.receiveShadow = true; const range = p.geometry.userData.shadowRange as { start: number; count: number } | undefined, full = p.geometry.drawRange.count; if (range) { mesh.onBeforeShadow = () => p.geometry.setDrawRange(range.start, range.count); mesh.onAfterShadow = () => p.geometry.setDrawRange(0, full); } root.add(mesh); return mesh; }); });
   }
   /** `visible` optionally skips instances outside the view (instanced meshes are not frustum culled per instance). */
-  update(cam: THREE.Vector3, counts: number[], visible?: (centre: THREE.Vector3, distance: number) => boolean) {
+  update(cam: THREE.Vector3, counts: number[], visible?: (origin: THREE.Vector3, distance: number, radius: number, height: number, caster: boolean) => boolean) {
     const n = [0, 0, 0];
-    for (let i = 0; i < this.items.length; i++) { const d = this.centers[i]!.distanceTo(cam); if (d > this.maxDistance || visible && !visible(this.centers[i]!, d)) continue; const lod = d < this.lodDistance[0]! ? 0 : d < this.lodDistance[1]! ? 1 : 2; for (const mesh of this.meshes[lod]!) mesh.setMatrixAt(n[lod]!, this.items[i]!); n[lod]!++; }
-    this.meshes.forEach((parts, lod) => parts.forEach(m => { m.count = n[lod]!; m.instanceMatrix.needsUpdate = true; }));
+    for (let i = 0; i < this.items.length; i++) { const d = this.centers[i]!.distanceTo(cam); if (d > this.maxDistance || visible && !visible(this.centers[i]!, d, this.bound.r * this.scales[i]!, this.bound.y * this.scales[i]!, this.shadowLods > 0)) continue; const lod = d < this.lodDistance[0]! ? 0 : d < this.lodDistance[1]! ? 1 : 2; for (const mesh of this.meshes[lod]!) mesh.setMatrixAt(n[lod]!, this.items[i]!); n[lod]!++; }
+    this.meshes.forEach((parts, lod) => parts.forEach(m => { m.count = n[lod]!; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }));
     for (let k = 0; k < 3; k++) counts[k]! += n[k]!;
   }
 }

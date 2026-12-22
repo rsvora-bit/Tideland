@@ -358,7 +358,7 @@ export class HeldItem {
       pose.x=this.aspectOffset+walkX+this.lookSway.x*.7;pose.y=walkY-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=this.lookSway.y*.48+this.sprintBlend*.025;
       pose.pitch=this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
       // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
-      this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
+      this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'||this.active==='fieldShotgun'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
       this.overlay!.update(dt,pose);
     }
     if(this.flameOuter)(this.flameOuter.material as THREE.ShaderMaterial).uniforms.time.value=this.t;
