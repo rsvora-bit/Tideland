@@ -51,6 +51,14 @@ describe('seeded island wildlife',()=>{
     expect(deer.state).toBe('flee');expect(Math.hypot(deer.position.x-start.x,deer.position.z-start.z)).toBeGreaterThan(.4);expect(model.position.y).toBeGreaterThan(deer.position.y+.025);expect(Math.abs(model.rotation.x)).toBeGreaterThan(.01);expect(model.rotation.y).toBeCloseTo(deer.yaw+Math.PI);expect(attacks).not.toHaveBeenCalled();
     deer.memorySeconds=.05;const farPlayer={x:deer.position.x+80,y:3,z:deer.position.z};system.update(.1,farPlayer,()=>3,attacks);expect(deer.memorySeconds).toBe(0);expect(deer.state).toBe('wander');expect(model.position.y).toBeCloseTo(deer.position.y);expect(attacks).not.toHaveBeenCalled();system.dispose();
   });
+  it('swaps authored wildlife visuals without changing actor identity or simulation position',()=>{
+    const scene=new THREE.Scene(),system=new WildlifeSystem(scene,context),source=(name:string)=>{const root=new THREE.Group();root.name=name;root.add(new THREE.Mesh(new THREE.BoxGeometry(.4,.8,.3),new THREE.MeshStandardMaterial()));return{scene:root,animations:['idle','forage','walk','trot','run','attack','hit','death','idle_rifle','walk_rifle','run_rifle','attack_melee','fire_rifle','fire_bow'].map(clip=>new THREE.AnimationClip(clip,1,[]))};};
+    const models={islandWolf:source('wolf'),coastalBoar:source('boar'),islandDeer:source('deer'),islandScavenger:source('scavenger')},actors=system.actors.map(actor=>({id:actor.id,species:actor.species,position:{...actor.position}}));
+    expect(system.useAuthoredModels(models)).toBe(actors.length);
+    expect(system.actors.map(actor=>({id:actor.id,species:actor.species,position:actor.position}))).toEqual(actors);
+    for(const actor of system.actors){const root=system.root(actor.id);expect(root).toBeTruthy();expect(root).not.toBe(models[actor.species].scene);expect(root!.parent).toBe(scene);expect(system.object(actor.id)).toBeInstanceOf(THREE.Mesh);}
+    system.dispose();
+  });
   it('gives wolves and boars distinct shared low-poly silhouettes within a small geometry budget',()=>{
     const forestScene=new THREE.Scene(),coastScene=new THREE.Scene(),wolves=new WildlifeSystem(forestScene,context),boars=new WildlifeSystem(coastScene,{...context,biomeAt:()=>'COAST'}),wolfActors=wolves.actors.filter(actor=>actor.species==='islandWolf'),boarActors=boars.actors.filter(actor=>actor.species==='coastalBoar');
     expect(wolfActors.length).toBeGreaterThan(0);expect(boarActors.length).toBeGreaterThan(0);

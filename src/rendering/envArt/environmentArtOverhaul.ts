@@ -53,17 +53,21 @@ export function materialFiles(name: string, q: 512 | 1024): { albedo: string; nr
 export const TILE: Record<string, number> = { 'steel-sheet-rust': 2, 'peeled-paint-metal': 1.5, 'concrete-old': 2, 'concrete-wet': 2, 'wood-weathered': 1.2, 'wood-wet': 1.2, 'plastic-dark': 1, rubble: 2.5, 'coastal-sand': 2, 'wet-sand': 2, 'forest-soil': 2.4, bark: 1.2, 'coastal-rock': 3, moss: 1, gravel: 1.5, dirt: 2.5, 'dry-grass': 1.6, 'green-grass': 1.6, snow: 3, ice: 3, 'cliff-rock': 4, 'conifer-bark': 1.2, 'birch-bark': 1, 'rust-metal': 1.5, 'painted-metal': 1.5, concrete: 2, 'old-wood': 1.2, plastic: 1, 'building-wood': 1.2, 'building-stone': 1.6, 'building-metal': 1.6 };
 
 export type Pbr = { name: string; albedo: THREE.Texture; nr: THREE.Texture };
+/** Base-aware WebP route shared by QA showcases and the shipped world-art package. */
+export function textureAssetPath(assetBase: string | undefined, rel: string): string {
+  return assetBase ? `${assetBase.replace(/\/$/, '')}/${rel}` : asset(rel);
+}
 export class TextureCache {
   readonly entries = new Map<string, { texture: Promise<THREE.Texture>; bytes: number }>();
   private readonly loader = new THREE.TextureLoader();
-  constructor(private readonly anisotropy: number) {}
+  constructor(private readonly anisotropy: number, private readonly assetBase?: string) {}
   get(rel: string, srgb: boolean, flipY = true): Promise<THREE.Texture> {
     const key = `${rel}|${flipY}`; const hit = this.entries.get(key); if (hit) return hit.texture;
     const size = Number(/-(\d+)\.webp$/.exec(rel)?.[1] ?? 512);
     (globalThis as { __tidelandTextureLog?: Set<string> }).__tidelandTextureLog?.add(key);
     const entry = { texture: undefined as unknown as Promise<THREE.Texture>, bytes: Math.round(size * size * 4 * 4 / 3) }; // RGBA8 + full mip chain
     const setup = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = this.anisotropy; t.needsUpdate = true; return t; };
-    const texture = entry.texture = compressedSource().then(c => c?.load(rel, flipY)).then(async c => { if (c) { entry.bytes = c.bytes; return setup(c.texture); } const t = await this.loader.loadAsync(asset(rel)); t.flipY = flipY; return setup(t); });
+    const texture = entry.texture = compressedSource().then(c => c?.load(rel, flipY)).then(async c => { if (c) { entry.bytes = c.bytes; return setup(c.texture); } const t = await this.loader.loadAsync(textureAssetPath(this.assetBase,rel)); t.flipY = flipY; return setup(t); });
     this.entries.set(key, entry);
     return texture;
   }

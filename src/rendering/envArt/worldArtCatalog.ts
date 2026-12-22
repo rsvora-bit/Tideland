@@ -166,6 +166,8 @@ export function wildlifeClip(species: WildlifeSpecies, state: WildlifeState, met
 /** stations.glb node prefix equals the StationKind; front faces glTF +Z like the current StationRenderer. */
 export const stationAsset = (kind: StationKind): string => kind;
 export const STATION_PARTS: Partial<Record<StationKind, readonly string[]>> = { recycler: ['drum', 'drum2'], generator: ['fan'], powerSwitch: ['toggle'], lamp: ['bulb'], homesteadCore: ['beacon'], campfire: ['fire'], furnace: ['fire'], secureCache: ['latch'] };
+/** Rotation pivots copied from the verified stations.json source manifest, in station-local metres. */
+export const STATION_PIVOTS: Partial<Record<StationKind,Readonly<Record<string,readonly [number,number,number]>>>> = { recycler:{drum:[-.44,.9,.13],drum2:[-.44,.9,-.13]},generator:{fan:[-.355,.29,-.01]},powerSwitch:{toggle:[0,.47,.09]},homesteadCore:{beacon:[0,1.6,0]},furnace:{door:[-.17,.55,.52]} };
 /** building_<grade>.glb; same origin and size as StructureRenderer. */
 export const structureAsset = (piece: PieceType, grade: StructureGrade): { file: string; asset: string } => ({ file: `building_${grade}.glb`, asset: `${piece}_${grade}` });
 /** items.glb node prefix equals the ItemId; kits of placeable stations reuse the station model at reduced scale. */

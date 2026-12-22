@@ -110,15 +110,25 @@ export class ViewmodelRig implements ViewmodelOverlay {
   readonly triangles:{arms:number;tool:number;tools:Partial<Record<ViewmodelTool,number>>};
 
   static async load(loader=new GLTFLoader()):Promise<ViewmodelRig>{
-    // QA review only: `globalThis.__tidelandHands='v4'` before the first load shows the v4 gloves on the same rig and clips.
-    const v4=(globalThis as {__tidelandHands?:string}).__tidelandHands==='v4',base=`${import.meta.env.BASE_URL}qa/env-art/`;
+    // Keep the historical opt-in used by the QA bridge.
+    const v4=(globalThis as {__tidelandHands?:string}).__tidelandHands==='v4';
+    return this.loadWithOptions(loader,v4,`${import.meta.env.BASE_URL}qa/env-art/`);
+  }
+
+  /** Production world-art route. Gameplay still falls back to HeldItem if any asset fails to load. */
+  static async loadRuntimeV4(loader=new GLTFLoader()):Promise<ViewmodelRig>{
+    return this.loadWithOptions(loader,true,`${import.meta.env.BASE_URL}assets/world-art/`);
+  }
+
+  private static async loadWithOptions(loader:GLTFLoader,v4:boolean,base:string):Promise<ViewmodelRig>{
     const extra=v4?await Promise.all([import('../envArt/worldArtMaterials'),import('../envArt/environmentArtOverhaul')]).then(async([m,o])=>{
-      const cache=new o.TextureCache(8),{HeldItemsV4}=await import('../envArt/heldItemsV4');
+      const cache=new o.TextureCache(8,base),{HeldItemsV4}=await import('../envArt/heldItemsV4');
       const [materials,held]=await Promise.all([m.handMaterials(cache),HeldItemsV4.load(loader,cache,base)]);return {materials,held};
     }):undefined;
     const [arms,hatchet,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver]=await Promise.all(
       [v4?`${base}models-v4/fp_arms_v4.glb`:armsUrl,hatchetUrl,pickaxeUrl,rockUrl,torchUrl,hammerUrl,bowUrl,spearUrl,revolverUrl].map(url=>loader.loadAsync(url)));
-    return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver},extra?.materials,extra?.held);
+    try{return new ViewmodelRig({arms:arms!,hatchet:hatchet!,pickaxe,rock,torch,hammer,bow,spear,salvageRevolver},extra?.materials,extra?.held);}
+    catch(error){extra?.held?.dispose();for(const material of extra?.materials.values()??[])disposeMaterialTextures(material);throw error;}
   }
 
   constructor(sources:ViewmodelRigSources,extraMaterials?:ReadonlyMap<string,THREE.MeshStandardMaterial>,held?:HeldItemsV4){

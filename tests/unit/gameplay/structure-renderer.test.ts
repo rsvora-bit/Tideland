@@ -26,6 +26,10 @@ describe('rendered structure regressions',()=>{
     const box=r.boxes(floor)[0];expect(box.halfExtents.y*2).toBe(BUILD.THICKNESS);expect(box.position.y+box.halfExtents.y).toBeCloseTo(5+BUILD.THICKNESS);
     const wall=r.make('wall');expect(wall.children.length).toBeLessThanOrEqual(3);r.dispose();
   });
+  it('uses the packed V4 grade-specific structure model without changing analytic placement collisions',()=>{
+    vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>new Proxy({}, {get:()=>()=>{}})})});const scene=new THREE.Scene(),source=new THREE.Group(),mesh=new THREE.Mesh(new THREE.BoxGeometry(3,BUILD.WALL_HEIGHT,.16),new THREE.MeshStandardMaterial());mesh.name='wall_wood__lod0__planks';source.add(mesh);const r=new StructureRenderer(scene,()=>0,{wood:source}),wall:Structure={id:'v4-wall',pieceType:'wall',position:{x:4,y:2,z:-3},rotation:.4,health:250,createdAt:0};
+    const expected=r.boxes(wall);r.sync([wall]);const root=r.objects.get(wall.id)!;expect(root.getObjectByName('V4 structure wall wood')).toBeTruthy();expect(root.getObjectByName('wall_wood__lod0__planks')).toBeTruthy();expect(r.boxes(wall)).toEqual(expected);r.dispose();
+  });
   it('renders and collides with derived support posts under elevated floors only',()=>{
     vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>new Proxy({}, {get:()=>()=>{}})})});
     const scene=new THREE.Scene(),r=new StructureRenderer(scene,()=>0),raised:Structure={id:'raised',pieceType:'floor',position:{x:0,y:3,z:0},rotation:0,health:250,createdAt:0};

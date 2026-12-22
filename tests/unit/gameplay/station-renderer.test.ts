@@ -11,6 +11,13 @@ describe('event cache rendering',()=>{
     const renderer=new StationRenderer(new THREE.Scene()),bench=createStation('bench-collision','workbench3',{x:4,y:2,z:-3},Math.PI/2);renderer.sync([bench]);
     const [box]=renderer.boxes(bench);expect(box!.position.y+box!.halfExtents.y).toBeCloseTo(3.83,2);expect(box!.rotation).toBe(Math.PI/2);renderer.dispose();
   });
+  it('uses packed V4 station LOD0 visuals while preserving the original collision envelope',()=>{
+    vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>new Proxy({}, {get:()=>()=>{}})})});
+    const station=createStation('v4-storage','storage',{x:3,y:2,z:-4},.31),baseline=new StationRenderer(new THREE.Scene());baseline.sync([station]);const expected=baseline.boxes(station).map(box=>JSON.stringify(box));baseline.dispose();
+    const source=new THREE.Group(),lod0=new THREE.Mesh(new THREE.BoxGeometry(1.2,.7,.8),new THREE.MeshStandardMaterial());lod0.name='storage__lod0__wood';const lod1=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2),new THREE.MeshStandardMaterial());lod1.name='storage__lod1__wood';source.add(lod0,lod1);
+    const scene=new THREE.Scene(),renderer=new StationRenderer(scene,source);renderer.sync([station]);const group=renderer.objects.get(station.id)!,authored=group.getObjectByName('V4 storage__lod0__');
+    expect(authored).toBeTruthy();expect(authored!.children).toHaveLength(1);expect(renderer.boxes(station).map(box=>JSON.stringify(box))).toEqual(expected);expect(group.children.filter(child=>child instanceof THREE.Mesh&&child.visible)).toHaveLength(1);renderer.dispose();
+  });
   it('keeps live collision envelopes around every solid station mesh at rotated placements',()=>{
     vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>new Proxy({}, {get:()=>()=>{}})})});
     const kinds=['storage','furnace','workbench1','workbench2','workbench3','campfire','bedroll','generator','powerSwitch','lamp','homesteadCore','recycler','deathbag','loot','secureCache'] as const,stations=kinds.map((kind,index)=>createStation(`collider-audit-${kind}`,kind,{x:30+index*5,y:2,z:-20-index*3},.37)),renderer=new StationRenderer(new THREE.Scene()),excluded=new Set(['flame','power-lamp-bulb','Relay cache aerial','Relay cache signal light']);renderer.sync(stations);

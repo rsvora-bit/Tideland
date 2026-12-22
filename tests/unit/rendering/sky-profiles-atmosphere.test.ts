@@ -1,9 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { evaluateSkyTone } from '../../../src/world/skyProfiles';
-import { Atmosphere } from '../../../src/world/atmosphere';
+import { Atmosphere,landscapeHorizonHaze } from '../../../src/world/atmosphere';
 
 describe('skyProfiles and Atmosphere integration', () => {
+  it('damps horizon scattering in darkness while retaining a bounded storm response',()=>{
+    expect(landscapeHorizonHaze(0,1,1,1)).toBeLessThan(landscapeHorizonHaze(1,1,1,1));
+    expect(landscapeHorizonHaze(.5,.2,.9,.1)).toBeGreaterThan(landscapeHorizonHaze(.5,0,0,0));
+    expect(landscapeHorizonHaze(1,5,5,5)).toBe(1);
+  });
   it('interpolates coherent linear sky tones across rise, set, night, overcast, and storm without NaN', () => {
     const night = evaluateSkyTone(-0.34, 0.5, 0, 0);
     const dawn = evaluateSkyTone(0.04, 0, 0, 0);
