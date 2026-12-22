@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { asset } from '../environmentArtOverhaul';
+import { compressedSource } from '../compressedTextures';
 import profiles from './skyProfiles.json';
 
 /** Art proposal for the sky (QA/DEV). It only reads the uniforms of the live sky and swaps the material of the dome while enabled;
@@ -19,7 +20,7 @@ export function skyTone(elevation: number, setting: number, weather: number, sto
 }
 export interface SkyHandle { material: THREE.ShaderMaterial; tone: SkyTone; bytes: number; update(sun: THREE.Vector3): SkyTone; dispose(): void }
 export async function createSky(live: THREE.ShaderMaterial): Promise<SkyHandle> {
-  const load = async (f: string, repeat: boolean) => { const t = await new THREE.TextureLoader().loadAsync(asset(`textures-land/sky/${f}`)); t.colorSpace = THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  let bytes = 0; const load = async (f: string, repeat: boolean) => { const rel = `textures-land/sky/${f}`, size = Number(/-(\d+)\./.exec(f)![1]), c = await (await compressedSource())?.load(rel, true); const t: THREE.Texture = c?.texture ?? await new THREE.TextureLoader().loadAsync(asset(rel)); bytes += c?.bytes ?? Math.round(size * size * 4 * 4 / 3); t.colorSpace = THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
   const [clouds, moon] = await Promise.all([load('clouds-512.webp', true), load('moon-256.webp', false)]), u = live.uniforms, tone = Object.fromEntries(['zenith', 'mid', 'horizon', 'glow', 'sun', 'cloudLit', 'cloudShade'].map(f => [`t_${f}`, { value: new THREE.Vector3() }]));
   const material = new THREE.ShaderMaterial({ name: 'landscape sky proposal', side: THREE.BackSide, depthWrite: false,
     uniforms: { sunDir: u.sunDir!, daylight: u.daylight!, clock: u.clock!, weather: u.weather!, storm: u.storm!, lightning: u.lightning!, mist: u.mist!, mistTint: u.mistTint!, cloudTex: { value: clouds }, moonTex: { value: moon }, ...tone },
@@ -46,6 +47,6 @@ col=mix(col,mix(t_horizon,mistTint,.6),pow(1.-alt,14.)*(.30+.35*storm));col+=vec
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
-  const h: SkyHandle = { material, tone: skyTone(.6, 0, 0, 0), bytes: Math.round((512 * 512 + 256 * 256) * 4 * 4 / 3), update(sun) { h.tone = skyTone(sun.y, THREE.MathUtils.smoothstep(sun.x, -.25, .25), u.weather!.value as number, u.storm!.value as number); for (const f of ['zenith', 'mid', 'horizon', 'glow', 'sun', 'cloudLit', 'cloudShade'] as const) (tone[`t_${f}`]!.value as THREE.Vector3).set(...h.tone[f]); return h.tone; }, dispose() { material.dispose(); clouds.dispose(); moon.dispose(); } };
+  const h: SkyHandle = { material, tone: skyTone(.6, 0, 0, 0), bytes, update(sun) { h.tone = skyTone(sun.y, THREE.MathUtils.smoothstep(sun.x, -.25, .25), u.weather!.value as number, u.storm!.value as number); for (const f of ['zenith', 'mid', 'horizon', 'glow', 'sun', 'cloudLit', 'cloudShade'] as const) (tone[`t_${f}`]!.value as THREE.Vector3).set(...h.tone[f]); return h.tone; }, dispose() { material.dispose(); clouds.dispose(); moon.dispose(); } };
   return h;
 }

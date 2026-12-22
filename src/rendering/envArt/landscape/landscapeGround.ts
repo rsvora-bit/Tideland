@@ -1,15 +1,22 @@
 import * as THREE from 'three';
 import { asset } from '../environmentArtOverhaul';
+import { compressedSource } from '../compressedTextures';
 import { GROUND_LAYERS, GROUND_TILE } from './landscapeCatalog';
 
 /** Terrain material of the v0.19 landscape art. It reads the attributes the island already has (surfaceWeights, surfaceClimate),
  * keeps two texture arrays (two samplers for twelve PBR layers), blends the three strongest layers by height and needs no new terrain data. */
-export interface GroundTextures { albedo: THREE.DataArrayTexture; surface: THREE.DataArrayTexture; bytes: number; dispose(): void }
+type ArrayMap = THREE.DataArrayTexture | THREE.CompressedArrayTexture;
+export interface GroundTextures { albedo: ArrayMap; surface: ArrayMap; bytes: number; dispose(): void }
 async function pixels(rel: string, size: number): Promise<Uint8ClampedArray> {
   const r = await fetch(asset(rel)); if (!r.ok) throw new Error(`landscape: ${rel} ${r.status}`); const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(size, size), g = c.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, size, size); bmp.close(); return g.getImageData(0, 0, size, size).data;
 }
 /** albedo array: RGB colour, A height. surface array: RG normal, B roughness, A occlusion. */
 export async function loadGroundTextures(anisotropy: number, colour: 512 | 1024 = 512, surface: 256 | 512 = 256): Promise<GroundTextures> {
+  const packed = await compressedSource(), pa = packed?.load(`textures-land/ground-albedo-${colour}.webp`, false), ps = packed?.load(`textures-land/ground-surface-${surface}.webp`, false);
+  if (pa && ps) {
+    const [a, s] = await Promise.all([pa, ps]), ready = (t: THREE.Texture, srgb: boolean) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = anisotropy; t.needsUpdate = true; return t as THREE.CompressedArrayTexture; };
+    const albedo = ready(a.texture, true), surf = ready(s.texture, false); return { albedo, surface: surf, bytes: a.bytes + s.bytes, dispose() { albedo.dispose(); surf.dispose(); } };
+  }
   const n = GROUND_LAYERS.length, A = new Uint8Array(colour * colour * 4 * n), S = new Uint8Array(surface * surface * 4 * n), src = colour === 1024 ? 1024 : 512;
   await Promise.all(GROUND_LAYERS.map(async (name, i) => { const d = `textures-land/${name}`, [a, h, m, o] = await Promise.all([pixels(`${d}/albedo-${src}.webp`, colour), pixels(`${d}/ha-${src}.webp`, colour), pixels(`${d}/nrm-512.webp`, surface), pixels(`${d}/ha-512.webp`, surface)]);
     for (let p = 0, q = i * colour * colour * 4; p < a.length; p += 4, q += 4) { A[q] = a[p]!; A[q + 1] = a[p + 1]!; A[q + 2] = a[p + 2]!; A[q + 3] = h[p]!; } for (let p = 0, q = i * surface * surface * 4; p < m.length; p += 4, q += 4) { S[q] = m[p]!; S[q + 1] = m[p + 1]!; S[q + 2] = m[p + 2]!; S[q + 3] = o[p + 1]!; } }));

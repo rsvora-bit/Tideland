@@ -3,7 +3,7 @@
 // Output textures-v4/small/<family>/{albedo,nr}-256.webp + manifest.json. Sources are not modified.
 import sharp from 'sharp'; import { createHash } from 'node:crypto'; import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const R = 'assets-qa/env-art/', BOTH = ['canvas', 'leather', 'hide', 'fur', 'suede', 'skin', 'ore-iron', 'ore-sulfur', 'ore-hq'].map(n => `textures-v4/${n}`);
-const NR = ['textures-v4/granite', 'textures-v4/metal-worn', 'textures-v3/old-wood', 'textures-v3/building-wood', 'textures-v2/bark', 'textures-v3/conifer-bark', 'textures-v3/birch-bark', 'textures-v3/painted-metal', 'textures-v3/rust-metal', 'textures-ind/steel-sheet-rust', 'textures-ind/concrete-old', 'textures-ind/plastic-dark'];
+const NR = ['textures-v4/granite', 'textures-v4/metal-worn', 'textures-v3/old-wood', 'textures-v3/building-wood', 'textures-v2/bark', 'textures-v3/conifer-bark', 'textures-v3/birch-bark', 'textures-v4/birch-bark-b', 'textures-v3/painted-metal', 'textures-v3/rust-metal', 'textures-ind/steel-sheet-rust', 'textures-ind/concrete-old', 'textures-ind/plastic-dark'];
 const files = {}, note = p => { const d = readFileSync(R + p); files[p.replace('textures-v4/small/', '')] = { bytes: d.length, sha256: createHash('sha256').update(d).digest('hex') }; };
 async function nr(src, dst) { // average normals and roughness separately (no alpha premultiplication), then renormalise
   const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), k = info.width / 256, o = Buffer.alloc(256 * 256 * 4);

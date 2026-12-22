@@ -1,0 +1,17 @@
+// Birch bark v4: scattered lenticels, few branch scars, soft patina and paper curls. No motif repeats inside the tile. Original, procedural.
+// node tools/world-art/make-birch-bark.mjs   -> textures-v4/birch-bark-b (1024, 512); the 256 px map comes from make-small-textures.mjs
+// The bark UV covers about 0.6 m around by 1.2 m along the trunk, so marks are drawn half as tall as they should look.
+import fs from 'node:fs'; import { hash, fbm, mix, clamp, sst, write } from './tex-lib.mjs';
+const N = 1024, OUT = 'assets-qa/env-art/textures-v4', D = new Float32Array(N * N), P = new Float32Array(N * N), W = new Float32Array(N * N); let q = 1; const r = () => hash(q++, 77, 4051);
+/** Lens-shaped mark with ragged ends, wrapped on both axes. */
+function mark(buf, cx, cy, hw, hh, k, rag, bend = 0) { const R = Math.ceil(hw * 1.2), S = Math.ceil(hh * 2.2 + Math.abs(bend) + 2); for (let y = -S; y <= S; y++) for (let x = -R; x <= R; x++) { const t = x / hw; if (Math.abs(t) > 1.15) continue; const px = ((cx + x) % N + N) % N | 0, py = ((cy + y) % N + N) % N | 0, n = fbm(px / N, py / N, 48, 3, 611) - .5, h = hh * Math.sqrt(Math.max(0, 1 - t * t)) * (1 + n * rag * 2), d = Math.abs(y - bend * t * t) - h, a = clamp(.5 - d / 1.6) * k; const i = py * N + px; if (a > buf[i]) buf[i] = a; } }
+for (let i = 0; i < 640; i++) { const x = r() * N, y = r() * N, dens = fbm(x / N, y / N, 3, 3, 901); if (dens < .36 + r() * .26) continue; const long = r() < .24; mark(D, x, y, (long ? 34 + r() * 62 : 7 + r() * 24), long ? 1.4 + r() * 1.2 : .9 + r() * 1.1, .58 + r() * .42, .9, (r() - .5) * 5); }
+// scars of different size, kept apart by hand so none lines up with another
+for (const [x, y, w, h, b] of [[.17, .13, 52, 11, 9], [.71, .31, 34, 8, 6], [.39, .52, 24, 6, 4], [.88, .69, 60, 9, -7], [.27, .86, 38, 9, 5], [.55, .06, 26, 6, -4], [.60, .80, 46, 7, 6], [.06, .42, 28, 7, 3], [.93, .22, 20, 5, 3]]) { mark(D, x * N, y * N, w, h, .95, 1.1, b); mark(W, x * N, y * N, w * 1.7, h * 2.4, .6, .6, b); for (let k = 0; k < 4; k++) mark(D, x * N + (r() - .5) * w * 2.2, y * N + (r() - .5) * h * 5, 8 + r() * 16, 1.2 + r() * 1.6, .7, 1); }
+for (let i = 0; i < 15; i++) mark(P, r() * N, r() * N, 16 + r() * 46, 3 + r() * 6, .5 + r() * .5, 1.2, (r() - .5) * 8);
+const entry = await write(OUT, 'birch-bark-b', { group: 'bark', tileMeters: 1, note: 'replaces textures-v3/birch-bark in the v4 trees; generator make-birch-bark.mjs' }, (u, v) => {
+  const i = (Math.round(v * N) % N) * N + Math.round(u * N) % N, big = fbm(u, v, 2, 4, 21), mid = fbm(u, v, 7, 4, 43), fine = fbm(u, v, 90, 2, 58), ring = fbm(u * 2 % 1, v, 44, 2, 71), dark = D[i], halo = W[i], peel = P[i] * sst(.40, .60, mid);
+  let c = [.80, .785, .745].map((x, k) => x * (.86 + big * .20 + (fine - .5) * .07 + (ring - .5) * .05) * (1 - halo * [.24, .26, .28][k])); const warm = sst(.50, .72, mid) * .30; c = c.map((x, k) => mix(x, [.76, .69, .60][k], warm)); c = c.map((x, k) => mix(x, [.74, .56, .43][k], peel * .55)); const grey = sst(.56, .74, big) * .28; c = c.map((x, k) => mix(x, [.58, .59, .56][k], grey)); c = c.map((x, k) => mix(x, [.115, .10, .095][k], dark));
+  return { h: .5 - dark * .34 + peel * .22 + (ring - .5) * .10 + (fine - .5) * .05, c, r: .66 + dark * .24 - peel * .08 + fine * .06 };
+}, { normalStrength: 1.9 });
+const file = `${OUT}/manifest.json`, manifest = JSON.parse(fs.readFileSync(file, 'utf8')); manifest.materials['birch-bark-b'] = entry; fs.writeFileSync(file, JSON.stringify(manifest, null, 1) + '\n'); console.log('birch-bark-b written; now run make-small-textures.mjs');

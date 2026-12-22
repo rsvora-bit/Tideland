@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { asset } from '../environmentArtOverhaul';
+import { compressedSource } from '../compressedTextures';
 import { hash2 } from './landscapeCatalog';
 
 /** Distant massifs. Same contract as the current horizon (a ring centred on the camera, no depth writes, drawn after the sky),
@@ -18,7 +19,7 @@ export function horizonPlan(seed: number): HorizonSlot[] {
 }
 export interface HorizonHandle { group: THREE.Group; triangles: number; bytes: number; update(fog: THREE.Color, sun: THREE.Vector3, sunColor: THREE.Color, sky: THREE.Color, daylight: number, haze: number): void; dispose(): void }
 export async function createHorizon(seed: number, lod: 0 | 1 | 2 = 1, atlasSize: 512 | 1024 = 1024): Promise<HorizonHandle> {
-  const [gl, atlas] = await Promise.all([new GLTFLoader().loadAsync(asset('models-land/horizon.glb')), new THREE.TextureLoader().loadAsync(asset(`textures-land/horizon/atlas-${atlasSize}.webp`))]);
+  const [gl, packed] = await Promise.all([new GLTFLoader().loadAsync(asset('models-land/horizon.glb')), compressedSource().then(async c => (await c?.load(`textures-land/horizon/atlas-${atlasSize}.webp`, false)) ?? { texture: await new THREE.TextureLoader().loadAsync(asset(`textures-land/horizon/atlas-${atlasSize}.webp`)) as THREE.Texture, bytes: Math.round(atlasSize * atlasSize * 4 * 4 / 3) })]), atlas: THREE.Texture = packed.texture;
   atlas.colorSpace = THREE.NoColorSpace; atlas.flipY = false; atlas.anisotropy = 4; atlas.needsUpdate = true;
   const src = new Map<string, THREE.BufferGeometry>(); gl.scene.traverse(o => { if (o instanceof THREE.Mesh) src.set(o.name, o.geometry as THREE.BufferGeometry); });
   const group = new THREE.Group(); group.name = 'Landscape horizon'; const U = { hzA: { value: atlas }, hzFog: { value: new THREE.Color() }, hzSun: { value: new THREE.Vector3() }, hzSunC: { value: new THREE.Color() }, hzSky: { value: new THREE.Color() }, hzDay: { value: 1 }, hzHaze: { value: 0 } }; let triangles = 0; const mats: THREE.Material[] = [], geos: THREE.BufferGeometry[] = [];
@@ -48,5 +49,5 @@ float dist=.07+hzLayer*.12,hz=1.-(1.-dist)*(1.-hzHaze*.75);hz=mix(hz,1.,(1.-smoo
     const mesh = new THREE.Mesh(g, m); mesh.name = `Landscape massif layer ${layer}`; mesh.renderOrder = -5; mesh.frustumCulled = false; group.add(mesh); mats.push(m); geos.push(g);
   }
   for (const g of src.values()) g.dispose();
-  return { group, triangles, bytes: Math.round(atlasSize * atlasSize * 4 * 4 / 3), update(fog, sun, sunColor, sky, daylight, haze) { U.hzFog.value.copy(fog); U.hzSun.value.copy(sun); U.hzSunC.value.copy(sunColor); U.hzSky.value.copy(sky); U.hzDay.value = daylight; U.hzHaze.value = haze; }, dispose() { group.removeFromParent(); mats.forEach(m => m.dispose()); geos.forEach(g => g.dispose()); atlas.dispose(); } };
+  return { group, triangles, bytes: packed.bytes, update(fog, sun, sunColor, sky, daylight, haze) { U.hzFog.value.copy(fog); U.hzSun.value.copy(sun); U.hzSunC.value.copy(sunColor); U.hzSky.value.copy(sky); U.hzDay.value = daylight; U.hzHaze.value = haze; }, dispose() { group.removeFromParent(); mats.forEach(m => m.dispose()); geos.forEach(g => g.dispose()); atlas.dispose(); } };
 }

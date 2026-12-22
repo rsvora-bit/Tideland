@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { addInstanceWindResponse } from '../materials';
 import { HAND_SLOT, PROP_SLOT } from './worldArtCatalog';
 import type { TextureCache } from './environmentArtOverhaul';
@@ -50,7 +51,7 @@ function sway(m: THREE.Material, wind: { time: { value: number }; strength: { va
   m.onBeforeCompile = function (s, r) { Reflect.apply(prev, this, [s, r]); s.vertexShader = s.vertexShader.replace(/float windHeight=([^;]+);/, 'float windHeight=($1)*(1.-color.a);'); };
   m.customProgramCacheKey = () => `${key.call(m)}|sway`;
 }
-export function barkV4(name: string, pair: PackedPair, host: { wind: { time: { value: number }; strength: { value: number } }; wetness: { value: number } }) { const m = surfaceMaterial(name, pair, { gain: 2, normal: 1.3, wet: host.wetness }); sway(m, host.wind); return matte(m, .3); }
+export function barkV4(name: string, pair: PackedPair, host: { wind: { time: { value: number }; strength: { value: number } }; wetness: { value: number } }) { const m = surfaceMaterial(name, pair, { gain: 2, normal: 1.3, wet: host.wetness }); sway(m, host.wind); const prev = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = function (s, r) { Reflect.apply(prev, this, [s, r]); s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_INSTANCING\n{vec2 q=instanceMatrix[3].xz;vec2 o=fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5453);vMapUv+=o;vNormalMapUv+=o;vRoughnessMapUv+=o;}\n#endif'); }; m.customProgramCacheKey = () => `${key.call(m)}|offset`; return matte(m, .3); }
 export function foliageV4(atlas: THREE.Texture, host: { wind: { time: { value: number }; strength: { value: number } }; wetness: { value: number } }) {
   const m = new THREE.MeshStandardMaterial({ name: 'world-art foliage', map: atlas, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .8 }); m.color.setScalar(2);
   m.emissive.set(0x2a3a1c); m.emissiveMap = atlas; m.emissiveIntensity = .4;
@@ -59,6 +60,48 @@ export function foliageV4(atlas: THREE.Texture, host: { wind: { time: { value: n
       .replace('#include <alphatest_fragment>', '{vec3 cfN=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));diffuseColor.a*=smoothstep(.05,.28,abs(dot(cfN,normalize(vViewPosition))));}\n#include <alphatest_fragment>');
   };
   m.customProgramCacheKey = () => 'world-art-foliage'; sway(m, host.wind); wetness(m, host.wetness, .16, .45, 'wet'); return matte(m, .15);
+}
+/** Bark and leaves of one plant in one mesh: `leaf` is 1 on foliage-atlas vertices, 0 on bark. Halves the draw calls of every tree and shrub. */
+export function mergePlant(foliage: THREE.BufferGeometry, bark: THREE.BufferGeometry): THREE.BufferGeometry {
+  const flag = (g: THREE.BufferGeometry, v: number) => { g.setAttribute('leaf', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(v), 1)); return g; };
+  const m = mergeGeometries([flag(bark, 0), flag(foliage, 1)]); if (!m) throw new Error('world art: plant parts have different vertex layouts'); return m;
+}
+/** Appends the LOD1 mesh of a plant to its LOD0 buffers. The view pass draws LOD0, the shadow pass only the LOD1 range: same draw calls, a fraction of the triangles. */
+export function withShadowLod(lod0: THREE.BufferGeometry, lod1: THREE.BufferGeometry): THREE.BufferGeometry {
+  const n = lod0.index?.count ?? 0, same = Object.keys(lod0.attributes).sort().join() === Object.keys(lod1.attributes).sort().join(), m = n && lod1.index && same ? mergeGeometries([lod0, lod1]) : null; if (!m) return lod0;
+  m.computeBoundingSphere(); m.setDrawRange(0, n); m.userData.shadowRange = { start: n, count: lod1.index!.count }; return m;
+}
+/**
+ * One material for merged plants: leaves shade as `foliageV4`, bark as `barkV4`. Every trunk reads the bark from its own offset, and
+ * `vary` (birch) also cross-fades to a second offset along the trunk, so neither neighbours nor one tall stem repeat the same marks.
+ */
+export function plantV4(name: string, atlas: THREE.Texture, bark: PackedPair, host: { wind: { time: { value: number }; strength: { value: number } }; wetness: { value: number } }, vary = false) {
+  const m = new THREE.MeshStandardMaterial({ name: `world-art plant ${name}`, map: atlas, normalMap: bark.nr, roughnessMap: bark.nr, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: 1 }); m.color.setScalar(2); m.normalScale.setScalar(1.3);
+  m.emissive.set(0x2a3a1c); m.emissiveMap = atlas; m.emissiveIntensity = .4;
+  const pick = (sampler: string) => vary ? `mix(texture2D(${sampler},vNormalMapUv),texture2D(${sampler},vNormalMapUv+vec2(.43,.29)),plMix)` : `texture2D(${sampler},vNormalMapUv)`;
+  m.onBeforeCompile = s => {
+    s.uniforms.plBark = { value: bark.albedo }; s.uniforms.waWet = host.wetness;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float leaf;varying float vLeaf;').replace('#include <uv_vertex>', `#include <uv_vertex>
+vLeaf=leaf;
+#ifdef USE_INSTANCING
+{vec2 q=instanceMatrix[3].xz;vec2 o=fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5453);vNormalMapUv+=o*(1.-leaf);}
+#endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLeaf;uniform sampler2D plBark;uniform float waWet;')
+      .replace('#include <map_fragment>', `float plLeaf=step(.5,vLeaf);if(plLeaf<.5&&!gl_FrontFacing)discard;
+${vary ? 'float plMix=smoothstep(.35,.65,.5+.5*sin(vNormalMapUv.y*4.1+sin(vNormalMapUv.x*6.2831853)*.6));' : ''}
+vec4 plNr=${pick('normalMap')};diffuseColor*=mix(vec4(${pick('plBark')}.rgb,1.),texture2D(map,vMapUv),plLeaf);`)
+      .replace('#include <color_fragment>', TINT)
+      .replace('#include <alphatest_fragment>', '{vec3 cfN=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));diffuseColor.a*=mix(1.,smoothstep(.05,.28,abs(dot(cfN,normalize(vViewPosition)))),plLeaf);}\n#include <alphatest_fragment>')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(plNr.a,.8,plLeaf);roughnessFactor=mix(roughnessFactor,mix(.35,.45,plLeaf),waWet*.8);diffuseColor.rgb*=1.-waWet*mix(.25,.16,plLeaf);')
+      .replace('#include <normal_fragment_maps>', '{vec3 plN=plNr.xyz*2.-1.;plN.xy*=normalScale;normal=mix(normalize(tbn*plN),normalize(vNormal),plLeaf);}')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=plLeaf;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.3,.15,plLeaf);material.specularF90*=mix(.3,.15,plLeaf);');
+  };
+  m.customProgramCacheKey = () => `world-art-plant-${vary}`; sway(m, host.wind);
+  // shadow pass: leaves cut out by the atlas, bark solid
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas, alphaTest: .42, side: THREE.DoubleSide });
+  d.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float leaf;varying float vLeaf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLeaf=leaf;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLeaf;').replace('#include <alphatest_fragment>', 'diffuseColor.a=vLeaf<.5?1.:diffuseColor.a;\n#include <alphatest_fragment>'); };
+  d.customProgramCacheKey = () => 'world-art-plant-depth'; m.userData.shadowDepth = d; m.addEventListener('dispose', () => d.dispose()); return m;
 }
 export function propMaterial(slot: string, pair: PackedPair | null, wet: { value: number }) {
   if (slot === 'glow') return new THREE.MeshStandardMaterial({ name: 'world-art glow', vertexColors: true, color: 0x222222, emissive: 0xffc98a, emissiveIntensity: 1.6 });
