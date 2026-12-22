@@ -13,7 +13,7 @@ async function parse(file:string){
 }
 async function loadRig(){
   const {ViewmodelRig}=await import('../../../src/rendering/viewmodel/ViewmodelRig');
-  return new ViewmodelRig({arms:await parse('fp_arms_proto.glb'),hatchet:await parse('stone_hatchet_proto.glb')});
+  return new ViewmodelRig({arms:await parse('fp_arms_proto.glb'),hatchet:await parse('stone_hatchet_proto.glb'),pickaxe:await parse('stone_pickaxe_proto.glb')});
 }
 const pose={x:0,y:0,z:0,pitch:0,yaw:0,roll:0};
 
@@ -59,6 +59,18 @@ describe('CP03 viewmodel prototype rig',()=>{
     for(let i=0;i<40;i++)rig.update(1/60,pose);
     expect(rig.diagnostics().clip).toBe('idle');
     expect(hand.getWorldPosition(new THREE.Vector3()).distanceTo(start)).toBeGreaterThan(.05);
+    rig.dispose();
+  });
+
+  it('warms each authored item variant and restores the active visibility state',async()=>{
+    const rig=await loadRig(),camera=new THREE.PerspectiveCamera(),compiled:string[]=[];
+    rig.setItem('hatchet');const before=new Map<string,boolean>();
+    rig.root.traverse(object=>{if(object.name)before.set(object.name,object.visible);});
+    const renderer={compile:(scene:THREE.Scene)=>{let visible='';scene.traverse(object=>{if(object.visible&&object.name.includes('prototype'))visible=object.name;});compiled.push(visible);}} as unknown as THREE.WebGLRenderer;
+    rig.warmup(renderer,camera);
+    expect(compiled).toEqual(['CP03 stone hatchet prototype','CP03 stone pickaxe prototype']);
+    expect(rig.root.visible).toBe(true);
+    rig.root.traverse(object=>{if(object.name&&before.has(object.name))expect(object.visible).toBe(before.get(object.name));});
     rig.dispose();
   });
 

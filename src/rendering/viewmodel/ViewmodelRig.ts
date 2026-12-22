@@ -182,6 +182,13 @@ export class ViewmodelRig implements ViewmodelOverlay {
 
   supports(item:ItemId|null){return this.key(item)!==null;}
 
+  /** Compile authored hand/item variants without changing the player's selected item. */
+  warmup(renderer:THREE.WebGLRenderer,camera:THREE.Camera):void{
+    if(this.disposed)return;const visible=new Map([...this.tools].map(([key,slot])=>[key,slot.object.visible] as const)),rootVisible=this.root.visible;
+    try{this.root.visible=true;for(const slot of this.tools.values()){for(const other of this.tools.values())other.object.visible=false;slot.object.visible=true;renderer.compile(this.root,camera);}}
+    finally{for(const [key,slot] of this.tools)slot.object.visible=visible.get(key)??false;this.root.visible=rootVisible;}
+  }
+
   setItem(item:ItemId|null){
     this.item=item;const key=this.key(item);
     for(const [tool,slot] of this.tools){

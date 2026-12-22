@@ -26,7 +26,7 @@ try{
   // The last loading render and the first live frame can share a task, so count from the first menu frame on.
   const ready=await links();
   await frames(10);assert.equal(await links()-ready,0,`the menu must not link shaders after loading\n${await late()}`);
-  await page.locator('#world-seed').fill('731942');await page.locator('[data-action="new"]').click();await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
+  await page.locator('[data-action="new"]').click();await page.locator('.save-browser:not([hidden])').waitFor({state:'visible'});await page.locator('#world-seed').fill('731942');await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&document.querySelector('.loading-screen')?.hidden,null,{polling:50});await frames(120);
   assert.equal(await links()-ready,0,`the first 120 gameplay frames must not link shaders\n${await late()}`);
   const restore=await page.evaluate(()=>window.__TIDELAND.snapshot().inventory);
@@ -58,6 +58,7 @@ try{
     assert.ok(refused>=1&&refused<=4,`a full inventory must keep the normal swing cadence, got ${refused} refusals in 2 s`);pass('Full inventory keeps the swing cadence',`${refused} refusals in 2 s`);
   }
   assert.deepEqual(errors,[]);
-  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({angle,checks,errors,build:await page.evaluate(()=>window.__TIDELAND.startupProfileForTest().build)},null,2));
+  const device=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo());
+  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({angle,device,checks,errors,build:await page.evaluate(()=>window.__TIDELAND.startupProfileForTest().build)},null,2));
   console.log(`QA PASS ${checks.length}`);
 }finally{await browser.close();}

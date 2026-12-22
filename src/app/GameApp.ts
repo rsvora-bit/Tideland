@@ -1112,7 +1112,7 @@ export class GameApp {
       const {loadRuntimeV4Viewmodel}=await import('../rendering/viewmodel/runtimeV4Viewmodel');
       const rig=await loadRuntimeV4Viewmodel();
       if(!this.activeWorld){rig.dispose();return;}
-      this.viewmodelPrototype=rig;this.held.setOverlay(rig);this.held.warmup(this.renderer);
+      this.viewmodelPrototype=rig;this.held.setOverlay(rig);rig.warmup(this.renderer,this.held.camera);this.held.warmup(this.renderer);
     }catch(error){
       console.warn('V4 first-person model unavailable; keeping the legacy viewmodel.',error);
     }
@@ -1125,7 +1125,8 @@ export class GameApp {
       const {ViewmodelRig}=await import('../rendering/viewmodel/ViewmodelRig');
       const rig=await ViewmodelRig.load();timing.loadMs=performance.now()-started;
       this.viewmodelPrototype=rig;this.held.setOverlay(rig);
-      const compileStarted=performance.now();this.held.warmup(this.renderer);timing.compileMs=performance.now()-compileStarted;
+      const compileStarted=performance.now();rig.warmup(this.renderer,this.held.camera);timing.compileMs=performance.now()-compileStarted;
+      this.held.warmup(this.renderer);
     }else if(!enabled&&this.viewmodelPrototype){
       this.held.setOverlay(null);this.viewmodelPrototype.dispose();this.viewmodelPrototype=null;
     }

@@ -26,7 +26,6 @@ export function shouldPreventBrowserCloseShortcut(gameplayActive:boolean,code:st
 export function shouldSuppressBrowserShortcut(code:string,ctrlKey:boolean):boolean{
   return ctrlKey&&/^(Key[A-Z]|Digit\d)$/.test(code);
 }
-}
 
 export class Input {
   readonly keys = new Set<string>();

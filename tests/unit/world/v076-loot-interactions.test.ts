@@ -8,7 +8,7 @@ describe('v0.7.6 loot and harvesting interaction fixes',()=>{
     const app=readFileSync(new URL('../../../src/app/GameApp.ts',import.meta.url),'utf8');
     expect(renderer).toContain('collapseLoot(id:string):boolean');
     expect(renderer).toContain('this.collapsing.set(id');
-    expect(renderer).toContain('if(t>=1){this.collapsing.delete(id);this.disposeObject(fx.group);this.objects.delete(id);}');
+    expect(renderer).toContain('if(t>=1){this.collapsing.delete(id);this.disposeObject(fx.group);this.objects.delete(id);this.authoredBounds.delete(id);}');
     expect(app).toContain('consumeEmptyContainer(this.simulation.state,s.id)');
     expect(app).toContain('this.stationRenderer.collapseContainer(s.id)');
   });
