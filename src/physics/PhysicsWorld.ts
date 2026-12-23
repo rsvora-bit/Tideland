@@ -16,7 +16,7 @@ export class PhysicsWorld {
   private readonly standingShape:RAPIER.Capsule;
   private structureColliders = new Map<string,RAPIER.Collider[]>();
   private readonly pendingStructureColliders=new Set<RAPIER.Collider>();
-  private naturalColliders = new Map<string,RAPIER.Collider>();
+  private naturalColliders = new Map<string,RAPIER.Collider[]>();
   private readonly excludedRainSurfaces=new Set<number>();
   private readonly rainRay=new RAPIER.Ray({x:0,y:0,z:0},{x:0,y:-1,z:0});
   constructor(terrain:THREE.BufferGeometry,props:CollisionBox[],spawn:Vec3){
@@ -25,8 +25,7 @@ export class PhysicsWorld {
     const positions = new Float32Array(terrain.getAttribute('position').array);
     const indices = terrain.index ? new Uint32Array(terrain.index.array) : new Uint32Array(Array.from({length:positions.length/3},(_,i)=>i));
     this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices).setFriction(0.9));
-    for(const p of props) { if(p.hulls){this.createHulls(p.hulls);continue;}
-      const collider=this.createCollider(p);if(p.nodeId)this.naturalColliders.set(p.nodeId,collider);if(p.rainSurface===false)this.excludedRainSurfaces.add(collider.handle); }
+    this.addProps(props);
     this.body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x,spawn.y+PLAYER.HEIGHT/2,spawn.z));
     this.collider=this.world.createCollider(RAPIER.ColliderDesc.capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS,PLAYER.RADIUS).setCollisionGroups(PLAYER_GROUPS),this.body);
     this.controller=this.world.createCharacterController(0.025);
@@ -37,6 +36,8 @@ export class PhysicsWorld {
     this.world.timestep=1/60;
     this.world.step();
   }
+  /** Solid things that stay where they are. Those with a `nodeId` go away with their resource. */
+  addProps(props:readonly CollisionBox[]):void{for(const p of props){const made=p.hulls?this.createHulls(p.hulls):[this.createCollider(p)];if(p.nodeId)this.naturalColliders.set(p.nodeId,[...this.naturalColliders.get(p.nodeId)??[],...made]);if(p.rainSurface===false)for(const collider of made)this.excludedRainSurfaces.add(collider.handle);}}
   private createCollider(box:CollisionBox){
     const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,box.rotation??0,box.rotationZ??0));
     const shape=box.shape==='capsule'?RAPIER.ColliderDesc.capsule(box.halfExtents.y,box.halfExtents.x):RAPIER.ColliderDesc.cuboid(box.halfExtents.x,box.halfExtents.y,box.halfExtents.z);
@@ -47,8 +48,8 @@ export class PhysicsWorld {
   removeStructure(id:string){for(const c of this.structureColliders.get(id)??[]){this.pendingStructureColliders.delete(c);this.world.removeCollider(c,true);}this.structureColliders.delete(id);}
   hasStructure(id:string){return this.structureColliders.has(id);}
   /** A mined ore became smaller: swap its solid box for the new one. */
-  resizeNodeCollider(id:string,box:CollisionBox){if(!this.naturalColliders.has(id))return;this.removeNodeCollider(id);const collider=this.createCollider(box);this.naturalColliders.set(id,collider);this.excludedRainSurfaces.add(collider.handle);}
-  removeNodeCollider(id:string){const collider=this.naturalColliders.get(id);if(collider){this.world.removeCollider(collider,true);this.naturalColliders.delete(id);this.excludedRainSurfaces.delete(collider.handle);}}
+  resizeNodeCollider(id:string,box:CollisionBox){if(!this.naturalColliders.has(id))return;this.removeNodeCollider(id);this.addProps([{...box,nodeId:id,rainSurface:false}]);}
+  removeNodeCollider(id:string){for(const collider of this.naturalColliders.get(id)??[]){this.world.removeCollider(collider,true);this.excludedRainSurfaces.delete(collider.handle);}this.naturalColliders.delete(id);}
   rainSurfaceAt(x:number,z:number,originY:number,maxDistance:number,point:THREE.Vector3,normal:THREE.Vector3):boolean{
     this.rainRay.origin.x=x;this.rainRay.origin.y=originY;this.rainRay.origin.z=z;
     const hit=this.world.castRayAndGetNormal(this.rainRay,maxDistance,true,undefined,WITHOUT_ITEMS,this.collider,this.body,collider=>!this.excludedRainSurfaces.has(collider.handle));
@@ -84,6 +85,8 @@ export class PhysicsWorld {
     return true;
   }
   position():Vec3 {const p=this.body.translation();return {x:p.x,y:p.y-this.playerHeight/2,z:p.z};}
+  /** True when a standing player at `p` would be inside something solid. The feet are left out: they may touch the ground. */
+  insideSolid(p:Vec3):boolean{return this.world.intersectionWithShape({x:p.x,y:p.y+PLAYER.HEIGHT/2+.2,z:p.z},{x:0,y:0,z:0,w:1},new RAPIER.Capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS-.1,PLAYER.RADIUS*.8),undefined,WITHOUT_ITEMS,this.collider,this.body)!==null;}
   teleport(p:Vec3){const center={x:p.x,y:p.y+this.playerHeight/2,z:p.z};this.body.setTranslation(center,true);this.body.setNextKinematicTranslation(center);this.world.step();this.pendingStructureColliders.clear();}
   /** A loose item: a small box that falls, bounces and comes to rest on terrain, rocks and buildings. */
   addItem(id:string,half:readonly [number,number,number],position:Vec3,velocity:Vec3,spin:Vec3,yaw=0){

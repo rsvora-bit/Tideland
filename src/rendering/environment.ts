@@ -23,6 +23,8 @@ import {IslandTerrain} from '../terrain/island';
 import {Atmosphere} from '../world/atmosphere';
 import {addInstanceWindResponse,addWeatherSurfaceResponse,disposeMaterialTextures,instanceWindDepthMaterial,materialWithSurfaceFamily,retainWoodSurfaceMaps,treeBarkMaterial,woodMaterial,woodSurfaceMaps} from './materials';
 import {disposeInstancedMeshes} from './disposeInstancedMeshes';
+import {Clearance,hullOf,OBSTACLE_FROM,solidOf} from '../world/solids';
+import type {CollisionBox} from '../physics/PhysicsWorld';
 import {collisionBoundsFromGeometries,collisionBoundsFromGeometry,collisionBoundsFromObject,fallenLogCollision,treeAssetCollision,treeTrunkCollision,v4TreeCollision} from '../physics/collisionBounds';
 import {randomSource,smoothstep} from '../world/noise';
 import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as makeLeafMassTexture,liftFoliageBaseColor,stoneMaterial,rockMaterialStyle,rockInstanceTint,terrainMaterial,setTerrainCandidateLayers,groundDecalTexture,groundTexture,type TerrainCandidateLayer} from '../world/materials';
@@ -1036,7 +1038,7 @@ export class Environment {
     for(let at=1;at<=stage;at++){const bounds=this.oreBounds(shape(at)[0]!,entry.mesh.matrixWorld);
       // A tightly seated rock can show slightly more than its first box. Mining may only take solid space away.
       for(const axis of ['x','y','z'] as const){const low=Math.max(bounds.position[axis]-bounds.halfExtents[axis],solid.position[axis]-solid.halfExtents[axis]),high=Math.min(bounds.position[axis]+bounds.halfExtents[axis],solid.position[axis]+solid.halfExtents[axis]);if(high-low<.1)continue;solid.position[axis]=(low+high)/2;solid.halfExtents[axis]=(high-low)/2;}}
-    Object.assign(collider,solid);this.onOreCollider?.(node.id,collider);
+    Object.assign(collider,solid);if((collider as CollisionBox).hulls)(collider as CollisionBox).hulls=[hullOf(levels[1]??levels[0]!,entry.mesh.matrixWorld)];this.onOreCollider?.(node.id,collider);
   }
   /** Exact v0.16 authored GLB placement and collision integration, used only
    * for ordinary Generation-5 Revision-6 worlds with immutable legacy blobs.
@@ -1121,6 +1123,53 @@ export class Environment {
       // Keep ore easy to see and reach: it settles at most a quarter of its height.
       const drop=rockSeatDrop(generatedLods[0]!,mesh.matrixWorld,heightAt,.04,.25);if(drop<=0)continue;group.position.y-=drop;group.updateMatrixWorld(true);seated(drop,nodeColliders.get(nodeId));}
     return {instances,maximumDrop};
+  }
+  /**
+   * Gives every drawn rock the solid shape that it shows: a convex piece cut from its own corners instead of a box, also for the boulders
+   * that had none. Call after the rocks are seated. Low stones and wood come from `lowSolids`, which do not stand in the way of building.
+   */
+  fitRockColliders():{fitted:number;added:number}{
+    let fitted=0,added=0;if(this.terrain.generation!==5||this.worldRevision<6)return{fitted,added};const matrix=new THREE.Matrix4(),heightAt=(x:number,z:number)=>this.heightAt(x,z);
+    for(const batch of [...this.outcropBatches,...this.cliffBatches]){const geometry=batch.generatedLods?.[1]??batch.mesh.geometry;for(let i=0;i<batch.mesh.count;i++){batch.mesh.getMatrixAt(i,matrix);const old=batch.collisionRefs[i],solid=solidOf(geometry,matrix,heightAt,OBSTACLE_FROM);if(!solid)continue;if(old){(old as CollisionBox).hulls=solid.hulls;delete old.rotation;Object.assign(old,{position:solid.position,halfExtents:solid.halfExtents});fitted++;}else{this.colliders.push(solid);batch.collisionRefs[i]=solid;added++;}}}
+    for(const {mesh,nodeId,generatedLods} of this.resourceRockMeshes){const collider=this.colliders.find(entry=>entry.nodeId===nodeId);if(!collider)continue;mesh.updateWorldMatrix(true,false);(collider as CollisionBox).hulls=[hullOf(generatedLods[1]??mesh.geometry,mesh.matrixWorld)];fitted++;}
+    return{fitted,added};
+  }
+  /** Stones, logs and driftwood low enough to step on. They carry the foot and stop thrown things. Call when all models are in place. */
+  lowSolids():CollisionBox[]{
+    const out:CollisionBox[]=[];if(this.terrain.generation!==5||this.worldRevision<6)return out;const matrix=new THREE.Matrix4(),heightAt=(x:number,z:number)=>this.heightAt(x,z),batch=(mesh:THREE.InstancedMesh|undefined|null,geometry:THREE.BufferGeometry|undefined,count:number,skip?:(i:number)=>boolean)=>{if(!mesh||!geometry)return;for(let i=0;i<count;i++){if(skip?.(i))continue;mesh.getMatrixAt(i,matrix);const solid=solidOf(geometry,matrix,heightAt);if(solid)out.push({...solid,rainSurface:false});}};
+    for(const rocks of [...this.outcropBatches,...this.cliffBatches])batch(rocks.mesh,rocks.generatedLods?.[2]??rocks.mesh.geometry,rocks.mesh.count,i=>!!rocks.collisionRefs[i]);
+    for(const pebbles of this.shorePebbleBatches)batch(pebbles.mesh,pebbles.generatedLods?.[2]??pebbles.mesh.geometry,pebbles.mesh.instanceMatrix.count);
+    batch(this.brokenStoneDebris?.mesh,this.brokenStoneDebris?.generatedLods[2],this.brokenStoneDebris?.mesh.instanceMatrix.count??0);
+    batch(this.shoreDriftwoodBatch?.mesh,this.shoreDriftwoodBatch?.mesh.geometry,this.shoreDriftwoodBatch?.mesh.instanceMatrix.count??0);
+    for(const node of this.nodes){if(node.kind!=='wood'||node.remaining<=0)continue;let mesh:THREE.Mesh|null=null;this.nodeObjects.get(node.id)?.traverse(object=>{if(!mesh&&object instanceof THREE.Mesh)mesh=object;});if(!mesh)continue;(mesh as THREE.Mesh).updateWorldMatrix(true,false);const solid=solidOf((mesh as THREE.Mesh).geometry,(mesh as THREE.Mesh).matrixWorld,heightAt);if(solid)out.push({...solid,nodeId:node.id,rainSurface:false});}
+    return out;
+  }
+  /** Every drawn rock, log and piece of wood with its measured size, and pairs of things that stand in each other. */
+  solidsForTest():{solids:{kind:string;x:number;z:number;hx:number;hz:number;top:number;ground:number;solid:boolean}[];overlaps:{a:string;b:string;distance:number;needed:number;x:number;z:number}[]}{
+    const matrix=new THREE.Matrix4(),box=new THREE.Box3(),c=new THREE.Vector3(),h=new THREE.Vector3(),solids:ReturnType<Environment['solidsForTest']>['solids']=[],add=(kind:string,geometry:THREE.BufferGeometry,m:THREE.Matrix4,solid:boolean)=>{const piece=hullOf(geometry,m);box.setFromArray(piece);box.getCenter(c);box.getSize(h).multiplyScalar(.5);solids.push({kind,x:c.x,z:c.z,hx:h.x,hz:h.z,top:box.max.y,ground:this.heightAt(c.x,c.z),solid});};
+    for(const [kind,batches] of [['outcrop',this.outcropBatches],['cliff',this.cliffBatches]] as const)for(const batch of batches)for(let i=0;i<batch.mesh.count;i++){batch.mesh.getMatrixAt(i,matrix);add(kind,batch.mesh.geometry,matrix,!!(batch.collisionRefs[i] as CollisionBox|undefined)?.hulls);}
+    const logs=this.root.getObjectByName('Forest fallen logs');if(logs instanceof THREE.InstancedMesh)for(let i=0;i<logs.count;i++){logs.getMatrixAt(i,matrix);add('log',logs.geometry,matrix,true);}
+    for(const node of this.nodes){if(node.kind==='tree'||node.kind==='fiber'||node.kind==='berries')continue;let mesh:THREE.Mesh|null=null;this.nodeObjects.get(node.id)?.traverse(object=>{if(!mesh&&object instanceof THREE.Mesh&&object.visible)mesh=object;});if(mesh){(mesh as THREE.Mesh).updateWorldMatrix(true,false);add(node.kind,(mesh as THREE.Mesh).geometry,(mesh as THREE.Mesh).matrixWorld,true);}}
+    // A landform is measured by its own collision shape: a trunk is long but thin.
+    for(const form of this.landforms){const local=new THREE.Box3(),pieces=(landformHulls as LandformHulls)[form.asset]??[];for(const piece of pieces)local.union(new THREE.Box3().setFromArray(piece));solids.push({kind:'landform '+form.asset,x:form.x,z:form.z,hx:(local.max.x-local.min.x)/2*form.scale,hz:(local.max.z-local.min.z)/2*form.scale,top:form.y+local.max.y*form.scale,ground:this.heightAt(form.x,form.z),solid:pieces.length>0});}
+    const overlaps:ReturnType<Environment['solidsForTest']>['overlaps']=[],plants=this.nodes.filter(node=>node.kind==='berries'||node.kind==='fiber');
+    for(const plant of plants)for(const s of solids){const d=Math.hypot(plant.position.x-s.x,plant.position.z-s.z),needed=(s.hx+s.hz)/2*(s.kind.startsWith('landform')?.8:.7)+.35*plant.scale;if(d<needed)overlaps.push({a:plant.kind,b:s.kind,distance:d,needed,x:plant.position.x,z:plant.position.z});}
+    const rocks=solids.filter(s=>['stone','metal','sulfur','hqmetal','wood'].includes(s.kind));for(const a of rocks)for(const b of solids){if(a===b||b.kind===a.kind&&(b.x<a.x))continue;const d=Math.hypot(a.x-b.x,a.z-b.z),needed=(a.hx+a.hz)/2*.6+(b.hx+b.hz)/2*.6;if(d<needed)overlaps.push({a:a.kind,b:b.kind,distance:d,needed,x:a.x,z:a.z});}
+    return{solids,overlaps};
+  }
+  private readonly clearance=new Clearance();
+  /** Remembers where rocks, ores and trees stand, so that nothing planted later grows into them. */
+  private noteSolidPlaces():void{
+    const matrix=new THREE.Matrix4(),box=new THREE.Box3(),half=new THREE.Vector3(),centre=new THREE.Vector3();
+    for(const batch of [...this.outcropBatches,...this.cliffBatches])for(let i=0;i<batch.mesh.count;i++){batch.mesh.getMatrixAt(i,matrix);if(!batch.mesh.geometry.boundingBox)batch.mesh.geometry.computeBoundingBox();box.copy(batch.mesh.geometry.boundingBox!).applyMatrix4(matrix);box.getSize(half);box.getCenter(centre);this.clearance.add(centre.x,centre.z,(half.x+half.z)/4);}
+    for(const node of this.nodes)this.clearance.add(node.position.x,node.position.z,node.kind==='tree'?.45*node.scale:.95*node.scale);
+  }
+  /** Moves a bush, flax or driftwood that would grow through a rock or a trunk to the nearest free ground. Names and amounts stay, so saves do too. */
+  private spreadGatherables():number{
+    let moved=0;for(const node of this.nodes){if(node.kind!=='berries'&&node.kind!=='fiber'&&node.kind!=='wood')continue;const own=(node.kind==='wood'?.85:node.kind==='berries'?.75:.45)*node.scale,{x,z}=node.position,open=(px:number,pz:number)=>{const h=this.heightAt(px,pz);return h>1.2&&this.terrain.slopeAt(px,pz)<.7&&(!this.landformCells.size||this.landformClear(px,pz,own));};
+      if(!this.clearance.free(x,z,own)||!open(x,z)){const at=this.clearance.nearest(x+.01,z,own,open);if(at){node.position.x=at.x;node.position.z=at.z;node.position.y=this.heightAt(at.x,at.z);this.nodeObjects.get(node.id)?.position.set(at.x,node.position.y,at.z);moved++;}}
+      this.clearance.add(node.position.x,node.position.z,own);}
+    return moved;
   }
   /** Rim gap in metres of every large rock and ore as drawn now. Positive means that light shows under it. */
   rockSeatingForTest():{kind:string;x:number;y:number;z:number;gap:number;height:number;slope:number;solid:{top:number;bottom:number;x:number;z:number;hx:number;hz:number}|null}[]{
@@ -1367,6 +1416,7 @@ export class Environment {
     }
   }
   private populatePlants():void {
+    if(this.terrain.generation===5&&this.worldRevision>=6)this.noteSolidPlaces();
     const rand=randomSource(this.seed+590),bush=this.own(bushGeometry()),fiberGeo=this.own(fiberGeometry()),berryGeo=this.own(berryGeometry()),twigGeo=this.own(new THREE.CylinderGeometry(.07,.12,1.5,7));
     twigGeo.rotateZ(Math.PI/2);const bushPositions:{x:number;y:number;z:number;s:number;r:number}[]=[];
     for(let i=0;i<(this.developmentIsland?1100:this.worldRevision>=6?3800:2800)&&bushPositions.length<(this.developmentIsland?32:this.worldRevision>=6?620:490);i++){
@@ -1391,6 +1441,7 @@ export class Environment {
       const span=this.terrain.generation===5?this.terrain.size*.94:this.terrain.generation>=4?640:520,x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z);if(!this.roadClear(x,z,3.5)||h<2.3||h>34||this.terrain.slopeAt(x,z)>.6||Math.hypot(x-this.spawn.x,z-this.spawn.z)<12||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2)))continue;
       if(rand()>.62)continue;const roll=rand();create(roll<.40?'wood':roll<.70?'berries':'fiber',x,z,.75+rand()*.45);count++;
     }
+    if(this.terrain.generation===5&&this.worldRevision>=6)this.spreadGatherables();
   }
   private populateUnderstory():void {
     const revision6=this.worldRevision>=6,rand=randomSource(this.seed+4421),fernG=this.own(fernGeometry(revision6)),twigG=this.own(twigGeometry()),tuftG=this.own(grassGeometry(revision6));
@@ -1420,6 +1471,7 @@ export class Environment {
           shrubPos.push({x:sx,y:sy,z:sz,s:.68+shrubRand()*.56,r:shrubRand()*6.28});
         }
       }
+      for(let i=shrubPos.length-1;i>=0;i--)if(!this.clearance.free(shrubPos[i]!.x,shrubPos[i]!.z,.3))shrubPos.splice(i,1);
       this.shrubSpots.push(...shrubPos.map(({x,z})=>({x,z})));const mesh=new THREE.InstancedMesh(shrubG,shrubM,shrubPos.length);mesh.name='Forest shrub understory';mesh.receiveShadow=true;
       shrubPos.forEach((p,i)=>{this.matrixDummy.position.set(p.x,p.y,p.z);this.matrixDummy.rotation.set(0,p.r,0);this.matrixDummy.scale.set(p.s,p.s,p.s);this.matrixDummy.updateMatrix();mesh.setMatrixAt(i,this.matrixDummy.matrix);mesh.setColorAt(i,new THREE.Color().setHSL(.255+shrubRand()*.045,.34+shrubRand()*.12,.095+shrubRand()*.045));});
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();this.root.add(mesh);this.detailMeshes.push({mesh,fullCount:shrubPos.length,minimum:'medium'});
@@ -1445,6 +1497,8 @@ export class Environment {
         positions.push({x,y:y+.035,z,s:.72+rand()*.62,r:rand()*Math.PI*2});
       }
     }
+    // A trunk lies in the open: not through a rock, a standing tree, a bush or another trunk.
+    for(let i=positions.length-1;i>=0;i--){const p=positions[i]!,dx=Math.sin(p.r)*.8*p.s,dz=Math.cos(p.r)*.8*p.s;if([-1,0,1].some(k=>!this.clearance.free(p.x+dx*k,p.z+dz*k,.3)))positions.splice(i,1);else for(const k of [-1,0,1])this.clearance.add(p.x+dx*k,p.z+dz*k,.3);}
     const geometry=this.own(fallenLogGeometry()),mesh=new THREE.InstancedMesh(geometry,this.bark,positions.length);mesh.name='Forest fallen logs';geometry.computeBoundingBox();const size=geometry.boundingBox!.getSize(new THREE.Vector3()),half=size.x>size.z?new THREE.Vector3(size.x/2,0,0):new THREE.Vector3(0,0,size.z/2),girth=Math.min(size.x,size.y,size.z)/2;mesh.castShadow=false;mesh.receiveShadow=false;
     positions.forEach((p,i)=>{const gradeX=(this.heightAt(p.x+1.5,p.z)-this.heightAt(p.x-1.5,p.z))/3,gradeZ=(this.heightAt(p.x,p.z+1.5)-this.heightAt(p.x,p.z-1.5))/3,normal=new THREE.Vector3(-gradeX,1,-gradeZ).normalize();this.matrixDummy.position.set(p.x,p.y,p.z);this.matrixDummy.quaternion.copy(surfaceAlignedQuaternion(normal,p.r));this.matrixDummy.scale.setScalar(p.s);this.matrixDummy.updateMatrix();this.matrixDummy.position.y+=terrainContactOffset(geometry,this.matrixDummy.matrix,(x,z)=>this.heightAt(x,z),.025);
       // On a rounded crest a straight log would hang free at both ends: let the ground take its middle, at most to half its girth.
