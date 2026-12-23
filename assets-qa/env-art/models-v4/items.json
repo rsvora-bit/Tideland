@@ -877,5 +877,29 @@
  "campfire": {
   "station": "campfire",
   "metres": 0.42
+ },
+ "emptyCanteen": {
+  "alias": "canteen",
+  "triangles": [
+   1512,
+   380,
+   96
+  ],
+  "min": [
+   -0.136,
+   -0.003,
+   -0.075
+  ],
+  "max": [
+   0.136,
+   0.242,
+   0.045
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel",
+   "wood"
+  ]
  }
 }

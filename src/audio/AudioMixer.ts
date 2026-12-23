@@ -1,6 +1,7 @@
 import type {Settings} from '../core/types';
 import {CUES,LEGACY_PLAY_CUES,type CueSpec} from './cues';
 import {clamp01,edgeFade,hashString,occlusionFilter,pickVariation,seededRandom,terrainOcclusion,type HeightSampler,type ShoreProbe,type SpatialSoundEvent,type Vec3Like} from './spatial';
+import {thunderVoice} from '../survival/storm';
 import {computeOceanFilterHz,computeRainFilterHz} from '../rendering/worldVisualEngine';
 import {type LoopKind} from './synth';
 import {runSynthRequest,type SynthRequest,type SynthResult} from './synthJobs';
@@ -49,7 +50,7 @@ function setPannerPosition(p:PannerNode,pos:Vec3Like,t:number,tau=0){
 export class AudioMixer {
   private ctx:AudioContext|null=null;
   private master:GainNode|null=null;private limiter:DynamicsCompressorNode|null=null;private meter:AnalyserNode|null=null;
-  private sfx:GainNode|null=null;private ui:GainNode|null=null;private ambience:GainNode|null=null;private music:GainNode|null=null;
+  private sfx:GainNode|null=null;private ui:GainNode|null=null;private ambience:GainNode|null=null;private music:GainNode|null=null;private nature:GainNode|null=null;private animals:GainNode|null=null;
   private beds:GainNode|null=null;private emitterBus:GainNode|null=null;
   private wind:{gain:GainNode;filter:BiquadFilterNode}|null=null;private foliage:GainNode|null=null;private rain:{gain:GainNode;filter:BiquadFilterNode}|null=null;private oceanBed:{gain:GainNode;filter:BiquadFilterNode}|null=null;
   private bedSources:AudioBufferSourceNode[]=[];private pools=new Map<string,AudioBuffer[]>();private loopBuffers=new Map<LoopKind,AudioBuffer>();private lastVariation=new Map<string,number>();private renderedVariations=new Map<string,Set<number>>();
@@ -83,7 +84,7 @@ export class AudioMixer {
     this.master=ctx.createGain();this.master.gain.value=0;this.master.connect(this.limiter);this.limiter.connect(ctx.destination);
     this.meter=ctx.createAnalyser();this.meter.fftSize=2048;this.limiter.connect(this.meter);
     const bus=()=>{const g=ctx.createGain();g.gain.value=0;g.connect(this.master!);return g;};
-    this.sfx=bus();this.ui=bus();this.ambience=bus();this.music=bus();
+    this.sfx=bus();this.ui=bus();this.ambience=bus();this.music=bus();this.nature=bus();this.animals=bus();
     this.beds=ctx.createGain();this.beds.connect(this.ambience);this.emitterBus=ctx.createGain();this.emitterBus.connect(this.ambience);
     this.setListenerParams(t);
     // Ambient beds (non-spatial): wind, foliage, rain and a faint distant ocean bed.
@@ -117,7 +118,7 @@ export class AudioMixer {
   setSettings(s:Settings){
     this.settings=s;if(!this.ctx)return;const t=this.ctx.currentTime;
     setParam(this.master?.gain,clamp01(s.masterVolume),t,.05);setParam(this.sfx?.gain,clamp01(s.effectsVolume),t,.05);setParam(this.ui?.gain,clamp01(s.effectsVolume),t,.05);
-    setParam(this.music?.gain,clamp01(s.musicVolume)*.045,t,.05);setParam(this.ambience?.gain,clamp01(s.ambientVolume),t,.05);
+    setParam(this.music?.gain,clamp01(s.musicVolume)*.045,t,.05);setParam(this.ambience?.gain,clamp01(s.ambientVolume),t,.05);setParam(this.nature?.gain,clamp01(s.natureVolume),t,.05);setParam(this.animals?.gain,clamp01(s.animalVolume),t,.05);
     this.updateBeds();
   }
   setWeather(rain:number,wind?:number,storm?:number){
@@ -349,7 +350,7 @@ export class AudioMixer {
     const pool=this.pool(event.cueId,cue),index=pickVariation(pool.length,this.lastVariation.get(event.cueId)??-1,this.random);this.lastVariation.set(event.cueId,index);
     // Voice limits: per cue, then globally — steal the oldest with a short fade.
     const same=this.voices.filter(v=>v.cue===event.cueId);if(same.length>=cue.maxVoices)this.stealVoice(same[0]);
-    if(this.voices.length>=MAX_VOICES)this.stealVoice(this.voices[0]);
+    if(this.voices.length>=MAX_VOICES)this.stealVoice(this.voices.find(v=>!CUES[v.cue]?.keep)??this.voices[0]);
     const source=ctx.createBufferSource(),gain=ctx.createGain(),nodes:AudioNode[]=[source,gain];
     source.buffer=pool[index];
     const jitter=event.pitchJitter??cue.pitchJitter;source.playbackRate.value=1+(this.random()*2-1)*jitter;
@@ -361,7 +362,7 @@ export class AudioMixer {
       const panner=ctx.createPanner();panner.panningModel=distance<12?'HRTF':'equalpower';panner.distanceModel='inverse';panner.refDistance=cue.ref;panner.maxDistance=10000;panner.rolloffFactor=cue.rolloff;
       setPannerPosition(panner,event.position,t);tail.connect(panner);tail=panner;nodes.push(panner);
     }
-    tail.connect(cue.bus==='ui'?this.ui!:this.sfx);
+    tail.connect({ui:this.ui!,sfx:this.sfx,weather:this.ambience!,nature:this.nature!,animals:this.animals!}[cue.bus]);
     const voice:Voice={cue:event.cueId,source,gain,nodes,startedAt:t,released:false};
     source.onended=()=>this.releaseVoice(voice);
     source.start(t);this.voices.push(voice);this.stats.voicesStarted++;this.stats.peakVoices=Math.max(this.stats.peakVoices,this.voices.length);
@@ -412,6 +413,9 @@ export class AudioMixer {
     this.emit({cueId:`combat.${kind}`,position,volume:kind==='reload'?1:scale,pitchJitter:kind==='swing'?.09:undefined});
   }
 
+  /** Thunder of a bolt at x, z: heard from its direction, level and colour by its distance. */
+  thunder(at:{x:number;z:number;distance:number}){const l=this.listener,dx=at.x-l.x,dz=at.z-l.z,d=Math.hypot(dx,dz)||1,voice=thunderVoice(at.distance);return this.emit({cueId:voice.cue,position:{x:l.x+dx/d*58,y:l.y+26,z:l.z+dz/d*58},volume:voice.volume});}
+
   play(kind:'step'|'wood'|'stone'|'pickup'|'build'|'ui'|'door'|'eat'|'error'|'alarm',position?:Vec3Like){
     if(kind==='step'){this.footstep('grass',4.4,position);return;}
     this.emit({cueId:LEGACY_PLAY_CUES[kind],position});
@@ -428,7 +432,7 @@ export class AudioMixer {
       activeVoices:this.voices.length,activeLoops:this.loops.size,loops:[...this.loops.values()].map(v=>({id:v.id,kind:v.kind,gain:+v.gain.gain.value.toFixed(3),cutoff:Math.round(v.filter.frequency.value),dying:v.dyingUntil!==null})),
       pools:this.pools.size,loopBuffers:this.loopBuffers.size,
       beds:{wind:+(this.wind?.gain.gain.value??0).toFixed(3),windCutoff:Math.round(this.wind?.filter.frequency.value??0),foliage:+(this.foliage?.gain.value??0).toFixed(3),rain:+(this.rain?.gain.gain.value??0).toFixed(3),oceanBed:+(this.oceanBed?.gain.gain.value??0).toFixed(3)},
-      buses:{master:+(this.master?.gain.value??0).toFixed(3),sfx:+(this.sfx?.gain.value??0).toFixed(3),ui:+(this.ui?.gain.value??0).toFixed(3),ambience:+(this.ambience?.gain.value??0).toFixed(3),music:+(this.music?.gain.value??0).toFixed(3)},
+      buses:{master:+(this.master?.gain.value??0).toFixed(3),sfx:+(this.sfx?.gain.value??0).toFixed(3),ui:+(this.ui?.gain.value??0).toFixed(3),ambience:+(this.ambience?.gain.value??0).toFixed(3),nature:+(this.nature?.gain.value??0).toFixed(3),animals:+(this.animals?.gain.value??0).toFixed(3),music:+(this.music?.gain.value??0).toFixed(3)},
       shore:{...this.shore},weather:{rain:this.lastRain,wind:this.wind01,storm:this.storm},biome:this.biome,worldActive:this.worldActive,
       meter:{rmsDb:db(rms),peakDb:db(peak),limiterReductionDb:+(this.limiter?.reduction??0).toFixed(2)},
       stats:{...this.stats,updateMsAverage:this.stats.updates?this.stats.updateMs/this.stats.updates:0},

@@ -26,7 +26,7 @@ export async function loadGroundTextures(anisotropy: number, colour: 512 | 1024 
 }
 const L = Object.fromEntries(GROUND_LAYERS.map((n, i) => [n, i])) as Record<typeof GROUND_LAYERS[number], number>;
 const HEAD = /* glsl */`
-uniform sampler2DArray lsA;uniform sampler2DArray lsS;uniform float lsWet;uniform float shaderStyle;uniform float lsDebug;uniform sampler2D lsRoad;uniform float lsRoadSize;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;
+uniform sampler2DArray lsA;uniform sampler2DArray lsS;uniform float lsWet,lsPool;uniform float shaderStyle;uniform float lsDebug;uniform sampler2D lsRoad;uniform float lsRoadSize;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;
 const float lsTile[12]=float[12](${GROUND_LAYERS.map(n => GROUND_TILE[n].toFixed(2)).join(',')});
 float lsH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float lsN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lsH(i),lsH(i+vec2(1,0)),f.x),mix(lsH(i+vec2(0,1)),lsH(i+1.),f.x),f.y);}
@@ -49,6 +49,8 @@ int i0=0,i1=1,i2=2;float w0=-1.,w1=-1.,w2=-1.;for(int i=0;i<12;i++){float w=W[i]
 float pick=lsF(gp.xz*.19+31.);vec4 A0,A1,A2,S0,S1,S2;lsTop(i0,gp.xz,gx,gy,pick,A0,S0);A1=A0;S1=S0;A2=A0;S2=S0;if(w1>.02)lsTop(i1,gp.xz,gx,gy,pick,A1,S1);if(w2>.03)lsTop(i2,gp.xz,gx,gy,pick,A2,S2);
 float h0=w0+A0.a*.42*step(.001,w0),h1=w1>.02?w1+A1.a*.42:0.,h2=w2>.03?w2+A2.a*.42:0.,hm=max(h0,max(h1,h2))-.16;vec3 b3=max(vec3(h0,h1,h2)-hm,0.)*vec3(1.,smoothstep(.02,.08,w1),smoothstep(.03,.09,w2));b3/=max(.0001,b3.x+b3.y+b3.z);
 vec3 col=A0.rgb*b3.x+A1.rgb*b3.y+A2.rgb*b3.z;vec4 sf=S0*b3.x+S1*b3.y+S2*b3.z;float relief=A0.a*b3.x+A1.a*b3.y+A2.a*b3.z;vec3 pert=vec3(sf.x,0.,sf.y);
+// Open ground dries first; under trees the damp stays longer.
+float wetL=lsWet<=.001?0.:pow(lsWet,mix(1.45,.62,cl.z)),poolL=lsPool<=.001?0.:pow(lsPool,mix(1.15,.72,cl.z));
 float cw=(i0==${L.cliff}?b3.x:0.)+(i1==${L.cliff}?b3.y:0.)+(i2==${L.cliff}?b3.z:0.);
 if(cw>.01&&steep>.06){vec3 tb=pow(abs(gN),vec3(5.));tb.y*=.35;tb/=tb.x+tb.y+tb.z;float t=1./lsTile[${L.cliff}];vec2 ux=vec2(gp.z,-gp.y)*t+vec2((n3-.5)*.05),uz=vec2(gp.x,-gp.y)*t+vec2((n3-.5)*.05),ux2=ux*.31+.4,uz2=uz*.31+.4;const float C=${L.cliff}.;vec4 cx=mix(texture(lsA,vec3(ux,C)),texture(lsA,vec3(ux2,C)),.38),cz=mix(texture(lsA,vec3(uz,C)),texture(lsA,vec3(uz2,C)),.38);vec4 sx=texture(lsS,vec3(ux,C)),sz=texture(lsS,vec3(uz,C)),sx2=texture(lsS,vec3(ux2,C)),sz2=texture(lsS,vec3(uz2,C));vec4 ca=(cx*tb.x+cz*tb.z)/max(.001,tb.x+tb.z);float side=smoothstep(.06,.24,steep);col=mix(col,ca.rgb,cw*side);relief=mix(relief,ca.a,cw*side);vec2 nx=(sx.xy+sx2.xy*1.2)-1.1,nz=(sz.xy+sz2.xy*1.2)-1.1;pert=mix(pert,vec3(nz.x*tb.z,nx.y*tb.x+nz.y*tb.z,nx.x*tb.x)*1.9,cw*side);sf.zw=mix(sf.zw,(sx.zw*tb.x+sz.zw*tb.z)/max(.001,tb.x+tb.z),cw*side);}
 // snow settles into the hollows first, then covers; it slides off steep faces
@@ -61,10 +63,10 @@ col*=mix(1.,1.55,clamp(W[0]+W[2]+W[3]*.7+W[4]*.8+W[5]*.5+W[11]*.7+W[1]*.3,0.,1.)
 // water: swash and tide line, wrack, rain. Loose ground darkens, hollows hold a film of water
 col*=1.-rut*.24;
 float porous=1.-clamp(W[${L.cliff}]*.6+snowW*.7,0.,1.),shore=(1.-smoothstep(.35,1.15,gp.y+(n2-.5)*.7+(n3-.5)*.25))*clamp(vLW.x*1.4+vLW.y,0.,1.),wrack=smoothstep(.95,1.08,gp.y+(n2-.5)*.55)*(1.-smoothstep(1.12,1.42,gp.y+(n2-.5)*.55))*smoothstep(.42,.62,n3)*clamp(vLW.x*1.6,0.,1.);col=mix(col,vec3(.055,.043,.026),wrack*.62*(1.-snowW));
-float damp=max(max(lsWet*(.85+rut*.15),shore),cl.w*.55*W[${L.mud}]);col*=mix(vec3(1.),mix(vec3(.72,.74,.76),vec3(.46,.50,.52),porous),damp);float film=damp*smoothstep(.55,.15,relief-rut*lsWet*.30+(1.-lsWet)*(1.-shore)*.4)*(1.-smoothstep(.05,.14,steep))*(1.-snowW);// Standing water: ruts and hollows of flat ground fill first and spread as the rain goes on. Sand, gravel and snow let it through.
+float damp=max(max(wetL*(.85+rut*.15),shore),cl.w*.55*W[${L.mud}]);col*=mix(vec3(1.),mix(vec3(.72,.74,.76),vec3(.46,.50,.52),porous),damp);float film=damp*smoothstep(.55,.15,relief-rut*wetL*.30+(1.-wetL)*(1.-shore)*.4)*(1.-smoothstep(.05,.14,steep))*(1.-snowW);// Standing water: ruts and hollows of flat ground fill first and spread as the rain goes on. Sand, gravel and snow let it through.
 // The shader styles let it collect a little sooner and on slightly less even ground.
 float styled=step(.5,shaderStyle),hold=(1.-smoothstep(.012,mix(.045,.060,styled),steep))*(1.-snowW)*(1.-clamp(W[${L.sand}]*1.3+W[${L.shingle}]*.8*(1.-road)+W[${L.scree}]+W[${L.cliff}],0.,1.))*(1.-shore),basin=lsF(gp.xz*.21+61.)*.62+lsF(gp.xz*.83-23.)*.25+(1.-relief)*.13+rut*.17+road*.03+cl.w*.06;
-float pool=lsWet>.05?smoothstep(0.,.035,basin-mix(.80,mix(.615,.575,styled),smoothstep(.05,.85,lsWet)))*hold:0.;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));
+float pool=poolL>.02?smoothstep(0.,.035,basin-mix(.80,mix(.615,.575,styled),smoothstep(.02,.95,poolL)))*hold:0.;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));
 col=mix(col,col*vec3(.50,.50,.47),pool*.85);film=max(film,pool);
 float ao=mix(1.,sf.w,.85);
 diffuseColor.rgb=col*mix(1.,ao,.35);if(lsDebug>.5){vec3 dc=vec3(0.);for(int i=0;i<12;i++){float a=float(i)*2.399;dc+=W[i]*(.5+.5*cos(vec3(a,a+2.09,a+4.19)));}diffuseColor.rgb=mix(dc,vec3(1.),snowW);}`;
@@ -79,11 +81,11 @@ export function roadField(trails: readonly (readonly { x: number; z: number }[])
     for (let j = z0; j <= z1; j++) for (let k = x0; k <= x1; k++) { const x = (k + .5) * step - size / 2, z = (j + .5) * step - size / 2, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / length2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t), v = Math.round(255 * Math.max(0, 1 - d / reach)), o = j * resolution + k; if (v > data[o]!) data[o] = v; } }
   const texture = new THREE.DataTexture(data, resolution, resolution, THREE.RedFormat); texture.magFilter = texture.minFilter = THREE.LinearFilter; texture.needsUpdate = true; return { texture, size };
 }
-export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: number }, road?: RoadField): GroundMaterialHandle {
+export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: number }, road?: RoadField, pool: { value: number } = wetness): GroundMaterialHandle {
   const m = new THREE.MeshStandardMaterial({ name: 'landscape ground', roughness: 1, metalness: 0 }), debug = { value: 0 }, albedo = { value: tex.albedo }, surface = { value: tex.surface };
   m.userData.surfaceWetness = wetness;
   m.onBeforeCompile = s => {
-    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsDebug: debug, shaderStyle: styleUniforms.shaderStyle, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 } });
+    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsPool: pool, lsDebug: debug, shaderStyle: styleUniforms.shaderStyle, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 surfaceWeights;attribute vec4 surfaceClimate;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP=position;vLN=normal;vLW=surfaceWeights;vLC=surfaceClimate;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SKY_REFLECTION_GLSL}\n${HEAD}`).replace('#include <map_fragment>', BODY)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sf.z,.05,1.);roughnessFactor=mix(roughnessFactor,.42,damp*.6);roughnessFactor=mix(roughnessFactor,.10,film*.85);roughnessFactor=mix(roughnessFactor,.04,pool);')
@@ -92,5 +94,5 @@ export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: n
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.45,1.,damp);material.specularF90*=mix(.35,1.,damp);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(1.,ao,.6)*1.25;reflectedLight.indirectSpecular*=ao;');
   };
-  m.customProgramCacheKey = () => 'landscape-ground-v4'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
+  m.customProgramCacheKey = () => 'landscape-ground-v5'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
 }

@@ -75,7 +75,7 @@ export function validateGameState(value: unknown): value is GameState {
   if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)))return false;
-    const weather=p.weather;if(['rain','mist','storm'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
+    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&s.kind==='bedroll')))return false;
     const worldHalf=value.worldGeneration===5?(value.worldRevision===6||value.worldRevision===7?832:640):360;
     if(p.waypoint!==undefined&&(!record(p.waypoint)||!finite(p.waypoint.x,-worldHalf,worldHalf)||!finite(p.waypoint.z,-worldHalf,worldHalf)))return false;
@@ -181,6 +181,9 @@ function normalizeSettings(value: unknown): Settings {
     musicVolume: finite(value.musicVolume, 0, 1) ? value.musicVolume : DEFAULT_SETTINGS.musicVolume,
     effectsVolume: finite(value.effectsVolume, 0, 1) ? value.effectsVolume : DEFAULT_SETTINGS.effectsVolume,
     ambientVolume: finite(value.ambientVolume, 0, 1) ? value.ambientVolume : DEFAULT_SETTINGS.ambientVolume,
+    natureVolume: finite(value.natureVolume, 0, 1) ? value.natureVolume : DEFAULT_SETTINGS.natureVolume,
+    animalVolume: finite(value.animalVolume, 0, 1) ? value.animalVolume : DEFAULT_SETTINGS.animalVolume,
+    reduceFlashes: typeof value.reduceFlashes === 'boolean' ? value.reduceFlashes : DEFAULT_SETTINGS.reduceFlashes,
     quality: graphicsQuality,
     textureQuality: [512,1024,2048].includes(Number(value.textureQuality)) ? Number(value.textureQuality) as Settings['textureQuality'] : legacyTextureQuality,
     textureFiltering: [2,4,8,16].includes(Number(value.textureFiltering)) ? Number(value.textureFiltering) as Settings['textureFiltering'] : legacyTextureFiltering,

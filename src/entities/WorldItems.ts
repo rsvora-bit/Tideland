@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {modelItem} from '../items/definitions';
 import type {DroppedItem} from '../core/types';
 
 type ItemModels=()=>Promise<THREE.Object3D>;
@@ -15,7 +16,6 @@ export class WorldItems {
     for(const d of drops){if(this.objects.has(d.id))continue;const g=new THREE.Group();g.position.set(d.position.x,d.position.y,d.position.z);g.rotation.y=this.yaw(d.id);this.items.set(d.id,d.stack.itemId);this.fill(g,d.id);this.root.add(g);this.objects.set(d.id,g);}
     if(drops.length)this.request();
   }
-  private readonly pickGeometry=new THREE.SphereGeometry(.2,6,4);private readonly pickMaterial=new THREE.MeshBasicMaterial({visible:false});
   /** Heading an item was given when it was dropped; its body starts with the same one. */
   yaw(id:string):number{return [...id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%628,7)/100;}
   /** Moves an item with its body. The model stands on the origin of its group. */
@@ -32,12 +32,12 @@ export class WorldItems {
     if(lod)g.add(lod);
     else{const bag=new THREE.Mesh(new THREE.DodecahedronGeometry(.18,1),this.mat);bag.scale.set(1,.65,.85);bag.position.y=.12;bag.castShadow=true;bag.userData.ownGeometry=true;g.add(bag);const strap=new THREE.Mesh(new THREE.BoxGeometry(.025,.22,.30),this.strapMat);strap.position.y=.13;strap.userData.ownGeometry=true;g.add(strap);}
     // Small things are hard to point at: aiming close to one is enough.
-    const pick=new THREE.Mesh(this.pickGeometry,this.pickMaterial);pick.name='Item aim';pick.position.y=.1;g.add(pick);g.traverse(o=>{o.userData.dropId=id;});
+    const near=new THREE.Vector3(),at=new THREE.Vector3(),sphere=new THREE.Sphere(at,.2);g.raycast=(ray,hits)=>{at.setFromMatrixPosition(g.matrixWorld);at.y+=.1;if(!ray.ray.intersectSphere(sphere,near))return;const distance=near.distanceTo(ray.ray.origin);if(distance>=ray.near&&distance<=ray.far)hits.push({distance,point:near.clone(),object:g});};g.traverse(o=>{o.userData.dropId=id;});
   }
   private itemModel(itemId:string):THREE.LOD|null{
     if(!this.models)return null;const lod=new THREE.LOD(),bounds=new THREE.Box3();
     for(const [index,distance] of ITEM_LODS.entries()){
-      const level=new THREE.Group(),prefix=`${itemId}__lod${index}__`;
+      const level=new THREE.Group(),prefix=`${modelItem(itemId)}__lod${index}__`;
       this.models.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.name.startsWith(prefix))return;const mesh=new THREE.Mesh(object.geometry,object.material);mesh.name=object.name;object.matrixWorld.decompose(mesh.position,mesh.quaternion,mesh.scale);mesh.castShadow=index===0;mesh.receiveShadow=true;level.add(mesh);if(index===0)bounds.expandByObject(mesh);});
       if(!level.children.length)return null;lod.addLevel(level,distance);
     }
@@ -46,7 +46,7 @@ export class WorldItems {
   /** Detail levels shown per lying item id; zero means it still wears the bag. */
   get modelLevels():Record<string,number>{return Object.fromEntries([...this.objects].map(([id,g])=>[this.items.get(id)!,g.children[0] instanceof THREE.LOD?g.children[0].levels.length:0]));}
   private clear(g:THREE.Group){g.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownGeometry)o.geometry.dispose();});g.clear();}
-  dispose(){if(this.disposed)return;this.disposed=true;for(const g of this.objects.values())this.clear(g);if(this.models)disposeGeometries(this.models);this.mat.dispose();this.strapMat.dispose();this.pickGeometry.dispose();this.pickMaterial.dispose();this.root.removeFromParent();}
+  dispose(){if(this.disposed)return;this.disposed=true;for(const g of this.objects.values())this.clear(g);if(this.models)disposeGeometries(this.models);this.mat.dispose();this.strapMat.dispose();this.root.removeFromParent();}
 }
 /** Textures belong to the session-wide surface library and stay loaded. */
 function disposeGeometries(root:THREE.Object3D){root.traverse(o=>{if(!(o instanceof THREE.Mesh))return;o.geometry.dispose();for(const material of Array.isArray(o.material)?o.material:[o.material])material.dispose();});}

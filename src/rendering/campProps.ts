@@ -42,6 +42,10 @@ export function rainCollectorGeometry():{wood:THREE.BufferGeometry;iron:THREE.Bu
   const water=new THREE.CircleGeometry(belly(LEVEL)-.028,28);water.rotateX(-Math.PI/2);water.translate(0,LEVEL,0);
   return {wood:join(wood),iron:join(iron),stone:join(stone),water};
 }
+/** Height of the water in the barrel for a level of 0 to 1; the floor of the barrel is at 0.3 m. */
+export const barrelWaterHeight=(level:number)=>.315+(LEVEL-.315)*THREE.MathUtils.clamp(level,0,1);
+/** Moves the drawn water to its level and fits it to the belly of the barrel there. */
+export function setBarrelLevel(group:THREE.Object3D,level:number):void{const water=group.getObjectByName('Rain collector water');if(!water)return;const y=barrelWaterHeight(level),s=(belly(y)-.028)/(belly(LEVEL)-.028);water.position.y=y-LEVEL;water.scale.set(s,1,s);water.visible=level>.012;}
 /** Still dark water that shows the bottom at the middle and the sky at the edge; small rings run over it, more of them in rain. */
 export function barrelWaterMaterial(time:{value:number},wetness:{value:number}):THREE.MeshStandardMaterial{
   const material=new THREE.MeshStandardMaterial({name:'Rain collector water',color:0x24352f,roughness:.06,metalness:0,transparent:true,opacity:.9});

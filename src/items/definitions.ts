@@ -2,6 +2,8 @@ import type { ItemDefinition, ItemId } from '../core/types';
 
 const item = (id: ItemId, displayName: string, description: string, category: ItemDefinition['category'], maxStack: number, tags: string[], extra: Partial<ItemDefinition> = {}): ItemDefinition => ({ id, displayName, description, category, maxStack, tags, icon: `assets/items/${id}.webp`, ...extra });
 
+/** Items that look like another one: the empty pouch is the pouch. */
+export const modelItem = (id: string): string => id === 'emptyCanteen' ? 'canteen' : id;
 export const ITEMS: Record<ItemId, ItemDefinition> = {
   ore: item('ore', 'Metal ore', 'Dense iron-bearing ore collected from mineral nodes. Process it at a field processor.', 'resource', 1000, ['survival'], {placeable:false}),
   sulfurOre: item('sulfurOre', 'Sulfur ore', 'Bright sulfur-bearing rock gathered from rare yellow mineral deposits.', 'resource', 1000, ['survival','crafting'], {placeable:false}),
@@ -55,6 +57,7 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   bandage: item('bandage', 'Field dressing', 'Clean plant-fiber dressing. Restores 24 health. Double-click to use.', 'utility', 5, ['healing'], { consumable: true }),
   traumaKit: item('traumaKit', 'Trauma kit', 'A sealed advanced field kit. Restores 48 health. Double-click to use.', 'utility', 2, ['healing','medical'], { consumable: true }),
   canteen: item('canteen', 'Rainwater pouch', 'A small collector of fresh water. Restores 42 hydration. Double-click to drink.', 'utility', 3, ['water'], { consumable: true }),
+  emptyCanteen: item('emptyCanteen', 'Empty water pouch', 'Hold it at a rain collector and press E to fill it again.', 'utility', 3, ['water']),
   campfire: item('campfire', 'Campfire kit', 'A bundle of fuel and stones prepared for a sheltered fire.', 'utility', 1, ['camp'], { placeable: true }),
 };
 

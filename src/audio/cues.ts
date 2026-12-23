@@ -4,7 +4,8 @@
 
 import type {Layer,OneShotRecipe} from './synth';
 
-export type CueBus='sfx'|'ui';
+/** `weather` follows the ambience volume, `nature` and `animals` have their own. */
+export type CueBus='sfx'|'ui'|'weather'|'nature'|'animals';
 
 export interface CueSpec {
   recipe:OneShotRecipe;
@@ -19,6 +20,8 @@ export interface CueSpec {
   maxVoices:number;
   /** Level multiplier. */
   gain:number;
+  /** Long background sounds that a burst of short ones must not cut off. */
+  keep?:boolean;
 }
 
 const noise=(filter:'lowpass'|'highpass'|'bandpass',freq:number,gain:number,decay:number,extra:Partial<Extract<Layer,{kind:'noise'}>>={}):Layer=>({kind:'noise',filter,freq,gain,decay,...extra});
@@ -83,6 +86,13 @@ export const CUES:Record<string,CueSpec>={
   'foley.drop.metal':spec({duration:.42,layers:[noise('bandpass',2700,.24,.05,{color:'white',q:1.4}),tone('triangle',1240,1190,.045,.3,{sweep:.2}),tone('sine',1910,1870,.028,.2,{sweep:.2}),noise('lowpass',500,.3,.08)]},{variations:6,maxVoices:4,max:40,pitchJitter:.09}),
   'foley.drop.soft':spec({duration:.2,layers:[noise('lowpass',430,.62,.12),noise('bandpass',1300,.05,.05,{delay:.02,color:'pink'})]},{variations:5,maxVoices:4,max:22,pitchJitter:.1}),
   'foley.splash':spec({duration:.6,layers:[noise('bandpass',900,.34,.28,{freqEnd:420,q:.6,color:'pink'}),noise('highpass',2300,.12,.34,{delay:.04,color:'white'}),tone('sine',320,720,.05,.09,{delay:.16,sweep:.08})]},{variations:5,maxVoices:3,max:46,pitchJitter:.1}),
+  // Thunder: close lightning tears and booms at once, distant thunder only rolls. Played at the bolt's direction after sound has had time to arrive.
+  'weather.thunder.near':spec({duration:5.6,jitter:.12,layers:[noise('highpass',1700,.55,.16,{color:'white'}),noise('bandpass',900,.75,.34,{color:'pink',q:.5,delay:.03}),noise('lowpass',210,2.6,1.5,{delay:.06,attack:.02}),noise('lowpass',120,3.2,3.4,{delay:.5,attack:.35}),noise('lowpass',170,1.7,1.6,{delay:1.5,attack:.3}),noise('lowpass',95,2.4,2.4,{delay:2.6,attack:.6}),tone('sine',46,30,.3,1.6,{delay:.05,sweep:1.2})]},{bus:'weather',ref:60,max:400,maxVoices:2,variations:3,pitchJitter:.08,keep:true}),
+  'weather.thunder.mid':spec({duration:6.4,jitter:.14,layers:[noise('lowpass',340,1.5,.9,{attack:.05,color:'brown'}),noise('lowpass',150,2.8,2.8,{delay:.25,attack:.3}),noise('lowpass',210,1.5,1.4,{delay:1.7,attack:.25}),noise('lowpass',100,2.5,3,{delay:2.5,attack:.7}),tone('sine',42,31,.2,2,{delay:.2,sweep:1.6})]},{bus:'weather',ref:60,max:400,maxVoices:2,variations:3,pitchJitter:.1,keep:true}),
+  'weather.thunder.far':spec({duration:7.4,jitter:.16,layers:[noise('lowpass',130,2.3,3,{attack:.9}),noise('lowpass',100,2.4,2.8,{delay:1.7,attack:.8}),noise('lowpass',150,1.1,1.6,{delay:3.1,attack:.5}),noise('lowpass',85,2.2,2.6,{delay:3.9,attack:1})]},{bus:'weather',ref:60,max:400,maxVoices:2,variations:3,pitchJitter:.12,keep:true}),
+  'weather.drip':spec({duration:.22,jitter:.2,layers:[tone('sine',780,1420,.09,.05,{sweep:.045}),tone('sine',1180,1900,.045,.04,{delay:.06,sweep:.04}),noise('highpass',3200,.03,.02,{color:'white'})]},{bus:'weather',ref:1.6,max:16,maxVoices:3,variations:7,pitchJitter:.16}),
+  'foley.drink':spec({duration:1.05,jitter:.08,layers:[noise('bandpass',1500,.1,.12,{color:'pink',q:.8}),...[.14,.42,.7].flatMap((delay,i):Layer[]=>[tone('sine',170+i*14,330+i*20,.11,.075,{delay,sweep:.07}),noise('bandpass',620,.3,.07,{delay:delay+.015,q:1.5}),tone('sine',420,250,.03,.05,{delay:delay+.09,sweep:.05})])]},{bus:'sfx',variations:4,maxVoices:1,pitchJitter:.05}),
+  'foley.fill':spec({duration:1.2,jitter:.07,layers:[noise('bandpass',700,.34,.9,{freqEnd:1500,q:1.1,attack:.06,color:'pink'}),noise('highpass',2400,.05,.8,{attack:.1,color:'white'}),...[.1,.24,.37,.52,.66,.82].map((delay,i)=>tone('sine',260+i*55,420+i*80,.055,.06,{delay,sweep:.05}))]},{bus:'sfx',variations:3,maxVoices:1}),
   'impact.tree.fall':spec({duration:1.35,jitter:.04,layers:[
     tone('saw',92,48,.07,.5,{attack:.52,sweep:.85}),
     noise('lowpass',680,.62,.48,{delay:.82}),

@@ -8,12 +8,14 @@ export async function createSky(live: THREE.ShaderMaterial): Promise<SkyHandle> 
   let bytes = 0; const load = async (f: string, repeat: boolean) => { const rel = `textures-land/sky/${f}`, size = Number(/-(\d+)\./.exec(f)![1]), packed = await (await compressedSource())?.load(rel, true), t: THREE.Texture = packed?.texture ?? await new THREE.TextureLoader().loadAsync(asset(rel)); bytes += packed?.bytes ?? Math.round(size * size * 4 * 4 / 3); t.colorSpace = THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
   const [clouds, moon] = await Promise.all([load('clouds-512.webp', true), load('moon-256.webp', false)]), u = live.uniforms, tone = Object.fromEntries(['zenith', 'mid', 'horizon', 'glow', 'sun', 'cloudLit', 'cloudShade'].map(f => [`t_${f}`, { value: new THREE.Vector3() }]));
   const material = new THREE.ShaderMaterial({ name: 'landscape sky proposal', side: THREE.BackSide, depthWrite: false,
-    uniforms: { sunDir: u.sunDir!, daylight: u.daylight!, clock: u.clock!, weather: u.weather!, storm: u.storm!, lightning: u.lightning!, mist: u.mist!, mistTint: u.mistTint!, cloudTex: { value: clouds }, moonTex: { value: moon }, ...tone },
+    uniforms: { sunDir: u.sunDir!, daylight: u.daylight!, clock: u.clock!, weather: u.weather!, storm: u.storm!, lightning: u.lightning!, boltDir: u.boltDir ?? { value: new THREE.Vector3(0, .4, -1).normalize() }, mist: u.mist!, mistTint: u.mistTint!, cloudTex: { value: clouds }, moonTex: { value: moon }, ...tone },
     vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 vD;uniform vec3 sunDir,mistTint;uniform float daylight,clock,weather,storm,lightning,mist;uniform sampler2D cloudTex,moonTex;uniform vec3 t_zenith,t_mid,t_horizon,t_glow,t_sun,t_cloudLit,t_cloudShade;
+    fragmentShader: `varying vec3 vD;uniform vec3 sunDir,mistTint,boltDir;uniform float daylight,clock,weather,storm,lightning,mist;uniform sampler2D cloudTex,moonTex;uniform vec3 t_zenith,t_mid,t_horizon,t_glow,t_sun,t_cloudLit,t_cloudShade;
 float h1(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float body(vec2 p,float cov){float a=texture2D(cloudTex,p).r,b=texture2D(cloudTex,p*2.7+.31).r,d=texture2D(cloudTex,p*7.3-.17).g;float f=a*.66+b*.34;return smoothstep(1.-cov,1.-cov+.30,f-d*.13+.05);}
-void main(){vec3 d=normalize(vD);float alt=clamp(d.y,0.,1.),al=dot(d,sunDir),low=1.-smoothstep(.02,.42,abs(sunDir.y-.02));vec2 az=normalize(d.xz+1e-5),saz=normalize(sunDir.xz+1e-5);float side=clamp(dot(az,saz)*.5+.5,0.,1.);
+void main(){vec3 d=normalize(vD);
+// a flash lights the cloud around the bolt; the rest of the sky only shimmers
+float boltNear=max(dot(d,boltDir),0.),flash=lightning*(.018+.075*pow(boltNear,5.)+.42*pow(boltNear,34.));float alt=clamp(d.y,0.,1.),al=dot(d,sunDir),low=1.-smoothstep(.02,.42,abs(sunDir.y-.02));vec2 az=normalize(d.xz+1e-5),saz=normalize(sunDir.xz+1e-5);float side=clamp(dot(az,saz)*.5+.5,0.,1.);
 vec3 col=mix(t_horizon,t_mid,smoothstep(0.,.24,alt));col=mix(col,t_zenith,smoothstep(.12,.86,alt));
 // warm band under the sun and the earth shadow opposite to it
 float clear=1.-max(weather*.8,storm);col+=t_glow*pow(side,3.5)*exp(-alt*6.5)*low*.62*clear;col=mix(col,mix(t_mid,vec3(.30,.20,.26)*dot(t_mid,vec3(1.4)),.5),pow(1.-side,2.)*smoothstep(.03,.12,alt)*(1.-smoothstep(.12,.34,alt))*low*.5*clear);
@@ -26,9 +28,9 @@ float sd=smoothstep(.99958,.99972,al);col=mix(col,t_sun*mix(5.,9.,smoothstep(0.,
 // high ice clouds, then the cumulus or storm deck. One extra tap towards the sun gives the lit rim and the shaded base
 float hf=smoothstep(.015,.15,d.y);vec2 pl=d.xz/(d.y+.16),dr=vec2(clock*.00042,clock*.00012);float ci=texture2D(cloudTex,pl*.085+dr*.7).b*smoothstep(.15,.75,texture2D(cloudTex,pl*.03-dr*.5+.4).r);vec3 lit=t_cloudLit,sha=t_cloudShade;col=mix(col,mix(lit,t_mid,.25),smoothstep(.08,.70,ci)*.50*hf*(1.-max(weather,storm))*(.25+.75*smoothstep(-.2,.05,sunDir.y)));
 float cov=mix(.50,.78,weather);cov=mix(cov,.97,storm);float sc=mix(.062,.050,storm);vec2 cp=pl*sc+dr;float c=body(cp,cov)*hf,ls=body(cp+saz*.014*(1.2-sunDir.y),cov);float thick=texture2D(cloudTex,cp*.5+.2).r;
-float shade=clamp(ls*.62+(c-.35)*.45+storm*(.2+.65*smoothstep(.35,.72,thick)),0.,1.);vec3 cc=mix(lit,sha,shade);cc+=t_glow*pow(up,5.)*(1.-shade)*low*1.1*clear;cc+=lit*pow(up,26.)*(1.-c)*1.2*vis;cc+=vec3(.62,.72,.90)*lightning*(.25+.9*thick);
+float shade=clamp(ls*.62+(c-.35)*.45+storm*(.2+.65*smoothstep(.35,.72,thick)),0.,1.);vec3 cc=mix(lit,sha,shade);cc+=t_glow*pow(up,5.)*(1.-shade)*low*1.1*clear;cc+=lit*pow(up,26.)*(1.-c)*1.2*vis;cc+=vec3(.62,.72,.90)*flash*(.25+.9*thick);
 float aer=exp(-max(d.y,0.)*9.);cc=mix(cc,t_horizon,aer*.75);col=mix(col,cc,c*mix(.94,1.,storm));
-col=mix(col,mix(t_horizon,mistTint,.6),pow(1.-alt,14.)*(.30+.35*storm));col+=vec3(.62,.72,.90)*lightning*.10;col=mix(col,mistTint,1.-exp(-mist*mist*48.*exp(-alt*8.)));gl_FragColor=vec4(col,1.);
+col=mix(col,mix(t_horizon,mistTint,.6),pow(1.-alt,14.)*(.30+.35*storm));col+=vec3(.62,.72,.90)*flash*.10;col=mix(col,mistTint,1.-exp(-mist*mist*48.*exp(-alt*8.)));gl_FragColor=vec4(col,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });

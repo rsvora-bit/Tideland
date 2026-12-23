@@ -57,7 +57,8 @@ describe('procedural synthesis',()=>{
       expect(peak,id).toBeLessThanOrEqual(.9001);expect(peak,id).toBeGreaterThan(.0005);
       expect(Math.abs(a[0]),id).toBeLessThan(1e-6);expect(Math.abs(a[a.length-1]),id).toBeLessThan(1e-6);
       expect(a,id).not.toEqual(c);
-      expect(cue.recipe.duration,id).toBeLessThanOrEqual(1.4);
+      // Only a kept background voice such as thunder may ring for longer.
+      expect(cue.recipe.duration,id).toBeLessThanOrEqual(cue.keep?8:1.4);
     }
   });
 

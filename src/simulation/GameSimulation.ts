@@ -190,6 +190,19 @@ export class GameSimulation implements Damageable {
     for (const [key, amount] of Object.entries(effects)) stats[key as keyof typeof stats] = clamp(stats[key as keyof typeof stats] + (amount ?? 0));
     this.onNotify(`Used ${ITEMS[stack.itemId].displayName}`);
     if (--stack.count === 0) this.state.inventory[slot] = null;
+    // Drinking empties the pouch; it stays with the player and can be filled at a rain collector.
+    if (stack.itemId === 'canteen') { if (!this.state.inventory[slot]) this.state.inventory[slot] = { itemId: 'emptyCanteen', count: 1 }; else this.giveOrDrop('emptyCanteen'); }
+    return true;
+  }
+
+  /** Puts one item into the pack, or at the player's feet when the pack is full. Nothing is ever lost. */
+  private giveOrDrop(itemId: ItemId): void {
+    if (this.addItem(itemId, 1) > 0) this.state.drops.push({ id: `drop-${this.state.nextId++}`, stack: { itemId, count: 1 }, position: { ...this.state.player.position } });
+  }
+  /** Turns one empty pouch of a stack into a full one. */
+  fillPouch(slot: number): boolean {
+    const stack = validSlot(slot) ? this.state.inventory[slot] : null; if (stack?.itemId !== 'emptyCanteen') return false;
+    if (--stack.count === 0) this.state.inventory[slot] = { itemId: 'canteen', count: 1 }; else this.giveOrDrop('canteen');
     return true;
   }
 

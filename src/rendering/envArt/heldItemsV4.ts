@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GLTFLoader, GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { ItemId } from '../../core/types';
+import { modelItem } from '../../items/definitions';
 import type { ViewmodelAnyClip, ViewmodelClipDurations } from '../viewmodel/ViewmodelAnimator';
 import type { TextureCache } from './environmentArtOverhaul';
 import { loadPair, propMaterial } from './worldArtMaterials';
@@ -8,7 +9,7 @@ import { PROP_SLOT } from './worldArtCatalog';
 
 /** Clip set of every item the CP03 rig has no clips for; the models are in the space of the GripR socket. */
 export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
-  docksideCleaver: 'cleaver', quarryMaul: 'maul', fieldShotgun: 'shotgun', plan: 'plan', canteen: 'canteen', arrow: 'arrow',
+  docksideCleaver: 'cleaver', quarryMaul: 'maul', fieldShotgun: 'shotgun', plan: 'plan', canteen: 'canteen', emptyCanteen: 'canteen', arrow: 'arrow',
   berries: 'hold', bandage: 'hold', rawMeat: 'hold', cookedMeat: 'hold', relayAccessCard: 'hold', sulfurOre: 'hold', hqMetalOre: 'hold', homesteadCore: 'hold',
   traumaKit: 'carry', shirt: 'carry', pants: 'carry', boots: 'carry', salvageVest: 'carry', yardPlate: 'carry', warmJacket: 'carry', protectiveHood: 'carry', hide: 'carry',
 };
@@ -55,7 +56,7 @@ export class HeldItemsV4 {
       if (item === 'fieldShotgun' && part) { this.barrel.push(m); this.rest.push(m.quaternion.clone()); }
     }
     this.items.set('empty', { object: new THREE.Group(), ...clipSet(grips.animations, 'empty'), triangles: 0 });
-    for (const [item, set] of Object.entries(HELD_SETS) as [ItemId, string][]) { const object = groups.get(item); if (!object) throw new Error(`v4 held model missing: ${item}`); this.items.set(item, { object, ...clipSet(grips.animations, set), triangles: triangles.get(item)! }); }
+    for (const [item, set] of Object.entries(HELD_SETS) as [ItemId, string][]) { const object = item === 'emptyCanteen' ? groups.get('canteen')?.clone() : groups.get(item); if (object) object.name = `v4 held ${item}`; if (!object) throw new Error(`v4 held model missing: ${item}`); this.items.set(item, { object, ...clipSet(grips.animations, set), triangles: triangles.get(modelItem(item))! }); }
     const bore = new THREE.Vector3(...shotgun.bore as [number, number, number]), up = new THREE.Vector3(...shotgun.up as [number, number, number]); this.axis.crossVectors(up, bore).normalize();
     const cone = new THREE.ConeGeometry(.05, .20, 9, 1, true); cone.rotateX(Math.PI); cone.translate(0, .10, 0);
     this.flash = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: 0xffa94c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));

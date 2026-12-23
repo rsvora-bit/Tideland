@@ -79,6 +79,8 @@ export function revisionTreeCover(cover:number,forest:number,revision:number):nu
   return Math.min(.98,cover*(revision>=7?(forest>.50?1.55:forest>.40?.8:.42):forest>.52?1.3:.42));
 }
 /** Stable per-tree foliage tones widen Rev6 forest variation without changing legacy palettes. */
+/** Tree kinds with broad leaves; conifers and palms keep theirs. */
+const LEAFY=new Set([1,4,7,8,9]);
 export function treeCrownTint(species:number,hueRoll:number,brightnessRoll:number,revision:number):THREE.Color {
   if(species===5)return new THREE.Color().setHSL(.25+(hueRoll-.5)*.05,.24,.70+brightnessRoll*.12);
   if([1,4,7,8,9].includes(species))return new THREE.Color().setHSL(.275+(hueRoll-.5)*(revision>=6?.10:.045),revision>=6?.23:.18,(revision>=6?.65:.58)+brightnessRoll*(revision>=6?.20:.13));
@@ -817,7 +819,7 @@ export class Environment {
     if(this.disposed)return false;if(this.landscapeGroundActive)return this.setGroundDetail(anisotropy,fine);
     const textures=await loadGroundTextures(Math.max(1,Math.min(16,anisotropy)),fine?1024:512,fine?512:256);this.groundFine=fine;
     if(this.disposed){textures.dispose();return false;}
-    this.roads=this.layout?roadField(this.layout.trails,this.terrain.size):this.developmentIsland?roadField(this.developmentPathLines(),this.terrain.size,1024):undefined;for(const path of this.developmentPathMeshes)path.visible=false;const handle=landscapeGroundMaterial(textures,this.surfaceWetness,this.roads),material=handle.material;this.groundHandle=handle;
+    this.roads=this.layout?roadField(this.layout.trails,this.terrain.size):this.developmentIsland?roadField(this.developmentPathLines(),this.terrain.size,1024):undefined;for(const path of this.developmentPathMeshes)path.visible=false;const handle=landscapeGroundMaterial(textures,this.surfaceWetness,this.roads,this.puddleLevel),material=handle.material;this.groundHandle=handle;
     material.userData.landscapeTextureBytes=textures.bytes;
     this.landscapeGroundTextures=textures;this.materials.add(material);for(const mesh of this.groundMeshes)mesh.material=material;this.landscapeGroundActive=true;/* the new ground carries its own standing water */if(this.rainPuddleMaterial)this.rainPuddleMaterial.visible=false;
     // It also paints its own soil, litter, stones, mud and moss; the old flat patches only showed as bright ovals on it. Oil and rust stay.
@@ -1690,7 +1692,11 @@ export class Environment {
   }
   setFoliageDensity(value:number):void {this.foliageDensity=Math.max(.25,Math.min(1,value));this.groundCover?.setQuality(this.quality,this.foliageDensity,this.foliageDistance);this.setQuality(this.renderQuality,this.quality);}
   setFoliageDistance(value:number):void {this.foliageDistance=Math.max(.5,Math.min(1.5,value));this.groundCover?.setQuality(this.quality,this.foliageDensity,this.foliageDistance);this.setQuality(this.renderQuality,this.quality);}
-  setWeatherWetness(rain:number,storm=0):void {this.surfaceWetness.value=THREE.MathUtils.clamp(rain*.58+storm*.42,0,1);if(this.rainPuddleMaterial)this.rainPuddleMaterial.opacity=rainPuddleOpacity(this.surfaceWetness.value);}
+  /** `pool` is the standing water on flat ground; without it puddles follow the wetness. */
+  setWeatherWetness(rain:number,storm=0,pool?:number):void {this.surfaceWetness.value=THREE.MathUtils.clamp(rain*.58+storm*.42,0,1);this.puddleLevel.value=pool??this.surfaceWetness.value;if(this.rainPuddleMaterial)this.rainPuddleMaterial.opacity=rainPuddleOpacity(this.puddleLevel.value);}
+  private readonly puddleLevel={value:0};
+  /** Standing broadleaf trees within reach: the wind takes their leaves. */
+  leafSources(x:number,z:number,reach:number):{x:number;y:number;z:number;scale:number;tint:number}[]{const out:{x:number;y:number;z:number;scale:number;tint:number}[]=[];for(const tree of this.treeInstancesById.values())if(tree.active&&LEAFY.has(tree.species)&&Math.abs(tree.x-x)<reach&&Math.abs(tree.z-z)<reach&&!this.fallingTrees.has(tree.id))out.push({x:tree.x,y:tree.y,z:tree.z,scale:tree.scale,tint:tree.species===4||tree.species===8?1:0});return out;}
   syncNodes(nodeChanges:Record<string,number>):void {
     for(const node of this.nodes){
       const remaining=nodeChanges[node.id]??node.remaining;node.remaining=remaining;
