@@ -1137,6 +1137,7 @@ export class GameApp {
       shaderStyleForTest:(style:Settings['shaderStyle'])=>{this.applySettings({...this.settings,shaderStyle:style,keybinds:{...this.settings.keybinds}},false);return{style:this.environment?.atmosphere.shaderStyle??null,post:this.postFX.diagnostics()};},
       // QA: real cost of one picture at full clock speed. Draws the present view again and again and waits for the graphics card each time.
       renderCostForTest:(frames=40)=>{const gl=this.renderer.getContext(),pixel=new Uint8Array(4),times:number[]=[];for(let i=0;i<frames+10;i++){const start=performance.now();this.postFX.render();this.renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);if(i>=10)times.push(performance.now()-start);}times.sort((a,b)=>a-b);return{median:times[times.length>>1]!,p95:times[Math.floor(times.length*.95)]!};},
+      compressedTexturesForTest:()=>compressedTextureStats(),
       graphicsPresetForTest:(quality:Settings['quality'])=>{if(!Object.hasOwn(GRAPHICS_PRESETS,quality))return false;this.applySettings({...this.settings,quality,...GRAPHICS_PRESETS[quality],keybinds:{...this.settings.keybinds}},false);return true;},
       viewmodelPrototypeForTest:(enabled=true)=>this.setViewmodelPrototype(enabled),
       viewmodelDiagnosticsForTest:()=>this.held.diagnostics(),

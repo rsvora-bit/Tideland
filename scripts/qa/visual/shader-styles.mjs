@@ -9,6 +9,7 @@ export const VIEWS=[
   {id:'coast-sunrise',title:'Sunrise over the sea',time:6.45,shore:RISE},{id:'coast-day',title:'Coast by day',time:11,...at(-598,364,0)},{id:'coast-sunset',title:'Sunset over the sea',time:17.6,shore:SET},{id:'coast-evening',title:'Evening sun on the water',time:16.7,shore:SET},
   {id:'forest-sunset',title:'Forest at sunset',time:17.3,...at(-208,208,.4)},{id:'meadow-day',title:'Meadow by day',time:14,...at(494,104,3.93)},{id:'marsh-morning',title:'Wetland in the morning',time:7,...at(-572,-26,2.36)},{id:'air',title:'The island from above',time:9,...at(-600,-200,.3,90,-22)},
   {id:'rain',title:'Rain over the meadow',time:13,weather:'rain',...at(494,104,3.93)},{id:'storm',title:'Storm on the coast',time:15,weather:'storm',...at(-598,364,0)},{id:'night-coast',title:'Night on the coast',time:22.5,...at(-598,364,0)},{id:'night-forest',title:'Night in the forest',time:23.5,...at(-208,208,2.36)},
+  {id:'night-sky',title:'Stars and the Milky Way',time:23.8,...at(-598,364,-1.04,1.65,19)},{id:'sea-air',title:'The sea from above',time:13,...at(-650,420,.514,45,-9)},{id:'puddles',title:'Puddles on a trail',time:13,weather:'rain',...at(494,104,3.93,1.65,-4)},{id:'storm-sea',title:'Storm at sea',time:15,weather:'storm',shore:SET},
 ];
 if(import.meta.url===`file://${process.argv[1]}`||process.argv[1]?.endsWith('shader-styles.mjs')){
 fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:[`--use-angle=${process.env.TIDELAND_QA_ANGLE||'metal'}`]}),errors=[],list=[];

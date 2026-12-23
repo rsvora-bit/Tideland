@@ -1,3 +1,4 @@
+import { styleUniforms } from '../../shaderStyle';
 import * as THREE from 'three';
 import { asset } from '../environmentArtOverhaul';
 import { envArtAssetUrl } from '../envArtAssetPath';
@@ -25,7 +26,7 @@ export async function loadGroundTextures(anisotropy: number, colour: 512 | 1024 
 }
 const L = Object.fromEntries(GROUND_LAYERS.map((n, i) => [n, i])) as Record<typeof GROUND_LAYERS[number], number>;
 const HEAD = /* glsl */`
-uniform sampler2DArray lsA;uniform sampler2DArray lsS;uniform float lsWet;uniform float lsDebug;uniform sampler2D lsRoad;uniform float lsRoadSize;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;
+uniform sampler2DArray lsA;uniform sampler2DArray lsS;uniform float lsWet;uniform float shaderStyle;uniform float lsDebug;uniform sampler2D lsRoad;uniform float lsRoadSize;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;
 const float lsTile[12]=float[12](${GROUND_LAYERS.map(n => GROUND_TILE[n].toFixed(2)).join(',')});
 float lsH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float lsN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lsH(i),lsH(i+vec2(1,0)),f.x),mix(lsH(i+vec2(0,1)),lsH(i+1.),f.x),f.y);}
@@ -61,8 +62,9 @@ col*=mix(1.,1.55,clamp(W[0]+W[2]+W[3]*.7+W[4]*.8+W[5]*.5+W[11]*.7+W[1]*.3,0.,1.)
 col*=1.-rut*.24;
 float porous=1.-clamp(W[${L.cliff}]*.6+snowW*.7,0.,1.),shore=(1.-smoothstep(.35,1.15,gp.y+(n2-.5)*.7+(n3-.5)*.25))*clamp(vLW.x*1.4+vLW.y,0.,1.),wrack=smoothstep(.95,1.08,gp.y+(n2-.5)*.55)*(1.-smoothstep(1.12,1.42,gp.y+(n2-.5)*.55))*smoothstep(.42,.62,n3)*clamp(vLW.x*1.6,0.,1.);col=mix(col,vec3(.055,.043,.026),wrack*.62*(1.-snowW));
 float damp=max(max(lsWet*(.85+rut*.15),shore),cl.w*.55*W[${L.mud}]);col*=mix(vec3(1.),mix(vec3(.72,.74,.76),vec3(.46,.50,.52),porous),damp);float film=damp*smoothstep(.55,.15,relief-rut*lsWet*.30+(1.-lsWet)*(1.-shore)*.4)*(1.-smoothstep(.05,.14,steep))*(1.-snowW);// Standing water: ruts and hollows of flat ground fill first and spread as the rain goes on. Sand, gravel and snow let it through.
-float hold=(1.-smoothstep(.012,.045,steep))*(1.-snowW)*(1.-clamp(W[${L.sand}]*1.3+W[${L.shingle}]*.8*(1.-road)+W[${L.scree}]+W[${L.cliff}],0.,1.))*(1.-shore),basin=lsF(gp.xz*.21+61.)*.62+lsF(gp.xz*.83-23.)*.25+(1.-relief)*.13+rut*.17+road*.03+cl.w*.06;
-float pool=lsWet>.05?smoothstep(0.,.035,basin-mix(.80,.615,smoothstep(.05,.85,lsWet)))*hold:0.;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));
+// The shader styles let it collect a little sooner and on slightly less even ground.
+float styled=step(.5,shaderStyle),hold=(1.-smoothstep(.012,mix(.045,.060,styled),steep))*(1.-snowW)*(1.-clamp(W[${L.sand}]*1.3+W[${L.shingle}]*.8*(1.-road)+W[${L.scree}]+W[${L.cliff}],0.,1.))*(1.-shore),basin=lsF(gp.xz*.21+61.)*.62+lsF(gp.xz*.83-23.)*.25+(1.-relief)*.13+rut*.17+road*.03+cl.w*.06;
+float pool=lsWet>.05?smoothstep(0.,.035,basin-mix(.80,mix(.615,.575,styled),smoothstep(.05,.85,lsWet)))*hold:0.;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));
 col=mix(col,col*vec3(.50,.50,.47),pool*.85);film=max(film,pool);
 float ao=mix(1.,sf.w,.85);
 diffuseColor.rgb=col*mix(1.,ao,.35);if(lsDebug>.5){vec3 dc=vec3(0.);for(int i=0;i<12;i++){float a=float(i)*2.399;dc+=W[i]*(.5+.5*cos(vec3(a,a+2.09,a+4.19)));}diffuseColor.rgb=mix(dc,vec3(1.),snowW);}`;
@@ -81,14 +83,14 @@ export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: n
   const m = new THREE.MeshStandardMaterial({ name: 'landscape ground', roughness: 1, metalness: 0 }), debug = { value: 0 }, albedo = { value: tex.albedo }, surface = { value: tex.surface };
   m.userData.surfaceWetness = wetness;
   m.onBeforeCompile = s => {
-    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsDebug: debug, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 } });
+    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsDebug: debug, shaderStyle: styleUniforms.shaderStyle, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 surfaceWeights;attribute vec4 surfaceClimate;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP=position;vLN=normal;vLW=surfaceWeights;vLC=surfaceClimate;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SKY_REFLECTION_GLSL}\n${HEAD}`).replace('#include <map_fragment>', BODY)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sf.z,.05,1.);roughnessFactor=mix(roughnessFactor,.42,damp*.6);roughnessFactor=mix(roughnessFactor,.10,film*.85);roughnessFactor=mix(roughnessFactor,.04,pool);')
-      .replace('#include <normal_fragment_maps>', 'float nk=mix(1.25,.35,smoothstep(12.,90.,viewD))*(1.-film*.9);vec3 wN=normalize(gN+pert*nk*(1.-pool)+vec3(rings.x,0.,rings.y)*.16*pool);normal=normalize(mat3(viewMatrix)*wN);')
-      .replace('#include <opaque_fragment>', `{float k=clamp(film*.55+pool*.6+damp*.10,0.,1.);if(k>.012){vec3 V=normalize(cameraPosition-gp),R=reflect(-V,wN);float F=.03+.97*pow(1.-clamp(dot(wN,V),0.,1.),5.);outgoingLight=mix(outgoingLight,skyMirror(R,mix(.42,.03,max(pool,film*.7))),F*k);}}\n#include <opaque_fragment>`)
+      .replace('#include <normal_fragment_maps>', 'float nk=mix(mix(1.25,1.6,styled),.35,smoothstep(12.,90.,viewD))*(1.-film*.9);vec3 wN=normalize(gN+pert*nk*(1.-pool)+vec3(rings.x,0.,rings.y)*mix(.16,.26,styled)*pool);normal=normalize(mat3(viewMatrix)*wN);')
+      .replace('#include <opaque_fragment>', `{float k=clamp(film*.55+pool*mix(.6,.8,styled)+damp*.10,0.,1.);if(k>.012){vec3 V=normalize(cameraPosition-gp),R=reflect(-V,wN);float F=.03+.97*pow(1.-clamp(dot(wN,V),0.,1.),5.);outgoingLight=mix(outgoingLight,skyMirror(R,mix(.42,.03,max(pool,film*.7))),F*k);}}\n#include <opaque_fragment>`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.45,1.,damp);material.specularF90*=mix(.35,1.,damp);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(1.,ao,.6)*1.25;reflectedLight.indirectSpecular*=ao;');
   };
-  m.customProgramCacheKey = () => 'landscape-ground-v3'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
+  m.customProgramCacheKey = () => 'landscape-ground-v4'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
 }
