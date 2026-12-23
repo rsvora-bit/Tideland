@@ -54,4 +54,22 @@ At equal pacing the medians match. The likely reason for the difference with VSy
 
 - A browser cannot turn off real VSync; the setting only controls spare frames.
 - `development-geometry-qa` does not start within its time under software rendering at 1080p; the older build behaves the same. It passes on real graphics.
-- Results placeholders for suites and builds: see below.
+- `terrain-tiling-qa` is unstable: see below.
+- `benchmark-qa` (software rendering) and `fps-basis-qa` (needs its own server on port 5173 and the old menu) were not completed. The benchmarks were checked with `benchmark-view-qa` on real graphics.
+- The path fixes for Windows were tested on macOS only.
+- Two scopes of `development-island-qa`, `world` and `vegetation`, failed before this work and were not repaired.
+
+## Results
+
+Unit tests, type check and builds ran on `a5475960`; later commits change documents only.
+
+- Unit tests: 1,236 of 1,236 in 181 files. Excluded: `scripts/verify-version-archive.test.mjs`. Type check: no error.
+- Production build: passes, no QA bridge, 445 art files (94.48 MiB) identical to the source.
+- Benchmarks with `benchmark-view-qa`, at `ec9fefe6`: Quick valid, 60.0 FPS average, 56.6 slowest 1 %, p95 16.8 ms, longest 33 ms. Cinematic valid, 60.0, 56.5, 16.8 ms, 33 ms. The world was visible in all 103 and 162 looks.
+- Saves: a new world and a revision 6 world of an earlier build, and a v0.16 world, continue with all nodes, stations and stacks.
+- Rock parity with v0.16, two seeds: 17 checks. Position and kind are equal; rocks are only lower or grow down.
+- `world-art-qa` 121 checks, `polish-qa` 70, `tech-tree-qa` 51, `playtest-hotfix-qa` 34, `menu-settings-qa` 27, `torch-qa` 9, `rock-seating-qa` 3 worlds, `rock-collision-qa` 6. About 40 more suites passed during the work on earlier commits of this branch.
+
+### `terrain-tiling-qa`
+
+**Fails, not repaired.** Three full runs of this build failed at different points: once "camera orientation stays fixed" (`64/coast`), twice object parity in `forest-edge` (`256` and `64`), where the drawn count of distant landforms differed. A fourth run was cut off by its time limit. The build of `c082432d`, run in full with only the commit check removed, fails too ("camera orientation stays fixed", `64/forest-edge`), so the hotfix did not introduce it. Two shortened runs (2 s windows) of this build held the camera exactly still in all 18 finished samples. The cause is not known. Landforms are culled again only after 2 m or about 5 degrees of camera movement, so their count can depend on the last small movement; that may explain the parity differences.
