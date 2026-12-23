@@ -5,6 +5,7 @@ export interface CollisionBounds {
   halfExtents: { x: number; y: number; z: number };
   rotation?: number;
   shape?: 'cuboid'|'capsule';
+  hulls?: readonly Float32Array[];
 }
 
 /** Stable trunk proxy based on the authored species scale and meter height. */
@@ -64,6 +65,17 @@ export function v4TreeCollision(position: { x: number; y: number; z: number }, s
   const radius = trunk.radius * scale, half = trunk.height * scale / 2;
   // The capsule starts one radius below ground, so its full width is reached where the player walks.
   return { position: { x: position.x, y: position.y + half - radius, z: position.z }, halfExtents: { x: radius, y: half, z: radius }, shape: 'capsule' };
+}
+
+/** Exact tapered body of a fallen forest log (`fallenTrunkGeometry`, 2.4 m along Z) under its instance matrix; twig stubs stay passable. */
+export function fallenLogCollision(matrix: THREE.Matrix4): CollisionBounds {
+  const point = new THREE.Vector3(), box = new THREE.Box3(), hull = new Float32Array(2 * 8 * 3);
+  for (let end = 0; end < 2; end++) for (let i = 0; i < 8; i++) {
+    const angle = i / 8 * Math.PI * 2, radius = end ? .14 : .195;
+    point.set(Math.cos(angle) * radius, Math.sin(angle) * radius + end * .02, end ? 1.27 : -1.27).applyMatrix4(matrix); box.expandByPoint(point); point.toArray(hull, (end * 8 + i) * 3);
+  }
+  const center = box.getCenter(new THREE.Vector3()), half = box.getSize(new THREE.Vector3()).multiplyScalar(.5);
+  return { position: { x: center.x, y: center.y, z: center.z }, halfExtents: { x: half.x, y: half.y, z: half.z }, hulls: [hull] };
 }
 
 /** Convert a world-space visual bound into a conservative, axis-aligned proxy. */

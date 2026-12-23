@@ -12,7 +12,7 @@ import './ui-v19.css';
 
 /** What UI.ts lends to the candidate. The candidate never owns game state; every command goes through the existing actions. */
 export interface UiHost { root: HTMLElement; actions: UIActions; settings: () => Settings; state: () => GameState | null; hud: () => HUDData | null; saves: () => SaveSlotSummary[]; savesLocked: () => boolean; screen: () => Screen; refresh: () => void; format: (name: string, value: number) => string }
-export interface UiGameHooks { canvas: HTMLCanvasElement; heading: () => number | null; openMap: () => void; openInventory: () => void; active: () => boolean; toolsOpen: () => boolean }
+export interface UiGameHooks { canvas: HTMLCanvasElement; heading: () => number | null; openMap: () => void; openInventory: () => void; active: () => boolean; live: () => boolean; toolsOpen: () => boolean }
 export interface MapHost { attachCandidate: (make: (source: MapSource) => MapView) => void }
 
 const base = import.meta.env.DEV ? '/assets-qa/env-art/' : `${import.meta.env.BASE_URL}assets/world-art/`;
@@ -34,7 +34,7 @@ export class UiV19 {
     r.parentElement!.querySelector('.station-ui')?.classList.add('v9');
     for (const id of Object.keys(ITEMS) as ItemId[]) (ITEMS[id] as { icon: string }).icon = `${base}icons-v4/${id}.webp`;
     r.style.setProperty('--art-coast', `url("${new URL(`${base}ui-v19/coast.webp`, location.href)}")`); r.style.setProperty('--art-forest', `url("${new URL(`${base}ui-v19/forest.webp`, location.href)}")`); r.style.setProperty('--art-survivor', `url("${new URL(`${base}ui-v19/survivor.webp`, location.href)}")`);
-    this.menu(); this.veil = new LoadingVeil(r, file => new URL(`${base}ui-v19/${file}`, location.href).toString(), () => matchMedia('(prefers-reduced-motion: reduce)').matches); this.pause(); this.inventory(); this.loadingScreen();
+    this.menu(); this.veil = new LoadingVeil(r, file => new URL(`${base}ui-v19/${file}`, location.href).toString(), () => matchMedia('(prefers-reduced-motion: reduce)').matches || !host.settings().menuMotion); this.pause(); this.inventory(); this.loadingScreen();
     this.q('.help-panel').innerHTML = '<div class="section-heading"><h2 data-t="controls"></h2><button class="close-button" data-action="help" data-l="close">×</button></div><dl data-o="controls"></dl><div class="field-guide-tip" data-t="controlsTip"></div>'; this.q('.history-panel .close-button').dataset.l = 'close';
     const dead = this.q('.dead-screen'); dead.querySelector('.eyebrow')!.remove(); dead.querySelector<HTMLElement>('h2')!.dataset.t = 'deadTitle'; dead.querySelector<HTMLElement>('p')!.dataset.t = 'deadText'; dead.querySelector<HTMLElement>('.text-button')!.dataset.t = 'leave';
     this.leave = document.createElement('div'); this.leave.className = 'confirm-overlay v9 v9-leave'; this.leave.hidden = true; this.leave.setAttribute('role', 'dialog'); this.leave.setAttribute('aria-modal', 'true');
@@ -84,7 +84,15 @@ export class UiV19 {
       <div class="loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="loading-bar-fill" hidden></i>${PHASES.map(([k]) => `<div data-load-phase="${k}"><span></span><b hidden></b></div>`).join('')}</div><p class="tip"><span><b data-t="tip"></b> <span data-tip="${TIPS.indexOf(tip)}"></span></span><span data-t="firstLoad"></span></p><span class="loading-phase" hidden></span></div>`;
   }
   /** The same picture from the first paint until the live world shows through. */
-  setLoading(loading: boolean): void { if (loading) this.veil.show(); else this.veil.hide(); }
+  setLoading(loading: boolean): void { this.busy = loading; this.picture(); }
+  private busy = false;
+  /** Loading always has a picture; the menu has one unless the player chose a view of the live island. */
+  private picture(): void {
+    const s = this.host.settings(), kind = s.menuBackdrop === 'forest' ? 'forest' as const : 'coast' as const, menu = this.host.screen() === 'menu' || (this.host.screen() === 'settings' && !this.game.active());
+    this.veil.show(this.busy ? kind : menu && !this.game.live() && !this.host.root.classList.contains('benchmark-running') && (s.menuBackdrop === 'coast' || s.menuBackdrop === 'forest') ? kind : null, this.busy);
+  }
+  get menuPicture(): boolean { return this.veil.opaque; }
+  refreshPicture(): void { this.picture(); }
   get veilCovers(): boolean { return this.veil.covers; }
   loading(value: number): void { for (const [k, a, b] of PHASES) this.q(`[data-load-phase="${k}"]`)?.style.setProperty('--p', `${Math.max(0, Math.min(1, (value - a) / (b - a))) * 100}%`); }
 
@@ -97,7 +105,7 @@ export class UiV19 {
     out('controls', CONTROLS.map(([k, en, czech]) => `<dt>${k.split(' ').map(x => `<kbd>${x.startsWith('{') ? keyLabel(s.keybinds[x.slice(1, -1) as keyof Settings['keybinds']]) : x}</kbd>`).join(' ')}</dt><dd>${cs ? czech : en}</dd>`).join(''));
     out('slots', cs ? `${used.length} z 5 pozic` : `${used.length} of 5 slots`); out('continue', last ? `${cs ? 'Svět' : 'World'} ${last.slot}, ${cs ? 'uloženo' : 'saved'} ${this.when(last.savedAt)}` : '');
     const min = Math.floor((last?.elapsed ?? 0) / 60), world = this.q('.menu-screen .world'); world.hidden = !last; out('world', last ? `<h3>${cs ? 'Svět' : 'World'} ${last.slot}</h3><p>${cs ? 'Odehráno' : 'Played'} ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`}<br>${cs ? 'Stavební díly' : 'Building parts'}: ${last.structures ?? 0}<br>Seed ${last.seed}</p>` : '');
-    this.map?.setLanguage(cs); this.side(); this.panels.sync();
+    this.map?.setLanguage(cs); this.side(); this.panels.sync(); this.picture();
   }
   private side(): void {
     const s = this.host.state(), h = this.host.hud(), k = this.host.settings().keybinds, cs = this.cs; if (!s || !h) return; const w = s.progression?.weather.kind ?? 'clear', hour = h.timeOfDay, clock = `${Math.floor(hour)}:${String(Math.floor(hour % 1 * 60)).padStart(2, '0')}`, row = (a: CopyKey, v: string | number) => `<dt>${this.t(a)}</dt><dd>${v}</dd>`, key = (c: string, n: CopyKey) => `<kbd>${c}</kbd><span>${this.t(n)}</span>`, last = Math.max(0, ...this.host.saves().map(x => x.savedAt ?? 0));
@@ -110,7 +118,7 @@ export class UiV19 {
 
   // ---- screens, focus and pointer lock ----
   screenChanged(screen: Screen, previous: Screen): void {
-    window.clearTimeout(this.lockTimer); this.hint.hidden = true; this.leave.hidden = true;
+    window.clearTimeout(this.lockTimer); this.hint.hidden = true; this.leave.hidden = true; this.picture();
     if (screen === 'pause') { this.side(); if (previous !== 'settings') this.opener = null; }
     // GameApp focuses the canvas in the same task; run after it.
     if (screen === 'pause' || screen === 'menu') setTimeout(() => { if (this.host.screen() === screen && !this.dialog() && !this.game.toolsOpen()) this.focusables(this.q(`.${screen}-screen`))[0]?.focus({ preventScroll: true }); }, 0);

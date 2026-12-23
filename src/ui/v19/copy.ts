@@ -24,7 +24,7 @@ export const COPY = {
 export const CONTROLS: readonly (readonly [string, string, string])[] = [
   ['{forward} {left} {backward} {right}', 'Move', 'Pohyb'], ['{sprint}', 'Sprint', 'Běh'], ['{jump}', 'Jump', 'Skok'], ['{crouch}', 'Crouch', 'Přikrčit'], ['{autoRun}', 'Keep running', 'Běžet dál samo'],
   ['LMB', 'Gather or use the held item', 'Těžba nebo použití předmětu v ruce'], ['{interact}', 'Pick up, open', 'Sebrat, otevřít'], ['{inventory}', 'Inventory and crafting', 'Inventář a výroba'], ['{map}', 'Map', 'Mapa'], ['1–6', 'Quick belt', 'Rychlá výbava'],
-  ['{build}', 'Building plan', 'Stavební plán'], ['{rotate}', 'Turn the piece', 'Otočit díl'], ['{cycleBuild}', 'Next piece', 'Další díl'], ['LMB RMB', 'Place, cancel', 'Postavit, zrušit'], ['Esc', 'Pause, close', 'Pauza, zavřít'],
+  ['{build}', 'Building plan', 'Stavební plán'], ['{rotate}', 'Turn the piece', 'Otočit díl'], ['{cycleBuild}', 'Next piece', 'Další díl'], ['LMB RMB', 'Place, cancel', 'Postavit, zrušit'], ['RMB', 'Light or put out the torch', 'Zapálit nebo zhasnout pochodeň'], ['Esc', 'Pause, close', 'Pauza, zavřít'],
 ];
 export type CopyKey = keyof typeof COPY;
 /** Facts taken from the item, station and autosave definitions. */

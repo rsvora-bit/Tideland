@@ -21,5 +21,7 @@ export class IslandLandforms{
         const lod=d<first?0:d<second?1:2;for(const mesh of batch.meshes[lod]!)mesh.setMatrixAt(counts[lod]!,item.matrix);counts[lod]!++;}
       batch.meshes.forEach((meshes,lod)=>{for(const mesh of meshes){mesh.count=counts[lod]!;mesh.visible=mesh.count>0;if(mesh.visible)mesh.instanceMatrix.needsUpdate=true;}});}
   }
+  /** Every placed model with its nearest shape, for ground-contact checks. */
+  visit(each:(asset:string,geometry:THREE.BufferGeometry,matrix:THREE.Matrix4)=>void):void{for(const batch of this.batches){const mesh=[...batch.meshes[0]!].sort((a,b)=>b.geometry.getAttribute('position').count-a.geometry.getAttribute('position').count)[0]!,asset=mesh.name.replace(/^Landform | lod\d$/g,'');for(const item of batch.items)each(asset,mesh.geometry,item.matrix);}}
   stats():{placed:number;drawn:number;triangles:number;draws:number}{let drawn=0,triangles=0,draws=0;for(const batch of this.batches)for(const level of batch.meshes)level.forEach((mesh,i)=>{if(!mesh.count)return;draws++;triangles+=mesh.count*(mesh.geometry.index?.count??mesh.geometry.getAttribute('position').count)/3;if(!i)drawn+=mesh.count;});return{placed:this.forms.length,drawn,triangles:Math.round(triangles),draws};}
 }

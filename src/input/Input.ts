@@ -38,7 +38,6 @@ export class Input {
   onWheel:(direction:number)=>void=()=>{};
   private handlers: Array<()=>void> = [];
   private readonly lookFilter=new MouseLookFilter(180);
-  private lookFrame=0;
   private ignoreLookUntil=0;
   constructor(private canvas:HTMLCanvasElement,private readonly gameplayActive:()=>boolean=()=>false) {
     const bind = (target:EventTarget,type:string,fn:EventListener) => {target.addEventListener(type,fn);this.handlers.push(()=>target.removeEventListener(type,fn));};
@@ -58,7 +57,6 @@ export class Input {
     bind(document,'mousemove',((e:MouseEvent)=>{
       if(!this.locked||performance.now()<this.ignoreLookUntil)return;
       this.lookFilter.add(e.movementX,e.movementY,window.devicePixelRatio||1);
-      if(!this.lookFrame)this.lookFrame=requestAnimationFrame(()=>this.flushLook());
     }) as EventListener);
     bind(document,'pointerlockchange',()=>{
       this.locked=document.pointerLockElement===canvas;this.resetLook();
@@ -72,14 +70,13 @@ export class Input {
     bind(canvas,'wheel',((e:WheelEvent)=>{e.preventDefault();this.onWheel(Math.sign(e.deltaY));}) as EventListener);
     bind(window,'blur',()=>{this.keys.clear();this.resetLook();this.release();});
   }
-  private flushLook(){
-    this.lookFrame=0;
+  /** Turns the view by everything the pointer did since the last drawn frame. The frame loop calls it, so no picture shows a stale view. */
+  flushLook():void{
     const delta=this.lookFilter.consume();
     if(this.locked&&(delta.x!==0||delta.y!==0))this.onLook(delta.x,delta.y);
   }
   private resetLook(){
     this.lookFilter.clear();
-    if(this.lookFrame){cancelAnimationFrame(this.lookFrame);this.lookFrame=0;}
   }
   down(...keys:string[]) {return keys.some(k=>this.keys.has(k));}
   async lock() {try {await this.canvas.requestPointerLock();this.lastLockError=null;}catch(error) {this.lastLockError=error instanceof Error?`${error.name}: ${error.message}`:String(error);console.warn('[Tideland] Pointer Lock request failed',this.lastLockError);}}

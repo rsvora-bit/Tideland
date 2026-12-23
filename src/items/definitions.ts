@@ -21,7 +21,7 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   powerSwitch: item('powerSwitch','Field switch','Routes a nearby powered generator to lamps within its local range.','utility',1,['power','building'],{placeable:true}),
   lamp: item('lamp','Caged utility lamp','A weathered low-voltage lamp for a powered field shelter.','utility',1,['power','building'],{placeable:true}),
   rock: item('rock', 'Weathered rock', 'A dependable starting tool. Strike trees and mineral deposits to gather resources.', 'tool', 1, ['gather', 'starter']),
-  torch: item('torch', 'Handmade torch', 'A resin-soaked torch. Equip it after sundown to illuminate your surroundings.', 'tool', 1, ['light', 'starter']),
+  torch: item('torch', 'Handmade torch', 'A resin-soaked torch. Hold it and right-click to light it or put it out.', 'tool', 1, ['light', 'starter']),
   wood: item('wood', 'Wood', 'Timber gathered from trees and driftwood. The foundation of a new shelter.', 'resource', 1000, ['building', 'crafting']),
   stone: item('stone', 'Stone', 'Rough stone used in foundations and improvised tools.', 'resource', 1000, ['building', 'crafting']),
   metal: item('metal', 'Metal fragments', 'Processed fragments used for hardware and stronger construction.', 'resource', 1000, ['crafting'], {icon:'assets/items/metal.svg'}),

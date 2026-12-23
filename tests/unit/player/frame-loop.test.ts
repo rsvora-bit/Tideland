@@ -40,4 +40,21 @@ describe('FrameLoop',()=>{
     const h=harness();h.loop.configure(false);const c=h.channels[0];h.loop.stop();c.handler();expect(h.frame).not.toHaveBeenCalled();expect(c.close2).toHaveBeenCalledOnce();
     h.loop.configure(false);expect(h.channels).toHaveLength(2);h.channels[1].handler();expect(h.frame).toHaveBeenCalledOnce();
   });
+  /** A 60 Hz screen and a card that needs `cost` ms: what is drawn, and how many frames wait in the queue. */
+  function screen(options:{limit?:number;vsync?:boolean;cost?:number;busy?:()=>boolean}={}){
+    let time=0,posted=0;const hooks:{animation:FrameCallback|null;message:(()=>void)|null}={animation:null,message:null};const drawn:number[]=[],cost=options.cost??3;
+    const port1={set onmessage(value:(()=>void)|null){hooks.message=value;},close(){}},port2={postMessage(){posted++;},close(){}};
+    const loop=new FrameLoop({setAnimationLoop:callback=>{hooks.animation=callback;},now:()=>time,createChannel:()=>({port1,port2} as unknown as MessageChannel),busy:options.busy},timestamp=>{drawn.push(timestamp);time+=cost;},()=>{});
+    loop.configure(!!options.vsync,options.limit??0);const refreshes:number[]=[];
+    for(let i=1;i<=120;i++){const at=i*1000/60;time=Math.max(time,at);refreshes.push(drawn.length);hooks.animation?.(at);refreshes[i-1]=drawn.length>refreshes[i-1]!?1:0;for(let n=0;n<40&&posted>0&&time<at+1000/60;n++){posted--;time+=.05;hooks.message?.();}}
+    return {drawn,refreshes};
+  }
+  it('without VSync still draws in every refresh and only adds spare frames that finish in time',()=>{
+    const {drawn,refreshes}=screen();expect(refreshes.slice(1).every(value=>value===1)).toBe(true);expect(drawn.length/2).toBeGreaterThan(150);
+    // The clock of the game never runs backwards or past the refresh being prepared.
+    for(let i=1;i<drawn.length;i++)expect(drawn[i]!).toBeGreaterThanOrEqual(drawn[i-1]!);
+  });
+  it('adds no spare frame while the graphics card is busy',()=>{const {drawn}=screen({busy:()=>true});expect(drawn.length).toBe(120);});
+  it('adds no spare frame when it would miss the next refresh',()=>{const {drawn}=screen({cost:14});expect(drawn.length).toBeLessThan(130);});
+  for(const vsync of [true,false])it(`keeps an even 30 FPS limit, VSync ${vsync?'on':'off'}`,()=>{const {drawn}=screen({vsync,limit:30});const steps=drawn.slice(4).map((at,i)=>at-drawn[i+3]!);expect(drawn.length).toBeGreaterThan(57);expect(drawn.length).toBeLessThan(63);for(const step of steps)expect(step).toBeCloseTo(1000/30,0);});
 });

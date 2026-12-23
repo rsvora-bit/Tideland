@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rockGeometry} from '../world/models';
 import {flameMaterial} from './Flame';
+import {TorchFlame} from './torchFlame';
 import type {ItemId} from '../core/types';
 import {metalSurfaceMaps,woodMaterial,stoneMaterial} from './materials';
 import type {ViewmodelOverlay,ViewmodelProceduralPose} from './viewmodel/types';
@@ -58,6 +59,8 @@ export class HeldItem {
   private lookSway=new THREE.Vector2();
   private lookTarget=new THREE.Vector2();
   private aspectOffset=0;
+  /** Burning state of the hand torch; the game decides, this only animates. */
+  readonly torch=new TorchFlame();
   private flameOuter:THREE.Mesh|null=null;
   private flameInner:THREE.Mesh|null=null;
   // Kept for the session: disposing the only user of a program relinks it on every equip.
@@ -312,7 +315,7 @@ export class HeldItem {
   }
 
   update(dt:number,speed:number,sprinting=false,crouching=false,bowDraw=0,reloadProgress=0){
-    this.t+=dt;
+    this.t+=dt;this.torch.update(dt);const strike=this.active==='torch'?this.torch.gesture:0;
     if(this.unequip>0){this.unequip=Math.max(0,this.unequip-dt*5.8);if(this.unequip===0&&this.pending!==undefined)this.build(this.pending);}
     this.equip=Math.max(0,this.equip-dt*5.2);
     const swingRate=this.active==='quarryMaul'?2.25:this.active==='pickaxe'?2.65:this.active==='hammer'?3.35:this.active==='hatchet'?3.15:this.active==='docksideCleaver'?3.65:this.active==='rock'?3.55:4.1;
@@ -353,13 +356,13 @@ export class HeldItem {
     const transitionDrop=this.equip*.22+oldItemDrop;
 
     this.hand.rotation.set(
-      swingPitch+this.lookSway.y*.9+inspectEnvelope*.14+this.sprintBlend*.10-recoilCurve*.12,
+      swingPitch-strike*.2+this.lookSway.y*.9+inspectEnvelope*.14+this.sprintBlend*.10-recoilCurve*.12,
       swingYaw-this.lookSway.x*.75-inspectEnvelope*.52,
       swingRoll+this.lookSway.x*.55+inspectEnvelope*.18-this.sprintBlend*.13
     );
     this.hand.position.set(
       .10+this.aspectOffset+walkX+swingX+this.lookSway.x*.7-inspectEnvelope*.075,
-      -.24+walkY+swingY+idleTorch-transitionDrop-this.sprintBlend*.075-this.crouchBlend*.025+inspectEnvelope*.06,
+      -.24+walkY+swingY+idleTorch+strike*.045-transitionDrop-this.sprintBlend*.075-this.crouchBlend*.025+inspectEnvelope*.06,
       -.38+swingZ+this.lookSway.y*.48+this.sprintBlend*.025+recoilCurve*.075+inspectEnvelope*.035
     );
     if(this.bowString){this.bowString.position.x=.05-this.bowDraw*.21;this.bowString.scale.y=1-this.bowDraw*.12;}
@@ -370,12 +373,14 @@ export class HeldItem {
       // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
       // crouch), without the procedural swing/recoil that the overlay authors itself.
       const pose=this.overlayPose;
-      pose.x=this.aspectOffset+walkX+this.lookSway.x*.7;pose.y=walkY-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=this.lookSway.y*.48+this.sprintBlend*.025;
-      pose.pitch=this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
+      pose.x=this.aspectOffset+walkX+this.lookSway.x*.7;pose.y=walkY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=this.lookSway.y*.48+this.sprintBlend*.025;
+      pose.pitch=-strike*.2+this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
       // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
       this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'||this.active==='fieldShotgun'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
+      this.overlay!.setFlame?.(this.torch.level);
       this.overlay!.update(dt,pose);
     }
+    for(const [flame,base,height] of [[this.flameOuter,.38,.145],[this.flameInner,.37,.11]] as const)if(flame){flame.visible=this.torch.level>.01;flame.scale.setScalar(Math.max(.01,this.torch.level));flame.position.y=base+height*this.torch.level;}
     if(this.flameOuter)(this.flameOuter.material as THREE.ShaderMaterial).uniforms.time.value=this.t;
     if(this.flameInner)(this.flameInner.material as THREE.ShaderMaterial).uniforms.time.value=this.t*1.23+19.;
   }

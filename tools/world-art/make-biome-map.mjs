@@ -1,10 +1,11 @@
 // Complete biome -> material / asset map for the world integrator: node tools/world-art/make-biome-map.mjs [--check]
 // Rules come from the catalogs; shares are measured on the real island (seed 731942, generation 5, revision 6). Exit 1 when anything is missing or unmapped.
+import { pathToFileURL } from 'node:url';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { build } from 'esbuild';
 const ROOT = 'assets-qa/env-art/', SEED = 731942, STEP = 12, CELL = 12, bad = [], read = f => JSON.parse(fs.readFileSync(ROOT + f, 'utf8')), r3 = v => +v.toFixed(3), sorted = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tideland-biome-')), out = path.join(tmp, 'm.mjs');
 await build({ stdin: { contents: `export * as C from './src/rendering/envArt/worldArtCatalog'; export * as L from './src/rendering/envArt/landscape/landscapeCatalog'; export { IslandTerrain } from './src/terrain/island'; export { surfaceClimate } from './src/world/climate'; export { familyFiles, surfaceFiles } from './src/rendering/envArt/worldArtMaterials'; export { HELD_SETS, BARE_ITEMS } from './src/rendering/envArt/heldItemsV4';`, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'error', define: { 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false' } });
-const { C, L, IslandTerrain, surfaceClimate, familyFiles, surfaceFiles } = await import(out); fs.rmSync(tmp, { recursive: true });
+const { C, L, IslandTerrain, surfaceClimate, familyFiles, surfaceFiles } = await import(pathToFileURL(out).href); fs.rmSync(tmp, { recursive: true });
 const v4 = read('models-v4/manifest.json').assets, land = read('models-land/manifest.json').assets, ktx = read('ktx2/manifest.json').files, rocks = read('collision/rocks.json').assets;
 const BIOMES = Object.keys(C.BIOME_VEGETATION), TERRAINS = ['COAST', 'TEMPERATE FOREST', 'TEMPERATE GRASSLAND', 'WETLAND / MARSH', 'ARID', 'SNOW / ALPINE', 'ROCKY MOUNTAIN', 'FOREST', 'GRASSLAND', 'ROCKY UPLAND'];
 

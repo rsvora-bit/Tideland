@@ -39,6 +39,7 @@ export function validateGameState(value: unknown): value is GameState {
   if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7) return false;
   if ((value.worldRevision === 6 || value.worldRevision === 7) && value.worldGeneration !== 5) return false;
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
+  if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
   if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
   if(!equipmentConditionValid(value.player))return false;
   if (!Array.isArray(value.inventory) || value.inventory.length !== INVENTORY.SLOTS || !value.inventory.every(item => item === null || stack(item)) || !integer(value.activeSlot, 0, INVENTORY.HOTBAR_SLOTS - 1)) return false;
@@ -145,6 +146,9 @@ export function hasSave(slot?:number): boolean {return slot===undefined?listSave
 export function deleteSave(slot:number):void {try{migrateLegacySave();localStorage.removeItem(slotKey(slot));if(slot===1)localStorage.removeItem(SAVE.GAME_KEY);}catch{/* Storage can be unavailable. */}}
 export function resetSave(): void {try{localStorage.removeItem(SAVE.GAME_KEY);for(let slot=1;slot<=SAVE.SLOT_COUNT;slot++)localStorage.removeItem(slotKey(slot));}catch{/* Storage can be unavailable. */}}
 
+export const FPS_LIMITS:readonly number[]=[0,30,60,75,90,120,144,165,240];
+/** Version 3 switched motion blur off once for everyone: the old Ultra preset had turned it on unasked. A later choice is kept. */
+const SETTINGS_VERSION=3;
 const defaultSettings=():Settings=>({...DEFAULT_SETTINGS,keybinds:{...DEFAULT_KEYBINDS}});
 function normalizeSettings(value: unknown): Settings {
   if (!record(value)) return defaultSettings();
@@ -182,6 +186,7 @@ function normalizeSettings(value: unknown): Settings {
     modelQuality: ['low','medium','high','ultra'].includes(String(value.modelQuality)) ? value.modelQuality as Settings['modelQuality'] : graphicsQuality,
     renderScale: finite(value.renderScale, 0.5, 1) ? value.renderScale : DEFAULT_SETTINGS.renderScale,
     vsync: typeof value.vsync === 'boolean' ? value.vsync : DEFAULT_SETTINGS.vsync,
+    fpsLimit: FPS_LIMITS.includes(Number(value.fpsLimit)) ? Number(value.fpsLimit) : DEFAULT_SETTINGS.fpsLimit,
     shadows: typeof value.shadows === 'boolean' ? value.shadows : DEFAULT_SETTINGS.shadows,
     shadowQuality: value.shadowQuality === 'low' || value.shadowQuality === 'medium' || value.shadowQuality === 'high' ? value.shadowQuality : DEFAULT_SETTINGS.shadowQuality,
     shadowDistance: finite(value.shadowDistance, 35, 120) ? value.shadowDistance : DEFAULT_SETTINGS.shadowDistance,
@@ -213,10 +218,13 @@ function normalizeSettings(value: unknown): Settings {
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SAVE.SETTINGS_KEY);
-    return raw ? normalizeSettings(JSON.parse(raw)) : defaultSettings();
+    if(!raw)return defaultSettings();
+    const stored:unknown=JSON.parse(raw),settings=normalizeSettings(stored);
+    if(record(stored)&&!(Number(stored.settingsVersion)>=SETTINGS_VERSION))settings.motionBlur=false;
+    return settings;
   } catch { return defaultSettings(); }
 }
 
 export function saveSettings(settings: Settings): void {
-  try { localStorage.setItem(SAVE.SETTINGS_KEY, JSON.stringify(normalizeSettings(settings))); } catch { /* Settings still apply for the current session. */ }
+  try { localStorage.setItem(SAVE.SETTINGS_KEY, JSON.stringify({...normalizeSettings(settings),settingsVersion:SETTINGS_VERSION})); } catch { /* Settings still apply for the current session. */ }
 }

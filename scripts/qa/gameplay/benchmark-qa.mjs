@@ -8,7 +8,7 @@ const url=new URL(process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173/');url.sea
 const browser=await chromium.launch({headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
 const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1}),page=await context.newPage(),errors=[],passes=[];page.setDefaultTimeout(360000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
 const pass=(label,condition)=>{assert.ok(condition,label);passes.push(label);console.log('PASS',label);};
-const sceneIds=['coastal-awakening','into-the-wilderness','open-country','wetland-rain','mountain-horizon','against-the-storm'];
+const sceneIds=['coastal-awakening','into-the-wilderness','wetland-rain','against-the-storm','mountain-horizon','campfire-clearing'];
 const screenshotDir=process.env.TIDELAND_CP25_SCREENSHOT_DIR||'docs/screenshots/cp25',manifest=[];
 await mkdir(screenshotDir,{recursive:true});
 try{
@@ -26,7 +26,7 @@ try{
  await page.locator('[data-action="benchmarkClose"]').click();await page.evaluate(()=>window.__TIDELAND.setBenchmarkQaModeForTest(true));
  await page.locator('[data-action="benchmark"]').click();await page.locator('[data-action="benchmarkMode"][data-mode="quick"]').click();await page.locator('.benchmark-result-card').waitFor({timeout:60000});
  const renderedRows=await page.locator('.benchmark-result-card tbody tr').count(),resultEyebrow=await page.locator('.benchmark-result-card .eyebrow').innerText();console.log('QA RESULT',resultEyebrow,'rows',renderedRows);
- pass('Quick functional run completed six scenes and kept QA-only classification',renderedRows===6&&resultEyebrow.includes('tideland-quick v2')&&resultEyebrow.includes('QA ONLY'));
+ pass('Quick functional run completed six scenes and kept QA-only classification',renderedRows===6&&resultEyebrow.includes('tideland-quick v3')&&resultEyebrow.includes('QA ONLY'));
  const resultShot=`benchmark-results-quick-qa.png`;await page.screenshot({path:join(screenshotDir,resultShot),animations:'disabled'});
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-action="benchmarkExport"]').click()]);const exported=JSON.parse(await readFile(await download.path(),'utf8'));
  pass('Export preserves all six scene metrics and marks accelerated QA non-representative',Array.isArray(exported)&&exported.length===1&&exported[0].results.length===6&&exported[0].qaOnly===true&&exported[0].validity.includes('QA ONLY'));

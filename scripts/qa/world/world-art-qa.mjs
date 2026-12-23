@@ -2,7 +2,6 @@ import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const out=process.env.TIDELAND_QA_DIR||'test-results/world-art',base=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173',captureScreenshots=process.env.TIDELAND_QA_SCREENSHOTS!=='0';fs.mkdirSync(out,{recursive:true});
-const fixture=JSON.parse(fs.readFileSync(`${out}/v090-save.json`,'utf8'));
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--enable-webgl','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
 let page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],results=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
@@ -11,14 +10,15 @@ const boot=async()=>{await page.waitForFunction(()=>window.__TIDELAND,null,{time
 const play=async()=>{await page.locator('[data-action="continue"]').click();await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing',null,{timeout:180000})};
 const shot=async(name,p,target)=>{await page.evaluate(({p,target})=>{const a=window.__TIDELAND;a.teleport(p);a.lookAt(target||{x:p.x+45,y:p.y+3,z:p.z-40});},{p,target});await page.waitForTimeout(600);if(captureScreenshots)await page.screenshot({path:`${out}/${name}.png`,timeout:60000})};
 try{
- // Capture a real v0.9.1 revision-2 save from its immutable archive, including
- // depleted nodes and a placed structure, then load it through current code.
- const archive=await browser.newPage({viewport:{width:1280,height:720}}),archiveErrors=[];archive.on('pageerror',e=>archiveErrors.push(e.message));
- await archive.goto('https://rsvora-bit.github.io/Tideland/versions/v0.9.1/');await archive.waitForFunction(()=>!!window.__TIDELAND,null,{timeout:180000});await archive.locator('.loading-screen').waitFor({state:'hidden',timeout:180000});
+ // Capture real saves from the immutable archives of v0.9.0 (revision 1) and v0.9.1 (revision 2), including
+ // depleted nodes and a placed structure, then load them through current code.
+ const captureArchive=async version=>{const archive=await browser.newPage({viewport:{width:1280,height:720}}),archiveErrors=[];archive.on('pageerror',e=>archiveErrors.push(e.message));
+ await archive.goto('https://rsvora-bit.github.io/Tideland/versions/'+version+'/');await archive.waitForFunction(()=>!!window.__TIDELAND,null,{timeout:180000});await archive.locator('.loading-screen').waitFor({state:'hidden',timeout:180000});
  await archive.locator('.menu-screen [data-action="new"]').click();await archive.locator('#world-seed').fill('731942');await archive.locator('[data-save-action="new"][data-save-slot="1"]').click();await archive.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing',null,{timeout:180000});
- const revision2=await archive.evaluate(()=>{const a=window.__TIDELAND,g=a.sim(),p=a.world().spawn;a.setCapturePaused(true);a.dev('resources');g.addItem('scrap',37);g.state.nodeChanges['tree-4']=123;g.state.player.position={x:p.x+2,y:a.height(p.x+2,p.z)+.2,z:p.z+2};a.teleport(g.state.player.position);const built=a.placeAt('foundation',{x:p.x+5,y:a.height(p.x+5,p.z+5),z:p.z+5}).structure;const station=a.stationPlace('bedroll',{x:p.x+8,y:a.height(p.x+8,p.z+8),z:p.z+8});g.state.progression.tech.unlocked.push('efficiencyTooling');g.state.progression.waypoint={x:100,z:-100};a.save();const prefix='tideland-archive:v0.9.1:';return {state:a.snapshot(),nodes:a.nodes(),world:a.world(),built,station,storage:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>[k.slice(prefix.length),localStorage.getItem(k.slice(prefix.length))]))};});
- assert.equal(archiveErrors.length,0,archiveErrors.join('\n'));assert.equal(revision2.state.worldRevision,2);assert.ok(revision2.built&&revision2.station);
- fs.writeFileSync(`${out}/v091-save.json`,JSON.stringify(revision2));await archive.close();
+ const save=await archive.evaluate(version=>{const a=window.__TIDELAND,g=a.sim(),p=a.world().spawn;a.setCapturePaused(true);a.dev('resources');g.addItem('scrap',37);g.state.nodeChanges['tree-4']=123;g.state.player.position={x:p.x+2,y:a.height(p.x+2,p.z)+.2,z:p.z+2};a.teleport(g.state.player.position);const built=a.placeAt('foundation',{x:p.x+5,y:a.height(p.x+5,p.z+5),z:p.z+5}).structure;const station=a.stationPlace('bedroll',{x:p.x+8,y:a.height(p.x+8,p.z+8),z:p.z+8});g.state.progression.tech.unlocked.push('efficiencyTooling');g.state.progression.waypoint={x:100,z:-100};a.save();const prefix=`tideland-archive:${version}:`;return {state:a.snapshot(),nodes:a.nodes(),world:a.world(),built,station,storage:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>[k.slice(prefix.length),localStorage.getItem(k.slice(prefix.length))]))};},version);
+ assert.equal(archiveErrors.length,0,archiveErrors.join('\n'));assert.ok(save.built&&save.station);
+ fs.writeFileSync(`${out}/${version.replaceAll('.','')}-save.json`,JSON.stringify(save));await archive.close();return save;};
+ const [fixture,revision2]=await Promise.all([captureArchive('v0.9.0'),captureArchive('v0.9.1')]);assert.equal(revision2.state.worldRevision,2);assert.ok([undefined,1].includes(fixture.state.worldRevision));
  await page.goto(base);await boot();await page.evaluate(storage=>{localStorage.clear();for(const [key,value] of Object.entries(storage))localStorage.setItem(key,value)},revision2.storage);await page.reload();await boot();await play();
  const restored2=await page.evaluate(()=>({state:window.__TIDELAND.snapshot(),world:window.__TIDELAND.world(),nodes:window.__TIDELAND.nodes()}));
  pass('Real archived v0.9.1 revision-2 save retains its revision',restored2.state.worldRevision===2&&restored2.world.revision===2);

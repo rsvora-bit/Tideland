@@ -249,6 +249,8 @@ export class ViewmodelRig implements ViewmodelOverlay {
     this.updateMs+=performance.now()-started;this.updateCount++;
   }
 
+  setFlame(level:number){this.flame.visible=level>.01;this.flame.scale.setScalar(Math.max(.01,level));}
+
   diagnostics(){
     const slot=this.slot();
     const sample=slot?this.frozen??slot.animator.sample():null;

@@ -12,7 +12,7 @@ export const mix = (a, b, t) => a + (b - a) * t, clamp = t => Math.max(0, Math.m
 export const srgb = c => Math.round(clamp(c) * 255);
 
 
-const record = async (out, files, f) => { const b = await fs.readFile(f); files[path.relative(out, f)] = { bytes: b.length, sha256: crypto.createHash('sha256').update(b).digest('hex') }; };
+const record = async (out, files, f) => { const b = await fs.readFile(f); files[path.relative(out, f).split(path.sep).join('/')] = { bytes: b.length, sha256: crypto.createHash('sha256').update(b).digest('hex') }; };
 export async function write(out, name, meta, fn, { normalStrength = 2, size = 1024 } = {}) {
   const H = new Float32Array(size * size), A = Buffer.alloc(size * size * 3), R = new Float32Array(size * size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const r = fn(x / size, y / size), i = y * size + x; H[i] = r.h; A[i * 3] = srgb(r.c[0]); A[i * 3 + 1] = srgb(r.c[1]); A[i * 3 + 2] = srgb(r.c[2]); R[i] = r.r; }

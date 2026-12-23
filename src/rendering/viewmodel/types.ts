@@ -35,6 +35,8 @@ export interface ViewmodelOverlay {
   setHold?(value:number):void;
   /** Optional firearm discharge cue (muzzle flash, cylinder advance); purely visual. */
   fire?():void;
+  /** Optional size of the hand torch flame: 0 is out, 1 burns steadily. */
+  setFlame?(level:number):void;
   update(dt:number,pose:ViewmodelProceduralPose):void;
   diagnostics():Record<string,unknown>;
   dispose():void;

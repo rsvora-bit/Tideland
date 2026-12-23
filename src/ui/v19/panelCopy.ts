@@ -4,6 +4,7 @@ export const PANEL_COPY = {
   rebind: ['Click a key, then press the new one', 'Klikni na klávesu a stiskni novou'], rebindHelp: ['Click the key and press the new one. Esc cancels.', 'Klikni na klávesu a stiskni novou. Esc změnu zruší.'],
   deleteAll: ['Delete every saved world in this browser? This cannot be undone.', 'Smazat všechny uložené světy v tomto prohlížeči? Nejde to vrátit.'],
   low: ['Low', 'Nízká'], medium: ['Medium', 'Střední'], high: ['High', 'Vysoká'], ultra: ['Ultra', 'Ultra'],
+  search: ['Search settings', 'Hledat nastavení'], searchClear: ['Clear search', 'Zrušit hledání'], searchNone: ['Nothing matches. Try another word, such as shadows, FOV or volume.', 'Nic neodpovídá. Zkus jiné slovo, třeba stíny, FOV nebo hlasitost.'],
   now: ['Now', 'Teď'], standard: ['Default', 'Výchozí'], restore: ['Restore default', 'Vrátit výchozí'], on: ['On', 'Zapnuto'], off: ['Off', 'Vypnuto'],
 } as const satisfies Record<string, readonly [string, string]>;
 export type PanelKey = keyof typeof PANEL_COPY;

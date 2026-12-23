@@ -94,6 +94,8 @@ export const CUES:Record<string,CueSpec>={
   'foley.pickup':spec({duration:.17,layers:[noise('lowpass',700,.45,.11),tone('sine',720,1120,.075,.15,{sweep:.12})]},{bus:'ui',variations:3,maxVoices:2}),
   'foley.build':spec({duration:.3,layers:[noise('lowpass',700,.45,.25),tone('sine',180,80,.075,.15,{sweep:.12}),noise('bandpass',1800,.08,.06,{color:'white',q:1.2})]},{maxVoices:2,max:40}),
   'foley.door':spec({duration:.3,layers:[noise('lowpass',700,.45,.11),tone('saw',140,96,.02,.22,{attack:.03})]},{maxVoices:2,max:32,variations:3}),
+  'foley.torch.light':spec({duration:.75,layers:[noise('bandpass',2900,.16,.09,{color:'white',q:1.4}),noise('bandpass',420,.5,.42,{delay:.15,freqEnd:900,q:.5}),noise('highpass',3200,.05,.3,{delay:.2,color:'white'})]},{variations:3,maxVoices:1}),
+  'foley.torch.out':spec({duration:.34,layers:[noise('bandpass',900,.3,.2,{freqEnd:300,q:.6}),noise('highpass',3600,.06,.22,{color:'white'})]},{variations:3,maxVoices:1}),
   'foley.eat':spec({duration:.17,layers:[noise('lowpass',700,.40,.11),noise('bandpass',1500,.06,.05,{delay:.06,color:'white',q:1})]},{bus:'ui',variations:3,maxVoices:1}),
   'foley.wood':spec({duration:.13,layers:[noise('lowpass',1000,.45,.11)]},{maxVoices:2}),
   'foley.stone':spec({duration:.13,layers:[noise('lowpass',2400,.45,.11)]},{maxVoices:2}),
