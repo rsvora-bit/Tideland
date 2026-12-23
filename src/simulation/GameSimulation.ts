@@ -148,13 +148,23 @@ export class GameSimulation implements Damageable {
   }
 
   dropItem(slot: number, position: Vec3): DroppedItem | null {
-    if (!validSlot(slot) || !this.state.inventory[slot] || this.state.drops.length >= SAVE.MAX_DROPS || ![position.x, position.y, position.z].every(Number.isFinite)) return null;
+    if (!validSlot(slot) || !this.state.inventory[slot] || ![position.x, position.y, position.z].every(Number.isFinite)) return null;
+    if (this.state.drops.length >= SAVE.MAX_DROPS) { this.onNotify('Too many items on the ground'); return null; }
     const stack = this.state.inventory[slot]!;
     const drop: DroppedItem = { id: `drop-${this.state.nextId++}`, stack: { ...stack }, position: { ...position } };
     this.state.inventory[slot] = null;
     this.state.drops.push(drop);
     this.onNotify(`Dropped ${stack.count} ${ITEMS[stack.itemId].displayName}`);
     return drop;
+  }
+
+  /** Takes one item from a stack and puts it into the world, ready to fly. The rest of the stack stays in the hand. */
+  throwItem(slot:number,position:Vec3):DroppedItem|null{
+    const stack=validSlot(slot)?this.state.inventory[slot]:null;if(!stack||![position.x,position.y,position.z].every(Number.isFinite))return null;
+    if(this.state.drops.length>=SAVE.MAX_DROPS){this.onNotify('Too many items on the ground');return null;}
+    const drop:DroppedItem={id:`drop-${this.state.nextId++}`,stack:{...stack,count:1},position:{...position}};
+    if(stack.count>1)stack.count--;else this.state.inventory[slot]=null;
+    this.state.drops.push(drop);return drop;
   }
 
   pickup(dropId: string): boolean {

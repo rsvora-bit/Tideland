@@ -3,7 +3,11 @@ import * as THREE from 'three';
 import { PLAYER } from '../config/balance';
 import type { Vec3 } from '../core/types';
 export interface CollisionBox {position:Vec3;halfExtents:Vec3;rotation?:number;rotationZ?:number;shape?:'cuboid'|'capsule';nodeId?:string;rainSurface?:boolean;/** Exact convex pieces in world space. Physics uses them instead of the box, which stays for quick overlap tests. */hulls?:readonly Float32Array[]}
+/** Rapier groups (member << 16 | reacts to). Loose items touch the world, never the player: they can neither block nor lift anyone. */
+const PLAYER_GROUPS=0x0004fffd,ITEM_GROUPS=0x00020001,WITHOUT_ITEMS=0xfffffffd;
+export interface ItemBodyState {position:Vec3;velocity:Vec3;rotation:{x:number;y:number;z:number;w:number};sleeping:boolean}
 export class PhysicsWorld {
+  private readonly items=new Map<string,RAPIER.RigidBody>();
   readonly world:RAPIER.World;
   readonly body:RAPIER.RigidBody;
   readonly collider:RAPIER.Collider;
@@ -24,7 +28,7 @@ export class PhysicsWorld {
     for(const p of props) { if(p.hulls){this.createHulls(p.hulls);continue;}
       const collider=this.createCollider(p);if(p.nodeId)this.naturalColliders.set(p.nodeId,collider);if(p.rainSurface===false)this.excludedRainSurfaces.add(collider.handle); }
     this.body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x,spawn.y+PLAYER.HEIGHT/2,spawn.z));
-    this.collider=this.world.createCollider(RAPIER.ColliderDesc.capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS,PLAYER.RADIUS),this.body);
+    this.collider=this.world.createCollider(RAPIER.ColliderDesc.capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS,PLAYER.RADIUS).setCollisionGroups(PLAYER_GROUPS),this.body);
     this.controller=this.world.createCharacterController(0.025);
     this.controller.enableAutostep(0.56,0.2,true);
     this.controller.enableSnapToGround(0.3);
@@ -47,11 +51,11 @@ export class PhysicsWorld {
   removeNodeCollider(id:string){const collider=this.naturalColliders.get(id);if(collider){this.world.removeCollider(collider,true);this.naturalColliders.delete(id);this.excludedRainSurfaces.delete(collider.handle);}}
   rainSurfaceAt(x:number,z:number,originY:number,maxDistance:number,point:THREE.Vector3,normal:THREE.Vector3):boolean{
     this.rainRay.origin.x=x;this.rainRay.origin.y=originY;this.rainRay.origin.z=z;
-    const hit=this.world.castRayAndGetNormal(this.rainRay,maxDistance,true,undefined,undefined,this.collider,this.body,collider=>!this.excludedRainSurfaces.has(collider.handle));
+    const hit=this.world.castRayAndGetNormal(this.rainRay,maxDistance,true,undefined,WITHOUT_ITEMS,this.collider,this.body,collider=>!this.excludedRainSurfaces.has(collider.handle));
     if(!hit)return false;point.set(x,originY-hit.timeOfImpact,z);normal.set(hit.normal.x,hit.normal.y,hit.normal.z).normalize();return true;
   }
   move(delta:Vec3){
-    this.controller.computeColliderMovement(this.collider,delta);
+    this.controller.computeColliderMovement(this.collider,delta,undefined,WITHOUT_ITEMS);
     const m=this.controller.computedMovement(),p=this.body.translation();
     this.body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});
     this.world.step();
@@ -64,7 +68,7 @@ export class PhysicsWorld {
     const foot=this.position(),center={x:foot.x,y:foot.y+PLAYER.HEIGHT/2,z:foot.z};
     this.world.propagateModifiedBodyPositionsToColliders();
     const rotation={x:0,y:0,z:0,w:1};
-    if(this.world.intersectionWithShape(center,rotation,this.standingShape,undefined,undefined,this.collider,this.body)!==null)return false;
+    if(this.world.intersectionWithShape(center,rotation,this.standingShape,undefined,WITHOUT_ITEMS,this.collider,this.body)!==null)return false;
     for(const collider of this.pendingStructureColliders){
       if(collider.isValid()&&this.standingShape.intersectsShape(center,rotation,collider.shape,collider.translation(),collider.rotation()))return false;
     }
@@ -81,6 +85,17 @@ export class PhysicsWorld {
   }
   position():Vec3 {const p=this.body.translation();return {x:p.x,y:p.y-this.playerHeight/2,z:p.z};}
   teleport(p:Vec3){const center={x:p.x,y:p.y+this.playerHeight/2,z:p.z};this.body.setTranslation(center,true);this.body.setNextKinematicTranslation(center);this.world.step();this.pendingStructureColliders.clear();}
-  dispose(){this.world.free();}
+  /** A loose item: a small box that falls, bounces and comes to rest on terrain, rocks and buildings. */
+  addItem(id:string,half:readonly [number,number,number],position:Vec3,velocity:Vec3,spin:Vec3,yaw=0){
+    this.removeItem(id);
+    const body=this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(position.x,position.y,position.z).setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)}).setLinvel(velocity.x,velocity.y,velocity.z).setAngvel(spin).setLinearDamping(.12).setAngularDamping(1.6).setCcdEnabled(true));
+    this.world.createCollider(RAPIER.ColliderDesc.cuboid(half[0],half[1],half[2]).setDensity(700).setFriction(.95).setRestitution(.18).setCollisionGroups(ITEM_GROUPS),body);this.items.set(id,body);
+  }
+  itemState(id:string):ItemBodyState|null{const body=this.items.get(id);if(!body)return null;const p=body.translation(),v=body.linvel(),r=body.rotation();return {position:{x:p.x,y:p.y,z:p.z},velocity:{x:v.x,y:v.y,z:v.z},rotation:{x:r.x,y:r.y,z:r.z,w:r.w},sleeping:body.isSleeping()};}
+  itemVelocity(id:string):Vec3|null{return this.itemState(id)?.velocity??null;}
+  setItemVelocity(id:string,v:Vec3){this.items.get(id)?.setLinvel(v,true);}
+  removeItem(id:string){const body=this.items.get(id);if(body){this.world.removeRigidBody(body);this.items.delete(id);}}
+  get itemCount(){return this.items.size;}
+  dispose(){this.items.clear();this.world.free();}
 }
 export async function initPhysics(){await RAPIER.init();}

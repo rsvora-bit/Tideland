@@ -12,9 +12,14 @@ export class WorldItems {
   /** `loadModels` runs once, at the first drop, so a world without drops loads nothing. */
   constructor(scene:THREE.Scene,private readonly loadModels?:ItemModels){scene.add(this.root);}
   sync(drops:DroppedItem[]){const ids=new Set(drops.map(d=>d.id));for(const [id,g]of this.objects)if(!ids.has(id)){g.removeFromParent();this.clear(g);this.objects.delete(id);this.items.delete(id);}
-    for(const d of drops){if(this.objects.has(d.id))continue;const g=new THREE.Group();g.position.set(d.position.x,d.position.y,d.position.z);this.items.set(d.id,d.stack.itemId);this.fill(g,d.id);this.root.add(g);this.objects.set(d.id,g);}
+    for(const d of drops){if(this.objects.has(d.id))continue;const g=new THREE.Group();g.position.set(d.position.x,d.position.y,d.position.z);g.rotation.y=this.yaw(d.id);this.items.set(d.id,d.stack.itemId);this.fill(g,d.id);this.root.add(g);this.objects.set(d.id,g);}
     if(drops.length)this.request();
   }
+  private readonly pickGeometry=new THREE.SphereGeometry(.2,6,4);private readonly pickMaterial=new THREE.MeshBasicMaterial({visible:false});
+  /** Heading an item was given when it was dropped; its body starts with the same one. */
+  yaw(id:string):number{return [...id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%628,7)/100;}
+  /** Moves an item with its body. The model stands on the origin of its group. */
+  place(id:string,position:THREE.Vector3,rotation:THREE.Quaternion){const g=this.objects.get(id);if(!g)return;g.position.copy(position);g.quaternion.copy(rotation);}
   /** A copy of an item model for other uses, such as an arrow in flight; null until the models are loaded. */
   model(itemId:string):THREE.Object3D|null{this.request();const lod=this.itemModel(itemId);if(!lod)return null;lod.position.y=0;return lod;}
   private request(){
@@ -24,9 +29,10 @@ export class WorldItems {
   }
   private fill(g:THREE.Group,id:string){
     const lod=this.itemModel(this.items.get(id)!);
-    if(lod){lod.rotation.y=[...id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%628,7)/100;g.add(lod);}
+    if(lod)g.add(lod);
     else{const bag=new THREE.Mesh(new THREE.DodecahedronGeometry(.18,1),this.mat);bag.scale.set(1,.65,.85);bag.position.y=.12;bag.castShadow=true;bag.userData.ownGeometry=true;g.add(bag);const strap=new THREE.Mesh(new THREE.BoxGeometry(.025,.22,.30),this.strapMat);strap.position.y=.13;strap.userData.ownGeometry=true;g.add(strap);}
-    g.traverse(o=>{o.userData.dropId=id;});
+    // Small things are hard to point at: aiming close to one is enough.
+    const pick=new THREE.Mesh(this.pickGeometry,this.pickMaterial);pick.name='Item aim';pick.position.y=.1;g.add(pick);g.traverse(o=>{o.userData.dropId=id;});
   }
   private itemModel(itemId:string):THREE.LOD|null{
     if(!this.models)return null;const lod=new THREE.LOD(),bounds=new THREE.Box3();
@@ -40,7 +46,7 @@ export class WorldItems {
   /** Detail levels shown per lying item id; zero means it still wears the bag. */
   get modelLevels():Record<string,number>{return Object.fromEntries([...this.objects].map(([id,g])=>[this.items.get(id)!,g.children[0] instanceof THREE.LOD?g.children[0].levels.length:0]));}
   private clear(g:THREE.Group){g.traverse(o=>{if(o instanceof THREE.Mesh&&o.userData.ownGeometry)o.geometry.dispose();});g.clear();}
-  dispose(){if(this.disposed)return;this.disposed=true;for(const g of this.objects.values())this.clear(g);if(this.models)disposeGeometries(this.models);this.mat.dispose();this.strapMat.dispose();this.root.removeFromParent();}
+  dispose(){if(this.disposed)return;this.disposed=true;for(const g of this.objects.values())this.clear(g);if(this.models)disposeGeometries(this.models);this.mat.dispose();this.strapMat.dispose();this.pickGeometry.dispose();this.pickMaterial.dispose();this.root.removeFromParent();}
 }
 /** Textures belong to the session-wide surface library and stay loaded. */
 function disposeGeometries(root:THREE.Object3D){root.traverse(o=>{if(!(o instanceof THREE.Mesh))return;o.geometry.dispose();for(const material of Array.isArray(o.material)?o.material:[o.material])material.dispose();});}

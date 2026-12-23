@@ -75,6 +75,14 @@ export const CUES:Record<string,CueSpec>={
   'impact.metal.pick':gather('metal','pick'),
   'impact.weakspot.soft':spec({duration:.12,jitter:.03,layers:[tone('sine',620,880,.055,.095,{sweep:.055})]},{variations:2,maxVoices:2,max:48}),
   'impact.weakspot.hard':spec({duration:.12,jitter:.03,layers:[tone('sine',980,1320,.055,.095,{sweep:.055})]},{variations:2,maxVoices:2,max:48}),
+  // The mark has jumped: two dry clicks, high enough to be heard over the strike itself.
+  'impact.weakspot.move':spec({duration:.2,jitter:.05,layers:[tone('triangle',1560,1240,.05,.035,{delay:.05,sweep:.03}),tone('triangle',2080,1720,.045,.045,{delay:.115,sweep:.04}),noise('bandpass',4200,.05,.02,{delay:.05,color:'white',q:2})]},{variations:4,maxVoices:2,max:24}),
+  'foley.throw':spec({duration:.24,layers:[noise('bandpass',620,.2,.16,{freqEnd:1500,q:.8,attack:.05,color:'pink'}),noise('lowpass',420,.22,.07)]},{variations:5,maxVoices:2,max:20,pitchJitter:.08}),
+  'foley.drop.stone':spec({duration:.24,layers:[noise('bandpass',1900,.34,.05,{q:1}),tone('triangle',240,150,.09,.07,{sweep:.05}),noise('bandpass',3100,.09,.03,{delay:.07,color:'white',q:1.5}),noise('lowpass',380,.4,.11)]},{variations:6,maxVoices:4,max:40,pitchJitter:.1}),
+  'foley.drop.wood':spec({duration:.26,layers:[noise('bandpass',780,.4,.07,{q:1.2}),tone('sine',210,150,.1,.09,{sweep:.06}),tone('sine',330,270,.05,.06,{delay:.08,sweep:.05})]},{variations:6,maxVoices:4,max:36,pitchJitter:.1}),
+  'foley.drop.metal':spec({duration:.42,layers:[noise('bandpass',2700,.24,.05,{color:'white',q:1.4}),tone('triangle',1240,1190,.045,.3,{sweep:.2}),tone('sine',1910,1870,.028,.2,{sweep:.2}),noise('lowpass',500,.3,.08)]},{variations:6,maxVoices:4,max:40,pitchJitter:.09}),
+  'foley.drop.soft':spec({duration:.2,layers:[noise('lowpass',430,.62,.12),noise('bandpass',1300,.05,.05,{delay:.02,color:'pink'})]},{variations:5,maxVoices:4,max:22,pitchJitter:.1}),
+  'foley.splash':spec({duration:.6,layers:[noise('bandpass',900,.34,.28,{freqEnd:420,q:.6,color:'pink'}),noise('highpass',2300,.12,.34,{delay:.04,color:'white'}),tone('sine',320,720,.05,.09,{delay:.16,sweep:.08})]},{variations:5,maxVoices:3,max:46,pitchJitter:.1}),
   'impact.tree.fall':spec({duration:1.35,jitter:.04,layers:[
     tone('saw',92,48,.07,.5,{attack:.52,sweep:.85}),
     noise('lowpass',680,.62,.48,{delay:.82}),

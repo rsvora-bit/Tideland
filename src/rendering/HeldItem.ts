@@ -305,6 +305,11 @@ export class HeldItem {
 
   /** Start the item's primary action. Each tool has a different weight/arc. */
   hit(){if(this.unequip>0)return;this.swing=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.swing();}
+  /** 0 = at rest, up to 1 = arm drawn back for a throw. */
+  setThrow(charge:number){this.throwTarget=THREE.MathUtils.clamp(charge,0,1);if(charge>0)this.inspectTime=0;}
+  /** The arm whips forward; the item itself is already in the air. */
+  throwRelease(){this.throwTarget=0;this.throwDraw=0;this.throwSwing=1;}
+  private throwTarget=0;private throwDraw=0;private throwSwing=0;
   /** Contact recoil is separate from the pre-contact swing so hits feel physical. */
   impact(){this.recoil=1;if(this.overlayActive())this.overlay!.impact();}
   firearmShot(){if(this.unequip>0)return;if(this.overlayActive())this.overlay!.fire?.();if(!this.muzzleFlash)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92;}
@@ -330,6 +335,10 @@ export class HeldItem {
     this.lookSway.lerp(this.lookTarget,1-Math.exp(-dt*18));
     this.lookTarget.multiplyScalar(Math.exp(-dt*13));
 
+    this.throwDraw=THREE.MathUtils.damp(this.throwDraw,this.throwTarget,13,dt);this.throwSwing=Math.max(0,this.throwSwing-dt*4.2);
+    const throwArc=this.throwSwing>0?Math.sin((1-this.throwSwing)*Math.PI):0,throwPitch=this.throwDraw*.62-throwArc*.95,throwX=this.throwDraw*.075-throwArc*.05,throwY=this.throwDraw*.13-throwArc*.03,throwZ=this.throwDraw*.12-throwArc*.2;
+    // At full strength the arm trembles a little, so the limit can be felt.
+    const strain=this.throwDraw>.9?Math.sin(this.t*31)*.0022:0;
     const action=1-this.swing;
     const envelope=this.swing>0?Math.sin(action*Math.PI):0;
     let swingPitch=0,swingYaw=0,swingRoll=0,swingX=0,swingY=0,swingZ=0;
@@ -356,14 +365,14 @@ export class HeldItem {
     const transitionDrop=this.equip*.22+oldItemDrop;
 
     this.hand.rotation.set(
-      swingPitch-strike*.2+this.lookSway.y*.9+inspectEnvelope*.14+this.sprintBlend*.10-recoilCurve*.12,
+      swingPitch+throwPitch-strike*.2+this.lookSway.y*.9+inspectEnvelope*.14+this.sprintBlend*.10-recoilCurve*.12,
       swingYaw-this.lookSway.x*.75-inspectEnvelope*.52,
       swingRoll+this.lookSway.x*.55+inspectEnvelope*.18-this.sprintBlend*.13
     );
     this.hand.position.set(
-      .10+this.aspectOffset+walkX+swingX+this.lookSway.x*.7-inspectEnvelope*.075,
-      -.24+walkY+swingY+idleTorch+strike*.045-transitionDrop-this.sprintBlend*.075-this.crouchBlend*.025+inspectEnvelope*.06,
-      -.38+swingZ+this.lookSway.y*.48+this.sprintBlend*.025+recoilCurve*.075+inspectEnvelope*.035
+      .10+this.aspectOffset+walkX+swingX+throwX+strain+this.lookSway.x*.7-inspectEnvelope*.075,
+      -.24+walkY+swingY+throwY+idleTorch+strike*.045-transitionDrop-this.sprintBlend*.075-this.crouchBlend*.025+inspectEnvelope*.06,
+      -.38+swingZ+throwZ+this.lookSway.y*.48+this.sprintBlend*.025+recoilCurve*.075+inspectEnvelope*.035
     );
     if(this.bowString){this.bowString.position.x=.05-this.bowDraw*.21;this.bowString.scale.y=1-this.bowDraw*.12;}
     if(this.bowArrow){this.bowArrow.visible=this.bowDraw>.08;this.bowArrow.position.x=.14-this.bowDraw*.18;}
@@ -373,8 +382,8 @@ export class HeldItem {
       // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
       // crouch), without the procedural swing/recoil that the overlay authors itself.
       const pose=this.overlayPose;
-      pose.x=this.aspectOffset+walkX+this.lookSway.x*.7;pose.y=walkY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=this.lookSway.y*.48+this.sprintBlend*.025;
-      pose.pitch=-strike*.2+this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
+      pose.x=this.aspectOffset+walkX+throwX+strain+this.lookSway.x*.7;pose.y=walkY+throwY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=throwZ+this.lookSway.y*.48+this.sprintBlend*.025;
+      pose.pitch=throwPitch*.42-strike*.2+this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
       // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
       this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'||this.active==='fieldShotgun'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
       this.overlay!.setFlame?.(this.torch.level);
