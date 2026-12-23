@@ -242,6 +242,8 @@ export class UI {
 
   private find<T extends HTMLElement = HTMLElement>(selector: string): T { return this.root.querySelector<T>(selector)!; }
 
+  /** Screens other than play step aside while the console is open, so the two never overlap. */
+  setConsoleOpen(open:boolean):void{this.root.toggleAttribute('data-console',open);this.root.parentElement?.toggleAttribute('data-console',open);}
   setScreen(screen: Screen): void {
     if (screen === 'settings' && this.screen !== 'settings') this.lastSettingsScreen = this.screen === 'menu' ? 'menu' : 'pause';
     if(screen!==this.screen)this.endDrag();
@@ -326,6 +328,9 @@ export class UI {
   }
 
   notify(message: string): void {
+    // The same sentence again counts up instead of filling the corner with copies.
+    const same=[...this.root.querySelectorAll<HTMLElement>('.notifications .notification:not(.pickup):not(.leaving)')].find(item=>item.dataset.message===message);
+    if(same){const count=Number(same.dataset.count??1)+1;same.dataset.count=String(count);same.querySelector('.notification-message')!.textContent=`${message} ×${count}`;this.expireNotification(same,3200);return;}
     const item = document.createElement('div');
     const match = /^\+\s*(\d+)\s+(.+?)[.!]?$/.exec(message.trim());
     let pickup: ItemId | null = null;
@@ -334,14 +339,19 @@ export class UI {
       const found=Object.values(ITEMS).find(definition=>definition.displayName.toLowerCase()===wanted);
       if(found) pickup=found.id;
     }
-    item.className = `notification${pickup?' pickup':''}`;
+    item.className = `notification${pickup?' pickup':''}`;item.dataset.message=message;
     item.innerHTML = pickup && match
       ? `${icon(pickup,'notification-art',this.settings.language)}<span class="notification-copy"><b>+${esc(match[1])}</b><small>${esc(itemName(pickup,this.settings.language))}</small></span>`
       : `<span class="notification-mark"></span><span class="notification-message">${esc(message)}</span>`;
     const notifications = this.find('.notifications');
     notifications.append(item);
     while (notifications.children.length > 5) notifications.firstElementChild?.remove();
-    window.setTimeout(() => {item.classList.add('leaving'); window.setTimeout(() => item.remove(),260);},pickup?2200:3200);
+    this.expireNotification(item,pickup?2200:3200);
+  }
+  private readonly notificationTimers=new WeakMap<HTMLElement,number>();
+  private expireNotification(item:HTMLElement,after:number):void{
+    window.clearTimeout(this.notificationTimers.get(item));
+    this.notificationTimers.set(item,window.setTimeout(() => {item.classList.add('leaving'); window.setTimeout(() => item.remove(),260);},after));
   }
 
   resourceHit(kind: ResourceNode['kind'], amount: number, depleted = false, weakSpot = false): void {

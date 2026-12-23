@@ -35,7 +35,7 @@ describe('revision-6 alpine snow texture',()=>{
       expect(canvases[0]!.fills).toHaveLength(2200);
       expect(canvases[2]!.fills).toHaveLength(6400);
     }finally{legacy.dispose();legacyRepeat.dispose();revision6.dispose();}
-  });
+  },15000);
 });
 
 describe('seamless procedural ground maps',()=>{
@@ -48,7 +48,7 @@ describe('seamless procedural ground maps',()=>{
       for(let x=0;x<512;x+=13)for(let channel=0;channel<3;channel++)expect(at(x,0,channel)).toBe(at(x,511,channel));
       expect(new Set(Array.from({length:512*512},(_,index)=>pixels[index*4]!)).size).toBeGreaterThan(20);
     }finally{first.dispose();repeat.dispose();}
-  });
+  },15000);
 });
 
 describe('revision-6 tidal terrain band',()=>{

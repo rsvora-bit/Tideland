@@ -1,7 +1,7 @@
 export const BENCHMARK_PROTOCOL = 'tideland-cinematic';
-export const BENCHMARK_PROTOCOL_VERSION = 4;
+export const BENCHMARK_PROTOCOL_VERSION = 5;
 export const QUICK_BENCHMARK_PROTOCOL='tideland-quick';
-export const QUICK_BENCHMARK_PROTOCOL_VERSION=3;
+export const QUICK_BENCHMARK_PROTOCOL_VERSION=4;
 
 export interface FrameSummary {
   frames: number;
@@ -13,6 +13,12 @@ export interface FrameSummary {
   averageFrameMs: number;
   graph: number[];
 }
+
+/**
+ * Time between two measured frames. With VSync the browser's own frame time is exact. Without it, spare frames share the clock of the
+ * next refresh, so their stamps can be equal and would hide frames or give millions of FPS; there the real clock is used.
+ */
+export const frameInterval=(vsync:boolean,previous:{stamp:number;clock:number},now:{stamp:number;clock:number}):number=>vsync?now.stamp-previous.stamp:now.clock-previous.clock;
 
 export function summarizeFrames(samples: readonly number[], graphPoints = 240): FrameSummary {
   // Keep every real frame interval. Severe interruptions invalidate the run

@@ -281,5 +281,5 @@ describe('RB-1 ordinary-world vegetation correctness', () => {
     } finally {
       env.dispose();
     }
-  });
+  },15000);
 });

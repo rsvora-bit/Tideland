@@ -39,6 +39,8 @@ export class Input {
   private handlers: Array<()=>void> = [];
   private readonly lookFilter=new MouseLookFilter(180);
   private ignoreLookUntil=0;
+  /** The console takes the keyboard: keys still reach `onKey`, but nobody walks or shoots with them. */
+  suspended=false;
   constructor(private canvas:HTMLCanvasElement,private readonly gameplayActive:()=>boolean=()=>false) {
     const bind = (target:EventTarget,type:string,fn:EventListener) => {target.addEventListener(type,fn);this.handlers.push(()=>target.removeEventListener(type,fn));};
     bind(window,'keydown',((e:KeyboardEvent)=>{
@@ -46,7 +48,7 @@ export class Input {
       if(shouldPreventBrowserCloseShortcut(this.gameplayActive(),e.code,e.ctrlKey))e.preventDefault();
       if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F4','F10'].includes(e.code)) e.preventDefault();
       if(this.locked&&(e.code==='AltLeft'||shouldSuppressBrowserShortcut(e.code,e.ctrlKey)))e.preventDefault();
-      this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);
+      if(!this.suspended)this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);
     }) as EventListener);
     bind(window,'keyup',((e:KeyboardEvent)=>{
       this.keys.delete(e.code);

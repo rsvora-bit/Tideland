@@ -8,7 +8,7 @@ import {Environment} from '../../rendering/environment';
 import {GameSimulation} from '../../simulation/GameSimulation';
 import {UI} from '../../ui/UI';
 import {StructureRenderer} from '../../building/StructureRenderer';
-import {BENCHMARK_PROTOCOL,BENCHMARK_PROTOCOL_VERSION,QUICK_BENCHMARK_PROTOCOL,QUICK_BENCHMARK_PROTOCOL_VERSION,summarizeFrames,compareBenchmarks} from '../../benchmark/metrics';
+import {BENCHMARK_PROTOCOL,BENCHMARK_PROTOCOL_VERSION,QUICK_BENCHMARK_PROTOCOL,QUICK_BENCHMARK_PROTOCOL_VERSION,summarizeFrames,compareBenchmarks,frameInterval} from '../../benchmark/metrics';
 import {readBenchmarkHistory,storeBenchmarkRecord} from '../../benchmark/history';
 import {graphicsSignature} from '../../benchmark/graphicsSignature';
 import {BENCHMARK_MODES,BENCHMARK_SEED,CINEMATIC_ROUTE_VERSION,CINEMATIC_SCENES,isSevereFrameGap,BENCHMARK_FOCUS_TIMEOUT_MS,BENCHMARK_MAX_INTERRUPTIONS,benchmarkInterruptionReason,type BenchmarkInterruption,type BenchmarkMode,type BenchmarkPhase,type BenchmarkSceneDefinition} from '../../benchmark/protocol';
@@ -17,7 +17,7 @@ import {GAME_VERSION} from '../../config/version';
 import type {ResourceNode,Screen,Settings,Vec3} from '../../core/types';
 
 interface BenchmarkPrior {time:number;weather:any;weatherVisual:ReturnType<Weather['captureBenchmarkState']>;cameraPosition:number[];cameraQuaternion:number[];cameraFov:number;cameraUp:number[];capturePaused:boolean;}
-interface BenchmarkRun {mode:BenchmarkMode;scene:number;phase:BenchmarkPhase;phaseStartedAt:number;lastTimestamp:number;lastUiUpdate:number;completedSeconds:number;transitionSeconds:number;warmupSeconds:number;measurementSeconds:number;samples:number[];allSamples:number[];drawSamples:number[];triangleSamples:number[];results:any[];routes:WorldCameraRoute[];prior:BenchmarkPrior;captureScreenshots:boolean;screenshots:{sceneId:string;name:string;width:number;height:number;dataUrl:string}[];interruptions:BenchmarkInterruption[];waitingSince:number|null;invalid?:string;}
+interface BenchmarkRun {mode:BenchmarkMode;scene:number;phase:BenchmarkPhase;phaseStartedAt:number;lastTimestamp:number;lastClock:number;lastUiUpdate:number;completedSeconds:number;transitionSeconds:number;warmupSeconds:number;measurementSeconds:number;samples:number[];allSamples:number[];drawSamples:number[];triangleSamples:number[];results:any[];routes:WorldCameraRoute[];prior:BenchmarkPrior;captureScreenshots:boolean;screenshots:{sceneId:string;name:string;width:number;height:number;dataUrl:string}[];interruptions:BenchmarkInterruption[];waitingSince:number|null;invalid?:string;}
 /** What Benchmark needs from the running game. */
 export interface BenchmarkHost {
   readonly simulation:GameSimulation;
@@ -80,7 +80,7 @@ export class BenchmarkRunner {
   async start(mode:BenchmarkMode,captureScreenshots=false){
     if(this.host.screen!=='menu'||this.current||this.host.loading)return;
     if(!await this.host.prepareWorld())return;
-    try{const prior=this.prior(),timing=this.timing(mode),routes=this.buildRoutes(mode);this.host.setCamp(SCENERY_PATHS['campfire-clearing']!);this.current={mode,scene:0,phase:'transition',phaseStartedAt:performance.now(),lastTimestamp:0,lastUiUpdate:0,completedSeconds:0,transitionSeconds:timing.transitionSeconds,warmupSeconds:timing.warmupSeconds,measurementSeconds:timing.measurementSeconds,samples:[],allSamples:[],drawSamples:[],triangleSamples:[],results:[],routes,prior,captureScreenshots,screenshots:[],interruptions:[],waitingSince:null};this.host.capturePaused=true;if(!document.hasFocus())this.interrupt('focus');this.setSceneEnvironment(CINEMATIC_SCENES[0]!);this.updateProgress(performance.now(),0);}
+    try{const prior=this.prior(),timing=this.timing(mode),routes=this.buildRoutes(mode);this.host.setCamp(SCENERY_PATHS['campfire-clearing']!);this.current={mode,scene:0,phase:'transition',phaseStartedAt:performance.now(),lastTimestamp:0,lastClock:0,lastUiUpdate:0,completedSeconds:0,transitionSeconds:timing.transitionSeconds,warmupSeconds:timing.warmupSeconds,measurementSeconds:timing.measurementSeconds,samples:[],allSamples:[],drawSamples:[],triangleSamples:[],results:[],routes,prior,captureScreenshots,screenshots:[],interruptions:[],waitingSince:null};this.host.capturePaused=true;if(!document.hasFocus())this.interrupt('focus');this.setSceneEnvironment(CINEMATIC_SCENES[0]!);this.updateProgress(performance.now(),0);}
     catch(error){this.host.ui.notify(`Benchmark could not prepare the seeded world route: ${error instanceof Error?error.message:String(error)}`);}
   }
   private span(run:BenchmarkRun):readonly [number,number]{return run.mode==='quick'?quickSpan(CINEMATIC_SCENES[run.scene]!.id):[0,1];}
@@ -90,14 +90,14 @@ export class BenchmarkRunner {
     const run=this.current;if(!run)return;if(run.waitingSince!==null&&!this.resume(timestamp))return;
     const elapsed=Math.max(0,(timestamp-run.phaseStartedAt)/1000),definition=CINEMATIC_SCENES[run.scene]!;
     if(run.phase==='measure'){
-      const interval=run.lastTimestamp?timestamp-run.lastTimestamp:0;run.lastTimestamp=timestamp;
+      const clock=performance.now(),interval=run.lastTimestamp?frameInterval(this.host.settings.vsync,{stamp:run.lastTimestamp,clock:run.lastClock},{stamp:timestamp,clock}):0;run.lastTimestamp=timestamp;run.lastClock=clock;
       if(isSevereFrameGap(interval,this.qaMode?10_000:1000)){this.finish(`Severe frame interruption: ${interval.toFixed(0)} ms`);return;}
       if(interval>0){run.samples.push(interval);run.drawSamples.push(renderStats.calls);run.triangleSamples.push(renderStats.triangles);}
     }
     if(timestamp-run.lastUiUpdate>=100||run.lastUiUpdate===0){this.updateProgress(timestamp,run.samples.at(-1)??0);run.lastUiUpdate=timestamp;}
     const phaseDuration=run.phase==='transition'?run.transitionSeconds:run.phase==='warmup'?run.warmupSeconds:run.measurementSeconds;if(elapsed<phaseDuration)return;
     if(run.phase==='transition'){run.phase='warmup';run.phaseStartedAt=timestamp;this.updateProgress(timestamp,0);return;}
-    if(run.phase==='warmup'){const cover=this.host.ui.benchmarkCover();if(cover){this.finish(`Scene hidden by the ${cover}`);return;}run.phase='measure';run.phaseStartedAt=timestamp;run.lastTimestamp=timestamp;run.samples=[];run.drawSamples=[];run.triangleSamples=[];this.updateProgress(timestamp,0);return;}
+    if(run.phase==='warmup'){const cover=this.host.ui.benchmarkCover();if(cover){this.finish(`Scene hidden by the ${cover}`);return;}run.phase='measure';run.phaseStartedAt=timestamp;run.lastTimestamp=timestamp;run.lastClock=performance.now();run.samples=[];run.drawSamples=[];run.triangleSamples=[];this.updateProgress(timestamp,0);return;}
     const metrics=summarizeFrames(run.samples),route=run.routes[run.scene]!,[from,to]=this.span(run);run.allSamples.push(...run.samples);run.results.push({id:definition.id,name:this.host.settings.language==='cs'?definition.nameCs:definition.name,weather:definition.weather,timeOfDay:definition.timeOfDay,durationSeconds:run.measurementSeconds,metrics,drawCalls:Math.round(run.drawSamples.reduce((a,b)=>a+b,0)/Math.max(1,run.drawSamples.length)),triangles:Math.round(run.triangleSamples.reduce((a,b)=>a+b,0)/Math.max(1,run.triangleSamples.length)),routeLength:route.length*(to-from),cameraSpeed:route.speed*(to-from),minimumTerrainClearance:route.minimumTerrainClearance,minimumObstacleClearance:route.minimumObstacleClearance,correctedSamples:route.correctedSamples});
     this.host.ui.keepBenchmarkPicture(definition.id,this.host.renderer.domElement);if(run.captureScreenshots)this.captureScene(definition);run.completedSeconds+=run.transitionSeconds+run.warmupSeconds+run.measurementSeconds;
     if(run.scene+1<CINEMATIC_SCENES.length){this.host.ui.dissolveBenchmark(this.host.renderer.domElement,Math.min(1.1,run.transitionSeconds*.75));run.scene++;run.phase='transition';run.phaseStartedAt=timestamp;run.lastTimestamp=0;this.updateProgress(timestamp,0);return;}

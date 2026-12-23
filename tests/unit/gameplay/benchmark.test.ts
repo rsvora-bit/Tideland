@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {DEFAULT_SETTINGS} from '../../../src/config/balance';
 import {graphicsSignature} from '../../../src/benchmark/graphicsSignature';
-import {BENCHMARK_PROTOCOL_VERSION,QUICK_BENCHMARK_PROTOCOL_VERSION,summarizeFrames,compatibleBenchmark,compareBenchmarks} from '../../../src/benchmark/metrics';
+import {BENCHMARK_PROTOCOL_VERSION,QUICK_BENCHMARK_PROTOCOL_VERSION,summarizeFrames,compatibleBenchmark,compareBenchmarks,frameInterval} from '../../../src/benchmark/metrics';
 import {BENCHMARK_HISTORY_KEY,importBenchmarkRecords,readBenchmarkHistory,storeBenchmarkRecord,isRecord} from '../../../src/benchmark/history';
 import {FrameIntervalMonitor} from '../../../src/benchmark/FrameIntervalMonitor';
 import {BENCHMARK_MODES,BENCHMARK_SEED,CINEMATIC_ROUTE_VERSION,CINEMATIC_SCENES,isSevereFrameGap} from '../../../src/benchmark/protocol';
@@ -24,6 +24,11 @@ describe('benchmark protocol, metrics and local result history',()=>{
   });
   it('defines a 40 second Quick pass and two minute Cinematic measurement across six stable scene IDs',()=>{expect(BENCHMARK_MODES.quick.measurementSeconds*6+BENCHMARK_MODES.quick.warmupSeconds*6+BENCHMARK_MODES.quick.transitionSeconds*6).toBeCloseTo(41.1);expect(BENCHMARK_MODES.cinematic.measurementSeconds*6).toBe(120);expect(CINEMATIC_SCENES).toHaveLength(6);expect(new Set(CINEMATIC_SCENES.map(scene=>scene.id)).size).toBe(6);expect(BENCHMARK_SEED).toBe(731942);});
   it('keeps every ordinary and severe frame interval instead of hiding slow frames',()=>{const result=summarizeFrames([10,10,10,10,50,1200,Number.NaN],3);expect(result.frames).toBe(6);expect(result.averageFps).toBeCloseTo(1000/(1290/6));expect(result.minimumFps).toBeCloseTo(1000/1200);expect(result.maximumFps).toBe(100);expect(result.onePercentLow).toBeCloseTo(1000/1200);expect(result.p95FrameMs).toBe(1200);expect(result.graph).toHaveLength(3);expect(isSevereFrameGap(1000)).toBe(false);expect(isSevereFrameGap(1000.1)).toBe(true);expect(isSevereFrameGap(1417,10_000)).toBe(false);expect(isSevereFrameGap(10_001,10_000)).toBe(true);expect(isSevereFrameGap(Number.NaN)).toBe(true);});
+  it('measures spare frames by the real clock, so equal stamps neither vanish nor give impossible FPS',()=>{
+    const stamps=[0,4,8,8,8.0000001,12],clocks=[0,4,8,9.5,11,14],off=stamps.slice(1).map((_,i)=>frameInterval(false,{stamp:stamps[i]!,clock:clocks[i]!},{stamp:stamps[i+1]!,clock:clocks[i+1]!}));
+    const summary=summarizeFrames(off);expect(summary.frames).toBe(5);expect(summary.maximumFps).toBeLessThan(1000);expect(off.reduce((a,b)=>a+b,0)).toBeCloseTo(14);
+    expect(frameInterval(true,{stamp:0,clock:.4},{stamp:16.7,clock:18.9})).toBeCloseTo(16.7);
+  });
   it('matches only identical protocols and capture configuration, keeping protocol v1 readable but distinct',()=>{const a=record('a'),b=record('b');expect(isRecord(a)).toBe(true);expect(compatibleBenchmark(a,b)).toBe(true);expect(compatibleBenchmark(a,{...b,pixelRatio:1})).toBe(false);expect(compatibleBenchmark(a,{...b,protocolVersion:1})).toBe(false);expect(compatibleBenchmark({...a,classification:'software-qa'},b)).toBe(false);const legacyScenes=record('legacy').results.slice(0,5),legacy={...record('legacy','tideland-cinematic',1),sceneIds:legacyScenes.map(scene=>scene.id).join(','),mode:undefined,protocolVersion:1,results:legacyScenes.map((scene,index)=>({...scene,id:undefined,name:CINEMATIC_SCENES[index]!.id.replaceAll('-',' ')}))};expect(isRecord(legacy)).toBe(true);expect(compatibleBenchmark(legacy,a)).toBe(false);});
   it('stores results of the current protocol of both modes and keeps older versions readable but apart',()=>{
     const store=new MemoryStorage();

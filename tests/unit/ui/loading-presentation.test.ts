@@ -30,3 +30,16 @@ describe('loading presentation',()=>{
     expect(ready.phases.every(p=>p.state==='done')).toBe(true);
   });
 });
+
+// @ts-expect-error -- tsconfig omits @types/node; vitest executes under Node 22.
+import {readFileSync} from 'node:fs';
+describe('loading steps',()=>{
+  it('has Czech words for every step the game and the world report',()=>{
+    const missing:string[]=[];
+    for(const file of ['src/app/GameApp.ts','src/rendering/environment.ts']){
+      const source=readFileSync(file,'utf8') as string;
+      for(const match of source.matchAll(/(?:loadingStage|setLoadingProgress|onProgress|progress|report)\(\d+,'([^']+)'(?:,'([^']+)')?/g))for(const text of [match[1],match[2]])if(text&&loadingText('cs',text)===text)missing.push(text);
+    }
+    expect(missing).toEqual([]);
+  });
+});

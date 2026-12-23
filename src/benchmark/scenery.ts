@@ -13,7 +13,7 @@ const RULES:Record<string,Rule>={
   // Low along the beach with the sea on one side, the wood on the other and the low sun ahead.
   'coastal-awakening':{biome:/COAST/,length:42,bend:.35,height:[1.7,2.1],ground:[.7,5],pan:.22,look:.4,score:v=>v.sea>.2&&v.sea<.7?v.sun*2+Math.min(v.far+v.near*2,30)*.12+v.relief*4+v.sea*2:-1},
   // A walk at eye height under the densest crowns and past the bushes, never over them.
-  'into-the-wilderness':{near:.8,biome:/FOREST/,length:36,bend:.5,height:[1.68,1.72],ground:[2,60],pan:.2,look:1.6,score:v=>v.crowd*.9+v.near*.12+Math.min(v.tall,1.4)*.5+Math.min(v.shrubs,12)*.1-v.sea},
+  'into-the-wilderness':{near:1.05,biome:/FOREST/,length:36,bend:.5,height:[1.68,1.72],ground:[2,60],pan:.2,look:1.6,score:v=>v.crowd*.9+v.near*.12+Math.min(v.tall,1.4)*.5+Math.min(v.shrubs,12)*.1-v.sea},
   // Between bushes into a small camp and slowly round its fire. `campRoute` shapes this one.
   'campfire-clearing':{biome:/GRASS|FOREST/,length:34,bend:0,height:[1.66,1.62],ground:[3,60],pan:0,look:0,score:()=>0},
   'wetland-rain':{biome:/MARSH/,length:36,bend:.45,height:[1.6,1.8],ground:[.2,12],pan:.24,look:.2,score:v=>Math.min(v.near,14)*.12+Math.min(v.far,24)*.06+Math.min(v.sea,.4)*3+v.relief*3},
@@ -46,8 +46,8 @@ function survey(scene:BenchmarkSceneDefinition,rule:Rule,world:SceneryWorld){
   const around=(x:number,z:number,reach:number,visit:(tree:RouteTree,distance:number)=>void)=>{const n=Math.ceil(reach/CELL);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(const tree of grid.get(key(x+i*CELL,z+j*CELL))??[]){const d=Math.hypot(tree.position.x-x,tree.position.z-z);if(d<reach)visit(tree,d);}};
   const path=(x:number,z:number,direction:number,bend:number)=>{const out:{x:number;z:number}[]=[],steps=16;for(let i=0;i<=steps;i++){out.push({x,z});const a=direction+bend*(i/steps-.5);x+=Math.cos(a)*rule.length/steps;z+=Math.sin(a)*rule.length/steps;}return out;};
   const thicket=(x:number,z:number,reach:number)=>(world.shrubs??[]).reduce((n,s)=>n+Number(Math.abs(s.x-x)<reach&&Math.abs(s.z-z)<reach),0);
-  /** Free space beside the path in metres, or -1 when it is blocked. */
-  const clearance=(points:{x:number;z:number}[])=>{let free=9;for(const p of points){if(Math.abs(p.x)>halfSize-30||Math.abs(p.z)>halfSize-30)return -1;const h=heightAt(p.x,p.z);if(h<rule.ground[0]||h>rule.ground[1])return -1;around(p.x,p.z,7,(tree,d)=>{free=Math.min(free,d-.35-tree.scale*.75);});if(free<(rule.near??1.3))return -1;for(const s of shrubs.get(key(p.x,p.z))??[])if(Math.hypot(s.x-p.x,s.z-p.z)<1.25)return -1;for(const box of boxes.get(key(p.x,p.z))??[]){const d=Math.max(Math.abs(p.x-box.position.x)-Math.hypot(box.halfExtents.x,box.halfExtents.z),Math.abs(p.z-box.position.z)-Math.hypot(box.halfExtents.x,box.halfExtents.z));if(d<1.3&&box.position.y+box.halfExtents.y>h+.4)return -1;free=Math.min(free,d);}}return free;};
+  /** Free space around the eye in metres, or -1 when the way is blocked. The walk passes over a stone lower than .4 m, so there the height counts too. */
+  const clearance=(points:{x:number;z:number}[])=>{let free=9;for(const p of points){if(Math.abs(p.x)>halfSize-30||Math.abs(p.z)>halfSize-30)return -1;const h=heightAt(p.x,p.z);if(h<rule.ground[0]||h>rule.ground[1])return -1;around(p.x,p.z,7,(tree,d)=>{free=Math.min(free,d-.35-tree.scale*.75);});if(free<(rule.near??1.3))return -1;for(const s of shrubs.get(key(p.x,p.z))??[])if(Math.hypot(s.x-p.x,s.z-p.z)<1.25)return -1;for(const box of boxes.get(key(p.x,p.z))??[]){const d=Math.max(Math.abs(p.x-box.position.x)-Math.hypot(box.halfExtents.x,box.halfExtents.z),Math.abs(p.z-box.position.z)-Math.hypot(box.halfExtents.x,box.halfExtents.z));const top=box.position.y+box.halfExtents.y-h;if(d<1.3&&top>.4)return -1;free=Math.min(free,top>.4?d:Math.hypot(Math.max(d,0),LOWEST_EYE-top));}}return free;};
   const view=(points:{x:number;z:number}[],direction:number):View=>{
     const middle=points[6]!,eye=heightAt(middle.x,middle.z)+rule.height[0];let sea=0,open=0,relief=0,near=0,far=0,tall=0;const rays=9;
     for(let r=0;r<rays;r++){const a=direction+(r/(rays-1)-.5)*1.3;let top=-1,seen=false,reach=0;for(const d of [12,24,45,75,115,170,250]){const x=middle.x+Math.cos(a)*d,z=middle.z+Math.sin(a)*d;const h=Math.abs(x)<halfSize&&Math.abs(z)<halfSize?heightAt(x,z):-2,slope=(Math.max(h,0)-eye)/d;if(slope>=top-.002){reach=d;if(h<0)seen=true;}top=Math.max(top,slope);}sea+=Number(seen)/rays;open+=reach/250/rays;relief=Math.max(relief,top);}
@@ -70,12 +70,17 @@ export function searchScenery(scene:BenchmarkSceneDefinition,world:SceneryWorld,
   }
   const best:(SceneryPath&{score:number})[]=[];for(const item of found.sort((a,b)=>b.score-a.score)){if(best.length>=count)break;if(!best.some(p=>Math.hypot(p.x-item.x,p.z-item.z)<90))best.push(item);}return best;
 }
+/** The camera never comes closer to the ground than this, in metres. Benchmark QA requires 1.5. */
+const LOWEST_EYE=1.55;
 /** A path as smooth curves: heights follow the ground averaged over several metres, so the camera walks and never hops. */
 function smoothRoute(world:SceneryWorld,points:readonly {x:number;z:number}[],height:readonly [number,number],target:(position:THREE.Vector3,t:number)=>THREE.Vector3,durationSeconds:number,free:number):WorldCameraRoute{
   const {heightAt}=world,ground=points.map(p=>heightAt(p.x,p.z)),count=points.length,smooth=ground.map((_,i)=>{let sum=0,weight=0;for(let j=-3;j<=3;j++){const g=ground[i+j];if(g===undefined)continue;const w=4-Math.abs(j);sum+=g*w;weight+=w;}return sum/weight;});
   // A crest can stand above the average; lift the whole path a little instead of jumping over it.
   const lift=Math.max(0,...ground.map((g,i)=>g-smooth[i]!-.25)),eased=(t:number)=>t*t*(3-2*t),positions=points.map((p,i)=>new THREE.Vector3(p.x,smooth[i]!+lift+THREE.MathUtils.lerp(height[0],height[1],eased(i/(count-1))),p.z)),targets=positions.map((p,i)=>target(p,i/(count-1)));
-  const positionCurve=new THREE.CatmullRomCurve3(positions,false,'centripetal',.5),length=positionCurve.getLength();let minimumTerrainClearance=Infinity;for(let i=0;i<=60;i++){const p=positionCurve.getPointAt(i/60);minimumTerrainClearance=Math.min(minimumTerrainClearance,p.y-Math.max(0,heightAt(p.x,p.z)));}
+  const curve=()=>new THREE.CatmullRomCurve3(positions,false,'centripetal',.5),lowest=(c:THREE.CatmullRomCurve3)=>{let low=Infinity;for(let i=0;i<=160;i++){const p=c.getPointAt(i/160);low=Math.min(low,p.y-Math.max(0,heightAt(p.x,p.z)));}return low;};
+  // Between two points the ground can still bulge towards the eye. Raise the whole walk evenly, so it stays as calm as before.
+  let positionCurve=curve(),minimumTerrainClearance=lowest(positionCurve);if(minimumTerrainClearance<LOWEST_EYE){const raise=LOWEST_EYE-minimumTerrainClearance;for(const p of [...positions,...targets])p.y+=raise;positionCurve=curve();minimumTerrainClearance=lowest(positionCurve);}
+  const length=positionCurve.getLength();
   return {positions:positionCurve,targets:new THREE.CatmullRomCurve3(targets,false,'centripetal',.5),length,speed:length/durationSeconds,minimumTerrainClearance,minimumObstacleClearance:free,correctedSamples:0};
 }
 /** The walk along a chosen path, or null when something now stands in its way. */

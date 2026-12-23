@@ -1,5 +1,5 @@
 export const BENCHMARK_SEED=731942;
-export const CINEMATIC_ROUTE_VERSION='5.0.0';
+export const CINEMATIC_ROUTE_VERSION='5.1.0';
 export const SEVERE_FRAME_GAP_MS=1000;
 export const isSevereFrameGap=(intervalMs:number,thresholdMs=SEVERE_FRAME_GAP_MS):boolean=>!Number.isFinite(intervalMs)||intervalMs>thresholdMs;
 
@@ -26,8 +26,8 @@ export interface BenchmarkModeDefinition {
 }
 
 export const BENCHMARK_MODES:Record<BenchmarkMode,BenchmarkModeDefinition>={
-  quick:{id:'quick',protocol:'tideland-quick',protocolVersion:3,measurementSeconds:5,warmupSeconds:.5,transitionSeconds:1.35},
-  cinematic:{id:'cinematic',protocol:'tideland-cinematic',protocolVersion:4,measurementSeconds:20,warmupSeconds:1.5,transitionSeconds:4},
+  quick:{id:'quick',protocol:'tideland-quick',protocolVersion:4,measurementSeconds:5,warmupSeconds:.5,transitionSeconds:1.35},
+  cinematic:{id:'cinematic',protocol:'tideland-cinematic',protocolVersion:5,measurementSeconds:20,warmupSeconds:1.5,transitionSeconds:4},
 };
 
 /**

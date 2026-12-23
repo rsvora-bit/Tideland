@@ -56,6 +56,8 @@ async function sampleRepeatedPerformance(page,label){
 try{
   for(const variant of variants){
     const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1}),page=await context.newPage(),errors=[];
+    // This suite opens a visible window on macOS. With the pointer locked, the person's own mouse would turn the measured camera.
+    await page.addInitScript(()=>{Element.prototype.requestPointerLock=async()=>{};});
     page.on('pageerror',error=>errors.push(String(error)));
     page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
     const url=new URL(base);url.searchParams.set('qa-benchmark','1');if(variant.cells===null)url.searchParams.delete('qa-terrain-tiles');else url.searchParams.set('qa-terrain-tiles',String(variant.cells));
