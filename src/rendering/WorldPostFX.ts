@@ -23,22 +23,27 @@ const gradingShader={
       if(shaderPack<.5||glareColor.r+glareColor.g<=0.)return vec3(0.);
       float seen=texture2D(glareSeen,vec2(.5)).r;
       if(seen<.005)return vec3(0.);
-      vec2 delta=(glareUv-uv)*0.085;
-      vec2 sampleUv=uv;
+      float dither=fract(sin(dot(uv*1024.,vec2(12.9898,78.233)))*43758.5453);
+      int steps=shaderPack>3.5?16:10;
+      float stepScale=shaderPack>3.5?0.056:0.085;
+      vec2 delta=(glareUv-uv)*stepScale;
+      vec2 sampleUv=uv+delta*dither;
       vec3 accum=vec3(0.);
       float decay=1.0;
-      for(int i=0;i<10;i++){
+      for(int i=0;i<16;i++){
+        if(i>=steps)break;
         sampleUv+=delta;
         vec3 s=texture2D(tDiffuse,clamp(sampleUv,vec2(0.002),vec2(0.998))).rgb;
         float lum=dot(s,vec3(.2126,.7152,.0722));
-        accum+=s*smoothstep(.58,1.35,lum)*decay;
-        decay*=0.86;
+        accum+=s*smoothstep(shaderPack>3.5?.50:.58,1.35,lum)*decay;
+        decay*=shaderPack>3.5?0.89:0.86;
       }
-      float strength=shaderPack<1.5?0.052:(shaderPack<2.5?0.042:0.058);
+      float strength=shaderPack>3.5?(shaderPack<4.5?0.068:(shaderPack<5.5?0.074:0.048)):(shaderPack<1.5?0.052:(shaderPack<2.5?0.042:0.058));
       return accum*strength*seen*mix(glareColor,vec3(1.,.84,.58),0.45);
     }
     void main(){vec4 src=texture2D(tDiffuse,vUv);vec3 c=src.rgb+sunGlare(vUv)+godRays(vUv);float l=dot(c,vec3(.2126,.7152,.0722));
     if(shaderPack>.5){
+      float vig=shaderPack>3.5?(1.-smoothstep(.58,1.38,length(vUv-.5))*.14):1.;
       if(shaderPack<1.5){
         // 1: Cinematic Coast — filmic contrast, warm golden highlights, cool shadows
         vec3 graded=mix(vec3(l),c,1.16-storm*.18);
@@ -53,13 +58,34 @@ const gradingShader={
         graded*=1.06+0.06*(1.-smoothstep(.2,1.0,l))*(1.-night);
         graded*=vec3(1.03+dusk*.10,1.02,.97-dusk*.08);
         gl_FragColor=vec4(max(graded,0.),src.a);return;
-      }else{
+      }else if(shaderPack<3.5){
         // 3: Atmospheric Storm & Forest — moody steel-blue depth, strong storm/fog contrast
         vec3 graded=mix(vec3(l),c,0.92-storm*.16);
         graded=max(vec3(0.),(graded-.14)*1.15+.14);
         graded*=mix(vec3(.86,.93,1.06),vec3(1.02,.99,.96),smoothstep(.15,.85,l));
         graded=mix(graded,vec3(l*.84,l*.92,l*1.04),0.22+storm*0.25);
         gl_FragColor=vec4(max(graded,0.),src.a);return;
+      }else if(shaderPack<4.5){
+        // 4: Next-Level Sunset Coast — rich filmic split-tone, golden sunset bloom, readable shadows
+        vec3 graded=mix(vec3(l),c,1.20-storm*.16);
+        graded=max(vec3(0.),(graded-.22)*1.08+.22);
+        vec3 shadowTint=mix(vec3(.92,.97,1.06),vec3(.86,.93,1.08),night);
+        vec3 highTint=vec3(1.12+dusk*.18,1.02+dusk*.04,.89-dusk*.14);
+        graded*=mix(shadowTint,highTint,smoothstep(.06,.78,l));
+        gl_FragColor=vec4(max(graded*vig,0.),src.a);return;
+      }else if(shaderPack<5.5){
+        // 5: Next-Level Sunlit Forest — lush emerald/gold midtones, lifted forest shadows, warm sun shafts
+        vec3 graded=mix(vec3(l),c,1.26-storm*.14);
+        graded*=1.05+0.10*(1.-smoothstep(.12,.85,l))*(1.-night);
+        graded*=mix(vec3(.92,1.01,.96),vec3(1.10,1.04,.92),smoothstep(.15,.82,l));
+        gl_FragColor=vec4(max(graded*vig,0.),src.a);return;
+      }else{
+        // 6: Next-Level Dramatic Storm — deep storm contrast, wet specular highlights, cool rain atmosphere
+        vec3 graded=mix(vec3(l),c,0.88-storm*.14);
+        graded=max(vec3(0.),(graded-.14)*1.18+.14);
+        graded*=mix(vec3(.82,.91,1.08),vec3(1.04,1.02,.98),smoothstep(.12,.85,l));
+        graded=mix(graded,vec3(l*.80,l*.90,l*1.06),0.24+storm*0.26);
+        gl_FragColor=vec4(max(graded*vig,0.),src.a);return;
       }
     }
     if(candidateProfile>.5){
@@ -91,10 +117,10 @@ export class WorldPostFX {
   private userBloom=true;
   private aoPreview:DevelopmentLightingProfile='original';
   private colorPreview:DevelopmentLightingProfile='original';
-  private shaderPack:0|1|2|3=0;
+  private shaderPack=0;
   private renderedProfiles:{ao:DevelopmentLightingProfile|null;color:DevelopmentLightingProfile|null}={ao:null,color:null};
   private renderedFrames=0;
-  setShaderPack(pack:0|1|2|3):void{this.shaderPack=pack;this.grade.uniforms.shaderPack.value=pack;this.setQuality(this.quality);}
+  setShaderPack(pack:number):void{this.shaderPack=pack;this.grade.uniforms.shaderPack.value=pack;this.setQuality(this.quality);}
   setDevelopmentProfiles(ao:DevelopmentLightingProfile,color:DevelopmentLightingProfile):void{
     this.aoPreview=ao;this.colorPreview=color;this.setQuality(this.quality);
   }

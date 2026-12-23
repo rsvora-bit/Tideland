@@ -5,6 +5,9 @@ export type VisualPrototypeVariant =
   | 'cinematic-coast'
   | 'vibrant-survival'
   | 'atmospheric-storm'
+  | 'nextlevel-sunset'
+  | 'nextlevel-forest'
+  | 'nextlevel-storm'
   | 'lighting-aces-candidate'
   | 'lighting-agx-warm'
   | 'water-nordic'
@@ -19,9 +22,10 @@ export interface VisualPrototypeHost {
     setAtmospherePreview(profile: 'original' | 'candidate'): boolean;
     setWaterPreview(profile: 'original' | 'candidate'): boolean;
     setHorizonShowcase(enabled: boolean): void;
-    setShaderPack(pack: 0 | 1 | 2 | 3): void;
+    setShaderPack(pack: number): void;
   };
-  setShaderPack(pack: 0 | 1 | 2 | 3): void;
+  setShaderPack(pack: number): void;
+  setTerrainShaderPack?(pack: number): void;
   setToneMapping(profile: 'aces' | 'agx'): void;
   setPostProfile(kind: 'ao' | 'color', profile: 'original' | 'candidate'): void;
   camera: THREE.PerspectiveCamera;
@@ -34,7 +38,7 @@ export interface VisualPrototypeHost {
 export function applyVisualPrototypeVariant(
   host: VisualPrototypeHost,
   variant: VisualPrototypeVariant,
-): { variant: VisualPrototypeVariant; shaderPack: 0 | 1 | 2 | 3; notes: string } {
+): { variant: VisualPrototypeVariant; shaderPack: number; notes: string } {
   host.atmosphere.setLightingPreview('original');
   host.atmosphere.setShadowPreview('original');
   host.atmosphere.setAtmospherePreview('original');
@@ -42,6 +46,7 @@ export function applyVisualPrototypeVariant(
   host.atmosphere.setHorizonShowcase(false);
   host.atmosphere.setShaderPack(0);
   host.setShaderPack(0);
+  host.setTerrainShaderPack?.(0);
   host.setToneMapping('aces');
   host.setPostProfile('ao', 'original');
   host.setPostProfile('color', 'original');
@@ -81,10 +86,50 @@ export function applyVisualPrototypeVariant(
       host.atmosphere.setHorizonShowcase(true);
       host.atmosphere.setShaderPack(3);
       host.setShaderPack(3);
+      host.setTerrainShaderPack?.(3);
       host.setToneMapping('agx');
       host.setPostProfile('ao', 'candidate');
       host.setPostProfile('color', 'candidate');
       return { variant, shaderPack: 3, notes: 'Profile 3: Atmosfericky les a bourkove pocasi (steel-blue contrast, dense cloud cover, misty god rays).' };
+
+    case 'nextlevel-sunset':
+      host.atmosphere.setLightingPreview('candidate');
+      host.atmosphere.setShadowPreview('candidate');
+      host.atmosphere.setWaterPreview('candidate');
+      host.atmosphere.setHorizonShowcase(true);
+      host.atmosphere.setShaderPack(4);
+      host.setShaderPack(4);
+      host.setTerrainShaderPack?.(4);
+      host.setToneMapping('agx');
+      host.setPostProfile('ao', 'candidate');
+      host.setPostProfile('color', 'candidate');
+      return { variant, shaderPack: 4, notes: 'Next-Level Sunset Coast: 3-layer volumetric-look clouds, Henyey-Greenstein silver lining, 16-sample god rays, coastal mist & shallow water absorption.' };
+
+    case 'nextlevel-forest':
+      host.atmosphere.setLightingPreview('candidate');
+      host.atmosphere.setShadowPreview('candidate');
+      host.atmosphere.setWaterPreview('candidate');
+      host.atmosphere.setHorizonShowcase(true);
+      host.atmosphere.setShaderPack(5);
+      host.setShaderPack(5);
+      host.setTerrainShaderPack?.(5);
+      host.setToneMapping('agx');
+      host.setPostProfile('ao', 'candidate');
+      host.setPostProfile('color', 'candidate');
+      return { variant, shaderPack: 5, notes: 'Next-Level Sunlit Forest: golden 16-sample sun shafts, lifted emerald foliage midtones, micro-relief terrain normals & contact AO.' };
+
+    case 'nextlevel-storm':
+      host.atmosphere.setLightingPreview('candidate');
+      host.atmosphere.setShadowPreview('candidate');
+      host.atmosphere.setWaterPreview('candidate');
+      host.atmosphere.setHorizonShowcase(true);
+      host.atmosphere.setShaderPack(6);
+      host.setShaderPack(6);
+      host.setTerrainShaderPack?.(6);
+      host.setToneMapping('agx');
+      host.setPostProfile('ao', 'candidate');
+      host.setPostProfile('color', 'candidate');
+      return { variant, shaderPack: 6, notes: 'Next-Level Dramatic Storm: dense multi-layer storm clouds, choppy whitecap sea, rain puddles & wet specular reflections.' };
 
     case 'lighting-aces-candidate':
       host.atmosphere.setLightingPreview('candidate');
