@@ -41,7 +41,7 @@ M5 startup profile, High. The older build ran second, on a warmer machine, so re
 | Menu ready | 6.2 / 5.8 / 6.0 s | 4.8 / 5.1 / 5.6 s |
 
 **The p95 limit of 12.5 ms fails in all runs, before and now.** One warm run also misses p50 (11.5 ms) and menu time
-(5.5 s). 
+(5.5 s).
 
 Update: Roman then approved 14.5 ms as a preliminary p95 limit for High on M5, with 12.5 ms kept as a reference. Five new runs on `6583868383171b6968f59091dbe76d7b4a295953` passed 17/17. Reasons and numbers: [M5 budget](../../performance/CP02-M5-PERFORMANCE-BUDGET.md).
 

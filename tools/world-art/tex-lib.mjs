@@ -26,4 +26,3 @@ export async function write(out, name, meta, fn, { normalStrength = 2, size = 10
   return { ...meta, files };
 }
 export const grey = (v, t) => [v * t[0], v * t[1], v * t[2]];
-

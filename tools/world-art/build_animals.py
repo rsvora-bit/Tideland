@@ -121,7 +121,7 @@ def leg_ik(C, chain, foot, hoofang, cannon, body):
 def gait(C, phases, duty, stride, lift, legs, extra, cannon=(.35, .9), hind=(.25, .55)):
     """One stride cycle; stance feet travel straight back at constant speed, so root speed = stride / (duty * T)."""
     def fn(t):
-        pose, loc, body = extra(t); 
+        pose, loc, body = extra(t);
         for name, chain in legs.items():
             u = (t + phases[name]) % 1; f0 = C.head[chain[3]]; amp = cannon if name[0] == 'F' else hind
             if u < duty: s = u / duty; y = stride * (.5 - s); z = 0; ca = amp[0] * (s - .5) * -1.2; toe = -max(0, s - .72) / .28 * (.25 if C.soft else .7)
@@ -187,7 +187,7 @@ def animal(sp):
         for L in 'FH': ps = [V((p[0] * sx, p[1], p[2])) for p in A[L]]; sg += [(L + 'u' + sd, ps[0].lerp(ps[1], .35), ps[1]), (L + 'l' + sd, ps[1], ps[2]), (L + 'c' + sd, ps[2], ps[4])]
     fur_uv(body, bones, .36, segs=sg)
     # hard parts: hooves / claws, nose, tusks, antlers, bristle crest
-    hard = []; 
+    hard = [];
     def add(bm, bone, col, sm=True): o = obj(bm, 'p'); rigid(o, rig, bone); paint(o, col if callable(col) else (lambda p, n: tuple(x * 1.25 for x in col))); box_uv(o, .5); hard.append(o)
     for sd, sx in (('L', 1), ('R', -1)):
         for L in 'FH':
@@ -196,7 +196,7 @@ def animal(sp):
                 b = bmesh.new()
                 if sp == 'islandWolf':
                     for c in (.35, 1.0): o = V((toe.x * sx + q * r * c * .50, toe.y + r * (.16 if c < .5 else -.08) - (.030 if L == 'H' else .012), .015)); loft(b, [(o, .0065, .006), (o + V((0, .016, -.003)), .004, .004), (o + V((0, .026, -.009)), .0012, .0012)], 6)
-                else: o = V((toe.x * sx + q * r * .48, toe.y, 0)); loft(b, [(o + V((0, -.022, .058)), r * .42, r * .62), (o + V((0, -.004, .028)), r * .46, r * .85), (o + V((0, .006, .001)), r * .46, r * 1.0)], 10, Y); 
+                else: o = V((toe.x * sx + q * r * .48, toe.y, 0)); loft(b, [(o + V((0, -.022, .058)), r * .42, r * .62), (o + V((0, -.004, .028)), r * .46, r * .85), (o + V((0, .006, .001)), r * .46, r * 1.0)], 10, Y);
                 add(b, f'{L}toe.{sd}', (.16, .13, .11) if sp != 'islandWolf' else (.13, .12, .11))
     nose = H[-1]; b = bmesh.new()
     if sp == 'coastalBoar': loft(b, [(nose + V((0, -.012, .004)), .058, .060), (nose + V((0, .012, -.004)), .062, .064), (nose + V((0, .018, -.006)), .050, .052)], 16); add(b, 'head', (.30, .215, .19))

@@ -103,6 +103,10 @@ Notes on suites that failed first:
 
 The budget test also uncovered slow loading: without a frame limit the moving picture took the graphics card and the menu was ready after 10–13 s. The cause was already in `3481b0f8`. A build of 2026-12-22 and the repaired one, run in turns, now need the same 4.9–6.2 s.
 
+### CI
+
+GitHub Actions had failed in its first step (`changes`) since at least run 391, before this work: `git diff --check` found spaces at line ends. Run 393 on `bb52b2b8` failed there too. The spaces are removed; no code changed with them. The result for the final commit is in the handover message and in [GitHub Actions](https://github.com/rsvora-bit/Tideland/actions).
+
 ## Branches
 
 Before any deletion all refs were saved in a verified Git bundle (753 MB, SHA-256 `e34933af23855be9f166f30d6f7950b58fd71d0c8028d5643720230114902a0f`), kept outside Git. Unique commits of four branches were joined to the history with a merge that keeps the files of the development branch, so they stay reachable:

@@ -76,7 +76,7 @@ def path(p, d, L, n, r, droop=0., wob=.08, lift=0.):
     for i in range(n): d = (d + Vector((r.uniform(-wob, wob), r.uniform(-wob, wob), r.uniform(-wob, wob) * .5 - droop / n + lift * i / n / n))).normalized(); pts.append(pts[-1] + d * (L / n))
     return pts
 def at(pts, t): x = min(max(t, 0), .9999) * (len(pts) - 1); i = int(x); return pts[i].lerp(pts[i + 1], x - i), (pts[i + 1] - pts[i]).normalized()
-def trunk(H, r, lean=0., la=0., crook=.02, n=10): 
+def trunk(H, r, lean=0., la=0., crook=.02, n=10):
     ox, oy = r.uniform(0, 50), r.uniform(0, 50); return [Vector((math.cos(la) * lean * H * (i / n) ** 1.7 + noise.noise(Vector((ox, i * .45, 0))) * crook * H * (i / n), math.sin(la) * lean * H * (i / n) ** 1.7 + noise.noise(Vector((oy, i * .45, 5))) * crook * H * (i / n), H * i / n)) for i in range(n + 1)]
 
 # ------------------------------------------------------------------ conifers with whorled branches (spruce, fir)
@@ -94,7 +94,7 @@ def whorled(name, seed, kind, H, R, start=.08, rb=None, lean=0., la=0., flag=0.,
                 if r.random() < .05: continue
                 rise = (-.12 if kind == 'spruce' else .10) + t * .75 + r.uniform(-.06, .06); pts = path(base + Vector((0, 0, r.uniform(-.3, .3) * step)), hdir(a, rise), L, 4, r, droop * (1 - t), .05, .5 if kind == 'spruce' else .2)
                 if lod < 2 and L > [.7, 1.7][lod]: T.tube(pts[::(1 if lod == 0 else 2)], [rb * .17 * (1 - .8 * i / 4) for i in range(5)][::(1 if lod == 0 else 2)], 3, 'cbark', (.78, .72, .68), sway=.4)
-                if dead and t < dead: 
+                if dead and t < dead:
                     if lod < 2: T.card(pts[1], pts[2] - pts[1], Z, L * .8, L * .7, 'dead', base, .9, 0 if lod else .2)
                     continue
                 sz = min(size0, L * 1.02 + .08) * (1 - t * .25); face = Z; tip = max(0, L - sz * .92) / max(L, .01); shade = r.uniform(.90, 1.10); T_ = base - Z * H * .08
@@ -121,7 +121,7 @@ def pine(name, seed, H, R, start, lean=0., la=0., flat=.55, nb=15, crook=.05, rb
             for k in range(7): a = r.random() * TAU; b, _ = at(tp, r.uniform(.25, start)); T.tube(path(b, hdir(a, .1), r.uniform(.4, 1.3), 2, r, .2), [.035, .022, .008], 3, 'cbark', (.72, .66, .62))
         for k in range(nb):
             t = (k + .5) / nb; h = start + (1 - start) * t ** .85 * .97; a = k * 2.399 + r.uniform(-.4, .4); b, _ = at(tp, h); f = 1 - flag * (.5 + .5 * math.cos(a - la - math.pi)); L = R * math.sin(math.pi * (.22 + .70 * t)) ** .7 * r.uniform(.72, 1.1) * f + .12
-            pts = path(b, hdir(a, .28 + t * .6), L, 4, r, .12, .16, .9); 
+            pts = path(b, hdir(a, .28 + t * .6), L, 4, r, .12, .16, .9);
             if lod < 2: T.tube(pts[::(1 if lod == 0 else 2)], [rb * .30 * (1 - .75 * i / 4) for i in range(5)][::(1 if lod == 0 else 2)], [4, 3][min(lod, 1)], 'cbark', (1.35, .88, .60), sway=.4)
             ends = [pts]
             if L > .8:
@@ -196,7 +196,7 @@ def stump(name, seed, R, h, slot, tint, moss=(1, 1, 1)):
     for lod in range(3):
         r = random.Random(seed); T = Tree(); T.tube([Vector((0, 0, -.15)), Vector((0, 0, .02)), Vector((.01, 0, h * .4)), Vector((.02, .01, h))], [R * 1.12, R * 1.08, R * .98, R * .94], [16, 9, 6][lod], slot, tint, .75, seed, cap=True)
         for k in range([6, 4, 0][lod]): a = k * TAU / 6 + r.uniform(-.3, .3); T.tube([hdir(a) * R * .7 + Z * h * .32, hdir(a) * R * 1.35 + Z * .06, hdir(a + .15) * R * 2.3 - Z * .10], [R * .32, R * .22, R * .06], 5, slot, tint)
-        if lod == 0: 
+        if lod == 0:
             for k in range(5): a = r.random() * TAU; T.card(hdir(a) * R * 1.15, hdir(a) * .7 + Z, hdir(a), .34, .3, 'fern' if k % 2 else 'bilberry', Vector((0, 0, -.3)), 1, .2)
         T.emit(f'{name}__lod{lod}')
 def fallen(name, seed, L, R, slot, tint, plate=False, broken=True, cell=None):

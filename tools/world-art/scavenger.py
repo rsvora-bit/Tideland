@@ -99,7 +99,7 @@ def hclips(C, legs, fl, fr):
     wristR, wristL = H['hand.R'], H['hand.L']
     def rifle(pose, loc, grip, q, left=True):
         """Right fist at grip with gun orientation q; the left fist closes on the fore-end."""
-        reach(pose, loc, 'R', grip + q @ (wristR - fr), (-.75, -.35, -.8), q); 
+        reach(pose, loc, 'R', grip + q @ (wristR - fr), (-.75, -.35, -.8), q);
         if left: fe = grip + q @ V((.002, .050, -.335)); ql = q @ Quaternion(Y, -1.25) @ Quaternion(Z, math.pi); ql = q @ Quaternion(V((0, 0, 1)), 1.35); reach(pose, loc, 'L', fe + ql @ (wristL - fl), (.7, -.2, -.9), ql)
         return pose
     def plant(pose, loc, q=Quaternion(), foot=None):
@@ -110,7 +110,7 @@ def hclips(C, legs, fl, fr):
     def upper(kind, pose, loc, t, amp=0.0, ph=0.0):
         G, Ps = fk(pose, loc); ch = lambda p: Ps['chest'] + G['chest'] @ (V(p) - H['chest'])
         if kind == 'rifle_low': g = G['chest']; rifle(pose, loc, ch((-.13, .20, 1.06)) + V((0, s(ph) * amp * .03, 0)), g @ LOW)
-        elif kind == 'rifle_aim': rifle(pose, loc, ch((-.125, .235, 1.335)), G['chest'] @ rx(math.pi / 2)); 
+        elif kind == 'rifle_aim': rifle(pose, loc, ch((-.125, .235, 1.335)), G['chest'] @ rx(math.pi / 2));
         return pose
     def arms(pose, a, el=.35, out=.08): pose['upperarm.L'] = rel(eul(a, -out, 0)); pose['upperarm.R'] = rel(eul(-a, out, 0)); pose['forearm.L'] = rel(rx(el + max(0, a) * .5)); pose['forearm.R'] = rel(rx(el + max(0, -a) * .5))
     FT = {'HL': (.07, 0), 'HR': (-.07, 0)}
