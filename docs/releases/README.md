@@ -11,10 +11,11 @@ Each version includes its source commit and tag, publication/commit date where a
 - [v0.10.0](v0.10.0.md) · [v0.11.0](v0.11.0.md) · [v0.12.0](v0.12.0.md) · [v0.13.0](v0.13.0.md)
 - [v0.14.0](v0.14.0.md) · [v0.14.1](v0.14.1.md) · [v0.15.0](v0.15.0.md) · [v0.16.0](v0.16.0.md)
 
-## v0.17.0 & v0.18.0 milestones
+## v0.17.0 and later
 
-- [v0.17.0 — World Overhaul](v0.17.0.md): current latest published release (`f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`, [PR #24](https://github.com/rsvora-bit/Tideland/pull/24)).
-- [v0.18.0 — Living World](v0.18.0.md): unpublished release-candidate source notes on `dev/v0.18.0-living-world` awaiting mandatory `tier=full-release` QA and separate final publication authorization.
+- [v0.17.0 — World Overhaul](v0.17.0.md): published (`f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`, [PR #24](https://github.com/rsvora-bit/Tideland/pull/24)).
+- [v0.18.0 — Living World](v0.18.0.md): latest published release (`fc9b003e4ceab996e33f5c509e1cdb6036b8a124`, 2026-12-17). The file is the note written before publication.
+- [v0.19.0 — Player Experience](v0.19.0.md): draft for the release candidate, not published. See its [release checklist](v0.19.0-CHECKLIST.md).
 
 ## Screenshot provenance
 

@@ -1,53 +1,79 @@
 ## Unreleased — v0.19.0
 
-Candidate after Roman's Windows playtest. Not published.
-
-### Fixed
-
-- Turning is even at high frame rates. With VSync off, the game no longer floods the graphics card and every screen refresh gets a new camera angle.
-- Brown floating squares on the Development Island are gone; its paths are painted into the ground.
-- Large rocks, cliff slabs and all ores touch the ground on both islands and in older worlds. Loose vein pieces are gone.
-- Fallen forest logs are solid.
-- Benchmark results of the current protocol are stored again in the local history and can be imported.
-
-- Trees no longer push the player away: trunk colliders follow the V4 trunk of each species and size.
-- A world opens again after a session on the Development Island or in the test world, without reloading the page.
-- The console sits at the bottom edge, has a Close button, closes when a game starts and returns focus to the game.
-- A benchmark that loses focus measures that scene again. Repeated loss still ends as INVALID with the reason.
-- Fallen logs, driftwood and ores sit on the ground.
-- One texture was kept in memory for every world opened. Taking out the torch no longer compiles a shader.
-
-### Changed
-
-- The menu and loading share the sharp coast picture with moving water, wind and light, without a black step between them. Highlands and Shipwreck still show the live island.
-- All six benchmark scenes are calm walks at eye height, with a dense forest and a new campfire clearing. New selection, progress and results. Route version 5.0.0, Quick protocol 3 and Cinematic protocol 4: earlier results are not comparable.
-- A torch starts unlit. The right mouse button lights it or puts it out, with a short animation, sound and light. The state is saved.
-- Motion blur is off by default and no preset turns it on. Saved settings have it turned off once.
-
-- Stone, metal, sulfur and high-quality metal have their own shape and veins and get smaller as they are mined. A surface cross marks the weak spot.
-- New driftwood and rain barrel, detailed grass near the player, palms only on the low shore, wind gusts that grow with a storm, small flocks of birds.
-- Sharper loading picture, moving menu background, logo and the v0.19.0 candidate version.
-- Quick and Cinematic benchmarks show the real island at six places, with cross-fades between them. Time and weather change only between measured scenes. Route version 4.0.0: earlier results are not comparable.
-- Clearer benchmark selection and results. The sun has a soft glare on High and Ultra.
-- A new world starts at a safe place on the shore chosen by its seed. Existing saves keep their position. World seed accepts words; an empty seed is random.
-- The Development Island uses the art of the main island, with zone signs, marked sample yards and a map with zones.
-
-- Outcrops, cliff slabs, pebbles, stranded branches, kelp, twigs and marsh pools use the new art. Oak, conifer and birch have their own bark.
-- New hatchet, pickaxe, rock, torch, hammer, bow, spear and revolver in the hand; the arrow in flight is the same model as the item.
-- The shipwreck in older worlds has new wood and metal. New worlds no longer download it.
+Release candidate. Not published; Roman decides after his own test. Pictures: [v0.18 → v0.19 gallery](docs/V0.19-GALLERY.md). Details and evidence: [release notes](docs/releases/v0.19.0.md).
 
 ### Added
 
-- Search in Settings (Ctrl+F or /), in English and Czech, with current values. FPS limit setting. The VSync text says what a browser can and cannot do.
+**Graphics**
 
-- Main menu over the live island, and an animated loading picture from the first moment.
-- New worlds have more varied land: rock arches, sea stacks, crags and hills, denser woods, undergrowth by biome and roads that follow the ground. Existing worlds keep their island.
+- Shader styles in Settings → Graphics: Original (default), Cinematic Coast and Vibrant Survival. They are separate from the quality presets, change at once and are saved. Both new styles bring layered moving clouds with bright edges, a richer night sky, livelier water without a repeating pattern, sea spray, light through leaves, and larger puddles. Light shafts need High or Ultra.
+- Rain with depth, wet ground, standing water and sky reflections. Storms with wind gusts. Soft sun glare on High and Ultra.
+- Ultra preset with finer ground, longer shadows and detailed trees farther away. Compressed KTX2 textures with a WebP fallback.
+
+**World**
+
+- New worlds: rock arches, sea stacks, crags and hills, denser woods, undergrowth by biome and roads that follow the ground. Existing worlds keep their island.
 - All eight locations have their own model, collisions and detail levels in new worlds.
-- Hare, fox and mountain goat; brown bear in new worlds.
-- Each packed station has its own model. Berry bushes, driftwood and all four ores are rebuilt.
-- Rain with depth, wet ground, standing water and sky reflections. Grass gives way to the player.
-- Ultra profile with finer ground, longer shadows and detailed trees farther away. Compressed KTX2 textures with a WebP fallback.
-- `testmode on` in any world: god mode, endless stamina, flight, time, weather and travel. The save is untouched. See [console commands](docs/CONSOLE-COMMANDS.md).
+- Hare, fox and mountain goat; brown bear in new worlds. Small flocks of birds.
+- World seed accepts words. A new world starts at a safe place on the shore; an empty seed is random.
+
+**Player and interface**
+
+- New first-person arms and tools with their own animations. The torch is lit and put out with the right mouse button.
+- Spatial audio: sounds have a place and distance, with sea, wind and rain around the player.
+- Harvest feedback: dust, sparks, camera response and a cross on the weak spot.
+- Guidance for the first shore, tools, smelting, building and a lost pack.
+- New interface: menu, inventory, crafting, map, stations, research, settings, controls and death screens.
+- Search in Settings (Ctrl+F or /) in English and Czech. FPS limit.
+- `testmode on` in any world: god mode, flight, time, weather and travel. The save is untouched. See [console commands](docs/CONSOLE-COMMANDS.md).
+
+### Changed
+
+- Terrain, plants, trees, rocks, ores, driftwood, berries, animals, stations, building pieces, dropped items and hand tools use a new art set.
+- Ores get smaller as they are mined. Grass gives way to the player. Palms grow only on the low shore.
+- Movement: responsive walking, sprinting, crouching and jumping, with even mouse look.
+- The menu and loading share one sharp coast picture with moving water, wind and light.
+- Quick and Cinematic benchmarks are calm walks at eye height through six places, with new selection, progress and results. Route version 5.0.0, Quick protocol 3, Cinematic protocol 4: earlier results are not comparable.
+- Motion blur is off by default and no preset turns it on. Saved settings have it turned off once.
+- The Development Island uses the art of the main island, with zone signs and a map with zones.
+- Startup: shared textures, shaders linked behind the loading screen, map drawn in idle time.
+
+### Fixed
+
+**Final integration (2026-12-23)**
+
+- The console (F10, F1) no longer opens the pause menu. The game runs on behind it, unless it was already paused, and the mouse returns to the game when it closes. It does not cover other menus.
+- Sunset has its warm light. A mistake in the evening calculation had switched it off.
+- Distant rain no longer forms a visible grid.
+- Distant rocks no longer disappear at the edge of the view after a small turn.
+- Tree crowns no longer turn silver against the sun.
+- The highest benchmark FPS is no longer distorted by zero-length frames.
+- Loading steps and a few settings labels are translated into Czech.
+
+**Playtest hotfixes (2026-12-22 and 23)**
+
+- Turning is even at high frame rates, also with VSync off.
+- Rocks, cliff slabs, ores, logs and driftwood sit in the ground on both islands and in older worlds.
+- Brown squares and white shapes on the Development Island are gone.
+- Trees no longer push the player away; fallen forest logs are solid.
+- A world opens again after a session on the Development Island or in the test world, without reloading the page.
+- A benchmark that loses focus measures that scene again. Results are stored in the history and can be imported again.
+- Taking out the torch no longer compiles a shader. One texture per opened world is no longer kept in memory.
+
+**Earlier in development**
+
+- Aim, shots and sight lines no longer pass through gaps between planks.
+- The player no longer sticks to ceilings; held keys and mouse look stay reliable after losing focus. Ctrl+W no longer closes the page during play.
+- Distant trees keep their crowns. Station panels keep their buttons while they refresh.
+- Czech names under the crosshair and Czech reasons for refused building pieces.
+
+### Known limits
+
+- The final candidate has not been measured on the Windows RTX 5060 yet.
+- High on Apple M5 has a preliminary GPU limit of 14.5 ms (p95; reference 12.5 ms). In the last comparison two of five runs with VSync off were above it.
+- Light shafts and colour finishing of the styles need High or Ultra. On Low and Medium the styles change light, sky, water, ground and leaves.
+- A browser cannot turn off real VSync.
+- An old save keeps its island, so it does not get the new land or location models.
 
 ## v0.18.0 / EA-18.0 — Living World (2026-12-17)
 

@@ -72,4 +72,6 @@ Unit tests, type check and builds ran on `a5475960`; later commits change docume
 
 ### `terrain-tiling-qa`
 
+**Update, same day:** the cause was found and repaired in `f2ae516b`: distant landforms were culled again only after a larger turn, so equal views could draw different rocks. The full run now passes, see the [final integration log](FINAL-INTEGRATION.md). The text below describes the state before.
+
 **Fails, not repaired.** Three full runs of this build failed at different points: once "camera orientation stays fixed" (`64/coast`), twice object parity in `forest-edge` (`256` and `64`), where the drawn count of distant landforms differed. A fourth run was cut off by its time limit. The build of `c082432d`, run in full with only the commit check removed, fails too ("camera orientation stays fixed", `64/forest-edge`), so the hotfix did not introduce it. Two shortened runs (2 s windows) of this build held the camera exactly still in all 18 finished samples. The cause is not known. Landforms are culled again only after 2 m or about 5 degrees of camera movement, so their count can depend on the last small movement; that may explain the parity differences.

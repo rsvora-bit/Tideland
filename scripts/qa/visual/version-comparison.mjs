@@ -6,7 +6,7 @@
 // Groups: landscape, weather, resources, sites, held, build, ui. Output: <out>/<set>/<id>.jpg and <set>/<group>.json.
 import {chromium} from 'playwright-core';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {settle as rest} from './settle.mjs';import {HELD,LANDSCAPE,RESOURCES,SITES,WEATHER} from './version-comparison-shots.mjs';
-const [,,set,what='landscape,weather,resources,sites,held,build,ui',only='']=process.argv,out=`${process.env.TIDELAND_QA_DIR||'test-results/compare/originals'}/${set}`,url=process.env.TIDELAND_COMPARE_URL,sha=process.env.TIDELAND_COMPARE_SHA,SEED='731942',wanted=only?only.split(','):null;
+const [,,set,what='landscape,weather,resources,sites,held,mining,build,ui',only='']=process.argv,out=`${process.env.TIDELAND_QA_DIR||'test-results/compare/originals'}/${set}`,url=process.env.TIDELAND_COMPARE_URL,sha=process.env.TIDELAND_COMPARE_SHA,SEED='731942',wanted=only?only.split(','):null;
 assert.ok(['old','same','fresh'].includes(set)&&url&&sha,'set, TIDELAND_COMPARE_URL and TIDELAND_COMPARE_SHA are needed');fs.mkdirSync(out,{recursive:true});
 const save=set==='same'?JSON.parse(fs.readFileSync(process.env.TIDELAND_COMPARE_SAVE,'utf8')):null,browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:[`--use-angle=${process.env.TIDELAND_QA_ANGLE||'metal'}`]}),errors=[];
 const presets=quality=>({quality,textureQuality:2048,textureFiltering:16,modelQuality:'ultra',renderScale:1,shadows:true,shadowQuality:'high',...(set==='old'?{shadowDistance:92,foliageDensity:.88,foliageDistance:1.2}:{shadowDistance:110,foliageDensity:1,foliageDistance:1.35}),waterQuality:'high',weatherEffectsQuality:'high',postProcessing:true,ambientOcclusion:true,bloom:true,motionBlur:false});
@@ -69,6 +69,16 @@ const groups={
     for(const [i,name] of SITES.entries()){if(!use(`site-${i}`))continue;
       const view=await page.evaluate(({i})=>{const a=window.__TIDELAND,p=a.world().pois.find(q=>q.kind===i).position,trees=a.nodes().filter(n=>n.kind==='tree').map(n=>n.position);let best=null;for(let k=0;k<24;k++){const t=k*Math.PI/12,d=i===5?14:i===6?12:9,x=p.x+Math.cos(t)*d,z=p.z+Math.sin(t)*d,h=a.height(x,z);if(h<-1)continue;let cost=Math.abs(h-p.y)*.6+(h<.3?1:0);for(const q of trees)for(let s=0;s<=1;s+=.1)if(Math.hypot(q.x-(x+(p.x-x)*s*.8),q.z-(z+(p.z-z)*s*.8))<2)cost+=1;if(!best||cost<best.cost-.01)best={cost,eye:[x,z,h<0?2.2-h:2.4],look:[p.x,p.z,Math.max(p.y,.5)+2,'absolute']};}return best;},{i});
       await sky(page,10.5);await aim(page,view);await settle(page,1500);await r.take(`site-${i}`,name,{view});}
+    r.close();await page.context().close();
+  },
+  /** A few real swings with the left button, then the moment after the blow lands. */
+  async mining(){
+    const page=await open(WIDE),r=recorder(page,'mining');await page.addStyleTag({content:HIDE});await give(page,['pickaxe']);await page.evaluate(()=>window.__TIDELAND.selectSlot(0));
+    for(const [kind,title] of [['stone','Mining stone'],['metal','Mining metal ore'],['sulfur','Mining sulfur']]){if(!use(`mining-${kind}`))continue;
+      const view=await page.evaluate(kind=>{const a=window.__TIDELAND,trees=a.nodes().filter(n=>n.kind==='tree');for(const n of a.nodes().filter(n=>n.kind===kind)){const p=n.position;if(p.y<1)continue;for(let i=0;i<12;i++){const t=i*Math.PI/6+.4,x=p.x+Math.cos(t)*1.9,z=p.z+Math.sin(t)*1.9;if(Math.abs(a.height(x,z)-p.y)<.3&&!trees.some(q=>Math.hypot(q.position.x-x,q.position.z-z)<3))return{node:n.id,eye:[x,z,1.6],look:[p.x,p.z,.55]};}}return null;},kind);
+      if(!view){console.log('NO VIEW',kind);continue;}await sky(page,10.5);await aim(page,view);await settle(page);await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));const {width,height}=page.viewportSize(),left=()=>page.evaluate(id=>window.__TIDELAND.nodes().find(n=>n.id===id)?.remaining??null,view.node),before=await left();
+      for(let i=0;i<4;i++){await page.mouse.click(width/2,height/2);await page.waitForTimeout(i<3?900:300);}
+      await r.take(`mining-${kind}`,title,{view,resourceBefore:before,resourceAfter:await left()});console.log(kind,before,await left());await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));}
     r.close();await page.context().close();
   },
   async held(){

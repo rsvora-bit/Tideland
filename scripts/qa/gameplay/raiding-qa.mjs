@@ -10,7 +10,7 @@ page.on('pageerror',error=>errors.push(error.message));page.on('console',message
 const pass=(label,value)=>{assert.ok(value,label);console.log('PASS',label);};
 try{
   await page.goto(process.env.TIDELAND_QA_URL||'http://127.0.0.1:5173',{waitUntil:'commit',timeout:30000});await page.waitForFunction(()=>window.__TIDELAND,null,{timeout:180000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:180000});
-  await page.locator('[data-action="new"]').click();await page.locator('[data-save-action="new"][data-save-slot="1"]').click();await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',null,{timeout:180000});await page.mouse.click(640,360);
+  await page.locator('[data-action="new"]').click();/* A fixed island: a random start can be on a slope where a foundation is rightly refused. */await page.locator('#world-seed').fill('731942');await page.locator('[data-save-action="new"][data-save-slot="1"]').click();await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',null,{timeout:180000});await page.mouse.click(640,360);
   const setup=await page.evaluate(()=>{
     const a=window.__TIDELAND,g=a.sim(),spawn=a.world().spawn;g.state.inventory=Array(30).fill(null);g.state.inventory[0]={itemId:'hammer',count:1};g.addItem('wood',600);g.addItem('stone',200);g.addItem('metal',200);a.setCapturePaused(true);
     const foundationPosition={x:spawn.x+5,y:a.height(spawn.x+5,spawn.z),z:spawn.z},foundationResult=a.placeAt('foundation',foundationPosition),foundation=foundationResult.structure;if(!foundation)throw Error(`Foundation placement failed: ${foundationResult.candidate.reason}`);

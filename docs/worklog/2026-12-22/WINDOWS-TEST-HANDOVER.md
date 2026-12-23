@@ -1,13 +1,13 @@
 # Windows test of the v0.19 candidate
 
-Branch `transfer/claude-v019-final-integration`. Needs Node.js 22 and Chrome with hardware acceleration on. Dev, main and tags are unchanged.
+Branch `dev/v0.19.0-player-experience`. Needs Node.js 22 and Chrome with hardware acceleration on. Main and release tags are unchanged.
 
 ## Start
 
 In a separate folder, so the working copy stays as it is:
 
 ```
-git clone --single-branch --branch transfer/claude-v019-final-integration https://github.com/rsvora-bit/Tideland.git tideland-v019-test
+git clone --single-branch --branch dev/v0.19.0-player-experience https://github.com/rsvora-bit/Tideland.git tideland-v019-test
 cd tideland-v019-test
 npm ci
 npm run build
@@ -37,6 +37,37 @@ Open `http://localhost:4173`. Check that `git rev-parse HEAD` matches the commit
 - Torch: unlit at first, right mouse button, save and load, another item in hand.
 - Development Island: console (F1), `join island`. No brown squares, rocks and ores on the ground.
 - Both benchmarks: the walk feels calm, the campfire clearing burns, the exported file opens.
+
+## Shader styles and the last fixes
+
+- Settings → Graphics → Shader styles: try all three in the running game, on every preset. The picture changes at once. Close the browser, open it again: the choice stays.
+- Look at each style at sunrise, sunset, noon, in rain, in a storm and at night. `testmode on` in the console, then `time` and `weather` (Tab shows the values).
+- Look for: burnt-out light, colours that are too strong, blurred picture, repeating waves from above, flicker while turning.
+- F10: the game runs on behind the console; Escape closes it and the mouse turns the view again. With the pause menu open first, the game stays paused.
+
+## Measurements for Codex on the RTX 5060
+
+Close other programs. Use the real refresh rate of the display and write it down. Build with the QA bridge into its own folder and serve it. PowerShell:
+
+```powershell
+$env:VITE_TIDELAND_QA="1"; npx vite build --outDir test-results/dist-qa; npx vite preview --outDir test-results/dist-qa --port 5071
+```
+
+In a second window:
+
+```powershell
+$env:CHROME_BIN="C:\Program Files\Google\Chrome\Application\chrome.exe"; $env:TIDELAND_QA_ANGLE="d3d11"; $env:TIDELAND_QA_URL="http://127.0.0.1:5071/"
+node scripts/qa/rendering/shader-style-qa.mjs
+node scripts/qa/rendering/shader-style-cost.mjs
+node scripts/qa/rendering/shader-style-performance.mjs high on
+node scripts/qa/rendering/shader-style-performance.mjs high off
+node scripts/qa/rendering/ktx2-fallback-qa.mjs
+node scripts/qa/world/terrain-tiling-qa.mjs
+```
+
+- Results are in `test-results/shader-style-performance/`: GPU p50 and p95, frame times and picture cost for each style, with a storm at sea and a clear night.
+- The research prototype had a storm p95 of 8.53 ms on this card (1080p, High, VSync off). It was a different build, so compare styles within one run of this build: Original against the other two.
+- Expected formats: BC7 textures on this card, no WebP requests for the compressed set.
 
 ## With each screenshot
 

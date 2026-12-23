@@ -1,6 +1,6 @@
 # Console commands
 
-Open and close with **F1** (also F10 or the key above Tab). Escape and the Close button work too. Tab completes a command or value, arrows move through suggestions and history. `help` lists what is allowed now and what needs test mode; `help <command>` shows its values.
+Open and close with **F1** (also F10 or the key above Tab). Escape and the Close button work too. The game runs on behind the console, unless it was already paused. Tab completes a command or value, arrows move through suggestions and history. `help` lists what is allowed now and what needs test mode; `help <command>` shows its values.
 
 ## Test mode
 

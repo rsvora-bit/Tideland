@@ -1,6 +1,6 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-21 (Europe/Prague), after the map redesign and CP08 diagnostic follow-up. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-23 (Europe/Prague), after the final v0.19 integration. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
@@ -29,7 +29,8 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
-- 2026-12-23, newest: `transfer/claude-v019-final-integration` has the final playtest hotfix after Roman's RTX 5060 test: frame pacing, menu picture, walked benchmarks, settings search, torch, grounded rocks and paths. See the [hotfix log](worklog/2026-12-23/FINAL-PLAYTEST-HOTFIX.md) for results and limits. Waits for Roman's second Windows test.
+- 2026-12-23, newest: everything for v0.19 is on `dev/v0.19.0-player-experience`; it is the only active branch beside `main`. It adds the shader styles, fixes after the Gemini audit, the v0.18 / v0.19 gallery and release documents. See the [final integration log](worklog/2026-12-23/FINAL-INTEGRATION.md) for the tested commit, results, audit status and branches. Waits for Roman's playtest, RTX 5060 results and the release order. Older entries below name transfer branches that are now integrated.
+- 2026-12-23: `transfer/claude-v019-final-integration` has the final playtest hotfix after Roman's RTX 5060 test: frame pacing, menu picture, walked benchmarks, settings search, torch, grounded rocks and paths. See the [hotfix log](worklog/2026-12-23/FINAL-PLAYTEST-HOTFIX.md) for results and limits. Waits for Roman's second Windows test.
 - 2026-12-22: `transfer/claude-v019-final-integration` also has the [visual catalogue pass](worklog/2026-12-22/VISUAL-CATALOGUE-PASS.md): every model and material checked, the last old surfaces and hand tools replaced, unused files removed. The [catalogue](VISUAL-CATALOGUE.md) lists what is new, unchanged and kept. High on M5 has a preliminary GPU p95 limit of 14.5 ms (Roman, 2026-12-22; reference 12.5 ms); `6583868383171b6968f59091dbe76d7b4a295953` passes 17/17 in five runs, see the [M5 budget](performance/CP02-M5-PERFORMANCE-BUDGET.md). Later commits on the branch change documents only. **Next owner: Codex** — Windows RTX 5060 QA by the [test handover](worklog/2026-12-22/WINDOWS-TEST-HANDOVER.md); final performance approval depends on it. Not merged into dev; no CI or RTX 5060 result.
 - 2026-12-22: the same branch holds the final visual polish and phase 2 candidate: benchmarks, live menu, revision 7 island, eight locations, KTX2, wildlife, weather effects, Ultra and the GameApp split. See the [phase 2 log](worklog/2026-12-22/VISUAL-POLISH-PHASE2.md) for results, proposed budgets, changed checks and limits, and the [game overview](GAME-OVERVIEW.md). Not merged into dev; no CI or RTX 5060 result yet.
 - 2026-12-22: `transfer/claude-v019-final-integration` holds the playtest hotfix candidate for Roman's Windows retest: blocking fixes, visual polish and test mode. See the [hotfix report](worklog/2026-12-22/PLAYTEST-HOTFIX.md) for results, limits and test changes to review. Not merged into dev; no CI or RTX 5060 result yet.

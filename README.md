@@ -93,6 +93,106 @@ The game has its own coastal-industrial visual identity and runs on a custom Typ
 
 All 8 `v0.18.0` scenes (including Main Menu) and historical captures across previous releases are archived in the [**Project Website Gallery**](https://rsvora-bit.github.io/Tideland/project/#gallery).
 
+## Coming next — v0.18 → v0.19
+
+v0.19.0 is a release candidate, not yet published. The left side is the published v0.18.0, the right side the candidate. Unless noted, both open **the same save with the same camera, time and weather**.
+
+**Coast and sea by day.** Sand with ripples and shells, dune grass, layered clouds and snowy mountains on the horizon.
+
+[![Coast and sea by day: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/coast-day.webp)](./docs/screenshots/v0.19/compare/coast-day.webp)
+
+**Forest, eye level.** Oak, birch and conifer with full crowns; grass, flowers and fallen wood under them.
+
+[![Forest, eye level: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/forest-1.webp)](./docs/screenshots/v0.19/compare/forest-1.webp)
+
+**View from the snowy ridge.** Clean snow with a natural edge, a wooded lowland and a new horizon.
+
+[![View from the snowy ridge: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/mountain.webp)](./docs/screenshots/v0.19/compare/mountain.webp)
+
+**Sunset on the coast.** The evening sky now colours the clouds, the sea and the land.
+
+[![Sunset on the coast: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/sunset-coast.webp)](./docs/screenshots/v0.19/compare/sunset-coast.webp)
+
+**Rain in the forest.** Rain has depth, the ground gets wet and distance fades into the shower.
+
+[![Rain in the forest: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/rain-forest.webp)](./docs/screenshots/v0.19/compare/rain-forest.webp)
+
+**Lit torch at night.** New arms and tools. The torch is lit with the right mouse button.
+
+[![Lit torch at night: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/held-torch.webp)](./docs/screenshots/v0.19/compare/held-torch.webp)
+
+**Mining sulfur.** Each ore has its own shape and veins, gets smaller while mined and shows its weak spot with a cross.
+
+[![Mining sulfur: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/mining-sulfur.webp)](./docs/screenshots/v0.19/compare/mining-sulfur.webp)
+
+**Inventory and crafting.** A new inventory with the character, item details and crafting in one screen.
+
+[![Inventory and crafting: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/ui-inventory.webp)](./docs/screenshots/v0.19/compare/ui-inventory.webp)
+
+**Main menu.** A new menu over a moving coast picture.
+
+[![Main menu: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/ui-menu.webp)](./docs/screenshots/v0.19/compare/ui-menu.webp)
+
+**Breakwater Cargo Wreck.** **New world, matching subject:** the wreck has its own model. New v0.19 worlds have a different land, so this is not the same spot.
+
+[![Breakwater Cargo Wreck: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/site-5-new-world.webp)](./docs/screenshots/v0.19/compare/site-5-new-world.webp)
+
+<details>
+<summary><strong>More pairs</strong></summary>
+
+**Wetland.** Reeds, wet ground and mixed trees.
+
+[![Wetland: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/marsh.webp)](./docs/screenshots/v0.19/compare/marsh.webp)
+
+**South-west coast from 150 m.** Dunes, forest edges and depth in the haze.
+
+[![South-west coast from 150 m: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/air-south-west.webp)](./docs/screenshots/v0.19/compare/air-south-west.webp)
+
+**Storm on the coast.** Darker sky, spray and streaks of rain.
+
+[![Storm on the coast: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/storm-coast.webp)](./docs/screenshots/v0.19/compare/storm-coast.webp)
+
+**Metal ore.** Rust-coloured metal ore that sits in the ground.
+
+[![Metal ore: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/resource-metal.webp)](./docs/screenshots/v0.19/compare/resource-metal.webp)
+
+**Workbench, furnace and campfire.** Workbench, furnace and campfire on new materials.
+
+[![Workbench, furnace and campfire: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/build-stations.webp)](./docs/screenshots/v0.19/compare/build-stations.webp)
+
+**Island map.** A readable map with the real shape of the island.
+
+[![Island map: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/ui-map.webp)](./docs/screenshots/v0.19/compare/ui-map.webp)
+
+**Stormwatch Station.** **New world, matching subject:** Stormwatch Station.
+
+[![Stormwatch Station: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/site-4-new-world.webp)](./docs/screenshots/v0.19/compare/site-4-new-world.webp)
+
+</details>
+
+### Shader styles
+
+Settings → Graphics offers three looks, apart from the quality presets: **Original** (default), **Cinematic Coast** and **Vibrant Survival**. They change at once and are remembered.
+
+[![Forest at sunset in the three styles](./docs/screenshots/v0.19/styles/forest-sunset.webp)](./docs/screenshots/v0.19/styles/forest-sunset.webp)
+
+[![Coast at sunset in the three styles](./docs/screenshots/v0.19/styles/coast-sunset.webp)](./docs/screenshots/v0.19/styles/coast-sunset.webp)
+
+### v0.19 candidate
+
+<table>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/v0.19/v0.19/forest-2.webp" alt="v0.19.0 candidate: forest in a new world" /></td>
+    <td width="50%"><img src="./docs/screenshots/v0.19/v0.19/mountain.webp" alt="v0.19.0 candidate: view from the snowy ridge" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/v0.19/v0.19/marsh-edge.webp" alt="v0.19.0 candidate: wetland meets forest" /></td>
+    <td width="50%"><img src="./docs/screenshots/v0.19/v0.19/coast-day.webp" alt="v0.19.0 candidate: coast by day" /></td>
+  </tr>
+</table>
+
+[**Full gallery: 117 pairs and 19 style comparisons**](./docs/V0.19-GALLERY.md) · [Release notes (draft)](./docs/releases/v0.19.0.md)
+
 ## Game features
 
 - **Explore:** seeded island worlds, distinct biomes, roads, landmarks and salvage locations.
@@ -121,13 +221,13 @@ The Apple M5 startup budget remains a documented, owner-approved performance exc
 | Version | Focus | Status |
 | --- | --- | --- |
 | v0.18.0 | Living World | Released |
-| v0.19.0 | Player Experience Overhaul | In development; prototypes and validation ongoing |
+| v0.19.0 | Player Experience Overhaul | Release candidate in final testing; not published |
 | v0.20.0 | Building 2.0 | Planned |
 | v0.21.0 | Survival 2.0 | Planned |
 | v0.22.0 | Combat 2.0 | Planned |
 | v0.23+ | Multiplayer research and further refinement | Future, subject to validation |
 
-The next version focuses on startup performance, player movement and physics, first-person hands and tools, animation, spatial audio, gathering feedback, early survival and selected visual improvements.
+The candidate covers startup, movement, first-person hands and tools, spatial audio, gathering, early survival, a new look of the world and a new interface.
 
 The public game is built from `main`; next-version development takes place on [`dev/v0.19.0-player-experience`](https://github.com/rsvora-bit/Tideland/tree/dev/v0.19.0-player-experience). Planned features are not yet part of the published game.
 
@@ -178,6 +278,8 @@ See [AGENTS.md](./AGENTS.md) for collaboration rules and the [v0.19.0 plan](./do
 ## Documentation
 
 - [Development roadmap](./docs/ROADMAP-WEB.md)
+- [Game overview](./docs/GAME-OVERVIEW.md), [graphics guide](./docs/GRAPHICS-GUIDE.md) and [console commands](./docs/CONSOLE-COMMANDS.md)
+- [v0.18 → v0.19 gallery](./docs/V0.19-GALLERY.md)
 - [Changelog](./CHANGELOG.md) and [release documentation index](./docs/releases/README.md)
 - [Design direction](./docs/DESIGN-RENAISSANCE.md)
 - [Project website setup](./docs/WEBSITE.md)

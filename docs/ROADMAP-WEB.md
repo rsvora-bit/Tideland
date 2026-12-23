@@ -72,31 +72,42 @@ Audit textures and materials; develop original/licensed PBR sets for soil, grass
 Build on integrated world art: water, weather, wet surfaces, vegetation, landmarks and varied terrain. Proposed carry-over: finish approval and rollout of selected world-art families, profile spatial vegetation batching and distance-based LOD with hysteresis, compare coarser terrain tiles, extend KTX2 selectively, review resource ownership, and improve actual presented-frame measurement. Preserve old generation identities; opt-in new generation for layout changes. Final scope remains subject to owner approval and measured budgets.
 
 ### v0.19 — Player Experience Overhaul *(In Development on `dev/v0.19.0-player-experience`)*
-Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PLAYER-EXPERIENCE-PLAN.md)). Planned features below are **not yet implemented or released** on `main`:
+Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PLAYER-EXPERIENCE-PLAN.md)). All of it is on the development branch as a release candidate; nothing below is released on `main`:
 - [x] **CP00 — Development Foundation:** Branch setup, master plan, and parallel interface contracts (`docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md`).
 - [x] **CP01-A — Deep Startup Diagnostics:** Isolated `performance.mark`/`measure` telemetry (`src/benchmark/startupTrace.ts`) and Apple M5 cold/warm baseline (`docs/worklog/2026-12-17/V0.19.0-CP00-CP01A-DIAGNOSTICS.md`).
-- [ ] **CP01-B — Startup Optimization (implemented on `dev/v0.19.0-player-experience`; owner visual approval pending):** Reference-counted shared procedural textures, idle-sliced `IslandMap` base build, removal of the `120 ms` tail wait and redundant loading `rAF` yields, targeted shader/`HeldItem` warmup and immediate HUD sync. Validation evidence: [CP01-B validation report](worklog/2026-12-18/V0.19.0-CP01B-VALIDATION.md). Targets unchanged (`menuReadyMs <= 5500 ms`, stretch `<= 4200 ms`).
-- [ ] **CP02 — Movement, Physics & Input (Planned):** Ground/slope responsiveness, input buffering, sprint/stamina curve, and Pointer Lock edge reliability.
-- [ ] **CP03 — Viewmodel 2.0 (Planned):** New 3D arms/hands, 8 core tools (`rock`, `torch`, `hatchet`, `pickaxe`, `bow`, `spear`, `hammer`, `salvageRevolver`), and hybrid skeletal/procedural animation.
-- [ ] **CP04 — Spatial Audio 2.0 (Planned):** Spatial panner/attenuation/occlusion mixer and curated sound pools.
-- [ ] **CP05 — Harvesting, Impact Feedback & Interaction (Planned):** Synchronized hit feedback, particles, weak-spot clarity, and target affordance polish.
-- [ ] **CP06 — Survival Experience & First 30 Minutes (Planned):** Starter shore clarity, hazard legibility, and progression pacing.
-- [ ] **CP07 — Graphics, Architecture & Technical Debt (Planned):** Shared procedural material registry and `GameApp` module extraction (preserving opt-in isolation of `v0.18.0` experimental art profiles).
-- [ ] **CP08 — Final Hardware QA, Independent Audit & Release (Deferred):** CP08 evidence is diagnostic only; release is postponed while the owner-requested visual work is completed. Windows RTX 5060 resource-soak evidence and the M-key map redesign are recorded in [CP08 map worklog](worklog/2026-12-21/CP08-MAP-REDESIGN.md). Full Release QA, Apple M5 + Windows RTX 5060 release validation, and owner-authorized publication remain pending.
+- [x] **CP01-B — Startup Optimization:** Reference-counted shared procedural textures, idle-sliced `IslandMap` base build, removal of the `120 ms` tail wait and redundant loading `rAF` yields, targeted shader/`HeldItem` warmup and immediate HUD sync. Validation evidence: [CP01-B validation report](worklog/2026-12-18/V0.19.0-CP01B-VALIDATION.md). Targets unchanged (`menuReadyMs <= 5500 ms`, stretch `<= 4200 ms`).
+- [x] **CP02 — Movement, Physics & Input:** Ground/slope responsiveness, input buffering, sprint/stamina curve, and Pointer Lock edge reliability.
+- [x] **CP03 — Viewmodel 2.0:** New 3D arms/hands, 8 core tools (`rock`, `torch`, `hatchet`, `pickaxe`, `bow`, `spear`, `hammer`, `salvageRevolver`), and hybrid skeletal/procedural animation.
+- [x] **CP04 — Spatial Audio 2.0:** Spatial panner/attenuation/occlusion mixer and curated sound pools.
+- [x] **CP05 — Harvesting, Impact Feedback & Interaction:** Synchronized hit feedback, particles, weak-spot clarity, and target affordance polish.
+- [x] **CP06 — Survival Experience & First 30 Minutes:** Starter shore clarity, hazard legibility, and progression pacing.
+- [x] **CP07 — Graphics, Architecture & Technical Debt:** Shared procedural material registry and `GameApp` module extraction (preserving opt-in isolation of `v0.18.0` experimental art profiles).
+- [ ] **CP08 — Final QA & Release (waiting):** the candidate is integrated and tested on Apple M5, see the [final integration log](worklog/2026-12-23/FINAL-INTEGRATION.md). Still needed: Windows RTX 5060 results, Full Release QA in CI, Roman's playtest and Roman's release approval.
 
 #### Left over from the v0.19 visual audit
 
-Evidence: [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUDIT.md). Items marked done are on `transfer/claude-v019-final-integration`, not on dev; see the [phase 2 log](worklog/2026-12-22/VISUAL-POLISH-PHASE2.md).
+Evidence: [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUDIT.md). Items marked done are on dev; see the [phase 2 log](worklog/2026-12-22/VISUAL-POLISH-PHASE2.md).
 
-- *(Done on the transfer branch)* KTX2 textures in production.
-- *(Done on the transfer branch)* Authored models for the eight landmarks. The QA harbour, scrapyard and warehouse models are a starting point; they need collision and the live layouts.
-- *(Done on the transfer branch)* Drop models for the eleven placeable stations.
+- *(Done)* KTX2 textures in production.
+- *(Done)* Authored models for the eight landmarks. The QA harbour, scrapyard and warehouse models are a starting point; they need collision and the live layouts.
+- *(Done)* Drop models for the eleven placeable stations.
 - Splitting the 4.1 MB main script.
-- *(Done on the transfer branch)* Puddle reflections and rain on the GPU.
+- *(Done)* Puddle reflections and rain on the GPU.
 - V4 sets that are still QA-only: desert, deadwood, second coast set, ground details and flowers, tree variants.
 - Safe removal of Development Island assets, old trees and unused rocks from the download, after checking archives and fallbacks. About 499 of 540 MB was not loaded in one play session.
 - UVs on V4 rocks so the QA material preview works again.
 - Browser suites in CI.
+
+#### Moved out of v0.19 — visual research
+
+Each needs its own approval, pictures and measurement.
+
+- Atmospheric Storm as a fourth style, and ray-marched clouds. The research is kept in history, see [branches](worklog/2026-12-23/FINAL-INTEGRATION.md#branches).
+- WebGPU renderer. The game stays on WebGL2.
+- Terrain without visible tiling by random hexagons. No clear repetition was found in v0.19; look again when 4K ground textures come.
+- One combined post-processing pass, to save graphics time on Ultra.
+- Old art generations out of the download (about 698 MB in the repository), after checking archives and fallbacks.
+- Moss cushions that lie as dark ovals on snow in old saves; reeds that look blocky from very close.
 
 ### v0.20 — Building 2.0
 Extend snapping and support rules, triangle foundations, stairs and half walls incrementally; preserve old structures. Expand Homestead authorization and upkeep. Test placement, collision, demolition, repair and saves.

@@ -40,7 +40,7 @@ Biomes: coast, temperate forest, grassland, marsh, arid land, mountain and snow.
 
 ## Graphics
 
-- Four profiles: Low, Medium, High and Ultra. Measured cost of each is in the [phase 2 log](worklog/2026-12-22/VISUAL-POLISH-PHASE2.md).
+- Four profiles: Low, Medium, High and Ultra, and three shader styles that work with each of them: Original, Cinematic Coast and Vibrant Survival. See the [graphics guide](GRAPHICS-GUIDE.md). Measured cost of each is in the [phase 2 log](worklog/2026-12-22/VISUAL-POLISH-PHASE2.md).
 - Twelve blended ground materials, detailed undergrowth close to the player, distant mountains, wind in vegetation, moving clouds, less detail with distance.
 - Rain wets surfaces, fills hollows and wheel ruts, and wet surfaces mirror the sky. This is a sky mirror, not ray tracing or a reflection of nearby objects.
 - Production textures use KTX2 where the graphics card supports ASTC or BC7, otherwise WebP.
