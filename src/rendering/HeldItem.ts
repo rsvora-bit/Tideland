@@ -323,6 +323,8 @@ export class HeldItem {
     this.lookTarget.y=THREE.MathUtils.clamp(this.lookTarget.y-dy*.00006,-.035,.035);
   }
 
+  /** Hands go down and the tool out of sight, while swimming and waking up. */
+  stowed=false;private stowBlend=0;
   update(dt:number,speed:number,sprinting=false,crouching=false,bowDraw=0,reloadProgress=0){
     this.t+=dt;this.torch.update(dt);const strike=this.active==='torch'?this.torch.gesture:0;
     if(this.unequip>0){this.unequip=Math.max(0,this.unequip-dt*5.8);if(this.unequip===0&&this.pending!==undefined)this.build(this.pending);}
@@ -336,6 +338,7 @@ export class HeldItem {
     this.crouchBlend=THREE.MathUtils.damp(this.crouchBlend,crouching?1:0,8,dt);
     this.bowDraw=THREE.MathUtils.damp(this.bowDraw,this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):0,16,dt);
     this.reloadProgress=THREE.MathUtils.damp(this.reloadProgress,reloadProgress,11,dt);
+    this.stowBlend=THREE.MathUtils.damp(this.stowBlend,this.stowed?1:0,this.stowed?9:6,dt);
     this.lookSway.lerp(this.lookTarget,1-Math.exp(-dt*18));
     this.lookTarget.multiplyScalar(Math.exp(-dt*13));
 
@@ -374,9 +377,10 @@ export class HeldItem {
       swingYaw-this.lookSway.x*.75-inspectEnvelope*.52,
       swingRoll+this.lookSway.x*.55+inspectEnvelope*.18-this.sprintBlend*.13
     );
+    const stow=this.stowBlend*.62;
     this.hand.position.set(
       .10+this.aspectOffset+walkX+swingX+throwX+sipX+strain+this.lookSway.x*.7-inspectEnvelope*.075,
-      -.24+walkY+swingY+throwY+sipY+idleTorch+strike*.045-transitionDrop-this.sprintBlend*.075-this.crouchBlend*.025+inspectEnvelope*.06,
+      -.24-stow+walkY+swingY+throwY+sipY+idleTorch+strike*.045-transitionDrop-this.sprintBlend*.075-this.crouchBlend*.025+inspectEnvelope*.06,
       -.38+swingZ+throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025+recoilCurve*.075+inspectEnvelope*.035
     );
     if(this.bowString){this.bowString.position.x=.05-this.bowDraw*.21;this.bowString.scale.y=1-this.bowDraw*.12;}
@@ -387,7 +391,7 @@ export class HeldItem {
       // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
       // crouch), without the procedural swing/recoil that the overlay authors itself.
       const pose=this.overlayPose;
-      pose.x=this.aspectOffset+walkX+throwX+sipX+strain+this.lookSway.x*.7;pose.y=walkY+throwY+sipY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025;
+      pose.x=this.aspectOffset+walkX+throwX+sipX+strain+this.lookSway.x*.7;pose.y=walkY-this.stowBlend*.62+throwY+sipY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025;
       pose.pitch=throwPitch*.42+sipPitch*.6-strike*.2+this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
       // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
       this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'||this.active==='fieldShotgun'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
@@ -409,7 +413,7 @@ export class HeldItem {
     return {overlay:this.overlay?.diagnostics()??null,overlayActive:this.overlayActive(),pass:{...this.lastPass},active:this.active,handMatrix:this.hand.matrixWorld.toArray(),anchor:anchor.toArray(),nearestDepth:-bounds.max.z,transparentDepthWrites,swing:this.swing,recoil:this.recoil,inspect:this.inspectTime,sprintPose:this.sprintBlend,bowDraw:this.bowDraw,reloadProgress:this.reloadProgress,muzzleFlash:this.muzzleFlash?.visible??false,muzzleFlashOpacity:this.muzzleFlash?.material instanceof THREE.MeshBasicMaterial?this.muzzleFlash.material.opacity:0,muzzleFlashScreen:muzzleFlashScreen?[muzzleFlashScreen.x,muzzleFlashScreen.y,muzzleFlashScreen.z]:null};
   }
   render(renderer:THREE.WebGLRenderer){
-    if(!this.hand.children.length)return;
+    if(!this.hand.children.length||this.stowBlend>.97)return;
     const autoClear=renderer.autoClear;renderer.autoClear=false;
     // Cost of this pass alone (GameApp accumulates renderer.info across the frame's passes).
     const info=renderer.info?.autoReset===false?renderer.info.render:null,calls=info?.calls??0,triangles=info?.triangles??0;

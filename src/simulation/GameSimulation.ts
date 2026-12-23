@@ -41,7 +41,8 @@ export class GameSimulation implements Damageable {
     ensureProgression(this.state);migrateStationInventories(this.state.progression!.stations);ensureTech(this.state);
   }
 
-  tick(dt: number, sprinting: boolean): void {
+  /** `staminaRate` replaces the rules of dry land while the player swims. */
+  tick(dt: number, sprinting: boolean, staminaRate?: number): void {
     if (!Number.isFinite(dt) || dt <= 0 || this.state.player.stats.health <= 0) return;
     const progress=ensureProgression(this.state);for(const station of progress.stations)tickStation(station,dt);
     this.benchTimer-=dt;if(this.benchTimer<=0){this.benchTimer=.25;this.workbenchLevel=nearbyWorkbench(progress.stations,this.state.player.position);}
@@ -50,7 +51,7 @@ export class GameSimulation implements Damageable {
     this.state.timeOfDay = (this.state.timeOfDay + dt * 24 / SURVIVAL.DAY_LENGTH_SECONDS) % 24;
     stats.hunger = clamp(stats.hunger - PLAYER.HUNGER_DRAIN * dt * (sprinting ? 1.5 : 1));
     stats.thirst = clamp(stats.thirst - PLAYER.THIRST_DRAIN * dt * (sprinting ? 1.7 : 1));
-    stats.stamina = clamp(stats.stamina + (sprinting ? -PLAYER.STAMINA_DRAIN : PLAYER.STAMINA_REGEN) * dt);
+    stats.stamina = clamp(stats.stamina + (staminaRate ?? (sprinting ? -PLAYER.STAMINA_DRAIN : PLAYER.STAMINA_REGEN)) * dt);
     if (stats.hunger === 0) stats.health = clamp(stats.health - SURVIVAL.STARVATION_DAMAGE * dt);
     if (stats.thirst === 0) stats.health = clamp(stats.health - SURVIVAL.DEHYDRATION_DAMAGE * dt);
     if (stats.hunger > SURVIVAL.HEAL_HUNGER_THRESHOLD && stats.thirst > SURVIVAL.HEAL_THIRST_THRESHOLD) stats.health = clamp(stats.health + SURVIVAL.PASSIVE_HEAL_RATE * dt);

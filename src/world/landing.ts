@@ -32,6 +32,29 @@ export function landingPlaces(world:LandingWorld):Vec3[]{
   return places;
 }
 
+/** Open sand just above the highest waves, close to the water: where a new survivor wakes up. */
+export function beachPlaces(world:LandingWorld):Vec3[]{
+  const canWalk=reachable(world),places:Vec3[]=[];
+  for(let i=0;i<96;i++){
+    const a=i/96*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
+    for(let r=world.halfSize*.98;r>world.halfSize*.25;r-=2){
+      const x=c*r,z=s*r,h=world.heightAt(x,z);if(h<1.75)continue;
+      // Only the first dry ground from the sea counts; a cliff there means no beach in this direction.
+      if(h>3.1||world.slopeAt(x,z)>.2||world.biomeAt(x,z)!=='COAST'||!canWalk(x,z))break;
+      if(Math.min(...[10,18,26].map(d=>world.heightAt(x+c*d,z+s*d)))>.2)break;
+      if([[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]].some(([dx,dz])=>Math.abs(world.heightAt(x+dx!,z+dz!)-h)>.5))break;
+      if(world.landmarks.some(mark=>Math.hypot(mark.position.x-x,mark.position.z-z)<45)||world.colliders.some(box=>Math.abs(box.position.x-x)<box.halfExtents.x+1.6&&Math.abs(box.position.z-z)<box.halfExtents.z+1.6)||world.nodes.some(node=>Math.hypot(node.position.x-x,node.position.z-z)<1.8))continue;
+      if(places.every(place=>Math.hypot(place.x-x,place.z-z)>60))places.push({x,y:h+.1,z});break;
+    }
+  }
+  return places;
+}
+/** Direction that shows the sea on one side and the shore ahead: the first view after waking up. */
+export function shoreView(world:Pick<LandingWorld,'heightAt'>,at:Vec3):number{
+  let best=0,low=Infinity;for(let i=0;i<24;i++){const yaw=i/24*Math.PI*2;let h=0;for(const d of [12,24,40])h+=world.heightAt(at.x-Math.sin(yaw)*d,at.z-Math.cos(yaw)*d);if(h<low){low=h;best=yaw;}}
+  return best+.62;
+}
+
 /**
  * Where a new game washes ashore. The seed alone decides, so the same seed always starts at the same place. The reference world
  * keeps its original clearing, because benchmarks and test routes are compared there. Falls back to that clearing on any island
@@ -39,6 +62,6 @@ export function landingPlaces(world:LandingWorld):Vec3[]{
  */
 export function chooseLanding(seed:number,world:LandingWorld):Vec3{
   if(seed===WORLD.SEED)return {...world.spawn};
-  const places=[{...world.spawn},...landingPlaces(world).filter(place=>Math.hypot(place.x-world.spawn.x,place.z-world.spawn.z)>90)];
+  const beach=beachPlaces(world),places=beach.length?beach:[{...world.spawn},...landingPlaces(world).filter(place=>Math.hypot(place.x-world.spawn.x,place.z-world.spawn.z)>90)];
   let hash=(seed^0x9e3779b9)>>>0;hash=Math.imul(hash^hash>>>16,0x45d9f3b)>>>0;hash=(hash^hash>>>15)>>>0;return places[hash%places.length]!;
 }

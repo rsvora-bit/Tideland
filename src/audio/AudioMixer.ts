@@ -81,7 +81,7 @@ export class AudioMixer {
     const t=ctx.currentTime;
     // Master: gentle limiter so stacked impacts never clip, then a meter tap for QA diagnostics.
     this.limiter=ctx.createDynamicsCompressor();this.limiter.threshold.value=-6;this.limiter.knee.value=6;this.limiter.ratio.value=12;this.limiter.attack.value=.003;this.limiter.release.value=.25;
-    this.master=ctx.createGain();this.master.gain.value=0;this.master.connect(this.limiter);this.limiter.connect(ctx.destination);
+    this.master=ctx.createGain();this.master.gain.value=0;this.water=ctx.createBiquadFilter();this.water.type='lowpass';this.water.frequency.value=20000;this.water.Q.value=.5;this.master.connect(this.water);this.water.connect(this.limiter);this.limiter.connect(ctx.destination);
     this.meter=ctx.createAnalyser();this.meter.fftSize=2048;this.limiter.connect(this.meter);
     const bus=()=>{const g=ctx.createGain();g.gain.value=0;g.connect(this.master!);return g;};
     this.sfx=bus();this.ui=bus();this.ambience=bus();this.music=bus();this.nature=bus();this.animals=bus();
@@ -126,6 +126,9 @@ export class AudioMixer {
     if(Math.abs(next-this.lastRain)<.015&&Math.abs(w-this.wind01)<.02&&Math.abs(st-this.storm)<.02)return;
     this.lastRain=next;this.wind01=w;this.storm=st;this.updateBeds();
   }
+  private water:BiquadFilterNode|null=null;private underWater=0;
+  /** With the head under water everything above it turns dull and the sea itself comes close. */
+  setUnderwater(depth:number){const next=depth>0?Math.min(1,.55+depth/12):0;if(!this.ctx||Math.abs(next-this.underWater)<.02&&(next>0)===(this.underWater>0))return;this.underWater=next;setParam(this.water?.frequency,next>0?900-560*next:20000,this.ctx.currentTime,next>0?.05:.09);this.updateBeds();}
   setBiome(biome:string){if(this.biome===biome)return;this.biome=biome;this.updateBeds();}
   /** Terrain sampler used for gentle line-of-sight occlusion (null disables it). */
   setOcclusionSampler(sampler:HeightSampler|null){this.heightSampler=sampler;}
@@ -165,7 +168,7 @@ export class AudioMixer {
     setParam(this.rain?.filter.frequency,computeRainFilterHz(rain,storm),t,.70);
     // Distant non-directional ocean bed crossfades smoothly into the directional surf emitter near shore.
     const near=this.worldActive?this.smoothedShore.proximity:0;
-    setParam(this.oceanBed?.gain.gain,(layers.ocean*.15+.012)*(1-near*.60)*(1+storm*.25),t,1.15);
+    setParam(this.oceanBed?.gain.gain,this.underWater>0?.34+.2*this.underWater:(layers.ocean*.15+.012)*(1-near*.60)*(1+storm*.25),t,this.underWater>0?.2:1.15);
     setParam(this.oceanBed?.filter.frequency,computeOceanFilterHz(near,storm),t,1.15);
   }
 

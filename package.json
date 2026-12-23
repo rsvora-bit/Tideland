@@ -49,6 +49,7 @@
     "test:weather-water": "node scripts/qa/gameplay/weather-water-qa.mjs",
     "test:living-nature": "node scripts/qa/world/living-nature-qa.mjs",
     "test:menu-fps": "node scripts/qa/ui/menu-fps-qa.mjs",
+    "test:swim-wake": "node scripts/qa/player/swim-wake-qa.mjs",
     "test:outposts": "node scripts/qa/world/outposts-qa.mjs",
     "test:solid-world": "node scripts/qa/world/solid-world-qa.mjs",
     "test:starter-shore": "node scripts/qa/gameplay/starter-shore-qa.mjs",

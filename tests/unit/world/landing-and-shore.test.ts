@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {chooseLanding,landingPlaces,type LandingWorld} from '../../../src/world/landing';
+import {beachPlaces,chooseLanding,landingPlaces,shoreView,type LandingWorld} from '../../../src/world/landing';
 import {palmShore} from '../../../src/world/climate';
 import {parseWorldSeed} from '../../../src/world/seed';
 import {placeFlocks} from '../../../src/rendering/AmbientBirds';
@@ -22,6 +22,15 @@ describe('landing places of a new game',()=>{
   it('starts different seeds on different sides of the island, but keeps the reference world unchanged',()=>{
     const w=world(11),picked=new Set(Array.from({length:24},(_,seed)=>{const p=chooseLanding(seed,w);return `${p.x.toFixed()},${p.z.toFixed()}`;}));
     expect(picked.size).toBeGreaterThan(2);expect(chooseLanding(731942,w)).toEqual(w.spawn);
+  });
+});
+describe('waking up on the beach',()=>{
+  it('uses open, level sand above the waves and close to the sea',()=>{
+    for(const seed of [11,4242,90210,7]){
+      const w=world(seed),places=beachPlaces(w);expect(places.length).toBeGreaterThan(2);
+      for(const p of places){expect(p.y).toBeGreaterThan(1.8);expect(p.y).toBeLessThan(3.3);expect(w.biomeAt(p.x,p.z)).toBe('COAST');expect(w.nodes.some(n=>Math.hypot(n.position.x-p.x,n.position.z-p.z)<1.8)).toBe(false);const r=Math.hypot(p.x,p.z);expect(Math.min(...[10,18,26].map(d=>w.heightAt(p.x*(1+d/r),p.z*(1+d/r))))).toBeLessThan(.3);}
+      const p=chooseLanding(seed,w);expect(places).toContainEqual(p);const yaw=shoreView(w,p)-.62;expect(w.heightAt(p.x-Math.sin(yaw)*40,p.z-Math.cos(yaw)*40)).toBeLessThan(.5);
+    }
   });
 });
 describe('palms',()=>{

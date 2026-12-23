@@ -68,6 +68,11 @@ Loudness is the loudest tenth of a second at the reference distance of the sound
 | `foley.drop.wood` | sfx | 6 | 0.26 s | -35 dB | 36 m |
 | `foley.drop.metal` | sfx | 6 | 0.42 s | -34 dB | 40 m |
 | `foley.drop.soft` | sfx | 5 | 0.20 s | -38 dB | 22 m |
+| `foley.water.enter` | sfx | 4 | 1.05 s | -29 dB | 46 m |
+| `foley.water.dive` | sfx | 4 | 1.10 s | -33 dB | 20 m |
+| `foley.water.surface` | sfx | 4 | 1.15 s | -32 dB | 20 m |
+| `foley.water.stroke` | sfx | 5 | 0.90 s | -38 dB | 18 m |
+| `foley.body.stir` | sfx | 4 | 0.95 s | -38 dB | 14 m |
 | `foley.splash` | sfx | 5 | 0.60 s | -31 dB | 46 m |
 | `weather.thunder.near` | weather | 3 | 5.60 s | -18 dB | 400 m |
 | `weather.thunder.mid` | weather | 3 | 6.40 s | -22 dB | 400 m |

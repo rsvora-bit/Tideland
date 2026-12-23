@@ -4,6 +4,8 @@ import { PLAYER } from '../config/balance';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { Input } from '../input/Input';
 import type {GameState,Settings,Vec3} from '../core/types';
+import {Swimming,WATER,edgeCurrent,wadeFactor} from './swimming';
+import type {WakePose} from './wakeUp';
 
 export class PlayerController {
   yaw=0;
@@ -41,6 +43,16 @@ export class PlayerController {
   private stepDistance=0;
   private suppressLanding=true;
   private blocked=false;
+  readonly swim=new Swimming();
+  /** Height of the drawn sea at a point; without it the world is dry. */
+  seaAt:((x:number,z:number)=>number)|null=null;
+  halfSize=Infinity;
+  /** Depth of the feet below the surface, metres. */
+  depth=0;
+  /** The view while the player wakes up; replaces the normal eye. */
+  wake:WakePose|null=null;
+  private strokeDistance=0;private headWasUnder=false;private stuck=false;
+  onWater:(kind:'enter'|'dive'|'surface'|'stroke'|'under'|'hoist',strength:number)=>void=()=>{};
 
   onStep:(speed:number)=>void=()=>{};
   onLand:(impactSpeed:number)=>void=()=>{};
@@ -77,7 +89,9 @@ export class PlayerController {
     const side=active?Number(this.input.down(keys.right))-Number(this.input.down(keys.left)):0;
     if(active&&this.input.down(keys.backward))this.autoRun=false;
     const forward=active?(this.autoRun&&manualForward>=0?Math.max(1,manualForward):manualForward):0;
-    const crouchWanted=active&&this.input.down(keys.crouch);
+    const start=this.physics.position(),sea=this.seaAt?.(start.x,start.z)??-Infinity,inWater=this.swim.swimming;this.depth=Math.max(0,sea-start.y);
+    // Nobody crouches with the head under water.
+    const crouchWanted=active&&this.input.down(keys.crouch)&&!inWater&&this.depth<.8;
     const wasGrounded=this.grounded;
     const wasSprinting=this.sprinting;
 
@@ -92,13 +106,13 @@ export class PlayerController {
     const sprintHeld=active&&this.input.down(keys.sprint);
     const sprintDirection=forward>.2&&Math.abs(side)<.95;
     const sprintPosture=!this.physics.isCrouched&&this.crouchBlend<.18;
-    const sprintGroundState=this.grounded||wasSprinting;
+    const sprintGroundState=(this.grounded||wasSprinting)&&!inWater&&this.depth<.75;
     if((wasSprinting||sprintHeld)&&state.player.stats.stamina<=3)this.sprintRecoveryLocked=true;
     if(this.sprintRecoveryLocked&&state.player.stats.stamina>=PLAYER.SPRINT_RESUME_STAMINA)this.sprintRecoveryLocked=false;
     this.sprinting=Boolean(sprintHeld&&sprintDirection&&sprintPosture&&sprintGroundState&&!this.sprintRecoveryLocked&&!this.blocked&&state.player.stats.stamina>3);
 
     const postureSpeed=THREE.MathUtils.lerp(PLAYER.WALK_SPEED,PLAYER.CROUCH_SPEED,this.crouchBlend);
-    const moveSpeed=this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed;
+    const moveSpeed=(this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed)*(inWater?1:wadeFactor(this.depth));
 
     // Ground movement follows the body heading, while free-look can rotate the camera independently.
     this.camera.rotation.order='YXZ';
@@ -107,7 +121,15 @@ export class PlayerController {
     const hasWish=this.wish.lengthSq()>.0001;
     this.targetVelocity.set(hasWish?this.wish.x*moveSpeed:0,hasWish?this.wish.z*moveSpeed:0);
 
-    if(this.grounded){
+    const water=this.swim.step(dt,this.vertical,{depth:this.depth,grounded:this.grounded,forward,moving:hasWish,pitch:this.pitch,up:active&&this.input.down(keys.jump),down:active&&this.input.down(keys.crouch),sprint:sprintHeld,stamina:state.player.stats.stamina,stuck:this.stuck});
+    if(water.swimming!==inWater&&water.swimming){this.onWater('enter',Math.min(1,Math.max(.25,-this.vertical/9)));this.jumpBufferRemaining=0;}
+    if(water.swimming){
+      this.sprinting=water.sprinting;const pace=water.speed*water.flat;this.targetVelocity.set(this.wish.x*pace,this.wish.z*pace);
+      this.velocity.lerp(this.targetVelocity,1-Math.exp(-(hasWish?3.6:1.9)*dt));
+      this.velocity.x+=edgeCurrent(start.x,this.halfSize)*dt*3.6;this.velocity.y+=edgeCurrent(start.z,this.halfSize)*dt*3.6;
+      this.vertical=water.vertical;this.grounded=false;this.jumpBufferRemaining=0;this.coyoteRemaining=0;
+      if(water.hoist){state.player.stats.stamina-=WATER.HOIST_STAMINA;this.velocity.set(this.wish.x*2.6,this.wish.z*2.6);this.onWater('hoist',1);}
+    }else if(this.grounded){
       const reversing=hasWish&&this.velocity.lengthSq()>.04&&this.velocity.dot(this.targetVelocity)<0;
       const response=!hasWish?PLAYER.DECELERATION:reversing?PLAYER.REVERSE_ACCELERATION:PLAYER.ACCELERATION;
       const alpha=1-Math.exp(-response*dt);
@@ -135,20 +157,21 @@ export class PlayerController {
     else if(!active)this.jumpBufferRemaining=0;
     else this.jumpBufferRemaining=Math.max(0,this.jumpBufferRemaining-dt);
 
-    if(this.grounded&&this.vertical<0)this.vertical=-1.2;
-    else this.vertical-=PLAYER.GRAVITY*dt;
+    if(water.swimming){/* the water carries the body */}
+    else if(this.grounded&&this.vertical<0)this.vertical=-1.2;
+    else{this.vertical-=PLAYER.GRAVITY*dt;if(this.depth>.4&&this.vertical<-3)this.vertical*=Math.exp(-5*dt);}
     this.vertical=Math.max(this.vertical,-32);
 
     const impactVelocity=this.vertical,before=this.physics.position();
     this.grounded=this.physics.move({x:this.velocity.x*dt,y:this.vertical*dt,z:this.velocity.y*dt});
-    if(this.grounded&&this.vertical<0)this.vertical=-1.2;
+    if(this.grounded&&this.vertical<0&&!water.swimming)this.vertical=-1.2;
     const after=this.physics.position();
     // A ceiling ends the ascent; otherwise the player hangs under it until gravity catches up.
     if(impactVelocity>0&&after.y-before.y<impactVelocity*dt*.25)this.vertical=0;
 
     if(wasGrounded&&!this.grounded)this.suppressLanding=false;
 
-    if(this.grounded&&!wasGrounded&&impactVelocity<-2.5){
+    if(this.grounded&&!wasGrounded&&impactVelocity<-2.5&&!water.swimming){
       const impactSpeed=-impactVelocity;
       this.lastLandingSpeed=impactSpeed;
       this.landingKick=THREE.MathUtils.clamp((impactSpeed-2.5)*.011,0,.105);
@@ -162,13 +185,17 @@ export class PlayerController {
     // footsteps, bob the camera or spend sprint stamina.
     const wanted=Math.hypot(this.velocity.x,this.velocity.y),covered=Math.hypot(after.x-before.x,after.z-before.z)/dt;
     const travelled=this.grounded?Math.hypot(covered,(after.y-before.y)/dt):covered;
-    this.blocked=wanted>1&&covered<wanted*.12;
+    this.blocked=wanted>1&&covered<wanted*.12;this.stuck=wanted>.8&&covered<wanted*.55;
+    if(water.swimming){
+      this.strokeDistance+=(this.velocity.length()+Math.abs(this.vertical)*.6)*dt;if(this.strokeDistance>=WATER.STROKE){this.strokeDistance=0;this.onWater(water.mode==='dive'?'under':'stroke',water.sprinting?1:.7);}
+    }else this.strokeDistance=WATER.STROKE*.7;
+    if(this.swim.headUnder!==this.headWasUnder){this.headWasUnder=this.swim.headUnder;this.onWater(this.headWasUnder?'dive':'surface',1);}
     this.speed=Math.min(wanted,travelled);
     state.player.position=after;
     state.player.yaw=this.yaw;
     state.player.pitch=this.pitch;
 
-    if(this.grounded&&this.speed>.45){
+    if(this.grounded&&!water.swimming&&this.speed>.45){
       this.stepDistance+=this.speed*dt;
       const strideLength=this.crouching?1.55:this.sprinting?2.45:2.02;
       if(this.stepDistance>=strideLength){this.stepDistance%=strideLength;this.onStep(this.speed);}
@@ -214,6 +241,10 @@ export class PlayerController {
     }
     this.camera.rotation.order='YXZ';
     this.camera.rotation.set(this.pitch,this.cameraYaw,this.settings.cameraShake?this.swayRoll:0);
+    if(this.wake){
+      const w=this.wake,drop=PLAYER.EYE_HEIGHT-w.height;this.camera.position.y-=drop;this.camera.position.x-=Math.sin(this.yaw)*w.forward;this.camera.position.z-=Math.cos(this.yaw)*w.forward;
+      this.camera.rotation.set(this.pitch+w.pitch,this.cameraYaw,this.settings.cameraShake?w.roll:0);
+    }
   }
 
   cameraDebug(){
@@ -224,7 +255,7 @@ export class PlayerController {
     return {controller:position,world:world.toArray(),local:this.camera.position.toArray(),quaternion:this.camera.quaternion.toArray(),yaw:this.yaw,cameraYaw:this.cameraYaw,pitch:this.camera.rotation.x,roll:this.camera.rotation.z,forward:forward.toArray(),movementForward:movement.toArray(),velocity:[this.velocity.x,0,this.velocity.y],angle:THREE.MathUtils.radToDeg(forward.angleTo(movement)),hierarchy,bodyRotation:this.physics.body.rotation(),horizontalEyeOffset:Math.hypot(world.x-position.x,world.z-position.z),fov:this.camera.fov,aspect:this.camera.aspect,autoRun:this.autoRun,crouching:this.crouching,jumpCooldown:this.jumpCooldown,freeLook:this.freeLookReturnPending};
   }
   debugText(){const d=this.cameraDebug(),v=(a:number[])=>a.map(n=>n.toFixed(3)).join(', ');return `CAMERA BASIS\nEYES ${v(d.world)}\nLOCAL ${v(d.local)}\nYAW ${d.yaw.toFixed(3)} / CAMERA ${d.cameraYaw.toFixed(3)}\nPITCH ${d.pitch.toFixed(3)} ROLL ${d.roll.toFixed(3)}\nQUAT ${v(d.quaternion)}\nCAM FWD ${v(d.forward)}\nMOVE FWD ${v(d.movementForward)}\nANGLE ${d.angle.toFixed(5)}°\nVELOCITY ${v(d.velocity)}\nEYE XZ OFFSET ${d.horizontalEyeOffset.toFixed(4)} m\nFOV V ${d.fov.toFixed(2)} ASPECT ${d.aspect.toFixed(3)}\nAUTO-RUN ${d.autoRun?'ON':'OFF'}  CROUCH ${d.crouching?'ON':'OFF'}\n${d.hierarchy.join(' ← ')}`;}
-  teleport(p:Vec3,suppressLanding=true){this.physics.teleport(p);this.vertical=0;this.velocity.set(0,0);this.targetVelocity.set(0,0);this.grounded=false;this.coyoteRemaining=0;this.jumpBufferRemaining=0;this.landingKick=0;this.landingAge=10;this.suppressLanding=suppressLanding;this.currentEye.set(p.x,p.y+PLAYER.EYE_HEIGHT-this.crouchBlend*PLAYER.CROUCH_EYE_DROP,p.z);this.previousEye.copy(this.currentEye);this.renderCamera(1);}
+  teleport(p:Vec3,suppressLanding=true){this.swim.reset();this.headWasUnder=false;this.stuck=false;this.physics.teleport(p);this.vertical=0;this.velocity.set(0,0);this.targetVelocity.set(0,0);this.grounded=false;this.coyoteRemaining=0;this.jumpBufferRemaining=0;this.landingKick=0;this.landingAge=10;this.suppressLanding=suppressLanding;this.currentEye.set(p.x,p.y+PLAYER.EYE_HEIGHT-this.crouchBlend*PLAYER.CROUCH_EYE_DROP,p.z);this.previousEye.copy(this.currentEye);this.renderCamera(1);}
   resetForRespawn(p:Vec3){
     this.autoRun=false;this.blocked=false;this.sprinting=false;this.sprintRecoveryLocked=false;this.crouching=false;this.grounded=false;this.jumpBufferRemaining=0;this.coyoteRemaining=0;this.jumpCooldown=0;this.crouchBlend=0;this.freeLookReturnPending=false;this.cameraYaw=this.yaw;this.crouchBlend=0;this.physics.setCrouched(false);this.stride=0;this.stepDistance=0;this.swayX=this.swayY=this.swayRoll=0;this.speed=0;this.teleport(p);
   }
