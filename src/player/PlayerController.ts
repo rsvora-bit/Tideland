@@ -44,6 +44,7 @@ export class PlayerController {
 
   onStep:(speed:number)=>void=()=>{};
   onLand:(impactSpeed:number)=>void=()=>{};
+  onJump:()=>void=()=>{};
 
   constructor(readonly physics:PhysicsWorld,readonly camera:THREE.PerspectiveCamera,private input:Input,private settings:Settings,state:GameState){
     this.yaw=state.player.yaw;
@@ -129,7 +130,7 @@ export class PlayerController {
       this.coyoteRemaining=0;
       this.jumpBufferRemaining=0;
       this.jumpCooldown=PLAYER.JUMP_COOLDOWN;
-      this.landingAge=10;
+      this.landingAge=10;this.onJump();
     }
     else if(!active)this.jumpBufferRemaining=0;
     else this.jumpBufferRemaining=Math.max(0,this.jumpBufferRemaining-dt);

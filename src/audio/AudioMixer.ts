@@ -6,13 +6,13 @@ import {computeOceanFilterHz,computeRainFilterHz} from '../rendering/worldVisual
 import {type LoopKind} from './synth';
 import {runSynthRequest,type SynthRequest,type SynthResult} from './synthJobs';
 
-export type FootstepSurface='sand'|'grass'|'forest'|'rock'|'wood';
+export type FootstepSurface='sand'|'grass'|'forest'|'rock'|'wood'|'mud'|'water'|'snow'|'stone'|'metal';
 export type GatherTool='rock'|'hatchet'|'pickaxe';
 export type {SpatialSoundEvent} from './spatial';
 
-export function ambientLayerLevels(biome:string):{ocean:number;foliage:number}{
+export function ambientLayerLevels(biome:string):{ocean:number;foliage:number;wind:number}{
   const forest=biome.includes('FOREST'),wetland=biome.includes('WETLAND');
-  return{ocean:biome==='COAST'?.68:.08,foliage:forest?.20:wetland?.13:biome==='COAST'?.025:biome==='ARID'?.015:.045};
+  return{ocean:biome==='COAST'?.68:.08,foliage:forest?.20:wetland?.13:biome==='COAST'?.025:biome==='ARID'?.015:.045,wind:/ROCKY|ALPINE/.test(biome)?1.5:forest?.78:biome==='COAST'?1.12:1};
 }
 
 /** A looping world emitter (campfire, furnace, generator…) supplied each frame by the world bridge. */
@@ -130,7 +130,7 @@ export class AudioMixer {
   /** Terrain sampler used for gentle line-of-sight occlusion (null disables it). */
   setOcclusionSampler(sampler:HeightSampler|null){this.heightSampler=sampler;}
   /** Whether a world is loaded; outside a world only wind, the distant ocean and music play. */
-  setWorldActive(active:boolean){if(this.worldActive===active)return;this.worldActive=active;if(!active){this.emitters=[];this.shore={proximity:0,distance:Infinity,dirX:0,dirZ:0};this.smoothedShore={proximity:0,distance:Infinity,dirX:0,dirZ:0};this.hasSmoothedShore=false;}this.updateBeds();}
+  setWorldActive(active:boolean){if(this.worldActive===active)return;this.worldActive=active;if(!active){for(const voice of [...this.voices])if(CUES[voice.cue]?.bus!=='ui')this.stealVoice(voice);this.emitters=[];this.shore={proximity:0,distance:Infinity,dirX:0,dirZ:0};this.smoothedShore={proximity:0,distance:Infinity,dirX:0,dirZ:0};this.hasSmoothedShore=false;}this.updateBeds();}
   setShore(probe:ShoreProbe){
     this.shore=probe;
     if(!this.hasSmoothedShore){
@@ -158,7 +158,7 @@ export class AudioMixer {
     if(!this.ctx||!this.wind)return;const t=this.ctx.currentTime,rain=this.lastRain,wind=this.wind01,storm=this.storm,layers=ambientLayerLevels(this.biome);
     const altitude=clamp01((this.listener.y-10)/45);
     setParam(this.beds?.gain,1,t,.45);
-    setParam(this.wind.gain.gain,(.058+wind*.18+storm*.13)*(1+altitude*(.36+.34*wind)),t,.85);
+    setParam(this.wind.gain.gain,(.058+wind*.18+storm*.13)*layers.wind*(1+altitude*(.36+.34*wind)),t,.85);
     setParam(this.wind.filter.frequency,400+wind*1050+storm*480,t,.85);
     setParam(this.foliage?.gain,layers.foliage*(.38+wind*.75)*(this.worldActive?1:.6),t,1.4);
     setParam(this.rain?.gain.gain,Math.pow(rain,1.15)*(.52+storm*.40),t,.70);
@@ -404,6 +404,9 @@ export class AudioMixer {
     if(weakSpot)this.emit({cueId:hard?'impact.weakspot.hard':'impact.weakspot.soft',position});
   }
 
+  /** One of the player's own sounds, at their feet. */
+  body(cueId:'foley.jump'|'foley.swim',volume=1){this.emit({cueId,position:this.feet(),volume});}
+
   treeFall(position?:Vec3Like){this.emit({cueId:'impact.tree.fall',position});}
 
   firearm(weight=1,position?:Vec3Like){this.emit({cueId:weight>1.2?'weapon.shotgun':'weapon.revolver',position});}
@@ -442,11 +445,19 @@ export class AudioMixer {
   /** QA only: a MediaStream of the post-limiter master mix, for recording review clips. */
   captureStreamForTest():MediaStream|null{if(!this.ctx||!this.limiter||typeof this.ctx.createMediaStreamDestination!=='function')return null;const d=this.ctx.createMediaStreamDestination();this.limiter.connect(d);return d.stream;}
 
+  private ears:{l:AnalyserNode;r:AnalyserNode}|null=null;
+  /** QA only: level at each ear right now, for checks of direction and distance. */
+  earLevelsForTest():{l:number;r:number}{
+    if(!this.ctx||!this.limiter)return{l:0,r:0};
+    if(!this.ears){const split=this.ctx.createChannelSplitter(2),make=(i:number)=>{const a=this.ctx!.createAnalyser();a.fftSize=2048;split.connect(a,i);return a;};this.limiter.connect(split);this.ears={l:make(0),r:make(1)};}
+    const level=(a:AnalyserNode)=>{const data=new Float32Array(a.fftSize);a.getFloatTimeDomainData(data);let sum=0;for(const v of data)sum+=v*v;return Math.sqrt(sum/data.length);};return{l:level(this.ears.l),r:level(this.ears.r)};
+  }
+
   /** Stops everything and closes the context (tests, teardown). */
   async dispose(){
     for(const voice of [...this.voices])this.releaseVoice(voice);
     for(const voice of [...this.loops.values()])this.releaseLoop(voice);
-    const ctx=this.ctx;this.ctx=null;this.state='idle';this.worker?.terminate();this.worker=null;this.jobs.clear();this.loopWaiters=[];this.pendingLoops.clear();this.pendingCues.clear();for(const source of this.bedSources){try{source.stop();}catch{/* never started */}source.disconnect();}this.bedSources=[];this.pools.clear();this.renderedVariations.clear();this.loopBuffers.clear();
+    const ctx=this.ctx;this.ctx=null;this.state='idle';this.ears=null;this.worker?.terminate();this.worker=null;this.jobs.clear();this.loopWaiters=[];this.pendingLoops.clear();this.pendingCues.clear();for(const source of this.bedSources){try{source.stop();}catch{/* never started */}source.disconnect();}this.bedSources=[];this.pools.clear();this.renderedVariations.clear();this.loopBuffers.clear();
     if(ctx&&ctx.state!=='closed')await ctx.close();
   }
 }

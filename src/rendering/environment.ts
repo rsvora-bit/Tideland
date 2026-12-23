@@ -1696,6 +1696,23 @@ export class Environment {
   setWeatherWetness(rain:number,storm=0,pool?:number):void {this.surfaceWetness.value=THREE.MathUtils.clamp(rain*.58+storm*.42,0,1);this.puddleLevel.value=pool??this.surfaceWetness.value;if(this.rainPuddleMaterial)this.rainPuddleMaterial.opacity=rainPuddleOpacity(this.puddleLevel.value);}
   private readonly puddleLevel={value:0};
   /** Standing broadleaf trees within reach: the wind takes their leaves. */
+  private readonly perchSpots=new WeakMap<THREE.BufferGeometry,readonly THREE.Vector3[]>();
+  /** Where a bird can sit in a tree, measured on the drawn wood: the tip and the highest ends of its branches. */
+  private treePerches(batch:TreeRenderBatch):readonly THREE.Vector3[]{
+    const wood=batch.generatedLods?.[0]?.trunk??batch.trunks.geometry,known=this.perchSpots.get(wood);if(known)return known;
+    const position=wood.getAttribute('position'),leaf=(batch.generatedLods?.[0]?.foliage??batch.crowns.geometry).getAttribute('position'),conifer=[0,2,3,6].includes(batch.species),points:THREE.Vector3[]=[],p=new THREE.Vector3();
+    let top=-Infinity;for(let i=0;i<position.count;i++)top=Math.max(top,position.getY(i));
+    // The spire of a conifer is where a bird is seen best; other trees offer the highest twigs all around the crown.
+    for(let sector=0;sector<(conifer?1:7);sector++){const best=new THREE.Vector3(0,-Infinity,0);for(let i=0;i<leaf.count;i++){p.fromBufferAttribute(leaf,i);if(p.y>best.y&&(conifer||Math.floor((Math.atan2(p.z,p.x)/Math.PI/2+.5)*6.999)===sector))best.copy(p);}if(best.y>top*.55){best.y-=.03;points.push(best);}}
+    if(!points.length)points.push(new THREE.Vector3(0,top,0));this.perchSpots.set(wood,points);return points;
+  }
+  /** Seats for birds in the standing trees around a point. */
+  perchesNear(x:number,z:number,reach:number):{id:string;x:number;y:number;z:number}[]{
+    const out:{id:string;x:number;y:number;z:number}[]=[],p=new THREE.Vector3();
+    for(const batch of this.treeBatches){const spots=this.treePerches(batch);for(const tree of batch.instances){if(!tree.active||Math.abs(tree.x-x)>reach||Math.abs(tree.z-z)>reach||this.fallingTrees.has(tree.id))continue;p.copy(spots[Math.abs(Math.floor(tree.x*7+tree.z*13))%spots.length]!).applyMatrix4(tree.crownMatrix);out.push({id:tree.id,x:p.x,y:p.y,z:p.z});}}
+    return out;
+  }
+  treeStands(id:string):boolean{const tree=this.treeInstancesById.get(id);return !!tree?.active&&!this.fallingTrees.has(id);}
   leafSources(x:number,z:number,reach:number):{x:number;y:number;z:number;scale:number;tint:number}[]{const out:{x:number;y:number;z:number;scale:number;tint:number}[]=[];for(const tree of this.treeInstancesById.values())if(tree.active&&LEAFY.has(tree.species)&&Math.abs(tree.x-x)<reach&&Math.abs(tree.z-z)<reach&&!this.fallingTrees.has(tree.id))out.push({x:tree.x,y:tree.y,z:tree.z,scale:tree.scale,tint:tree.species===4||tree.species===8?1:0});return out;}
   syncNodes(nodeChanges:Record<string,number>):void {
     for(const node of this.nodes){

@@ -20,7 +20,19 @@ interface EnvelopeTimes {
 }
 export interface NoiseLayer extends EnvelopeTimes {kind:'noise';color?:NoiseColor;filter:FilterKind;freq:number;freqEnd?:number;q?:number;gain:number}
 export interface ToneLayer extends EnvelopeTimes {kind:'tone';wave:Wave;freq:number;freqEnd?:number;sweep?:number;gain:number}
-export type Layer=NoiseLayer|ToneLayer;
+/** A throat: pitch follows `contour` (seconds from the start of the layer, hertz), formants give it a mouth. */
+export interface VoiceLayer extends EnvelopeTimes {
+  kind:'voice';wave:Wave;gain:number;contour:readonly (readonly [number,number])[];
+  /** Hertz and relative depth. */
+  vibrato?:readonly [number,number];tremolo?:readonly [number,number];
+  /** 0..1: how torn the voice is, from clear to a growl. */
+  rough?:number;
+  /** Air mixed into the voice, 0..1. */
+  breath?:number;
+  /** Frequency, q, level. None means the bare wave. */
+  formants?:readonly (readonly [number,number,number])[];
+}
+export type Layer=NoiseLayer|ToneLayer|VoiceLayer;
 export interface OneShotRecipe {duration:number;layers:Layer[];/** Relative jitter applied per variation. */jitter?:number}
 
 /** Leaky integrated noise, the same generator the pre-CP04 mixer used for its single buffer. */
@@ -69,9 +81,17 @@ function sweptFrequency(t:number,layer:{freq:number;freqEnd?:number;sweep?:numbe
   return layer.freq*Math.pow(layer.freqEnd/layer.freq,k);
 }
 
+/** Pitch of a contour at `t`, gliding evenly by ear between its points. */
+export function contourAt(contour:VoiceLayer['contour'],t:number):number{
+  const first=contour[0]!;if(t<=first[0])return first[1];
+  for(let i=1;i<contour.length;i++){const [end,to]=contour[i]!;if(t<=end){const [start,from]=contour[i-1]!;return from*Math.pow(to/from,(t-start)/Math.max(1e-4,end-start));}}
+  return contour[contour.length-1]![1];
+}
+
 function jitterLayer(layer:Layer,random:()=>number,amount:number):Layer{
   const j=(scale:number)=>1+(random()*2-1)*amount*scale;
   const freqScale=j(1);
+  if(layer.kind==='voice'){const time=j(.6);return {...layer,contour:layer.contour.map(([t,f])=>[t*time,f*freqScale] as const),gain:layer.gain*j(.6),decay:layer.decay*j(.5)};}
   return {...layer,freq:layer.freq*freqScale,freqEnd:layer.freqEnd===undefined?undefined:layer.freqEnd*freqScale,gain:layer.gain*j(.6),decay:layer.decay*j(.5)};
 }
 
@@ -88,6 +108,19 @@ export function renderOneShot(recipe:OneShotRecipe,sampleRate:number,seed:number
       for(let i=0;i<length;i++){
         const t=i/sampleRate;if(i%BLOCK===0)filter.set(sweptFrequency(t,layer),q);
         const e=envelope(t,layer),y=filter.process(noise());if(e>0)out[i]+=y*e*layer.gain;
+      }
+    } else if(layer.kind==='voice'){
+      const start=layer.delay??0,air=noiseSource('pink',random),grit=new Biquad('lowpass',sampleRate);grit.set(70,.7);
+      const mouth=(layer.formants??[]).map(([freq,q,gain])=>{const f=new Biquad('bandpass',sampleRate);f.set(freq,q);return {f,gain};});
+      const [vibRate,vibDepth]=layer.vibrato??[0,0],[tremRate,tremDepth]=layer.tremolo??[0,0],rough=layer.rough??0,breath=layer.breath??0,turn=random();let phase=0;
+      for(let i=Math.floor(start*sampleRate);i<length;i++){
+        const t=i/sampleRate,local=t-start,e=envelope(t,layer);if(local>.01&&e<1e-5&&local>(layer.attack??0)+(layer.hold??0))break;
+        phase+=contourAt(layer.contour,local)*(1+vibDepth*Math.sin(2*Math.PI*(vibRate*local+turn)))/sampleRate;
+        let v=oscillator(layer.wave,phase)*(1-breath)+air()*breath*2.4;
+        if(rough)v*=1-rough+rough*Math.min(1.8,Math.abs(grit.process(random()*2-1))*22);
+        if(tremDepth)v*=1-tremDepth*(.5+.5*Math.sin(2*Math.PI*tremRate*local));
+        let y=v;if(mouth.length){y=0;for(const {f,gain} of mouth)y+=f.process(v)*gain;}
+        out[i]+=y*e*layer.gain;
       }
     } else {
       let phase=random();
@@ -106,6 +139,17 @@ export function fadeEdges(data:Float32Array,sampleRate:number,fadeIn:number,fade
   const a=Math.min(data.length,Math.floor(fadeIn*sampleRate)),b=Math.min(data.length,Math.floor(fadeOut*sampleRate));
   for(let i=0;i<a;i++)data[i]*=i/a;
   for(let i=0;i<b;i++)data[data.length-1-i]*=i/b;
+}
+
+/** Loudest tenth of a second, after a high-pass that stands for the ear's weakness in the bass. Linear, not decibels. */
+export function loudness(data:Float32Array,sampleRate:number):number{
+  const n=Math.max(1,Math.round(sampleRate*.1)),k=Math.exp(-2*Math.PI*180/sampleRate),window=new Float32Array(n);let last=0,out=0,sum=0,best=0;
+  for(let i=0;i<data.length;i++){const v=data[i]!;out=k*(out+v-last);last=v;const e=out*out,slot=i%n;sum+=e-window[slot]!;window[slot]=e;if(sum>best)best=sum;}
+  return Math.sqrt(best/n);
+}
+/** Brings a sound to its intended loudness; the peak limit still holds, so a sharp hit may stay a little under it. */
+export function setLoudness(data:Float32Array<ArrayBuffer>,sampleRate:number,decibels:number):Float32Array<ArrayBuffer>{
+  const now=loudness(data,sampleRate);if(now<1e-7)return data;const scale=Math.pow(10,decibels/20)/now;for(let i=0;i<data.length;i++)data[i]*=scale;return limitPeak(data);
 }
 
 /** Scales a buffer down so its peak stays below 0.9 (headroom before the master limiter). */

@@ -1,6 +1,6 @@
-import {CUES} from './cues';
+import {CUES,cueLevel} from './cues';
 import {hashString} from './spatial';
-import {renderLoop,renderOneShot,type LoopKind} from './synth';
+import {renderLoop,renderOneShot,setLoudness,type LoopKind} from './synth';
 
 /** A synthesis request: one cue variation or one loop buffer at the context sample rate. */
 export type SynthRequest={id:number;type:'cue';cueId:string;index:number;sampleRate:number}|{id:number;type:'loop';kind:LoopKind;sampleRate:number};
@@ -16,5 +16,6 @@ export function runSynthRequest(request:SynthRequest):SynthResult{
   if(request.type==='loop')return {id:request.id,data:renderLoop(request.kind,request.sampleRate,loopSeed(request.kind)),ms:performance.now()-started};
   const cue=CUES[request.cueId];
   if(!cue||request.index<0||request.index>=cue.variations)return {id:request.id,data:null,ms:0};
-  return {id:request.id,data:renderOneShot(cue.recipe,request.sampleRate,cueSeed(request.cueId,request.index)),ms:performance.now()-started};
+  const data=renderOneShot(cue.takes?.[request.index%cue.takes.length]??cue.recipe,request.sampleRate,cueSeed(request.cueId,request.index)),level=cueLevel(request.cueId);
+  return {id:request.id,data:level===undefined?data:setLoudness(data,request.sampleRate,level),ms:performance.now()-started};
 }

@@ -4,6 +4,7 @@
 
 import type {LoopEmitter} from './AudioMixer';
 import type {AudioMixer} from './AudioMixer';
+import {CUES} from './cues';
 import {probeShore,seededRandom,type HeightSampler,type Vec3Like} from './spatial';
 import {stationStatus,type Station} from '../survival/stations';
 import type {WildlifeActor,WildlifeSpecies,WildlifeState} from '../combat/wildlife';
@@ -23,21 +24,45 @@ export function stationEmitters(stations:readonly Station[]):LoopEmitter[]{
 }
 
 const ALERT_STATES:ReadonlySet<WildlifeState>=new Set(['chase','attack','flee','investigate','raid']);
-// Hares and foxes run without a sound; goats and bears use the closest recorded-in-code voice.
-const VOCAL:Partial<Record<WildlifeSpecies,{alert:string;idle?:string;idleChance:number}>>={
-  islandWolf:{alert:'wildlife.wolf.growl',idleChance:0},
-  coastalBoar:{alert:'wildlife.boar.grunt',idle:'wildlife.boar.grunt',idleChance:.035},
-  islandDeer:{alert:'wildlife.deer.snort',idleChance:0},
-  mountainGoat:{alert:'wildlife.deer.snort',idleChance:0},
-  brownBear:{alert:'wildlife.wolf.growl',idleChance:0},
-  islandScavenger:{alert:'wildlife.scavenger.whistle',idleChance:0},
+interface Voice {
+  /** Heard when the animal is startled or attacks. */
+  alert?:string;
+  /** Heard now and then from an animal that is left alone; several are taken in turn. */
+  idle?:readonly string[];
+  /** Chance per minute and animal in range, by the light and the weather. */
+  often?:(m:{night:number;dusk:number;rain:number;storm:number})=>number;
+}
+/** Every animal of the island and what it says. A hare has no voice: it drums on the ground when it runs. */
+export const VOCAL:Readonly<Record<WildlifeSpecies,Voice>>={
+  islandWolf:{alert:'wildlife.wolf.growl',idle:['wildlife.wolf.howl'],often:m=>.05+m.night*.7+m.dusk*.25},
+  coastalBoar:{alert:'wildlife.boar.grunt',idle:['wildlife.boar.grunt'],often:m=>1.1-m.night*.7},
+  islandDeer:{alert:'wildlife.deer.snort',idle:['wildlife.deer.bark'],often:m=>.16+m.dusk*.45+m.night*.1},
+  islandFox:{idle:['wildlife.fox.bark','wildlife.fox.scream'],often:m=>.04+m.dusk*.3+m.night*.5},
+  islandHare:{},
+  mountainGoat:{alert:'wildlife.goat.bleat',idle:['wildlife.goat.bleat'],often:m=>.6*(1-m.night)},
+  brownBear:{alert:'wildlife.bear.growl',idle:['wildlife.bear.huff'],often:m=>.8-m.night*.4},
+  islandScavenger:{alert:'wildlife.scavenger.whistle',idle:[]},
 };
 
 /** Cue to emit when an actor changes state, or null. Pure so it can be unit tested. */
 export function wildlifeVocal(species:WildlifeSpecies,previous:WildlifeState|undefined,next:WildlifeState){
   if(previous===undefined||previous===next||next==='dead')return null;
-  if(ALERT_STATES.has(next)&&!ALERT_STATES.has(previous))return VOCAL[species]?.alert??null;
+  if(ALERT_STATES.has(next)&&!ALERT_STATES.has(previous))return species==='coastalBoar'&&next==='flee'?'wildlife.boar.squeal':VOCAL[species]?.alert??null;
   return null;
+}
+
+export interface NatureMoment {hour:number;daylight:number;rain:number;storm:number;/** 0 calm .. 1 gale */wind:number;biome:string}
+/** How often a sound of the land itself is heard, per minute. */
+export function landSounds(m:NatureMoment):Readonly<Record<string,number>>{
+  const forest=m.biome.includes('FOREST'),marsh=m.biome.includes('WETLAND'),high=/ROCKY|ALPINE/.test(m.biome),coast=m.biome==='COAST',night=m.daylight<.22,dry=m.rain<.15;
+  return {
+    'nature.crickets':night&&dry&&!high?(coast?1.4:forest?2.2:3.4):0,
+    'nature.frog':marsh?(night?4:.7)+(m.rain>.1&&m.storm<.3?2:0):0,
+    'nature.creak':forest?.5+m.wind*3.2:0,
+    'nature.rustle':forest?1.4+m.wind*3:marsh||coast||high?.2:.7,
+    'nature.gust':high?1.6+m.wind*3.4:m.wind>.55?m.wind*1.6:0,
+    'nature.wave':0,
+  };
 }
 
 export interface WorldAudioFrame {
@@ -48,32 +73,57 @@ export interface WorldAudioFrame {
   heightAt:HeightSampler;
   torchLit:boolean;
   torchPosition?:Vec3Like;
+  moment?:NatureMoment;
 }
 
 const SHORE_INTERVAL=.4;
 const WILDLIFE_RANGE=60;
+/** Silence kept after any voice of an unprovoked animal, in seconds. */
+const HUSH=[9,26] as const;
 
 export class WorldAudio {
-  private shoreTimer=0;private lastStates=new Map<string,WildlifeState>();private random=seededRandom(0xa0d10);
+  private shoreTimer=0;private lastStates=new Map<string,WildlifeState>();private spoke=new Map<string,number>();private random=seededRandom(0xa0d10);private hush=6;private time=0;private landIn=3;
+  private shore:ReturnType<typeof probeShore>|null=null;
+  /** The last voices, newest first, for the test zone and QA. */
+  readonly heard:{cue:string;who:string;at:Vec3Like;distance:number;time:number}[]=[];
   constructor(private mixer:AudioMixer){}
 
+  note(cue:string,who:string,at:Vec3Like,distance:number){this.heard.unshift({cue,who,at:{...at},distance,time:this.time});if(this.heard.length>40)this.heard.pop();}
+
   update(frame:WorldAudioFrame){
-    const {listener:l}=frame;
+    const {listener:l,moment}=frame;this.time+=frame.dt;
     this.shoreTimer-=frame.dt;
-    if(this.shoreTimer<=0){this.shoreTimer=SHORE_INTERVAL;this.mixer.setShore(probeShore(frame.heightAt,l.x,l.z));}
+    if(this.shoreTimer<=0){this.shoreTimer=SHORE_INTERVAL;this.shore=probeShore(frame.heightAt,l.x,l.z);this.mixer.setShore(this.shore);}
     const emitters=stationEmitters(frame.stations);
     if(frame.torchLit&&frame.torchPosition)emitters.push({id:'held:torch',kind:'torch',position:frame.torchPosition,gain:.22,max:10,ref:1});
     this.mixer.setEmitters(emitters);
+    this.hush-=frame.dt;const night=moment?Math.max(0,1-moment.daylight/.3):0,dusk=moment?Math.max(0,1-Math.abs(moment.daylight-.35)/.35):0,rain=moment?.rain??0,storm=moment?.storm??0;
     for(const actor of frame.actors){
       const previous=this.lastStates.get(actor.id);this.lastStates.set(actor.id,actor.state);
-      const distance=Math.hypot(actor.position.x-l.x,actor.position.z-l.z);if(distance>WILDLIFE_RANGE)continue;
-      const at={x:actor.position.x,y:actor.position.y+.8,z:actor.position.z};
-      const cue=wildlifeVocal(actor.species,previous,actor.state);
-      if(cue){this.mixer.emit({cueId:cue,position:at});continue;}
-      const idle=VOCAL[actor.species];
-      if(idle?.idle&&actor.state==='wander'&&this.random()<idle.idleChance*frame.dt)this.mixer.emit({cueId:idle.idle,position:at,volume:.7});
+      const distance=Math.hypot(actor.position.x-l.x,actor.position.z-l.z),at={x:actor.position.x,y:actor.position.y+.8,z:actor.position.z};
+      // The drum of a startled hare is its feet, not a voice.
+      const cue=distance>WILDLIFE_RANGE?null:actor.species==='islandHare'&&actor.state==='flee'&&previous&&previous!=='flee'?'wildlife.hare.thump':wildlifeVocal(actor.species,previous,actor.state);
+      if(cue){if(this.mixer.emit({cueId:cue,position:at}))this.note(cue,actor.id,at,distance);this.spoke.set(actor.id,this.time);continue;}
+      // An animal left alone speaks rarely, never twice in a row and never over another one.
+      const voice=VOCAL[actor.species];if(!moment||this.hush>0||!voice?.idle?.length||actor.state!=='wander'||storm>.5||this.time-(this.spoke.get(actor.id)??-1e9)<45)continue;
+      const say=voice.idle[Math.floor(this.random()*voice.idle.length)]!;if(distance>CUES[say]!.max*.95||distance<4)continue;
+      if(this.random()<(voice.often?.({night,dusk,rain,storm})??0)*(1-rain*.6)*frame.dt/60&&this.mixer.emit({cueId:say,position:at,volume:.75+this.random()*.35})){this.spoke.set(actor.id,this.time);this.hush=HUSH[0]+this.random()*(HUSH[1]-HUSH[0]);this.note(say,actor.id,at,distance);}
+    }
+    if(moment)this.land(frame,moment);
+  }
+
+  /** Branches, gusts, insects and waves: placed around the listener where they belong. */
+  private land(frame:WorldAudioFrame,moment:NatureMoment){
+    this.landIn-=frame.dt;if(this.landIn>0)return;this.landIn=.5;const l=frame.listener,rates={...landSounds(moment)},shore=this.shore;
+    if(shore&&shore.distance<34)rates['nature.wave']=5.5+moment.wind*4+moment.storm*4;
+    for(const [cue,rate] of Object.entries(rates)){
+      if(!rate||this.random()>=rate*.5/60)continue;const max=CUES[cue]!.max,d=5+this.random()*max*.5,a=this.random()*Math.PI*2;let x=l.x+Math.cos(a)*d,z=l.z+Math.sin(a)*d;
+      if(cue==='nature.wave'){const near=Math.max(4,shore!.distance),side=(this.random()-.5)*26;x=l.x+shore!.dirX*near-shore!.dirZ*side;z=l.z+shore!.dirZ*near+shore!.dirX*side;}
+      const ground=frame.heightAt(x,z);if(cue!=='nature.wave'&&ground<.2)continue;
+      const at={x,y:Math.max(0,ground)+(cue==='nature.creak'||cue==='nature.rustle'?4:cue==='nature.gust'?9:.3),z};
+      if(this.mixer.emit({cueId:cue,position:at,volume:.6+this.random()*.5}))this.note(cue,'land',at,Math.hypot(x-l.x,z-l.z));
     }
   }
 
-  reset(){this.lastStates.clear();this.shoreTimer=0;}
+  reset(){this.lastStates.clear();this.spoke.clear();this.shoreTimer=0;this.hush=6;this.landIn=3;this.heard.length=0;this.shore=null;}
 }
