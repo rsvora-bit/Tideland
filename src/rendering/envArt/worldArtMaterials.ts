@@ -40,6 +40,11 @@ export function matte<T extends THREE.Material>(m: T, k: number): T {
   m.onBeforeCompile = function (s, r) { Reflect.apply(prev, this, [s, r]); s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\nmaterial.specularColor*=${k.toFixed(2)};material.specularF90*=${k.toFixed(2)};`); };
   m.customProgramCacheKey = () => `${key.call(m)}|matte${k}`; return m;
 }
+/**
+ * Leaves keep the crown's outward normal on both faces, so on the far side it points away from the eye. The highlight formula then
+ * divides by almost nothing and paints the crown silver against the sun. A side that faces away has no highlight at all.
+ */
+export const CROWN_HIGHLIGHT = 'smoothstep(0.,.45,dot(normal,normalize(vViewPosition)))';
 /** COLOR_0.a stores data (sway, seating), never opacity: tint with rgb only. */
 const TINT = '#ifdef USE_COLOR_ALPHA\ndiffuseColor.rgb*=vColor.rgb;\n#elif defined(USE_COLOR)\ndiffuseColor.rgb*=vColor;\n#endif';
 
@@ -70,10 +75,10 @@ export function foliageV4(atlas: THREE.Texture, host: { wind: { time: { value: n
   const m = new THREE.MeshStandardMaterial({ name: 'world-art foliage', map: atlas, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .8 }); m.color.setScalar(2);
   m.emissive.set(0x2a3a1c); m.emissiveMap = atlas; m.emissiveIntensity = .4;
   m.onBeforeCompile = s => {
-    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', TINT).replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') // authored crown normals on both faces
+    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', TINT).replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n{float crownShine=${CROWN_HIGHLIGHT};material.specularColor*=crownShine;material.specularF90*=crownShine;}`).replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') // authored crown normals on both faces
       .replace('#include <alphatest_fragment>', '{vec3 cfN=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));diffuseColor.a*=smoothstep(.05,.28,abs(dot(cfN,normalize(vViewPosition))));}\n#include <alphatest_fragment>');
   };
-  m.customProgramCacheKey = () => 'world-art-foliage'; sway(m, host.wind); wetness(m, host.wetness, .16, .45, 'wet'); return matte(m, .15);
+  m.customProgramCacheKey = () => 'world-art-foliage-v2'; sway(m, host.wind); wetness(m, host.wetness, .16, .45, 'wet'); return matte(m, .15);
 }
 /** Bark and leaves of one plant in one mesh: `leaf` is 1 on foliage-atlas vertices, 0 on bark. Halves the draw calls of every tree and shrub. */
 export function mergePlant(foliage: THREE.BufferGeometry, bark: THREE.BufferGeometry): THREE.BufferGeometry {
@@ -109,9 +114,9 @@ vec4 plNr=${pick('normalMap')};diffuseColor*=mix(vec4(${pick('plBark')}.rgb,1.),
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(plNr.a,.8,plLeaf);roughnessFactor=mix(roughnessFactor,mix(.35,.45,plLeaf),waWet*.8);diffuseColor.rgb*=1.-waWet*mix(.25,.16,plLeaf);')
       .replace('#include <normal_fragment_maps>', '{vec3 plN=plNr.xyz*2.-1.;plN.xy*=normalScale;normal=mix(normalize(tbn*plN),normalize(vNormal),plLeaf);}')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=plLeaf;')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.3,.15,plLeaf);material.specularF90*=mix(.3,.15,plLeaf);');
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n{float plShine=mix(.3,.15*${CROWN_HIGHLIGHT},plLeaf);material.specularColor*=plShine;material.specularF90*=plShine;}`);
   };
-  m.customProgramCacheKey = () => `world-art-plant-${vary}`; sway(m, host.wind);
+  m.customProgramCacheKey = () => `world-art-plant-v2-${vary}`; sway(m, host.wind);
   // shadow pass: leaves cut out by the atlas, bark solid
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas, alphaTest: .42, side: THREE.DoubleSide });
   d.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float leaf;varying float vLeaf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLeaf=leaf;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLeaf;').replace('#include <alphatest_fragment>', 'diffuseColor.a=vLeaf<.5?1.:diffuseColor.a;\n#include <alphatest_fragment>'); };

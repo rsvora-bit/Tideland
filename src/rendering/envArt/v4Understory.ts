@@ -1,3 +1,4 @@
+import {CROWN_HIGHLIGHT} from './worldArtMaterials';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -39,12 +40,12 @@ export function understoryGeometry(source:THREE.Object3D,variant:string,lod:0|1|
   if(!merged)throw new Error(`Missing V4 plant ${variant} LOD${lod}`);
   merged.scale(scale,scale,scale);merged.computeBoundingBox();merged.computeBoundingSphere();merged.name=`${variant} LOD${lod}`;return merged;
 }
-/** Leaf cards keep their authored crown normals on both faces; otherwise every card seen from behind turns black. */
+/** Leaf cards keep their authored crown normals on both faces; otherwise every card seen from behind turns black. The highlight stays as low as the plants were painted for. */
 export function keepAuthoredNormals<T extends THREE.Material>(material:T):T {
   if(material.userData.authoredFoliageNormals)return material;material.userData.authoredFoliageNormals=true;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey;
-  material.onBeforeCompile=function(shader,renderer){Reflect.apply(compile,this,[shader,renderer]);shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);');};
-  material.customProgramCacheKey=()=>`${key.call(material)}|authored-normals`;return material;
+  material.onBeforeCompile=function(shader,renderer){Reflect.apply(compile,this,[shader,renderer]);shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n{float leafShine=.15*${CROWN_HIGHLIGHT};material.specularColor*=leafShine;material.specularF90*=leafShine;}`);};
+  material.customProgramCacheKey=()=>`${key.call(material)}|authored-normals-v2`;return material;
 }
 export function understoryMaterial(atlas:THREE.Texture):THREE.MeshLambertMaterial {
   return keepAuthoredNormals(new THREE.MeshLambertMaterial({name:'V4 understory',color:new THREE.Color().setScalar(.84),map:atlas,alphaTest:.42,vertexColors:true,side:THREE.DoubleSide}));
