@@ -15,11 +15,54 @@ export function postColorProfile(quality:GraphicsQuality,profile:DevelopmentLigh
 }
 
 const gradingShader={
-  uniforms:{tDiffuse:{value:null},night:{value:0},storm:{value:0},dusk:{value:0},candidateProfile:{value:0},...sunGlareUniforms()},
+  uniforms:{tDiffuse:{value:null},night:{value:0},storm:{value:0},dusk:{value:0},candidateProfile:{value:0},shaderPack:{value:0},...sunGlareUniforms()},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float night;uniform float storm;uniform float dusk;uniform float candidateProfile;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float night;uniform float storm;uniform float dusk;uniform float candidateProfile;uniform float shaderPack;varying vec2 vUv;
     ${sunGlareCode}
-    void main(){vec4 src=texture2D(tDiffuse,vUv);vec3 c=src.rgb+sunGlare(vUv);float l=dot(c,vec3(.2126,.7152,.0722));if(candidateProfile>.5){
+    vec3 godRays(vec2 uv){
+      if(shaderPack<.5||glareColor.r+glareColor.g<=0.)return vec3(0.);
+      float seen=texture2D(glareSeen,vec2(.5)).r;
+      if(seen<.005)return vec3(0.);
+      vec2 delta=(glareUv-uv)*0.085;
+      vec2 sampleUv=uv;
+      vec3 accum=vec3(0.);
+      float decay=1.0;
+      for(int i=0;i<10;i++){
+        sampleUv+=delta;
+        vec3 s=texture2D(tDiffuse,clamp(sampleUv,vec2(0.002),vec2(0.998))).rgb;
+        float lum=dot(s,vec3(.2126,.7152,.0722));
+        accum+=s*smoothstep(.58,1.35,lum)*decay;
+        decay*=0.86;
+      }
+      float strength=shaderPack<1.5?0.052:(shaderPack<2.5?0.042:0.058);
+      return accum*strength*seen*mix(glareColor,vec3(1.,.84,.58),0.45);
+    }
+    void main(){vec4 src=texture2D(tDiffuse,vUv);vec3 c=src.rgb+sunGlare(vUv)+godRays(vUv);float l=dot(c,vec3(.2126,.7152,.0722));
+    if(shaderPack>.5){
+      if(shaderPack<1.5){
+        // 1: Cinematic Coast — filmic contrast, warm golden highlights, cool shadows
+        vec3 graded=mix(vec3(l),c,1.16-storm*.18);
+        graded=max(vec3(0.),(graded-.16)*1.12+.16);
+        vec3 shadowTint=mix(vec3(.92,.97,1.06),vec3(.84,.92,1.08),night);
+        vec3 highTint=vec3(1.08+dusk*.14,1.01+dusk*.03,.92-dusk*.10);
+        graded*=mix(shadowTint,highTint,smoothstep(.08,.75,l));
+        gl_FragColor=vec4(max(graded,0.),src.a);return;
+      }else if(shaderPack<2.5){
+        // 2: Vibrant Survival — rich saturation, bright foliage midtones, crisp sky
+        vec3 graded=mix(vec3(l),c,1.28-storm*.15);
+        graded*=1.06+0.06*(1.-smoothstep(.2,1.0,l))*(1.-night);
+        graded*=vec3(1.03+dusk*.10,1.02,.97-dusk*.08);
+        gl_FragColor=vec4(max(graded,0.),src.a);return;
+      }else{
+        // 3: Atmospheric Storm & Forest — moody steel-blue depth, strong storm/fog contrast
+        vec3 graded=mix(vec3(l),c,0.92-storm*.16);
+        graded=max(vec3(0.),(graded-.14)*1.15+.14);
+        graded*=mix(vec3(.86,.93,1.06),vec3(1.02,.99,.96),smoothstep(.15,.85,l));
+        graded=mix(graded,vec3(l*.84,l*.92,l*1.04),0.22+storm*0.25);
+        gl_FragColor=vec4(max(graded,0.),src.a);return;
+      }
+    }
+    if(candidateProfile>.5){
       // Keep HDR highlights, avoid an additive black-level lift or another tone map.
       float saturation=1.015-storm*.12;vec3 graded=mix(vec3(l),c,saturation);
       float midtoneWeight=1.-smoothstep(.15,1.2,l);
@@ -48,8 +91,10 @@ export class WorldPostFX {
   private userBloom=true;
   private aoPreview:DevelopmentLightingProfile='original';
   private colorPreview:DevelopmentLightingProfile='original';
+  private shaderPack:0|1|2|3=0;
   private renderedProfiles:{ao:DevelopmentLightingProfile|null;color:DevelopmentLightingProfile|null}={ao:null,color:null};
   private renderedFrames=0;
+  setShaderPack(pack:0|1|2|3):void{this.shaderPack=pack;this.grade.uniforms.shaderPack.value=pack;this.setQuality(this.quality);}
   setDevelopmentProfiles(ao:DevelopmentLightingProfile,color:DevelopmentLightingProfile):void{
     this.aoPreview=ao;this.colorPreview=color;this.setQuality(this.quality);
   }
