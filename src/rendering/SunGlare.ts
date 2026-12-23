@@ -11,10 +11,10 @@ vec3 sunGlare(vec2 uv){if(glareColor.r+glareColor.g<=0.)return vec3(0.);float se
   return seen*(glareColor*(veil+rays)+vec3(.55,.85,.72)*glareColor.g*ghost);}`;
 
 /** Where the sun is in the picture (0 to 1), and how much its glare counts there. Zero behind the camera or well outside the frame. */
-export function sunOnScreen(camera:THREE.PerspectiveCamera,direction:THREE.Vector3,target=new THREE.Vector3()):{x:number;y:number;weight:number}{
+export function sunOnScreen(camera:THREE.PerspectiveCamera,direction:THREE.Vector3,target=new THREE.Vector3(),inside=.96,outer=1.12):{x:number;y:number;weight:number}{
   target.copy(direction).transformDirection(camera.matrixWorldInverse);if(target.z>-.05)return {x:.5,y:.5,weight:0};
   target.applyMatrix4(camera.projectionMatrix);const outside=Math.max(Math.abs(target.x),Math.abs(target.y));
-  return {x:target.x*.5+.5,y:target.y*.5+.5,weight:1-THREE.MathUtils.smoothstep(outside,.96,1.12)};
+  return {x:target.x*.5+.5,y:target.y*.5+.5,weight:1-THREE.MathUtils.smoothstep(outside,inside,outer)};
 }
 
 /** Measures how much of the sun is uncovered: 16 depth samples into one pixel, eased over a few frames so leaves do not make it flicker. */

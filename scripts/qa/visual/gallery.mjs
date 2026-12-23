@@ -1,8 +1,8 @@
 // Numbered photo set of the running game with an index (what, seed, place, graphics, build).
 //   TIDELAND_QA_URL=<QA build> node scripts/qa/visual/gallery.mjs [world,resources,sites,light,dev,flow]
 // Output: test-results/gallery/NNN-name.jpg, one JSON per group; `index` joins them into INDEX.md.
-import {chromium} from 'playwright-core';import fs from 'node:fs';import {execFileSync} from 'node:child_process';
-const url=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5071/',out=process.env.TIDELAND_QA_DIR||'test-results/gallery',seed='731942',what=(process.argv[2]||'world,resources,sites,light,dev,flow').split(',');fs.mkdirSync(out,{recursive:true});
+import {chromium} from 'playwright-core';import fs from 'node:fs';import {execFileSync} from 'node:child_process';import {productionLook,settle} from './settle.mjs';
+const url=productionLook(process.env.TIDELAND_QA_URL||'http://127.0.0.1:5071/'),out=process.env.TIDELAND_QA_DIR||'test-results/gallery',seed='731942',what=(process.argv[2]||'world,resources,sites,light,dev,flow').split(',');fs.mkdirSync(out,{recursive:true});
 const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),BASE={world:0,resources:100,sites:200,light:300,dev:400,flow:500},TITLE={world:'Main Island: views, biomes, terrain and materials',resources:'Ores, wood, stones, berries, stations and animals',sites:'Eight locations, near and far detail',light:'Time, weather and graphics profiles',dev:'Development Island',flow:'Loading, menu and benchmarks'};
 if(what[0]==='index'){
   const rows=Object.keys(BASE).filter(group=>fs.existsSync(`${out}/${group}.json`)).map(group=>[group,JSON.parse(fs.readFileSync(`${out}/${group}.json`,'utf8'))]),text=['# Tideland v0.19.0 screenshot index','',`${rows.reduce((n,[,list])=>n+list.length,0)} pictures from the running game on Apple M5 (Chrome, ANGLE Metal, 1600 × 900). Position is the camera's x, y, z in metres; view is the heading and pitch in degrees.`,''];
@@ -12,19 +12,22 @@ if(what[0]==='index'){
 const presets=eval('({'+/GRAPHICS_PRESETS[^=]*=\{([\s\S]*?)\n\};/.exec(fs.readFileSync('src/ui/UI.ts','utf8'))[1]+'})');
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:[`--use-angle=${process.env.TIDELAND_QA_ANGLE||'metal'}`]}),errors=[];
 for(const group of what){
-  const context=await browser.newContext({viewport:{width:1600,height:900}}),page=await context.newPage(),list=[];let count=0,quality='ultra';page.setDefaultTimeout(120000);
+  const context=await browser.newContext({viewport:{width:1600,height:900}}),page=await context.newPage(),list=[];let count=0,quality='ultra',asked=null;page.setDefaultTimeout(120000);
   page.on('pageerror',e=>errors.push(`${group}: ${e.message}`));page.on('console',m=>{if(m.type()==='error')errors.push(`${group}: ${m.text().slice(0,300)}`);});
   await page.addInitScript(q=>{if(!localStorage.getItem('tideland:settings:v1'))localStorage.setItem('tideland:settings:v1',JSON.stringify(q));},{quality,...presets[quality]});
   const shot=async(name,text)=>{
-    const no=String(BASE[group]+ ++count).padStart(3,'0'),file=`${no}-${name}.jpg`;await page.screenshot({path:`${out}/${file}`,type:'jpeg',quality:88});
+    const no=String(BASE[group]+ ++count).padStart(3,'0'),file=`${no}-${name}.jpg`;const live=await page.evaluate(()=>!!window.__TIDELAND?.stats&&document.querySelector('.loading-screen')?.hidden).catch(()=>false),settled=live?await settle(page,{least:0,limit:6000}):null;
+    // A picture must show the weather and hour its caption promises.
+    if(asked&&live){const now=await page.evaluate(()=>{const s=window.__TIDELAND.sim().state;return{time:s.timeOfDay,kind:s.progression.weather.kind,playing:window.__TIDELAND.getScreen()==='playing'};});if(now.playing&&(now.kind!==asked.kind||Math.abs(now.time-asked.time)>.4))errors.push(`${name}: asked for ${asked.kind} at ${asked.time}, shows ${now.kind} at ${now.time.toFixed(2)}`);}
+    await page.screenshot({path:`${out}/${file}`,type:'jpeg',quality:88});
     const state=await page.evaluate(()=>{const a=window.__TIDELAND;if(!a?.sim?.())return null;const s=a.sim().state,playing=a.getScreen()!=='menu',eye=a.cameraState().world,[px,py,pz]=eye.position,[pitch,yaw]=eye.rotation,w=s.progression?.weather;return{seed:s.seed,playing,p:[px,py,pz].map(v=>v.toFixed(1)).join(', '),view:`${(Math.round(-yaw*57.2958)%360+360)%360}°, ${Math.round(pitch*57.2958)}°`,time:s.timeOfDay,weather:w?.kind};}).catch(()=>null);
     const clock=t=>`${String(Math.floor(t)).padStart(2,'0')}:${String(Math.floor(t%1*60)).padStart(2,'0')}`;
-    list.push({no,file,text,seed:group==='dev'?'Development Island':state?.seed??seed,place:state?.playing?`${state.p} · ${state.view}`:'menu camera',graphics:quality[0].toUpperCase()+quality.slice(1),sky:state?`${clock(state.time)} · ${state.weather??'clear'}`:'before the world starts',sha});console.log(file);
+    list.push({no,file,text,seed:group==='dev'?'Development Island':state?.seed??seed,place:state?.playing?`${state.p} · ${state.view}`:'menu camera',graphics:quality[0].toUpperCase()+quality.slice(1),settled,sky:state?`${clock(state.time)} · ${state.weather??'clear'}`:'before the world starts',sha});console.log(file);
   };
   const menu=()=>page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='menu'&&document.querySelector('.loading-screen')?.hidden),playing=()=>page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing'&&document.querySelector('.loading-screen')?.hidden);
   const enter=async()=>{await page.goto(url);await menu();await page.evaluate(s=>{document.querySelector('.menu-screen [data-action="new"]').click();document.querySelector('#world-seed').value=s;document.querySelector('[data-save-action="new"][data-save-slot="1"]').click();},seed);await playing();await page.evaluate(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');});await clean();};
   const clean=()=>page.addStyleTag({content:'body:not(.hud) .game-screen,body:not(.hud) .notifications,.test-badge{visibility:hidden!important}body:not(.hud) .game-screen *,body:not(.hud) .notifications *{visibility:hidden!important}'});
-  const sky=(time,kind='clear')=>page.evaluate(({time,kind})=>{const s=window.__TIDELAND.sim().state,wet=kind==='rain'||kind==='storm';s.timeOfDay=time;Object.assign(s.progression.weather,{kind,remaining:9000,blend:kind==='clear'?0:1,rain:wet?1:0,storm:kind==='storm'?1:0,mist:kind==='fog'?1:0});},{time,kind});
+  const sky=(time,kind='clear')=>(asked={time,kind},page.evaluate(({time,kind})=>{const s=window.__TIDELAND.sim().state,wet=kind==='rain'||kind==='storm';s.timeOfDay=time;Object.assign(s.progression.weather,{kind,remaining:9000,blend:kind==='clear'?0:1,rain:wet?1:0,storm:kind==='storm'?1:0,mist:kind==='fog'?1:0});},{time,kind}));
   // Arrive first, then aim: the player settles on the ground for a moment. Heights above 5 m hold the flying camera still.
   const stand=async(x,z,to,up=0,wait=1500)=>{await page.evaluate(({x,z,up})=>{const a=window.__TIDELAND;a.setCapturePaused(false);a.teleport({x,y:a.height(x,z)+.05+up,z});if(up>1)a.setCapturePaused(true);},{x,z,up});await page.waitForTimeout(up>1?60:260);await page.evaluate(to=>{const a=window.__TIDELAND;a.lookAt({x:to.x,y:to.y??a.height(to.x,to.z)+(to.up??1.4),z:to.z});},to);await page.waitForTimeout(wait);};
   const heading=(x,z,yaw,far=30)=>({x:x+Math.cos(yaw)*far,z:z+Math.sin(yaw)*far});

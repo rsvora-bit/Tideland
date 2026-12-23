@@ -166,6 +166,7 @@ function normalizeSettings(value: unknown): Settings {
   }
   return {
     language:value.language==='cs'?'cs':'en',
+    shaderStyle:value.shaderStyle==='cinematic'||value.shaderStyle==='vibrant'?value.shaderStyle:DEFAULT_SETTINGS.shaderStyle,
     menuBackdrop:value.menuBackdrop==='forest'||value.menuBackdrop==='highlands'||value.menuBackdrop==='wreck'?value.menuBackdrop:'coast',
     menuMotion:typeof value.menuMotion==='boolean'?value.menuMotion:DEFAULT_SETTINGS.menuMotion,
     sensitivityX:finite(value.sensitivityX,0.05,3)?value.sensitivityX:legacySensitivity,

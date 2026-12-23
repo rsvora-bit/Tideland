@@ -5,7 +5,7 @@
 //       `fresh` is a new v0.19 world with the same seed; its island is redesigned, so views match in subject only.
 // Groups: landscape, weather, resources, sites, held, build, ui. Output: <out>/<set>/<id>.jpg and <set>/<group>.json.
 import {chromium} from 'playwright-core';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {HELD,LANDSCAPE,RESOURCES,SITES,WEATHER} from './version-comparison-shots.mjs';
+import {settle as rest} from './settle.mjs';import {HELD,LANDSCAPE,RESOURCES,SITES,WEATHER} from './version-comparison-shots.mjs';
 const [,,set,what='landscape,weather,resources,sites,held,build,ui',only='']=process.argv,out=`${process.env.TIDELAND_QA_DIR||'test-results/compare/originals'}/${set}`,url=process.env.TIDELAND_COMPARE_URL,sha=process.env.TIDELAND_COMPARE_SHA,SEED='731942',wanted=only?only.split(','):null;
 assert.ok(['old','same','fresh'].includes(set)&&url&&sha,'set, TIDELAND_COMPARE_URL and TIDELAND_COMPARE_SHA are needed');fs.mkdirSync(out,{recursive:true});
 const save=set==='same'?JSON.parse(fs.readFileSync(process.env.TIDELAND_COMPARE_SAVE,'utf8')):null,browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:[`--use-angle=${process.env.TIDELAND_QA_ANGLE||'metal'}`]}),errors=[];
@@ -20,18 +20,16 @@ async function open(size,world=true){
 }
 async function enter(page){
   if(set==='same')await page.evaluate(()=>document.querySelector('[data-action="continue"]').click());
-  else{for(let i=0;i<3&&!await page.locator('#world-seed').isVisible();i++){await page.evaluate(()=>document.querySelector('.menu-screen [data-action="new"]').click());await page.waitForTimeout(500);}await page.locator('#world-seed').fill(SEED);await page.locator('[data-save-action="new"][data-save-slot="1"]').click();}
+  else{const slot=page.locator('[data-save-action="new"][data-save-slot="1"]'),choose=()=>page.evaluate(()=>document.querySelector('.menu-screen [data-action="new"]').click());
+    // v0.18 asks for the seed in the menu, v0.19 beside the slots.
+    if(!await page.locator('#world-seed').isVisible()){await choose();await page.locator('#world-seed').waitFor();}await page.locator('#world-seed').fill(SEED);if(!await slot.isVisible())await choose();await slot.click();}
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&(document.querySelector('.loading-screen')?.hidden??true));
   await page.evaluate(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');});
 }
 const screen=(page,name)=>page.waitForFunction(n=>window.__TIDELAND.getScreen()===n,name);
 /** Without hands: with the inventory open (and hidden) the world runs on, but neither version draws the hands. */
 async function hideHands(page){await page.addStyleTag({content:HIDE});if(await page.evaluate(()=>window.__TIDELAND.getScreen())==='playing'){await page.keyboard.press('Tab');await screen(page,'inventory');}}
-/** Waits until nothing is loading and three samples in a row draw exactly the same amount. */
-async function settle(page,least=900){
-  await page.waitForTimeout(least);let last='',same=0;const until=Date.now()+15000;
-  while(same<3){assert.ok(Date.now()<until,'the picture never came to rest');const now=await page.evaluate(()=>{const s=window.__TIDELAND.stats();return JSON.stringify([s.drawCalls,s.triangles,performance.getEntriesByType('resource').length]);});same=now===last?same+1:0;last=now;await page.waitForTimeout(150);}
-}
+const settle=async(page,least=900)=>assert.ok(await rest(page,{least}),'the picture never came to rest');
 const sky=(page,time,kind='clear')=>page.evaluate(({time,kind})=>{const s=window.__TIDELAND.sim().state,wet=kind==='rain'||kind==='storm';s.timeOfDay=time;Object.assign(s.progression.weather,{kind,remaining:9000,blend:kind==='clear'?0:1,rain:wet?1:0,storm:kind==='storm'?1:0,mist:kind==='fog'?1:0});},{time,kind});
 async function aim(page,shot){
   return page.evaluate(({eye:[x,z,up],look:[lx,lz,ly,mode]})=>{const a=window.__TIDELAND,EYE=a.cameraState().world.position[1]-a.sim().state.player.position.y;a.setCapturePaused(true);
