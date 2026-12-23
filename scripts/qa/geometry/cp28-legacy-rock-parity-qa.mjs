@@ -99,9 +99,12 @@ try{
         candidate[key].forEach((entry,index)=>{const before=original[key][index],shift=Math.hypot(entry.position.x-before.position.x,entry.position.z-before.position.z);farthest=Math.max(farthest,shift);assert.ok(shift<Math.min(before.halfExtents.x,before.halfExtents.z),`${seed} ${entry.nodeId} moved ${shift} m sideways`);});
         console.log('RESHAPED',seed,key,candidate[key].length,'farthest centre',farthest.toFixed(3),'m');
       }else if(seatedKeys.has(key)){
-        assert.equal(candidate[key].length,original[key].length,seed+' '+key+' count');let lowered=0,deepest=0;
-        const level=candidate[key].map((entry,index)=>{const before=original[key][index],drop=before.position.y-entry.position.y,limit=before.halfExtents?before.halfExtents.y*2:Infinity;assert.ok(drop>=-1e-6&&drop<=limit,`${seed} ${key}[${index}] moved ${drop} m down (allowed 0 to ${limit})`);if(drop>1e-6)lowered++;deepest=Math.max(deepest,drop);return{...entry,position:{...entry.position,y:before.position.y}};});
-        assert.deepEqual(level,original[key],seed+' '+key+' may differ from immutable v0.16 in height only');console.log('SEATED',seed,key,lowered,'of',level.length,'deepest',deepest.toFixed(3),'m');
+        assert.equal(candidate[key].length,original[key].length,seed+' '+key+' count');let lowered=0,deepest=0,grown=0;
+        const level=candidate[key].map((entry,index)=>{const before=original[key][index],drop=before.position.y-entry.position.y,limit=before.halfExtents?before.halfExtents.y*2:Infinity;assert.ok(drop>=-1e-6&&drop<=limit,`${seed} ${key}[${index}] moved ${drop} m down (allowed 0 to ${limit})`);if(drop>1e-6)lowered++;deepest=Math.max(deepest,drop);
+          // A solid rock that still hung over the ground at step height grew downwards instead: only its drawn height is larger, its solid box is not.
+          let scale=entry.scale;if(key==='outcrops'&&before.scale&&JSON.stringify(entry.scale)!==JSON.stringify(before.scale)){grown++;for(const axis of ['x','z'])assert.ok(Math.abs(entry.scale[axis]/before.scale[axis]-1)<.12,`${seed} outcrop ${index} ${axis} ${entry.scale[axis]/before.scale[axis]}`);const taller=entry.scale.y/before.scale.y;assert.ok(taller>.999&&taller<2.5,`${seed} outcrop ${index} is ${taller} times as tall`);scale=before.scale;}
+          return{...entry,...(scale?{scale}:{}),position:{...entry.position,y:before.position.y}};});
+        assert.deepEqual(level,original[key],seed+' '+key+' may differ from immutable v0.16 in height only');console.log('SEATED',seed,key,lowered,'of',level.length,'deepest',deepest.toFixed(3),'m','taller',grown);
       }else assert.deepEqual(candidate[key],original[key],seed+' '+key+' must match immutable v0.16 exactly');
       console.log('PASS parity',seed,key,Array.isArray(candidate[key])?candidate[key].length:candidate[key].instances);
     }

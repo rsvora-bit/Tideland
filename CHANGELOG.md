@@ -4,6 +4,12 @@ Candidate after Roman's Windows playtest. Not published.
 
 ### Fixed
 
+- Turning is even at high frame rates. With VSync off, the game no longer floods the graphics card and every screen refresh gets a new camera angle.
+- Brown floating squares on the Development Island are gone; its paths are painted into the ground.
+- Large rocks, cliff slabs and all ores touch the ground on both islands and in older worlds. Loose vein pieces are gone.
+- Fallen forest logs are solid.
+- Benchmark results of the current protocol are stored again in the local history and can be imported.
+
 - Trees no longer push the player away: trunk colliders follow the V4 trunk of each species and size.
 - A world opens again after a session on the Development Island or in the test world, without reloading the page.
 - The console sits at the bottom edge, has a Close button, closes when a game starts and returns focus to the game.
@@ -12,6 +18,11 @@ Candidate after Roman's Windows playtest. Not published.
 - One texture was kept in memory for every world opened. Taking out the torch no longer compiles a shader.
 
 ### Changed
+
+- The menu and loading share the sharp coast picture with moving water, wind and light, without a black step between them. Highlands and Shipwreck still show the live island.
+- All six benchmark scenes are calm walks at eye height, with a dense forest and a new campfire clearing. New selection, progress and results. Route version 5.0.0, Quick protocol 3 and Cinematic protocol 4: earlier results are not comparable.
+- A torch starts unlit. The right mouse button lights it or puts it out, with a short animation, sound and light. The state is saved.
+- Motion blur is off by default and no preset turns it on. Saved settings have it turned off once.
 
 - Stone, metal, sulfur and high-quality metal have their own shape and veins and get smaller as they are mined. A surface cross marks the weak spot.
 - New driftwood and rain barrel, detailed grass near the player, palms only on the low shore, wind gusts that grow with a storm, small flocks of birds.
@@ -26,6 +37,8 @@ Candidate after Roman's Windows playtest. Not published.
 - The shipwreck in older worlds has new wood and metal. New worlds no longer download it.
 
 ### Added
+
+- Search in Settings (Ctrl+F or /), in English and Czech, with current values. FPS limit setting. The VSync text says what a browser can and cannot do.
 
 - Main menu over the live island, and an animated loading picture from the first moment.
 - New worlds have more varied land: rock arches, sea stacks, crags and hills, denser woods, undergrowth by biome and roads that follow the ground. Existing worlds keep their island.

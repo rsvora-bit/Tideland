@@ -12,7 +12,7 @@ State of the v0.19.0 candidate (branch `transfer/claude-v019-final-integration`)
 
 ## Loop
 
-1. Start at a safe place on the shore with a rock and a torch.
+1. Start at a safe place on the shore with a rock and an unlit torch (right mouse button lights it).
 2. Gather wood, stone, fibre, berries and ore. Water comes from collectors and pouches, food from bushes and hunting.
 3. Craft tools, a building plan, storage, a fire and a bed.
 4. Build a base and secure it.

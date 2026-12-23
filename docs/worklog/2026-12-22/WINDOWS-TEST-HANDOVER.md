@@ -29,6 +29,15 @@ Open `http://localhost:4173`. Check that `git rev-parse HEAD` matches the commit
 9. **Saves:** new world, save, close the tab, open it again: position, inventory and buildings stay.
 10. **Performance:** Quick and Cinematic benchmark, three runs each, no other programs running.
 
+## Check again after the final hotfix (2026-12-23)
+
+- Turn fast with VSync on, then off, then with an FPS limit. The picture should move evenly in all three. Note the refresh rate of the display.
+- Menu: water moves evenly; no black step after loading. Try all four backgrounds.
+- Settings: search for `vsync`, `fps`, `motion blur`, `preset`, also in Czech.
+- Torch: unlit at first, right mouse button, save and load, another item in hand.
+- Development Island: console (F1), `join island`. No brown squares, rocks and ores on the ground.
+- Both benchmarks: the walk feels calm, the campfire clearing burns, the exported file opens.
+
 ## With each screenshot
 
 Position (F3), seed, graphics settings, resolution, and what is wrong. For benchmarks, export the result.
