@@ -61,8 +61,13 @@ try{
   pass('Water and weather effect quality can be customized independently and persist',independent.water==='high'&&independent.weather==='medium'&&independent.waterSelected&&independent.weatherSelected);
   pass('Preset row reports CUSTOM when individual values differ',independent.custom==='VLASTNÍ'&&independent.activePresets===0);
   await page.locator('[data-action="settingsBack"]').click();await waitForMenu();
-  await page.waitForTimeout(250);const forestCamera=await page.evaluate(()=>window.__TIDELAND.cameraState().world.position);
-  pass('Returning from Settings shows the selected forest scene',(await menuRenderState()).drawCalls>0&&Math.hypot(...forestCamera.map((value,index)=>value-coastCamera[index]))>8);
+  // Coast and Forest are pictures over the resting world; Highlands and Shipwreck show the live island.
+  const picture=()=>page.evaluate(()=>{const veil=document.querySelector('.v19-veil');return{shown:!!veil&&!veil.hidden&&getComputedStyle(veil).visibility==='visible',image:veil?.style.backgroundImage??''};});
+  await page.waitForTimeout(900);const forest=await picture();pass('Returning from Settings shows the selected forest picture',forest.shown&&forest.image.includes('forest'));
+  await page.locator('[data-action="settings"]:visible').click();await page.locator('[data-settings-tab="gameplay"]').click();await page.locator('[data-setting-select="menuBackdrop"]').selectOption('highlands');await page.locator('[data-action="settingsBack"]').click();await waitForMenu();
+  await page.waitForTimeout(1500);pass('A live backdrop uncovers the world',!(await picture()).shown);const forestCamera=await page.evaluate(()=>window.__TIDELAND.cameraState().world.position);
+  pass('A live backdrop shows another place of the island',(await menuRenderState()).drawCalls>0&&Math.hypot(...forestCamera.map((value,index)=>value-coastCamera[index]))>8);
+  await page.locator('[data-action="settings"]:visible').click();await page.locator('[data-settings-tab="gameplay"]').click();await page.locator('[data-setting-select="menuBackdrop"]').selectOption('forest');await page.locator('[data-action="settingsBack"]').click();await waitForMenu();
 
   await page.setViewportSize({width:1600,height:900});
   await page.waitForFunction(()=>{const canvas=document.querySelector('#game-canvas'),rect=canvas.getBoundingClientRect(),scale=window.devicePixelRatio*window.__TIDELAND.cameraState().settings.renderScale;return Math.abs(rect.width-window.innerWidth)<1&&Math.abs(rect.height-window.innerHeight)<1&&Math.abs(canvas.width-window.innerWidth*scale)<2&&Math.abs(canvas.height-window.innerHeight*scale)<2;});
