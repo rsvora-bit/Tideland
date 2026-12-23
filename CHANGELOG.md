@@ -49,6 +49,7 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - Tree crowns no longer turn silver against the sun.
 - The highest benchmark FPS is no longer distorted by zero-length frames.
 - Loading steps and a few settings labels are translated into Czech.
+- A clean install works with current npm versions: three missing platform entries were added to the lock file. No package version changed.
 
 **Playtest hotfixes (2026-12-22 and 23)**
 
