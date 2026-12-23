@@ -47,6 +47,7 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - Distant rain no longer forms a visible grid.
 - Distant rocks no longer disappear at the edge of the view after a small turn.
 - Tree crowns no longer turn silver against the sun.
+- The moving picture behind loading and the menu no longer draws more than 200 times a second. On very fast displays and in benchmarks it slowed the loading.
 - The highest benchmark FPS is no longer distorted by zero-length frames.
 - Loading steps and a few settings labels are translated into Czech.
 - A clean install works with current npm versions: three missing platform entries were added to the lock file. No package version changed.

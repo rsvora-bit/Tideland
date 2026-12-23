@@ -45,9 +45,10 @@ async function start(canvas: OffscreenCanvas, artUrl: string, maskUrl: string): 
     context.activeTexture(context.TEXTURE0 + unit); context.bindTexture(context.TEXTURE_2D, context.createTexture()); context.texImage2D(context.TEXTURE_2D, 0, context.RGBA, context.RGBA, context.UNSIGNED_BYTE, source);
     context.texParameteri(context.TEXTURE_2D, context.TEXTURE_WRAP_S, context.CLAMP_TO_EDGE); context.texParameteri(context.TEXTURE_2D, context.TEXTURE_WRAP_T, context.CLAMP_TO_EDGE); context.texParameteri(context.TEXTURE_2D, context.TEXTURE_MIN_FILTER, context.LINEAR_MIPMAP_LINEAR); context.generateMipmap(context.TEXTURE_2D); context.uniform1i(context.getUniformLocation(program, name), unit);
   }
-  const cover = context.getUniformLocation(program, 'cover'), clock = context.getUniformLocation(program, 'time'), aspect = art.width / art.height, begun = performance.now(); let shown = false; art.close(); mask.close();
+  const cover = context.getUniformLocation(program, 'cover'), clock = context.getUniformLocation(program, 'time'), aspect = art.width / art.height, begun = performance.now(); let shown = false, drawn = -1e9; art.close(); mask.close();
   const frame = (now: number): void => {
-    requestAnimationFrame(frame); const [w, h] = size; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; context.viewport(0, 0, w, h); }
+    // Displays up to 200 Hz get every refresh, faster ones every second or third: even steps, and the graphics card stays free for the island.
+    requestAnimationFrame(frame); if (now - drawn < 4.9) return; drawn = now; const [w, h] = size; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; context.viewport(0, 0, w, h); }
     const a = w / h; context.uniform2f(cover, Math.min(1, a / aspect), Math.min(1, aspect / a)); context.uniform1f(clock, (now - begun) / 1000); context.drawArrays(context.TRIANGLES, 0, 3);
     if (!shown) { shown = true; postMessage('shown'); }
   };
