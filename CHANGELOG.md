@@ -72,7 +72,7 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 ### Known limits
 
 - The final candidate has not been measured on the Windows RTX 5060 yet.
-- High on Apple M5 has a preliminary GPU limit of 14.5 ms (p95; reference 12.5 ms). In the last comparison two of five runs with VSync off were above it.
+- High on Apple M5 has a preliminary GPU limit of 14.5 ms (p95; reference 12.5 ms). The last five runs of the final build were under it (12.7 to 14.5 ms); the older median limit of 11.5 ms is exceeded (12.1 to 12.3 ms).
 - Light shafts and colour finishing of the styles need High or Ultra. On Low and Medium the styles change light, sky, water, ground and leaves.
 - A browser cannot turn off real VSync.
 - An old save keeps its island, so it does not get the new land or location models.
