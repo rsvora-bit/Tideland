@@ -11,6 +11,7 @@ Branch `transfer/claude-v019-final-integration`, after `c082432d`. Roman's scree
 | Benchmark camera jumps over trees | Four of six stored paths were blocked by the revision 7 terrain, so a fallback flight ran | New walked paths at eye height; `campfire-clearing` replaces `open-country` |
 | Brown floating squares | Soil sample planes and path strips of the Development Island | Paths are painted into the ground material; samples are hidden |
 | Rocks and ores float | The Development Island was excluded from seating; loose vein pieces belonged to the older ore models | Seating on every island; small solid rocks grow down from their top instead of sinking below step height; old pieces hidden |
+| White floating shapes on the Development Island | Untextured old plants of the vegetation comparison were always drawn | Hidden until the comparison is opened |
 | Benchmark results missing in history | The validator accepted only protocol 1 (Quick) and 2 (Cinematic) | All published versions are accepted, compared only within one version |
 
 Trunk colliders already follow the V4 bark. No limb thick enough to stop the player hangs below head height on any of the ten tree models, so no branch colliders were added. Fallen forest logs had none and got exact ones; they are now drawn on every quality level.

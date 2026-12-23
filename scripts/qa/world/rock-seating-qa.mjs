@@ -10,5 +10,7 @@ try{for(const world of ['main','revision 6','development']){
   assert.ok(rows.length>40,`${world}: rocks found`);assert.equal(floating.length,0,`${world}: ${JSON.stringify(floating.slice(0,4))}`);
   // The solid shape ends close to where the rock ends, so nothing invisible stands above it.
   const tall=rows.filter(row=>row.solid&&row.solid.top-row.solid.bottom>row.height*2.2);assert.equal(tall.length,0,`${world}: colliders far taller than the rock ${JSON.stringify(tall.slice(0,3))}`);
+  // Old plants of the vegetation comparison appear only when somebody opens that comparison.
+  if(world==='development')assert.deepEqual((await page.evaluate(()=>window.__TIDELAND.sceneInventoryForTest().world)).filter(row=>row.path.includes('procedural Original samples')&&row.visible).map(row=>row.path),[],'untextured comparison plants stay hidden');
   console.log('PASS',world,`${rows.length} rocks and ores, widest gap ${report[world].widest.toFixed(3)} m`);await page.close();
 }assert.deepEqual(errors,[]);}finally{fs.writeFileSync(`${out}/report.json`,JSON.stringify({limitMeters:LIMIT,report,errors},null,2));await browser.close();}
