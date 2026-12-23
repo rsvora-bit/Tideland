@@ -1,3 +1,4 @@
+import {OUTPOSTS} from '../world/outposts';
 import type {Language,Vec3} from '../core/types';
 import {WORKBENCH_CRAFT_RANGE,type Station} from '../survival/stations';
 import type {TechNodeId} from './techTree';
@@ -33,6 +34,7 @@ export function poiName(language:Language,kind:number):string{
     5:['Breakwater Cargo Wreck','Nákladní vrak na vlnolamu'],
     6:['Tidal Survey Pier','Přílivové měřicí molo'],
     7:['Highland Relay','Horský vysílač'],
+    ...Object.fromEntries(Object.entries(OUTPOSTS).map(([kind,place])=>[Number(kind),[...place.name]])),
   };
   return names[kind]?.[language==='cs'?1:0]??(language==='cs'?'Místo zájmu':'Point of interest');
 }

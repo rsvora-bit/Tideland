@@ -1,3 +1,4 @@
+import { OUTPOSTS } from '../../world/outposts';
 import { ITEMS } from '../../items/definitions';
 import { itemName } from '../../items/localization';
 import type { ItemId } from '../../core/types';
@@ -23,6 +24,7 @@ const FIXED: Readonly<Record<string, string>> = {
   'Crafting queue is full': 'Fronta výroby je plná', 'Make room for the crafted item': 'Udělej místo pro výrobek', 'Aim at a compatible building socket': 'Namiř na místo, kam díl zapadne', 'Another structure occupies this space': 'Tady už něco stojí', 'Attachment is no longer available': 'Díl už se nemá čeho chytit', 'Invalid placement position': 'Sem to položit nejde', 'Socket is occupied': 'Místo je obsazené', 'Step clear of the placement preview': 'Ustup z místa stavby', 'Structure limit reached': 'Víc dílů už postavit nejde', 'Unknown building piece': 'Neznámý díl',
 };
 const PATTERNS: readonly (readonly [RegExp, (...g: string[]) => string])[] = [
+  [/^Marked on the map: (.+)$/, name => `Na mapě označeno: ${Object.values(OUTPOSTS).find(o => o.name[0] === name)?.name[1] ?? name}`],
   [/^Hydration \+(\d+)$/, n => `Voda +${n}`], [/^World saved to slot (\d+)\.$/, n => `Hra uložená na pozici ${n}`], [/^Welcome back · save slot (\d+)\.$/, n => `Vítej zpátky (pozice ${n})`], [/^Washed ashore · save slot (\d+)\.$/, n => `Moře tě vyplavilo na břeh (pozice ${n})`], [/^Save slot (\d+) deleted( · .+)?\.$/, (n, off) => `Pozice ${n} smazaná${off ? '. Tahle hra se už neukládá.' : ''}`], [/^Save slot (\d+) could not be deleted\..*$/, n => `Pozici ${n} se nepodařilo smazat`],
   [/^Reloaded · (\d+) \/ (\d+)$/, (a, b) => `Nabito ${a} / ${b}`], [/^No (.+) in reserve$/, i => `Došlo: ${item(i)}`], [/^Hard landing · (\d+) health lost$/, n => `Tvrdý dopad, zdraví −${n}`], [/^Research complete · .+ unlocked$/, () => 'Výzkum dokončen'], [/^Research .+ first$/, () => 'Nejdřív je potřeba výzkum'], [/^Requires workbench level (\d)$/, n => `Potřebuješ pracovní stůl úrovně ${n}`],
   [/^(.+) wore through$/, i => `Prodřelo se: ${item(i)}`], [/^(.+) (?:patched|repaired)$/, i => `Opraveno: ${item(i)}`], [/^(.+) broke$/, i => `Rozbilo se: ${item(i)}`], [/^Crafted (.+)$/, i => `Vyrobeno: ${item(i)}`], [/^Crafting (.+)$/, i => `Vyrábí se: ${item(i)}`], [/^Dropped (\d+) (.+)$/, (n, i) => `Zahozeno: ${item(i)} ×${n}`], [/^Equipped (.+)$/, i => `Na sobě: ${item(i)}`], [/^Used (.+)$/, i => `Použito: ${item(i)}`], [/^.+ placed$/, () => 'Díl postaven'],
@@ -35,7 +37,7 @@ export function messageText(text: string, cs: boolean): string {
 
 const TARGETS: Readonly<Record<string, string>> = {
   Tree: 'Strom', Driftwood: 'Naplavené dřevo', Stone: 'Kámen', 'Metal Ore': 'Kovová ruda', 'Sulfur Ore': 'Sirná ruda', 'High Quality Metal Ore': 'Ruda kvalitního kovu', 'Wild flax': 'Divoký len', 'Berry bush': 'Keř s bobulemi',
-  FOUNDATION: 'ZÁKLAD', WALL: 'STĚNA', DOORWAY: 'DVEŘNÍ RÁM', DOOR: 'DVEŘE', FLOOR: 'PODLAHA', ROOF: 'STŘECHA', 'Timber door': 'Dveře', 'Rain collector': 'Sběrač dešťové vody', 'Unlock with the builder’s hammer': 'Odemkneš je stavebním kladivem',
+  FOUNDATION: 'ZÁKLAD', WALL: 'STĚNA', DOORWAY: 'DVEŘNÍ RÁM', DOOR: 'DVEŘE', FLOOR: 'PODLAHA', ROOF: 'STŘECHA', 'Timber door': 'Dveře', 'Rain collector': 'Sběrač dešťové vody', 'Old note': 'Starý vzkaz', 'Unlock with the builder’s hammer': 'Odemkneš je stavebním kladivem',
   'Armored scavenger guard': 'Obrněný strážce', 'Scavenger lookout': 'Hlídka sběračů', 'Island scavenger': 'Ostrovní sběrač', 'Island wolf': 'Ostrovní vlk', 'Coastal boar': 'Pobřežní kanec', 'Island deer': 'Ostrovní jelen',
   'Timber storage': 'Úložná bedna', 'Field processor': 'Polní pec', 'Workbench level 1': 'Pracovní stůl I', 'Workbench level 2': 'Pracovní stůl II', 'Workbench level 3': 'Pracovní stůl III', Campfire: 'Táborový oheň', 'Sleeping roll': 'Spací vak',
   'SALVAGE RECYCLER': 'RECYKLÉR', 'FIELD GENERATOR': 'POLNÍ GENERÁTOR', 'FIELD SWITCH': 'POLNÍ VYPÍNAČ', 'CAGED UTILITY LAMP': 'KRYTÉ PRACOVNÍ SVĚTLO', 'HOMESTEAD BEACON': 'MAJÁK USEDLOSTI', RECOVER: 'VYZVEDNOUT', UNLOCK: 'ODEMKNOUT',

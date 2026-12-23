@@ -48,6 +48,8 @@
     "test:marks-throwing": "node scripts/qa/gameplay/marks-throwing-qa.mjs",
     "test:weather-water": "node scripts/qa/gameplay/weather-water-qa.mjs",
     "test:living-nature": "node scripts/qa/world/living-nature-qa.mjs",
+    "test:menu-fps": "node scripts/qa/ui/menu-fps-qa.mjs",
+    "test:outposts": "node scripts/qa/world/outposts-qa.mjs",
     "test:solid-world": "node scripts/qa/world/solid-world-qa.mjs",
     "test:starter-shore": "node scripts/qa/gameplay/starter-shore-qa.mjs",
     "test:cp06-progression": "node scripts/qa/gameplay/cp06-progression-qa.mjs",

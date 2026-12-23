@@ -6,16 +6,18 @@ import raw from './landmarkSites.json';
 
 /** Shapes measured on the models by tools/world-art/build_sites_v5.py: solid pieces and the places of saved containers. */
 interface SiteShape{triangles:number[];min:number[];max:number[];solids:{c:number[];h:number[];q:number[]}[];anchors:Partial<Record<SiteAnchor,number[]>>}
-export type SiteAnchor='loot'|'cache'|'recycler';
+export type SiteAnchor='loot'|'cache'|'recycler'|'note';
 export interface LandmarkSite{id:string;kind:number;x:number;y:number;z:number;/** turns the front of the model (+Z) */yaw:number}
 const SHAPES=raw as unknown as Record<string,SiteShape>;
-export const WRECK=5,PIER=6;
+export const WRECK=5,PIER=6,COAST_STATION=11;
+/** Small abandoned places (revision 8), see outposts.ts. */
+export const OUTPOST:readonly number[]=[8,9,10,11,12,13,14];
 const wrap=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
 /** Faces every site down its road, or out to sea, and levels a yard for it. Deterministic: only the terrain and the layout decide. */
 export function placeLandmarkSites(terrain:IslandTerrain,layout:WorldLayout):LandmarkSite[]{
   const sites:LandmarkSite[]=[],yards:{x:number;z:number;y:number;inner:number;outer:number}[]=[];
-  for(const poi of layout.pois){const {x,z}=poi.position,seaward=poi.kind===WRECK||poi.kind===PIER;let yaw=0;
+  for(const poi of layout.pois){const {x,z}=poi.position,seaward=poi.kind===WRECK||poi.kind===PIER||poi.kind===COAST_STATION;let yaw=0;
     if(seaward){let best=Infinity;for(let i=0;i<48;i++){const a=i/48*Math.PI*2;let score=0;for(const [d,w] of [[8,2],[14,2],[20,1.5],[27,1]] as const)for(const side of [-3,0,3])score+=w*Math.max(-4,terrain.heightAt(x+Math.sin(a)*d+Math.cos(a)*side,z+Math.cos(a)*d-Math.sin(a)*side));if(score<best){best=score;yaw=a;}}}
     else{const roads:number[]=[];for(const trail of layout.trails)for(const end of [trail[0],trail.at(-1)]){if(!end||Math.hypot(end.x-x,end.z-z)>1)continue;const points=end===trail[0]?trail:[...trail].reverse(),out=points.find(p=>Math.hypot(p.x-x,p.z-z)>12);if(out)roads.push(Math.atan2(out.x-x,out.z-z));}
       // The buildings stand behind the yard: keep that side as far from every road as possible.
@@ -23,6 +25,7 @@ export function placeLandmarkSites(terrain:IslandTerrain,layout:WorldLayout):Lan
     const sin=Math.sin(yaw),cos=Math.cos(yaw),mean=(px:number,pz:number,r:number)=>{let sum=terrain.heightAt(px,pz);for(let i=0;i<8;i++)sum+=terrain.heightAt(px+Math.cos(i*Math.PI/4)*r,pz+Math.sin(i*Math.PI/4)*r);return sum/9;};
     let y:number;
     if(poi.kind===WRECK){const cx=x+sin*5,cz=z+cos*5;y=Math.max(.75,Math.min(2.2,mean(cx,cz,3)));yards.push({x:cx,z:cz,y,inner:8,outer:17});}
+    else if(poi.kind===COAST_STATION){const cx=x-sin*4,cz=z-cos*4;y=Math.max(1.25,Math.min(3.2,mean(cx,cz,6)));yards.push({x:cx,z:cz,y,inner:9,outer:17});}
     else if(poi.kind===PIER)y=Math.max(1.5,terrain.heightAt(x,z));
     else{const cx=x-sin*3.4,cz=z-cos*3.4;y=mean(cx,cz,6);yards.push({x:cx,z:cz,y,inner:10,outer:21});}
     sites.push({id:poi.id,kind:poi.kind,x,y,z,yaw});}
@@ -39,9 +42,9 @@ export function siteSolids(site:LandmarkSite):CollisionBox[]{
     for(let i=0;i<8;i++){corner.set(solid.h[0]!*(i&1?1:-1),solid.h[1]!*(i&2?1:-1),solid.h[2]!*(i&4?1:-1)).applyMatrix4(matrix);corner.toArray(points,i*3);box.expandByPoint(corner);}
     box.getCenter(centre);box.getSize(size);return{position:{x:centre.x,y:centre.y,z:centre.z},halfExtents:{x:size.x/2,y:size.y/2,z:size.z/2},hulls:[points]};});
 }
-/** World place of a saved container. `lift` is zero because every anchor stands on the ground. */
+/** World place of a saved container. `lift` is its height above the yard: inside a house or on a platform. */
 export function siteAnchor(site:LandmarkSite,name:SiteAnchor):{x:number;z:number;yaw:number;lift:number}|null{
-  const a=SHAPES[site.kind]!.anchors[name];if(!a)return null;const sin=Math.sin(site.yaw),cos=Math.cos(site.yaw);return{x:site.x+a[0]!*cos+a[1]!*sin,z:site.z-a[0]!*sin+a[1]!*cos,yaw:wrap(site.yaw+a[2]!),lift:0};
+  const a=SHAPES[site.kind]!.anchors[name];if(!a)return null;const sin=Math.sin(site.yaw),cos=Math.cos(site.yaw);return{x:site.x+a[0]!*cos+a[1]!*sin,z:site.z-a[0]!*sin+a[1]!*cos,yaw:wrap(site.yaw+a[2]!),lift:a[3]??0};
 }
 /** Whether a plant, tree or rock of this radius would stand in a building, on a deck or on a container. */
 export function siteCovers(site:LandmarkSite,x:number,z:number,margin:number):boolean{
