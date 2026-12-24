@@ -1,6 +1,6 @@
 # Visual catalogue — every model and material
 
-Audit of the v0.19.0 candidate, 2026-12-22, checked again on 2026-12-24. "Before" is `ef19cbcc`. The list comes from the running game: a new world
+Audit of v0.19.0, 2026-12-22, checked again on 2026-12-24. The release closure changed no model or texture. "Before" is `ef19cbcc`. The list comes from the running game: a new world
 (seed 731942, revision 7), an older world (revision 6) and the Development Island were loaded and every drawn object,
 its material and its texture maps were written out. Repeat it with `scripts/qa/visual/scene-inventory-qa.mjs`; the check
 fails when a surface outside the current art set appears in a new world.

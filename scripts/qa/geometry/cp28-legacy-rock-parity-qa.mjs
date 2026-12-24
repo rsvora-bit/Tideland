@@ -11,7 +11,7 @@ const legacyManifest=JSON.parse(await readFile('public/assets/world/legacy-v0.16
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:!headed,executablePath:process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined),args:['--enable-webgl',...(!headed?['--enable-unsafe-swiftshader']:[]),'--use-gl=angle',`--use-angle=${angle}`]});
 const records=[];
-const seatedKeys=new Set(['outcrops','cliffs','rockColliders','cliffColliders','resourceColliders']);
+const seatedKeys=new Set(['outcrops','cliffs']);
 // New worlds are revision 7 now. The promise to keep v0.16 rocks is about islands that already exist, so the candidate opens the very save v0.16 wrote.
 async function capture(url,seed,savedWorld){
   const candidate=!!savedWorld;
@@ -92,12 +92,30 @@ try{
     const keys=['nodes','outcrops','cliffs','rockColliders','cliffColliders','resourceColliders','rockModels','cliffModels'];
     for(const key of keys){
       // v0.19 seats floating rocks: they may only be lower than in v0.16, by less than their own height. Everything else is exact.
-      if(key==='resourceColliders'){
+      if(key==='nodes'){
+        // v0.19 moves driftwood, flax and bushes that grew through a rock or a trunk to the nearest free ground. Ids, kinds and order may not change,
+        // only those three kinds may move, within the 6 m the game searches (Clearance.nearest) and in at most 1 % of all places. Trees and ores are exact.
+        const loose=new Set(['wood','fiber','berries']);let moved=0,farthest=0;
+        assert.deepEqual(candidate.nodes.map(({id,kind})=>({id,kind})),original.nodes.map(({id,kind})=>({id,kind})),seed+' node ids and kinds must match v0.16');
+        candidate.nodes.forEach((node,index)=>{const before=original.nodes[index],shift=Math.hypot(node.position.x-before.position.x,node.position.z-before.position.z);
+          if(!loose.has(node.kind)||shift===0){assert.deepEqual(node,before,`${seed} ${node.id} must match v0.16 exactly`);return;}
+          moved++;farthest=Math.max(farthest,shift);assert.ok(shift<=6.02,`${seed} ${node.id} moved ${shift} m sideways`);});
+        assert.ok(moved<=candidate.nodes.length*.01,`${seed} moved ${moved} of ${candidate.nodes.length} nodes`);console.log('CLEARED',seed,moved,'of',candidate.nodes.length,'farthest',farthest.toFixed(2),'m');
+      }else if(key==='resourceColliders'){
         // v0.19 has new ore models, and the solid shape follows the model. Which ore stands where may not change: same ids, kinds and order,
         // and every new shape stays centred inside the old rock.
         assert.deepEqual(candidate[key].map(({nodeId,asset})=>({nodeId,asset})),original[key].map(({nodeId,asset})=>({nodeId,asset})),seed+' ore ids and kinds must match v0.16');let farthest=0;
         candidate[key].forEach((entry,index)=>{const before=original[key][index],shift=Math.hypot(entry.position.x-before.position.x,entry.position.z-before.position.z);farthest=Math.max(farthest,shift);assert.ok(shift<Math.min(before.halfExtents.x,before.halfExtents.z),`${seed} ${entry.nodeId} moved ${shift} m sideways`);});
         console.log('RESHAPED',seed,key,candidate[key].length,'farthest centre',farthest.toFixed(3),'m');
+      }else if(key==='rockColliders'||key==='cliffColliders'){
+        // Since v0.19 a rock is solid in the shape it is drawn, and small boulders are solid too. So every rock that was solid in v0.16 has to stay solid
+        // in its place, no wider than it was, and every further solid shape has to belong to a rock that is drawn there.
+        const flat=(a,b)=>Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z),radius=entry=>Math.hypot(entry.halfExtents.x,entry.halfExtents.z),drawn=candidate[key==='rockColliders'?'outcrops':'cliffs'],used=new Set();let farthest=0,widest=0;
+        for(const before of original[key]){const at=candidate[key].reduce((best,entry,index)=>!used.has(index)&&entry.asset===before.asset&&(best<0||flat(entry,before)<flat(candidate[key][best],before))?index:best,-1);assert.ok(at>=0,`${seed} ${key} ${before.asset} is no longer solid`);
+          const now=candidate[key][at],shift=flat(now,before),drop=before.position.y-now.position.y;used.add(at);farthest=Math.max(farthest,shift);widest=Math.max(widest,radius(now)/radius(before));assert.ok(shift<=.6,`${seed} ${before.asset} moved ${shift} m sideways`);assert.ok(drop>=-.5&&drop<=before.halfExtents.y*5,`${seed} ${before.asset} moved ${drop} m down`);assert.ok(radius(now)<=radius(before)*1.12,`${seed} ${before.asset} is ${radius(now)/radius(before)} times as wide`);}
+        assert.ok(candidate[key].length<=drawn.length,`${seed} ${key} has more solid shapes than rocks`);
+        candidate[key].forEach((entry,index)=>{if(!used.has(index))assert.ok(drawn.some(rock=>flat(rock,entry)<=radius(entry)),`${seed} ${key}[${index}] is solid without a rock`);});
+        console.log('SOLID',seed,key,original[key].length,'kept, added',candidate[key].length-original[key].length,'farthest',farthest.toFixed(2),'m, widest',widest.toFixed(3));
       }else if(seatedKeys.has(key)){
         assert.equal(candidate[key].length,original[key].length,seed+' '+key+' count');let lowered=0,deepest=0,grown=0;
         const level=candidate[key].map((entry,index)=>{const before=original[key][index],drop=before.position.y-entry.position.y,limit=before.halfExtents?before.halfExtents.y*2:Infinity;assert.ok(drop>=-1e-6&&drop<=limit,`${seed} ${key}[${index}] moved ${drop} m down (allowed 0 to ${limit})`);if(drop>1e-6)lowered++;deepest=Math.max(deepest,drop);
@@ -111,8 +129,8 @@ try{
     if(seed===731942){
       assert.equal(original.outcrops.length,192);assert.equal(original.cliffs.length,20);assert.equal(original.rockColliders.length,134);assert.equal(original.cliffColliders.length,20);assert.equal(original.resourceColliders.length,198);
     }
-    records.push({seed,identicalExceptSeatedHeightAndOreShape:true,counts:Object.fromEntries(keys.map(key=>[key,Array.isArray(candidate[key])?candidate[key].length:candidate[key].instances]))});
+    records.push({seed,identicalExceptSeatedHeightSolidShapesAndClearedPlants:true,counts:Object.fromEntries(keys.map(key=>[key,Array.isArray(candidate[key])?candidate[key].length:candidate[key].instances]))});
   }
   await writeFile(output+'/summary.json',JSON.stringify({baseline:legacyManifest.baselineCommit,candidate:process.env.GITHUB_SHA,seeds:records},null,2));
-  console.log('PASS v0.16 rock/cliff placement and collider parity, seated height and new ore shapes aside, on '+seeds.length+' seeds');
+  console.log('PASS v0.16 rock/cliff placement and collider parity, seated height, solid shapes and cleared driftwood and plants aside, on '+seeds.length+' seeds');
 }finally{await browser.close();}

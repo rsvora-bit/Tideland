@@ -26,6 +26,7 @@ Software drawing on this computer says nothing about the speed of a real graphic
 - The Ultra preset has shadows of 4096 px to 110 m since v0.19; the check still expected 3072 and 92.
 - The clock of the island runs on between a click and the reading, so night and day are compared with a tolerance of 0.05 h.
 - Material samples have name plates since the last hotfix. Each is drawn once and stays. The check for leaked textures leaves plates out and is as strict as before for everything else.
+- The comparison with v0.16 opens a save written by v0.16. It still expected the solid shapes and places from before the hotfix of 2026-12-23 (`43d02d93`). Ids, kinds, trees, ores and drawn rocks must match as before. New rules: every rock that was solid stays solid in its place, a further solid shape must belong to a drawn rock, and only driftwood, flax and bushes that grew through a rock may move, within the 6 m the game searches. Found: 2 of 2,033 moved in each of two worlds, 2.39 m at most; 134 rocks stayed solid and 27 small ones became solid in seed 731942, 121 and 41 in seed 314159.
 
 ## Local results, Apple M5
 
@@ -36,6 +37,7 @@ On the state of the release commit: type check, 1,432 unit tests, archive test, 
 | Island: world | 93 checks pass |
 | Island: materials, six groups | 324, 324, 358, 392, 392, 392 checks pass |
 | Island: shared materials, on `5f38023f` | 98 pass |
+| Comparison with v0.16, two worlds | pass |
 | Geometry, software drawing, on `5f38023f` | 4 pass |
 | CP03/CP05, CP06, tree culling, CP07, collision 6, vegetation 117, rendering 97, Tech Tree 51, testing mode 52, interface 32 | pass on the first build of the loading fix, before the later commits |
 
