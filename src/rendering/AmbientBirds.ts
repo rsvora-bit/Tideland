@@ -6,7 +6,7 @@ export {placeFlocks,type BirdFlock} from '../world/birdLife';
 const LOOK:Record<BirdKind,{span:number;stout:number;tail:number;colors:readonly [string,string,string,string,string,string,string]}>={
   gull:{span:1.45,stout:.82,tail:.8,colors:['#b9c2c8','#f1f2ee','#f4f4f0','#b4bec5','#23272b','#eceeea','#d99a2b']},
   tit:{span:.3,stout:1.25,tail:1,colors:['#6f8058','#e2c44d','#23303a','#5d7a94','#33424f','#4d667c','#2b2b2b']},
-  robin:{span:.32,stout:1.3,tail:.95,colors:['#75674e','#c8602c','#8a5a35','#6b5d46','#4b4133','#5f523e','#33291f']},
+  robin:{span:.32,stout:1.3,tail:.95,colors:['#75674e','#ab6038','#8a5a35','#6b5d46','#4b4133','#5f523e','#33291f']},
   finch:{span:.34,stout:1.15,tail:1.15,colors:['#8a6446','#cf8f78','#7089a0','#3f3a37','#e4e0d3','#3c3836','#8f97a0']},
   raven:{span:1.2,stout:.95,tail:1.15,colors:['#1c1e25','#1a1b20','#17181d','#1d2028','#121317','#17191f','#15161a']},
   buzzard:{span:1.45,stout:.95,tail:1,colors:['#5b442f','#b99f7c','#6d5239','#5f4832','#2a2019','#8a6d4d','#3a3630']},
@@ -22,7 +22,9 @@ function birdGeometry(kind:BirdKind):THREE.BufferGeometry{
   const tri=(a:P,b:P,c:P,ca:THREE.Color,cb=ca,cc=ca,fold?:readonly [P,P,P],wingAt:readonly [number,number,number]=[0,0,0])=>{for(const [p,f,shade,w] of [[a,fold?.[0]??a,ca,wingAt[0]],[b,fold?.[1]??b,cb,wingAt[1]],[c,fold?.[2]??c,cc,wingAt[2]]] as const){position.push(...p);folded.push(...f);color.push(shade.r,shade.g,shade.b);reach.push(w);}};
   // Body: rings from the beak side to the tail.
   const w=.062*look.stout,rings:readonly {z:number;r:number;y:number}[]=[{z:.255,r:0,y:.03},{z:.235,r:.024,y:.03},{z:.19,r:.036*Math.sqrt(look.stout),y:.034},{z:.145,r:.034*Math.sqrt(look.stout),y:.024},{z:.06,r:w,y:0},{z:-.05,r:w*.93,y:-.004},{z:-.16,r:w*.42,y:.006},{z:-.21,r:.008,y:.01}];
-  const SIDES=7,at=(ring:number,side:number):P=>{const {z,r,y}=rings[ring]!,a=side/SIDES*Math.PI*2;return[Math.sin(a)*r,y+Math.cos(a)*r*.95,z];},paint=(ring:number,side:number)=>{const up=Math.cos(side/SIDES*Math.PI*2);return ring<3?(kind==='gull'||up>-.35?head:breast):up>-.05?back:breast;};
+  // A robin is rusty on the breast only; its belly is pale.
+  const belly=new THREE.Color('#a79c86');
+  const SIDES=7,at=(ring:number,side:number):P=>{const {z,r,y}=rings[ring]!,a=side/SIDES*Math.PI*2;return[Math.sin(a)*r,y+Math.cos(a)*r*.95,z];},paint=(ring:number,side:number)=>{const up=Math.cos(side/SIDES*Math.PI*2);return ring<3?(kind==='gull'||up>-.35?head:breast):up>-.05?back:kind==='robin'&&ring>4?belly:breast;};
   for(let i=0;i<rings.length-1;i++)for(let s=0;s<SIDES;s++){const a=at(i,s),b=at(i,s+1),c=at(i+1,s),d=at(i+1,s+1);tri(a,c,b,paint(i,s),paint(i+1,s),paint(i,s+1));tri(b,c,d,paint(i,s+1),paint(i+1,s),paint(i+1,s+1));}
   const hook=kind==='gull'||kind==='raven'?.075:kind==='owl'?.028:.045;for(const [a,b] of [[[.013,.034,.243],[-.013,.034,.243]],[[-.013,.034,.243],[0,.014,.24]],[[0,.014,.24],[.013,.034,.243]]] as const)tri(a,b,[0,.018,.25+hook],beak);
   const t=look.tail;for(const side of [1,-1])tri([0,.012,-.15],[side*.055*t,.01,-.33*t-.02],[0,.014,-.35*t-.02],back,tail,tail,[[0,.012,-.15],[side*.026,.006,-.34*t-.02],[0,.01,-.36*t-.02]]);
