@@ -82,7 +82,7 @@ const sampleCoastalFoamPerformance=async selectCoastal=>{
 /** Compares drawn frames, not moments: a timer reads one slow frame several times and takes a falling survivor for a still one. */
 const settleMatchedCamera=async()=>{
   await page.evaluate(()=>{window.__qaStableCamera={last:null,stable:0,since:0};});
-  await page.waitForFunction(()=>{const camera=window.__TIDELAND.renderingSnapshotForTest().camera,previous=window.__qaStableCamera.last;const delta=previous?Math.max(...camera.position.map((value,index)=>Math.abs(value-previous.position[index])),...camera.quaternion.map((value,index)=>Math.abs(value-previous.quaternion[index]))):Infinity;const {stable,since}=window.__qaStableCamera,now=performance.now();window.__qaStableCamera=delta<.0005?{last:camera,stable:stable+1,since}:{last:camera,stable:0,since:now};return window.__qaStableCamera.stable>=3&&now-window.__qaStableCamera.since>=150;},undefined,{timeout:60000,polling:'raf'});
+  await page.waitForFunction(()=>{const camera=window.__TIDELAND.renderingSnapshotForTest().camera,previous=window.__qaStableCamera.last;const delta=previous?Math.max(...camera.position.map((value,index)=>Math.abs(value-previous.position[index])),...camera.quaternion.map((value,index)=>Math.abs(value-previous.quaternion[index]))):Infinity;const {stable,since}=window.__qaStableCamera,now=performance.now();window.__qaStableCamera=delta<.0005?{last:camera,stable:stable+1,since}:{last:camera,stable:0,since:now};return window.__qaStableCamera.stable>=3&&now-window.__qaStableCamera.since>=150;},undefined,{timeout:240000,polling:'raf'}); // a fall and three still frames: about twenty frames of several seconds each when a processor draws them
 };
 const vegetationABPairs=[];
 const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,centerOffset,cameraHeight,targetHeight,triangleCounts})=>{
@@ -101,11 +101,11 @@ const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,cen
     await capture(`${asset}-${label}-original`);
     const originalCanvas=await captureCanvas(`${asset}-${label}-original-canvas`);
     await page.locator('[data-development-vegetation]').selectOption(candidateOption);
-    await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;},statsMethod,{timeout:20000,polling:50});
+    await page.waitForFunction(method=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0;},statsMethod,{timeout:90000,polling:50});
     await positionCamera();
-    await page.waitForFunction(({method,lod})=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0&&s.lod===lod;},{method:statsMethod,lod},{timeout:20000,polling:50});
+    await page.waitForFunction(({method,lod})=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0&&s.lod===lod;},{method:statsMethod,lod},{timeout:90000,polling:50});
     await settleMatchedCamera();
-    await page.waitForFunction(({method,lod})=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0&&s.lod===lod;},{method:statsMethod,lod},{timeout:20000,polling:50});
+    await page.waitForFunction(({method,lod})=>{const s=window.__TIDELAND[method]();return s.mode==='candidate'&&s.visibleCandidateMeshes>0&&s.lod===lod;},{method:statsMethod,lod},{timeout:90000,polling:50});
     const candidate=await matchedSnapshot(),stats=await page.evaluate(method=>window.__TIDELAND[method](),statsMethod);
     const cameraMatches=original.camera.position.every((value,index)=>Math.abs(value-candidate.camera.position[index])<.01)&&original.camera.quaternion.every((value,index)=>Math.abs(value-candidate.camera.quaternion[index])<.001)&&Math.abs(original.camera.fov-candidate.camera.fov)<.001;
     const settingsMatch=JSON.stringify(original.settings)===JSON.stringify(candidate.settings)&&candidate.settings.quality==='high';
