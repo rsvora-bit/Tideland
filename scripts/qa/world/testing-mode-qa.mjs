@@ -125,7 +125,7 @@ try{
   const readSlots=()=>page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([key])=>key.includes(':slot:')).sort())));
   const initialSlots=await readSlots();
   await capture('06-gameplay');
-  check('HUD has six quick slots and four survival stats',await page.locator('.hud-renaissance .hotbar .item-slot').count()===6&&await page.locator('.hud-renaissance .vitals .vital').count()===4);
+  check('HUD has six quick slots and four survival stats',await page.locator('.hud-renaissance .hotbar .item-slot').count()===6&&await page.locator('.hud-renaissance .vitals .vital:not([hidden])').count()===4);
   await page.keyboard.press('Tab');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='inventory',undefined,{timeout:30000});
   check('Inventory keeps 24 backpack slots, six belt slots and four equipment slots',await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.inventory-belt .item-slot').count()===6&&await page.locator('.equipment-slots .equipment-slot').count()===4);

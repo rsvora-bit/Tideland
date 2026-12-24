@@ -95,8 +95,8 @@ try {
   assert.match(diagnostics, /CULL\s+[\d.]+ms/i);
   await page.keyboard.press('Shift+F3');
 
-  assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 7, 'new test world must use revision 7');
-  assert.equal(initial.trees.length, 2900, 'revision 7 must retain its expected deterministic tree set');
+  assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 8, 'new test world must use revision 8');
+  assert.equal(initial.trees.length, 2900, 'revision 8 must retain its expected deterministic tree set');
   assert.ok(initial.generatedTreeModels.trees > 0, 'original Blender tree geometry should replace procedural silhouettes in runtime instanced batches');
   assert.ok(initial.generatedTreeModels.batches > 0, 'authored Blender tree variants should be active');
   const speciesAssets = { 0: 'conifer_a', 1: 'broadleaf_a', 2: 'conifer_b', 3: 'conifer_c', 4: 'broadleaf_c', 5: 'palm_tree_a', 6: 'alpine_conifer', 7: 'marsh_tree', 8: 'coastal_tree', 9: 'broadleaf_b' };
@@ -111,7 +111,7 @@ try {
   assert.ok(initial.outcropInstances.some(rock => rock.asset === 'coastal_rock' && rock.biome === 'COAST' && rock.temperature >= 0.25), 'coastal rock models should follow the coast climate band');
   assert.ok(initial.outcropInstances.some(rock => rock.asset === 'alpine_rock' && ['ROCKY MOUNTAIN', 'SNOW / ALPINE'].includes(rock.biome)), 'alpine rock models should follow exposed highland terrain');
   // Revision 7 locations are whole models; their surfaces, collisions and detail levels are checked by landmark-sites-qa.
-  assert.equal(await page.evaluate(() => window.__TIDELAND.sitesForTest().length), 8, 'all eight locations must use their own model');
+  assert.equal(await page.evaluate(() => [window.__TIDELAND.sitesForTest().length, window.__TIDELAND.world().pois.length]).then(([sites, pois]) => sites === pois && pois >= 8), true, 'every location, small outposts included, must use its own model');
 
   if (captureScreenshots) {
     const view = await page.evaluate(() => {
