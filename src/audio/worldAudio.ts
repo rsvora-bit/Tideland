@@ -11,6 +11,7 @@ import type {WildlifeActor,WildlifeSpecies,WildlifeState} from '../combat/wildli
 
 export const STATION_LOOPS:Partial<Record<Station['kind'],{kind:LoopEmitter['kind'];gain:number;max:number;ref:number;running:(s:Station)=>boolean}>>={
   campfire:{kind:'fire',gain:.55,max:24,ref:2.5,running:s=>s.active&&stationStatus(s)!=='BLOCKED_NO_FUEL'},
+  cookingBench:{kind:'fire',gain:.4,max:18,ref:2,running:s=>s.active&&stationStatus(s)==='PROCESSING'},
   furnace:{kind:'furnace',gain:.6,max:28,ref:3,running:s=>s.active&&(stationStatus(s)==='ON'||stationStatus(s)==='PROCESSING')},
   generator:{kind:'machine',gain:.45,max:30,ref:3,running:s=>s.active&&stationStatus(s)==='ON'},
   recycler:{kind:'recycler',gain:.5,max:24,ref:3,running:s=>s.active&&stationStatus(s)==='PROCESSING'},

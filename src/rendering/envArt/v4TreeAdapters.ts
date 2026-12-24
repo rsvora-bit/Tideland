@@ -18,6 +18,20 @@ export const V4_TREE_ADAPTERS = {
   palm_tree_a: ['palm', 'palm_a'],
 } as const;
 
+/** Kinds that only woods of world revision 9 grow: models-v5/woods and two more variants of the first set. */
+export const WOODS_TREE_ADAPTERS = {
+  alder: ['woods', 'alder_a'],
+  alder_bushy: ['woods', 'alder_b'],
+  willow: ['woods', 'willow_a'],
+  willow_low: ['woods', 'willow_b'],
+  dune_pine: ['woods', 'pine_dune'],
+  wind_pine: ['woods', 'pine_wind'],
+  aspen: ['woods', 'aspen_a'],
+  rowan: ['woods', 'rowan_a'],
+  tall_oak: ['oak', 'oak_b'],
+  full_spruce: ['spruce', 'spruce_b'],
+} as const;
+
 export type V4TreeAdapterId = keyof typeof V4_TREE_ADAPTERS;
 
 /** Adapt one named V4 asset variant to the existing LOD0/1/2 object contract. */
@@ -46,6 +60,7 @@ export function createV4LodAdapter(source: THREE.Object3D, variant: string, labe
 const FOLIAGE_TINT: Record<string, number> = {
   oak: 0x607a3e, beech: 0x587345, birch: 0x71864b,
   spruce: 0x465d36, fir: 0x4a633a, pine: 0x5a703d, palm: 0x597447,
+  alder: 0x54703f, willow: 0x7f8c70, aspen: 0x7a8f50, rowan: 0x647c42,
 };
 
 /**
@@ -66,10 +81,17 @@ export function thickenLeader(source: THREE.BufferGeometry, width: number): THRE
 }
 
 export function createV4TreeAdapters(sources: Readonly<Record<string, THREE.Object3D>>): Record<V4TreeAdapterId, THREE.Group> {
-  const result = {} as Record<V4TreeAdapterId, THREE.Group>;
-  for (const [adapterId, [family, variant]] of Object.entries(V4_TREE_ADAPTERS) as [V4TreeAdapterId, (typeof V4_TREE_ADAPTERS)[V4TreeAdapterId]][]) {
-    const source = sources[family];
-    if (!source) throw new Error(`Missing V4 tree family ${family}`);
+  return adaptTrees(sources, V4_TREE_ADAPTERS);
+}
+export function createWoodsTreeAdapters(sources: Readonly<Record<string, THREE.Object3D>>): Record<keyof typeof WOODS_TREE_ADAPTERS, THREE.Group> {
+  return adaptTrees(sources, WOODS_TREE_ADAPTERS);
+}
+function adaptTrees<Id extends string>(sources: Readonly<Record<string, THREE.Object3D>>, table: Readonly<Record<Id, readonly [string, string]>>): Record<Id, THREE.Group> {
+  const result = {} as Record<Id, THREE.Group>;
+  for (const [adapterId, [file, variant]] of Object.entries(table) as [Id, readonly [string, string]][]) {
+    const family = file === 'woods' ? variant.split('_')[0]! : file;
+    const source = sources[file];
+    if (!source) throw new Error(`Missing V4 tree family ${file}`);
     source.updateMatrixWorld(true);
     const root = new THREE.Group();
     root.name = `V4 tree adapter ${adapterId}`;
@@ -96,7 +118,7 @@ export function createV4TreeAdapters(sources: Readonly<Record<string, THREE.Obje
           // Blender source nodes intentionally export neutral materials. The
           // shared renderer applies vertex colour and seasonal lighting, so
           // give each family a restrained species base tint before that pass.
-          clone.color.setHex(bark ? (family === 'birch' ? 0x735b42 : 0x5a432e) : FOLIAGE_TINT[family] ?? 0x5c7440);
+          clone.color.setHex(bark ? (family === 'birch' || family === 'aspen' ? 0x735b42 : 0x5a432e) : FOLIAGE_TINT[family] ?? 0x5c7440);
           return clone;
         });
         if (slot === 'cbark' && (family === 'spruce' || family === 'fir')) mesh.geometry = thickenLeader(object.geometry, [.1, .17, .24][lod]!);

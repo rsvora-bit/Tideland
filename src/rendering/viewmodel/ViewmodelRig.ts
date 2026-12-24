@@ -9,6 +9,8 @@ import type {ViewmodelOverlay,ViewmodelProceduralPose} from './types';
 import type {HeldItemsV4} from '../envArt/heldItemsV4';
 import manifest from './assets/viewmodel-proto-manifest.json';
 import {faceOutwards} from './outwardFaces';
+import {SwimArms} from './SwimArms';
+import type {SwimStroke} from './swimStroke';
 
 /**
  * CP03 prototype rig: original authored arms (GLB, skinned) + socket-space tools
@@ -197,7 +199,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
   setItem(item:ItemId|null){
     this.item=item;const key=this.key(item);
     for(const [tool,slot] of this.tools){
-      const active=tool===key;slot.object.visible=active;
+      const active=tool===key;slot.object.visible=active&&!this.stroke;
       if(active)slot.animator.equip();else{slot.animator.hide();for(const action of slot.actions.values())action.enabled=false;}
     }
     this.triangles.tool=this.slot()?.triangles??0;
@@ -223,9 +225,10 @@ export class ViewmodelRig implements ViewmodelOverlay {
     const slot=this.slot();
     if(slot)for(const event of slot.animator.update(dt))if(event in this.events)this.events[event as keyof typeof this.events]++;
     const sample=!slot?null:this.frozen?{clip:this.frozen.clip,time:this.frozen.time,from:null,blend:1}:slot.animator.sample();
-    this.root.visible=!!slot&&!!sample;
+    this.root.visible=!!this.stroke||!!slot&&!!sample;
     this.root.position.set(pose.x,pose.y,pose.z);
     this.root.rotation.set(pose.pitch,pose.yaw,pose.roll);
+    if(this.stroke){this.swimArms!.apply(this.stroke);this.updateMs+=performance.now()-started;this.updateCount++;return;}
     if(slot&&sample){
       for(const [clip,action] of slot.actions){
         const weight=clip===sample.clip?sample.blend:sample.from&&clip===sample.from.clip?1-sample.blend:0;
@@ -249,12 +252,23 @@ export class ViewmodelRig implements ViewmodelOverlay {
     this.updateMs+=performance.now()-started;this.updateCount++;
   }
 
+  private swimArms:SwimArms|null=null;private stroke:SwimStroke|null=null;
+  setSwim(stroke:SwimStroke|null):boolean{
+    if(this.disposed)return false;if(stroke===this.stroke)return true;
+    if(stroke&&!this.swimArms){
+      // Any calm clip will do as the pose the bones are measured in; bare gloves have the straightest fingers.
+      const slot=this.tools.get('empty')??this.tools.get('hatchet')!,action=slot.actions.get('idle')!;this.mixer.stopAllAction();action.enabled=true;action.paused=false;action.setEffectiveWeight(1);action.time=0;action.play();this.mixer.update(0);
+      try{this.swimArms=new SwimArms(this.arms,this.root);}catch(error){console.warn('These arms cannot swim.',error);return false;}finally{action.stop();}
+    }
+    if(this.stroke)this.swimArms!.release();this.stroke=stroke;this.mixer.stopAllAction();
+    for(const [key,slot] of this.tools)slot.object.visible=!stroke&&key===this.key(this.item);if(!stroke)this.slot()?.animator.equip();return true;
+  }
   setFlame(level:number){this.flame.visible=level>.01;this.flame.scale.setScalar(Math.max(.01,level));}
 
   diagnostics(){
     const slot=this.slot();
     const sample=slot?this.frozen??slot.animator.sample():null;
-    return {prototype:'cp03-arms-tools',tools:[...this.tools.keys()],item:this.item,visible:this.root.visible,frozen:!!this.frozen,
+    return {prototype:'cp03-arms-tools',tools:[...this.tools.keys()],item:this.item,visible:this.root.visible,swimming:!!this.stroke,frozen:!!this.frozen,
       animator:slot?.animator.snapshot()??null,clip:sample?.clip??null,time:sample?.time??null,events:{...this.events},
       triangles:{arms:this.triangles.arms,tool:this.triangles.tool,tools:{...this.triangles.tools},total:this.triangles.arms+this.triangles.tool},
       materials:this.materials.size,updateCount:this.updateCount,updateMsAverage:this.updateCount?this.updateMs/this.updateCount:0,

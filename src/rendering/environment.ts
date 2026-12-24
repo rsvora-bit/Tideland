@@ -8,6 +8,7 @@ import {IslandLandforms} from './nature/islandLandforms';
 import {GroundCover,COVER_PLANTS} from './nature/groundCover';
 import {loadNatureParts,loadPlantParts,natureMaterials,type NatureTextures} from './nature/natureAssets';
 import {landformCollider,landformMatrix,planLandforms,type Landform,type LandformHulls} from '../world/landforms';
+import {LEAFY_TREES,TREE,TREE_KINDS,WOODS_ASSETS,plantUndergrowth,plantWoods,type PlantedShrub,type WoodsWorld} from '../world/woods';
 import {placeLandmarkSites,siteCovers,type LandmarkSite} from '../world/landmarkSites';
 import landformHulls from '../world/landformHulls.json';
 import {DistanceInstances} from './distanceInstances';
@@ -24,7 +25,7 @@ import {IslandTerrain} from '../terrain/island';
 import {Atmosphere} from '../world/atmosphere';
 import {addInstanceWindResponse,addWeatherSurfaceResponse,disposeMaterialTextures,instanceWindDepthMaterial,materialWithSurfaceFamily,retainWoodSurfaceMaps,treeBarkMaterial,woodMaterial,woodSurfaceMaps} from './materials';
 import {disposeInstancedMeshes} from './disposeInstancedMeshes';
-import {Clearance,hullOf,OBSTACLE_FROM,solidOf} from '../world/solids';
+import {Clearance,hullOf,OBSTACLE_FROM,placePieces,solidOf,woodPieces} from '../world/solids';
 import type {CollisionBox} from '../physics/PhysicsWorld';
 import {collisionBoundsFromGeometries,collisionBoundsFromGeometry,collisionBoundsFromObject,fallenLogCollision,treeAssetCollision,treeTrunkCollision,v4TreeCollision} from '../physics/collisionBounds';
 import {randomSource,smoothstep} from '../world/noise';
@@ -82,10 +83,10 @@ export function revisionTreeCover(cover:number,forest:number,revision:number):nu
 }
 /** Stable per-tree foliage tones widen Rev6 forest variation without changing legacy palettes. */
 /** Tree kinds with broad leaves; conifers and palms keep theirs. */
-const LEAFY=new Set([1,4,7,8,9]);
+const LEAFY=LEAFY_TREES;
 export function treeCrownTint(species:number,hueRoll:number,brightnessRoll:number,revision:number):THREE.Color {
   if(species===5)return new THREE.Color().setHSL(.25+(hueRoll-.5)*.05,.24,.70+brightnessRoll*.12);
-  if([1,4,7,8,9].includes(species))return new THREE.Color().setHSL(.275+(hueRoll-.5)*(revision>=6?.10:.045),revision>=6?.23:.18,(revision>=6?.65:.58)+brightnessRoll*(revision>=6?.20:.13));
+  if(LEAFY.has(species))return new THREE.Color().setHSL(.275+(hueRoll-.5)*(revision>=6?.10:.045),revision>=6?.23:.18,(revision>=6?.65:.58)+brightnessRoll*(revision>=6?.20:.13));
   return new THREE.Color().setHSL(.29+(hueRoll-.5)*(revision>=6?.075:.035),revision>=6?.27:.22,(revision>=6?.61:.62)+brightnessRoll*(revision>=6?.21:.14));
 }
 /** Revision-6 wetland reeds form fuller, tighter stands while keeping the total instance budget fixed. */
@@ -233,6 +234,7 @@ export class Environment {
   private legacyRockLibraryLoaded=false;
   private readonly grassCoverage=new GrassCoverage();
   private readonly showcaseUnderstoryCoverage=new GrassCoverage();
+  private readonly undergrowthCoverage=new GrassCoverage();private readonly undergrowthMeshes:{mesh:THREE.InstancedMesh;fullCount:number;center:{x:number;z:number}}[]=[];
   private foundationGrassIds=new Set<string>();
   private readonly weatherResponsiveFoliage:THREE.Material[]=[];
   private readonly windResponsiveFoliage:THREE.Material[]=[];
@@ -286,7 +288,7 @@ export class Environment {
   get generatedTreeModelStats():{trees:number;batches:number;meshes:number;triangles:number;lod:number;lodDistribution:number[];assets:string[]}{const batches=this.treeBatches.filter(batch=>batch.lodMeshes?.length),meshes=batches.flatMap(batch=>batch.lodMeshes!.flatMap(lod=>[lod.trunks,lod.crowns])),assets=[...new Set(batches.map(batch=>String(batch.trunks.userData.generatedWorldAsset)))].sort(),lodDistribution=[0,0,0];for(const batch of batches)for(const tree of batch.instances)if(tree.visible)lodDistribution[tree.lod]++;return{trees:batches.reduce((sum,batch)=>sum+batch.instances.filter(tree=>tree.visible).length,0),batches:assets.length,meshes:meshes.length,triangles:meshes.reduce((sum,mesh)=>sum+(mesh.geometry.index?.count??mesh.geometry.getAttribute('position').count)/3*mesh.count,0),lod:this.quality==='ultra'?0:this.quality==='high'?1:2,lodDistribution,assets};}
   nearbyAssetDebug(camera:THREE.Vector3):{name:string;distance:number}|null{
     let nearestSq=120*120,name:string|null=null;
-    const generated:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b'};
+    const generated:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b',...WOODS_ASSETS};
     for(const batch of this.treeBatches)for(const tree of batch.instances){if(!tree.active)continue;const dx=tree.x-camera.x,dz=tree.z-camera.z,distanceSq=dx*dx+dz*dz;if(distanceSq<nearestSq){nearestSq=distanceSq;name=generated[batch.species]??`tree-species-${batch.species}`;}}
     const matrix=new THREE.Matrix4(),position=new THREE.Vector3();for(const batch of [...this.outcropBatches,...this.cliffBatches]){const asset=batch.mesh.userData.generatedWorldAsset as string|undefined;if(!asset)continue;for(let index=0;index<batch.mesh.count;index++){batch.mesh.getMatrixAt(index,matrix);position.setFromMatrixPosition(matrix);const dx=position.x-camera.x,dz=position.z-camera.z,distanceSq=dx*dx+dz*dz;if(distanceSq<nearestSq){nearestSq=distanceSq;name=asset;}}}
     return name?{name,distance:Math.sqrt(nearestSq)}:null;
@@ -902,7 +904,9 @@ export class Environment {
     if(!this.landforms.length||this.islandLandforms||this.disposed)return 0;const sand=new Set(['mesa_a','arch_a','hoodoo_a']),library=await loadNatureParts(['models-v4/arid','models-v4/coastal','models-v4/mountain','models-v4/boulders','models-v4/deadwood','models-land/coastal_b'],sand);
     if(this.disposed)return 0;this.settleLandforms(library);const materials=natureMaterials(textures,{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}),drawn=new IslandLandforms(this.landforms,library,materials,(x,z)=>this.heightAt(x,z));
     for(const material of Object.values(materials))this.materials.add(material);for(const levels of library.values())for(const parts of levels)for(const part of parts)this.geometries.add(part.geometry);
-    drawn.setQuality(this.quality);this.root.add(drawn.root);this.islandLandforms=drawn;for(const form of this.landforms)this.colliders.push(landformCollider(form,landformHulls as LandformHulls,(x,z)=>this.heightAt(x,z)));return this.landforms.length;
+    drawn.setQuality(this.quality);this.root.add(drawn.root);this.islandLandforms=drawn;// The table of shapes decides where landforms stand and must not change with them; lying wood takes its solid pieces from the drawn trunk and branches.
+    const heightAt=(x:number,z:number)=>this.heightAt(x,z),wood=new Map<string,Float32Array[]>(),shapes=landformHulls as LandformHulls;
+    for(const form of this.landforms){let solid:CollisionBox|null=null;if(/^(log|windthrow)/.test(form.asset)){let pieces=wood.get(form.asset);if(!pieces){pieces=(library.get(form.asset)?.[0]??[]).filter(part=>!/leaf|foliage|needle|moss/i.test(part.slot)).flatMap(part=>woodPieces(part.geometry));wood.set(form.asset,pieces);}solid=placePieces(pieces,landformMatrix(form,heightAt),heightAt);}this.colliders.push(solid??landformCollider(form,shapes,heightAt));}return this.landforms.length;
   }
   /** Dense small plants and litter around the player, in every world of the current terrain. */
   async loadGroundCover(textures:Omit<NatureTextures,'atlas'>):Promise<boolean>{
@@ -924,6 +928,22 @@ export class Environment {
     if(this.sites.some(site=>siteCovers(site,x,z,1.8)))return false;
     const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const cell=this.roadCells.get(`${cx+dx},${cz+dz}`);if(cell)for(const p of cell)if(Math.hypot(x-p.x,z-p.z)<margin+1.25)return false;}return true;
   }
+  /** Bushes and saplings of revision 9; pictures only, without collision or saved state. */
+  private undergrowth:PlantedShrub[]=[];
+  private woodsWorld():WoodsWorld{return{halfSize:this.terrain.halfSize,spawn:this.spawn,noise:this.terrain.noise,heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),climateAt:(x,z,h)=>this.terrain.climateAtSample(x,z,h),biomeAt:(x,z,h,slope,climate)=>this.terrain.biomeAtSample(x,z,h,slope,climate),clear:(x,z,margin)=>this.roadClear(x,z,margin)};}
+  private undergrowthMaterial?:THREE.MeshLambertMaterial;
+  /** Draws the planned undergrowth whose models are in `sources`: full detail near the player, the light model further off, nothing beyond. */
+  useUndergrowthModels(sources:readonly THREE.Object3D[]):number{
+    const atlas=this.generatedTreeFoliageMaterial?.map;if(!this.undergrowth.length||!atlas||this.disposed)return 0;const plants=new Map<string,PlantedShrub[]>();for(const p of this.undergrowth){const list=plants.get(p.plant);if(list)list.push(p);else plants.set(p.plant,[p]);}
+    let drawn=0;for(const [plant,list] of plants){const name=`Undergrowth ${plant}`,source=sources.find(root=>root.getObjectByName(`${plant}__lod0__foliage`));if(!source||this.root.getObjectByName(name))continue;
+      const material=this.undergrowthMaterial??=(()=>{const m=understoryMaterial(atlas);this.addFoliageWeatherResponse(m,.42);this.addRevision6FoliageWindResponse(m,.8,.11);this.materials.add(m);return m;})();
+      const near=this.own(understoryGeometry(source,plant,0)),far=this.own(understoryGeometry(source,plant,2)),mesh=new THREE.InstancedMesh(near,material,list.length),rand=randomSource(this.seed+plant.length*1931),tint=new THREE.Color();mesh.name=name;mesh.castShadow=false;mesh.receiveShadow=true;
+      list.forEach((p,i)=>{this.matrixDummy.position.set(p.x,this.heightAt(p.x,p.z)-.05,p.z);this.matrixDummy.rotation.set(0,p.rotation,0);this.matrixDummy.scale.setScalar(p.scale);this.matrixDummy.updateMatrix();mesh.setMatrixAt(i,this.matrixDummy.matrix);const value=.60+rand()*.22;mesh.setColorAt(i,tint.setRGB(value*(.94+rand()*.14),value,value*(.88+rand()*.12)));});
+      mesh.computeBoundingSphere();this.root.add(mesh);this.detailMeshes.push({mesh,fullCount:list.length,minimum:'medium'});this.distanceInstances.push(new DistanceInstances(mesh,{near:26,distant:far,far:105}));this.undergrowthMeshes.push({mesh,fullCount:list.length,center:{x:0,z:0}});drawn+=list.length;}
+    // Bases that already stand keep their floors free.
+    if(drawn)for(const [id,f] of this.footprints){this.undergrowthCoverage.remove(id);this.undergrowthCoverage.cover(id,f,f.width+1,f.depth+1,Math.atan2(f.s,f.c),this.undergrowthMeshes,this.terrain.size*2+2000);}
+    return drawn;
+  }
   private populateTrees():void {
     const rand=randomSource(this.seed+139),treeNodes:{node:ResourceNode;species:number}[]=[];
     const useTreeGrid=this.terrain.generation===5&&this.worldRevision>=3,treeGrid=new Map<string,{x:number;z:number}[]>(),cellKey=(x:number,z:number)=>`${Math.floor(x/4)},${Math.floor(z/4)}`;
@@ -936,7 +956,10 @@ export class Environment {
     const modern=this.terrain.generation===2,expanded=this.terrain.generation>=4,g5=this.terrain.generation===5;
     const treeLimit=g5?(this.developmentIsland?290:this.worldRevision>=7?2900:this.worldRevision>=6?1500:this.worldRevision>=3?1180:900):expanded?620:modern?820:560,treeAttempts=g5?(this.developmentIsland?9000:this.worldRevision>=7?64000:this.worldRevision>=6?43000:this.worldRevision>=3?27000:18000):expanded?9000:modern?12000:7000;
     if(this.developmentIsland)for(const tree of DEVELOPMENT_TREES)rememberTree({node:this.addNode('tree',tree.x,tree.z,tree.scale,rand()*6.28,300),species:tree.species});
-    for(let i=0;i<treeAttempts&&treeNodes.length<treeLimit;i++){
+    // Revision 9 plants whole groves with glades between them; every older world keeps its own scattering below.
+    const groves=g5&&this.worldRevision>=9&&!this.developmentIsland;
+    if(groves)for(const tree of plantWoods(this.woodsWorld(),this.seed,treeNodes.map(t=>t.node.position)))rememberTree({node:this.addNode('tree',tree.x,tree.z,tree.scale,tree.rotation,300),species:tree.species});
+    else for(let i=0;i<treeAttempts&&treeNodes.length<treeLimit;i++){
       const span=g5?this.terrain.size*.94:expanded?650:580,x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z),slope=this.terrain.slopeAt(x,z),forest=this.terrain.forestAtSample(x,z,h);
       if(h<4||h>(g5?58:38)||slope>.68||Math.hypot(x-this.spawn.x,z-this.spawn.z)<30||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2))||!this.roadClear(x,z,4.4))continue;
       const climate=g5&&this.worldRevision>=2?this.terrain.climateAtSample(x,z,h):undefined,biome=this.terrain.biomeAtSample(x,z,h,slope,climate);
@@ -947,9 +970,9 @@ export class Environment {
       const selectedSpecies=g5?treeSpeciesForBiome(biome,forest,rand(),rand(),variant,climate,h):(rand()<(.27+(h<16?.18:0))?(variant?1:4):(forest>.5?(variant?0:2):3)),variantRoll=this.terrain.noise.at(x*.037+this.seed*.001,z*.041-this.seed*.001),inland=selectedSpecies===5&&g5&&this.worldRevision>=6&&!palmShore(biome,h,x,z,(px,pz)=>this.heightAt(px,pz)),species=g5&&this.worldRevision>=6&&climate?climateTreeAssetVariant(inland?(biome==='ARID'?3:variant?1:4):selectedSpecies,biome,climate.temperature,climate.moisture,h,variantRoll):selectedSpecies;
       rememberTree({node:this.addNode('tree',x,z,.72+rand()*.57,rand()*6.28,300),species});
     }
-    for(let species=0;species<10;species++){
+    for(let species=0;species<TREE_KINDS;species++){
       const entries=treeNodes.filter(t=>t.species===species);if(!entries.length)continue;
-      const palm=species===5,broad=[1,4,7,8,9].includes(species),leafMassTree=broad,pineVariant=species===2?1:species===3?2:species===6?1:0,variant=species===4||species===8||species===9?1:0,trunk=this.own(palm?palmTrunkGeometry():trunkGeometry(broad,species===2||species===4?1:species===3?2:0)),crown=this.own(palm?palmGeometry():broad?broadleafGeometry(variant,this.worldRevision>=6,this.worldRevision>=6?'leaves':'all'):pineGeometry(pineVariant,this.worldRevision>=6)),massGeometry=this.worldRevision>=6?(leafMassTree?this.own(broadleafGeometry(variant,true,'masses')):!palm?this.own(pineMassGeometry(pineVariant)):undefined):undefined;
+      const palm=species===5,broad=LEAFY.has(species),leafMassTree=broad,pineVariant=species===2?1:species===3?2:species===6?1:0,variant=species===4||species===8||species===9?1:0,trunk=this.own(palm?palmTrunkGeometry():trunkGeometry(broad,species===2||species===4?1:species===3?2:0)),crown=this.own(palm?palmGeometry():broad?broadleafGeometry(variant,this.worldRevision>=6,this.worldRevision>=6?'leaves':'all'):pineGeometry(pineVariant,this.worldRevision>=6)),massGeometry=this.worldRevision>=6?(leafMassTree?this.own(broadleafGeometry(variant,true,'masses')):!palm?this.own(pineMassGeometry(pineVariant)):undefined):undefined;
       if(this.worldRevision>=6){const lateral=palm?1.08:broad?1.28:1.18;for(const geometry of [crown,massGeometry].filter((entry):entry is THREE.BufferGeometry=>!!entry)){const position=geometry.getAttribute('position');for(let i=0;i<position.count;i++)position.setXYZ(i,position.getX(i)*lateral,position.getY(i),position.getZ(i)*lateral);position.needsUpdate=true;geometry.computeVertexNormals();}}
       // Instanced canopy tinting needs a neutral per-vertex color channel;
       // without it Three.js multiplies the foliage texture by an undefined
@@ -975,7 +998,7 @@ export class Environment {
   useGeneratedTreeModels(models:Record<string,THREE.Object3D>,options:{collision?:'authored'|'v4';foliageAtlas?:THREE.Texture;barks?:Readonly<Record<string,PackedPair>>}={}):number {
     return measureSync('env.useGeneratedTreeModels','world',()=>{
     if(this.terrain.generation!==5||this.worldRevision<6)return 0;
-      const assetBySpecies:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b'};let integrated=0;
+      const assetBySpecies:Record<number,string>={0:'conifer_a',1:'broadleaf_a',2:'conifer_b',3:'conifer_c',4:'broadleaf_c',5:'palm_tree_a',6:'alpine_conifer',7:'marsh_tree',8:'coastal_tree',9:'broadleaf_b',...WOODS_ASSETS};let integrated=0;
     for(const batch of this.treeBatches){
       const assetId=assetBySpecies[batch.species],asset=models[assetId],lod=asset?.getObjectByName('LOD0');if(!asset||!lod)continue;
       asset.updateMatrixWorld(true);const generatedLods:{trunk:THREE.BufferGeometry;foliage:THREE.BufferGeometry}[]=[],treeBarkGeometries:THREE.BufferGeometry[]=[],treeFoliageGeometries:THREE.BufferGeometry[]=[];let valid=true,barkSlot='bark';
@@ -987,7 +1010,7 @@ export class Environment {
       [...treeBarkGeometries,...treeFoliageGeometries].forEach(geometry=>geometry.dispose());for(const level of generatedLods){this.geometries.add(level.trunk);this.geometries.add(level.foliage);}
       const trunkMaterial=options.barks?this.authoredBark(barkSlot,options.barks):this.generatedTreeBarkMaterial??=treeBarkMaterial(this.bark.map!,retainWoodSurfaceMaps(this.generatedBarkMaps!),true);trunkMaterial.shadowSide=THREE.FrontSide;if(!options.barks&&!trunkMaterial.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(trunkMaterial,this.surfaceWetness,.58,.58);this.materials.add(trunkMaterial);
       const foliageMaterial=this.generatedTreeFoliageMaterial??=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,vertexColors:true,side:THREE.DoubleSide,...(options.foliageAtlas?{map:options.foliageAtlas,alphaTest:.42}:{})});if(options.foliageAtlas){keepAuthoredNormals(foliageMaterial);foliageMaterial.color.setScalar(.76);}if(!foliageMaterial.userData.tidelandWindResponse)addInstanceWindResponse(foliageMaterial,this.windUniform,this.windStrengthUniform,.095,.34);if(!foliageMaterial.userData.tidelandWeatherResponse)addWeatherSurfaceResponse(foliageMaterial,this.surfaceWetness,.62,.58);this.materials.add(foliageMaterial);
-      batch.generatedLods=generatedLods;const broadleaf=[1,4,7,8,9].includes(batch.species),trunkName=batch.species===5?'Palm trunks':broadleaf?'Oak trunks':'Pine trunks',crownName=batch.species===5?'Palm canopy':broadleaf?'Oak canopy':'Pine canopy';batch.trunks.geometry=generatedLods[0]!.trunk;batch.trunks.material=trunkMaterial;batch.crowns.geometry=generatedLods[0]!.foliage;batch.crowns.material=foliageMaterial;batch.trunks.name=trunkName;batch.crowns.name=crownName;batch.trunks.castShadow=batch.trunks.receiveShadow=true;batch.crowns.castShadow=false;batch.crowns.receiveShadow=false;batch.trunks.frustumCulled=batch.crowns.frustumCulled=false;if(batch.masses)batch.masses.frustumCulled=false;
+      batch.generatedLods=generatedLods;const broadleaf=LEAFY.has(batch.species),trunkName=batch.species===5?'Palm trunks':broadleaf?'Oak trunks':'Pine trunks',crownName=batch.species===5?'Palm canopy':broadleaf?'Oak canopy':'Pine canopy';batch.trunks.geometry=generatedLods[0]!.trunk;batch.trunks.material=trunkMaterial;batch.crowns.geometry=generatedLods[0]!.foliage;batch.crowns.material=foliageMaterial;batch.trunks.name=trunkName;batch.crowns.name=crownName;batch.trunks.castShadow=batch.trunks.receiveShadow=true;batch.crowns.castShadow=false;batch.crowns.receiveShadow=false;batch.trunks.frustumCulled=batch.crowns.frustumCulled=false;if(batch.masses)batch.masses.frustumCulled=false;
       const lodMeshes:TreeLodMeshes[]=[{trunks:batch.trunks,crowns:batch.crowns}];
       for(let index=1;index<generatedLods.length;index++){const level=generatedLods[index]!,trunks=new THREE.InstancedMesh(level.trunk,trunkMaterial,batch.fullCount),crowns=new THREE.InstancedMesh(level.foliage,foliageMaterial,batch.fullCount);trunks.name=`${trunkName} LOD${index}`;crowns.name=`${crownName} LOD${index}`;trunks.castShadow=trunks.receiveShadow=true;crowns.castShadow=false;crowns.receiveShadow=false;trunks.frustumCulled=crowns.frustumCulled=false;trunks.userData.generatedWorldAsset=crowns.userData.generatedWorldAsset=assetId;trunks.userData.generatedWorldLod=crowns.userData.generatedWorldLod=index;trunks.count=crowns.count=0;this.root.add(trunks,crowns);lodMeshes.push({trunks,crowns});}
       batch.trunks.userData.generatedWorldAsset=batch.crowns.userData.generatedWorldAsset=assetId;batch.trunks.userData.generatedWorldLod=batch.crowns.userData.generatedWorldLod=0;batch.lodMeshes=lodMeshes;
@@ -1169,6 +1192,12 @@ export class Environment {
     for(const rocks of [...this.outcropBatches,...this.cliffBatches])batch(rocks.mesh,rocks.generatedLods?.[2]??rocks.mesh.geometry,rocks.mesh.count,i=>!!rocks.collisionRefs[i]);
     for(const pebbles of this.shorePebbleBatches)batch(pebbles.mesh,pebbles.generatedLods?.[2]??pebbles.mesh.geometry,pebbles.mesh.instanceMatrix.count);
     batch(this.brokenStoneDebris?.mesh,this.brokenStoneDebris?.generatedLods[2],this.brokenStoneDebris?.mesh.instanceMatrix.count??0);
+    const pieces=(name:string,skipTrunk=false)=>this.root.traverse(object=>{if(!(object instanceof THREE.Mesh)||object.name!==name)return;const local=woodPieces(object.geometry);
+      // The trunk itself already has its shape; what was missing are the stubs of its branches.
+      if(skipTrunk){const size=(p:Float32Array)=>{const b=new THREE.Box3().setFromArray(p).getSize(new THREE.Vector3());return b.x*b.y*b.z;},largest=Math.max(...local.map(size));for(let i=local.length-1;i>=0;i--)if(size(local[i]!)>largest*.4)local.splice(i,1);}
+      object.updateWorldMatrix(true,false);for(let i=0;i<(object instanceof THREE.InstancedMesh?object.count:1);i++){matrix.copy(object.matrixWorld);if(object instanceof THREE.InstancedMesh){object.getMatrixAt(i,matrix);matrix.premultiply(object.matrixWorld);}const solid=placePieces(local,matrix,heightAt);if(solid)out.push({...solid,rainSurface:false});}});
+    pieces('Forest fallen logs',true);
+    if(this.developmentIsland){const whole=(object:THREE.Object3D)=>{if(!(object instanceof THREE.Mesh)||!/^(Development Island (sign|exhibit boundary)|Yard sign)/.test(object.name))return;object.updateWorldMatrix(true,false);for(let i=0;i<(object instanceof THREE.InstancedMesh?object.count:1);i++){matrix.copy(object.matrixWorld);if(object instanceof THREE.InstancedMesh){object.getMatrixAt(i,matrix);matrix.premultiply(object.matrixWorld);}const solid=solidOf(object.geometry,matrix,heightAt);if(solid)out.push({...solid,rainSurface:false});}};this.root.traverse(whole);}
     batch(this.shoreDriftwoodBatch?.mesh,this.shoreDriftwoodBatch?.mesh.geometry,this.shoreDriftwoodBatch?.mesh.instanceMatrix.count??0);
     for(const node of this.nodes){if(node.kind!=='wood'||node.remaining<=0)continue;let mesh:THREE.Mesh|null=null;this.nodeObjects.get(node.id)?.traverse(object=>{if(!mesh&&object instanceof THREE.Mesh)mesh=object;});if(!mesh)continue;(mesh as THREE.Mesh).updateWorldMatrix(true,false);const solid=solidOf((mesh as THREE.Mesh).geometry,(mesh as THREE.Mesh).matrixWorld,heightAt);if(solid)out.push({...solid,nodeId:node.id,rainSurface:false});}
     return out;
@@ -1505,6 +1534,7 @@ export class Environment {
         }
       }
       for(let i=shrubPos.length-1;i>=0;i--)if(!this.clearance.free(shrubPos[i]!.x,shrubPos[i]!.z,.3))shrubPos.splice(i,1);
+      if(this.worldRevision>=9&&!this.developmentIsland){this.undergrowth=plantUndergrowth(this.woodsWorld(),this.seed,(x,z,radius)=>this.clearance.free(x,z,radius));this.shrubSpots.push(...this.undergrowth.map(({x,z})=>({x,z})));}
       this.shrubSpots.push(...shrubPos.map(({x,z})=>({x,z})));const mesh=new THREE.InstancedMesh(shrubG,shrubM,shrubPos.length);mesh.name='Forest shrub understory';mesh.receiveShadow=true;
       shrubPos.forEach((p,i)=>{this.matrixDummy.position.set(p.x,p.y,p.z);this.matrixDummy.rotation.set(0,p.r,0);this.matrixDummy.scale.set(p.s,p.s,p.s);this.matrixDummy.updateMatrix();mesh.setMatrixAt(i,this.matrixDummy.matrix);mesh.setColorAt(i,new THREE.Color().setHSL(.255+shrubRand()*.045,.34+shrubRand()*.12,.095+shrubRand()*.045));});
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();this.root.add(mesh);this.detailMeshes.push({mesh,fullCount:shrubPos.length,minimum:'medium'});
@@ -1616,13 +1646,15 @@ export class Environment {
     target.copy(this.matrixDummy.matrix);
   }
   private updateGeneratedTreeBatch(batch:TreeRenderBatch,candidates:Set<TreeRenderInstance>,cameraPosition:THREE.Vector3,treeDistanceSq:number,nearKeepRadiusSq:number,thresholds:readonly number[],hasCamera:boolean):void {
-    const lodMeshes=batch.lodMeshes! as [TreeLodMeshes,TreeLodMeshes,TreeLodMeshes],counts=[0,0,0],changed=lodMeshes.map(()=>({trunks:false,crowns:false,trunkColors:false,crownColors:false})),nowVisible=new Set<TreeRenderInstance>();
-    for(const tree of [...candidates].sort((a,b)=>a.sourceIndex-b.sourceIndex)){
+    const lodMeshes=batch.lodMeshes! as [TreeLodMeshes,TreeLodMeshes,TreeLodMeshes],counts=[0,0,0],crownCounts=[0,0,0],changed=lodMeshes.map(()=>({trunks:false,crowns:false,trunkColors:false,crownColors:false})),nowVisible=new Set<TreeRenderInstance>();
+    // Trees out of view stay only for the shadow of their trunk (crowns cast none): they come last, so their crowns are not drawn.
+    const seen:TreeRenderInstance[]=[],unseen:TreeRenderInstance[]=[];
+    for(const tree of [...candidates].sort((a,b)=>a.sourceIndex-b.sourceIndex)){this.vegetationTreeBounds.center.set(tree.x,tree.y+8*tree.scale,tree.z);this.vegetationTreeBounds.radius=18*tree.scale;(!hasCamera||this.fallingTrees.has(tree.id)||this.vegetationFrustum.intersectsSphere(this.vegetationTreeBounds)?seen:unseen).push(tree);}
+    for(const [inView,trees] of [[true,seen],[false,unseen]] as const)for(const tree of trees){
       const dx=tree.x-cameraPosition.x,dz=tree.z-cameraPosition.z,dy=tree.y-cameraPosition.y,wasVisible=tree.visible,previousLod=tree.lod,previousIndex=tree.renderIndex,fall=this.fallingTrees.get(tree.id);
-      this.vegetationTreeBounds.center.set(tree.x,tree.y+8*tree.scale,tree.z);this.vegetationTreeBounds.radius=18*tree.scale;
-      const inView=!hasCamera||this.vegetationFrustum.intersectsSphere(this.vegetationTreeBounds),visible=shouldRenderTreeInCull(dx*dx+dz*dz,treeDistanceSq,nearKeepRadiusSq,inView,tree.active,fall!==undefined);tree.visible=visible;
+      const visible=shouldRenderTreeInCull(dx*dx+dz*dz,treeDistanceSq,nearKeepRadiusSq,inView,tree.active,fall!==undefined);tree.visible=visible;
       if(!visible){tree.renderIndex=-1;const refs=this.instances.get(tree.id);if(refs)for(const ref of refs)ref.index=-1;continue;}
-      const lod=fall!==undefined?tree.lod:vegetationLodForDistance(Math.sqrt(dx*dx+dy*dy+dz*dz),tree.lod,thresholds),meshes=lodMeshes[lod]!,index=counts[lod]!++;
+      const distance=Math.sqrt(dx*dx+dy*dy+dz*dz),wanted=fall!==undefined?tree.lod:vegetationLodForDistance(distance,tree.lod,thresholds),lod=!inView&&distance>20?Math.max(1,wanted):wanted,meshes=lodMeshes[lod]!,index=counts[lod]!++;
       if(!wasVisible||previousLod!==lod||previousIndex!==index){
         if(fall){this.computeFallingTransform(fall,tree.matrix,this.matrixDummy.matrix);meshes.trunks.setMatrixAt(index,this.matrixDummy.matrix);this.computeFallingTransform(fall,tree.crownMatrix,this.matrixDummy.matrix);meshes.crowns.setMatrixAt(index,this.matrixDummy.matrix);}
         else{meshes.trunks.setMatrixAt(index,tree.matrix);meshes.crowns.setMatrixAt(index,tree.crownMatrix);}
@@ -1630,10 +1662,10 @@ export class Environment {
         const refs=this.instances.get(tree.id);if(refs){const trunkRef=refs[0],crownRef=refs[1];if(trunkRef){trunkRef.mesh=meshes.trunks;trunkRef.index=index;trunkRef.matrix=tree.matrix;}if(crownRef){crownRef.mesh=meshes.crowns;crownRef.index=index;crownRef.matrix=tree.crownMatrix;}}
         changed[lod]!.trunks=changed[lod]!.crowns=changed[lod]!.trunkColors=changed[lod]!.crownColors=true;
       }
-      tree.lod=lod;tree.renderIndex=index;nowVisible.add(tree);
+      tree.lod=lod;tree.renderIndex=index;nowVisible.add(tree);if(inView)crownCounts[lod]!++;
     }
     batch.visibleInstances=nowVisible;
-    for(let lod=0;lod<lodMeshes.length;lod++){const meshes=lodMeshes[lod]!,flags=changed[lod]!;meshes.trunks.count=meshes.crowns.count=counts[lod]!;if(flags.trunks)meshes.trunks.instanceMatrix.needsUpdate=true;if(flags.crowns)meshes.crowns.instanceMatrix.needsUpdate=true;if(flags.trunkColors&&meshes.trunks.instanceColor)meshes.trunks.instanceColor.needsUpdate=true;if(flags.crownColors&&meshes.crowns.instanceColor)meshes.crowns.instanceColor.needsUpdate=true;}
+    for(let lod=0;lod<lodMeshes.length;lod++){const meshes=lodMeshes[lod]!,flags=changed[lod]!;meshes.trunks.count=counts[lod]!;meshes.crowns.count=crownCounts[lod]!;/* An empty batch would still cost its whole draw setup. */meshes.trunks.visible=counts[lod]!>0;meshes.crowns.visible=crownCounts[lod]!>0;if(flags.trunks)meshes.trunks.instanceMatrix.needsUpdate=true;if(flags.crowns)meshes.crowns.instanceMatrix.needsUpdate=true;if(flags.trunkColors&&meshes.trunks.instanceColor)meshes.trunks.instanceColor.needsUpdate=true;if(flags.crownColors&&meshes.crowns.instanceColor)meshes.crowns.instanceColor.needsUpdate=true;}
   }
 
   private populateShore():void {
@@ -1735,16 +1767,18 @@ export class Environment {
     let top=-Infinity;for(let i=0;i<position.count;i++)top=Math.max(top,position.getY(i));
     // The spire of a conifer is where a bird is seen best; other trees offer the highest twigs all around the crown.
     for(let sector=0;sector<(conifer?1:7);sector++){const best=new THREE.Vector3(0,-Infinity,0);for(let i=0;i<leaf.count;i++){p.fromBufferAttribute(leaf,i);if(p.y>best.y&&(conifer||Math.floor((Math.atan2(p.z,p.x)/Math.PI/2+.5)*6.999)===sector))best.copy(p);}if(best.y>top*.55){best.y-=.03;points.push(best);}}
+    // Below the spire the ends of the longest boughs, one to a side and each on its own level.
+    if(conifer)for(let sector=0;sector<4;sector++){const best=new THREE.Vector3(),low=top*(.52+sector*.09),high=low+top*.07;let far=0;for(let i=0;i<leaf.count;i++){p.fromBufferAttribute(leaf,i);const r=Math.hypot(p.x,p.z);if(p.y>low&&p.y<high&&r>far&&Math.floor((Math.atan2(p.z,p.x)/Math.PI/2+.5)*3.999)===(sector*3)%4){far=r;best.copy(p);}}if(far>.35)points.push(best);}
     if(!points.length)points.push(new THREE.Vector3(0,top,0));this.perchSpots.set(wood,points);return points;
   }
-  /** Seats for birds in the standing trees around a point. */
-  perchesNear(x:number,z:number,reach:number):{id:string;x:number;y:number;z:number}[]{
-    const out:{id:string;x:number;y:number;z:number}[]=[],p=new THREE.Vector3();
-    for(const batch of this.treeBatches){const spots=this.treePerches(batch);for(const tree of batch.instances){if(!tree.active||Math.abs(tree.x-x)>reach||Math.abs(tree.z-z)>reach||this.fallingTrees.has(tree.id))continue;p.copy(spots[Math.abs(Math.floor(tree.x*7+tree.z*13))%spots.length]!).applyMatrix4(tree.crownMatrix);out.push({id:tree.id,x:p.x,y:p.y,z:p.z});}}
+  /** Seats for birds in the standing trees around a point, up to three in each tree. */
+  perchesNear(x:number,z:number,reach:number):{id:string;tree:string;x:number;y:number;z:number}[]{
+    const out:{id:string;tree:string;x:number;y:number;z:number}[]=[],p=new THREE.Vector3();
+    for(const batch of this.treeBatches){const spots=this.treePerches(batch);for(const tree of batch.instances){if(!tree.active||Math.abs(tree.x-x)>reach||Math.abs(tree.z-z)>reach||this.fallingTrees.has(tree.id))continue;const first=Math.abs(Math.floor(tree.x*7+tree.z*13)),seats=Math.min(3,spots.length),step=Math.max(1,Math.floor(spots.length/seats));for(let n=0;n<seats;n++){const spot=(first+n*step)%spots.length;p.copy(spots[spot]!).applyMatrix4(tree.crownMatrix);out.push({id:`${tree.id}#${spot}`,tree:tree.id,x:p.x,y:p.y,z:p.z});}}}
     return out;
   }
   treeStands(id:string):boolean{const tree=this.treeInstancesById.get(id);return !!tree?.active&&!this.fallingTrees.has(id);}
-  leafSources(x:number,z:number,reach:number):{x:number;y:number;z:number;scale:number;tint:number}[]{const out:{x:number;y:number;z:number;scale:number;tint:number}[]=[];for(const tree of this.treeInstancesById.values())if(tree.active&&LEAFY.has(tree.species)&&Math.abs(tree.x-x)<reach&&Math.abs(tree.z-z)<reach&&!this.fallingTrees.has(tree.id))out.push({x:tree.x,y:tree.y,z:tree.z,scale:tree.scale,tint:tree.species===4||tree.species===8?1:0});return out;}
+  leafSources(x:number,z:number,reach:number):{x:number;y:number;z:number;scale:number;tint:number}[]{const out:{x:number;y:number;z:number;scale:number;tint:number}[]=[];for(const tree of this.treeInstancesById.values())if(tree.active&&LEAFY.has(tree.species)&&Math.abs(tree.x-x)<reach&&Math.abs(tree.z-z)<reach&&!this.fallingTrees.has(tree.id))out.push({x:tree.x,y:tree.y,z:tree.z,scale:tree.scale,tint:tree.species===4||tree.species===8||tree.species===TREE.ASPEN?1:0});return out;}
   syncNodes(nodeChanges:Record<string,number>):void {
     for(const node of this.nodes){
       const remaining=nodeChanges[node.id]??node.remaining;node.remaining=remaining;
@@ -1784,6 +1818,7 @@ export class Environment {
   coverArea(id:string,p:{x:number;z:number},width:number,depth:number,rotation=0):void {
     const known=this.footprints.get(id);if(!known||known.x!==p.x||known.z!==p.z||known.width!==width||known.depth!==depth){this.footprints.set(id,{x:p.x,z:p.z,width,depth,c:Math.cos(rotation),s:Math.sin(rotation)});this.groundCover?.invalidate(p.x,p.z,Math.max(width,depth));}
     this.grassCoverage.cover(id,p,width,depth,rotation,this.grassChunks,this.worldRevision>=6?64:40);
+    this.undergrowthCoverage.cover(id,p,width+1,depth+1,rotation,this.undergrowthMeshes,this.terrain.size*2+2000);
     if(id.startsWith('unified-env:')){
       // These non-interactive understory batches span the whole island. Keep their
       // matrices reversible just like grass; never suppress resource-node trees.
@@ -1791,7 +1826,7 @@ export class Environment {
       this.showcaseUnderstoryCoverage.cover(id,p,width,depth,rotation,details.map(d=>({...d,center:{x:0,z:0}})),this.terrain.size*2+2000);
     }
   }
-  uncoverArea(id:string):void {const area=this.footprints.get(id);if(area){this.footprints.delete(id);this.groundCover?.invalidate(area.x,area.z,Math.max(area.width,area.depth));}this.grassCoverage.remove(id);this.showcaseUnderstoryCoverage.remove(id);}
+  uncoverArea(id:string):void {const area=this.footprints.get(id);if(area){this.footprints.delete(id);this.groundCover?.invalidate(area.x,area.z,Math.max(area.width,area.depth));}this.grassCoverage.remove(id);this.undergrowthCoverage.remove(id);this.showcaseUnderstoryCoverage.remove(id);}
   dispose():void {
     if(this.disposed)return;
     this.disposed=true;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();this.groundCover?.dispose();this.roads?.texture.dispose();this.landscapeGroundTextures?.dispose();this.landscapeGroundTextures=undefined;

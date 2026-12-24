@@ -12,6 +12,7 @@ const esc=(value:unknown)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 const nodeCs:Record<TechNodeId,{name:string;description:string}>={
   efficiencyTooling:{name:'Zdokonalené nástroje',description:'Vylepšené výrobní postupy pro účinnější těžební nástroje.'},
   fieldEngineering:{name:'Polní inženýrství',description:'Praktické ostrovní postupy pro spolehlivou infrastrukturu a lovecký oštěp.'},
+  fieldKitchen:{name:'Polní kuchyně',description:'Pořádný kuchyňský stůl na polévky, dušené maso a guláš, které zasytí mnohem víc než syrové nálezy.'},
   workbench2Research:{name:'Výzkum pracovního stolu II',description:'Odemkne další úroveň výzkumu a výroby.'},
   fieldMedicine:{name:'Polní medicína',description:'Obvazy, oděv do chladného počasí a filtrační kukla prodlouží výpravy do nehostinných míst.'},
   advancedFabrication:{name:'Pokročilá výroba',description:'Průmyslové postupy ze šrotu umožní pevné vybavení, elektřinu, zbraně i munici.'},

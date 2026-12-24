@@ -9,7 +9,7 @@ export const THROWABLE:Partial<Record<ItemId,ThrowRule>>={
   rock:stone,stone,ore:stone,sulfurOre:stone,hqMetalOre:stone,
   wood:{half:[.22,.05,.05],material:'wood',damage:8,speed:.85},
   metal,scrap:metal,gears:metal,machineParts:metal,
-  berries:soft,rawMeat:soft,cookedMeat:soft,hide:soft,fiber:soft,canteen:soft,emptyCanteen:soft,
+  berries:soft,rawMeat:soft,cookedMeat:soft,cannedFood:metal,waterBottle:soft,berrySoup:soft,hunterStew:soft,islandGoulash:soft,hide:soft,fiber:soft,canteen:soft,emptyCanteen:soft,
 };
 /** Any other item that lies on the ground. */
 export const DEFAULT_BODY:ThrowRule={half:[.14,.06,.14],material:'soft'};

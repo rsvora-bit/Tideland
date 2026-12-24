@@ -87,6 +87,8 @@ export class PhysicsWorld {
   position():Vec3 {const p=this.body.translation();return {x:p.x,y:p.y-this.playerHeight/2,z:p.z};}
   /** True when a standing player at `p` would be inside something solid. The feet are left out: they may touch the ground. */
   insideSolid(p:Vec3):boolean{return this.world.intersectionWithShape({x:p.x,y:p.y+PLAYER.HEIGHT/2+.2,z:p.z},{x:0,y:0,z:0,w:1},new RAPIER.Capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS-.1,PLAYER.RADIUS*.8),undefined,WITHOUT_ITEMS,this.collider,this.body)!==null;}
+  /** Metres from a point to the nearest solid; 0 inside one. */
+  distanceToSolid(p:Vec3):number{const hit=this.world.projectPoint(p,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?Math.hypot(hit.point.x-p.x,hit.point.y-p.y,hit.point.z-p.z):Infinity;}
   teleport(p:Vec3){const center={x:p.x,y:p.y+this.playerHeight/2,z:p.z};this.body.setTranslation(center,true);this.body.setNextKinematicTranslation(center);this.world.step();this.pendingStructureColliders.clear();}
   /** A loose item: a small box that falls, bounces and comes to rest on terrain, rocks and buildings. */
   addItem(id:string,half:readonly [number,number,number],position:Vec3,velocity:Vec3,spin:Vec3,yaw=0){

@@ -5,6 +5,7 @@ import {flameMaterial} from './Flame';
 import {TorchFlame} from './torchFlame';
 import type {ItemId} from '../core/types';
 import {metalSurfaceMaps,woodMaterial,stoneMaterial} from './materials';
+import {SwimStroke,type SwimMotion} from './viewmodel/swimStroke';
 import type {ViewmodelOverlay,ViewmodelProceduralPose} from './viewmodel/types';
 
 const smoothPalm=(y:number)=>Math.max(0,1-Math.abs(y-.25));
@@ -141,7 +142,7 @@ export class HeldItem {
 
   private build(item:ItemId|null){
     this.buildHand(item);
-    this.overlay?.setItem(item);this.hand.visible=!this.overlayActive();
+    this.overlay?.setItem(item);this.hand.visible=!this.swimming&&!this.overlayActive();
   }
 
   private buildHand(item:ItemId|null){
@@ -297,14 +298,14 @@ export class HeldItem {
     if(this.overlay&&this.overlay!==overlay)this.scene.remove(this.overlay.root);
     this.overlay=overlay;
     if(overlay){this.scene.add(overlay.root);overlay.setItem(this.active);}
-    this.hand.visible=!this.overlayActive();
+    if(this.swimming){this.swimming=false;this.setSwimming(true);}else this.hand.visible=!this.overlayActive();
   }
   private overlayActive(){return !!this.overlay&&this.overlay.supports(this.active);}
 
   setFov(value:number){this.camera.fov=THREE.MathUtils.clamp(value,40,75);this.camera.updateProjectionMatrix();}
 
   /** Start the item's primary action. Each tool has a different weight/arc. */
-  hit(){if(this.unequip>0)return;this.swing=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.swing();}
+  hit(){if(this.unequip>0||this.swim)return;this.swing=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.swing();}
   /** 0 = at rest, up to 1 = arm drawn back for a throw. */
   setThrow(charge:number){this.throwTarget=THREE.MathUtils.clamp(charge,0,1);if(charge>0)this.inspectTime=0;}
   /** The arm whips forward; the item itself is already in the air. */
@@ -323,7 +324,30 @@ export class HeldItem {
     this.lookTarget.y=THREE.MathUtils.clamp(this.lookTarget.y-dy*.00006,-.035,.035);
   }
 
-  /** Hands go down and the tool out of sight, while swimming and waking up. */
+  /** The swimmer's hands: the tool goes down out of sight, then empty hands come up and stroke. The chosen slot stays as it is. */
+  swim:SwimMotion|null=null;readonly stroke=new SwimStroke();private swimming=false;private swimHands:THREE.Group|null=null;
+  get swimState(){return{active:this.swimming,...this.stroke.snapshot()};}
+  private setSwimming(on:boolean){
+    if(this.swimming===on)return;this.swimming=on;this.equip=0;
+    if(on)this.stroke.start(this.swim?.under??false);
+    const authored=!!this.overlay?.setSwim?.(on?this.stroke:null)&&on;
+    if(on&&!authored){this.swimHands=this.simpleHands();this.scene.add(this.swimHands);}
+    else if(!on&&this.swimHands){this.scene.remove(this.swimHands);this.swimHands.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});this.swimHands=null;}
+    this.hand.visible=!on&&!this.overlayActive();if(on&&!authored&&this.overlay)this.overlay.root.visible=false;
+  }
+  /** Fallback: two simple arms, each moved as a whole by its wrist. */
+  private simpleHands():THREE.Group{
+    const group=new THREE.Group(),keep=this.hand;
+    for(const side of [1,-1] as const){const arm=new THREE.Group();this.hand=arm;this.addArm(side,0,0,0,0,true);arm.scale.setScalar(.7);group.add(arm);}
+    this.hand=keep;return group;
+  }
+  private moveSimpleHands(pose:{x:number;y:number;z:number;pitch:number;yaw:number;roll:number}){
+    const group=this.swimHands;if(!group)return;group.position.set(pose.x,pose.y,pose.z);group.rotation.set(pose.pitch,pose.yaw,pose.roll);
+    group.children.forEach((arm,i)=>{const side=i?-1:1,p=this.stroke.hand(side);arm.position.set(p.x*side,p.y,p.z);
+      // The simple hand points along -z with the palm away from the viewer; its forearm hangs down and back.
+      const z=new THREE.Vector3(-p.fx*side,-p.fy,-p.fz),y=new THREE.Vector3(-p.px*side,-p.py,-p.pz),x=new THREE.Vector3().crossVectors(y,z);arm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));arm.rotateX(-.35);});
+  }
+  /** Hands go down and the tool out of sight, while waking up. */
   stowed=false;private stowBlend=0;
   update(dt:number,speed:number,sprinting=false,crouching=false,bowDraw=0,reloadProgress=0){
     this.t+=dt;this.torch.update(dt);const strike=this.active==='torch'?this.torch.gesture:0;
@@ -338,7 +362,9 @@ export class HeldItem {
     this.crouchBlend=THREE.MathUtils.damp(this.crouchBlend,crouching?1:0,8,dt);
     this.bowDraw=THREE.MathUtils.damp(this.bowDraw,this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):0,16,dt);
     this.reloadProgress=THREE.MathUtils.damp(this.reloadProgress,reloadProgress,11,dt);
-    this.stowBlend=THREE.MathUtils.damp(this.stowBlend,this.stowed?1:0,this.stowed?9:6,dt);
+    // Down with one pair of hands, change, up with the other.
+    const change=!!this.swim!==this.swimming,down=this.stowed||change;if(change&&(this.stowBlend>.93||this.stowed))this.setSwimming(!!this.swim);
+    this.stowBlend=THREE.MathUtils.damp(this.stowBlend,down?1:0,change?15:this.stowed?9:6,dt);if(this.swimming&&this.swim)this.stroke.update(dt,this.swim);
     this.lookSway.lerp(this.lookTarget,1-Math.exp(-dt*18));
     this.lookTarget.multiplyScalar(Math.exp(-dt*13));
 
@@ -387,7 +413,10 @@ export class HeldItem {
     if(this.bowArrow){this.bowArrow.visible=this.bowDraw>.08;this.bowArrow.position.x=.14-this.bowDraw*.18;}
     if((this.active==='salvageRevolver'||this.active==='fieldShotgun')&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
 
-    if(this.overlayActive()){
+    if(this.swimming){
+      const k=.6,pose={x:this.lookSway.x*k,y:-this.stowBlend*.62+this.lookSway.y*.3,z:0,pitch:this.lookSway.y*k,yaw:-this.lookSway.x*k,roll:this.lookSway.x*.35};
+      if(this.swimHands)this.moveSimpleHands(pose);else this.overlay?.update(dt,pose);
+    }else if(this.overlayActive()){
       // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
       // crouch), without the procedural swing/recoil that the overlay authors itself.
       const pose=this.overlayPose;
@@ -413,7 +442,7 @@ export class HeldItem {
     return {overlay:this.overlay?.diagnostics()??null,overlayActive:this.overlayActive(),pass:{...this.lastPass},active:this.active,handMatrix:this.hand.matrixWorld.toArray(),anchor:anchor.toArray(),nearestDepth:-bounds.max.z,transparentDepthWrites,swing:this.swing,recoil:this.recoil,inspect:this.inspectTime,sprintPose:this.sprintBlend,bowDraw:this.bowDraw,reloadProgress:this.reloadProgress,muzzleFlash:this.muzzleFlash?.visible??false,muzzleFlashOpacity:this.muzzleFlash?.material instanceof THREE.MeshBasicMaterial?this.muzzleFlash.material.opacity:0,muzzleFlashScreen:muzzleFlashScreen?[muzzleFlashScreen.x,muzzleFlashScreen.y,muzzleFlashScreen.z]:null};
   }
   render(renderer:THREE.WebGLRenderer){
-    if(!this.hand.children.length||this.stowBlend>.97)return;
+    if(!this.hand.children.length&&!this.swimming||this.stowBlend>.97)return;
     const autoClear=renderer.autoClear;renderer.autoClear=false;
     // Cost of this pass alone (GameApp accumulates renderer.info across the frame's passes).
     const info=renderer.info?.autoReset===false?renderer.info.render:null,calls=info?.calls??0,triangles=info?.triangles??0;

@@ -5,6 +5,8 @@ export interface DistanceInstanceOptions {
   near:number;
   /** Coarser geometry drawn beyond `near`, without shadows. Without it nothing is drawn there. */
   distant?:THREE.BufferGeometry;
+  /** Metres after which the coarser geometry ends as well; it shrinks away over the last part. Without it, it is drawn at any distance. */
+  far?:number;
   /** Shrink instances over the last part of `near` instead of removing them at full size. */
   fade?:boolean;
 }
@@ -32,16 +34,17 @@ export class DistanceInstances {
   }
 
   update(camera:THREE.Vector3):void {
-    const {source,near,distant}=this;near.visible=source.visible;near.geometry=source.geometry;near.material=source.material;if(distant){distant.visible=source.visible;distant.material=source.material;}
+    const {source,near,distant}=this;near.visible=source.visible&&near.count>0;near.geometry=source.geometry;near.material=source.material;if(distant){distant.visible=source.visible&&distant.count>0;distant.material=source.material;}
     // A new matrix version means that a building covered or uncovered plants.
     const version=source.instanceMatrix.version;if(this.lastCount===source.count&&this.lastVersion===version&&this.last.distanceToSquared(camera)<9)return;this.last.copy(camera);this.lastCount=source.count;this.lastVersion=version;
     const array=source.instanceMatrix.array,limit=this.options.near,fadeStart=limit*.8;let nearCount=0,distantCount=0;
     for(let index=0;index<source.count;index++){
       const o=index*16,distance=Math.hypot(array[o+12]!-camera.x,array[o+13]!-camera.y,array[o+14]!-camera.z),isNear=distance<(this.nearNow[index]?limit*1.06:limit);this.nearNow[index]=isNear?1:0;
-      const target=isNear?near:distant;if(!target)continue;const slot=isNear?nearCount++:distantCount++;source.getMatrixAt(index,this.matrix);
+      const target=isNear?near:distant,end=this.options.far??Infinity;if(!target||!isNear&&distance>end)continue;const slot=isNear?nearCount++:distantCount++;source.getMatrixAt(index,this.matrix);
       if(isNear&&this.options.fade&&distance>fadeStart)this.matrix.scale(this.scale.setScalar(Math.max(.05,1-(distance-fadeStart)/(limit*1.06-fadeStart))));
+      if(!isNear&&distance>end*.8)this.matrix.scale(this.scale.setScalar(Math.max(.05,1-(distance-end*.8)/(end*.2))));
       target.setMatrixAt(slot,this.matrix);if(source.instanceColor){source.getColorAt(index,this.color);target.setColorAt(slot,this.color);}
     }
-    for(const [mesh,count] of [[near,nearCount],[distant,distantCount]] as const){if(!mesh)continue;mesh.count=count;mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,count*16);mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor){mesh.instanceColor.clearUpdateRanges();mesh.instanceColor.addUpdateRange(0,count*3);mesh.instanceColor.needsUpdate=true;}}
+    for(const [mesh,count] of [[near,nearCount],[distant,distantCount]] as const){if(!mesh)continue;mesh.count=count;mesh.visible=source.visible&&count>0;mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,count*16);mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor){mesh.instanceColor.clearUpdateRanges();mesh.instanceColor.addUpdateRange(0,count*3);mesh.instanceColor.needsUpdate=true;}}
   }
 }

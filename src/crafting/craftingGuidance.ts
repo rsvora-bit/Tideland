@@ -42,6 +42,7 @@ export function poiName(language:Language,kind:number):string{
 const techNames:Record<TechNodeId,[string,string]>={
   efficiencyTooling:['Efficiency Tooling','Zdokonalené nástroje'],
   fieldEngineering:['Field Engineering','Polní inženýrství'],
+  fieldKitchen:['Field Kitchen','Polní kuchyně'],
   workbench2Research:['Workbench II Research','Výzkum pracovního stolu II'],
   fieldMedicine:['Field Medicine','Polní medicína'],
   advancedFabrication:['Advanced Fabrication','Pokročilá výroba'],

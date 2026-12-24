@@ -10,7 +10,8 @@ export interface Bird {
   /** 0 wings spread, 1 folded. `beat` is the phase of the wings, `glide` how still they are held. */
   fold:number;beat:number;glide:number;alive:boolean;
 }
-export interface Perch {id:string;x:number;y:number;z:number}
+/** One seat for one bird. A tree offers several; `tree` names it, `id` the seat. */
+export interface Perch {id:string;tree?:string;x:number;y:number;z:number}
 export interface BirdFlock {x:number;y:number;z:number;radius:number;forest:boolean;kind?:BirdKind}
 export interface BirdWorld {
   heightAt(x:number,z:number):number;biomeAt(x:number,z:number):string;
@@ -22,16 +23,18 @@ export interface BirdWorld {
 export interface BirdFrame {x:number;y:number;z:number;/** Where the viewer looks, on the ground plane. */fx:number;fz:number;hour:number;daylight:number;rain:number;storm:number}
 export interface BirdCall {cue:string;kind:BirdKind;id:number;x:number;y:number;z:number;volume:number}
 
-interface Species {speed:number;beat:number;glide:number;/** How close the viewer may come. */wary:number;song?:string;call?:string;heard:number;lift:number}
+interface Species {/** Wing span in metres. */span:number;speed:number;beat:number;glide:number;/** How close the viewer may come. */wary:number;song?:string;call?:string;heard:number;lift:number}
 export const BIRD_KINDS:Readonly<Record<BirdKind,Species>>={
-  gull:{speed:7.2,beat:6.4,glide:.8,wary:13,call:'bird.gull.call',heard:140,lift:5},
-  tit:{speed:7.6,beat:17,glide:.12,wary:6.5,song:'bird.tit.song',call:'bird.chirp',heard:62,lift:2.4},
-  robin:{speed:7,beat:15,glide:.16,wary:6,song:'bird.robin.song',call:'bird.chirp',heard:64,lift:2.2},
-  finch:{speed:8,beat:16,glide:.22,wary:7,song:'bird.finch.song',call:'bird.chirp',heard:64,lift:2.6},
-  raven:{speed:8.6,beat:5.2,glide:.5,wary:17,call:'bird.raven.call',heard:130,lift:5.5},
-  buzzard:{speed:9,beat:3.2,glide:.95,wary:30,call:'bird.buzzard.call',heard:180,lift:9},
-  owl:{speed:6.4,beat:4.2,glide:.6,wary:10,call:'bird.owl.call',heard:140,lift:3.5},
+  gull:{span:1.45,speed:7.2,beat:6.4,glide:.8,wary:13,call:'bird.gull.call',heard:140,lift:5},
+  tit:{span:.3,speed:7.6,beat:17,glide:.12,wary:6.5,song:'bird.tit.song',call:'bird.chirp',heard:62,lift:2.4},
+  robin:{span:.32,speed:7,beat:15,glide:.16,wary:6,song:'bird.robin.song',call:'bird.chirp',heard:64,lift:2.2},
+  finch:{span:.34,speed:8,beat:16,glide:.22,wary:7,song:'bird.finch.song',call:'bird.chirp',heard:64,lift:2.6},
+  raven:{span:1.2,speed:8.6,beat:5.2,glide:.5,wary:17,call:'bird.raven.call',heard:130,lift:5.5},
+  buzzard:{span:1.45,speed:9,beat:3.2,glide:.95,wary:30,call:'bird.buzzard.call',heard:180,lift:9},
+  owl:{span:1,speed:6.4,beat:4.2,glide:.6,wary:10,call:'bird.owl.call',heard:140,lift:3.5},
 };
+/** Room between two sitting birds: enough for both to open their wings half way. */
+export const birdSpacing=(a:BirdKind,b:BirdKind)=>(BIRD_KINDS[a].span+BIRD_KINDS[b].span)/2+.15;
 const PER_FLOCK=9,SITTERS=3,PERCHERS=22;
 export const BIRD_LIMIT=14*PER_FLOCK+2*4+PERCHERS;
 /** Birds appear and disappear only out here, or behind the viewer's back. */
@@ -87,20 +90,31 @@ export class BirdLife {
   readonly birds:Member[]=[];readonly flocks:BirdFlock[];
   /** Kinds asked for by hand, for the test zone. */
   private wished:BirdKind|null=null;
-  private random:()=>number;private time=0;private spawnIn=0;private quiet=2;private checkIn=0;
+  private random:()=>number;private time=0;private spawnIn=0;private quiet=2;
   readonly stats={calls:0,flushed:0,nearestAppearance:Infinity,lowest:Infinity};
   constructor(readonly seed:number,halfSize:number,private readonly world:BirdWorld,flocks?:BirdFlock[]){
     this.random=randomSource(seed^0x7b1d);
     this.flocks=flocks??[...placeFlocks(seed,halfSize,world.heightAt,world.biomeAt),...placeSoarers(seed,halfSize,world.heightAt,world.biomeAt)];
     let id=0;const blank=(kind:BirdKind,mode:BirdMode):Member=>({id:id++,kind,mode,x:0,y:-999,z:0,yaw:0,pitch:0,bank:0,fold:0,beat:this.random()*9,glide:0,alive:mode==='circle',angle:this.random()*Math.PI*2,turn:1,offset:0,height:0,seated:0,calm:0,progress:0,length:1,rise:0,wait:0,callIn:0});
     this.flocks.forEach((flock,f)=>{const kind=flock.kind??(flock.forest?'finch':'gull'),count=kind==='buzzard'?2:PER_FLOCK;
-      for(let b=0;b<count;b++){const bird=blank(kind,'circle');bird.flock=flock;bird.offset=flock.radius*(.55+this.random()*.65);bird.height=(this.random()-.5)*6;bird.turn=f%2?1:-1;if(kind==='gull'&&b<SITTERS){bird.seat=this.seat(flock);if(bird.seat)bird.seated=1;}this.birds.push(bird);}});
+      for(let b=0;b<count;b++){const bird=blank(kind,'circle');bird.flock=flock;bird.offset=flock.radius*(.55+this.random()*.65);bird.height=(this.random()-.5)*6;bird.turn=f%2?1:-1;if(kind==='gull'&&b<SITTERS){bird.seat=this.seat(flock,this.birds.flatMap(other=>other.seat?[other.seat]:[]));if(bird.seat)bird.seated=1;}this.birds.push(bird);}});
     for(let i=0;i<PERCHERS;i++)this.birds.push(blank('finch','perch'));
   }
   /** A dry, level place on the beach under a flock. */
-  private seat(flock:BirdFlock):{x:number;y:number;z:number}|undefined{
-    for(let i=0;i<90;i++){const a=this.random()*Math.PI*2,r=4+this.random()*44,x=flock.x+Math.cos(a)*r,z=flock.z+Math.sin(a)*r,y=this.world.heightAt(x,z);if(y>.22&&y<1.15&&Math.abs(this.world.heightAt(x+1,z)-y)<.22&&Math.abs(this.world.heightAt(x,z+1)-y)<.22)return{x,y,z};}
+  private seat(flock:BirdFlock,taken:readonly {x:number;z:number}[]):{x:number;y:number;z:number}|undefined{
+    for(let i=0;i<90;i++){const a=this.random()*Math.PI*2,r=4+this.random()*44,x=flock.x+Math.cos(a)*r,z=flock.z+Math.sin(a)*r,y=this.world.heightAt(x,z);if(y>.22&&y<1.15&&!taken.some(t=>Math.hypot(t.x-x,t.z-z)<birdSpacing('gull','gull'))&&Math.abs(this.world.heightAt(x+1,z)-y)<.22&&Math.abs(this.world.heightAt(x,z+1)-y)<.22)return{x,y,z};}
     return undefined;
+  }
+  /** The seat a bird sits on or is flying to. Both are taken. */
+  private static claim(b:Member):Perch|undefined{return !b.alive||b.flock?undefined:b.mode==='perch'?b.perch:b.mode==='fly'?b.to:undefined;}
+  private free(p:Perch,kind:BirdKind,self?:Member):boolean{
+    for(const other of this.birds){if(other===self)continue;const seat=BirdLife.claim(other);if(seat&&(seat.id===p.id||Math.hypot(seat.x-p.x,seat.y-p.y,seat.z-p.z)<birdSpacing(kind,other.kind)))return false;}return true;
+  }
+  private stands(p:Perch):boolean{return this.world.standing(p.tree??p.id);}
+  /** Closest pair of sitting birds and seats claimed twice, for tests. */
+  seatingForTest():{sitting:number;shared:number;tight:number;nearest:number}{
+    const seats=this.birds.flatMap(b=>{const p=BirdLife.claim(b);return p?[{p,kind:b.kind,sits:b.mode==='perch'}]:[];});let shared=0,tight=0,nearest=Infinity;
+    seats.forEach((a,i)=>{for(const b of seats.slice(i+1)){const d=Math.hypot(a.p.x-b.p.x,a.p.y-b.p.y,a.p.z-b.p.z);nearest=Math.min(nearest,d);if(a.p.id===b.p.id)shared++;if(d<birdSpacing(a.kind,b.kind))tight++;}});return{sitting:seats.filter(s=>s.sits).length,shared,tight,nearest};
   }
   get visible():number{return this.birds.filter(b=>b.alive).length;}
   /** Starts again from the same state, so a measured route always meets the same birds. */
@@ -109,9 +123,11 @@ export class BirdLife {
   wish(kind:BirdKind|null):void{this.wished=kind;this.spawnIn=0;for(const b of this.birds)if(!b.flock&&b.alive&&kind&&b.kind!==kind){b.alive=false;b.y=-999;}}
 
   update(dt:number,view:BirdFrame,onCall?:(call:BirdCall)=>void):void{
-    if(dt<=0)return;this.time+=dt;const night=view.daylight<.25;
+    if(dt<=0)return;this.time+=dt;const night=view.daylight<.25;this.spawnIn-=dt;
+    // A bird that leaves in this very step must not turn up elsewhere in it.
+    const resting=this.spawnIn<=0?this.birds.filter(b=>!b.flock&&!b.alive):[];
     for(const b of this.birds)if(b.flock)this.circle(b,dt,view);else if(b.alive)this.perching(b,dt,view,onCall);
-    this.spawnIn-=dt;if(this.spawnIn<=0){this.spawnIn=.35;this.populate(view,night);}
+    if(this.spawnIn<=0){this.spawnIn=.35;this.populate(view,night,resting);}
     this.quiet-=dt;if(this.quiet<=0&&onCall)this.sing(view,onCall);
   }
 
@@ -151,7 +167,7 @@ export class BirdLife {
       b.fold+=(1-b.fold)*(1-Math.exp(-dt*9));b.glide=0;b.pitch*=Math.exp(-dt*8);b.bank*=Math.exp(-dt*8);b.wait-=dt;
       // A look around now and then.
       if(this.random()<dt*.5)b.yaw+=(this.random()-.5)*1.5;
-      const near=Math.hypot(away,b.y-view.y),scared=near<rule.wary,homeless=this.checkIn<=0&&!!b.perch&&!this.world.standing(b.perch.id),leaving=!this.wished&&this.random()<dt*.3&&this.random()>abroad(b.kind,view.daylight,view.rain,view.storm);
+      const near=Math.hypot(away,b.y-view.y),scared=near<rule.wary,homeless=!!b.perch&&!this.stands(b.perch),leaving=!this.wished&&this.random()<dt*.3&&this.random()>abroad(b.kind,view.daylight,view.rain,view.storm);
       if(scared||homeless||leaving||b.wait<=0){
         if(scared){this.stats.flushed++;onCall?.({cue:'bird.flush',kind:b.kind,id:b.id,x:b.x,y:b.y,z:b.z,volume:b.kind==='raven'||b.kind==='owl'?1:.6});}
         this.takeOff(b,view,leaving||scared);
@@ -163,11 +179,11 @@ export class BirdLife {
     const bound=b.kind==='tit'||b.kind==='finch'||b.kind==='robin'?Math.sin(this.time*5.4+b.angle)*.28*arc:0,x=from.x+(to.x-from.x)*s+Math.sin(b.angle)*b.rise*arc,z=from.z+(to.z-from.z)*s+Math.cos(b.angle)*b.rise*arc;
     let y=from.y+(to.y-from.y)*s+rule.lift*arc+bound;if(t>.06&&t<.94)y=Math.max(y,this.world.heightAt(x,z)+1.7);this.stats.lowest=Math.min(this.stats.lowest,y-this.world.heightAt(x,z));
     this.steer(b,x,y,z,dt,false);b.glide=t>.86?0:rule.glide*Math.max(0,Math.sin(this.time*3.1+b.angle));b.beat+=dt*rule.beat*(1-b.glide*.7);
-    if(t>=1){if(b.mode==='leave'){if(away>APPEAR_SEEN||this.behind(b,view)&&away>APPEAR_NEAR){b.alive=false;b.y=-999;}else this.takeOff(b,view,true);return;}b.mode='perch';b.perch=to;b.wait=3.5+this.random()*11;}
+    if(t>=1){if(b.mode==='leave'){if(away>APPEAR_SEEN||this.behind(b,view)&&away>APPEAR_NEAR){b.alive=false;b.y=-999;}else this.takeOff(b,view,true);return;}if(!this.stands(to)){this.takeOff(b,view,false);return;}b.mode='perch';b.perch=to;b.wait=3.5+this.random()*11;}
   }
   private behind(p:{x:number;z:number},view:BirdFrame):boolean{const dx=p.x-view.x,dz=p.z-view.z,d=Math.hypot(dx,dz)||1;return (dx*view.fx+dz*view.fz)/d<.1;}
   private takeOff(b:Member,view:BirdFrame,away:boolean):void{
-    const leave=!this.wished&&this.random()>abroad(b.kind,view.daylight,view.rain,view.storm),options=this.world.perches(b.x,b.z,34).filter(p=>{const d=Math.hypot(p.x-b.x,p.z-b.z);return d>5&&d<34&&(!away||Math.hypot(p.x-view.x,p.z-view.z)>Math.hypot(b.x-view.x,b.z-view.z)+3);});
+    const leave=!this.wished&&this.random()>abroad(b.kind,view.daylight,view.rain,view.storm),options=this.world.perches(b.x,b.z,34).filter(p=>{const d=Math.hypot(p.x-b.x,p.z-b.z);return d>5&&d<34&&this.stands(p)&&this.free(p,b.kind,b)&&(!away||Math.hypot(p.x-view.x,p.z-view.z)>Math.hypot(b.x-view.x,b.z-view.z)+3);});
     const pick=options[Math.floor(this.random()*options.length)];
     if(pick&&!leave)b.to=pick;
     // Nowhere to sit: the bird leaves for good, up and away from the viewer.
@@ -175,13 +191,12 @@ export class BirdLife {
     b.mode=pick&&!leave?'fly':'leave';b.from={x:b.x,y:b.y,z:b.z};b.progress=0;b.length=Math.max(4,Math.hypot(b.to.x-b.x,b.to.y-b.y,b.to.z-b.z)*1.06);b.rise=(this.random()-.5)*7;b.angle=Math.atan2(b.to.x-b.x,b.to.z-b.z)+Math.PI/2;b.perch=undefined;
   }
 
-  private populate(view:BirdFrame,night:boolean):void{
-    this.checkIn=this.checkIn<=0?3:this.checkIn-1;
-    const free=this.birds.filter(b=>!b.flock&&!b.alive);if(!free.length)return;const alive=PERCHERS-free.length;
+  private populate(view:BirdFrame,night:boolean,free:readonly Member[]):void{
+    if(!free.length)return;const alive=PERCHERS-free.length;
     const limit=this.wished?8:night?2:Math.round(PERCHERS*abroad('finch',view.daylight,view.rain,view.storm));if(alive>=limit)return;
     const from=this.wished?8:APPEAR_NEAR,places=this.world.perches(view.x,view.z,FORGET-10).filter(p=>{const d=Math.hypot(p.x-view.x,p.z-view.z);return d>from&&d<FORGET-10&&(this.wished!==null||d>APPEAR_SEEN||this.behind(p,view));});
     if(!places.length)return;const place=places[Math.floor(this.random()*places.length)]!,kind=this.wished??perchingKind(this.world.biomeAt(place.x,place.z),night,this.random());
-    if(!kind||this.birds.some(b=>b.alive&&!b.flock&&Math.hypot(b.x-place.x,b.z-place.z)<2))return;
+    if(!kind||!this.stands(place)||!this.free(place,kind))return;
     const b=free[0]!;b.kind=kind;b.alive=true;b.mode='perch';b.perch=place;b.x=place.x;b.y=place.y;b.z=place.z;b.yaw=this.random()*Math.PI*2;b.pitch=b.bank=0;b.fold=1;b.wait=2+this.random()*12;b.angle=this.random()*Math.PI*2;
     if(!this.wished)this.stats.nearestAppearance=Math.min(this.stats.nearestAppearance,Math.hypot(place.x-view.x,place.z-view.z));
   }

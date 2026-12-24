@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import * as THREE from 'three';
-import {APPEAR_NEAR,BIRD_KINDS,BirdLife,abroad,perchingKind,singing,type BirdCall,type BirdFrame,type BirdWorld,type Perch} from '../../../src/world/birdLife';
+import {APPEAR_NEAR,BIRD_KINDS,BirdLife,abroad,birdSpacing,perchingKind,singing,type BirdCall,type BirdFrame,type BirdWorld,type Perch} from '../../../src/world/birdLife';
 import {AmbientBirds} from '../../../src/rendering/AmbientBirds';
 import {CUES} from '../../../src/audio/cues';
 import {VOCAL,WorldAudio,landSounds,type NatureMoment} from '../../../src/audio/worldAudio';
@@ -27,6 +27,17 @@ describe('birds of the island',()=>{
     for(let i=0;i<1800;i++){life.update(1/60,view());for(const b of life.birds){const old=before.get(b.id)!;if(b.alive&&old.alive){step=Math.max(step,Math.hypot(b.x-old.x,b.y-old.y,b.z-old.z));if(b.mode!=='perch')turn=Math.max(turn,Math.abs(Math.atan2(Math.sin(b.yaw-old.yaw),Math.cos(b.yaw-old.yaw))));}before.set(b.id,{...b});}}
     expect(step).toBeLessThan(.6);expect(turn).toBeLessThan(.4);
   });
+  it('never share a seat or sit in each other, also in a small grove and on the way to a tree',()=>{
+    // Six trees with three seats each, two of them closer together than small birds need.
+    const seats:Perch[]=[];for(let t=0;t<6;t++)for(let n=0;n<3;n++)seats.push({id:`t${t}#${n}`,tree:`t${t}`,x:56+t*6+n*(n===2?.18:.9),y:8+n*.1,z:-6+t*4});
+    const gone=new Set<string>(),grove:BirdWorld={...world,perches:(x,z,reach)=>seats.filter(s=>!gone.has(s.tree!)&&Math.hypot(s.x-x,s.z-z)<reach),standing:id=>!gone.has(id)};
+    let most=0;for(const seed of [3,11,27]){gone.clear();const life=new BirdLife(seed,300,grove,[]);
+      for(let i=0;i<4800;i++){life.update(1/30,view());const s=life.seatingForTest();expect(s.shared).toBe(0);expect(s.tight).toBe(0);most=Math.max(most,s.sitting);
+        if(i===2400){gone.add('t2');life.update(1/30,view());}if(i>=2400)expect(life.birds.some(b=>b.alive&&b.mode==='perch'&&b.perch?.tree==='t2')).toBe(false);}
+    }
+    expect(most).toBeGreaterThan(4);expect(birdSpacing('raven','raven')).toBeGreaterThan(birdSpacing('tit','tit'));
+  });
+  it('gulls on the beach keep their distance',()=>{const life=new BirdLife(4,300,{...world,heightAt:()=>.6},[{x:20,y:18,z:10,radius:24,forest:false}]),seats=life.birds.flatMap(b=>b.seat?[b.seat]:[]);expect(seats.length).toBe(3);for(const a of seats)for(const b of seats)if(a!==b)expect(Math.hypot(a.x-b.x,a.z-b.z)).toBeGreaterThan(1.5);});
   it('take off when somebody comes close or their tree is felled',()=>{
     const life=new BirdLife(5,300,world,[]);run(life,60,view());const b=life.birds.find(x=>x.alive&&x.mode==='perch')!;b.wait=99;const calls=run(life,.1,view({x:b.x+2,z:b.z,y:b.y}));
     expect(b.mode).not.toBe('perch');expect(calls.some(c=>c.cue==='bird.flush')).toBe(true);

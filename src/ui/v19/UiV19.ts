@@ -114,7 +114,7 @@ export class UiV19 {
   }
 
   // ---- map ----
-  attachMap(map: MapHost): void { map.attachCandidate(source => { this.map = new MapView(source, mark, () => { const p = this.host.state()?.progression; return p?.stations.find(x => x.id === p.spawnId)?.position; }); this.map.setLanguage(this.cs); return this.map; }); this.host.root.parentElement!.querySelector('.station-ui')?.classList.add('v9'); this.sync(); }
+  attachMap(map: MapHost): void { map.attachCandidate(source => { this.map = new MapView(source, mark, () => { const p = this.host.state()?.progression; return p?.stations.find(x => x.id === p.spawnId)?.position; }, { read: () => this.host.state()?.progression?.mapMarkers ?? [], write: list => { const p = this.host.state()?.progression; if (p) p.mapMarkers = list; } }); this.map.setLanguage(this.cs); return this.map; }); this.host.root.parentElement!.querySelector('.station-ui')?.classList.add('v9'); this.sync(); }
 
   // ---- screens, focus and pointer lock ----
   screenChanged(screen: Screen, previous: Screen): void {
@@ -155,6 +155,8 @@ export class UiV19 {
       if (e.code.startsWith('Arrow') && !typing) { stop(); this.arrows(this.q('.inventory-screen'), e.code); } return;
     }
     if (screen === 'station' && this.map && !this.host.root.parentElement!.querySelector<HTMLElement>('.map-v19')?.hidden) {
+      // A marker's name is being typed: letters must not reach the game, Escape and Enter only end the edit.
+      const form = this.map.form; if (form) { if (e.code === 'Escape' || typing && e.key === 'Enter' && !e.isComposing) { stop(); this.map.closeEditor(); return; } if (e.code === 'Tab') { stop(); this.cycle(form, e.shiftKey ? -1 : 1); return; } if (typing) { e.stopImmediatePropagation(); return; } }
       if (e.code === k.map && at?.matches('button')) { stop(); this.host.root.parentElement!.querySelector<HTMLElement>('.map-v19 [data-map="close"]')?.click(); } else if (e.code === k.inventory) { stop(); this.game.openInventory(); } return;
     }
     if (screen === 'menu' || screen === 'pause') { const s = this.q(`.${screen}-screen`); if (e.code === 'Tab') { stop(); this.cycle(s, e.shiftKey ? -1 : 1); } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { stop(); this.cycle(s, e.code === 'ArrowUp' ? -1 : 1); } }
@@ -173,6 +175,8 @@ export class UiV19 {
     const h = this.game.heading(), s = this.host.state(); if (h === null || !s) return; this.shown = Math.abs(this.shown) > 1e4 ? wrap360(h) : follow(this.shown, h, dt);
     const p = s.player.position, g = s.progression, marks: CompassMark[] = [], home = g?.stations.find(x => x.id === g.spawnId), add = (kind: CompassMark['kind'], q: { x: number; z: number }) => { if (Math.hypot(q.x - p.x, q.z - p.z) > 3) marks.push({ kind, heading: bearing(p, q) }); };
     if (home) add('home', home.position); for (const b of activeLostPacks(s)) add('pack', b.position as Vec3); if (g?.waypoint) add('target', g.waypoint);
+    // The three nearest own markers; the strip has no room for all of them.
+    if (g?.mapMarkers?.length) { const far = (m: { x: number; z: number }) => Math.hypot(m.x - p.x, m.z - p.z); for (const m of [...g.mapMarkers].sort((a, b) => far(a) - far(b)).slice(0, 3)) add('own', m); }
     const key = marks.map(m => m.kind + m.heading.toFixed(1)).join() + this.cs + this.strip.clientWidth; if (Math.abs(this.shown - this.drawn) < .01 && key === this.marksKey) return; this.drawn = this.shown; this.marksKey = key; drawCompass(this.strip, this.shown, marks, this.cs);
     const deg = `${String(Math.round(wrap360(this.shown)) % 360).padStart(3, '0')}°`; if (deg !== this.degrees) { this.degrees = deg; this.q('.v9-heading b').textContent = deg; }
   };

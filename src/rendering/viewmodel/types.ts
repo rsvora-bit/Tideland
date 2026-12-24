@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import type {ItemId} from '../../core/types';
+import type {SwimStroke} from './swimStroke';
 
 /**
  * Procedural layer computed by `HeldItem` (walk bob, look sway, sprint and
@@ -37,6 +38,8 @@ export interface ViewmodelOverlay {
   fire?():void;
   /** Optional size of the hand torch flame: 0 is out, 1 burns steadily. */
   setFlame?(level:number):void;
+  /** Both hands swim without a tool; null gives them back to the held item. False when the arms cannot do it. */
+  setSwim?(stroke:SwimStroke|null):boolean;
   update(dt:number,pose:ViewmodelProceduralPose):void;
   diagnostics():Record<string,unknown>;
   dispose():void;

@@ -21,3 +21,4 @@
 .world-map>p{letter-spacing:.08em;text-transform:uppercase}
 .world-map button{font:600 12px var(--ui-font,sans-serif);letter-spacing:.06em}
 @media(max-width:850px){.station-columns{gap:18px}.survival-panel{padding:20px}.survival-panel header{gap:12px;align-items:flex-start}.world-map header>div{flex-wrap:wrap;justify-content:flex-end}.station-grid{gap:3px}.survival-panel h1{font-size:30px;margin:15px 0}.station-slot small{font-size:7px}}
+.station-meals{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}.station-meals li{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid rgba(255,255,255,.12)}.station-meals li.cooking{border-color:rgba(236,170,92,.8)}.station-meals img{width:40px;height:40px;object-fit:contain}.station-meals b,.station-meals small{display:block}.station-meals .short{color:#ef9a7c}

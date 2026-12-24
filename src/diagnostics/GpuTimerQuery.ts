@@ -12,6 +12,8 @@ export interface GpuTimerSnapshot {
   supported: boolean;
   state: GpuTimerState;
   lastMs: number | null;
+  /** Mean of the newest 30 samples: calm enough to read, quick enough to follow a turn of the head. */
+  recentMs: number | null;
   p50Ms: number | null;
   p95Ms: number | null;
   sampleCount: number;
@@ -182,6 +184,7 @@ export class GpuTimerQuery {
       supported: this.extension !== null,
       state: this.state,
       lastMs: this.lastMs,
+      recentMs: this.samples.length ? this.samples.slice(-30).reduce((sum, ms) => sum + ms, 0) / Math.min(30, this.samples.length) : null,
       p50Ms: percentile(sorted, 50),
       p95Ms: percentile(sorted, 95),
       sampleCount: this.samples.length,

@@ -3,7 +3,7 @@ import type {ResourceNode,Vec3} from '../core/types';
 import {markSurface,projectToSurface,surfaceMarkGeometry,surfaceMarkMaterial} from './surfaceMark';
 
 type WeakKind='tree'|'stone'|'metal'|'sulfur'|'hqmetal';
-type Spot={nodeId:string;kind:WeakKind;position:THREE.Vector3;normal:THREE.Vector3;root:THREE.Mesh;sequence:number;age:number;hidden:number;seen:number};
+type Spot={nodeId:string;kind:WeakKind;position:THREE.Vector3;normal:THREE.Vector3;root:THREE.Mesh;sequence:number;age:number;hidden:number;seen:number;/** The player can see enough of it to strike; looked at a few times a second. */open:boolean;looked:number};
 type HitMark={root:THREE.Mesh;material:THREE.ShaderMaterial;life:number;max:number};
 export interface GatherStrike {point:THREE.Vector3;normal?:THREE.Vector3;weakSpot:boolean}
 
@@ -14,11 +14,15 @@ const hash=(value:string):number=>{let h=2166136261;for(let i=0;i<value.length;i
 const unit=(seed:number,offset:number)=>((Math.imul(seed^(offset*0x9e3779b9),1664525)+1013904223)>>>0)/4294967296;
 
 /** Presentation-only weak spots and short-lived impact marks. Simulation stays authoritative. */
+/** Drawn width of a cross in metres. */
+export const markSize=(node:Pick<ResourceNode,'kind'|'scale'>)=>(node.kind==='tree'?.32:.4)*Math.max(.85,Math.min(1.25,node.scale));
+/** A strike counts within this share of the drawn width: the cross itself and a finger's breadth around it. */
+export const HIT_SHARE=.58;
 export class GatheringFeedback {
   private readonly spots=new Map<string,Spot>();
   private readonly hitMarks:HitMark[]=[];
-  /** Red paint of the island's surveyors: a cross on stone and ore, a ringed blaze on bark. */
-  private readonly cross=surfaceMarkMaterial(0xff2a18,'cross');private readonly blaze=surfaceMarkMaterial(0xff2a18,'blaze');
+  /** Red paint of the island's surveyors: a plain cross on bark, stone and ore. */
+  private readonly cross=surfaceMarkMaterial(0xff2a18,'cross');
   private clock=0;private readonly eye=new THREE.Vector3();private hasEye=false;
 
   constructor(private readonly scene:THREE.Scene){}
@@ -26,13 +30,16 @@ export class GatheringFeedback {
   capture(node:ResourceNode,ray:THREE.Ray,point:THREE.Vector3):GatherStrike{
     const spot=this.spots.get(node.id);
     if(!spot)return {point:point.clone(),weakSpot:false};
-    const radius=(node.kind==='tree'?.27:.32)*Math.max(.72,node.scale);
+    const radius=markSize(node)*HIT_SHARE;
     // Compare against the actual surface impact. Distance-to-ray alone accepts
     // hits anywhere along the ray, including a different face of the same node.
     const along=spot.position.clone().sub(ray.origin).dot(ray.direction);
     const closest=ray.at(Math.max(0,along),new THREE.Vector3());
     const visibleTarget=closest.distanceToSquared(spot.position)<=radius*radius;
-    return {point:point.clone(),weakSpot:visibleTarget&&point.distanceToSquared(spot.position)<=radius*radius};
+    // The cross lies on the surface: what counts is the distance along it. A bump or a dent under the paint must not
+    // spoil a strike the player sees land on red, while another face of the rock is still too deep or too high.
+    const offset=point.clone().sub(spot.position),height=offset.dot(spot.normal),beside=offset.lengthSq()-height*height;
+    return {point:point.clone(),weakSpot:visibleTarget&&Math.abs(height)<=radius&&beside<=radius*radius};
   }
 
   /**
@@ -41,7 +48,9 @@ export class GatheringFeedback {
    */
   offer(node:ResourceNode,surface:THREE.Object3D|null|undefined,eye:THREE.Vector3,dt:number):THREE.Vector3|null{
     if(!eligible(node.kind)||node.remaining<=0||!markSurface(surface))return null;this.eye.copy(eye);this.hasEye=true;const spot=this.spots.get(node.id);
-    if(spot){spot.seen=this.clock;spot.root.visible=true;const facing=eye.clone().sub(spot.position),range=facing.length();spot.hidden=facing.dot(spot.normal)/Math.max(range,1e-3)<.18||range>REACH+.4?spot.hidden+dt:0;if(spot.hidden<.35)return null;}
+    if(spot){spot.seen=this.clock;spot.root.visible=true;const facing=eye.clone().sub(spot.position),range=facing.length();
+      if(this.clock-spot.looked>.12){spot.looked=this.clock;spot.open=this.room(node,markSurface(surface)!,eye,spot.position,spot.normal)>=.4;}
+      spot.hidden=facing.dot(spot.normal)/Math.max(range,1e-3)<.28||!spot.open||range>REACH+.4?spot.hidden+dt:0;if(spot.hidden<.35)return null;}
     const next=this.findReachable(node,surface!,eye,spot?.position,spot?spot.sequence+1:0);if(!next)return null;
     this.showSpot(node,next,surface);return next.point;
   }
@@ -55,7 +64,7 @@ export class GatheringFeedback {
    */
   private findReachable(node:ResourceNode,surface:THREE.Object3D,eye:THREE.Vector3,from:THREE.Vector3|undefined,sequence:number):{point:THREE.Vector3;normal:THREE.Vector3}|null{
     const mesh=markSurface(surface);if(!mesh)return null;mesh.updateWorldMatrix(true,false);const box=new THREE.Box3().setFromObject(mesh),size=box.getSize(new THREE.Vector3()),tree=node.kind==='tree',seed=hash(`${node.id}:${sequence}`),ray=new THREE.Raycaster();ray.near=0;ray.far=REACH;
-    const towards=new THREE.Vector3(),turn=new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld),floor=node.position.y+(tree?.55:.14);let best:{point:THREE.Vector3;normal:THREE.Vector3}|null=null,score=-Infinity;
+    const towards=new THREE.Vector3(),turn=new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld),floor=node.position.y+(tree?.55:.14);const found:{point:THREE.Vector3;normal:THREE.Vector3;value:number}[]=[];
     const wanted=(tree?.42:.4)*Math.max(.75,Math.min(1.3,node.scale));
     for(let i=0;i<30;i++){
       const a=unit(seed,i*3+1),b=unit(seed,i*3+2),c=unit(seed,i*3+3);
@@ -64,14 +73,26 @@ export class GatheringFeedback {
       ray.set(eye,towards.sub(eye).normalize());const hit=ray.intersectObject(mesh,false)[0];if(!hit?.face||hit.point.y<floor)continue;
       const normal=hit.face.normal.clone().applyNormalMatrix(turn).normalize();if(normal.dot(ray.ray.direction)>0)normal.negate();const facing=-normal.dot(ray.ray.direction);if(facing<.42)continue;
       const moved=from?hit.point.distanceTo(from):wanted;if(from&&moved<wanted*.45)continue;
-      const value=facing-Math.abs(moved-wanted)*1.5-hit.distance*.12;if(value>score){score=value;best={point:hit.point.clone(),normal};}
+      found.push({point:hit.point.clone(),normal,value:facing-Math.abs(moved-wanted)*1.5-hit.distance*.12});
     }
+    // Of the best places take the one where the whole cross can be seen and struck, not one that hangs over an edge.
+    let best:{point:THREE.Vector3;normal:THREE.Vector3}|null=null,score=-Infinity;
+    for(const place of found.sort((a,b)=>b.value-a.value).slice(0,14)){const value=place.value+this.room(node,mesh,eye,place.point,place.normal)*4;if(value>score){score=value;best=place;}}
     return best;
   }
-  private showSpot(node:ResourceNode,at:{point:THREE.Vector3;normal:THREE.Vector3},surface?:THREE.Object3D|null):void{
-    let spot=this.spots.get(node.id);if(!spot)spot=this.createSpot(node);else spot.sequence++;this.show(spot,node,at.point,at.normal,surface);spot.age=0;spot.hidden=0;spot.seen=this.clock;
+  /** Share of the cross, its centre and the ends of its four strokes, that a look from the eye finds on this surface. */
+  private room(node:ResourceNode,mesh:THREE.Mesh,eye:THREE.Vector3,point:THREE.Vector3,normal:THREE.Vector3):number{
+    const reach=markSize(node)*.4,side=new THREE.Vector3(),up=new THREE.Vector3(),ray=new THREE.Raycaster(),at=new THREE.Vector3();side.crossVectors(Math.abs(normal.y)>.96?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0),normal).normalize();up.crossVectors(normal,side);ray.far=REACH+.6;let seen=0;
+    for(const [x,y] of [[0,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]] as const){
+      at.copy(point).addScaledVector(side,x*reach).addScaledVector(up,y*reach);ray.set(eye,at.clone().sub(eye).normalize());const hit=ray.intersectObject(mesh,false)[0];if(!hit)continue;
+      const offset=hit.point.sub(point),height=offset.dot(normal);if(Math.abs(height)<=reach&&offset.lengthSq()-height*height<=(reach*1.45)**2)seen++;
+    }
+    return seen/5;
   }
-  private createSpot(node:ResourceNode):Spot{const root=new THREE.Mesh(new THREE.BufferGeometry(),node.kind==='tree'?this.blaze:this.cross);root.name=`${node.kind} weak spot`;root.renderOrder=7;this.scene.add(root);const spot:Spot={nodeId:node.id,kind:node.kind as WeakKind,position:new THREE.Vector3(),normal:new THREE.Vector3(0,1,0),root,sequence:0,age:0,hidden:0,seen:this.clock};this.spots.set(node.id,spot);return spot;}
+  private showSpot(node:ResourceNode,at:{point:THREE.Vector3;normal:THREE.Vector3},surface?:THREE.Object3D|null):void{
+    let spot=this.spots.get(node.id);if(!spot)spot=this.createSpot(node);else spot.sequence++;this.show(spot,node,at.point,at.normal,surface);spot.age=0;spot.hidden=0;spot.open=true;spot.looked=spot.seen=this.clock;
+  }
+  private createSpot(node:ResourceNode):Spot{const root=new THREE.Mesh(new THREE.BufferGeometry(),this.cross);root.name=`${node.kind} weak spot`;root.renderOrder=7;this.scene.add(root);const spot:Spot={nodeId:node.id,kind:node.kind as WeakKind,position:new THREE.Vector3(),normal:new THREE.Vector3(0,1,0),root,sequence:0,age:0,hidden:0,seen:this.clock,open:true,looked:this.clock};this.spots.set(node.id,spot);return spot;}
 
   /** `surface` is the drawn (or aimed) object of the node. Marks are cut from its triangles. */
   onHit(node:ResourceNode,point:Vec3,weakSpot:boolean,depleted:boolean,normal?:THREE.Vector3,surface?:THREE.Object3D|null):Vec3|null{
@@ -86,6 +107,8 @@ export class GatheringFeedback {
   /** The rock may have lost the piece the cross was on: put it back on the surface that is there now. */
   refresh(node:ResourceNode,surface?:THREE.Object3D|null):void{
     const spot=this.spots.get(node.id);if(!spot||node.kind==='tree')return;const next=projectToSurface(spot.position,spot.normal,surface);
+    // What is left of the rock may hold the cross only on its edge: then it moves to a place the player can strike.
+    const mesh=markSurface(surface);if(this.hasEye&&mesh&&(!next||this.room(node,mesh,this.eye,next.point,next.normal)<.7)){const other=this.findReachable(node,surface!,this.eye,undefined,spot.sequence+1);if(other){this.showSpot(node,other,surface);return;}}
     if(!next){this.removeSpot(node.id);return;}this.show(spot,node,next.point,next.normal,surface);
   }
 
@@ -95,7 +118,7 @@ export class GatheringFeedback {
 
   update(dt:number,_camera:THREE.Camera):void{
     this.clock+=dt;for(const spot of [...this.spots.values()]){spot.age+=dt;if(this.hasEye&&this.clock-spot.seen>FORGET_SECONDS)this.removeSpot(spot.nodeId);}
-    this.cross.uniforms.pulse!.value=this.blaze.uniforms.pulse!.value=.5+.5*Math.sin(this.clock*5);
+    this.cross.uniforms.pulse!.value=.5+.5*Math.sin(this.clock*5);
     for(let i=this.hitMarks.length-1;i>=0;i--){
       const mark=this.hitMarks[i]!;mark.life-=dt;if(mark.life<=0){this.dropMark(mark);this.hitMarks.splice(i,1);continue;}
       mark.material.uniforms.opacity!.value=mark.life/mark.max*.9;
@@ -104,7 +127,7 @@ export class GatheringFeedback {
 
   clear():void{this.hasEye=false;for(const id of [...this.spots.keys()])this.removeSpot(id);for(const mark of this.hitMarks)this.dropMark(mark);this.hitMarks.length=0;}
 
-  dispose():void{this.clear();this.cross.dispose();this.blaze.dispose();}
+  dispose():void{this.clear();this.cross.dispose();}
 
   private placeSpot(node:ResourceNode,point:Vec3,normal?:THREE.Vector3,surface?:THREE.Object3D|null):void{
     let spot=this.spots.get(node.id);
@@ -118,7 +141,7 @@ export class GatheringFeedback {
   }
 
   private show(spot:Spot,node:ResourceNode,point:THREE.Vector3,normal:THREE.Vector3,surface?:THREE.Object3D|null):void{
-    spot.root.geometry.dispose();spot.root.geometry=surfaceMarkGeometry(point,normal,(node.kind==='tree'?.3:.4)*Math.max(.85,Math.min(1.25,node.scale)),surface);
+    spot.root.geometry.dispose();spot.root.geometry=surfaceMarkGeometry(point,normal,markSize(node),surface);
     spot.normal.copy(normal);spot.position.copy(point).addScaledVector(normal,.012);
   }
 

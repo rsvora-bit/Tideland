@@ -24,9 +24,10 @@ export class Swimming {
     const eyeDepth=i.depth-WATER.EYE,under=this.mode==='dive'?eyeDepth>-.04:eyeDepth>.1;this.mode=under?'dive':'swim';
     const sprinting=i.sprint&&i.forward>.2&&i.stamina>3,speed=i.stamina<=3?WATER.TIRED_SPEED:sprinting?WATER.SPRINT_SPEED:under?WATER.DIVE_SPEED:WATER.SURFACE_SPEED;
     // The view steers under water. At the surface only a clear look down starts a dive, so looking at the horizon stays at the top.
-    const steer=i.forward>.2&&(under||i.pitch<-.42)?Math.sin(i.pitch)*speed*i.forward:0,flat=under&&i.forward>.2?Math.max(.12,Math.cos(i.pitch)):1;
+    // The same holds for a body that slid in from a steep bank: until a dive is meant, it comes up whatever the view does.
+    if(!under)this.meant=false;if(i.down||i.forward>.2&&i.pitch<-.42)this.meant=true;
+    const steer=i.forward>.2&&this.meant?Math.sin(i.pitch)*speed*i.forward:0,flat=under&&i.forward>.2?Math.max(.12,Math.cos(i.pitch)):1;
     const above=i.depth-WATER.FLOAT;let want=steer+(i.up?WATER.RISE:0)-(i.down?WATER.SINK:0);
-    if(!under)this.meant=false;if(i.down||steer<0)this.meant=true;
     // Someone who fell in comes up quickly. A little buoyancy lifts a resting diver; at the top a soft spring keeps the eyes just over the waves.
     if(Math.abs(want)<.01)want=under?this.meant?.28:1.3:clamp(above*3.4,-2.2,2.2);else if(!under&&want>0)want=clamp(above*3.4,-2.2,2.2);
     if(want>0)want=Math.min(want,Math.max(0,above)*4+.05);

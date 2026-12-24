@@ -51,6 +51,8 @@ export class PlayerController {
   depth=0;
   /** The view while the player wakes up; replaces the normal eye. */
   wake:WakePose|null=null;
+  /** Speed through the water and climb, for the hands. */
+  get swimMotion(){return{speed:Math.hypot(this.speed,this.vertical*.6),vertical:this.vertical};}
   private strokeDistance=0;private headWasUnder=false;private stuck=false;
   onWater:(kind:'enter'|'dive'|'surface'|'stroke'|'under'|'hoist',strength:number)=>void=()=>{};
 

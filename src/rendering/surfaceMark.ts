@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {DecalGeometry} from 'three/addons/geometries/DecalGeometry.js';
 
 /** Weak-spot cross and strike scuffs that lie on the struck surface itself: cut out of its triangles, so no angle can float, clip or hide a part of them. */
-export function surfaceMarkMaterial(color:number,kind:'cross'|'blaze'|'scuff'):THREE.ShaderMaterial{
+export function surfaceMarkMaterial(color:number,kind:'cross'|'scuff'):THREE.ShaderMaterial{
   return new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,toneMapped:false,side:THREE.DoubleSide,
     uniforms:{tint:{value:new THREE.Color(color)},opacity:{value:1},pulse:{value:0}},
     vertexShader:'varying vec2 vMark;\n#include <common>\n#include <logdepthbuf_pars_vertex>\nvoid main(){vMark=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);\n#include <logdepthbuf_vertex>\n}',
@@ -11,9 +11,9 @@ export function surfaceMarkMaterial(color:number,kind:'cross'|'blaze'|'scuff'):T
 void main(){
 #include <logdepthbuf_fragment>
 vec2 p=vec2(vMark.x+vMark.y,vMark.x-vMark.y)*.7071;float r=length(p);
-${kind!=='scuff'?`${kind==='blaze'?'// A slim blaze on bark: a narrow cross inside a broken ring.\nfloat ring=max(abs(length(vMark*vec2(1.2,.86))-.8)-.055,.16-min(abs(vMark.x),abs(vMark.y)));p*=1.45;':'float ring=9.;'}
+${kind!=='scuff'?`
 // Four tapered chisel strokes around a clear centre, with a dark rim that keeps them readable on pale stone and snow.
-float d=min(max(abs(p.x)-mix(.115,.035,clamp(abs(p.y)/.86,0.,1.)),abs(p.y)-.86),max(abs(p.y)-mix(.115,.035,clamp(abs(p.x)/.86,0.,1.)),abs(p.x)-.86));d=min(max(d,.1-r),ring);
+float d=min(max(abs(p.x)-mix(.115,.035,clamp(abs(p.y)/.86,0.,1.)),abs(p.y)-.86),max(abs(p.y)-mix(.115,.035,clamp(abs(p.x)/.86,0.,1.)),abs(p.x)-.86));d=max(d,.1-r);
 float w=max(fwidth(d),.004),line=1.-smoothstep(-w,w,d),rim=1.-smoothstep(.0,.075,d),glow=exp(-max(d,0.)*9.)*(.3+.3*pulse);
 vec3 c=mix(vec3(.09,.008,.004),mix(tint,vec3(1.,.42,.3),.25*pulse),line);float a=max(line,max(rim*.7,glow));if(glow>rim*.7&&line<.5)c=tint;`
   :`// Short scuff strokes, uneven and quickly gone.

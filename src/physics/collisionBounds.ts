@@ -57,6 +57,17 @@ const V4_TREE_TRUNKS = [
   { radius: .35, height: 10.0 }, // birch_b
   { radius: .23, height: 12.0 }, // pine_b
   { radius: .38, height: 14.0 }, // beech_a
+  // Woods of world revision 9 (models-v5/woods and variants of the first set).
+  { radius: .26, height: 10.0 }, // alder_a
+  { radius: .21, height: 7.0 }, // alder_b
+  { radius: .34, height: 3.0 }, // willow_a
+  { radius: .48, height: 2.6 }, // willow_b
+  { radius: .15, height: 2.4 }, // pine_dune
+  { radius: .17, height: 4.0 }, // pine_wind
+  { radius: .21, height: 13.0 }, // aspen_a
+  { radius: .25, height: 3.6 }, // rowan_a
+  { radius: .30, height: 9.0 }, // oak_b
+  { radius: .21, height: 12.0 }, // spruce_b
 ] as const;
 
 export function v4TreeCollision(position: { x: number; y: number; z: number }, scale: number, species: number): CollisionBounds {

@@ -100,7 +100,8 @@ export class GameSimulation implements Damageable {
     const slot=this.state.inventory[this.state.activeSlot],conditionFactor=slot&&maxDurability(slot.itemId)? .55+.45*itemCondition(slot)/maxDurability(slot.itemId):1;
     const base=(toolYield ?? rule.amount * (active === rule.preferredTool ? rule.toolMultiplier : 1))*conditionFactor;
     const bonus=weakSpot ? (rule.weakSpotMultiplier ?? 1) : 1;
-    const requested = Math.min(remaining, Math.max(1,Math.round(base*bonus)));
+    // Rounding must not swallow the bonus: a precise strike always brings at least one piece more than a plain one.
+    const plain=Math.max(1,Math.round(base)),requested = Math.min(remaining, bonus>1?Math.max(plain+1,Math.round(base*bonus)):plain);
     const amount = requested - this.addItem(rule.itemId, requested);
     if (amount === 0) {
       this.onNotify('Inventory full');

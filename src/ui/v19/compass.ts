@@ -1,7 +1,7 @@
 import { cardinal, turn, wrap360 } from './heading';
 
-export interface CompassMark { heading: number; kind: 'target' | 'home' | 'pack' }
-const COLOR = { target: '#d98f62', home: '#83b9b2', pack: '#e27f72' } as const;
+export interface CompassMark { heading: number; kind: 'target' | 'home' | 'pack' | 'own' }
+const COLOR = { target: '#d98f62', home: '#83b9b2', pack: '#e27f72', own: '#f2d48a' } as const;
 
 /** Continuous strip: 130° across, a tick every 5°, numbers every 15°, letters on the eight winds. */
 export function drawCompass(canvas: HTMLCanvasElement, heading: number, marks: readonly CompassMark[], cs: boolean): void {
@@ -17,8 +17,8 @@ export function drawCompass(canvas: HTMLCanvasElement, heading: number, marks: r
   c.globalAlpha = 1;
   for (const m of marks) {
     // Marks outside the strip wait at its edge, so the player knows which way to turn.
-    const d = turn(heading, m.heading), edge = Math.abs(d) > 52, x = w / 2 + Math.max(-52, Math.min(52, d)) * step, y = u * 3.25, k = u * (edge ? .36 : .48); c.globalAlpha = edge ? .75 : 1; c.fillStyle = COLOR[m.kind]; c.beginPath();
-    if (m.kind === 'target') { c.moveTo(x, y - k); c.lineTo(x + k, y); c.lineTo(x, y + k); c.lineTo(x - k, y); } else if (m.kind === 'home') c.arc(x, y, k * .85, 0, 7); else c.rect(x - k * .75, y - k * .75, k * 1.5, k * 1.5); c.fill();
+    const d = turn(heading, m.heading), edge = Math.abs(d) > 52; if (edge && m.kind === 'own') continue; const x = w / 2 + Math.max(-52, Math.min(52, d)) * step, y = u * 3.25, k = u * (edge ? .36 : .48); c.globalAlpha = edge ? .75 : 1; c.fillStyle = COLOR[m.kind]; c.beginPath();
+    if (m.kind === 'own') { c.moveTo(x, y + k); c.lineTo(x - k * .8, y - k * .7); c.lineTo(x + k * .8, y - k * .7); } else if (m.kind === 'target') { c.moveTo(x, y - k); c.lineTo(x + k, y); c.lineTo(x, y + k); c.lineTo(x - k, y); } else if (m.kind === 'home') c.arc(x, y, k * .85, 0, 7); else c.rect(x - k * .75, y - k * .75, k * 1.5, k * 1.5); c.fill();
   }
   c.globalAlpha = 1; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(w / 2 - u * .38, u * 4.35); c.lineTo(w / 2 + u * .38, u * 4.35); c.lineTo(w / 2, u * 3.85); c.fill();
 }

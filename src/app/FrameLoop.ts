@@ -21,6 +21,8 @@ export class FrameLoop {
   private mode: 'vsync' | 'uncapped' | null = null;
   private channel: MessageChannel | null = null;
   private generation = 0;
+  /** The frame being drawn is one between two refreshes: only the next refresh decides what is shown. */
+  spare = false;
   private limit = 0; private due = -Infinity;
   private refresh = -Infinity; private interval = 0; private cost = 0; private started = 0; private pending = false; private parked = false;
   constructor(private readonly driver: FrameLoopDriver, private readonly frame: FrameCallback, private readonly resetTiming: FrameCallback) {}
@@ -30,7 +32,7 @@ export class FrameLoop {
     const mode = vsync ? 'vsync' : 'uncapped';
     if (this.limit !== limit) { this.limit = limit; this.due = -Infinity; }
     if (this.mode === mode) return;
-    this.stop();
+    this.stop(); this.spare = false;
     this.mode = mode; this.refresh = -Infinity; this.interval = 0; this.cost = 0; this.pending = false; this.parked = false; this.due = -Infinity;
     const generation = this.generation;
     this.resetTiming(this.driver.now());
@@ -50,7 +52,7 @@ export class FrameLoop {
       // The shortest recent step is the refresh interval; a missed refresh must not stretch it.
       if (step > 1 && step < 100) this.interval = this.interval ? Math.min(step, this.interval * 1.02) : step;
       this.refresh = timestamp;
-      if (this.take(timestamp)) this.draw(timestamp);
+      if (this.take(timestamp)) this.draw(timestamp, false);
       if (this.generation === generation && this.parked) { this.parked = false; post(); }
     });
     channel.port1.onmessage = () => {
@@ -59,16 +61,16 @@ export class FrameLoop {
       if (this.driver.busy?.()) { if (this.driver.retry) this.driver.retry(post); else this.parked = true; return; }
       if (this.pending) { this.pending = false; const cost = now - this.started; this.cost = this.cost ? this.cost + (cost - this.cost) * .2 : cost; }
       const next = this.refresh + this.interval;
-      if (this.driver.idle?.() || !this.spare(now, next)) { this.parked = true; return; }
+      if (this.driver.idle?.() || !this.fits(now, next)) { this.parked = true; return; }
       // Never run the clock past the refresh that comes next, or that frame would have to stand still.
-      this.draw(this.interval ? Math.min(now, next) : now);
+      this.draw(this.interval ? Math.min(now, next) : now, true);
       // A frame may itself switch settings. Never enqueue on a retired channel.
       post();
     };
     post();
   }
 
-  private spare(now: number, next: number): boolean {
+  private fits(now: number, next: number): boolean {
     // A limit at or below the screen's own rate is kept by the refresh callback alone; anything else would be uneven.
     if (this.limit && (!this.interval || 1000 / this.limit > this.interval * .95 || !this.take(now))) return false;
     return !this.interval || !!this.driver.throughput?.() || next - now > this.cost * 1.15 + .5;
@@ -79,7 +81,7 @@ export class FrameLoop {
     if (timestamp < this.due - step * .1) return false;
     this.due = Math.max(this.due + step, timestamp + step * .5); return true;
   }
-  private draw(timestamp: number): void { this.started = this.driver.now(); this.pending = true; this.frame(timestamp); }
+  private draw(timestamp: number, spare: boolean): void { this.spare = spare; this.started = this.driver.now(); this.pending = true; this.frame(timestamp); }
 
   stop(): void {
     this.generation++;

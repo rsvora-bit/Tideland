@@ -1,11 +1,12 @@
 import {poiName} from '../crafting/craftingGuidance';
 import {DEVELOPMENT_ISLAND,DEVELOPMENT_PLACES,DEVELOPMENT_ZONES,developmentTerrainHeight} from '../world/developmentIsland';
 
-export type DevelopmentTool='place'|'sky'|'style'|'bird'|'voice'|'supply';
+export type DevelopmentTool='place'|'sky'|'style'|'bird'|'critter'|'voice'|'supply';
 type Pair=readonly [en:string,cs:string];
 const SKY:readonly (readonly [string,Pair])[]=[['sunrise',['Sunrise','Východ']],['noon',['Noon','Poledne']],['sunset',['Sunset','Západ']],['midnight',['Night','Noc']],['clear',['Clear','Jasno']],['fog',['Fog','Mlha']],['rain',['Rain','Déšť']],['storm',['Storm','Bouřka']]];
 const STYLE:readonly (readonly [string,Pair])[]=[['original',['Original','Original']],['cinematic',['Cinematic Coast','Cinematic Coast']],['vibrant',['Vibrant Survival','Vibrant Survival']]];
 const BIRDS:readonly (readonly [string,Pair])[]=[['gull',['Gull','Racek']],['tit',['Tit','Sýkora']],['robin',['Robin','Červenka']],['finch',['Finch','Pěnkava']],['raven',['Raven','Krkavec']],['buzzard',['Buzzard','Káně']],['owl',['Owl','Sova']],['all',['Natural mix','Přirozená směs']]];
+const CRITTERS:readonly (readonly [string,Pair])[]=[['squirrel',['Squirrel','Veverka']],['crab',['Crab','Krab']],['frog',['Frog','Žába']],['butterfly',['Butterfly','Motýl']],['dragonfly',['Dragonfly','Vážka']],['all',['Natural mix','Přirozená směs']]];
 /** Every sound a tester may want to place around the listener. */
 export const VOICES:readonly (readonly [cue:string,label:Pair])[]=[
   ['bird.gull.call',['Gull','Racek']],['bird.tit.song',['Tit','Sýkora']],['bird.robin.song',['Robin','Červenka']],['bird.finch.song',['Finch','Pěnkava']],['bird.raven.call',['Raven','Krkavec']],['bird.buzzard.call',['Buzzard','Káně']],['bird.owl.call',['Owl','Sova']],
@@ -23,7 +24,7 @@ export function developmentPanel():string{
     +`<p class="development-use" data-development-use aria-live="polite"></p>`
     +group(['Zones','Zóny'],DEVELOPMENT_ZONES.map(zone=>`<button data-development-action="zone" data-zone="${zone.id}" data-label="zone">${zone.letter} · ${zone.name.en}</button>`).join(''),'development-list')
     +group(['Places','Lokace'],DEVELOPMENT_PLACES.map(place=>`<button data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" data-label="place">${poiName('en',place.kind)}</button>`).join(''),'development-list')
-    +group(['Time and weather','Čas a počasí'],buttons('sky',SKY))+group(['Graphics style','Grafický styl'],buttons('style',STYLE))+group(['Call a bird','Přivolat ptáka'],buttons('bird',BIRDS))
+    +group(['Time and weather','Čas a počasí'],buttons('sky',SKY))+group(['Graphics style','Grafický styl'],buttons('style',STYLE))+group(['Call a bird','Přivolat ptáka'],buttons('bird',BIRDS))+group(['Call a small animal','Přivolat zvířátko'],buttons('critter',CRITTERS))
     +group(['Sound from a direction','Zvuk ze směru'],`<select data-development-voice aria-label="Sound">${VOICES.map(([cue,label])=>`<option value="${cue}" ${two(label)}>${label[0]}</option>`).join('')}</select><select data-development-distance aria-label="Distance">${[3,10,25,60].map(m=>`<option value="${m}"${m===10?' selected':''}>${m} m</option>`).join('')}</select>${buttons('voice',FROM)}`)
     +group(['Supplies','Zásoby'],buttons('supply',[['tools',['Tools and torch','Nástroje a pochodeň']],['throw',['Things to throw','Věci k házení']],['build',['Building materials','Stavební materiál']],['refill',['Refill ores and trees','Obnovit rudy a stromy']]]));
 }
