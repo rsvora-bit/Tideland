@@ -37,6 +37,33 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - The Development Island uses the art of the main island, with zone signs and a map with zones.
 - Startup: shared textures, shaders linked behind the loading screen, map drawn in idle time.
 
+**Last package before the playtest (2026-12-24)**
+
+*World*
+
+- Denser and more varied woods in new worlds: about 3,800 trees instead of 2,900, in groves with glades between them. Alder and willow at the marsh, leaning pines on the coast, aspen, rowan, saplings and groups of bushes. Trunks always leave room to walk through. Older worlds keep their trees.
+- Blue and yellow barrels stand beside roads and at abandoned places, with junk heaps between them. Food crates and supply bags lie at wrecks, camps and houses. They hold scrap, parts, canned food and water, and come back out of your sight and away from your base. [Contents, chances and times](docs/LOOT-AND-COOKING.md). New worlds only.
+- Squirrels, crabs, frogs, butterflies and dragonflies, also in older worlds. They react to you, the time of day and the weather. They are not hunted.
+- Several birds can sit in one tree, each on its own place. A place is kept for a bird that is still flying to it, and birds leave a felled tree.
+- Fallen branches, windthrown trunks, posts and signs are solid in their visible shape.
+
+*Player*
+
+- Swimming arms: alternating strokes on the surface, wide strokes under water, slow movement when still. The speed of the strokes follows the real speed. The held item is put away and returns on land; the active slot stays.
+- The weak spot is a plain red cross without a ring. A precise hit always gives more than a plain one and has its own sound.
+- The frame counter and F3 separate the time between frames, processor time and graphics time. With VSync off they say how many frames the screen can show at most.
+
+*Crafting*
+
+- New models and icons of all three workbenches.
+- Field kitchen: goulash, stew, berry soup and meat, cooked one after another from ingredients and wood.
+- Reinforced chest with 36 slots. Its recipe used to make a second plain storage box.
+
+*Map*
+
+- The map (M) shows shaded relief, fine contours and the depth of the sea, and stays sharp at every zoom. Seven layers can be switched on and off.
+- Up to 24 own markers with a name and an icon: right click, the button, or N. They are saved with the world and the nearest three show on the compass. Right click no longer clears the target; the button on its card does.
+
 **Last hotfix before the release (2026-12-23 and 24)**
 
 *World*

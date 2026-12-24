@@ -104,7 +104,7 @@ Checked with a player's real first half hour and tests over all recipes; see the
 
 - *(Done)* Plants and animals come back. Trees, ores and island crates do not: a new world holds about 870,000 wood and 21,600 stone. Slow regrowth of forests and new salvage in old crates belong to v0.22.
 - v0.20: stability of buildings, stairs, half walls, triangle foundations, removing a piece that others stand on.
-- v0.21: farming, more meals, illness and salt water.
+- v0.21: farming, illness and salt water. Red fuel barrels come with liquid fuel for the generator; today every machine burns wood, so they would have no use.
 - v0.22: swimming animals, boats, fish, tasks from the notes in the abandoned places.
 
 #### Moved out of v0.19 — visual research

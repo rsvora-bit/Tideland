@@ -24,12 +24,13 @@ State of the v0.19.0 candidate (branch `dev/v0.19.0-player-experience`), taken f
 | --- | --- |
 | Survival | health, food, water, stamina, cold, wetness, toxic zone at one location, swimming, diving and drowning, death with a recoverable backpack, bed as respawn point |
 | Gathering | trees fall and give wood; stone, metal, sulfur and high-quality metal wear away in visible stages; a red mark on the surface shows the weak spot; plants grow back |
-| Crafting | recipes with time and queue, three workbench levels, field processor, cooking |
-| Research | ten nodes in three tiers, paid with scrap |
+| Crafting | recipes with time and queue, three workbench levels, field processor, campfire and a field kitchen with four meals |
+| Loot | blue and yellow barrels, junk heaps, food crates and supply bags by roads and at abandoned places in new worlds; they renew out of sight ([table](LOOT-AND-COOKING.md)) |
+| Research | eleven nodes in three tiers, paid with scrap |
 | Building | foundation, wall, doorway, door, floor, roof; wood, stone and metal grades (250, 600 and 1000 health); hammer for upgrade, repair, rotation and removal |
 | Base | homestead beacon, door locks, generator, switch and lamps, scavenger raids |
 | Combat | spear, cleaver, maul, bow with recoverable arrows, revolver and shotgun; armour; head hits; noise attracts scavengers; item wear |
-| Creatures | boar, wolf, deer and scavengers; new in this candidate: hare, fox, mountain goat and brown bear by biome, seven kinds of birds; animals return after about a day |
+| Creatures | boar, wolf, deer and scavengers; new in this candidate: hare, fox, mountain goat and brown bear by biome, seven kinds of birds, and squirrels, crabs, frogs, butterflies and dragonflies that are not hunted; animals return after about a day |
 | World | generated from a seed (words allowed), a square of about 1.66 km including the sea; same seed gives the same island |
 | Events | day and night, clear, rain, fog and storm; cargo washed ashore after storms; radio signal from a defeated guard |
 | Testing | separate Development Island and a test mode that never writes to the player's save |
@@ -48,10 +49,10 @@ Biomes: coast, temperate forest, grassland, marsh, arid land, mountain and snow.
 ## Known limits
 
 - One player only; co-op is planned as a prototype for v0.24.
-- Food and hunting are simple: no farming, no animal taming, few meals.
+- Food and hunting are simple: no farming, no animal taming, four meals.
 - Building has six piece types and no structural stability calculation beyond support rules.
 - The story is told only by places and salvage. There are no quests or characters to talk to.
-- Existing worlds keep their island: new relief, locations and bears appear only in newly created worlds.
+- Existing worlds keep their island: new relief, woods, locations, barrels and bears appear only in newly created worlds.
 - Measurements so far come from Apple M5. Windows results are pending Roman's playtest.
 
 ## Questions worth researching

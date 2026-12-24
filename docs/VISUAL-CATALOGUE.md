@@ -34,6 +34,21 @@ Status: **Replaced** in this pass · **Current** already on the new art, unchang
 | Rocks, pebbles, kelp, twigs and branches on the Development Island | first-generation surfaces | the art of the main island | positions, colliders, comparison pieces |
 | Seven abandoned places (new worlds) | – | built from the V4 industrial set | – |
 
+## Added in the last package (2026-12-24)
+
+| What the player sees | Before | Now | Unchanged by design |
+| --- | --- | --- | --- |
+| Workbench I, II, III | V4 benches | three separate models in `models-v6/stations_v6.glb`, new icons | footprint, station kind, contents of saves |
+| Field kitchen, reinforced chest | – | `models-v6/stations_v6.glb`, carried kits, icons | – |
+| Blue and yellow barrel, junk heap, food crate, supply bag (new worlds) | – | `models-v6/containers_v6.glb`, three detail levels, drawn as instances | – |
+| Canned food, water bottle, soup, stew, goulash | – | `models-v6/items_v6.glb`, `held_v6.glb`, icons | – |
+| Squirrel, crab, frog, butterfly, dragonfly | – | models built in code, `src/rendering/Critters.ts` | – |
+| Weak spot | red cross with a ring | plain red cross on the surface | rules of the bonus |
+| Alder, bushy alder, willow, low willow, dune pine, wind pine, aspen, rowan (new worlds) | – | `models-v5/woods.glb`, `tools/world-art/build_woods_v6.py`; `oak_b` and `spruce_b` are planted too | wood yield, felling |
+| Map | flat colours, blocky edges when near | relief, contours and coast painted from the height grid | places, coordinates |
+
+Triangles and sources of the v6 set: [ART-V6](worklog/2026-12-24/ART-V6.md).
+
 ## Current, not changed
 
 | Family | Models | Materials |

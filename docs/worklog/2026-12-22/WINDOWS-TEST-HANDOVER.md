@@ -56,6 +56,20 @@ About 45 minutes. Start with a **new world with an empty seed**, no test mode.
 12. **Old save:** open one, check base, crates and items. The land stays as it was.
 13. **All in Czech and once in English:** report texts in the wrong language.
 
+### Added by the last package
+
+Containers, new trees and the denser woods need a **new world**. The other points work in old worlds too.
+
+1. **Swimming:** walk into the sea with a hatchet in hand. The hatchet goes away, the arms stroke by turns; dive with Ctrl and they stroke together. Stop: they move slowly. Climb out: the hatchet is back in the same slot.
+2. **Counter:** Settings, show FPS, and F3. Turn fast, walk, sprint, in the forest and on the coast, with VSync on, off and with limits 60 and 120. Compare FPS with an outside tool such as PresentMon if you have one; the browser cannot count the pictures the display showed.
+3. **Woods:** walk through forest, marsh edge and coast. Look for trees in the road, in rocks, floating on slopes, and places you cannot get through.
+4. **Birds and small animals:** no two birds in one place; fell a tree with a bird in it. Squirrels in the forest, crabs on the beach, frogs and dragonflies at the marsh, butterflies on the meadow by day.
+5. **Solid wood and stone:** run and sprint into fallen trunks, thick branches, stones, posts and signs. Needles, twigs, leaves and grass are soft on purpose.
+6. **Red cross:** hit it, then miss it, several times on a tree and on each ore. A precise hit sounds different and gives more.
+7. **Barrels and crates:** follow a road. Break a blue and a yellow barrel, open a crate, save and load: they stay empty. They return after 25 to 45 minutes of play when you are far away.
+8. **Map (M):** zoom to the limit, move, switch layers, add markers, save and load.
+9. **Workbenches and kitchen:** build all three benches, research, field kitchen; cook goulash and eat it. On the Development Island the station yard has everything ready.
+
 Codex on the RTX 5060, with the setup under Measurements below:
 
 ```powershell
@@ -68,6 +82,11 @@ node scripts/qa/world/solid-world-qa.mjs
 node scripts/qa/rendering/development-yards-qa.mjs
 node scripts/qa/visual/asset-requests-qa.mjs
 node scripts/qa/player/first-half-hour-qa.mjs
+node scripts/qa/gameplay/containers-cooking-qa.mjs
+node scripts/qa/world/critters-qa.mjs
+node scripts/qa/world/solid-audit-qa.mjs
+node scripts/qa/ui/map-qa.mjs
+$env:TIDELAND_QA_HEADED="1"; node scripts/qa/rendering/frame-measure-qa.mjs
 ```
 
 `TIDELAND_QA_SIZE=1920x1080` takes their pictures in Full HD.

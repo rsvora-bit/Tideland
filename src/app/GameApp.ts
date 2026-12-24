@@ -484,20 +484,6 @@ export class GameApp {
     finally{this.loading=false;this.ui.setLoading(false);}
   }
   private async loadingStage(progress:number,status:string,detail?:string){const now=performance.now();this.startupStages.push({progress,status,elapsedMs:Math.round(now-this.startupOriginMs),deltaMs:Math.round(now-this.lastStageMs)});this.lastStageMs=now;this.ui.setLoadingProgress(progress,status,detail);if(this.lastYieldMs===0||now-this.lastYieldMs>=14||progress>=97){const rafStart=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const after=performance.now();this.lastYieldMs=after;recordLoadingStageYield(after-rafStart);}}
-  /**
-   * Shadow programs are linked only when an object is drawn into the shadow map. One object of every kind that is out of view or has
-   * nothing to draw yet is shown for the first warm-up render, or walking would link its program later. Returns what undoes it.
-   */
-  private revealShadowCasters():()=>void{
-    const undo:(()=>void)[]=[],kinds=new Set<string>();
-    this.scene.traverse(object=>{
-      if(!(object instanceof THREE.Mesh)||!object.castShadow)return;const materials=(Array.isArray(object.material)?object.material:[object.material]) as (THREE.Material&{map?:THREE.Texture|null;alphaMap?:THREE.Texture|null})[],custom=object.customDepthMaterial;if(!materials.some(m=>m.visible))return;
-      const kind=[object.layers.mask,custom?.uuid??'',object instanceof THREE.InstancedMesh,object instanceof THREE.InstancedMesh&&!!object.instanceColor,object instanceof THREE.SkinnedMesh,!!object.geometry.morphAttributes.position,...materials.map(m=>`${m.side},${m.shadowSide},${m.alphaTest>0},${!!m.map},${!!m.alphaMap},${m.map?.channel??0}`)].join('|');
-      if(kinds.has(kind))return;kinds.add(kind);const culled=object.frustumCulled,shown:[THREE.Object3D,boolean][]=[];object.frustumCulled=false;for(let o:THREE.Object3D|null=object;o&&o!==this.scene;o=o.parent){shown.push([o,o.visible]);o.visible=true;}
-      undo.push(()=>{object.frustumCulled=culled;for(const [o,visible] of shown)o.visible=visible;});
-    });
-    return()=>{for(const step of undo.reverse())step();undo.length=0;};
-  }
   private async warmUpWorld(){
     await this.loadingStage(91,'Compiling GPU shaders','Preparing terrain, foliage, lighting and first-person materials before gameplay');
     const precompileStart=performance.now();this.precompileTimedOut=false;
@@ -530,10 +516,9 @@ export class GameApp {
     await this.loadingStage(94,'Uploading visible geometry','Rendering the island from multiple headings so buffers are resident on the GPU');
     const originalPosition=this.camera.position.clone(),original=this.camera.quaternion.clone(),up=new THREE.Vector3(0,1,0);
     const torchVisible=this.torchLight.visible;this.torchLight.visible=false;
-    const hiddenCasters=this.revealShadowCasters();
     await measureAsync('warmup.viewsLoop','warmup',async()=>{
       let renderCpuMs=0,rafWaitMs=0;
-      for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();if(!i)hiddenCasters();/* what casts a shadow depends on the heading, and the torch makes its own variants */if(i%2){this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;}renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
+      for(let i=0;i<8;i++){const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();/* what casts a shadow depends on the heading, and the torch makes its own variants */if(i%2){this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;}renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
       if(!this.loopStarted){
         this.updateMenuCamera();
         this.environment.update(0,9.4,this.camera.position,this.camera.fov,this.camera);
