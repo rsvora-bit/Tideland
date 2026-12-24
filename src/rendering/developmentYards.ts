@@ -4,6 +4,7 @@ import {DEVELOPMENT_ZONES} from '../world/developmentIsland';
 import type {LandmarkSite} from '../world/landmarkSites';
 import {poiName} from '../crafting/craftingGuidance';
 import {addWeatherSurfaceResponse} from './materials';
+import {STYLE_SAMPLES} from './materialSamples';
 
 /** What the yards need from the world that owns them. */
 export interface YardHost{
@@ -44,7 +45,10 @@ export function buildDevelopmentYards(host:YardHost):{root:THREE.Group;solids:Co
   sign(-128,162,-120,160,'Sunrise','Východ slunce',.9);
 
   // G: the same shapes in every material that a style changes: metal, stone, wood, white and a mirror ball for reflections.
-  const slab=host.heightAt(106,164);for(const [i,[name,color,roughness,metalness]] of ([['mirror ball',0xffffff,.04,1],['brushed metal',0xb9bec0,.38,1],['rust',0x8a5236,.82,.35],['stone sample',0x878378,.92,0],['wood sample',0x80603c,.86,0],['white sample',0xeeeeea,.6,0],['glazed blue',0x2c5f78,.12,0]] as const).entries()){const x=94.5+i*3.4;block(concrete,x,slab+.3,164,1.3,1,1.3);solid(add(new THREE.SphereGeometry(.55,32,20),surface(name,color,roughness,metalness,roughness>.5?.6:.1),x,slab+1.35,164,[0],`Style ${name}`));}
+  const slab=host.heightAt(106,164);
+  for(const [i,sample] of STYLE_SAMPLES.entries()){const x=94.5+i*3.4;block(concrete,x,slab+.3,164,1.3,1,1.3);solid(add(new THREE.SphereGeometry(.55,32,20),surface(sample.id,sample.color,sample.roughness,sample.metalness,sample.roughness>.5?.6:.1),x,slab+1.35,164,[0],`Style ${sample.id}`)).userData.materialSample={style:sample.id};
+    // The name stands on the side the viewer comes from.
+    add(new THREE.BoxGeometry(1.24,.39,.04),host.sign(sample.name[0],sample.name[1]),x,slab+.52,163.33,[Math.PI],'Style sample plate');}
   for(let i=0;i<5;i++)block(steel,96+i*4.6,slab+1.4,171,.18,3,.18);block(timber,105.2,slab+2.95,171,19,.16,1.6);sign(116,157,108,150,'Sunset','Západ slunce',.9);
 
   // H: marks at known distances from the listening point, so the ear can be checked against the eye.

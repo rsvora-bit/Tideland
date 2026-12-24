@@ -33,6 +33,7 @@ import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as mak
 import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,rockSeatDrop,rockRimGap,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
 import {DEVELOPMENT_BOULDERS,DEVELOPMENT_BOULDER_ZONES,DEVELOPMENT_ORES,DEVELOPMENT_PATHS,DEVELOPMENT_PLACES,DEVELOPMENT_PLANTS,DEVELOPMENT_TREES,developmentSpotFree,DEVELOPMENT_EXHIBITS,DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
 import {buildDevelopmentYards} from './developmentYards';
+import {sampleLabel} from './materialSamples';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 import {trunkHitGeometry} from './trunkHitGeometry';
 import {berryClusterGeometry,berryMaterial,fullerBush} from './berryVisuals';
@@ -404,7 +405,7 @@ export class Environment {
       const original=new THREE.Mesh(geometry,originalMaterial),candidate=new THREE.Mesh(geometry,candidateMaterial);
       original.name=`Development material ${id} original`;candidate.name=`Development material ${id} candidate`;
       original.position.set(x,groundY+sampleLift,z);candidate.position.copy(original.position);original.castShadow=candidate.castShadow=true;original.receiveShadow=candidate.receiveShadow=true;
-      original.userData.developmentMaterialPreview={id,mode:'original'};candidate.userData.developmentMaterialPreview={id,mode:'candidate'};
+      original.userData.materialSample={material:id,mode:'original'};candidate.userData.materialSample={material:id,mode:'candidate'};original.userData.developmentMaterialPreview={id,mode:'original'};candidate.userData.developmentMaterialPreview={id,mode:'candidate'};
       // A sample appears only while the tester compares that material. Left on, the soil samples ran as a row of brown squares over the meadow and out to sea.
       original.visible=candidate.visible=false;this.root.add(original,candidate);this.developmentPreviewMeshes.set(id,{original,candidate});
       this.developmentPreviewHomePositions.set(id,original.position.clone());
@@ -431,9 +432,15 @@ export class Environment {
         if(previous&&this.developmentPreviewMaterials.has(previous)){this.developmentPreviewMaterials.delete(previous);previous.dispose();}
         this.developmentPreviewMaterials.add(next);
       }
-      meshes.original.visible=key===id&&mode==='original';meshes.candidate.visible=active;
+      meshes.original.visible=key===id&&mode==='original';meshes.candidate.visible=active;this.labelSamples(key,meshes);
     }
   }
+  /** Names are drawn only for samples that were shown at least once. */
+  private labelSamples(id:string,samples:{original:THREE.Mesh;candidate:THREE.Mesh}):void{
+    for(const mode of ['original','candidate'] as const){const mesh=samples[mode];if(!mesh.visible||mesh.getObjectByName('Material sample label'))continue;const {sprite,material,map}=sampleLabel(id as ApprovedDevelopmentMaterial,mode);this.developmentPreviewMaterials.add(material);this.developmentPreviewTextures.add(map);mesh.geometry.computeBoundingBox();sprite.position.y=mesh.geometry.boundingBox!.max.y+.62;mesh.add(sprite);}
+  }
+  /** Everything on the Development Island that explains itself under the crosshair. */
+  materialSamples():THREE.Object3D[]{const found:THREE.Object3D[]=[];this.root.traverse(object=>{if(object.userData.materialSample)found.push(object);});return found;}
   setDevelopmentMaterialReview(candidates:ReadonlyMap<string,THREE.Material>):string[]{
     if(!this.developmentIsland)return[];
     const centerX=this.spawn.x+10,centerZ=this.spawn.z+12;
@@ -452,7 +459,7 @@ export class Environment {
       const fallback=previous?.userData.developmentTextureSet?new THREE.MeshStandardMaterial({name:`${id} unloaded candidate fallback`,color:0xffffff,roughness:1}):previous;
       const next=active??fallback;
       if(next&&previous!==next){samples.candidate.material=next;if(this.developmentGroundPatch?.material===previous)this.developmentGroundPatch.material=next;if(previous&&this.developmentPreviewMaterials.has(previous)){this.developmentPreviewMaterials.delete(previous);previous.dispose();}this.developmentPreviewMaterials.add(next);}
-      samples.original.visible=false;samples.candidate.visible=!!active;
+      samples.original.visible=false;samples.candidate.visible=!!active;this.labelSamples(id,samples);
     }
     if(this.developmentGroundPatch)this.developmentGroundPatch.visible=false;
     return [...candidates.keys()].filter(id=>this.developmentPreviewMeshes.has(id)).sort();

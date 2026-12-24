@@ -112,6 +112,7 @@ import {coldExposureAt,toxicExposureAt} from '../survival/hazards';
 import {LATEST_WORLD_REVISION} from '../core/types';
 import {BIRD_KINDS,type BirdKind} from '../world/birdLife';
 import {dressDevelopmentYards,placeView} from '../rendering/developmentYards';
+import {sampleInfo,sampleTag} from '../rendering/materialSamples';
 import {LandmarkModels} from '../rendering/landmarkModels';
 import {loadGroundCover,loadLandforms,loadScenery} from './world/natureLoading';
 import type {BuildCandidate,DevelopmentTerrainPreviewPair,GameState,HUDData,ItemId,PieceType,ResourceNode,Screen,Settings,Structure,Vec3} from '../core/types';
@@ -351,6 +352,7 @@ export class GameApp {
     this.containers=measureSync('world.containers','world',()=>new ContainerField({scene:this.scene,environment:this.environment,physics:this.physics,interactions:this.interactions,state:()=>this.simulation.state,language:()=>this.settings.language,interactKey:()=>keyLabel(this.settings.keybinds.interact),
       give:(item,count)=>this.simulation.addItem(item,count),dropsChanged:()=>{this.syncWorldItems();this.syncHeld();},blocked:()=>this.ui.notify(cs()?'Na zemi leží příliš mnoho věcí':'Too many items on the ground'),
       opened:(kind,at,loot,left)=>{this.audio.emit({cueId:kind==='foodBag'?'foley.bag':'foley.crate',position:at});this.impactFx.burst(at,kind==='foodBag'?'dust':'wood',.7);this.ui.notify(`+ ${loot.map(stack=>`${stack.count}× ${itemName(stack.itemId,this.settings.language)}`).join(', ')}${left?cs()?' · zbytek leží na zemi':' · the rest is on the ground':''}`);this.save(false,false);}}));
+    if(this.environment.developmentIsland)this.environment.materialSamples().forEach((object,i)=>this.interactions.register({id:`material-sample-${i}`,kind:'sample',object,position:()=>object.position,enabled:()=>object.visible,info:()=>sampleInfo(sampleTag(object)!,this.settings.language,this.settings.shaderStyle),interact:()=>{}}));
     void this.containers.view.load(roots=>this.applyV4Surfaces(roots,'prop'));this.leaveSolid();
   }
   private strikeContainer(id:string):void{

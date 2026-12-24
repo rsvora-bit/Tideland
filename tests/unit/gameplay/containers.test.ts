@@ -2,7 +2,7 @@ import {describe,expect,it} from 'vitest';
 import {GameSimulation} from '../../../src/simulation/GameSimulation';
 import {ensureProgression} from '../../../src/survival/progression';
 import {createStation} from '../../../src/survival/stations';
-import {CONTAINERS,CONTAINER_BASE,CONTAINER_NEAR,blowForce,containerLoot,containerPresent,emptyContainer,insideBase,planContainers,renewContainers,type ContainerGround,type ContainerSpot} from '../../../src/survival/containers';
+import {CONTAINERS,CONTAINER_BASE,CONTAINER_NEAR,blowDamage,containerHealth,containerLoot,containerPresent,emptyContainer,insideBase,planContainers,renewContainers,strikeContainer,validContainerMemories,type ContainerGround,type ContainerSpot} from '../../../src/survival/containers';
 import {containerSpots} from '../../../src/app/ContainerField';
 import {validateGameState} from '../../../src/save/storage';
 import type {ContainerKind} from '../../../src/rendering/lootContainers';
@@ -34,7 +34,20 @@ describe('loot containers',()=>{
     const box=createStation('station-900','storage',{x:s.x+CONTAINER_BASE-2,y:2,z:0});ensureProgression(state).stations.push(box);expect(insideBase(state,s)).toBe(true);expect(renewContainers(state,[s],away)).toEqual([]);
     state.progression!.stations=state.progression!.stations.filter(x=>x!==box);expect(renewContainers(state,[s],away)).toEqual([s.id]);expect(containerPresent(state,s.id)).toBe(true);expect(state.progression!.containers![s.id]).toEqual({cycle:1});
   });
-  it('breaks faster with a better tool',()=>{expect(blowForce('quarryMaul')).toBeGreaterThan(blowForce('hatchet'));expect(blowForce('hatchet')).toBeGreaterThan(blowForce('rock'));expect(blowForce('rock')).toBeGreaterThan(blowForce(null));});
+  it('takes more from a better tool',()=>{expect(blowDamage('quarryMaul')).toBeGreaterThan(blowDamage('hatchet'));expect(blowDamage('hatchet')).toBeGreaterThan(blowDamage('rock'));expect(blowDamage('rock')).toBeGreaterThan(blowDamage(null));});
+  it('has its own hit points for every kind and loses what the blow is worth',()=>{
+    expect(CONTAINERS.barrelYellow.hp).toBe(35);expect(CONTAINERS.barrelBlue.hp).toBe(50);const {state}=new GameSimulation(5,pos),blue=spot(),yellow={...spot(),id:'yellow',kind:'barrelYellow' as const};
+    expect(containerHealth(state,blue)).toBe(50);expect(strikeContainer(state,5,blue,'rock')).toEqual({left:42,loot:null});expect(strikeContainer(state,5,yellow,'rock')).toEqual({left:27,loot:null});expect([containerHealth(state,blue),containerHealth(state,yellow)]).toEqual([42,27]);
+  });
+  it('keeps the damage in the save and forgets it once a new one stands there',()=>{
+    const {state}=new GameSimulation(5,pos),s=spot();strikeContainer(state,5,s,'hatchet');const loaded=JSON.parse(JSON.stringify(state)) as typeof state;expect(validContainerMemories(loaded.progression!.containers,loaded.elapsed)).toBe(true);expect(containerHealth(loaded,s)).toBe(36);
+    while(!strikeContainer(loaded,5,s,'hatchet')!.loot);expect(containerHealth(loaded,s)).toBe(0);loaded.elapsed+=CONTAINERS.barrelBlue.renew+1;expect(renewContainers(loaded,[s],away)).toEqual([s.id]);expect(containerHealth(loaded,s)).toBe(50);
+    for(const damage of [0,-3,NaN,Infinity,'5'])expect(validContainerMemories({x:{cycle:0,damage}},10)).toBe(false);expect(validContainerMemories({x:{cycle:0}},10)).toBe(true);
+  });
+  it('gives its contents once, however many blows arrive together',()=>{
+    const {state}=new GameSimulation(5,pos),s=spot(),loot=Array.from({length:12},()=>strikeContainer(state,5,s,'quarryMaul')).filter(blow=>blow?.loot);expect(loot).toHaveLength(1);expect(strikeContainer(state,5,s,'quarryMaul')).toBeNull();
+  });
+  it('is not broken by blows when it is opened by hand',()=>{const {state}=new GameSimulation(5,pos);expect(strikeContainer(state,5,{...spot(),kind:'foodCrate'},'quarryMaul')).toBeNull();});
 });
 describe('container places in a world',()=>{
   it('leaves worlds from before revision 9 as they were',()=>{expect(containerSpots({worldRevision:8} as never,1)).toEqual([]);});

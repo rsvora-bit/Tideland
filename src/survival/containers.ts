@@ -8,17 +8,17 @@ import {HOMESTEAD_RADIUS,isPlayerPlaceableStationKind} from './stations';
 /** Barrels and scrap heaps are broken by blows and drop what they hold; crates and bags are opened by hand. Only worlds of revision 9 and newer have them. */
 export const CONTAINER_REVISION=9;
 export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number}
-export interface ContainerRule {/** Blows with a bare rock until it breaks; 0 means it is opened. */blows:number;/** Seconds of play until it is back. */renew:number;/** Things it holds at least. */least:number;loot:readonly {item:ItemId;min:number;max:number;chance:number}[]}
+export interface ContainerRule {/** Hit points of a whole one; 0 means it is opened by hand. */hp:number;/** Seconds of play until it is back. */renew:number;/** Things it holds at least. */least:number;loot:readonly {item:ItemId;min:number;max:number;chance:number}[]}
 export const CONTAINERS:Readonly<Record<ContainerKind,ContainerRule>>={
-  barrelBlue:{blows:3,renew:1500,least:1,loot:[{item:'scrap',min:2,max:5,chance:1},{item:'metal',min:6,max:14,chance:.3},{item:'wiring',min:1,max:1,chance:.2},{item:'gears',min:1,max:1,chance:.14}]},
-  barrelYellow:{blows:4,renew:1800,least:2,loot:[{item:'scrap',min:4,max:8,chance:1},{item:'gears',min:1,max:1,chance:.32},{item:'wiring',min:1,max:2,chance:.34},{item:'sulfurOre',min:8,max:20,chance:.22},{item:'machineParts',min:1,max:1,chance:.16},{item:'techParts',min:1,max:1,chance:.03}]},
-  scrapPile:{blows:5,renew:2400,least:2,loot:[{item:'scrap',min:6,max:14,chance:1},{item:'metal',min:15,max:36,chance:.7},{item:'wood',min:20,max:50,chance:.4},{item:'gears',min:1,max:2,chance:.28},{item:'machineParts',min:1,max:1,chance:.14}]},
-  foodCrate:{blows:0,renew:2700,least:2,loot:[{item:'cannedFood',min:1,max:3,chance:.9},{item:'waterBottle',min:1,max:2,chance:.75},{item:'berries',min:3,max:8,chance:.3},{item:'bandage',min:1,max:1,chance:.18}]},
-  foodBag:{blows:0,renew:2100,least:1,loot:[{item:'cannedFood',min:1,max:1,chance:.65},{item:'waterBottle',min:1,max:1,chance:.6},{item:'berries',min:2,max:6,chance:.4},{item:'bandage',min:1,max:1,chance:.12}]},
+  barrelBlue:{hp:50,renew:1500,least:1,loot:[{item:'scrap',min:2,max:5,chance:1},{item:'metal',min:6,max:14,chance:.3},{item:'wiring',min:1,max:1,chance:.2},{item:'gears',min:1,max:1,chance:.14}]},
+  barrelYellow:{hp:35,renew:1800,least:2,loot:[{item:'scrap',min:4,max:8,chance:1},{item:'gears',min:1,max:1,chance:.32},{item:'wiring',min:1,max:2,chance:.34},{item:'sulfurOre',min:8,max:20,chance:.22},{item:'machineParts',min:1,max:1,chance:.16},{item:'techParts',min:1,max:1,chance:.03}]},
+  scrapPile:{hp:40,renew:2400,least:2,loot:[{item:'scrap',min:6,max:14,chance:1},{item:'metal',min:15,max:36,chance:.7},{item:'wood',min:20,max:50,chance:.4},{item:'gears',min:1,max:2,chance:.28},{item:'machineParts',min:1,max:1,chance:.14}]},
+  foodCrate:{hp:0,renew:2700,least:2,loot:[{item:'cannedFood',min:1,max:3,chance:.9},{item:'waterBottle',min:1,max:2,chance:.75},{item:'berries',min:3,max:8,chance:.3},{item:'bandage',min:1,max:1,chance:.18}]},
+  foodBag:{hp:0,renew:2100,least:1,loot:[{item:'cannedFood',min:1,max:1,chance:.65},{item:'waterBottle',min:1,max:1,chance:.6},{item:'berries',min:2,max:6,chance:.4},{item:'bandage',min:1,max:1,chance:.12}]},
 };
-/** What one blow is worth. Everything else, also an empty hand, counts as half a rock. */
-const FORCE:Partial<Record<ItemId,number>>={rock:1,hatchet:1.5,pickaxe:1.5,hammer:1,spear:1,docksideCleaver:1.5,quarryMaul:3};
-export const blowForce=(item:ItemId|null|undefined)=>item?FORCE[item]??.5:.5;
+/** Hit points one blow takes. Everything else, also an empty hand, is worth half a rock. */
+const DAMAGE:Partial<Record<ItemId,number>>={rock:8,hatchet:14,pickaxe:14,hammer:8,spear:9,docksideCleaver:14,quarryMaul:25};
+export const blowDamage=(item:ItemId|null|undefined)=>item?DAMAGE[item]??4:4;
 
 const hash=(text:string)=>{let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);return h>>>0;};
 /** Contents depend only on the world, the container and how often it has come back, so loading a save cannot reroll them. */
@@ -30,7 +30,7 @@ export function containerLoot(seed:number,id:string,kind:ContainerKind,cycle:num
 }
 
 /** Remembered per container: how often it came back, and when it was emptied while it is gone. */
-export interface ContainerMemory {cycle:number;emptied?:number}
+export interface ContainerMemory {cycle:number;emptied?:number;/** Hit points already taken from the one that stands there. */damage?:number}
 export type ContainerMemories=Record<string,ContainerMemory>;
 export const MAX_CONTAINERS=600;
 const memories=(state:GameState):ContainerMemories=>ensureProgression(state).containers??={};
@@ -38,6 +38,14 @@ export const containerPresent=(state:GameState,id:string)=>state.progression?.co
 /** Empties a container and hands out its contents once; null when it is already empty. */
 export function emptyContainer(state:GameState,seed:number,spot:ContainerSpot):ItemStack[]|null{
   if(!containerPresent(state,spot.id))return null;const all=memories(state),cycle=all[spot.id]?.cycle??0;all[spot.id]={cycle,emptied:state.elapsed};return containerLoot(seed,spot.id,spot.kind,cycle);
+}
+/** Hit points left, read from the saved state. */
+export function containerHealth(state:GameState,spot:ContainerSpot):number{const max=CONTAINERS[spot.kind].hp;return containerPresent(state,spot.id)?Math.max(0,max-(state.progression?.containers?.[spot.id]?.damage??0)):0;}
+/** One blow. A container breaks and gives its contents exactly once, however fast the blows come. */
+export function strikeContainer(state:GameState,seed:number,spot:ContainerSpot,tool:ItemId|null):{left:number;loot:ItemStack[]|null}|null{
+  if(!CONTAINERS[spot.kind].hp||!containerPresent(state,spot.id))return null;const left=containerHealth(state,spot)-blowDamage(tool);
+  if(left<=0)return{left:0,loot:emptyContainer(state,seed,spot)};
+  const all=memories(state),known=all[spot.id];if(!known&&Object.keys(all).length>=MAX_CONTAINERS)return{left,loot:null};all[spot.id]={cycle:known?.cycle??0,damage:CONTAINERS[spot.kind].hp-left};return{left,loot:null};
 }
 export interface Viewer {x:number;z:number;/** Unit direction of the view on the ground. */fx:number;fz:number}
 export const CONTAINER_NEAR=45,CONTAINER_SEEN=200,CONTAINER_BASE=22;
@@ -55,7 +63,7 @@ export function insideBase(state:GameState,spot:{x:number;z:number}):boolean{
 }
 export function validContainerMemories(value:unknown,elapsed:number):boolean{
   if(!value||typeof value!=='object'||Array.isArray(value))return false;const entries=Object.entries(value as Record<string,unknown>);
-  return entries.length<=MAX_CONTAINERS&&entries.every(([id,entry])=>{if(!id||id.length>100||!entry||typeof entry!=='object')return false;const {cycle,emptied}=entry as ContainerMemory;return Number.isSafeInteger(cycle)&&cycle>=0&&cycle<1e6&&(emptied===undefined||Number.isFinite(emptied)&&emptied>=0&&emptied<=elapsed);});
+  return entries.length<=MAX_CONTAINERS&&entries.every(([id,entry])=>{if(!id||id.length>100||!entry||typeof entry!=='object')return false;const {cycle,emptied,damage}=entry as ContainerMemory;return (damage===undefined||Number.isFinite(damage)&&damage>0&&damage<1000)&& Number.isSafeInteger(cycle)&&cycle>=0&&cycle<1e6&&(emptied===undefined||Number.isFinite(emptied)&&emptied>=0&&emptied<=elapsed);});
 }
 
 /** What stands at a place, by the kind of landmark. */

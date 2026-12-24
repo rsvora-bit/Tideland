@@ -6,7 +6,7 @@ import type {InteractionSystem} from '../entities/InteractionSystem';
 import {LootContainers,type ContainerKind} from '../rendering/lootContainers';
 import {SAVE} from '../config/gameplay';
 import {siteCovers} from '../world/landmarkSites';
-import {CONTAINERS,CONTAINER_REVISION,blowForce,containerPresent,emptyContainer,planContainers,renewContainers,type ContainerSpot} from '../survival/containers';
+import {CONTAINERS,CONTAINER_REVISION,containerHealth,containerPresent,emptyContainer,planContainers,renewContainers,strikeContainer,type ContainerSpot} from '../survival/containers';
 
 export const CONTAINER_NAMES:Readonly<Record<ContainerKind,readonly [string,string]>>={barrelBlue:['Blue barrel','Modrý barel'],barrelYellow:['Yellow barrel','Žlutý barel'],scrapPile:['Junk heap','Hromada šrotu'],foodCrate:['Food crate','Bedna s jídlem'],foodBag:['Supply bag','Vak se zásobami']};
 export interface ContainerHost {
@@ -30,14 +30,14 @@ export function containerSpots(environment:Environment,seed:number):ContainerSpo
 }
 /** Containers of one running world: pictures, collision, blows, contents and renewal. */
 export class ContainerField {
-  readonly view:LootContainers;readonly spots:ContainerSpot[];private readonly solid=new Set<string>();private readonly damage=new Map<string,number>();private readonly byId:Map<string,ContainerSpot>;
+  readonly view:LootContainers;readonly spots:ContainerSpot[];private readonly solid=new Set<string>();private readonly byId:Map<string,ContainerSpot>;
   constructor(private readonly host:ContainerHost){this.view=new LootContainers(host.scene);this.spots=containerSpots(host.environment,host.state().seed);this.byId=new Map(this.spots.map(spot=>[spot.id,spot]));this.sync();for(const spot of this.spots)this.register(spot);}
   private register(spot:ContainerSpot):void{
     const object=this.view.objectFor(spot.id);if(!object)return;const rule=CONTAINERS[spot.kind];
-    this.host.interactions.register({id:spot.id,kind:rule.blows?'barrel':'container',object,position:()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const cs=this.host.language()==='cs',title=CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot);
-      return rule.blows?{title,action:cs?'ROZBÍT':'BREAK',key:'LMB',detail:cs?'Rozbij ho nástrojem':'Break it with a tool',progress:left/rule.blows}:{title,action:cs?'PROHLEDAT':'SEARCH',key:this.host.interactKey()};},interact:()=>{if(!rule.blows)this.open(spot);}});
+    this.host.interactions.register({id:spot.id,kind:rule.hp?'barrel':'container',object,position:()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const cs=this.host.language()==='cs',title=CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot);
+      return rule.hp?{title,action:cs?'ROZBÍT':'BREAK',key:'LMB',health:{current:left,max:rule.hp},progress:left/rule.hp}:{title,action:cs?'PROHLEDAT':'SEARCH',key:this.host.interactKey()};},interact:()=>{if(!rule.hp)this.open(spot);}});
   }
-  private left(spot:ContainerSpot):number{return CONTAINERS[spot.kind].blows-(this.damage.get(spot.id)??0);}
+  private left(spot:ContainerSpot):number{return containerHealth(this.host.state(),spot);}
   /** Shown is what is not emptied and not under something the player built. */
   sync():void{
     const state=this.host.state(),shown=(spot:ContainerSpot)=>containerPresent(state,spot.id)&&!state.structures.some(s=>Math.abs(s.position.x-spot.x)<2.3&&Math.abs(s.position.z-spot.z)<2.3);
@@ -49,10 +49,10 @@ export class ContainerField {
   get(id:string):ContainerSpot|undefined{return this.byId.get(id);}
   /** One blow. Returns what happened, or null when nothing stands there. */
   strike(id:string,tool:ItemId|null):'hit'|'broken'|null{
-    const spot=this.byId.get(id),rule=spot&&CONTAINERS[spot.kind];if(!spot||!rule?.blows||!this.solid.has(id))return null;const state=this.host.state();
+    const spot=this.byId.get(id),rule=spot&&CONTAINERS[spot.kind];if(!spot||!rule?.hp||!this.solid.has(id))return null;const state=this.host.state();
     if(state.drops.length+rule.loot.length>SAVE.MAX_DROPS){this.host.blocked();return null;}
-    const done=(this.damage.get(id)??0)+blowForce(tool);if(done<rule.blows-1e-6){this.damage.set(id,done);this.view.hit(id);return 'hit';}
-    const loot=emptyContainer(state,state.seed,spot);if(!loot)return null;this.damage.delete(id);this.view.break(id);this.spill(spot,loot,.35);this.sync();this.host.dropsChanged();return 'broken';
+    const blow=strikeContainer(state,state.seed,spot,tool);if(!blow)return null;if(!blow.loot){this.view.hit(id);return 'hit';}
+    const loot=blow.loot;this.view.break(id);this.spill(spot,loot,.35);this.sync();this.host.dropsChanged();return 'broken';
   }
   private open(spot:ContainerSpot):void{
     const state=this.host.state();if(state.drops.length+CONTAINERS[spot.kind].loot.length>SAVE.MAX_DROPS){this.host.blocked();return;}
