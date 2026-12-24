@@ -37,6 +37,13 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - The Development Island uses the art of the main island, with zone signs and a map with zones.
 - Startup: shared textures, shaders linked behind the loading screen, map drawn in idle time.
 
+**Final hotfix (2026-12-24)**
+
+- The workbench opens straight on a drawn research tree: every research and recipe as an icon, lines for the real dependencies, locked, available and finished states, search, pan and zoom, and buttons for benches I, II and III. A click shows picture, description, price, bench and conditions. Crafting is a second tab of the same screen.
+- Barrels and junk heaps show their hit points, for example 42 / 50 HP. Each kind has its own maximum: blue barrel 50, yellow barrel 35, junk heap 40. Better tools take more per blow. Damage is saved; older saves load as before.
+- The survivor gets up with both hands pushing against the ground, slopes included, and takes the item again afterwards. With camera shake off, or with reduced motion set in the system, the view stays calm.
+- The colour and material samples on the Development Island carry a name plate; aiming at one shows its material, purpose and whether it is the original or a candidate.
+
 **Last package before the playtest (2026-12-24)**
 
 *World*
@@ -93,6 +100,12 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - Rebuilt on 512 × 512 m with separate yards for collisions, water, building, resources, sound, light, styles and all abandoned places. Shift+F3 opens a map with travel, weather, time, sounds and supplies. See [its guide](docs/DEVELOPMENT-ISLAND.md).
 
 ### Fixed
+
+**Final hotfix (2026-12-24)**
+
+- A precise hit on the red cross no longer makes the game stutter. The longest frame after it was 24 to 35 ms longer than a calm one on ores; now about 5 ms, the same as a plain hit. The higher reward and its own sound stay.
+- Messages such as "missing: water" were blurred behind the kitchen, other stations and the map. They now lie on top.
+- Kitchen: the switch and the status sit in one bar at the top instead of under the recipes, all eight slots are in one row, and ingredients are larger. F3 uses the type of the game, in a readable size.
 
 **Last package before the playtest (2026-12-24)**
 

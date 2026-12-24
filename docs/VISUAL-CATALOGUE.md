@@ -47,6 +47,8 @@ Status: **Replaced** in this pass · **Current** already on the new art, unchang
 | Alder, bushy alder, willow, low willow, dune pine, wind pine, aspen, rowan (new worlds) | – | `models-v5/woods.glb`, `tools/world-art/build_woods_v6.py`; `oak_b` and `spruce_b` are planted too | wood yield, felling |
 | Map | flat colours, blocky edges when near | relief, contours and coast painted from the height grid | places, coordinates |
 
+Final hotfix, 2026-12-24: no new models. The workbench tree draws the existing item icons; the arms that push up are the arms of the hand models; name plates of the Development Island samples are drawn by the game.
+
 Triangles and sources of the v6 set: [ART-V6](worklog/2026-12-24/ART-V6.md).
 
 ## Current, not changed

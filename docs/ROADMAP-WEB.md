@@ -2,6 +2,8 @@
 
 ## Current direction approved 2026-12-20
 
+**Update 2026-12-24:** Roman asked for one larger v0.20, *World & Survival Overhaul*, which joins the plans for v0.20 to v0.23 below in seven stages. See the [plan and backlog](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md). Work starts after v0.19.0 is released; co-op stays later.
+
 Finish and validate v0.19 before release. Roman approved the following planning direction: v0.20 Building 2.0, v0.21 Survival and Economy, v0.22 Living Island systems, v0.23 original Visual Overhaul, and v0.24 Co-op Alpha. Exact scope remains subject to review and owner approval. Stable mechanics and data contracts precede the large visual refresh. See [the shared handover](CHAT-HANDOVER.md) for current status and [the research](https://docs.google.com/document/d/1KJ3XSW-TwsHTaLBNBgyanvFaXLi-eIVYCK83asx1bMo/edit) for proposals. Historical milestone descriptions below remain as context.
 
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
@@ -118,7 +120,10 @@ Each needs its own approval, pictures and measurement.
 - Old art generations out of the download (about 698 MB in the repository), after checking archives and fallbacks.
 - Moss cushions that lie as dark ovals on snow in old saves; reeds that look blocky from very close.
 
-### v0.20 — Building 2.0
+### v0.20 — World & Survival Overhaul
+Current plan: [seven stages with priorities, dependencies and criteria](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md). The older outline follows.
+
+#### Building 2.0 (now stage 1)
 Extend snapping and support rules, triangle foundations, stairs and half walls incrementally; preserve old structures. Expand Homestead authorization and upkeep. Test placement, collision, demolition, repair and saves.
 
 ### v0.21 — Survival 2.0

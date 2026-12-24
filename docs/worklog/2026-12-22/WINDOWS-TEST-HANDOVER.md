@@ -70,6 +70,15 @@ Containers, new trees and the denser woods need a **new world**. The other point
 8. **Map (M):** zoom to the limit, move, switch layers, add markers, save and load.
 9. **Workbenches and kitchen:** build all three benches, research, field kitchen; cook goulash and eat it. On the Development Island the station yard has everything ready.
 
+### Added by the final hotfix
+
+1. **Red cross:** strike it on every ore. No jerk of the picture; a precise hit still gives more and sounds different.
+2. **Workbench:** press E at bench I. The tree opens at once. Drag, wheel, search, benches I to III, research one node, craft in the second tab. Repeat in Czech and English, at 1920×1080 and 2560×1440.
+3. **Kitchen, inventory, F3:** nothing covers anything else. Press a recipe without its ingredients: the message is readable.
+4. **Barrels:** hit points fall with every blow; save and load half broken ones.
+5. **Getting up:** new world, press E. Hands push the body up, then the rock returns. Try it with camera shake off.
+6. **Samples on the Development Island:** aim at the coloured balls and read their detail.
+
 Codex on the RTX 5060, with the setup under Measurements below:
 
 ```powershell
@@ -86,6 +95,8 @@ node scripts/qa/gameplay/containers-cooking-qa.mjs
 node scripts/qa/world/critters-qa.mjs
 node scripts/qa/world/solid-audit-qa.mjs
 node scripts/qa/ui/map-qa.mjs
+node scripts/qa/gameplay/strike-hitch-qa.mjs
+node scripts/qa/tech-tree/tech-tree-qa.mjs
 $env:TIDELAND_QA_HEADED="1"; node scripts/qa/rendering/frame-measure-qa.mjs
 ```
 

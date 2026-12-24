@@ -6,10 +6,12 @@ Rules live in [`src/survival/containers.ts`](../src/survival/containers.ts), [`s
 
 They exist in worlds of revision 9 and newer. Older saves keep their island as it was. The Development Island shows one of each kind in the station yard.
 
+Barrels and heaps have hit points, shown while you aim at them, for example **42 / 50 HP**. One blow takes: bare hand 4, rock or hammer 8, spear 9, hatchet or pickaxe 14, cleaver 14, quarry maul 25. The numbers are in `src/survival/containers.ts` (`hp`, `blowDamage`). Damage is saved, and a renewed container is whole again.
+
 | Container | How it opens | Contents (chance · amount) | At least | Comes back after |
 |---|---|---|---|---|
-| Blue barrel | 3 blows with the rock | scrap 100 % · 2–5, metal 30 % · 6–14, wiring 20 % · 1, gears 14 % · 1 | 1 thing | 25 min |
-| Yellow barrel | 4 blows with the rock | scrap 100 % · 4–8, wiring 34 % · 1–2, gears 32 % · 1, sulfur ore 22 % · 8–20, machine parts 16 % · 1, tech parts 3 % · 1 | 2 things | 30 min |
+| Blue barrel | 50 HP · 7 blows with the rock | scrap 100 % · 2–5, metal 30 % · 6–14, wiring 20 % · 1, gears 14 % · 1 | 1 thing | 25 min |
+| Yellow barrel | 35 HP · 40 HP · 5 blows with the rock | scrap 100 % · 4–8, wiring 34 % · 1–2, gears 32 % · 1, sulfur ore 22 % · 8–20, machine parts 16 % · 1, tech parts 3 % · 1 | 2 things | 30 min |
 | Junk heap | 5 blows with the rock | scrap 100 % · 6–14, metal 70 % · 15–36, wood 40 % · 20–50, gears 28 % · 1–2, machine parts 14 % · 1 | 2 things | 40 min |
 | Food crate | E | canned food 90 % · 1–3, bottled water 75 % · 1–2, berries 30 % · 3–8, bandage 18 % · 1 | 2 things | 45 min |
 | Supply bag | E | canned food 65 % · 1, bottled water 60 % · 1, berries 40 % · 2–6, bandage 12 % · 1 | 1 thing | 35 min |
