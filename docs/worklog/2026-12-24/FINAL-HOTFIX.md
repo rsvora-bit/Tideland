@@ -16,7 +16,9 @@ Branch `dev/v0.19.0-player-experience`, unpublished. Starting point `8695a4fe`. 
 | `368362aa` | Development Island, walking benchmarks, renewal, progression and visual audit |
 | `290ce118` | The starting rock never breaks; material preview on current rocks |
 | `020dca9d` | Cause of death, direction of the first sound, rock QA by shape, trial that builds a house |
-| `f832b132` | Test buttons stay under the mouse; **last change of the game code** |
+| `f832b132` | Test buttons stay under the mouse |
+| `60e84863` | Log, pictures, checklist; benchmark QA for route 6.0.0 |
+| `8ab76691`, `765bc83d` | Development Island: the chosen test material stays when the rock shapes are switched; browser QA follows the new rules; **last change of the game code** |
 
 ## First half hour without cheats
 
@@ -44,7 +46,7 @@ What stood in the way:
 
 ## Results
 
-Unit tests, menu and settings, saving under water and performance ran on `f832b132`. The other browser suites and the 30-minute game ran on the code of `020dca9d`; `f832b132` changes only the layout of the Shift+F3 panel. The material suites of the Development Island ran on `290ce118`, the first of them on an earlier build.
+Unit tests, the material (shard 3), shared and rock-shape suites of the Development Island ran on the last code (`765bc83d`), the 31 further browser suites on `8ab76691`, one line of the Development Island tool earlier. (`765bc83d` differs from `f832b132` only in the Development Island tools and the accelerated QA benchmark). Menu and settings, saving under water and performance ran on `f832b132`. The other browser suites and the 30-minute game ran on the code of `020dca9d`; `f832b132` changes only the layout of the Shift+F3 panel. The material suites of the Development Island ran on `290ce118`, the first of them on an earlier build.
 
 | Check | Result |
 | --- | --- |
@@ -68,6 +70,19 @@ Unit tests, menu and settings, saving under water and performance ran on `f832b1
 | Solid world: new, Development Island, old world | 4 / 4 / 4 |
 | Rock collision by the drawn shape | 6 |
 | Quick and Cinematic benchmark, valid results, menu back | pass; cancelled twice and started again: valid |
+| 31 further browser suites of the repository | pass, 7 of them after the corrections below |
+| Rock shapes with the chosen material (Development Island) | 4 |
+
+The full set found what the chosen suites had missed:
+
+- **Real error, fixed:** switching the rock shapes on the Development Island dropped the chosen test material. Full Release QA would have stopped on it.
+- **Outdated expectations, corrected:** deer, combat and scavenger QA expected a killed animal to be missing after loading. Its record now stays, so that it can return days later. The checks are stricter now: it must be dead, not drawn, and a deer or other hunted animal must give no second loot.
+- World, world art, testing mode and tree suites counted 8 places, revision 7, four gauges and puddles that appear at once. They now follow the small outposts, revision 8, the hidden air gauge and puddles that collect in time.
+
+Not passed or not run, none of them part of the Quick CI:
+
+- `test:terrain-tiling` (a measuring tool) stopped: it waits for 2.2 s in which the number of drawn objects does not change, and that did not come within 15 s. Moving birds and leaves are the likely reason; this was not examined further.
+- `test:development-impostor-distance` and `test:website-performance` need their own server pages and were not run. The future-version page check passed.
 
 The death check failed once at its last step (building after the return) while another browser ran beside it. The runs after that passed. The tech tree check failed once in the same way (focus after closing the workbench) and then passed three times at that step.
 
