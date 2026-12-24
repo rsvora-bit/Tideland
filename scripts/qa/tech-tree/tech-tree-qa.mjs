@@ -508,7 +508,7 @@ try {
   pass('Quarry Maul first-person strike deals heavy damage and wears twice per hit', maulShot.after !== undefined && maulShot.after < maulShot.before - 45 && maulShot.condition === 178);
   if (captureScreenshots) await page.screenshot({ path: `${out}/06-quarry-maul-inventory.png` });
   await page.keyboard.press('Tab');
-  await wait(() => window.__TIDELAND.cameraState().viewmodel.active === 'quarryMaul', 'quarry-maul-viewmodel', 10000);
+  await wait(() => window.__TIDELAND.cameraState().viewmodel.active === 'quarryMaul', 'quarry-maul-viewmodel');
   const clearMaulView = await page.evaluate(() => {
     const a = window.__TIDELAND, p = a.world().spawn, x = p.x + 40, z = p.z + 40, y = a.height(x, z);
     a.teleport({ x, y: y + .06, z }); a.lookAt({ x, y: y + 30, z: z - 100 });
