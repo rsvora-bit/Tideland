@@ -98,6 +98,15 @@ Evidence: [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUD
 - UVs on V4 rocks so the QA material preview works again.
 - Browser suites in CI.
 
+#### Left over from the progression audit (2026-12-24)
+
+Checked with a player's real first half hour and tests over all recipes; see the [final log](worklog/2026-12-24/FINAL-HOTFIX.md).
+
+- *(Done)* Plants and animals come back. Trees, ores and island crates do not: a new world holds about 870,000 wood and 21,600 stone. Slow regrowth of forests and new salvage in old crates belong to v0.22.
+- v0.20: stability of buildings, stairs, half walls, triangle foundations, removing a piece that others stand on.
+- v0.21: farming, more meals, illness and salt water.
+- v0.22: swimming animals, boats, fish, tasks from the notes in the abandoned places.
+
 #### Moved out of v0.19 — visual research
 
 Each needs its own approval, pictures and measurement.

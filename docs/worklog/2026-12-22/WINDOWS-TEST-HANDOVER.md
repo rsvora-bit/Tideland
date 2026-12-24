@@ -38,6 +38,40 @@ Open `http://localhost:4173`. Check that `git rev-parse HEAD` matches the commit
 - Development Island: console (F1), `join island`. No brown squares, rocks and ores on the ground.
 - Both benchmarks: the walk feels calm, the campfire clearing burns, the exported file opens.
 
+## Last playtest before the release (2026-12-24)
+
+About 45 minutes. Start with a **new world with an empty seed**, no test mode.
+
+1. **Start:** you lie on a beach and get up. E or a mouse button skips it. Settings can switch it off.
+2. **First half hour:** gather, make a hatchet and pickaxe, processor, workbench, water pouch, bed. Write down where you did not know what to do next.
+3. **Sea:** walk in, swim, dive with crouch (Ctrl), come up with Space, climb out. Dive until the air runs out. Save under water and load.
+4. **Mining and throwing:** the red mark lies on the visible surface of every ore and tree and moves after a hit on it. Right mouse button throws a stone; E picks everything up.
+5. **Solid world:** run into boulders, ores, logs and walls of the abandoned places. Report where you pass through or get stuck, with F3 position.
+6. **Storm** (`testmode on`, `weather storm`): flash, then thunder; far ones later. Rain collector fills. `weather clear`, `time noon`: puddles dry.
+7. **Birds and sound with headphones:** gulls on the beach, songbirds at dawn, owls at night. Does the direction fit? Is anything too loud?
+8. **Abandoned places:** `testmode on`, `places`, `tp` to a few. Walk inside, open the crate, read a note.
+9. **Renewal:** pick plants, then come back after about 45 minutes of play from more than 45 m away. They have grown again.
+10. **Development Island** from the menu, Shift+F3: travel to every zone, try weather, sounds and supplies.
+11. **Benchmarks:** Quick three times, Cinematic once (about five minutes). The walk stays at eye height; export the results.
+12. **Old save:** open one, check base, crates and items. The land stays as it was.
+13. **All in Czech and once in English:** report texts in the wrong language.
+
+Codex on the RTX 5060, with the setup under Measurements below:
+
+```powershell
+node scripts/qa/player/swim-wake-qa.mjs
+node scripts/qa/gameplay/marks-throwing-qa.mjs
+node scripts/qa/gameplay/weather-water-qa.mjs
+node scripts/qa/world/living-nature-qa.mjs
+node scripts/qa/world/outposts-qa.mjs
+node scripts/qa/world/solid-world-qa.mjs
+node scripts/qa/rendering/development-yards-qa.mjs
+node scripts/qa/visual/asset-requests-qa.mjs
+node scripts/qa/player/first-half-hour-qa.mjs
+```
+
+`TIDELAND_QA_SIZE=1920x1080` takes their pictures in Full HD.
+
 ## Shader styles and the last fixes
 
 - Settings → Graphics → Shader styles: try all three in the running game, on every preset. The picture changes at once. Close the browser, open it again: the choice stays.

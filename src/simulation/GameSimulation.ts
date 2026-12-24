@@ -131,7 +131,10 @@ export class GameSimulation implements Damageable {
   removeItem(itemId:ItemId,count:number):boolean{return Number.isInteger(count)&&count>0&&deductCosts(this.state.inventory,{[itemId]:count});}
   wearItem(slot:number,amount:number):boolean{
     if(!validSlot(slot)||!Number.isFinite(amount)||amount<=0)return false;const stack=this.state.inventory[slot];if(!stack)return false;const max=maxDurability(stack.itemId);if(!max)return false;
-    stack.condition=itemCondition(stack)-amount;if(stack.condition<=0){this.state.inventory[slot]=null;this.onNotify(`${ITEMS[stack.itemId].displayName} broke`);return true;}return false;
+    stack.condition=itemCondition(stack)-amount;
+    // The starting rock only gets blunt: it cannot be made, and without any tool the player could not get a new one.
+    if(stack.itemId==='rock'&&stack.condition<1){stack.condition=1;return false;}
+    if(stack.condition<=0){this.state.inventory[slot]=null;this.onNotify(`${ITEMS[stack.itemId].displayName} broke`);return true;}return false;
   }
   repairTool(slot:number):{ok:boolean;reason:'ok'|'invalid'|'full'|'workbench'|'resources'}{
     if(!validSlot(slot))return {ok:false,reason:'invalid'};const stack=this.state.inventory[slot];if(!stack||maxDurability(stack.itemId)===0)return {ok:false,reason:'invalid'};

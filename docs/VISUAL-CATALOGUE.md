@@ -1,6 +1,6 @@
 # Visual catalogue — every model and material
 
-Audit of the v0.19.0 candidate, 2026-12-22. "Before" is `ef19cbcc`. The list comes from the running game: a new world
+Audit of the v0.19.0 candidate, 2026-12-22, checked again on 2026-12-24. "Before" is `ef19cbcc`. The list comes from the running game: a new world
 (seed 731942, revision 7), an older world (revision 6) and the Development Island were loaded and every drawn object,
 its material and its texture maps were written out. Repeat it with `scripts/qa/visual/scene-inventory-qa.mjs`; the check
 fails when a surface outside the current art set appears in a new world.
@@ -24,6 +24,15 @@ Status: **Replaced** in this pass · **Current** already on the new art, unchang
 | Revolver in hand | CP03 prototype | new model with a fluted drum, trigger and wooden grip | grip, reload clip, muzzle point |
 | Arrow in flight | cylinder and cone in plain colours | the arrow item model | path, hit test |
 | Old wreck and cargo in older saves | plain-coloured planks | V4 wood, steel, rust and paint on the old layout | layout, collider, loot |
+
+## Replaced on 2026-12-24
+
+| What the player sees | Before | Now | Unchanged by design |
+| --- | --- | --- | --- |
+| Revolver on the ground and its icon | earlier, simpler shape | the revolver of the hand, `models-v5/revolver.glb` (three detail levels) | item, ammunition |
+| Tents and sails of older worlds | plain colour | woven V4 canvas in their dyed colour | layout, loot |
+| Rocks, pebbles, kelp, twigs and branches on the Development Island | first-generation surfaces | the art of the main island | positions, colliders, comparison pieces |
+| Seven abandoned places (new worlds) | – | built from the V4 industrial set | – |
 
 ## Current, not changed
 
@@ -58,7 +67,17 @@ Status: **Replaced** in this pass · **Current** already on the new art, unchang
 | `*_proto.glb` hand tools | test builds only | Fixtures of the viewmodel tests. Production builds contain none. |
 | `assets/development-island` | Development Island | Material comparison yard. |
 
-The dropped revolver and its icon still show the earlier, simpler revolver shape; only the one in the hand is new.
+### What is really downloaded
+
+Counted from the requests of the running game (`npm run test:asset-requests`, seed 731942). The check fails when a file is missing, a fallback is reported, or a first-generation file outside this list appears.
+
+| World | Files | First-generation files among them, and why |
+| --- | --- | --- |
+| New (revision 8) | 123 | 14 rocks of `legacy-v0.16`: rock colliders and fallback |
+| Older (revision 6) | 129 | the same 14, and two hulls, wreck section, driftwood, crate and drum: the saved layout and its colliders stand on them; surfaces are V4 |
+| Development Island | 234 | the same 14, and boulder, driftwood, alpine rock and cliff slab as comparison pieces |
+
+Never requested in normal play, kept as fallback or for the asset verifier and its tests: `assets/world` trees and remaining first-generation rocks. No file was deleted in this pass, because every remaining old file has one of these uses.
 
 ## Removed files
 
@@ -118,6 +137,7 @@ Every production model of the current set.
 | `models-v5/ore_metal.glb` | node_metal_a, node_metal_b, node_metal_c |
 | `models-v5/ore_stone.glb` | node_stone_a, node_stone_b, node_stone_c |
 | `models-v5/ore_sulfur.glb` | node_sulfur_a, node_sulfur_b, node_sulfur_c |
+| `models-v5/revolver.glb` | salvageRevolver |
 | `models-v5/site_0.glb` | site0 |
 | `models-v5/site_1.glb` | site1 |
 | `models-v5/site_2.glb` | site2 |

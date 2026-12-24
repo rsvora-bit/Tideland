@@ -5,6 +5,8 @@ import {chromium} from 'playwright-core';
 
 /** Starts a browser on the QA build and collects errors. `world` opens a new world with the fixed test seed and locks the pointer. */
 export async function openGame({name,width=1280,height=720,args=[],query=''}){
+  // TIDELAND_QA_SIZE=1920x1080 takes the same run in sharp pictures for the documents.
+  const size=/^(\d+)x(\d+)$/.exec(process.env.TIDELAND_QA_SIZE??'');if(size&&width===1280&&height===720){width=Number(size[1]);height=Number(size[2]);}
   const base=process.env.TIDELAND_QA_URL||'http://127.0.0.1:4183/',out=path.resolve(process.env.TIDELAND_QA_DIR||`test-results/${name}`),angle=process.env.TIDELAND_QA_ANGLE||'swiftshader';fs.mkdirSync(out,{recursive:true});
   const browser=await chromium.launch({headless:process.env.TIDELAND_QA_HEADED!=='1',executablePath:process.env.CHROME_BIN,args:['--enable-webgl','--use-gl=angle',`--use-angle=${angle}`,'--autoplay-policy=no-user-gesture-required',...(angle==='swiftshader'?['--enable-unsafe-swiftshader']:[]),...args]});
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1}),errors=[],checks=[];await page.emulateMedia({reducedMotion:'no-preference'});

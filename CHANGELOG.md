@@ -21,7 +21,7 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 
 - New first-person arms and tools with their own animations. The torch is lit and put out with the right mouse button.
 - Spatial audio: sounds have a place and distance, with sea, wind and rain around the player.
-- Harvest feedback: dust, sparks, camera response and a cross on the weak spot.
+- Harvest feedback: dust, sparks, camera response and a red mark on the weak spot.
 - Guidance for the first shore, tools, smelting, building and a lost pack.
 - New interface: menu, inventory, crafting, map, stations, research, settings, controls and death screens.
 - Search in Settings (Ctrl+F or /) in English and Czech. FPS limit.
@@ -33,12 +33,48 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - Ores get smaller as they are mined. Grass gives way to the player. Palms grow only on the low shore.
 - Movement: responsive walking, sprinting, crouching and jumping, with even mouse look.
 - The menu and loading share one sharp coast picture with moving water, wind and light.
-- Quick and Cinematic benchmarks are calm walks at eye height through six places, with new selection, progress and results. Route version 5.0.0, Quick protocol 3, Cinematic protocol 4: earlier results are not comparable.
 - Motion blur is off by default and no preset turns it on. Saved settings have it turned off once.
 - The Development Island uses the art of the main island, with zone signs and a map with zones.
 - Startup: shared textures, shaders linked behind the loading screen, map drawn in idle time.
 
+**Last hotfix before the release (2026-12-23 and 24)**
+
+*World*
+
+- Swimming: wading, swimming on the waves, diving with crouch, air, drowning and climbing out at a bank. A current turns you back at the end of the map.
+- A new survivor wakes up lying on the beach. Any key skips it; it can be switched off.
+- Seven abandoned places in new worlds: forest cabin, guard shelter, collapsed warehouse, coast station, camp, lookout and overgrown house. They hold loot and notes that point to each other.
+- Seven kinds of birds with their own voices. Gulls circle and rest on beaches, songbirds, ravens and owls sit in real trees, buzzards soar over mountains.
+- Lightning with thunder that arrives later from afar. A setting reduces flashes.
+- Falling leaves in the wind. The ground gets wet, puddles form and dry with sun and warmth.
+- Rain collectors hold water: rain fills them, drinking and pouches empty them.
+- Picked plants grow back after about a day and a half of play, animals return after about a day, scavengers after a day and a half. Only out of your sight. Trees, ores and island crates do not renew.
+
+*Player*
+
+- Throw stones, wood and other loose items with the right mouse button. E picks up everything on the ground.
+- Frame counter with average, slowest 1 %, frame time and measured graphics time; its size can be set.
+- Benchmarks walk at eye height. Cinematic has 14 scenes of 20 seconds from sunrise to night, Quick has 6. Route version 6.0.0, Quick protocol 5, Cinematic protocol 6. Older results stay in the history and are not comparable.
+
+*Sound*
+
+- Footsteps by surface, tools by material, weather, water, building, inventory, animals and nature. All sounds are made by the game; [list and rules](docs/AUDIO.md).
+
+*Development Island*
+
+- Rebuilt on 512 × 512 m with separate yards for collisions, water, building, resources, sound, light, styles and all abandoned places. Shift+F3 opens a map with travel, weather, time, sounds and supplies. See [its guide](docs/DEVELOPMENT-ISLAND.md).
+
 ### Fixed
+
+**Last hotfix (2026-12-23 and 24)**
+
+- The red weak-spot mark lies on the surface you see and can reach, on every ore and tree.
+- Boulders, ores, cliff slabs, small rocks, logs and driftwood are solid in their visible shape. Plants, trunks and ores no longer grow through each other.
+- The starting rock gets blunt but no longer breaks. Without any tool there was no way to get another one.
+- A weapon keeps its loaded rounds when it is dropped, stored or left in a lost pack.
+- Research shows exactly the recipes it unlocks: Field Engineering no longer promises storage and the processor, which never needed research; Advanced Fabrication lists the Homestead beacon.
+- The revolver on the ground and its icon match the one in the hand. Tents in older worlds have woven canvas. The Development Island uses current rocks, pebbles, kelp and branches.
+- The menu picture moves again without slowing the loading.
 
 **Final integration (2026-12-23)**
 
@@ -75,7 +111,8 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - High on Apple M5 has a preliminary GPU limit of 14.5 ms (p95; reference 12.5 ms). The last five runs of the final build were under it (12.7 to 14.5 ms); the older median limit of 11.5 ms is exceeded (12.1 to 12.3 ms).
 - Light shafts and colour finishing of the styles need High or Ultra. On Low and Medium the styles change light, sky, water, ground and leaves.
 - A browser cannot turn off real VSync.
-- An old save keeps its island, so it does not get the new land or location models.
+- An old save keeps its island, so it does not get the new land, location models or abandoned places.
+- The reference island 731942 starts on its clearing; every other seed wakes you on a beach.
 
 ## v0.18.0 / EA-18.0 — Living World (2026-12-17)
 

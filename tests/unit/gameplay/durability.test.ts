@@ -11,7 +11,9 @@ describe('persistent tool condition and repair',()=>{
     sim.moveItem(0,8);expect(sim.state.inventory[8]?.condition).toBe(55);
     const drop=sim.dropItem(8,spawn)!;expect(drop.stack.condition).toBe(55);expect(sim.pickup(drop.id)).toBe(true);
     const carried=sim.state.inventory.findIndex(stack=>stack?.itemId==='rock');expect(sim.state.inventory[carried]?.condition).toBe(55);
-    expect(sim.wearItem(carried,100)).toBe(true);expect(sim.state.inventory[carried]).toBeNull();
+    // The starting rock only gets blunt since v0.19, so that nobody ends up without a tool; everything else still breaks.
+    expect(sim.wearItem(carried,100)).toBe(false);expect(sim.state.inventory[carried]?.condition).toBe(1);
+    sim.state.inventory[carried]={itemId:'hatchet',count:1};expect(sim.wearItem(carried,200)).toBe(true);expect(sim.state.inventory[carried]).toBeNull();
   });
 
   it('repairs at an existing workbench for materials and saves the repaired condition',()=>{
