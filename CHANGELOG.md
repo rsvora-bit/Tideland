@@ -94,6 +94,12 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 
 ### Fixed
 
+**Last package before the playtest (2026-12-24)**
+
+- Closing the map and opening a crate at once could leave the crate without a mouse cursor.
+- The first falling leaf no longer compiles a shader during play.
+- The F3 panel no longer covers the current task. The robin has a rusty breast and a pale belly instead of a bright orange body.
+
 **Last hotfix (2026-12-23 and 24)**
 
 - The red weak-spot mark lies on the surface you see and can reach, on every ore and tree.
