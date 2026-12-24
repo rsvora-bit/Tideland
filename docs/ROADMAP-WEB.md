@@ -95,7 +95,7 @@ Evidence: [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUD
 - *(Done)* Puddle reflections and rain on the GPU.
 - V4 sets that are still QA-only: desert, deadwood, second coast set, ground details and flowers, tree variants.
 - Safe removal of Development Island assets, old trees and unused rocks from the download, after checking archives and fallbacks. About 499 of 540 MB was not loaded in one play session.
-- UVs on V4 rocks so the QA material preview works again.
+- *(Done)* UVs on V4 rocks so the QA material preview works again.
 - Browser suites in CI.
 
 #### Left over from the progression audit (2026-12-24)

@@ -54,7 +54,7 @@ export class BenchmarkRunner {
   constructor(private readonly host:BenchmarkHost){}
   get running():boolean{return this.current!==null;}
   get previewFov():number|undefined{return this.previewPrior?.cameraFov;}
-  private timing(mode:BenchmarkMode){const timing=BENCHMARK_MODES[mode];return this.qaMode?{...timing,transitionSeconds:.02,warmupSeconds:.02,measurementSeconds:.08}:{...timing};}
+  private timing(mode:BenchmarkMode){const timing=BENCHMARK_MODES[mode];return this.qaMode?{...timing,transitionSeconds:1/* the loading picture needs this to fade */,warmupSeconds:.02,measurementSeconds:.08}:{...timing};}
   private prior():BenchmarkPrior{return {time:this.host.simulation.state.timeOfDay,weather:structuredClone(ensureProgression(this.host.simulation.state).weather),weatherVisual:this.host.weather.captureBenchmarkState(),cameraPosition:this.host.camera.position.toArray(),cameraQuaternion:this.host.camera.quaternion.toArray(),cameraFov:this.host.camera.fov,cameraUp:this.host.camera.up.toArray(),capturePaused:this.host.capturePaused};}
   features(){
     const terrain=this.host.environment.terrain,pois=this.host.worldSurvival.pois,spawn=this.host.environment.spawn,trees=this.host.environment.nodes.filter(node=>node.kind==='tree'),coast=pois.filter(poi=>poi.kind===5||poi.kind===6).sort((a,b)=>Math.hypot(a.position.x-spawn.x,a.position.z-spawn.z)-Math.hypot(b.position.x-spawn.x,b.position.z-spawn.z))[0]??pois.find(poi=>this.host.environment.biomeAt(poi.position.x,poi.position.z)==='COAST')??{position:spawn,name:'Starter shore',id:'starter-shore',kind:0},settlement=pois.find(poi=>poi.kind!==5&&poi.kind!==6)??coast;

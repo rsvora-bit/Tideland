@@ -121,7 +121,7 @@ v0.19.0 is a release candidate, not yet published. The left side is the publishe
 
 [![Lit torch at night: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/held-torch.webp)](./docs/screenshots/v0.19/compare/held-torch.webp)
 
-**Mining sulfur.** Each ore has its own shape and veins, gets smaller while mined and shows its weak spot with a cross.
+**Mining sulfur.** Each ore has its own shape and veins, gets smaller while mined and shows its weak spot with a red mark.
 
 [![Mining sulfur: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/mining-sulfur.webp)](./docs/screenshots/v0.19/compare/mining-sulfur.webp)
 
@@ -136,6 +136,19 @@ v0.19.0 is a release candidate, not yet published. The left side is the publishe
 **Breakwater Cargo Wreck.** **New world, matching subject:** the wreck has its own model. New v0.19 worlds have a different land, so this is not the same spot.
 
 [![Breakwater Cargo Wreck: v0.18.0 left, v0.19.0 candidate right](./docs/screenshots/v0.19/compare/site-5-new-world.webp)](./docs/screenshots/v0.19/compare/site-5-new-world.webp)
+
+**Also new in the candidate.** Swimming and diving, waking up on the beach, storms with lightning, birds with their own voices and seven abandoned places.
+
+<table>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/v0.19/final/swimming.webp" alt="v0.19.0 candidate: swimming" /></td>
+    <td width="50%"><img src="./docs/screenshots/v0.19/final/storm-night.webp" alt="v0.19.0 candidate: lightning at night" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/v0.19/final/outpost-warehouse.webp" alt="v0.19.0 candidate: collapsed warehouse" /></td>
+    <td width="50%"><img src="./docs/screenshots/v0.19/final/mark-metal.webp" alt="v0.19.0 candidate: weak spot on metal ore" /></td>
+  </tr>
+</table>
 
 <details>
 <summary><strong>More pairs</strong></summary>

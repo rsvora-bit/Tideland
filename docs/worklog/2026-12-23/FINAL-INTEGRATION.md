@@ -1,5 +1,7 @@
 # v0.19.0 final integration
 
+> A later hotfix followed. For the current state see the [final log of 2026-12-24](../2026-12-24/FINAL-HOTFIX.md).
+
 Branch `dev/v0.19.0-player-experience`, unpublished. Machine: Apple M5, 60 Hz display, Chrome with ANGLE Metal. Nothing here was measured on the RTX 5060; that part is prepared in the [Windows handover](../2026-12-22/WINDOWS-TEST-HANDOVER.md).
 
 ## What was added after `3481b0f8`
