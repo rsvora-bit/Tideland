@@ -55,6 +55,7 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - Throw stones, wood and other loose items with the right mouse button. E picks up everything on the ground.
 - Frame counter with average, slowest 1 %, frame time and measured graphics time; its size can be set.
 - Benchmarks walk at eye height. Cinematic has 14 scenes of 20 seconds from sunrise to night, Quick has 6. Route version 6.0.0, Quick protocol 5, Cinematic protocol 6. Older results stay in the history and are not comparable.
+- The death screen says what killed you.
 
 *Sound*
 
@@ -71,6 +72,7 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - The red weak-spot mark lies on the surface you see and can reach, on every ore and tree.
 - Boulders, ores, cliff slabs, small rocks, logs and driftwood are solid in their visible shape. Plants, trunks and ores no longer grow through each other.
 - The starting rock gets blunt but no longer breaks. Without any tool there was no way to get another one.
+- The first near sound after the start of the game already has a direction.
 - A weapon keeps its loaded rounds when it is dropped, stored or left in a lost pack.
 - Research shows exactly the recipes it unlocks: Field Engineering no longer promises storage and the processor, which never needed research; Advanced Fabrication lists the Homestead beacon.
 - The revolver on the ground and its icon match the one in the hand. Tents in older worlds have woven canvas. The Development Island uses current rocks, pebbles, kelp and branches.

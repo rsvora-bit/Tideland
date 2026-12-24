@@ -2,7 +2,7 @@
 import {openGame} from '../lib/play.mjs';
 const part=process.env.TIDELAND_QA_PART,g=await openGame({name:`development-yards${part?`-${part}`:''}`}),{page,api}=g;
 const press=(selector)=>page.evaluate(q=>{const b=document.querySelector(q);if(!b)throw Error(`missing ${q}`);b.click();},selector),walk=(from,to,fall)=>api(a=>window.__TIDELAND.walkThroughForTest(...a),[from,to,fall]),height=(x,z)=>api(a=>window.__TIDELAND.height(...a),[x,z]);
-await page.goto(g.base,{waitUntil:'domcontentloaded'});await g.ready('menu');const stored=await page.evaluate(()=>JSON.stringify({...localStorage}));
+await page.goto(g.home,{waitUntil:'domcontentloaded'});await g.ready('menu');const stored=await page.evaluate(()=>JSON.stringify({...localStorage}));
 await page.locator('[data-action="developmentIsland"]').first().click();await g.ready('playing');await g.wait(1500);
 async function yards(){
   const base=await height(66,166),end=async(x,z0,z1)=>{const r=await walk({x,y:base+1,z:z0},{x,y:base+1,z:z1},.035),last=r.at(-1);return{top:Math.max(...r.slice(2).map(p=>p[1]))-r[2][1],x:last[0],y:last[1]-r[2][1]+base,z:last[2]};};

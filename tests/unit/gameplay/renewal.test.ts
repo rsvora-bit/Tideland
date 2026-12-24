@@ -3,12 +3,19 @@ import {GameSimulation} from '../../../src/simulation/GameSimulation';
 import {createWildlifePopulation,type WildlifeSpawnContext} from '../../../src/combat/wildlife';
 import {RENEWAL,updateRenewal} from '../../../src/survival/renewal';
 import {ensureProgression} from '../../../src/survival/progression';
+import {deathCauseText} from '../../../src/survival/deathCause';
 import {validateGameState} from '../../../src/save/storage';
 import type {ResourceNode} from '../../../src/core/types';
 
 const spawn={x:0,y:4,z:0},far={x:5000,y:4,z:5000};
 const world=(nodeChanges:Record<string,number>,keepDefeated=true):WildlifeSpawnContext=>({seed:731942,generation:5,spawn,halfSize:640,heightAt:()=>8,biomeAt:()=>'FOREST',temperatureAt:()=>.6,moistureAt:()=>.5,slopeAt:()=>.1,scavengerSites:[{x:200,y:8,z:0},{x:-200,y:8,z:0},{x:0,y:8,z:220},{x:0,y:8,z:-220}],nodeChanges,keepDefeated,fauna:'varied'});
 const plant=(id:string,kind:ResourceNode['kind'],x=0):ResourceNode=>({id,kind,position:{x,y:4,z:0},scale:1,rotation:0,capacity:30,remaining:0});
+
+describe('cause of death',()=>{it('names the killer or the reason in both languages and stays silent when it is not known',()=>{
+  const actors=createWildlifePopulation(world({})),wolf=actors.find(actor=>actor.species==='islandWolf')!;expect(deathCauseText(wolf.id,actors,'en')).toBe('Killed by a wolf');expect(deathCauseText(wolf.id,actors,'cs')).toBe('Zabil tě vlk');
+  for(const cause of ['hunger','thirst','drowning','fall','cold exposure','toxic relay contamination'])for(const language of ['en','cs'] as const)expect(deathCauseText(cause,[],language),cause).not.toBe('');
+  for(const cause of [undefined,'survival','environment','constructor'])expect(deathCauseText(cause,actors,'en')).toBe('');
+});});
 
 describe('renewal of the island',()=>{
   it('grows picked plants back after their time and only out of sight; ores and trees stay gone',()=>{

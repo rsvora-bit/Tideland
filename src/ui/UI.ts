@@ -274,9 +274,9 @@ export class UI {
 
   refreshInventory():void{if(this.state&&this.screen==='inventory'){this.inventoryHash='';this.renderInventory(this.state);}}
 
-  setDeathContext(context:{atBedroll:boolean;lostPack:boolean;distance?:number}):void{
+  setDeathContext(context:{cause?:string;atBedroll:boolean;lostPack:boolean;distance?:number}):void{
     const loss=this.find<HTMLElement>('.death-loss'),button=this.find<HTMLElement>('.death-respawn'),cs=this.settings.language==='cs',distance=context.distance!==undefined?` · ${Math.round(context.distance)} M`:'';
-    loss.innerHTML=context.lostPack?`<strong>${cs?'ZTRACENÝ BATOH ZŮSTAL NA MÍSTĚ':'LOST PACK LEFT BEHIND'}</strong><span>${cs?'Po znovuzrození se vrať pro své nesené zásoby.':'Recover your carried supplies after respawning.'}${distance}</span>`:`<strong>${cs?'ŽÁDNÉ ZÁSOBY ZTRACENY':'NO SUPPLIES LOST'}</strong><span>${cs?'Příliv ti neměl co vzít.':'You carried nothing into the tide.'}</span>`;
+    loss.innerHTML=(context.cause?`<strong class="death-cause">${esc(context.cause)}</strong>`:'')+(context.lostPack?`<strong>${cs?'ZTRACENÝ BATOH ZŮSTAL NA MÍSTĚ':'LOST PACK LEFT BEHIND'}</strong><span>${cs?'Po znovuzrození se vrať pro své nesené zásoby.':'Recover your carried supplies after respawning.'}${distance}</span>`:`<strong>${cs?'ŽÁDNÉ ZÁSOBY ZTRACENY':'NO SUPPLIES LOST'}</strong><span>${cs?'Příliv ti neměl co vzít.':'You carried nothing into the tide.'}</span>`);
     button.innerHTML=`${context.atBedroll?(cs?'ZNOVUZRODIT U SPACÍHO VAKU':'RESPAWN AT SLEEPING ROLL'):(cs?'ZNOVUZRODIT NA POBŘEŽÍ':'RESPAWN ON SHORE')} ${chevron}`;
   }
 

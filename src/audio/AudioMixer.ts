@@ -65,6 +65,8 @@ export class AudioMixer {
   private stats={voicesStarted:0,voicesReleased:0,voicesStolen:0,voicesCulled:0,loopsStarted:0,loopsReleased:0,renderMs:0,workerRenderMs:0,renderedBuffers:0,syncRenders:0,warmSliceMaxMs:0,warmComplete:false,synthesis:'main' as 'main'|'worker',peakVoices:0,peakLoops:0,updateMs:0,updates:0};
   constructor(private settings:Settings){}
 
+  /** Kept only so that the browser holds its directional hearing data ready. */
+  private directional?:PannerNode;
   async start(){
     if(this.ctx){if(!this.hidden&&this.ctx.state!=='running'){try{await this.ctx.resume();}catch{/* stays suspended until the next gesture */}}this.syncState();return;}
     if(this.starting)return this.starting;
@@ -98,6 +100,8 @@ export class AudioMixer {
     this.wind={gain:bed('wind',windFilter),filter:windFilter};this.foliage=bed('foliage');this.rain={gain:bed('rain',rainFilter),filter:rainFilter};this.oceanBed={gain:bed('surf',oceanFilter),filter:oceanFilter};
     // Unchanged music pad.
     const pad=ctx.createGain();pad.gain.value=.24;pad.connect(this.music);const low=ctx.createOscillator(),high=ctx.createOscillator(),padFilter=ctx.createBiquadFilter();padFilter.type='lowpass';padFilter.frequency.value=260;low.type='sine';high.type='sine';low.frequency.value=82.4;high.frequency.value=123.5;low.connect(padFilter);high.connect(padFilter);padFilter.connect(pad);low.start();high.start();
+    // The browser loads its directional hearing data with the first HRTF panner and drops it with the last one; until then a near sound has no direction.
+    this.directional=ctx.createPanner();this.directional.panningModel='HRTF';
     this.bindVisibility();
     this.setSettings(this.settings);
     this.warmInBackground();

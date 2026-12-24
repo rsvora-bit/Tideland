@@ -172,6 +172,7 @@
 
 /* v0.7.8: contextual, modal death recovery presentation. */
 .dead-screen{animation:death-wash .7s ease-out;backdrop-filter:blur(5px) saturate(.45);-webkit-backdrop-filter:blur(5px) saturate(.45)}.dead-screen .modal-content{top:16%;width:390px}.death-loss{margin-top:22px;padding:13px 0 13px 15px;border-left:2px solid var(--rust-light);display:flex;flex-direction:column;gap:4px}.death-loss strong{font-family:var(--title-font);font-size:17px;letter-spacing:.07em}.death-loss span{font-size:10px;color:#bac3ad;line-height:1.5}.dead-screen .death-respawn{margin-top:24px;min-height:54px;background:var(--rust);color:#fff3e5;font-family:var(--title-font);font-size:17px;letter-spacing:.07em;display:flex;align-items:center;justify-content:space-between;padding:0 16px}.death-respawn svg{width:18px}.tide-ui.respawn-fade:after{content:'';position:fixed;inset:0;z-index:1000;pointer-events:none;background:#07110e;animation:respawn-reveal .85s ease-out forwards}@keyframes death-wash{from{opacity:0}to{opacity:1}}@keyframes respawn-reveal{0%{opacity:1}35%{opacity:.85}100%{opacity:0}}
+.death-cause{display:block;margin-bottom:10px;font-size:1.25em;letter-spacing:.02em}
 @media(max-width:640px){.dead-screen .modal-content{width:80%;top:15%}.death-loss{margin-top:16px}.dead-screen .death-respawn{font-size:14px}}
 
 .inventory-footer{pointer-events:none}

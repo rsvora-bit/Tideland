@@ -5,7 +5,7 @@ const raw=buffer=>sharp(buffer).resize(320,180).removeAlpha().raw().toBuffer();
 const mean=data=>data.reduce((a,b)=>a+b,0)/data.length;
 /** Mean difference of two pictures inside a box given in parts of the picture. */
 const differs=(a,b,[x0,y0,x1,y1])=>{let sum=0,n=0;for(let y=Math.round(y0*180);y<y1*180;y++)for(let x=Math.round(x0*320);x<x1*320;x++)for(let c=0;c<3;c++){const i=(y*320+x)*3+c;sum+=Math.abs(a[i]-b[i]);n++;}return sum/n;};
-await page.goto(g.base,{waitUntil:'commit'});const light=[];let ready=false;const started=Date.now();const done=g.ready('menu').then(()=>{ready=true;});
+await page.goto(g.home,{waitUntil:'commit'});const light=[];let ready=false;const started=Date.now();const done=g.ready('menu').then(()=>{ready=true;});
 while(!ready&&Date.now()-started<120000){light.push(mean(await raw(await page.screenshot())));await g.wait(60);}await done;const first=light.findIndex(v=>v>45);
 g.check(first>=0&&first<=2&&light.slice(first).every(v=>v>45),'loading shows the picture at once and never goes dark',`${light.length} pictures, darkest ${Math.min(...light.slice(Math.max(0,first))).toFixed(0)} of 255`);
 const canvas=page.locator('.v19-veil canvas.on');await canvas.waitFor({timeout:15000});await g.wait(3500);

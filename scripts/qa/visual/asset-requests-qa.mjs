@@ -9,7 +9,7 @@ const CURRENT=/^(world-art|V4 understory|nature |overhaul|landscape |landmark |O
 for(const world of process.env.TIDELAND_QA_WORLD?[process.env.TIDELAND_QA_WORLD]:['new','older','island']){
   const g=await openGame({name:`asset-requests-${world}`}),{page}=g,asked=new Map();const fell=[];page.on('console',m=>{if(/unavailable|could not be loaded/.test(m.text()))fell.push(m.text().slice(0,200));});page.on('response',r=>{const at=new URL(r.url()).pathname,i=at.indexOf('/assets/');if(i>=0&&!/\/assets\/[^/]+\.(js|css|wasm|woff2?)$/.test(at))asked.set(at.slice(i+8),r.status());});
   try{
-    if(world==='older')await openRevision6(page,g.base);else if(world==='new')await g.world();else{await g.menu();await page.locator('[data-action="developmentIsland"]').first().click();await g.ready('playing');}
+    if(world==='older')await openRevision6(page,g.home);else if(world==='new')await g.world();else{await g.menu();await page.locator('[data-action="developmentIsland"]').first().click();await g.ready('playing');}
     // Item models load with the first item that lies on the ground.
     await g.api(()=>{const a=window.__TIDELAND,p=a.snapshot().player.position;a.dropForTest('salvageRevolver',{x:p.x+1,y:a.height(p.x+1,p.z),z:p.z});});
     for(let i=0;i<60&&!asked.has('world-art/models-v5/revolver.glb');i++)await g.wait(500);await g.wait(4000);const files=[...asked.keys()].sort(),groups={};for(const f of files){const key=f.split('/').slice(0,f.startsWith('world-art')?2:f.startsWith('development-island')?2:f.includes('legacy')||f.includes('proxies')?2:1).join('/');(groups[key]??=[]).push(f);}
