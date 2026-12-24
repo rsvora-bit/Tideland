@@ -26,7 +26,7 @@ try{
  await page.locator('[data-action="benchmarkClose"]').click();await page.evaluate(()=>window.__TIDELAND.setBenchmarkQaModeForTest(true));
  await page.locator('[data-action="benchmark"]').click();await page.locator('[data-action="benchmarkMode"][data-mode="quick"]').click();await page.locator('.benchmark-result-card').waitFor({timeout:60000});
  const renderedRows=await page.locator('.benchmark-result-card tbody tr').count(),resultEyebrow=await page.locator('.benchmark-result-card .eyebrow').innerText();console.log('QA RESULT',resultEyebrow,'rows',renderedRows);
- pass('Quick functional run completed six scenes and kept QA-only classification',renderedRows===6&&resultEyebrow.includes('tideland-quick v4')&&resultEyebrow.includes('QA ONLY'));
+ pass('Quick functional run completed six scenes and kept QA-only classification',renderedRows===6&&resultEyebrow.includes('tideland-quick v5')&&resultEyebrow.includes('QA ONLY'));
  const resultShot=`benchmark-results-quick-qa.png`;await page.screenshot({path:join(screenshotDir,resultShot),animations:'disabled'});
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-action="benchmarkExport"]').click()]);const exported=JSON.parse(await readFile(await download.path(),'utf8'));
  pass('Export preserves all six scene metrics and marks accelerated QA non-representative',Array.isArray(exported)&&exported.length===1&&exported[0].results.length===6&&exported[0].qaOnly===true&&exported[0].validity.includes('QA ONLY'));

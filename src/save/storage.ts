@@ -77,6 +77,7 @@ export function validateGameState(value: unknown): value is GameState {
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)))return false;
     const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
+    if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&s.kind==='bedroll')))return false;
     const worldHalf=value.worldGeneration===5?(value.worldRevision===6||value.worldRevision===7||value.worldRevision===8?832:640):360;
     if(p.waypoint!==undefined&&(!record(p.waypoint)||!finite(p.waypoint.x,-worldHalf,worldHalf)||!finite(p.waypoint.z,-worldHalf,worldHalf)))return false;

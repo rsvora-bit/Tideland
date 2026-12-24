@@ -1,23 +1,23 @@
 import {describe,expect,it} from 'vitest';
-import {DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,developmentIslandLayout,developmentTerrainHeight,developmentZone,isInsideDevelopmentFernShowcase} from '../../../src/world/developmentIsland';
+import {DEVELOPMENT_ORES,DEVELOPMENT_PATHS,DEVELOPMENT_PLACES,DEVELOPMENT_TREES,developmentSpotFree,DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,developmentIslandLayout,developmentTerrainHeight,developmentZone,isInsideDevelopmentFernShowcase} from '../../../src/world/developmentIsland';
 import {IslandTerrain} from '../../../src/terrain/island';
 
 describe('Development Island fixture',()=>{
   it('keeps its runtime identity, seed, size and layout version stable',()=>{
-    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:320,layoutVersion:4,routeVersion:'development-island-layout-v4'});
+    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:512,layoutVersion:5,routeVersion:'development-island-layout-v5'});
     expect(developmentIslandLayout()).toEqual(developmentIslandLayout());
   });
 
-  it('defines six unique named, in-bounds teleport and camera markers',()=>{
+  it('defines thirteen unique named, in-bounds teleport and camera markers',()=>{
     const layout=developmentIslandLayout();
-    expect(layout.zones.map(zone=>zone.id)).toEqual(['hub','terrain','forest','rock','construction','coast']);
-    expect(new Set(layout.zones.map(zone=>zone.id)).size).toBe(6);
+    expect(layout.zones.map(zone=>zone.id)).toEqual(['hub','grove','mining','coast','light','physics','construction','styles','sound','places','terrain','rock','forest']);
+    expect(new Set(layout.zones.map(zone=>zone.id)).size).toBe(13);expect(new Set(layout.zones.map(zone=>zone.letter)).size).toBe(13);
     for(const zone of layout.zones){
-      expect(Math.abs(zone.position.x)).toBeLessThan(160);
-      expect(Math.abs(zone.position.z)).toBeLessThan(160);
+      expect(Math.abs(zone.position.x)).toBeLessThan(256);
+      expect(Math.abs(zone.position.z)).toBeLessThan(256);
       const view=zone.viewPosition??zone.position;
-      expect(Math.abs(view.x)).toBeLessThan(160);
-      expect(Math.abs(view.z)).toBeLessThan(160);
+      expect(Math.abs(view.x)).toBeLessThan(256);
+      expect(Math.abs(view.z)).toBeLessThan(256);
       expect([zone.focus.x,zone.focus.y,zone.focus.z].every(Number.isFinite)).toBe(true);
       expect(Math.hypot(view.x-zone.focus.x,view.z-zone.focus.z)).toBeGreaterThan(0);
       expect(developmentZone(zone.id)).toEqual(zone);
@@ -53,11 +53,11 @@ describe('Development Island fixture',()=>{
   });
 
   it('uses deterministic island height samples with a lower coastal edge',()=>{
-    const samples=[[-76,-70],[0,0],[78,-63],[-83,67],[0,150]] as const;
+    const samples=[[-76,-70],[0,0],[78,-63],[-83,67],[0,252]] as const;
     expect(samples.map(([x,z])=>developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z)))
       .toEqual(samples.map(([x,z])=>developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z)));
     expect(developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,0,0)).toBeGreaterThan(0);
-    expect(developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,0,150)).toBeLessThan(0);
+    expect(developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,0,252)).toBeLessThan(0);
   });
 
   it('does not alter standard world dimensions when fixture mode is omitted',()=>{
@@ -70,5 +70,24 @@ describe('Development Island fixture',()=>{
     expect(fixture.heights).toEqual(repeatedFixture.heights);
     regular.geometry.dispose();regular.heightTexture.dispose();
     fixture.geometry.dispose();fixture.heightTexture.dispose();repeatedFixture.geometry.dispose();repeatedFixture.heightTexture.dispose();
+  });
+
+  it('keeps every zone of layout 4 at its old coordinates, so older notes and QA captures stay valid',()=>{
+    const at=(id:string)=>{const {x,z}=developmentZone(id)!.position;return[x,z];};
+    expect([at('hub'),at('terrain'),at('forest'),at('rock'),at('construction'),at('coast')]).toEqual([[0,0],[-76,-70],[20,30],[-72,66],[64,61],[91,82]]);
+  });
+  it('shows every kind of place once, on dry ground and apart from the others',()=>{
+    expect(DEVELOPMENT_PLACES.map(place=>place.kind).sort((a,b)=>a-b)).toEqual(Array.from({length:15},(_,i)=>i));
+    for(const place of DEVELOPMENT_PLACES){expect(developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,place.x,place.z)).toBeGreaterThan(.8);
+      for(const other of DEVELOPMENT_PLACES)if(other!==place)expect(Math.hypot(place.x-other.x,place.z-other.z)).toBeGreaterThan(30);}
+  });
+  it('offers three models of every ore, every tree and a dense grove, none of them on a walkway',()=>{
+    const variant=(x:number,z:number)=>Math.floor(Math.abs(Math.sin(x*12.9898+z*78.233))*3);
+    for(const kind of ['stone','metal','sulfur','hqmetal'])expect(DEVELOPMENT_ORES.filter(ore=>ore.kind===kind).map(ore=>variant(ore.x,ore.z)).sort()).toEqual([0,1,2]);
+    expect(new Set(DEVELOPMENT_TREES.map(tree=>tree.species)).size).toBe(10);expect(DEVELOPMENT_TREES.length).toBeGreaterThan(110);
+    for(const path of DEVELOPMENT_PATHS)for(const point of path)expect(developmentSpotFree(point.x,point.z,0)).toBe(false);
+  });
+  it('offers shallow and deep water in front of the Water zone',()=>{
+    const depth=(x:number)=>-developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,82);expect(depth(91)).toBeLessThan(0);expect(depth(175)).toBeGreaterThan(9);
   });
 });

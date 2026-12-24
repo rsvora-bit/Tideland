@@ -10,25 +10,30 @@ Status: implemented on `dev/v0.17.0-world-overhaul`; candidate work is not relea
 
 ## Fixture identity and layout
 
-- ID: `tideland-development-island`
-- Seed: `731942`
-- Layout version: `4`
-- Route version: `development-island-layout-v4`
-- Footprint: `320 × 320 m`, at 128 terrain intervals.
-- The footprint is larger than the initial 256 m sketch so the existing 5th-generation terrain, shoreline shelf, elevation transitions and all six stable test areas fit without changing ordinary world dimensions or generation.
-- The in-game map follows the owner-provided concept: terrain northwest, forest northeast, rock southwest, construction southeast, hub in the middle, coast near the southeast shore, with paths branching from the hub. The map is a navigation aid and is not to scale.
-- Zone IDs and coordinates are defined in `src/world/developmentIsland.ts`. Do not rename an ID or move an established camera marker without incrementing the layout version and reviewing screenshot/benchmark comparability.
+- ID: `tideland-development-island` · seed `731942`
+- Layout version `5` · route version `development-island-layout-v5`
+- Footprint `512 × 512 m`, 256 terrain intervals (layout 4 was 320 m; its six zones keep their IDs and coordinates)
+- Zone IDs, coordinates, paths and planting live in `src/world/developmentIsland.ts`; steps, slopes, walls, signs and other yard pieces in `src/rendering/developmentYards.ts`. Moving an established zone needs a new layout version.
 
-| Zone | Fixture purpose |
-| --- | --- |
-| terrain | Existing blended terrain materials, coast-to-highland slope and surface transitions |
-| forest | Existing trees, foliage, ground cover, density and LOD |
-| rock | Existing outcrops, boulders, rock/soil transitions and collisions |
-| construction | Existing StructureRenderer wood foundation, wall, doorway and roof, plus stone and metal wall targets |
-| hub | Repeatable central spawn and the island controls |
-| coast | Existing shoreline, shallow water, wet sand, water rendering and weather |
+| Zone | ID | What to test there |
+| --- | --- | --- |
+| 0 Hub | `hub` | Start and the panel |
+| A Forest | `grove` | Dense wood, large bushes, a row of all ten trees: wind, shade, light through leaves, LOD |
+| B Mining | `mining` | Every ore in three models and every tree: strike marks, particles, sounds |
+| C Water | `coast` | Shore, shallows, depth poles, deep water in the east, three rain collectors at different levels |
+| D Light and weather | `light` | Campfire, furnace, generator, lamps; views for sunrise, sunset, fog and storm |
+| E Physics | `physics` | Logs, large rocks, steps 20/35/50 cm, slopes 15/30/45/60°, gaps .7/.9/1.2 m, walls, throwing lane |
+| F Building | `construction` | Every piece in wood, stone and metal, a finished hut of each, all stations |
+| G Graphics styles | `styles` | Material spheres for Original, Cinematic Coast and Vibrant Survival |
+| H Birds and sound | `sound` | Perch trees and distance marks 5 to 30 m |
+| I Places | `places` | All fifteen kinds of locations with loot, notes and signs |
+| J Mountain, K Rock, L Plant samples | `terrain`, `rock`, `forest` | The older terrain, rock and plant samples |
 
-The fixture uses the normal Three.js renderer, terrain/material code, atmosphere/water, weather, lighting and Rapier setup. It skips normal world POIs, loot and the large procedural layout. The regular world constructor and save-generation identity are unchanged.
+**Shift+F3** opens the panel: a map with every zone and place (a click travels there), time of day and weather, graphics style, calling a bird species, playing a sound from ahead, right, behind or left at 5 to 40 m, and supplies for mining, building, throwing, water and night. Signs in the world are in Czech and English.
+
+Checks: `npm run test:development-yards` walks the steps, slopes, gaps and all places with real collisions and checks loot, sounds by direction, sky, birds and an untouched save. `npm run test:development-island` keeps the older material and plant checks. Its `world` scope waits for a replacement of old rock materials that the v0.19 rock models no longer use, and stops there; the same happened before layout 5.
+
+The fixture uses the normal Three.js renderer, terrain/material code, atmosphere/water, weather, lighting and Rapier setup. It has its own fixed places and loot instead of the procedural layout of a normal world. The regular world constructor and save-generation identity are unchanged.
 
 Layout v4 retains layout v3's deterministic 19 m clearance around the three matched fern Original/Candidate samples at `(12, 37)`, `(20, 37)` and `(28, 37)`, and adds isolated stone and metal construction walls. Development Island trees, bushes, grass, shrubs and ground-cover instances are excluded from this showcase patch so the tested silhouettes remain visible. This exclusion is fixture-only; ordinary world placement is unchanged.
 

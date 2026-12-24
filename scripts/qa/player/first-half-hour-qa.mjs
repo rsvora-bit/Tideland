@@ -1,0 +1,70 @@
+/**
+ * Plays the first half hour of a new world like a player: real keys and mouse buttons, no Testing Mode, no teleport, no added items. Only the aim comes from
+ * `lookAt`, because a headless browser has no hand on the mouse. Writes when each step was reached and everything that got in the way.
+ * TIDELAND_QA_SEED picks the island, TIDELAND_QA_MINUTES the length (default 30).
+ */
+import fs from 'node:fs';
+import {openGame} from '../lib/play.mjs';
+const seed=process.env.TIDELAND_QA_SEED||'240924',minutes=Number(process.env.TIDELAND_QA_MINUTES||30),g=await openGame({name:'first-half-hour'}),{page,api}=g,log=[],trouble=[],done={};
+const state=()=>api(()=>{const s=window.__TIDELAND.snapshot(),items={};for(const i of s.inventory)if(i)items[i.itemId]=(items[i.itemId]??0)+i.count;return {t:s.elapsed,p:s.player.position,stats:s.player.stats,oxygen:s.player.oxygen,items,slots:s.inventory.map(i=>i?.itemId??null),active:s.activeSlot,hour:s.timeOfDay,weather:s.progression.weather.kind,stations:s.progression.stations.map(x=>({id:x.id,kind:x.kind,position:x.position,locked:x.locked,active:x.active,inventory:x.inventory})),tech:s.progression.tech.unlocked,queue:s.craftQueue.length,screen:window.__TIDELAND.getScreen(),structures:s.structures.length};});
+const say=(text)=>{log.push(text);console.log(text);},stamp=s=>`${String(Math.floor(s.t/60)).padStart(2,'0')}:${String(Math.floor(s.t%60)).padStart(2,'0')}`;
+const reach=async(name,extra='')=>{if(done[name])return;const s=await state();done[name]=s.t;say(`${stamp(s)} DONE ${name}${extra?` · ${extra}`:''} · health ${s.stats.health.toFixed(0)} hunger ${s.stats.hunger.toFixed(0)} thirst ${s.stats.thirst.toFixed(0)}`);await page.screenshot({path:`${g.out}/${String(Object.keys(done).length).padStart(2,'0')}-${name.replace(/\W+/g,'-')}.jpg`,type:'jpeg',quality:80});};
+const bad=async text=>{const s=await state();trouble.push(`${stamp(s)} ${text}`);say(`${stamp(s)} TROUBLE ${text}`);};
+const aim=p=>api(p=>window.__TIDELAND.lookAt(p),p),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),over=async()=>(await state()).t>=minutes*60;
+const alive=async()=>{const s=await state();if(s.screen!=='dead')return true;await bad(`died (${JSON.stringify(s.stats)})`);await page.screenshot({path:`${g.out}/death.jpg`,type:'jpeg'});await page.locator('[data-action="respawn"]').first().click();await g.ready('playing').catch(()=>{});await g.lock();return false;};
+/** Walks to a point with W, turning past whatever stops it. */
+async function walk(target,near=2,seconds=70){
+  const start=Date.now();let last=(await state()).p,still=0,side=1;await page.keyboard.down('KeyW');let run=false;
+  try{while(Date.now()-start<seconds*1000){
+    const s=await state();if(s.screen!=='playing'){if(!await alive())return false;}const d=flat(s.p,target);if(d<=near)return true;
+    if(s.stats.stamina>45&&!run&&d>9){await page.keyboard.down('ShiftLeft');run=true;}if((s.stats.stamina<14||d<6)&&run){await page.keyboard.up('ShiftLeft');run=false;}
+    if(flat(s.p,last)<.25)still++;else still=0;last=s.p;
+    if(still>=2){const turn=side*(still>5?1.9:1.1);side=still%4===3?-side:side;const a=Math.atan2(target.x-s.p.x,target.z-s.p.z)+turn;await aim({x:s.p.x+Math.sin(a)*8,y:s.p.y+1.4,z:s.p.z+Math.cos(a)*8});await page.keyboard.press('Space');await g.wait(850);}
+    else await aim({x:target.x,y:s.p.y+1.5,z:target.z});await g.wait(230);}
+    return false;}finally{await page.keyboard.up('KeyW');if(run)await page.keyboard.up('ShiftLeft');}
+}
+const slotOf=async item=>(await state()).slots.indexOf(item);
+/** Puts an item into the belt by dragging it there, when it is not there yet, and selects it. */
+async function hold(item){let i=await slotOf(item);if(i<0)return false;if(i>5){const s=await state();let to=s.slots.slice(0,6).indexOf(null);if(to<0)to=5;await page.keyboard.press('Tab');await page.locator(`[data-slot="${i}"]:visible`).first().dragTo(page.locator(`[data-slot="${to}"]:visible`).first());await g.wait(200);await page.keyboard.press('Tab');await g.lock();i=await slotOf(item);if(i>5){await bad(`${item} could not be moved to the belt`);return false;}}await page.keyboard.press(`Digit${i+1}`);await g.wait(250);return true;}
+const skip=new Map();
+async function nearest(kind,max=260){return api(([kind,max,skip])=>{const a=window.__TIDELAND,s=a.snapshot(),p=s.player.position;return a.nodes().filter(n=>n.kind===kind&&(s.nodeChanges[n.id]??n.remaining)>0&&!skip.includes(n.id)&&n.position.y>.4).map(n=>({id:n.id,kind,p:n.position,scale:n.scale,d:Math.hypot(n.position.x-p.x,n.position.z-p.z)})).filter(n=>n.d<max).sort((a,b)=>a.d-b.d)[0]??null;},[kind,max,[...skip.keys()]]);}
+const left=id=>api(id=>{const a=window.__TIDELAND,n=a.nodes().find(n=>n.id===id);return a.snapshot().nodeChanges[id]??n.remaining;},id);
+async function pick(kind,item,want){for(let n=0;n<14&&!await over();n++){const s=await state();if((s.items[item]??0)>=want)return true;const node=await nearest(kind,180);if(!node){await bad(`no ${kind} within 180 m`);return false;}
+  if(!await walk(node.p,1.9)){skip.set(node.id,1);await bad(`${kind} at ${node.d.toFixed(0)} m could not be reached`);continue;}
+  await aim({x:node.p.x,y:node.p.y+.3,z:node.p.z});await g.wait(350);const before=await left(node.id);for(let k=0;k<4&&await left(node.id)>0;k++){await page.keyboard.press('KeyE');await g.wait(330);await aim({x:node.p.x,y:node.p.y+.12+.18*k,z:node.p.z});await g.wait(120);}if(await left(node.id)===before){skip.set(node.id,1);await bad(`${kind} was not picked up with E`);}}return false;}
+async function strike(kind,item,want,tool){if(!await hold(tool)){await bad(`no ${tool} to hold`);return false;}
+  for(let n=0;n<10&&!await over();n++){const s=await state();if((s.items[item]??0)>=want)return true;if(!s.slots.includes(tool)){await bad(`${tool} broke`);return false;}const node=await nearest(kind);if(!node){await bad(`no ${kind} within 260 m`);return false;}
+    const near=kind==='tree'?1.9:2.3;if(!await walk(node.p,near+.3)){skip.set(node.id,1);if(flat((await state()).p,node.p)>4){await bad(`${kind} at ${node.d.toFixed(0)} m could not be reached`);continue;}}
+    await hold(tool);let same=0,before=await left(node.id);for(let k=0;k<60&&await left(node.id)>0;k++){const now=await state();if(now.screen!=='playing')break;if((now.items[item]??0)>=want)return true;await aim({x:node.p.x,y:node.p.y+(kind==='tree'?1.4:.35+.12*(k%3)),z:node.p.z});await page.mouse.down();await g.wait(150);await page.mouse.up();await g.wait(520);const after=await left(node.id);if(after===before&&++same>7){skip.set(node.id,1);await bad(`blows with ${tool} did not reach ${kind}`);break;}if(after!==before)same=0;before=after;}
+    if(!await alive())return false;}
+  return false;}
+async function craft(id,item,count=1){const before=(await state()).items[item]??0;await page.keyboard.press('Tab');await g.wait(300);let made=false;try{const card=page.locator(`[data-recipe="${id}"]:visible`).first();await card.scrollIntoViewIfNeeded({timeout:3000});await card.click({timeout:4000});await g.wait(200);const button=page.locator('.craft-button:visible').first();if(!await button.isEnabled())await bad(`craft ${id}: button is off · ${(await page.locator('.recipe-detail:visible').first().innerText()).replace(/\s+/g,' ').slice(0,220)}`);else{for(let i=0;i<count;i++)await button.click();made=true;}}catch(error){await bad(`craft ${id}: ${String(error).slice(0,160)}`);}
+  await page.keyboard.press('Tab');await g.wait(200);await g.lock();if(!made)return false;for(let i=0;i<80;i++){if(((await state()).items[item]??0)>before)return true;await g.wait(500);}await bad(`craft ${id}: nothing arrived`);return false;}
+async function place(kind){if(!await hold(kind))return null;const known=(await state()).stations.map(x=>x.id);for(let i=0;i<12;i++){const s=await state(),a=i*.62;await aim({x:s.p.x+Math.sin(a)*2.6,y:s.p.y,z:s.p.z+Math.cos(a)*2.6});await g.wait(500);await page.mouse.down();await g.wait(80);await page.mouse.up();await g.wait(500);const made=(await state()).stations.find(x=>!known.includes(x.id)&&x.kind===kind);if(made)return made;}await bad(`${kind} could not be placed`);return null;}
+async function open(station){if(!await walk(station.position,2.1,40))return false;for(let i=0;i<5;i++){await aim({x:station.position.x,y:station.position.y+.25+.2*i,z:station.position.z});await g.wait(400);await page.keyboard.press('KeyE');await g.wait(500);if(await page.locator('.station-ui').isVisible())return true;}await bad(`${station.kind} did not open`);return false;}
+async function close(){await page.keyboard.press('Escape');await g.wait(300);await g.lock();}
+async function put(item,slot){const i=await slotOf(item);if(i<0)return false;await page.locator(`.station-ui [data-container="player"][data-slot="${i}"]`).dragTo(page.locator(`.station-ui [data-container="station"][data-slot="${slot}"]`));await g.wait(250);return true;}
+const find=async(kind)=>(await state()).stations.filter(x=>x.kind===kind);
+async function eat(){let s=await state();if(s.stats.hunger<72&&(s.items.cookedMeat||s.items.berries)&&await hold(s.items.cookedMeat?'cookedMeat':'berries')){await page.keyboard.press('KeyF');await g.wait(400);if((await state()).stats.hunger<=s.stats.hunger)await bad('food in the hand was not eaten with F');}s=await state();if(s.stats.thirst<45&&s.items.canteen&&await hold('canteen')){await page.keyboard.press('KeyF');await g.wait(400);if((await state()).stats.thirst>s.stats.thirst)await reach('drank from the pouch');}}
+
+try{
+  await g.world(seed);await g.wait(9000);await reach('awake on the beach');
+  await pick('fiber','fiber',60)&&await reach('60 fiber');await pick('wood','wood',60)&&await reach('driftwood picked');await pick('berries','berries',8)&&await reach('berries');
+  await strike('stone','stone',155,'rock')&&await reach('155 stone with the rock');await strike('tree','wood',200,'rock')&&await reach('200 wood with the rock');
+  await craft('hatchet','hatchet')&&await reach('hatchet');await craft('pickaxe','pickaxe')&&await reach('pickaxe');await eat();
+  await strike('tree','wood',560,'hatchet')&&await reach('560 wood');await strike('stone','stone',260,'pickaxe')&&await reach('260 stone');await pick('fiber','fiber',40);await strike('metal','ore',110,'pickaxe')&&await reach('110 ore');await eat();
+  let furnace=null;if(await craft('furnace','furnace'))furnace=await place('furnace');if(furnace){await reach('furnace');if(await open(furnace)){await put('ore',0);await put('wood',2);await page.locator('.station-ui [data-action="toggle"]').first().click();await g.wait(300);if(!(await find('furnace'))[0].active)await bad('furnace did not start');await page.screenshot({path:`${g.out}/furnace.jpg`,type:'jpeg'});await close();}}
+  if(await craft('campfire','campfire')&&await place('campfire'))await reach('campfire');
+  await pick('berries','berries',12);await eat();
+  if(furnace){for(let i=0;i<40&&((await find('furnace'))[0].inventory.slice(3).reduce((n,x)=>n+(x?.count??0),0)<52)&&!await over();i++)await g.wait(3000);if(await open(furnace)){await page.locator('.station-ui [data-action="take"]').first().click();await g.wait(300);await close();}if((await state()).items.metal>=48)await reach('metal');}
+  await strike('tree','wood',300,'hatchet');if(await craft('workbench1','workbench1')&&await place('workbench1'))await reach('workbench I');
+  await pick('fiber','fiber',45);if(await craft('canteen','canteen'))await reach('water pouch');
+  for(const kind of ['loot'])for(let n=0;n<4&&!await over();n++){const s=await state(),cache=s.stations.filter(x=>x.kind===kind&&!skip.has(x.id)).sort((a,b)=>flat(a.position,s.p)-flat(b.position,s.p))[0];if(!cache)break;skip.set(cache.id,1);const d=flat(cache.position,s.p);if(!await walk(cache.position,2.2,Math.min(200,30+d/2.6))){await bad(`cache ${cache.id} at ${d.toFixed(0)} m not reached`);continue;}if(await open(cache)){await page.locator('.station-ui [data-action="take"]').first().click();await g.wait(400);if(await page.locator('.station-ui').isVisible())await close();else await g.lock();await reach(`cache ${n+1}`,JSON.stringify((await state()).items));}await eat();}
+  const bench=(await find('workbench1'))[0];if(bench&&((await state()).items.scrap??0)>=35){if(await walk(bench.position,2.4,200)&&await open(bench)){await page.screenshot({path:`${g.out}/bench.jpg`,type:'jpeg'});await close();}}
+  await pick('berries','berries',16);await eat();if(await craft('bedroll','bedroll')&&await place('bedroll'))await reach('sleeping roll');
+  while(!await over()){await eat();const s=await state();if(!await alive())continue;if((s.items.berries??0)<6)await pick('berries','berries',10);else await strike('tree','wood',(s.items.wood??0)+80,s.slots.includes('hatchet')?'hatchet':'rock');await g.wait(1500);}
+  await reach('half an hour');
+  const before=await state();await page.keyboard.press('Escape');await g.wait(600);const exact=await api(()=>window.__TIDELAND.snapshot());await page.locator('.pause-nav [data-v9="leave"]').click();await page.locator('.v9-leave [data-action="menu"]').click();await g.ready('menu');await page.reload({waitUntil:'domcontentloaded'});await g.ready('menu');await page.locator('.menu-screen [data-action="continue"]').click();await g.ready('playing');
+  const after=await state();for(const [name,a,b] of [['items',before.items,after.items],['stations',before.stations.map(x=>x.id),after.stations.map(x=>x.id)],['research',before.tech,after.tech],['buildings',before.structures,after.structures]])g.check(JSON.stringify(a)===JSON.stringify(b),`save and load keep ${name}`);g.check(Object.keys(exact.nodeChanges).length===await api(()=>Object.keys(window.__TIDELAND.snapshot().nodeChanges).length),'what was taken stays taken after the load');g.check(flat(before.p,after.p)<.6,'the player stands where they left');
+  await g.finish({log,trouble,done});
+}catch(error){console.error(String(error.stack).slice(0,1200));process.exitCode=1;}finally{fs.writeFileSync(`${g.out}/trial.json`,JSON.stringify({seed,minutes,done,trouble,log,errors:g.errors},null,1));await g.browser.close();}

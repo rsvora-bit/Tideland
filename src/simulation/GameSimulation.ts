@@ -115,7 +115,7 @@ export class GameSimulation implements Damageable {
   }
 
   /** Outputs in the craft queue reserve capacity, so gathering cannot lose a crafted item. */
-  addItem(itemId: ItemId, count: number,condition?:number): number {
+  addItem(itemId: ItemId, count: number,condition?:number,loadedAmmo?:number): number {
     if (!isItemId(itemId) || !Number.isSafeInteger(count) || count <= 0) return Math.max(0, count);
     const preview = copyInventory(this.state.inventory);
     for (const job of this.state.craftQueue) {
@@ -123,7 +123,7 @@ export class GameSimulation implements Damageable {
       if (insertItem(preview, recipe.resultItemId, recipe.resultCount) !== 0) return count;
     }
     const leftover = insertItem(preview, itemId, count);
-    insertItem(this.state.inventory, itemId, count - leftover,condition);
+    insertItem(this.state.inventory, itemId, count - leftover,condition,loadedAmmo);
     return leftover;
   }
 
@@ -171,7 +171,7 @@ export class GameSimulation implements Damageable {
   pickup(dropId: string): boolean {
     const drop = this.state.drops.find(item => item.id === dropId);
     if (!drop) return false;
-    const leftover = this.addItem(drop.stack.itemId, drop.stack.count,drop.stack.condition);
+    const leftover = this.addItem(drop.stack.itemId, drop.stack.count,drop.stack.condition,drop.stack.loadedAmmo);
     const pickedUp = drop.stack.count - leftover;
     if (!pickedUp) { this.onNotify('Inventory full'); return false; }
     this.onNotify(`+ ${pickedUp} ${ITEMS[drop.stack.itemId].displayName}`);

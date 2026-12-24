@@ -1,7 +1,7 @@
 /** Sentence-case copy used only by the v0.19 interface candidate: [English, Czech]. */
 export const COPY = {
   tagline: ['Survive, build a home and find out what the island kept.', 'Přežij, postav si domov a objev, co na ostrově zůstalo.'],
-  slotAndSeed: ['choose a slot and a seed', 'vybereš pozici a seed'], devIsland: ['test world, 6 zones', 'testovací svět, 6 zón'],
+  slotAndSeed: ['choose a slot and a seed', 'vybereš pozici a seed'], devIsland: ['test world, 13 zones, all places', 'testovací svět, 13 zón, všechny lokace'],
   localSaves: ['Saved in this browser', 'Ukládá se v tomto prohlížeči'], close: ['Close', 'Zavřít'], back: ['Back', 'Zpět'],
   paused: ['Paused', 'Pauza'], resume: ['Back to the game', 'Zpět do hry'], orEsc: ['or press Esc', 'nebo stiskni Esc'],
   leave: ['Main menu', 'Hlavní menu'], leaveTitle: ['Leave to the main menu?', 'Odejít do hlavního menu?'],

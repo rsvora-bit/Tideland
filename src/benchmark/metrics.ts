@@ -1,7 +1,7 @@
 export const BENCHMARK_PROTOCOL = 'tideland-cinematic';
-export const BENCHMARK_PROTOCOL_VERSION = 5;
+export const BENCHMARK_PROTOCOL_VERSION = 6;
 export const QUICK_BENCHMARK_PROTOCOL='tideland-quick';
-export const QUICK_BENCHMARK_PROTOCOL_VERSION=4;
+export const QUICK_BENCHMARK_PROTOCOL_VERSION=5;
 
 export interface FrameSummary {
   frames: number;
