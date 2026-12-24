@@ -1,6 +1,6 @@
 export const GAME_VERSION='0.19.0';
 export const GAME_BUILD='EA-19.0';
-export const GAME_RELEASE_DATE='2026-12-24';
+export const GAME_RELEASE_DATE='2026-12-25';
 
 /**
  * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
@@ -13,7 +13,7 @@ export const DISPLAY_BUILD=`EA-19.0${RELEASED?'':` · candidate ${typeof __TIDEL
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
-  {version:'0.19.0',date:'2026-12-24',title:'Player Experience',changes:[
+  {version:'0.19.0',date:'2026-12-25',title:'Player Experience',changes:[
     'New look of the whole island: terrain, trees, rocks, plants, animals, buildings, stations, items, hands and tools. New worlds have arches, sea stacks and denser woods with ten more kinds of trees; older worlds keep their island.',
     'Swimming and diving, waking up ashore and getting up with both hands, storms with lightning, birds with their own voices, small animals, and plants and animals that come back.',
     'Rebuilt interface in Czech and English: menu, inventory, a relief map with your own markers, settings with search, and a workbench with a drawn research tree.',

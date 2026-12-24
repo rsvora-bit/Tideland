@@ -28,6 +28,16 @@ Software drawing on this computer says nothing about the speed of a real graphic
 - Material samples have name plates since the last hotfix. Each is drawn once and stays. The check for leaked textures leaves plates out and is as strict as before for everything else.
 - The comparison with v0.16 opens a save written by v0.16. It still expected the solid shapes and places from before the hotfix of 2026-12-23 (`43d02d93`). Ids, kinds, trees, ores and drawn rocks must match as before. New rules: every rock that was solid stays solid in its place, a further solid shape must belong to a drawn rock, and only driftwood, flax and bushes that grew through a rock may move, within the 6 m the game searches. Found: 2 of 2,033 moved in each of two worlds, 2.39 m at most; 134 rocks stayed solid and 27 small ones became solid in seed 731942, 121 and 41 in seed 314159.
 
+### Run #403: the Development Island under software drawing
+
+[Run #403](https://github.com/rsvora-bit/Tideland/actions/runs/51658896286) on `6cac8d04` failed only in the Development Island jobs (rendering, vegetation, world, shared materials and material shards). They stopped at waits of 10, 30 and 60 seconds.
+
+- **Cause:** one frame of the island takes about three times longer to draw on a processor than in v0.18 (Low preset, 1920 × 1080, SwiftShader on the M5: median 1,836 ms against 582 ms). The new sky and the landscape ground cost the most, both per pixel. GitHub's runners reported 7.7 and 11.4 s per frame, so a 10 s wait could not see even one or two frames. The states themselves were reached: the same waits passed locally with SwiftShader.
+- **Fix in the check, not in the game:** the five Development Island job definitions ask for half the pixels in each direction (`TIDELAND_QA_PIXEL_SCALE=0.5`, 960 × 540 drawn for the same 1920 × 1080 page). On the M5 this takes the Ultra frame from 1,892 to 648 ms. No assertion was removed or loosened, and three waits for a state that needs several frames are longer (10 to 45 s twice, 30 to 90 s once).
+- **A second wait that passed by luck:** before it opens the sample objects, the rendering check waits until the survivor has landed. It allowed 1 mm of movement in 0.35 s. A survivor standing on that slope creeps 2-4 mm/s, so graphics-card runs passed with 0.90-0.97 mm and a software run did not pass at all. The wait now asks for ground contact and less than 10 mm/s. The creep itself is older than v0.19 (v0.18.0: about 0.9 mm/s on its gentler slope) and is v0.20 item G12.
+- **What it does not cover:** the pictures these CI jobs store are 960 × 540 upscaled. Full-size visuals were checked on the M5's graphics card.
+- **Production:** the switch lives in the QA bridge. The production bundle built with and without it is the same apart from the recorded commit and the file-name hashes.
+
 ## Local results, Apple M5
 
 On the state of the release commit: type check, 1,432 unit tests, archive test, release metadata, production build without the QA bridge, website build (18 published versions; v0.19.0 joins with its tag).
@@ -47,7 +57,7 @@ Full Release QA of the release commit is started after its push. Its number and 
 
 ## Not verified
 
-- Windows and the RTX 5060: tested by Roman. No result is recorded here.
+- Frame times on Windows. Roman played it on Windows with an RTX 5060 on 2026-12-24 and reports that everything works. No frame times were recorded.
 - The public game, archive and Pages: possible only after the release.
 
 ## Moved to v0.20

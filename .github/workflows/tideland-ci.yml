@@ -415,6 +415,7 @@ jobs:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_ISLAND_QA_SCOPE: world
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
         run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-world.log -- npm run test:development-island
@@ -462,6 +463,7 @@ jobs:
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_HEADED: '0'
           TIDELAND_ISLAND_QA_SCOPE: rendering
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
         run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-island-rendering.log -- npm run test:development-island
@@ -504,6 +506,7 @@ jobs:
         timeout-minutes: 52
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_HEADED: '0'
           TIDELAND_QA_SCREENSHOTS: '0'
@@ -554,6 +557,7 @@ jobs:
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_HEADED: '0'
           TIDELAND_ISLAND_QA_SCOPE: material-shared
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island
         run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-material-shared.log -- npm run test:development-island
@@ -748,6 +752,7 @@ jobs:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_ISLAND_QA_SCOPE: material
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
           TIDELAND_QA_MATERIAL_SHARD: ${{ matrix.shard }}
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/development-island

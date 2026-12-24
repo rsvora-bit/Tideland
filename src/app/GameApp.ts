@@ -1377,6 +1377,9 @@ export class GameApp {
     // Mutable test fixtures are available only in the dev server or explicitly built QA artifacts.
     // Never ship the unrestricted simulation bridge in the ordinary production build.
     if(!import.meta.env.DEV&&import.meta.env.VITE_TIDELAND_QA!=='1')return;
+    // Software-rendered QA may ask for fewer pixels. The page layout, the settings and every state stay as they are.
+    const qaPixelScale=(window as unknown as {__TIDELAND_QA_PIXEL_SCALE?:number}).__TIDELAND_QA_PIXEL_SCALE;
+    if(qaPixelScale&&qaPixelScale>0&&qaPixelScale<1){const apply=this.renderer.setPixelRatio.bind(this.renderer);this.renderer.setPixelRatio=value=>apply(value*qaPixelScale);this.renderer.setPixelRatio(this.renderer.getPixelRatio());}
     (window as unknown as {__TIDELAND:unknown}).__TIDELAND={
       setCapturePaused:(paused:boolean)=>{this.capturePaused=paused;},
       coastShowcaseForTest:(enabled:boolean)=>this.setCoastShowcase(enabled),coastShowcaseStatsForTest:()=>this.coastShowcase?.snapshot??null,coastShowcaseCollidersForTest:()=>this.coastShowcase?.colliderDiagnostics??[],
