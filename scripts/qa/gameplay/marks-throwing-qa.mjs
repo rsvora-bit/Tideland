@@ -9,9 +9,13 @@ try{
   const face=(id,side)=>g.api(({id,side})=>{const a=window.__TIDELAND,n=a.nodes().find(x=>x.id===id),tree=n.kind==='tree',d=tree?1.9:2.2,x=n.position.x+Math.cos(side)*d,z=n.position.z+Math.sin(side)*d;a.teleport({x,y:n.position.y+.3,z});a.lookAt({x:n.position.x,y:n.position.y+(tree?1.35:.45*n.scale),z:n.position.z});},{id,side});
   await inHand('rock');const report={};
   for(const kind of ['stone','metal','sulfur','hqmetal','tree']){
+    // A worn rock brings less, and this test strikes far more often than a player would: every kind starts with a new one.
+    await g.api(()=>{const slot=window.__TIDELAND.sim().state.inventory.find(s=>s?.itemId==='rock');delete slot.condition;});
     const nodes=await g.api(k=>window.__TIDELAND.nodes().filter(n=>n.kind===k&&n.remaining>0).slice(0,14).map(n=>n.id),kind);let found=null;
     for(const id of nodes){for(const side of [.4,2.5,4.6]){await face(id,side);await g.wait(260);if(await g.api(id=>window.__TIDELAND.gatherMarkForTest(id)?.visible===true,id)){found={id,side};break;}}if(found)break;}
     g.check(found,`${kind}: mark appears when a tool points at it, before any strike`);
+    // The player has landed from the jump to the node and the mark has settled for this side.
+    await g.wait(300);await g.api(({id})=>{const a=window.__TIDELAND,n=a.nodes().find(x=>x.id===id);a.lookAt({x:n.position.x,y:n.position.y+(n.kind==='tree'?1.35:.4*n.scale),z:n.position.z});},found);await g.wait(700);
     const seen=await g.api(({id})=>{const a=window.__TIDELAND,m=a.gatherMarkForTest(id),eye=a.renderProbeForTest().camera,to=eye.map((v,i)=>v-m.position[i]),length=Math.hypot(...to);return{...m,facing:to.reduce((sum,v,i)=>sum+v*m.normal[i],0)/length,distance:length};},found);
     g.check(seen.facing>.15&&seen.distance<3.7&&seen.triangles>0,`${kind}: mark faces the player within reach`,`cos ${seen.facing.toFixed(2)}, ${seen.distance.toFixed(2)} m, ${seen.triangles} triangles`);
     await g.shot(`mark-${kind}`);
@@ -26,6 +30,12 @@ try{
     const base={stone:14,metal:8,sulfur:6,hqmetal:2,tree:18}[kind];report[kind]={gains,moved};
     g.check(gains.every(n=>n>base*1.2),`${kind}: a strike on the mark gives the bonus`,`${gains.join(', ')} (plain ${base})`);
     g.check(moved>.15,`${kind}: the mark jumps to another place`,`${moved.toFixed(2)} m`);
+    // Just inside and just outside the drawn cross, by turns: what counts is what the player sees. Measured along the surface, because a cross on a slanted face looks narrower.
+    const turns=[];for(const share of [.75,1.7,.75,1.7]){
+      const aim=await g.api(async({id,share})=>{const a=window.__TIDELAND,n=a.nodes().find(x=>x.id===id),mark=a.gatherMarkForTest(id);if(!mark||n.remaining<=60)return null;const m=mark.position,k=mark.normal,l=Math.hypot(k[0],k[2])||1,right=Math.hypot(k[0],k[2])<.05?[1,0,0]:[k[2]/l,0,-k[0]/l],above=[k[1]*right[2]-k[2]*right[1],k[2]*right[0]-k[0]*right[2],k[0]*right[1]-k[1]*right[0]],r=(n.kind==='tree'?.32:.4)*Math.max(.85,Math.min(1.25,n.scale))*.58*share;
+        for(const [side,up] of n.kind==='tree'?[[0,1],[0,-1]]:[[1,0],[-1,0],[0,1],[0,-1]]){const p=m.map((v,i)=>v+right[i]*r*side+above[i]*r*up);a.lookAt({x:p[0],y:p[1],z:p[2]});await new Promise(done=>setTimeout(done,110));if(a.targetForTest()===id)return true;}return null;},{id:found.id,share});
+      if(!aim)break;const before=await count(item);await page.mouse.down();await g.wait(60);await page.mouse.up();await g.wait(760);turns.push([share,await count(item)-before]);}
+    const inside=turns.filter(t=>t[0]<1).map(t=>t[1]),outside=turns.filter(t=>t[0]>1&&t[1]>0).map(t=>t[1]);report[kind].turns=turns;if(turns.length)g.check(outside.every(n=>n<=base)&&inside.length>0&&inside.every(n=>n>base*1.2),`${kind}: beside the cross there is never a bonus, on it there is`,turns.map(t=>`${t[0]} → ${t[1]}`).join(', '));
     // A place on the same object well outside the mark: at least 0.5 m to the side of the line of sight.
     const aside=await g.api(async id=>{const a=window.__TIDELAND,n=a.nodes().find(x=>x.id===id),m=a.gatherMarkForTest(id).position,eye=a.renderProbeForTest().camera,wait=()=>new Promise(done=>setTimeout(done,90));
       for(const up of n.kind==='tree'?[2.3,2.1,.6,.4]:[.15,.3,.5,.75,1])for(const side of [0,-.45,.45]){const p={x:n.position.x-Math.sin(Math.atan2(eye[2]-n.position.z,eye[0]-n.position.x))*side,y:n.position.y+up*n.scale,z:n.position.z+Math.cos(Math.atan2(eye[2]-n.position.z,eye[0]-n.position.x))*side},d=[p.x-eye[0],p.y-eye[1],p.z-eye[2]],l=Math.hypot(...d),t=d.reduce((s,v,i)=>s+v/l*(m[i]-eye[i]),0),miss=Math.hypot(...d.map((v,i)=>eye[i]+v/l*t-m[i]));if(miss<.5)continue;a.lookAt(p);await wait();if(a.interaction()?.title)return miss;}return null;},found.id);

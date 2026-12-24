@@ -9,15 +9,16 @@ const root=process.cwd(),base=new URL(process.env.TIDELAND_QA_URL||'http://127.0
 const variants=[{id:'original',cells:null},{id:'64',cells:64},{id:'128',cells:128},{id:'256',cells:256}],scenes=[{id:'center',x:0,z:0,targetX:120,targetZ:10},{id:'forest-edge',x:180,z:220,targetX:260,targetZ:300},{id:'coast',x:620,z:-80,targetX:430,targetZ:-100}],records=[];
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless,args:['--enable-webgl','--use-gl=angle',`--use-angle=${angle}`]});
-async function waitForStableRenderer(page,label,{timeoutMs=15000,stableForMs=2200,intervalMs=125}={}){
-  const started=Date.now();let previous='',stableSince=started,last=null;
+/** The measured thing is the terrain, so only its own numbers must hold still. Birds, animals and floating things change the totals of the whole picture all the time; how far those moved is written down with the sample. */
+async function waitForStableTerrain(page,label,{timeoutMs=15000,stableForMs=2200,intervalMs=125}={}){
+  const started=Date.now();let previous='',stableSince=started,last=null,calls=[Infinity,0];
   while(Date.now()-started<timeoutMs){
-    last=await page.evaluate(()=>{const a=window.__TIDELAND,stats=a.stats(),snapshot=a.renderingSnapshotForTest();return{drawCalls:stats.drawCalls,triangles:stats.triangles,rendererCalls:snapshot.rendererSnapshot.calls,rendererTriangles:snapshot.rendererSnapshot.triangles};});
-    const now=Date.now(),current=JSON.stringify(last);if(current!==previous)stableSince=now;previous=current;
-    if(now-stableSince>=stableForMs)return last;
+    const seen=await page.evaluate(()=>{const snapshot=window.__TIDELAND.renderingSnapshotForTest();return{terrain:snapshot.terrainRender,calls:snapshot.rendererSnapshot.calls};});last=seen.terrain;if(!(last?.meshes>0))throw new Error(`${label} reports no terrain meshes`);
+    const now=Date.now(),current=JSON.stringify(last);if(current!==previous){stableSince=now;calls=[seen.calls,seen.calls];}previous=current;calls=[Math.min(calls[0],seen.calls),Math.max(calls[1],seen.calls)];
+    if(now-stableSince>=stableForMs)return{terrain:last,totalDrawCallRange:calls};
     await page.waitForTimeout(intervalMs);
   }
-  throw new Error(`${label} renderer statistics did not remain stable for ${stableForMs} ms within ${timeoutMs} ms: ${JSON.stringify({stableForMsObserved:Date.now()-stableSince,last})}`);
+  throw new Error(`${label} terrain statistics did not remain stable for ${stableForMs} ms within ${timeoutMs} ms: ${JSON.stringify({stableForMsObserved:Date.now()-stableSince,last})}`);
 }
 async function waitForStableCamera(page,label,timeoutMs=10000){
   await page.evaluate(()=>{window.__qaStableCamera={last:null,stable:0};});
@@ -71,15 +72,15 @@ try{
       await page.mouse.move(640,360);
       await page.evaluate(async({x,z,targetX,targetZ})=>{const a=window.__TIDELAND,h=a.height(x,z),focus=()=>a.lookAt({x:targetX,y:a.height(targetX,targetZ)+2,z:targetZ}),nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));a.sim().state.timeOfDay=12;Object.assign(a.sim().state.progression.weather,{kind:'clear',blend:0,remaining:240,rain:0,storm:0,mist:0});a.teleport({x,y:h+2,z});focus();await nextFrame();await nextFrame();focus();},scene);
       const fixedCamera=await waitForStableCamera(page,`${variant.id}/${scene.id}`);
-      // Wait until camera-driven tree LOD/frustum updates stop changing renderer
-      // totals. A fixed delay can sample a partially updated world on slower frames.
-      await waitForStableRenderer(page,`${variant.id}/${scene.id}`);
+      // Wait until the camera-driven terrain selection stops changing. A fixed
+      // delay can sample a partially updated world on slower frames.
+      const settled=await waitForStableTerrain(page,`${variant.id}/${scene.id}`);
       const timing=await sampleRepeatedPerformance(page,`${variant.id}/${scene.id}`);
       const sample=await page.evaluate(()=>{const api=window.__TIDELAND,world=api.worldArt(),terrainMesh=/^Island ground(?: tile \d+)?$/;const sceneBudget=api.sceneBudget().filter(mesh=>!terrainMesh.test(mesh.name)).map(({owner,name,triangles,instances,draws,paths})=>({owner,name,triangles,instances,draws,paths}));const allSceneObjects=api.sceneMeshParityForTest().filter(mesh=>!terrainMesh.test(mesh.name)),sceneObjects=allSceneObjects.filter(mesh=>mesh.dynamicEntityId===null),wildlifeState=api.wildlife().map(({id,species,archetype,home})=>({id,species,archetype,home}));return{snapshot:api.renderingSnapshotForTest(),stats:api.stats(),gpu:api.gpuDiagnosticsForTest(),device:api.graphicsDeviceInfo(),nonTerrainSceneBudget:sceneBudget,nonTerrainSceneObjects:sceneObjects,wildlifeState,treeState:{count:world.trees.length,visible:world.renderedTrees,instances:world.renderedTreeInstances,lodDistribution:world.generatedTreeModels.lodDistribution,identity:world.trees.map(tree=>[tree.id,tree.position.x,tree.position.y,tree.position.z,tree.species])}};});
       const expectedMeshes=variant.cells===null?1:Math.ceil(500/variant.cells)**2;
       assert.equal(sample.snapshot.build?.commit,sourceCommit,`${variant.id}/${scene.id} browser build commit`);
       assert.equal(sample.snapshot.seed,731942,`${variant.id}/${scene.id} seed`);
-      assert.equal(sample.snapshot.worldRevision,7,`${variant.id}/${scene.id} world revision`);
+      assert.equal(sample.snapshot.worldRevision,9,`${variant.id}/${scene.id} world revision`);
       fixedCamera.position.forEach((value,index)=>assert.ok(Math.abs(value-sample.snapshot.camera.position[index])<.001,`${variant.id}/${scene.id} camera position stays fixed during sampling`));
       fixedCamera.quaternion.forEach((value,index)=>assert.ok(Math.abs(value-sample.snapshot.camera.quaternion[index])<.00001,`${variant.id}/${scene.id} camera orientation stays fixed during sampling`));
       assert.equal(sample.snapshot.terrainRender.tileCells,variant.cells,`${variant.id}/${scene.id} selected cell size`);
@@ -89,7 +90,7 @@ try{
       const file=`${variant.id}-${scene.id}.png`;
       await page.locator('#game-canvas').screenshot({path:join(out,file),animations:'disabled'});
       const {kind,blend,rain,storm,mist}=sample.snapshot.weather??{};
-      records.push({variant:variant.id,cells:variant.cells,scene:scene.id,build:sample.snapshot.build,seed:sample.snapshot.seed,worldRevision:sample.snapshot.worldRevision,timeOfDay:sample.snapshot.timeOfDay,weather:{kind,blend,rain,storm,mist},settings:sample.snapshot.settings,camera:sample.snapshot.camera,terrain:sample.snapshot.terrainRender,worldParity:{count:sample.treeState.count,visible:sample.treeState.visible,instances:sample.treeState.instances,lodDistribution:sample.treeState.lodDistribution,identityHash:createHash('sha256').update(JSON.stringify(sample.treeState.identity)).digest('hex')},wildlifeParity:sample.wildlifeState,nonTerrainSceneBudget:sample.nonTerrainSceneBudget,nonTerrainSceneObjects:sample.nonTerrainSceneObjects,drawCalls:sample.stats.drawCalls,renderedTriangles:sample.stats.triangles,rafTiming:timing.rafTiming,gpuTiming:timing.gpuTiming,performanceWindows:timing.performanceWindows,rendererMemory:sample.gpu.memory,device:sample.device,screenshot:file,errors:[...errors]});
+      records.push({totalDrawCallRange:settled.totalDrawCallRange,variant:variant.id,cells:variant.cells,scene:scene.id,build:sample.snapshot.build,seed:sample.snapshot.seed,worldRevision:sample.snapshot.worldRevision,timeOfDay:sample.snapshot.timeOfDay,weather:{kind,blend,rain,storm,mist},settings:sample.snapshot.settings,camera:sample.snapshot.camera,terrain:sample.snapshot.terrainRender,worldParity:{count:sample.treeState.count,visible:sample.treeState.visible,instances:sample.treeState.instances,lodDistribution:sample.treeState.lodDistribution,identityHash:createHash('sha256').update(JSON.stringify(sample.treeState.identity)).digest('hex')},wildlifeParity:sample.wildlifeState,nonTerrainSceneBudget:sample.nonTerrainSceneBudget,nonTerrainSceneObjects:sample.nonTerrainSceneObjects,drawCalls:sample.stats.drawCalls,renderedTriangles:sample.stats.triangles,rafTiming:timing.rafTiming,gpuTiming:timing.gpuTiming,performanceWindows:timing.performanceWindows,rendererMemory:sample.gpu.memory,device:sample.device,screenshot:file,errors:[...errors]});
     }
     assert.deepEqual(errors,[],`${variant.id} browser errors`);await context.close();
   }

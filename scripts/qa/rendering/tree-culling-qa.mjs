@@ -95,11 +95,12 @@ try {
   assert.match(diagnostics, /CULL\s+[\d.]+ms/i);
   await page.keyboard.press('Shift+F3');
 
-  assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 8, 'new test world must use revision 8');
-  assert.equal(initial.trees.length, 2900, 'revision 8 must retain its expected deterministic tree set');
+  assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 9, 'new test world must use revision 9');
+  assert.equal(initial.trees.length, 3795, 'revision 9 must retain its expected deterministic tree set');
   assert.ok(initial.generatedTreeModels.trees > 0, 'original Blender tree geometry should replace procedural silhouettes in runtime instanced batches');
   assert.ok(initial.generatedTreeModels.batches > 0, 'authored Blender tree variants should be active');
-  const speciesAssets = { 0: 'conifer_a', 1: 'broadleaf_a', 2: 'conifer_b', 3: 'conifer_c', 4: 'broadleaf_c', 5: 'palm_tree_a', 6: 'alpine_conifer', 7: 'marsh_tree', 8: 'coastal_tree', 9: 'broadleaf_b' };
+  const WOODS = { 10: 'alder', 11: 'alder_bushy', 12: 'willow', 13: 'willow_low', 14: 'dune_pine', 15: 'wind_pine', 16: 'aspen', 17: 'rowan', 18: 'tall_oak', 19: 'full_spruce' };
+  const speciesAssets = { 0: 'conifer_a', 1: 'broadleaf_a', 2: 'conifer_b', 3: 'conifer_c', 4: 'broadleaf_c', 5: 'palm_tree_a', 6: 'alpine_conifer', 7: 'marsh_tree', 8: 'coastal_tree', 9: 'broadleaf_b', ...WOODS };
   for (const species of new Set(initial.trees.map(tree => tree.species))) {
     const asset = speciesAssets[species];
     assert.ok(asset && initial.generatedTreeModels.assets.includes(asset), `active species ${species} must use its matching authored LOD asset ${asset ?? 'unknown'}`);
