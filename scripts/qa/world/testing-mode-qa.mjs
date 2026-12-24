@@ -7,13 +7,15 @@ const executablePath=process.env.CHROME_BIN||(process.platform==='darwin'?'/Appl
 const headed=process.env.TIDELAND_QA_HEADED==='1';
 const browser=await chromium.launch({headless:!headed,executablePath,args:headed?['--enable-webgl']:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
 const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
+const pixelScale=Number(process.env.TIDELAND_QA_PIXEL_SCALE||1);assert.ok(pixelScale>0&&pixelScale<=1,'TIDELAND_QA_PIXEL_SCALE must be above 0 and at most 1');
+console.log('QA PIXEL SCALE',pixelScale);if(pixelScale<1)await page.addInitScript(scale=>{window.__TIDELAND_QA_PIXEL_SCALE=scale;},pixelScale);
 page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
 const check=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
 const clickControl=async selector=>{assert.equal(await page.evaluate(()=>document.pointerLockElement!==null),false,`Pointer lock would intercept the F3 control: ${selector}`);const result=await page.evaluate(selector=>{const element=document.querySelector(selector);if(!(element instanceof HTMLElement))return {hit:false,top:'missing'};element.scrollIntoView({block:'center',inline:'nearest'});const rect=element.getBoundingClientRect(),x=rect.x+rect.width/2,y=rect.y+rect.height/2,top=document.elementFromPoint(x,y);return top===element?{hit:true,x,y}:{hit:false,top:top?.outerHTML.slice(0,140)??'outside viewport'};},selector);assert.ok(result.hit,`${selector} is not the top hit target after scrolling: ${result.top}`);await page.mouse.click(result.x,result.y);};
 const screenshotDir=process.env.TIDELAND_QA_SCREENSHOT_DIR;
 const scope=process.env.TIDELAND_QA_SCOPE||'full';
 assert.ok(['full','world','save'].includes(scope),`Unknown QA scope: ${scope}`);
-const capture=async name=>{if(!screenshotDir)return;await mkdir(screenshotDir,{recursive:true});await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:60000});};
+const capture=async name=>{if(!screenshotDir)return;await mkdir(screenshotDir,{recursive:true});await page.screenshot({path:`${screenshotDir}/${name}.png`,animations:'disabled',timeout:180000});};
 try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
   if(screenshotDir){

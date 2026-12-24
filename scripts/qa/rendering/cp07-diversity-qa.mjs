@@ -19,6 +19,10 @@ if (angle === 'swiftshader') args.push('--enable-unsafe-swiftshader');
 
 const browser = await chromium.launch({ headless: !headed, executablePath, args });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+const pixelScale = Number(process.env.TIDELAND_QA_PIXEL_SCALE || 1);
+assert.ok(pixelScale > 0 && pixelScale <= 1, 'TIDELAND_QA_PIXEL_SCALE must be above 0 and at most 1');
+console.log('QA PIXEL SCALE', pixelScale);
+if (pixelScale < 1) await page.addInitScript(scale => { window.__TIDELAND_QA_PIXEL_SCALE = scale; }, pixelScale);
 const errors = [];
 const failedRequests = [];
 page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
@@ -50,7 +54,7 @@ try {
   );
 
   await page.keyboard.press('F4');
-  await page.locator('.development-material-dock').waitFor({ state: 'visible', timeout: 15000 });
+  await page.locator('.development-material-dock').waitFor({ state: 'visible', timeout: 90000 });
   await page.locator('[data-development-pointer-lock-note]').waitFor({ state: 'visible' });
 
   const initialNodes = await page.evaluate(() => window.__TIDELAND.nodes().length);
@@ -71,7 +75,7 @@ try {
   await page.screenshot({ path: path.join(out, '01-forest-original.png'), animations: 'disabled', timeout: screenshotTimeoutMs });
 
   await page.locator('[data-development-diversity]').selectOption('candidate');
-  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'candidate', undefined, { timeout: 30000 });
+  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'candidate', undefined, { timeout: 90000 });
   await waitFrames();
   await page.screenshot({ path: path.join(out, '02-forest-diversity-candidate.png'), animations: 'disabled', timeout: screenshotTimeoutMs });
 
@@ -101,7 +105,7 @@ try {
   await page.screenshot({ path: path.join(out, '03-coast-diversity-candidate.png'), animations: 'disabled', timeout: screenshotTimeoutMs });
 
   await page.locator('[data-development-diversity]').selectOption('original');
-  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original', undefined, { timeout: 30000 });
+  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original', undefined, { timeout: 90000 });
   await waitFrames();
   await page.screenshot({ path: path.join(out, '04-coast-original.png'), animations: 'disabled', timeout: screenshotTimeoutMs });
 
@@ -110,16 +114,16 @@ try {
     await page.locator('[data-development-diversity]').selectOption('candidate');
     await page.locator('[data-development-diversity]').selectOption('original');
   }
-  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original', undefined, { timeout: 30000 });
+  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original', undefined, { timeout: 90000 });
   await page.locator('[data-development-diversity]').selectOption('candidate');
-  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'candidate', undefined, { timeout: 30000 });
+  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'candidate', undefined, { timeout: 90000 });
   await waitFrames();
   const soakStats = await page.evaluate(() => window.__TIDELAND.developmentDiversityStatsForTest());
   assert.equal(soakStats.understoryInstances, coastStats.understoryInstances, 'Rapid toggle soak must not duplicate understory placements');
   assert.equal(soakStats.landmarkInstances, coastStats.landmarkInstances, 'Rapid toggle soak must not duplicate landmark placements');
   assert.equal(soakStats.drawCalls, coastStats.drawCalls, 'Rapid toggle soak must preserve draw call count');
   await page.locator('[data-development-diversity]').selectOption('original');
-  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original', undefined, { timeout: 30000 });
+  await page.waitForFunction(() => window.__TIDELAND.developmentDiversityStatsForTest().mode === 'original', undefined, { timeout: 90000 });
 
   const afterNodes = await page.evaluate(() => window.__TIDELAND.nodes().length);
   const afterColliders = await page.evaluate(() => window.__TIDELAND.debugForTest().environmentColliderCount);

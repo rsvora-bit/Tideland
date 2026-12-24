@@ -79,9 +79,10 @@ const sampleCoastalFoamPerformance=async selectCoastal=>{
   await writeFile(`${screenshotDir}/r5-coastal-foam-performance.json`,JSON.stringify(comparison,null,2));
   console.log('R5 COASTAL FOAM PERFORMANCE',JSON.stringify({build:comparison.build,renderer:renderer.renderer,valid:comparison.valid,samples:comparison.samples.map(({profile,rafAverageFrameMs,rafP95FrameMs,gpu,drawCalls,triangles})=>({profile,rafAverageFrameMs,rafP95FrameMs,gpu,drawCalls,triangles}))}));
 };
+/** Compares drawn frames, not moments: a timer reads one slow frame several times and takes a falling survivor for a still one. */
 const settleMatchedCamera=async()=>{
-  await page.evaluate(()=>{window.__qaStableCamera={last:null,stable:0};});
-  await page.waitForFunction(()=>{const camera=window.__TIDELAND.renderingSnapshotForTest().camera,previous=window.__qaStableCamera.last;const delta=previous?Math.max(...camera.position.map((value,index)=>Math.abs(value-previous.position[index])),...camera.quaternion.map((value,index)=>Math.abs(value-previous.quaternion[index]))):Infinity;window.__qaStableCamera={last:camera,stable:delta<.0005?window.__qaStableCamera.stable+1:0};return window.__qaStableCamera.stable>=3;},undefined,{timeout:10000,polling:50});
+  await page.evaluate(()=>{window.__qaStableCamera={last:null,stable:0,since:0};});
+  await page.waitForFunction(()=>{const camera=window.__TIDELAND.renderingSnapshotForTest().camera,previous=window.__qaStableCamera.last;const delta=previous?Math.max(...camera.position.map((value,index)=>Math.abs(value-previous.position[index])),...camera.quaternion.map((value,index)=>Math.abs(value-previous.quaternion[index]))):Infinity;const {stable,since}=window.__qaStableCamera,now=performance.now();window.__qaStableCamera=delta<.0005?{last:camera,stable:stable+1,since}:{last:camera,stable:0,since:now};return window.__qaStableCamera.stable>=3&&now-window.__qaStableCamera.since>=150;},undefined,{timeout:60000,polling:'raf'});
 };
 const vegetationABPairs=[];
 const captureMatchedVegetationViews=async({asset,candidateOption,statsMethod,centerOffset,cameraHeight,targetHeight,triangleCounts})=>{

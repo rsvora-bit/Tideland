@@ -38,6 +38,20 @@ Software drawing on this computer says nothing about the speed of a real graphic
 - **What it does not cover:** the pictures these CI jobs store are 960 × 540 upscaled. Full-size visuals were checked on the M5's graphics card.
 - **Production:** the switch lives in the QA bridge. The production bundle built with and without it is the same apart from the recorded commit and the file-name hashes.
 
+### Run #405: the same slow frames in three more jobs
+
+[Run #405](https://github.com/rsvora-bit/Tideland/actions/runs/51673357556) on `1293da38` failed in three jobs that did not have the smaller picture yet. All three ran out of time; none reported a wrong state.
+
+| Job | What ran out | Fix in the check |
+| --- | --- | --- |
+| CP03/CP05 integration | 15 s for the switch to a distant tree picture | half the pixels, waits of 90 s |
+| World QA (Testing Mode) | 60 s for one screenshot | half the pixels, 180 s for a screenshot |
+| Tree Culling & CP07 | 150 s for a felled tree to land and disappear | half the pixels, 300 s for the fall, other waits 90 s |
+
+A local software run of the vegetation check found one more wait that could end too early: it read the camera every 50 ms and took one slow frame, read several times, for a camera at rest. It now compares at least three drawn frames.
+
+No assertion was removed and the game did not change. The Save job shares the setting. Local software results for these checks are in the table below.
+
 ## Local results, Apple M5
 
 On the state of the release commit: type check, 1,432 unit tests, archive test, release metadata, production build without the QA bridge, website build (18 published versions; v0.19.0 joins with its tag).
@@ -50,6 +64,15 @@ On the state of the release commit: type check, 1,432 unit tests, archive test, 
 | Comparison with v0.16, two worlds | pass |
 | Geometry, software drawing, on `5f38023f` | 4 pass |
 | CP03/CP05, CP06, tree culling, CP07, collision 6, vegetation 117, rendering 97, Tech Tree 51, testing mode 52, interface 32 | pass on the first build of the loading fix, before the later commits |
+
+Software drawing at half the pixels in each direction, after the fixes for run #405:
+
+| Check | Result |
+| --- | --- |
+| Island: rendering / vegetation / world | 86 / 114 / 95 pass |
+| Island: shared materials / material group 2 | 87 / 324 pass |
+| Testing mode: world / save | 41 / 17 pass |
+| CP03/CP05, tree culling, CP07 | pass |
 
 ## GitHub Actions
 

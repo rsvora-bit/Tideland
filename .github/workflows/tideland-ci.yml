@@ -325,6 +325,7 @@ jobs:
           TIDELAND_QA_SCOPE: world
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/renaissance
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
         run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-preview-world.log -- npm run test:testing-mode
       - if: always()
         run: cat /tmp/tideland-preview-world.log || true
@@ -371,6 +372,7 @@ jobs:
           TIDELAND_QA_SCOPE: save
           TIDELAND_REQUIRE_POINTER_LOCK: '1'
           TIDELAND_QA_SCREENSHOT_DIR: test-results/renaissance
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
         run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-preview-save.log -- npm run test:testing-mode
       - if: always()
         run: cat /tmp/tideland-preview-save.log || true
@@ -646,6 +648,7 @@ jobs:
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_HEADED: '0'
           TIDELAND_QA_SCREENSHOTS: '0'
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
           TIDELAND_QA_DIR: test-results/tree-culling-cp07
         run: |
           set -euo pipefail
@@ -693,6 +696,7 @@ jobs:
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_HEADED: '0'
           TIDELAND_QA_DIR: test-results/cp03-cp05
+          TIDELAND_QA_PIXEL_SCALE: '0.5'
         run: node scripts/qa-server.mjs --mode=vite --port=4173 --log=/tmp/tideland-cp03-cp05.log -- node scripts/qa/rendering/cp03-cp05-integration-qa.mjs
       - if: always()
         run: cat /tmp/tideland-cp03-cp05.log || true

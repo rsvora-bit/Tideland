@@ -8,7 +8,7 @@ if (!/^\d+$/.test(seed)) throw new Error('TIDELAND_WORLD_SEED must be a non-nega
 const out = process.env.TIDELAND_QA_DIR || 'test-results/tree-culling';
 const angle = process.env.TIDELAND_QA_ANGLE || 'swiftshader';
 const bootTimeoutMs = Number(process.env.TIDELAND_QA_BOOT_TIMEOUT_MS ?? 360000);
-const fallMaxWaitMs = Number(process.env.TIDELAND_QA_FALL_TIMEOUT_MS ?? 150000);
+const fallMaxWaitMs = Number(process.env.TIDELAND_QA_FALL_TIMEOUT_MS ?? 300000);
 const fallStallMs = Number(process.env.TIDELAND_QA_FALL_STALL_MS ?? 30000);
 const screenshotTimeoutMs = Number(process.env.TIDELAND_QA_SCREENSHOT_TIMEOUT_MS ?? 120000);
 fs.mkdirSync(out, { recursive: true });
@@ -24,6 +24,10 @@ const browser = await chromium.launch({
   ],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const pixelScale = Number(process.env.TIDELAND_QA_PIXEL_SCALE || 1);
+assert.ok(pixelScale > 0 && pixelScale <= 1, 'TIDELAND_QA_PIXEL_SCALE must be above 0 and at most 1');
+console.log('QA PIXEL SCALE', pixelScale);
+if (pixelScale < 1) await page.addInitScript(scale => { window.__TIDELAND_QA_PIXEL_SCALE = scale; }, pixelScale);
 const errors = [];
 const failedRequests = [];
 page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
@@ -81,13 +85,13 @@ try {
   }
 
   await page.keyboard.press('F3');
-  await page.waitForFunction(() => document.querySelector('.compact-performance')?.hidden === false, null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('.compact-performance')?.hidden === false, null, { timeout: 90000 });
   await page.keyboard.press('F3');
   await page.keyboard.press('Shift+F3');
   await page.waitForFunction(
     () => document.querySelector('.diagnostics')?.hidden === false && document.querySelector('.diagnostics')?.innerText.includes('TREES LOD'),
     null,
-    { timeout: 10000 },
+    { timeout: 90000 },
   );
   const diagnostics = await page.locator('.diagnostics').innerText();
   assert.match(diagnostics, /TREES LOD/i);
@@ -140,7 +144,7 @@ try {
     await page.waitForFunction(
       expected => window.__TIDELAND.worldArt().generatedRockModels.lod === expected,
       preset === 'low' ? 2 : preset === 'medium' ? 1 : 0,
-      { timeout: 15000, polling: 100 },
+      { timeout: 90000, polling: 100 },
     );
     await waitFrames(2);
     lods[preset] = await page.evaluate(() => ({
@@ -222,7 +226,7 @@ try {
     return { id: n.id, position: n.position, rock: s.inventory[s.activeSlot]?.itemId };
   }, target);
   try {
-    await page.waitForFunction(id => window.__TIDELAND.treeLodForTest(id) === 1, ready.id, { timeout: 30000, polling: 150 });
+    await page.waitForFunction(id => window.__TIDELAND.treeLodForTest(id) === 1, ready.id, { timeout: 90000, polling: 150 });
   } catch {
     const detail = await page.evaluate(id => {
       const a = window.__TIDELAND;
@@ -238,7 +242,7 @@ try {
   assert.equal(actualLod, 1, 'harvest target must remain in authored LOD1 at the tested distance');
   assert.equal(ready.rock, 'rock');
   await waitFrames(2);
-  await page.waitForFunction(id => window.__TIDELAND.worldArt().renderedTreeIds.includes(id), ready.id, { timeout: 10000 });
+  await page.waitForFunction(id => window.__TIDELAND.worldArt().renderedTreeIds.includes(id), ready.id, { timeout: 90000 });
   await page.evaluate(id => {
     const a = window.__TIDELAND;
     const n = a.nodes().find(n => n.id === id);
@@ -249,7 +253,7 @@ try {
   await page.waitForFunction(
     id => window.__TIDELAND.worldArt().fallingTrees === 1 && window.__TIDELAND.snapshot().nodeChanges[id] === 0,
     ready.id,
-    { timeout: 20000, polling: 150 },
+    { timeout: 90000, polling: 150 },
   );
   await page.evaluate(pos => {
     const a = window.__TIDELAND;

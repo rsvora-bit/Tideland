@@ -19,6 +19,11 @@ if (angle === 'swiftshader') args.push('--enable-unsafe-swiftshader');
 
 const browser = await chromium.launch({ headless: !headed, executablePath, args });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+// Software drawing of the island takes seconds per frame; fewer pixels change nothing this check asserts.
+const pixelScale = Number(process.env.TIDELAND_QA_PIXEL_SCALE || 1);
+assert.ok(pixelScale > 0 && pixelScale <= 1, 'TIDELAND_QA_PIXEL_SCALE must be above 0 and at most 1');
+console.log('QA PIXEL SCALE', pixelScale);
+if (pixelScale < 1) await page.addInitScript(scale => { window.__TIDELAND_QA_PIXEL_SCALE = scale; }, pixelScale);
 const errors = [];
 const failedRequests = [];
 const ktx2Responses = [];
@@ -114,7 +119,7 @@ try {
   console.log(`Renderer: ${device.renderer} · compressed caps: ${compressionCaps.supportedFormats.join(', ') || 'NONE'}`);
 
   await page.keyboard.press('F4');
-  await page.locator('.development-material-dock').waitFor({ state: 'visible', timeout: 15000 });
+  await page.locator('.development-material-dock').waitFor({ state: 'visible', timeout: 90000 });
 
   // 1. CP03: Verify candidate-tree-small-02 retains LOD2 at 34m, while candidate-tree-small-02-impostor uses 26/22m hysteresis
   await page.evaluate(() => {
@@ -125,7 +130,7 @@ try {
   });
 
   await page.locator('[data-development-vegetation]').selectOption('candidate-tree-small-02-impostor');
-  await page.waitForFunction(() => window.__TIDELAND.developmentTreeSmallStatsForTest().mode === 'candidate', undefined, { timeout: 20000 });
+  await page.waitForFunction(() => window.__TIDELAND.developmentTreeSmallStatsForTest().mode === 'candidate', undefined, { timeout: 90000 });
 
   const moveTreeCam = async (distZ, expectedImpostorActive) => {
     await page.evaluate(zDist => {
@@ -141,7 +146,7 @@ try {
     await page.waitForFunction(
       exp => window.__TIDELAND.developmentTreeSmallStatsForTest().impostor.active === exp,
       expectedImpostorActive,
-      { timeout: 15000, polling: 100 },
+      { timeout: 90000, polling: 100 },
     );
     await waitFrames(2);
     return page.evaluate(() => window.__TIDELAND.developmentTreeSmallStatsForTest());
@@ -162,7 +167,7 @@ try {
 
   // Verify regular candidate-tree-small-02 at 34m keeps LOD2 visible (preserving existing Dev Island QA contract)
   await page.locator('[data-development-vegetation]').selectOption('candidate-tree-small-02');
-  await page.waitForFunction(() => !window.__TIDELAND.developmentTreeSmallStatsForTest().impostor.active, undefined, { timeout: 15000 });
+  await page.waitForFunction(() => !window.__TIDELAND.developmentTreeSmallStatsForTest().impostor.active, undefined, { timeout: 90000 });
   const at34Lod = await moveTreeCam(34, false);
   assert.equal(at34Lod.impostor.active, false, 'Standard candidate-tree-small-02 keeps impostor off');
   assert.ok(at34Lod.visibleCandidateMeshes > 0, 'Standard candidate-tree-small-02 keeps LOD meshes visible at 34m');
