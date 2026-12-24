@@ -489,7 +489,7 @@ export class GameApp {
     const precompileStart=performance.now();this.precompileTimedOut=false;
     const timeOfDay=this.simulation?.state?.timeOfDay??9.4;
     this.environment.update(0,timeOfDay,this.camera.position,this.camera.fov,this.camera);
-    this.postFX.update(timeOfDay,0,0);
+    this.postFX.update(timeOfDay,0,0);this.gatheringFeedback.warm(true);
     measureSync('warmup.precompile','warmup',()=>{
       const programsBefore=this.renderer.info.programs?.length??0;
       const timeoutMs=this.environment.worldRevision>=6?2000:8000;
@@ -534,7 +534,7 @@ export class GameApp {
       let stable=0,previous=performance.now(),iterations=0,renderCpuMs=0,rafWaitMs=0;for(let i=0;i<8&&stable<2;i++){iterations++;const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const now=performance.now();rafWaitMs+=now-w0;const frame=now-previous;previous=now;stable=frame<34?stable+1:0;const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(97+Math.min(2.4,(i+1)*.3),'Stabilizing frame pacing',`Stable frames ${stable} / 2 · last ${frame.toFixed(1)} ms`);}
       setSpanMeta('warmup.stabilizeLoop',{iterations,stable,renderCpuMs:Number(renderCpuMs.toFixed(2)),rafWaitMs:Number(rafWaitMs.toFixed(2))});
     });
-    this.torchLight.visible=torchVisible;
+    this.torchLight.visible=torchVisible;this.gatheringFeedback.warm(false);
     this.ui.setLoadingProgress(100,'Ready','Renderer warm-up complete · entering the island with clean FPS timing');
     this.last=performance.now();this.accumulator=0;
   }
@@ -687,7 +687,7 @@ export class GameApp {
   /** The red mark waits on whatever the gathering tool in the hand points at. */
   private offerMark(dt:number){
     const active=this.activeItem(),gathering=active==='rock'||active==='hatchet'||active==='pickaxe';this.gatheringFeedback.setTool(gathering);const target=this.interactions.current;if(!gathering||target?.kind!=='resource')return;
-    const node=this.environment.nodes.find(n=>n.id===target.id);if(node)this.gatheringFeedback.offer(node,this.environment.nodeObjects.get(node.id),this.camera.position,dt);
+    const node=this.environment.nodes.find(n=>n.id===target.id);if(!node)return;this.environment.prepareOre(node);this.gatheringFeedback.offer(node,this.environment.nodeObjects.get(node.id),this.camera.position,dt);
   }
   private gather(node:ResourceNode,animate=true,strike?:GatherStrike){
     if(this.cooldown>0)return;const actual=strike??this.resourceStrike(node,this.environment.nodeObjects.get(node.id));const active=this.simulation.state.inventory[this.simulation.state.activeSlot]?.itemId;

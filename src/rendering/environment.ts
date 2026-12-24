@@ -40,7 +40,7 @@ import {DRIFTWOOD_VARIANTS,driftwoodGeometry,fallenTrunkGeometry,looseWoodMateri
 import {matte,propMaterial,trunkBark,type PackedPair} from './envArt/worldArtMaterials';
 import {triplanar} from './envArt/environmentArtOverhaul';
 import {addPoolDepth,detailGeometry,marshPoolMaterial,ROCK_DATA,rockPlacementTint,stoneInBounds,useRockData} from './nature/sceneryDetail';
-import {minedGeometry,oreLevels,oreMaterial,oreStage,visibleBounds,type OreKind} from './oreVisuals';
+import {minedGeometry,ORE_STAGES,oreLevels,oreMaterial,oreStage,visibleBounds,type OreKind} from './oreVisuals';
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundMaterialHandle,type GroundTextures,roadField,type RoadField} from './envArt/landscape/landscapeGround';
@@ -1078,11 +1078,23 @@ export class Environment {
   /** Saves are read before the models exist: bring partly mined ores to their size once the rocks are seated. */
   restoreOreStages():void{for(const node of this.nodes)if(node.remaining>0&&node.remaining<node.capacity)this.syncOre(node);}
   oreForTest(id:string){const entry=this.resourceRockMeshes.find(item=>item.nodeId===id),group=this.nodeObjects.get(id),box=entry&&new THREE.Box3().setFromObject(entry.mesh);return entry&&group&&box?{stage:entry.mesh.userData.oreStage as number|undefined,quaternion:group.quaternion.toArray(),top:box.max.y,height:box.max.y-box.min.y,visible:group.visible&&entry.mesh.visible}:null;}
+  /** Shapes of one stage of a mined ore. Every call works out one more level of detail until all are there. */
+  private oreShape(kind:string,variant:number,stage:number,base:readonly THREE.BufferGeometry[]):THREE.BufferGeometry[]{
+    const key=`${kind}:${variant}:${stage}`;let levels=this.oreStages.get(key);if(!levels)this.oreStages.set(key,levels=[]);
+    if(levels.length<base.length){const box=this.oreBoxes.get(base[0]!)??visibleBounds(base[0]!);this.oreBoxes.set(base[0]!,box);const geometry=minedGeometry(base[levels.length]!,stage,variant*7+kind.length+3,box);this.geometries.add(geometry);levels.push(geometry);}
+    return levels;
+  }
+  private readonly oreBoxes=new WeakMap<THREE.BufferGeometry,THREE.Box3>();private oreAhead={id:'',wait:0};
+  /** The player points a tool at this ore: work out its next shape a little at a time between the strikes, so the strike that breaks a piece off only has to show it. */
+  prepareOre(node:ResourceNode):void{
+    if(this.oreAhead.id!==node.id)this.oreAhead={id:node.id,wait:6};if(this.oreAhead.wait-->0)return;this.oreAhead.wait=6;
+    const entry=this.resourceRockMeshes.find(item=>item.nodeId===node.id);if(!entry||entry.mesh.userData.oreStage===undefined)return;const base=(entry.mesh.userData.oreBase??entry.generatedLods) as THREE.BufferGeometry[],next=oreStage(node.remaining,node.capacity)+1;
+    if(next<ORE_STAGES)for(let stage=1;stage<=next;stage++)if((this.oreStages.get(`${node.kind}:${entry.variant}:${stage}`)?.length??0)<base.length){this.oreShape(node.kind,entry.variant,stage,base);return;}
+  }
   /** Show how much of an ore is left. Runs after a hit and after a save is loaded. */
   private syncOre(node:ResourceNode):void{
     const entry=this.resourceRockMeshes.find(item=>item.nodeId===node.id);if(!entry||entry.mesh.userData.oreStage===undefined)return;const stage=oreStage(node.remaining,node.capacity);if(stage===entry.mesh.userData.oreStage)return;
-    const base=(entry.mesh.userData.oreBase??=entry.generatedLods) as THREE.BufferGeometry[],shape=(at:number)=>{const key=`${node.kind}:${entry.variant}:${at}`;let levels=at?this.oreStages.get(key):base;
-      if(!levels){const box=visibleBounds(base[0]!);levels=base.map(level=>minedGeometry(level,at,entry.variant*7+node.kind.length+3,box));levels.forEach(geometry=>this.geometries.add(geometry));this.oreStages.set(key,levels);}return levels;},levels=shape(stage);
+    const base=(entry.mesh.userData.oreBase??=entry.generatedLods) as THREE.BufferGeometry[],shape=(at:number)=>{if(!at)return base;let levels=this.oreShape(node.kind,entry.variant,at,base);while(levels.length<base.length)levels=this.oreShape(node.kind,entry.variant,at,base);return levels;},levels=shape(stage);
     entry.generatedLods=levels;entry.mesh.geometry=levels[(entry.mesh.userData.generatedWorldLod as number|undefined)??0]!;entry.mesh.userData.oreStage=stage;
     const collider=this.colliders.find(item=>item.nodeId===node.id);if(!collider)return;entry.mesh.updateWorldMatrix(true,false);
     // Always worked out from the untouched rock through every stage, so a loaded save has the same solid shape as the rock that was mined.

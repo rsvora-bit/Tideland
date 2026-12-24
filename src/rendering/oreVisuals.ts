@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {PackedPair} from './envArt/worldArtMaterials';
 
 /** Ores of the ordinary world: V4 host rock with its own ore body, shaded without extra textures, and four stages of being mined away. */
@@ -50,6 +50,18 @@ function rubble(stage:number,rand:()=>number,half:THREE.Vector3,centre:THREE.Vec
   }
   return parts;
 }
+/** Joins corners whose every attribute agrees to a tenth of a millimetre. Whole numbers in one table instead of a text key per corner, so a stage is ready several times sooner. */
+export function weldEqual(source:THREE.BufferGeometry):THREE.BufferGeometry{
+  const names=Object.keys(source.attributes),attributes=names.map(name=>source.getAttribute(name)),count=attributes[0]!.count,width=attributes.reduce((sum,a)=>sum+a.itemSize,0),keys=new Int32Array(count*width);
+  let column=0;for(const a of attributes)for(let k=0;k<a.itemSize;k++,column++)for(let i=0;i<count;i++)keys[i*width+column]=Math.round(a.getComponent(i,k)*1e4);
+  let slots=1;while(slots<count*2)slots*=2;const table=new Int32Array(slots).fill(-1),kept:number[]=[],index=new Uint32Array(count);
+  for(let i=0;i<count;i++){
+    let h=2166136261;for(let k=0;k<width;k++)h=Math.imul(h^keys[i*width+k]!,16777619);h^=h>>>15;let slot=(h>>>0)&(slots-1);
+    for(;;){const known=table[slot]!;if(known<0){table[slot]=kept.length;index[i]=kept.length;kept.push(i);break;}const from=kept[known]!*width,to=i*width;let same=true;for(let k=0;k<width;k++)if(keys[from+k]!==keys[to+k]){same=false;break;}if(same){index[i]=known;break;}slot=(slot+1)&(slots-1);}
+  }
+  const result=new THREE.BufferGeometry();attributes.forEach((a,n)=>{const values=new Float32Array(kept.length*a.itemSize);for(let i=0;i<kept.length;i++)for(let k=0;k<a.itemSize;k++)values[i*a.itemSize+k]=a.getComponent(kept[i]!,k);result.setAttribute(names[n]!,new THREE.BufferAttribute(values,a.itemSize));});
+  result.setIndex(new THREE.BufferAttribute(kept.length>65535?index:Uint16Array.from(index),1));return result;
+}
 /**
  * Break pieces off: vertices outside a cutting plane move onto it and roughen, which leaves uneven fresh faces and a smaller
  * silhouette. The same seed cuts the same planes in every LOD, a later stage only adds planes, and the buried foot stays in place.
@@ -70,7 +82,7 @@ export function minedGeometry(source:THREE.BufferGeometry,stage:number,seed:numb
   if(chips.length){const joined=mergeGeometries([geometry,...chips],false);if(joined){geometry.dispose();geometry=joined;}chips.forEach(chip=>chip.dispose());}
   geometry.computeVertexNormals();
   // Weld equal corners again: the flat faces keep their own normals and the mesh stays small.
-  const welded=mergeVertices(geometry,1e-4);geometry.dispose();welded.computeBoundingBox();welded.computeBoundingSphere();return welded;
+  const welded=weldEqual(geometry);geometry.dispose();welded.computeBoundingBox();welded.computeBoundingSphere();return welded;
 }
 
 const NOISE='float orHash(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat orNoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(orHash(i),orHash(i+vec3(1,0,0)),f.x),mix(orHash(i+vec3(0,1,0)),orHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(orHash(i+vec3(0,0,1)),orHash(i+vec3(1,0,1)),f.x),mix(orHash(i+vec3(0,1,1)),orHash(i+vec3(1,1,1)),f.x),f.y),f.z);}';
