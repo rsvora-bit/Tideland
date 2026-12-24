@@ -72,6 +72,7 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - The red weak-spot mark lies on the surface you see and can reach, on every ore and tree.
 - Boulders, ores, cliff slabs, small rocks, logs and driftwood are solid in their visible shape. Plants, trunks and ores no longer grow through each other.
 - The starting rock gets blunt but no longer breaks. Without any tool there was no way to get another one.
+- Buttons of the Development Island panel no longer move while its figures change.
 - The first near sound after the start of the game already has a direction.
 - A weapon keeps its loaded rounds when it is dropped, stored or left in a lost pack.
 - Research shows exactly the recipes it unlocks: Field Engineering no longer promises storage and the processor, which never needed research; Advanced Fabrication lists the Homestead beacon.

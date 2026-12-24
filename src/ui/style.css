@@ -240,6 +240,8 @@
 
 /* Keep the separated material dock outside the scrollable F3 panel's hit area. */
 .development-material-dock:not([hidden]){position:fixed;inset:14px 14px auto auto;z-index:31;width:min(430px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
+/* The figures change their height all the time: with the test tools open they go under the buttons, so that no button moves away from the mouse. */
+.diagnostics.telemetry-panel:not([hidden]):has(.testing-controls:not([hidden])){display:flex;flex-direction:column}.telemetry-panel:has(.testing-controls:not([hidden])) .telemetry-sections{order:1}.telemetry-panel>.testing-tools{flex:none}
 @media(max-width:960px){.development-material-dock:not([hidden]){inset:auto 14px 14px;max-height:calc(42vh - 14px);width:auto}.development-material-dock:not([hidden])+.diagnostics.telemetry-panel{height:calc(54vh - 14px);max-height:calc(54vh - 14px)}}
 
 /* Isolated F1 console pilot — no shared HUD or material-dock styles. */
