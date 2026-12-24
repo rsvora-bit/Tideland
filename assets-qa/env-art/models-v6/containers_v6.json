@@ -1,0 +1,122 @@
+{
+ "barrelBlue": {
+  "triangles": [
+   1652,
+   476,
+   104
+  ],
+  "min": [
+   -0.305,
+   0.0,
+   -0.303
+  ],
+  "max": [
+   0.304,
+   0.903,
+   0.303
+  ],
+  "slots": [
+   "enamel",
+   "rust",
+   "steel"
+  ]
+ },
+ "barrelYellow": {
+  "triangles": [
+   1712,
+   508,
+   104
+  ],
+  "min": [
+   -0.304,
+   0.0,
+   -0.303
+  ],
+  "max": [
+   0.303,
+   0.903,
+   0.303
+  ],
+  "slots": [
+   "enamel",
+   "rust",
+   "steel"
+  ]
+ },
+ "scrapPile": {
+  "triangles": [
+   7752,
+   1974,
+   416
+  ],
+  "min": [
+   -1.069,
+   -0.097,
+   -1.19
+  ],
+  "max": [
+   1.26,
+   0.951,
+   1.043
+  ],
+  "slots": [
+   "concrete",
+   "enamel",
+   "plastic",
+   "rust",
+   "sheet",
+   "steel",
+   "wood"
+  ]
+ },
+ "foodCrate": {
+  "triangles": [
+   3384,
+   916,
+   236
+  ],
+  "min": [
+   -0.391,
+   0.0,
+   -0.495
+  ],
+  "max": [
+   0.423,
+   0.555,
+   0.298
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "glass",
+   "steel",
+   "wood"
+  ]
+ },
+ "foodBag": {
+  "triangles": [
+   3376,
+   924,
+   100
+  ],
+  "min": [
+   -0.472,
+   -0.013,
+   -0.219
+  ],
+  "max": [
+   0.518,
+   0.728,
+   0.41
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "glass",
+   "hide",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ }
+}

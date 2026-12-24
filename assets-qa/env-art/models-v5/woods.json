@@ -1,0 +1,74 @@
+{
+ "alder_a": {
+  "tris": [
+   4624,
+   1932,
+   462
+  ],
+  "height": 14.25,
+  "radius": 3.9
+ },
+ "alder_b": {
+  "tris": [
+   5768,
+   2328,
+   548
+  ],
+  "height": 10.26,
+  "radius": 3.79
+ },
+ "willow_a": {
+  "tris": [
+   4142,
+   2204,
+   258
+  ],
+  "height": 8.79,
+  "radius": 5.11
+ },
+ "willow_b": {
+  "tris": [
+   4746,
+   2640,
+   356
+  ],
+  "height": 5.87,
+  "radius": 4.39
+ },
+ "pine_dune": {
+  "tris": [
+   2872,
+   1188,
+   236
+  ],
+  "height": 8.03,
+  "radius": 5.84
+ },
+ "pine_wind": {
+  "tris": [
+   3516,
+   1344,
+   248
+  ],
+  "height": 11.76,
+  "radius": 5.84
+ },
+ "aspen_a": {
+  "tris": [
+   4184,
+   1682,
+   362
+  ],
+  "height": 16.9,
+  "radius": 4.13
+ },
+ "rowan_a": {
+  "tris": [
+   3336,
+   1858,
+   446
+  ],
+  "height": 7.4,
+  "radius": 3.23
+ }
+}
