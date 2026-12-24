@@ -468,7 +468,7 @@ try{
   for(let i=0;i<4;i++){if(await page.evaluate(()=>window.__TIDELAND.developmentIsland().settings.quality==='low'))break;await click('[data-development-action="preset"]');}
   pass('graphics preset reaches the real Low configuration without persisting',await page.evaluate(()=>{const s=window.__TIDELAND.developmentIsland().settings;return s.quality==='low'&&s.renderScale===.7&&s.textureQuality===512&&s.textureFiltering===2&&s.modelQuality==='low';}));
 
-  const presetRows=[['low',512,2,.7,false,1024,45,'direct',.35],['medium',1024,4,.85,true,1024,58,'direct',.68],['high',2048,8,1,true,2048,72,'composer',1],['ultra',2048,16,1,true,3072,92,'composer',1]];
+  const presetRows=[['low',512,2,.7,false,1024,45,'direct',.35],['medium',1024,4,.85,true,1024,58,'direct',.68],['high',2048,8,1,true,2048,72,'composer',1],['ultra',2048,16,1,true,4096,110,'composer',1]];
   for(const [quality,textureQuality,textureFiltering,renderScale,shadows,shadowSize,shadowDistance,renderPath,waterDetail] of presetRows){
     await applyFullPreset(quality);
     const state=await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest()),settings=state.settings;
@@ -499,6 +499,9 @@ try{
   assignedMaterialIds=materialProfiles.map(([id])=>id);
   console.log('MATERIAL QA PARTITION',JSON.stringify({shard:materialShard||null,profiles:assignedMaterialIds,profileCount:assignedMaterialIds.length,total:allMaterialProfiles.length}));
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));
+  // The first candidate of a session uploads one shared texture that stays. Load it before the baselines, so any further growth is a leak.
+  await page.locator('[data-development-material="id"]').selectOption(materialProfiles.at(-1)[0]);await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:60000});await page.waitForTimeout(400);
+  await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:60000});await page.waitForTimeout(400);
   for(const [id,maxResolution,surface,aspectRatio=1] of materialProfiles){const expectedMapCount=expectedMapCountForMaterial(id);
     const sampleView=await page.evaluate(id=>{const a=window.__TIDELAND,fixture=a.developmentMaterialStats().fixtures.find(item=>item.id===id&&item.mode==='original');if(!fixture)throw new Error(`Missing preview fixture ${id}`);const[x,y,z]=fixture.world;return{camera:{x:x+2.8,y:y+2.5,z:z+4.5},target:{x,y:y+.2,z}};},id),applySampleView=()=>page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;a.sim().state.progression.weather.kind='clear';a.teleport(camera);a.lookAt(target);},{camera:sampleView.camera,target:sampleView.target});await applySampleView();
     const selector=page.locator('[data-development-material="id"]');await selector.selectOption(id);

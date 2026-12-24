@@ -308,6 +308,22 @@ const terrainBlendExpression:Record<TerrainCandidateLayer['blend'],string>={
   beach:'smoothstep(.12,.55,vGroundWeights.x)',
   meadow:'vGroundWeights.z*(1.-snowCover)*(1.-vGroundClimate.w*.5)',
 };
+/** The landscape ground names its inputs differently and has no chunks left to hook into. This gives it the names and the places the candidate blend expects. */
+function landscapeGroundHooks(source:string):string{
+  const hook=(text:string,at:string,to:string)=>{if(!text.includes(at))throw new Error(`Terrain candidate preview: the landscape ground no longer contains "${at}"`);return text.replace(at,to);};
+  let out=hook(source,'#include <common>',`#include <common>
+#define vGroundNormal vLN
+#define vGroundWeights vLW
+#define vGroundClimate vLC
+#define groundNoise lsF
+#define snowCover snowW
+#define macro mac
+#define wet wetL
+#define sandWet shore`);
+  out=hook(out,'diffuseColor.rgb=col*mix(1.,ao,.35);','float snowDrift=lsF(gp.xz*.08);vec3 groundColor=col*mix(1.,ao,.35);diffuseColor.rgb*=groundColor;');
+  out=hook(out,'roughnessFactor=mix(roughnessFactor,.04,pool);','roughnessFactor=mix(roughnessFactor,.04,pool);float mossMask=0.;roughnessFactor=mix(roughnessFactor,.94,mossMask*.65);');
+  return hook(out,'normal=normalize(mat3(viewMatrix)*wN);','normal=normalize(mat3(viewMatrix)*wN);mat3 tbn=mat3(normalize(cross(mat3(viewMatrix)*vec3(0.,0.,1.),normal)*-1.),normalize(cross(normal,mat3(viewMatrix)*vec3(1.,0.,0.))*-1.),normal);\n#include <normal_fragment_maps>');
+}
 /** Temporarily blend a selected PBR surface into the existing biome-aware
  * terrain shader. It is only called by the null-save-slot Test World preview;
  * the original terrain material and its climate, wetness and slope logic stay
@@ -320,6 +336,7 @@ export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,la
   const entries=layers;
   material.onBeforeCompile=function(shader,renderer){
     Reflect.apply(original!.compile,this,[shader,renderer]);
+    if(material.name==='landscape ground')shader.fragmentShader=landscapeGroundHooks(shader.fragmentShader);
     const declarations=entries.map((layer,i)=>`uniform sampler2D tidelandCandidateAlbedo${i};${layer.normal?`uniform sampler2D tidelandCandidateNormal${i};`:''}uniform sampler2D tidelandCandidateRoughness${i};${layer.ao?`uniform sampler2D tidelandCandidateAo${i};`:''}uniform vec2 tidelandCandidateScale${i};`).join('');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\n${declarations}`);
     const candidateSamples=entries.map((layer,i)=>`float tidelandCandidateWeight${i}=clamp(${terrainBlendExpression[layer.blend]}*(.88+.12*groundNoise(gp.xz*.37+vec2(${(i+1)*11}.0,${(i+3)*7}.0))),0.,.94);vec3 tidelandCandidateAxes${i}=pow(abs(vGroundNormal),vec3(4.));tidelandCandidateAxes${i}/=max(.001,tidelandCandidateAxes${i}.x+tidelandCandidateAxes${i}.y+tidelandCandidateAxes${i}.z);vec2 tidelandCandidateUvX${i}=gp.zy/tidelandCandidateScale${i};vec2 tidelandCandidateUvY${i}=gp.xz/tidelandCandidateScale${i};vec2 tidelandCandidateUvZ${i}=gp.xy/tidelandCandidateScale${i};vec3 tidelandCandidateColor${i}=texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvX${i}).rgb*tidelandCandidateAxes${i}.x+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvY${i}).rgb*tidelandCandidateAxes${i}.y+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvZ${i}).rgb*tidelandCandidateAxes${i}.z;${layer.blend==='beach'||layer.blend==='meadow'?`tidelandCandidateColor${i}=mix(tidelandCandidateColor${i},texture2D(tidelandCandidateAlbedo${i},mat2(.8,.6,-.6,.8)*tidelandCandidateUvY${i}*.23+vec2(.37,.11)).rgb,.42)*(.82+.30*macro);tidelandCandidateColor${i}=mix(tidelandCandidateColor${i},tidelandCandidateColor${i}*vec3(.52,.58,.58),${layer.blend==='beach'?'sandWet':'wet*.35'});`:''}`).join('\n');

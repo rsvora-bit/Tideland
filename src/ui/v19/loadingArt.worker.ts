@@ -64,14 +64,23 @@ async function start(canvas: OffscreenCanvas, artUrl: string, maskUrl: string, a
     context.activeTexture(context.TEXTURE0 + unit); context.bindTexture(context.TEXTURE_2D, context.createTexture()); context.texImage2D(context.TEXTURE_2D, 0, context.RGBA, context.RGBA, context.UNSIGNED_BYTE, source);
     context.texParameteri(context.TEXTURE_2D, context.TEXTURE_WRAP_S, context.CLAMP_TO_EDGE); context.texParameteri(context.TEXTURE_2D, context.TEXTURE_WRAP_T, context.CLAMP_TO_EDGE); context.texParameteri(context.TEXTURE_2D, context.TEXTURE_MIN_FILTER, context.LINEAR_MIPMAP_LINEAR); context.generateMipmap(context.TEXTURE_2D); context.uniform1i(context.getUniformLocation(program, name), unit);
   }
-  const at = (name: string) => context.getUniformLocation(program, name), cover = at('cover'), clock = at('time'), since = at('since'), aspect = art.width / art.height, begun = performance.now(); let shown = false, drawn = -1e9, count = 0, counted = begun, slow = 0, quick = 0, detail = 1, last = begun; art.close(); mask.close(); context.uniform1f(at('horizon'), horizon);
+  const at = (name: string) => context.getUniformLocation(program, name), cover = at('cover'), clock = at('time'), since = at('since'), aspect = art.width / art.height, begun = performance.now(); let shown = false, drawn = -1e9, count = 0, counted = begun, slow = 0, quick = 0, detail = 1, last = begun, fence: WebGLSync | null = null, sent = 0, rest = 0, late = 0; art.close(); mask.close(); context.uniform1f(at('horizon'), horizon);
   const frame = (now: number): void => {
     // About 60 pictures a second whatever the display does, half of that once the menu has been left alone: water needs no more and the graphics card stays cool.
-    requestAnimationFrame(frame); const gap = now - last; last = now; if (now - drawn < (calm || detail < .7 ? 30 : 13)) return; drawn = now;
+    const next = requestAnimationFrame(frame);
+    // The game loads through the same graphics process. Never queue a picture behind an unfinished one, and after a slow one leave
+    // the graphics alone for three times as long. A browser that draws in software gives up after three: the still picture stays.
+    if (fence) {
+      const status = context.clientWaitSync(fence, 0, 0); if (status === context.TIMEOUT_EXPIRED) return;
+      context.deleteSync(fence); fence = null; const cost = performance.now() - sent; rest = cost > 60 ? performance.now() + cost * 3 : 0;
+      late = cost > 400 ? late + 1 : 0; if (late >= 3) { cancelAnimationFrame(next); postMessage('still'); return; }
+    }
+    if (performance.now() < rest) return;
+    const gap = now - last; last = now; if (now - drawn < (calm || detail < .7 ? 30 : 13)) return; drawn = now;
     // A graphics chip that cannot keep up gets a coarser picture instead of a stuttering one, and the fine one back when it can.
     if (now - begun > 2500) { if (gap > 30) { slow++; quick = 0; } else if (gap < 19) { quick++; if (quick > 40) slow = 0; } if (slow > 24 && detail > .5) { detail = Math.max(.5, detail - .2); slow = 0; } }
     const w = Math.round(size[0] * detail), h = Math.round(size[1] * detail); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; context.viewport(0, 0, w, h); }
-    const a = w / h, s = (now - begun) / 1000; context.uniform2f(cover, Math.min(1, a / aspect), Math.min(1, aspect / a)); context.uniform1f(clock, age + s); context.uniform1f(since, s); context.drawArrays(context.TRIANGLES, 0, 3);
+    const a = w / h, s = (now - begun) / 1000; context.uniform2f(cover, Math.min(1, a / aspect), Math.min(1, aspect / a)); context.uniform1f(clock, age + s); context.uniform1f(since, s); context.drawArrays(context.TRIANGLES, 0, 3); fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0); context.flush(); sent = performance.now();
     if (!shown) { shown = true; postMessage('shown'); } count++; if (now - counted >= 1000) { postMessage({ rate: Math.round(count * 1000 / (now - counted)), detail }); count = 0; counted = now; }
   };
   frame(begun);

@@ -7,7 +7,7 @@ export type PictureKind = 'coast' | 'forest';
  */
 export class LoadingVeil {
   private readonly veil: HTMLElement; private worker: Worker | null = null; private timer = 0; private readonly observer: ResizeObserver;
-  private kind: PictureKind = 'coast'; private wanted = true;
+  private kind: PictureKind = 'coast'; private wanted = true; /** The graphics cannot move the picture and load the game at once; it stays still until the page is reloaded. */ private tooSlow = false;
   /** The hour and the weather of the picture go on where they were, also after a setting was changed or a game was left. */
   private age = 0; private started = 0; private idle = 0; private calm = false;
   private readonly stir = (): void => { if (this.calm) { this.calm = false; this.worker?.postMessage({ calm: false }); } window.clearTimeout(this.idle); this.idle = window.setTimeout(() => { this.calm = true; this.worker?.postMessage({ calm: true }); }, 45000); };
@@ -28,13 +28,13 @@ export class LoadingVeil {
     this.veil.classList.toggle('front', front); if (kind === null) { this.hide(); return; }
     window.clearTimeout(this.timer); this.wanted = true; this.veil.hidden = false; this.veil.classList.remove('leaving');
     if (kind !== this.kind) { this.kind = kind; this.stop(); this.veil.style.backgroundImage = `url("${this.url(`${kind}.webp`)}")`; }
-    if (this.still()) { this.stop(); return; } if (!this.worker) this.start();
+    if (this.tooSlow || this.still()) { this.stop(); return; } if (!this.worker) this.start();
   }
   private start(): void {
     const canvas = document.createElement('canvas'); if (!('transferControlToOffscreen' in canvas) || typeof Worker === 'undefined') return;
     try {
       const worker = new Worker(new URL('./loadingArt.worker.ts', import.meta.url), { type: 'module' }), surface = canvas.transferControlToOffscreen(); this.worker = worker; this.veil.append(canvas);
-      worker.onmessage = (event: MessageEvent<'shown' | { rate: number; detail: number }>) => { if (event.data === 'shown') canvas.classList.add('on'); else { canvas.dataset.rate = String(event.data.rate); canvas.dataset.detail = String(event.data.detail); } }; worker.onerror = () => { if (this.worker === worker) this.stop(); };
+      worker.onmessage = (event: MessageEvent<'shown' | 'still' | { rate: number; detail: number }>) => { if (event.data === 'shown') canvas.classList.add('on'); else if (event.data === 'still') { if (this.worker === worker) { this.tooSlow = true; this.stop(); } } else { canvas.dataset.rate = String(event.data.rate); canvas.dataset.detail = String(event.data.detail); } }; worker.onerror = () => { if (this.worker === worker) this.stop(); };
       worker.postMessage({ size: this.size() }); worker.postMessage({ canvas: surface, art: this.url(`${this.kind}.webp`), mask: this.url(`${this.kind}-mask.webp`), age: this.age, horizon: this.kind === 'coast' ? .402 : .36 }, [surface]); worker.postMessage({ calm: this.calm }); this.started = performance.now();
     } catch (error) { console.warn('The loading picture stays still.', error); this.stop(); }
   }
