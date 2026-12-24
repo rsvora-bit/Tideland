@@ -27,10 +27,10 @@ const BREAST:readonly Key[]=[
 /** Treading water: a slow figure of eight at the sides. */
 export function treadPose(time:number):HandPose{
   const a=time*1.7,s=Math.sin(a),c=Math.cos(a*2);
-  return norm({x:.25+s*.055,y:-.18+c*.014,z:-.52+s*.012,fx:-.30+s*.12,fy:-.16,fz:-.94,px:-.05+Math.cos(a)*.30,py:-.95,pz:.12,curl:.2+.05*s});
+  return normPose({x:.25+s*.055,y:-.18+c*.014,z:-.52+s*.012,fx:-.30+s*.12,fy:-.16,fz:-.94,px:-.05+Math.cos(a)*.30,py:-.95,pz:.12,curl:.2+.05*s});
 }
 const FIELDS=['x','y','z','fx','fy','fz','px','py','pz','curl'] as const;
-function norm(p:HandPose):HandPose{
+export function normPose(p:HandPose):HandPose{
   const f=Math.hypot(p.fx,p.fy,p.fz)||1;p.fx/=f;p.fy/=f;p.fz/=f;
   // The palm stays square to the fingers.
   const d=p.px*p.fx+p.py*p.fy+p.pz*p.fz;p.px-=d*p.fx;p.py-=d*p.fy;p.pz-=d*p.fz;const n=Math.hypot(p.px,p.py,p.pz)||1;p.px/=n;p.py/=n;p.pz/=n;return p;
@@ -40,11 +40,11 @@ function along(keys:readonly Key[],phase:number):HandPose{
   const n=keys.length,u=phase-Math.floor(phase);let i=n-1;for(let k=0;k<n;k++)if(keys[k]![0]<=u)i=k;
   const key=(k:number)=>keys[(k%n+n)%n]!,time=(k:number)=>key(k)[0]+Math.floor(k/n),t0=time(i),t1=time(i+1),h=t1-t0,t=(u-t0)/h,out={} as HandPose;
   FIELDS.forEach((field,f)=>{const v=(k:number)=>key(k)[f+1]!,a=v(i),b=v(i+1),ma=(b-v(i-1))/(t1-time(i-1))*h,mb=(v(i+2)-a)/(time(i+2)-t0)*h,t2=t*t,t3=t2*t;out[field]=a*(2*t3-3*t2+1)+ma*(t3-2*t2+t)+b*(3*t2-2*t3)+mb*(t3-t2);});
-  return norm(out);
+  return normPose(out);
 }
 export const crawlPose=(phase:number)=>along(CRAWL,phase);
 export const breastPose=(phase:number)=>along(BREAST,phase);
-export function mixPose(a:HandPose,b:HandPose,t:number):HandPose{if(t<=0)return a;if(t>=1)return b;const out={} as HandPose;for(const f of FIELDS)out[f]=a[f]+(b[f]-a[f])*t;return norm(out);}
+export function mixPose(a:HandPose,b:HandPose,t:number):HandPose{if(t<=0)return a;if(t>=1)return b;const out={} as HandPose;for(const f of FIELDS)out[f]=a[f]+(b[f]-a[f])*t;return normPose(out);}
 
 /** Metres swum in one full cycle: two strokes on the surface, one under water. */
 export const CYCLE_METRES={surface:4.2,dive:3.1} as const;
@@ -65,7 +65,10 @@ export class SwimStroke {
     // The last stroke is finished slowly instead of stopping in the middle of the picture.
     const metres=CYCLE_METRES.surface+(CYCLE_METRES.dive-CYCLE_METRES.surface)*this.depth;this.phase=(this.phase+Math.max(speed,this.power*.7)*dt/metres)%1;
   }
+  /** Other work for the same bare hands, for example pushing up from the ground. */
+  other:((side:1|-1)=>HandPose)|null=null;
   hand(side:1|-1):HandPose{
+    if(this.other)return this.other(side);
     const rest=treadPose(this.time+(side<0?.35:0)),surface=crawlPose(this.phase+(side<0?.5:0)),stroke=mixPose(surface,breastPose(this.phase),smooth(this.depth)),pose=mixPose(rest,stroke,this.power);
     // Rising pushes the hands down, sinking lifts them.
     return{...pose,y:pose.y-this.lift*.035};

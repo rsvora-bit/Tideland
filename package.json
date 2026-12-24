@@ -58,6 +58,7 @@
     "test:outposts": "node scripts/qa/world/outposts-qa.mjs",
     "test:frame-measure": "node scripts/qa/rendering/frame-measure-qa.mjs",
     "test:late-mouse-lock": "node scripts/qa/gameplay/late-mouse-lock-qa.mjs",
+    "test:strike-hitch": "node scripts/qa/gameplay/strike-hitch-qa.mjs",
     "test:solid-audit": "node scripts/qa/world/solid-audit-qa.mjs",
     "test:solid-world": "node scripts/qa/world/solid-world-qa.mjs",
     "test:starter-shore": "node scripts/qa/gameplay/starter-shore-qa.mjs",

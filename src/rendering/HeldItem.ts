@@ -326,6 +326,8 @@ export class HeldItem {
 
   /** The swimmer's hands: the tool goes down out of sight, then empty hands come up and stroke. The chosen slot stays as it is. */
   swim:SwimMotion|null=null;readonly stroke=new SwimStroke();private swimming=false;private swimHands:THREE.Group|null=null;
+  /** Tangent of half the view angle of the hands. */
+  get lens(){return Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));}
   get swimState(){return{active:this.swimming,...this.stroke.snapshot()};}
   private setSwimming(on:boolean){
     if(this.swimming===on)return;this.swimming=on;this.equip=0;
@@ -364,7 +366,7 @@ export class HeldItem {
     this.reloadProgress=THREE.MathUtils.damp(this.reloadProgress,reloadProgress,11,dt);
     // Down with one pair of hands, change, up with the other.
     const change=!!this.swim!==this.swimming,down=this.stowed||change;if(change&&(this.stowBlend>.93||this.stowed))this.setSwimming(!!this.swim);
-    this.stowBlend=THREE.MathUtils.damp(this.stowBlend,down?1:0,change?15:this.stowed?9:6,dt);if(this.swimming&&this.swim)this.stroke.update(dt,this.swim);
+    this.stowBlend=THREE.MathUtils.damp(this.stowBlend,down?1:0,change?15:this.stowed?9:6,dt);if(this.swimming&&this.swim&&!this.stroke.other)this.stroke.update(dt,this.swim);
     this.lookSway.lerp(this.lookTarget,1-Math.exp(-dt*18));
     this.lookTarget.multiplyScalar(Math.exp(-dt*13));
 

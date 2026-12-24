@@ -167,7 +167,7 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
   .v9.game-screen:has(.fps-counter:not([hidden])) .onboarding { top: calc(.8rem + 4.2rem * var(--fps-scale, 1)); }
   .v9.game-screen:has(.fps-counter.tall:not([hidden])) .onboarding { top: calc(.8rem + 10.1rem * var(--fps-scale, 1)); }
   .compact-on .v9.game-screen.game-screen.game-screen { .fps-counter { display: none; } .onboarding { top: 11.6rem; } }
-  #ui:has(.tech-tree-overlay:not([hidden])) .tide-ui[data-screen='station'] .v9.notifications { right: 26rem; bottom: 4rem; }
+  &:has(.tech-tree-overlay:not([hidden])) .tide-ui[data-screen='station'] .v9.notifications { right: 26rem; bottom: 4rem; }
   /* F3: the same type as the rest of the interface and never over a full-screen panel. */
   .tide-ui .compact-performance.compact-performance { left: 2rem; top: 1.2rem; gap: .3rem 1.6rem; padding: .7rem .95rem; width: max-content; max-width: calc(100vw - 4rem); grid-template-columns: 9.4rem 13rem; white-space: nowrap; border: 0; border-left: 3px solid var(--v-copper); border-radius: 0; background: rgb(8 15 13 / 86%); font: 500 1rem/1.25 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; color: #fff; div span { font-size: 1rem; color: #b9c3b5; } div b { font-size: 1.12rem; font-weight: 600; } small { white-space: normal; font: 400 1rem/1.25 Barlow, sans-serif; color: #b9c3b5; } }
   .tide-ui:not([data-screen='playing']) .compact-performance { visibility: hidden; }
