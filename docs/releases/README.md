@@ -14,8 +14,8 @@ Each version includes its source commit and tag, publication/commit date where a
 ## v0.17.0 and later
 
 - [v0.17.0 — World Overhaul](v0.17.0.md): published (`f1f2e4ea0bfdaebe1b18a6ddc2b148a9d3f02afe`, [PR #24](https://github.com/rsvora-bit/Tideland/pull/24)).
-- [v0.18.0 — Living World](v0.18.0.md): latest published release (`fc9b003e4ceab996e33f5c509e1cdb6036b8a124`, 2026-12-17). The file is the note written before publication.
-- [v0.19.0 — Player Experience](v0.19.0.md): draft for the release candidate, not published. See its [release checklist](v0.19.0-CHECKLIST.md).
+- [v0.18.0 — Living World](v0.18.0.md): published (`fc9b003e4ceab996e33f5c509e1cdb6036b8a124`, 2026-12-17). The file is the note written before publication.
+- [v0.19.0 — Player Experience](v0.19.0.md): latest release. The commit is the one of the tag `v0.19.0`; see the [release checklist](v0.19.0-CHECKLIST.md).
 
 ## Screenshot provenance
 

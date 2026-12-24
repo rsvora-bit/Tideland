@@ -1,6 +1,6 @@
-## Unreleased — v0.19.0
+## v0.19.0 / EA-19.0 — Player Experience (2026-12-24)
 
-Release candidate. Not published; Roman decides after his own test. Pictures: [v0.18 → v0.19 gallery](docs/V0.19-GALLERY.md). Details and evidence: [release notes](docs/releases/v0.19.0.md).
+Pictures: [v0.18 → v0.19 gallery](docs/V0.19-GALLERY.md). Results and limits: [release notes](docs/releases/v0.19.0.md).
 
 ### Added
 
@@ -100,6 +100,11 @@ Release candidate. Not published; Roman decides after his own test. Pictures: [v
 - Rebuilt on 512 × 512 m with separate yards for collisions, water, building, resources, sound, light, styles and all abandoned places. Shift+F3 opens a map with travel, weather, time, sounds and supplies. See [its guide](docs/DEVELOPMENT-ISLAND.md).
 
 ### Fixed
+
+**Release closure (2026-12-24)**
+
+- Without a graphics card, or with hardware acceleration switched off in the browser, the game could stay on the loading screen for minutes. The moving coast picture took all the time of the graphics process. It now waits for its own last frame, rests after a slow one and stays still where it is too much.
+- Development Island: candidate soils show on the terrain again instead of failing to compile.
 
 **Final hotfix (2026-12-24)**
 

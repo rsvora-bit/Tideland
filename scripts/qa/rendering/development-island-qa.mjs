@@ -454,12 +454,12 @@ try{
   await toggleReview();await page.evaluate(()=>{const a=window.__TIDELAND,y=a.height(-3.1,-3.1);a.teleport({x:5,y:a.height(5,5)+5,z:5});a.lookAt({x:-3.1,y:y+.8,z:-3.1});});await page.waitForTimeout(300);await capture('10-zone-marker-hub-closeup');await toggleReview();
   if(await page.locator('.diagnostics').isHidden())await toggleReview();
   await click('[data-development-action="time"][data-time="night"]');
-  pass('fixture day and night controls modify only isolated runtime state',await page.evaluate(()=>window.__TIDELAND.sim().state.timeOfDay===0));
+  pass('fixture day and night controls modify only isolated runtime state',await page.evaluate(()=>window.__TIDELAND.sim().state.timeOfDay<.05)/* the clock runs on between the click and the reading */);
   await toggleReview();
   await capture('08-night-coast-water');
   await toggleReview();
   await click('[data-development-action="time"][data-time="day"]');
-  pass('day control restores daylight after the nighttime water comparison',await page.evaluate(()=>window.__TIDELAND.sim().state.timeOfDay===10));
+  pass('day control restores daylight after the nighttime water comparison',await page.evaluate(()=>window.__TIDELAND.sim().state.timeOfDay-10<.05&&window.__TIDELAND.sim().state.timeOfDay>=10));
   await page.locator('[data-test-weather]').selectOption('storm');
   await click('[data-test-action="weather"]');
   pass('existing weather system remains controllable in fixture mode',await page.evaluate(()=>window.__TIDELAND.sim().state.progression.weather.kind==='storm'));
@@ -499,16 +499,15 @@ try{
   assignedMaterialIds=materialProfiles.map(([id])=>id);
   console.log('MATERIAL QA PARTITION',JSON.stringify({shard:materialShard||null,profiles:assignedMaterialIds,profileCount:assignedMaterialIds.length,total:allMaterialProfiles.length}));
   await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));
-  // The first candidate of a session uploads one shared texture that stays. Load it before the baselines, so any further growth is a leak.
-  await page.locator('[data-development-material="id"]').selectOption(materialProfiles.at(-1)[0]);await page.locator('[data-development-material="mode"]').selectOption('candidate');await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:60000});await page.waitForTimeout(400);
-  await page.locator('[data-development-material="mode"]').selectOption('original');await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:60000});await page.waitForTimeout(400);
+  // A sample gets its name plate when it is first shown and keeps it. Plates are left out of the leak check; everything else must return to the baseline.
+  const netTextures=stats=>stats.rendererTextureCount-stats.sampleLabelTextureCount;
   for(const [id,maxResolution,surface,aspectRatio=1] of materialProfiles){const expectedMapCount=expectedMapCountForMaterial(id);
     const sampleView=await page.evaluate(id=>{const a=window.__TIDELAND,fixture=a.developmentMaterialStats().fixtures.find(item=>item.id===id&&item.mode==='original');if(!fixture)throw new Error(`Missing preview fixture ${id}`);const[x,y,z]=fixture.world;return{camera:{x:x+2.8,y:y+2.5,z:z+4.5},target:{x,y:y+.2,z}};},id),applySampleView=()=>page.evaluate(({camera,target})=>{const a=window.__TIDELAND;a.sim().state.timeOfDay=10;a.sim().state.progression.weather.kind='clear';a.teleport(camera);a.lookAt(target);},{camera:sampleView.camera,target:sampleView.target});await applySampleView();
     const selector=page.locator('[data-development-material="id"]');await selector.selectOption(id);
     for(const [preset,requestedResolution] of qualities){
       const resolution=Math.min(requestedResolution,maxResolution);
       await page.locator('[data-development-material="mode"]').selectOption('original');await page.locator('[data-development-material="quality"]').selectOption(String(requestedResolution));
-      const originalLabel=`${id}-${preset}-original`;await click('[data-development-action="time"][data-time="day"]');await applySampleView();await page.waitForTimeout(350);const originalState=await page.evaluate(()=>({time:window.__TIDELAND.sim().state.timeOfDay,camera:window.__TIDELAND.cameraState().world}));pass(`${id} ${preset} original screenshot uses daylight`,originalState.time>=9.9&&originalState.time<=10.5);await capture(`material-${originalLabel}`);await page.waitForTimeout(150);const textureBaseline=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats().rendererTextureCount);
+      const originalLabel=`${id}-${preset}-original`;await click('[data-development-action="time"][data-time="day"]');await applySampleView();await page.waitForTimeout(350);const originalState=await page.evaluate(()=>({time:window.__TIDELAND.sim().state.timeOfDay,camera:window.__TIDELAND.cameraState().world}));pass(`${id} ${preset} original screenshot uses daylight`,originalState.time>=9.9&&originalState.time<=10.5);await capture(`material-${originalLabel}`);await page.waitForTimeout(150);const textureBaseline=netTextures(await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats()));
       await page.locator('[data-development-material="mode"]').selectOption('candidate');
       await page.waitForFunction(()=>window.__TIDELAND.developmentMaterialStats().candidateLoaded&&document.querySelector('[data-development-material-status]')?.textContent?.includes('Candidate'),undefined,{timeout:30000});
       await page.waitForTimeout(250);const stats=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
@@ -517,7 +516,7 @@ try{
       await applySampleView();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const candidateState=await page.evaluate(()=>({time:window.__TIDELAND.sim().state.timeOfDay,camera:window.__TIDELAND.cameraState().world}));const cameraDelta=Math.max(...originalState.camera.position.map((value,index)=>Math.abs(value-candidateState.camera.position[index])),...originalState.camera.rotation.map((value,index)=>Math.abs(value-candidateState.camera.rotation[index])));pass(`${id} ${preset} candidate camera pose, time and weather match original`,candidateState.time>=9.9&&candidateState.time<=10.5&&cameraDelta<1e-5&&candidateState.camera.fov===originalState.camera.fov&&await page.evaluate(()=>window.__TIDELAND.sim().state.progression.weather.kind==='clear'));await capture(`material-${id}-${preset}-candidate`);const telemetry=await page.locator('[data-development-material-status]').innerText();performanceRecords.push({material:id,preset,resolution,telemetry,device:deviceInfo,lightingTimeOfDay:candidateState.time,weather:'clear',cameraDelta,viewport:'1920x1080',renderer:'WebGL animation-frame interval; not GPU time'});console.log('MATERIAL PERFORMANCE',id,preset,telemetry);
       await page.locator('[data-development-material="mode"]').selectOption('original');
       await page.waitForFunction(()=>!window.__TIDELAND.developmentMaterialStats().candidateLoaded,undefined,{timeout:10000});await page.waitForTimeout(250);const releasedTextures=await page.evaluate(()=>window.__TIDELAND.developmentMaterialStats());
-      pass(`${id} candidate maps release and real surfaces restore after returning to Original`,releasedTextures.candidateTextureCount===0&&releasedTextures.rendererTextureCount<=textureBaseline&&releasedTextures.targets.material===null&&releasedTextures.targets.rockMeshes===0&&!releasedTextures.targets.terrainPatch&&releasedTextures.targets.barkInstances===0&&releasedTextures.targets.structureMeshes===0);
+      pass(`${id} candidate maps release and real surfaces restore after returning to Original`,releasedTextures.candidateTextureCount===0&&netTextures(releasedTextures)<=textureBaseline&&releasedTextures.sampleLabelTextureCount<=2*allMaterialProfiles.length&&releasedTextures.targets.material===null&&releasedTextures.targets.rockMeshes===0&&!releasedTextures.targets.terrainPatch&&releasedTextures.targets.barkInstances===0&&releasedTextures.targets.structureMeshes===0);
     }
   }
   // Matched Ultra A/B captures cover every assigned profile (all 61 across the complete registry).

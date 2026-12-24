@@ -70,6 +70,11 @@ Containers, new trees and the denser woods need a **new world**. The other point
 8. **Map (M):** zoom to the limit, move, switch layers, add markers, save and load.
 9. **Workbenches and kitchen:** build all three benches, research, field kitchen; cook goulash and eat it. On the Development Island the station yard has everything ready.
 
+### Added by the release closure (2026-12-24)
+
+- The build shows **v0.19.0 / EA-19.0** in the menu and at the foot of Settings, without the word candidate.
+- The moving coast picture runs in the menu and while loading. With hardware acceleration switched off in Chrome it may stand still, but the game must load.
+
 ### Added by the final hotfix
 
 1. **Red cross:** strike it on every ore. No jerk of the picture; a precise hit still gives more and sounds different.

@@ -73,8 +73,8 @@ Audit textures and materials; develop original/licensed PBR sets for soil, grass
 ### v0.18 — Living World
 Build on integrated world art: water, weather, wet surfaces, vegetation, landmarks and varied terrain. Proposed carry-over: finish approval and rollout of selected world-art families, profile spatial vegetation batching and distance-based LOD with hysteresis, compare coarser terrain tiles, extend KTX2 selectively, review resource ownership, and improve actual presented-frame measurement. Preserve old generation identities; opt-in new generation for layout changes. Final scope remains subject to owner approval and measured budgets.
 
-### v0.19 — Player Experience Overhaul *(In Development on `dev/v0.19.0-player-experience`)*
-Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PLAYER-EXPERIENCE-PLAN.md)). All of it is on the development branch as a release candidate; nothing below is released on `main`:
+### v0.19 — Player Experience Overhaul *(release v0.19.0)*
+Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PLAYER-EXPERIENCE-PLAN.md)). Closed with the release v0.19.0; what was left moved to v0.20:
 - [x] **CP00 — Development Foundation:** Branch setup, master plan, and parallel interface contracts (`docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md`).
 - [x] **CP01-A — Deep Startup Diagnostics:** Isolated `performance.mark`/`measure` telemetry (`src/benchmark/startupTrace.ts`) and Apple M5 cold/warm baseline (`docs/worklog/2026-12-17/V0.19.0-CP00-CP01A-DIAGNOSTICS.md`).
 - [x] **CP01-B — Startup Optimization:** Reference-counted shared procedural textures, idle-sliced `IslandMap` base build, removal of the `120 ms` tail wait and redundant loading `rAF` yields, targeted shader/`HeldItem` warmup and immediate HUD sync. Validation evidence: [CP01-B validation report](worklog/2026-12-18/V0.19.0-CP01B-VALIDATION.md). Targets unchanged (`menuReadyMs <= 5500 ms`, stretch `<= 4200 ms`).
