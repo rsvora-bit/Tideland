@@ -278,10 +278,12 @@ const reloadToContinue = async (phaseLabel) => {
   end();
 };
 
+/** Choose a research in the tree, then press the button in its detail. */
+const research = async id => { await page.locator(`.tt-node[data-tech-node="${id}"]`).click(); await page.locator(`[data-tech-action="research"][data-tech-id="${id}"]`).click(); };
 const openWorkbench = async () => {
   const station = await page.evaluate(() => window.__TIDELAND.snapshot().progression.stations.find(s => s.kind === 'workbench1'));
   await page.evaluate(s => window.__TIDELAND.stationOpen(s.id), station);
-  await page.locator('.survival-panel:not(.world-map)').waitFor({ state: 'visible' });
+  await page.locator('.tech-tree-overlay:not([hidden])').waitFor({ state: 'visible' });
   return station;
 };
 
@@ -306,21 +308,19 @@ try {
   endPhase = startPhase('tier1-workbench-research');
   await page.evaluate(() => { const a = window.__TIDELAND, g = a.sim(); g.addItem('wood', 300); g.addItem('metal', 60); a.command('spawn workbench1'); });
   await openWorkbench();
-  pass('Workbench UI exposes research entry point', await page.locator('[data-action="techTree"]').count() === 1);
-  await page.locator('[data-action="techTree"]').click();
+  pass('Workbench opens straight on the research tree, without a panel in between', await page.locator('.tech-tree-overlay:not([hidden])').isVisible() && await page.locator('.station-ui').isHidden());
   pass('Tech Tree opens with locked Tier I cards', await page.locator('.tech-tree-overlay:not([hidden])').isVisible() && await page.locator('.tech-node.locked,.tech-node.resources').count() >= 3);
   if (captureScreenshots) await page.screenshot({ path: `${out}/01-tier1-locked.png` });
   pass('Zero Scrap blocks research', await page.locator('.tech-node.resources').count() >= 1);
   await page.evaluate(() => window.__TIDELAND.sim().addItem('scrap', 35));
   await page.locator('[data-tech-action="close"]').click();
-  await page.locator('[data-action="techTree"]').click();
-  await page.locator('[data-tech-id="efficiencyTooling"]').click();
+  await openWorkbench();
+  await research('efficiencyTooling');
   pass('Efficiency Tooling research succeeds', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('efficiencyTooling')));
   pass('Research consumes exact Scrap', await page.evaluate(() => window.__TIDELAND.sim().count('scrap') === 0));
   if (captureScreenshots) await page.screenshot({ path: `${out}/02-tier1-unlocked.png` });
-  pass('Completed research cannot be purchased twice', await page.locator('[data-tech-id="efficiencyTooling"] [data-tech-action="research"]').count() === 0 && await page.evaluate(() => window.__TIDELAND.sim().count('scrap') === 0));
+  pass('Completed research cannot be purchased twice', await page.locator('[data-tech-action="research"][data-tech-id="efficiencyTooling"]').count() === 0 && await page.evaluate(() => window.__TIDELAND.sim().count('scrap') === 0));
   await page.locator('[data-tech-action="close"]').click();
-  await page.locator('[data-action="close"]').click();
   pass('Closing the workbench returns to focused gameplay without pausing or relocking', await page.evaluate(() => window.__TIDELAND.getScreen() === 'playing' && document.activeElement === document.querySelector('#game-canvas') && document.pointerLockElement === null));
   await page.evaluate(() => { const a = window.__TIDELAND, g = a.sim(); g.addItem('wood', 40); g.addItem('metal', 15); g.state.player.position = { x: 0, y: 5, z: 0 }; });
   await page.keyboard.press('Tab');
@@ -329,8 +329,7 @@ try {
   await page.keyboard.press('Tab');
   await page.evaluate(() => { const a = window.__TIDELAND, g = a.sim(); g.addItem('scrap', 80); });
   await openWorkbench();
-  await page.locator('[data-action="techTree"]').click();
-  await page.locator('[data-tech-id="workbench2Research"]').click();
+  await research('workbench2Research');
   pass('Workbench II research persists', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('workbench2Research')));
   await page.locator('[data-tech-action="close"]').click();
   await page.evaluate(() => { const a = window.__TIDELAND; a.save(); });
@@ -343,14 +342,12 @@ try {
   await page.evaluate(() => { const a = window.__TIDELAND, g = a.sim(); g.addItem('scrap', 155); g.addItem('metal', 79); g.addItem('machineParts', 2); g.addItem('gears', 1); g.addItem('fiber', 94); g.addItem('hide', 20); a.command('spawn workbench2'); });
   const bench2 = await page.evaluate(() => window.__TIDELAND.snapshot().progression.stations.find(s => s.kind === 'workbench2'));
   await page.evaluate(s => window.__TIDELAND.stationOpen(s.id), bench2);
-  await page.locator('.survival-panel:not(.world-map)').waitFor({ state: 'visible' });
-  await page.locator('[data-action="techTree"]').click();
-  await page.locator('[data-tech-id="advancedFabrication"]').click();
+  await page.locator('.tech-tree-overlay:not([hidden])').waitFor({ state: 'visible' });
+  await research('advancedFabrication');
   pass('Advanced Fabrication research unlocks salvage weapon production', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('advancedFabrication')));
-  await page.locator('[data-tech-id="fieldMedicine"]').click();
+  await research('fieldMedicine');
   pass('Field Medicine research unlocks cold-weather and contamination gear', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('fieldMedicine')));
   await page.locator('[data-tech-action="close"]').click();
-  await page.locator('[data-action="close"]').click();
   await page.keyboard.press('Tab');
   for (const [recipe, item] of [['filter_hood', 'protectiveHood'], ['insulated_jacket', 'warmJacket']]) {
     await page.locator(`[data-recipe="${recipe}"]`).click();
@@ -407,15 +404,13 @@ try {
   const bench3 = await page.evaluate(() => window.__TIDELAND.snapshot().progression.stations.find(s => s.kind === 'workbench3'));
   pass('Late-tier progression fixture carries the earned Tech Part and reaches Workbench III', Boolean(bench3) && await page.evaluate(() => window.__TIDELAND.sim().count('techParts') === 1));
   await page.evaluate(s => window.__TIDELAND.stationOpen(s.id), bench3);
-  await page.locator('.survival-panel:not(.world-map)').waitFor({ state: 'visible' });
-  await page.locator('[data-action="techTree"]').click();
-  await page.locator('[data-tech-id="workbench3Research"]').click();
+  await page.locator('.tech-tree-overlay:not([hidden])').waitFor({ state: 'visible' });
+  await research('workbench3Research');
   pass('Workbench III research unlocks the final equipment tier', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('workbench3Research')));
-  pass('Tier III research options refresh without closing the Tech Tree', await page.locator('[data-tech-id="industrialArmor"]').count() === 1);
-  await page.locator('[data-tech-id="industrialArmor"]').click();
+  pass('Tier III research options refresh without closing the Tech Tree', await page.locator('.tt-node[data-tech-node="industrialArmor"]').count() === 1);
+  await research('industrialArmor');
   pass('Industrial Armor research consumes Scrap and unlocks the Quarry Plate recipe', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('industrialArmor')));
   await page.locator('[data-tech-action="close"]').click();
-  await page.locator('[data-action="close"]').click();
   await page.keyboard.press('Tab');
   await page.locator('[data-recipe="quarry_plate_rig"]').click();
   pass('Quarry plate rig recipe is available from the normal crafting UI', await page.locator('.recipe-detail').innerText().then(t => t.toLowerCase().includes('quarry plate rig') && t.includes('180')));
@@ -450,14 +445,12 @@ try {
     return station;
   });
   await page.evaluate(s => window.__TIDELAND.stationOpen(s.id), forge);
-  await page.locator('.survival-panel:not(.world-map)').waitFor({ state: 'visible' });
-  await page.locator('[data-action="techTree"]').click();
-  await page.locator('[data-tech-id="advancedMedicine"]').click();
+  await page.locator('.tech-tree-overlay:not([hidden])').waitFor({ state: 'visible' });
+  await research('advancedMedicine');
   pass('Advanced Field Medicine research unlocks the trauma kit', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('advancedMedicine')));
-  await page.locator('[data-tech-id="armoryEngineering"]').click();
+  await research('armoryEngineering');
   pass('Armory Engineering remains independently researchable', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('armoryEngineering')));
   await page.locator('[data-tech-action="close"]').click();
-  await page.locator('[data-action="close"]').click();
   await page.keyboard.press('Tab');
   await page.locator('[data-recipe="trauma_kit"]').click();
   pass('Trauma kit appears in the crafting UI with its Workbench III materials', await page.locator('.recipe-detail').innerText().then(t => t.toLowerCase().includes('trauma kit') && t.toLowerCase().includes('tech parts')));

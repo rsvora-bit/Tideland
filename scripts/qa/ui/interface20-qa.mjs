@@ -70,21 +70,18 @@ try{
     const station=await page.evaluate(()=>window.__TIDELAND.snapshot().progression.stations.find(s=>s.kind==='workbench1'));
     pass(`${suffix}: workbench fixture created`,Boolean(station));
     await page.evaluate(s=>window.__TIDELAND.stationOpen(s.id),station);
-    await page.locator('.station-ui').waitFor({state:'visible'});
-    await page.screenshot({path:`${out}/station-${suffix}.png`,fullPage:false});
-    await page.locator('[data-action="techTree"]').click();
     await page.locator('.tech-tree-overlay:not([hidden])').waitFor({state:'visible'});
     pass(`${suffix}: tech tree exposes all three research states`,await page.locator('.tech-legend-item').count()===3&&await page.locator('[data-tech-state="available"]').count()>0&&await page.locator('[data-tech-state="locked"]').count()>0);
     await page.screenshot({path:`${out}/tech-tree-${suffix}.png`,fullPage:false});
     if(viewIndex===0){
-      await page.locator('[data-tech-id="efficiencyTooling"]').dispatchEvent('click');
+      await page.locator('.tt-node[data-tech-node="efficiencyTooling"]').dispatchEvent('click');
+      await page.locator('[data-tech-action="research"][data-tech-id="efficiencyTooling"]').dispatchEvent('click');
       pass(`${suffix}: available research remains actionable`,await page.evaluate(()=>window.__TIDELAND.snapshot().progression.tech.unlocked.includes('efficiencyTooling')));
     }else{
       pass(`${suffix}: researched technology remains unlocked after viewport resize`,await page.evaluate(()=>window.__TIDELAND.snapshot().progression.tech.unlocked.includes('efficiencyTooling')));
     }
     await page.locator('[data-tech-action="close"]').dispatchEvent('click');
-    await page.locator('[data-action="close"]').dispatchEvent('click');
-    pass(`${suffix}: station and research transitions close cleanly`,await page.locator('.station-ui').isHidden());
+    pass(`${suffix}: station and research transitions close cleanly`,await page.locator('.station-ui').isHidden()&&await page.locator('.tech-tree-overlay').isHidden());
 
     const layout=await page.evaluate(()=>{
       const visible=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;

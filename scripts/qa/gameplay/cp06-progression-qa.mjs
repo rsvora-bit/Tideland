@@ -80,7 +80,8 @@ try{
   }else pass('This world seed has no sealed-cache fixture',null);
 
   await page.evaluate(()=>window.__TIDELAND.stationOpen('qa-cp06-workbench-2'));
-  await page.locator('.workbench-research-button').click();
+  // The workbench opens straight on the tree; a research names what it depends on in its detail.
+  await page.locator('.tt-node[data-tech-node="workbench3Research"]').click();
   const tierNav=page.locator('.tech-tier-nav');
   assert.equal(await tierNav.locator('[data-tech-tier-jump]').count(),3);
   assert.equal(await page.locator('.tech-tier').count(),3);
