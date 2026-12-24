@@ -58,6 +58,8 @@ Game code under test: `64e5f3a4`. Later commits change documents, pictures and o
 | Workbench | `tech-tree-qa` 50 checks; looked at in 1280×720, 1920×1080 and 2560×1440 |
 | Swimming, waking | 15 of 15 and 11 of 11 |
 | Precise strike | 10 of 10 |
+| Terrain tiling | passes on `422cff86` |
+| First half hour with real keys, shortened to 12 minutes | first research 6:03, house with door and roof 7:26; health 100 at the end; save and load 6 of 6. After the house the script stayed inside and could not reach four stones, as in the last package |
 | Frame counter | 10 of 10 |
 
 **Even frames** (visible window, 60 Hz display, High): forest, coast and meadow while turning, walking and sprinting: 60 FPS, p95 18.3 to 18.7 ms, no frame over 25 ms. VSync on 60.2, VSync off 60.0: this display and browser never showed more than 60, so a real run above the refresh rate is not verified here. Limit 30 held. With VSync off and limit 60 one run gave 54.5 FPS with seven frames over 25 ms; the counter agreed with the independent count. That run was not repeated.
