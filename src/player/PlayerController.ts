@@ -45,7 +45,7 @@ export class PlayerController {
   private blocked=false;
   readonly swim=new Swimming();
   /** Height of the drawn sea at a point; without it the world is dry. */
-  seaAt:((x:number,z:number)=>number)|null=null;
+  seaAt:((x:number,z:number,y?:number)=>number)|null=null;
   /** Height of the top of a ladder within reach, or null. */
   ladderTop:((p:{x:number;y:number;z:number},towards:{x:number;z:number})=>number|null)|null=null;
   halfSize=Infinity;
@@ -103,7 +103,7 @@ export class PlayerController {
     const side=active?Number(this.input.down(keys.right))-Number(this.input.down(keys.left)):0;
     if(active&&this.input.down(keys.backward))this.autoRun=false;
     const forward=active?(this.autoRun&&manualForward>=0?Math.max(1,manualForward):manualForward):0;
-    const start=this.physics.position(),sea=this.seaAt?.(start.x,start.z)??-Infinity,inWater=this.swim.swimming;this.depth=Math.max(0,sea-start.y);
+    const start=this.physics.position(),sea=this.seaAt?.(start.x,start.z,start.y)??-Infinity,inWater=this.swim.swimming;this.depth=Math.max(0,sea-start.y);
     // Nobody crouches with the head under water.
     const crouchWanted=active&&this.input.down(keys.crouch)&&!inWater&&this.depth<.8;
     const wasGrounded=this.grounded;

@@ -20,7 +20,35 @@ Measured on revision 12 with the seeds 42, 99, 1234, 4242, 731942 and 314159: 50
 - New fish: bream, pollock and a harmless basking shark. They are only seen; what a rod catches has not changed.
 - All shapes are own work, made in `src/rendering/sea/seaShapes.ts`. No outside models or pictures.
 
+## Laboratories
+
+- `src/world/labPlan.ts` is the one source for picture, solids, water, map and loot. One large laboratory (14 rooms, two floors, two pools) and two small ones (7 rooms, one pool) per island, always the same for a seed. Rooms are joined cell by cell; a plan with a room cut off, or with the switchboard behind the lock, is thrown away and the next number is tried, up to 40 times, then a fixed small plan is used. Sites are refused for depth, slope, shore, bridges, wrecks and distance, and the reasons are counted.
+- The way in is the pool from below: swim up, climb the steps. The water inside keeps the level of the pool whatever the sea does, so rooms are dry. The bed is at least 4.7 m below the floor, because a diver swims upright under the skirt (1.9 m) of the pool.
+- Without power only the blue pool lights and red emergency lamps burn. The switchboard in the pump room takes two wirings and one machine part. Then lamps, pumps and the reader run, and the reader opens the store to the access card, which the player keeps. Power and the open store are saved under `progression.labs`.
+- Loot uses the containers of the island and their renewal: by game time and never near a player.
+- Map: layer 0, a sign at every pool, rooms when zoomed in, and a card with the plan of each floor.
+- Light is written into the shape: no new real lamps, no shadows. A laboratory is drawn within 95 m and solid within 62 m.
+- No inhabitants: there is no way finding for them inside, and the brief asks for none without it.
+
+### What the references showed
+
+Opened in the browser on 26 December 2026; text read in full or in the first 1500 to 5000 characters, one picture seen (the header of Going Deep: modules on legs on a dark bed, a submarine with a head lamp).
+
+| Page | Taken as an idea |
+| --- | --- |
+| Facepunch, Going Deep | rooms made by rule, entry from a moon pool, map by floors, light falling below the pool, darker with depth |
+| Facepunch, September Update 2021 | fewer but larger laboratories (6 to 3), no renewal with players near, a pool for a swimmer, a submarine must stop when left |
+| Rustafied, The Rust Aquatic | submarine: rise and dive keys, sonar for pools |
+| RustHelp, Underwater Lab | locked rooms behind cards; no recycler |
+| Facepunch, Boat Vendor Update | kayak worked by strokes on either side |
+| Facepunch wiki, Diving Tank | a tank is filled at a bench |
+
+No name, model, picture, sound or number was copied.
+
 ## Checks
+
+- `tests/unit/world/lab-plan.test.ts`, `lab-walk.test.ts`: plans on six seeds; over the real solids everything can be reached on foot from the pool.
+- `scripts/qa/world/lab-qa.mjs`: with keys in the running game, through the pool, every room, power, card, stairs, saving inside and out again.
 
 - `tests/unit/world/sea-floor.test.ts`: land unchanged, no step at the seam, drawn, solid and asked heights agree, plants by depth.
 - `scripts/qa/world/ocean-qa.mjs`: bed and rocks stop a diver beyond the old edge, the current at the end, a save made there opens there.

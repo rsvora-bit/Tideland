@@ -231,7 +231,7 @@ export class Atmosphere {
   get backdrop():THREE.Object3D[]{return [this.sky,this.ocean,this.horizon];}
   setBelowGround(v:number,inside=false):void{this.belowGround=v;this.ocean.visible=!inside;}
   private belowGround=0;/** Share of the haze that is left; less only for a flight round the metro. */haze=1;
-  setSubmerged(cameraHeight:number,surface=SEA_LEVEL):void{const over=cameraHeight-surface;this.underwaterTarget=this.underwaterTarget>.5?(over>.03?0:1):(over<-.05?1:0);this.submergedDepth=Math.max(0,-over);}
+  setSubmerged(cameraHeight:number,surface=SEA_LEVEL,/** The eye is in a dry room below the sea: the water stays outside the windows. */room=false):void{if(room){this.underwaterTarget=1;this.submergedDepth=Math.max(0,-cameraHeight);return;}const over=cameraHeight-surface;this.underwaterTarget=this.underwaterTarget>.5?(over>.03?0:1):(over<-.05?1:0);this.submergedDepth=Math.max(0,-over);}
   get submerged(){return{amount:this.underwater,depth:this.submergedDepth};}
   seaHeightAt(x:number,z:number):number{const u=this.ocean.material.uniforms;return drawnSeaAt(x,z,oceanSizeFor(this.terrainSize),{clock:u.clock.value as number,weather:u.weather.value as number,storm:u.storm.value as number,revision6:u.revision6.value as number});}
   /** Uniforms of the waves, for the mouths of rivers that rise and fall with the sea. */

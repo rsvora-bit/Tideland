@@ -4,6 +4,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Deep sea with plants, rocks and fish, and laboratories on its bed: swim up through the pool, bring the power back and open the store with an access card. The map shows the plan of every floor. Until it is finished only test builds make such a world.
 - The map in the Development Island panel shows the land closer and its zone buttons no longer cover each other.
 - Grass gives way round things lying on the ground, so that small items are not lost in it.
 - Fly Mode goes through the ground: the metro, tunnels, stations, trains and caves are seen from below, from the side and from afar. K makes the ground see-through or hides it, N marks the line and names the stations. Testing Mode only.

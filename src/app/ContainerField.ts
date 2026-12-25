@@ -33,6 +33,7 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
     ...(edition>=2?{more:{half:environment.terrain.size/2,start:environment.spawn,seaFree:(x:number,z:number,room:number)=>environment.terrain.slopeAt(x,z)<.35&&!near.get(`${Math.floor(x/cell)},${Math.floor(z/cell)}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room)}}:{})});
   // What was left in the rooms of the metro. It stands on a floor, not on the ground.
   for(const p of [...environment.transportWorks?.rail?.loot??[],...environment.caveWorks?.loot??[]])plan.push({id:p.id,kind:p.id.endsWith('-barrel')?'barrelBlue':p.id.endsWith('-chest')?'toolChest':p.id.endsWith('-case')?'medicalCase':'foodCrate',x:p.x,y:p.y,z:p.z,yaw:p.yaw,floor:true});
+  for(const lab of environment.labs)for(const l of lab.loot)plan.push({...l,floor:true});
   if(environment.worldRevision>=12){plan.push(...planDrift(seed,environment.terrain.size/2,(x,z)=>environment.heightAt(x,z),plan));for(const spot of plan)if(!spot.float&&isNailed(spot.id,spot.kind))spot.nailed=true;}
   return plan;
 }

@@ -1,0 +1,30 @@
+import { LAB, LAB_DIRS, labHalf, labWorld, type Lab, type LabRoom, type LabRoomKind } from '../../world/labPlan';
+import type { Pen } from './mapRailway';
+
+/** Laboratories on the sea bed on the map: a sign from afar, the rooms from near, and a card with the plan of every floor. All of it comes from the plan the laboratory was built from. */
+const TINT: Readonly<Record<LabRoomKind, string>> = { pool: '#2f9fb4', corridor: '#51615f', research: '#5f8f83', technical: '#8b6a45', store: '#8d4334', living: '#8a8157', service: '#5a7383', stairs: '#6d7470', landing: '#6d7470' };
+const NAME: Readonly<Record<LabRoomKind, readonly [string, string]>> = { pool: ['Moon pool', 'Vstupní bazén'], corridor: ['Corridor', 'Chodba'], research: ['Research', 'Výzkum'], technical: ['Pump room', 'Strojovna'], store: ['Secure store', 'Zajištěný sklad'], living: ['Quarters', 'Ubikace'], service: ['Service', 'Servis'], stairs: ['Stairs', 'Schody'], landing: ['Stairs', 'Schody'] };
+export const labTitle = (lab: Lab, cs: boolean): string => `${cs ? 'Podvodní laboratoř' : 'Underwater laboratory'} ${Number(lab.id.slice(4)) + 1}`;
+const outline = (r: LabRoom): number => labHalf(r.kind) + .4;
+
+/** Rooms of the lowest floor in their place; from afar only the sign. */
+export function drawLab({ c, X, Y, u, ink }: Pen, lab: Lab, scale: number, chosen: boolean): void {
+  if (scale * LAB.PITCH > u * .55) for (const r of [...lab.rooms].sort((a, b) => a.level - b.level)) {
+    const h = outline(r), corner = (dx: number, dz: number): [number, number] => { const p = labWorld(lab, r.gx * LAB.PITCH + dx, 0, r.gz * LAB.PITCH + dz); return [X(p.x), Y(p.z)]; };
+    c.globalAlpha = r.level ? .8 : 1; c.lineWidth = Math.max(1.5, scale * 1.6); c.strokeStyle = '#51615f'; for (const d of r.doors) { const [dx, dz] = LAB_DIRS[d.dir]!; c.beginPath(); c.moveTo(...corner(0, 0)); c.lineTo(...corner(dx * 4, dz * 4)); c.stroke(); }
+    c.beginPath(); ([[-h, -h], [h, -h], [h, h], [-h, h]] as const).forEach(([x, z], i) => { const p = corner(x, z); if (i) c.lineTo(...p); else c.moveTo(...p); }); c.closePath(); c.fillStyle = TINT[r.kind]; c.fill(); c.lineWidth = 1.5; c.strokeStyle = ink; c.stroke(); c.globalAlpha = 1;
+  }
+  for (const r of lab.rooms) if (r.kind === 'pool') { const p = labWorld(lab, r.gx * LAB.PITCH, 0, r.gz * LAB.PITCH), first = r.id === 0, x = X(p.x), y = Y(p.z), s = first ? u * .62 : u * .34; if (!first && scale * LAB.PITCH < u * .55) continue;
+    c.beginPath(); c.arc(x, y, s, 0, 7); c.fillStyle = '#0d4654'; c.fill(); c.lineWidth = chosen && first ? 3 : 2.2; c.strokeStyle = chosen && first ? '#d98f62' : '#9fe3e6'; c.stroke(); c.beginPath(); for (const o of [-.28, .22]) { c.moveTo(x - s * .55, y + s * o); c.quadraticCurveTo(x - s * .27, y + s * (o - .3), x, y + s * o); c.quadraticCurveTo(x + s * .27, y + s * (o + .3), x + s * .55, y + s * o); } c.lineWidth = 1.8; c.stroke(); }
+}
+/** Plan of one floor, up as the laboratory is built, with every entrance marked. */
+function floorPlan(lab: Lab, level: number, cs: boolean): string {
+  const rooms = lab.rooms.filter(r => r.level === level), P = LAB.PITCH, all = lab.rooms, x0 = Math.min(...all.map(r => r.gx)) * P - 5, x1 = Math.max(...all.map(r => r.gx)) * P + 5, z0 = Math.min(...all.map(r => r.gz)) * P - 5, z1 = Math.max(...all.map(r => r.gz)) * P + 5;
+  const doors = rooms.flatMap(r => r.doors.map(d => { const [dx, dz] = LAB_DIRS[d.dir]!, x = r.gx * P, z = r.gz * P; return `<path d="M${x} ${z}L${x + dx * 4} ${z + dz * 4}" stroke="${d.locked ? '#d98f62' : '#51615f'}" stroke-width="1.7"/>`; })).join('');
+  const boxes = rooms.map(r => { const h = outline(r), x = r.gx * P, z = r.gz * P, n = lab.rooms.indexOf(r) + 1; return `<g><title>${NAME[r.kind][cs ? 1 : 0]}</title><rect x="${x - h}" y="${z - h}" width="${h * 2}" height="${h * 2}" fill="${TINT[r.kind]}" stroke="#0a1210" stroke-width=".35"/>${r.kind === 'pool' ? `<rect x="${x - LAB.POOL_X}" y="${z - LAB.POOL_Z}" width="${LAB.POOL_X * 2}" height="${LAB.POOL_Z * 2}" fill="#9fe3e6"/>` : r.kind === 'corridor' ? '' : `<text x="${x}" y="${z + 1.1}" text-anchor="middle" font-size="3" font-weight="700" fill="#eef2e6">${n}</text>`}</g>`; }).join('');
+  return `<figure><svg viewBox="${x0} ${z0} ${x1 - x0} ${z1 - z0}" role="img" aria-label="${cs ? 'Plán patra' : 'Floor plan'} ${level + 1}">${doors}${boxes}</svg><figcaption>${level ? (cs ? 'Horní patro' : 'Upper floor') : (cs ? 'Dolní patro' : 'Lower floor')}</figcaption></figure>`;
+}
+export function labCard(lab: Lab, cs: boolean, grid: (p: { x: number; z: number }) => string): { title: string; body: string } {
+  const pools = lab.rooms.filter(r => r.kind === 'pool').length, floors = 1 + Math.max(...lab.rooms.map(r => r.level)), named = lab.rooms.filter(r => !['pool', 'corridor', 'landing'].includes(r.kind)), row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
+  return { title: labTitle(lab, cs), body: `<dl>${row(cs ? 'Čtverec' : 'Square', grid(lab))}${row(cs ? 'Vstupy' : 'Entrances', `${pools} × ${cs ? 'bazén zespodu' : 'pool from below'}`)}${row(cs ? 'Hloubka vstupu' : 'Entrance depth', `${Math.round(-(lab.floor - LAB.SKIRT))} m`)}${row(cs ? 'Místnosti' : 'Rooms', String(lab.rooms.length))}</dl><div class="plans">${Array.from({ length: floors }, (_, l) => floorPlan(lab, l, cs)).join('')}</div><p class="rooms">${named.map(r => `${lab.rooms.indexOf(r) + 1} ${NAME[r.kind][cs ? 1 : 0]}`).join(' · ')}</p>` };
+}

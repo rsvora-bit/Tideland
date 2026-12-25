@@ -51,6 +51,7 @@ import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundMaterialHandle,type GroundTextures,roadField,transportField,type RoadField} from './envArt/landscape/landscapeGround';
 import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
+import {planLabs,type Lab} from '../world/labPlan';
 import {DEVELOPMENT_ALL_PLACES,planDevelopmentTransport} from '../world/developmentTransport';
 import {planTransport,shapeGround,ROAD_HALF,RAIL_STEP,STOP_FLAT,type TransportPlan} from '../world/transport';
 import {Underground,groundHoles,groundRim,openGround} from '../world/underground';
@@ -964,6 +965,9 @@ export class Environment {
       const drops=parts.map(part=>rockSeatDrop(part.geometry,landformMatrix(form,heightAt,matrix),heightAt,.08,.5,LANDFORM_FOOT));(form as {y:number}).y-=Math.min(...drops);}
   }
   /** Bridges, poles, signs and wrecks along the roads with their solids. Call after the landforms and before physics is built. */
+  private labList:readonly Lab[]|null=null;
+  /** Laboratories on the bed of a deep sea; none in older worlds. */
+  get labs():readonly Lab[]{return this.labList??=this.terrain.sea?planLabs({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),start:this.spawn,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14}))}).labs:[];}
   async loadTransport(library:V4SurfaceLibrary):Promise<number>{
     if(!this.transport||this.transportWorks||this.disposed)return 0;const cells=new Map<string,{x:number;z:number;r:number}[]>(),mark=(x:number,z:number,r:number)=>{for(let i=Math.floor((x-r)/8);i<=Math.floor((x+r)/8);i++)for(let j=Math.floor((z-r)/8);j<=Math.floor((z+r)/8);j++){const key=`${i},${j}`,list=cells.get(key);if(list)list.push({x,z,r});else cells.set(key,[{x,z,r}]);}};
     for(const node of this.nodes)mark(node.position.x,node.position.z,node.kind==='tree'?1.1*node.scale:.9*node.scale);for(const box of this.colliders)mark(box.position.x,box.position.z,Math.min(20,Math.hypot(box.halfExtents.x,box.halfExtents.z)));
