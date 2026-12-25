@@ -12,6 +12,7 @@
 | [Crafting tree](CRAFTING-TREE.md) | research, recipes, stations and the screen for them |
 | [Loot](LOOT.md) | containers, places, contents, renewal |
 | [Blender pipeline](BLENDER-PIPELINE.md) | commands from the model to the game |
+| [Provenance](PROVENANCE.md) | who made the models and icons, with which script, triangles |
 | [Hand-over for Codex](HANDOFF-CODEX.md) | tasks that can start without further questions |
 | [Hand-over for Antigravity](HANDOFF-ANTIGRAVITY.md) | prototypes and checks in the game |
 | [QA plan](QA-PLAN.md) | tests, saves, performance, visual approval |

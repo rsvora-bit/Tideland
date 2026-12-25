@@ -1,0 +1,117 @@
+{
+ "redBarrel": {
+  "triangles": [
+   1968,
+   644,
+   120
+  ],
+  "min": [
+   -0.304,
+   0.0,
+   -0.303
+  ],
+  "max": [
+   0.305,
+   1.216,
+   0.303
+  ],
+  "slots": [
+   "enamel",
+   "rust",
+   "steel",
+   "wood"
+  ]
+ },
+ "supplyCrate": {
+  "triangles": [
+   2896,
+   828,
+   308
+  ],
+  "min": [
+   -0.689,
+   0.0,
+   -0.449
+  ],
+  "max": [
+   0.689,
+   0.934,
+   0.477
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "steel",
+   "wood"
+  ]
+ },
+ "toolChest": {
+  "triangles": [
+   1524,
+   484,
+   48
+  ],
+  "min": [
+   -0.44,
+   0.001,
+   -0.25
+  ],
+  "max": [
+   0.497,
+   0.797,
+   0.274
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "plastic",
+   "steel"
+  ]
+ },
+ "medicalCase": {
+  "triangles": [
+   1084,
+   308,
+   48
+  ],
+  "min": [
+   -0.368,
+   -0.006,
+   -0.206
+  ],
+  "max": [
+   0.48,
+   0.324,
+   0.314
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "glass",
+   "steel"
+  ]
+ },
+ "sunkenChest": {
+  "triangles": [
+   2448,
+   980,
+   212
+  ],
+  "min": [
+   -0.699,
+   -0.118,
+   -0.458
+  ],
+  "max": [
+   0.687,
+   0.842,
+   0.513
+  ],
+  "slots": [
+   "canvas",
+   "concrete",
+   "rust",
+   "wood"
+  ]
+ }
+}
