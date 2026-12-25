@@ -1,12 +1,12 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-24 (Europe/Prague), after the last v0.19 package before the playtest. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-25 (Europe/Prague), after v0.19.0 was merged and tagged. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
 - Repository: https://github.com/rsvora-bit/Tideland
-- Canonical development branch: `dev/v0.19.0-player-experience`. Read this file on that branch, not the default branch.
-- Read [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [roadmap](ROADMAP-WEB.md), [v0.19 plan](V0.19.0-PLAYER-EXPERIENCE-PLAN.md), and [workflow rules](WORKFLOW-RULES.md). Historical rules and worklogs may refer to older branches.
+- Canonical development branch: `dev/v0.20.0-world-survival-overhaul`. Read this file on that branch, not the default branch.
+- Read [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [roadmap](ROADMAP-WEB.md), [v0.20 plan](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md) and its [areas](v0.20/AREAS.md), and [workflow rules](WORKFLOW-RULES.md). Historical rules and worklogs may refer to older branches.
 - Check the current HEAD and latest commits. Inspect relevant diffs, worklogs and CI jobs on the exact SHA. State what you could actually read. If you cannot access GitHub or the full files, say so and request only the missing files.
 - Keep main, published tags, releases and Pages untouched unless Roman explicitly requests a release. Coordinate a single writer to the development branch. Verify HEAD immediately before writes and preserve other agents' work. Never force-push.
 
@@ -29,7 +29,8 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
-- 2026-12-24, newest: release closure on `dev/v0.19.0-player-experience`. The version is 0.19.0 / EA-19.0 in the source, release documents are ready, and the loading picture no longer blocks the game without a graphics card, which had failed Full Release QA. Results: [release closure](worklog/2026-12-24/RELEASE-CLOSURE.md). **Not published** until Full Release QA is green and Roman confirms his Windows test and the release.
+- 2026-12-25, newest: Full Release QA of `8aac1f27f41a156862b210a15b13ad7b2caf66a3` passed ([32 of 32 jobs, none skipped](https://github.com/rsvora-bit/Tideland/actions/runs/51702768907)); it was merged into `main` as `7d6708b1d7024736a965039e7e46a17a0a4151e7` and tagged `v0.19.0`. v0.20 is developed on `dev/v0.20.0-world-survival-overhaul`, which starts at that commit. What is finished, in progress and planned: [v0.20 plan](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md) and [areas](v0.20/AREAS.md). Multiplayer is out of scope. Do not release v0.20 or change `main` and the tags without Roman's order.
+- 2026-12-24: release closure on `dev/v0.19.0-player-experience`. The version is 0.19.0 / EA-19.0 in the source, release documents are ready, and the loading picture no longer blocks the game without a graphics card, which had failed Full Release QA. Results: [release closure](worklog/2026-12-24/RELEASE-CLOSURE.md). **Not published** until Full Release QA is green and Roman confirms his Windows test and the release.
 - 2026-12-24: the final v0.19 hotfix is on `dev/v0.19.0-player-experience`: no jerk on precise strikes, drawn workbench tree, messages above the kitchen, barrel hit points, named samples and getting up with hands. See its [log](worklog/2026-12-24/FINAL-HOTFIX-2.md). **Next:** Roman and Codex test on Windows, Full Release QA, Roman confirms the release. Then `dev/v0.20.0-world-survival-overhaul` starts from the released commit by the [v0.20 plan](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md).
 - 2026-12-24: the last package before the playtest is on `dev/v0.19.0-player-experience`: swimming arms, frame meter, denser woods (world revision 9), places for birds, small animals, solid branches, plain strike marks, barrels and food crates, new map, new workbenches and a field kitchen. See its [log](worklog/2026-12-24/FINAL-PACKAGE.md) for the tested commit, results and limits, and [loot and cooking](LOOT-AND-COOKING.md). **Next:** Roman's playtest on the RTX 5060 by the [handover](worklog/2026-12-22/WINDOWS-TEST-HANDOVER.md). Release waits for Roman.
 - 2026-12-24: the last playtest hotfix is on `dev/v0.19.0-player-experience`: swimming, waking up, storms, birds and sounds, seven abandoned places, solid shapes, throwing, renewal, a new Development Island and walking benchmarks. See the [final log](worklog/2026-12-24/FINAL-HOTFIX.md) for the tested commit, results and limits. **Next:** Roman's Windows playtest by the [handover](worklog/2026-12-22/WINDOWS-TEST-HANDOVER.md#last-playtest-before-the-release-2026-12-24), Codex measures the RTX 5060, then Full Release QA and the release order.
@@ -41,7 +42,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 - Ready for Codex to integrate: `transfer/claude-v019-world-art` has the v4 world art and a functional interface candidate (`?ui=v19`, QA/DEV only; Roman approved the landscape look and UI direction on 2026-12-22). Start with the [integration pack](worklog/2026-12-21/V0.19.0-INTEGRATION-PACK.md): KTX2, forest cost, rock colliders, grips, UI legibility and biome map. See the [handoff worklog](worklog/2026-12-21/V0.19.0-UI-CANDIDATE-HANDOFF.md). It also holds the [landscape art](worklog/2026-12-21/V0.19.0-LANDSCAPE-ART.md) for ground, horizon, coast, sky proposal and Development Island: QA/DEV only. Its textures fit the memory budget only as KTX2.
 - Local environment integration candidate combines coastal composition, Claude V2 and Antigravity KTX2 through `4eb713e`. It remains QA/DEV-only and has not been pushed. Final headed RTX 5060 QA passed 15/15 with 7/7 compressed textures. Screenshots, measurement limits and integration details are recorded in [Unified environment QA](worklog/2026-12-21/UNIFIED-ENVIRONMENT-INTEGRATION.md). Roman's visual approval and final asset exports remain pending.
 
-- Published baseline: v0.18.0. v0.19 is in development; release requires Roman's authorization.
+- Published baseline: v0.19.0. v0.20 is in development; its release requires Roman's authorization.
 - CP01: startup recovery implemented; visual/performance limitations and optional further profiling remain in the validation records.
 - CP02: movement and physics integrated. Some manual pointer-lock and presented-frame checks remain limitations.
 - CP03: eight viewmodel prototypes are owner-approved in QA/DEV, including the hunting bow, field spear and salvage revolver with authored animations. Roman's approval is recorded in Claude's commit `06d94c6` and the [weapons worklog](worklog/2026-12-20/V0.19.0-CP03-B-WEAPONS.md). Claude's source and approval commits were cherry-picked in order onto dev as `dd5ea6d` and `ffe3d70`, preserving the latest CP05 and quick-CI history. Windows headed-Chrome QA on RTX 5060 passed bow 12/12, spear 11/11 and revolver 12/12 with ANGLE/D3D11 and no console errors; details and local evidence paths are in [CP03 Windows QA](worklog/2026-12-21/CP03-WINDOWS-RTX5060-WEAPONS.md). The integrated prototypes remain QA/DEV-only and absent from the ordinary production build. Quick CI #388 on `1cf3718` completed successfully, including validation and production builds. Full subsystem QA, Tech Tree and other long checks were skipped by the configured Quick CI routing and are not counted as passes. Shotgun, limb flex and spear throw remain outside the approved prototype scope.
@@ -83,9 +84,9 @@ QA-only original vegetation (spruce, pine, fir, oak, birch, bush, fern, juniper,
 ## New chat prompt
 
 ```text
-Pracujeme na Tidelandu. Na GitHubu otevři větev dev/v0.19.0-player-experience
-v rsvora-bit/Tideland. Přečti docs/CHAT-HANDOVER.md, AGENTS.md,
-CLAUDE.md, aktuální roadmapu a plán v0.19. Ověř aktuální HEAD, poslední
+Pracujeme na Tidelandu. Na GitHubu otevři větev
+dev/v0.20.0-world-survival-overhaul v rsvora-bit/Tideland. Přečti docs/CHAT-HANDOVER.md, AGENTS.md,
+CLAUDE.md, aktuální roadmapu a plán v0.20. Ověř aktuální HEAD, poslední
 commity a CI. Shrň, co je hotové, co je pouze lokální/QA, co zbývá
 a jaké rozhodnutí čeká na mě. Přiznej chybějící přístup. Zatím nic neměň.
 ```

@@ -1,0 +1,462 @@
+{
+ "wood": {
+  "grade": "A"
+ },
+ "metal": {
+  "grade": "A"
+ },
+ "scrap": {
+  "grade": "A",
+  "uses": [
+   "research cost"
+  ]
+ },
+ "gears": {
+  "grade": "A"
+ },
+ "machineParts": {
+  "grade": "A"
+ },
+ "techParts": {
+  "grade": "A"
+ },
+ "workbench1": {
+  "grade": "A"
+ },
+ "workbench2": {
+  "grade": "A"
+ },
+ "workbench3": {
+  "grade": "A"
+ },
+ "torch": {
+  "grade": "A",
+  "sources": [
+   "start"
+  ],
+  "uses": [
+   "light"
+  ]
+ },
+ "hatchet": {
+  "grade": "A"
+ },
+ "pickaxe": {
+  "grade": "A"
+ },
+ "rawMeat": {
+  "grade": "A"
+ },
+ "cannedFood": {
+  "grade": "A"
+ },
+ "waterBottle": {
+  "grade": "A"
+ },
+ "berrySoup": {
+  "grade": "A"
+ },
+ "hunterStew": {
+  "grade": "A"
+ },
+ "islandGoulash": {
+  "grade": "A"
+ },
+ "cookingBench": {
+  "grade": "A"
+ },
+ "campfire": {
+  "grade": "A"
+ },
+ "bandage": {
+  "grade": "A"
+ },
+ "traumaKit": {
+  "grade": "A"
+ },
+ "docksideCleaver": {
+  "grade": "A"
+ },
+ "quarryMaul": {
+  "grade": "A"
+ },
+ "salvageRevolver": {
+  "grade": "A"
+ },
+ "boots": {
+  "grade": "A"
+ },
+ "bedroll": {
+  "grade": "A",
+  "uses": [
+   "respawn point"
+  ]
+ },
+ "canteen": {
+  "grade": "A",
+  "uses": [
+   "refilled at rain collectors"
+  ]
+ },
+ "emptyCanteen": {
+  "grade": "A",
+  "sources": [
+   "world:drinking a full pouch"
+  ],
+  "uses": [
+   "refilled"
+  ]
+ },
+ "rock": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Clearer hand-held stone: one worn grip side and one chipped edge, so it differs from the raw stone",
+  "work": "",
+  "needs": [],
+  "hand": true,
+  "sources": [
+   "start"
+  ]
+ },
+ "stone": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
+  "work": "",
+  "needs": [],
+  "hand": false
+ },
+ "ore": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Iron ore: grey host rock with rust-brown veins; today the whole lump is orange",
+  "work": "",
+  "needs": [],
+  "hand": false
+ },
+ "sulfurOre": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P1",
+  "visual": "Host rock with yellow crystal crusts; today it is plain yellow",
+  "work": "Can be refined into sulfur; the old ammunition recipes keep working",
+  "needs": [
+   "sulfur"
+  ],
+  "hand": true
+ },
+ "hqMetalOre": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P1",
+  "visual": "Dark rock with bright metal seams; today it reads as ice",
+  "work": "Can be refined into high quality metal",
+  "needs": [
+   "hqMetal"
+  ],
+  "hand": true
+ },
+ "fiber": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Loose flax bundle with fine stems and a twisted tie; the stems are too thick today",
+  "work": "",
+  "needs": [],
+  "hand": false
+ },
+ "hide": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P1",
+  "visual": "One spread raw hide with an uneven edge, clearly different from folded clothing",
+  "work": "Can be tanned into leather",
+  "needs": [
+   "leather"
+  ],
+  "hand": true
+ },
+ "wiring": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "One neat coil of three thin cables with a connector; today the tubes are too thick to read",
+  "work": "",
+  "needs": [],
+  "hand": false
+ },
+ "berries": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Smooth round berries on a twig with real leaf shapes instead of green blocks",
+  "work": "",
+  "needs": [],
+  "hand": true
+ },
+ "cookedMeat": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Seared steak with grill marks in the surface instead of dark bars lying on it",
+  "work": "",
+  "needs": [],
+  "hand": true
+ },
+ "shirt": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P1",
+  "visual": "Laid out with sleeves and collar visible; the five folded stacks look the same at 48 px",
+  "work": "",
+  "needs": [],
+  "hand": true
+ },
+ "pants": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P1",
+  "visual": "Laid out with two legs, belt loops and knee patches",
+  "work": "",
+  "needs": [],
+  "hand": true
+ },
+ "warmJacket": {
+  "grade": "B",
+  "stage": 2,
+  "priority": "P1",
+  "visual": "Quilted jacket with a fur collar, laid out open",
+  "work": "Warmth joins the new shelter and dryness rules",
+  "needs": [
+   "H2"
+  ],
+  "hand": true
+ },
+ "salvageVest": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P1",
+  "visual": "Standing torso rig with plates and side straps",
+  "work": "",
+  "needs": [],
+  "hand": true
+ },
+ "yardPlate": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P1",
+  "visual": "Standing plate rig, heavier than the vest, with painted warning stripes",
+  "work": "",
+  "needs": [],
+  "hand": true
+ },
+ "protectiveHood": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P1",
+  "visual": "Hood with a clear face opening, two side filters and a cloth neck; today it reads as a ball",
+  "work": "Filter wear when airFilter exists",
+  "needs": [
+   "airFilter"
+  ],
+  "hand": true
+ },
+ "fieldShotgun": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P1",
+  "visual": "Longer barrels, clear break hinge and wooden stock; today it looks short and toy-like",
+  "work": "",
+  "needs": [],
+  "hand": true
+ },
+ "relayAccessCard": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Printed stripe, chip and punched corner; today it is a plain slab",
+  "work": "",
+  "needs": [],
+  "hand": true,
+  "uses": [
+   "opens a sealed case"
+  ]
+ },
+ "bow": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Icon only: turned and scaled so that the grip and string are readable at 48 px",
+  "work": "",
+  "needs": [],
+  "hand": false,
+  "uses": [
+   "ranged weapon"
+  ]
+ },
+ "arrow": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Icon only: a bundle of three arrows",
+  "work": "",
+  "needs": [],
+  "hand": false,
+  "uses": [
+   "ammunition of the bow"
+  ]
+ },
+ "spear": {
+  "grade": "B",
+  "stage": 6,
+  "priority": "P2",
+  "visual": "Icon only: closer crop on the head and binding",
+  "work": "",
+  "needs": [],
+  "hand": false
+ },
+ "hammer": {
+  "grade": "B",
+  "stage": 1,
+  "priority": "P0",
+  "visual": "",
+  "work": "Repair, upgrade and safe demolition with a time limit and part of the cost back",
+  "needs": [
+   "B10"
+  ],
+  "hand": false,
+  "uses": [
+   "repair and upgrade"
+  ]
+ },
+ "plan": {
+  "grade": "B",
+  "stage": 1,
+  "priority": "P0",
+  "visual": "",
+  "work": "New pieces, ghost with the reason of a refusal, height steps",
+  "needs": [
+   "B5",
+   "B6",
+   "B7",
+   "B8"
+  ],
+  "hand": false,
+  "uses": [
+   "building"
+  ]
+ },
+ "storage": {
+  "grade": "B",
+  "stage": 2,
+  "priority": "P1",
+  "visual": "",
+  "work": "Name, quick stack, sort",
+  "needs": [
+   "H5"
+  ],
+  "hand": false,
+  "uses": [
+   "18 slots"
+  ]
+ },
+ "largeStorage": {
+  "grade": "B",
+  "stage": 2,
+  "priority": "P1",
+  "visual": "",
+  "work": "Name, quick stack, sort, lock",
+  "needs": [
+   "H5",
+   "chestLock"
+  ],
+  "hand": false,
+  "uses": [
+   "36 slots"
+  ]
+ },
+ "furnace": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P1",
+  "visual": "",
+  "work": "Refines sulfur and high quality metal and leaves charcoal; same slots, old jobs go on",
+  "needs": [
+   "sulfur",
+   "hqMetal",
+   "charcoal"
+  ],
+  "hand": false
+ },
+ "generator": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P0",
+  "visual": "",
+  "work": "Producer in the power network; accepts liquid fuel, wood keeps working",
+  "needs": [
+   "E1",
+   "fuel"
+  ],
+  "hand": false
+ },
+ "powerSwitch": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P0",
+  "visual": "",
+  "work": "Shows the watts of its network",
+  "needs": [
+   "E1"
+  ],
+  "hand": false
+ },
+ "lamp": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P1",
+  "visual": "Icon only: larger lantern head, shortened pole",
+  "work": "Consumer in the power network, limit of lights near the player",
+  "needs": [
+   "E1",
+   "E3"
+  ],
+  "hand": false
+ },
+ "homesteadCore": {
+  "grade": "B",
+  "stage": 2,
+  "priority": "P1",
+  "visual": "",
+  "work": "Name, overview of the base, clear owner of overlapping claims",
+  "needs": [
+   "H4"
+  ],
+  "hand": false
+ },
+ "pistolAmmo": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P1",
+  "visual": "",
+  "work": "Second recipe from gunpowder; the old recipe stays valid for saved queues",
+  "needs": [
+   "gunpowder"
+  ],
+  "hand": false
+ },
+ "shotgunShells": {
+  "grade": "B",
+  "stage": 3,
+  "priority": "P1",
+  "visual": "",
+  "work": "Second recipe from gunpowder; the old recipe stays valid for saved queues",
+  "needs": [
+   "gunpowder"
+  ],
+  "hand": false
+ }
+}

@@ -1,0 +1,4992 @@
+{
+ "summary": {
+  "existing": 107,
+  "implemented": 107,
+  "gradeA": 29,
+  "gradeB": 32,
+  "plannedC": 1,
+  "laterD": 70,
+  "v020Total": 108,
+  "withRecipe": 67,
+  "inLoot": 36,
+  "icons": 107,
+  "groundModels": 107,
+  "handModels": 54,
+  "bareHands": 53,
+  "placeable": 26,
+  "withoutUnitTest": [
+   "relayAccessCard",
+   "gunpowder",
+   "metalPipe",
+   "sheetMetal",
+   "huntingKnife",
+   "oilLantern",
+   "binoculars",
+   "mushroomSoup",
+   "leatherCap",
+   "clothHeadwrap",
+   "rainCape",
+   "metalBlade",
+   "windGenerator"
+  ],
+  "recipes": 72,
+  "researchNodes": 14,
+  "plannedResearchNodes": 3,
+  "meals": 6,
+  "containers": 10,
+  "gemini": {
+   "lines": 150,
+   "inTheGame": 91,
+   "v020": 2,
+   "later": 57
+  },
+  "modelJobs": 23,
+  "reworkModelJobs": 22,
+  "iconOnlyJobs": 4,
+  "worldAssets": 22
+ },
+ "items": [
+  {
+   "id": "ore",
+   "en": "Metal ore",
+   "cs": "Železná ruda",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:metal"
+   ],
+   "loot": [
+    "cache-common",
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 10360,
+    "lods": 3
+   },
+   "unitTests": 10,
+   "browserTests": 7,
+   "grade": "B",
+   "visual": "Iron ore: grey host rock with rust-brown veins; today the whole lump is orange",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "sulfurOre",
+   "en": "Sulfur ore",
+   "cs": "Sirná ruda",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:sulfur"
+   ],
+   "loot": [
+    "barrelYellow",
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "2 recipes",
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (10760 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 10760,
+    "lods": 3
+   },
+   "unitTests": 6,
+   "browserTests": 2,
+   "grade": "B",
+   "visual": "Host rock with yellow crystal crusts; today it is plain yellow",
+   "work": "Can be refined into sulfur; the old ammunition recipes keep working",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [
+    "sulfur"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "hqMetalOre",
+   "en": "High quality metal ore",
+   "cs": "Vysoce kvalitní ruda",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 250,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:hqmetal"
+   ],
+   "loot": [
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "1 recipe",
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (10320 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 10320,
+    "lods": 3
+   },
+   "unitTests": 6,
+   "browserTests": 4,
+   "grade": "B",
+   "visual": "Dark rock with bright metal seams; today it reads as ice",
+   "work": "Can be refined into high quality metal",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [
+    "hqMetal"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "scrap",
+   "en": "Scrap",
+   "cs": "Šrot",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "recycle",
+    "animal",
+    "scavenger"
+   ],
+   "loot": [
+    "barrelBlue",
+    "barrelYellow",
+    "scrapPile",
+    "redBarrel",
+    "supplyCrate",
+    "sunkenChest",
+    "cache-common",
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "4 recipes",
+    "research cost"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1498,
+    "lods": 3
+   },
+   "unitTests": 7,
+   "browserTests": 7,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "gears",
+   "en": "Gears",
+   "cs": "Ozubená kola",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "barrelBlue",
+    "barrelYellow",
+    "scrapPile",
+    "supplyCrate",
+    "toolChest",
+    "sunkenChest",
+    "cache-common",
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "11 recipes",
+    "recycled"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1500,
+    "lods": 3
+   },
+   "unitTests": 7,
+   "browserTests": 3,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "wiring",
+   "en": "Wiring",
+   "cs": "Vodiče",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "animal",
+    "scavenger"
+   ],
+   "loot": [
+    "barrelBlue",
+    "barrelYellow",
+    "toolChest",
+    "cache-common",
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "8 recipes",
+    "recycled"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 3416,
+    "lods": 3
+   },
+   "unitTests": 4,
+   "browserTests": 2,
+   "grade": "B",
+   "visual": "One neat coil of three thin cables with a connector; today the tubes are too thick to read",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "machineParts",
+   "en": "Machine Parts",
+   "cs": "Strojní součástky",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "animal",
+    "scavenger"
+   ],
+   "loot": [
+    "barrelYellow",
+    "scrapPile",
+    "supplyCrate",
+    "toolChest",
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "8 recipes",
+    "recycled"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1498,
+    "lods": 3
+   },
+   "unitTests": 7,
+   "browserTests": 4,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "techParts",
+   "en": "Tech Parts",
+   "cs": "Technické moduly",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 50,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "barrelYellow",
+    "supplyCrate",
+    "sunkenChest",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "5 recipes",
+    "recycled"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1499,
+    "lods": 3
+   },
+   "unitTests": 7,
+   "browserTests": 4,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "storage",
+   "en": "Storage box",
+   "cs": "Úložná bedna",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "storage",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "wood": 160,
+      "fiber": 20
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:storage"
+   ],
+   "loot": [],
+   "uses": [
+    "placed",
+    "18 slots"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 1212,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v4/stations.glb",
+    "triangles": 2000
+   },
+   "unitTests": 13,
+   "browserTests": 11,
+   "grade": "B",
+   "visual": "",
+   "work": "Name, quick stack, sort",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [
+    "H5"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "furnace",
+   "en": "Field processor",
+   "cs": "Polní pec",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "furnace",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "stone": 200,
+      "wood": 100,
+      "fiber": 30
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:furnace"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 6316,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v4/stations.glb",
+    "triangles": 4984
+   },
+   "unitTests": 10,
+   "browserTests": 8,
+   "grade": "B",
+   "visual": "",
+   "work": "Refines sulfur and high quality metal and leaves charcoal; same slots, old jobs go on",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [
+    "sulfur",
+    "hqMetal",
+    "charcoal"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "workbench1",
+   "en": "Workbench level 1",
+   "cs": "Pracovní stůl I",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "workbench1",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "wood": 250,
+      "metal": 40
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:workbench1"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 640,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v6/stations_v6.glb",
+    "triangles": 6900
+   },
+   "unitTests": 9,
+   "browserTests": 13,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "workbench2",
+   "en": "Workbench level 2",
+   "cs": "Pracovní stůl II",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "workbench2",
+     "count": 1,
+     "seconds": 8,
+     "ingredients": {
+      "wood": 350,
+      "metal": 150
+     },
+     "workbench": 1,
+     "research": "workbench2Research",
+     "researchCost": 80
+    }
+   ],
+   "sources": [
+    "craft:workbench2"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 908,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v6/stations_v6.glb",
+    "triangles": 7780
+   },
+   "unitTests": 6,
+   "browserTests": 7,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "workbench3",
+   "en": "Workbench level 3",
+   "cs": "Pracovní stůl III",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "workbench3",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "wood": 500,
+      "metal": 350
+     },
+     "workbench": 2,
+     "research": "workbench3Research",
+     "researchCost": 150
+    }
+   ],
+   "sources": [
+    "craft:workbench3"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 812,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v6/stations_v6.glb",
+    "triangles": 5272
+   },
+   "unitTests": 4,
+   "browserTests": 6,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "bedroll",
+   "en": "Sleeping roll",
+   "cs": "Spací vak",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "bedroll",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "fiber": 80,
+      "wood": 20
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:bedroll"
+   ],
+   "loot": [],
+   "uses": [
+    "placed",
+    "respawn point"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 676,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v4/stations.glb",
+    "triangles": 5208
+   },
+   "unitTests": 3,
+   "browserTests": 10,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "generator",
+   "en": "Field generator",
+   "cs": "Polní generátor",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "field_generator",
+     "count": 1,
+     "seconds": 9,
+     "ingredients": {
+      "metal": 90,
+      "wiring": 8,
+      "machineParts": 3
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:field_generator"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 1216,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v4/stations.glb",
+    "triangles": 1744
+   },
+   "unitTests": 6,
+   "browserTests": 6,
+   "grade": "B",
+   "visual": "",
+   "work": "Producer in the power network; accepts liquid fuel, wood keeps working",
+   "stage": 3,
+   "priority": "P0",
+   "needs": [
+    "E1",
+    "fuel"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "powerSwitch",
+   "en": "Field switch",
+   "cs": "Polní vypínač",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "field_switch",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "wood": 20,
+      "metal": 18,
+      "wiring": 4
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:field_switch"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 1120,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v4/stations.glb",
+    "triangles": 492
+   },
+   "unitTests": 5,
+   "browserTests": 6,
+   "grade": "B",
+   "visual": "",
+   "work": "Shows the watts of its network",
+   "stage": 3,
+   "priority": "P0",
+   "needs": [
+    "E1"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "lamp",
+   "en": "Caged utility lamp",
+   "cs": "Kryté pracovní světlo",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "field_lamp",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "metal": 15,
+      "wiring": 5
+     },
+     "workbench": 3,
+     "research": "workshopLighting",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:field_lamp"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 804,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v4/stations.glb",
+    "triangles": 696
+   },
+   "unitTests": 5,
+   "browserTests": 4,
+   "grade": "B",
+   "visual": "Icon only: larger lantern head, shortened pole",
+   "work": "Consumer in the power network, limit of lights near the player",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [
+    "E1",
+    "E3"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "rock",
+   "en": "Weathered rock",
+   "cs": "Ošlehaný kámen",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 70,
+   "recipes": [],
+   "sources": [
+    "start"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_tools_v4.glb (1280 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 5180,
+    "lods": 3
+   },
+   "unitTests": 25,
+   "browserTests": 13,
+   "grade": "B",
+   "visual": "Clearer hand-held stone: one worn grip side and one chipped edge, so it differs from the raw stone",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "torch",
+   "en": "Handmade torch",
+   "cs": "Ruční pochodeň",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "workshop_lights",
+     "count": 3,
+     "seconds": 3,
+     "ingredients": {
+      "wood": 50,
+      "fiber": 15
+     },
+     "workbench": 3,
+     "research": "workshopLighting",
+     "researchCost": 100
+    },
+    {
+     "id": "torch",
+     "count": 1,
+     "seconds": 2,
+     "ingredients": {
+      "wood": 30,
+      "fiber": 10
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:workshop_lights",
+    "craft:torch",
+    "start"
+   ],
+   "loot": [],
+   "uses": [
+    "light"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_tools_v4.glb (980 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 980,
+    "lods": 3
+   },
+   "unitTests": 7,
+   "browserTests": 8,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "wood",
+   "en": "Wood",
+   "cs": "Dřevo",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:tree",
+    "gather:wood"
+   ],
+   "loot": [
+    "scrapPile",
+    "cache-common",
+    "landmark-cache"
+   ],
+   "uses": [
+    "32 recipes",
+    "processed",
+    "fuel"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 584,
+    "lods": 3
+   },
+   "unitTests": 28,
+   "browserTests": 27,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "stone",
+   "en": "Stone",
+   "cs": "Kámen",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:stone"
+   ],
+   "loot": [
+    "cache-common"
+   ],
+   "uses": [
+    "8 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 3600,
+    "lods": 3
+   },
+   "unitTests": 25,
+   "browserTests": 25,
+   "grade": "B",
+   "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "metal",
+   "en": "Metal fragments",
+   "cs": "Kovové úlomky",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:metal",
+    "process:furnace",
+    "process:largeFurnace",
+    "recycle"
+   ],
+   "loot": [
+    "barrelBlue",
+    "scrapPile",
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "34 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 112,
+    "lods": 3
+   },
+   "unitTests": 27,
+   "browserTests": 46,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "fiber",
+   "en": "Plant fiber",
+   "cs": "Rostlinné vlákno",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:fiber"
+   ],
+   "loot": [
+    "cache-common",
+    "landmark-cache"
+   ],
+   "uses": [
+    "27 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 6782,
+    "lods": 3
+   },
+   "unitTests": 9,
+   "browserTests": 12,
+   "grade": "B",
+   "visual": "Loose flax bundle with fine stems and a twisted tie; the stems are too thick today",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "berries",
+   "en": "Wild berries",
+   "cs": "Lesní plody",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 20,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:berries"
+   ],
+   "loot": [
+    "foodCrate",
+    "foodBag",
+    "cache-common",
+    "landmark-cache"
+   ],
+   "uses": [
+    "consumed",
+    "2 meals"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (4338 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 4338,
+    "lods": 3
+   },
+   "unitTests": 6,
+   "browserTests": 11,
+   "grade": "B",
+   "visual": "Smooth round berries on a twig with real leaf shapes instead of green blocks",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "rawMeat",
+   "en": "Raw meat",
+   "cs": "Syrové maso",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 20,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "animal"
+   ],
+   "loot": [],
+   "uses": [
+    "3 meals",
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (1636 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1636,
+    "lods": 3
+   },
+   "unitTests": 7,
+   "browserTests": 4,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "cookedMeat",
+   "en": "Cooked meat",
+   "cs": "Pečené maso",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 20,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "cook:panMeat",
+    "process:cook"
+   ],
+   "loot": [
+    "landmark-cache"
+   ],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (2930 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2930,
+    "lods": 3
+   },
+   "unitTests": 5,
+   "browserTests": 4,
+   "grade": "B",
+   "visual": "Seared steak with grill marks in the surface instead of dark bars lying on it",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "cannedFood",
+   "en": "Canned food",
+   "cs": "Konzerva",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 10,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "foodCrate",
+    "foodBag"
+   ],
+   "uses": [
+    "consumed",
+    "1 meal"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v6/held_v6.glb (736 tris)",
+   "ground": {
+    "pack": "models-v6/items_v6.glb",
+    "triangles": 736,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "waterBottle",
+   "en": "Bottled water",
+   "cs": "Lahev vody",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "foodCrate",
+    "foodBag"
+   ],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v6/held_v6.glb (1808 tris)",
+   "ground": {
+    "pack": "models-v6/items_v6.glb",
+    "triangles": 1808,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "berrySoup",
+   "en": "Berry soup",
+   "cs": "Lesní polévka",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "cook:berrySoup"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v6/held_v6.glb (1216 tris)",
+   "ground": {
+    "pack": "models-v6/items_v6.glb",
+    "triangles": 1216,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "hunterStew",
+   "en": "Hunter stew",
+   "cs": "Lovecké dušené maso",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "cook:hunterStew"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v6/held_v6.glb (1588 tris)",
+   "ground": {
+    "pack": "models-v6/items_v6.glb",
+    "triangles": 1588,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "islandGoulash",
+   "en": "Island goulash",
+   "cs": "Ostrovní guláš",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "cook:islandGoulash"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v6/held_v6.glb (2088 tris)",
+   "ground": {
+    "pack": "models-v6/items_v6.glb",
+    "triangles": 2088,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "cookingBench",
+   "en": "Field kitchen",
+   "cs": "Polní kuchyně",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "cooking_bench",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "wood": 140,
+      "stone": 80,
+      "metal": 45,
+      "scrap": 15
+     },
+     "workbench": 1,
+     "research": "fieldKitchen",
+     "researchCost": 40
+    }
+   ],
+   "sources": [
+    "craft:cooking_bench"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v6/items_v6.glb",
+    "triangles": 1100,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v6/stations_v6.glb",
+    "triangles": 9584
+   },
+   "unitTests": 1,
+   "browserTests": 2,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "largeStorage",
+   "en": "Reinforced chest",
+   "cs": "Zesílená truhla",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "reinforced_storage",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "wood": 300,
+      "metal": 90,
+      "gears": 1
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:reinforced_storage"
+   ],
+   "loot": [],
+   "uses": [
+    "placed",
+    "36 slots"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v6/items_v6.glb",
+    "triangles": 1280,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v6/stations_v6.glb",
+    "triangles": 4428
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "B",
+   "visual": "",
+   "work": "Name, quick stack, sort, lock",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [
+    "H5",
+    "chestLock"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "hide",
+   "en": "Animal hide",
+   "cs": "Zvířecí kůže",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 50,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "animal"
+   ],
+   "loot": [],
+   "uses": [
+    "10 recipes",
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (2172 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2172,
+    "lods": 3
+   },
+   "unitTests": 6,
+   "browserTests": 4,
+   "grade": "B",
+   "visual": "One spread raw hide with an uneven edge, clearly different from folded clothing",
+   "work": "Can be tanned into leather",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [
+    "leather"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "shirt",
+   "en": "Flax field shirt",
+   "cs": "Plátěná košile",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 65,
+   "recipes": [
+    {
+     "id": "field_shirt",
+     "count": 1,
+     "seconds": 2,
+     "ingredients": {
+      "fiber": 30
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:field_shirt"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:body"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (2748 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2748,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "B",
+   "visual": "Laid out with sleeves and collar visible; the five folded stacks look the same at 48 px",
+   "work": "",
+   "stage": 6,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "pants",
+   "en": "Work trousers",
+   "cs": "Pracovní kalhoty",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 75,
+   "recipes": [
+    {
+     "id": "work_trousers",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "fiber": 40,
+      "hide": 4
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:work_trousers"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:legs"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (1868 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1868,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "B",
+   "visual": "Laid out with two legs, belt loops and knee patches",
+   "work": "",
+   "stage": 6,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "boots",
+   "en": "Hide boots",
+   "cs": "Kožené boty",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 90,
+   "recipes": [
+    {
+     "id": "hide_boots",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "fiber": 25,
+      "hide": 6
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:hide_boots"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:feet"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (1056 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1056,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "warmJacket",
+   "en": "Insulated jacket",
+   "cs": "Zateplená bunda",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 115,
+   "recipes": [
+    {
+     "id": "insulated_jacket",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "fiber": 40,
+      "hide": 12,
+      "metal": 8
+     },
+     "workbench": 2,
+     "research": "fieldMedicine",
+     "researchCost": 65
+    }
+   ],
+   "sources": [
+    "craft:insulated_jacket"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:body"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (8160 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 8160,
+    "lods": 3
+   },
+   "unitTests": 3,
+   "browserTests": 3,
+   "grade": "B",
+   "visual": "Quilted jacket with a fur collar, laid out open",
+   "work": "Warmth joins the new shelter and dryness rules",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [
+    "H2"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "protectiveHood",
+   "en": "Filter hood",
+   "cs": "Filtrační kukla",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 95,
+   "recipes": [
+    {
+     "id": "filter_hood",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "fiber": 24,
+      "hide": 6,
+      "metal": 6
+     },
+     "workbench": 2,
+     "research": "fieldMedicine",
+     "researchCost": 65
+    }
+   ],
+   "sources": [
+    "craft:filter_hood"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:head"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (8086 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 8086,
+    "lods": 3
+   },
+   "unitTests": 3,
+   "browserTests": 2,
+   "grade": "B",
+   "visual": "Hood with a clear face opening, two side filters and a cloth neck; today it reads as a ball",
+   "work": "Filter wear when airFilter exists",
+   "stage": 6,
+   "priority": "P1",
+   "needs": [
+    "airFilter"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "salvageVest",
+   "en": "Salvage plate vest",
+   "cs": "Záchranářská vesta",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 150,
+   "recipes": [
+    {
+     "id": "salvage_vest",
+     "count": 1,
+     "seconds": 8,
+     "ingredients": {
+      "metal": 85,
+      "machineParts": 2,
+      "gears": 2,
+      "fiber": 45,
+      "hide": 8
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:salvage_vest"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:body"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (3536 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 3536,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "B",
+   "visual": "Standing torso rig with plates and side straps",
+   "work": "",
+   "stage": 6,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "yardPlate",
+   "en": "Quarry plate rig",
+   "cs": "Lomová plátová vesta",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 220,
+   "recipes": [
+    {
+     "id": "quarry_plate_rig",
+     "count": 1,
+     "seconds": 14,
+     "ingredients": {
+      "metal": 180,
+      "machineParts": 5,
+      "gears": 4,
+      "techParts": 1,
+      "fiber": 35,
+      "hide": 12
+     },
+     "workbench": 3,
+     "research": "industrialArmor",
+     "researchCost": 160
+    }
+   ],
+   "sources": [
+    "craft:quarry_plate_rig"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:body"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (6060 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 6060,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 3,
+   "grade": "B",
+   "visual": "Standing plate rig, heavier than the vest, with painted warning stripes",
+   "work": "",
+   "stage": 6,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "bow",
+   "en": "Island hunting bow",
+   "cs": "Lovecký luk",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 95,
+   "recipes": [
+    {
+     "id": "bow",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "wood": 90,
+      "fiber": 35,
+      "hide": 2
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:bow"
+   ],
+   "loot": [],
+   "uses": [
+    "ranged weapon"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_tools_v4.glb (388 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 388,
+    "lods": 3
+   },
+   "unitTests": 7,
+   "browserTests": 5,
+   "grade": "B",
+   "visual": "Icon only: turned and scaled so that the grip and string are readable at 48 px",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "spear",
+   "en": "Salvage-tipped spear",
+   "cs": "Oštěp ze šrotu",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 90,
+   "recipes": [
+    {
+     "id": "field_spear",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "wood": 75,
+      "stone": 45,
+      "fiber": 20
+     },
+     "workbench": 1,
+     "research": "fieldEngineering",
+     "researchCost": 50
+    }
+   ],
+   "sources": [
+    "craft:field_spear"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_tools_v4.glb (696 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 696,
+    "lods": 3
+   },
+   "unitTests": 5,
+   "browserTests": 4,
+   "grade": "B",
+   "visual": "Icon only: closer crop on the head and binding",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "docksideCleaver",
+   "en": "Dockside cleaver",
+   "cs": "Přístavní sekáček",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 135,
+   "recipes": [
+    {
+     "id": "dockside_cleaver",
+     "count": 1,
+     "seconds": 7,
+     "ingredients": {
+      "metal": 65,
+      "machineParts": 2,
+      "gears": 1,
+      "fiber": 30,
+      "hide": 2
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:dockside_cleaver"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (208 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 208,
+    "lods": 3
+   },
+   "unitTests": 3,
+   "browserTests": 4,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "quarryMaul",
+   "en": "Quarry maul",
+   "cs": "Lomové kladivo",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 180,
+   "recipes": [
+    {
+     "id": "quarry_maul",
+     "count": 1,
+     "seconds": 14,
+     "ingredients": {
+      "metal": 120,
+      "machineParts": 5,
+      "gears": 4,
+      "hqMetalOre": 18,
+      "techParts": 1,
+      "wood": 50,
+      "hide": 5
+     },
+     "workbench": 3,
+     "research": "armoryEngineering",
+     "researchCost": 180
+    }
+   ],
+   "sources": [
+    "craft:quarry_maul"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (1688 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 736,
+    "lods": 3
+   },
+   "unitTests": 4,
+   "browserTests": 3,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "arrow",
+   "en": "Field arrow",
+   "cs": "Polní šíp",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "arrow",
+     "count": 5,
+     "seconds": 3,
+     "ingredients": {
+      "wood": 20,
+      "stone": 12,
+      "fiber": 4
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:arrow"
+   ],
+   "loot": [],
+   "uses": [
+    "ammunition of the bow"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (72 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 72,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 2,
+   "grade": "B",
+   "visual": "Icon only: a bundle of three arrows",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "salvageRevolver",
+   "en": "Salvage revolver",
+   "cs": "Revolver ze šrotu",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 120,
+   "recipes": [
+    {
+     "id": "field_revolver",
+     "count": 1,
+     "seconds": 9,
+     "ingredients": {
+      "metal": 90,
+      "machineParts": 3,
+      "gears": 2,
+      "wood": 20
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:field_revolver"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_tools_v4.glb (3900 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1560,
+    "lods": 3
+   },
+   "unitTests": 8,
+   "browserTests": 6,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "fieldShotgun",
+   "en": "Tidal salvage shotgun",
+   "cs": "Pobřežní brokovnice",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 145,
+   "recipes": [
+    {
+     "id": "tidal_shotgun",
+     "count": 1,
+     "seconds": 12,
+     "ingredients": {
+      "metal": 120,
+      "machineParts": 4,
+      "gears": 3,
+      "wood": 35
+     },
+     "workbench": 3,
+     "research": "armoryEngineering",
+     "researchCost": 180
+    }
+   ],
+   "sources": [
+    "craft:tidal_shotgun"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (1904 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2300,
+    "lods": 3
+   },
+   "unitTests": 5,
+   "browserTests": 3,
+   "grade": "B",
+   "visual": "Longer barrels, clear break hinge and wooden stock; today it looks short and toy-like",
+   "work": "",
+   "stage": 6,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "pistolAmmo",
+   "en": "Pistol cartridges",
+   "cs": "Náboje do pistole",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 48,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "pistol_cartridges",
+     "count": 8,
+     "seconds": 4,
+     "ingredients": {
+      "metal": 18,
+      "sulfurOre": 8,
+      "scrap": 3
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    },
+    {
+     "id": "powder_cartridges",
+     "count": 12,
+     "seconds": 4,
+     "ingredients": {
+      "metal": 18,
+      "gunpowder": 6
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:pistol_cartridges",
+    "craft:powder_cartridges"
+   ],
+   "loot": [
+    "landmark-cache"
+   ],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 908,
+    "lods": 3
+   },
+   "unitTests": 3,
+   "browserTests": 2,
+   "grade": "B",
+   "visual": "",
+   "work": "Second recipe from gunpowder; the old recipe stays valid for saved queues",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [
+    "gunpowder"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "shotgunShells",
+   "en": "Shotgun shells",
+   "cs": "Brokové náboje",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 32,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "shotgun_shells",
+     "count": 6,
+     "seconds": 5,
+     "ingredients": {
+      "metal": 16,
+      "sulfurOre": 10,
+      "scrap": 5
+     },
+     "workbench": 3,
+     "research": "armoryEngineering",
+     "researchCost": 180
+    },
+    {
+     "id": "powder_shells",
+     "count": 9,
+     "seconds": 5,
+     "ingredients": {
+      "metal": 16,
+      "gunpowder": 8
+     },
+     "workbench": 3,
+     "research": "armoryEngineering",
+     "researchCost": 180
+    }
+   ],
+   "sources": [
+    "craft:shotgun_shells",
+    "craft:powder_shells"
+   ],
+   "loot": [
+    "landmark-cache"
+   ],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 748,
+    "lods": 3
+   },
+   "unitTests": 5,
+   "browserTests": 4,
+   "grade": "B",
+   "visual": "",
+   "work": "Second recipe from gunpowder; the old recipe stays valid for saved queues",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [
+    "gunpowder"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "relayAccessCard",
+   "en": "Relay access card",
+   "cs": "Přístupová karta vysílače",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 2,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "animal",
+    "scavenger"
+   ],
+   "loot": [],
+   "uses": [
+    "opens a sealed case"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (686 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 686,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 2,
+   "grade": "B",
+   "visual": "Printed stripe, chip and punched corner; today it is a plain slab",
+   "work": "",
+   "stage": 6,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "homesteadCore",
+   "en": "Homestead beacon",
+   "cs": "Maják usedlosti",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "homestead_core",
+     "count": 1,
+     "seconds": 8,
+     "ingredients": {
+      "metal": 55,
+      "wiring": 4,
+      "gears": 2,
+      "scrap": 30
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:homestead_core"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (888 tris)",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 728,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v4/stations.glb",
+    "triangles": 888
+   },
+   "unitTests": 7,
+   "browserTests": 6,
+   "grade": "B",
+   "visual": "",
+   "work": "Name, overview of the base, clear owner of overlapping claims",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [
+    "H4"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "hatchet",
+   "en": "Stone hatchet",
+   "cs": "Kamenná sekera",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 110,
+   "recipes": [
+    {
+     "id": "hatchet",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "wood": 90,
+      "stone": 60,
+      "fiber": 10
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:hatchet"
+   ],
+   "loot": [
+    "cache-decent",
+    "cache-lucky"
+   ],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_tools_v4.glb (628 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 628,
+    "lods": 3
+   },
+   "unitTests": 20,
+   "browserTests": 11,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "pickaxe",
+   "en": "Stone pickaxe",
+   "cs": "Kamenný krumpáč",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 110,
+   "recipes": [
+    {
+     "id": "workshop_pickaxe",
+     "count": 1,
+     "seconds": 2,
+     "ingredients": {
+      "wood": 40,
+      "metal": 15
+     },
+     "workbench": 1,
+     "research": "efficiencyTooling",
+     "researchCost": 35
+    },
+    {
+     "id": "pickaxe",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "wood": 90,
+      "stone": 90,
+      "fiber": 10
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:workshop_pickaxe",
+    "craft:pickaxe"
+   ],
+   "loot": [
+    "cache-decent",
+    "cache-lucky"
+   ],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_tools_v4.glb (1436 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1436,
+    "lods": 3
+   },
+   "unitTests": 11,
+   "browserTests": 6,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "hammer",
+   "en": "Builder's hammer",
+   "cs": "Stavební kladivo",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 150,
+   "recipes": [
+    {
+     "id": "hammer",
+     "count": 1,
+     "seconds": 2.5,
+     "ingredients": {
+      "wood": 50,
+      "metal": 12
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:hammer"
+   ],
+   "loot": [],
+   "uses": [
+    "repair and upgrade"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_tools_v4.glb (576 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 576,
+    "lods": 3
+   },
+   "unitTests": 6,
+   "browserTests": 10,
+   "grade": "B",
+   "visual": "",
+   "work": "Repair, upgrade and safe demolition with a time limit and part of the cost back",
+   "stage": 1,
+   "priority": "P0",
+   "needs": [
+    "B10"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "plan",
+   "en": "Building plan",
+   "cs": "Stavební plán",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "plan",
+     "count": 1,
+     "seconds": 1.5,
+     "ingredients": {
+      "wood": 25,
+      "fiber": 10
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:plan"
+   ],
+   "loot": [],
+   "uses": [
+    "building"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (1076 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 172,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 6,
+   "grade": "B",
+   "visual": "",
+   "work": "New pieces, ghost with the reason of a refusal, height steps",
+   "stage": 1,
+   "priority": "P0",
+   "needs": [
+    "B5",
+    "B6",
+    "B7",
+    "B8"
+   ],
+   "state": "implemented"
+  },
+  {
+   "id": "bandage",
+   "en": "Field dressing",
+   "cs": "Polní obvaz",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "workshop_dressings",
+     "count": 5,
+     "seconds": 4,
+     "ingredients": {
+      "fiber": 60
+     },
+     "workbench": 2,
+     "research": "fieldMedicine",
+     "researchCost": 65
+    },
+    {
+     "id": "bandage",
+     "count": 1,
+     "seconds": 2,
+     "ingredients": {
+      "fiber": 20
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:workshop_dressings",
+    "craft:bandage"
+   ],
+   "loot": [
+    "foodCrate",
+    "foodBag",
+    "medicalCase",
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "consumed",
+    "1 recipe"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (104 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 104,
+    "lods": 3
+   },
+   "unitTests": 5,
+   "browserTests": 4,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "traumaKit",
+   "en": "Trauma kit",
+   "cs": "Traumatická souprava",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 2,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "trauma_kit",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "bandage": 2,
+      "techParts": 1,
+      "machineParts": 2,
+      "fiber": 20
+     },
+     "workbench": 3,
+     "research": "advancedMedicine",
+     "researchCost": 140
+    }
+   ],
+   "sources": [
+    "craft:trauma_kit"
+   ],
+   "loot": [
+    "medicalCase"
+   ],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (272 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 272,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "canteen",
+   "en": "Rainwater pouch",
+   "cs": "Vak na dešťovou vodu",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 3,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "canteen",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "fiber": 35,
+      "metal": 8
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:canteen"
+   ],
+   "loot": [
+    "cache-decent",
+    "cache-lucky",
+    "landmark-cache"
+   ],
+   "uses": [
+    "consumed",
+    "refilled at rain collectors"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (1512 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1512,
+    "lods": 3
+   },
+   "unitTests": 4,
+   "browserTests": 4,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "emptyCanteen",
+   "en": "Empty water pouch",
+   "cs": "Prázdný vak na vodu",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 3,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "world:drinking a full pouch"
+   ],
+   "loot": [],
+   "uses": [
+    "refilled"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v4/held_v4.glb (1512 tris)",
+   "ground": {
+    "pack": "models-v4/items.glb",
+    "triangles": 1512,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "charcoal",
+   "en": "Charcoal",
+   "cs": "Dřevěné uhlí",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:furnace",
+    "process:largeFurnace"
+   ],
+   "loot": [],
+   "uses": [
+    "2 recipes",
+    "fuel"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2380,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "sulfur",
+   "en": "Sulfur",
+   "cs": "Síra",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:furnace",
+    "process:largeFurnace"
+   ],
+   "loot": [],
+   "uses": [
+    "2 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 936,
+    "lods": 3
+   },
+   "unitTests": 5,
+   "browserTests": 11,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "gunpowder",
+   "en": "Gunpowder",
+   "cs": "Střelný prach",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 1000,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "gunpowder",
+     "count": 10,
+     "seconds": 4,
+     "ingredients": {
+      "charcoal": 3,
+      "sulfur": 2
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:gunpowder"
+   ],
+   "loot": [],
+   "uses": [
+    "2 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2606,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "hqMetal",
+   "en": "High quality metal",
+   "cs": "Ušlechtilý kov",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 250,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:furnace",
+    "process:largeFurnace"
+   ],
+   "loot": [
+    "supplyCrate"
+   ],
+   "uses": [
+    "4 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1020,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "cloth",
+   "en": "Cloth",
+   "cs": "Plátno",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 200,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "cloth",
+     "count": 1,
+     "seconds": 2,
+     "ingredients": {
+      "fiber": 20
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:cloth"
+   ],
+   "loot": [
+    "medicalCase",
+    "landmark-cache"
+   ],
+   "uses": [
+    "5 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 7434,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "rope",
+   "en": "Rope",
+   "cs": "Lano",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "rope",
+     "count": 1,
+     "seconds": 2,
+     "ingredients": {
+      "fiber": 25
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:rope"
+   ],
+   "loot": [
+    "barrelBlue",
+    "landmark-cache"
+   ],
+   "uses": [
+    "5 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 7452,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "leather",
+   "en": "Leather",
+   "cs": "Vydělaná kůže",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 200,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:dryingRack"
+   ],
+   "loot": [],
+   "uses": [
+    "4 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1306,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "animalFat",
+   "en": "Animal fat",
+   "cs": "Zvířecí tuk",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "animal"
+   ],
+   "loot": [],
+   "uses": [
+    "2 recipes",
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2092,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "metalPipe",
+   "en": "Metal pipe",
+   "cs": "Kovová trubka",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "metal_pipe",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "metal": 25
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:metal_pipe"
+   ],
+   "loot": [
+    "barrelYellow",
+    "scrapPile",
+    "toolChest",
+    "landmark-cache"
+   ],
+   "uses": [
+    "5 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 3528,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "spring",
+   "en": "Steel spring",
+   "cs": "Ocelová pružina",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 50,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "barrelYellow",
+    "scrapPile",
+    "landmark-cache"
+   ],
+   "uses": [
+    "1 recipe"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 3576,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "sheetMetal",
+   "en": "Sheet metal",
+   "cs": "Plech",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "sheet_metal",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "metal": 40
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:sheet_metal"
+   ],
+   "loot": [
+    "scrapPile",
+    "toolChest",
+    "landmark-cache"
+   ],
+   "uses": [
+    "3 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2680,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "glassPane",
+   "en": "Glass pane",
+   "cs": "Tabule skla",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 20,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "scrapPile",
+    "supplyCrate",
+    "sunkenChest",
+    "landmark-cache"
+   ],
+   "uses": [
+    "4 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 5296,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "tarp",
+   "en": "Tarpaulin",
+   "cs": "Plachta",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 20,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "barrelBlue",
+    "supplyCrate",
+    "landmark-cache"
+   ],
+   "uses": [
+    "3 recipes"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 6124,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "fuel",
+   "en": "Fuel can",
+   "cs": "Kanystr paliva",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 10,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "barrelYellow",
+    "redBarrel",
+    "landmark-cache"
+   ],
+   "uses": [
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (1040 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1040,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "herbs",
+   "en": "Medicinal herbs",
+   "cs": "Léčivé byliny",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 100,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:herbs"
+   ],
+   "loot": [
+    "medicalCase"
+   ],
+   "uses": [
+    "1 recipe",
+    "1 meal"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 4876,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "mushroom",
+   "en": "Forest mushroom",
+   "cs": "Lesní houba",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 50,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:mushroom"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed",
+    "1 meal"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (1572 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1572,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "steelHatchet",
+   "en": "Steel hatchet",
+   "cs": "Ocelová sekera",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 260,
+   "recipes": [
+    {
+     "id": "steel_hatchet",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "hqMetal": 4,
+      "wood": 60,
+      "leather": 1
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:steel_hatchet"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (1966 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1966,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "steelPickaxe",
+   "en": "Steel pickaxe",
+   "cs": "Ocelový krumpáč",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 260,
+   "recipes": [
+    {
+     "id": "steel_pickaxe",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "hqMetal": 5,
+      "wood": 60,
+      "leather": 1
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:steel_pickaxe"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (1982 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1982,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "huntingKnife",
+   "en": "Hunting knife",
+   "cs": "Lovecký nůž",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 150,
+   "recipes": [
+    {
+     "id": "hunting_knife",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "metalBlade": 1,
+      "wood": 10,
+      "leather": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:hunting_knife",
+    "animal"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (2080 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2080,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "oilLantern",
+   "en": "Oil lantern",
+   "cs": "Olejová lucerna",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "oil_lantern",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "metal": 25,
+      "glassPane": 1,
+      "animalFat": 2
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:oil_lantern"
+   ],
+   "loot": [],
+   "uses": [
+    "used in the hand"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (3534 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 3534,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "binoculars",
+   "en": "Binoculars",
+   "cs": "Dalekohled",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "binoculars",
+     "count": 1,
+     "seconds": 7,
+     "ingredients": {
+      "glassPane": 1,
+      "metalPipe": 2,
+      "gears": 1
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:binoculars"
+   ],
+   "loot": [],
+   "uses": [
+    "used in the hand"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (3408 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 3408,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 4,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "mushroomSoup",
+   "en": "Mushroom soup",
+   "cs": "Houbová polévka",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "cook:mushroomSoup"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (1852 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1852,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "herbTea",
+   "en": "Herb tea",
+   "cs": "Bylinkový čaj",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "cook:herbTea"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (1748 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1748,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "driedMeat",
+   "en": "Dried meat",
+   "cs": "Sušené maso",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 30,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:dryingRack"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (2608 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2608,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "cannedFruit",
+   "en": "Canned fruit",
+   "cs": "Kompot",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 10,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "foodCrate",
+    "foodBag",
+    "landmark-cache"
+   ],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (2188 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2188,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 4,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "cannedFish",
+   "en": "Canned fish",
+   "cs": "Rybí konzerva",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 10,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "foodCrate",
+    "foodBag",
+    "sunkenChest",
+    "landmark-cache"
+   ],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (2804 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2804,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "herbalSalve",
+   "en": "Herbal salve",
+   "cs": "Bylinná mast",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 10,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "herbal_salve",
+     "count": 2,
+     "seconds": 4,
+     "ingredients": {
+      "herbs": 3,
+      "animalFat": 1,
+      "cloth": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:herbal_salve"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (1392 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 1392,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "airFilter",
+   "en": "Air filter",
+   "cs": "Vzduchový filtr",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "air_filter",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "charcoal": 5,
+      "cloth": 1,
+      "metal": 10
+     },
+     "workbench": 2,
+     "research": "fieldMedicine",
+     "researchCost": 65
+    }
+   ],
+   "sources": [
+    "craft:air_filter"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2340,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "leatherCap",
+   "en": "Leather cap",
+   "cs": "Kožená čepice",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 80,
+   "recipes": [
+    {
+     "id": "leather_cap",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "leather": 3,
+      "fiber": 10
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:leather_cap"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:head"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (3136 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 3136,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "clothHeadwrap",
+   "en": "Cloth headwrap",
+   "cs": "Plátěný šátek",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 40,
+   "recipes": [
+    {
+     "id": "cloth_headwrap",
+     "count": 1,
+     "seconds": 1.5,
+     "ingredients": {
+      "cloth": 1
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:cloth_headwrap"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:head"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (5468 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 5468,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "rainCape",
+   "en": "Rain cape",
+   "cs": "Pláštěnka",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 90,
+   "recipes": [
+    {
+     "id": "rain_cape",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "tarp": 1,
+      "rope": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:rain_cape"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:body"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (4966 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 4966,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "waterJug",
+   "en": "Water jug",
+   "cs": "Kanystr na vodu",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 5,
+   "recipes": [
+    {
+     "id": "water_jug",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "metal": 40,
+      "tarp": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:water_jug"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v7/held_v7.glb (2154 tris)",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 2154,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "metalBlade",
+   "en": "Metal blade",
+   "cs": "Kovová čepel",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 50,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "metal_blade",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "metal": 35
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:metal_blade"
+   ],
+   "loot": [
+    "scrapPile",
+    "toolChest"
+   ],
+   "uses": [
+    "1 recipe"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/items_v7.glb",
+    "triangles": 738,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "dryingRack",
+   "en": "Drying rack",
+   "cs": "Sušák",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "drying_rack",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "wood": 90,
+      "rope": 2
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:drying_rack"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 6168,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 6168
+   },
+   "unitTests": 3,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "repairBench",
+   "en": "Repair bench",
+   "cs": "Opravárenský stůl",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "repair_bench",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "wood": 180,
+      "metal": 80,
+      "gears": 2,
+      "sheetMetal": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:repair_bench"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 4604,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 4604
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "largeFurnace",
+   "en": "Large furnace",
+   "cs": "Velká pec",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "large_furnace",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "stone": 600,
+      "sheetMetal": 4,
+      "hqMetal": 6,
+      "metalPipe": 2
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:large_furnace"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 15986,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 15986
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "campStove",
+   "en": "Camp stove",
+   "cs": "Kamínka",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "camp_stove",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "sheetMetal": 2,
+      "metalPipe": 2,
+      "metal": 30
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:camp_stove"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 3298,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 3298
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "fieldBed",
+   "en": "Field bed",
+   "cs": "Polní postel",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "field_bed",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "wood": 120,
+      "cloth": 6,
+      "rope": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:field_bed"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 7316,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 7316
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "rainCollector",
+   "en": "Rain collector",
+   "cs": "Sběrač dešťové vody",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "rain_collector",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "wood": 120,
+      "tarp": 1,
+      "rope": 1,
+      "metalPipe": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:rain_collector"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 13126,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 13126
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "windGenerator",
+   "en": "Wind turbine",
+   "cs": "Větrná turbína",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "wind_generator",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "metalPipe": 6,
+      "gears": 3,
+      "spring": 2,
+      "wiring": 6,
+      "cloth": 4
+     },
+     "workbench": 3,
+     "research": "renewablePower",
+     "researchCost": 150
+    }
+   ],
+   "sources": [
+    "craft:wind_generator"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 3814,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 3814
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "solarPanel",
+   "en": "Solar panel",
+   "cs": "Solární panel",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "solar_panel",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "glassPane": 3,
+      "techParts": 2,
+      "wiring": 4,
+      "metal": 40
+     },
+     "workbench": 3,
+     "research": "renewablePower",
+     "researchCost": 150
+    }
+   ],
+   "sources": [
+    "craft:solar_panel"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 2364,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 2364
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "batteryBank",
+   "en": "Battery bank",
+   "cs": "Bateriová stanice",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "battery_bank",
+     "count": 1,
+     "seconds": 8,
+     "ingredients": {
+      "hqMetal": 4,
+      "techParts": 1,
+      "wiring": 6,
+      "sulfur": 10
+     },
+     "workbench": 3,
+     "research": "renewablePower",
+     "researchCost": 150
+    }
+   ],
+   "sources": [
+    "craft:battery_bank"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 4124,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 4124
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "wallLamp",
+   "en": "Wall lamp",
+   "cs": "Nástěnná lampa",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "wall_lamp",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "metal": 12,
+      "wiring": 3,
+      "glassPane": 1
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:wall_lamp"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 2470,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 2470
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 3,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "woodenLadder",
+   "en": "Wooden ladder",
+   "cs": "Dřevěný žebřík",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "wooden_ladder",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "wood": 120,
+      "rope": 1
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:wooden_ladder"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 6148,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 6148
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 1,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "woodenSign",
+   "en": "Wooden sign",
+   "cs": "Dřevěná cedule",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "wooden_sign",
+     "count": 1,
+     "seconds": 3,
+     "ingredients": {
+      "wood": 80
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:wooden_sign"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 1040,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 1040
+   },
+   "unitTests": 2,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 2,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "furRug",
+   "en": "Fur rug",
+   "cs": "Kožešinový koberec",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "fur_rug",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "hide": 6,
+      "fiber": 20
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:fur_rug"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 3040,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v7/stations_v7.glb",
+    "triangles": 3040
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "stage": 2,
+   "priority": "P2",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "campfire",
+   "en": "Campfire kit",
+   "cs": "Táborový oheň",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "campfire",
+     "count": 1,
+     "seconds": 2,
+     "ingredients": {
+      "stone": 35,
+      "wood": 40
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:campfire"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "bare gloves",
+   "ground": {
+    "pack": "models-v5/kits.glb",
+    "triangles": 3440,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v4/stations.glb",
+    "triangles": 4392
+   },
+   "unitTests": 7,
+   "browserTests": 9,
+   "grade": "A",
+   "visual": "",
+   "work": "",
+   "stage": null,
+   "priority": null,
+   "needs": [],
+   "state": "implemented"
+  }
+ ]
+}

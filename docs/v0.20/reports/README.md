@@ -1,0 +1,6 @@
+# Reports of the agents
+
+One file per hand-over: `<date>-codex.md`, `<date>-antigravity.md`. See the [Codex](../HANDOFF-CODEX.md) and [Antigravity](../HANDOFF-ANTIGRAVITY.md) hand-overs for what belongs in them.
+
+- [Vegetation distance](VEGETATION-DISTANCE.md): cause, change, speed old and new.
+- [First half hour](FIRST-HALF-HOUR.md): v0.20 played without cheats, compared with v0.19.

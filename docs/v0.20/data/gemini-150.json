@@ -1,0 +1,1352 @@
+[
+ {
+  "n": 1,
+  "geminiId": "wood",
+  "name": "Timber Wood / Dřevo",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/wood",
+  "itemId": "wood"
+ },
+ {
+  "n": 2,
+  "geminiId": "stone",
+  "name": "Stones / Kámen",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/stones",
+  "itemId": "stone"
+ },
+ {
+  "n": 3,
+  "geminiId": "ore",
+  "name": "Metal Ore / Kovová ruda",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/metal-ore",
+  "itemId": "ore"
+ },
+ {
+  "n": 4,
+  "geminiId": "metal",
+  "name": "Metal Fragments / Kovové fragmenty",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/metal-fragments",
+  "itemId": "metal"
+ },
+ {
+  "n": 5,
+  "geminiId": "sulfurOre",
+  "name": "Sulfur Ore / Sirná ruda",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/sulfur-ore",
+  "itemId": "sulfurOre"
+ },
+ {
+  "n": 6,
+  "geminiId": "hqMetalOre",
+  "name": "High-Grade Metal Ore / Kvalitní kovová ruda",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/high-quality-metal-ore",
+  "itemId": "hqMetalOre"
+ },
+ {
+  "n": 7,
+  "geminiId": "fiber",
+  "name": "Raw Cloth / Látka (vlákno)",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/cloth",
+  "itemId": "fiber"
+ },
+ {
+  "n": 8,
+  "geminiId": "hide",
+  "name": "Animal Leather / Kůže",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/leather",
+  "itemId": "hide"
+ },
+ {
+  "n": 9,
+  "geminiId": "charcoal",
+  "name": "Charcoal / Dřevěné uhlí",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/charcoal",
+  "itemId": "charcoal"
+ },
+ {
+  "n": 10,
+  "geminiId": "refinedSulfur",
+  "name": "Refined Sulfur / Síra",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/sulfur",
+  "itemId": "sulfur"
+ },
+ {
+  "n": 11,
+  "geminiId": "hqMetal",
+  "name": "High-Grade Ingot / Kvalitní kov (ingot)",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/high-quality-metal",
+  "itemId": "hqMetal"
+ },
+ {
+  "n": 12,
+  "geminiId": "gunpowder",
+  "name": "Gunpowder / Střelný prach",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/gun-powder",
+  "itemId": "gunpowder"
+ },
+ {
+  "n": 13,
+  "geminiId": "animalFat",
+  "name": "Animal Fat / Zvířecí tuk",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/animal-fat",
+  "itemId": "animalFat"
+ },
+ {
+  "n": 14,
+  "geminiId": "crudeOil",
+  "name": "Crude Oil / Surová ropa",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/crude-oil",
+  "itemId": "crudeOil"
+ },
+ {
+  "n": 15,
+  "geminiId": "lowGradeFuel",
+  "name": "Low-Grade Fuel / Palivo",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/low-grade-fuel",
+  "itemId": "fuel"
+ },
+ {
+  "n": 16,
+  "geminiId": "boneFragments",
+  "name": "Bone Fragments / Kosti",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/bone-fragments",
+  "itemId": "boneFragments"
+ },
+ {
+  "n": 17,
+  "geminiId": "scrap",
+  "name": "Scrap / Šrot",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/scrap",
+  "itemId": "scrap"
+ },
+ {
+  "n": 18,
+  "geminiId": "gears",
+  "name": "Gears / Ozubená kola",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/gears",
+  "itemId": "gears"
+ },
+ {
+  "n": 19,
+  "geminiId": "wiring",
+  "name": "Copper Wiring / Měděné kabely",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/electric-fuse",
+  "itemId": "wiring"
+ },
+ {
+  "n": 20,
+  "geminiId": "machineParts",
+  "name": "Mechanical Parts / Strojní díly",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/metal-spring",
+  "itemId": "machineParts"
+ },
+ {
+  "n": 21,
+  "geminiId": "techParts",
+  "name": "Tech Scrap / Elektronický šrot",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/tech-trash",
+  "itemId": "techParts"
+ },
+ {
+  "n": 22,
+  "geminiId": "relayAccessCard",
+  "name": "Green Access Card / Zelená přístupová karta",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/green-keycard",
+  "itemId": "relayAccessCard"
+ },
+ {
+  "n": 23,
+  "geminiId": "rope",
+  "name": "Rope / Lano",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/rope",
+  "itemId": "rope"
+ },
+ {
+  "n": 24,
+  "geminiId": "metalBlade",
+  "name": "Metal Blade / Kovová čepel",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/metal-blade",
+  "itemId": "metalBlade"
+ },
+ {
+  "n": 25,
+  "geminiId": "tarp",
+  "name": "Tarp / Celta",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/tarp",
+  "itemId": "tarp"
+ },
+ {
+  "n": 26,
+  "geminiId": "metalPipe",
+  "name": "Metal Pipe / Kovová trubka",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/metal-pipe",
+  "itemId": "metalPipe"
+ },
+ {
+  "n": 27,
+  "geminiId": "metalSpring",
+  "name": "Metal Spring / Ocelová pružina",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/metal-spring",
+  "itemId": "spring"
+ },
+ {
+  "n": 28,
+  "geminiId": "sewingKit",
+  "name": "Sewing Kit / Šicí sada",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/sewing-kit",
+  "itemId": "sewingKit"
+ },
+ {
+  "n": 29,
+  "geminiId": "roadSigns",
+  "name": "Road Signs / Dopravní značky",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/road-signs",
+  "itemId": "roadSigns"
+ },
+ {
+  "n": 30,
+  "geminiId": "sheetMetal",
+  "name": "Sheet Metal / Vlnitý plech",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/sheet-metal",
+  "itemId": "sheetMetal"
+ },
+ {
+  "n": 31,
+  "geminiId": "electricFuse",
+  "name": "Electric Fuse / Elektrická pojistka",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/electric-fuse",
+  "itemId": "electricFuse"
+ },
+ {
+  "n": 32,
+  "geminiId": "semiAutoBody",
+  "name": "Semi-Auto Body / Tělo pušky",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/semi-automatic-body",
+  "itemId": "semiAutoBody"
+ },
+ {
+  "n": 33,
+  "geminiId": "smgBody",
+  "name": "SMG Body / Tělo samopalu",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/smg-body",
+  "itemId": "smgBody"
+ },
+ {
+  "n": 34,
+  "geminiId": "rifleBody",
+  "name": "Rifle Body / Tělo útočné pušky",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/rifle-body",
+  "itemId": "rifleBody"
+ },
+ {
+  "n": 35,
+  "geminiId": "blueAccessCard",
+  "name": "Blue Access Card / Modrá přístupová karta",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/blue-keycard",
+  "itemId": "blueAccessCard"
+ },
+ {
+  "n": 36,
+  "geminiId": "redAccessCard",
+  "name": "Red Access Card / Červená přístupová karta",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/red-keycard",
+  "itemId": "redAccessCard"
+ },
+ {
+  "n": 37,
+  "geminiId": "rock",
+  "name": "Starter Rock / Kámen",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/rock",
+  "itemId": "rock"
+ },
+ {
+  "n": 38,
+  "geminiId": "torch",
+  "name": "Torch / Pochodeň",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/torch",
+  "itemId": "torch"
+ },
+ {
+  "n": 39,
+  "geminiId": "hatchet",
+  "name": "Stone Hatchet / Kamenná sekera",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/stone-hatchet",
+  "itemId": "hatchet"
+ },
+ {
+  "n": 40,
+  "geminiId": "pickaxe",
+  "name": "Stone Pickaxe / Kamenný krumpáč",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/stone-pickaxe",
+  "itemId": "pickaxe"
+ },
+ {
+  "n": 41,
+  "geminiId": "hammer",
+  "name": "Building Hammer / Stavební kladivo",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/hammer",
+  "itemId": "hammer"
+ },
+ {
+  "n": 42,
+  "geminiId": "plan",
+  "name": "Building Plan / Stavební plán",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/building-plan",
+  "itemId": "plan"
+ },
+ {
+  "n": 43,
+  "geminiId": "metalHatchet",
+  "name": "Metal Hatchet / Kovová sekera",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/hatchet",
+  "itemId": "steelHatchet"
+ },
+ {
+  "n": 44,
+  "geminiId": "metalPickaxe",
+  "name": "Metal Pickaxe / Kovový krumpáč",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/pickaxe",
+  "itemId": "steelPickaxe"
+ },
+ {
+  "n": 45,
+  "geminiId": "wireTool",
+  "name": "Wire Tool / Kabelové kleště",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/wire-tool",
+  "itemId": "wireTool"
+ },
+ {
+  "n": 46,
+  "geminiId": "combatKnife",
+  "name": "Hunting Knife / Lovecký nůž",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/combat-knife",
+  "itemId": "huntingKnife"
+ },
+ {
+  "n": 47,
+  "geminiId": "salvagedAxe",
+  "name": "Salvaged Axe / Těžká šrotová sekera",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/salvaged-axe",
+  "itemId": "salvagedAxe"
+ },
+ {
+  "n": 48,
+  "geminiId": "salvagedIcepick",
+  "name": "Salvaged Icepick / Šrotový cepín",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/salvaged-icepick",
+  "itemId": "salvagedIcepick"
+ },
+ {
+  "n": 49,
+  "geminiId": "flashlight",
+  "name": "Flashlight / Baterka",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/flashlight",
+  "itemId": "electricTorch"
+ },
+ {
+  "n": 50,
+  "geminiId": "binoculars",
+  "name": "Binoculars / Dalekohled",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/binoculars",
+  "itemId": "binoculars"
+ },
+ {
+  "n": 51,
+  "geminiId": "fishingRod",
+  "name": "Fishing Rod / Rybářský prut",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/handmade-fishing-rod",
+  "itemId": "fishingRod"
+ },
+ {
+  "n": 52,
+  "geminiId": "chainsaw",
+  "name": "Chainsaw / Motorová pila",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/chainsaw",
+  "itemId": "chainsaw"
+ },
+ {
+  "n": 53,
+  "geminiId": "jackhammer",
+  "name": "Jackhammer / Sbíječka",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/jackhammer",
+  "itemId": "jackhammer"
+ },
+ {
+  "n": 54,
+  "geminiId": "spear",
+  "name": "Wooden Spear / Dřevěný oštěp",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/wooden-spear",
+  "itemId": "spear"
+ },
+ {
+  "n": 55,
+  "geminiId": "bow",
+  "name": "Hunting Bow / Lovecký luk",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/hunting-bow",
+  "itemId": "bow"
+ },
+ {
+  "n": 56,
+  "geminiId": "docksideCleaver",
+  "name": "Salvaged Cleaver / Sekáček ze šrotu",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/salvaged-cleaver",
+  "itemId": "docksideCleaver"
+ },
+ {
+  "n": 57,
+  "geminiId": "quarryMaul",
+  "name": "Salvaged Maul / Kovářský palcát",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/mace",
+  "itemId": "quarryMaul"
+ },
+ {
+  "n": 58,
+  "geminiId": "salvageRevolver",
+  "name": "Scrap Revolver / Revolver",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/revolver",
+  "itemId": "salvageRevolver"
+ },
+ {
+  "n": 59,
+  "geminiId": "fieldShotgun",
+  "name": "Double Barrel Shotgun / Dvouhlavňová brokovnice",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/double-barrel-shotgun",
+  "itemId": "fieldShotgun"
+ },
+ {
+  "n": 60,
+  "geminiId": "machete",
+  "name": "Machete / Mačeta",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/machete",
+  "itemId": "machete"
+ },
+ {
+  "n": 61,
+  "geminiId": "crossbow",
+  "name": "Crossbow / Kuše",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/crossbow",
+  "itemId": "crossbow"
+ },
+ {
+  "n": 62,
+  "geminiId": "pipeShotgun",
+  "name": "Pipe Shotgun / Trubková brokovnice",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/waterpipe-shotgun",
+  "itemId": "pipeShotgun"
+ },
+ {
+  "n": 63,
+  "geminiId": "salvagedSword",
+  "name": "Scrap Sword / Šrotový meč",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/salvaged-sword",
+  "itemId": "salvagedSword"
+ },
+ {
+  "n": 64,
+  "geminiId": "semiAutoPistol",
+  "name": "Semi-Auto Pistol / Poloautomatická pistole",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/semi-automatic-pistol",
+  "itemId": "semiAutoPistol"
+ },
+ {
+  "n": 65,
+  "geminiId": "pumpShotgun",
+  "name": "Pump Shotgun / Pumpovací brokovnice",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/pump-shotgun",
+  "itemId": "pumpShotgun"
+ },
+ {
+  "n": 66,
+  "geminiId": "thompsonSmg",
+  "name": "Field SMG / Polní samopal",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/thompson",
+  "itemId": "thompsonSmg"
+ },
+ {
+  "n": 67,
+  "geminiId": "semiAutoRifle",
+  "name": "Semi-Auto Rifle / Poloautomatická puška",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/semi-automatic-rifle",
+  "itemId": "semiAutoRifle"
+ },
+ {
+  "n": 68,
+  "geminiId": "assaultRifle",
+  "name": "Salvaged Assault Rifle / Útočná puška",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/assault-rifle",
+  "itemId": "assaultRifle"
+ },
+ {
+  "n": 69,
+  "geminiId": "boltRifle",
+  "name": "Bolt-Action Rifle / Opakovací puška",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/bolt-action-rifle",
+  "itemId": "huntingRifle"
+ },
+ {
+  "n": 70,
+  "geminiId": "holosight",
+  "name": "Holo Sight / Kolimátor",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/holosight",
+  "itemId": "holosight"
+ },
+ {
+  "n": 71,
+  "geminiId": "silencer",
+  "name": "Silencer / Tlumič",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/silencer",
+  "itemId": "silencer"
+ },
+ {
+  "n": 72,
+  "geminiId": "arrow",
+  "name": "Wooden Arrow / Dřevěný šíp",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/wooden-arrow",
+  "itemId": "arrow"
+ },
+ {
+  "n": 73,
+  "geminiId": "pistolAmmo",
+  "name": "Pistol Ammo / Pistolové náboje",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/pistol-bullet",
+  "itemId": "pistolAmmo"
+ },
+ {
+  "n": 74,
+  "geminiId": "shotgunShells",
+  "name": "12G Buckshot / Brokové náboje",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/12-gauge-buckshot",
+  "itemId": "shotgunShells"
+ },
+ {
+  "n": 75,
+  "geminiId": "rifleAmmo",
+  "name": "5.56 Rifle Ammo / Puškové náboje 5.56",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/5.56-rifle-ammo",
+  "itemId": "rifleAmmo"
+ },
+ {
+  "n": 76,
+  "geminiId": "explosives",
+  "name": "Explosive Charge / Výbušnina",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/explosives",
+  "itemId": "explosives"
+ },
+ {
+  "n": 77,
+  "geminiId": "tinCanGrenade",
+  "name": "Tin Can Grenade / Plechovkový granát",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/beancan-grenade",
+  "itemId": "tinCanGrenade"
+ },
+ {
+  "n": 78,
+  "geminiId": "satchelCharge",
+  "name": "Satchel Charge / Trhavý vak",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/satchel-charge",
+  "itemId": "satchelCharge"
+ },
+ {
+  "n": 79,
+  "geminiId": "timedCharge",
+  "name": "Timed Charge (C4) / Časovaná nálož",
+  "geminiState": "new",
+  "geminiVersion": "v0.24+",
+  "reference": "https://wiki.rustclash.com/item/timed-explosive-charge",
+  "itemId": "timedCharge"
+ },
+ {
+  "n": 80,
+  "geminiId": "shirt",
+  "name": "Canvas Shirt / Plátěná košile",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/burlap-shirt",
+  "itemId": "shirt"
+ },
+ {
+  "n": 81,
+  "geminiId": "pants",
+  "name": "Work Pants / Pracovní kalhoty",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/burlap-trousers",
+  "itemId": "pants"
+ },
+ {
+  "n": 82,
+  "geminiId": "boots",
+  "name": "Leather Boots / Kožené boty",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/boots",
+  "itemId": "boots"
+ },
+ {
+  "n": 83,
+  "geminiId": "warmJacket",
+  "name": "Insulated Jacket / Zateplená bunda",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/snow-jacket",
+  "itemId": "warmJacket"
+ },
+ {
+  "n": 84,
+  "geminiId": "protectiveHood",
+  "name": "Filter Mask Hood / Filtrační kukla",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/hazmat-suit",
+  "itemId": "protectiveHood"
+ },
+ {
+  "n": 85,
+  "geminiId": "salvageVest",
+  "name": "Roadsign Vest / Plechová vesta",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/road-sign-jacket",
+  "itemId": "salvageVest"
+ },
+ {
+  "n": 86,
+  "geminiId": "yardPlate",
+  "name": "Metal Chest Plate / Kovový kyrys",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/metal-chest-plate",
+  "itemId": "yardPlate"
+ },
+ {
+  "n": 87,
+  "geminiId": "clothHeadwrap",
+  "name": "Cloth Headwrap / Látková kukla",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/burlap-headwrap",
+  "itemId": "clothHeadwrap"
+ },
+ {
+  "n": 88,
+  "geminiId": "wolfHeaddress",
+  "name": "Wolf Headdress / Vlčí čelenka",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/wolf-headdress",
+  "itemId": "wolfHeaddress"
+ },
+ {
+  "n": 89,
+  "geminiId": "hazmatSuit",
+  "name": "Hazmat Suit / Ochranný oblek",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/hazmat-suit",
+  "itemId": "hazmatSuit"
+ },
+ {
+  "n": 90,
+  "geminiId": "coffeeCanHelmet",
+  "name": "Tin Can Helmet / Plechová helma",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/coffee-can-helmet",
+  "itemId": "coffeeCanHelmet"
+ },
+ {
+  "n": 91,
+  "geminiId": "roadsignKilt",
+  "name": "Roadsign Kilt / Plechové chrániče nohou",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/road-sign-kilt",
+  "itemId": "roadsignKilt"
+ },
+ {
+  "n": 92,
+  "geminiId": "metalFacemask",
+  "name": "Metal Facemask / Kovová maska",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/metal-facemask",
+  "itemId": "metalFacemask"
+ },
+ {
+  "n": 93,
+  "geminiId": "divingTank",
+  "name": "Diving Tank / Potápěčská láhev",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/diving-tank",
+  "itemId": "divingTank"
+ },
+ {
+  "n": 94,
+  "geminiId": "divingFins",
+  "name": "Diving Fins / Ploutve",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/diving-fins",
+  "itemId": "divingFins"
+ },
+ {
+  "n": 95,
+  "geminiId": "fieldBackpack",
+  "name": "Field Backpack / Polní batoh",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/large-backpack",
+  "itemId": "fieldPack"
+ },
+ {
+  "n": 96,
+  "geminiId": "berries",
+  "name": "Wild Berries / Lesní bobule",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/red-berry",
+  "itemId": "berries"
+ },
+ {
+  "n": 97,
+  "geminiId": "rawMeat",
+  "name": "Raw Meat / Syrové maso",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/raw-deer-meat",
+  "itemId": "rawMeat"
+ },
+ {
+  "n": 98,
+  "geminiId": "cookedMeat",
+  "name": "Cooked Meat / Pečené maso",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/cooked-deer-meat",
+  "itemId": "cookedMeat"
+ },
+ {
+  "n": 99,
+  "geminiId": "canteen",
+  "name": "Water Pouch (Full) / Kožený vak (plný)",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/bota-bag",
+  "itemId": "canteen"
+ },
+ {
+  "n": 100,
+  "geminiId": "emptyCanteen",
+  "name": "Water Pouch (Empty) / Kožený vak (prázdný)",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/bota-bag",
+  "itemId": "emptyCanteen"
+ },
+ {
+  "n": 101,
+  "geminiId": "bandage",
+  "name": "Bandage / Obvaz",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/bandage",
+  "itemId": "bandage"
+ },
+ {
+  "n": 102,
+  "geminiId": "traumaKit",
+  "name": "Large Medkit / Lékárnička",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/large-medkit",
+  "itemId": "traumaKit"
+ },
+ {
+  "n": 103,
+  "geminiId": "cannedBeans",
+  "name": "Canned Beans / Konzerva fazolí",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/can-of-beans",
+  "itemId": "cannedFood"
+ },
+ {
+  "n": 104,
+  "geminiId": "cannedFish",
+  "name": "Canned Fish / Konzerva ryb",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/can-of-tuna",
+  "itemId": "cannedFish"
+ },
+ {
+  "n": 105,
+  "geminiId": "waterBottle",
+  "name": "Water Bottle / Láhev vody",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/small-water-bottle",
+  "itemId": "waterBottle"
+ },
+ {
+  "n": 106,
+  "geminiId": "waterJug",
+  "name": "Water Jug / Kanystr na vodu",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/water-jug",
+  "itemId": "waterJug"
+ },
+ {
+  "n": 107,
+  "geminiId": "coastalStew",
+  "name": "Coastal Stew / Pobřežní vývar",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/cooked-fish",
+  "itemId": "hunterStew"
+ },
+ {
+  "n": 108,
+  "geminiId": "warmingTea",
+  "name": "Warming Tea / Hřejivý čaj",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/warming-tea",
+  "itemId": "herbTea"
+ },
+ {
+  "n": 109,
+  "geminiId": "rawFish",
+  "name": "Raw Fish / Syrová ryba",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/raw-fish",
+  "itemId": "rawFish"
+ },
+ {
+  "n": 110,
+  "geminiId": "cookedFish",
+  "name": "Cooked Fish / Pečená ryba",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/cooked-fish",
+  "itemId": "cookedFish"
+ },
+ {
+  "n": 111,
+  "geminiId": "flaxSeed",
+  "name": "Crop Seeds / Semínka plodin",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/hemp-seed",
+  "itemId": "seeds"
+ },
+ {
+  "n": 112,
+  "geminiId": "medicalSyringe",
+  "name": "Medical Syringe / Léčivá injekce",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/medical-syringe",
+  "itemId": "medicalSyringe"
+ },
+ {
+  "n": 113,
+  "geminiId": "detoxPills",
+  "name": "Detox Pills / Detoxikační tablety",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/anti-radiation-pills",
+  "itemId": "detoxPills"
+ },
+ {
+  "n": 114,
+  "geminiId": "healingTea",
+  "name": "Healing Tea / Léčivý čaj",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/basic-healing-tea",
+  "itemId": "herbTea"
+ },
+ {
+  "n": 115,
+  "geminiId": "campfire",
+  "name": "Camp Fire / Ohniště",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/camp-fire",
+  "itemId": "campfire"
+ },
+ {
+  "n": 116,
+  "geminiId": "storage",
+  "name": "Small Wood Box / Malá dřevěná bedna",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/wood-storage-box",
+  "itemId": "storage"
+ },
+ {
+  "n": 117,
+  "geminiId": "furnace",
+  "name": "Stone Furnace / Kamenná pec",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/furnace",
+  "itemId": "furnace"
+ },
+ {
+  "n": 118,
+  "geminiId": "workbench1",
+  "name": "Workbench Level 1 / Pracovní stůl I",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/workbench-level-1",
+  "itemId": "workbench1"
+ },
+ {
+  "n": 119,
+  "geminiId": "workbench2",
+  "name": "Workbench Level 2 / Pracovní stůl II",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/workbench-level-2",
+  "itemId": "workbench2"
+ },
+ {
+  "n": 120,
+  "geminiId": "workbench3",
+  "name": "Workbench Level 3 / Pracovní stůl III",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/workbench-level-3",
+  "itemId": "workbench3"
+ },
+ {
+  "n": 121,
+  "geminiId": "bedroll",
+  "name": "Sleeping Bag / Spací pytel",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/sleeping-bag",
+  "itemId": "bedroll"
+ },
+ {
+  "n": 122,
+  "geminiId": "homesteadCore",
+  "name": "Tool Cupboard / Skříň základny (Maják)",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/tool-cupboard",
+  "itemId": "homesteadCore"
+ },
+ {
+  "n": 123,
+  "geminiId": "largeStorage",
+  "name": "Large Wood Box / Velká dřevěná bedna",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/large-wood-box",
+  "itemId": "largeStorage"
+ },
+ {
+  "n": 124,
+  "geminiId": "cookingStation",
+  "name": "Cooking Station / Kuchyňský stůl",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.facepunch.com/rust/item/cookingworkbench",
+  "itemId": "cookingBench"
+ },
+ {
+  "n": 125,
+  "geminiId": "repairBench",
+  "name": "Repair Bench / Opravárenský stůl",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/repair-bench",
+  "itemId": "repairBench"
+ },
+ {
+  "n": 126,
+  "geminiId": "bed",
+  "name": "Field Bed / Postel",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/bed",
+  "itemId": "fieldBed"
+ },
+ {
+  "n": 127,
+  "geminiId": "rainCollector",
+  "name": "Rain Catcher / Sběrač deště",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/small-water-catcher",
+  "itemId": "rainCollector"
+ },
+ {
+  "n": 128,
+  "geminiId": "largeFurnace",
+  "name": "Large Furnace / Velká tavicí pec",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/large-furnace",
+  "itemId": "largeFurnace"
+ },
+ {
+  "n": 129,
+  "geminiId": "woodenLadder",
+  "name": "Wooden Ladder / Dřevěný žebřík",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/wooden-ladder",
+  "itemId": "woodenLadder"
+ },
+ {
+  "n": 130,
+  "geminiId": "woodenSign",
+  "name": "Wooden Sign / Dřevěná cedule",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/wooden-sign",
+  "itemId": "woodenSign"
+ },
+ {
+  "n": 131,
+  "geminiId": "campLantern",
+  "name": "Camp Lantern / Lucerna",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/lantern",
+  "itemId": "oilLantern"
+ },
+ {
+  "n": 132,
+  "geminiId": "furRug",
+  "name": "Fur Rug / Kožešinový koberec",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/rug",
+  "itemId": "furRug"
+ },
+ {
+  "n": 133,
+  "geminiId": "researchTable",
+  "name": "Research Table / Výzkumný stůl",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/research-table",
+  "itemId": "researchTable"
+ },
+ {
+  "n": 134,
+  "geminiId": "mixingTable",
+  "name": "Mixing Table / Míchací stůl",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/mixing-table",
+  "itemId": "mixingTable"
+ },
+ {
+  "n": 135,
+  "geminiId": "oilRefinery",
+  "name": "Fuel Refinery / Rafinerie paliva",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/small-oil-refinery",
+  "itemId": "oilRefinery"
+ },
+ {
+  "n": 136,
+  "geminiId": "electricFurnace",
+  "name": "Electric Furnace / Elektrická pec",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/electric-furnace",
+  "itemId": "electricFurnace"
+ },
+ {
+  "n": 137,
+  "geminiId": "fieldFridge",
+  "name": "Field Fridge / Lednice",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/fridge",
+  "itemId": "fieldFridge"
+ },
+ {
+  "n": 138,
+  "geminiId": "gearLocker",
+  "name": "Gear Locker / Skříňka na výstroj",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/locker",
+  "itemId": "gearLocker"
+ },
+ {
+  "n": 139,
+  "geminiId": "planterBox",
+  "name": "Planter Box / Pěstební truhlík",
+  "geminiState": "new",
+  "geminiVersion": "v0.21",
+  "reference": "https://wiki.rustclash.com/item/large-planter-box",
+  "itemId": "planterBox"
+ },
+ {
+  "n": 140,
+  "geminiId": "generator",
+  "name": "Fuel Generator / Generátor",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/small-generator",
+  "itemId": "generator"
+ },
+ {
+  "n": 141,
+  "geminiId": "powerSwitch",
+  "name": "Power Switch / Vypínač",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/switch",
+  "itemId": "powerSwitch"
+ },
+ {
+  "n": 142,
+  "geminiId": "lamp",
+  "name": "Utility Lamp / Pracovní světlo",
+  "geminiState": "exists",
+  "geminiVersion": "v0.19",
+  "reference": "https://wiki.rustclash.com/item/ceiling-light",
+  "itemId": "lamp"
+ },
+ {
+  "n": 143,
+  "geminiId": "keyLock",
+  "name": "Key Lock / Zámek na klíč",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/key-lock",
+  "itemId": "chestLock"
+ },
+ {
+  "n": 144,
+  "geminiId": "codeLock",
+  "name": "Code Lock / Kódový zámek",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/code-lock",
+  "itemId": "chestLock"
+ },
+ {
+  "n": 145,
+  "geminiId": "windTurbine",
+  "name": "Wind Turbine / Větrná turbína",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/wind-turbine",
+  "itemId": "windGenerator"
+ },
+ {
+  "n": 146,
+  "geminiId": "solarPanel",
+  "name": "Solar Panel / Solární panel",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/large-solar-panel",
+  "itemId": "solarPanel"
+ },
+ {
+  "n": 147,
+  "geminiId": "batteryBox",
+  "name": "Battery Bank / Akumulátor",
+  "geminiState": "new",
+  "geminiVersion": "v0.20",
+  "reference": "https://wiki.rustclash.com/item/small-rechargeable-battery",
+  "itemId": "batteryBank"
+ },
+ {
+  "n": 148,
+  "geminiId": "bearTrap",
+  "name": "Bear Trap / Železná past",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/snap-trap",
+  "itemId": "snareTrap"
+ },
+ {
+  "n": 149,
+  "geminiId": "woodBarricade",
+  "name": "Timber Barricade / Dřevěná barikáda",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/wooden-barricade",
+  "itemId": "woodBarricade"
+ },
+ {
+  "n": 150,
+  "geminiId": "shotgunTrap",
+  "name": "Shotgun Trap / Broková past",
+  "geminiState": "new",
+  "geminiVersion": "v0.22",
+  "reference": "https://wiki.rustclash.com/item/shotgun-trap",
+  "itemId": "shotgunTrap"
+ }
+]

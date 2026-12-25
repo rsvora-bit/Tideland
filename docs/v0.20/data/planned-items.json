@@ -1,0 +1,1305 @@
+[
+ {
+  "id": "charcoal",
+  "en": "Charcoal",
+  "cs": "Dřevěné uhlí",
+  "stage": 3,
+  "priority": "P1",
+  "use": "gunpowder, refining, air filter",
+  "design": "Five brittle black sticks with ash-grey broken ends and a visible wood grain",
+  "size": "0.30 x 0.20 x 0.12 m",
+  "parts": "5 sticks, crumbs",
+  "materials": "bark darkened by vertex colour",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 20
+   },
+   "count": 5,
+   "station": "furnace",
+   "research": null
+  }
+ },
+ {
+  "id": "sulfur",
+  "en": "Sulfur",
+  "cs": "Síra",
+  "stage": 3,
+  "priority": "P1",
+  "use": "gunpowder",
+  "design": "Shallow tin tray with matte yellow powder and two small crystals",
+  "size": "0.24 x 0.18 x 0.08 m",
+  "parts": "tray, powder, crystals",
+  "materials": "steel, oresulfur",
+  "triangles": 700,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "sulfurOre": 10,
+    "wood": 5
+   },
+   "count": 10,
+   "station": "furnace",
+   "research": null
+  }
+ },
+ {
+  "id": "gunpowder",
+  "en": "Gunpowder",
+  "cs": "Střelný prach",
+  "stage": 3,
+  "priority": "P1",
+  "use": "ammunition",
+  "design": "Waxed canvas pouch with a cord and a wooden measuring cup, some dark grains beside it",
+  "size": "0.18 x 0.14 x 0.20 m",
+  "parts": "pouch, cord, cup, grains",
+  "materials": "canvas, wood, leather",
+  "triangles": 1100,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "charcoal": 3,
+    "sulfur": 2
+   },
+   "count": 10,
+   "station": "workbench2",
+   "research": "materialRefining"
+  }
+ },
+ {
+  "id": "hqMetal",
+  "en": "High quality metal",
+  "cs": "Ušlechtilý kov",
+  "stage": 3,
+  "priority": "P1",
+  "use": "steel tools, large processor, battery bank",
+  "design": "Two stacked cast bars with a tide-mark stamp and a brushed top",
+  "size": "0.32 x 0.14 x 0.10 m",
+  "parts": "2 bars, stamp",
+  "materials": "steel, orehq",
+  "triangles": 600,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "hqMetalOre": 4,
+    "charcoal": 2
+   },
+   "count": 2,
+   "station": "furnace",
+   "research": null
+  }
+ },
+ {
+  "id": "cloth",
+  "en": "Cloth",
+  "cs": "Plátno",
+  "stage": 3,
+  "priority": "P1",
+  "use": "clothing, salve, field bed, wind generator",
+  "design": "Rolled coarse linen with a loose end and visible weave",
+  "size": "0.36 x 0.16 x 0.16 m",
+  "parts": "roll, loose end, tie",
+  "materials": "canvas",
+  "triangles": 700,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "fiber": 20
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  },
+  "loot": [
+   "foodBag"
+  ]
+ },
+ {
+  "id": "rope",
+  "en": "Rope",
+  "cs": "Lano",
+  "stage": 3,
+  "priority": "P1",
+  "use": "drying rack, rain cape, ladder and pile foundation",
+  "design": "Coiled three-strand rope, bound in the middle",
+  "size": "0.30 x 0.30 x 0.10 m",
+  "parts": "coil, binding, frayed end",
+  "materials": "canvas",
+  "triangles": 1400,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "fiber": 25
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  },
+  "loot": [
+   "wreck"
+  ]
+ },
+ {
+  "id": "leather",
+  "en": "Leather",
+  "cs": "Vydělaná kůže",
+  "stage": 3,
+  "priority": "P1",
+  "use": "cap, knife sheath, steel tool grips",
+  "design": "Flat tanned piece, one corner folded, stitched holes on an edge",
+  "size": "0.40 x 0.30 x 0.05 m",
+  "parts": "sheet, folded corner",
+  "materials": "leather",
+  "triangles": 600,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "hide": 2,
+    "animalFat": 1
+   },
+   "count": 2,
+   "station": "dryingRack",
+   "research": null
+  }
+ },
+ {
+  "id": "animalFat",
+  "en": "Animal fat",
+  "cs": "Tuk",
+  "stage": 3,
+  "priority": "P1",
+  "use": "tanning, lantern, salve",
+  "design": "Pale block on a leaf-shaped scrap of bark",
+  "size": "0.18 x 0.12 x 0.07 m",
+  "parts": "block, bark tray",
+  "materials": "suede tint (poly), bark",
+  "triangles": 500,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "gather": "animal"
+ },
+ {
+  "id": "metalPipe",
+  "en": "Metal pipe",
+  "cs": "Kovová trubka",
+  "stage": 3,
+  "priority": "P1",
+  "use": "camp stove, wind generator, collector",
+  "design": "Two pipes of different width with threads and a rust ring",
+  "size": "0.60 x 0.14 x 0.08 m",
+  "parts": "2 pipes, thread, collar",
+  "materials": "steel, rust",
+  "triangles": 700,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metal": 25
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "materialRefining"
+  },
+  "loot": [
+   "barrelYellow",
+   "scrapPile"
+  ]
+ },
+ {
+  "id": "spring",
+  "en": "Steel spring",
+  "cs": "Ocelová pružina",
+  "stage": 3,
+  "priority": "P2",
+  "use": "chest lock, repair of firearms",
+  "design": "One thick coil spring and one flat leaf spring tied together",
+  "size": "0.20 x 0.10 x 0.08 m",
+  "parts": "coil, leaf, wire",
+  "materials": "steel",
+  "triangles": 1200,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "loot": [
+   "barrelYellow",
+   "toolChest"
+  ]
+ },
+ {
+  "id": "sheetMetal",
+  "en": "Sheet metal",
+  "cs": "Plech",
+  "stage": 3,
+  "priority": "P1",
+  "use": "large processor, camp stove, repair bench",
+  "design": "Cut corrugated plate with bent corner and rivet holes",
+  "size": "0.55 x 0.40 x 0.05 m",
+  "parts": "plate, bent corner",
+  "materials": "sheet, rust",
+  "triangles": 500,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metal": 40
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "materialRefining"
+  },
+  "loot": [
+   "scrapPile",
+   "toolChest"
+  ]
+ },
+ {
+  "id": "glassPane",
+  "en": "Glass pane",
+  "cs": "Skleněná tabule",
+  "stage": 3,
+  "priority": "P1",
+  "use": "window, solar panel, lantern",
+  "design": "Framed pane between two wooden slats, light green edge",
+  "size": "0.50 x 0.40 x 0.05 m",
+  "parts": "pane, slats, cord",
+  "materials": "glass, wood",
+  "triangles": 400,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "loot": [
+   "landmark-cache",
+   "supplyCrateLarge"
+  ]
+ },
+ {
+  "id": "tarp",
+  "en": "Tarp",
+  "cs": "Plachta",
+  "stage": 3,
+  "priority": "P1",
+  "use": "rain collector, rain cape",
+  "design": "Folded blue-grey sheet with metal eyelets",
+  "size": "0.40 x 0.30 x 0.10 m",
+  "parts": "folded sheet, eyelets",
+  "materials": "canvas, steel",
+  "triangles": 800,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "loot": [
+   "wreck",
+   "supplyCrateLarge"
+  ]
+ },
+ {
+  "id": "fuel",
+  "en": "Fuel can",
+  "cs": "Kanystr paliva",
+  "stage": 3,
+  "priority": "P2",
+  "use": "generator",
+  "design": "Low rectangular can with a tide-line paint band and a side spout; no known brand shape",
+  "size": "0.34 x 0.16 x 0.40 m",
+  "parts": "can, handle, spout, cap",
+  "materials": "paint, steel, rust",
+  "triangles": 1600,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "loot": [
+   "barrelRed"
+  ],
+  "needs": [
+   "E7"
+  ]
+ },
+ {
+  "id": "herbs",
+  "en": "Yarrow",
+  "cs": "Řebříček",
+  "stage": 3,
+  "priority": "P1",
+  "use": "tea, salve",
+  "design": "Tied bunch of white flower heads with feathered leaves",
+  "size": "0.26 x 0.12 x 0.06 m",
+  "parts": "stems, flower heads, tie",
+  "materials": "existing meadow plant atlas",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "gather": "plant in meadow and forest edge"
+ },
+ {
+  "id": "mushroom",
+  "en": "Mushrooms",
+  "cs": "Houby",
+  "stage": 3,
+  "priority": "P1",
+  "use": "soup",
+  "design": "Three brown caps of different size, one lying and showing its gills",
+  "size": "0.18 x 0.14 x 0.10 m",
+  "parts": "3 mushrooms",
+  "materials": "suede tint (poly)",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "gather": "forest floor after rain"
+ },
+ {
+  "id": "steelHatchet",
+  "en": "Steel hatchet",
+  "cs": "Ocelová sekera",
+  "stage": 3,
+  "priority": "P1",
+  "use": "faster wood, longer life",
+  "design": "Forged one-piece head with a hammer back, leather-wrapped ash haft",
+  "size": "0.52 x 0.20 x 0.05 m",
+  "parts": "head, haft, wrap, wedge",
+  "materials": "steel, wood, leather",
+  "triangles": 3200,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "hqMetal": 4,
+    "wood": 60,
+    "leather": 1
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "efficiencyTooling"
+  },
+  "animation": "hatchet clip set"
+ },
+ {
+  "id": "steelPickaxe",
+  "en": "Steel pickaxe",
+  "cs": "Ocelový krumpáč",
+  "stage": 3,
+  "priority": "P1",
+  "use": "faster ore, longer life",
+  "design": "Two unequal arms, one chisel and one point, bolted socket",
+  "size": "0.70 x 0.52 x 0.06 m",
+  "parts": "head, socket, haft, wrap",
+  "materials": "steel, wood, leather",
+  "triangles": 3400,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "hqMetal": 5,
+    "wood": 60,
+    "leather": 1
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "efficiencyTooling"
+  },
+  "animation": "pickaxe clip set"
+ },
+ {
+  "id": "huntingKnife",
+  "en": "Hunting knife",
+  "cs": "Lovecký nůž",
+  "stage": 3,
+  "priority": "P1",
+  "use": "more meat, hide and fat from an animal",
+  "design": "Short drop-point blade cut from a saw, visible old teeth on the back, cord grip",
+  "size": "0.27 x 0.05 x 0.03 m",
+  "parts": "blade, guard, grip, lanyard",
+  "materials": "steel, leather, canvas",
+  "triangles": 2200,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metal": 30,
+    "wood": 10,
+    "leather": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": "fieldWorkshop"
+  },
+  "animation": "cleaver clip set, shorter reach"
+ },
+ {
+  "id": "oilLantern",
+  "en": "Oil lantern",
+  "cs": "Olejová lucerna",
+  "stage": 2,
+  "priority": "P1",
+  "use": "steady hand light that also stands on the ground, burns animal fat",
+  "design": "Squat storm lantern from a tin can, wire cage and swinging handle",
+  "size": "0.16 x 0.16 x 0.28 m",
+  "parts": "tank, glass, cage, handle, flame",
+  "materials": "steel, glass, rust",
+  "triangles": 2600,
+  "forms": [
+   "icon",
+   "ground",
+   "hand",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metal": 25,
+    "glassPane": 1,
+    "animalFat": 2
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": "fieldWorkshop"
+  },
+  "animation": "carry clip, handle swings; flame uses the torch light"
+ },
+ {
+  "id": "binoculars",
+  "en": "Binoculars",
+  "cs": "Dalekohled",
+  "stage": 4,
+  "priority": "P2",
+  "use": "look at distant places and mark them on the map",
+  "design": "Mismatched pair: one tube steel, one brass-painted, joined by a clamp",
+  "size": "0.18 x 0.15 x 0.07 m",
+  "parts": "2 tubes, clamp, lenses, strap",
+  "materials": "paint, steel, glass, leather",
+  "triangles": 2800,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "glassPane": 1,
+    "metalPipe": 2,
+    "gears": 1
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "advancedFabrication"
+  },
+  "loot": [
+   "stormwatch"
+  ],
+  "animation": "raise to the eyes, 0.35 s"
+ },
+ {
+  "id": "mushroomSoup",
+  "en": "Mushroom soup",
+  "cs": "Houbová polévka",
+  "stage": 3,
+  "priority": "P1",
+  "use": "warm meal without meat",
+  "design": "Dark enamel mug with creamy soup, two slices on top",
+  "size": "0.14 x 0.12 x 0.10 m",
+  "parts": "mug, soup, slices",
+  "materials": "enamel, poly",
+  "triangles": 1300,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "mushroom": 4,
+    "waterBottle": 1,
+    "wood": 2
+   },
+   "count": 2,
+   "station": "cookingBench",
+   "research": null
+  }
+ },
+ {
+  "id": "herbTea",
+  "en": "Herb tea",
+  "cs": "Bylinkový čaj",
+  "stage": 2,
+  "priority": "P1",
+  "use": "warms for some minutes, water",
+  "design": "Dented steel cup, amber tea, one floating flower head",
+  "size": "0.11 x 0.09 x 0.09 m",
+  "parts": "cup, tea, flower",
+  "materials": "steel, enamel, atlas",
+  "triangles": 1100,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "herbs": 2,
+    "waterBottle": 1,
+    "wood": 1
+   },
+   "count": 2,
+   "station": "cookingBench",
+   "research": null
+  },
+  "needs": [
+   "H2"
+  ]
+ },
+ {
+  "id": "driedMeat",
+  "en": "Dried meat",
+  "cs": "Sušené maso",
+  "stage": 3,
+  "priority": "P1",
+  "use": "light food for travel, large stack",
+  "design": "Five dark strips on a cord",
+  "size": "0.24 x 0.12 x 0.05 m",
+  "parts": "strips, cord",
+  "materials": "suede tint (poly), canvas",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "rawMeat": 2
+   },
+   "count": 2,
+   "station": "dryingRack",
+   "research": null
+  }
+ },
+ {
+  "id": "cannedFruit",
+  "en": "Canned fruit",
+  "cs": "Kompot",
+  "stage": 4,
+  "priority": "P2",
+  "use": "food and water in one, from the coast",
+  "design": "Low glass jar with halves of orange fruit and a wax-paper lid",
+  "size": "0.11 x 0.11 x 0.12 m",
+  "parts": "jar, fruit, lid, cord",
+  "materials": "glass, canvas",
+  "triangles": 1300,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "loot": [
+   "foodCrate",
+   "sunkenChest"
+  ]
+ },
+ {
+  "id": "herbalSalve",
+  "en": "Herbal salve",
+  "cs": "Bylinná mast",
+  "stage": 3,
+  "priority": "P1",
+  "use": "slow healing over time beside the instant dressing",
+  "design": "Flat round tin, lid leaning on it, pale green salve with a finger mark",
+  "size": "0.11 x 0.11 x 0.05 m",
+  "parts": "tin, lid, salve",
+  "materials": "steel, paint",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "herbs": 3,
+    "animalFat": 1,
+    "cloth": 1
+   },
+   "count": 2,
+   "station": "workbench1",
+   "research": null
+  }
+ },
+ {
+  "id": "leatherCap",
+  "en": "Leather cap",
+  "cs": "Kožená čepice",
+  "stage": 3,
+  "priority": "P2",
+  "use": "head slot: warmth and light protection",
+  "design": "Soft cap with ear flaps and visible seams",
+  "size": "0.26 x 0.24 x 0.18 m",
+  "parts": "crown, flaps, cord",
+  "materials": "leather, fur",
+  "triangles": 1500,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "leather": 3,
+    "fiber": 10
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  }
+ },
+ {
+  "id": "rainCape",
+  "en": "Rain cape",
+  "cs": "Pláštěnka",
+  "stage": 2,
+  "priority": "P1",
+  "use": "body slot: keeps dry in rain, no armour",
+  "design": "Short hooded cape from a tarp with eyelets and a rope belt, laid open",
+  "size": "0.60 x 0.50 x 0.08 m",
+  "parts": "cape, hood, belt",
+  "materials": "canvas, steel",
+  "triangles": 1800,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "tarp": 1,
+    "rope": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": null
+  },
+  "needs": [
+   "H2"
+  ]
+ },
+ {
+  "id": "airFilter",
+  "en": "Air filter",
+  "cs": "Vzduchový filtr",
+  "stage": 3,
+  "priority": "P2",
+  "use": "renews the protection of the filter hood",
+  "design": "Short round canister with a perforated front and charcoal seen inside",
+  "size": "0.11 x 0.11 x 0.07 m",
+  "parts": "canister, grille, thread",
+  "materials": "paint, steel",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "charcoal": 5,
+    "cloth": 1,
+    "metal": 10
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "fieldMedicine"
+  }
+ },
+ {
+  "id": "repairBench",
+  "en": "Repair bench",
+  "cs": "Opravárenský stůl",
+  "stage": 3,
+  "priority": "P1",
+  "use": "repairs worn tools, weapons and clothing for part of their materials",
+  "design": "Narrow standing bench with a vise, grindstone wheel and hanging leather apron",
+  "size": "1.30 x 0.70 x 1.25 m",
+  "parts": "table, vise, wheel, rack, apron",
+  "materials": "wood, steel, stone, leather",
+  "triangles": 7000,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 180,
+    "metal": 80,
+    "gears": 2,
+    "sheetMetal": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": "fieldWorkshop"
+  },
+  "needs": [
+   "E4"
+  ],
+  "animation": "grindstone turns while a repair runs"
+ },
+ {
+  "id": "dryingRack",
+  "en": "Drying rack",
+  "cs": "Sušák",
+  "stage": 3,
+  "priority": "P1",
+  "use": "leather and dried meat; slower in rain without a roof",
+  "design": "A-frame of peeled poles with two cross bars; hides or strips hang when it works",
+  "size": "1.60 x 0.70 x 1.55 m",
+  "parts": "frame, bars, bindings, 3 states of load",
+  "materials": "wood, bark, canvas, hide",
+  "triangles": 4500,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 90,
+    "rope": 2
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  },
+  "needs": [
+   "H1"
+  ],
+  "animation": "load sways slightly in wind"
+ },
+ {
+  "id": "largeFurnace",
+  "en": "Large processor",
+  "cs": "Velká pec",
+  "stage": 3,
+  "priority": "P1",
+  "use": "three times the input of the field processor",
+  "design": "Low brick kiln with an iron band, side bellows and a tall sheet flue",
+  "size": "2.30 x 1.70 x 2.60 m",
+  "parts": "kiln, door, bellows, flue, ash tray",
+  "materials": "stone, sheet, steel, leather",
+  "triangles": 9500,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "stone": 600,
+    "sheetMetal": 4,
+    "hqMetal": 6,
+    "metalPipe": 2
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "materialRefining"
+  },
+  "needs": [
+   "E4"
+  ],
+  "animation": "bellows, fire and smoke from the flue"
+ },
+ {
+  "id": "campStove",
+  "en": "Camp stove",
+  "cs": "Kamínka",
+  "stage": 2,
+  "priority": "P1",
+  "use": "heats a closed shelter, cooks one piece of meat",
+  "design": "Small round stove on three legs from a cut drum, flue elbow through the wall",
+  "size": "0.60 x 0.60 x 1.40 m",
+  "parts": "drum, door, legs, plate, flue",
+  "materials": "sheet, rust, steel",
+  "triangles": 5200,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "sheetMetal": 2,
+    "metalPipe": 2,
+    "metal": 30
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": "fieldWorkshop"
+  },
+  "needs": [
+   "H1",
+   "H2"
+  ],
+  "animation": "fire behind the door, smoke from the flue"
+ },
+ {
+  "id": "fieldBed",
+  "en": "Field bed",
+  "cs": "Polní postel",
+  "stage": 3,
+  "priority": "P1",
+  "use": "respawn point that also passes the night faster",
+  "design": "Folding canvas cot with a rolled blanket and one repaired leg",
+  "size": "1.95 x 0.80 x 0.55 m",
+  "parts": "frame, canvas, blanket, pillow",
+  "materials": "wood, canvas, steel",
+  "triangles": 4800,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 120,
+    "cloth": 6,
+    "rope": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": null
+  },
+  "needs": [
+   "E5"
+  ]
+ },
+ {
+  "id": "rainCollector",
+  "en": "Rain collector",
+  "cs": "Sběrač dešťové vody",
+  "stage": 3,
+  "priority": "P1",
+  "use": "fills with real rain; refills the pouch at the base",
+  "design": "Tarp funnel on four leaning poles over a wooden tub with a tap",
+  "size": "1.70 x 1.70 x 1.60 m",
+  "parts": "poles, funnel, tub, tap, water surface",
+  "materials": "wood, canvas, steel",
+  "triangles": 5200,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 120,
+    "tarp": 1,
+    "rope": 1,
+    "metalPipe": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": null
+  },
+  "needs": [
+   "E5"
+  ],
+  "animation": "water level"
+ },
+ {
+  "id": "windGenerator",
+  "en": "Wind generator",
+  "cs": "Větrná turbína",
+  "stage": 3,
+  "priority": "P1",
+  "use": "power that follows the wind",
+  "design": "Lattice mast from pipes, four cloth-covered blades and a tail vane",
+  "size": "2.40 x 2.40 x 5.60 m",
+  "parts": "mast, head, 4 blades, vane, guy ropes",
+  "materials": "steel, canvas, wood, rust",
+  "triangles": 8500,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metalPipe": 6,
+    "gears": 4,
+    "wiring": 6,
+    "cloth": 4
+   },
+   "count": 1,
+   "station": "workbench3",
+   "research": "renewablePower"
+  },
+  "needs": [
+   "E1",
+   "E2"
+  ],
+  "animation": "rotor by wind speed, head turns to the wind"
+ },
+ {
+  "id": "solarPanel",
+  "en": "Solar panel",
+  "cs": "Solární panel",
+  "stage": 3,
+  "priority": "P1",
+  "use": "power by day",
+  "design": "Six salvaged cells in an uneven frame on a tilting timber stand",
+  "size": "1.50 x 1.00 x 1.20 m",
+  "parts": "cells, frame, stand, cable",
+  "materials": "glass, steel, wood",
+  "triangles": 3000,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "glassPane": 3,
+    "techParts": 2,
+    "wiring": 4,
+    "metal": 40
+   },
+   "count": 1,
+   "station": "workbench3",
+   "research": "renewablePower"
+  },
+  "needs": [
+   "E1",
+   "E2"
+  ]
+ },
+ {
+  "id": "batteryBank",
+  "en": "Battery bank",
+  "cs": "Bateriová stanice",
+  "stage": 3,
+  "priority": "P1",
+  "use": "stores power for the night",
+  "design": "Low crate with four mismatched cells, copper bars and a needle gauge",
+  "size": "0.90 x 0.55 x 0.60 m",
+  "parts": "crate, 4 cells, bars, gauge",
+  "materials": "wood, plastic, steel, paint",
+  "triangles": 4200,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "hqMetal": 4,
+    "techParts": 1,
+    "wiring": 6,
+    "sulfur": 10
+   },
+   "count": 1,
+   "station": "workbench3",
+   "research": "renewablePower"
+  },
+  "needs": [
+   "E1",
+   "E2"
+  ],
+  "animation": "gauge needle by charge"
+ },
+ {
+  "id": "wallLamp",
+  "en": "Wall lamp",
+  "cs": "Nástěnná lampa",
+  "stage": 3,
+  "priority": "P2",
+  "use": "light on a wall without a pole",
+  "design": "Ship-style cage lamp on a short bracket",
+  "size": "0.20 x 0.26 x 0.30 m",
+  "parts": "bracket, cage, glass, bulb",
+  "materials": "steel, glass, paint",
+  "triangles": 1900,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metal": 12,
+    "wiring": 3,
+    "glassPane": 1
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "advancedFabrication"
+  },
+  "needs": [
+   "E1",
+   "E3"
+  ]
+ },
+ {
+  "id": "chestLock",
+  "en": "Chest lock",
+  "cs": "Zámek na bednu",
+  "stage": 2,
+  "priority": "P2",
+  "use": "locks one chest inside a claimed homestead",
+  "design": "Heavy round padlock with a sliding cover",
+  "size": "0.10 x 0.05 x 0.14 m",
+  "parts": "body, shackle, cover",
+  "materials": "steel, rust",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metal": 20,
+    "spring": 1
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "advancedFabrication"
+  },
+  "needs": [
+   "H4",
+   "H6"
+  ]
+ },
+ {
+  "id": "metalBlade",
+  "en": "Metal blade",
+  "cs": "Kovová čepel",
+  "stage": 3,
+  "priority": "P1",
+  "use": "steel hatchet, hunting knife",
+  "design": "Long tapered strip cut from a leaf spring, three rivet holes, ground edge",
+  "size": "0.42 x 0.09 x 0.02 m",
+  "parts": "strip, holes, ground edge",
+  "materials": "steel, rust",
+  "triangles": 500,
+  "forms": [
+   "icon",
+   "ground"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metal": 35
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": "fieldWorkshop"
+  },
+  "loot": [
+   "barrelYellow",
+   "scrapPile"
+  ]
+ },
+ {
+  "id": "cannedFish",
+  "en": "Canned fish",
+  "cs": "Rybí konzerva",
+  "stage": 3,
+  "priority": "P1",
+  "use": "food, mostly from the coast",
+  "design": "Low oval tin with a rolled key lid and a painted blue wave",
+  "size": "0.14 x 0.10 x 0.04 m",
+  "parts": "tin, lid, key",
+  "materials": "steel, paint",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "loot": [
+   "foodCrate",
+   "wreck"
+  ]
+ },
+ {
+  "id": "waterJug",
+  "en": "Water jug",
+  "cs": "Kanystr na vodu",
+  "stage": 3,
+  "priority": "P1",
+  "use": "four drinks in one slot, refilled at water collectors",
+  "design": "Squat ribbed enamel jug with a wire handle, cork and a dented side",
+  "size": "0.24 x 0.20 x 0.34 m",
+  "parts": "jug, handle, cork",
+  "materials": "enamel, steel",
+  "triangles": 1900,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metal": 40,
+    "tarp": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": null
+  }
+ },
+ {
+  "id": "clothHeadwrap",
+  "en": "Cloth headwrap",
+  "cs": "Plátěný šátek",
+  "stage": 3,
+  "priority": "P1",
+  "use": "first head cover: a little warmth",
+  "design": "Long strip of linen wound into a loose cap with a hanging end",
+  "size": "0.26 x 0.24 x 0.16 m",
+  "parts": "wound strip, loose end",
+  "materials": "canvas",
+  "triangles": 1400,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "cloth": 1
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  }
+ },
+ {
+  "id": "woodenLadder",
+  "en": "Wooden ladder",
+  "cs": "Dřevěný žebřík",
+  "stage": 1,
+  "priority": "P1",
+  "use": "climbed on a wall or a rock face",
+  "design": "Two poles with seven notched and lashed rungs",
+  "size": "0.60 x 0.12 x 2.80 m",
+  "parts": "2 poles, 7 rungs, lashings",
+  "materials": "wood, canvas",
+  "triangles": 2600,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 120,
+    "rope": 1
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  },
+  "needs": [
+   "B7"
+  ]
+ },
+ {
+  "id": "woodenSign",
+  "en": "Wooden sign",
+  "cs": "Dřevěná cedule",
+  "stage": 2,
+  "priority": "P1",
+  "use": "holds a short text of the player",
+  "design": "Two planks on a post with an uneven end; the text is drawn by the game",
+  "size": "0.90 x 0.10 x 1.30 m",
+  "parts": "post, 2 planks, nails",
+  "materials": "wood, steel",
+  "triangles": 1200,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 80
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  },
+  "needs": [
+   "H5"
+  ]
+ },
+ {
+  "id": "furRug",
+  "en": "Fur rug",
+  "cs": "Kožešinový koberec",
+  "stage": 2,
+  "priority": "P2",
+  "use": "makes a closed shelter warmer",
+  "design": "Whole stitched hide with an uneven outline and thicker fur in the middle",
+  "size": "1.60 x 1.10 x 0.04 m",
+  "parts": "hide, fur, stitches",
+  "materials": "fur, leather",
+  "triangles": 2400,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "hide": 6,
+    "fiber": 20
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  },
+  "needs": [
+   "H2"
+  ]
+ }
+]

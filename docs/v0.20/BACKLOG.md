@@ -1,0 +1,97 @@
+# Backlog of v0.20: work packages
+
+IDs such as B1 or E4 and their criteria are in the [main plan](../V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md); T1 to T8 in the [crafting tree](CRAFTING-TREE.md). This page says who does what, in which files and in which order. The current state of each line is in [AREAS](AREAS.md).
+
+Each package ends with tests, a picture from the game where something is seen, an entry in [CHAT-HANDOVER](../CHAT-HANDOVER.md), and Roman's look before anything visual becomes the default.
+
+## Who owns which files
+
+| Agent | Role | Writes only in |
+| --- | --- | --- |
+| **Claude Code** | gameplay, saves, interface, documents; the only one who integrates | `src/**` except the two rows below, `tests/`, `docs/` |
+| **Models and icons** (Claude Code since 2026-12-25; Codex only when Roman assigns it) | models, icons, catalogue data, scripts that check them | `tools/world-art/*_v7*`, `assets-qa/env-art/models-v7/`, `public/assets/world-art/models-v7/`, new files in `icons-v4/`, `docs/v0.20/data/` |
+| **Antigravity** | graphics prototypes and checks in the game | one prototype branch approved by Roman; `docs/worklog/<date>/` for reports |
+
+Two agents never have the same file open. `src/app/GameApp.ts`, `src/core/types.ts`, `src/items/*`, `worldArtCatalog.ts` and `package.json` belong to Claude; others write down what they need there.
+
+## Claude Code
+
+| WP | Content | After | Files | Visual check | Main risk |
+| --- | --- | --- | --- | --- | --- |
+| W01 | B1 spatial index, random test against the full search | – | `src/building/rules.ts`, new `src/building/spatialIndex.ts` | – | snap differs in a rare case |
+| W02 | Test base of 400 pieces as a save, measured before and after | W01 | `tests/fixtures/`, `scripts/qa/` | four cameras | a base no player would build |
+| W03 | B2 instanced drawing | W02 | `StructureRenderer.ts` | same picture at the four cameras | aim and damage look |
+| W04 | Entry of `models-v7`: loader, `glass` slot, empty places for new ItemIds behind a QA switch | – | `src/rendering/envArt/` | Development Island | production must not load it |
+| W05 | B3, B4 support and collapse; old pieces stay up | W01 | `src/building/`, `src/save/` | recording of a collapse | **old bases** |
+| W06 | B5 to B10 pieces, ghost, hammer | W03, W05, X05 | `src/building/` | each piece in three grades | sockets of triangles |
+| W07 | H1 to H3 shelter, warmth, rain sound | W01 | `src/survival/`, `src/audio/` | – | cost of the test per frame |
+| W08 | H4 to H6 beacons, sorting, names, locks | W01 | `security.ts`, `inventory/`, `ui/v19/` | both languages at 1280 px | lost or doubled items |
+| W09 | Materials and recipes of stage 3, balance table and simulation (E6) | W04 | `items/`, `crafting/`, `config/gameplay.ts` | icons | first half hour gets slower |
+| W10 | E1 to E3 power network and sources | W04 | new `src/survival/power.ts` | lamps in a dark base | old generators |
+| W11 | E4, E5 repair bench, large processor, rack, stove, bed, collector | W09, X03 | `stations.ts`, `StationUI.ts` | each station in use | screens in both languages |
+| W12 | T1 to T8 tree and stations | W09 | `src/crafting/` | 1280, 1920, 2560 px | clutter |
+| W13 | L1 to L4 growth and ore renewal | W01 | `renewal.ts`, vegetation | time lapse | size of saves |
+| W14 | L5, L6, E7 containers, vehicles, places | X04 | `containers.ts`, `outposts.ts`, `landmarkSites.*` | 20 seeds from above | new world revision only |
+| W15 | Integration of approved graphics (G1 to G12) | A01 to A06 | `src/rendering/`, `src/world/` | fixed cameras | frame time on the M5 |
+| W16 | Stage 7: whole test, documents, release candidate | all | – | playtest | – |
+
+W01, W04 and the T2, T3 part of W12 need nothing else and can start first.
+
+## Models and icons
+
+Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX.md](HANDOFF-CODEX.md).
+
+| WP | Content | After |
+| --- | --- | --- |
+| X01 | checking script `check_v7.mjs` and contact sheet | – |
+| X02 | first batch: materials and food (small, simple) | X01 |
+| X03 | tools, clothing, stations | X02 approved |
+| X04 | containers, vehicles, places | X02 approved |
+| X05 | building pieces in three grades | exact socket sizes from W01 |
+| X06 | rework of 18 weak models and 4 weak icons | X02 approved |
+
+## Antigravity
+
+Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
+
+| WP | Content | After |
+| --- | --- | --- |
+| A01 | G2 savings: one post pass, dense forest | release of v0.19 |
+| A02 | G1 sky reflection for materials | A01 measured |
+| A03 | G4, G5 water and weather | A01 |
+| A04 | G3, G6, G7 light in houses, smoke, plants | A02, W07 |
+| A05 | L8 river and lake on the Development Island | A03 |
+| A06 | look at every batch of Codex in the game, day, night and rain | X02 and later |
+
+## Left from earlier plans, with a place now
+
+| Point | Goes to |
+| --- | --- |
+| Frame counter under the compass at 1280 px | G10, W15 |
+| Sky drawn before the ground | G11, A01 |
+| Survivor creeps on a slope | G12, W07 |
+| Black metal without sky reflection | G1, A02 |
+| Steep river banks, no real rivers | L8, A05 |
+| Unused old art in the download | W16, after checking archives and fallbacks |
+| Main script of 4.1 MB in one file | W16, P2 |
+| QA-only V4 sets: desert, deadwood, ground details | G7, A04 |
+| Moss as dark ovals on snow in old saves; blocky reeds up close | G7, P2 |
+| Frame times of Windows RTX 5060 not written down | QA plan, first measurement |
+| Tasks from the notes in the places | later version |
+| Farming, illness, salt water, boats, swimming animals | later version |
+
+## After the main scope: quality pass
+
+**State: planned.** Asked for by Roman on 2026-12-25; begins only when the main scope of v0.20 is finished.
+
+1. Look at every new model and icon in the game itself.
+2. Repair weak materials, unnatural proportions, plain silhouettes and bad lighting.
+3. Check models in the inventory, in the hand, on the ground and when placed.
+4. Play crafting from a new world to the highest level: every material can be found, every station works.
+5. Test loot, collisions, saving and loading.
+6. Go through the Development Island and add missing samples.
+7. Gallery before and after, contact sheet of all new icons.
+8. Regression tests and performance.
+9. Write down the results and push to the v0.20 branch.
+
+Further ideas go into this backlog by priority. No large new system without approval; no multiplayer; no release of v0.20; `main` and release tags stay as they are.

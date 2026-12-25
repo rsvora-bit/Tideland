@@ -1,0 +1,44 @@
+# QA plan for v0.20
+
+## For each change
+
+| Kind | Required |
+| --- | --- |
+| Rules | unit test of the rule and of its edge; random test where many combinations exist |
+| New item | names in both languages, icon, model, source, use, save and load, `item-catalog.mjs --check` |
+| New station | place, use, damage, remove, save in the middle of work, load |
+| New piece | sockets both ways, collision, support, three grades, damage |
+| Something seen | pictures from the game at fixed cameras, before and after, opened and looked at |
+| Interface | Czech and English at 1280, 1920 and 2560 px, keyboard |
+
+Existing tests are not changed only to pass. A changed rule is named in the commit.
+
+## Saves
+
+Copies of real saves from v0.9 to v0.19 plus the 400-piece base. After loading: same pieces, items, stations, queues, land, research and markers. Load → save → load gives the same file. A save of v0.20 opened in v0.19 does not have to work; the archive page says so.
+
+## Performance
+
+Budgets of v0.19 stay: High on the M5 GPU p95 14.5 ms (preliminary limit approved by Roman; 12.5 ms is the reference), the other profiles unchanged. Measured in the spawn, forest, coast and the 400-piece base, Quick and Cinematic, VSync on and off. **First task: write down frame times of the RTX 5060 for the released v0.19.0; they are missing.**
+
+| Limit of v0.20 | Value |
+| --- | --- |
+| Placement check at 400 pieces | under 1 ms |
+| Extra draw calls of the 400-piece base | at most 60 |
+| Save after 1,000 felled trees | under 5 MB larger |
+| Sky reflection | under 0.3 ms GPU p95 on the M5 |
+
+## Island suites in software
+
+The runners have no graphics card. The island suites draw at half pixel scale (`TIDELAND_QA_PIXEL_SCALE=0.5`, QA builds only). New zones on the island make them slower: after each new zone compare their time with the last run, and split a shard before it comes near its limit.
+
+## Stages
+
+1. Package: its own tests, types, build.
+2. End of a stage: all unit tests, browser suites of the touched parts, a comparison of pictures, ten minutes of real play.
+3. Candidate: Full Release QA on the exact commit. A skipped or unfinished job is not a success.
+4. Roman's playtest on Mac and Windows, then the release protocol of [AGENTS.md](../../AGENTS.md).
+
+## Approval of looks
+
+`not started → modelled → in game (opt-in) → ready for review → approved` or `rejected`. Only Roman approves. Until then the production build must not hold the file: `npm run verify:world-art-production-assets`.

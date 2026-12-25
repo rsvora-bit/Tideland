@@ -2,11 +2,11 @@
 
 ## Active development
 
-- **Single-development-branch policy (effective from v0.18.0):** Maintain only **one** active development branch per release cycle alongside `main`. All `v0.19.0` checkpoints must be committed directly to the canonical development branch **`dev/v0.19.0-player-experience`** (branched from released `main` at `5cc1fd4f06699f680f50f5bd989085b293e9301a`). The former `v0.18.0` branch `dev/v0.18.0-living-world` is historical (released as `v0.18.0`) and no longer receives checkpoints.
+- **Single-development-branch policy (effective from v0.18.0):** Maintain only **one** active development branch per release cycle alongside `main`. All `v0.20.0` checkpoints must be committed directly to the canonical development branch **`dev/v0.20.0-world-survival-overhaul`** (branched from released `main` at `7d6708b1d7024736a965039e7e46a17a0a4151e7`, tag `v0.19.0`). The former branches `dev/v0.19.0-player-experience` and `dev/v0.18.0-living-world` are historical (released as `v0.19.0` and `v0.18.0`) and no longer receive checkpoints.
 - Do **not** create additional Codex, Antigravity, ChatGPT, review, or QA branches without explicit owner approval.
 - Use small, coherent commits for checkpoints. Always verify remote HEAD immediately before pushing; stop on unexpected divergence. Never force-push or rewrite history.
 - Keep `main`, immutable release tags (including `v0.7.7`–`v0.17.0` and `archive/branch/*`), GitHub Releases and public Pages deployments unchanged during checkpoint development.
-- Keep release metadata (such as `package.json`) at the most recently published version during ordinary development; only bump it in explicit release preparation after the source passes the integration gates. The current published public baseline is **v0.18.0 — Living World** (tag `v0.18.0` → `fc9b003e4ceab996e33f5c509e1cdb6036b8a124`; `main` presentation commit `5cc1fd4f06699f680f50f5bd989085b293e9301a`); **v0.19.0 — Player Experience Overhaul** is the active unpublished development cycle.
+- Keep release metadata (such as `package.json`) at the most recently published version during ordinary development; only bump it in explicit release preparation after the source passes the integration gates. The current published public baseline is **v0.19.0 — Player Experience** (tag `v0.19.0` → `7d6708b1d7024736a965039e7e46a17a0a4151e7`, the merge commit on `main`); **v0.20.0 — World & Survival Overhaul** is the active unpublished development cycle ([plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md)).
 - The owner approves specific asset IDs before integration; preserve the selected IDs and record source/license.
 - Preserve existing save compatibility, localStorage keys, the five protected save slots, world generation and gameplay balance unless a scoped request explicitly changes them.
 - Do not commit generated `site/`, `dist/`, `node_modules/`, screenshots or QA artifacts. Keep review screenshots and local test output under ignored `test-results/` or the task's designated outputs folder.
@@ -38,13 +38,13 @@ Co-authored-by: Claude <noreply@anthropic.com>
 
 Include the trailer in the final paragraph of each relevant commit message. Do not rewrite existing commits just to add attribution. Attribution does not imply autonomous approval or release authorization.
 
-The v0.19.0 branch and release policy above takes precedence over obsolete v0.18.0 branch names in historical workflow documents. Consult current remote state for checkpoint status; role assignments do not imply completion.
+The v0.20.0 branch and release policy above takes precedence over obsolete v0.18.0 and v0.19.0 branch names in historical workflow documents. Consult current remote state for checkpoint status; role assignments do not imply completion.
 
 ## Release protocol
 
 Run release steps only when the user requests a release. A direct release instruction is authorization; do not add a separate confirmation step.
 
-1. Validate the exact candidate commit with **Full Release QA** (`workflow_dispatch` with `tier=full-release` on the active development branch, currently `dev/v0.19.0-player-experience`), including unit tests, separate production (`VITE_TIDELAND_QA=0`) and QA (`VITE_TIDELAND_QA=1`) builds, production QA-bridge exclusion, `material-shared` + all 6 material shards (all 61 profiles), vegetation, rendering, world, save, interface, geometry/collision, legacy `v0.16.0` parity, Tech Tree (49 assertions), project website, and full historical archive compatibility.
+1. Validate the exact candidate commit with **Full Release QA** (`workflow_dispatch` with `tier=full-release` on the active development branch, currently `dev/v0.20.0-world-survival-overhaul`), including unit tests, separate production (`VITE_TIDELAND_QA=0`) and QA (`VITE_TIDELAND_QA=1`) builds, production QA-bridge exclusion, `material-shared` + all 6 material shards (all 61 profiles), vegetation, rendering, world, save, interface, geometry/collision, legacy `v0.16.0` parity, Tech Tree (49 assertions), project website, and full historical archive compatibility.
 2. Integrate the validated commit into `main` without rewriting history.
 3. Create and push a new version tag normally (prefer annotated tags). Never move or delete an existing tag; never force push.
 4. Verify the GitHub Release, then start a fresh Pages workflow from main if the initial main push preceded tag creation. Do not retry an old build with ambiguous artifacts. Verify the latest site at `https://rsvora-bit.github.io/Tideland/` and its version archive at `https://rsvora-bit.github.io/Tideland/versions/vX.Y.Z/`.
