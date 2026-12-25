@@ -10,7 +10,10 @@ import {structureGrade} from './grades';
 import {PieceBatches,type PiecePart as Part} from './pieceBatches';
 import {APOTHEM,DECK_PIECES,GROUND_PIECES,HATCH,isTriangle,opens,outline,pieceHeight,slopeCorners,solidBoxes,WINDOW} from './shapes';
 /** How far a shutter swings back to the wall and a hatch leans open. */
+/** Seconds a leaf takes from closed to open. Only the picture turns: the way is free, and the collision gone, at once. */
+const SWING=.42;
 const SHUTTER_OPEN=2.8,HATCH_OPEN=-1.75,HATCH_SEAT=BUILD.THICKNESS-.035;
+const ONE=new THREE.Vector3(1,1,1),UP=new THREE.Vector3(0,1,0);
 const FIRST_PIECES:ReadonlySet<PieceType>=new Set<PieceType>(['foundation','wall','doorway','floor','roof','door']);
 const S=BUILD.SIZE,H=BUILD.WALL_HEIGHT,T=BUILD.THICKNESS,F=BUILD.FOUNDATION_HEIGHT,DW=BUILD.DOOR_WIDTH,DH=BUILD.DOOR_HEIGHT;
 export class StructureRenderer {
@@ -60,10 +63,11 @@ export class StructureRenderer {
     this.batch(g,ghost);this.pose({pieceType:piece},g);return g;
   }
   /** Hinge and angle of a door, shutter or hatch. */
-  private pose(s:Pick<Structure,'pieceType'|'open'|'flipped'>,body:THREE.Object3D):void{
-    if(s.pieceType==='door'){body.position.x=s.flipped?DW/2:-DW/2;body.scale.x=s.flipped?-1:1;body.rotation.y=s.open?(s.flipped?Math.PI/2:-Math.PI/2):0;}
-    else if(s.pieceType==='shutter'){body.position.set(-WINDOW.WIDTH/2,0,0);body.rotation.y=s.open?SHUTTER_OPEN:0;}
-    else if(s.pieceType==='hatch'){body.position.set(0,HATCH_SEAT,-HATCH/2);body.rotation.x=s.open?HATCH_OPEN:0;}
+  private pose(s:Pick<Structure,'pieceType'|'open'|'flipped'>,body:THREE.Object3D,part=s.open?1:0):void{
+    const turn=part*part*(3-2*part);
+    if(s.pieceType==='door'){body.position.x=s.flipped?DW/2:-DW/2;body.scale.x=s.flipped?-1:1;body.rotation.y=turn*(s.flipped?Math.PI/2:-Math.PI/2);}
+    else if(s.pieceType==='shutter'){body.position.set(-WINDOW.WIDTH/2,0,0);body.rotation.y=turn*SHUTTER_OPEN;}
+    else if(s.pieceType==='hatch'){body.position.set(0,HATCH_SEAT,-HATCH/2);body.rotation.x=turn*HATCH_OPEN;}
   }
   private parts(piece:PieceType,grade:StructureGrade):Part[]|null{
     const key=`${piece}_${grade}`;let parts=this.templates.get(key);
@@ -81,16 +85,29 @@ export class StructureRenderer {
   /** Pieces are drawn together by material; aiming still meets each piece on its own. */
   private syncBatches(structures:readonly Structure[]):void{
     this.batches.keep(new Set(structures.map(s=>s.id)));
-    const root=new THREE.Matrix4(),position=new THREE.Vector3(),turn=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1),up=new THREE.Vector3(0,1,0),leaf=new THREE.Object3D();
-    for(const s of structures){
+        for(const s of structures){
       const grade=structureGrade(s),parts=this.parts(s.pieceType,grade);if(!parts)continue;
       const signature=`${s.position.x},${s.position.y},${s.position.z},${s.rotation},${s.pieceType},${grade},${Boolean(s.open)},${Boolean(s.flipped)}`;if(this.batches.has(s.id)&&this.placed.get(s.id)===signature)continue;this.placed.set(s.id,signature);
-      root.compose(position.set(s.position.x,s.position.y,s.position.z),turn.setFromAxisAngle(up,s.rotation),one);
-      if(opens(s.pieceType)){leaf.position.set(0,0,0);leaf.rotation.set(0,0,0);leaf.scale.set(1,1,1);this.pose(s,leaf);leaf.updateMatrix();root.multiply(leaf.matrix);}
-      this.batches.put(s.id,`${s.pieceType}_${grade}`,parts,root);
+      if(opens(s.pieceType)){const leaf=this.leaves.get(s.id);if(leaf){leaf.piece=s;if(leaf.part!==(s.open?1:0))this.turning.add(s.id);}else this.leaves.set(s.id,{piece:s,part:s.open?1:0});}
+      this.place(s,parts);
     }
-    for(const id of [...this.placed.keys()])if(!this.batches.has(id))this.placed.delete(id);
+    for(const id of [...this.placed.keys()])if(!this.batches.has(id)){this.placed.delete(id);this.leaves.delete(id);this.turning.delete(id);}
   }
+  private readonly leaves=new Map<string,{piece:Structure;part:number}>();private readonly turning=new Set<string>();
+  private readonly placeMatrix=new THREE.Matrix4();private readonly placeAt=new THREE.Vector3();private readonly placeTurn=new THREE.Quaternion();private readonly placeLeaf=new THREE.Object3D();
+  private place(s:Structure,parts:readonly Part[]):void{
+    const matrix=this.placeMatrix.compose(this.placeAt.set(s.position.x,s.position.y,s.position.z),this.placeTurn.setFromAxisAngle(UP,s.rotation),ONE),leaf=this.placeLeaf;
+    if(opens(s.pieceType)){leaf.position.set(0,0,0);leaf.rotation.set(0,0,0);leaf.scale.set(1,1,1);this.pose(s,leaf,this.leaves.get(s.id)?.part);leaf.updateMatrix();matrix.multiply(leaf.matrix);}
+    this.batches.put(s.id,`${s.pieceType}_${structureGrade(s)}`,parts,matrix);
+  }
+  /** Turns doors, shutters and hatches towards their state. */
+  update(dt:number):void{
+    for(const id of this.turning){const leaf=this.leaves.get(id);if(!leaf){this.turning.delete(id);continue;}
+      const target=leaf.piece.open?1:0,step=dt/SWING;leaf.part=Math.abs(target-leaf.part)<=step?target:leaf.part+Math.sign(target-leaf.part)*step;if(leaf.part===target)this.turning.delete(id);
+      const parts=this.parts(leaf.piece.pieceType,structureGrade(leaf.piece));if(parts)this.place(leaf.piece,parts);}
+  }
+  /** Part of the way each leaf stands open, for tests. */
+  get leafParts():Record<string,number>{return Object.fromEntries([...this.leaves].map(([id,leaf])=>[id,leaf.part]));}
   /** Hair-thin pieces of every building material, so that the first wall placed in the game does not wait for its shaders. */
   warm(position:THREE.Vector3):{dispose():void}{
     const group=new THREE.Group();group.name='Building warm-up';const batches=new PieceBatches(group),matrix=new THREE.Matrix4().compose(position,new THREE.Quaternion(),new THREE.Vector3(1e-5,1e-5,1e-5)),seen=new Set<THREE.Material>();

@@ -31,3 +31,13 @@ describe('posts under raised floors',()=>{
     const under:Structure={id:'under',pieceType:'foundation',position:{x:-3,y:0,z:0},rotation:0,health:250,createdAt:0};r.sync([...base,out,under]);expect(r.boxes(out)).toHaveLength(1);r.dispose();
   });
 });
+describe('doors, shutters and hatches',()=>{
+  it('turn to their new place in time, while the collision changes at once',()=>{
+    vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>new Proxy({}, {get:()=>()=>{}})})});
+    const source=new THREE.Group(),mesh=new THREE.Mesh(new THREE.BoxGeometry(1,2,.1).translate(.5,1,0),new THREE.MeshStandardMaterial());mesh.name='door_wood__lod0__planks';source.add(mesh);
+    const r=new StructureRenderer(new THREE.Scene(),()=>0,{wood:source}),door:Structure={id:'d',pieceType:'door',position:{x:0,y:0,z:0},rotation:0,health:250,createdAt:0,open:false};r.sync([door]);expect(r.leafParts.d).toBe(0);
+    const closed=r.boxes(door)[0]!.rotation;door.open=true;r.sync([door]);expect(r.boxes(door)[0]!.rotation).not.toBe(closed);expect(r.leafParts.d).toBe(0);
+    r.update(.1);const half=r.leafParts.d!;expect(half).toBeGreaterThan(.1);expect(half).toBeLessThan(.5);door.open=false;r.sync([door]);r.update(.05);expect(r.leafParts.d!).toBeLessThan(half);r.update(1);expect(r.leafParts.d).toBe(0);
+    const old:Structure={...door,id:'loaded',open:true};r.sync([old]);expect(r.leafParts).toEqual({loaded:1});r.dispose();
+  });
+});

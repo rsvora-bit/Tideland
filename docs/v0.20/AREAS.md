@@ -243,7 +243,9 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | G11 sky after the ground; same picture in six fixed views, saving not measured yet | in progress |
 | G3 darker closed rooms | done |
 | G2 one screen pass less, crates and barrels drawn together, ground in tiles: 550 to 442 draw calls, GPU p50 11.6 to 10.3 ms on the M5 ([report](reports/DRAWING-COST.md)) | done |
-| G4 surf, G5 weather, G6 smoke | planned |
+| G4 soft edge of the sea: wet sand seen through shallow water, light on the bottom, foam and low waves running in | done, look not approved yet |
+| G6 soft smoke that leaves through the flue, goes with the wind and is lit by the fire at night | done, look not approved yet |
+| G5 weather: no jump in any change | planned |
 
 - **Reworked:** order of drawing and the post pass.
 - **Kept:** Original as the default, the other two styles, all profiles and their limits.
@@ -281,7 +283,8 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | --- | --- |
 | hand poses of the new items in the approved clips | done |
 | wind rotor, needle of the battery, grindstone | in progress |
-| G9 doors, chests, stations | planned |
+| G9 doors, shutters and hatches turn; the way is free at once | done |
+| G9 chests, stations, picking up | planned |
 
 - **Reworked:** nothing approved.
 - **Kept:** skeleton, clips and timing of all approved tools.
@@ -359,7 +362,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | 400-piece base as a scene: 623 extra draw calls before, 20 now (limit 60); placement check 0.11 ms ([report](reports/DRAWING-COST.md)) | done |
 | G2 draw calls and ground, in the forest too ([report](reports/DRAWING-COST.md)) | done |
 | G11 saving of the sky order alone | planned |
-| menu ready within 5.5 s on the M5: 5.2 to 5.9 s now, 5.8 to 6.7 s before | in progress |
+| menu ready within 5.5 s on the M5: 4.9 to 5.9 s in the last five runs, 5.8 to 6.7 s before; on the edge | in progress |
 
 - **Reworked:** drawing of bases and forest.
 - **Kept:** limits of all profiles; 14.5 ms for High on the M5 stays preliminary.

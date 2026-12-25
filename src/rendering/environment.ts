@@ -226,6 +226,8 @@ export class Environment {
   private readonly windUniform={value:0};
   private readonly windStrengthUniform={value:.12};
   /** QA/DEV coast showcase: share the vegetation wind clock with showcase dressing. */
+  /** How strongly plants lean now, 0.12 in calm air to about 0.4 in a storm. */
+  get windNow():number{return this.windStrengthUniform.value;}
   windUniformsForShowcase(){return{time:this.windUniform,strength:this.windStrengthUniform};}
   private generatedBarkMaps?:ReturnType<typeof woodSurfaceMaps>;
   private generatedTreeBarkMaterial?:THREE.MeshStandardMaterial;
