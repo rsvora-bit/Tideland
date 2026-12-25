@@ -1,3 +1,4 @@
+import {isShaderStyle} from '../rendering/shaderStyle';
 import {validContainerMemories} from '../survival/containers';
 import {VEGETATION_DISTANCES,vegetationDistanceFrom} from '../config/vegetationDistance';
 import {cleanMarkers} from '../survival/mapMarkers';
@@ -185,7 +186,7 @@ function normalizeSettings(value: unknown): Settings {
   }
   return {
     language:value.language==='cs'?'cs':'en',
-    shaderStyle:value.shaderStyle==='cinematic'||value.shaderStyle==='vibrant'?value.shaderStyle:DEFAULT_SETTINGS.shaderStyle,
+    shaderStyle:isShaderStyle(value.shaderStyle)?value.shaderStyle:DEFAULT_SETTINGS.shaderStyle,
     menuBackdrop:value.menuBackdrop==='forest'||value.menuBackdrop==='highlands'||value.menuBackdrop==='wreck'?value.menuBackdrop:'coast',
     menuMotion:typeof value.menuMotion==='boolean'?value.menuMotion:DEFAULT_SETTINGS.menuMotion,
     sensitivityX:finite(value.sensitivityX,0.05,3)?value.sensitivityX:legacySensitivity,

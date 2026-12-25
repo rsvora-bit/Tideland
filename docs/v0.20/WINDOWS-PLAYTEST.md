@@ -31,7 +31,8 @@ Dříve `npm run dev` probuzení přeskočil a ukázal staré ruce. To je oprave
 1. V `chrome://gpu` ověř, že se používá RTX 5060.
 2. High, VSync vypnutý: Quick benchmark třikrát, potom Cinematic. Výsledek exportuj a pošli soubor.
 3. Totéž udělej na veřejné hře v0.19.0. Tahle čísla nám chybí a bez nich nejde v0.20 porovnat.
-4. Zapiš rozlišení, obnovovací frekvenci a případné trhání při prvním sprintu.
+4. Nový styl: Nastavení → Grafika → Shaderové styly → Ultra atmosféra. Quick benchmark třikrát na profilu High a třikrát na Ultra, stejně tak s Původním stylem. Střídej je, zajímá nás hlavně 1% low.
+5. Zapiš rozlišení, obnovovací frekvenci a případné trhání při prvním sprintu.
 
 ## 2. Nový svět bez testovacího režimu (30 minut)
 

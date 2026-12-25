@@ -8,7 +8,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {SunVisibilityPass,sunGlareCode,sunGlareUniforms,sunOnScreen} from './SunGlare';
 import {LightShaftPass} from './LightShafts';
-import {duskAmount,styleIndex,styleShafts,type StyleAir} from './shaderStyle';
+import {duskAmount,styleIndex,styleOcclusion,styleShafts,type StyleAir} from './shaderStyle';
 import type {DevelopmentLightingProfile,GraphicsQuality,ShaderStyle} from '../core/types';
 
 export function postColorProfile(quality:GraphicsQuality,profile:DevelopmentLightingProfile){
@@ -100,7 +100,7 @@ export class WorldPostFX {
     const qualityAllows=this.quality==='high'||this.quality==='ultra';this.enabled=this.userEnabled&&qualityAllows;this.ssao.setOcclusion(this.userSsao);this.ssao.enabled=this.enabled&&(this.userSsao||this.styleAirOn);this.bloom.enabled=this.enabled&&this.userBloom;this.output.enabled=this.enabled;
   }
   setQuality(q:GraphicsQuality):void{
-    this.quality=q;this.ssao.setProfile(q,this.aoPreview);const color=postColorProfile(q,this.colorPreview);
+    this.quality=q;this.ssao.setProfile(q,this.aoPreview);this.syncOcclusion();const color=postColorProfile(q,this.colorPreview);
     this.grade.candidateProfile.value=this.colorPreview==='candidate'?1:0;
     this.bloom.strength=color.bloomStrength;this.bloom.radius=color.bloomRadius;this.bloom.threshold=color.bloomThreshold;this.syncPasses();
   }
@@ -112,8 +112,11 @@ export class WorldPostFX {
     this.grade.night.value=THREE.MathUtils.clamp(night,0,1);this.grade.storm.value=THREE.MathUtils.clamp(Math.max(weatherBlend*.45,storm),0,1);this.grade.dusk.value=THREE.MathUtils.clamp(dusk,0,1);
   }
 
+  /** The preset sets the contact shadow and the style scales it, whichever of the two changed last. */
+  private syncOcclusion():void{const p=depthAOProfile(this.quality,this.aoPreview),by=styleOcclusion(this.style);this.ssao.uniforms.strength!.value=p.strength*by.strength;this.ssao.uniforms.maxDarkening!.value=p.maxDarkening*by.darkest;}
+
   /** Look chosen by the player. One frame draws the shafts even without a sun, so their programs are ready before it comes into view. */
-  setStyle(style:ShaderStyle):void{if(style===this.style)return;this.style=style;this.grade.shaderStyle.value=styleIndex(style);this.primed=style==='original';const p=depthAOProfile(this.quality,this.aoPreview);this.ssao.uniforms.strength!.value=style==='ultra'?p.strength*1.18:p.strength;this.ssao.uniforms.maxDarkening!.value=style==='ultra'?p.maxDarkening*1.15:p.maxDarkening;if(style==='original')this.setAir(null);}
+  setStyle(style:ShaderStyle):void{if(style===this.style)return;this.style=style;this.grade.shaderStyle.value=styleIndex(style);this.primed=style==='original';this.syncOcclusion();if(style==='original')this.setAir(null);}
   setAir(air:StyleAir|null,color=this.sunGlow.color,sunColor=color,clock=0):void{const on=!!air&&air.density>0;this.ssao.setAir(on?air!.density:0,air?.falloff??.05,air?.sun??0,air?.banks??0,color,sunColor,this.sunGlow.direction,clock);if(on!==this.styleAirOn){this.styleAirOn=on;this.syncPasses();}}
 
   /** Glare around the sun when the player looks towards it. `amount` already holds height, clouds and water. */

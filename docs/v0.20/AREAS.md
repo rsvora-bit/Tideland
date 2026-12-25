@@ -252,7 +252,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 
 **State: in progress**
 
-**Today.** Three shader styles, time of day, storms, wet ground, puddles, water with foam, four profiles.
+**Today.** Four shader styles, time of day, storms, wet ground, puddles, water with foam, four profiles.
 
 | Change | State |
 | --- | --- |
@@ -261,14 +261,15 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | G2 one screen pass less, crates and barrels drawn together, ground in tiles: 550 to 442 draw calls, GPU p50 11.6 to 10.3 ms on the M5 ([report](reports/DRAWING-COST.md)) | done |
 | G4 soft edge of the sea: wet sand seen through shallow water, light on the bottom, foam and low waves running in | done, look not approved yet |
 | G6 soft smoke that leaves through the flue, goes with the wind and is lit by the fire at night | done, look not approved yet |
+| G13 fourth shader style Ultra Atmosphere by Antigravity: light, sky, forest, sea, fresh water, wet ground ([report](reports/ULTRA-ATMOSPHERE.md)); integration approved | done |
 | G5 weather gathers pace for five seconds; 18 changes by day and night without a jump (at most 7 of 255 in a quarter of a second) | done |
 
 - **Reworked:** order of drawing and the post pass.
-- **Kept:** Original as the default, the other two styles, all profiles and their limits.
+- **Kept:** Original as the default, the older two styles, all profiles and their limits.
 - **Files:** `src/rendering/WorldPostFX.ts`, `src/rendering/shaderStyle.ts`, `src/world/oceanSurface.ts`, `src/world/atmosphere.ts`, `src/survival/Weather.ts`.
 - **Needs, order:** G2 before every new effect.
 - **Done when:** forest GPU p95 lower than in v0.19 before anything is added; no visible jump.
-- **Tests and pictures:** `test:performance`, `test:weather-water`; fixed cameras by day, night and rain.
+- **Tests and pictures:** `test:performance`, `test:weather-water`; fixed cameras by day, night and rain; `shader-style-qa`, `shader-style-cost`.
 
 ## Sound
 

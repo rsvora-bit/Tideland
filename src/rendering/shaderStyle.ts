@@ -62,11 +62,14 @@ export function styleAir(style:ShaderStyle,elevation:number,setting:number,weath
 /** Strength of the light shafts. They need a low or filtered sun, so midday stays clear. */
 export const styleShafts=(style:ShaderStyle,elevation:number):number=>style==='original'?0:(style==='ultra'?1.45:style==='cinematic'?1:.55)*lerp(1,.42,smoothstep(elevation,.25,.8))*smoothstep(elevation,-.05,.05);
 
+/** Contact shadow under trees and undergrowth, as a multiple of what the performance preset uses. */
+export const styleOcclusion=(style:ShaderStyle):{strength:number;darkest:number}=>style==='ultra'?{strength:1.18,darkest:1.15}:{strength:1,darkest:1};
+
 /** Sun and sky light of a style, on top of the coastal light of the world. */
 export function styleLight(style:ShaderStyle,elevation:number,setting:number,weather:number,storm:number):{sun:number;fill:number;sunTint:SkyRGB;fillTint:SkyRGB;groundTint:SkyRGB}{
   if(style==='original')return {sun:1,fill:1,sunTint:[1,1,1],fillTint:[1,1,1],groundTint:[1,1,1]};
   const low=lowSun(elevation,weather,storm),clear=1-Math.max(clamp(weather,0,1)*.6,clamp(storm,0,1));
-  if(style==='ultra')return {sun:1+.12*clear+.46*low,fill:1-.12*clear*smoothstep(elevation,-.05,.25)-.02*low,sunTint:tint(tint([1,1,1],1.04,1,.92,clear),1.15,.98-.06*setting,.76-.14*setting,low),fillTint:tint([1,1,1],.91,.95,1.18,low),groundTint:tint([1,1,1],.98,.99,.97,clear)};
+  if(style==='ultra')return {sun:1+.12*clear+.44*low,fill:1-.12*clear*smoothstep(elevation,-.05,.25)-.02*low,sunTint:tint(tint([1,1,1],1.04,1,.92,clear),1.15,.98-.06*setting,.76-.14*setting,low),fillTint:tint([1,1,1],.91,.95,1.18,low),groundTint:tint([1,1,1],.98,.99,.97,clear)};
   if(style==='cinematic')return {sun:1+.07*clear+.34*low,fill:1-.15*clear*smoothstep(elevation,-.05,.25)-.04*low,sunTint:tint(tint([1,1,1],1.02,1,.94,clear),1.10,.98-.06*setting,.80-.12*setting,low),fillTint:tint([1,1,1],.93,.95,1.14,low),groundTint:tint([1,1,1],.96,.96,.98,clear)};
   return {sun:1+.06*clear+.18*low,fill:1+.05*clear,sunTint:tint([1,1,1],1.05,1,.90,low),fillTint:tint([1,1,1],.96,1.02,1.05,clear),groundTint:tint([1,1,1],1.0,1.10,.90,clear)};
 }

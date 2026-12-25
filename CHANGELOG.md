@@ -4,6 +4,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Settings → Graphics → Shader styles: Ultra Atmosphere, with layered clouds, stronger sun shafts, morning mist and more puddles. Original stays the default. Visual research by Antigravity.
 - Settings → Graphics → Vegetation Distance: Low, Medium, High, Ultra. It sets how far grass, herbs and bushes are drawn, belongs to every graphics profile and is saved. Settings saved earlier get the level nearest to their old number.
 - Building: triangles, stairs, ramp, windows with shutters, half and low walls, frame, hatch and a foundation on piles; pieces need support and fall with a warning. Shift+Q goes back through the pieces.
 - Items, stations and food of the first v0.20 list, with their own models, icons, recipes and sources; wind and sun power with a battery; charcoal, sulfur and high quality metal.
