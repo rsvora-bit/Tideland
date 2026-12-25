@@ -302,7 +302,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | hand poses of the new items in the approved clips | done |
 | wind rotor, needle of the battery, grindstone | done |
 | G9 doors, shutters and hatches turn; the way is free at once | done |
-| G9 lids of chests: put off, the chest window covers the whole view the moment it opens | put off |
+| G9 lids of chests and crates open; the chest window follows after about 0.3 s and an emptied crate stays open ([rules](CAMP-EXTRAS.md)) | done |
 
 - **Reworked:** nothing approved.
 - **Kept:** skeleton, clips and timing of all approved tools.

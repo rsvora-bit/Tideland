@@ -110,5 +110,9 @@
   "bait",
   "rawFish",
   "cookedFish",
-  "fishTrap"
+  "fishTrap",
+  "pryBar",
+  "barrelFire",
+  "waterWheel",
+  "zipPost"
 ]

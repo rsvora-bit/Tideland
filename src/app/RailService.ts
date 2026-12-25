@@ -33,6 +33,8 @@ export class RailService{
   get state():RailState{return ensureProgression(this.host.state()).train!;}
   private plain(color:number):THREE.MeshBasicMaterial{const m=new THREE.MeshBasicMaterial({color});this.own.push(m);return m;}
   async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{try{await this.stock.load(library,wetness);this.stock.sync(this.cars());}catch(error){console.warn('Trains unavailable.',error);}}
+  /** Middle of every engine, for the field glasses. */
+  engines():Vec3[]{return [...this.units.values()].filter(u=>u.spec.engine).map(u=>({x:u.now.x,y:u.now.y,z:u.now.z}));}
   private cars():Car[]{return this.state.rakes.flatMap(r=>r.cars);}
   private quaternion(p:CarPose):THREE.Quaternion{return new THREE.Quaternion().setFromEuler(new THREE.Euler(p.pitch,p.yaw,0,'YXZ'));}
   /** Gives every vehicle of the state its solid body and its places to use; again after vehicles were added or removed. */

@@ -12,11 +12,11 @@ import {COOK_SLOTS,cookRecipe,finishMeal,isCookOutput,isIngredient,mealFits,next
 export const MAX_PLAYER_STATIONS=500;
 export const MAX_WORLD_STATIONS=64;
 const MAX_PERSISTED_STATIONS=MAX_PLAYER_STATIONS+MAX_WORLD_STATIONS+DEATH.MAX_LOST_PACKS;
-export const STATION_KINDS=['storage','furnace','workbench1','workbench2','workbench3','campfire','bedroll','loot','secureCache','deathbag','recycler','generator','powerSwitch','lamp','homesteadCore','cookingBench','largeStorage','dryingRack','repairBench','largeFurnace','campStove','fieldBed','rainCollector','windGenerator','solarPanel','batteryBank','wallLamp','woodenLadder','woodenSign','furRug','fishTrap'] as const;
+export const STATION_KINDS=['storage','furnace','workbench1','workbench2','workbench3','campfire','bedroll','loot','secureCache','deathbag','recycler','generator','powerSwitch','lamp','homesteadCore','cookingBench','largeStorage','dryingRack','repairBench','largeFurnace','campStove','fieldBed','rainCollector','windGenerator','solarPanel','batteryBank','wallLamp','woodenLadder','woodenSign','furRug','fishTrap','barrelFire','waterWheel','zipPost'] as const;
 export type StationKind=typeof STATION_KINDS[number];
 /** Stations that carry words written by the player. */
 export const NAMED_KINDS:readonly string[]=['woodenSign','storage','largeStorage','homesteadCore'];
-export interface Station {id:string;kind:StationKind;position:Vec3;rotation:number;inventory:(ItemStack|null)[];active:boolean;job:{recipe:string;remaining:number}|null;createdAt?:number;locked?:boolean;/** 0-1: water in a collector, charge of a battery, or what wind and sun give now. */level?:number;/** Words on a sign, or the name the player gave to a chest or a beacon. */text?:string}
+export interface Station {id:string;kind:StationKind;position:Vec3;rotation:number;inventory:(ItemStack|null)[];active:boolean;job:{recipe:string;remaining:number}|null;createdAt?:number;locked?:boolean;/** 0-1: water in a collector, charge of a battery, or what wind and sun give now. */level?:number;/** The other post of a zip line. */link?:string;/** Words on a sign, or the name the player gave to a chest or a beacon. */text?:string}
 export const STATIONS:Record<StationKind,{name:string;slots:number;size:[number,number,number]}>= {
   storage:{name:'Timber storage',slots:18,size:[1.3,.75,.85]},furnace:{name:'Field processor',slots:5,size:[1.1,1.5,1.1]},
   workbench1:{name:'Workbench level 1',slots:0,size:[1.8,1,.8]},workbench2:{name:'Workbench level 2',slots:0,size:[1.8,1,.8]},workbench3:{name:'Workbench level 3',slots:0,size:[1.8,1,.8]},
@@ -28,12 +28,13 @@ export const STATIONS:Record<StationKind,{name:string;slots:number;size:[number,
   repairBench:{name:'Repair bench',slots:0,size:[1.4,1.36,.76]},largeFurnace:{name:'Large furnace',slots:10,size:[2.3,2.6,1.8]},campStove:{name:'Camp stove',slots:3,size:[.7,1.45,.66]},
   fieldBed:{name:'Field bed',slots:0,size:[1,.6,1.95]},rainCollector:{name:'Rain collector',slots:0,size:[1.7,1.3,1.7]},windGenerator:{name:'Wind turbine',slots:0,size:[1.1,5.2,1.1]},solarPanel:{name:'Solar panel',slots:0,size:[1.55,1.15,1.05]},
   batteryBank:{name:'Battery bank',slots:0,size:[1,.66,.52]},wallLamp:{name:'Wall lamp',slots:0,size:[.18,.34,.22]},woodenLadder:{name:'Wooden ladder',slots:0,size:[.64,2.8,.14]},woodenSign:{name:'Wooden sign',slots:0,size:[.92,1.33,.2]},furRug:{name:'Fur rug',slots:0,size:[1.55,.08,1.12]},fishTrap:{name:'Fish trap',slots:4,size:[.66,.8,1.1]},
+  barrelFire:{name:'Barrel fire',slots:3,size:[.66,.89,.66]},waterWheel:{name:'Water wheel',slots:0,size:[1.7,2,1.8]},zipPost:{name:'Zip line post',slots:0,size:[.7,3.06,.7]},
 };
 export const HOMESTEAD_RADIUS=42;
 export const PROCESSING={metal:{input:'ore' as ItemId,count:10,fuel:5,output:'metal' as ItemId,amount:10,seconds:8},fire:{input:'wood' as ItemId,count:0,fuel:1,output:null,amount:0,seconds:30},cook:{input:'rawMeat' as ItemId,fuel:1,output:'cookedMeat' as ItemId,amount:1,seconds:12},cookFish:{input:'rawFish' as ItemId,fuel:1,output:'cookedFish' as ItemId,amount:1,seconds:10},power:{input:'wood' as ItemId,count:1,fuel:0,output:null,amount:0,seconds:120},/** One can of petrol in the generator. */petrol:{input:'fuel' as ItemId,count:1,fuel:0,output:null,amount:0,seconds:600}};
 export {POWER_RANGE} from './power';
 /** A stove burns and cooks exactly as an open fire does. */
-export const isFire=(s:{kind:StationKind})=>s.kind==='campfire'||s.kind==='campStove';
+export const isFire=(s:{kind:StationKind})=>s.kind==='campfire'||s.kind==='campStove'||s.kind==='barrelFire';
 /** What an open fire roasts. */
 const roast=(item:ItemId|undefined):'cook'|'cookFish'|null=>item==='rawMeat'?'cook':item==='rawFish'?'cookFish':null;
 /** How much faster than the small furnace a station works. */
@@ -96,7 +97,7 @@ export function stationStatus(s:Station){
 }
 
 export function tickStation(s:Station,dt:number){
-  if(s.kind==='fishTrap'||!s.active||!Number.isFinite(dt)||dt<=0||!['campfire','campStove','recycler','generator','cookingBench'].includes(s.kind)&&!PROCESS_LAYOUTS[s.kind])return;
+  if(s.kind==='fishTrap'||!s.active||!Number.isFinite(dt)||dt<=0||!['campfire','campStove','barrelFire','recycler','generator','cookingBench'].includes(s.kind)&&!PROCESS_LAYOUTS[s.kind])return;
   const layout=PROCESS_LAYOUTS[s.kind];
   let budget=Math.min(dt,3600)*(WORK_SPEED[s.kind]??1);
   for(let n=0;n<500&&budget>=0;n++){
@@ -144,7 +145,7 @@ export function validateStations(value:unknown):value is Station[]{
   if(countPlayerStations(stations)>MAX_PLAYER_STATIONS||stations.filter(isWorldStation).length>MAX_WORLD_STATIONS||stations.filter(s=>s.kind==='deathbag').length>DEATH.MAX_LOST_PACKS)return false;
   const ids=new Set();return stations.every(s=>{
     if(!s||typeof s.id!=='string'||s.id.length>100||ids.has(s.id)||!STATION_KINDS.includes(s.kind)||!s.position||![s.position.x,s.position.y,s.position.z,s.rotation].every(Number.isFinite)||!Array.isArray(s.inventory)||!(s.kind==='campfire'&&s.inventory.length===1||s.inventory.length===STATIONS[s.kind].slots)||typeof s.active!=='boolean'||s.createdAt!==undefined&&(!Number.isFinite(s.createdAt)||s.createdAt<0))return false;
-    ids.add(s.id);if(s.level!==undefined&&(!LEVEL_KINDS.includes(s.kind)||!Number.isFinite(s.level)||s.level<0||s.level>1)||s.text!==undefined&&(!NAMED_KINDS.includes(s.kind)||typeof s.text!=='string'||s.text.length>SIGN_LENGTH))return false;if(s.locked!==undefined&&(s.kind!=='secureCache'||typeof s.locked!=='boolean'))return false;if(s.kind==='deathbag'&&(s.active||s.job!==null||s.createdAt===undefined))return false;
+    ids.add(s.id);if(s.level!==undefined&&(!LEVEL_KINDS.includes(s.kind)||!Number.isFinite(s.level)||s.level<0||s.level>1)||s.text!==undefined&&(!NAMED_KINDS.includes(s.kind)||typeof s.text!=='string'||s.text.length>SIGN_LENGTH))return false;if(s.link!==undefined&&(s.kind!=='zipPost'||typeof s.link!=='string'||s.link.length>100))return false;if(s.locked!==undefined&&(s.kind!=='secureCache'||typeof s.locked!=='boolean'))return false;if(s.kind==='deathbag'&&(s.active||s.job!==null||s.createdAt===undefined))return false;
     if(!s.inventory.every(x=>x===null||(x&&isItemId(x.itemId)&&Number.isSafeInteger(x.count)&&x.count>0&&x.count<=ITEMS[x.itemId].maxStack&&(x.condition===undefined||(maxDurability(x.itemId)>0&&Number.isFinite(x.condition)&&x.condition>=1&&x.condition<=maxDurability(x.itemId))))))return false;
     const layout=PROCESS_LAYOUTS[s.kind];if(layout&&!s.inventory.every((x,i)=>!x||(layout.outputs.includes(i)?isProcessOutput(layout,x.itemId):processAccepts(layout,i,x.itemId))))return false;
     if(isFire(s)&&!s.inventory.every((x,i)=>!x||(i===0?x.itemId==='wood':i===1?roast(x.itemId)!==null:x.itemId==='cookedMeat'||x.itemId==='cookedFish')))return false;

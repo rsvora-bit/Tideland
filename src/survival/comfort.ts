@@ -5,7 +5,7 @@ import {stationStatus,type Station} from './stations';
 export function coldLeft(stations:readonly Station[],p:Vec3,underRoof:boolean,closed=0):number{
   let heat=0,rug=false;
   for(const s of stations){
-    const reach=s.kind==='campStove'?6:s.kind==='campfire'?3.2:s.kind==='furRug'?3:0;if(!reach||Math.abs(s.position.y-p.y)>2.6||Math.hypot(s.position.x-p.x,s.position.z-p.z)>reach)continue;
+    const reach=s.kind==='campStove'?6:s.kind==='barrelFire'?4.5:s.kind==='campfire'?3.2:s.kind==='furRug'?3:0;if(!reach||Math.abs(s.position.y-p.y)>2.6||Math.hypot(s.position.x-p.x,s.position.z-p.z)>reach)continue;
     if(s.kind==='furRug'){rug=true;continue;}const status=stationStatus(s);if(status==='ON'||status==='PROCESSING')heat=Math.max(heat,s.kind==='campStove'?(underRoof?.75:.45):(underRoof?.5:.4));
   }
   // A roof alone stops the snow; walls keep the wind out and the warmth in.
@@ -15,7 +15,7 @@ export function coldLeft(stations:readonly Station[],p:Vec3,underRoof:boolean,cl
 export const SLEEP={FROM:19,UNTIL:6.5,DANGER:26} as const;
 export const sleepHours=(hour:number)=>hour>=SLEEP.FROM?24-hour+SLEEP.UNTIL:hour<SLEEP.UNTIL-1?SLEEP.UNTIL-hour:0;
 /** Everything light enough to carry away again once it is empty. */
-export const CARRIED_BACK:ReadonlySet<string>=new Set(['repairBench','campStove','fieldBed','rainCollector','windGenerator','solarPanel','batteryBank','wallLamp','woodenLadder','woodenSign','furRug','dryingRack','fishTrap']);
+export const CARRIED_BACK:ReadonlySet<string>=new Set(['repairBench','campStove','fieldBed','rainCollector','windGenerator','solarPanel','batteryBank','wallLamp','woodenLadder','woodenSign','furRug','dryingRack','fishTrap','barrelFire','waterWheel','zipPost']);
 export const SIGN_LENGTH=36;
 export const signText=(text:unknown)=>String(text??'').replace(/\s+/g,' ').trim().slice(0,SIGN_LENGTH);
 /** Somebody standing at a ladder and between its foot and its top. */

@@ -116,6 +116,10 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   rawFish: item('rawFish','Raw fish','A fresh catch from the river, the lake or the sea. Cook it before eating.','resource',20,['food','cooking','fishing']),
   cookedFish: item('cookedFish','Cooked fish','Fish roasted over a fire. Restores 22 food and 3 health.','food',20,['food','cooking','fishing'],{ consumable: true }),
   fishTrap: item('fishTrap','Fish trap','A woven basket for water at least knee-deep. Put bait in and come back later.','building',1,['fishing','survival'],{placeable:true}),
+  pryBar: item('pryBar','Pry bar','Carry it to open crates that are nailed shut. Breaks barrels faster, too.','tool',1,['salvage']),
+  barrelFire: item('barrelFire','Barrel fire','A drum full of embers. Warms from farther than a campfire, gives light and cooks.','utility',1,['camp'],{placeable:true}),
+  waterWheel: item('waterWheel','Water wheel','Power from a river, day and night. Stand it in flowing water up to your waist.','utility',1,['power'],{placeable:true}),
+  zipPost: item('zipPost','Zip line post','Two posts up to 120 m apart carry a cable. Ride it from the higher one to the lower.','building',1,['building'],{placeable:true}),
   campfire: item('campfire', 'Campfire kit', 'A bundle of fuel and stones prepared for a sheltered fire.', 'utility', 1, ['camp'], { placeable: true }),
 };
 

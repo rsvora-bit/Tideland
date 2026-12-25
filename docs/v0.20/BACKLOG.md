@@ -62,8 +62,8 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X6 | fishing | done; not played by the owner |
 | X7 | gathering, renewal | done behind `?world=12`; frame time not measured |
 | X8 | small places and a world event | built: lighthouse, petrol station, substation with power to restore; supply plane with parachute and smoke ([rules](WORLD-EVENTS.md)); world renewal checked, no gap found. The owner has not seen or heard it in the game yet |
-| X9 | postponed ideas | open |
-| X10 | graphics, gallery | open |
+| X9 | postponed ideas | built: lids, nailed crates and pry bar, names in the binoculars, crafting from chests, water wheel, barrel fire, floating debris, zip line ([rules](CAMP-EXTRAS.md)). The owner has not seen it in the game yet |
+| X10 | graphics, gallery | in progress |
 | X11 | atmosphere of the metro | built behind `?world=12`; frame time not measured, sounds not judged by ear |
 | X12 | map: surface and underground | done, see `reports/TRANSPORT.md` |
 | X13 | Development Island: transport and water area | open |
@@ -86,9 +86,9 @@ Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět
 
 | Stav | Úkoly |
 | --- | --- |
-| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
-| 🟡 Právě se dělá | X9 odložené návrhy |
-| ⏳ Zbývá | X10 grafika · X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
+| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
+| 🟡 Právě se dělá | X10 grafika |
+| ⏳ Zbývá | X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.

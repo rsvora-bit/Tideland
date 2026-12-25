@@ -7,18 +7,18 @@ import type {InteractionSystem} from '../entities/InteractionSystem';
 import {LootContainers,type ContainerKind} from '../rendering/lootContainers';
 import {SAVE} from '../config/gameplay';
 import {siteCovers} from '../world/landmarkSites';
-import {CONTAINERS,CONTAINER_REVISION,containerHealth,containerPresent,emptyContainer,planContainers,renewContainers,strikeContainer,type ContainerSpot} from '../survival/containers';
+import {CONTAINERS,CONTAINER_REVISION,LIDDED,PRY_WEAR,isNailed,planDrift,standsOpen,containerHealth,containerPresent,emptyContainer,planContainers,renewContainers,strikeContainer,type ContainerSpot} from '../survival/containers';
 
 export const CONTAINER_NAMES:Readonly<Record<ContainerKind,readonly [string,string]>>={barrelBlue:['Blue barrel','Modrý barel'],barrelYellow:['Yellow barrel','Žlutý barel'],scrapPile:['Junk heap','Hromada šrotu'],foodCrate:['Food crate','Bedna s jídlem'],foodBag:['Supply bag','Vak se zásobami'],redBarrel:['Fuel barrel','Barel s palivem'],supplyCrate:['Large supply crate','Velká zásobní bedna'],toolChest:['Tool chest','Dílenská skříň'],medicalCase:['Medical case','Zdravotnický kufr'],sunkenChest:['Sunken chest','Potopená truhla']};
 export interface ContainerHost {
   scene:THREE.Scene;environment:Environment;physics:PhysicsWorld;interactions:InteractionSystem;state:()=>GameState;language:()=>Language;interactKey:()=>string;
   /** Puts items into the pack and returns how many did not fit. */
-  give:(item:ItemId,count:number)=>number;opened:(kind:ContainerKind,at:Vec3,taken:ItemStack[],left:number)=>void;dropsChanged:()=>void;blocked:()=>void;
+  give:(item:ItemId,count:number)=>number;opened:(kind:ContainerKind,at:Vec3,taken:ItemStack[],left:number)=>void;dropsChanged:()=>void;blocked:()=>void;/** Wears the pry bar the player carries; false without one. */pry:(wear:number)=>boolean;canPry:()=>boolean;
 }
 /** Where the containers of a world stand. The Development Island has one row with every kind. */
 /** `edition` 2 adds the containers of v0.20; islands made before keep exactly what they had. */
 export function containerSpots(environment:Environment,seed:number,edition=1):ContainerSpot[]{
-  if(environment.developmentIsland)return (Object.keys(CONTAINERS) as ContainerKind[]).map((kind,i)=>({id:`development-container-${kind}`,kind,x:53+i*2.6,y:environment.heightAt(53+i*2.6,46.5),z:46.5,yaw:.3*i}));
+  if(environment.developmentIsland)return (Object.keys(CONTAINERS) as ContainerKind[]).map((kind,i)=>({id:`development-container-${kind}`,kind,x:53+i*2.6,y:environment.heightAt(53+i*2.6,46.5),z:46.5,yaw:.3*i,...(kind==='supplyCrate'?{nailed:true}:{})}));
   if(environment.worldRevision<CONTAINER_REVISION)return [];
   const cell=8,near=new Map<string,{x:number;z:number;r:number}[]>(),mark=(x:number,z:number,r:number)=>{for(let i=Math.floor((x-r)/cell);i<=Math.floor((x+r)/cell);i++)for(let j=Math.floor((z-r)/cell);j<=Math.floor((z+r)/cell);j++){const key=`${i},${j}`,list=near.get(key);if(list)list.push({x,z,r});else near.set(key,[{x,z,r}]);}};
   for(const node of environment.nodes)if(!['herbs','mushroom','pebbles','sticks','orebits','mint'].includes(node.kind))mark(node.position.x,node.position.z,node.kind==='tree'?.75*node.scale:node.kind==='fiber'||node.kind==='berries'?.6:1.1*node.scale);
@@ -27,12 +27,13 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
   const plan=planContainers({seed,heightAt:(x,z)=>environment.heightAt(x,z),sites:environment.sites,trails:environment.layout?.trails??[],...(environment.transport?{verge:(t:number)=>ROAD_HALF[environment.transport!.roads[t]!.kind]-1.25}:{}),free:(x,z,room)=>{
     if(environment.transport&&!environment.besideRoads(x,z,.5+room*.6))return false;
     const y=environment.heightAt(x,z);if(y<.9||y>70||environment.terrain.slopeAt(x,z)>.42||Math.hypot(x-environment.spawn.x,z-environment.spawn.z)<12||environment.wet(x,z,.6))return false;
-    if(environment.sites.some(site=>siteCovers(site,x,z,room*.6+.1)))return false;const cx=Math.floor(x/cell),cz=Math.floor(z/cell);
+    if(environment.sites.some(site=>siteCovers(site,x,z,room*.6+.1,/* nothing lies hidden below a raised floor */environment.worldRevision>=12?2.3:1.2)))return false;const cx=Math.floor(x/cell),cz=Math.floor(z/cell);
     if(near.get(`${cx},${cz}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room))return false;
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(road.get(`${cx+i},${cz+j}`)?.some(p=>Math.hypot(p.x-x,p.z-z)<2.3+room*.4))return false;return true;},
     ...(edition>=2?{more:{half:environment.terrain.size/2,start:environment.spawn,seaFree:(x:number,z:number,room:number)=>environment.terrain.slopeAt(x,z)<.35&&!near.get(`${Math.floor(x/cell)},${Math.floor(z/cell)}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room)}}:{})});
   // What was left in the rooms of the metro. It stands on a floor, not on the ground.
   for(const p of [...environment.transportWorks?.rail?.loot??[],...environment.caveWorks?.loot??[]])plan.push({id:p.id,kind:p.id.endsWith('-barrel')?'barrelBlue':p.id.endsWith('-chest')?'toolChest':p.id.endsWith('-case')?'medicalCase':'foodCrate',x:p.x,y:p.y,z:p.z,yaw:p.yaw,floor:true});
+  if(environment.worldRevision>=12){plan.push(...planDrift(seed,environment.terrain.size/2,(x,z)=>environment.heightAt(x,z),plan));for(const spot of plan)if(!spot.float&&isNailed(spot.id,spot.kind))spot.nailed=true;}
   return plan;
 }
 /** Containers of one running world: pictures, collision, blows, contents and renewal. */
@@ -41,18 +42,19 @@ export class ContainerField {
   constructor(private readonly host:ContainerHost){this.view=new LootContainers(host.scene);this.spots=containerSpots(host.environment,host.state().seed,host.state().progression?.lootEdition??1);this.byId=new Map(this.spots.map(spot=>[spot.id,spot]));this.sync();for(const spot of this.spots)this.register(spot);}
   private register(spot:ContainerSpot):void{
     const object=this.view.objectFor(spot.id);if(!object)return;const rule=CONTAINERS[spot.kind];
-    this.host.interactions.register({id:spot.id,kind:rule.hp?'barrel':'container',object,position:()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const cs=this.host.language()==='cs',title=CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot);
-      return rule.hp?{title,action:cs?'ROZBÍT':'BREAK',key:'LMB',health:{current:left,max:rule.hp},progress:left/rule.hp}:{title,action:cs?'PROHLEDAT':'SEARCH',key:this.host.interactKey()};},interact:()=>{if(!rule.hp)this.open(spot);}});
+    this.host.interactions.register({id:spot.id,kind:rule.hp?'barrel':'container',object,position:()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const emptied=!containerPresent(this.host.state(),spot.id),cs=this.host.language()==='cs',title=CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot);
+      return rule.hp?{title,action:cs?'ROZBÍT':'BREAK',key:'LMB',health:{current:left,max:rule.hp},progress:left/rule.hp}:emptied?{title,action:cs?'VYBRÁNO':'EMPTY',key:''}:spot.nailed?{title,action:this.host.canPry()?(cs?'VYPÁČIT':'PRY OPEN'):cs?'ZATLUČENO':'NAILED SHUT',key:this.host.interactKey(),detail:this.host.canPry()?(cs?'Páčidlem · vzácnější obsah':'With the pry bar · rarer contents'):cs?'Potřebuješ páčidlo':'Needs a pry bar'}:{title,action:cs?'PROHLEDAT':'SEARCH',key:this.host.interactKey()};},interact:()=>{if(!rule.hp)this.open(spot);}});
   }
   private left(spot:ContainerSpot):number{return containerHealth(this.host.state(),spot);}
   /** Shown is what is not emptied and not under something the player built. */
   sync():void{
     const state=this.host.state(),shown=(spot:ContainerSpot)=>containerPresent(state,spot.id)&&!state.structures.some(s=>Math.abs(s.position.x-spot.x)<2.3&&Math.abs(s.position.z-spot.z)<2.3);
-    this.view.sync(this.spots.map(spot=>({...spot,shown:shown(spot)})));
+    const p=state.player.position,open=(spot:ContainerSpot)=>standsOpen(state,spot,Math.hypot(spot.x-p.x,spot.z-p.z));
+    this.view.sync(this.spots.map(spot=>{const lid=open(spot);return {...spot,shown:shown(spot)||lid,open:lid};}));
     for(const spot of this.spots){const box=this.view.box(spot.id),is=this.solid.has(spot.id);if(!!box===is)continue;if(box){this.solid.add(spot.id);this.host.physics.setStructure(`container:${spot.id}`,[box]);const room=spot.kind==='scrapPile'?2.5:1.25;this.host.environment.coverArea(`container:${spot.id}`,spot,room,room,spot.yaw);}else{this.solid.delete(spot.id);this.host.physics.removeStructure(`container:${spot.id}`);this.host.environment.uncoverArea(`container:${spot.id}`);}}
   }
   /** Solid shape of every container that stands there now. */
-  boxes(){return [...this.solid].flatMap(id=>{const box=this.view.box(id);return box?[{id,box}]:[];});}
+  boxes(){return [...this.solid].filter(id=>containerPresent(this.host.state(),id)).flatMap(id=>{const box=this.view.box(id);return box?[{id,box}]:[];});}
   get(id:string):ContainerSpot|undefined{return this.byId.get(id);}
   /** One blow. Returns what happened, or null when nothing stands there. */
   strike(id:string,tool:ItemId|null):'hit'|'broken'|null{
@@ -63,11 +65,12 @@ export class ContainerField {
   }
   private open(spot:ContainerSpot):void{
     const state=this.host.state();if(state.drops.length+CONTAINERS[spot.kind].loot.length>SAVE.MAX_DROPS){this.host.blocked();return;}
+    if(!containerPresent(state,spot.id)||spot.nailed&&!this.host.pry(PRY_WEAR))return;
     const loot=emptyContainer(state,state.seed,spot);if(!loot)return;const over:ItemStack[]=[];for(const stack of loot){const rest=this.host.give(stack.itemId,stack.count);if(rest>0)over.push({itemId:stack.itemId,count:rest});}
-    this.view.break(spot.id);this.spill(spot,over,.2);this.sync();this.host.dropsChanged();this.host.opened(spot.kind,{x:spot.x,y:spot.y+.3,z:spot.z},loot,over.length);
+    if(!LIDDED.has(spot.kind))this.view.break(spot.id);this.spill(spot,over,.2);this.sync();this.host.dropsChanged();this.host.opened(spot.kind,{x:spot.x,y:spot.y+.3,z:spot.z},loot,over.length);
   }
   private spill(spot:ContainerSpot,loot:readonly ItemStack[],radius:number):void{const state=this.host.state();loot.forEach((stack,i)=>{const a=spot.yaw+i/Math.max(1,loot.length)*Math.PI*2,x=spot.x+Math.cos(a)*radius,z=spot.z+Math.sin(a)*radius;state.drops.push({id:`drop-${state.nextId++}`,stack:{...stack},position:{x,y:spot.floor?spot.y:Math.max(spot.y,this.host.environment.heightAt(x,z))+.35+i*.06,z}});});}
   update(dt:number,camera:THREE.Vector3):void{this.view.update(dt,camera);}
-  renew(yaw:number):number{const p=this.host.state().player.position,back=renewContainers(this.host.state(),this.spots,{x:p.x,z:p.z,fx:-Math.sin(yaw),fz:-Math.cos(yaw)});if(back.length)this.sync();return back.length;}
+  renew(yaw:number):number{const p=this.host.state().player.position,back=renewContainers(this.host.state(),this.spots,{x:p.x,z:p.z,fx:-Math.sin(yaw),fz:-Math.cos(yaw)});if(back.length||this.spots.some(spot=>LIDDED.has(spot.kind)&&!containerPresent(this.host.state(),spot.id)&&this.solid.has(spot.id)!==standsOpen(this.host.state(),spot,Math.hypot(spot.x-p.x,spot.z-p.z))))this.sync();return back.length;}
   dispose():void{for(const spot of this.spots)this.host.interactions.remove(spot.id);for(const id of this.solid)this.host.physics.removeStructure(`container:${id}`);this.solid.clear();this.view.dispose();}
 }

@@ -1,24 +1,25 @@
 {
  "summary": {
-  "existing": 112,
-  "implemented": 112,
+  "existing": 116,
+  "implemented": 116,
   "gradeA": 29,
   "gradeB": 32,
   "plannedC": 1,
   "laterD": 67,
-  "v020Total": 113,
-  "withRecipe": 70,
+  "v020Total": 117,
+  "withRecipe": 74,
   "inLoot": 36,
-  "icons": 112,
-  "groundModels": 112,
-  "handModels": 112,
+  "icons": 116,
+  "groundModels": 116,
+  "handModels": 116,
   "bareHands": 0,
-  "placeable": 27,
+  "placeable": 30,
   "withoutUnitTest": [
    "relayAccessCard",
-   "fishingRod"
+   "fishingRod",
+   "pryBar"
   ],
-  "recipes": 76,
+  "recipes": 80,
   "researchNodes": 14,
   "plannedResearchNodes": 3,
   "meals": 7,
@@ -65,8 +66,8 @@
     "triangles": 10360,
     "lods": 3
    },
-   "unitTests": 10,
-   "browserTests": 8,
+   "unitTests": 11,
+   "browserTests": 9,
    "grade": "B",
    "visual": "Iron ore: grey host rock with rust-brown veins; today the whole lump is orange",
    "work": "",
@@ -107,7 +108,7 @@
     "lods": 3
    },
    "unitTests": 6,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "B",
    "visual": "Host rock with yellow crystal crusts; today it is plain yellow",
    "work": "Can be refined into sulfur; the old ammunition recipes keep working",
@@ -198,8 +199,8 @@
     "triangles": 1498,
     "lods": 3
    },
-   "unitTests": 7,
-   "browserTests": 8,
+   "unitTests": 8,
+   "browserTests": 9,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -232,7 +233,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "11 recipes",
+    "13 recipes",
     "recycled"
    ],
    "icon": true,
@@ -277,7 +278,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "8 recipes",
+    "9 recipes",
     "recycled"
    ],
    "icon": true,
@@ -288,8 +289,8 @@
     "triangles": 3416,
     "lods": 3
    },
-   "unitTests": 4,
-   "browserTests": 2,
+   "unitTests": 5,
+   "browserTests": 3,
    "grade": "B",
    "visual": "One neat coil of three thin cables with a connector; today the tubes are too thick to read",
    "work": "",
@@ -333,8 +334,8 @@
     "triangles": 1498,
     "lods": 3
    },
-   "unitTests": 7,
-   "browserTests": 4,
+   "unitTests": 8,
+   "browserTests": 5,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -426,8 +427,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 2000
    },
-   "unitTests": 15,
-   "browserTests": 13,
+   "unitTests": 17,
+   "browserTests": 14,
    "grade": "B",
    "visual": "",
    "work": "Name, quick stack, sort",
@@ -895,7 +896,7 @@
     "triangles": 5180,
     "lods": 3
    },
-   "unitTests": 25,
+   "unitTests": 26,
    "browserTests": 13,
    "grade": "B",
    "visual": "Clearer hand-held stone: one worn grip side and one chipped edge, so it differs from the raw stone",
@@ -988,7 +989,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "34 recipes",
+    "36 recipes",
     "processed",
     "fuel"
    ],
@@ -1000,8 +1001,8 @@
     "triangles": 584,
     "lods": 3
    },
-   "unitTests": 33,
-   "browserTests": 34,
+   "unitTests": 37,
+   "browserTests": 36,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1028,7 +1029,7 @@
     "cache-common"
    ],
    "uses": [
-    "8 recipes"
+    "9 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -1038,8 +1039,8 @@
     "triangles": 3600,
     "lods": 3
    },
-   "unitTests": 29,
-   "browserTests": 30,
+   "unitTests": 31,
+   "browserTests": 32,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
    "work": "",
@@ -1072,7 +1073,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "34 recipes"
+    "37 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -1083,7 +1084,7 @@
     "lods": 3
    },
    "unitTests": 29,
-   "browserTests": 51,
+   "browserTests": 52,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1199,8 +1200,8 @@
     "triangles": 1636,
     "lods": 3
    },
-   "unitTests": 9,
-   "browserTests": 5,
+   "unitTests": 10,
+   "browserTests": 6,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1237,8 +1238,8 @@
     "triangles": 2930,
     "lods": 3
    },
-   "unitTests": 5,
-   "browserTests": 4,
+   "unitTests": 6,
+   "browserTests": 5,
    "grade": "B",
    "visual": "Seared steak with grill marks in the surface instead of dark bars lying on it",
    "work": "",
@@ -1523,8 +1524,8 @@
     "pack": "models-v6/stations_v6.glb",
     "triangles": 4428
    },
-   "unitTests": 3,
-   "browserTests": 1,
+   "unitTests": 4,
+   "browserTests": 2,
    "grade": "B",
    "visual": "",
    "work": "Name, quick stack, sort, lock",
@@ -2539,7 +2540,7 @@
     "triangles": 628,
     "lods": 3
    },
-   "unitTests": 21,
+   "unitTests": 22,
    "browserTests": 12,
    "grade": "A",
    "visual": "",
@@ -2952,7 +2953,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3113,7 +3114,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "5 recipes"
+    "6 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3163,7 +3164,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "7 recipes"
+    "8 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3173,8 +3174,8 @@
     "triangles": 7452,
     "lods": 3
    },
-   "unitTests": 2,
-   "browserTests": 1,
+   "unitTests": 3,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3286,7 +3287,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "5 recipes"
+    "6 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3496,8 +3497,8 @@
     "triangles": 1040,
     "lods": 3
    },
-   "unitTests": 2,
-   "browserTests": 2,
+   "unitTests": 4,
+   "browserTests": 5,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3819,7 +3820,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4925,7 +4926,7 @@
     "pack": "models-v7/stations_v7.glb",
     "triangles": 6148
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "N",
    "visual": "",
@@ -5273,6 +5274,214 @@
    "state": "implemented"
   },
   {
+   "id": "pryBar",
+   "en": "Pry bar",
+   "cs": "Páčidlo",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 120,
+   "recipes": [
+    {
+     "id": "pry_bar",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "metal": 45,
+      "cloth": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:pry_bar"
+   ],
+   "loot": [],
+   "uses": [
+    "opens nailed crates"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v11/held_v11.glb (1248 tris)",
+   "ground": {
+    "pack": "models-v11/items_v11.glb",
+    "triangles": 1248,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "barrelFire",
+   "en": "Barrel fire",
+   "cs": "Ohniště ze sudu",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "barrel_fire",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "metal": 60,
+      "stone": 40
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:barrel_fire"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v11/stations_v11.glb",
+    "triangles": 4336,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v11/stations_v11.glb",
+    "triangles": 4336
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "waterWheel",
+   "en": "Water wheel",
+   "cs": "Vodní kolo",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "water_wheel",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "wood": 250,
+      "metalPipe": 2,
+      "gears": 3,
+      "wiring": 5
+     },
+     "workbench": 3,
+     "research": "renewablePower",
+     "researchCost": 150
+    }
+   ],
+   "sources": [
+    "craft:water_wheel"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v11/stations_v11.glb",
+    "triangles": 6176,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v11/stations_v11.glb",
+    "triangles": 6176
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "zipPost",
+   "en": "Zip line post",
+   "cs": "Sloup lanovky",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "zip_post",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "wood": 120,
+      "rope": 4,
+      "metal": 30,
+      "gears": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:zip_post"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v11/stations_v11.glb",
+    "triangles": 2750,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v11/stations_v11.glb",
+    "triangles": 2750
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
    "id": "campfire",
    "en": "Campfire kit",
    "cs": "Táborový oheň",
@@ -5313,7 +5522,7 @@
     "pack": "models-v4/stations.glb",
     "triangles": 4392
    },
-   "unitTests": 8,
+   "unitTests": 9,
    "browserTests": 12,
    "grade": "A",
    "visual": "",

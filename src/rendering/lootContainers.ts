@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {CollisionBox} from '../physics/PhysicsWorld';
 import {addModelsV6,loadModelsV6} from './envArt/modelsV6';
+import {HINGES,Hinged,type HingedPart} from './hinged';
 import {disposeObject3DResources} from './resourceOwnership';
 
 export const CONTAINER_KINDS=['barrelBlue','barrelYellow','scrapPile','foodCrate','foodBag','redBarrel','supplyCrate','toolChest','medicalCase','sunkenChest'] as const;
 export type ContainerKind=typeof CONTAINER_KINDS[number];
-export interface ContainerView{id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;shown:boolean}
+export interface ContainerView{id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;shown:boolean;/** Emptied, with its lid up. */open?:boolean;/** Swims on the sea. */float?:boolean}
 export interface ContainerHit{id:string;point:THREE.Vector3;normal:THREE.Vector3;distance:number}
 export interface ContainerSolid{readonly half:readonly [number,number,number];readonly centreY:number;readonly shape:'cylinder'|'box'|'heap'}
 
@@ -25,7 +26,7 @@ const FLAT:Readonly<Record<ContainerKind,number>>={barrelBlue:0x31566f,barrelYel
 const FLAT_PIECES:Partial<Record<ContainerKind,readonly [number,number]>>={toolChest:[0x7e2a1e,0x55585a],medicalCase:[0xb9bcae,0x8a8d84],sunkenChest:[0x4a4a36,0x3a3426]};
 const SHAKE=.32,BURST=1.5,FADE=.4,GRAVITY=9.8;
 
-interface Entry extends ContainerView{shake:number;broken:boolean;proxy:THREE.Object3D|null}
+interface Entry extends ContainerView{hinged?:Hinged;shake:number;broken:boolean;proxy:THREE.Object3D|null}
 interface Level{mesh:THREE.InstancedMesh;kind:ContainerKind;lod:number}
 interface Piece{mesh:THREE.Mesh;velocity:THREE.Vector3;spin:THREE.Vector3;rest:number}
 interface Burst{group:THREE.Group;pieces:Piece[];age:number}
@@ -41,7 +42,7 @@ function paint(geometry:THREE.BufferGeometry,r:number,g:number,b:number):THREE.B
 export class LootContainers{
   readonly root=new THREE.Group();private readonly entries=new Map<string,Entry>();private levels:Level[]=[];private readonly materials=new Map<string,THREE.Material>();private readonly bursts:Burst[]=[];
   private readonly fallback=new THREE.MeshStandardMaterial({name:'container far',vertexColors:true,roughness:.88});private readonly pieceMaterial=new THREE.MeshStandardMaterial({name:'container pieces',vertexColors:true,roughness:.8,side:THREE.DoubleSide});
-  private readonly eye=new THREE.Vector3();private readonly drawnFrom=new THREE.Vector3(Infinity,0,0);private dirty=true;private disposed=false;private source:THREE.Object3D|null=null;private modelled=false;
+  private readonly eye=new THREE.Vector3();private readonly drawnFrom=new THREE.Vector3(Infinity,0,0);private dirty=true;private disposed=false;private source:THREE.Object3D|null=null;private modelled=false;private near=new Map<ContainerKind,HingedPart[]>();private clock=0;
   private readonly dummy=new THREE.Object3D();private readonly inverse=new THREE.Matrix4();private readonly local=new THREE.Ray();
   constructor(scene:THREE.Scene){this.root.name='Loot containers';scene.add(this.root);this.useFallback();}
   /** True once the authored models replaced the plain shapes. */
@@ -57,7 +58,7 @@ export class LootContainers{
     for(const view of list){seen.add(view.id);const entry=this.entries.get(view.id);
       if(!entry){this.entries.set(view.id,{...view,shake:0,broken:false,proxy:null});this.dirty=true;continue;}
       if(!view.shown)entry.broken=false;
-      if(entry.kind!==view.kind||entry.x!==view.x||entry.y!==view.y||entry.z!==view.z||entry.yaw!==view.yaw||entry.shown!==view.shown){Object.assign(entry,view);if(entry.proxy)this.placeProxy(entry);this.dirty=true;}
+      if(entry.kind!==view.kind||entry.x!==view.x||entry.y!==view.y||entry.z!==view.z||entry.yaw!==view.yaw||entry.shown!==view.shown||!!entry.open!==!!view.open){Object.assign(entry,{open:false},view);if(entry.proxy)this.placeProxy(entry);this.dirty=true;}
     }
     for(const [id,entry] of this.entries)if(!seen.has(id)){entry.proxy?.removeFromParent();this.entries.delete(id);this.dirty=true;}
   }
@@ -80,6 +81,13 @@ export class LootContainers{
   update(dt:number,camera?:THREE.Vector3):void{
     if(camera)this.eye.copy(camera);
     for(const entry of this.entries.values())if(entry.shake>0){entry.shake=Math.max(0,entry.shake-dt);this.dirty=true;}
+    this.clock+=dt;for(const entry of this.entries.values()){
+      if(entry.float&&this.visible(entry)&&Math.hypot(entry.x-this.eye.x,entry.z-this.eye.z)<90)this.dirty=true;
+      const wanted=!!entry.open&&this.visible(entry)&&this.modelled&&this.near.has(entry.kind);
+      if(wanted&&!entry.hinged){entry.hinged=new Hinged(this.near.get(entry.kind)!,HINGES[entry.kind]!);this.root.add(entry.hinged.group);this.dirty=true;}
+      else if(!wanted&&entry.hinged){entry.hinged.dispose();delete entry.hinged;this.dirty=true;}
+      if(entry.hinged){entry.hinged.update(dt);entry.hinged.group.matrixAutoUpdate=false;entry.hinged.group.matrix.copy(this.matrix(entry));}
+    }
     if(this.dirty||this.eye.distanceToSquared(this.drawnFrom)>1)this.arrange();
     for(let i=this.bursts.length-1;i>=0;i--){const burst=this.bursts[i]!;burst.age+=dt;
       if(burst.age>=BURST){this.clearBurst(burst);this.bursts.splice(i,1);continue;}
@@ -89,7 +97,7 @@ export class LootContainers{
   }
   get stats():{shown:number;drawn:number;bursts:number;draws:number}{const drawn=new Map<string,number>();for(const level of this.levels)drawn.set(`${level.kind}${level.lod}`,level.mesh.count);return {shown:[...this.entries.values()].filter(entry=>this.visible(entry)).length,drawn:[...drawn.values()].reduce((sum,n)=>sum+n,0),bursts:this.bursts.length,draws:this.levels.filter(level=>level.mesh.count>0).length};}
   dispose():void{
-    if(this.disposed)return;this.disposed=true;for(const burst of this.bursts)this.clearBurst(burst);this.bursts.length=0;this.clearLevels();
+    if(this.disposed)return;this.disposed=true;for(const burst of this.bursts)this.clearBurst(burst);this.bursts.length=0;for(const entry of this.entries.values())entry.hinged?.dispose();this.clearLevels();
     if(this.source)disposeObject3DResources(this.source);for(const material of this.materials.values())material.dispose();this.materials.clear();this.fallback.dispose();this.pieceMaterial.dispose();this.entries.clear();this.root.clear();this.root.removeFromParent();
   }
 
@@ -107,6 +115,7 @@ export class LootContainers{
       const tint=FAR[slot]??[.3,.3,.3],color=geometry.getAttribute('color'),data=new Float32Array(color.count*4);for(let i=0;i<color.count;i++){for(let c=0;c<3;c++)data[i*4+c]=color.getComponent(i,c)*2*tint[c]!;data[i*4+3]=1;}geometry.setAttribute('color',new THREE.BufferAttribute(data,4));geometry.deleteAttribute('uv');far.set(kind,[...(far.get(kind)??[]),geometry]);
     });
     if(CONTAINER_KINDS.some(kind=>!far.has(kind)||!near.some(part=>part[0]===kind)))throw new Error('Container pack is incomplete');
+    for(const [kind,lod,geometry,material,slot] of near)if(lod===0&&HINGES[kind])this.near.set(kind,[...this.near.get(kind)??[],{geometry,material,slot,shadow:slot!=='glass'}]);
     this.clearLevels();for(const [kind,lod,geometry,material,slot] of near){this.materials.set(slot,material);this.add(kind,lod,geometry,material,slot!=='glass'&&lod===0||slot==='enamel'||slot==='planks'||slot==='sheet'||slot==='canvas');}
     for(const [kind,parts] of far){const merged=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());if(!merged)throw new Error(`Container ${kind} far model is inconsistent`);this.add(kind,2,merged,this.fallback,false);}
     source.traverse(object=>{if(object instanceof THREE.Mesh)(object.geometry as THREE.BufferGeometry).dispose();});this.modelled=true;this.dirty=true;
@@ -119,14 +128,14 @@ export class LootContainers{
   }
   private arrange():void{
     this.dirty=false;this.drawnFrom.copy(this.eye);const buckets=new Map<string,Entry[]>();
-    for(const entry of this.entries.values()){if(!this.visible(entry))continue;const distance=Math.hypot(entry.x-this.eye.x,entry.y-this.eye.y,entry.z-this.eye.z),range=RANGE[entry.kind];if(distance>range[2])continue;const lod=this.modelled?distance<range[0]?0:distance<range[1]?1:2:-1,key=`${entry.kind}${lod}`,bucket=buckets.get(key);if(bucket)bucket.push(entry);else buckets.set(key,[entry]);}
+    for(const entry of this.entries.values()){if(!this.visible(entry)||entry.hinged)continue;const distance=Math.hypot(entry.x-this.eye.x,entry.y-this.eye.y,entry.z-this.eye.z),range=RANGE[entry.kind];if(distance>range[2])continue;const lod=this.modelled?distance<range[0]?0:distance<range[1]?1:2:-1,key=`${entry.kind}${lod}`,bucket=buckets.get(key);if(bucket)bucket.push(entry);else buckets.set(key,[entry]);}
     for(const level of this.levels){const list=buckets.get(`${level.kind}${level.lod}`)??[],{mesh}=level;
       if(list.length>mesh.instanceMatrix.count){mesh.dispose();mesh.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(Math.ceil(list.length*1.5)*16),16);}
       list.forEach((entry,i)=>mesh.setMatrixAt(i,this.matrix(entry)));mesh.count=list.length;mesh.visible=list.length>0;mesh.instanceMatrix.needsUpdate=true;}
   }
   private matrix(entry:Entry):THREE.Matrix4{
     const left=entry.shake/SHAKE,time=SHAKE-entry.shake,sway=entry.kind==='scrapPile'?.012:.055;this.dummy.position.set(entry.x,entry.y,entry.z);
-    this.dummy.rotation.set(Math.sin(time*58)*sway*left*left,entry.yaw,Math.cos(time*47)*sway*left*left*(left>0?1:0),'YXZ');this.dummy.updateMatrix();return this.dummy.matrix;
+    this.dummy.rotation.set(Math.sin(time*58)*sway*left*left,entry.yaw,Math.cos(time*47)*sway*left*left*(left>0?1:0),'YXZ');if(entry.float){const t=this.clock,p=entry.x*.7+entry.z*.3;this.dummy.position.y+=Math.sin(t*.95+p)*.055;this.dummy.rotation.x+=.05+Math.sin(t*.8+p)*.06;this.dummy.rotation.z+=.07+Math.cos(t*.67+p*1.7)*.07;}this.dummy.updateMatrix();return this.dummy.matrix;
   }
   private meet(entry:Entry,ray:THREE.Ray,far:number):ContainerHit|null{
     const solid=CONTAINER_SOLIDS[entry.kind],[w,h,d]=solid.half,reach=far+Math.max(w,d)+h*2;if((entry.x-ray.origin.x)**2+(entry.y-ray.origin.y)**2+(entry.z-ray.origin.z)**2>reach*reach)return null;

@@ -4,6 +4,7 @@ import {tickPower} from '../survival/power';
 import {sleepHours} from '../survival/comfort';
 import {FILL_SECONDS} from '../survival/rainCollectors';
 import {tickUpkeep,type UpkeepDay} from '../survival/upkeep';
+import {canPay,nearbyStores,packAfter,payFrom} from '../crafting/stores';
 import {tickStation,nearbyWorkbench,migrateStationInventories,WORKBENCH_CRAFT_RANGE,type Station} from '../survival/stations';
 import {tickTrap,type FishingSpot} from '../survival/fishing';
 import {finishProcess,PROCESS_LAYOUTS} from '../survival/processing';
@@ -51,9 +52,13 @@ export class GameSimulation implements Damageable {
   }
 
   /** The water at a place; the island says so. */
+  /** Share of full power a river gives a water wheel here. */
+  flowAt:(p:Vec3)=>number=()=>0;
   waterSpot:(p:Vec3)=>FishingSpot|null=()=>null;
   private tickTrap(s:Station,dt:number):void{const layout=PROCESS_LAYOUTS.fishTrap!,recipe=layout.recipes[0]!;tickTrap(s,dt,this.waterSpot(s.position),ensureProgression(this.state).fishing??={},this.state.elapsed,slots=>finishProcess(layout,copyInventory(slots),recipe),slots=>finishProcess(layout,slots,recipe));}
   /** Optional care for buildings; the setting of the player decides. */
+  /** Crafting may also use the player's own chests nearby. */
+  useChests=false;
   upkeep=false;onUpkeep?:(day:UpkeepDay)=>void;
   /** `staminaRate` replaces the rules of dry land while the player swims. */
   tick(dt: number, sprinting: boolean, staminaRate?: number): void {
@@ -237,7 +242,7 @@ export class GameSimulation implements Damageable {
   private tickAir(dt:number):void{
     const progress=ensureProgression(this.state),weather=progress.weather.kind,wet=weather==='storm'?1.5:weather==='rain'?1:0;
     if(wet)for(const station of progress.stations)if(station.kind==='rainCollector')station.level=Math.min(1,(station.level??0)+dt*wet/FILL_SECONDS);
-    this.powerWait+=dt;if(this.powerWait<.5)return;tickPower(progress.stations,this.powerWait,{hour:this.state.timeOfDay,weather,elapsed:this.state.elapsed});this.powerWait=0;
+    this.powerWait+=dt;if(this.powerWait<.5)return;tickPower(progress.stations,this.powerWait,{hour:this.state.timeOfDay,weather,elapsed:this.state.elapsed,flow:this.flowAt});this.powerWait=0;
   }
   /** Night passes in bed: the world goes on, the sleeper gets hungry at half the rate and wakes up healthier. */
   sleep():number{
@@ -291,10 +296,11 @@ export class GameSimulation implements Damageable {
     const tech=ensureTech(this.state);if(!this.testingMode&&recipe.requiredTech&&!tech.unlocked.includes(recipe.requiredTech))return {craftable:false,reason:'locked',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     const level=nearbyWorkbench(ensureProgression(this.state).stations,this.state.player.position);if(!this.testingMode&&(recipe.requiredWorkbenchLevel??0)>level)return {craftable:false,reason:'workbench',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     if(this.state.craftQueue.length>=INVENTORY.MAX_CRAFT_QUEUE)return {craftable:false,reason:'queue-full',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
-    if(!this.testingMode&&!hasCosts(this.state.inventory,recipe.ingredients))return {craftable:false,reason:'resources',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
-    const inventory=copyInventory(this.state.inventory);if(!this.testingMode)deductCosts(inventory,recipe.ingredients);if(!this.fitsQueue(inventory,[...this.state.craftQueue,{recipeId,remaining:recipe.craftTime,total:recipe.craftTime}]))return {craftable:false,reason:'inventory-space',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    if(!this.testingMode&&!canPay(this.state.inventory,this.stores(),recipe.ingredients))return {craftable:false,reason:'resources',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    const inventory=this.testingMode?copyInventory(this.state.inventory):packAfter(this.state.inventory,recipe.ingredients);if(!this.fitsQueue(inventory,[...this.state.craftQueue,{recipeId,remaining:recipe.craftTime,total:recipe.craftTime}]))return {craftable:false,reason:'inventory-space',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     return {craftable:true,reason:'ok',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
   }
+  private stores(){return this.useChests?nearbyStores(ensureProgression(this.state).stations,this.state.player.position):[];}
   testCraftingEnabled():boolean{return this.testingMode;}
   canCraft(recipeId: string): boolean { return this.craftStatus(recipeId).craftable; }
 
@@ -305,7 +311,7 @@ export class GameSimulation implements Damageable {
       this.onNotify(status.reason==='locked'?`Research ${TECH_NODES[recipe.requiredTech!].displayName} first`:status.reason==='workbench'?`Requires workbench level ${recipe.requiredWorkbenchLevel}`:status.reason==='resources'?'Not enough resources':status.reason==='queue-full'?'Crafting queue is full':'Make room for the crafted item');
       return false;
     }
-    if(!this.testingMode)deductCosts(this.state.inventory, recipe.ingredients);
+    if(!this.testingMode&&!payFrom(this.state.inventory,this.stores(),recipe.ingredients))return false;
     this.state.craftQueue.push({ recipeId, remaining: recipe.craftTime, total: recipe.craftTime });
     this.onNotify(`Crafting ${ITEMS[recipe.resultItemId].displayName}`);
     return true;

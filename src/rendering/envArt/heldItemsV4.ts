@@ -16,7 +16,7 @@ export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
   traumaKit: 'carry', shirt: 'carry', pants: 'carry', boots: 'carry', salvageVest: 'carry', yardPlate: 'carry', warmJacket: 'carry', protectiveHood: 'carry', hide: 'carry',
   steelHatchet: 'hatchet', steelPickaxe: 'pickaxe', huntingKnife: 'cleaver', waterJug: 'canteen',
   mushroom: 'hold', oilLantern: 'hold', mushroomSoup: 'hold', herbTea: 'hold', driedMeat: 'hold', cannedFruit: 'hold', cannedFish: 'hold', herbalSalve: 'hold',
-  fishingRod: 'cleaver',
+  fishingRod: 'cleaver', pryBar: 'cleaver',
   binoculars: 'carry', fuel: 'carry', leatherCap: 'carry', clothHeadwrap: 'carry', rainCape: 'carry',
   ...{ cannedFood: 'hold', berrySoup: 'hold', hunterStew: 'hold', islandGoulash: 'hold', waterBottle: 'canteen' },
 };

@@ -93,6 +93,8 @@ export class PhysicsWorld {
     }
     return true;
   }
+  /** Would a standing player fit with the feet here? */
+  hasRoom(foot:Vec3):boolean{return this.world.intersectionWithShape({x:foot.x,y:foot.y+PLAYER.HEIGHT/2,z:foot.z},{x:0,y:0,z:0,w:1},this.standingShape,undefined,WITHOUT_ITEMS,this.collider,this.body)===null;}
   setCrouched(crouched:boolean):boolean{
     const height=crouched?PLAYER.CROUCH_HEIGHT:PLAYER.HEIGHT;
     if(height===this.playerHeight)return true;

@@ -11,7 +11,7 @@ export const GROUND_POSES: Partial<Readonly<Record<ItemId, GroundPose>>> = {
   wood: carry(.30), fiber: carry(.35), cloth: carry(.45), rope: carry(.45), leather: carry(.45), metalPipe: carry(.35), sheetMetal: carry(.55), glassPane: carry(.55), tarp: carry(.40),
   campfire: carry(.40), storage: carry(.25), largeStorage: carry(.25), furnace: carry(.15), bedroll: carry(.40), workbench1: carry(.25), workbench2: carry(.25), workbench3: carry(.25), generator: carry(.25), powerSwitch: carry(.10), lamp: carry(.05),
   dryingRack: carry(.15), repairBench: carry(.25), largeFurnace: carry(.10), campStove: carry(.15), fieldBed: carry(.45), rainCollector: carry(.25), windGenerator: carry(.05), solarPanel: carry(.20), batteryBank: carry(.35), wallLamp: carry(.10), woodenLadder: carry(.05), woodenSign: carry(.05), furRug: carry(.70),
-  ...{ cookingBench: carry(.25) }, bait: palm(.12), rawFish: palm(.27, 1.2), cookedFish: palm(.25, 1.2), fishTrap: carry(.15),
+  ...{ cookingBench: carry(.25) }, bait: palm(.12), rawFish: palm(.27, 1.2), cookedFish: palm(.25, 1.2), fishTrap: carry(.15), barrelFire: carry(.20), waterWheel: carry(.10), zipPost: carry(.05),
 };
 /** Width between the palms and the limits of a carried thing, as in write_held of tools/world-art/build_items_v7.py. */
 const CARRY_WIDTH = .256, CARRY_HEIGHT = .30, CARRY_MAX = 1.35;

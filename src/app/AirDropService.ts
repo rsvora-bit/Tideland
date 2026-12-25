@@ -52,6 +52,8 @@ export class AirDropService{
   marker(state:GameState):Vec3|undefined{const e=state.progression?.airDrop;return e&&(e.stage==='falling'||e.stage==='landed')?e.target:undefined;}
   /** Only for checks and the Development Island. */
   call(state:GameState):boolean{const sent=callAirDrop(state,this.host);if(sent){this.host.notify(...TEXT.coming);this.host.changed('coming');}return sent;}
+  /** The plane and the crate in the air or on the ground, for the field glasses. */
+  seen():{plane:Vec3|null;crate:Vec3|null}{const at=(o:THREE.Object3D)=>o.visible?{x:o.position.x,y:o.position.y,z:o.position.z}:null;return {plane:at(this.plane),crate:at(this.crate)};}
   get stats(){return{plane:this.plane.visible,at:this.plane.position.toArray(),crate:this.crate.position.toArray(),smoke:this.smoke.count,loaded:this.parts.size};}
   dispose():void{this.dead=true;this.root.removeFromParent();this.smoke.dispose();for(const o of this.own)o.dispose();}
 }

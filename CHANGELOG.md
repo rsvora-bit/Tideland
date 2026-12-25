@@ -5,6 +5,10 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 ### Added
 
 - Trains (new worlds of a test build only, `?world=12`): three workcarts, a heavy locomotive and seven wagons with their own models, a clear view from the cab, working gauges, display and levers, coupling and releasing, drops on the windows in the rain, real freight that shows and weighs, engines and horns from real recordings (CC0) and lamps on the track.
+- Crafting takes material from your own chests within 8 m and shows how much; Settings can switch it off.
+- Zip line between two posts, water wheel for rivers, barrel fire and pry bar. Lids of chests and crates open, and an emptied crate stays open for a while.
+- Binoculars name what they are aimed at, with its distance.
+- Nailed crates that need the pry bar and cargo drifting on the sea (same test worlds).
 - Lighthouse, petrol station and substation (same test worlds): mend the substation and the pump gives fuel and the lighthouse shines. A supply plane drops a crate by parachute, with smoke and a mark on the map.
 - Island map: levels Surface and Underground (key U) with stations, metro entrances, tunnel mouths, points and moving trains (same test worlds).
 - Stations (same test worlds): car parks joined to the road, furnished metro halls, a freight terminal with a store, and second tracks where trains pass each other.

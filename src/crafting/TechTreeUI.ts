@@ -1,3 +1,4 @@
+import {nearbyStores,stockOf} from './stores';
 import type {GameState,ItemId,Language} from '../core/types';
 import {ITEMS} from '../items/definitions';
 import {itemDescription,itemName} from '../items/localization';
@@ -70,6 +71,9 @@ export class TechTreeUI{
 
   private name(id:TechNodeId){return this.language==='cs'?nodeCs[id].name:TECH_NODES[id].displayName;}
   private about(id:TechNodeId){return this.language==='cs'?nodeCs[id].description:TECH_NODES[id].description;}
+  /** Crafting may use the player's own chests nearby; research may not. */
+  useChests=false;
+  private stores(){return this.useChests?nearbyStores(this.state!.progression?.stations??[],this.state!.player.position):[];}
   private count(id:string){return this.state!.inventory.reduce((n,stack)=>n+(stack?.itemId===id?stack.count:0),0);}
   private status(id:TechNodeId):'unlocked'|'available'|'resources'|'prerequisite'|'workbench'{const node=TECH_NODES[id],have=ensureTech(this.state!).unlocked;return have.includes(id)?'unlocked':this.level<node.requiredWorkbenchLevel?'workbench':!node.prerequisites.every(p=>have.includes(p))?'prerequisite':this.count('scrap')<node.scrapCost?'resources':'available';}
   /** A recipe is known once its research is done; the table it needs may still be missing. */
@@ -147,7 +151,7 @@ export class TechTreeUI{
   }
   private render(){
     if(!this.state||!this.station)return;const state=this.state,tech=ensureTech(state),queue=state.craftQueue;
-    const hash=JSON.stringify([this.view,this.choice,this.query,this.language,tech.unlocked,state.inventory.map(stack=>stack&&[stack.itemId,stack.count]),queue.length,queue[0]&&Math.ceil(queue[0].remaining)]);if(hash===this.hash)return;this.hash=hash;
+    const hash=JSON.stringify([this.view,this.choice,this.query,this.language,tech.unlocked,state.inventory.map(stack=>stack&&[stack.itemId,stack.count]),queue.length,queue[0]&&Math.ceil(queue[0].remaining),this.stores().map(s=>[s.id,s.inventory.map(stack=>stack&&[stack.itemId,stack.count])])]);if(hash===this.hash)return;this.hash=hash;
     const find=(selector:string)=>this.root.querySelector<HTMLElement>(selector)!,t=(en:string,cs:string)=>this.t(en,cs),hits=this.hits();
     this.root.dataset.view=this.view;this.root.querySelectorAll<HTMLElement>('[data-tech-view]').forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.techView===this.view)));
     patchMarkup(find('.tt-purse'),`${queue.length?`<span class="tt-queue">${t('Crafting','Vyrábí se')}: ${esc(itemName(RECIPES[queue[0]!.recipeId]?.resultItemId??'wood',this.language))} · ${Math.ceil(queue[0]!.remaining)} s${queue.length>1?` · +${queue.length-1}`:''}</span>`:''}<img src="${ITEMS.scrap.icon}" alt=""><b>${this.count('scrap')}</b><span>${t('scrap','šrotu')}</span>`);
@@ -185,7 +189,7 @@ ${done?'':`<h4>${t('CONDITIONS','PODMÍNKY')}</h4><ul class="tt-needs">${this.ne
     const t=(en:string,cs:string)=>this.t(en,cs),recipe=RECIPES[id]!,item=recipe.resultItemId,level=(recipe.requiredWorkbenchLevel??0) as 0|1|2|3,known=this.known(id),status=this.actions.craftStatus(id),tech=recipe.requiredTech;
     const reason=status.reason==='workbench'?t(`WORKBENCH ${ROMAN[level]} IS NEEDED`,`JE POTŘEBA PRACOVNÍ STŮL ${ROMAN[level]}`):status.reason==='resources'?t('MATERIALS MISSING','CHYBÍ SUROVINY'):status.reason==='queue-full'?t('CRAFTING QUEUE IS FULL','FRONTA VÝROBY JE PLNÁ'):status.reason==='inventory-space'?t('NO ROOM IN THE PACK','V BATOHU NENÍ MÍSTO'):status.reason==='locked'?t('NOT RESEARCHED YET','ZATÍM NEVYZKOUMÁNO'):t('CAN BE MADE','LZE VYROBIT');
     return `<div class="tt-face"><img src="${ITEMS[item].icon}" alt=""></div><p class="tt-kind">${esc(recipeCategoryName(this.language,recipe.category))} · ${recipe.craftTime} s</p><h2>${esc(itemName(item,this.language))}${recipe.resultCount>1?` ×${recipe.resultCount}`:''}</h2><p>${esc(itemDescription(item,this.language,ITEMS[item].description))}</p>
-<h4>${t('MATERIALS','SUROVINY')}</h4><ul class="tt-needs">${Object.entries(recipe.ingredients).map(([need,count])=>{const have=this.count(need);return this.need(have>=count!,`${esc(itemName(need as ItemId,this.language))} <small>${have} / ${count}</small>`,ITEMS[need as ItemId].icon);}).join('')}</ul>
+<h4>${t('MATERIALS','SUROVINY')}</h4><ul class="tt-needs">${Object.entries(recipe.ingredients).map(([need,count])=>{const {carried,stored}=stockOf(this.state!.inventory,this.stores(),need as ItemId),have=carried+stored;return this.need(have>=count!,`${esc(itemName(need as ItemId,this.language))} <small>${have} / ${count}${stored?` · ${t(`${stored} in chests`,`v truhlách ${stored}`)}`:''}</small>`,ITEMS[need as ItemId].icon);}).join('')}</ul>
 <h4>${t('CONDITIONS','PODMÍNKY')}</h4><ul class="tt-needs">${level?this.need(this.level>=level,`${t('Workbench','Pracovní stůl')} ${ROMAN[level]}`):this.need(true,t('Can be made anywhere','Vyrobíš kdekoli'))}${tech?this.need(known,`<button data-tech-node="${tech}">${esc(techNodeName(this.language,tech))}</button>`):this.need(true,t('No research needed','Bez výzkumu'))}</ul>
 <div class="tt-act"><strong class="tech-node-state ${status.craftable?'available':'resources'}">${reason}</strong>${known?`<button class="tt-primary" data-tech-action="craft" data-tech-id="${id}" ${status.craftable?'':'disabled'}>${t('CRAFT','VYROBIT')}</button>`:`<button class="tt-primary" data-tech-node="${tech}">${t('SHOW THE RESEARCH','UKÁZAT VÝZKUM')}</button>`}</div>`;
   }

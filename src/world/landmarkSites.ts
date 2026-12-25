@@ -51,13 +51,13 @@ export function siteSolids(site:LandmarkSite):CollisionBox[]{
 export function siteAnchor(site:LandmarkSite,name:SiteAnchor):{x:number;z:number;yaw:number;lift:number}|null{
   const a=SHAPES[site.kind]!.anchors[name];if(!a)return null;const sin=Math.sin(site.yaw),cos=Math.cos(site.yaw);return{x:site.x+a[0]!*cos+a[1]!*sin,z:site.z-a[0]!*sin+a[1]!*cos,yaw:wrap(site.yaw+a[2]!),lift:a[3]??0};
 }
-/** Whether a plant, tree or rock of this radius would stand in a building, on a deck or on a container. */
-export function siteCovers(site:LandmarkSite,x:number,z:number,margin:number):boolean{
+/** Whether a plant, tree or rock of this radius would stand in a building, on a deck or on a container. A floor on posts less than `head` metres up counts, too. */
+export function siteCovers(site:LandmarkSite,x:number,z:number,margin:number,head=1.2):boolean{
   const dx=x-site.x,dz=z-site.z;if(dx*dx+dz*dz>(32+margin)**2)return false;const sin=Math.sin(site.yaw),cos=Math.cos(site.yaw),lx=dx*cos-dz*sin,lz=dx*sin+dz*cos;
-  return footprints(site.kind).some(([x0,x1,z0,z1])=>lx>x0-margin&&lx<x1+margin&&lz>z0-margin&&lz<z1+margin);
+  return footprints(site.kind,head).some(([x0,x1,z0,z1])=>lx>x0-margin&&lx<x1+margin&&lz>z0-margin&&lz<z1+margin);
 }
 const FOOT=new Map<number,[number,number,number,number][]>();
-function footprints(kind:number):[number,number,number,number][]{let list=FOOT.get(kind);if(list)return list;list=[];const e=new THREE.Vector3(),q=new THREE.Quaternion(),shape=SHAPES[kind]!;
+function footprints(kind:number,head:number):[number,number,number,number][]{const key=kind+head/100;let list=FOOT.get(key);if(list)return list;list=[];const e=new THREE.Vector3(),q=new THREE.Quaternion(),shape=SHAPES[kind]!;
   for(const solid of shape.solids){const c=solid.c,h=new THREE.Vector3();q.fromArray(solid.q);for(const [i,axis] of [[0,[1,0,0]],[1,[0,1,0]],[2,[0,0,1]]] as const){e.fromArray(axis as unknown as number[]).applyQuaternion(q).multiplyScalar(solid.h[i]!);h.x+=Math.abs(e.x);h.y+=Math.abs(e.y);h.z+=Math.abs(e.z);}
-    if(c[1]!-h.y>1.2)continue;list.push([c[0]!-h.x,c[0]!+h.x,c[2]!-h.z,c[2]!+h.z]);}
-  for(const a of Object.values(shape.anchors))if(a)list.push([a[0]!-1.1,a[0]!+1.1,a[1]!-1.1,a[1]!+1.1]);FOOT.set(kind,list);return list;}
+    if(c[1]!-h.y>head)continue;list.push([c[0]!-h.x,c[0]!+h.x,c[2]!-h.z,c[2]!+h.z]);}
+  for(const a of Object.values(shape.anchors))if(a)list.push([a[0]!-1.1,a[0]!+1.1,a[1]!-1.1,a[1]!+1.1]);FOOT.set(key,list);return list;}

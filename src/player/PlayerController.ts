@@ -88,6 +88,11 @@ export class PlayerController {
   face(yaw:number,pitch:number){this.yaw=this.cameraYaw=yaw;this.pitch=pitch;}
   /** Steps to a place without a fall or a slide. */
   stand(p:{x:number;y:number;z:number}){this.velocity.set(0,0);this.physics.teleport(p);}
+  /** Hangs from something that carries the body; the view follows smoothly. */
+  glide(p:Vec3,first=false){this.glidedEye.copy(this.currentEye);this.teleport(p,false);if(!first)this.previousEye.copy(this.glidedEye);}
+  private readonly glidedEye=new THREE.Vector3();
+  /** Falls on from where it hangs, with this speed over the ground. */
+  letGo(x:number,z:number){this.velocity.set(x,z);this.suppressLanding=false;}
   jump(){this.jumpBufferRemaining=PLAYER.JUMP_BUFFER_TIME;this.suppressLanding=false;}
   toggleAutoRun(){this.autoRun=!this.autoRun;return this.autoRun;}
   setSettings(s:Settings){this.settings=s;this.headBob=s.headBob;}
