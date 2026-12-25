@@ -25,6 +25,9 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - Large bases cost far fewer draw calls (400 pieces: 623 before, 20 now), and the first placed wall no longer waits for its shaders.
 - The sea ends softly on the beach: shallow water shows the wet sand, foam lies on the edge and low waves run in, higher in a storm.
 - Smoke of fires, stoves and generators is soft, follows the wind and glows above a fire at night.
+- Wooden and stone models get wet: a mistake in their surface kept every model with packed textures dry in v0.19. Porous ones turn darker, metal shines.
+- Sheet metal walls show a blurred sky instead of staying almost black.
+- Messages in the inventory stand in its header and no longer cover the filters of the crafting list.
 - A change of weather gathers pace slowly instead of starting at full speed.
 - Doors, shutters and hatches turn when they open; walking through never waits for them.
 - Support posts of upper floors no longer run through the rooms below them; they stand only where nothing carries the floor.

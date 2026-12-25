@@ -17,10 +17,10 @@ export function updateSkyReflection(a:Atmosphere,rain:number,walker:THREE.Vector
   s.skCloud.value=u.cloudTex!.value as THREE.Texture;s.skCover.value=THREE.MathUtils.lerp(THREE.MathUtils.lerp(.5,.78,weather),.97,storm);s.skClock.value=u.clock!.value as number;s.skRain.value=rain;s.skOpen.value=1-.85*a.roomShade;TREAD.value.copy(walker);
 }
 export const SKY_REFLECTION_UNIFORMS=/* glsl */`uniform vec3 skHorizon,skZenith,skLit,skShade,skSun,skSunDir,skLand;uniform sampler2D skCloud;uniform float skCover,skClock,skRain,skOpen;`;
-/** `rough` blurs clouds and the sun; below the skyline the reflection turns into the dark shapes that stand there. */
+/** `rough` blurs clouds and the sun; below the skyline the reflection turns into the dark shapes that stand there. A rough upright sheet still sees part of the sky. */
 export const SKY_REFLECTION_GLSL=/* glsl */`${SKY_REFLECTION_UNIFORMS}
 vec3 skyMirror(vec3 d,float rough){float y=max(d.y,0.);vec3 c=mix(skHorizon,skZenith,pow(y,.62));vec2 pl=d.xz/(y+.16),q=pl*.062+vec2(skClock*.00042,skClock*.00012);float lod=rough*6.;float body=textureLod(skCloud,q,lod).r*.66+textureLod(skCloud,q*2.7+.31,lod).r*.34;
-float cl=smoothstep(1.-skCover,1.3-skCover,body+.02)*smoothstep(.02,.2,y);c=mix(c,mix(skLit,skShade,.45),cl*.9);float al=max(dot(d,skSunDir),0.);c+=skSun*(pow(al,mix(700.,40.,min(1.,rough*2.)))*(1.-cl)+pow(al,14.)*.05);return mix(skLand,c,smoothstep(-.02,.16+rough*.2,d.y));}
+float cl=smoothstep(1.-skCover,1.3-skCover,body+.02)*smoothstep(.02,.2,y);c=mix(c,mix(skLit,skShade,.45),cl*.9);float al=max(dot(d,skSunDir),0.);c+=skSun*(pow(al,mix(700.,40.,min(1.,rough*2.)))*(1.-cl)+pow(al,14.)*.05);return mix(skLand,c,smoothstep(-.02-max(0.,rough-.3)*.8,.16+rough*.2,d.y));}
 /** Rings of drops on standing water: xy is the slope they add. */
 vec2 rainRings(vec2 p){vec2 s=vec2(0.);for(int i=0;i<2;i++){vec2 q=p*(i==0?2.6:4.1)+float(i)*7.3,c=floor(q);vec3 h=fract(sin(vec3(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9))))*43758.5453);float t=fract(skClock*.35*(.8+h.z*.6)+h.z*9.),r=t*.46;vec2 v=fract(q)-.5-(h.xy-.5)*.5;float d=length(v);s+=v/max(d,.001)*sin(clamp((d-r)*46.,-3.14,3.14))*(1.-t)*(1.-t)*step(h.z,skRain*1.1);}return s;}`;
 export function bindSkyReflection(shader:{uniforms:Record<string,THREE.IUniform>}):void{Object.assign(shader.uniforms,SKY_REFLECTION);}

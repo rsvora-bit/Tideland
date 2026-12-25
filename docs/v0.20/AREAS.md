@@ -99,8 +99,8 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | Change | State |
 | --- | --- |
 | `glass` slot and brighter enamel for v7 models | done |
-| G1 sky, clouds and sun reflected in bare metal of tools, stations and samples | in progress |
-| G8 wet and dry pairs | planned |
+| G1 sky, clouds and sun reflected in bare metal of tools, stations, walls and samples; rough sheets see a blurred sky | done, look not approved yet |
+| G8 wet and dry pairs: wood and stone keep about two thirds of their light after rain, metal shines; models with packed textures did not get wet at all in v0.19 | done |
 
 - **Reworked:** how metal and glass reflect.
 - **Kept:** texture families, their sizes and their licences; no new downloads without permission.

@@ -183,6 +183,8 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
   .mouse-help { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: .35rem 1.6rem; margin: 1rem 0 0; padding: 0; list-style: none; color: var(--v-soft); }
   .hide-compass .v9 .compass-wrap, .hide-tutorials .v9 .onboarding { display: none; }
   .v9.notifications { position: absolute; right: 2rem; bottom: max(15.6rem, 12.2rem * var(--hud-scale, 1)); width: 19rem; display: grid; gap: .3rem; pointer-events: none; z-index: 50; } .tide-ui:not([data-screen='playing']) .v9.notifications { bottom: auto; top: 1.7rem; right: 14.5rem; }
+  /* The inventory: two messages side by side in the empty middle of its header, never over the filters of the crafting list. */
+  .tide-ui[data-screen='inventory'] .v9.notifications { top: 1.7rem; display: flex; flex-direction: row; justify-content: flex-end; align-items: stretch; gap: .5rem; width: max-content; max-width: calc(100vw - 42rem); .notification { width: max-content; max-width: 24rem; } .notification:nth-last-child(n+3) { display: none; } }
   /* Stations, the workbench and the map cover the whole window. Messages have to lie above them: "missing: water" used to be blurred behind the kitchen. */
   .tide-ui[data-screen='station'] { z-index: 47; } .tide-ui[data-screen='station'] .v9.notifications { top: auto; bottom: 1.2rem; right: max(3rem, 50vw - 44rem); width: 24rem; .notification:nth-last-child(n+3) { display: none; } .notification { background: rgb(8 15 13 / 97%); outline: 1px solid var(--v-line-2); } }
   .tide-ui[data-screen='settings'] .v9.notifications { right: 50%; transform: translateX(50%); }

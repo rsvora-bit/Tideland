@@ -152,6 +152,8 @@ export function materialWithSurfaceFamily(source:THREE.Material,family:THREE.Mes
 export function disposeMaterialTextures(material:THREE.Material):void{
   disposeOwnedMaterial(material);
 }
+/** From this strength on a surface soaks water up. */
+const SOAKING_STRENGTH=.6;
 export function addWeatherSurfaceResponse(material:THREE.Material,wetness:WeatherWetnessUniform,strength=.72,minRoughness=.46){
   if(material.userData.tidelandWeatherResponse)return;
   const previousCompile=material.onBeforeCompile,previousCacheKey=material.customProgramCacheKey;
@@ -161,7 +163,9 @@ export function addWeatherSurfaceResponse(material:THREE.Material,wetness:Weathe
     shader.uniforms.tidelandWeatherWetness=wetness;
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float tidelandWeatherWetness;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nfloat tidelandWet=clamp(tidelandWeatherWetness*${strength.toFixed(3)},0.0,1.0);diffuseColor.rgb*=1.0-tidelandWet*.105;`);
-    if(shader.fragmentShader.includes('#include <roughnessmap_fragment>'))shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,max(${minRoughness.toFixed(3)},roughnessFactor*.76),tidelandWet*.72);`);
+    if(shader.fragmentShader.includes('#include <roughnessmap_fragment>'))shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nfloat tidelandPores=roughnessFactor;roughnessFactor=mix(roughnessFactor,max(${minRoughness.toFixed(3)},roughnessFactor*.76),tidelandWet*.72);`);
+    // Rough wood and stone soak water up and turn darker; bare metal only shines. Leaves and cloth (lower strength) keep their colour.
+    if(strength>=SOAKING_STRENGTH&&shader.fragmentShader.includes('tidelandPores')&&shader.fragmentShader.includes('#include <metalnessmap_fragment>'))shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>\ndiffuseColor.rgb*=1.0-tidelandWet*.42*smoothstep(.35,.9,tidelandPores)*(1.0-metalnessFactor);`);
   };
   material.customProgramCacheKey=()=>`${previousCacheKey.call(material)}|tideland-weather-response-v1-${strength.toFixed(3)}-${minRoughness.toFixed(3)}`;
   material.userData.tidelandWeatherResponse=true;material.userData.tidelandWeatherWetness=wetness;material.needsUpdate=true;

@@ -26,11 +26,13 @@ export async function loadPair(cache: TextureCache, family: string, tile = 1): P
   const c = (t: THREE.Texture) => { const x = t.clone(); x.repeat.setScalar(1 / tile); x.needsUpdate = true; return x; };
   return { albedo: c(a), nr: c(n) };
 }
-function wetness(m: THREE.Material, wet: { value: number }, darken: number, minRough: number, tag: string) {
+/** `soaks`: rough wood and stone take water up and turn much darker, smooth or metal surfaces only shine.
+ * It goes after the metalness step: surfaces with a packed texture replace the roughness step, and for a whole version none of them got wet. */
+function wetness(m: THREE.Material, wet: { value: number }, darken: number, minRough: number, tag: string, soaks = false) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = function (s, r) {
     Reflect.apply(prev, this, [s, r]); s.uniforms.waWet = wet;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float waWet;').replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,${minRough.toFixed(2)},waWet*.8);diffuseColor.rgb*=1.-waWet*${darken.toFixed(2)};`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float waWet;').replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${soaks ? `diffuseColor.rgb*=1.-waWet*mix(${(darken * .4).toFixed(2)},${(darken * 1.9).toFixed(2)},smoothstep(.45,.92,roughnessFactor))*(1.-metalnessFactor*.8);` : `diffuseColor.rgb*=1.-waWet*${darken.toFixed(2)};`}roughnessFactor=mix(roughnessFactor,${minRough.toFixed(2)},waWet*.8);`);
   };
   m.customProgramCacheKey = () => `${key.call(m)}|${tag}`;
 }
@@ -55,7 +57,7 @@ export function surfaceMaterial(name: string, pair: PackedPair | null, opts: { g
   if (opts.double) m.side = THREE.DoubleSide;
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', TINT); if (pair) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness*texture2D(roughnessMap,vRoughnessMapUv).a;'); };
   m.customProgramCacheKey = () => `world-art-surface-${!!pair}`;
-  if (opts.wet) wetness(m, opts.wet, .25, .35, 'wet');
+  if (opts.wet) wetness(m, opts.wet, .25, .38, 'wet-soak', true);
   return m;
 }
 /** Wind limited by the authored sway in COLOR_0.a (1 = rigid), so trunk, branches and leaves move together. */
@@ -127,8 +129,8 @@ export function propMaterial(slot: string, pair: PackedPair | null, wet: { value
   if (slot === 'fire') return new THREE.MeshBasicMaterial({ name: 'world-art fire', color: 0xff7a26, side: THREE.DoubleSide });
   if (slot === 'glass') { const glass = new THREE.MeshStandardMaterial({ name: 'world-art glass', color: 0xbfd0c8, roughness: .12, transparent: true, opacity: .45 }); reflectSky(glass, 'glass', '1.'); return glass; }
   const metal = PROP_SLOT[slot]?.metal ?? 0, m = surfaceMaterial(slot, pair, { gain: PROP_SLOT[slot]?.metal ? 2.7 : 2, metal: PROP_SLOT[slot]?.metal, double: slot === 'canvas' || slot === 'leather' || slot === 'sheet', wet });
-  // Bare metal always mirrors a little of the sky, everything else only its film of rain.
-  if (slot !== 'canvas' && slot !== 'leather') reflectSky(m, metal ? 'metal' : 'wet', metal ? '(1.-roughnessFactor)*.8+waWet*.5' : 'waWet*.75');
+  // Metal has no colour of its own but what it mirrors: rough sheets show a blurred sky, or they would be black. Everything else mirrors only its film of rain.
+  if (slot !== 'canvas' && slot !== 'leather') reflectSky(m, metal ? 'metal' : 'wet', metal ? 'mix(.55,.85,1.-roughnessFactor)+waWet*.3' : 'waWet*.75');
   return m;
 }
 /** Worn paint in any colour: the painted-metal texture gives only its scratches and dirt, the hue comes from COLOR_0. */
