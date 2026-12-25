@@ -993,6 +993,8 @@ export class Environment {
   besideRoads(x:number,z:number,room:number):boolean{const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const p of this.roadCells.get(`${cx+i},${cz+j}`)??[])if(closer(x-p.x,z-p.z,1.25+(p.wide??0)+room))return false;return true;}
   /** In a lake or a river of a new island, or closer than `margin` to it. */
   wet(x:number,z:number,margin=0):boolean{return this.worldRevision>=10&&!!this.terrain.fresh&&freshWaterDistance(this.terrain.fresh,x,z)<=margin;}
+  /** Road or rails nearer than this. */
+  nearRoad(x:number,z:number,margin:number):boolean{return !this.roadClear(x,z,margin);}
   private roadClear(x:number,z:number,margin=4):boolean {
     if(this.developmentIsland)return developmentSpotFree(x,z,margin)&&!this.sites.some(site=>siteCovers(site,x,z,1.8));
     if(!this.layout)return true;

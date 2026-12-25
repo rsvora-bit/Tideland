@@ -6,7 +6,7 @@ import raw from './landmarkSites.json';
 
 /** Shapes measured on the models by tools/world-art/build_sites_v5.py: solid pieces and the places of saved containers. */
 interface SiteShape{triangles:number[];min:number[];max:number[];solids:{c:number[];h:number[];q:number[]}[];anchors:Partial<Record<SiteAnchor,number[]>>}
-export type SiteAnchor='loot'|'cache'|'recycler'|'note';
+export type SiteAnchor='loot'|'cache'|'recycler'|'note'|'panel'|'pump';
 export interface LandmarkSite{id:string;kind:number;x:number;y:number;z:number;/** turns the front of the model (+Z) */yaw:number}
 const SHAPES=raw as unknown as Record<string,SiteShape>;
 export const WRECK=5,PIER=6,COAST_STATION=11;
@@ -14,6 +14,8 @@ export const WRECK=5,PIER=6,COAST_STATION=11;
 export const OUTPOST:readonly number[]=[8,9,10,11,12,13,14];
 /** Places of v0.20 (revision 10): garage, boat shed, field clinic and the boat on the sea bed. Built by tools/world-art/build_places_v10.py. */
 export const BOAT_SHED=16,SUNKEN_BOAT=18,NEW_PLACES:readonly number[]=[15,16,17,18];
+/** Places of revision 12, joined by one power line: lighthouse on a headland, petrol station by a road, substation. Built by tools/world-art/build_places_v13.py. */
+export const LIGHTHOUSE=19,PETROL_STATION=20,SUBSTATION=21,POWER_PLACES:readonly number[]=[SUBSTATION,PETROL_STATION,LIGHTHOUSE];
 const wrap=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
 /** Faces every site down its road, or out to sea, and levels a yard for it. Deterministic: only the terrain and the layout decide. */

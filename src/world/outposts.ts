@@ -1,5 +1,5 @@
 import {randomSource} from '../world/noise';
-import {NEW_PLACES,OUTPOST,SUNKEN_BOAT,siteAnchor,type LandmarkSite} from './landmarkSites';
+import {LIGHTHOUSE,NEW_PLACES,OUTPOST,PETROL_STATION,POWER_PLACES,SUBSTATION,SUNKEN_BOAT,siteAnchor,type LandmarkSite} from './landmarkSites';
 
 /** Small abandoned places between the big landmarks. They exist only in worlds of revision 8 and newer. */
 export interface OutpostGround{readonly halfSize:number;heightAt(x:number,z:number):number;slopeAt(x:number,z:number):number;biomeAt(x:number,z:number):string;/** Island revision; places of v0.20 come with 10. */revision?:number;wet?(x:number,z:number,margin:number):boolean}
@@ -17,6 +17,9 @@ export const OUTPOSTS:Readonly<Record<number,{name:Text;note:Text}>>={
   16:{name:['Boat shed','Loděnice'],note:['“Two planks short. The other boat sailed for the clinic on Tuesday, heavy with crates. It never rang the bell.”','„Chybí dvě prkna. Druhá loď v úterý vyplula pro kliniku, plná beden. Zvonek už jsme neslyšeli.“']},
   17:{name:['Field clinic','Polní klinika'],note:['“No more medicine by road. If the boat went down off the coast, it is still out there with our crates.”','„Po cestě už léky nepřijdou. Jestli se loď potopila u pobřeží, leží tam i s našimi bednami.“']},
   18:{name:['Sunken boat','Potopená loď'],note:['','']},
+  19:{name:['Lighthouse','Maják'],note:['“No current since the storm. When the light still turned, the supply pilots came in along it.”','„Od bouře nejde proud. Dokud se světlo točilo, piloti se zásobami podle něj létali.“']},
+  20:{name:['Petrol station','Benzinka'],note:['“The tank still fills up drop by drop. Without the substation the pump is just furniture.”','„Nádrž se pořád po kapkách plní. Bez rozvodny je ale stojan jen nábytek.“']},
+  21:{name:['Substation','Rozvodna'],note:['“One line fell, the rest holds. Wiring, two machine parts and a can of fuel for the starter, and the coast has light again.”','„Spadlo jedno vedení, zbytek drží. Dráty, dvě strojní součástky a kanystr paliva na rozběh a pobřeží zase svítí.“']},
 };
 /** The largest and pickiest places choose first. The camp and the guard post appear a second time, far from the first. */
 const ORDER=[13,11,10,14,8,9,12,9,12] as const;
@@ -24,6 +27,8 @@ const ORDER=[13,11,10,14,8,9,12,9,12] as const;
 const ADDED=[16,15,17] as const;
 /** Sunken boats: how many, and the depth of the sea bed that lets a diver reach them with one breath. */
 export const SUNKEN_BOATS={COUNT:2,SHALLOW:-3.9,DEEP:-6.4,APART:260} as const;
+/** What revision 12 adds, again after all others. */
+const POWERED=[LIGHTHOUSE,PETROL_STATION,SUBSTATION] as const;
 export const APART=150;
 /** Whether dry feet (or a wade) lead from the start to a point: a flood over a coarse grid, so nothing lands on an islet of its own. */
 export function onFoot(ground:Pick<OutpostGround,'halfSize'|'heightAt'>,from:{x:number;z:number}):(x:number,z:number)=>boolean{
@@ -43,21 +48,24 @@ export function planOutposts(ground:OutpostGround,taken:readonly {x:number;z:num
     if(high-low>4.2||low<.9)continue;spots.push({x,z,y,slope,rough:high-low,biome:ground.biomeAt(x,z),road:toRoad(x,z),rise:y-around,sea,luck});}
   const wooded=(b:string)=>b.includes('FOREST'),count=new Map<number,number>();
   const reach=(ground.revision??8)>=10?onFoot(ground,spawn):null;
-  for(const kind of reach?[...ORDER,...ADDED]:ORDER){let best:typeof spots[number]|null=null,score=-Infinity;const twin=out.filter(o=>o.kind===kind);
+  for(const kind of reach?[...ORDER,...ADDED,...(ground.revision??8)>=12?POWERED:[]]:ORDER){let best:typeof spots[number]|null=null,score=-Infinity;const twin=out.filter(o=>o.kind===kind);
     for(const s of spots){
       if(kind>14&&!reach!(s.x,s.z))continue;
       if(Math.hypot(s.x-spawn.x,s.z-spawn.z)<75||s.road<15)continue;if(taken.some(p=>Math.hypot(p.x-s.x,p.z-s.z)<APART-30)||out.some(p=>Math.hypot(p.position.x-s.x,p.position.z-s.z)<APART)||twin.some(p=>Math.hypot(p.position.x-s.x,p.position.z-s.z)<420))continue;
       let v=-s.rough*.55-s.slope*2+s.luck*1.5;
-      if(kind===11||kind===16){if(s.sea>24||s.y>5.5)continue;v+=s.sea<=18?1:0;}else{if(s.sea<99||s.y<3.4)continue;}
+      if(kind===11||kind===16){if(s.sea>24||s.y>5.5)continue;v+=s.sea<=18?1:0;}else if(kind===LIGHTHOUSE){/* A headland: sea on most sides, and well above the waves. */if(s.y<2.6||s.y>24)continue;const sea=seaAround(ground,s.x,s.z);if(sea<.3)continue;v+=sea*9+Math.min(12,s.y)*.12;}else{if(s.sea<99||s.y<3.4)continue;}
       if(kind===13)v+=Math.min(14,s.rise)*.55-Math.max(0,s.y-48)*.2;else if(s.y>46)v-=3;
       if(kind===8)v+=wooded(s.biome)?3.2:0;if(kind===14)v+=wooded(s.biome)?2.6:s.biome.includes('MARSH')?1.2:0;if(kind===12)v+=wooded(s.biome)?1.4:s.biome.includes('GRASSLAND')?1:0;if(kind===10)v+=s.biome.includes('GRASSLAND')||s.biome==='ARID'?2.2:0;
       if(kind===15)v+=s.biome.includes('GRASSLAND')||s.biome==='ARID'?1.4:0;if(kind===17)v+=s.biome.includes('GRASSLAND')||wooded(s.biome)?1.4:0;
-      if(kind===9||kind===10||kind===15)v-=Math.abs(s.road-19)*.05;else if(kind!==11&&kind!==16)v+=Math.min(60,s.road)*.012;
+      if(kind===PETROL_STATION||kind===SUBSTATION)v+=s.biome.includes('GRASSLAND')||s.biome==='ARID'?1:0;
+      if(kind===9||kind===10||kind===15||kind===PETROL_STATION)v-=Math.abs(s.road-19)*.05;else if(kind!==11&&kind!==16)v+=Math.min(60,s.road)*.012;
       if(v>score){score=v;best=s;}}
     if(!best)continue;const n=count.get(kind)??0;count.set(kind,n+1);out.push({id:`outpost-${kind}${n?`-${n+1}`:''}`,name:OUTPOSTS[kind]!.name[0],position:{x:best.x,y:best.y,z:best.z},kind});}
   if((ground.revision??8)>=10)sinkBoats(ground,[...taken,...out.map(o=>o.position)],spawn,seed,out);
   return out;
 }
+/** Part of the directions in which open water lies near. */
+function seaAround(ground:OutpostGround,x:number,z:number):number{let wet=0;for(let i=0;i<16;i++){const c=Math.cos(i*Math.PI/8),s=Math.sin(i*Math.PI/8);for(const d of [35,60,90])if(ground.heightAt(x+c*d,z+s*d)<-.6)wet++;}return wet/48;}
 /** Boats on level sand within a short swim of dry land. */
 function sinkBoats(ground:OutpostGround,taken:readonly {x:number;z:number}[],spawn:{x:number;z:number},seed:number,out:Outpost[]):void{
   const rand=randomSource(seed+77291),span=ground.halfSize*.95,spots:{x:number;y:number;z:number;score:number}[]=[];
@@ -68,7 +76,7 @@ function sinkBoats(ground:OutpostGround,taken:readonly {x:number;z:number}[],spa
   spots.sort((a,b)=>b.score-a.score);const sunk:{x:number;z:number}[]=[];
   for(const s of spots){if(sunk.length>=SUNKEN_BOATS.COUNT)break;if(sunk.some(p=>Math.hypot(p.x-s.x,p.z-s.z)<SUNKEN_BOATS.APART))continue;out.push({id:`outpost-${SUNKEN_BOAT}${sunk.length?`-${sunk.length+1}`:''}`,name:OUTPOSTS[SUNKEN_BOAT]!.name[0],position:{x:s.x,y:s.y,z:s.z},kind:SUNKEN_BOAT});sunk.push(s);}
 }
-const TRAIL=[...OUTPOST,...NEW_PLACES];
+const TRAIL=[...OUTPOST,...NEW_PLACES,...POWER_PLACES];
 /** The paper in one place names another: following the notes leads through all of them. */
 export function nextOutpost<T extends {kind:number;position:{x:number;z:number}}>(all:readonly T[],from:{kind:number;x:number;z:number}):T|null{
   for(let i=1;i<TRAIL.length;i++){const kind=TRAIL[(TRAIL.indexOf(from.kind)+i)%TRAIL.length]!,found=all.filter(o=>o.kind===kind).sort((a,b)=>Math.hypot(a.position.x-from.x,a.position.z-from.z)-Math.hypot(b.position.x-from.x,b.position.z-from.z))[0];if(found)return found;}

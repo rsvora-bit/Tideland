@@ -10,7 +10,7 @@ import { OPEN_SEA, contourInterval, type MapTerrain } from './mapRaster';
 
 type P = { x: number; z: number };
 export interface MapSource { root: HTMLElement; /** Copies the terrain for the painter; asked once per world. */ terrain: () => MapTerrain; size: number; pois: readonly { name: string; position: Vec3; kind: number }[]; trails: readonly Vec3[][]; /** Entrances of caves and old mines. */ caves?: readonly { x: number; z: number; mine: boolean }[]; /** Class of every trail on an island with real roads. */ roads?: readonly ('main' | 'side' | 'track')[]; /** Bridges of the roads. */ bridges?: readonly (readonly P[])[]; rail?: MapRailway; recyclers: readonly Vec3[]; zones?: readonly { name: { en: string; cs: string }; position: Vec3 }[]; exhibits?: readonly { name: { en: string; cs: string }; x: number; z: number; radiusMeters: number }[]; setWaypoint: (p: P | null) => void; close: () => void }
-export interface MapFrame { player: Vec3; yaw: number; waypoint?: P; packs: readonly Vec3[]; event?: Vec3; signal?: Vec3; /** Homestead beacons with the names the player gave them. */ bases?: readonly { x: number; z: number; name: string }[]; /** Trains, points, and whether the player is in the tunnels. */ rail?: (RailFrame & { below: boolean }) | undefined }
+export interface MapFrame { player: Vec3; yaw: number; waypoint?: P; packs: readonly Vec3[]; event?: Vec3; signal?: Vec3; /** Supplies of the plane. */ drop?: Vec3 | undefined; /** Homestead beacons with the names the player gave them. */ bases?: readonly { x: number; z: number; name: string }[]; /** Trains, points, and whether the player is in the tunnels. */ rail?: (RailFrame & { below: boolean }) | undefined }
 /** The player's own markers; the interface keeps them in the saved progression. */
 export interface MarkerStore { read: () => readonly MapMarker[]; write: (list: MapMarker[]) => void }
 const COLOR = { ink: '#0a1311', text: '#ebeadd', sea: '#83b9b2', copper: '#d98f62', danger: '#e27f72', recycler: '#b6d77f', own: '#f2d48a' };
@@ -152,7 +152,7 @@ export class MapView {
   update(f: MapFrame): void {
     this.last = f; const cv = this.canvas, w = cv.clientWidth, h = cv.clientHeight, r = window.devicePixelRatio || 1; if (!w || !h) return; if (this.arrive) { this.arrive = false; const below = !!f.rail?.below; if (below !== this.wasBelow) { this.wasBelow = below; this.show(below ? 'under' : 'surface'); } } const own = this.store.read(), home = this.home(), k = this.scale; this.list(own); this.target(f); this.stationInfo();
     // Nothing moved: keep the picture that is already there.
-    const at = (p?: P) => p && [p.x.toFixed(1), p.z.toFixed(1)], key = JSON.stringify([w, h, r, this.centre, this.zoom, this.painter.version, at(f.player), f.yaw.toFixed(2), at(f.waypoint), f.packs.map(at), at(f.event), at(f.signal), at(home), f.bases, own, this.layers, this.cs, this.chosen, this.cross, document.fonts?.status, this.side, this.station, f.rail?.points, f.rail?.trains.map(t => [at(t), t.yaw.toFixed(1), t.mine])]);
+    const at = (p?: P) => p && [p.x.toFixed(1), p.z.toFixed(1)], key = JSON.stringify([w, h, r, this.centre, this.zoom, this.painter.version, at(f.player), f.yaw.toFixed(2), at(f.waypoint), f.packs.map(at), at(f.event), at(f.signal), at(f.drop), at(home), f.bases, own, this.layers, this.cs, this.chosen, this.cross, document.fonts?.status, this.side, this.station, f.rail?.points, f.rail?.trains.map(t => [at(t), t.yaw.toFixed(1), t.mine])]);
     this.paintClose(w, h, r); this.readout(); if (key === this.drawn) return; this.drawn = key; this.draw(f, own, home, w, h, r, k); if (!this.editor.hidden) this.place();
   }
   /** Orders the part on screen in exact screen pixels once the view rests; meanwhile the last pictures are stretched. */
@@ -208,7 +208,7 @@ export class MapView {
     if (home) { c.beginPath(); c.arc(X(home.x), Y(home.z), q * .9, 0, 7); c.fillStyle = COLOR.sea; c.fill(); c.lineWidth = 2.2; c.strokeStyle = '#fff'; c.stroke(); }
     for (const m of marks) { const x = X(m.x), y = Y(m.z), chosen = m.id === this.chosen; c.beginPath(); c.arc(x, y, u * .8, 0, 7); c.fillStyle = COLOR.ink; c.fill(); c.lineWidth = chosen ? 3 : 1.8; c.strokeStyle = chosen ? COLOR.copper : COLOR.own; c.stroke(); let path = this.paths.get(m.icon); if (!path) this.paths.set(m.icon, path = new Path2D(ICON[m.icon])); const s = u * .92 / 24; c.save(); c.translate(x - 12 * s, y - 12 * s); c.scale(s, s); c.fillStyle = COLOR.own; c.fill(path, 'evenodd'); c.restore(); }
     for (const p of f.packs) { c.beginPath(); c.rect(X(p.x) - q * .8, Y(p.z) - q * .8, q * 1.6, q * 1.6); c.fillStyle = COLOR.danger; c.fill(); c.lineWidth = 2.2; c.strokeStyle = '#fff'; c.stroke(); }
-    for (const p of [f.event, f.signal]) if (p) diamond(X(p.x), Y(p.z), q, '#e8c25a', COLOR.ink);
+    for (const p of [f.event, f.signal, f.drop]) if (p) diamond(X(p.x), Y(p.z), q, '#e8c25a', COLOR.ink);
     if (f.waypoint) diamond(X(f.waypoint.x), Y(f.waypoint.z), q * 1.15, COLOR.copper, '#fff');
     for (const text of texts) text();
     c.save(); c.translate(px, py); c.rotate(-f.yaw); c.shadowColor = '#000'; c.shadowBlur = 5; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, -u * .85); c.lineTo(u * .6, u * .65); c.lineTo(0, u * .3); c.lineTo(-u * .6, u * .65); c.closePath(); c.fill(); c.restore();

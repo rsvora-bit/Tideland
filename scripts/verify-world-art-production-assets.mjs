@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const source=path.resolve('assets-qa/env-art'),target=path.resolve('public/assets/world-art');
 const sha256=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const folders=['models-v4','textures-v4','textures-v2','textures-v3','textures-ind','icons-v4','models-land','textures-land','ui-v19','models-v5','models-v6','models-v7','models-v8','models-v9','models-v11','models-v12','icons-v7'];
+const folders=['models-v4','textures-v4','textures-v2','textures-v3','textures-ind','icons-v4','models-land','textures-land','ui-v19','models-v5','models-v6','models-v7','models-v8','models-v9','models-v11','models-v12','models-v13','icons-v7'];
 /** The v4 ore rocks were replaced by models-v5/ore_*; the source folder keeps them for the showcase. */
 const SUPERSEDED=/^models-v4\/ore_/;
 let files=0,bytes=0;

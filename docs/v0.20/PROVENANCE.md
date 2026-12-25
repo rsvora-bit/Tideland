@@ -10,6 +10,8 @@ Original geometry, made by scripts for Tideland (Claude Code, December 2026, Ble
 | `models-v5/site_15` to `site_18`: garage, boat shed, field clinic, sunken boat | `tools/world-art/build_places_v10.py <rawDir> <kind>`, helpers of `build_outposts_v6.py`; own invented vehicles and signs, no brands |
 | `models-v11/items_v11`, `held_v11`, `stations_v11`: fishing rod, bait, fish, fish trap; pry bar, barrel fire, water wheel, cable post | `tools/world-art/build_items_v11.py`, icons `render_icons_v11.py` |
 | `models-v12/trains_v12`: four engines, seven wagons, bogie and axle, three details each | `tools/world-art/build_trains_v12.py`; checked with `scripts/qa/world/train-look.mjs` |
+| `models-v5/site_19` to `site_21`: lighthouse, petrol station, substation | `tools/world-art/build_places_v13.py <rawDir> <kind>`, helpers of `build_places_v10.py`; no brands |
+| `models-v13/air_v13`: supply plane, propeller, crate, parachute in the air and on the ground | `tools/world-art/build_air_v13.py`; no real type or marking |
 | `icons-v7` | `tools/world-art/render_icons_v7.py`, then `lift-dark-icons.mjs`; rendered from the models above |
 
     blender -b --factory-startup -P <script> -- <rawDir>
