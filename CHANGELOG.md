@@ -15,7 +15,14 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - The window of a switch, source, battery or lamp shows supply, demand and batteries of its network.
 - The needle of a battery shows its charge and the grindstone turns when a repair bench is used.
 - Development Island, yard B: medicinal herbs and mushrooms.
-- Development Island, yard N: prototype of a freshwater lake and a stream. Drinking, filling a pouch or jug, swimming, sound and map work there. Ordinary islands do not have it.
+- New islands have up to three freshwater lakes and rivers that run down to the sea. Drink from them, fill a pouch or jug, swim; the map shows them. Islands of existing saves stay exactly as they are.
+- New islands have a roadside garage, a boat shed, a field clinic and two sunken fishing boats, each with its own loot, collisions and a place on the map.
+- Development Island: the four new places, and yard N with a lake and a stream.
+
+### Fixed
+
+- A long game could no longer be saved once more than 500 things lay on the ground: arrows, spoils and leftovers were not counted. Small piles of the same item now join when the limit is reached.
+- Automatic saving no longer reads and checks all five slots each time; after a simulated game of 200 days a save takes 17.5 ms instead of 56.8 ms on the M5.
 
 ### Changed
 

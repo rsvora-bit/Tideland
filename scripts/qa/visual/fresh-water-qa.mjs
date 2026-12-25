@@ -17,4 +17,4 @@ const held=await api(()=>{const s=window.__TIDELAND.snapshot();return s.inventor
 await api(()=>{const a=window.__TIDELAND;a.teleport({x:35,y:3,z:-62});});await g.wait(3500);const swim=await api(()=>window.__TIDELAND.snapshot().player.position);g.check(swim.y>1.4&&swim.y<3.4,'the player swims at the surface of the lake',`y ${swim.y.toFixed(2)}, bed ${(await api(()=>window.__TIDELAND.height(35,-62))).toFixed(2)}`);await g.shot('swimming');
 await stand(50,-64,{x:60,y:1.8,z:-70});await g.wait(1500);const loops=await api(()=>window.__TIDELAND.audioDiagnosticsForTest());g.check(loops.loops.some(l=>l.kind==='stream'&&l.gain>.02),'the stream is heard',JSON.stringify(loops.loops.filter(l=>l.kind==='stream')));
 await page.keyboard.press('KeyM');await g.wait(1200);await g.shot('map');await page.keyboard.press('KeyM');
-await g.finish();
+await g.finish();await g.browser.close();

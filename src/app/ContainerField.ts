@@ -24,7 +24,7 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
   for(const box of environment.colliders)mark(box.position.x,box.position.z,Math.min(24,Math.hypot(box.halfExtents.x,box.halfExtents.z)));
   const road=new Map<string,{x:number;z:number}[]>();for(const trail of environment.layout?.trails??[])for(const p of trail){const key=`${Math.floor(p.x/cell)},${Math.floor(p.z/cell)}`,list=road.get(key);if(list)list.push(p);else road.set(key,[p]);}
   return planContainers({seed,heightAt:(x,z)=>environment.heightAt(x,z),sites:environment.sites,trails:environment.layout?.trails??[],free:(x,z,room)=>{
-    const y=environment.heightAt(x,z);if(y<.9||y>70||environment.terrain.slopeAt(x,z)>.42||Math.hypot(x-environment.spawn.x,z-environment.spawn.z)<12)return false;
+    const y=environment.heightAt(x,z);if(y<.9||y>70||environment.terrain.slopeAt(x,z)>.42||Math.hypot(x-environment.spawn.x,z-environment.spawn.z)<12||environment.wet(x,z,.6))return false;
     if(environment.sites.some(site=>siteCovers(site,x,z,room*.6+.1)))return false;const cx=Math.floor(x/cell),cz=Math.floor(z/cell);
     if(near.get(`${cx},${cz}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room))return false;
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(road.get(`${cx+i},${cz+j}`)?.some(p=>Math.hypot(p.x-x,p.z-z)<2.3+room*.4))return false;return true;},

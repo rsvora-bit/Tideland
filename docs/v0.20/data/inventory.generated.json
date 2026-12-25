@@ -241,7 +241,7 @@
     "triangles": 1500,
     "lods": 3
    },
-   "unitTests": 7,
+   "unitTests": 8,
    "browserTests": 3,
    "grade": "A",
    "visual": "",
@@ -424,7 +424,7 @@
     "pack": "models-v4/stations.glb",
     "triangles": 2000
    },
-   "unitTests": 14,
+   "unitTests": 15,
    "browserTests": 13,
    "grade": "B",
    "visual": "",
@@ -479,7 +479,7 @@
     "pack": "models-v4/stations.glb",
     "triangles": 4984
    },
-   "unitTests": 10,
+   "unitTests": 11,
    "browserTests": 11,
    "grade": "B",
    "visual": "",
@@ -1034,7 +1034,7 @@
     "triangles": 3600,
     "lods": 3
    },
-   "unitTests": 28,
+   "unitTests": 29,
    "browserTests": 29,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
@@ -1116,7 +1116,7 @@
     "triangles": 6782,
     "lods": 3
    },
-   "unitTests": 9,
+   "unitTests": 10,
    "browserTests": 14,
    "grade": "B",
    "visual": "Loose flax bundle with fine stems and a twisted tie; the stems are too thick today",
@@ -1157,7 +1157,7 @@
     "triangles": 4338,
     "lods": 3
    },
-   "unitTests": 6,
+   "unitTests": 7,
    "browserTests": 12,
    "grade": "B",
    "visual": "Smooth round berries on a twig with real leaf shapes instead of green blocks",
@@ -1193,7 +1193,7 @@
     "triangles": 1636,
     "lods": 3
    },
-   "unitTests": 7,
+   "unitTests": 8,
    "browserTests": 5,
    "grade": "A",
    "visual": "",
@@ -1517,7 +1517,7 @@
     "pack": "models-v6/stations_v6.glb",
     "triangles": 4428
    },
-   "unitTests": 2,
+   "unitTests": 3,
    "browserTests": 1,
    "grade": "B",
    "visual": "",
@@ -2157,7 +2157,7 @@
     "triangles": 72,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 3,
    "browserTests": 2,
    "grade": "B",
    "visual": "Icon only: a bundle of three arrows",
@@ -2533,7 +2533,7 @@
     "triangles": 628,
     "lods": 3
    },
-   "unitTests": 20,
+   "unitTests": 21,
    "browserTests": 12,
    "grade": "A",
    "visual": "",
@@ -2697,7 +2697,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 6,
+   "browserTests": 7,
    "grade": "B",
    "visual": "",
    "work": "New pieces, ghost with the reason of a refusal, height steps",
@@ -2768,7 +2768,7 @@
     "triangles": 104,
     "lods": 3
    },
-   "unitTests": 5,
+   "unitTests": 6,
    "browserTests": 4,
    "grade": "A",
    "visual": "",
@@ -3167,7 +3167,7 @@
     "triangles": 7452,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "N",
    "visual": "",
@@ -3514,7 +3514,8 @@
     "gather:herbs"
    ],
    "loot": [
-    "medicalCase"
+    "medicalCase",
+    "landmark-cache"
    ],
    "uses": [
     "1 recipe",

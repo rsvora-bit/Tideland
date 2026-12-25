@@ -45,7 +45,11 @@ export function fillPoiLoot(station:Station,kind:number,tier:LootTier,rand:()=>n
   const camp:[ItemId,number,number,number][]=[['wood',35,110,.84],['fiber',16,48,.75],['berries',3,10,.58],['bandage',1,3,.43],['canteen',1,2,.40],['scrap',4,14,.34],['rope',1,2,.30],['cloth',1,3,.30],['cannedFruit',1,2,.24]];
   const stormwatch:[ItemId,number,number,number][]=[['wiring',2,6,.88],['machineParts',1,3,.52],['gears',1,2,.38],['scrap',10,28,.62],['techParts',1,1,.16],['pistolAmmo',2,4,.26],['bandage',1,2,.22],['canteen',1,2,.30],['glassPane',1,2,.34],['spring',1,2,.20],['fuel',1,2,.28]];
   const wreck:[ItemId,number,number,number][]=[['scrap',8,26,.76],['machineParts',1,3,.38],['gears',1,2,.31],['wiring',1,4,.42],['shotgunShells',2,6,.34],['pistolAmmo',2,5,.26],['canteen',1,2,.48],['cookedMeat',1,2,.32],['wood',25,80,.55],['tarp',1,2,.46],['rope',1,3,.38],['cannedFish',1,3,.36],['fuel',1,1,.24]];
-  const table=kind===1||kind===9||kind===13?relay:kind===2||kind===10?quarry:kind===3||kind===8||kind===12?camp:kind===4?stormwatch:kind===5?wreck:coast;
+  const garage:[ItemId,number,number,number][]=[['gears',1,3,.72],['spring',1,2,.55],['sheetMetal',1,3,.55],['metalPipe',1,3,.5],['machineParts',1,3,.48],['fuel',1,3,.62],['scrap',10,30,.7],['wiring',1,4,.42]];
+  const boatShed:[ItemId,number,number,number][]=[['rope',1,4,.8],['tarp',1,2,.62],['wood',40,120,.72],['cannedFish',1,3,.5],['cloth',1,4,.42],['fuel',1,2,.34],['scrap',5,18,.4],['spring',1,1,.2]];
+  const clinic:[ItemId,number,number,number][]=[['bandage',2,5,.92],['herbs',2,6,.7],['cloth',2,5,.62],['canteen',1,2,.42],['cannedFruit',1,3,.42],['glassPane',1,1,.2],['wiring',1,2,.22]];
+  const sunken:[ItemId,number,number,number][]=[['bandage',2,4,.7],['machineParts',1,3,.55],['gears',1,3,.5],['cannedFish',2,4,.55],['rope',1,3,.5],['shotgunShells',2,6,.36],['pistolAmmo',3,7,.34],['techParts',1,1,.18],['sheetMetal',1,3,.36]];
+  const table=kind===15?garage:kind===16?boatShed:kind===17?clinic:kind===18?sunken:kind===1||kind===9||kind===13?relay:kind===2||kind===10?quarry:kind===3||kind===8||kind===12?camp:kind===4?stormwatch:kind===5?wreck:coast;
   const scale=tier==='lucky'?1.45:tier==='decent'?1.2:1;
   let total=0;
   for(const [item,min,max,chance] of table){if(rand()>Math.min(.97,chance*scale))continue;const amount=Math.max(1,Math.round((min+Math.floor(rand()*(max-min+1))*scale)));const inserted=insertItem(station.inventory,item,amount);if(inserted>0&&(['scrap','wiring','gears','machineParts','techParts'] as ItemId[]).includes(item))total+=inserted;}
@@ -62,6 +66,10 @@ export function fillSecureCacheLoot(station:Station,kind:number,rand:()=>number)
     10:[['machineParts',2,3],['gears',2,3],['metal',20,40]],
     11:[['canteen',1,2],['bandage',2,3],['wiring',2,4]],
     14:[['techParts',1,1],['bandage',2,3],['wiring',3,5]],
+    15:[['machineParts',2,3],['spring',2,3],['fuel',2,3]],
+    16:[['rope',3,5],['tarp',2,3],['machineParts',1,2]],
+    17:[['bandage',4,6],['herbs',5,8],['techParts',1,1]],
+    18:[['techParts',1,2],['machineParts',2,4],['bandage',3,5]],
     5:[['machineParts',2,4],['shotgunShells',4,8],['canteen',1,2],['cookedMeat',1,2]],
   };
   for(const [item,min,max] of signature[kind]??[])insertItem(station.inventory,item,min+Math.floor(rand()*(max-min+1)));

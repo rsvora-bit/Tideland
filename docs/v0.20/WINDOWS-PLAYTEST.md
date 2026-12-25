@@ -29,20 +29,26 @@ Otevři `http://localhost:4173`. Commit ověříš přes `git rev-parse HEAD`. H
 4. Domek: trojúhelník, schody, okno, polostěna. Zbourej základ a sleduj varování a pád.
 5. Déšť: přístřešek, sběrač vody. Kov, kámen a dřevo mají být viditelně mokré.
 6. Kompas, mapa, řazení inventáře, připnutý cíl.
+7. Jezero a řeka: najdi je na mapě, dojdi tam, napij se klávesou E a naplň vak. Teče voda přirozeně, sedí břehy?
+8. Garáž, loděnice a polní klinika jsou na mapě. Projdi dveřmi, přečti vzkaz, vyber bednu.
+9. Potopená loď: leží 4 až 6 metrů hluboko u pobřeží. Stihneš bednu na jeden nádech?
+10. Vezmi do ruky materiály a stavební sady, žádná ruka nemá být prázdná.
+11. Starý svět z dřívějšího testu: krajina se nesmí změnit a řeky v něm nebudou.
 
 ## 3. Development Island (20 minut)
 
 Hlavní menu → Development Island. Panel zón otevřeš Shift+F3.
 
 - **M – Novinky v0.20:** předměty na stolech, stanice, stavební díly. Vezmi je do ruky a polož.
-- **N – Jezero a potok (prototyp):** napij se klávesou E, naplň vak, zaplav si, poslouchej potok, podívej se na mapu.
+- **N – Jezero a potok:** napij se klávesou E, naplň vak, zaplav si, poslouchej potok, podívej se na mapu.
 - **B – Těžba:** rudy, stromy, byliny a houby.
 - **C – Voda:** ryby pod hladinou.
+- **Lokace:** garáž, klinika, loděnice a potopená loď jsou v nabídce Lokace.
 
 ## 4. Co potřebuju rozhodnout
 
 1. Vzhled nových modelů a ikon ([galerie](GALLERY.md)): schváleno, nebo seznam předmětů k předělání.
-2. Mají být řeky a jezera v nových světech? Staré světy by zůstaly beze změny.
-3. Údržba základny (upkeep): ano, ne, nebo jako volba.
+2. Vzhled řek, jezer a čtyř nových lokací v novém světě ([galerie](SCHVALENI.md)).
+3. Údržba základny je v nastavení jako volba a je vypnutá. Stačí to tak?
 
 Chybu popiš takto: co jsi dělal, co se stalo, snímek obrazovky se zapnutým F3, seed světa.

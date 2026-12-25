@@ -12,6 +12,8 @@ Pictures from the running game at 2560 × 1440, High, noon, clear sky, one place
 | [New items in the hand](../screenshots/v0.20/hand-new.webp) | 17; the other 29 are held as empty gloves |
 | [New stations and furniture](../screenshots/v0.20/placed-new.webp) | 13 |
 
+Waiting for approval, before and after: [SCHVALENI](SCHVALENI.md) (Czech).
+
 World: [lake](../screenshots/v0.20/lake.webp), [stream](../screenshots/v0.20/stream.webp), [map with the lake](../screenshots/v0.20/map-lake.webp), [herbs and mushrooms on the Development Island](../screenshots/v0.20/development-forage.webp).
 
 ![New icons](../screenshots/v0.20/icons-new.webp)

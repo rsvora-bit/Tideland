@@ -34,11 +34,11 @@ Times and chances of new containers are first proposals. E6 decides them with a 
 | --- | --- | --- |
 | Relay, quarry, camp, wreck, pier, storm watch | in the game | research parts, power, sealed cases |
 | Forest cabin, guard shelter, warehouse, coast station, camp, lookout, overgrown house | in the game since v0.19, each with a note | mixed loot and a story |
-| Roadside garage | planned | components, fuel, tool chest |
-| Boat shed | planned | rope, tarp, glass |
-| Field clinic | planned, P2 | medicine and herbs |
+| Roadside garage | in the game on new islands | components, fuel, tool chest |
+| Boat shed | in the game on new islands | rope, tarp, wood, canned fish |
+| Field clinic | in the game on new islands | medicine and herbs |
 | Abandoned vehicles: utility truck, van, fishing boat | planned | small loot between places, 1 per 400 to 700 m of road |
-| Underwater places | planned (L6) | reachable with one breath, or with a clear warning |
+| Sunken boats, two on an island | in the game on new islands | parts, dressings, rarely research parts; bed 3.9 to 6.4 m deep, reachable with one breath |
 
 ## Placement rules
 

@@ -77,10 +77,11 @@ export function validContainerMemories(value:unknown,elapsed:number):boolean{
 const AT_SITE:Readonly<Record<number,readonly ContainerKind[]>>={
   0:['barrelBlue','foodCrate'],1:['barrelYellow','barrelYellow','foodBag'],2:['scrapPile','barrelBlue','barrelBlue','barrelYellow'],3:['foodCrate','foodBag','foodBag'],4:['barrelYellow','foodCrate','barrelBlue'],5:['barrelBlue','barrelBlue','foodCrate','barrelYellow'],6:['barrelBlue','barrelBlue','foodCrate'],7:['barrelYellow','foodBag'],
   8:['foodCrate','foodBag','barrelBlue'],9:['foodBag','barrelBlue'],10:['foodCrate','foodCrate','scrapPile','barrelYellow'],11:['foodCrate','foodBag','barrelBlue'],12:['foodBag','foodBag','foodCrate'],13:['foodBag','barrelBlue'],14:['foodCrate','barrelBlue'],
+  15:['barrelYellow','scrapPile','barrelBlue'],16:['barrelBlue','foodCrate','barrelBlue'],17:['foodBag','barrelBlue'],
 };
 const ROOM:Readonly<Record<ContainerKind,number>>={barrelBlue:.45,barrelYellow:.45,scrapPile:1.25,foodCrate:.6,foodBag:.45,redBarrel:.45,supplyCrate:.85,toolChest:.6,medicalCase:.5,sunkenChest:.8};
 /** What v0.20 adds to a place. The large crate stands only where a trip is long. */
-const MORE_AT_SITE:Readonly<Record<number,readonly ContainerKind[]>>={0:['toolChest'],2:['toolChest','redBarrel'],4:['medicalCase'],5:['supplyCrate','medicalCase'],6:['toolChest'],7:['supplyCrate','redBarrel'],9:['medicalCase','redBarrel'],10:['supplyCrate','toolChest'],11:['medicalCase','redBarrel'],13:['supplyCrate'],14:['toolChest']};
+const MORE_AT_SITE:Readonly<Record<number,readonly ContainerKind[]>>={0:['toolChest'],2:['toolChest','redBarrel'],4:['medicalCase'],5:['supplyCrate','medicalCase'],6:['toolChest'],7:['supplyCrate','redBarrel'],9:['medicalCase','redBarrel'],10:['supplyCrate','toolChest'],11:['medicalCase','redBarrel'],13:['supplyCrate'],14:['toolChest'],15:['toolChest','redBarrel','redBarrel'],16:['toolChest','redBarrel'],17:['medicalCase','medicalCase','supplyCrate']};
 /** Metres around the start without a large crate, and the depth of sunken chests. */
 export const CRATE_START=250,SUNKEN={COUNT:14,APART:110,SHALLOW:-3,DEEP:-6.5} as const;
 export interface ContainerGround {seed:number;heightAt(x:number,z:number):number;/** Dry, level ground without trees, rocks, buildings or road. */free(x:number,z:number,room:number):boolean;
@@ -104,9 +105,11 @@ export function planContainers(ground:ContainerGround):ContainerSpot[]{
   for(const site of ground.sites){const rand=randomSource((ground.seed+hash(`${site.id}:v20`))|0),yard=rand()*Math.PI*2;(MORE_AT_SITE[site.kind]??[]).forEach((kind,n)=>{if(kind==='supplyCrate'&&far(site.x,site.z)<CRATE_START)return;
     for(let i=0;i<340;i++){const r=3.4+i*.06+rand()*1.6,a=yard+(rand()-.5)*(1.6+i*.03)+n*Math.PI*.7;if(put(`${site.id}-m${n}`,kind,site.x+Math.cos(a)*r,site.z+Math.sin(a)*r,rand()*Math.PI*2))break;}});}
   ground.trails.forEach((trail,t)=>{const rand=randomSource((ground.seed+9949*(t+1)+20201)|0);let next=140+rand()*160,done=0,group=0;for(let i=1;i<trail.length;i++){const a=trail[i-1]!,b=trail[i]!,length=Math.hypot(b.x-a.x,b.z-a.z);if(length<1e-3)continue;while(done+length>=next){const k=(next-done)/length,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k;for(let tries=0;tries<20;tries++){const off=(rand()<.5?-1:1)*(3.4+rand()*2.6),along=(rand()-.5)*8;if(put(`road-${t}-red-${group}`,'redBarrel',x-(b.z-a.z)/length*off+(b.x-a.x)/length*along,z+(b.x-a.x)/length*off+(b.z-a.z)/length*along,rand()*Math.PI*2))break;}group++;next+=320+rand()*220;}done+=length;}});
-  const rand=randomSource((ground.seed+40487)|0),sunk:{x:number;z:number}[]=[];
-  for(let tries=0;tries<6000&&sunk.length<SUNKEN.COUNT&&out.length<MAX_CONTAINERS;tries++){const x=(rand()*2-1)*more.half*.96,z=(rand()*2-1)*more.half*.96,yaw=rand()*Math.PI*2,y=ground.heightAt(x,z);if(y>SUNKEN.SHALLOW||y<SUNKEN.DEEP||sunk.some(o=>Math.hypot(o.x-x,o.z-z)<SUNKEN.APART)||!more.seaFree(x,z,ROOM.sunkenChest))continue;
+  const rand=randomSource((ground.seed+40487)|0),sunk:{x:number;z:number}[]=[];let placed=0;
+  // One chest beside every sunken boat, on the sand between the spilled crates.
+  for(const site of ground.sites){if(site.kind!==18)continue;const lot=randomSource((ground.seed+hash(`${site.id}:chest`))|0);for(let i=0;i<60;i++){const a=lot()*Math.PI*2,r=4.6+lot()*2.4+i*.03,x=site.x+Math.cos(a)*r,z=site.z+Math.sin(a)*r,y=ground.heightAt(x,z);if(y>-2.6||!more.seaFree(x,z,ROOM.sunkenChest))continue;out.push({id:`${site.id}-chest`,kind:'sunkenChest',x,y:y-.01,z,yaw:lot()*Math.PI*2});sunk.push({x,z});break;}}
+  for(let tries=0;tries<6000&&placed<SUNKEN.COUNT&&out.length<MAX_CONTAINERS;tries++){const x=(rand()*2-1)*more.half*.96,z=(rand()*2-1)*more.half*.96,yaw=rand()*Math.PI*2,y=ground.heightAt(x,z);if(y>SUNKEN.SHALLOW||y<SUNKEN.DEEP||sunk.some(o=>Math.hypot(o.x-x,o.z-z)<SUNKEN.APART)||!more.seaFree(x,z,ROOM.sunkenChest))continue;
     let shore=false;for(let i=0;i<16&&!shore;i++)for(const r of [15,30,45])if(ground.heightAt(x+Math.cos(i*.3927)*r,z+Math.sin(i*.3927)*r)>.3)shore=true;if(!shore)continue; // Within a short swim of dry land.
-    out.push({id:`sunken-${sunk.length}`,kind:'sunkenChest',x,y:y-.01,z,yaw});sunk.push({x,z});}
+    out.push({id:`sunken-${placed++}`,kind:'sunkenChest',x,y:y-.01,z,yaw});sunk.push({x,z});}
   return out;
 }

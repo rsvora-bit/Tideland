@@ -35,14 +35,14 @@ const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
 
 /** Reject the whole snapshot, rather than silently discarding the player's saved items. */
 /** Half the edge of a saved world in metres, by its generation and revision. */
-function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9?832:640):360;}
+function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9||value.worldRevision===10?832:640):360;}
 export function validateGameState(value: unknown): value is GameState {
   // The menu accepts ten digit seeds. Keep the complete safe-integer range
   // here so a valid custom island can be saved and continued later.
   if (!record(value) || value.version !== 1 || !integer(value.seed, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER) || !finite(value.elapsed, 0, 1e10) || !finite(value.timeOfDay, 0, 24) || !integer(value.nextId, 1)) return false;
   if (value.worldGeneration !== undefined && value.worldGeneration !== 1 && value.worldGeneration !== 2 && value.worldGeneration !== 3 && value.worldGeneration !== 4 && value.worldGeneration !== 5) return false;
-  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9) return false;
-  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9) && value.worldGeneration !== 5) return false;
+  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9 && value.worldRevision !== 10) return false;
+  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9 || value.worldRevision === 10) && value.worldGeneration !== 5) return false;
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
   if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
   if(value.player.salve!==undefined&&!finite(value.player.salve,0,600)||value.player.warmth!==undefined&&!finite(value.player.warmth,0,3600))return false;
@@ -125,12 +125,17 @@ function migrateLegacySave():void {
     localStorage.removeItem(SAVE.GAME_KEY);
   } catch { /* Storage can be unavailable in private sessions. */ }
 }
+/** What the list shows of a save, kept with the exact text it was read from: the list is made after every automatic save and must not read five long games again. */
+const summaries=new Map<number,{raw:string;summary:SaveSlotSummary}>();
+const summarize=(slot:number,savedAt:number,state:GameState):SaveSlotSummary=>({slot,exists:true,seed:state.seed,savedAt,elapsed:state.elapsed,timeOfDay:state.timeOfDay,structures:state.structures.length,worldGeneration:state.worldGeneration});
 export function saveGame(state: GameState, slot=1): boolean {
   try {
     if (!validateGameState(state)) return false;
     migrateLegacySave();
     const canonical=migrateState(state);
-    localStorage.setItem(slotKey(slot), JSON.stringify({savedAt:Date.now(),state:canonical} satisfies SaveEnvelope));
+    const savedAt=Date.now(),raw=JSON.stringify({savedAt,state:canonical} satisfies SaveEnvelope);
+    localStorage.setItem(slotKey(slot), raw);
+    if(Number.isInteger(slot)&&slot>=1&&slot<=SAVE.SLOT_COUNT)summaries.set(slot,{raw,summary:summarize(slot,savedAt,canonical)});
     return true;
   } catch { return false; }
 }
@@ -143,10 +148,10 @@ export function listSaveSlots():SaveSlotSummary[] {
   try {
     migrateLegacySave();
     return Array.from({length:SAVE.SLOT_COUNT},(_,index)=>{
-      const slot=index+1,decoded=decodeSave(localStorage.getItem(slotKey(slot)));
-      if(!decoded)return {slot,exists:false};
-      const state=decoded.state;
-      return {slot,exists:true,seed:state.seed,savedAt:decoded.savedAt,elapsed:state.elapsed,timeOfDay:state.timeOfDay,structures:state.structures.length,worldGeneration:state.worldGeneration};
+      const slot=index+1,raw=localStorage.getItem(slotKey(slot)),known=summaries.get(slot);if(raw!==null&&known?.raw===raw)return {...known.summary};
+      const decoded=decodeSave(raw);
+      if(!decoded||raw===null){summaries.delete(slot);return {slot,exists:false};}
+      const summary=summarize(slot,decoded.savedAt,decoded.state);summaries.set(slot,{raw,summary});return {...summary};
     });
   } catch { return Array.from({length:SAVE.SLOT_COUNT},(_,index)=>({slot:index+1,exists:false})); }
 }

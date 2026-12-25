@@ -19,6 +19,7 @@ import {GRASS_VARIANTS,UNDERSTORY_BATCHES,grassVariantForBiome,keepAuthoredNorma
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
 import {planOutposts} from '../world/outposts';
+import {freshWaterDistance} from '../world/freshWater';
 import {generateWorldLayout,type WorldLayout} from '../survival/WorldSurvival';
 import {grassSurfaceCover,palmShore,palmSuitability,rainPuddleOpacity,rainPuddleSuitability,surfaceClimate,vegetationCover} from '../world/climate';
 import type {ClimateSample} from '../terrain/island';
@@ -377,11 +378,11 @@ export class Environment {
     const sLayout=beginSpan('env.layout','world');
     if(!developmentIsland&&worldGeneration===5&&worldRevision>=2)this.layout=generateWorldLayout(this.terrain,this.spawn,[],seed,worldRevision);
     if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`;const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
-    if(this.layout&&worldRevision>=8)this.layout.pois.push(...measureSync('env.outposts','world',()=>planOutposts({halfSize:this.terrain.halfSize,heightAt:(x,z)=>this.terrain.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:(x,z)=>this.terrain.biomeAt(x,z)},this.layout!.pois.map(p=>p.position),this.layout!.trails,this.spawn,seed)));
+    if(this.layout&&worldRevision>=8)this.layout.pois.push(...measureSync('env.outposts','world',()=>planOutposts({halfSize:this.terrain.halfSize,heightAt:(x,z)=>this.terrain.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:(x,z)=>this.terrain.biomeAt(x,z),revision:worldRevision,wet:(x,z,margin)=>this.wet(x,z,margin)},this.layout!.pois.map(p=>p.position),this.layout!.trails,this.spawn,seed)));
     if(developmentIsland){const pois=DEVELOPMENT_PLACES.map(place=>({id:place.id,kind:place.kind,name:place.id,position:{x:place.x,y:this.terrain.heightAt(place.x,place.z),z:place.z}}));
       this.sites=placeLandmarkSites(this.terrain,{pois,trails:pois.map(poi=>[{...poi.position},{...poi.position,z:-157}])});this.terrain.levelSites([{x:70,z:38,y:this.terrain.heightAt(70,38),inner:22,outer:32}]);}
     if(this.layout&&worldRevision>=7)this.sites=measureSync('env.sites','world',()=>placeLandmarkSites(this.terrain,this.layout!));
-    if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&!this.sites.some(site=>siteCovers(site,x,z,r+3))&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
+    if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&!this.sites.some(site=>siteCovers(site,x,z,r+3))&&!this.wet(x,z,r+2)&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
     endSpan(sLayout);
     const terrainMat=measureSync('env.terrainMaterial','world',()=>terrainMaterial(this.worldRevision));this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
     measureSync('env.terrainTiles','world',()=>{
@@ -930,19 +931,21 @@ export class Environment {
     const atlas=this.generatedTreeFoliageMaterial?.map;if(this.disposed||this.groundCover||!atlas||this.developmentIsland||this.terrain.generation!==5||this.worldRevision<6)return false;
     const [details,plants]=await Promise.all([loadNatureParts(['models-land/details_forest','models-land/details_meadow','models-land/details_stone','models-land/details_shore']),loadPlantParts('models-v4/understory',COVER_PLANTS)]);if(this.disposed)return false;for(const [asset,levels] of plants)details.set(asset,levels);
     const climateAt=this.coverClimate(),pois=this.layout?.pois??[];this.groundCover=new GroundCover({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt,dryness:(x,z)=>smoothstep(.46,.72,this.terrain.noise.fbm(x*.03+17,z*.03+53,2)),
-      free:(x,z)=>(this.sites.length?!this.sites.some(site=>siteCovers(site,x,z,.25)):pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>8.5))&&this.trailDistance(x,z)>1.7+this.terrain.noise.at(x*.5,z*.5)*1.4&&!this.built(x,z)},this.seed,details,natureMaterials({...textures,atlas},{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}));
+      free:(x,z)=>(this.sites.length?!this.sites.some(site=>siteCovers(site,x,z,.25)):pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>8.5))&&this.trailDistance(x,z)>1.7+this.terrain.noise.at(x*.5,z*.5)*1.4&&!this.built(x,z)&&!this.wet(x,z,.35+this.terrain.noise.at(x*.6+9,z*.6)*.9)},this.seed,details,natureMaterials({...textures,atlas},{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}));
     this.root.add(this.groundCover.root);this.groundCover.setQuality(this.quality,this.foliageDensity,VEGETATION_REACH[this.vegetationDistance].cover);return true;
   }
   prepareGroundCover(eye:THREE.Vector3):void{this.groundCover?.prepare(eye);}
   get natureStats(){return{landforms:this.islandLandforms?.stats()??null,cover:this.groundCover?.stats()??null};}
   private built(x:number,z:number):boolean{for(const f of this.footprints.values()){const dx=x-f.x,dz=z-f.z;if(Math.abs(dx*f.c-dz*f.s)<f.width/2+.15&&Math.abs(dx*f.s+dz*f.c)<f.depth/2+.15)return true;}return false;}
   private trailDistance(x:number,z:number):number{let best=Infinity;const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const p of this.roadCells.get(`${cx+i},${cz+j}`)??[])best=Math.min(best,Math.hypot(x-p.x,z-p.z));return best;}
+  /** In a lake or a river of a new island, or closer than `margin` to it. */
+  wet(x:number,z:number,margin=0):boolean{return this.worldRevision>=10&&!!this.terrain.fresh&&freshWaterDistance(this.terrain.fresh,x,z)<=margin;}
   private roadClear(x:number,z:number,margin=4):boolean {
     if(this.developmentIsland)return developmentSpotFree(x,z,margin)&&!this.sites.some(site=>siteCovers(site,x,z,1.8));
     if(!this.layout)return true;
     if(this.landformCells.size&&!this.landformClear(x,z,Math.min(1.6,margin*.3)))return false;
     const clear=this.sites.length?12.5:9;if(this.layout.pois.some(p=>closer(x-p.position.x,z-p.position.z,clear)))return false;
-    if(this.sites.some(site=>siteCovers(site,x,z,1.8)))return false;
+    if(this.sites.some(site=>siteCovers(site,x,z,1.8)))return false;if(this.wet(x,z,.5+margin*.4))return false;
     // Only the cells of the road that the circle reaches, at most one beside its own.
     const reach=margin+1.25,near=Math.min(16,reach),x1=Math.floor((x+near)/16),z0=Math.floor((z-near)/16),z1=Math.floor((z+near)/16);
     for(let cx=Math.floor((x-near)/16);cx<=x1;cx++)for(let cz=z0;cz<=z1;cz++){const cell=this.roadCells.get(`${cx},${cz}`);if(cell)for(const p of cell)if(closer(x-p.x,z-p.z,reach))return false;}return true;
@@ -1558,7 +1561,7 @@ export class Environment {
     const fernPos:{x:number;y:number;z:number;s:number;r:number}[]=[],twigPos:{x:number;y:number;z:number;s:number;r:number}[]=[],tuftPos:{x:number;y:number;z:number;s:number;r:number}[]=[];
     const fernTarget=this.developmentIsland?320:revision6?2800:720,twigTarget=this.developmentIsland?45:revision6?780:620,tuftTarget=this.developmentIsland?50:revision6?850:680;
     for(let i=0;i<(this.developmentIsland?16000:revision6?34000:12500)&&(fernPos.length<fernTarget||twigPos.length<twigTarget||tuftPos.length<tuftTarget);i++){
-      const span=this.terrain.generation===5?this.terrain.size*.94:this.terrain.generation>=4?640:550,x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z),slope=this.terrain.slopeAt(x,z);if(h<2||h>42||slope>.68||Math.hypot(x-this.spawn.x,z-this.spawn.z)<12||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2)))continue;const forest=this.terrain.forestAtSample(x,z,h),wetlandNoise=revision6?this.terrain.noise.at(x*.0071+72,z*.0071-31):0,climateSample=revision6?this.terrain.climateAtSample(x,z,h):undefined,biome=this.terrain.biomeAtSample(x,z,h,slope,climateSample),climate=climateSample?surfaceClimate(climateSample,h,slope,wetlandNoise):null,forestBand=climate?.forest??forest,fernEligible=climate?forestBand>.28&&climate.arid<.62&&climate.snow<.62&&climate.marsh<.58:(biome==='TEMPERATE FOREST'||biome==='FOREST')&&forest>.45,twigEligible=climate?forestBand>.25&&climate.arid<.48&&climate.snow<.58:biome!=='ARID'&&forest>.34,tuftEligible=climate?(climate.arid>.16||(forestBand<.34&&climate.snow<.48&&climate.marsh<.46&&h>3.4&&slope<.58)):(biome==='GRASSLAND'||biome==='TEMPERATE GRASSLAND'||biome==='ARID');
+      const span=this.terrain.generation===5?this.terrain.size*.94:this.terrain.generation>=4?640:550,x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z),slope=this.terrain.slopeAt(x,z);if(h<2||h>42||slope>.68||this.wet(x,z,1)||Math.hypot(x-this.spawn.x,z-this.spawn.z)<12||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2)))continue;const forest=this.terrain.forestAtSample(x,z,h),wetlandNoise=revision6?this.terrain.noise.at(x*.0071+72,z*.0071-31):0,climateSample=revision6?this.terrain.climateAtSample(x,z,h):undefined,biome=this.terrain.biomeAtSample(x,z,h,slope,climateSample),climate=climateSample?surfaceClimate(climateSample,h,slope,wetlandNoise):null,forestBand=climate?.forest??forest,fernEligible=climate?forestBand>.28&&climate.arid<.62&&climate.snow<.62&&climate.marsh<.58:(biome==='TEMPERATE FOREST'||biome==='FOREST')&&forest>.45,twigEligible=climate?forestBand>.25&&climate.arid<.48&&climate.snow<.58:biome!=='ARID'&&forest>.34,tuftEligible=climate?(climate.arid>.16||(forestBand<.34&&climate.snow<.48&&climate.marsh<.46&&h>3.4&&slope<.58)):(biome==='GRASSLAND'||biome==='TEMPERATE GRASSLAND'||biome==='ARID');
       if(fernPos.length<fernTarget&&fernEligible&&rand()<(climate?.12+forestBand*.17:.23)){const clump=revision6?3+Math.floor(rand()*3):2+Math.floor(rand()*3);for(let j=0;j<clump&&fernPos.length<fernTarget;j++){const angle=rand()*Math.PI*2,radius=j===0?0:rand()*(revision6?1.2:1.05),fx=x+Math.cos(angle)*radius,fz=z+Math.sin(angle)*radius,fy=this.heightAt(fx,fz);if(fy<2||this.terrain.slopeAt(fx,fz)>.72)continue;fernPos.push({x:fx,y:fy,z:fz,s:revision6?.48+rand()*.67:.38+rand()*.65,r:rand()*6.28});}}
       if(twigPos.length<twigTarget&&twigEligible&&rand()<.18)twigPos.push({x,y:h+.025,z,s:.42+rand()*.85,r:rand()*6.28});
       if(tuftPos.length<tuftTarget&&tuftEligible&&rand()<.20)tuftPos.push({x,y:h-.01,z,s:.32+rand()*.62,r:rand()*6.28});
@@ -1634,8 +1637,8 @@ export class Environment {
 
   private populateMarshPools():void {
     if(this.terrain.generation!==5||this.worldRevision<6)return;
-    const rand=randomSource(this.seed+88217),pools:{x:number;y:number;z:number;sx:number;sz:number;r:number}[]=[],target=150,span=this.terrain.size*.94;
-    for(let tries=0;pools.length<target&&tries<target*110;tries++){
+    const rand=randomSource(this.seed+88217),pools:{x:number;y:number;z:number;sx:number;sz:number;r:number}[]=[],target=150,span=this.terrain.size*.94,/* The wettest ground of these islands is a lake: look longer for the rest. */looks=target*(this.worldRevision>=10?260:110);
+    for(let tries=0;pools.length<target&&tries<looks;tries++){
       const x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z),slope=this.terrain.slopeAt(x,z);if(h<3.8||h>11.5||slope>.105||Math.hypot(x-this.spawn.x,z-this.spawn.z)<20||!this.roadClear(x,z,4))continue;
       const wetland=surfaceClimate(this.terrain.climateAtSample(x,z,h),h,slope,this.terrain.noise.at(x*.0071+72,z*.0071-31)).marsh,patch=this.terrain.noise.fbm(x*.035+49,z*.035-23,3);if(wetland<.48||patch<.39||rand()>.78)continue;
       pools.push({x,y:h+.085,z,sx:1.25+rand()*2.3,sz:.82+rand()*1.5,r:rand()*Math.PI});

@@ -1,3 +1,4 @@
+import {layDrop} from './drops';
 import {ensureProgression} from '../survival/progression';
 import {tickPower} from '../survival/power';
 import {sleepHours} from '../survival/comfort';
@@ -256,7 +257,7 @@ export class GameSimulation implements Damageable {
 
   /** Puts one item into the pack, or at the player's feet when the pack is full. Nothing is ever lost. */
   private giveOrDrop(itemId: ItemId): void {
-    if (this.addItem(itemId, 1) > 0) this.state.drops.push({ id: `drop-${this.state.nextId++}`, stack: { itemId, count: 1 }, position: { ...this.state.player.position } });
+    if (this.addItem(itemId, 1) > 0) layDrop(this.state, { itemId, count: 1 }, this.state.player.position);
   }
   /** Turns one empty pouch of a stack into a full one. */
   fillPouch(slot: number): boolean {

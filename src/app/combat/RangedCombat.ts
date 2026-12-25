@@ -1,3 +1,4 @@
+import {layDrop} from '../../simulation/drops';
 import * as THREE from 'three';
 import {seesRepeated} from '../../rendering/repeatedProps';
 import {Environment} from '../../rendering/environment';
@@ -94,7 +95,7 @@ export class RangedCombat {
     else{const shaft=new THREE.Mesh(this.arrowShaftGeometry,this.arrowShaftMaterial),head=new THREE.Mesh(this.arrowHeadGeometry,this.arrowHeadMaterial);head.position.y=.39;mesh.add(shaft,head);}mesh.position.set(origin.x,origin.y,origin.z);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(velocity.x,velocity.y,velocity.z).normalize());this.host.scene.add(mesh);
     this.arrows.push({flight:{position:origin,velocity,age:0},mesh,strength:strength*conditionScale});const bowBroken=this.host.simulation.wearItem(this.host.simulation.state.activeSlot,1);if(bowBroken)this.host.syncHeld();this.host.held.hit();this.host.audio.combat('bow',strength);this.host.emitCombatNoise(10+strength*7,2.8);this.host.cooldown=.25;this.host.syncHeld();
   }
-  private dropArrow(position:Vec3){this.host.simulation.state.drops.push({id:`drop-${this.host.simulation.state.nextId++}`,stack:{itemId:'arrow',count:1},position:{x:position.x,y:Math.max(this.host.environment.heightAt(position.x,position.z),position.y),z:position.z}});this.host.syncWorldItems();this.host.save(false,false);}
+  private dropArrow(position:Vec3){layDrop(this.host.simulation.state,{itemId:'arrow',count:1},{x:position.x,y:Math.max(this.host.environment.heightAt(position.x,position.z),position.y),z:position.z});this.host.syncWorldItems();this.host.save(false,false);}
   updateArrows(dt:number){
     for(let i=this.arrows.length-1;i>=0;i--){const arrow=this.arrows[i]!,segment=advanceArrow(arrow.flight,dt),from=new THREE.Vector3(segment.from.x,segment.from.y,segment.from.z),to=new THREE.Vector3(segment.to.x,segment.to.y,segment.to.z),delta=to.clone().sub(from),length=delta.length();arrow.mesh.position.copy(to);if(length>1e-6){this.ray.set(from,delta.normalize());this.ray.far=length;arrow.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(arrow.flight.velocity.x,arrow.flight.velocity.y,arrow.flight.velocity.z).normalize());}
       let actorHit:{actor:WildlifeActor;fraction:number;point:Vec3;headshot:boolean;damageMultiplier:number}|null=null;

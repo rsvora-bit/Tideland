@@ -18,7 +18,7 @@ try{
     const a=window.__TIDELAND,poi=a.world().pois.find(p=>p.kind===7),state=a.snapshot(),station=state.progression.stations.find(s=>s.id===`secure-cache-${poi?.id}`);
     return {revision:a.world().revision,poi,station,registered:station? a.hasInteraction(station.id):false};
   });
-  pass('Highland Relay is present in Revision 9',cache.revision===9&&cache.poi?.name==='Highland Relay');
+  pass('Highland Relay is present in Revision 10',cache.revision===10&&cache.poi?.name==='Highland Relay');
   pass('Relay has a generated locked cache with salvage',cache.station?.kind==='secureCache'&&cache.station.locked===true&&cache.station.inventory.some(Boolean));
   pass('Relay cache is registered as a live station interaction',cache.registered===true);
   await page.evaluate(({position,rotation})=>{

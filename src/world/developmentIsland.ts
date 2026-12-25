@@ -49,7 +49,7 @@ export const DEVELOPMENT_ZONES: readonly DevelopmentZone[] = Object.freeze([
   {id:'construction',letter:'F',name:{en:'Building',cs:'Stavění'},use:{en:'Every piece in three materials, every station',cs:'Všechny díly ve třech materiálech, všechny stanice'},position:{x:64,y:0,z:61},viewPosition:{x:52,z:56},focus:{x:67,y:7,z:36}},
   {id:'styles',letter:'G',name:{en:'Graphics styles',cs:'Grafické styly'},use:{en:'Original, Cinematic Coast, Vibrant Survival; metal, stone, wood; sunset',cs:'Original, Cinematic Coast, Vibrant Survival; kov, kámen, dřevo; západ slunce'},position:{x:104,y:0,z:150},focus:{x:116,y:4,z:166}},
   {id:'sound',letter:'H',name:{en:'Birds and sound',cs:'Ptáci a zvuk'},use:{en:'Call every bird and animal; direction and distance',cs:'Vyvolání ptáků a zvířat; směr a vzdálenost'},position:{x:26,y:0,z:148},focus:{x:26,y:6,z:172}},
-  {id:'places',letter:'I',name:{en:'All places',cs:'Všechny lokace'},use:{en:'Fifteen places with loot, notes and collisions',cs:'Patnáct lokací s kořistí, vzkazy a kolizemi'},position:{x:-20,y:0,z:-150},focus:{x:-60,y:5,z:-157}},
+  {id:'places',letter:'I',name:{en:'All places',cs:'Všechny lokace'},use:{en:'Nineteen places with loot, notes and collisions',cs:'Devatenáct lokací s kořistí, vzkazy a kolizemi'},position:{x:-20,y:0,z:-150},focus:{x:-60,y:5,z:-157}},
   {id:'terrain',letter:'J',name:{en:'Mountain',cs:'Hora'},use:{en:'Steep slopes, bare rock, forest edge',cs:'Prudké svahy, holá skála, okraj lesa'},position:{x:-76,y:0,z:-70},focus:{x:-57,y:12,z:-42}},
   {id:'rock',letter:'K',name:{en:'Rocks',cs:'Skály'},use:{en:'Large rocks: models, seating, collisions',cs:'Velké skály: modely, usazení, kolize'},position:{x:-72,y:0,z:66},focus:{x:-88,y:12,z:84}},
   // Keep the fern/material test point in the dry temperate forest instead of the submerged east shelf.
@@ -77,6 +77,8 @@ const COLUMN=[-125,-83,-41,1,43,85];
 export const DEVELOPMENT_PLACES:readonly Readonly<{id:string;kind:number;x:number;z:number}>[]=[
   ...[0,1,2,3,4,7].map((kind,i)=>({kind,x:COLUMN[i]!,z:-134})),...[8,9,10,12,13,14].map((kind,i)=>({kind,x:COLUMN[i]!,z:-180})),
   ...([[5,-95,1.7],[11,-20,3],[6,60,2]] as const).map(([kind,x,height])=>{let z=-205;while(z>-245&&developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z)>height)z-=.5;return{kind,x,z};}),
+  // Places of v0.20: two behind the second row, the boat shed on the shore, the sunken boat in the shallow sea to the east.
+  {kind:15,x:-58,z:-212},{kind:17,x:22,z:-212},{kind:16,x:97,z:-211},{kind:18,x:126,z:-147},
 ].map(place=>({id:`development-place-${place.kind}`,...place}));
 
 /** Things that stand at a marked spot so a test can always find them. */

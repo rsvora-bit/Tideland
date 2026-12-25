@@ -1,24 +1,28 @@
 import * as THREE from 'three';
-import {freshLevelAt,lakeEdge,streamAt,type FreshWaterPlan} from '../world/freshWater';
+import {freshCells,freshLevelAt,freshSheetAt,type FreshWaterPlan} from '../world/freshWater';
 import {reflectSky} from './skyReflection';
 
-/** One sheet over all lakes and streams: a fine grid that keeps only the squares with water in them. Depth, flow and fall are stored per corner. */
-export function freshWaterGeometry(plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number,step=.8):THREE.BufferGeometry{
-  const position:number[]=[],water:number[]=[],flow:number[]=[],index:number[]=[],seen=new Map<string,number>();
+/** Water drawn as one piece reaches this far, so a river behind the player costs nothing. */
+const TILE=128;
+/** Sheets over all lakes and streams: a fine grid that keeps only the squares with water in them. Depth, flow and fall are stored per corner. */
+export function freshWaterGeometries(plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number,step=.8):THREE.BufferGeometry[]{
+  const tiles=new Map<string,{x:number;z:number;side:number}[]>();for(const cell of freshCells(plan)){const key=`${Math.floor(cell.x/TILE)}:${Math.floor(cell.z/TILE)}`,list=tiles.get(key);if(list)list.push(cell);else tiles.set(key,[cell]);}
+  return [...tiles.values()].map(cells=>sheet(plan,heightAt,step,cells)).filter((g):g is THREE.BufferGeometry=>g!==null);
+}
+function sheet(plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number,step:number,cells:readonly {x:number;z:number;side:number}[]):THREE.BufferGeometry|null{
+  const position:number[]=[],water:number[]=[],flow:number[]=[],index:number[]=[],seen=new Map<number,number>();
   const corner=(i:number,k:number):number=>{
-    const key=`${i}:${k}`,old=seen.get(key);if(old!==undefined)return old;const x=i*step,z=k*step;let level=-Infinity,fx=0,fz=0,fall=0;
-    for(const l of plan.lakes)if(lakeEdge(l,x,z)<2.2)level=Math.max(level,l.level);
-    for(const s of plan.streams){const n=streamAt(s,x,z);if(n.edge<2&&n.level>=level-.02){level=Math.max(level,n.level);const w=1-Math.max(0,n.edge)/2;fx=n.fx*w;fz=n.fz*w;fall=n.fall*w;}}
-    if(!Number.isFinite(level)){seen.set(key,-1);return -1;}
-    const at=position.length/3;position.push(x,level,z);water.push(level-heightAt(x,z),fall);flow.push(fx,fz);seen.set(key,at);return at;
+    const key=(i+8192)*16384+k+8192,old=seen.get(key);if(old!==undefined)return old;const x=i*step,z=k*step,at=freshSheetAt(plan,x,z);
+    if(!at){seen.set(key,-1);return -1;}
+    const id=position.length/3;position.push(x,at.level,z);water.push(at.level-heightAt(x,z),at.fall);flow.push(at.fx,at.fz);seen.set(key,id);return id;
   };
-  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;const cover=(x:number,z:number,r:number)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r);z1=Math.max(z1,z+r);};
-  for(const l of plan.lakes)cover(l.x,l.z,Math.max(l.rx,l.rz)*1.2+3);for(const s of plan.streams)for(const p of s)cover(p.x,p.z,p.half+3);
-  for(let i=Math.floor(x0/step);i<x1/step;i++)for(let k=Math.floor(z0/step);k<z1/step;k++){
-    const a=corner(i,k),b=corner(i+1,k),c=corner(i,k+1),d=corner(i+1,k+1);if(a<0||b<0||c<0||d<0)continue;
-    // A square that lies under the ground with all corners is never seen.
-    if([a,b,c,d].every(v=>water[v*2]!<-.12))continue;index.push(a,c,b,b,c,d);
-  }
+  for(const cell of cells){const count=Math.round(cell.side/step),i0=Math.round(cell.x/step),k0=Math.round(cell.z/step);
+    for(let i=i0;i<i0+count;i++)for(let k=k0;k<k0+count;k++){
+      const a=corner(i,k),b=corner(i+1,k),c=corner(i,k+1),d=corner(i+1,k+1);if(a<0||b<0||c<0||d<0)continue;
+      // A square that lies under the ground with all corners is never seen.
+      if([a,b,c,d].every(v=>water[v*2]!<-.12))continue;index.push(a,c,b,b,c,d);
+    }}
+  if(!index.length)return null;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(position,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(position.map((_,i)=>i%3===1?1:0),3));g.setAttribute('freshWater',new THREE.Float32BufferAttribute(water,2));g.setAttribute('freshFlow',new THREE.Float32BufferAttribute(flow,2));g.setIndex(index);g.computeBoundingSphere();return g;
 }
 /** Clear water over a dark bed: the bed shows at the edge and fades with depth; ripples run with the stream and break into foam where it falls. */
@@ -45,15 +49,16 @@ vec3 up=normalize(vec3(-slope.x,1.,-slope.y));normal=normalize((viewMatrix*vec4(
   m.customProgramCacheKey=()=>'tideland-fresh-water-v1';reflectSky(m,'fresh','1.-fwFoam');return m;
 }
 export class FreshWaterSurface {
-  readonly mesh:THREE.Mesh;private readonly time={value:0};
-  constructor(scene:THREE.Object3D,readonly plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number){
-    this.mesh=new THREE.Mesh(freshWaterGeometry(plan,heightAt),freshWaterMaterial(this.time));this.mesh.name='Fresh water';this.mesh.receiveShadow=true;this.mesh.renderOrder=3;scene.add(this.mesh);
+  readonly root=new THREE.Group();private readonly time={value:0};private readonly material=freshWaterMaterial(this.time);
+  constructor(scene:THREE.Object3D,readonly plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number,step=.8){
+    this.root.name='Fresh water';for(const geometry of freshWaterGeometries(plan,heightAt,step)){const mesh=new THREE.Mesh(geometry,this.material);mesh.name='Fresh water';mesh.receiveShadow=true;mesh.renderOrder=3;this.root.add(mesh);}scene.add(this.root);
   }
+  get triangles():number{return this.root.children.reduce((sum,mesh)=>sum+((mesh as THREE.Mesh).geometry.index?.count??0)/3,0);}
   levelAt(x:number,z:number):number|null{return freshLevelAt(this.plan,x,z);}
   update(dt:number):void{this.time.value+=dt;}
   /** Where the water is heard: the nearest point of each stream, louder where it falls. */
   voices(x:number,z:number):{x:number;y:number;z:number;loud:number}[]{
     return this.plan.streams.map(s=>{let best=Infinity,at={x:0,y:0,z:0,loud:0};for(let i=0;i+1<s.length;i++){const a=s[i]!,b=s[i+1]!,dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz))),px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(px-x,pz-z);if(d<best){best=d;at={x:px,y:a.level+(b.level-a.level)*t,z:pz,loud:Math.min(1,.45+(a.level-b.level)/Math.hypot(dx,dz)*4)};}}return at;});
   }
-  dispose():void{this.mesh.removeFromParent();this.mesh.geometry.dispose();(this.mesh.material as THREE.Material).dispose();}
+  dispose():void{this.root.removeFromParent();for(const mesh of this.root.children)(mesh as THREE.Mesh).geometry.dispose();this.material.dispose();}
 }

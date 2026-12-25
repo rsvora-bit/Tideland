@@ -85,9 +85,9 @@ describe('Development Island fixture',()=>{
     const at=(id:string)=>{const {x,z}=developmentZone(id)!.position;return[x,z];};
     expect([at('hub'),at('terrain'),at('forest'),at('rock'),at('construction'),at('coast')]).toEqual([[0,0],[-76,-70],[20,30],[-72,66],[64,61],[91,82]]);
   });
-  it('shows every kind of place once, on dry ground and apart from the others',()=>{
-    expect(DEVELOPMENT_PLACES.map(place=>place.kind).sort((a,b)=>a-b)).toEqual(Array.from({length:15},(_,i)=>i));
-    for(const place of DEVELOPMENT_PLACES){expect(developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,place.x,place.z)).toBeGreaterThan(.8);
+  it('shows every kind of place once, on dry ground, the sunken boat under water, all apart from each other',()=>{
+    expect(DEVELOPMENT_PLACES.map(place=>place.kind).sort((a,b)=>a-b)).toEqual(Array.from({length:19},(_,i)=>i));
+    for(const place of DEVELOPMENT_PLACES){const height=developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,place.x,place.z);if(place.kind===18){expect(height).toBeLessThan(-3.9);expect(height).toBeGreaterThan(-6.4);}else expect(height).toBeGreaterThan(.8);
       for(const other of DEVELOPMENT_PLACES)if(other!==place)expect(Math.hypot(place.x-other.x,place.z-other.z)).toBeGreaterThan(30);}
   });
   it('offers three models of every ore, every tree and a dense grove, none of them on a walkway',()=>{

@@ -31,7 +31,7 @@ Two agents never have the same file open. `src/app/GameApp.ts`, `src/core/types.
 | W11 | E4, E5 repair bench, large processor, rack, stove, bed, collector | W09, X03 | `stations.ts`, `StationUI.ts` | each station in use | screens in both languages |
 | W12 | T1 to T8 tree and stations | W09 | `src/crafting/` | 1280, 1920, 2560 px | clutter |
 | W13 | L1 to L4 growth and ore renewal | W01 | `renewal.ts`, vegetation | time lapse | size of saves |
-| W14 | L5, L6, E7 containers, vehicles, places | X04 | `containers.ts`, `outposts.ts`, `landmarkSites.*` | 20 seeds from above | new world revision only |
+| W14 | **done except single vehicles** · L5, L6, E7 containers, vehicles, places | X04 | `containers.ts`, `outposts.ts`, `landmarkSites.*` | 20 seeds from above | new world revision only |
 | W15 | Integration of approved graphics (G1 to G12) | A01 to A06 | `src/rendering/`, `src/world/` | fixed cameras | frame time on the M5 |
 | W16 | Stage 7: whole test, documents, release candidate | all | – | playtest | – |
 
@@ -60,7 +60,7 @@ Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
 | A02 | G1 sky reflection for materials | A01 measured |
 | A03 | G4, G5 water and weather | A01 |
 | A04 | G3, G6, G7 light in houses, smoke, plants | A02, W07 |
-| A05 | L8 river and lake on the Development Island: done, new worlds need Roman's decision | A03 |
+| A05 | L8 river and lake on the Development Island and on new islands: done | A03 |
 | A06 | look at every batch of Codex in the game, day, night and rain | X02 and later |
 
 ## Left from earlier plans, with a place now
@@ -71,7 +71,6 @@ Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
 | Sky drawn before the ground | G11, A01 |
 | Survivor creeps on a slope | G12, W07 |
 | Black metal without sky reflection | G1, A02 |
-| Steep river banks, no real rivers on ordinary islands | L8 prototype done, rivers in new worlds need approval |
 | Unused old art in the download | W16, after checking archives and fallbacks |
 | Main script of 4.1 MB in one file | W16, P2 |
 | QA-only V4 sets: desert, deadwood, ground details | G7, A04 |
@@ -100,7 +99,6 @@ Ideas from the pass:
 | --- | --- |
 | P1 | More reserve for the menu start: 4.75 to 5.54 s of 5.5 s on the M5 |
 | P1 | Frame times on the RTX 5060, v0.19.0 and v0.20 |
-| P2 | Hand models for materials: 53 kinds show empty gloves |
 | P2 | Clearer glass when seen from above; the material is shared with approved lamps |
 | P3 | A sample of the wall lamp on a wall in the gallery |
 

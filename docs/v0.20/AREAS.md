@@ -164,7 +164,9 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | --- | --- |
 | new materials and food in existing containers | done |
 | red barrel, large crate, tool chest, medical case, sunken chest; new islands only | done |
-| garage, boat shed, clinic, vehicles, wrecks under water (L5, L6) | planned |
+| L5 garage, boat shed and field clinic on new islands: loot, notes, sealed cases, reached on foot | done, look not approved yet |
+| L6 two sunken fishing boats with a crate, a sealed case and a sunken chest | done, look not approved yet |
+| single abandoned vehicles between the places | planned; a pickup stands at the garage and a van at the clinic |
 
 - **Reworked:** tables of contents.
 - **Kept:** places and emptied containers of old saves; no reroll by loading.
@@ -177,13 +179,14 @@ What works today, what changes, what stays, and how far it is. The stages and th
 
 **State: in progress**
 
-**Today.** World revision 9: relief, coast, roads, arches, crags, biomes, 3,800 trees.
+**Today.** World revision 10 for new games: lakes, rivers, relief, coast, roads, arches, crags, biomes, 3,800 trees.
 
 | Change | State |
 | --- | --- |
 | L3 ore comes back out of sight, never near a base | done |
 | L4 density by biome measured on three islands, table below | done |
-| L8 river and lake as a prototype | done: Development Island, yard N. Rivers in new worlds wait for Roman's decision |
+| L8 river and lake: prototype on the Development Island, yard N | done |
+| Lakes and rivers on new islands: beds, banks, drinking, swimming, sound, map; older islands stay as they are | done, look not approved yet |
 
 **Things to gather per hectare of each biome** (seeds 731942 / 4021 / 88, `scripts/qa/world/density-by-biome.mjs`, new worlds of v0.20):
 
@@ -316,7 +319,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | --- | --- |
 | named bases with their claim (H4) | done |
 | places seen through binoculars | put off: every place is on the map from the start |
-| new places | planned, with L5 and L6 |
+| the four new places | done |
 
 - **Reworked:** nothing.
 - **Kept:** layers, saved markers and controls.
@@ -393,7 +396,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | Change | State |
 | --- | --- |
 | optional fields for water, charge, names, goal and loot edition | done |
-| limits for growth and stability | in progress |
+| growth over 200 days measured, two faults fixed, limits written down | done |
 
 - **Reworked:** nothing.
 - **Kept:** every old field and its meaning.
