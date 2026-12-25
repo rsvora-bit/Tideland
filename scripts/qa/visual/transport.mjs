@@ -19,7 +19,12 @@ const views=await api(()=>{const a=window.__TIDELAND,plan=a.transportForTest(),o
     const ground=r.bed.findIndex((_,i)=>[0,8,16,24].every(k=>r.bed[(i+k)%r.bed.length]==='ground'));ring('rail',ground,12,3,2.2);ring('rail-top',ground,20,18,16);
     if(r.crossings[0])ring('crossing',at(r.crossings[0].at-22),6,7,3.5);const via=r.bed.findIndex((b,i)=>b==='bridge'&&r.bed[(i+6)%r.bed.length]==='bridge');if(via>=0)ring('viaduct',via,8,20,4);
     for(const [k,p] of r.portals.slice(0,2).entries()){const i=at(p),out1=r.bed[i]==='tunnel'?1:-1,q=r.points[(i+out1*9+r.points.length)%r.points.length],m=r.points[i];out.push({id:`portal-${k}`,x:q.x,z:q.z,y:q.y+2.6,to:[m.x,m.y+2,m.z]});}
-    for(const s of r.stops){const p=r.points[at(s.at)],q=r.points[at(s.at+24)],l=Math.hypot(q.x-p.x,q.z-p.z);out.push(s.under?{id:s.id,x:q.x-(q.x-p.x)/l*3,z:q.z,y:p.y+2.6,to:[p.x,p.y+1.6,p.z]}:{id:s.id,x:p.x-(q.z-p.z)/l*17,z:p.z+(q.x-p.x)/l*17,y:Math.max(H(p.x-(q.z-p.z)/l*17,p.z+(q.x-p.x)/l*17),p.y)+4,to:[p.x,p.y+1,p.z]});}}
+    for(const s of r.stops){const i=at(s.at),n=r.points.length,p=r.points[i],q=r.points[(i+1)%n],l=Math.hypot(q.x-p.x,q.z-p.z),dx=(q.x-p.x)/l,dz=(q.z-p.z)/l,on=(along,side,up,k=0)=>{const b=r.points[(i+k+n)%n];return[b.x+dx*along-dz*s.side*side,b.y+up,b.z+dz*along+dx*s.side*side];},put=(id,a,b)=>out.push({id,x:a[0],y:a[1],z:a[2],to:b});
+      if(!s.under){put(s.id,on(-14,13,4.4),on(4,2,1));put(`${s.id}-deck`,on(-24,3,2.7),on(10,3.4,2));continue;}
+      put(`${s.id}-hall`,on(-14,4,2.65),on(20,1,1.4));put(`${s.id}-door`,on(-9,-1.4,2.2),on(-5,6,2));put(`${s.id}-track`,on(24,-1.2,1.4),on(-10,2,1.4));
+      const e=s.entrance,v=(x,y,z)=>{const c=Math.cos(e.yaw),m=Math.sin(e.yaw),X=-s.side*x;return[e.x+X*c+z*m,y,e.z-X*m+z*c];};put(`${s.id}-house`,v(7,e.y+2.6,-15),v(0,e.y+1.4,-3));put(`${s.id}-down`,v(1.5,e.y+1.7,-5.6),v(1.5,e.y-2.4,3));put(`${s.id}-stairs`,v(-1.5,p.y+2.7,-5.3),v(-1.5,p.y+4.6,2));}
+    const mid=r.bed.findIndex((_,i)=>[0,6,12,18].every(k=>r.bed[(i+k)%r.bed.length]==='tunnel')&&r.stops.every(s=>Math.abs(s.at/4-i-9)>22));if(mid>=0)ring('tunnel',mid,8,.4,1.7);
+  }
   return out;});
 const works=await api(()=>window.__TIDELAND.transportWorksForTest());console.log(JSON.stringify({...works,samples:undefined}));
 for(const v of views){if(only&&!only.includes(v.id))continue;

@@ -10,7 +10,7 @@ Islands with roads are world revision 12. The published game and new worlds stil
 
 `src/world/transport.ts` plans everything from the land and the seed, before anything is built.
 
-- The railway is one closed line with four stops. The first part runs over ground, the other three parts are the metro. Up to 14 layouts are tried and the one with the fewest faults stays: platforms off the ground, tight curves, long viaducts, thin cover.
+- The railway is one closed line with four stops. The first part runs over ground, the other three parts are the metro. Up to 60 layouts are tried and the one with the fewest faults stays: platforms off the ground, tight curves, long viaducts, thin cover, a place closer than 24 m, rails near the sea, a tunnel mouth beside a platform or under a cliff.
 - Roads: a ring between the large places as far as the shape of the island allows, side roads to the small ones, a dirt track into every yard. Slope is at most 15 %, on tracks 24 %.
 - The ground is graded to the roads, never the other way round. Rivers keep their beds; roads cross them on bridges.
 
@@ -20,14 +20,28 @@ Islands with roads are world revision 12. The published game and new worlds stil
 
 Asphalt with cracks, patches, holes and worn paint belongs to the ground shader, so it cannot flicker against the ground. Bridges of concrete on main roads and of planks on side roads, culverts, guard rails above drops and water, a signpost at every fork with the nearest place that way in Czech or English, poles with three wires and some transformers, wrecks of cars, vans and pickups, tyres, pallets, appliances and scrap heaps. All models are made in `src/rendering/transport/` from plain shapes; no outside models, names or logos. None of them gives loot, so the economy is unchanged; barrels and crates stand beside the verge.
 
+## Railway and metro: what is built
+
+![Railway](../../screenshots/v0.20/railway.webp)
+
+- Track on ballast, viaducts, a passing track with two sets of points, signals, barriers at road crossings, tunnel mouths. Two stops in the open with a platform and shelter, two below the ground with a hall, a staircase under a house, benches, name boards and three things to search each.
+- The ground is really open at the mouths and stairs. Below it the sun, fog and sea are off; light is baked from the lamps into the shape, the lamp of the train is the only moving light. Animals do not reach a player below, dropped things and the pack of a dead player stay on the floor, nothing can be built there.
+- The train: a small diesel engine and an open wagon. Climb the ladder, take the desk, W and S set the power, space brakes, H sounds the horn. It burns fuel cans, slows for curves and closed points, comes to a stop when nobody drives, and knocks people aside: it hurts, but nobody ends up under it. Place, fuel and points are saved. After loading it stands still.
+- The rules of the train are in `src/world/train.ts` without any picture or physics; `RailService` joins them with the game.
+
+Three faults were found by walking and are fixed: the line ran through an abandoned place, came out of a tunnel on the beach, and slopes covered the rails at some mouths. The player also stuck to the floor of a vehicle with a kinematic body, so vehicles are fixed bodies set in place each step.
+
 ## Checks
 
 | Check | Islands | Result |
 | --- | --- | --- |
-| `tests/unit/world/transport.test.ts`: same plan every time, one network, slopes, dry, above rivers, tunnel cover, map layers, not in the published game | 731942, 4242, 42 | 16/16 |
-| `scripts/qa/world/transport-qa.mjs`: every road walked with real physics, bridges included | 731942 (5979 m), 4242 (5560 m) | pass |
-| The same walk with an earlier step of the script | 1, 42, 99, 7 | pass |
+| `tests/unit/world/transport.test.ts`: same plan every time, one network, slopes, dry, above rivers, tunnel cover, map layers, not in the published game | 731942, 4242, 42, 1 | 25/25 |
+| `scripts/qa/world/transport-qa.mjs`: every road walked with real physics, bridges included | 731942 (6331 m), 1 (5726 m), 4242 (6028 m), 42 (5527 m) | pass |
+| `tests/unit/world/train.test.ts`: power, brake, points, signals, fuel, saves | – | 10/10 |
+| `train-qa.mjs walk`: down and up every staircase, over every platform, the whole line on foot | 731942, 1, 4242, 42 on the final plan; 14, 1234 one step earlier | pass |
+| `train-qa.mjs ride`: ladder, driving once round the island, brake, walking in the cab, standing on the moving wagon (0.000 m) | 731942, 42 | 10/10 each |
+| `train-qa.mjs save`: leave on the moving train in a tunnel and on a metro platform, come back | 731942 | 8/8 |
 | `same-world.mjs`: revision 11 islands before and after | 731942, 88 | identical |
 | `map-qa.mjs` | – | 32/32 |
 
-Not measured yet: frame time and memory with roads. The road picture is 2048² with four channels (16 MB) instead of one.
+Not measured yet: frame time and memory with roads and railway, and nobody has judged the sounds by ear. Known limits: curves are as tight as 17–20 m on some islands (the train slows there), stairs only, no lift, and on seed 15, one of twelve plans looked at, the open line comes down to 1.4 m above the sea. The road picture is 2048² with four channels (16 MB) instead of one.

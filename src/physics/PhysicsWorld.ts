@@ -23,7 +23,7 @@ export class PhysicsWorld {
     this.world = new RAPIER.World({x:0,y:-PLAYER.GRAVITY,z:0});
     this.standingShape=new RAPIER.Capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS,PLAYER.RADIUS);
     const positions = new Float32Array(terrain.getAttribute('position').array);
-    const indices = terrain.index ? new Uint32Array(terrain.index.array) : new Uint32Array(Array.from({length:positions.length/3},(_,i)=>i));
+    const indices = terrain.index ? solidTriangles(terrain.index.array) : new Uint32Array(Array.from({length:positions.length/3},(_,i)=>i));
     this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices).setFriction(0.9));
     this.addProps(props);
     this.body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x,spawn.y+PLAYER.HEIGHT/2,spawn.z));
@@ -57,11 +57,17 @@ export class PhysicsWorld {
   }
   /** Free way from a point in a level direction, up to `max` metres. */
   clearance(from:Vec3,dx:number,dz:number,max:number):number{const hit=this.world.castRay(new RAPIER.Ray(from,{x:dx,y:0,z:dz}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?hit.timeOfImpact:max;}
+  private readonly movers=new Map<string,RAPIER.RigidBody>();
+  /** How far something that moves carries the player in the next step. Added after the walk, because both are worked out from where things stood. */
+  carry:Vec3|null=null;
+  /** A solid thing that is driven, such as a railway vehicle. */
+  addMover(id:string,boxes:readonly {p:readonly [number,number,number];half:readonly [number,number,number]}[]):void{/* a fixed body that is set in its place: the player's controller sticks to a floor of a kinematic one */const body=this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());for(const b of boxes)this.world.createCollider(RAPIER.ColliderDesc.cuboid(...b.half).setTranslation(...b.p).setFriction(.9),body);this.movers.set(id,body);}
+  placeMover(id:string,p:Vec3,q:{x:number;y:number;z:number;w:number}):void{const body=this.movers.get(id);if(!body)return;body.setTranslation({x:p.x,y:p.y,z:p.z},false);body.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},false);}
   move(delta:Vec3){
     this.controller.computeColliderMovement(this.collider,delta,undefined,WITHOUT_ITEMS);
     let m=this.controller.computedMovement();const p=this.body.translation();
     if(this.standsStill(delta,m))m={x:0,y:Math.abs(m.y)<.004?0:m.y,z:0};
-    this.body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});
+    const c=this.carry;this.carry=null;this.body.setNextKinematicTranslation({x:p.x+m.x+(c?.x??0),y:p.y+m.y+(c?.y??0),z:p.z+m.z+(c?.z??0)});
     this.world.step();
     this.pendingStructureColliders.clear();
     return this.controller.computedGrounded();
@@ -110,6 +116,8 @@ export class PhysicsWorld {
   setItemVelocity(id:string,v:Vec3){this.items.get(id)?.setLinvel(v,true);}
   removeItem(id:string){const body=this.items.get(id);if(body){this.world.removeRigidBody(body);this.items.delete(id);}}
   get itemCount(){return this.items.size;}
-  dispose(){this.items.clear();this.world.free();}
+  dispose(){this.items.clear();this.movers.clear();this.world.free();}
 }
+/** Without the triangles that were taken away for a tunnel or a cave. */
+function solidTriangles(all:ArrayLike<number>):Uint32Array{const out=new Uint32Array(all.length);let n=0;for(let i=0;i<all.length;i+=3)if(all[i]!==all[i+1]&&all[i+1]!==all[i+2]){out[n++]=all[i]!;out[n++]=all[i+1]!;out[n++]=all[i+2]!;}return n===all.length?out:out.slice(0,n);}
 export async function initPhysics(){await RAPIER.init();}

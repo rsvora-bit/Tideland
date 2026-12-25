@@ -16,7 +16,7 @@ export function ambientLayerLevels(biome:string):{ocean:number;foliage:number;wi
 }
 
 /** A looping world emitter (campfire, furnace, generator…) supplied each frame by the world bridge. */
-export interface LoopEmitter {id:string;kind:LoopKind;position:Vec3Like;gain:number;max:number;ref?:number}
+export interface LoopEmitter {id:string;kind:LoopKind;position:Vec3Like;gain:number;max:number;ref?:number;/** Speed of the sound, 1 as recorded. */rate?:number}
 
 export type AudioState='idle'|'running'|'suspended'|'unavailable';
 
@@ -233,6 +233,7 @@ export class AudioMixer {
       voice.emitter=e;voice.dyingUntil=null;
       const tau=e.id===SHORE_EMITTER?.38:.16;
       setParam(voice.gain.gain,e.gain*edgeFade(d,e.max)*filter.gain,t,tau);
+      if(e.rate)setParam(voice.source.playbackRate,e.rate,t,.12);
       setParam(voice.filter.frequency,filter.cutoff,t,e.id===SHORE_EMITTER?.42:.2);
       if(voice.panner)setPannerPosition(voice.panner,e.position,t,e.id===SHORE_EMITTER?.32:.08);
     }

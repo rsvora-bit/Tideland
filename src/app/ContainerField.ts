@@ -24,13 +24,16 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
   for(const node of environment.nodes)if(node.kind!=='herbs'&&node.kind!=='mushroom')mark(node.position.x,node.position.z,node.kind==='tree'?.75*node.scale:node.kind==='fiber'||node.kind==='berries'?.6:1.1*node.scale);
   for(const box of environment.colliders)mark(box.position.x,box.position.z,Math.min(24,Math.hypot(box.halfExtents.x,box.halfExtents.z)));
   const road=new Map<string,{x:number;z:number}[]>();for(const trail of environment.layout?.trails??[])for(const p of trail){const key=`${Math.floor(p.x/cell)},${Math.floor(p.z/cell)}`,list=road.get(key);if(list)list.push(p);else road.set(key,[p]);}
-  return planContainers({seed,heightAt:(x,z)=>environment.heightAt(x,z),sites:environment.sites,trails:environment.layout?.trails??[],...(environment.transport?{verge:(t:number)=>ROAD_HALF[environment.transport!.roads[t]!.kind]-1.25}:{}),free:(x,z,room)=>{
+  const plan=planContainers({seed,heightAt:(x,z)=>environment.heightAt(x,z),sites:environment.sites,trails:environment.layout?.trails??[],...(environment.transport?{verge:(t:number)=>ROAD_HALF[environment.transport!.roads[t]!.kind]-1.25}:{}),free:(x,z,room)=>{
     if(environment.transport&&!environment.besideRoads(x,z,.5+room*.6))return false;
     const y=environment.heightAt(x,z);if(y<.9||y>70||environment.terrain.slopeAt(x,z)>.42||Math.hypot(x-environment.spawn.x,z-environment.spawn.z)<12||environment.wet(x,z,.6))return false;
     if(environment.sites.some(site=>siteCovers(site,x,z,room*.6+.1)))return false;const cx=Math.floor(x/cell),cz=Math.floor(z/cell);
     if(near.get(`${cx},${cz}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room))return false;
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(road.get(`${cx+i},${cz+j}`)?.some(p=>Math.hypot(p.x-x,p.z-z)<2.3+room*.4))return false;return true;},
     ...(edition>=2?{more:{half:environment.terrain.size/2,start:environment.spawn,seaFree:(x:number,z:number,room:number)=>environment.terrain.slopeAt(x,z)<.35&&!near.get(`${Math.floor(x/cell)},${Math.floor(z/cell)}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room)}}:{})});
+  // What was left in the rooms of the metro. It stands on a floor, not on the ground.
+  for(const p of environment.transportWorks?.rail?.loot??[])plan.push({id:p.id,kind:p.id.endsWith('-chest')?'toolChest':p.id.endsWith('-case')?'medicalCase':'foodCrate',x:p.x,y:p.y,z:p.z,yaw:p.yaw,floor:true});
+  return plan;
 }
 /** Containers of one running world: pictures, collision, blows, contents and renewal. */
 export class ContainerField {
@@ -63,7 +66,7 @@ export class ContainerField {
     const loot=emptyContainer(state,state.seed,spot);if(!loot)return;const over:ItemStack[]=[];for(const stack of loot){const rest=this.host.give(stack.itemId,stack.count);if(rest>0)over.push({itemId:stack.itemId,count:rest});}
     this.view.break(spot.id);this.spill(spot,over,.2);this.sync();this.host.dropsChanged();this.host.opened(spot.kind,{x:spot.x,y:spot.y+.3,z:spot.z},loot,over.length);
   }
-  private spill(spot:ContainerSpot,loot:readonly ItemStack[],radius:number):void{const state=this.host.state();loot.forEach((stack,i)=>{const a=spot.yaw+i/Math.max(1,loot.length)*Math.PI*2,x=spot.x+Math.cos(a)*radius,z=spot.z+Math.sin(a)*radius;state.drops.push({id:`drop-${state.nextId++}`,stack:{...stack},position:{x,y:Math.max(spot.y,this.host.environment.heightAt(x,z))+.35+i*.06,z}});});}
+  private spill(spot:ContainerSpot,loot:readonly ItemStack[],radius:number):void{const state=this.host.state();loot.forEach((stack,i)=>{const a=spot.yaw+i/Math.max(1,loot.length)*Math.PI*2,x=spot.x+Math.cos(a)*radius,z=spot.z+Math.sin(a)*radius;state.drops.push({id:`drop-${state.nextId++}`,stack:{...stack},position:{x,y:spot.floor?spot.y:Math.max(spot.y,this.host.environment.heightAt(x,z))+.35+i*.06,z}});});}
   update(dt:number,camera:THREE.Vector3):void{this.view.update(dt,camera);}
   renew(yaw:number):number{const p=this.host.state().player.position,back=renewContainers(this.host.state(),this.spots,{x:p.x,z:p.z,fx:-Math.sin(yaw),fz:-Math.cos(yaw)});if(back.length)this.sync();return back.length;}
   dispose():void{for(const spot of this.spots)this.host.interactions.remove(spot.id);for(const id of this.solid)this.host.physics.removeStructure(`container:${id}`);this.solid.clear();this.view.dispose();}

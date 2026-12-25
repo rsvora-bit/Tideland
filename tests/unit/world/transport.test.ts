@@ -3,14 +3,14 @@ import {IslandTerrain} from '../../../src/terrain/island';
 import {generateWorldLayout} from '../../../src/survival/WorldSurvival';
 import {planOutposts} from '../../../src/world/outposts';
 import {freshLevelAt,freshWaterDistance,lakeEdge} from '../../../src/world/freshWater';
-import {RAIL_GRADE,RAIL_STEP,ROAD_GRADE,TUNNEL_COVER,planTransport,transportLayers} from '../../../src/world/transport';
+import {RAIL_GRADE,RAIL_STEP,ROAD_GRADE,OPEN_LOW,PLACE_CLEAR,TUNNEL_COVER,planTransport,transportLayers} from '../../../src/world/transport';
 import {LATEST_WORLD_REVISION,newWorldRevision} from '../../../src/core/types';
 
 function island(seed:number){
   const t=new IslandTerrain(seed,5,11),layout=generateWorldLayout(t,t.spawn,[],seed,11),fresh=t.fresh!,places=[...layout.pois,...planOutposts({halfSize:t.halfSize,heightAt:(x,z)=>t.heightAt(x,z),slopeAt:(x,z)=>t.slopeAt(x,z),biomeAt:(x,z)=>t.biomeAt(x,z),revision:11,wet:(x,z,m)=>freshWaterDistance(fresh,x,z)<=m},layout.pois.map(p=>p.position),layout.trails,t.spawn,seed)].map(p=>({id:p.id,kind:p.kind,x:p.position.x,z:p.position.z}));
   const land={halfSize:t.halfSize,spawn:t.spawn,fresh,heightAt:(x:number,z:number)=>t.heightAt(x,z)};return{t,fresh,places,land,plan:planTransport(land,places)};
 }
-describe.each([731942,4242,42])('transport of island %i',seed=>{
+describe.each([731942,4242,42,1])('transport of island %i',seed=>{
   const {t,fresh,places,land,plan}=island(seed);
   it('is the same every time',()=>expect(JSON.stringify(planTransport(land,places))).toBe(JSON.stringify(plan)));
   it('joins the places on land into one road network',()=>{
@@ -25,6 +25,7 @@ describe.each([731942,4242,42])('transport of island %i',seed=>{
       if(rail.bed[i]==='tunnel'){expect(t.heightAt(p.x,p.z)-p.y).toBeGreaterThan(TUNNEL_COVER-4);for(const lake of fresh.lakes)expect(lakeEdge(lake,p.x,p.z)).toBeGreaterThan(3);}});
     expect(rail.stops.filter(s=>s.under)).toHaveLength(2);expect(rail.stops).toHaveLength(4);expect(rail.portals.length%2).toBe(0);expect(rail.portals.length).toBeGreaterThan(1);
   });
+  it('leads the open railway round every place and above the sea',()=>{const r=plan.rail!;r.points.forEach((p,i)=>{if(r.bed[i]!=='tunnel')expect(p.y).toBeGreaterThanOrEqual(OPEN_LOW);if(r.bed[i]!=='tunnel')for(const q of places)expect(Math.hypot(p.x-q.x,p.z-q.z),`${q.id} at ${i}`).toBeGreaterThanOrEqual(PLACE_CLEAR);});});
   it('gives the map both layers',()=>{const map=transportLayers(plan,places);expect(map.roads).toHaveLength(plan.roads.length);expect(map.rail!.runs.some(r=>r.under)&&map.rail!.runs.some(r=>!r.under)).toBe(true);});
 });
 it('stays out of the published game',()=>{expect(newWorldRevision('?world=12',false)).toBe(LATEST_WORLD_REVISION);expect(newWorldRevision('',true)).toBe(LATEST_WORLD_REVISION);expect(newWorldRevision('?world=12',true)).toBe(12);});

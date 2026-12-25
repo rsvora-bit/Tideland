@@ -1,0 +1,53 @@
+import {ENTRANCE_SIDE,RAIL_STEP,type RailLine} from './transport';
+import type {Vec3} from '../core/types';
+
+/** Rectangle of the ground that is taken away: middle, turn and half sizes. */
+export interface GroundHole{x:number;z:number;yaw:number;hx:number;hz:number}
+/** Clear section of a tunnel, metres from the middle and above the rails. */
+export const TUNNEL={half:2.55,wall:3,top:4.6,floor:-.5} as const;
+export const PORTAL_DEPTH=5.4,HALL_POINTS=8,HALL_FAR=6.4,SHAFT={x:3,z:6} as const;
+const facing=(line:RailLine,i:number)=>{const n=line.points.length,a=line.points[(i+n-1)%n]!,b=line.points[(i+1)%n]!;return Math.atan2(b.x-a.x,b.z-a.z);};
+/** Mouth of a tunnel: the first point below and the way out of the hill. */
+export function portalsOf(line:RailLine):{i:number;x:number;y:number;z:number;out:number}[]{
+  const n=line.points.length;return line.portals.map(m=>{const k=Math.floor(m/RAIL_STEP)%n,i=line.bed[k]==='tunnel'?k:(k+1)%n,p=line.points[i]!,yaw=facing(line,i);return{i,x:p.x,y:p.y,z:p.z,out:line.bed[(i+1)%n]==='tunnel'?yaw+Math.PI:yaw};});
+}
+export function groundHoles(line:RailLine):GroundHole[]{
+  return[...portalsOf(line).map(p=>{const d=PORTAL_DEPTH/2-.9;return{x:p.x-Math.sin(p.out)*d,z:p.z-Math.cos(p.out)*d,yaw:p.out,hx:TUNNEL.half+.2,hz:PORTAL_DEPTH/2};}),
+    ...line.stops.flatMap(s=>s.entrance?[{x:s.entrance.x,z:s.entrance.z,yaw:s.entrance.yaw,hx:SHAFT.x+.1,hz:SHAFT.z+.1}]:[])];
+}
+/** Takes away the triangles of the ground grid that reach into a hole. The index keeps its length: tiles are cut from it by position. */
+export function openGround(index:{getX(i:number):number;setX(i:number,v:number):unknown;count:number},positions:{getX(i:number):number;getZ(i:number):number},halfSize:number,step:number,resolution:number,holes:readonly GroundHole[]):number{
+  let gone=0;for(const hole of holes){const c=Math.cos(hole.yaw),s=Math.sin(hole.yaw),r=Math.hypot(hole.hx,hole.hz)+step*2,i0=Math.max(0,Math.floor((hole.x-r+halfSize)/step)),i1=Math.min(resolution-1,Math.floor((hole.x+r+halfSize)/step)),j0=Math.max(0,Math.floor((hole.z-r+halfSize)/step)),j1=Math.min(resolution-1,Math.floor((hole.z+r+halfSize)/step));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)for(const half of [0,3]){const at=(j*resolution+i)*6+half,v=[0,1,2].map(k=>index.getX(at+k));if(v[0]===v[1])continue;const p=v.map(k=>{const x=positions.getX(k)-hole.x,z=positions.getZ(k)-hole.z;return[x*c-z*s,x*s+z*c] as const;});
+      if(touches(p,hole.hx,hole.hz)){index.setX(at+1,v[0]!);index.setX(at+2,v[0]!);gone++;}}}
+  return gone;
+}
+/** Does a triangle overlap a rectangle round the origin? */
+function touches(p:readonly (readonly [number,number])[],hx:number,hz:number):boolean{
+  const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]);if(Math.min(...xs)>=hx||Math.max(...xs)<=-hx||Math.min(...zs)>=hz||Math.max(...zs)<=-hz)return false;
+  for(let k=0;k<3;k++){const a=p[k]!,b=p[(k+1)%3]!,c=p[(k+2)%3]!,nx=b[1]-a[1],nz=a[0]-b[0],d=nx*a[0]+nz*a[1],side=Math.sign(nx*c[0]+nz*c[1]-d),reach=Math.abs(nx)*hx+Math.abs(nz)*hz;if(side*-d+reach<=1e-9)return false;}
+  return true;
+}
+/** Knows which places lie below the ground of the island. */
+export class Underground{
+  private readonly cells=new Map<string,number[]>();private readonly yaw:number[];private readonly reach:number[];private readonly halls:{i:number;side:number}[];
+  constructor(private readonly line:RailLine){
+    const n=line.points.length;this.yaw=line.points.map((_,i)=>facing(line,i));const mouths=portalsOf(line).map(p=>p.i);
+    this.reach=line.points.map((_,i)=>line.bed[i]==='tunnel'?Math.min(...mouths.map(m=>{const d=Math.abs(m-i);return Math.min(d,n-d);}),1e3)*RAIL_STEP:-1);
+    line.points.forEach((p,i)=>{if(this.reach[i]!<0&&this.reach[(i+1)%n]!<0)return;const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`,list=this.cells.get(key);if(list)list.push(i);else this.cells.set(key,[i]);});
+    this.halls=line.stops.filter(s=>s.under).map(s=>({i:Math.round(s.at/RAIL_STEP)%n,side:s.side}));
+  }
+  /** Metres from the open air along the way out; -1 above the ground. */
+  depthAt(p:Vec3):number{
+    for(const s of this.line.stops){const e=s.entrance;if(!e)continue;const c=Math.cos(e.yaw),n=Math.sin(e.yaw),x=(p.x-e.x)*c-(p.z-e.z)*n,z=(p.x-e.x)*n+(p.z-e.z)*c;if(Math.abs(x)<SHAFT.x+.15&&Math.abs(z)<SHAFT.z+.15&&p.y<e.y-.6)return Math.max(1,(e.y-p.y)*3.2);
+      // The passage between the shaft and the platform.
+      if(Math.abs(x)<ENTRANCE_SIDE-HALL_FAR+.5&&Math.abs(z)<SHAFT.z+.15&&p.y<e.y-5)return 42;}
+    const n=this.line.points.length,cx=Math.floor(p.x/16),cz=Math.floor(p.z/16);let best=-1,near=Infinity;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const k of this.cells.get(`${cx+i},${cz+j}`)??[]){const q=this.line.points[k]!,d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<near){near=d;best=k;}}
+    if(best<0)return -1;const q=this.line.points[best]!,yaw=this.yaw[best]!,x=-(p.x-q.x)*Math.cos(yaw)+(p.z-q.z)*Math.sin(yaw),along=(p.x-q.x)*Math.sin(yaw)+(p.z-q.z)*Math.cos(yaw),up=p.y-q.y;
+    if(this.reach[best]!<0||Math.abs(along)>RAIL_STEP||up<TUNNEL.floor-.6)return -1;
+    const hall=this.halls.find(h=>{const d=Math.abs(h.i-best);return Math.min(d,n-d)<=HALL_POINTS;});
+    if(hall)return up<5.8&&x*hall.side<HALL_FAR+.6&&x*hall.side>-TUNNEL.half-.6?45:-1;
+    return up<TUNNEL.top+.5&&Math.abs(x)<TUNNEL.half+.5?Math.max(.5,this.reach[best]!+Math.min(0,-Math.abs(along))):-1;
+  }
+}

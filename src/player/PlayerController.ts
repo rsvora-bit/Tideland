@@ -83,6 +83,11 @@ export class PlayerController {
     this.camera.rotation.set(this.pitch,this.cameraYaw,this.settings.cameraShake?this.swayRoll:0);
   }
 
+  /** Turned by the ground under the feet, such as the floor of a train in a curve. */
+  turn(angle:number){if(!angle)return;this.yaw+=angle;this.cameraYaw+=angle;this.camera.rotation.order='YXZ';this.camera.rotation.y=this.cameraYaw;const c=Math.cos(angle),s=Math.sin(angle),{x,y}=this.velocity;this.velocity.set(x*c+y*s,-x*s+y*c);}
+  face(yaw:number,pitch:number){this.yaw=this.cameraYaw=yaw;this.pitch=pitch;}
+  /** Steps to a place without a fall or a slide. */
+  stand(p:{x:number;y:number;z:number}){this.velocity.set(0,0);this.physics.teleport(p);}
   jump(){this.jumpBufferRemaining=PLAYER.JUMP_BUFFER_TIME;this.suppressLanding=false;}
   toggleAutoRun(){this.autoRun=!this.autoRun;return this.autoRun;}
   setSettings(s:Settings){this.settings=s;this.headBob=s.headBob;}

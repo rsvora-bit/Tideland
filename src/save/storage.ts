@@ -1,4 +1,5 @@
 import {isShaderStyle} from '../rendering/shaderStyle';
+import {validTrain} from '../world/train';
 import {validContainerMemories} from '../survival/containers';
 import {VEGETATION_DISTANCES,vegetationDistanceFrom} from '../config/vegetationDistance';
 import {cleanMarkers} from '../survival/mapMarkers';
@@ -87,6 +88,7 @@ export function validateGameState(value: unknown): value is GameState {
     const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;
+    if(p.train!==undefined&&!validTrain(p.train))return false;
     if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&(s.kind==='bedroll'||s.kind==='fieldBed'))))return false;
     const worldHalf=savedWorldHalf(value);
     if(p.waypoint!==undefined&&(!record(p.waypoint)||!finite(p.waypoint.x,-worldHalf,worldHalf)||!finite(p.waypoint.z,-worldHalf,worldHalf)))return false;

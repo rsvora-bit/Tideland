@@ -9,7 +9,7 @@ import {HOMESTEAD_RADIUS,isPlayerPlaceableStationKind} from './stations';
 export const CONTAINER_REVISION=9;
 /** Which kinds a new island gets; written into its save. */
 export const LOOT_EDITION=2;
-export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number}
+export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;/** Stands on a built floor below the ground. */floor?:boolean}
 export interface ContainerRule {/** Hit points of a whole one; 0 means it is opened by hand. */hp:number;/** Seconds of play until it is back. */renew:number;/** Things it holds at least. */least:number;loot:readonly {item:ItemId;min:number;max:number;chance:number}[]}
 export const CONTAINERS:Readonly<Record<ContainerKind,ContainerRule>>={
   barrelBlue:{hp:50,renew:1500,least:1,loot:[{item:'scrap',min:2,max:5,chance:1},{item:'metal',min:6,max:14,chance:.3},{item:'wiring',min:1,max:1,chance:.2},{item:'gears',min:1,max:1,chance:.14},{item:'rope',min:1,max:1,chance:0.1},{item:'tarp',min:1,max:1,chance:0.06}]},

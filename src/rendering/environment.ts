@@ -50,7 +50,8 @@ import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundMaterialHandle,type GroundTextures,roadField,transportField,type RoadField} from './envArt/landscape/landscapeGround';
 import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
-import {planTransport,shapeGround,ROAD_HALF,type TransportPlan} from '../world/transport';
+import {planTransport,shapeGround,ROAD_HALF,RAIL_STEP,STOP_FLAT,type TransportPlan} from '../world/transport';
+import {Underground,groundHoles,openGround} from '../world/underground';
 import {createHorizon,type HorizonHandle} from './envArt/landscape/landscapeHorizon';
 import {envArtAssetUrl} from './envArt/envArtAssetPath';
 
@@ -266,7 +267,7 @@ export class Environment {
   private readonly palm:THREE.MeshLambertMaterial;
   readonly layout?:WorldLayout;
   /** Roads, railway and metro of revision 12; null on every older island. */
-  readonly transport:TransportPlan|null=null;transportWorks:IslandTransport|null=null;
+  readonly transport:TransportPlan|null=null;/** Knows the tunnels and stations of this island. */readonly underground:Underground|null=null;transportWorks:IslandTransport|null=null;
   /** Authored landmark sites of revision 7; earlier worlds keep the simple landmarks of WorldSurvival. */
   readonly sites:readonly LandmarkSite[]=[];
   /** Test equipment of the Development Island that stops the player; empty in every other world. */
@@ -391,12 +392,15 @@ export class Environment {
       t.shape(shapeGround(plan,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights,wet:(x,z)=>this.wet(x,z,.6)}).heights);
       // The roads take the place of the old paths, in the same order as in the plan.
       this.layout.trails.splice(0,Infinity,...plan.roads.map(road=>road.points.map(p=>({...p}))));this.roadCells.clear();const mark=(p:Vec3,wide:number)=>{const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`,cell=this.roadCells.get(key),point={x:p.x,y:p.y,z:p.z,wide};if(cell)cell.push(point);else this.roadCells.set(key,[point]);};
-      for(const road of plan.roads)for(const p of road.points)mark(p,ROAD_HALF[road.kind]-1.25);if(plan.rail)plan.rail.points.forEach((p,i)=>{if(plan.rail!.bed[i]!=='tunnel')mark(p,2.6);});}
+      for(const road of plan.roads)for(const p of road.points)mark(p,ROAD_HALF[road.kind]-1.25);if(plan.rail)plan.rail.points.forEach((p,i)=>{if(plan.rail!.bed[i]!=='tunnel')mark(p,2.6);});
+      // Yards of the stops: no trees, rocks or chests on a platform or beside the stairs.
+      for(const stop of plan.rail?.stops??[]){const line=plan.rail!,n=line.points.length,e=stop.entrance;if(e)for(let x=-9;x<=9;x+=3)for(let z=-12;z<=12;z+=3)mark({x:e.x+x*Math.cos(e.yaw)+z*Math.sin(e.yaw),y:e.y,z:e.z-x*Math.sin(e.yaw)+z*Math.cos(e.yaw)},2.4);else for(let k=-STOP_FLAT;k<=STOP_FLAT;k++){const i=Math.round(stop.at/RAIL_STEP)+k,p=line.points[(i+n)%n]!,q=line.points[(i+1+n)%n]!,l=Math.hypot(q.x-p.x,q.z-p.z)||1;for(const d of [-6.5,6.5])mark({x:p.x-(q.z-p.z)/l*d,y:p.y,z:p.z+(q.x-p.x)/l*d},2.6);}}}
     if(this.layout&&worldRevision>=7)this.sites=measureSync('env.sites','world',()=>placeLandmarkSites(this.terrain,this.layout!));
-    if(this.transport){const t=this.terrain;t.shape(shapeGround(this.transport,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights,wet:(x,z)=>this.wet(x,z,.6)},this.sites).heights);}
+    if(this.transport){const t=this.terrain;t.shape(shapeGround(this.transport,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights,wet:(x,z)=>this.wet(x,z,.6)},[...this.sites,...this.transport.rail?.stops.flatMap(stop=>stop.entrance??[])??[]]).heights);}
     if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&!this.sites.some(site=>siteCovers(site,x,z,r+3))&&!this.wet(x,z,r+2)&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
     endSpan(sLayout);
     const terrainMat=measureSync('env.terrainMaterial','world',()=>terrainMaterial(this.worldRevision));this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
+    if(this.transport?.rail){(this as {underground:Underground|null}).underground=new Underground(this.transport.rail);const t=this.terrain;openGround(this.terrainGeometry.index!,this.terrainGeometry.getAttribute('position'),t.halfSize,t.step,t.resolution,groundHoles(this.transport.rail));}
     measureSync('env.terrainTiles','world',()=>{
       const renderGeometries=terrainTileCells?createTerrainTiles(this.terrainGeometry,this.terrain.resolution,terrainTileCells):[this.terrainGeometry];
       renderGeometries.forEach((geometry,index)=>{const ground=new THREE.Mesh(geometry,terrainMat);ground.name=index===0?'Island ground':`Island ground tile ${index}`;ground.receiveShadow=true;ground.frustumCulled=true;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(geometry);});
@@ -895,6 +899,12 @@ export class Environment {
   async applyLandscapeHorizon():Promise<boolean>{if(this.disposed)return false;if(this.landscapeHorizon)return true;const horizon=await createHorizon(this.seed,1,512,relativePath=>envArtAssetUrl(import.meta.env.BASE_URL,'world',relativePath,import.meta.env.DEV));if(this.disposed){horizon.dispose();return false;}this.landscapeHorizon=horizon;this.atmosphere.setLandscapeHorizon(horizon);return true;}
   get landscapeHorizonStats():{active:boolean;triangles:number;textureBytes:number}{return{active:!!this.landscapeHorizon,triangles:this.landscapeHorizon?.triangles??0,textureBytes:this.landscapeHorizon?.bytes??0};}
   heightAt(x:number,z:number):number{return this.terrain.heightAt(x,z);}
+  /** Draws the metro only for someone who can see it: below, or near a way down. */
+  showBelow(camera:Vec3,deep:number):void{
+    const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.under.visible=deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130);
+  }
+  private ways:{x:number;z:number}[]|null=null;
+  private waysDown(){return this.ways??=this.transport?.rail?groundHoles(this.transport.rail):[];}
   biomeAt(x:number,z:number):string{return this.terrain.biomeAt(x,z);}
   private foliageMaterial(tex:THREE.Texture,color:number,emissiveIntensity=.055):THREE.MeshLambertMaterial {
     // Opaque alpha cutouts write depth in the same way in color and shadow passes.

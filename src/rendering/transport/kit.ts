@@ -3,7 +3,7 @@ import type {CollisionBox} from '../../physics/PhysicsWorld';
 import type {Vec3} from '../../core/types';
 
 /** Surfaces of `V4SurfaceLibrary` used by roads and railways. */
-export type KitSlot='concrete'|'wood'|'planks'|'steel'|'rust'|'enamel'|'sheet'|'glass'|'glow'|'plastic'|'stone'|'canvas';
+export type KitSlot='concrete'|'wood'|'planks'|'steel'|'rust'|'enamel'|'sheet'|'glass'|'glow'|'plastic'|'stone'|'gravel'|'canvas';
 type Tint=readonly [number,number,number];
 interface Part{pos:number[];nor:number[];uv:number[];col:number[];index:number[]}
 const CELL=96,WHITE:Tint=[1,1,1],a=new THREE.Vector3(),b=new THREE.Vector3(),n=new THREE.Vector3();
@@ -11,7 +11,7 @@ const CORNERS=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1
 
 /** Collects simple shapes into few meshes: one for every surface in every square of the island. Texture coordinates are metres. */
 export class Kit{
-  readonly solids:CollisionBox[]=[];private readonly parts=new Map<string,Part>();
+  readonly solids:CollisionBox[]=[];/** Light that reaches a point under the ground; kept in the shape because no sun and sky get there. */light:((p:THREE.Vector3,normal:THREE.Vector3)=>readonly [number,number,number])|null=null;private readonly parts=new Map<string,Part>();
   private part(slot:KitSlot,x:number,z:number):Part{const key=`${slot}|${Math.floor(x/CELL)},${Math.floor(z/CELL)}`;let part=this.parts.get(key);if(!part)this.parts.set(key,part={pos:[],nor:[],uv:[],col:[],index:[]});return part;}
   /** Four corners in turn, seen from the front. */
   quad(slot:KitSlot,p:readonly THREE.Vector3[],tint:Tint=WHITE,uv?:readonly (readonly [number,number])[]):void{
@@ -42,6 +42,7 @@ export class Kit{
   /** Meshes named for `V4SurfaceLibrary.apply`. */
   build(name:string):THREE.Group{
     const root=new THREE.Group();root.name=name;for(const [key,part] of this.parts){const [slot]=key.split('|'),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(part.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(part.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(part.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(part.col,3));g.setIndex(part.index);
+      if(this.light){const bake=new Float32Array(part.pos.length),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<bake.length;i+=3)bake.set(this.light(p.fromArray(part.pos,i),m.fromArray(part.nor,i)),i);g.setAttribute('bake',new THREE.BufferAttribute(bake,3));}
       const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial());mesh.name=`${name}__lod0__${slot}`;mesh.castShadow=slot!=='glass'&&slot!=='glow';mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;root.add(mesh);}
     this.parts.clear();return root;
   }

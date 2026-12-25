@@ -183,7 +183,7 @@ export const itemAsset = (item: ItemId): string => item;
 export const PROP_SLOT: Readonly<Record<string, { family: string; tile: number; metal?: number }>> = {
   wood: { family: 'textures-v3/old-wood', tile: 1.2 }, planks: { family: 'textures-v3/building-wood', tile: 1.6 }, bark: { family: 'textures-v2/bark', tile: 1 }, steel: { family: 'textures-v4/metal-worn', tile: 1, metal: .12 },
   paint: { family: 'textures-v3/painted-metal', tile: 1, metal: .05 }, sheet: { family: 'textures-ind/steel-sheet-rust', tile: 1.5, metal: .08 }, rust: { family: 'textures-v3/rust-metal', tile: 1, metal: .05 }, canvas: { family: 'textures-v4/canvas', tile: .3 },
-  leather: { family: 'textures-v4/leather', tile: .45 }, concrete: { family: 'textures-ind/concrete-old', tile: 2 }, stone: { family: 'textures-v4/granite', tile: 1.2 }, oreiron: { family: 'textures-v4/ore-iron', tile: .5 }, oresulfur: { family: 'textures-v4/ore-sulfur', tile: .5 },
+  leather: { family: 'textures-v4/leather', tile: .45 }, concrete: { family: 'textures-ind/concrete-old', tile: 2 }, stone: { family: 'textures-v4/granite', tile: 1.2 }, gravel: { family: 'textures-v4/granite', tile: .5 }, oreiron: { family: 'textures-v4/ore-iron', tile: .5 }, oresulfur: { family: 'textures-v4/ore-sulfur', tile: .5 },
   orehq: { family: 'textures-v4/ore-hq', tile: .5 }, fur: { family: 'textures-v4/fur', tile: .36 }, plastic: { family: 'textures-ind/plastic-dark', tile: 1 }, hide: { family: 'textures-v4/hide', tile: .5 }, poly: { family: 'textures-v4/suede', tile: .12 },
 };
 /** Skinned slots: the tile is baked into the UVs. `eye` uses vertex colour only. */

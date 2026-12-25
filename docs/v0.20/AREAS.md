@@ -311,6 +311,19 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 - **Done when:** no fingers through an item; an action never waits for its animation.
 - **Tests and pictures:** `v4-grips.test.ts`; pictures of each new item in the hand.
 
+## Transport
+
+**State: in progress**
+
+**Today.** Published islands have dirt paths. In a test build `?world=12` makes an island with the network below. [Report](reports/TRANSPORT.md).
+
+| Change | State |
+| --- | --- |
+| X2 one plan of roads, railway and metro for each seed, checked on 12 islands | done, caves and new places still to be planned with it |
+| X3 roads, bridges, signposts, poles, wrecks | in progress: built and walked, frame time not measured |
+| X4 railway, two metro stations, work train | in progress: built, walked and driven by scripts, frame time not measured, not played by Roman |
+| X5 caves and mine shafts | planned |
+
 ## Map
 
 **State: in progress**

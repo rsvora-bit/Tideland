@@ -4,23 +4,25 @@ import type {TransportPlan} from '../../world/transport';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import {poiName} from '../../crafting/craftingGuidance';
 import {Kit} from './kit';
+import {buildRailWorks,type RailWorks} from './railWorks';
+import {gravelMaterial,underMaterial} from './underMaterial';
 import {buildRoadWorks,type RoadSide,type RoadWorks} from './roadWorks';
 
 export type TransportLanguage='cs'|'en';
 const SHORT:Record<TransportLanguage,(name:string)=>string>={cs:name=>name,en:name=>name};
 /** Everything built along the roads of revision 12: pictures in few meshes, exact solids, signs in the language of the player. */
 export class IslandTransport{
-  readonly root=new THREE.Group();readonly solids:CollisionBox[];readonly counts:Readonly<Record<string,number>>;readonly triangles:number;
+  readonly root=new THREE.Group();readonly solids:CollisionBox[];/** Solids below the ground; nothing on the surface asks about them. */readonly underSolids:CollisionBox[]=[];readonly rail:RailWorks|null=null;/** Everything below the ground; hidden while nobody can see it. */readonly under=new THREE.Group();readonly counts:Readonly<Record<string,number>>;readonly triangles:number;
   get samples(){return this.works.samples;}
-  private readonly works:RoadWorks;private readonly built:THREE.Group;private readonly own:(THREE.BufferGeometry|THREE.Material|THREE.Texture)[]=[];private signs:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;private language:TransportLanguage|null=null;
+  private readonly works:RoadWorks;private readonly built:THREE.Group;private readonly tunnels:THREE.Group;private readonly own:(THREE.BufferGeometry|THREE.Material|THREE.Texture)[]=[];private signs:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;private language:TransportLanguage|null=null;
   constructor(private readonly plan:TransportPlan,private readonly kinds:ReadonlyMap<string,number>,land:RoadSide,seed:number){
-    this.root.name='Island transport';const kit=new Kit();this.works=buildRoadWorks(kit,plan,land,seed);this.solids=kit.solids;this.counts=this.works.counts;this.triangles=kit.triangles;this.built=kit.build('roads');this.root.add(this.built);
+    this.root.name='Island transport';const kit=new Kit();this.works=buildRoadWorks(kit,plan,land,seed);const below=new Kit();if(plan.rail){this.rail=buildRailWorks(kit,below,plan.rail,land);this.underSolids=below.solids;}this.solids=kit.solids;this.counts=this.works.counts;this.triangles=kit.triangles+below.triangles;this.under.name='Metro';this.tunnels=below.build('metro');this.under.add(this.tunnels);this.root.add(this.under);this.built=kit.build('roads');this.root.add(this.built);
     if(this.works.wires.length){const g=new THREE.BufferGeometry(),m=new THREE.LineBasicMaterial({color:0x15171a,name:'Overhead wires'});g.setAttribute('position',new THREE.Float32BufferAttribute(this.works.wires,3));const lines=new THREE.LineSegments(g,m);lines.name='Overhead wires';this.root.add(lines);this.own.push(g,m);}
   }
-  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply([this.built],'prop',wetness);for(const m of made.values())this.own.push(m);this.built.traverse(o=>{if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});}
+  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply([this.built],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='gravel')gravelMaterial(m);}if(this.rail){const dark=await library.apply([this.tunnels],'prop',{value:0});for(const [slot,m] of dark){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot==='glow');}this.tunnels.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=false;this.own.push(o.geometry as THREE.BufferGeometry);}});}this.built.traverse(o=>{if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});}
   /** Paints the boards at the forks; again only when the language changes. */
   setLanguage(language:TransportLanguage):void{
-    const {signs}=this.works;if(!signs.length||this.language===language)return;this.language=language;const cols=4,rows=Math.ceil(signs.length/cols),W=256,H=56;
+    if(this.language===language)return;this.language=language;this.paintStops(language);const {signs}=this.works;if(!signs.length)return;const cols=4,rows=Math.ceil(signs.length/cols),W=256,H=56;
     if(!this.signs){const canvas=document.createElement('canvas');canvas.width=cols*W;canvas.height=rows*H;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;this.signs={canvas,texture};
       const pos:number[]=[],uv:number[]=[],nor:number[]=[],index:number[]=[],v=new THREE.Vector3();signs.forEach((s,i)=>{const u0=(i%cols)/cols,v1=1-Math.floor(i/cols)/rows,at=pos.length/3;for(const [x,y] of [[-.7,-.153],[.7,-.153],[.7,.153],[-.7,.153]] as const){v.set(x,y,0).applyMatrix4(s.m);pos.push(v.x,v.y,v.z);v.set(0,0,1).transformDirection(s.m);nor.push(v.x,v.y,v.z);uv.push(u0+(x>0?1:0)/cols,v1-(y>0?0:1)/rows);}index.push(at,at+1,at+2,at,at+2,at+3);});
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);const m=new THREE.MeshStandardMaterial({map:texture,roughness:.75,name:'Road signs'}),mesh=new THREE.Mesh(g,m);mesh.name='Road signs';mesh.receiveShadow=true;this.root.add(mesh);this.own.push(g,m,texture);}
@@ -30,6 +32,21 @@ export class IslandTransport{
       // Years of rain and rust.
       let r=i*7919+13;for(let k=0;k<26;k++){r=(r*1103515245+12345)&0x7fffffff;const px=x+r%W,py=y+(r>>9)%H,w=1+(r>>5)%5;c.fillStyle=k%3?'rgba(70,58,44,.35)':'rgba(120,70,38,.45)';c.fillRect(px,py,w,w+((r>>13)%9));}c.restore();});
     this.signs.texture.needsUpdate=true;
+  }
+  private stops:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;
+  /** Name boards of the stations: white on blue below the ground, black on white above. One picture for every stop and kind. */
+  private paintStops(language:TransportLanguage):void{
+    const boards=this.rail?.boards??[],stops=this.plan.rail?.stops??[];if(!boards.length)return;const W=512,H=96,rows=stops.length;
+    if(!this.stops){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H*rows;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;this.stops={canvas,texture};
+      for(const below of [false,true]){const pos:number[]=[],uv:number[]=[],nor:number[]=[],index:number[]=[],v=new THREE.Vector3();for(const b of boards){v.setFromMatrixPosition(b.m);const deep=b.stop.under&&!!b.stop.entrance&&v.y<b.stop.entrance.y-1;if(deep!==below)continue;const row=stops.indexOf(b.stop),w=b.width/2,h=b.width*H/W/2,at=pos.length/3;for(const [x,y] of [[-w,-h],[w,-h],[w,h],[-w,h]] as const){v.set(x,y,0).applyMatrix4(b.m);pos.push(v.x,v.y,v.z);v.set(0,0,1).transformDirection(b.m);nor.push(v.x,v.y,v.z);uv.push(x>0?1:0,1-(row+(y>0?0:1))/rows);}index.push(at,at+1,at+2,at,at+2,at+3);}
+        if(!index.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);
+        /* The boards of the platforms are lit by the lamps above them all the time. */const m=below?new THREE.MeshBasicMaterial({map:texture,color:0x9d9a90,fog:false,name:'Station names below'}):new THREE.MeshStandardMaterial({map:texture,roughness:.7,name:'Station names'}),mesh=new THREE.Mesh(g,m);mesh.name=m.name;mesh.receiveShadow=!below;(below?this.under:this.root).add(mesh);this.own.push(g,m);}
+      this.own.push(texture);}
+    const c=this.stops.canvas.getContext('2d')!;stops.forEach((s,i)=>{const y=i*H,name=SHORT[language](poiName(language,this.kinds.get(s.place)??0));c.save();c.beginPath();c.rect(0,y,W,H);c.clip();c.fillStyle=s.under?'#1d4256':'#d8d3c2';c.fillRect(0,y,W,H);c.fillStyle=s.under?'#d8b04a':'#8c3b26';c.fillRect(0,y+H-11,W,5);
+      const ink=s.under?'#eee9da':'#23221e';let from=24;if(s.under){c.fillStyle='#d8b04a';c.beginPath();c.arc(50,y+42,27,0,7);c.fill();c.fillStyle='#1d4256';c.font='700 40px "Barlow Condensed","Arial Narrow",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('M',50,y+44);from=94;}
+      c.textAlign='left';c.textBaseline='middle';c.fillStyle=ink;let size=54;do c.font=`600 ${size}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;while(c.measureText(name).width>W-from-20&&--size>20);c.fillText(name,from,y+43);
+      let r=i*7919+31;for(let k=0;k<44;k++){r=(r*1103515245+12345)&0x7fffffff;c.fillStyle=k%3?'rgba(60,52,44,.30)':'rgba(120,70,38,.40)';c.fillRect(r%W,y+(r>>9)%H,1+(r>>5)%6,2+(r>>13)%12);}c.restore();});
+    this.stops.texture.needsUpdate=true;
   }
   dispose():void{this.root.removeFromParent();for(const thing of this.own)thing.dispose();}
 }
