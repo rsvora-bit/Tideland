@@ -1,14 +1,14 @@
 import {CUES,cueLevel} from './cues';
 import {hashString} from './spatial';
-import {renderLoop,renderOneShot,setLoudness,type LoopKind} from './synth';
+import {renderLoop,renderOneShot,setLoudness,type SynthLoop} from './synth';
 
 /** A synthesis request: one cue variation or one loop buffer at the context sample rate. */
-export type SynthRequest={id:number;type:'cue';cueId:string;index:number;sampleRate:number}|{id:number;type:'loop';kind:LoopKind;sampleRate:number};
+export type SynthRequest={id:number;type:'cue';cueId:string;index:number;sampleRate:number}|{id:number;type:'loop';kind:SynthLoop;sampleRate:number};
 export interface SynthResult{id:number;data:Float32Array<ArrayBuffer>|null;ms:number}
 
 /** Seeds are derived from the cue id and variation, so main-thread and worker renders are identical. */
 export function cueSeed(cueId:string,index:number){return hashString(`${cueId}#${index}`);}
-export function loopSeed(kind:LoopKind){return hashString(`loop:${kind}`);}
+export function loopSeed(kind:SynthLoop){return hashString(`loop:${kind}`);}
 
 /** Pure render of a request; shared by the worker and the main-thread fallback. */
 export function runSynthRequest(request:SynthRequest):SynthResult{

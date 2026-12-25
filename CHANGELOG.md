@@ -4,7 +4,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
-- Trains (new worlds of a test build only, `?world=12`): three workcarts, a heavy locomotive and seven wagons with their own models, a clear view from the cab, working gauges, display and levers, coupling and releasing, drops on the windows in the rain, real freight that shows and weighs, new engines, a horn and lamps on the track.
+- Trains (new worlds of a test build only, `?world=12`): three workcarts, a heavy locomotive and seven wagons with their own models, a clear view from the cab, working gauges, display and levers, coupling and releasing, drops on the windows in the rain, real freight that shows and weighs, engines and horns from real recordings (CC0) and lamps on the track.
 - Settings → Graphics → Shader styles: Ultra Atmosphere, with layered clouds, stronger sun shafts, morning mist and more puddles. Original stays the default. Visual research by Antigravity.
 - Settings → Graphics → Vegetation Distance: Low, Medium, High, Ultra. It sets how far grass, herbs and bushes are drawn, belongs to every graphics profile and is saved. Settings saved earlier get the level nearest to their old number.
 - Building: triangles, stairs, ramp, windows with shutters, half and low walls, frame, hatch and a foundation on piles; pieces need support and fall with a warning. Shift+Q goes back through the pieces.

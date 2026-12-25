@@ -97,8 +97,8 @@ The first train of boxes is gone. A set is now a list of vehicles, each with its
 ## Freight, sounds and lamps (X23, X24, X25, X19)
 
 - **Freight.** E at a stopped wagon opens its window: goods in stacks go between pack and wagon, up to the room of the wagon and the pack. Things that wear stay out, because a wagon counts pieces and would renew them. Logs, stones, pipes and crates stand on the vehicles, with solid bodies; heaps and the float of the tank follow the load. A full wagon weighs 16 t more. The engine can take fuel from a tank wagon of its own train.
-- **Engines.** Two families of loops made in the game, idle and full load, for small carts and for the heavy locomotive. The lever fades between them, speed and power raise the pitch. A starter sounds at the desk. The rail sound is unchanged. No recordings and no outside sources.
-- **Horn.** Two notes on the carts, four on the heavy locomotive; it sounds as long as H is held and carries 300 or 420 m.
+- **Engines.** Real CC0 recordings: idle and full load, one pair for small carts and one for the heavy locomotive, and an engine running up at the start. The lever fades between them, speed and power raise the pitch a little. The first, synthetic set was rejected by the owner and removed. Authors: [train-sounds.md](../../../public/assets/licenses/train-sounds.md). The rail sound is unchanged.
+- **Horn.** Recordings of real locomotive horns (WABCO E2-B1 on the carts, Nathan M5 on the heavy locomotive); it sounds as long as H is held and carries 300 or 420 m.
 - **Lamps.** White at the leading end, red at the tail. Above the ground the light of the hands, free while driving, lights the track ahead, so no light was added to the scene.
 
 | Check | Island | Result |

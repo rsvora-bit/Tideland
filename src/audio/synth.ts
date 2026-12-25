@@ -159,12 +159,13 @@ export function limitPeak<T extends Float32Array>(data:T,ceiling=.9):T{
   return data;
 }
 
-export type LoopKind='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'diesel'|'dieselWork'|'heavyIdle'|'heavyWork'|'hornHigh'|'hornLow'|'rolling'|'squeal'|'buzz'|'deep';
+/** Loops the game makes itself. */
+export type SynthLoop='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'squeal'|'buzz'|'deep';
 
-export const LOOP_SECONDS:Record<LoopKind,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,diesel:2,dieselWork:2,heavyIdle:3,heavyWork:3,hornHigh:2,hornLow:2,rolling:4,squeal:3,buzz:2,deep:9};
+export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,squeal:3,buzz:2,deep:9};
 
 /** Renders a seamless loop: the tail is cross-faded into the head over 0.25 s. */
-export function renderLoop(kind:LoopKind,sampleRate:number,seed:number):Float32Array<ArrayBuffer>{
+export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32Array<ArrayBuffer>{
   const seconds=LOOP_SECONDS[kind],length=Math.round(seconds*sampleRate),fade=Math.round(.25*sampleRate);
   const raw=new Float32Array(length+fade),random=seededRandom(seed),total=raw.length;
   const add=(color:NoiseColor,kindF:FilterKind,freq:number,q:number,gain:number,mod?:(t:number)=>number)=>{
@@ -183,17 +184,6 @@ export function renderLoop(kind:LoopKind,sampleRate:number,seed:number):Float32A
     const cycles=Math.max(1,Math.round(freq*seconds)),f=cycles/seconds;
     for(let i=0;i<total;i++){const t=i/sampleRate;raw[i]+=oscillator(wave,f*t)*gain*(mod?mod(t):1);}
   };
-  /** Combustion engine: one pressure stroke after another through the resonances of block and exhaust. No two cylinders are alike, and none repeats a stroke exactly. */
-  const engine=(o:{beat:number;cylinders:number;/** Resonances: hertz, sharpness, gain. */body:readonly (readonly [number,number,number])[];clatter:number;air:number;/** Length of a stroke in seconds. */soft:number;/** Unevenness, 0 to 1. */rough:number})=>{
-    const strokes=Math.round(o.beat*seconds),cylinder=Array.from({length:o.cylinders},()=>1+(random()-.5)*2*o.rough),each=Array.from({length:strokes},(_,i)=>({at:(i+(random()-.5)*.10*o.rough*3)/strokes*seconds,push:cylinder[i%o.cylinders]!*(1+(random()-.5)*o.rough)}));
-    const press=new Float32Array(total),valve=new Float32Array(total);for(let lap=0;lap<2;lap++)for(const {at,push} of each){const from=Math.round((at+lap*seconds)*sampleRate);for(let k=0,n=Math.round(o.soft*7*sampleRate);k<n;k++){const i=from+k;if(i<0||i>=total)continue;const t=k/sampleRate;press[i]+=push*(t/o.soft)*Math.exp(1-t/o.soft);valve[i]+=push*Math.exp(-t/.0035);}}
-    let mean=0;for(let i=0;i<total;i++)mean+=press[i]!/total;for(const [freq,q,gain] of o.body){const f=new Biquad('bandpass',sampleRate);f.set(freq,q);for(let i=0;i<total;i++)raw[i]+=f.process(press[i]!-mean)*gain*.8;}
-    const hiss=noiseSource('pink',random),dry=noiseSource('white',random),throat=new Biquad('bandpass',sampleRate),tick=new Biquad('bandpass',sampleRate);throat.set(430,.7);tick.set(2300,1.1);for(let i=0;i<total;i++)raw[i]+=throat.process(hiss()*press[i]!)*o.air*3+tick.process(dry()*valve[i]!)*o.clatter;
-  };
-  const horn=(notes:readonly number[],bell:number)=>{
-    for(const note of notes)for(let k=1;note*k<7000;k++){const f=Math.round(note*k*(1+(random()-.5)*.0012)*seconds)/seconds,x=Math.log2(f/bell),gain=.05/Math.sqrt(notes.length)*(.16+Math.exp(-x*x*1.1))*k**-.55*4,phase=random()*6.28,wobble=random()*6.28;for(let i=0;i<total;i++){const t=i/sampleRate;raw[i]+=Math.sin(2*Math.PI*f*t+phase)*gain*(1+.05*Math.sin(2*Math.PI*t/period(9)+wobble));}}
-    add('pink','bandpass',2600,.8,.07);
-  };
   const period=(n:number)=>seconds/n;
   switch(kind){
     case 'wind':add('brown','lowpass',820,.5,1,t=>(.58+.28*Math.sin(2*Math.PI*t/period(2))**2)+.14*Math.sin(2*Math.PI*t/period(3)+.9)**2);break;
@@ -210,14 +200,7 @@ export function renderLoop(kind:LoopKind,sampleRate:number,seed:number):Float32A
     // Below the ground: a tired tube, and air that moves through kilometres of tunnel.
     case 'buzz':hum(100,'saw',.05);hum(200,'triangle',.05);hum(300,'sine',.02);add('white','bandpass',4200,3,.012);break;
     case 'deep':add('brown','lowpass',120,.7,1.5,t=>.55+.45*Math.sin(2*Math.PI*t/period(2))**2);add('pink','bandpass',310,2.2,.05,t=>Math.sin(2*Math.PI*t/period(3)+.7)**2);hum(41,'sine',.05,t=>.5+.5*Math.sin(2*Math.PI*t/period(1)));break;
-    // Railway: a slow four-stroke beat, wheels over joints in the rail and a dry brake.
-    case 'diesel':engine({beat:23,cylinders:4,body:[[98,2.2,1.5],[190,3,1.5],[370,3,1.1],[820,2,.5]],clatter:.30,air:.16,soft:.0021,rough:.16});break;
-    case 'dieselWork':engine({beat:25,cylinders:4,body:[[112,2,1.9],[225,2.6,2.0],[460,2.4,1.6],[980,1.8,.8]],clatter:.26,air:.5,soft:.0016,rough:.10});break;
-    case 'heavyIdle':engine({beat:14,cylinders:8,body:[[80,2.2,1.6],[118,2.6,1.9],[235,2.6,1.3],[520,2,.5]],clatter:.20,air:.16,soft:.0036,rough:.22});hum(29,'sine',.05);break;
-    case 'heavyWork':engine({beat:20,cylinders:8,body:[[86,2,1.8],[138,2.2,2.2],[290,2.2,1.7],[640,1.8,.8]],clatter:.16,air:.6,soft:.0024,rough:.12});hum(1180,'sine',.010);hum(1772,'sine',.005);add('pink','bandpass',1250,5,.12);break;
-    // Air horns: every trumpet has its own note, and its bell carries the upper partials.
-    case 'hornHigh':horn([370,466],1150);break;
-    case 'hornLow':horn([277,349,415,554],900);break;
+    // Railway: wheels over joints in the rail and a dry brake. Engines and horns are recordings (`recordings.ts`).
     case 'rolling':{const joint=(t:number)=>{const u=(t+.5)%1;return .5+1.1*Math.exp(-u*26)+.8*Math.exp(-Math.abs(u-.16)*34);};add('brown','lowpass',240,.7,1.8,joint);add('pink','bandpass',760,.8,.30,joint);hum(196,'sine',.012);add('white','bandpass',2900,1.6,.03,joint);break;}
     case 'squeal':hum(1870,'sine',.09,t=>.6+.4*Math.sin(2*Math.PI*t/period(9)));hum(2433,'sine',.05,t=>.6+.4*Math.sin(2*Math.PI*t/period(13)));add('pink','bandpass',2100,2.2,.35);break;
     case 'torch':add('brown','lowpass',900,.5,.8);crackle(6,3200,.18);break;

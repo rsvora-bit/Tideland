@@ -3,7 +3,9 @@ import {CUES,LEGACY_PLAY_CUES,type CueSpec} from './cues';
 import {clamp01,edgeFade,hashString,occlusionFilter,pickVariation,seededRandom,terrainOcclusion,type HeightSampler,type ShoreProbe,type SpatialSoundEvent,type Vec3Like} from './spatial';
 import {thunderVoice} from '../survival/storm';
 import {computeOceanFilterHz,computeRainFilterHz} from '../rendering/worldVisualEngine';
-import {type LoopKind} from './synth';
+import type {SynthLoop} from './synth';
+import {RECORDED,isRecorded,recordingUrl,type RecordedLoop} from './recordings';
+export type LoopKind=SynthLoop|RecordedLoop;
 import {runSynthRequest,type SynthRequest,type SynthResult} from './synthJobs';
 
 export type FootstepSurface='sand'|'grass'|'forest'|'rock'|'wood'|'mud'|'water'|'snow'|'stone'|'metal';
@@ -280,6 +282,7 @@ export class AudioMixer {
   /** Calls back with a loop buffer: at once when cached or on the fallback path, else when the worker delivers. */
   private withLoopBuffer(kind:LoopKind,done:(buffer:AudioBuffer)=>void){
     const cached=this.loopBuffers.get(kind);if(cached){done(cached);return;}
+    if(isRecorded(kind)){this.recorded(kind,done);return;}
     const store=(data:Float32Array<ArrayBuffer>)=>{if(!this.ctx)return;let buffer=this.loopBuffers.get(kind);if(!buffer){const started=performance.now();buffer=this.toBuffer(data);this.noteMainThread(performance.now()-started);this.loopBuffers.set(kind,buffer);this.stats.renderedBuffers++;}this.pendingLoops.delete(kind);done(buffer);};
     if(this.worker){
       // One request per kind; later callers wait for the same buffer.
@@ -290,6 +293,12 @@ export class AudioMixer {
     }
     const started=performance.now(),result=runSynthRequest({id:0,type:'loop',kind,sampleRate:this.ctx!.sampleRate});
     this.stats.renderMs+=performance.now()-started;store(result.data!);
+  }
+  private recordings=new Map<RecordedLoop,Promise<AudioBuffer|null>>();
+  /** The first engine that runs fetches the whole set, so the horn answers at once. A missing file leaves silence and is asked for again later. */
+  private recorded(kind:RecordedLoop,done:(buffer:AudioBuffer)=>void):void{
+    const ctx=this.ctx!;for(const k of RECORDED)if(!this.recordings.has(k))this.recordings.set(k,fetch(recordingUrl(k)).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.arrayBuffer();}).then(data=>ctx.decodeAudioData(data)).then(buffer=>{if(this.ctx===ctx){this.loopBuffers.set(k,buffer);this.stats.renderedBuffers++;}return buffer;}).catch(error=>{console.warn('Train sound',k,error);this.recordings.delete(k);return null;}));
+    void this.recordings.get(kind)!.then(buffer=>{if(buffer&&this.ctx===ctx)done(buffer);});
   }
   private loopWaiters:{kind:LoopKind;done:(buffer:AudioBuffer)=>void}[]=[];
 

@@ -82,7 +82,7 @@ export class RailService{
   private inCab(u:Unit):boolean{const cab=u.spec.engine?.cab;if(!cab||this.aboard!==u.id)return false;const l=this.local(u.now,this.host.state().player.position);return l.z>cab.from-.2&&l.y>cab.floor-.3;}
   toggle(force?:boolean,id=this.engine??this.nearest()?.id):void{
     const u=this.units.get(id??-1),next=force??!this.driving;if(next===this.driving||!u?.spec.engine)return;this.engine=next?u.id:null;this.hold=this.held=0;this.braking=false;const {player}=this.host;
-    if(next){const cab=u.spec.engine.cab;player.autoRun=false;player.face(u.now.yaw+Math.PI,-.10);player.stand(this.world(u.now,0,cab.floor+.02,cab.to-STAND));if(!(u.car.fuel!>0))this.host.notify('Nádrž je prázdná','The tank is empty');else this.host.sound('train.start',this.world(u.now,0,1.6,-1),u.car.kind==='heavy'?1:.7);this.started=this.time;}this.host.sound('train.lever',this.deskAt(u));this.refresh(true);
+    if(next){const cab=u.spec.engine.cab;player.autoRun=false;player.face(u.now.yaw+Math.PI,-.10);player.stand(this.world(u.now,0,cab.floor+.02,cab.to-STAND));if(!(u.car.fuel!>0))this.host.notify('Nádrž je prázdná','The tank is empty');this.started=this.time;}this.host.sound('train.lever',this.deskAt(u));this.refresh(true);
   }
   /** Horn and lamps, while driving. */
   horn():boolean{const u=this.units.get(this.engine??-1);if(!u)return false;this.stock.cab(u.id)?.press();this.honk=Math.max(this.honk,this.time+.55);return true;}
@@ -144,9 +144,10 @@ export class RailService{
     const text=`${name(keys.forward)}/${name(keys.backward)} ${cs?'výkon':'power'} · ${name(keys.jump)} ${cs?'brzda':'brake'} · H ${cs?'houkačka':'horn'} · L ${cs?'světla':'lights'} · ${this.host.interactKey()} ${cs?'pustit':'let go'}`;if(!force&&text===this.panelText)return;this.panelText=text;panel.textContent=text;
   }
   emitters():LoopEmitter[]{
-    const out:LoopEmitter[]=[],mine=this.units.get(this.engine??-1);if(mine){const heavy=mine.car.kind==='heavy',position=this.world(mine.now,0,1.8,heavy?-1.4:-1),top=mine.spec.engine!.top,turns=heavy?.92+this.power*.3+this.lastSpeed/top*.08:.9+this.power*.42+this.lastSpeed/top*.14,max=heavy?150:110,ref=heavy?7:5;
+    const out:LoopEmitter[]=[],mine=this.units.get(this.engine??-1);if(mine){const heavy=mine.car.kind==='heavy',position=this.world(mine.now,0,1.8,heavy?-1.4:-1),top=mine.spec.engine!.top,turns=heavy?.96+this.power*.14+this.lastSpeed/top*.06:.95+this.power*.17+this.lastSpeed/top*.08,max=heavy?150:110,ref=heavy?7:5;
       // Idle and full load are two recordings; the lever fades one into the other.
-      if(mine.car.fuel!>0&&this.time-this.started>.7){out.push({id:'train:idle',kind:heavy?'heavyIdle':'diesel',position,gain:(heavy?.42:.34)*(1-.75*this.power),max,ref,rate:turns});if(this.power>.03)out.push({id:'train:work',kind:heavy?'heavyWork':'dieselWork',position,gain:(heavy?.62:.5)*this.power,max,ref,rate:turns});}
+      if(mine.car.fuel!>0&&this.time-this.started<3.6)out.push({id:'train:start',kind:'engineStart',position,gain:heavy?.7:.5,max,ref,rate:heavy?.78:1});
+      if(mine.car.fuel!>0&&this.time-this.started>1.8){out.push({id:'train:idle',kind:heavy?'heavyIdle':'diesel',position,gain:(heavy?.72:.55)*(1-.7*this.power),max,ref,rate:turns});if(this.power>.03)out.push({id:'train:work',kind:heavy?'heavyWork':'dieselWork',position,gain:(heavy?.85:.68)*this.power,max,ref,rate:turns});}
       if(this.time<this.honk)out.push({id:'train:horn',kind:heavy?'hornLow':'hornHigh',position:this.world(mine.now,0,heavy?4:3.4,1.5),gain:heavy?.95:.75,max:heavy?420:300,ref:heavy?16:12});}
     const me=this.host.camera.position;let best:{u:Unit;v:number}|null=null,near=Infinity;for(const rake of this.state.rakes){const v=Math.abs(rake.speed);if(v<.25)continue;for(const c of rake.cars){const u=this.units.get(c.id)!,d=Math.hypot(u.now.x-me.x,u.now.z-me.z);if(d<near){near=d;best={u,v};}}}
     if(best){const {u,v}=best,position=this.world(u.now,0,.4,0);out.push({id:'train:roll',kind:'rolling',position,gain:Math.min(.75,.12+v*.055),max:90,ref:5,rate:.45+v*.05});if(this.squeal>.08)out.push({id:'train:brake',kind:'squeal',position,gain:.16*this.squeal,max:70,ref:4});}return out;

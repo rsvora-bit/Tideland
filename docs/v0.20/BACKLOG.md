@@ -71,7 +71,7 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X16 | cab of the train | goes on as X21 and X22 |
 | X17 | stations, car parks, signs | open |
 | X18 | double track | open |
-| X19 | engine and horn | goes on as X25 |
+| X19 | engine and horn | goes on as X25: the synthetic sounds were rejected, now real CC0 recordings; the owner has the samples |
 | X20 | river above the ground | done: no hanging edge on five islands by scan; not played by the owner |
 | X21 | trains: types, wagons, models | open |
 | X22 | trains: view and instruments | open |
