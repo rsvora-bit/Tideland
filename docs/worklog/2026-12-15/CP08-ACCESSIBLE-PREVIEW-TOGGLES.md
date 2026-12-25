@@ -9,7 +9,7 @@ The three controls now initialize with `aria-pressed="false"`, report `true` onl
 ## Validation
 
 - Exact working-tree build: QA build (`VITE_TIDELAND_QA=1`) passed before browser execution; production `npm run build` passed afterwards. The existing Vite chunk-size advisory remains.
-- `node --check scripts/development-island-qa.mjs`: PASS.
+- `node --check scripts/qa/rendering/development-island-qa.mjs`: PASS.
 - `git diff --check`: PASS.
 - Focused Vitest: 3 files, 23 tests passed (`developmentIsland`, development material manifest, vegetation spatial).
 - Full `npm test`: 87 files, 765 tests passed.

@@ -1,0 +1,140 @@
+{
+  "status": "PASS · SOFTWARE-RENDERED FUNCTIONAL QA ONLY",
+  "mode": "Quick Benchmark accelerated by explicit development QA flag",
+  "sourceCommit": "c01606d2ddb44b03439ede7b7a56e85e87d1df9a",
+  "screenshots": [
+    {
+      "file": "scene-coastal-awakening.png",
+      "sceneId": "coastal-awakening",
+      "seed": 731942,
+      "sourceCommit": "c01606d2ddb44b03439ede7b7a56e85e87d1df9a",
+      "routeVersion": "3.0.0",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 7.1,
+      "weather": "clear",
+      "routeLength": 46.023093170794205,
+      "cameraSpeed": 2.3011546585397102,
+      "cameraPosition": [
+        -401.0951874961758,
+        4.419436944079862,
+        426.61672596745876
+      ],
+      "minimumTerrainClearance": 1.927157114993352,
+      "minimumObstacleClearance": 9,
+      "correctedSamples": 0
+    },
+    {
+      "file": "scene-into-the-wilderness.png",
+      "sceneId": "into-the-wilderness",
+      "seed": 731942,
+      "sourceCommit": "c01606d2ddb44b03439ede7b7a56e85e87d1df9a",
+      "routeVersion": "3.0.0",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 10.4,
+      "weather": "clear",
+      "routeLength": 36.154035333712116,
+      "cameraSpeed": 1.807701766685606,
+      "cameraPosition": [
+        -205.13332294871225,
+        9.615157887137933,
+        30.184698435197046
+      ],
+      "minimumTerrainClearance": 1.756396605420754,
+      "minimumObstacleClearance": 2.762685041523276,
+      "correctedSamples": 0
+    },
+    {
+      "file": "scene-open-country.png",
+      "sceneId": "open-country",
+      "seed": 731942,
+      "sourceCommit": "c01606d2ddb44b03439ede7b7a56e85e87d1df9a",
+      "routeVersion": "3.0.0",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 13.2,
+      "weather": "clear",
+      "routeLength": 52.548344719958614,
+      "cameraSpeed": 2.627417235997931,
+      "cameraPosition": [
+        -22.33876167667739,
+        10.31600964867975,
+        -373.797392165666
+      ],
+      "minimumTerrainClearance": 1.8610740266436547,
+      "minimumObstacleClearance": 1.6564483173431537,
+      "correctedSamples": 0
+    },
+    {
+      "file": "scene-wetland-rain.png",
+      "sceneId": "wetland-rain",
+      "seed": 731942,
+      "sourceCommit": "c01606d2ddb44b03439ede7b7a56e85e87d1df9a",
+      "routeVersion": "3.0.0",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 15.4,
+      "weather": "rain",
+      "routeLength": 38.01445955087292,
+      "cameraSpeed": 1.900722977543646,
+      "cameraPosition": [
+        -650.5350096862608,
+        8.445380165133109,
+        235.45374544012626
+      ],
+      "minimumTerrainClearance": 1.546020803684665,
+      "minimumObstacleClearance": 3.3399780678898825,
+      "correctedSamples": 0
+    },
+    {
+      "file": "scene-mountain-horizon.png",
+      "sceneId": "mountain-horizon",
+      "seed": 731942,
+      "sourceCommit": "c01606d2ddb44b03439ede7b7a56e85e87d1df9a",
+      "routeVersion": "3.0.0",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 17.6,
+      "weather": "clear",
+      "routeLength": 58.35422831530205,
+      "cameraSpeed": 2.9177114157651025,
+      "cameraPosition": [
+        -21.385772031963498,
+        61.75120057446982,
+        -267.58781014513573
+      ],
+      "minimumTerrainClearance": 4.290408670811587,
+      "minimumObstacleClearance": 3.4135570041187178,
+      "correctedSamples": 0
+    },
+    {
+      "file": "scene-against-the-storm.png",
+      "sceneId": "against-the-storm",
+      "seed": 731942,
+      "sourceCommit": "c01606d2ddb44b03439ede7b7a56e85e87d1df9a",
+      "routeVersion": "3.0.0",
+      "viewport": "1280x720 · SwiftShader functional QA",
+      "timeOfDay": 16.4,
+      "weather": "storm",
+      "routeLength": 44.032258989347746,
+      "cameraSpeed": 2.2016129494673873,
+      "cameraPosition": [
+        202.50241463373888,
+        3.903349066735218,
+        474.87511774119275
+      ],
+      "minimumTerrainClearance": 1.8600728580198966,
+      "minimumObstacleClearance": 9,
+      "correctedSamples": 0
+    }
+  ],
+  "benchmarkResultScreenshot": "benchmark-results-quick-qa.png",
+  "checks": [
+    "Benchmark starts in isolated fixed-seed preview world",
+    "Six actual seeded-world scene routes use distinct cameras and clear terrain/obstacles",
+    "Cancellation marks a normal-duration run invalid and restores menu presentation",
+    "Cancelled benchmark did not write player saves, settings, or benchmark history",
+    "Quick functional run completed six scenes and kept QA-only classification",
+    "Export preserves all six scene metrics and marks accelerated QA non-representative",
+    "QA-only JSON import is rejected instead of entering the comparable history",
+    "Completed QA run changed only the isolated sentinel key",
+    "No unexpected page or console errors"
+  ],
+  "errors": []
+}

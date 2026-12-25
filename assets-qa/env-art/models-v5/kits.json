@@ -1,0 +1,259 @@
+{
+ "storage": {
+  "triangles": [
+   1212,
+   384,
+   192
+  ],
+  "min": [
+   -0.329,
+   0.005,
+   -0.198
+  ],
+  "max": [
+   0.329,
+   0.27,
+   0.213
+  ],
+  "slots": [
+   "canvas",
+   "planks",
+   "steel"
+  ]
+ },
+ "furnace": {
+  "triangles": [
+   6316,
+   1640,
+   416
+  ],
+  "min": [
+   -0.33,
+   -0.001,
+   -0.269
+  ],
+  "max": [
+   0.33,
+   0.56,
+   0.232
+  ],
+  "slots": [
+   "glow",
+   "steel",
+   "stone",
+   "wood"
+  ]
+ },
+ "workbench1": {
+  "triangles": [
+   640,
+   276,
+   72
+  ],
+  "min": [
+   -0.352,
+   -0.008,
+   -0.193
+  ],
+  "max": [
+   0.352,
+   0.185,
+   0.193
+  ],
+  "slots": [
+   "canvas",
+   "planks",
+   "steel",
+   "wood"
+  ]
+ },
+ "workbench2": {
+  "triangles": [
+   908,
+   392,
+   124
+  ],
+  "min": [
+   -0.355,
+   -0.008,
+   -0.193
+  ],
+  "max": [
+   0.355,
+   0.265,
+   0.23
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "leather",
+   "planks",
+   "steel"
+  ]
+ },
+ "workbench3": {
+  "triangles": [
+   812,
+   368,
+   92
+  ],
+  "min": [
+   -0.35,
+   -0.008,
+   -0.193
+  ],
+  "max": [
+   0.35,
+   0.32,
+   0.193
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "hide",
+   "poly",
+   "steel"
+  ]
+ },
+ "bedroll": {
+  "triangles": [
+   676,
+   336,
+   84
+  ],
+  "min": [
+   -0.315,
+   -0.005,
+   -0.121
+  ],
+  "max": [
+   0.315,
+   0.296,
+   0.132
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel"
+  ]
+ },
+ "generator": {
+  "triangles": [
+   1216,
+   480,
+   240
+  ],
+  "min": [
+   -0.263,
+   0.003,
+   -0.173
+  ],
+  "max": [
+   0.263,
+   0.38,
+   0.173
+  ],
+  "slots": [
+   "enamel",
+   "glow",
+   "plastic",
+   "rust",
+   "steel"
+  ]
+ },
+ "powerSwitch": {
+  "triangles": [
+   1120,
+   788,
+   280
+  ],
+  "min": [
+   -0.18,
+   0.0,
+   -0.13
+  ],
+  "max": [
+   0.209,
+   0.245,
+   0.13
+  ],
+  "slots": [
+   "enamel",
+   "planks",
+   "plastic",
+   "poly",
+   "steel"
+  ]
+ },
+ "lamp": {
+  "triangles": [
+   804,
+   392,
+   104
+  ],
+  "min": [
+   -0.205,
+   -0.023,
+   -0.24
+  ],
+  "max": [
+   0.216,
+   0.316,
+   0.22
+  ],
+  "slots": [
+   "canvas",
+   "glass",
+   "glow",
+   "steel"
+  ]
+ },
+ "homesteadCore": {
+  "triangles": [
+   728,
+   280,
+   80
+  ],
+  "min": [
+   -0.237,
+   -0.002,
+   -0.177
+  ],
+  "max": [
+   0.237,
+   0.38,
+   0.182
+  ],
+  "slots": [
+   "enamel",
+   "glass",
+   "glow",
+   "plastic",
+   "poly",
+   "steel"
+  ]
+ },
+ "campfire": {
+  "triangles": [
+   3440,
+   1128,
+   236
+  ],
+  "min": [
+   -0.125,
+   -0.009,
+   -0.251
+  ],
+  "max": [
+   0.363,
+   0.216,
+   0.248
+  ],
+  "slots": [
+   "bark",
+   "canvas",
+   "planks",
+   "stone"
+  ]
+ }
+}

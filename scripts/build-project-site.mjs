@@ -40,7 +40,9 @@ const captures=screenshots.length;
 const devPath=path.join(site,'data/development.json');const dev=JSON.parse(await fs.readFile(devPath,'utf8'));
 dev.projectStartDate=start;dev.currentPublicVersion=publicRelease?.version??null;
 // The public label follows verified tag + Release data, not a hardcoded candidate status.
-if(publicRelease?.version==='v0.18.0'){
+if(publicRelease?.version==='v0.19.0'){
+ dev.currentCheckpoint='v0.19.0 — Player Experience published on GitHub; v0.20.0 — World & Survival Overhaul planned next';
+}else if(publicRelease?.version==='v0.18.0'){
  dev.currentCheckpoint='v0.18.0 — Living World published on GitHub; v0.19.0 — Player Experience Overhaul planned next';
 }else if(publicRelease?.version==='v0.17.0'){
  dev.currentCheckpoint='v0.17.0 — World Overhaul published on GitHub; Living World follow-up planned';
@@ -57,6 +59,10 @@ if(versions.some(v=>v.version==='v0.17.0'&&v.published)){
 if(versions.some(v=>v.version==='v0.18.0'&&v.published)){
  const living=roadmap.items.find(item=>item.id==='living-world');
  if(living){living.status='COMPLETED';living.summary='Living World milestone published: 128 m spatial tree culling, authored per-instance LODs, shoreline dampness, and three-tier CI routing; isolated CP03/CP05/CP06/CP07 candidates remain opt-in.';}
+}
+if(versions.some(v=>v.version==='v0.19.0'&&v.published)){
+ const player=roadmap.items.find(item=>item.title.startsWith('v0.19.0'));
+ if(player){player.status='COMPLETED';player.summary='Published: a new look of the island, hands and tools, swimming, storms, a rebuilt interface with a relief map and a drawn research tree, loot by the roads, a field kitchen and spatial audio.';}
 }
 await fs.writeFile(roadmapPath,JSON.stringify(roadmap,null,2)+'\n');
 await fs.mkdir(path.dirname(out),{recursive:true});

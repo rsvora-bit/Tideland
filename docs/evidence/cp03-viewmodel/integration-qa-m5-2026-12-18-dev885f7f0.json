@@ -1,0 +1,153 @@
+{
+  "url": "http://127.0.0.1:4192/",
+  "startedAt": "2026-12-18T22:10:21.359Z",
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "dpr": 1,
+    "anisotropy": 16
+  },
+  "checks": [
+    {
+      "label": "prototype attaches on the integrated build",
+      "ok": true,
+      "detail": {
+        "enabled": true,
+        "overlayActive": true
+      }
+    },
+    {
+      "label": "crouch lowers the eye with the overlay attached",
+      "ok": true,
+      "detail": {
+        "standEye": 5.975,
+        "crouchEye": 5.532,
+        "crouching": true
+      }
+    },
+    {
+      "label": "overlay stays active while crouched",
+      "ok": true,
+      "detail": {
+        "overlayActive": true,
+        "clip": "idle",
+        "state": "idle",
+        "events": {
+          "contact": 0,
+          "impact": 0,
+          "equipped": 1
+        },
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        }
+      }
+    },
+    {
+      "label": "standing up restores the eye height",
+      "ok": true,
+      "detail": {
+        "eye": 5.972
+      }
+    },
+    {
+      "label": "sprint is faster than walk with the overlay attached",
+      "ok": true,
+      "detail": {
+        "walk": 4.39,
+        "sprint": 7.1
+      }
+    },
+    {
+      "label": "overlay stays active while sprinting",
+      "ok": true,
+      "detail": {
+        "overlayActive": true,
+        "clip": "idle",
+        "state": "idle",
+        "events": {
+          "contact": 0,
+          "impact": 0,
+          "equipped": 1
+        },
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        }
+      }
+    },
+    {
+      "label": "jump raises the eye with the overlay attached",
+      "ok": true,
+      "detail": {
+        "ground": 5.976,
+        "air": 6.774
+      }
+    },
+    {
+      "label": "Alt free-look state toggles and returns with the overlay attached",
+      "ok": true,
+      "detail": {
+        "during": true,
+        "after": false
+      }
+    },
+    {
+      "label": "gather drives contact and impact events",
+      "ok": true,
+      "detail": {
+        "before": {
+          "contact": 0,
+          "impact": 0,
+          "equipped": 1
+        },
+        "after": {
+          "contact": 1,
+          "impact": 1,
+          "equipped": 1
+        }
+      }
+    },
+    {
+      "label": "slot switch hides and restores the overlay",
+      "ok": true,
+      "detail": {
+        "off": false,
+        "on": true,
+        "state": "idle"
+      }
+    },
+    {
+      "label": "Escape pauses and the overlay survives resume",
+      "ok": true,
+      "detail": {
+        "paused": "pause",
+        "back": "playing",
+        "overlayActive": true
+      }
+    },
+    {
+      "label": "no application console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    "test-results/cp03-integration/qa/shots/qa-01-crouch-idle.png",
+    "test-results/cp03-integration/qa/shots/qa-02-sprint.png",
+    "test-results/cp03-integration/qa/shots/show-day-idle.png",
+    "test-results/cp03-integration/qa/shots/show-day-windup.png",
+    "test-results/cp03-integration/qa/shots/show-day-contact.png",
+    "test-results/cp03-integration/qa/shots/show-night-idle.png",
+    "test-results/cp03-integration/qa/shots/show-night-windup.png",
+    "test-results/cp03-integration/qa/shots/show-night-contact.png"
+  ],
+  "notes": [
+    "Free-look camera rotation needs pointer-lock mouse deltas; automation only verifies the state and that the overlay stays attached (the overlay is drawn with the camera, so it follows cameraYaw by construction)."
+  ],
+  "console": [],
+  "finishedAt": "2026-12-18T22:10:53.209Z",
+  "failed": 0
+}

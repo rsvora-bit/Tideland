@@ -75,7 +75,7 @@ describe('GpuTimerQuery', () => {
       state: 'valid',
       lastMs: 2,
       p50Ms: 2,
-      p95Ms: 5,
+      p95Ms: 5, recentMs: 2.625,
       sampleCount: 4,
       pendingCount: 0,
       disjointCount: 0,

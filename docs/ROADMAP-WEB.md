@@ -1,5 +1,11 @@
 # Tideland — Web development roadmap
 
+## Current direction approved 2026-12-20
+
+**Update 2026-12-24:** Roman asked for one larger v0.20, *World & Survival Overhaul*, which joins the plans for v0.20 to v0.23 below in seven stages. See the [plan and backlog](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md). Work starts after v0.19.0 is released; co-op stays later.
+
+Finish and validate v0.19 before release. Roman approved the following planning direction: v0.20 Building 2.0, v0.21 Survival and Economy, v0.22 Living Island systems, v0.23 original Visual Overhaul, and v0.24 Co-op Alpha. Exact scope remains subject to review and owner approval. Stable mechanics and data contracts precede the large visual refresh. See [the shared handover](CHAT-HANDOVER.md) for current status and [the research](https://docs.google.com/document/d/1KJ3XSW-TwsHTaLBNBgyanvFaXLi-eIVYCK83asx1bMo/edit) for proposals. Historical milestone descriptions below remain as context.
+
 Decision (2026-12-04): continue the existing browser game on TypeScript, Three.js, Rapier and Vite. No engine migration. Preserve the playable v0.14.1 release, original visual identity and historical world/save compatibility.
 
 Release review (2026-12-13): v0.17.0 World Overhaul integration source `8900989b5f3bbe4caf0cbe7858388b9996c3d0b7` passed all 15 CI jobs including 16 historical worlds and two copied baseline saves. Versioned candidate `adc2b6e00da14a369c601efbebf98733554041ac` underwent a follow-up Gemini audit and Windows RTX 5060 review (both READY WITH WARNINGS). Release cleanup addresses their workflow and website findings; original normal-world defaults remain active. See [PR #24](https://github.com/rsvora-bit/Tideland/pull/24) for final status and [release notes](releases/v0.17.0.md). Historical checkpoint reports below are not live status.
@@ -67,15 +73,57 @@ Audit textures and materials; develop original/licensed PBR sets for soil, grass
 ### v0.18 — Living World
 Build on integrated world art: water, weather, wet surfaces, vegetation, landmarks and varied terrain. Proposed carry-over: finish approval and rollout of selected world-art families, profile spatial vegetation batching and distance-based LOD with hysteresis, compare coarser terrain tiles, extend KTX2 selectively, review resource ownership, and improve actual presented-frame measurement. Preserve old generation identities; opt-in new generation for layout changes. Final scope remains subject to owner approval and measured budgets.
 
-### v0.19 — Player Overhaul
-Improve input response, movement, camera, hand/tool models, item animations, gathering feedback, spatial sound and viewmodel clipping. Keep configurable effects and test on Windows and macOS.
+### v0.19 — Player Experience Overhaul *(release v0.19.0)*
+Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PLAYER-EXPERIENCE-PLAN.md)). Closed with the release v0.19.0; what was left moved to v0.20:
+- [x] **CP00 — Development Foundation:** Branch setup, master plan, and parallel interface contracts (`docs/V0.19.0-PLAYER-EXPERIENCE-PLAN.md`).
+- [x] **CP01-A — Deep Startup Diagnostics:** Isolated `performance.mark`/`measure` telemetry (`src/benchmark/startupTrace.ts`) and Apple M5 cold/warm baseline (`docs/worklog/2026-12-17/V0.19.0-CP00-CP01A-DIAGNOSTICS.md`).
+- [x] **CP01-B — Startup Optimization:** Reference-counted shared procedural textures, idle-sliced `IslandMap` base build, removal of the `120 ms` tail wait and redundant loading `rAF` yields, targeted shader/`HeldItem` warmup and immediate HUD sync. Validation evidence: [CP01-B validation report](worklog/2026-12-18/V0.19.0-CP01B-VALIDATION.md). Targets unchanged (`menuReadyMs <= 5500 ms`, stretch `<= 4200 ms`).
+- [x] **CP02 — Movement, Physics & Input:** Ground/slope responsiveness, input buffering, sprint/stamina curve, and Pointer Lock edge reliability.
+- [x] **CP03 — Viewmodel 2.0:** New 3D arms/hands, 8 core tools (`rock`, `torch`, `hatchet`, `pickaxe`, `bow`, `spear`, `hammer`, `salvageRevolver`), and hybrid skeletal/procedural animation.
+- [x] **CP04 — Spatial Audio 2.0:** Spatial panner/attenuation/occlusion mixer and curated sound pools.
+- [x] **CP05 — Harvesting, Impact Feedback & Interaction:** Synchronized hit feedback, particles, weak-spot clarity, and target affordance polish.
+- [x] **CP06 — Survival Experience & First 30 Minutes:** Starter shore clarity, hazard legibility, and progression pacing.
+- [x] **CP07 — Graphics, Architecture & Technical Debt:** Shared procedural material registry and `GameApp` module extraction (preserving opt-in isolation of `v0.18.0` experimental art profiles).
+- [ ] **CP08 — Final QA & Release (waiting):** the candidate is integrated and tested on Apple M5, see the [final integration log](worklog/2026-12-23/FINAL-INTEGRATION.md). Still needed: Windows RTX 5060 results, Full Release QA in CI, Roman's playtest and Roman's release approval.
 
-#### v0.19.0 Startup & Runtime Optimization Backlog (Carried Forward from v0.18.0 M5 Validation)
-- Split synchronous `new Environment()` construction (`IslandTerrain`, `generateWorldLayout`, procedural canvas textures) into yielded/async stages inside `populateAsync()` to cut cold main-thread startup stalls.
-- Rework `GameApp.warmUpWorld()` (`compileAsync` 2000 ms timeout fallback, duplicate Metal pipeline compiles on first world entry, and unconditional `120 ms` tail sleep) to keep cold `menuReadyMs <= 5500 ms` even on fanless battery-powered Apple Silicon.
-- Cache shared terrain noise/slope queries across `IslandTerrain` and `populateGrass()` to reduce initial island generation CPU time.
+#### Left over from the v0.19 visual audit
 
-### v0.20 — Building 2.0
+Evidence: [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUDIT.md). Items marked done are on dev; see the [phase 2 log](worklog/2026-12-22/VISUAL-POLISH-PHASE2.md).
+
+- *(Done)* KTX2 textures in production.
+- *(Done)* Authored models for the eight landmarks. The QA harbour, scrapyard and warehouse models are a starting point; they need collision and the live layouts.
+- *(Done)* Drop models for the eleven placeable stations.
+- Splitting the 4.1 MB main script.
+- *(Done)* Puddle reflections and rain on the GPU.
+- V4 sets that are still QA-only: desert, deadwood, second coast set, ground details and flowers, tree variants.
+- Safe removal of Development Island assets, old trees and unused rocks from the download, after checking archives and fallbacks. About 499 of 540 MB was not loaded in one play session.
+- *(Done)* UVs on V4 rocks so the QA material preview works again.
+- Browser suites in CI.
+
+#### Left over from the progression audit (2026-12-24)
+
+Checked with a player's real first half hour and tests over all recipes; see the [final log](worklog/2026-12-24/FINAL-HOTFIX.md).
+
+- *(Done)* Plants and animals come back. Trees, ores and island crates do not: a new world holds about 870,000 wood and 21,600 stone. Slow regrowth of forests and new salvage in old crates belong to v0.22.
+- v0.20: stability of buildings, stairs, half walls, triangle foundations, removing a piece that others stand on.
+- v0.21: farming, illness and salt water. Red fuel barrels come with liquid fuel for the generator; today every machine burns wood, so they would have no use.
+- v0.22: swimming animals, boats, fish, tasks from the notes in the abandoned places.
+
+#### Moved out of v0.19 — visual research
+
+Each needs its own approval, pictures and measurement.
+
+- Atmospheric Storm as a fourth style, and ray-marched clouds. The research is kept in history, see [branches](worklog/2026-12-23/FINAL-INTEGRATION.md#branches).
+- WebGPU renderer. The game stays on WebGL2.
+- Terrain without visible tiling by random hexagons. No clear repetition was found in v0.19; look again when 4K ground textures come.
+- One combined post-processing pass, to save graphics time on Ultra.
+- Old art generations out of the download (about 698 MB in the repository), after checking archives and fallbacks.
+- Moss cushions that lie as dark ovals on snow in old saves; reeds that look blocky from very close.
+
+### v0.20 — World & Survival Overhaul
+Current plan: [seven stages with priorities, dependencies and criteria](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md). The older outline follows.
+
+#### Building 2.0 (now stage 1)
 Extend snapping and support rules, triangle foundations, stairs and half walls incrementally; preserve old structures. Expand Homestead authorization and upkeep. Test placement, collision, demolition, repair and saves.
 
 ### v0.21 — Survival 2.0
@@ -230,3 +278,14 @@ Static core source audit recorded in [WORLD-OVERHAUL-SOURCE-AUDIT.md](WORLD-OVER
 The active `dev/v0.17.0-world-overhaul` branch now has source-backed candidates for 62 material sets (376 verified family WebP variants), two additional pilot materials, 61 runtime material profiles, and 14 selected model candidates. Candidate families include rocks, terrain, vegetation, bark, construction, equipment and water foam. A reversible null-slot Test World preview exercises representative full-world material paths while Development Island supports individual profile review. Recent vegetation payload improvements retain verified LOD counts and source provenance. This remains development-only and does not change ordinary-world defaults.
 
 The remaining selected-source geometry blocker is the very large `pine_tree_01` package; `fir_tree_01` now has a bounded, compressed island candidate. `LeafSet005`, `LeafSet023`, and `periwinkle_plant` are available as atlas-inspection-only previews; the leaf sets have no provider physical scale, and Periwinkle's model use is not approved. Roman's visual approval, final combined-world review, Windows RTX 5060 validation, and historical/save compatibility release gates remain outstanding. See the [dated worklog](worklog/2026-12-12/STATUS.md) and [material/model inventory](MATERIAL-MODEL-INVENTORY.md) for verified detail. Source and public versions remain at v0.16.0 / EA-16.0.
+
+## After v0.19 — ideas from the Windows playtest (22 December 2026)
+
+Recorded, not started. Each needs its own approval and measurement.
+
+- Ground birds and small animals that react to the player. The candidate has distant flocks only.
+- Rain drops and running water on nearby surfaces and glass; puddles that fill over time.
+- Trees that shed leaves and branches in a storm, and stronger surf during it.
+- Spreading paths and flattened grass where players walk.
+- A choice of landing place on the map before a new game.
+- One weak-spot cross per ore face: on a deep crevice the cross can still span two surfaces.

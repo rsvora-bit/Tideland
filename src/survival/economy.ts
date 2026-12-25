@@ -45,7 +45,7 @@ export function fillPoiLoot(station:Station,kind:number,tier:LootTier,rand:()=>n
   const camp:[ItemId,number,number,number][]=[['wood',35,110,.84],['fiber',16,48,.75],['berries',3,10,.58],['bandage',1,3,.43],['canteen',1,2,.40],['scrap',4,14,.34]];
   const stormwatch:[ItemId,number,number,number][]=[['wiring',2,6,.88],['machineParts',1,3,.52],['gears',1,2,.38],['scrap',10,28,.62],['techParts',1,1,.16],['pistolAmmo',2,4,.26],['bandage',1,2,.22],['canteen',1,2,.30]];
   const wreck:[ItemId,number,number,number][]=[['scrap',8,26,.76],['machineParts',1,3,.38],['gears',1,2,.31],['wiring',1,4,.42],['shotgunShells',2,6,.34],['pistolAmmo',2,5,.26],['canteen',1,2,.48],['cookedMeat',1,2,.32],['wood',25,80,.55]];
-  const table=kind===1?relay:kind===2?quarry:kind===3?camp:kind===4?stormwatch:kind===5?wreck:coast;
+  const table=kind===1||kind===9||kind===13?relay:kind===2||kind===10?quarry:kind===3||kind===8||kind===12?camp:kind===4?stormwatch:kind===5?wreck:coast;
   const scale=tier==='lucky'?1.45:tier==='decent'?1.2:1;
   let total=0;
   for(const [item,min,max,chance] of table){if(rand()>Math.min(.97,chance*scale))continue;const amount=Math.max(1,Math.round((min+Math.floor(rand()*(max-min+1))*scale)));const inserted=insertItem(station.inventory,item,amount);if(inserted>0&&(['scrap','wiring','gears','machineParts','techParts'] as ItemId[]).includes(item))total+=inserted;}
@@ -59,6 +59,9 @@ export function fillSecureCacheLoot(station:Station,kind:number,rand:()=>number)
     1:[['wiring',4,6],['pistolAmmo',3,5]],
     2:[['hqMetalOre',16,28],['shotgunShells',3,5],['machineParts',1,2]],
     4:[['techParts',1,1],['canteen',1,2],['gears',2,4]],
+    10:[['machineParts',2,3],['gears',2,3],['metal',20,40]],
+    11:[['canteen',1,2],['bandage',2,3],['wiring',2,4]],
+    14:[['techParts',1,1],['bandage',2,3],['wiring',3,5]],
     5:[['machineParts',2,4],['shotgunShells',4,8],['canteen',1,2],['cookedMeat',1,2]],
   };
   for(const [item,min,max] of signature[kind]??[])insertItem(station.inventory,item,min+Math.floor(rand()*(max-min+1)));
@@ -67,10 +70,10 @@ export function fillSecureCacheLoot(station:Station,kind:number,rand:()=>number)
 
 interface EconomyLandmark {id:string;position:Vec3;kind:number}
 type StationFactory=(id:string,kind:StationKind,position:Vec3,rotation?:number)=>Station;
-export function initializeWorldEconomy(state:GameState,pois:EconomyLandmark[],heightAt:(x:number,z:number)=>number,seed:number,factory:StationFactory,legacy=ensureProgression(state).lootGenerated&&ensureProgression(state).economyVersion===undefined):Vec3[]{
+export function initializeWorldEconomy(state:GameState,pois:EconomyLandmark[],heightAt:(x:number,z:number)=>number,seed:number,factory:StationFactory,legacy=ensureProgression(state).lootGenerated&&ensureProgression(state).economyVersion===undefined,place:(poi:EconomyLandmark)=>{position:Vec3;rotation:number}|null=()=>null):Vec3[]{
   const progress=ensureProgression(state),existing=new Set(progress.stations.map(s=>s.id));
   if(legacy)for(let index=0;index<Math.min(3,pois.length);index++){const poi=pois[index]!,id=`salvage-v079-${index}`,angle=index*2.17+.45,x=poi.position.x+Math.cos(angle)*6,z=poi.position.z+Math.sin(angle)*6,pos={x,y:heightAt(x,z)+.02,z},rand=randomSource(seed+79000+index*421);if(!existing.has(id)){const station=factory(id,'loot',pos,rand()*Math.PI*2);fillSalvageLoot(station,index===2?'lucky':index===1?'decent':'common',rand);progress.stations.push(station);existing.add(id);}}
   const targets=[pois.find(p=>p.kind===0),pois.find(p=>p.kind===2)].filter((p):p is EconomyLandmark=>!!p);for(const poi of pois)if(targets.length<2&&!targets.includes(poi))targets.push(poi);
-  const positions:Vec3[]=[];for(let index=0;index<Math.min(2,targets.length);index++){const poi=targets[index]!,side=index?-1:1,x=poi.position.x+side*5.6,z=poi.position.z+4.7,pos={x,y:heightAt(x,z)+.02,z},id=`world-recycler-${index}`;positions.push(pos);if(!existing.has(id)){progress.stations.push(factory(id,'recycler',pos,index?Math.PI*.82:-Math.PI*.18));existing.add(id);}}
+  const positions:Vec3[]=[];for(let index=0;index<Math.min(2,targets.length);index++){const poi=targets[index]!,side=index?-1:1,x=poi.position.x+side*5.6,z=poi.position.z+4.7,at=place(poi),pos=at?.position??{x,y:heightAt(x,z)+.02,z},id=`world-recycler-${index}`;positions.push(pos);if(!existing.has(id)){progress.stations.push(factory(id,'recycler',pos,at?.rotation??(index?Math.PI*.82:-Math.PI*.18)));existing.add(id);}}
   progress.economyVersion=ECONOMY_VERSION;return positions;
 }

@@ -17,12 +17,16 @@
   },
   "budgets": {
     "gpuP50MsMax": 11.5,
-    "gpuP95MsMax": 12.5,
+    "gpuP95MsMax": 14.5,
     "drawCallsMax": 550,
     "trianglesMax": 2600000,
     "sceneTextureEstimateBytesMax": 33554432,
     "menuReadyMsMax": 5500,
     "inGameStartupMsMax": 350
+  },
+  "reference": {
+    "gpuP95Ms": 12.5,
+    "note": "Original gpuP95MsMax. Reported beside the limit, does not decide pass or fail. The 14.5 ms limit is preliminary (owner approval 2026-12-22, High on Apple M5 only); final performance approval follows Windows RTX 5060 QA."
   },
   "observedBaseline": {
     "exactBuild": "6c5944af5fdd464fa51d60c6839aac095c4ceb8a",

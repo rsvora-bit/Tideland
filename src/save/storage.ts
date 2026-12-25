@@ -1,3 +1,5 @@
+import {validContainerMemories} from '../survival/containers';
+import {cleanMarkers} from '../survival/mapMarkers';
 import {validateStations} from '../survival/stations';
 import {normalizeFov} from '../camera/FirstPersonProjection';
 import type { EquipmentSlot, GameState, ItemId, ItemStack, PlayerStats, SaveSlotSummary, Settings, Structure, Vec3 } from '../core/types';
@@ -31,14 +33,18 @@ const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
 };
 
 /** Reject the whole snapshot, rather than silently discarding the player's saved items. */
+/** Half the edge of a saved world in metres, by its generation and revision. */
+function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9?832:640):360;}
 export function validateGameState(value: unknown): value is GameState {
   // The menu accepts ten digit seeds. Keep the complete safe-integer range
   // here so a valid custom island can be saved and continued later.
   if (!record(value) || value.version !== 1 || !integer(value.seed, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER) || !finite(value.elapsed, 0, 1e10) || !finite(value.timeOfDay, 0, 24) || !integer(value.nextId, 1)) return false;
   if (value.worldGeneration !== undefined && value.worldGeneration !== 1 && value.worldGeneration !== 2 && value.worldGeneration !== 3 && value.worldGeneration !== 4 && value.worldGeneration !== 5) return false;
-  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6) return false;
-  if (value.worldRevision === 6 && value.worldGeneration !== 5) return false;
+  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9) return false;
+  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9) && value.worldGeneration !== 5) return false;
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
+  if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
+  if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
   if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
   if(!equipmentConditionValid(value.player))return false;
   if (!Array.isArray(value.inventory) || value.inventory.length !== INVENTORY.SLOTS || !value.inventory.every(item => item === null || stack(item)) || !integer(value.activeSlot, 0, INVENTORY.HOTBAR_SLOTS - 1)) return false;
@@ -74,10 +80,13 @@ export function validateGameState(value: unknown): value is GameState {
   if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)))return false;
-    const weather=p.weather;if(['rain','mist','storm'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
+    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
+    if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
+    if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;
     if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&s.kind==='bedroll')))return false;
-    const worldHalf=value.worldGeneration===5?(value.worldRevision===6?832:640):360;
+    const worldHalf=savedWorldHalf(value);
     if(p.waypoint!==undefined&&(!record(p.waypoint)||!finite(p.waypoint.x,-worldHalf,worldHalf)||!finite(p.waypoint.z,-worldHalf,worldHalf)))return false;
+    if(p.landing!==undefined&&(!position(p.landing)||!finite(p.landing.x,-worldHalf,worldHalf)||!finite(p.landing.z,-worldHalf,worldHalf)))return false;
     if(p.death!==undefined){const death=p.death;if(!record(death)||!integer(death.sequence,1)||!['dead','respawned'].includes(death.phase as string)||!position(death.position)||!finite(death.occurredAt,0,value.elapsed as number)||death.cause!==undefined&&(typeof death.cause!=='string'||death.cause.length>80)||death.packId!==undefined&&(typeof death.packId!=='string'||!p.stations.some(s=>s.id===death.packId&&s.kind==='deathbag')))return false;}
     if(p.washedAshore!==undefined){const event=p.washedAshore;if(!record(event)||typeof event.stormSeen!=='boolean'||typeof event.resolved!=='boolean'||event.sequence!==undefined&&!integer(event.sequence,0,1_000_000)||event.position!==undefined&&(!position(event.position)||!finite(event.position.x,-worldHalf,worldHalf)||!finite(event.position.z,-worldHalf,worldHalf))||event.appearedAt!==undefined&&!finite(event.appearedAt,0,value.elapsed as number)||((event.position===undefined)!==(event.appearedAt===undefined))||event.position!==undefined&&(value.worldGeneration!==5||!event.resolved&&!event.stormSeen)||event.resolved&&event.position===undefined||event.nextSpawnAt!==undefined&&(!event.resolved||event.position===undefined||!finite(event.nextSpawnAt,0,1e10+3600)))return false;}
     if(p.radioSignal!==undefined){const event=p.radioSignal;if(!record(event)||value.worldGeneration!==5||typeof event.resolved!=='boolean'||!position(event.position)||!finite(event.position.x,-worldHalf,worldHalf)||!finite(event.position.z,-worldHalf,worldHalf)||!finite(event.appearedAt,0,value.elapsed as number))return false;}
@@ -90,7 +99,9 @@ export function validateGameState(value: unknown): value is GameState {
 
 interface SaveEnvelope {savedAt:number; state:GameState}
 const slotKey=(slot:number):string=>`${SAVE.GAME_KEY}:slot:${Math.max(1,Math.min(SAVE.SLOT_COUNT,Math.trunc(slot)))}`;
-function migrateState(state:GameState):GameState {const migrated=structuredClone(state);migrated.player.equipment??={};for(const structure of migrated.structures)migrateStructure(structure);ensureTech(migrated);return migrated;}
+function migrateState(state:GameState):GameState {const migrated=structuredClone(state);migrated.player.equipment??={};for(const structure of migrated.structures)migrateStructure(structure);ensureTech(migrated);cleanMapMarkers(migrated);return migrated;}
+/** Own map markers are a convenience: unreadable ones are left out and never refuse the save. */
+function cleanMapMarkers(state:GameState):void{const p=state.progression;if(!p||p.mapMarkers===undefined)return;const half=savedWorldHalf(state),list=cleanMarkers(p.mapMarkers,half);if(list.length)p.mapMarkers=list;else delete p.mapMarkers;}
 function decodeSave(raw:string|null):SaveEnvelope|null {
   if(!raw||raw.length>12_000_000)return null;
   try {
@@ -144,6 +155,9 @@ export function hasSave(slot?:number): boolean {return slot===undefined?listSave
 export function deleteSave(slot:number):void {try{migrateLegacySave();localStorage.removeItem(slotKey(slot));if(slot===1)localStorage.removeItem(SAVE.GAME_KEY);}catch{/* Storage can be unavailable. */}}
 export function resetSave(): void {try{localStorage.removeItem(SAVE.GAME_KEY);for(let slot=1;slot<=SAVE.SLOT_COUNT;slot++)localStorage.removeItem(slotKey(slot));}catch{/* Storage can be unavailable. */}}
 
+export const FPS_LIMITS:readonly number[]=[0,30,60,75,90,120,144,165,240];
+/** Version 3 switched motion blur off once for everyone: the old Ultra preset had turned it on unasked. A later choice is kept. */
+const SETTINGS_VERSION=3;
 const defaultSettings=():Settings=>({...DEFAULT_SETTINGS,keybinds:{...DEFAULT_KEYBINDS}});
 function normalizeSettings(value: unknown): Settings {
   if (!record(value)) return defaultSettings();
@@ -161,6 +175,7 @@ function normalizeSettings(value: unknown): Settings {
   }
   return {
     language:value.language==='cs'?'cs':'en',
+    shaderStyle:value.shaderStyle==='cinematic'||value.shaderStyle==='vibrant'?value.shaderStyle:DEFAULT_SETTINGS.shaderStyle,
     menuBackdrop:value.menuBackdrop==='forest'||value.menuBackdrop==='highlands'||value.menuBackdrop==='wreck'?value.menuBackdrop:'coast',
     menuMotion:typeof value.menuMotion==='boolean'?value.menuMotion:DEFAULT_SETTINGS.menuMotion,
     sensitivityX:finite(value.sensitivityX,0.05,3)?value.sensitivityX:legacySensitivity,
@@ -175,12 +190,17 @@ function normalizeSettings(value: unknown): Settings {
     musicVolume: finite(value.musicVolume, 0, 1) ? value.musicVolume : DEFAULT_SETTINGS.musicVolume,
     effectsVolume: finite(value.effectsVolume, 0, 1) ? value.effectsVolume : DEFAULT_SETTINGS.effectsVolume,
     ambientVolume: finite(value.ambientVolume, 0, 1) ? value.ambientVolume : DEFAULT_SETTINGS.ambientVolume,
+    natureVolume: finite(value.natureVolume, 0, 1) ? value.natureVolume : DEFAULT_SETTINGS.natureVolume,
+    animalVolume: finite(value.animalVolume, 0, 1) ? value.animalVolume : DEFAULT_SETTINGS.animalVolume,
+    wakeUp: typeof value.wakeUp === 'boolean' ? value.wakeUp : DEFAULT_SETTINGS.wakeUp,
+    reduceFlashes: typeof value.reduceFlashes === 'boolean' ? value.reduceFlashes : DEFAULT_SETTINGS.reduceFlashes,
     quality: graphicsQuality,
     textureQuality: [512,1024,2048].includes(Number(value.textureQuality)) ? Number(value.textureQuality) as Settings['textureQuality'] : legacyTextureQuality,
     textureFiltering: [2,4,8,16].includes(Number(value.textureFiltering)) ? Number(value.textureFiltering) as Settings['textureFiltering'] : legacyTextureFiltering,
     modelQuality: ['low','medium','high','ultra'].includes(String(value.modelQuality)) ? value.modelQuality as Settings['modelQuality'] : graphicsQuality,
     renderScale: finite(value.renderScale, 0.5, 1) ? value.renderScale : DEFAULT_SETTINGS.renderScale,
     vsync: typeof value.vsync === 'boolean' ? value.vsync : DEFAULT_SETTINGS.vsync,
+    fpsLimit: FPS_LIMITS.includes(Number(value.fpsLimit)) ? Number(value.fpsLimit) : DEFAULT_SETTINGS.fpsLimit,
     shadows: typeof value.shadows === 'boolean' ? value.shadows : DEFAULT_SETTINGS.shadows,
     shadowQuality: value.shadowQuality === 'low' || value.shadowQuality === 'medium' || value.shadowQuality === 'high' ? value.shadowQuality : DEFAULT_SETTINGS.shadowQuality,
     shadowDistance: finite(value.shadowDistance, 35, 120) ? value.shadowDistance : DEFAULT_SETTINGS.shadowDistance,
@@ -199,6 +219,7 @@ function normalizeSettings(value: unknown): Settings {
     showCompass: typeof value.showCompass === 'boolean' ? value.showCompass : DEFAULT_SETTINGS.showCompass,
     showFps: typeof value.showFps === 'boolean' ? value.showFps : DEFAULT_SETTINGS.showFps,
     showTutorialHints: typeof value.showTutorialHints === 'boolean' ? value.showTutorialHints : DEFAULT_SETTINGS.showTutorialHints,
+    fpsScale: finite(value.fpsScale, 0.7, 1.8) ? value.fpsScale : DEFAULT_SETTINGS.fpsScale,
     telemetryScale: finite(value.telemetryScale, 0.7, 1.4) ? value.telemetryScale : DEFAULT_SETTINGS.telemetryScale,
     telemetryOpacity: finite(value.telemetryOpacity, 0.55, 1) ? value.telemetryOpacity : DEFAULT_SETTINGS.telemetryOpacity,
     telemetryPerformance: typeof value.telemetryPerformance === 'boolean' ? value.telemetryPerformance : DEFAULT_SETTINGS.telemetryPerformance,
@@ -212,10 +233,13 @@ function normalizeSettings(value: unknown): Settings {
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(SAVE.SETTINGS_KEY);
-    return raw ? normalizeSettings(JSON.parse(raw)) : defaultSettings();
+    if(!raw)return defaultSettings();
+    const stored:unknown=JSON.parse(raw),settings=normalizeSettings(stored);
+    if(record(stored)&&!(Number(stored.settingsVersion)>=SETTINGS_VERSION))settings.motionBlur=false;
+    return settings;
   } catch { return defaultSettings(); }
 }
 
 export function saveSettings(settings: Settings): void {
-  try { localStorage.setItem(SAVE.SETTINGS_KEY, JSON.stringify(normalizeSettings(settings))); } catch { /* Settings still apply for the current session. */ }
+  try { localStorage.setItem(SAVE.SETTINGS_KEY, JSON.stringify({...normalizeSettings(settings),settingsVersion:SETTINGS_VERSION})); } catch { /* Settings still apply for the current session. */ }
 }

@@ -2,6 +2,8 @@ import type { ItemDefinition, ItemId } from '../core/types';
 
 const item = (id: ItemId, displayName: string, description: string, category: ItemDefinition['category'], maxStack: number, tags: string[], extra: Partial<ItemDefinition> = {}): ItemDefinition => ({ id, displayName, description, category, maxStack, tags, icon: `assets/items/${id}.webp`, ...extra });
 
+/** Items that look like another one: the empty pouch is the pouch. */
+export const modelItem = (id: string): string => id === 'emptyCanteen' ? 'canteen' : id;
 export const ITEMS: Record<ItemId, ItemDefinition> = {
   ore: item('ore', 'Metal ore', 'Dense iron-bearing ore collected from mineral nodes. Process it at a field processor.', 'resource', 1000, ['survival'], {placeable:false}),
   sulfurOre: item('sulfurOre', 'Sulfur ore', 'Bright sulfur-bearing rock gathered from rare yellow mineral deposits.', 'resource', 1000, ['survival','crafting'], {placeable:false}),
@@ -21,7 +23,7 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   powerSwitch: item('powerSwitch','Field switch','Routes a nearby powered generator to lamps within its local range.','utility',1,['power','building'],{placeable:true}),
   lamp: item('lamp','Caged utility lamp','A weathered low-voltage lamp for a powered field shelter.','utility',1,['power','building'],{placeable:true}),
   rock: item('rock', 'Weathered rock', 'A dependable starting tool. Strike trees and mineral deposits to gather resources.', 'tool', 1, ['gather', 'starter']),
-  torch: item('torch', 'Handmade torch', 'A resin-soaked torch. Equip it after sundown to illuminate your surroundings.', 'tool', 1, ['light', 'starter']),
+  torch: item('torch', 'Handmade torch', 'A resin-soaked torch. Hold it and right-click to light it or put it out.', 'tool', 1, ['light', 'starter']),
   wood: item('wood', 'Wood', 'Timber gathered from trees and driftwood. The foundation of a new shelter.', 'resource', 1000, ['building', 'crafting']),
   stone: item('stone', 'Stone', 'Rough stone used in foundations and improvised tools.', 'resource', 1000, ['building', 'crafting']),
   metal: item('metal', 'Metal fragments', 'Processed fragments used for hardware and stronger construction.', 'resource', 1000, ['crafting'], {icon:'assets/items/metal.svg'}),
@@ -29,6 +31,13 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   berries: item('berries', 'Wild berries', 'A small meal that restores 9 food and 5 hydration. Double-click to eat.', 'food', 20, ['food'], { consumable: true }),
   rawMeat: item('rawMeat', 'Raw meat', 'Freshly recovered island game. Cook it over a campfire before eating.', 'resource', 20, ['food','cooking']),
   cookedMeat: item('cookedMeat', 'Cooked meat', 'A hot campfire meal. Restores 24 food when eaten.', 'food', 20, ['food','cooking'], { consumable: true }),
+  cannedFood: item('cannedFood','Canned food','A dented but sealed tin of beans and meat. Restores 30 food and 6 hydration cold, and makes a goulash.','food',10,['food','cooking'],{consumable:true}),
+  waterBottle: item('waterBottle','Bottled water','A sealed bottle of clean water. Restores 35 hydration and can be used for cooking.','food',5,['water','cooking'],{consumable:true}),
+  berrySoup: item('berrySoup','Berry soup','A thin, warm soup of wild berries. Restores 26 food and 24 hydration.','food',5,['food','cooking'],{consumable:true}),
+  hunterStew: item('hunterStew','Hunter stew','Meat and berries stewed until soft. Restores 48 food, 18 hydration and 6 health.','food',5,['food','cooking'],{consumable:true}),
+  islandGoulash: item('islandGoulash','Island goulash','A thick pot of meat and tinned beans. Restores 65 food, 16 hydration and 12 health.','food',5,['food','cooking'],{consumable:true}),
+  cookingBench: item('cookingBench','Field kitchen','A cooking bench with a board, pots and a small stove. Cooks soups, stews and goulash from your ingredients.','building',1,['survival','cooking'],{placeable:true}),
+  largeStorage: item('largeStorage','Reinforced chest','A plated chest twice the size of a storage box. Place it and press E to open 36 slots.','building',1,['survival'],{placeable:true}),
   hide: item('hide', 'Animal hide', 'Weathered hide recovered from hunted wildlife. Useful for field clothing.', 'resource', 50, ['crafting','equipment']),
   shirt: item('shirt','Flax field shirt','A light woven layer with modest protection against scrapes.','utility',1,['equipment']),
   pants: item('pants','Work trousers','Durable field trousers that soften impacts and protect against rough ground.','utility',1,['equipment']),
@@ -55,6 +64,7 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   bandage: item('bandage', 'Field dressing', 'Clean plant-fiber dressing. Restores 24 health. Double-click to use.', 'utility', 5, ['healing'], { consumable: true }),
   traumaKit: item('traumaKit', 'Trauma kit', 'A sealed advanced field kit. Restores 48 health. Double-click to use.', 'utility', 2, ['healing','medical'], { consumable: true }),
   canteen: item('canteen', 'Rainwater pouch', 'A small collector of fresh water. Restores 42 hydration. Double-click to drink.', 'utility', 3, ['water'], { consumable: true }),
+  emptyCanteen: item('emptyCanteen', 'Empty water pouch', 'Hold it at a rain collector and press E to fill it again.', 'utility', 3, ['water']),
   campfire: item('campfire', 'Campfire kit', 'A bundle of fuel and stones prepared for a sheltered fire.', 'utility', 1, ['camp'], { placeable: true }),
 };
 

@@ -26,7 +26,7 @@ export function vegetationLodThresholds(modelQuality:'low'|'medium'|'high'|'ultr
 
 /** Ordinary-world authored tree LOD boundaries in metres; lower presets shed detail sooner. */
 export function worldTreeLodThresholds(modelQuality:'low'|'medium'|'high'|'ultra',fov:number):number[] {
-  const base=modelQuality==='low'?[34,88]:modelQuality==='medium'?[46,118]:modelQuality==='high'?[60,154]:[78,198];
+  const base=modelQuality==='low'?[34,88]:modelQuality==='medium'?[46,118]:modelQuality==='high'?[60,154]:[110,260];
   if(!Number.isFinite(fov)||fov<=0)throw new RangeError('Camera FOV must be positive');
   const fovScale=90/Math.max(45,Math.min(120,fov));
   return base.map(threshold=>threshold*fovScale);

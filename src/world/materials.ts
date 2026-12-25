@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {Noise,randomSource} from './noise';
 import {mineralMaps,type MineralSurface} from './mineralMaps';
+import {addStartupCounter,measureSync} from '../benchmark/startupTrace';
+import {acquireSharedProceduralData,acquireSharedTexture} from '../rendering/sharedTextureCache';
 
 function canvas(size:number):[HTMLCanvasElement,CanvasRenderingContext2D]{const c=document.createElement('canvas');c.width=c.height=size;const ctx=c.getContext('2d');if(!ctx)throw new Error('Canvas 2D unavailable');return [c,ctx];}
 function texture(c:HTMLCanvasElement,repeat=1):THREE.CanvasTexture {const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.anisotropy=8;return t;}
@@ -30,52 +32,64 @@ function seamlessGroundEdges(ctx:CanvasRenderingContext2D,size:number,feather=18
 }
 /** Reuse the existing texture budget and ownership model. */
 export function mineralColorTexture(kind:MineralSurface,seed:number,size=512):THREE.DataTexture {
-  const map=new THREE.DataTexture(mineralMaps(kind,seed,size).color,size,size,THREE.RGBAFormat);
-  map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;
-  map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;
-  return map;
+  addStartupCounter('tex.mineralColor',1);
+  return measureSync(`tex.mineralColor.${kind}`,'world',()=>{
+    return acquireSharedTexture(`world:mineralColor:${kind}:${seed}:${size}`,()=>{
+      const color=acquireSharedProceduralData(`mineral:${kind}:${seed}:${size}`,()=>mineralMaps(kind,seed,size)).color;
+      const map=new THREE.DataTexture(color,size,size,THREE.RGBAFormat);
+      map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;
+      map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;
+      return map;
+    });
+  },{size,seed});
 }
 /** One shared terrain micro-normal texture; same sampler and dimensions as the legacy map. */
 export function mineralTerrainNormalTexture(seed=8241,size=256):THREE.DataTexture {
-  const soil=mineralMaps('soil',seed,size).normal,rock=mineralMaps('rock',seed^541,size).normal;
-  for(let i=0;i<soil.length;i+=4){
-    const x=(soil[i]!*0.65+rock[i]!*0.35)/127.5-1,y=(soil[i+1]!*0.65+rock[i+1]!*0.35)/127.5-1,z=(soil[i+2]!*0.65+rock[i+2]!*0.35)/127.5-1,len=Math.hypot(x,y,z)||1;
-    soil[i]=Math.round((x/len*.5+.5)*255);soil[i+1]=Math.round((y/len*.5+.5)*255);soil[i+2]=Math.round((z/len*.5+.5)*255);
-  }
-  const map=new THREE.DataTexture(soil,size,size,THREE.RGBAFormat);
-  map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(224,224);
-  map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;
-  return map;
+  addStartupCounter('tex.mineralTerrainNormal',1);
+  return measureSync('tex.mineralTerrainNormal','world',()=>{
+    const soil=mineralMaps('soil',seed,size).normal,rock=mineralMaps('rock',seed^541,size).normal;
+    for(let i=0;i<soil.length;i+=4){
+      const x=(soil[i]!*0.65+rock[i]!*0.35)/127.5-1,y=(soil[i+1]!*0.65+rock[i+1]!*0.35)/127.5-1,z=(soil[i+2]!*0.65+rock[i+2]!*0.35)/127.5-1,len=Math.hypot(x,y,z)||1;
+      soil[i]=Math.round((x/len*.5+.5)*255);soil[i+1]=Math.round((y/len*.5+.5)*255);soil[i+2]=Math.round((z/len*.5+.5)*255);
+    }
+    const map=new THREE.DataTexture(soil,size,size,THREE.RGBAFormat);
+    map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(224,224);
+    map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;
+    return map;
+  },{size});
 }
 export function groundTexture(kind:'grass'|'dry'|'sand'|'rock'|'dirt'|'snow',seed:number,worldRevision=0):THREE.CanvasTexture {
-  const [c,ctx]=canvas(512),n=new Noise(seed),rand=randomSource(seed),revision6Snow=kind==='snow'&&worldRevision>=6;const img=ctx.createImageData(512,512);
-  const base=kind==='grass'?[88,98,69]:kind==='dry'?[139,122,76]:kind==='sand'?[172,162,138]:kind==='dirt'?[101,82,58]:kind==='snow'?(revision6Snow?[190,204,210]:[211,218,218]):[108,107,96];
-  for(let y=0;y<512;y++)for(let x=0;x<512;x++){
-    const u=x/512,vv=y/512,u2=u*u*(3-2*u),v2=vv*vv*(3-2*vv);
-    const sample=(dx:number,dy:number)=>n.fbm(dx*.025,dy*.025,4);
-    const broad=(sample(x,y)*(1-u2)+sample(x-512,y)*u2)*(1-v2)+(sample(x,y-512)*(1-u2)+sample(x-512,y-512)*u2)*v2,fine=n.at(x*.6,y*.6),r=rand();
-    const v=(broad-.5)*.5+(fine-.5)*.2+(r-.5)*.18;const i=(y*512+x)*4;
-    for(let k=0;k<3;k++)img.data[i+k]=base[k]!*(1+v);img.data[i+3]=255;
-  }
-  ctx.putImageData(img,0,0);
-  if(kind==='grass')for(let i=0;i<12500;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle=i%4===0?'rgba(151,143,89,.35)':'rgba(37,53,28,.22)';ctx.lineWidth=.5+rand();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*5-2.5,y-rand()*7);ctx.stroke();}
-  if(kind==='rock')for(let i=0;i<190;i++){let x=rand()*512,y=rand()*512;ctx.strokeStyle='rgba(34,37,31,.26)';ctx.lineWidth=.4+rand()*1.1;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<6;j++){x+=rand()*29-12;y+=rand()*19;ctx.lineTo(x,y);}ctx.stroke();}
-  if(revision6Snow){
-    // Low-contrast, wind-combed sastrugi and ice grains add scale to the
-    // bright alpine ground without introducing another shader sample.
-    ctx.lineCap='round';
-    for(let i=0;i<228;i++){
-      const x=rand()*512,y=rand()*512,length=20+rand()*68,drift=(rand()-.5)*17;
-      ctx.strokeStyle=i%4===0?'rgba(239,246,247,.42)':`rgba(54,83,101,${.10+rand()*.13})`;ctx.lineWidth=.9+rand()*2;
-      ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+length*.48,y+drift*.35,x+length,y+drift);ctx.stroke();
+  addStartupCounter('tex.groundCanvas2d',1);
+  return measureSync(`tex.ground.${kind}`,'world',()=>{
+    const [c,ctx]=canvas(512),n=new Noise(seed),rand=randomSource(seed),revision6Snow=kind==='snow'&&worldRevision>=6;const img=ctx.createImageData(512,512);
+    const base=kind==='grass'?[88,98,69]:kind==='dry'?[139,122,76]:kind==='sand'?[172,162,138]:kind==='dirt'?[101,82,58]:kind==='snow'?(revision6Snow?[190,204,210]:[211,218,218]):[108,107,96];
+    for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+      const u=x/512,vv=y/512,u2=u*u*(3-2*u),v2=vv*vv*(3-2*vv);
+      const sample=(dx:number,dy:number)=>n.fbm(dx*.025,dy*.025,4);
+      const broad=(sample(x,y)*(1-u2)+sample(x-512,y)*u2)*(1-v2)+(sample(x,y-512)*(1-u2)+sample(x-512,y-512)*u2)*v2,fine=n.at(x*.6,y*.6),r=rand();
+      const v=(broad-.5)*.5+(fine-.5)*.2+(r-.5)*.18;const i=(y*512+x)*4;
+      for(let k=0;k<3;k++)img.data[i+k]=base[k]!*(1+v);img.data[i+3]=255;
     }
-    for(let i=0;i<4200;i++){
-      const x=rand()*512,y=rand()*512,r=.35+rand()*1.35;ctx.fillStyle=i%5===0?'rgba(239,246,247,.38)':'rgba(54,83,101,.19)';ctx.beginPath();ctx.ellipse(x,y,r,r*(.45+rand()*.65),rand()*6.28,0,Math.PI*2);ctx.fill();
+    ctx.putImageData(img,0,0);
+    if(kind==='grass')for(let i=0;i<12500;i++){const x=rand()*512,y=rand()*512;ctx.strokeStyle=i%4===0?'rgba(151,143,89,.35)':'rgba(37,53,28,.22)';ctx.lineWidth=.5+rand();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*5-2.5,y-rand()*7);ctx.stroke();}
+    if(kind==='rock')for(let i=0;i<190;i++){let x=rand()*512,y=rand()*512;ctx.strokeStyle='rgba(34,37,31,.26)';ctx.lineWidth=.4+rand()*1.1;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<6;j++){x+=rand()*29-12;y+=rand()*19;ctx.lineTo(x,y);}ctx.stroke();}
+    if(revision6Snow){
+      // Low-contrast, wind-combed sastrugi and ice grains add scale to the
+      // bright alpine ground without introducing another shader sample.
+      ctx.lineCap='round';
+      for(let i=0;i<228;i++){
+        const x=rand()*512,y=rand()*512,length=20+rand()*68,drift=(rand()-.5)*17;
+        ctx.strokeStyle=i%4===0?'rgba(239,246,247,.42)':`rgba(54,83,101,${.10+rand()*.13})`;ctx.lineWidth=.9+rand()*2;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+length*.48,y+drift*.35,x+length,y+drift);ctx.stroke();
+      }
+      for(let i=0;i<4200;i++){
+        const x=rand()*512,y=rand()*512,r=.35+rand()*1.35;ctx.fillStyle=i%5===0?'rgba(239,246,247,.38)':'rgba(54,83,101,.19)';ctx.beginPath();ctx.ellipse(x,y,r,r*(.45+rand()*.65),rand()*6.28,0,Math.PI*2);ctx.fill();
+      }
     }
-  }
-  for(let i=0;i<2200;i++){const x=rand()*512,y=rand()*512,r=.3+rand()*(kind==='sand'?1.3:3);ctx.fillStyle=i%2?'rgba(25,27,21,.18)':'rgba(218,210,181,.24)';ctx.beginPath();ctx.ellipse(x,y,r,r*.63,rand()*6.28,0,Math.PI*2);ctx.fill();}
-  seamlessGroundEdges(ctx,512);
-  return texture(c);
+    for(let i=0;i<2200;i++){const x=rand()*512,y=rand()*512,r=.3+rand()*(kind==='sand'?1.3:3);ctx.fillStyle=i%2?'rgba(25,27,21,.18)':'rgba(218,210,181,.24)';ctx.beginPath();ctx.ellipse(x,y,r,r*.63,rand()*6.28,0,Math.PI*2);ctx.fill();}
+    seamlessGroundEdges(ctx,512);
+    return texture(c);
+  },{size:512,seed});
 }
 /** Seamless, linear-space tangent normals for sub-meter terrain grain. */
 export function terrainDetailNormalTexture(seed=8241,size=256):THREE.DataTexture {
@@ -93,15 +107,23 @@ export function terrainDetailNormalTexture(seed=8241,size=256):THREE.DataTexture
 }
 /** Shared-shape, linear-space micro relief and roughness variation for stone. */
 export function rockSurfaceMaps(seed=773,size=128):{normal:THREE.DataTexture;roughness:THREE.DataTexture}{
-  const rand=randomSource(seed),waves=Array.from({length:17},()=>({x:2+Math.floor(rand()*53),y:2+Math.floor(rand()*53),phase:rand()*Math.PI*2,amplitude:.006+rand()*.018})),normalData=new Uint8Array(size*size*4),roughData=new Uint8Array(size*size*4),tau=Math.PI*2;
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=x/size,v=y/size;let dx=0,dy=0,rough=.82;
-    for(let j=0;j<waves.length;j++){const w=waves[j]!,phase=tau*(w.x*u+w.y*v)+w.phase,s=Math.sin(phase),slope=Math.cos(phase)*w.amplitude*tau;dx+=slope*w.x;dy+=slope*w.y;rough+=s*([.012,.019,.026,.034][j%4]!);}
-    const nx=-dx*.15,ny=-dy*.15,nz=1,length=Math.hypot(nx,ny,nz),i=(y*size+x)*4;normalData[i]=Math.round((nx/length*.5+.5)*255);normalData[i+1]=Math.round((ny/length*.5+.5)*255);normalData[i+2]=Math.round((nz/length*.5+.5)*255);normalData[i+3]=255;
-    const value=Math.round(Math.max(.70,Math.min(.99,rough))*255);roughData[i]=roughData[i+1]=roughData[i+2]=value;roughData[i+3]=255;
-  }
-  const create=(data:Uint8Array)=>{const map=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3,3);map.anisotropy=4;map.needsUpdate=true;return map;};
-  return{normal:create(normalData),roughness:create(roughData)};
+  const build=()=>{
+    const rand=randomSource(seed),waves=Array.from({length:17},()=>({x:2+Math.floor(rand()*53),y:2+Math.floor(rand()*53),phase:rand()*Math.PI*2,amplitude:.006+rand()*.018})),normalData=new Uint8Array(size*size*4),roughData=new Uint8Array(size*size*4),tau=Math.PI*2;
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const u=x/size,v=y/size;let dx=0,dy=0,rough=.82;
+      for(let j=0;j<waves.length;j++){const w=waves[j]!,phase=tau*(w.x*u+w.y*v)+w.phase,s=Math.sin(phase),slope=Math.cos(phase)*w.amplitude*tau;dx+=slope*w.x;dy+=slope*w.y;rough+=s*([.012,.019,.026,.034][j%4]!);}
+      const nx=-dx*.15,ny=-dy*.15,nz=1,length=Math.hypot(nx,ny,nz),i=(y*size+x)*4;normalData[i]=Math.round((nx/length*.5+.5)*255);normalData[i+1]=Math.round((ny/length*.5+.5)*255);normalData[i+2]=Math.round((nz/length*.5+.5)*255);normalData[i+3]=255;
+      const value=Math.round(Math.max(.70,Math.min(.99,rough))*255);roughData[i]=roughData[i+1]=roughData[i+2]=value;roughData[i+3]=255;
+    }
+    return{normalData,roughData};
+  };
+  let cached:ReturnType<typeof build>|null=null;
+  const data=()=>cached??(cached=build());
+  const create=(bytes:Uint8Array)=>{const map=new THREE.DataTexture(bytes,size,size,THREE.RGBAFormat);map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3,3);map.anisotropy=4;map.needsUpdate=true;return map;};
+  return{
+    normal:acquireSharedTexture(`world:rockSurface:normal:${seed}:${size}`,()=>create(data().normalData)),
+    roughness:acquireSharedTexture(`world:rockSurface:roughness:${seed}:${size}`,()=>create(data().roughData)),
+  };
 }
 export function barkTexture(revision6=false):THREE.CanvasTexture {
   const [c,ctx]=canvas(512),rand=randomSource(449);ctx.fillStyle=revision6?'#88765d':'#75664f';ctx.fillRect(0,0,512,512);
@@ -195,6 +217,8 @@ export function leafMassTexture(seed=741):THREE.CanvasTexture {
 export function terrainMaterial(worldRevision=0):THREE.MeshStandardMaterial {
   const grass=groundTexture('grass',184),dry=groundTexture('dry',318),sand=groundTexture('sand',921),rock=worldRevision>=6?mineralColorTexture('rock',541):groundTexture('rock',541),dirt=worldRevision>=6?mineralColorTexture('soil',712):groundTexture('dirt',712),mud=worldRevision>=6?mineralColorTexture('soil',1962):groundTexture('dirt',1962),snow=groundTexture('snow',1181,worldRevision),detailNormal=worldRevision>=6?mineralTerrainNormalTexture(8241):terrainDetailNormalTexture(8241);
   const revision6=worldRevision>=6,surfaceWetness={value:0},revision6Moss={value:revision6?1:0},mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98,metalness:0,normalMap:detailNormal,normalScale:new THREE.Vector2(.16,.16)});
+  const coastalPreview={value:0};mat.userData.coastalPreview=coastalPreview;
+  mat.customProgramCacheKey=()=>`tideland-terrain-v1-${revision6?'rev6':'legacy'}${coastalPreview.value?'-coastal-preview':''}`;
   mat.userData.surfaceWetness=surfaceWetness;
   mat.userData.textures=[grass,dry,sand,rock,dirt,mud,snow,detailNormal];
   mat.onBeforeCompile=shader=>{
@@ -206,6 +230,32 @@ export function terrainMaterial(worldRevision=0):THREE.MeshStandardMaterial {
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 surfaceWeights; attribute vec4 surfaceClimate; varying vec3 vGroundPosition; varying vec3 vGroundNormal; varying vec3 vGroundWeights; varying vec4 vGroundClimate;');
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGroundPosition=position; vGroundNormal=normal; vGroundWeights=surfaceWeights; vGroundClimate=surfaceClimate;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D grassTex; uniform sampler2D dryTex; uniform sampler2D sandTex; uniform sampler2D rockTex; uniform sampler2D dirtTex; uniform sampler2D mudTex; uniform sampler2D snowTex; uniform float surfaceWetness; uniform float revision6Moss; varying vec3 vGroundPosition; varying vec3 vGroundNormal; varying vec3 vGroundWeights; varying vec4 vGroundClimate;\nfloat groundHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat groundNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(groundHash(i),groundHash(i+vec2(1.,0.)),f.x),mix(groundHash(i+vec2(0.,1.)),groundHash(i+1.),f.x),f.y);}');
+    if(coastalPreview.value){
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`vec3 gp=vGroundPosition;vec3 blend=pow(abs(vGroundNormal),vec3(4.0));blend/=max(.001,blend.x+blend.y+blend.z);
+      vec2 warp=vec2(groundNoise(gp.xz*.09),groundNoise(gp.zx*.07+17.));${sharedFields}vec2 guv=gp.xz*.23+warp*.28;
+      vec3 grassCol=mix(texture2D(grassTex,guv).rgb,texture2D(grassTex,mat2(.8,.6,-.6,.8)*guv*.43+7.).rgb,.38);
+      vec3 dryCol=mix(texture2D(dryTex,guv*.82).rgb,texture2D(dryTex,mat2(.6,.8,-.8,.6)*guv*.37+19.).rgb,.36);
+      vec3 snowTri=texture2D(snowTex,gp.zy*.48).rgb*blend.x+texture2D(snowTex,gp.xz*.48).rgb*blend.y+texture2D(snowTex,gp.xy*.48).rgb*blend.z;vec3 snowCol=mix(snowTri,texture2D(snowTex,guv*1.9+31.).rgb,.18);snowCol*=mix(.88+.20*snowDrift,.72+.52*snowDrift,revision6Moss);
+      // Reuse the snow texture's existing drift field to break up the Rev6
+      // treeline/snowline. Legacy snapshots keep their original climate mask.
+      float snowCover=mix(vGroundClimate.y,smoothstep(.24,.66,vGroundClimate.y+(snowDrift-.5)*.42),revision6Moss);
+      vec3 sandCol=mix(texture2D(sandTex,gp.xz*.14+warp*.24).rgb,texture2D(sandTex,mat2(.54,-.84,.84,.54)*gp.xz*.095+warp*.35+13.7).rgb,smoothstep(.25,.75,macro)*.58);sandCol=mix(sandCol,texture2D(sandTex,gp.xz*.61+warp*.25).rgb,.22);sandCol*=mix(1.,.52+duneField*.96,revision6Moss);
+      vec3 dirtCol=mix(texture2D(dirtTex,gp.xz*.27).rgb,texture2D(dirtTex,mat2(.6,-.8,.8,.6)*gp.xz*.19+13.).rgb,.38);vec3 mudCol=mix(texture2D(mudTex,guv*.72).rgb,texture2D(mudTex,mat2(.8,.6,-.6,.8)*guv*.42+29.).rgb,.38)*vec3(1.03,.98,.88);
+      vec3 rockCol=texture2D(rockTex,gp.zy*.19).rgb*blend.x+texture2D(rockTex,gp.xz*.19).rgb*blend.y+texture2D(rockTex,gp.xy*.19).rgb*blend.z;rockCol*=mix(vec3(.53,.57,.55),vec3(.82,.79,.70),smoothstep(.28,.72,strata));
+      ${macroField}float soil=smoothstep(.40,.67,macro)*(1.-vGroundWeights.x)*(1.-vGroundWeights.y*.65);grassCol=mix(grassCol,dirtCol,soil*.72);
+      ${microField}float distMicroFade=1.-smoothstep(26.,84.,length(vViewPosition));float detailMicro=mix(.5,micro,.30+.70*distMicroFade);grassCol*=.78+.34*detailMicro;dirtCol*=.82+.28*detailMicro;sandCol*=.88+.22*detailMicro;${slopeProjection}
+      float wetHeight=mix(gp.y,gp.y+(duneField-.5)*.85,revision6Moss);float shorelineWet=mix((1.-smoothstep(.08,2.6,gp.y))*.72,(1.-smoothstep(.08,1.35,wetHeight))*.78,revision6Moss);float wet=max(max(surfaceWetness*.58,shorelineWet),vGroundClimate.w*.62);float tidalBand=(1.-smoothstep(mix(1.1,.28,revision6Moss),mix(6.4,2.8,revision6Moss),wetHeight))*smoothstep(.16,.92,vGroundWeights.x)*revision6Moss;float sandWet=mix(max(wet*.64,tidalBand*.58),clamp(max(wet*.86,tidalBand*1.10),0.,1.),revision6Moss);sandCol=mix(sandCol,sandCol*vec3(.44,.52,.53),sandWet);dirtCol=mix(dirtCol,dirtCol*vec3(.65,.71,.74),wet*.50);mudCol=mix(mudCol,mudCol*vec3(.62,.70,.71),wet*.24);grassCol=mix(grassCol,grassCol*vec3(.71,.79,.75),wet*.26);rockCol=mix(rockCol,rockCol*vec3(.68,.75,.78),wet*.30);
+      vec3 blendWeights=vGroundWeights;if(revision6Moss>.5){float edgeJitter=(macro-.5)*.32+(micro-.5)*.10;blendWeights=max(vec3(0.),vGroundWeights+vec3(edgeJitter*.65,edgeJitter*.80,-edgeJitter*.55));blendWeights/=max(.001,blendWeights.x+blendWeights.y+blendWeights.z);}
+      vec3 climateGrass=mix(grassCol,dryCol,vGroundClimate.x);float shelteredSnow=snowCover*(1.-smoothstep(.20,.62,blendWeights.y))*(1.-smoothstep(.24,.72,1.-vGroundNormal.y));climateGrass=mix(climateGrass,snowCol,shelteredSnow);climateGrass=mix(climateGrass,climateGrass*vec3(.72,.88,.69),vGroundClimate.z*.24);climateGrass=mix(climateGrass,mudCol,vGroundClimate.w*.88);
+      vec3 groundColor=sandCol*blendWeights.x+rockCol*blendWeights.y+climateGrass*blendWeights.z;float exposedSnow=snowCover*smoothstep(.16,.58,blendWeights.y)*smoothstep(.24,.72,1.-vGroundNormal.y)*.20;groundColor=mix(groundColor,snowCol,exposedSnow);
+      float mossClimate=max(vGroundClimate.z*.62,vGroundClimate.w*.84)*(1.-vGroundClimate.x*.82)*(1.-vGroundClimate.y*.92);${mossField}float mossMask=smoothstep(.49,.72,mossNoise)*mossClimate*(1.-smoothstep(.22,.66,vGroundWeights.y))*(1.-smoothstep(.36,.82,vGroundWeights.x));mossMask*=revision6Moss*.32;vec3 mossTint=groundColor*vec3(.76,.91,.67);groundColor=mix(groundColor,mossTint,mossMask);
+      // Reuse existing macro/micro fields to break up uniform Rev6 marsh mud
+      // without adding texture fetches or changing any legacy revision.
+      float mirePatch=macro*.62+micro*.38;float mireWetness=revision6Moss*smoothstep(.12,.46,vGroundClimate.w)*smoothstep(.34,.72,mirePatch);float mireSediment=smoothstep(.25,.78,mirePatch);vec3 mireTint=groundColor*mix(vec3(.54,.70,.68),vec3(.78,.80,.69),mireSediment);groundColor=mix(groundColor,mireTint,mireWetness*.62);
+      // Revision 6 gives each ground family a different specular response,
+      // reusing existing climate and moisture fields without extra samples.
+      float sandRoughness=mix(.90,.54,sandWet);float rockRoughness=mix(.94,.68,wet*.72);float grassRoughness=mix(.94,.88,vGroundClimate.x);grassRoughness=mix(grassRoughness,.84,shelteredSnow*.72);grassRoughness=mix(grassRoughness,.83,vGroundClimate.w*.56);float groundRoughness=sandRoughness*vGroundWeights.x+rockRoughness*vGroundWeights.y+grassRoughness*vGroundWeights.z;groundRoughness=mix(groundRoughness,.83,exposedSnow);groundRoughness=mix(groundRoughness,.82,mireWetness*.7);groundRoughness=mix(groundRoughness,.97,mossMask*.55);diffuseColor.rgb*=groundColor;`);
+    }else{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`vec3 gp=vGroundPosition;vec3 blend=pow(abs(vGroundNormal),vec3(4.0));blend/=max(.001,blend.x+blend.y+blend.z);
       vec2 warp=vec2(groundNoise(gp.xz*.09),groundNoise(gp.zx*.07+17.));${sharedFields}vec2 guv=gp.xz*.23+warp*.72;
       vec3 grassCol=mix(texture2D(grassTex,guv).rgb,texture2D(grassTex,mat2(.8,.6,-.6,.8)*guv*.43+7.).rgb,.38);
@@ -218,7 +268,7 @@ export function terrainMaterial(worldRevision=0):THREE.MeshStandardMaterial {
       vec3 dirtCol=mix(texture2D(dirtTex,gp.xz*.27).rgb,texture2D(dirtTex,gp.xz*.91+13.).rgb,.25);vec3 mudCol=mix(texture2D(mudTex,guv*.72).rgb,texture2D(mudTex,mat2(.8,.6,-.6,.8)*guv*.42+29.).rgb,.32)*vec3(1.03,.98,.88);
       vec3 rockCol=texture2D(rockTex,gp.zy*.19).rgb*blend.x+texture2D(rockTex,gp.xz*.19).rgb*blend.y+texture2D(rockTex,gp.xy*.19).rgb*blend.z;rockCol*=mix(vec3(.53,.57,.55),vec3(.82,.79,.70),smoothstep(.28,.72,strata));
       ${macroField}float soil=smoothstep(.43,.69,macro)*(1.-vGroundWeights.x)*(1.-vGroundWeights.y*.65);grassCol=mix(grassCol,dirtCol,soil*.68);
-      ${microField}grassCol*=.83+.25*micro;dirtCol*=.86+.22*micro;${slopeProjection}
+      ${microField}float distMicroFade=1.-smoothstep(26.,84.,length(vViewPosition));float detailMicro=mix(.5,micro,.30+.70*distMicroFade);grassCol*=.83+.25*detailMicro;dirtCol*=.86+.22*detailMicro;${slopeProjection}
       float wetHeight=mix(gp.y,gp.y+(duneField-.5)*.85,revision6Moss);float shorelineWet=mix((1.-smoothstep(.08,2.6,gp.y))*.72,(1.-smoothstep(.08,1.35,wetHeight))*.78,revision6Moss);float wet=max(max(surfaceWetness*.58,shorelineWet),vGroundClimate.w*.62);float tidalBand=(1.-smoothstep(mix(1.1,.28,revision6Moss),mix(6.4,2.8,revision6Moss),wetHeight))*smoothstep(.16,.92,vGroundWeights.x)*revision6Moss;float sandWet=mix(max(wet*.64,tidalBand*.58),clamp(max(wet*.86,tidalBand*1.10),0.,1.),revision6Moss);sandCol=mix(sandCol,sandCol*vec3(.49,.57,.56),sandWet);dirtCol=mix(dirtCol,dirtCol*vec3(.67,.73,.75),wet*.48);mudCol=mix(mudCol,mudCol*vec3(.64,.72,.72),wet*.22);grassCol=mix(grassCol,grassCol*vec3(.73,.80,.76),wet*.24);rockCol=mix(rockCol,rockCol*vec3(.70,.76,.79),wet*.28);
       vec3 climateGrass=mix(grassCol,dryCol,vGroundClimate.x);float shelteredSnow=snowCover*(1.-smoothstep(.20,.62,vGroundWeights.y))*(1.-smoothstep(.24,.72,1.-vGroundNormal.y));climateGrass=mix(climateGrass,snowCol,shelteredSnow);climateGrass=mix(climateGrass,climateGrass*vec3(.72,.88,.69),vGroundClimate.z*.24);climateGrass=mix(climateGrass,mudCol,vGroundClimate.w*.88);
       vec3 groundColor=sandCol*vGroundWeights.x+rockCol*vGroundWeights.y+climateGrass*vGroundWeights.z;float exposedSnow=snowCover*smoothstep(.16,.58,vGroundWeights.y)*smoothstep(.24,.72,1.-vGroundNormal.y)*.20;groundColor=mix(groundColor,snowCol,exposedSnow);
@@ -229,9 +279,10 @@ export function terrainMaterial(worldRevision=0):THREE.MeshStandardMaterial {
       // Revision 6 gives each ground family a different specular response,
       // reusing existing climate and moisture fields without extra samples.
       float sandRoughness=mix(.90,.54,sandWet);float rockRoughness=mix(.94,.68,wet*.72);float grassRoughness=mix(.94,.88,vGroundClimate.x);grassRoughness=mix(grassRoughness,.84,shelteredSnow*.72);grassRoughness=mix(grassRoughness,.83,vGroundClimate.w*.56);float groundRoughness=sandRoughness*vGroundWeights.x+rockRoughness*vGroundWeights.y+grassRoughness*vGroundWeights.z;groundRoughness=mix(groundRoughness,.83,exposedSnow);groundRoughness=mix(groundRoughness,.82,mireWetness*.7);groundRoughness=mix(groundRoughness,.97,mossMask*.55);diffuseColor.rgb*=groundColor;`);
+    }
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       float viewDist=length(vViewPosition);if(viewDist<72.){${reliefField}vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);normal=normalize(abs(det)*normal-sign(det)*(dFdx(relief)*r1+dFdy(relief)*r2));}`);
-    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,groundRoughness,revision6Moss);float surfaceWet= max(max(surfaceWetness*.68,(1.-smoothstep(.08,2.6,vGroundPosition.y))*.46),max(vGroundClimate.w*.50,mireWetness*.45)); roughnessFactor=mix(roughnessFactor,.48,surfaceWet);float swashWet=revision6Moss*smoothstep(.45,1.,max(surfaceWetness,(1.-smoothstep(.02,1.15,vGroundPosition.y))*.92));roughnessFactor=mix(roughnessFactor,.24,swashWet*.68*(1.-mossMask*.85));roughnessFactor=mix(roughnessFactor,.94,mossMask*.65);');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,groundRoughness,revision6Moss);float surfaceWet= max(max(surfaceWetness*.68,(1.-smoothstep(.08,2.6,vGroundPosition.y))*.46),max(vGroundClimate.w*.50,mireWetness*.45)); roughnessFactor=mix(roughnessFactor,.44,surfaceWet);float swashHeight=vGroundPosition.y+(duneField-.5)*.28;float swashWet=revision6Moss*smoothstep(.38,1.,max(surfaceWetness*.92,(1.-smoothstep(.0,1.65,swashHeight))*.95));roughnessFactor=mix(roughnessFactor,.18,swashWet*.72*(1.-mossMask*.85));roughnessFactor=mix(roughnessFactor,.94,mossMask*.65);');
   };return mat;
 }
 
@@ -243,7 +294,7 @@ export interface TerrainCandidateLayer {
   ao?:THREE.Texture|null;
   tileWidthMeters:number;
   tileHeightMeters:number;
-  blend:'forest'|'grass'|'coast'|'snow'|'rock'|'mud';
+  blend:'forest'|'grass'|'coast'|'snow'|'rock'|'mud'|'beach'|'meadow';
 }
 const terrainPreviewOriginals=new WeakMap<THREE.MeshStandardMaterial,{compile:THREE.Material['onBeforeCompile'];cacheKey:()=>string}>();
 const terrainBlendExpression:Record<TerrainCandidateLayer['blend'],string>={
@@ -253,7 +304,26 @@ const terrainBlendExpression:Record<TerrainCandidateLayer['blend'],string>={
   snow:'smoothstep(.24,.66,vGroundClimate.y+(snowDrift-.5)*.24)',
   rock:'max(vGroundWeights.y,smoothstep(.22,.54,1.-abs(vGroundNormal.y))*.72)',
   mud:'smoothstep(.12,.48,vGroundClimate.w)*(.72+.28*groundNoise(gp.xz*.11+vec2(23.,-9.)))',
+  // Coast showcase (QA/DEV only): full sand coverage at any height and every non-sand, non-snow, non-rock surface.
+  beach:'smoothstep(.12,.55,vGroundWeights.x)',
+  meadow:'vGroundWeights.z*(1.-snowCover)*(1.-vGroundClimate.w*.5)',
 };
+/** The landscape ground names its inputs differently and has no chunks left to hook into. This gives it the names and the places the candidate blend expects. */
+function landscapeGroundHooks(source:string):string{
+  const hook=(text:string,at:string,to:string)=>{if(!text.includes(at))throw new Error(`Terrain candidate preview: the landscape ground no longer contains "${at}"`);return text.replace(at,to);};
+  let out=hook(source,'#include <common>',`#include <common>
+#define vGroundNormal vLN
+#define vGroundWeights vLW
+#define vGroundClimate vLC
+#define groundNoise lsF
+#define snowCover snowW
+#define macro mac
+#define wet wetL
+#define sandWet shore`);
+  out=hook(out,'diffuseColor.rgb=col*mix(1.,ao,.35);','float snowDrift=lsF(gp.xz*.08);vec3 groundColor=col*mix(1.,ao,.35);diffuseColor.rgb*=groundColor;');
+  out=hook(out,'roughnessFactor=mix(roughnessFactor,.04,pool);','roughnessFactor=mix(roughnessFactor,.04,pool);float mossMask=0.;roughnessFactor=mix(roughnessFactor,.94,mossMask*.65);');
+  return hook(out,'normal=normalize(mat3(viewMatrix)*wN);','normal=normalize(mat3(viewMatrix)*wN);mat3 tbn=mat3(normalize(cross(mat3(viewMatrix)*vec3(0.,0.,1.),normal)*-1.),normalize(cross(normal,mat3(viewMatrix)*vec3(1.,0.,0.))*-1.),normal);\n#include <normal_fragment_maps>');
+}
 /** Temporarily blend a selected PBR surface into the existing biome-aware
  * terrain shader. It is only called by the null-save-slot Test World preview;
  * the original terrain material and its climate, wetness and slope logic stay
@@ -266,9 +336,10 @@ export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,la
   const entries=layers;
   material.onBeforeCompile=function(shader,renderer){
     Reflect.apply(original!.compile,this,[shader,renderer]);
+    if(material.name==='landscape ground')shader.fragmentShader=landscapeGroundHooks(shader.fragmentShader);
     const declarations=entries.map((layer,i)=>`uniform sampler2D tidelandCandidateAlbedo${i};${layer.normal?`uniform sampler2D tidelandCandidateNormal${i};`:''}uniform sampler2D tidelandCandidateRoughness${i};${layer.ao?`uniform sampler2D tidelandCandidateAo${i};`:''}uniform vec2 tidelandCandidateScale${i};`).join('');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\n${declarations}`);
-    const candidateSamples=entries.map((layer,i)=>`float tidelandCandidateWeight${i}=clamp(${terrainBlendExpression[layer.blend]}*(.88+.12*groundNoise(gp.xz*.37+vec2(${(i+1)*11}.0,${(i+3)*7}.0))),0.,.94);vec3 tidelandCandidateAxes${i}=pow(abs(vGroundNormal),vec3(4.));tidelandCandidateAxes${i}/=max(.001,tidelandCandidateAxes${i}.x+tidelandCandidateAxes${i}.y+tidelandCandidateAxes${i}.z);vec2 tidelandCandidateUvX${i}=gp.zy/tidelandCandidateScale${i};vec2 tidelandCandidateUvY${i}=gp.xz/tidelandCandidateScale${i};vec2 tidelandCandidateUvZ${i}=gp.xy/tidelandCandidateScale${i};vec3 tidelandCandidateColor${i}=texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvX${i}).rgb*tidelandCandidateAxes${i}.x+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvY${i}).rgb*tidelandCandidateAxes${i}.y+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvZ${i}).rgb*tidelandCandidateAxes${i}.z;`).join('\n');
+    const candidateSamples=entries.map((layer,i)=>`float tidelandCandidateWeight${i}=clamp(${terrainBlendExpression[layer.blend]}*(.88+.12*groundNoise(gp.xz*.37+vec2(${(i+1)*11}.0,${(i+3)*7}.0))),0.,.94);vec3 tidelandCandidateAxes${i}=pow(abs(vGroundNormal),vec3(4.));tidelandCandidateAxes${i}/=max(.001,tidelandCandidateAxes${i}.x+tidelandCandidateAxes${i}.y+tidelandCandidateAxes${i}.z);vec2 tidelandCandidateUvX${i}=gp.zy/tidelandCandidateScale${i};vec2 tidelandCandidateUvY${i}=gp.xz/tidelandCandidateScale${i};vec2 tidelandCandidateUvZ${i}=gp.xy/tidelandCandidateScale${i};vec3 tidelandCandidateColor${i}=texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvX${i}).rgb*tidelandCandidateAxes${i}.x+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvY${i}).rgb*tidelandCandidateAxes${i}.y+texture2D(tidelandCandidateAlbedo${i},tidelandCandidateUvZ${i}).rgb*tidelandCandidateAxes${i}.z;${layer.blend==='beach'||layer.blend==='meadow'?`tidelandCandidateColor${i}=mix(tidelandCandidateColor${i},texture2D(tidelandCandidateAlbedo${i},mat2(.8,.6,-.6,.8)*tidelandCandidateUvY${i}*.23+vec2(.37,.11)).rgb,.42)*(.82+.30*macro);tidelandCandidateColor${i}=mix(tidelandCandidateColor${i},tidelandCandidateColor${i}*vec3(.52,.58,.58),${layer.blend==='beach'?'sandWet':'wet*.35'});`:''}`).join('\n');
     const candidateWeightTotal=entries.map((_,i)=>`tidelandCandidateWeight${i}`).join('+');
     const candidateComposite=entries.map((_,i)=>`tidelandCandidateColor${i}*tidelandCandidateWeight${i}`).join('+');
     const normalizedWeights=entries.map((_,i)=>`float tidelandCandidateApply${i}=tidelandCandidateWeight${i}*min(1.,.94/max(tidelandCandidateWeightTotal,.0001));`).join('');
@@ -292,7 +363,7 @@ export function setTerrainCandidateLayers(material:THREE.MeshStandardMaterial,la
   material.userData.terrainCandidateLayers=entries.map(({id,blend,ao,normal})=>({id,blend,hasAo:!!ao,hasNormal:!!normal}));material.needsUpdate=true;
 }
 export function rockMaterialStyle(worldRevision:number):{resourceTint:number;outcropTint:number;vertexColors:boolean} {
-  const revision6=worldRevision>=6;return{resourceTint:revision6?0x999b93:0xd5d0bf,outcropTint:0xd5d0bf,vertexColors:revision6};
+  const revision6=worldRevision>=6;return{resourceTint:revision6?0x999b93:0xd5d0bf,outcropTint:worldRevision>=7?0xa6a398:0xd5d0bf,vertexColors:revision6};
 }
 /** Linear vertex tint for instanced Revision-6 outcrops. Keep it near neutral
  * because it multiplies the material albedo and the rock's authored facet colors. */
@@ -316,30 +387,37 @@ export function stoneWeatherShader(enabled:boolean):{uniform:string;diffuse:stri
   return{uniform:'uniform float surfaceWetness;',diffuse:`float stoneWet=surfaceWetness*${enabled?'1.':'0.'};diffuseColor.rgb*=mix(1.,.78,clamp(stoneWet*.58,0.,.58));`,roughness:'roughnessFactor=mix(roughnessFactor,.56,clamp(stoneWet*.58,0.,.58));'};
 }
 export function stoneMaterial(tint=0xb0ada0,vertexColors=true,surfaceWetness?:{value:number}):THREE.MeshStandardMaterial {
-  const worldSpaceDetail=!!surfaceWetness,tex=worldSpaceDetail?mineralColorTexture('rock',773):groundTexture('rock',773),detail=rockSurfaceMaps((Number(tint)^773)>>>0),wetnessUniform=surfaceWetness??{value:0};
-  // Revision 6 derives its subtle normal relief from the same world-space
-  // triplanar field as albedo; retaining a local UV normal map would stretch it
-  // differently on each scaled instance. Keep the UV map for legacy worlds.
-  if(worldSpaceDetail){
-    detail.normal.dispose();
-    detail.roughness.dispose();
-    const size=128,map=new THREE.DataTexture(mineralMaps('rock',773,size).roughness,size,size,THREE.RGBAFormat);
-    map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3,3);
-    map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true;
-    detail.roughness=map;
-  }
-  const mat=new THREE.MeshStandardMaterial({map:tex,color:tint,vertexColors,roughness:.90,roughnessMap:detail.roughness,normalMap:worldSpaceDetail?null:detail.normal,normalScale:new THREE.Vector2(.16,.16),metalness:.015});
-  mat.customProgramCacheKey=()=>`tideland-stone-detail-v5-${worldSpaceDetail?'world':'local'}-${surfaceWetness?'weather':'static'}`;
-  mat.userData.textures=worldSpaceDetail?[tex,detail.roughness]:[tex,detail.roughness,detail.normal];
-  if(surfaceWetness)mat.userData.surfaceWetness=surfaceWetness;
-  const weather=stoneWeatherShader(!!surfaceWetness);mat.onBeforeCompile=shader=>{
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStonePos; varying vec3 vStoneNormal; varying vec3 vStoneWorldNormal; varying float vStoneMossClimate;');
+  addStartupCounter('mat.stoneMaterial',1);
+  return measureSync('mat.stoneMaterial','world',()=>{
+    const worldSpaceDetail=!!surfaceWetness,tex=worldSpaceDetail?mineralColorTexture('rock',773):groundTexture('rock',773),wetnessUniform=surfaceWetness??{value:0};
+    let roughnessMap:THREE.DataTexture;
+    let normalMap:THREE.DataTexture|null=null;
     if(worldSpaceDetail){
-      shader.vertexShader=shader.vertexShader.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nmat3 stoneViewRotation=mat3(viewMatrix);vStoneNormal=normalize(vec3(dot(stoneViewRotation[0],transformedNormal),dot(stoneViewRotation[1],transformedNormal),dot(stoneViewRotation[2],transformedNormal)));');
-      shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 stoneWorldPosition=vec4(transformed,1.);vec3 stoneWorldNormal=objectNormal;vStoneMossClimate=0.;\n#ifdef USE_INSTANCING\nstoneWorldPosition=instanceMatrix*stoneWorldPosition;stoneWorldNormal=mat3(instanceMatrix)*stoneWorldNormal;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvStoneMossClimate=smoothstep(.08,.11,instanceColor.g-instanceColor.b);\n#endif\nvStonePos=(modelMatrix*stoneWorldPosition).xyz;vStoneWorldNormal=normalize(mat3(modelMatrix)*stoneWorldNormal);');
-    }else shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvStonePos=position;vStoneNormal=normal;vStoneWorldNormal=normal;vStoneMossClimate=0.;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\n${weather.uniform} varying vec3 vStonePos; varying vec3 vStoneNormal; varying vec3 vStoneWorldNormal; varying float vStoneMossClimate;`);shader.uniforms.surfaceWetness=wetnessUniform;shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`// Projection weights use the stable world-space normal, not the camera-space shading normal.\nvec3 bn=pow(abs(vStoneWorldNormal),vec3(4.));bn/=max(.001,bn.x+bn.y+bn.z);vec3 stoneDetail=texture2D(map,vStonePos.yz*.7).rgb*bn.x+texture2D(map,vStonePos.xz*.7).rgb*bn.y+texture2D(map,vStonePos.xy*.7).rgb*bn.z;float stoneHeight=dot(stoneDetail,vec3(.333));diffuseColor.rgb*=.74+stoneDetail*1.05;// Generated rock albedo samples are linear-space values near .14, not unit white.\nfloat stoneMoss=smoothstep(.10,.19,stoneHeight)*smoothstep(.48,.82,max(0.,vStoneWorldNormal.y))*(1.-smoothstep(24.,42.,vStonePos.y))*vStoneMossClimate;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.86,.53),stoneMoss*.42);${weather.diffuse}`);if(worldSpaceDetail)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n// World-space relief stays consistent as an instanced boulder changes scale.\nvec3 stoneDx=dFdx(vViewPosition),stoneDy=dFdy(vViewPosition),stoneR1=cross(stoneDy,normal),stoneR2=cross(normal,stoneDx);float stoneDet=dot(stoneDx,stoneR1);normal=normalize(abs(stoneDet)*normal-sign(stoneDet)*(.075*(dFdx(stoneHeight)*stoneR1+dFdy(stoneHeight)*stoneR2)));`);shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,stoneMoss*.35);\n${weather.roughness}`);
-  };return mat;
+      roughnessMap=acquireSharedTexture('world:stone:mineralRoughness:rock:773:128:r3',()=>{
+        const size=128,roughness=acquireSharedProceduralData('mineral:rock:773:128',()=>mineralMaps('rock',773,size)).roughness;
+        const map=new THREE.DataTexture(roughness,size,size,THREE.RGBAFormat);
+        map.colorSpace=THREE.NoColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(3,3);
+        map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true;
+        return map;
+      });
+    }else{
+      const detail=rockSurfaceMaps((Number(tint)^773)>>>0);
+      roughnessMap=detail.roughness;
+      normalMap=detail.normal;
+    }
+    const mat=new THREE.MeshStandardMaterial({map:tex,color:tint,vertexColors,roughness:.90,roughnessMap,normalMap,normalScale:new THREE.Vector2(.16,.16),metalness:.015});
+    mat.customProgramCacheKey=()=>`tideland-stone-detail-v5-${worldSpaceDetail?'world':'local'}-${surfaceWetness?'weather':'static'}`;
+    mat.userData.textures=normalMap?[tex,roughnessMap,normalMap]:[tex,roughnessMap];
+    if(surfaceWetness)mat.userData.surfaceWetness=surfaceWetness;
+    const weather=stoneWeatherShader(!!surfaceWetness);mat.onBeforeCompile=shader=>{
+      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStonePos; varying vec3 vStoneNormal; varying vec3 vStoneWorldNormal; varying float vStoneMossClimate;');
+      if(worldSpaceDetail){
+        shader.vertexShader=shader.vertexShader.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nmat3 stoneViewRotation=mat3(viewMatrix);vStoneNormal=normalize(vec3(dot(stoneViewRotation[0],transformedNormal),dot(stoneViewRotation[1],transformedNormal),dot(stoneViewRotation[2],transformedNormal)));');
+        shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 stoneWorldPosition=vec4(transformed,1.);vec3 stoneWorldNormal=objectNormal;vStoneMossClimate=0.;\n#ifdef USE_INSTANCING\nstoneWorldPosition=instanceMatrix*stoneWorldPosition;stoneWorldNormal=mat3(instanceMatrix)*stoneWorldNormal;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvStoneMossClimate=smoothstep(.08,.11,instanceColor.g-instanceColor.b);\n#endif\nvStonePos=(modelMatrix*stoneWorldPosition).xyz;vStoneWorldNormal=normalize(mat3(modelMatrix)*stoneWorldNormal);');
+      }else shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvStonePos=position;vStoneNormal=normal;vStoneWorldNormal=normal;vStoneMossClimate=0.;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\n${weather.uniform} varying vec3 vStonePos; varying vec3 vStoneNormal; varying vec3 vStoneWorldNormal; varying float vStoneMossClimate;`);shader.uniforms.surfaceWetness=wetnessUniform;shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`// Projection weights use the stable world-space normal, not the camera-space shading normal.\nvec3 bn=pow(abs(vStoneWorldNormal),vec3(4.));bn/=max(.001,bn.x+bn.y+bn.z);vec3 stoneDetail=texture2D(map,vStonePos.yz*.7).rgb*bn.x+texture2D(map,vStonePos.xz*.7).rgb*bn.y+texture2D(map,vStonePos.xy*.7).rgb*bn.z;float stoneHeight=dot(stoneDetail,vec3(.333));diffuseColor.rgb*=.74+stoneDetail*1.05;// Generated rock albedo samples are linear-space values near .14, not unit white.\nfloat stoneMoss=smoothstep(.10,.19,stoneHeight)*smoothstep(.48,.82,max(0.,vStoneWorldNormal.y))*(1.-smoothstep(24.,42.,vStonePos.y))*vStoneMossClimate;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.86,.53),stoneMoss*.42);${weather.diffuse}`);if(worldSpaceDetail)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n// World-space relief stays consistent as an instanced boulder changes scale.\nvec3 stoneDx=dFdx(vViewPosition),stoneDy=dFdy(vViewPosition),stoneR1=cross(stoneDy,normal),stoneR2=cross(normal,stoneDx);float stoneDet=dot(stoneDx,stoneR1);normal=normalize(abs(stoneDet)*normal-sign(stoneDet)*(.075*(dFdx(stoneHeight)*stoneR1+dFdy(stoneHeight)*stoneR2)));`);shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,stoneMoss*.35);\n${weather.roughness}`);
+    };return mat;
+  });
 }
 
 

@@ -1,0 +1,91 @@
+import type {GameState,ItemId,ItemStack} from '../core/types';
+import type {ContainerKind} from '../rendering/lootContainers';
+import {ITEMS} from '../items/definitions';
+import {randomSource} from '../world/noise';
+import {ensureProgression} from './progression';
+import {HOMESTEAD_RADIUS,isPlayerPlaceableStationKind} from './stations';
+
+/** Barrels and scrap heaps are broken by blows and drop what they hold; crates and bags are opened by hand. Only worlds of revision 9 and newer have them. */
+export const CONTAINER_REVISION=9;
+export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number}
+export interface ContainerRule {/** Hit points of a whole one; 0 means it is opened by hand. */hp:number;/** Seconds of play until it is back. */renew:number;/** Things it holds at least. */least:number;loot:readonly {item:ItemId;min:number;max:number;chance:number}[]}
+export const CONTAINERS:Readonly<Record<ContainerKind,ContainerRule>>={
+  barrelBlue:{hp:50,renew:1500,least:1,loot:[{item:'scrap',min:2,max:5,chance:1},{item:'metal',min:6,max:14,chance:.3},{item:'wiring',min:1,max:1,chance:.2},{item:'gears',min:1,max:1,chance:.14}]},
+  barrelYellow:{hp:35,renew:1800,least:2,loot:[{item:'scrap',min:4,max:8,chance:1},{item:'gears',min:1,max:1,chance:.32},{item:'wiring',min:1,max:2,chance:.34},{item:'sulfurOre',min:8,max:20,chance:.22},{item:'machineParts',min:1,max:1,chance:.16},{item:'techParts',min:1,max:1,chance:.03}]},
+  scrapPile:{hp:40,renew:2400,least:2,loot:[{item:'scrap',min:6,max:14,chance:1},{item:'metal',min:15,max:36,chance:.7},{item:'wood',min:20,max:50,chance:.4},{item:'gears',min:1,max:2,chance:.28},{item:'machineParts',min:1,max:1,chance:.14}]},
+  foodCrate:{hp:0,renew:2700,least:2,loot:[{item:'cannedFood',min:1,max:3,chance:.9},{item:'waterBottle',min:1,max:2,chance:.75},{item:'berries',min:3,max:8,chance:.3},{item:'bandage',min:1,max:1,chance:.18}]},
+  foodBag:{hp:0,renew:2100,least:1,loot:[{item:'cannedFood',min:1,max:1,chance:.65},{item:'waterBottle',min:1,max:1,chance:.6},{item:'berries',min:2,max:6,chance:.4},{item:'bandage',min:1,max:1,chance:.12}]},
+};
+/** Hit points one blow takes. Everything else, also an empty hand, is worth half a rock. */
+const DAMAGE:Partial<Record<ItemId,number>>={rock:8,hatchet:14,pickaxe:14,hammer:8,spear:9,docksideCleaver:14,quarryMaul:25};
+export const blowDamage=(item:ItemId|null|undefined)=>item?DAMAGE[item]??4:4;
+
+const hash=(text:string)=>{let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);return h>>>0;};
+/** Contents depend only on the world, the container and how often it has come back, so loading a save cannot reroll them. */
+export function containerLoot(seed:number,id:string,kind:ContainerKind,cycle:number):ItemStack[]{
+  const rand=randomSource((seed^hash(`${id}:${cycle}`))|0),rule=CONTAINERS[kind],out:ItemStack[]=[],amount=(entry:ContainerRule['loot'][number],roll:number)=>Math.min(ITEMS[entry.item].maxStack,entry.min+Math.floor(roll*(entry.max-entry.min+1)));
+  for(const entry of rule.loot){const lucky=rand(),roll=rand();if(lucky<entry.chance)out.push({itemId:entry.item,count:amount(entry,roll)});}
+  for(const entry of rule.loot){if(out.length>=rule.least)break;if(!out.some(stack=>stack.itemId===entry.item))out.push({itemId:entry.item,count:amount(entry,rand())});}
+  return out;
+}
+
+/** Remembered per container: how often it came back, and when it was emptied while it is gone. */
+export interface ContainerMemory {cycle:number;emptied?:number;/** Hit points already taken from the one that stands there. */damage?:number}
+export type ContainerMemories=Record<string,ContainerMemory>;
+export const MAX_CONTAINERS=600;
+const memories=(state:GameState):ContainerMemories=>ensureProgression(state).containers??={};
+export const containerPresent=(state:GameState,id:string)=>state.progression?.containers?.[id]?.emptied===undefined;
+/** Empties a container and hands out its contents once; null when it is already empty. */
+export function emptyContainer(state:GameState,seed:number,spot:ContainerSpot):ItemStack[]|null{
+  if(!containerPresent(state,spot.id))return null;const all=memories(state),cycle=all[spot.id]?.cycle??0;all[spot.id]={cycle,emptied:state.elapsed};return containerLoot(seed,spot.id,spot.kind,cycle);
+}
+/** Hit points left, read from the saved state. */
+export function containerHealth(state:GameState,spot:ContainerSpot):number{const max=CONTAINERS[spot.kind].hp;return containerPresent(state,spot.id)?Math.max(0,max-(state.progression?.containers?.[spot.id]?.damage??0)):0;}
+/** One blow. A container breaks and gives its contents exactly once, however fast the blows come. */
+export function strikeContainer(state:GameState,seed:number,spot:ContainerSpot,tool:ItemId|null):{left:number;loot:ItemStack[]|null}|null{
+  if(!CONTAINERS[spot.kind].hp||!containerPresent(state,spot.id))return null;const left=containerHealth(state,spot)-blowDamage(tool);
+  if(left<=0)return{left:0,loot:emptyContainer(state,seed,spot)};
+  const all=memories(state),known=all[spot.id];if(!known&&Object.keys(all).length>=MAX_CONTAINERS)return{left,loot:null};all[spot.id]={cycle:known?.cycle??0,damage:CONTAINERS[spot.kind].hp-left};return{left,loot:null};
+}
+export interface Viewer {x:number;z:number;/** Unit direction of the view on the ground. */fx:number;fz:number}
+export const CONTAINER_NEAR=45,CONTAINER_SEEN=200,CONTAINER_BASE=22;
+/** Brings emptied containers back when their time is up: never within reach, never before the player's eyes and never inside a base. */
+export function renewContainers(state:GameState,spots:readonly ContainerSpot[],view:Viewer):string[]{
+  const all=state.progression?.containers;if(!all)return [];const back:string[]=[];
+  for(const spot of spots){const memory=all[spot.id];if(memory?.emptied===undefined||state.elapsed-memory.emptied<CONTAINERS[spot.kind].renew)continue;
+    const dx=spot.x-view.x,dz=spot.z-view.z,d=Math.hypot(dx,dz);if(d<CONTAINER_NEAR||d<CONTAINER_SEEN&&(dx*view.fx+dz*view.fz)/d>-.05||insideBase(state,spot))continue;
+    all[spot.id]={cycle:memory.cycle+1};back.push(spot.id);}
+  return back;
+}
+/** Close to anything the player built, or on claimed land. */
+export function insideBase(state:GameState,spot:{x:number;z:number}):boolean{
+  return state.structures.some(s=>Math.hypot(s.position.x-spot.x,s.position.z-spot.z)<CONTAINER_BASE)||(state.progression?.stations??[]).some(s=>isPlayerPlaceableStationKind(s.kind)&&Math.hypot(s.position.x-spot.x,s.position.z-spot.z)<(s.kind==='homesteadCore'?HOMESTEAD_RADIUS:CONTAINER_BASE));
+}
+export function validContainerMemories(value:unknown,elapsed:number):boolean{
+  if(!value||typeof value!=='object'||Array.isArray(value))return false;const entries=Object.entries(value as Record<string,unknown>);
+  return entries.length<=MAX_CONTAINERS&&entries.every(([id,entry])=>{if(!id||id.length>100||!entry||typeof entry!=='object')return false;const {cycle,emptied,damage}=entry as ContainerMemory;return (damage===undefined||Number.isFinite(damage)&&damage>0&&damage<1000)&& Number.isSafeInteger(cycle)&&cycle>=0&&cycle<1e6&&(emptied===undefined||Number.isFinite(emptied)&&emptied>=0&&emptied<=elapsed);});
+}
+
+/** What stands at a place, by the kind of landmark. */
+const AT_SITE:Readonly<Record<number,readonly ContainerKind[]>>={
+  0:['barrelBlue','foodCrate'],1:['barrelYellow','barrelYellow','foodBag'],2:['scrapPile','barrelBlue','barrelBlue','barrelYellow'],3:['foodCrate','foodBag','foodBag'],4:['barrelYellow','foodCrate','barrelBlue'],5:['barrelBlue','barrelBlue','foodCrate','barrelYellow'],6:['barrelBlue','barrelBlue','foodCrate'],7:['barrelYellow','foodBag'],
+  8:['foodCrate','foodBag','barrelBlue'],9:['foodBag','barrelBlue'],10:['foodCrate','foodCrate','scrapPile','barrelYellow'],11:['foodCrate','foodBag','barrelBlue'],12:['foodBag','foodBag','foodCrate'],13:['foodBag','barrelBlue'],14:['foodCrate','barrelBlue'],
+};
+const ROOM:Readonly<Record<ContainerKind,number>>={barrelBlue:.45,barrelYellow:.45,scrapPile:1.25,foodCrate:.6,foodBag:.45};
+export interface ContainerGround {seed:number;heightAt(x:number,z:number):number;/** Dry, level ground without trees, rocks, buildings or road. */free(x:number,z:number,room:number):boolean;
+  sites:readonly {id:string;kind:number;x:number;z:number}[];trails:readonly (readonly {x:number;z:number}[])[]}
+/** Decides once per world where containers stand. Only the generated world counts, never what the player did, so names and places stay the same in every session. */
+export function planContainers(ground:ContainerGround):ContainerSpot[]{
+  const out:ContainerSpot[]=[],put=(id:string,kind:ContainerKind,x:number,z:number,yaw:number)=>{if(out.length>=MAX_CONTAINERS||!ground.free(x,z,ROOM[kind])||out.some(o=>Math.hypot(o.x-x,o.z-z)<ROOM[kind]+ROOM[o.kind]+.12))return false;
+    let low=Infinity,high=-Infinity;for(let i=0;i<6;i++){const h=ground.heightAt(x+Math.cos(i*1.047)*ROOM[kind]*.6,z+Math.sin(i*1.047)*ROOM[kind]*.6);low=Math.min(low,h);high=Math.max(high,h);}if(high-low>ROOM[kind]*.5)return false;out.push({id,kind,x,y:low-.01,z,yaw});return true;};
+  for(const site of ground.sites){const rand=randomSource((ground.seed+hash(site.id))|0),yard=rand()*Math.PI*2;(AT_SITE[site.kind]??[]).forEach((kind,n)=>{
+    // Close to the walls first; things of one place keep to one side of it.
+    for(let i=0;i<340;i++){const r=3.4+i*.06+rand()*1.6,a=yard+(rand()-.5)*(1.4+i*.03)+(n%2?Math.PI*.55:0);if(put(`${site.id}-c${n}`,kind,site.x+Math.cos(a)*r,site.z+Math.sin(a)*r,rand()*Math.PI*2))break;}});}
+  ground.trails.forEach((trail,t)=>{const rand=randomSource((ground.seed+7717*(t+1)+55001)|0);let next=26+rand()*26,done=0,group=0;
+    for(let i=1;i<trail.length;i++){const a=trail[i-1]!,b=trail[i]!,length=Math.hypot(b.x-a.x,b.z-a.z);if(length<1e-3)continue;
+      while(done+length>=next){const k=(next-done)/length,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k,nx=-(b.z-a.z)/length,nz=(b.x-a.x)/length,side=rand()<.5?-1:1,heap=group%4===3,name=`road-${t}-${group}`,wanted:ContainerKind[]=heap?['scrapPile','barrelBlue']:rand()<.34?['barrelYellow','barrelBlue']:rand()<.5?['barrelBlue','barrelBlue','barrelYellow']:['barrelBlue'];
+        wanted.forEach((kind,n)=>{for(let tries=0;tries<14;tries++){const off=side*(tries<9?1:-1)*(3.5+rand()*2.2),along=(rand()-.5)*3;if(put(`${name}-${n}`,kind,x+nx*off+nz*along,z+nz*off-nx*along,rand()*Math.PI*2))break;}});
+        group++;next+=54+rand()*40;}
+      done+=length;}});
+  return out;
+}

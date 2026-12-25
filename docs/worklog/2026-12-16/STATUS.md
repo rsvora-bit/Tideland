@@ -47,8 +47,8 @@ Updated: 2026-12-16 03:05 CET
 - `.github/workflows/tideland-ci.yml` — vegetation timeout budgets only.
 - `src/app/GameApp.ts` — transition unlock/focus handling.
 - `src/input/IntentionalPointerUnlock.ts` — bounded transition guard.
-- `tests/intentional-pointer-unlock.test.ts` — guard regressions.
-- `scripts/tech-tree-qa.mjs` — pointer/focus trace and focused return assertion; original checks retained.
+- `tests/unit/player/intentional-pointer-unlock.test.ts` — guard regressions.
+- `scripts/qa/tech-tree/tech-tree-qa.mjs` — pointer/focus trace and focused return assertion; original checks retained.
 - `docs/worklog/2026-12-15/RESUME-CHECKPOINT.md` — current recovery note.
 - `docs/worklog/2026-12-16/STATUS.md` — this task list and evidence summary.
 

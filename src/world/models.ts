@@ -180,6 +180,24 @@ export function terrainContactOffset(geometry:THREE.BufferGeometry|readonly THRE
   }}
   return Number.isFinite(lowestClearance)?embed-lowestClearance:0;
 }
+/**
+ * The widest gap between the ground and the rim of a rock, over twelve directions; negative when the whole rim is buried.
+ * `foot` limits the rim to the lowest share of the shape, for forms with arches, undercuts or branches.
+ */
+export function rockRimGap(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4,heightAt:(x:number,z:number)=>number,foot=1):{gap:number;height:number} {
+  const position=geometry.getAttribute('position'),point=new THREE.Vector3(),cx=matrix.elements[12]!,cz=matrix.elements[14]!,count=position.count,radii=new Float32Array(count),clearances=new Float32Array(count),sectors=new Uint8Array(count);let reach=0,top=-Infinity,bottom=Infinity,low=Infinity,high=-Infinity;
+  if(foot<1)for(let i=0;i<count;i++){low=Math.min(low,position.getY(i));high=Math.max(high,position.getY(i));}const limit=foot<1?low+(high-low)*foot:Infinity;
+  for(let i=0;i<count;i++){point.fromBufferAttribute(position,i).applyMatrix4(matrix);const dx=point.x-cx,dz=point.z-cz;radii[i]=Math.hypot(dx,dz);sectors[i]=Math.min(11,Math.floor((Math.atan2(dz,dx)/Math.PI+1)*6));clearances[i]=point.y-heightAt(point.x,point.z);if(position.getY(i)<=limit)reach=Math.max(reach,radii[i]!);top=Math.max(top,point.y);bottom=Math.min(bottom,point.y);}
+  const lowest=new Array<number>(12).fill(Infinity);for(let i=0;i<count;i++)if(radii[i]!>=reach*.4&&position.getY(i)<=limit)lowest[sectors[i]!]=Math.min(lowest[sectors[i]!]!,clearances[i]!);
+  return {gap:Math.max(...lowest.filter(Number.isFinite)),height:top-bottom};
+}
+/**
+ * How far a rock has to sink so that its rim touches the ground in every direction. Each of twelve
+ * sectors contributes its lowest vertex; the drop closes the worst one, but buries at most `maximum` of the rock's height.
+ */
+export function rockSeatDrop(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4,heightAt:(x:number,z:number)=>number,embed=.06,maximum=.5,foot=1):number {
+  const {gap,height}=rockRimGap(geometry,matrix,heightAt,foot);return Number.isFinite(gap)?THREE.MathUtils.clamp(gap+embed,0,height*maximum):0;
+}
 export function bushGeometry():THREE.BufferGeometry {
   const parts:THREE.BufferGeometry[]=[],r=randomSource(239);for(let i=0;i<16;i++){const a=r()*6.28,rad=r()*.7;parts.push(card(.8+r()*.45,.8+r()*.7,Math.cos(a)*rad,r()*.5,Math.sin(a)*rad,(r()-.5)*1.6,r()*6.28));}
   const geo=mergeGeometries(parts)!;parts.forEach(g=>g.dispose());

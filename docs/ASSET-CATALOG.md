@@ -63,3 +63,8 @@ The first prototype used owner-selected `rock_01` and `Ground085`. CP30 adds the
 - Both use CC0 as published by [ambientCG](https://docs.ambientcg.com/license/).
 
 - [Bark014](https://ambientcg.com/view?id=Bark014): official 1K-JPG source, CC0 1.0, provider dimension 1.2 m; Color, OpenGL Normal, and Roughness converted to 512/1024 WebP and assigned only to Development Island tree-trunk instances. Source/output hashes are in the Bark source/output manifests. AO and displacement are not consumed by the current runtime shader.
+
+## v0.19 menu key art and playtest models
+
+- `public/assets/world-art/ui-v19/{coast,forest}.webp` and their `-mask.webp` files: original Tideland renders. Source `tools/world-art/ui/render_keyart.py` (Blender 5.2.2, V4 project models), encoded with `tools/world-art/ui/encode-keyart.mjs`. The masks drive the motion of water, clouds and plants. No third-party pictures.
+- Ore shapes (`src/rendering/oreVisuals.ts`), weak-spot cross (`src/rendering/surfaceMark.ts`), driftwood and rain barrel (`src/rendering/campProps.ts`), birds (`src/rendering/AmbientBirds.ts`) and Development Island signs are built in code and use texture sets already listed here.

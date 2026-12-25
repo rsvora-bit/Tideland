@@ -1,0 +1,56 @@
+{
+ "spruce_a": {
+  "tris": [
+   5494,
+   1294,
+   274
+  ],
+  "height": 18.03,
+  "radius": 3.17
+ },
+ "spruce_b": {
+  "tris": [
+   6472,
+   1706,
+   278
+  ],
+  "height": 14.42,
+  "radius": 3.61
+ },
+ "spruce_c": {
+  "tris": [
+   4202,
+   1008,
+   202
+  ],
+  "height": 20.61,
+  "radius": 3.09
+ },
+ "spruce_alpine": {
+  "tris": [
+   3274,
+   654,
+   286
+  ],
+  "height": 6.39,
+  "radius": 1.95
+ },
+ "spruce_young": {
+  "tris": [
+   4752,
+   632,
+   274
+  ],
+  "height": 5.36,
+  "radius": 1.66
+ },
+ "spruce_sapling": {
+  "tris": [
+   416,
+   276,
+   150
+  ],
+  "height": 1.68,
+  "radius": 0.57
+ }
+}

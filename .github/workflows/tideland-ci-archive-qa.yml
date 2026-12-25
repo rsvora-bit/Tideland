@@ -1,0 +1,81 @@
+name: Tideland CI Historical Archive QA
+
+on:
+  workflow_call:
+    inputs:
+      commit_sha:
+        description: Commit SHA used to build the immutable QA artifact.
+        required: true
+        type: string
+      run_id:
+        description: Workflow run ID that produced the immutable QA artifact.
+        required: true
+        type: string
+      producer_attempt:
+        description: Attempt number of the immutable QA artifact producer.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  archive-qa:
+    name: Historical Archive Compatibility QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download & verify immutable QA build
+        uses: ./.github/actions/download-verified-build
+        with:
+          run_id: ${{ inputs.run_id }}
+          producer_attempt: ${{ inputs.producer_attempt }}
+          mode: qa
+          commit_sha: ${{ inputs.commit_sha }}
+          manifest_file: dist-manifest-qa.json
+      - name: Record tag inventory before archive assembly
+        run: git ls-remote --tags --refs origin | sort -k2 > archive-tags-before.txt
+      - name: Build and verify all historical releases locally (QA bridge enabled only in test harness)
+        env:
+          VITE_TIDELAND_QA: '1'
+        run: |
+          node scripts/build-version-archive.mjs site
+          node scripts/verify-version-archive.mjs site
+      - name: Set up Playwright Chromium & system deps
+        uses: ./.github/actions/setup-playwright-chromium
+      - name: Exercise all archived worlds and copied legacy saves
+        timeout-minutes: 170
+        run: node scripts/qa-server.mjs --mode=static --dir=site --port=4174 --check=/versions/manifest.json --log=/tmp/tideland-archive-server.log -- node scripts/qa/archive/archive-browser-qa.mjs site
+      - if: always()
+        run: cat /tmp/tideland-archive-server.log || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-archive-browser-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/archive-browser/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Confirm historical refs were not modified
+        if: always()
+        run: |
+          git ls-remote --tags --refs origin | sort -k2 > archive-tags-after.txt
+          diff -u archive-tags-before.txt archive-tags-after.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tideland-archive-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            site/versions/manifest.json
+            archive-tags-before.txt
+            archive-tags-after.txt
+          if-no-files-found: error
+          retention-days: 30

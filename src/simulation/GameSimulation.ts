@@ -1,5 +1,6 @@
 import {ensureProgression} from '../survival/progression';
 import {tickStation,nearbyWorkbench,migrateStationInventories} from '../survival/stations';
+import { LATEST_WORLD_REVISION } from '../core/types';
 import type { BuildCandidate, CraftJob, DroppedItem, GameState, ItemId, ResourceNode, Structure, Vec3 } from '../core/types';
 import { BUILD, PLAYER } from '../config/balance';
 import { BUILDING_RULES, CONSUMABLES, GATHERING, INVENTORY, SAVE, SURVIVAL } from '../config/gameplay';
@@ -30,7 +31,7 @@ export class GameSimulation implements Damageable {
 
   constructor(seed: number, spawn: Vec3, saved?: GameState) {
     this.state = saved ? structuredClone(saved) : {
-      version: 1, worldGeneration: 5, worldRevision: 6, seed, elapsed: 0, timeOfDay: SURVIVAL.START_HOUR,
+      version: 1, worldGeneration: 5, worldRevision: LATEST_WORLD_REVISION, seed, elapsed: 0, timeOfDay: SURVIVAL.START_HOUR,
       player: { position: { ...spawn }, yaw: 0, pitch: 0, stats: { ...SURVIVAL.STARTING_STATS } },
       inventory: createStarterInventory(),
       activeSlot: 0, structures: [], nodeChanges: {}, drops: [], craftQueue: [], nextId: 1,
@@ -40,7 +41,8 @@ export class GameSimulation implements Damageable {
     ensureProgression(this.state);migrateStationInventories(this.state.progression!.stations);ensureTech(this.state);
   }
 
-  tick(dt: number, sprinting: boolean): void {
+  /** `staminaRate` replaces the rules of dry land while the player swims. */
+  tick(dt: number, sprinting: boolean, staminaRate?: number): void {
     if (!Number.isFinite(dt) || dt <= 0 || this.state.player.stats.health <= 0) return;
     const progress=ensureProgression(this.state);for(const station of progress.stations)tickStation(station,dt);
     this.benchTimer-=dt;if(this.benchTimer<=0){this.benchTimer=.25;this.workbenchLevel=nearbyWorkbench(progress.stations,this.state.player.position);}
@@ -49,7 +51,7 @@ export class GameSimulation implements Damageable {
     this.state.timeOfDay = (this.state.timeOfDay + dt * 24 / SURVIVAL.DAY_LENGTH_SECONDS) % 24;
     stats.hunger = clamp(stats.hunger - PLAYER.HUNGER_DRAIN * dt * (sprinting ? 1.5 : 1));
     stats.thirst = clamp(stats.thirst - PLAYER.THIRST_DRAIN * dt * (sprinting ? 1.7 : 1));
-    stats.stamina = clamp(stats.stamina + (sprinting ? -PLAYER.STAMINA_DRAIN : PLAYER.STAMINA_REGEN) * dt);
+    stats.stamina = clamp(stats.stamina + (staminaRate ?? (sprinting ? -PLAYER.STAMINA_DRAIN : PLAYER.STAMINA_REGEN)) * dt);
     if (stats.hunger === 0) stats.health = clamp(stats.health - SURVIVAL.STARVATION_DAMAGE * dt);
     if (stats.thirst === 0) stats.health = clamp(stats.health - SURVIVAL.DEHYDRATION_DAMAGE * dt);
     if (stats.hunger > SURVIVAL.HEAL_HUNGER_THRESHOLD && stats.thirst > SURVIVAL.HEAL_THIRST_THRESHOLD) stats.health = clamp(stats.health + SURVIVAL.PASSIVE_HEAL_RATE * dt);
@@ -98,7 +100,8 @@ export class GameSimulation implements Damageable {
     const slot=this.state.inventory[this.state.activeSlot],conditionFactor=slot&&maxDurability(slot.itemId)? .55+.45*itemCondition(slot)/maxDurability(slot.itemId):1;
     const base=(toolYield ?? rule.amount * (active === rule.preferredTool ? rule.toolMultiplier : 1))*conditionFactor;
     const bonus=weakSpot ? (rule.weakSpotMultiplier ?? 1) : 1;
-    const requested = Math.min(remaining, Math.max(1,Math.round(base*bonus)));
+    // Rounding must not swallow the bonus: a precise strike always brings at least one piece more than a plain one.
+    const plain=Math.max(1,Math.round(base)),requested = Math.min(remaining, bonus>1?Math.max(plain+1,Math.round(base*bonus)):plain);
     const amount = requested - this.addItem(rule.itemId, requested);
     if (amount === 0) {
       this.onNotify('Inventory full');
@@ -113,7 +116,7 @@ export class GameSimulation implements Damageable {
   }
 
   /** Outputs in the craft queue reserve capacity, so gathering cannot lose a crafted item. */
-  addItem(itemId: ItemId, count: number,condition?:number): number {
+  addItem(itemId: ItemId, count: number,condition?:number,loadedAmmo?:number): number {
     if (!isItemId(itemId) || !Number.isSafeInteger(count) || count <= 0) return Math.max(0, count);
     const preview = copyInventory(this.state.inventory);
     for (const job of this.state.craftQueue) {
@@ -121,7 +124,7 @@ export class GameSimulation implements Damageable {
       if (insertItem(preview, recipe.resultItemId, recipe.resultCount) !== 0) return count;
     }
     const leftover = insertItem(preview, itemId, count);
-    insertItem(this.state.inventory, itemId, count - leftover,condition);
+    insertItem(this.state.inventory, itemId, count - leftover,condition,loadedAmmo);
     return leftover;
   }
 
@@ -129,7 +132,10 @@ export class GameSimulation implements Damageable {
   removeItem(itemId:ItemId,count:number):boolean{return Number.isInteger(count)&&count>0&&deductCosts(this.state.inventory,{[itemId]:count});}
   wearItem(slot:number,amount:number):boolean{
     if(!validSlot(slot)||!Number.isFinite(amount)||amount<=0)return false;const stack=this.state.inventory[slot];if(!stack)return false;const max=maxDurability(stack.itemId);if(!max)return false;
-    stack.condition=itemCondition(stack)-amount;if(stack.condition<=0){this.state.inventory[slot]=null;this.onNotify(`${ITEMS[stack.itemId].displayName} broke`);return true;}return false;
+    stack.condition=itemCondition(stack)-amount;
+    // The starting rock only gets blunt: it cannot be made, and without any tool the player could not get a new one.
+    if(stack.itemId==='rock'&&stack.condition<1){stack.condition=1;return false;}
+    if(stack.condition<=0){this.state.inventory[slot]=null;this.onNotify(`${ITEMS[stack.itemId].displayName} broke`);return true;}return false;
   }
   repairTool(slot:number):{ok:boolean;reason:'ok'|'invalid'|'full'|'workbench'|'resources'}{
     if(!validSlot(slot))return {ok:false,reason:'invalid'};const stack=this.state.inventory[slot];if(!stack||maxDurability(stack.itemId)===0)return {ok:false,reason:'invalid'};
@@ -147,7 +153,8 @@ export class GameSimulation implements Damageable {
   }
 
   dropItem(slot: number, position: Vec3): DroppedItem | null {
-    if (!validSlot(slot) || !this.state.inventory[slot] || this.state.drops.length >= SAVE.MAX_DROPS || ![position.x, position.y, position.z].every(Number.isFinite)) return null;
+    if (!validSlot(slot) || !this.state.inventory[slot] || ![position.x, position.y, position.z].every(Number.isFinite)) return null;
+    if (this.state.drops.length >= SAVE.MAX_DROPS) { this.onNotify('Too many items on the ground'); return null; }
     const stack = this.state.inventory[slot]!;
     const drop: DroppedItem = { id: `drop-${this.state.nextId++}`, stack: { ...stack }, position: { ...position } };
     this.state.inventory[slot] = null;
@@ -156,10 +163,19 @@ export class GameSimulation implements Damageable {
     return drop;
   }
 
+  /** Takes one item from a stack and puts it into the world, ready to fly. The rest of the stack stays in the hand. */
+  throwItem(slot:number,position:Vec3):DroppedItem|null{
+    const stack=validSlot(slot)?this.state.inventory[slot]:null;if(!stack||![position.x,position.y,position.z].every(Number.isFinite))return null;
+    if(this.state.drops.length>=SAVE.MAX_DROPS){this.onNotify('Too many items on the ground');return null;}
+    const drop:DroppedItem={id:`drop-${this.state.nextId++}`,stack:{...stack,count:1},position:{...position}};
+    if(stack.count>1)stack.count--;else this.state.inventory[slot]=null;
+    this.state.drops.push(drop);return drop;
+  }
+
   pickup(dropId: string): boolean {
     const drop = this.state.drops.find(item => item.id === dropId);
     if (!drop) return false;
-    const leftover = this.addItem(drop.stack.itemId, drop.stack.count,drop.stack.condition);
+    const leftover = this.addItem(drop.stack.itemId, drop.stack.count,drop.stack.condition,drop.stack.loadedAmmo);
     const pickedUp = drop.stack.count - leftover;
     if (!pickedUp) { this.onNotify('Inventory full'); return false; }
     this.onNotify(`+ ${pickedUp} ${ITEMS[drop.stack.itemId].displayName}`);
@@ -179,6 +195,19 @@ export class GameSimulation implements Damageable {
     for (const [key, amount] of Object.entries(effects)) stats[key as keyof typeof stats] = clamp(stats[key as keyof typeof stats] + (amount ?? 0));
     this.onNotify(`Used ${ITEMS[stack.itemId].displayName}`);
     if (--stack.count === 0) this.state.inventory[slot] = null;
+    // Drinking empties the pouch; it stays with the player and can be filled at a rain collector.
+    if (stack.itemId === 'canteen') { if (!this.state.inventory[slot]) this.state.inventory[slot] = { itemId: 'emptyCanteen', count: 1 }; else this.giveOrDrop('emptyCanteen'); }
+    return true;
+  }
+
+  /** Puts one item into the pack, or at the player's feet when the pack is full. Nothing is ever lost. */
+  private giveOrDrop(itemId: ItemId): void {
+    if (this.addItem(itemId, 1) > 0) this.state.drops.push({ id: `drop-${this.state.nextId++}`, stack: { itemId, count: 1 }, position: { ...this.state.player.position } });
+  }
+  /** Turns one empty pouch of a stack into a full one. */
+  fillPouch(slot: number): boolean {
+    const stack = validSlot(slot) ? this.state.inventory[slot] : null; if (stack?.itemId !== 'emptyCanteen') return false;
+    if (--stack.count === 0) this.state.inventory[slot] = { itemId: 'canteen', count: 1 }; else this.giveOrDrop('canteen');
     return true;
   }
 

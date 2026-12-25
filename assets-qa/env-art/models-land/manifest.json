@@ -1,0 +1,1001 @@
+{
+ "set": "landscape-v019",
+ "nodes": "<asset>__lod<k>__<slot>",
+ "units": "metres, +Y up",
+ "license": "Original Tideland work",
+ "sources": [
+  "tools/world-art/build_details.py",
+  "tools/world-art/build_horizon.py",
+  "tools/world-art/make-landscape-textures.mjs",
+  "tools/world-art/make-sky-textures.mjs"
+ ],
+ "files": {
+  "coastal_b.glb": {
+   "bytes": 1125520,
+   "sha256": "183283c04827053d97543ce8160c88c0007a9fa73606e66e0809047b415481b7"
+  },
+  "details_forest.glb": {
+   "bytes": 567016,
+   "sha256": "a48110fa79aed9488ce87394e6c31dd6469a84cbc115475c2f189c6fe70603c7"
+  },
+  "details_meadow.glb": {
+   "bytes": 485024,
+   "sha256": "3532b5a16125ad131946ee54e815de0bf3e6212f88b7ce96158cc84de84b530c"
+  },
+  "details_shore.glb": {
+   "bytes": 322728,
+   "sha256": "fee342eccdf250a906c3d30cba343344af709ec6478de1df0f74416885976bc2"
+  },
+  "details_stone.glb": {
+   "bytes": 277036,
+   "sha256": "021db44f191dcc7e46e7a22540df319a65c7730553d194480ddf9f5895737ab3"
+  },
+  "horizon.glb": {
+   "bytes": 2684704,
+   "sha256": "db47a8aa096ddf2f8c291902c97421db9c29b37f16021b11a6922ab70e2c03b5"
+  }
+ },
+ "assets": {
+  "coastal_b/cliff_face_b": {
+   "triangles": [
+    6200,
+    1750,
+    339
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    12.99,
+    5.07,
+    7.08
+   ],
+   "contact": 8,
+   "collision": 4
+  },
+  "coastal_b/cliff_face_c": {
+   "triangles": [
+    6000,
+    1700,
+    330
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    7.01,
+    4.72,
+    7.08
+   ],
+   "contact": 8,
+   "collision": 2
+  },
+  "coastal_b/reef_a": {
+   "triangles": [
+    3200,
+    900,
+    180
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    6.12,
+    0.75,
+    4.37
+   ],
+   "contact": 8,
+   "collision": 2
+  },
+  "coastal_b/sea_stack_b": {
+   "triangles": [
+    4399,
+    1249,
+    250
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    5.91,
+    5.13,
+    3.47
+   ],
+   "contact": 8,
+   "collision": 1
+  },
+  "details_forest/cones_a": {
+   "triangles": [
+    840,
+    420,
+    168
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.444,
+    0.068,
+    0.287
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/leaf_pile_a": {
+   "triangles": [
+    816,
+    448,
+    204
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    1.169,
+    0.091,
+    0.804
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/leaf_pile_b": {
+   "triangles": [
+    1104,
+    607,
+    276
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.939,
+    0.105,
+    0.865
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/moss_clump_a": {
+   "triangles": [
+    1600,
+    640,
+    192
+   ],
+   "slots": [
+    "moss"
+   ],
+   "size": [
+    0.959,
+    0.2,
+    0.682
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/moss_clump_b": {
+   "triangles": [
+    2240,
+    896,
+    268
+   ],
+   "slots": [
+    "moss"
+   ],
+   "size": [
+    1.053,
+    0.214,
+    0.728
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/mushroom_a": {
+   "triangles": [
+    720,
+    323,
+    160
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.306,
+    0.152,
+    0.23
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/mushroom_b": {
+   "triangles": [
+    1440,
+    648,
+    326
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.354,
+    0.078,
+    0.342
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/twigs_a": {
+   "triangles": [
+    478,
+    286,
+    142
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.791,
+    0.049,
+    0.858
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/twigs_b": {
+   "triangles": [
+    548,
+    327,
+    164
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.753,
+    0.066,
+    0.799
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_forest/twigs_c": {
+   "triangles": [
+    618,
+    369,
+    185
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.891,
+    0.063,
+    1.09
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_meadow/alpine_cushion": {
+   "triangles": [
+    458,
+    183,
+    68
+   ],
+   "slots": [
+    "moss",
+    "plain"
+   ],
+   "size": [
+    0.412,
+    0.129,
+    0.359
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_meadow/flower_bell": {
+   "triangles": [
+    960,
+    480,
+    211
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.49,
+    0.403,
+    0.292
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_meadow/flower_daisy": {
+   "triangles": [
+    896,
+    448,
+    197
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.447,
+    0.24,
+    0.338
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_meadow/flower_gentian": {
+   "triangles": [
+    784,
+    392,
+    172
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.774,
+    0.11,
+    0.479
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_meadow/flower_hawkbit": {
+   "triangles": [
+    992,
+    496,
+    218
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.188,
+    0.239,
+    0.794
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_meadow/flower_poppy": {
+   "triangles": [
+    440,
+    219,
+    96
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.369,
+    0.444,
+    0.387
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_meadow/flower_thrift": {
+   "triangles": [
+    1224,
+    611,
+    269
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.445,
+    0.189,
+    0.436
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_shore/driftwood_a": {
+   "triangles": [
+    1506,
+    601,
+    195
+   ],
+   "slots": [
+    "drift"
+   ],
+   "size": [
+    4.005,
+    0.779,
+    1.019
+   ],
+   "contact": 4,
+   "collision": 1
+  },
+  "details_shore/driftwood_b": {
+   "triangles": [
+    848,
+    338,
+    110
+   ],
+   "slots": [
+    "drift"
+   ],
+   "size": [
+    2.168,
+    0.489,
+    0.878
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_shore/driftwood_c": {
+   "triangles": [
+    946,
+    378,
+    122
+   ],
+   "slots": [
+    "drift"
+   ],
+   "size": [
+    4.639,
+    0.557,
+    1.011
+   ],
+   "contact": 4,
+   "collision": 1
+  },
+  "details_shore/kelp_a": {
+   "triangles": [
+    608,
+    296,
+    126
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    1.542,
+    0.067,
+    1.588
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_shore/kelp_b": {
+   "triangles": [
+    824,
+    405,
+    173
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    1.518,
+    0.083,
+    1.572
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_shore/shells_a": {
+   "triangles": [
+    864,
+    345,
+    128
+   ],
+   "slots": [
+    "plain"
+   ],
+   "size": [
+    0.462,
+    0.015,
+    0.749
+   ],
+   "contact": 4,
+   "collision": 0
+  },
+  "details_stone/pebbles_a": {
+   "triangles": [
+    900,
+    380,
+    103
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    0.9,
+    0.03,
+    1.12
+   ],
+   "contact": 8,
+   "collision": 0
+  },
+  "details_stone/pebbles_b": {
+   "triangles": [
+    900,
+    380,
+    104
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    1.66,
+    0.02,
+    0.89
+   ],
+   "contact": 8,
+   "collision": 0
+  },
+  "details_stone/stones_a": {
+   "triangles": [
+    620,
+    260,
+    80
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    0.65,
+    0.07,
+    0.75
+   ],
+   "contact": 8,
+   "collision": 0
+  },
+  "details_stone/stones_b": {
+   "triangles": [
+    760,
+    300,
+    90
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    1.22,
+    0.05,
+    1.14
+   ],
+   "contact": 8,
+   "collision": 0
+  },
+  "details_stone/stones_c": {
+   "triangles": [
+    480,
+    220,
+    70
+   ],
+   "slots": [
+    "rock"
+   ],
+   "size": [
+    1.11,
+    0.13,
+    0.59
+   ],
+   "contact": 8,
+   "collision": 0
+  },
+  "horizon/massif_dome": {
+   "triangles": [
+    15708,
+    4030,
+    1018
+   ],
+   "slots": [],
+   "size": [
+    819.2,
+    159.1,
+    409.6
+   ],
+   "contact": 0,
+   "collision": 0
+  },
+  "horizon/massif_escarp": {
+   "triangles": [
+    13494,
+    3494,
+    896
+   ],
+   "slots": [],
+   "size": [
+    819.2,
+    168.9,
+    409.6
+   ],
+   "contact": 0,
+   "collision": 0
+  },
+  "horizon/massif_foothills": {
+   "triangles": [
+    14652,
+    3778,
+    976
+   ],
+   "slots": [],
+   "size": [
+    819.2,
+    102.6,
+    409.6
+   ],
+   "contact": 0,
+   "collision": 0
+  },
+  "horizon/massif_horn": {
+   "triangles": [
+    15706,
+    4006,
+    1010
+   ],
+   "slots": [],
+   "size": [
+    819.2,
+    254,
+    409.6
+   ],
+   "contact": 0,
+   "collision": 0
+  },
+  "horizon/massif_twins": {
+   "triangles": [
+    14764,
+    3776,
+    980
+   ],
+   "slots": [],
+   "size": [
+    819.2,
+    229.8,
+    409.6
+   ],
+   "contact": 0,
+   "collision": 0
+  },
+  "horizon/massif_wall": {
+   "triangles": [
+    15240,
+    3890,
+    994
+   ],
+   "slots": [],
+   "size": [
+    819.2,
+    200.7,
+    409.6
+   ],
+   "contact": 0,
+   "collision": 0
+  }
+ },
+ "textures": {
+  "textures-land/alpine/albedo-1024.webp": {
+   "bytes": 204502,
+   "sha256": "3af37232eb5bf8b21cb63c16dda5044ba828036ae81d07ff7162c2659e53f70a"
+  },
+  "textures-land/alpine/albedo-512.webp": {
+   "bytes": 63658,
+   "sha256": "34e1cb6bf3896972fae3770132c27e3cce12f592915d6b357dc0dc6c63609aa5"
+  },
+  "textures-land/alpine/ha-1024.webp": {
+   "bytes": 306980,
+   "sha256": "2b048f4ba61ab9077013de63d7e3e36e06d9b7236109707e0f3076a4725f5050"
+  },
+  "textures-land/alpine/ha-512.webp": {
+   "bytes": 99050,
+   "sha256": "99327de74884224d8b8524670a116293670fde6c34ce200cbb0b516a683ab232"
+  },
+  "textures-land/alpine/nrm-1024.webp": {
+   "bytes": 469168,
+   "sha256": "fe655ed2dbe5c633282bc735dd899977bfbbcea03979a852cdf02cb38d7a831a"
+  },
+  "textures-land/alpine/nrm-512.webp": {
+   "bytes": 140992,
+   "sha256": "c2443823b2388aa85e24b6c811d170d73719657320eeb09e3c9322ac90f6f213"
+  },
+  "textures-land/cliff/albedo-1024.webp": {
+   "bytes": 65858,
+   "sha256": "5f2a639ba8cfd82320a68d1fa1a9bb87cb415077e5c1d1e9b236ec718f089167"
+  },
+  "textures-land/cliff/albedo-512.webp": {
+   "bytes": 28134,
+   "sha256": "b4f631ed26803ef1bf7e030682c5b16e3e937b523902438e1e5f7934d711b212"
+  },
+  "textures-land/cliff/ha-1024.webp": {
+   "bytes": 127386,
+   "sha256": "07e837e742f23740031d2ad7c61b157a7ae7b2105b1b05dbb248c337c31f9f67"
+  },
+  "textures-land/cliff/ha-512.webp": {
+   "bytes": 52456,
+   "sha256": "08f805626a08d2464b1a0418a35c6c4a52a7e4f000245a37748cad57aedc7784"
+  },
+  "textures-land/cliff/nrm-1024.webp": {
+   "bytes": 267452,
+   "sha256": "aab9a1f0b987b3b89357e6f6907c4b129d6b21f3f88abfebd7b6e7c37f2932aa"
+  },
+  "textures-land/cliff/nrm-512.webp": {
+   "bytes": 98610,
+   "sha256": "e7316283226af7de45c553162b632d40cb1c546ccdbfc4a30424c6a2ff207ff9"
+  },
+  "textures-land/drygrass/albedo-1024.webp": {
+   "bytes": 547652,
+   "sha256": "bdbc9a554ee9c1a6d8dccc5d068a8ab3fff03313cf97b5c8cfc9afd606593f14"
+  },
+  "textures-land/drygrass/albedo-512.webp": {
+   "bytes": 141694,
+   "sha256": "e97c673fbfe84c9f5d6546fa02f593394f3038a6415c61a9e2f5c649a8f797be"
+  },
+  "textures-land/drygrass/ha-1024.webp": {
+   "bytes": 828578,
+   "sha256": "825affcf50febd22e85edefffc05b7222e7542e3f3526be59ff8f4ee8ccc1836"
+  },
+  "textures-land/drygrass/ha-512.webp": {
+   "bytes": 213706,
+   "sha256": "102c698f3df4633c852d2efcec10ac4c4b9d30337ab348fa2ad93e82b4fa6889"
+  },
+  "textures-land/drygrass/nrm-1024.webp": {
+   "bytes": 881906,
+   "sha256": "3549ac7201bbdf1612057b8514bf07fdaaeb538402f20ce8b8ec910e571283a5"
+  },
+  "textures-land/drygrass/nrm-512.webp": {
+   "bytes": 207558,
+   "sha256": "500365a3bc2a1798c7a0610b37e10f1edd4e85fa300fd9b7615f600b93cecb03"
+  },
+  "textures-land/grass/albedo-1024.webp": {
+   "bytes": 487224,
+   "sha256": "4d71e93e4fe3665ad1fc4fd1a0411ef65fcc7cf5a0dce1de8018596579edc32b"
+  },
+  "textures-land/grass/albedo-512.webp": {
+   "bytes": 130180,
+   "sha256": "eb4c006be6d3d5980ed6d5b62adac6216e5739c95a6c3f7eb14652005f842be2"
+  },
+  "textures-land/grass/ha-1024.webp": {
+   "bytes": 796694,
+   "sha256": "466ab7b05ccc7d79c415904225ea79fe89f35ed201a814cf57f132d4d25eb099"
+  },
+  "textures-land/grass/ha-512.webp": {
+   "bytes": 211362,
+   "sha256": "ef6e2427a27da2ac71bfcfe68bcbaa4c91c899f6664b63c116610764304780d8"
+  },
+  "textures-land/grass/nrm-1024.webp": {
+   "bytes": 874700,
+   "sha256": "1ceb9a0f4c5ffae53179aa1b1d58ccc6d9076b7bd47d11632629981eb515ec54"
+  },
+  "textures-land/grass/nrm-512.webp": {
+   "bytes": 210078,
+   "sha256": "7a8d8ea6f4827511e43695afc0eec891bfe4285f9f78ae619c39ef2fe38e1343"
+  },
+  "textures-land/horizon/atlas-1024.webp": {
+   "bytes": 691602,
+   "sha256": "0037e9ba39dd0509d8d260d892c5a7c77e36ba6e95b8737b833d56f96e7b7d12"
+  },
+  "textures-land/horizon/atlas-512.webp": {
+   "bytes": 202586,
+   "sha256": "324d2976936f94572ba5e9837baae613f2af2ec80eac6827f3729f64f60733ae"
+  },
+  "textures-land/litter/albedo-1024.webp": {
+   "bytes": 385678,
+   "sha256": "06c97129c9739f9b05950315c66735755626029143c556e40b22bf935f9f83b0"
+  },
+  "textures-land/litter/albedo-512.webp": {
+   "bytes": 115952,
+   "sha256": "67e1c6acdb3c1cb041b270350915a298708cc0fb13d210d99d6ca130d28707ce"
+  },
+  "textures-land/litter/ha-1024.webp": {
+   "bytes": 460366,
+   "sha256": "4fa6a60b6db06eb757f54ec8543fa32fee03ae0d4d3d35390db91d2c3d0d516b"
+  },
+  "textures-land/litter/ha-512.webp": {
+   "bytes": 137596,
+   "sha256": "935eecf6b987345c45911dff27d5f55509872261d111fffe4558d29de9b84d21"
+  },
+  "textures-land/litter/nrm-1024.webp": {
+   "bytes": 697222,
+   "sha256": "0ad19befb6b7ad2aeedb02732b11e22dbecf807fcc656f7f247b2a49621b6c46"
+  },
+  "textures-land/litter/nrm-512.webp": {
+   "bytes": 175902,
+   "sha256": "27f426c1526ec3a49aa47fdb6f5636cef9aec7b754ae9a41c06dfadcddf079a9"
+  },
+  "textures-land/moss/albedo-1024.webp": {
+   "bytes": 538084,
+   "sha256": "008de49f25d015c055a8ef2a637bf847cde8432d2ea5c0ccd6ec2dfed633cfca"
+  },
+  "textures-land/moss/albedo-512.webp": {
+   "bytes": 126250,
+   "sha256": "0b8e1721aee41b3f626cde0d80efb9afef1900998dd7cf8cd85f21705b0ac347"
+  },
+  "textures-land/moss/ha-1024.webp": {
+   "bytes": 826652,
+   "sha256": "44e9b927b05e85fbe4d55bcc650fc3dccfe113773f168b8a1aa3b012bad54be0"
+  },
+  "textures-land/moss/ha-512.webp": {
+   "bytes": 204206,
+   "sha256": "a188901a0ddb86bcdef7cc816fdf2f482634cc779e213e8cff6b2bfcec2c9e32"
+  },
+  "textures-land/moss/nrm-1024.webp": {
+   "bytes": 901926,
+   "sha256": "b0f3369a004dad4069555ba52ba434dedbebba44c7e55d1296e23acfc2d6a6f3"
+  },
+  "textures-land/moss/nrm-512.webp": {
+   "bytes": 209322,
+   "sha256": "b3ff653493c6e3a7493e4d3ae492d8827d664f4141229906e367c4d2adb265fb"
+  },
+  "textures-land/mud/albedo-1024.webp": {
+   "bytes": 193044,
+   "sha256": "5e0b7996da9bfff087a73f94a855e92439d7167d17f95c1f4b4d3d78d939f096"
+  },
+  "textures-land/mud/albedo-512.webp": {
+   "bytes": 65642,
+   "sha256": "99d07bbecbc50c3c99302944639528914271342e9f0a5300123ff385c15b7fae"
+  },
+  "textures-land/mud/ha-1024.webp": {
+   "bytes": 243154,
+   "sha256": "8c3d7b2872f50ce213590bd398c4774dc6a8e53aed19aaa62f75608bfd4c51e5"
+  },
+  "textures-land/mud/ha-512.webp": {
+   "bytes": 82858,
+   "sha256": "d4755afb4fbe4e4659d4d62f2454c2ffa9053b2c85d2bd3be59aea4c15b901bf"
+  },
+  "textures-land/mud/nrm-1024.webp": {
+   "bytes": 418324,
+   "sha256": "c29674d327ae0d75e05f3fd83c18cafbd1f150a96c6f995ce29743d99bfdab63"
+  },
+  "textures-land/mud/nrm-512.webp": {
+   "bytes": 126410,
+   "sha256": "c7b353e9d502354a4df129ae16e4a9b2788c4198e16b3b95112ffc8ef92103f4"
+  },
+  "textures-land/sand/albedo-1024.webp": {
+   "bytes": 241356,
+   "sha256": "a52ba67a7febe65808161b33095bb98667f951567c0dba105b1a1dd5990099fd"
+  },
+  "textures-land/sand/albedo-512.webp": {
+   "bytes": 71142,
+   "sha256": "bc5d1a5ee59fb65d13d5485221e2c94f2004f27b0021029f8711e6380f8948c9"
+  },
+  "textures-land/sand/ha-1024.webp": {
+   "bytes": 205098,
+   "sha256": "c63deae349d1536efdd13a55a1e6531d426535d016490694da9e10a49f83b35d"
+  },
+  "textures-land/sand/ha-512.webp": {
+   "bytes": 57486,
+   "sha256": "708a0521870bc03a0995a04888f48c27028004b5fe87cd8e4672af2d19d66307"
+  },
+  "textures-land/sand/nrm-1024.webp": {
+   "bytes": 512844,
+   "sha256": "d39479bb6a951ac7a2acdab8058a6e1bf041bd68679c9cdfdd34b85efcad10db"
+  },
+  "textures-land/sand/nrm-512.webp": {
+   "bytes": 126778,
+   "sha256": "fc5b26dbf9e63444c521ae38e0e1c5c434f5863224fb4f420754078466bf4fc3"
+  },
+  "textures-land/scree/albedo-1024.webp": {
+   "bytes": 166178,
+   "sha256": "44b4ca74f6cdd4b54cf6bf44c007eddcece774369fe5357a5d57fa330c780d81"
+  },
+  "textures-land/scree/albedo-512.webp": {
+   "bytes": 65560,
+   "sha256": "dd0bbfbe21d29d8c18d226beb99a5bcb27b45dac62dc370804fbd7d518796ba6"
+  },
+  "textures-land/scree/ha-1024.webp": {
+   "bytes": 199116,
+   "sha256": "8adf5a003ac8b1262b5ec8a1e140ff07df26cc928196bb357ecf9965ccfa8a04"
+  },
+  "textures-land/scree/ha-512.webp": {
+   "bytes": 83142,
+   "sha256": "92c54a43d5d9c06c44334c62c0b1412a89674687cb824f0cc8783bbb40c28de5"
+  },
+  "textures-land/scree/nrm-1024.webp": {
+   "bytes": 359410,
+   "sha256": "b6c1c2d921f78bf74664912b8f1a9c028d358f1dbd102ae51f251f98b045794c"
+  },
+  "textures-land/scree/nrm-512.webp": {
+   "bytes": 131478,
+   "sha256": "b6997a20a95dbce81ffa303f55ec46ef90cfd05be2e908a4beb2b8f371e9349f"
+  },
+  "textures-land/shingle/albedo-1024.webp": {
+   "bytes": 188806,
+   "sha256": "6e083e46e62206acd9727cf44c6cd8637d13e52c0a30a05b8866732bfed926c3"
+  },
+  "textures-land/shingle/albedo-512.webp": {
+   "bytes": 74252,
+   "sha256": "8a2f7bfc3ad0bb4e9d2d71f0abdff4be97fa9dfe0666a295c1e284a24abfb97a"
+  },
+  "textures-land/shingle/ha-1024.webp": {
+   "bytes": 170696,
+   "sha256": "4b41a0f590a40e3fe803c0d32930bb38b40273cbf1fd3d8b12e730692a93a1a0"
+  },
+  "textures-land/shingle/ha-512.webp": {
+   "bytes": 69974,
+   "sha256": "fb1e0fd6c17cdcd89847ce4bec7ea9b5b2d64fc2d29f5ee8fb48534b9142fc05"
+  },
+  "textures-land/shingle/nrm-1024.webp": {
+   "bytes": 269288,
+   "sha256": "4e64f327a9e6c7cac5bc2fc17601eda012c7f6d37beb13f18b580f00d5886300"
+  },
+  "textures-land/shingle/nrm-512.webp": {
+   "bytes": 103438,
+   "sha256": "1ce53f7b7895fcfceeef4e9128231b695408de324e197b1f99229f11d8193b9b"
+  },
+  "textures-land/sky/clouds-512.webp": {
+   "bytes": 51802,
+   "sha256": "d3b80126b70e305b46e5ef7f2fad450f3c76ee2eabd2b325b4fd0f4ea483e1f0"
+  },
+  "textures-land/sky/moon-256.webp": {
+   "bytes": 5620,
+   "sha256": "aa6732bd1fe7d2c1d6b32d325d4420a19573e66c3e6762c9f2cde3ed79e6f2a2"
+  },
+  "textures-land/sky/palette.png": {
+   "bytes": 16756,
+   "sha256": "52b7074795a291384aabba95f919c06d23de9dbb6b00540ee9dff3d48423771c"
+  },
+  "textures-land/snow/albedo-1024.webp": {
+   "bytes": 102544,
+   "sha256": "874330ad91ba8498f1dd8ab45af37f8d2f689fdb05a175dbad02c4634987dec3"
+  },
+  "textures-land/snow/albedo-512.webp": {
+   "bytes": 30612,
+   "sha256": "7d66f12b3dcd037b663fed8522e858554ddb56218953b45b4b2a54a36a18b82e"
+  },
+  "textures-land/snow/ha-1024.webp": {
+   "bytes": 59846,
+   "sha256": "db78442e452405ebcbe15b7b1c3de09b32df417387faf6a8c545cc37929b7032"
+  },
+  "textures-land/snow/ha-512.webp": {
+   "bytes": 19070,
+   "sha256": "5f4a12bae9d82f4878ff5da4f91d9b862fd4710d94afdb092611d73c44cfdf82"
+  },
+  "textures-land/snow/nrm-1024.webp": {
+   "bytes": 258064,
+   "sha256": "922aeb0fa9a19fec4660a4ff75e5075451253d3ad918d488db48c5ea825e188a"
+  },
+  "textures-land/snow/nrm-512.webp": {
+   "bytes": 65982,
+   "sha256": "5c42a4d3221c2f001cc1853470d9186f7877f38a6fa10d904161f5e84498d276"
+  },
+  "textures-land/soil/albedo-1024.webp": {
+   "bytes": 142392,
+   "sha256": "ee6ac0f44a2d0934f6992398503ac81444b5527fd2760978c1e37846917bd5c4"
+  },
+  "textures-land/soil/albedo-512.webp": {
+   "bytes": 54212,
+   "sha256": "d10e6af13bf5ea54f626871c188f88082d04f72c98552ba65cf92af9e7b2c33d"
+  },
+  "textures-land/soil/ha-1024.webp": {
+   "bytes": 178946,
+   "sha256": "90dd1f76b2fe8eac73573abab722839adf5caee2898dbd6694264c502ae5ad49"
+  },
+  "textures-land/soil/ha-512.webp": {
+   "bytes": 68332,
+   "sha256": "8f22b780848dcb5da17d762d90f9c1ec74eff72f56738436ba10342945ee2a1d"
+  },
+  "textures-land/soil/nrm-1024.webp": {
+   "bytes": 372670,
+   "sha256": "06842c1a91ac5010f030a2a5913670ae682b0f257954820e48e500eb4822bf10"
+  },
+  "textures-land/soil/nrm-512.webp": {
+   "bytes": 122692,
+   "sha256": "1486dd0f79b8eaaaa63e177c8a674106ffde7af99915c0a101f2181c6b1e7069"
+  },
+  "textures-v4/moss/albedo-1024.webp": {
+   "bytes": 536740,
+   "sha256": "27cffd93ec7bc2bddd2b8319667690b337fd5635228d40fb51c8d70c43801f62"
+  },
+  "textures-v4/moss/albedo-512.webp": {
+   "bytes": 132018,
+   "sha256": "6588fa3f1ecf65850a72225ff66793e86b663713bf0edc387c78459cca945d54"
+  },
+  "textures-v4/moss/nr-1024.webp": {
+   "bytes": 1512338,
+   "sha256": "48869e861a5d523fcacf65aa197c6ebb137b45d8c0caf511b736b7680ce73d98"
+  },
+  "textures-v4/moss/nr-512.webp": {
+   "bytes": 360434,
+   "sha256": "9fe57ad6229e12f362a3d6eb42e41bb108bfee7c809323a6720bc2c30713ccb2"
+  }
+ }
+}

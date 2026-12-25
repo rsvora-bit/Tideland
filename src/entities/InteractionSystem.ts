@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {InteractionInfo,Vec3} from '../core/types';
 export interface Interactable {id:string;object:THREE.Object3D;position:()=>Vec3;enabled:()=>boolean;info:()=>InteractionInfo;interact:()=>void;kind:string}
+function effectivelyVisible(object:THREE.Object3D):boolean{for(let node:THREE.Object3D|null=object;node;node=node.parent)if(!node.visible)return false;return true;}
 export class InteractionSystem {
   readonly entries=new Map<string,Interactable>();private ray=new THREE.Raycaster();private center=new THREE.Vector2();current:Interactable|null=null;
   private readonly hits:THREE.Intersection[]=[];
@@ -13,10 +14,10 @@ export class InteractionSystem {
     const candidateDistanceSq=(maxDistance+3)**2;
     for(const entry of this.entries.values()){
       if(!entry.enabled())continue;const p=entry.position(),dx=p.x-camera.position.x,dz=p.z-camera.position.z;if(dx*dx+dz*dz>candidateDistanceSq)continue;
-      entry.object.updateWorldMatrix(true,true);this.hits.length=0;this.ray.intersectObject(entry.object,true,this.hits);const hit=this.hits.find(h=>h.object.visible);
+      entry.object.updateWorldMatrix(true,true);this.hits.length=0;this.ray.intersectObject(entry.object,true,this.hits);const hit=this.hits.find(h=>effectivelyVisible(h.object));
       if(hit&&hit.distance<best){best=hit.distance;this.current=entry;}
     }
-    if(this.current){this.blocking.length=0;this.ray.intersectObjects(occluders,true,this.blocking);if(this.blocking.length&&this.blocking[0].distance<best-.1)this.current=null;}
+    if(this.current){this.blocking.length=0;this.ray.intersectObjects(occluders,true,this.blocking);const blocker=this.blocking.find(h=>effectivelyVisible(h.object));if(blocker&&blocker.distance<best-.1)this.current=null;}
     return this.current?.info()??null;
   }
   trigger(){this.current?.interact();}

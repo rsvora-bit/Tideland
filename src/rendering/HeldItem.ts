@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rockGeometry} from '../world/models';
 import {flameMaterial} from './Flame';
+import {TorchFlame} from './torchFlame';
 import type {ItemId} from '../core/types';
 import {metalSurfaceMaps,woodMaterial,stoneMaterial} from './materials';
+import {SwimStroke,type SwimMotion} from './viewmodel/swimStroke';
+import type {ViewmodelOverlay,ViewmodelProceduralPose} from './viewmodel/types';
 
 const smoothPalm=(y:number)=>Math.max(0,1-Math.abs(y-.25));
 function cleaverSurfaceTexture(){
@@ -38,6 +41,8 @@ function detailedMetal(color:string,roughness:number,metalness:number,seed:numbe
 }
 const hiddenItems:ItemId[]=['wood','stone','metal','ore','fiber','scrap','gears','wiring','machineParts','techParts','pistolAmmo','shotgunShells','campfire','storage','furnace','bedroll','workbench1','workbench2','workbench3','generator','powerSwitch','lamp'];
 
+const WARMUP_ITEMS:readonly ItemId[]=['rock','torch','hatchet','pickaxe','hammer','spear','bow','plan','salvageRevolver','fieldShotgun','docksideCleaver','quarryMaul','berries','bandage','canteen'];
+
 export class HeldItem {
   readonly scene=new THREE.Scene();
   readonly camera=new THREE.PerspectiveCamera(50,1,.01,5);
@@ -55,14 +60,25 @@ export class HeldItem {
   private lookSway=new THREE.Vector2();
   private lookTarget=new THREE.Vector2();
   private aspectOffset=0;
+  /** Burning state of the hand torch; the game decides, this only animates. */
+  readonly torch=new TorchFlame();
   private flameOuter:THREE.Mesh|null=null;
   private flameInner:THREE.Mesh|null=null;
+  // Kept for the session: disposing the only user of a program relinks it on every equip.
+  private readonly paper=new THREE.MeshStandardMaterial({color:'#638b97',roughness:1,side:THREE.DoubleSide});
+  private readonly planLine=new THREE.MeshBasicMaterial({color:'#c6d5ca'});
+  private readonly muzzleFlashes={shotgun:HeldItem.flash(0xffa94c),revolver:HeldItem.flash(0xffd17a)};
+  private readonly flameMaterials=[flameMaterial(),flameMaterial()] as const;
   private bowString:THREE.Mesh|null=null;
   private bowArrow:THREE.Group|null=null;
   private bowDraw=0;
   private reloadProgress=0;
   private muzzleFlash:THREE.Mesh|null=null;
   private muzzleFlashTime=0;
+  // CP03 prototype hook: inert unless a DEV/QA build attaches an overlay.
+  private overlay:ViewmodelOverlay|null=null;
+  private readonly lastPass={calls:0,triangles:0};
+  private readonly overlayPose:ViewmodelProceduralPose={x:0,y:0,z:0,pitch:0,yaw:0,roll:0};
 
   private skin=new THREE.MeshStandardMaterial({color:'#d0c4b3',roughness:.86});
   private sleeve=new THREE.MeshStandardMaterial({color:'#555b4c',roughness:1});
@@ -95,9 +111,11 @@ export class HeldItem {
     const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.frustumCulled=false;o.renderOrder=100;parent.add(o);return o;
   }
 
+  private static flash(color:number){return new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});}
+
   private clearHand(){
-    const shared=[this.skin,this.sleeve,this.glove,this.gloveWear,this.wood,this.stone,this.pickaxeStone,this.metal,this.shellCasing,this.brass,this.cylinderBore,this.wrap,this.rust,this.cleaverBlade,this.quarrySteel];
-    this.hand.traverse(o=>{if(!(o instanceof THREE.Mesh))return;o.geometry.dispose();const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(!shared.includes(material as THREE.MeshStandardMaterial))material.dispose();});
+    const shared=[this.skin,this.sleeve,this.glove,this.gloveWear,this.wood,this.stone,this.pickaxeStone,this.metal,this.shellCasing,this.brass,this.cylinderBore,this.wrap,this.rust,this.cleaverBlade,this.quarrySteel,this.paper,this.planLine,this.muzzleFlashes.shotgun,this.muzzleFlashes.revolver,...this.flameMaterials] as THREE.Material[];
+    this.hand.traverse(o=>{if(!(o instanceof THREE.Mesh))return;o.geometry.dispose();const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials)if(!shared.includes(material))material.dispose();});
     this.hand.clear();this.flameOuter=null;this.flameInner=null;this.bowString=null;this.bowArrow=null;this.muzzleFlash=null;this.muzzleFlashTime=0;
   }
 
@@ -123,6 +141,11 @@ export class HeldItem {
   }
 
   private build(item:ItemId|null){
+    this.buildHand(item);
+    this.overlay?.setItem(item);this.hand.visible=!this.swimming&&!this.overlayActive();
+  }
+
+  private buildHand(item:ItemId|null){
     this.clearHand();this.active=item;this.pending=undefined;this.unequip=0;this.equip=1;
     // The right hand is always present. Empty/resource slots therefore still feel
     // like a first-person body instead of a floating camera.
@@ -155,8 +178,8 @@ export class HeldItem {
       if(item==='torch'){
         const collar=this.mesh(new THREE.CylinderGeometry(.042,.038,.13,12),this.wrap,.335,.33,-.64);collar.rotation.z=-.18;
         for(let i=0;i<7;i++){const ring=this.mesh(new THREE.TorusGeometry(.039,.005,5,16),this.wrap,.329+i*.003,.285+i*.014,-.64);ring.rotation.x=Math.PI/2;ring.rotation.y=-.18;}
-        this.flameOuter=this.mesh(new THREE.PlaneGeometry(.19,.29),flameMaterial(),.34,.525,-.65);this.flameOuter.renderOrder=102;
-        this.flameInner=this.mesh(new THREE.PlaneGeometry(.11,.22),flameMaterial(),.345,.48,-.635);this.flameInner.renderOrder=103;
+        this.flameOuter=this.mesh(new THREE.PlaneGeometry(.19,.29),this.flameMaterials[0],.34,.525,-.65);this.flameOuter.renderOrder=102;
+        this.flameInner=this.mesh(new THREE.PlaneGeometry(.11,.22),this.flameMaterials[1],.345,.48,-.635);this.flameInner.renderOrder=103;
       }
     }else if(item==='spear'){
       const haft=this.mesh(new THREE.CylinderGeometry(.018,.027,.92,9),this.wood,.27,.10,-.66);haft.rotation.z=-.16;
@@ -221,7 +244,7 @@ export class HeldItem {
         const barrel=this.mesh(new THREE.CylinderGeometry(.033,.037,.31,12),this.metal,.27,.07,-.96,weapon);barrel.rotation.x=Math.PI/2;const muzzle=this.mesh(new THREE.CylinderGeometry(.038,.038,.035,10),this.wrap,.27,.07,-1.12,weapon);muzzle.rotation.x=Math.PI/2;const cylinder=this.mesh(new THREE.CylinderGeometry(.066,.066,.14,12),this.metal,.27,.035,-.55,weapon);cylinder.rotation.x=Math.PI/2;cylinder.name='Revolver cylinder';
         const chamberParts:THREE.BufferGeometry[]=[];for(let i=0;i<6;i++){const angle=i*Math.PI/3,disc=new THREE.CircleGeometry(.012,8);disc.translate(Math.cos(angle)*.044,Math.sin(angle)*.044,.071);chamberParts.push(disc);}const chamberGeometry=mergeGeometries(chamberParts,false);chamberParts.forEach(part=>part.dispose());if(!chamberGeometry)throw new Error('Could not assemble revolver cylinder chambers');const chamberFace=this.mesh(chamberGeometry,this.cylinderBore,.27,.035,-.55,weapon);chamberFace.name='Revolver six chamber face';
         const hammer=this.mesh(new THREE.BoxGeometry(.065,.085,.075),this.metal,.27,.15,-.59,weapon);hammer.rotation.x=-.25;const sight=this.mesh(new THREE.BoxGeometry(.035,.035,.045),this.rust,.27,.135,-1.08,weapon);const trigger=this.mesh(new THREE.TorusGeometry(.046,.007,6,14,Math.PI),this.wrap,.27,-.01,-.72,weapon);trigger.rotation.x=Math.PI/2;this.addArm(-1,-.13,-.13,-.59,.18,true);}
-      const flashMaterial=new THREE.MeshBasicMaterial({color:shotgun?0xffa94c:0xffd17a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});this.muzzleFlash=this.mesh(new THREE.ConeGeometry(.075,.24,7),flashMaterial,shotgun?.27:.27,.08,shotgun?-1.34:-1.18,weapon);this.muzzleFlash.rotation.x=-Math.PI/2;this.muzzleFlash.renderOrder=104;this.muzzleFlash.visible=false;
+      const flashMaterial=shotgun?this.muzzleFlashes.shotgun:this.muzzleFlashes.revolver;flashMaterial.opacity=0;this.muzzleFlash=this.mesh(new THREE.ConeGeometry(.075,.24,7),flashMaterial,shotgun?.27:.27,.08,shotgun?-1.34:-1.18,weapon);this.muzzleFlash.rotation.x=-Math.PI/2;this.muzzleFlash.renderOrder=104;this.muzzleFlash.visible=false;
     }else if(item==='bow'){
       const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.05,-.30,0),new THREE.Vector3(.37,.02,-.05),new THREE.Vector3(.05,.34,0));
       this.mesh(new THREE.TubeGeometry(curve,18,.018,8,false),this.wood,.20,.04,-.68);
@@ -237,35 +260,99 @@ export class HeldItem {
       for(let vane=0;vane<3;vane++){const feather=this.mesh(new THREE.PlaneGeometry(.105,.05),this.wrap,-.165,0,0,this.bowArrow);feather.rotation.set(vane*Math.PI*2/3,0,.08);}
       this.addArm(-1,-.16,-.10,-.61,.21,true);
     }else if(item==='plan'){
-      const paper=new THREE.MeshStandardMaterial({color:'#638b97',roughness:1,side:THREE.DoubleSide});const plane=this.mesh(new THREE.BoxGeometry(.37,.28,.009),paper,.05,-.055,-.66);plane.rotation.set(-.4,0,-.04);
-      for(let i=0;i<4;i++){const line=this.mesh(new THREE.BoxGeometry(.29,.004,.003),new THREE.MeshBasicMaterial({color:'#c6d5ca'}),.05,-.11+i*.045,-.641);line.rotation.z=-.04;}
+      const plane=this.mesh(new THREE.BoxGeometry(.37,.28,.009),this.paper,.05,-.055,-.66);plane.rotation.set(-.4,0,-.04);
+      for(let i=0;i<4;i++){const line=this.mesh(new THREE.BoxGeometry(.29,.004,.003),this.planLine,.05,-.11+i*.045,-.641);line.rotation.z=-.04;}
       this.addArm(-1,-.18,-.055,-.61,.12,true);
     }else if(item==='berries'){
       for(let i=0;i<7;i++)this.mesh(new THREE.SphereGeometry(.022,8,6),new THREE.MeshStandardMaterial({color:'#954443',roughness:.6}),.23+(i%3)*.03,-.02-Math.floor(i/3)*.023,-.64);
     }else this.mesh(new THREE.CylinderGeometry(.065,.06,.18,10),item==='bandage'?new THREE.MeshStandardMaterial({color:'#ccc4a4'}):this.metal,.27,-.02,-.63);
   }
 
-  set(item:ItemId|null){
+  set(item:ItemId|null,immediate=false){
     if(item===this.active&&this.pending===undefined)return;
-    if(this.hand.children.length&&this.active!==item){this.pending=item;this.unequip=1;this.inspectTime=0;return;}
+    if(!immediate&&this.hand.children.length&&this.active!==item){this.pending=item;this.unequip=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.unequip();return;}
     this.build(item);
   }
+  /** Tools differ in surface maps and blending, so link every variant behind the loading screen. */
+  warmupTools(renderer:THREE.WebGLRenderer):void{
+    const item=this.active,equip=this.equip,pending=this.pending,unequip=this.unequip;
+    try{for(const tool of WARMUP_ITEMS){this.build(tool);renderer.compile(this.scene,this.camera);}}
+    finally{this.build(item);this.equip=equip;this.pending=pending;this.unequip=unequip;}
+  }
+  warmup(renderer:THREE.WebGLRenderer):void{
+    if(!this.hand.children.length)return;
+    const prevEquip=this.equip;
+    this.equip=0;
+    this.update(0,0);
+    renderer.compile(this.scene,this.camera);
+    this.render(renderer);
+    this.equip=prevEquip;
+    this.update(0,0);
+  }
+
+  /**
+   * Attach (or detach with null) a visual-only overlay that replaces the procedural
+   * hand for items it supports. Gameplay hit/impact timing is unchanged.
+   */
+  setOverlay(overlay:ViewmodelOverlay|null){
+    if(this.overlay&&this.overlay!==overlay)this.scene.remove(this.overlay.root);
+    this.overlay=overlay;
+    if(overlay){this.scene.add(overlay.root);overlay.setItem(this.active);}
+    if(this.swimming){this.swimming=false;this.setSwimming(true);}else this.hand.visible=!this.overlayActive();
+  }
+  private overlayActive(){return !!this.overlay&&this.overlay.supports(this.active);}
 
   setFov(value:number){this.camera.fov=THREE.MathUtils.clamp(value,40,75);this.camera.updateProjectionMatrix();}
 
   /** Start the item's primary action. Each tool has a different weight/arc. */
-  hit(){if(this.unequip>0)return;this.swing=1;this.inspectTime=0;}
+  hit(){if(this.unequip>0||this.swim)return;this.swing=1;this.inspectTime=0;if(this.overlayActive())this.overlay!.swing();}
+  /** 0 = at rest, up to 1 = arm drawn back for a throw. */
+  setThrow(charge:number){this.throwTarget=THREE.MathUtils.clamp(charge,0,1);if(charge>0)this.inspectTime=0;}
+  /** The arm whips forward; the item itself is already in the air. */
+  throwRelease(){this.throwTarget=0;this.throwDraw=0;this.throwSwing=1;}
+  /** Lifts a pouch to the mouth, or dips the hand out of view to scoop water from a barrel. */
+  drink(fromPouch:boolean){this.drinkTime=1.15;this.drinkPouch=fromPouch;this.inspectTime=0;this.swing=0;}
+  get drinking(){return this.drinkTime>0;}
+  private drinkTime=0;private drinkPouch=false;
+  private throwTarget=0;private throwDraw=0;private throwSwing=0;
   /** Contact recoil is separate from the pre-contact swing so hits feel physical. */
-  impact(){this.recoil=1;}
-  firearmShot(){if(!this.muzzleFlash||this.unequip>0)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92;}
+  impact(){this.recoil=1;if(this.overlayActive())this.overlay!.impact();}
+  firearmShot(){if(this.unequip>0)return;if(this.overlayActive())this.overlay!.fire?.();if(!this.muzzleFlash)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92;}
   inspect(){if(this.hand.children.length&&this.unequip<=0){this.inspectTime=1.35;this.swing=0;}}
   look(dx:number,dy:number){
     this.lookTarget.x=THREE.MathUtils.clamp(this.lookTarget.x-dx*.000075,-.045,.045);
     this.lookTarget.y=THREE.MathUtils.clamp(this.lookTarget.y-dy*.00006,-.035,.035);
   }
 
+  /** The swimmer's hands: the tool goes down out of sight, then empty hands come up and stroke. The chosen slot stays as it is. */
+  swim:SwimMotion|null=null;readonly stroke=new SwimStroke();private swimming=false;private swimHands:THREE.Group|null=null;
+  /** Tangent of half the view angle of the hands. */
+  get lens(){return Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));}
+  get swimState(){return{active:this.swimming,...this.stroke.snapshot()};}
+  private setSwimming(on:boolean){
+    if(this.swimming===on)return;this.swimming=on;this.equip=0;
+    if(on)this.stroke.start(this.swim?.under??false);
+    const authored=!!this.overlay?.setSwim?.(on?this.stroke:null)&&on;
+    if(on&&!authored){this.swimHands=this.simpleHands();this.scene.add(this.swimHands);}
+    else if(!on&&this.swimHands){this.scene.remove(this.swimHands);this.swimHands.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});this.swimHands=null;}
+    this.hand.visible=!on&&!this.overlayActive();if(on&&!authored&&this.overlay)this.overlay.root.visible=false;
+  }
+  /** Fallback: two simple arms, each moved as a whole by its wrist. */
+  private simpleHands():THREE.Group{
+    const group=new THREE.Group(),keep=this.hand;
+    for(const side of [1,-1] as const){const arm=new THREE.Group();this.hand=arm;this.addArm(side,0,0,0,0,true);arm.scale.setScalar(.7);group.add(arm);}
+    this.hand=keep;return group;
+  }
+  private moveSimpleHands(pose:{x:number;y:number;z:number;pitch:number;yaw:number;roll:number}){
+    const group=this.swimHands;if(!group)return;group.position.set(pose.x,pose.y,pose.z);group.rotation.set(pose.pitch,pose.yaw,pose.roll);
+    group.children.forEach((arm,i)=>{const side=i?-1:1,p=this.stroke.hand(side);arm.position.set(p.x*side,p.y,p.z);
+      // The simple hand points along -z with the palm away from the viewer; its forearm hangs down and back.
+      const z=new THREE.Vector3(-p.fx*side,-p.fy,-p.fz),y=new THREE.Vector3(-p.px*side,-p.py,-p.pz),x=new THREE.Vector3().crossVectors(y,z);arm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));arm.rotateX(-.35);});
+  }
+  /** Hands go down and the tool out of sight, while waking up. */
+  stowed=false;private stowBlend=0;
   update(dt:number,speed:number,sprinting=false,crouching=false,bowDraw=0,reloadProgress=0){
-    this.t+=dt;
+    this.t+=dt;this.torch.update(dt);const strike=this.active==='torch'?this.torch.gesture:0;
     if(this.unequip>0){this.unequip=Math.max(0,this.unequip-dt*5.8);if(this.unequip===0&&this.pending!==undefined)this.build(this.pending);}
     this.equip=Math.max(0,this.equip-dt*5.2);
     const swingRate=this.active==='quarryMaul'?2.25:this.active==='pickaxe'?2.65:this.active==='hammer'?3.35:this.active==='hatchet'?3.15:this.active==='docksideCleaver'?3.65:this.active==='rock'?3.55:4.1;
@@ -277,9 +364,17 @@ export class HeldItem {
     this.crouchBlend=THREE.MathUtils.damp(this.crouchBlend,crouching?1:0,8,dt);
     this.bowDraw=THREE.MathUtils.damp(this.bowDraw,this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):0,16,dt);
     this.reloadProgress=THREE.MathUtils.damp(this.reloadProgress,reloadProgress,11,dt);
+    // Down with one pair of hands, change, up with the other.
+    const change=!!this.swim!==this.swimming,down=this.stowed||change;if(change&&(this.stowBlend>.93||this.stowed))this.setSwimming(!!this.swim);
+    this.stowBlend=THREE.MathUtils.damp(this.stowBlend,down?1:0,change?15:this.stowed?9:6,dt);if(this.swimming&&this.swim&&!this.stroke.other)this.stroke.update(dt,this.swim);
     this.lookSway.lerp(this.lookTarget,1-Math.exp(-dt*18));
     this.lookTarget.multiplyScalar(Math.exp(-dt*13));
 
+    this.throwDraw=THREE.MathUtils.damp(this.throwDraw,this.throwTarget,13,dt);this.throwSwing=Math.max(0,this.throwSwing-dt*4.2);
+    const throwArc=this.throwSwing>0?Math.sin((1-this.throwSwing)*Math.PI):0,throwPitch=this.throwDraw*.62-throwArc*.95,throwX=this.throwDraw*.075-throwArc*.05,throwY=this.throwDraw*.13-throwArc*.03,throwZ=this.throwDraw*.12-throwArc*.2;
+    // At full strength the arm trembles a little, so the limit can be felt.
+    const strain=this.throwDraw>.9?Math.sin(this.t*31)*.0022:0;
+    this.drinkTime=Math.max(0,this.drinkTime-dt);const sip=this.drinkTime>0?THREE.MathUtils.smoothstep(1.15-this.drinkTime,0,.3)*THREE.MathUtils.smoothstep(this.drinkTime,0,.34):0,gulp=sip*Math.sin(this.t*9.5)*.006,sipX=this.drinkPouch?-sip*.17:-sip*.04,sipY=this.drinkPouch?sip*.115+gulp:-sip*.34,sipZ=this.drinkPouch?sip*.12:0,sipPitch=this.drinkPouch?sip*.62:-sip*.3;
     const action=1-this.swing;
     const envelope=this.swing>0?Math.sin(action*Math.PI):0;
     let swingPitch=0,swingYaw=0,swingRoll=0,swingX=0,swingY=0,swingZ=0;
@@ -306,19 +401,35 @@ export class HeldItem {
     const transitionDrop=this.equip*.22+oldItemDrop;
 
     this.hand.rotation.set(
-      swingPitch+this.lookSway.y*.9+inspectEnvelope*.14+this.sprintBlend*.10-recoilCurve*.12,
+      swingPitch+throwPitch+sipPitch-strike*.2+this.lookSway.y*.9+inspectEnvelope*.14+this.sprintBlend*.10-recoilCurve*.12,
       swingYaw-this.lookSway.x*.75-inspectEnvelope*.52,
       swingRoll+this.lookSway.x*.55+inspectEnvelope*.18-this.sprintBlend*.13
     );
+    const stow=this.stowBlend*.62;
     this.hand.position.set(
-      .10+this.aspectOffset+walkX+swingX+this.lookSway.x*.7-inspectEnvelope*.075,
-      -.24+walkY+swingY+idleTorch-transitionDrop-this.sprintBlend*.075-this.crouchBlend*.025+inspectEnvelope*.06,
-      -.38+swingZ+this.lookSway.y*.48+this.sprintBlend*.025+recoilCurve*.075+inspectEnvelope*.035
+      .10+this.aspectOffset+walkX+swingX+throwX+sipX+strain+this.lookSway.x*.7-inspectEnvelope*.075,
+      -.24-stow+walkY+swingY+throwY+sipY+idleTorch+strike*.045-transitionDrop-this.sprintBlend*.075-this.crouchBlend*.025+inspectEnvelope*.06,
+      -.38+swingZ+throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025+recoilCurve*.075+inspectEnvelope*.035
     );
     if(this.bowString){this.bowString.position.x=.05-this.bowDraw*.21;this.bowString.scale.y=1-this.bowDraw*.12;}
     if(this.bowArrow){this.bowArrow.visible=this.bowDraw>.08;this.bowArrow.position.x=.14-this.bowDraw*.18;}
     if((this.active==='salvageRevolver'||this.active==='fieldShotgun')&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
 
+    if(this.swimming){
+      const k=.6,pose={x:this.lookSway.x*k,y:-this.stowBlend*.62+this.lookSway.y*.3,z:0,pitch:this.lookSway.y*k,yaw:-this.lookSway.x*k,roll:this.lookSway.x*.35};
+      if(this.swimHands)this.moveSimpleHands(pose);else this.overlay?.update(dt,pose);
+    }else if(this.overlayActive()){
+      // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
+      // crouch), without the procedural swing/recoil that the overlay authors itself.
+      const pose=this.overlayPose;
+      pose.x=this.aspectOffset+walkX+throwX+sipX+strain+this.lookSway.x*.7;pose.y=walkY-this.stowBlend*.62+throwY+sipY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025;
+      pose.pitch=throwPitch*.42+sipPitch*.6-strike*.2+this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
+      // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
+      this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'||this.active==='fieldShotgun'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
+      this.overlay!.setFlame?.(this.torch.level);
+      this.overlay!.update(dt,pose);
+    }
+    for(const [flame,base,height] of [[this.flameOuter,.38,.145],[this.flameInner,.37,.11]] as const)if(flame){flame.visible=this.torch.level>.01;flame.scale.setScalar(Math.max(.01,this.torch.level));flame.position.y=base+height*this.torch.level;}
     if(this.flameOuter)(this.flameOuter.material as THREE.ShaderMaterial).uniforms.time.value=this.t;
     if(this.flameInner)(this.flameInner.material as THREE.ShaderMaterial).uniforms.time.value=this.t*1.23+19.;
   }
@@ -330,11 +441,14 @@ export class HeldItem {
     const muzzleFlashScreen=this.muzzleFlash?new THREE.Vector3().setFromMatrixPosition(this.muzzleFlash.matrixWorld).project(this.camera):null;
     const bounds=new THREE.Box3().setFromObject(this.hand);let transparentDepthWrites=0;
     this.hand.traverse(o=>{if(o instanceof THREE.Mesh){for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.transparent&&m.depthWrite)transparentDepthWrites++;}});
-    return {active:this.active,handMatrix:this.hand.matrixWorld.toArray(),anchor:anchor.toArray(),nearestDepth:-bounds.max.z,transparentDepthWrites,swing:this.swing,recoil:this.recoil,inspect:this.inspectTime,sprintPose:this.sprintBlend,bowDraw:this.bowDraw,reloadProgress:this.reloadProgress,muzzleFlash:this.muzzleFlash?.visible??false,muzzleFlashOpacity:this.muzzleFlash?.material instanceof THREE.MeshBasicMaterial?this.muzzleFlash.material.opacity:0,muzzleFlashScreen:muzzleFlashScreen?[muzzleFlashScreen.x,muzzleFlashScreen.y,muzzleFlashScreen.z]:null};
+    return {overlay:this.overlay?.diagnostics()??null,overlayActive:this.overlayActive(),pass:{...this.lastPass},active:this.active,handMatrix:this.hand.matrixWorld.toArray(),anchor:anchor.toArray(),nearestDepth:-bounds.max.z,transparentDepthWrites,swing:this.swing,recoil:this.recoil,inspect:this.inspectTime,sprintPose:this.sprintBlend,bowDraw:this.bowDraw,reloadProgress:this.reloadProgress,muzzleFlash:this.muzzleFlash?.visible??false,muzzleFlashOpacity:this.muzzleFlash?.material instanceof THREE.MeshBasicMaterial?this.muzzleFlash.material.opacity:0,muzzleFlashScreen:muzzleFlashScreen?[muzzleFlashScreen.x,muzzleFlashScreen.y,muzzleFlashScreen.z]:null};
   }
   render(renderer:THREE.WebGLRenderer){
-    if(!this.hand.children.length)return;
+    if(!this.hand.children.length&&!this.swimming||this.stowBlend>.97)return;
     const autoClear=renderer.autoClear;renderer.autoClear=false;
+    // Cost of this pass alone (GameApp accumulates renderer.info across the frame's passes).
+    const info=renderer.info?.autoReset===false?renderer.info.render:null,calls=info?.calls??0,triangles=info?.triangles??0;
     try{renderer.clearDepth();renderer.render(this.scene,this.camera);}finally{renderer.autoClear=autoClear;}
+    if(info){this.lastPass.calls=info.calls-calls;this.lastPass.triangles=info.triangles-triangles;}
   }
 }

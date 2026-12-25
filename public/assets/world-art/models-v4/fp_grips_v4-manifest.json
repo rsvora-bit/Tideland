@@ -1,0 +1,376 @@
+{
+ "generator": "tools/world-art/build_grips.py",
+ "provenance": "original, procedural; rig, finger wraps and the cleaver arcs from tools/viewmodel-prototype/build_fp_prototype.py (CP03)",
+ "bytes": {
+  "fp_grips_v4.glb": 1031104,
+  "held_v4.glb": 2244624
+ },
+ "clips": {
+  "cleaver_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "cleaver_equip": {
+   "duration": 0.3,
+   "loop": false,
+   "contactTime": null
+  },
+  "cleaver_swing": {
+   "duration": 0.25,
+   "loop": false,
+   "contactTime": 0.25
+  },
+  "cleaver_impact": {
+   "duration": 0.1,
+   "loop": false,
+   "contactTime": null
+  },
+  "cleaver_recovery": {
+   "duration": 0.3,
+   "loop": false,
+   "contactTime": null
+  },
+  "maul_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "maul_equip": {
+   "duration": 0.4,
+   "loop": false,
+   "contactTime": null
+  },
+  "maul_swing": {
+   "duration": 0.4166666666666667,
+   "loop": false,
+   "contactTime": 0.4166666666666667
+  },
+  "maul_impact": {
+   "duration": 0.13333333333333333,
+   "loop": false,
+   "contactTime": null
+  },
+  "maul_recovery": {
+   "duration": 0.38333333333333336,
+   "loop": false,
+   "contactTime": null
+  },
+  "shotgun_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "shotgun_equip": {
+   "duration": 0.36666666666666664,
+   "loop": false,
+   "contactTime": null
+  },
+  "shotgun_swing": {
+   "duration": 0.03333333333333333,
+   "loop": false,
+   "contactTime": 0.03333333333333333
+  },
+  "shotgun_impact": {
+   "duration": 0.2,
+   "loop": false,
+   "contactTime": null
+  },
+  "shotgun_recovery": {
+   "duration": 0.3,
+   "loop": false,
+   "contactTime": null
+  },
+  "shotgun_hold": {
+   "duration": 1.0,
+   "loop": false,
+   "contactTime": null
+  },
+  "empty_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "empty_equip": {
+   "duration": 0.23333333333333334,
+   "loop": false,
+   "contactTime": null
+  },
+  "empty_swing": {
+   "duration": 0.18333333333333332,
+   "loop": false,
+   "contactTime": 0.18333333333333332
+  },
+  "empty_impact": {
+   "duration": 0.08333333333333333,
+   "loop": false,
+   "contactTime": null
+  },
+  "empty_recovery": {
+   "duration": 0.23333333333333334,
+   "loop": false,
+   "contactTime": null
+  },
+  "plan_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "plan_equip": {
+   "duration": 0.3,
+   "loop": false,
+   "contactTime": null
+  },
+  "plan_swing": {
+   "duration": 0.08333333333333333,
+   "loop": false,
+   "contactTime": 0.08333333333333333
+  },
+  "plan_impact": {
+   "duration": 0.06666666666666667,
+   "loop": false,
+   "contactTime": null
+  },
+  "plan_recovery": {
+   "duration": 0.15,
+   "loop": false,
+   "contactTime": null
+  },
+  "carry_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "carry_equip": {
+   "duration": 0.3,
+   "loop": false,
+   "contactTime": null
+  },
+  "carry_swing": {
+   "duration": 0.15,
+   "loop": false,
+   "contactTime": 0.15
+  },
+  "carry_impact": {
+   "duration": 0.08333333333333333,
+   "loop": false,
+   "contactTime": null
+  },
+  "carry_recovery": {
+   "duration": 0.25,
+   "loop": false,
+   "contactTime": null
+  },
+  "hold_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "hold_equip": {
+   "duration": 0.26666666666666666,
+   "loop": false,
+   "contactTime": null
+  },
+  "hold_swing": {
+   "duration": 0.25,
+   "loop": false,
+   "contactTime": 0.25
+  },
+  "hold_impact": {
+   "duration": 0.15,
+   "loop": false,
+   "contactTime": null
+  },
+  "hold_recovery": {
+   "duration": 0.26666666666666666,
+   "loop": false,
+   "contactTime": null
+  },
+  "canteen_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "canteen_equip": {
+   "duration": 0.26666666666666666,
+   "loop": false,
+   "contactTime": null
+  },
+  "canteen_swing": {
+   "duration": 0.25,
+   "loop": false,
+   "contactTime": 0.25
+  },
+  "canteen_impact": {
+   "duration": 0.15,
+   "loop": false,
+   "contactTime": null
+  },
+  "canteen_recovery": {
+   "duration": 0.26666666666666666,
+   "loop": false,
+   "contactTime": null
+  },
+  "arrow_idle": {
+   "duration": 2.0,
+   "loop": true,
+   "contactTime": null
+  },
+  "arrow_equip": {
+   "duration": 0.26666666666666666,
+   "loop": false,
+   "contactTime": null
+  },
+  "arrow_swing": {
+   "duration": 0.16666666666666666,
+   "loop": false,
+   "contactTime": 0.16666666666666666
+  },
+  "arrow_impact": {
+   "duration": 0.08333333333333333,
+   "loop": false,
+   "contactTime": null
+  },
+  "arrow_recovery": {
+   "duration": 0.23333333333333334,
+   "loop": false,
+   "contactTime": null
+  }
+ },
+ "sets": {
+  "docksideCleaver": "cleaver",
+  "quarryMaul": "maul",
+  "fieldShotgun": "shotgun",
+  "plan": "plan",
+  "canteen": "canteen",
+  "arrow": "arrow",
+  "berries": "hold",
+  "bandage": "hold",
+  "rawMeat": "hold",
+  "cookedMeat": "hold",
+  "relayAccessCard": "hold",
+  "sulfurOre": "hold",
+  "hqMetalOre": "hold",
+  "homesteadCore": "hold",
+  "traumaKit": "carry",
+  "shirt": "carry",
+  "pants": "carry",
+  "boots": "carry",
+  "salvageVest": "carry",
+  "yardPlate": "carry",
+  "warmJacket": "carry",
+  "protectiveHood": "carry",
+  "hide": "carry"
+ },
+ "items": {
+  "quarryMaul": {
+   "triangles": 1688
+  },
+  "fieldShotgun": {
+   "triangles": 1904
+  },
+  "plan": {
+   "triangles": 1076
+  },
+  "docksideCleaver": {
+   "triangles": 208
+  },
+  "berries": {
+   "triangles": 1316
+  },
+  "bandage": {
+   "triangles": 104
+  },
+  "rawMeat": {
+   "triangles": 1636
+  },
+  "cookedMeat": {
+   "triangles": 1672
+  },
+  "relayAccessCard": {
+   "triangles": 324
+  },
+  "sulfurOre": {
+   "triangles": 1120
+  },
+  "hqMetalOre": {
+   "triangles": 1120
+  },
+  "homesteadCore": {
+   "triangles": 888
+  },
+  "canteen": {
+   "triangles": 1512
+  },
+  "arrow": {
+   "triangles": 72
+  },
+  "traumaKit": {
+   "triangles": 272,
+   "scale": 0.842,
+   "width": 0.256
+  },
+  "shirt": {
+   "triangles": 2368,
+   "scale": 0.698,
+   "width": 0.256
+  },
+  "pants": {
+   "triangles": 2412,
+   "scale": 0.839,
+   "width": 0.256
+  },
+  "boots": {
+   "triangles": 1056,
+   "scale": 0.945,
+   "width": 0.256
+  },
+  "salvageVest": {
+   "triangles": 2384,
+   "scale": 0.625,
+   "width": 0.256
+  },
+  "yardPlate": {
+   "triangles": 2632,
+   "scale": 0.631,
+   "width": 0.256
+  },
+  "warmJacket": {
+   "triangles": 3052,
+   "scale": 0.604,
+   "width": 0.256
+  },
+  "protectiveHood": {
+   "triangles": 1576,
+   "scale": 1.05,
+   "width": 0.256
+  },
+  "hide": {
+   "triangles": 1612,
+   "scale": 0.461,
+   "width": 0.256
+  }
+ },
+ "shotgun": {
+  "muzzle": [
+   0.0,
+   0.2421,
+   0.4544
+  ],
+  "bore": [
+   0.0,
+   0.3102,
+   0.9507
+  ],
+  "up": [
+   0.0,
+   0.9507,
+   -0.3102
+  ],
+  "hinge": [
+   0.0,
+   0.0743,
+   0.0305
+  ]
+ }
+}

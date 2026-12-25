@@ -1,0 +1,402 @@
+{
+ "storage": {
+  "triangles": [
+   2000,
+   476,
+   348
+  ],
+  "min": [
+   -0.654,
+   0.0,
+   -0.429
+  ],
+  "max": [
+   0.654,
+   0.721,
+   0.435
+  ],
+  "slots": [
+   "canvas",
+   "steel",
+   "wood"
+  ]
+ },
+ "loot": {
+  "triangles": [
+   1688,
+   420,
+   372
+  ],
+  "min": [
+   -0.495,
+   0.0,
+   -0.4
+  ],
+  "max": [
+   0.497,
+   0.798,
+   0.423
+  ],
+  "slots": [
+   "canvas",
+   "hide",
+   "planks",
+   "steel"
+  ]
+ },
+ "secureCache": {
+  "triangles": [
+   1316,
+   312,
+   24
+  ],
+  "min": [
+   -0.582,
+   0.02,
+   -0.45
+  ],
+  "max": [
+   0.582,
+   0.853,
+   0.452
+  ],
+  "slots": [
+   "glow",
+   "hide",
+   "steel"
+  ],
+  "pivots": {
+   "latch": [
+    0,
+    0.5,
+    0.43
+   ]
+  }
+ },
+ "deathbag": {
+  "triangles": [
+   2720,
+   680,
+   80
+  ],
+  "min": [
+   -0.567,
+   0.0,
+   -0.342
+  ],
+  "max": [
+   0.569,
+   0.567,
+   0.422
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel"
+  ]
+ },
+ "furnace": {
+  "triangles": [
+   4984,
+   1152,
+   288
+  ],
+  "min": [
+   -0.551,
+   0.0,
+   -0.55
+  ],
+  "max": [
+   0.55,
+   1.54,
+   0.579
+  ],
+  "slots": [
+   "concrete",
+   "fire",
+   "rust",
+   "steel",
+   "stone"
+  ],
+  "pivots": {
+   "door": [
+    -0.17,
+    0.55,
+    0.52
+   ]
+  }
+ },
+ "workbench1": {
+  "triangles": [
+   1632,
+   372,
+   192
+  ],
+  "min": [
+   -0.902,
+   0.0,
+   -0.4
+  ],
+  "max": [
+   0.902,
+   1.1,
+   0.48
+  ],
+  "slots": [
+   "canvas",
+   "steel",
+   "wood"
+  ]
+ },
+ "workbench2": {
+  "triangles": [
+   1840,
+   452,
+   204
+  ],
+  "min": [
+   -0.89,
+   0.0,
+   -0.4
+  ],
+  "max": [
+   0.89,
+   1.189,
+   0.48
+  ],
+  "slots": [
+   "paint",
+   "steel",
+   "stone",
+   "wood"
+  ]
+ },
+ "workbench3": {
+  "triangles": [
+   1712,
+   412,
+   192
+  ],
+  "min": [
+   -0.9,
+   0.0,
+   -0.4
+  ],
+  "max": [
+   0.9,
+   1.195,
+   0.48
+  ],
+  "slots": [
+   "glow",
+   "paint",
+   "plastic",
+   "rust",
+   "steel",
+   "wood"
+  ]
+ },
+ "campfire": {
+  "triangles": [
+   4392,
+   536,
+   336
+  ],
+  "min": [
+   -0.496,
+   -0.035,
+   -0.5
+  ],
+  "max": [
+   0.481,
+   0.344,
+   0.481
+  ],
+  "slots": [
+   "bark",
+   "concrete",
+   "fire",
+   "stone"
+  ]
+ },
+ "bedroll": {
+  "triangles": [
+   5208,
+   1280,
+   160
+  ],
+  "min": [
+   -0.426,
+   0.0,
+   -0.972
+  ],
+  "max": [
+   0.43,
+   0.205,
+   0.964
+  ],
+  "slots": [
+   "canvas",
+   "leather"
+  ]
+ },
+ "recycler": {
+  "triangles": [
+   2852,
+   452,
+   240
+  ],
+  "min": [
+   -1.015,
+   0.0,
+   -0.57
+  ],
+  "max": [
+   1.015,
+   1.391,
+   0.635
+  ],
+  "slots": [
+   "glow",
+   "hide",
+   "paint",
+   "plastic",
+   "rust",
+   "sheet",
+   "steel"
+  ],
+  "pivots": {
+   "drum": [
+    -0.44,
+    0.9,
+    0.13
+   ],
+   "drum2": [
+    -0.44,
+    0.9,
+    -0.13
+   ]
+  }
+ },
+ "generator": {
+  "triangles": [
+   1744,
+   572,
+   252
+  ],
+  "min": [
+   -0.438,
+   0.011,
+   -0.295
+  ],
+  "max": [
+   0.438,
+   0.814,
+   0.289
+  ],
+  "slots": [
+   "glow",
+   "paint",
+   "plastic",
+   "rust",
+   "steel"
+  ],
+  "pivots": {
+   "fan": [
+    -0.355,
+    0.29,
+    -0.01
+   ]
+  }
+ },
+ "powerSwitch": {
+  "triangles": [
+   492,
+   140,
+   60
+  ],
+  "min": [
+   -0.17,
+   0.0,
+   -0.12
+  ],
+  "max": [
+   0.17,
+   0.73,
+   0.12
+  ],
+  "slots": [
+   "concrete",
+   "glow",
+   "hide",
+   "paint",
+   "plastic",
+   "steel",
+   "wood"
+  ],
+  "pivots": {
+   "toggle": [
+    0,
+    0.47,
+    0.09
+   ]
+  }
+ },
+ "lamp": {
+  "triangles": [
+   696,
+   352,
+   112
+  ],
+  "min": [
+   -0.138,
+   0.0,
+   -0.138
+  ],
+  "max": [
+   0.138,
+   1.795,
+   0.138
+  ],
+  "slots": [
+   "concrete",
+   "glass",
+   "glow",
+   "paint",
+   "plastic",
+   "steel"
+  ]
+ },
+ "homesteadCore": {
+  "triangles": [
+   888,
+   376,
+   108
+  ],
+  "min": [
+   -0.4,
+   0.0,
+   -0.4
+  ],
+  "max": [
+   0.4,
+   1.8,
+   0.4
+  ],
+  "slots": [
+   "canvas",
+   "concrete",
+   "glass",
+   "glow",
+   "hide",
+   "steel"
+  ],
+  "pivots": {
+   "beacon": [
+    0,
+    1.6,
+    0
+   ]
+  }
+ }
+}

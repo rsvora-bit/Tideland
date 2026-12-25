@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {chromium} from 'playwright-core';
+
+const base=process.env.TIDELAND_QA_URL||'http://127.0.0.1:4188/';
+const out=path.resolve(process.env.TIDELAND_QA_DIR||'test-results/cp06-progression');
+const language=process.env.TIDELAND_QA_LANGUAGE==='cs'?'cs':'en';
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:process.env.TIDELAND_QA_HEADED!=='1',executablePath:process.env.CHROME_BIN,args:['--enable-webgl','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'d3d11'}`]});
+const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});
+const page=await context.newPage(),checks=[],errors=[];
+await page.addInitScript(lang=>localStorage.setItem('tideland:settings:v1',JSON.stringify({language:lang})),language);
+page.on('pageerror',error=>errors.push(`pageerror: ${error.message}`));
+page.on('console',message=>{if(message.type()==='error')errors.push(`console: ${message.text()}`);});
+const pass=(label,detail)=>{checks.push({label,detail});console.log(`PASS ${label}${detail?` · ${detail}`:''}`);};
+try{
+  await page.goto(base,{waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(()=>window.__TIDELAND&&document.querySelector('.loading-screen')?.hidden===true,null,{timeout:240000,polling:250});
+  const device=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo());
+  if(process.env.TIDELAND_QA_REQUIRE_RTX==='1')assert.match(device.renderer,/NVIDIA GeForce RTX 5060.*Direct3D11/i,'CP06 progression QA requires the RTX 5060 D3D11 renderer');
+  await page.locator('[data-action="new"]').click();
+  await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',null,{timeout:240000,polling:250});
+  await page.keyboard.press('Tab');
+  await page.locator('[data-recipe="field_switch"]').click();
+  const requirements=page.locator('.recipe-requirements');
+  await requirements.waitFor({state:'visible'});
+  assert.equal(await requirements.locator('[data-requirement="workbench"]').getAttribute('data-state'),'blocked');
+  assert.equal(await requirements.locator('[data-requirement="research"]').getAttribute('data-state'),'blocked');
+  const gateCopy=await requirements.innerText();
+  const recipeMeta=await page.locator('.recipe-result small').innerText();
+  assert.match(recipeMeta,language==='cs'?/UŽITKOVÉ/i:/UTILITIES/i);
+  assert.match(gateCopy,language==='cs'?/PRACOVNÍ STŮL II/i:/WORKBENCH II/i);
+  assert.match(gateCopy,language==='cs'?/Pokročilá výroba/i:/Advanced Fabrication/i);
+  pass('Recipe panel names separate workbench and research blockers',gateCopy.replace(/\s+/g,' '));
+  const ingredients=await page.locator('.ingredients .ingredient').evaluateAll(nodes=>nodes.map(node=>({item:node.dataset.item,owned:Number(node.dataset.owned),required:Number(node.dataset.required),state:node.dataset.state,label:node.getAttribute('aria-label')})));
+  assert.ok(ingredients.length>0&&ingredients.every(row=>row.label&&row.owned>=0&&row.required>0));
+  assert.ok(ingredients.some(row=>row.state==='missing'));
+  pass('Material counts expose exact carried and required quantities',JSON.stringify(ingredients));
+  await page.locator('.recipe-detail').scrollIntoViewIfNeeded();
+  await page.screenshot({path:path.join(out,`${language}-recipe-gates.png`),animations:'disabled'});
+
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing');
+  const bench=await page.evaluate(()=>{const api=window.__TIDELAND,state=api.sim().state,position={...state.player.position};state.progression.stations.push({id:'qa-cp06-workbench-2',kind:'workbench2',position,rotation:0,inventory:[],active:false,job:null});return position;});
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='inventory');
+  await page.waitForFunction(()=>document.querySelector('[data-requirement="workbench"]')?.dataset.state==='met',null,{timeout:8000});
+  assert.equal(await requirements.locator('[data-requirement="research"]').getAttribute('data-state'),'blocked');
+  pass('Workbench proximity updates without bypassing the separate research gate',JSON.stringify(bench));
+
+  const loot=await page.evaluate(()=>{const api=window.__TIDELAND;const station=api.snapshot().progression.stations.find(item=>item.id.startsWith('loot-poi-'));if(!station)throw Error('Fresh survival world did not create a POI salvage cache');return{id:station.id,kind:station.kind,slots:station.inventory.length,filled:station.inventory.filter(Boolean).length};});
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing');
+  await page.evaluate(id=>{const api=window.__TIDELAND,station=api.snapshot().progression.stations.find(item=>item.id===id);api.teleport({x:station.position.x+2.4,y:station.position.y,z:station.position.z});api.lookAt({x:station.position.x,y:station.position.y+.55,z:station.position.z});},loot.id);
+  await page.waitForFunction(()=>/salvage cache|z\u00e1sobn\u00edk/i.test(window.__TIDELAND.interaction()?.title||''),null,{timeout:8000});
+  const prompt=await page.evaluate(()=>window.__TIDELAND.interaction());
+  assert.ok(prompt.detail&&prompt.title,`Loot prompt should identify the container and POI: ${JSON.stringify(prompt)}`);
+  await page.keyboard.press('e');
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='station',null,{timeout:8000});
+  await page.locator('.container-context[data-container-kind="loot"]').waitFor({state:'visible'});
+  const container=await page.locator('.container-context').innerText();
+  const containerLayout=await page.locator('.container-context').evaluate(node=>({display:getComputedStyle(node).display,gap:getComputedStyle(node).gap,padding:getComputedStyle(node).padding,accent:parseFloat(getComputedStyle(node).borderLeftWidth),detailDisplay:getComputedStyle(node.querySelector(':scope > div')).display,detailGap:getComputedStyle(node.querySelector(':scope > div')).gap}));
+  assert.ok(containerLayout.accent>=2&&containerLayout.padding!=='0px',`Container context layout is not styled: ${JSON.stringify(containerLayout)}`);
+  assert.ok(containerLayout.detailDisplay==='flex'&&parseFloat(containerLayout.detailGap)>0,`Container detail should set label, POI and status apart: ${JSON.stringify(containerLayout)}`);
+  assert.ok(await page.locator('.container-poi').innerText(),'POI name must be visible in the container panel');
+  assert.match(container,new RegExp(`${loot.filled}\\s*/\\s*${loot.slots}`));
+  pass('Aimed interaction opens the POI salvage container with location and slot guidance',`${prompt.title} · ${prompt.detail} · ${container.replace(/\s+/g,' ')}`);
+  await page.screenshot({path:path.join(out,`${language}-poi-container.png`),animations:'disabled'});
+
+  const secure=await page.evaluate(()=>{const station=window.__TIDELAND.snapshot().progression.stations.find(item=>item.id.startsWith('secure-cache-poi-')&&item.locked);return station?{id:station.id,slots:station.inventory.length}:null;});
+  if(secure){
+    await page.evaluate(id=>window.__TIDELAND.stationOpen(id),secure.id);
+    const sealed=page.locator('.container-context[data-container-kind="secureCache"]');
+    await sealed.waitFor({state:'visible'});
+    assert.equal(await sealed.getAttribute('data-container-state'),'locked');
+    assert.match(await sealed.innerText(),language==='cs'?/PŘÍSTUPOVÁ KARTA/i:/RELAY ACCESS CARD/i);
+    pass('Sealed POI cache identifies its access-card requirement before contents');
+  }else pass('This world seed has no sealed-cache fixture',null);
+
+  await page.evaluate(()=>window.__TIDELAND.stationOpen('qa-cp06-workbench-2'));
+  // The workbench opens straight on the tree; a research names what it depends on in its detail.
+  await page.locator('.tt-node[data-tech-node="workbench3Research"]').click();
+  const tierNav=page.locator('.tech-tier-nav');
+  assert.equal(await tierNav.locator('[data-tech-tier-jump]').count(),3);
+  assert.equal(await page.locator('.tech-tier').count(),3);
+  assert.ok(await page.locator('.tech-node-prereq').count()>0);
+  // Wide windows show the three tiers side by side; the jump bar belongs to the single-column layout.
+  const tiers=await page.locator('.tech-tier').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{x:r.x,top:r.top,right:r.right};}));
+  assert.ok(tiers.every((tier,i)=>tier.top<720&&tier.right<=1280&&(!i||tier.x>=tiers[i-1].right)),`All tiers must be visible side by side: ${JSON.stringify(tiers)}`);
+  await page.setViewportSize({width:900,height:720});await tierNav.waitFor({state:'visible'});
+  await page.locator('[data-tech-tier-jump="3"]').click();
+  assert.equal(await page.locator('[data-tech-tier-jump="3"]').getAttribute('aria-current'),'location');
+  await page.waitForFunction(()=>{const r=document.querySelector('#tech-tier-3')?.getBoundingClientRect();return !!r&&r.top>=-2&&r.top<window.innerHeight;},null,{timeout:5000});
+  pass('Tech Tree exposes tier navigation and names prerequisite research');
+  await page.screenshot({path:path.join(out,`${language}-tech-tree-tier-3.png`),animations:'disabled'});
+  const navBox=await tierNav.boundingBox(),shellBox=await page.locator('.tech-tree-shell').boundingBox();
+  assert.ok(navBox&&shellBox&&navBox.width<=shellBox.width&&navBox.x>=shellBox.x-1);
+  pass('Tech Tree navigation remains within the narrow panel');
+  await page.setViewportSize({width:1920,height:1080});
+  const wide=await page.locator('.tech-tree-shell').boundingBox();assert.ok(wide&&wide.x>=0&&wide.x+wide.width<=1920);
+  pass('Tech Tree stays inside the window at 1920×1080');
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>window.__TIDELAND.save());
+  const before=await page.evaluate(()=>window.__TIDELAND.snapshot());
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__TIDELAND&&document.querySelector('.loading-screen')?.hidden===true,null,{timeout:240000,polling:250});
+  await page.locator('[data-action="continue"]').click();
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',null,{timeout:240000,polling:250});
+  const after=await page.evaluate(()=>window.__TIDELAND.snapshot());
+  assert.equal(after.seed,before.seed);
+  assert.deepEqual(after.progression.stations.filter(item=>item.id.startsWith('qa-cp06-')),before.progression.stations.filter(item=>item.id.startsWith('qa-cp06-')));
+  assert.deepEqual(after.progression.tech,before.progression.tech);
+  assert.deepEqual(errors,[]);
+  pass('Save/reload preserves station and research state with no browser errors');
+  const report={passed:true,language,device,viewport:{width:1920,height:1080},checks,loot,gateCopy,ingredients,container,containerLayout,errors};
+  fs.writeFileSync(path.join(out,`${language}-cp06-progression.json`),JSON.stringify(report,null,2));
+  console.log(`CP06-B QA PASS ${checks.length}/${checks.length} · ${device.renderer}`);
+}finally{await context.close();await browser.close();}

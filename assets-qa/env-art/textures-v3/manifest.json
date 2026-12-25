@@ -1,0 +1,429 @@
+{
+  "generator": "tools/env-art/make-textures-v3.mjs",
+  "license": "Original work for Tideland (procedural, no external sources)",
+  "format": "albedo sRGB WebP q90; nr = RGB OpenGL normal + A roughness, WebP q92 (alpha lossless-quality 100)",
+  "materials": {
+    "dirt": {
+      "group": "terrain",
+      "tileMeters": 2.5,
+      "files": {
+        "dirt/albedo-1024.webp": {
+          "bytes": 61240,
+          "sha256": "54c910d502d31a647a11ebcbb1e88339e43dd6c24a6b9c6b54e8ab7e0bae25dd"
+        },
+        "dirt/nr-1024.webp": {
+          "bytes": 338968,
+          "sha256": "502f7ee5af1fe8151b3873e0850347038bf634af860c81ae7cb02155ce337a3c"
+        },
+        "dirt/albedo-512.webp": {
+          "bytes": 26884,
+          "sha256": "eba59f466b7cfc59efa9f8b346c089f8be05e74f3ec17a48081aa8ec9201eab0"
+        },
+        "dirt/nr-512.webp": {
+          "bytes": 138994,
+          "sha256": "9b8477820d0c4b86292ec81dd419f7e8d951a60ccbec7c20671e853b4d89d173"
+        }
+      }
+    },
+    "dry-grass": {
+      "group": "terrain",
+      "tileMeters": 1.6,
+      "files": {
+        "dry-grass/albedo-1024.webp": {
+          "bytes": 538552,
+          "sha256": "0ce1d862e052e86a8e9138aec5fce0f5ba4b90006e6d98e54fd86a39515078ca"
+        },
+        "dry-grass/nr-1024.webp": {
+          "bytes": 1511156,
+          "sha256": "05a9b148db575609080cdffa1dd3fd98c02a77a73bc04a86ff8483094e79ec54"
+        },
+        "dry-grass/albedo-512.webp": {
+          "bytes": 128498,
+          "sha256": "b32c7f6a359d0f1db19d6d4e62be19d6bdf2f1c0084fea1fae5dec8364cd2eee"
+        },
+        "dry-grass/nr-512.webp": {
+          "bytes": 347888,
+          "sha256": "c4816b1b243a8e450156348ddf46f6ad89294ed150c0a182a01c57146f58fcac"
+        }
+      }
+    },
+    "green-grass": {
+      "group": "terrain",
+      "tileMeters": 1.6,
+      "files": {
+        "green-grass/albedo-1024.webp": {
+          "bytes": 434654,
+          "sha256": "168c6a674a0786439124028981fdf558fe29a073eed7dde251fae05228f51a27"
+        },
+        "green-grass/nr-1024.webp": {
+          "bytes": 1503044,
+          "sha256": "51455eb029b9d86838e0c6b327ecbae63c030f03dd335c1c94372f7272181c22"
+        },
+        "green-grass/albedo-512.webp": {
+          "bytes": 102010,
+          "sha256": "458ac4a4b607a2d6601185ff56c6a9196c23a63482cc2436156ad3544d96b5c0"
+        },
+        "green-grass/nr-512.webp": {
+          "bytes": 349086,
+          "sha256": "5d3e65291ac381d0f647432c1fb27e8118ffaaf8dc4a87ed4e5a96d1a741690f"
+        }
+      }
+    },
+    "snow": {
+      "group": "terrain",
+      "tileMeters": 3,
+      "files": {
+        "snow/albedo-1024.webp": {
+          "bytes": 9680,
+          "sha256": "7dcbe3b7af831175c67ded396d4f6be4a79b6cedfbbdb224ecd33629df2d7a33"
+        },
+        "snow/nr-1024.webp": {
+          "bytes": 64654,
+          "sha256": "9465ce164dd7bbc55a536a7b1dbf924b1fe59fe52951e19b89030b82775ebef5"
+        },
+        "snow/albedo-512.webp": {
+          "bytes": 4684,
+          "sha256": "228b6314d509a90701cfd163d1d41851475c173602cc9f00a25296063fa6fbb1"
+        },
+        "snow/nr-512.webp": {
+          "bytes": 65202,
+          "sha256": "c7b1d162766f1b381f55236385875f87571e6aa4d5bcf67eeeedc8978eb295a5"
+        }
+      }
+    },
+    "ice": {
+      "group": "terrain",
+      "tileMeters": 3,
+      "files": {
+        "ice/albedo-1024.webp": {
+          "bytes": 59298,
+          "sha256": "7bbc672affacffdbc6f0031d01f85eba081f2c4741da4f53b307b3657a9c3cc6"
+        },
+        "ice/nr-1024.webp": {
+          "bytes": 423658,
+          "sha256": "86ba2cafa64dd15cbe45dceae0b4ab30dbb2d95998dcbd0388eb6feab8406089"
+        },
+        "ice/albedo-512.webp": {
+          "bytes": 18320,
+          "sha256": "fef90087d948160316b988c628339df1815b698d5ee1bdfb0f269dba97b3f71b"
+        },
+        "ice/nr-512.webp": {
+          "bytes": 160306,
+          "sha256": "78eb4b680f2658192faa6e6f5b2069b85f0a073a80c89bec69f6583c3a65eec6"
+        }
+      }
+    },
+    "cliff-rock": {
+      "group": "terrain",
+      "tileMeters": 4,
+      "files": {
+        "cliff-rock/albedo-1024.webp": {
+          "bytes": 29888,
+          "sha256": "64dc848b26f4a2883e05d90581e0036c2104f8978a51492957b7371abfb83c85"
+        },
+        "cliff-rock/nr-1024.webp": {
+          "bytes": 362056,
+          "sha256": "78aba40125e90e6f0bbe2a2c2fdc21e3b345d230975d735388b30613c0a9de4c"
+        },
+        "cliff-rock/albedo-512.webp": {
+          "bytes": 13602,
+          "sha256": "decb9a94b44f62dc8cf6adb4655084b883251caade4dc2ca7bc17367b5d4d53f"
+        },
+        "cliff-rock/nr-512.webp": {
+          "bytes": 149062,
+          "sha256": "cb4311b16e1a48804223e197ab33685552f3a04aa98ac3ea1e11c1eca0fc7cbb"
+        }
+      }
+    },
+    "conifer-bark": {
+      "group": "bark",
+      "tileMeters": 1.2,
+      "files": {
+        "conifer-bark/albedo-1024.webp": {
+          "bytes": 48706,
+          "sha256": "8158532459348f902a10e7f4aa3a6d08a5f23418cd3759ea8e4abf8c426cf443"
+        },
+        "conifer-bark/nr-1024.webp": {
+          "bytes": 282134,
+          "sha256": "6bdbdac392298d44d1e8a73ac6cd369a625dc3e2e600ca0f9522481bc7e16ae2"
+        },
+        "conifer-bark/albedo-512.webp": {
+          "bytes": 21094,
+          "sha256": "61830c6ddf2b00f86066bcc862aed01f950cb2d36e20f3f7faf1c454491e07b3"
+        },
+        "conifer-bark/nr-512.webp": {
+          "bytes": 122536,
+          "sha256": "75f9ebdc9165e33d53979e23a06dc99616f8171d572bc7f7e2755181aad2a2f7"
+        }
+      }
+    },
+    "birch-bark": {
+      "group": "bark",
+      "tileMeters": 1,
+      "files": {
+        "birch-bark/albedo-1024.webp": {
+          "bytes": 109746,
+          "sha256": "e5fc378312fb4001d4e1546062d1a7c13f57dce3aa7cc59ffdc34daefb8e204f"
+        },
+        "birch-bark/nr-1024.webp": {
+          "bytes": 328610,
+          "sha256": "4d6958123cedf15f667bec3a0b8a3158a37b5bd4c7fb4f0fc6246291d17f48e6"
+        },
+        "birch-bark/albedo-512.webp": {
+          "bytes": 51768,
+          "sha256": "a7af5177f24b736b2d007bd58618c12dfc8b98fbfc2921efa20bc9c54c92bc7e"
+        },
+        "birch-bark/nr-512.webp": {
+          "bytes": 151328,
+          "sha256": "52f49a61a5b8b54502ae7905bfa455e03bafe3f20a27f834873940719fa848fb"
+        }
+      }
+    },
+    "rust-metal": {
+      "group": "industrial",
+      "tileMeters": 1.5,
+      "files": {
+        "rust-metal/albedo-1024.webp": {
+          "bytes": 74826,
+          "sha256": "73d6aaa93575df933428d5430407628b0f79eb759f29200074e70d81aada4c51"
+        },
+        "rust-metal/nr-1024.webp": {
+          "bytes": 461422,
+          "sha256": "e4ea30f6f5a8f9581327ab906119038c62ac84a432f5a9152a6839fcdb6daf5b"
+        },
+        "rust-metal/albedo-512.webp": {
+          "bytes": 33042,
+          "sha256": "f28c94cbdaea2509aaf96e47ec0551b35c263167ea5e450be0e64f9271a271e3"
+        },
+        "rust-metal/nr-512.webp": {
+          "bytes": 192148,
+          "sha256": "4485960a2aac6a8260cf1021e3da5265681e4d62bc42bf60fe91d512e6f165f3"
+        }
+      }
+    },
+    "painted-metal": {
+      "group": "industrial",
+      "tileMeters": 1.5,
+      "files": {
+        "painted-metal/albedo-1024.webp": {
+          "bytes": 21616,
+          "sha256": "d113d63bbce8779e971c56b401eae9a2c04723b74886539b2e1f3d1d4e5dfb4d"
+        },
+        "painted-metal/nr-1024.webp": {
+          "bytes": 141150,
+          "sha256": "4918fe8f446c89481eab8bb5735774d2b6aa9e2f3dc041a47dac9fe1e788e03d"
+        },
+        "painted-metal/albedo-512.webp": {
+          "bytes": 10398,
+          "sha256": "8e4ce8b955cf412674b1c49e7ae404101eaf08ce929168cea8175c3c84fd3056"
+        },
+        "painted-metal/nr-512.webp": {
+          "bytes": 70118,
+          "sha256": "3946eb3dc86df9ee8ab6ee8a319f93faa79b15ec78b16e56ab668a5f1c16065e"
+        }
+      }
+    },
+    "concrete": {
+      "group": "industrial",
+      "tileMeters": 2,
+      "files": {
+        "concrete/albedo-1024.webp": {
+          "bytes": 85060,
+          "sha256": "b00ef4fc01e2d83c61ab6e52947596d5050375740d0caef69a9db369ee7a52af"
+        },
+        "concrete/nr-1024.webp": {
+          "bytes": 475628,
+          "sha256": "e29e9454123a709a33371bc3527135ea542e2450cb75fb4c094c05ffa0b66256"
+        },
+        "concrete/albedo-512.webp": {
+          "bytes": 38570,
+          "sha256": "372d2df743b701be916b7f585805c7e2d29b4c736f7e6d9c4138bad8e32beddb"
+        },
+        "concrete/nr-512.webp": {
+          "bytes": 169266,
+          "sha256": "82685f215ef99eb0141ba858f12839c87c2765bfe94dc8f7f187b9fc3663bc34"
+        }
+      }
+    },
+    "old-wood": {
+      "group": "industrial",
+      "tileMeters": 1.2,
+      "files": {
+        "old-wood/albedo-1024.webp": {
+          "bytes": 42138,
+          "sha256": "f14fb4bbd8daaa32aba369a80ab131dee2ff038810a67dada8cf38cccc3bb58e"
+        },
+        "old-wood/nr-1024.webp": {
+          "bytes": 223356,
+          "sha256": "beacdbb291621ffec3866a668b89f2de77b6c25b0ad26c1c3b578c85eb56b660"
+        },
+        "old-wood/albedo-512.webp": {
+          "bytes": 18008,
+          "sha256": "f217fe48ea7a03435841120d6d198d0b8080bc8f51eab70fc9524a315814f5b6"
+        },
+        "old-wood/nr-512.webp": {
+          "bytes": 92948,
+          "sha256": "de278f0e527ad5ada1db53eebbd17285ee58baf3b3fa875f06e0427b3a60ae0a"
+        }
+      }
+    },
+    "plastic": {
+      "group": "industrial",
+      "tileMeters": 1,
+      "files": {
+        "plastic/albedo-1024.webp": {
+          "bytes": 85474,
+          "sha256": "988d6836879e5d14bdde2b315636e42979c461058ae247a616dec1fb8c766016"
+        },
+        "plastic/nr-1024.webp": {
+          "bytes": 422458,
+          "sha256": "2c7b5268dd76adf80f371cea5162cda58629363499035bdb42ae184672238107"
+        },
+        "plastic/albedo-512.webp": {
+          "bytes": 9738,
+          "sha256": "5af151e46088b5cf18eb99bc5b12f9bbe3c92d3faf3402c664877fb3239b3c44"
+        },
+        "plastic/nr-512.webp": {
+          "bytes": 126874,
+          "sha256": "805e8576865bcb26b6c669492c07070365ee77616580ac594e5212e61b0ee500"
+        }
+      }
+    },
+    "building-wood": {
+      "group": "building",
+      "tileMeters": 1.2,
+      "files": {
+        "building-wood/albedo-1024.webp": {
+          "bytes": 28198,
+          "sha256": "b4384d136c0f5dccfec9d12de58860177f8d5c28d18ea4d1569366cfd1d307f5"
+        },
+        "building-wood/nr-1024.webp": {
+          "bytes": 203890,
+          "sha256": "8db7f5eea83e0d3f315ecf31c1f4047b3345b4a439e58727431d44ca81b32777"
+        },
+        "building-wood/albedo-512.webp": {
+          "bytes": 12742,
+          "sha256": "d57b4d6637502dd1bc8be78a18363740f574c280a375a5624d614206a51ed54f"
+        },
+        "building-wood/nr-512.webp": {
+          "bytes": 89502,
+          "sha256": "914a9c302ceeb9fdcfe108004896c709268bc2cdcc3597b593b01c2b426d9cc5"
+        }
+      }
+    },
+    "building-stone": {
+      "group": "building",
+      "tileMeters": 1.6,
+      "files": {
+        "building-stone/albedo-1024.webp": {
+          "bytes": 13194,
+          "sha256": "c7521e779173ae50afa557fe7edcfdcefb2b17beff62f7352e8dba4e3574109f"
+        },
+        "building-stone/nr-1024.webp": {
+          "bytes": 44186,
+          "sha256": "5e3824ae5c1a2ca12ac705057fbc2e231ee03dfe99628712a8e1a8853b5194d2"
+        },
+        "building-stone/albedo-512.webp": {
+          "bytes": 5778,
+          "sha256": "f3cc986ed2962c1eb16d95fd7b3c10476e89ba14c294cff975308ba755d0bbfb"
+        },
+        "building-stone/nr-512.webp": {
+          "bytes": 20264,
+          "sha256": "65ab7db29ef65bff2a6461230f7d8cd3e2c134b420d0214beae05a22a6f989aa"
+        }
+      }
+    },
+    "building-metal": {
+      "group": "building",
+      "tileMeters": 1.6,
+      "files": {
+        "building-metal/albedo-1024.webp": {
+          "bytes": 49962,
+          "sha256": "64cb4cf467b196d9c57356afbe6971a95a8351de97cc7f6ac55e3b2a4d198865"
+        },
+        "building-metal/nr-1024.webp": {
+          "bytes": 73698,
+          "sha256": "9aecfa3320e078cff47ad287ef47cbe584b9b81419bd6c5da450f1b4bef6cf4f"
+        },
+        "building-metal/albedo-512.webp": {
+          "bytes": 19828,
+          "sha256": "d53948f5c294c28a47be9fa848feb1e09d8d80eafaa145eafc469ce54f750c6e"
+        },
+        "building-metal/nr-512.webp": {
+          "bytes": 37714,
+          "sha256": "c1aceef5aceff5a372d87119e4e0e1d748937d29946689862a3b33edec81f5f9"
+        }
+      }
+    },
+    "coastal-sand": {
+      "group": "v1-derived",
+      "note": "albedo-1024 in textures/, 512 pair in textures-v2/",
+      "files": {
+        "coastal-sand/nr-1024.webp": {
+          "bytes": 454870,
+          "sha256": "82500bd02f6adb7deecd2e92e07058a5e74f190b9af370b023e4aa4f484d2d6f"
+        }
+      }
+    },
+    "wet-sand": {
+      "group": "v1-derived",
+      "note": "albedo-1024 in textures/, 512 pair in textures-v2/",
+      "files": {
+        "wet-sand/nr-1024.webp": {
+          "bytes": 450716,
+          "sha256": "0e4fe9366ddaaa7bc614d3672675883996fa8f25faf17adc4ced372ae4056e7b"
+        }
+      }
+    },
+    "forest-soil": {
+      "group": "v1-derived",
+      "note": "albedo-1024 in textures/, 512 pair in textures-v2/",
+      "files": {
+        "forest-soil/nr-1024.webp": {
+          "bytes": 707664,
+          "sha256": "fafc7de06a3478afd845c6180464cea92ae26455b20618e4071b7405598c5402"
+        }
+      }
+    },
+    "bark": {
+      "group": "v1-derived",
+      "note": "albedo-1024 in textures/, 512 pair in textures-v2/",
+      "files": {
+        "bark/nr-1024.webp": {
+          "bytes": 215176,
+          "sha256": "692894e67ad5f2a74416254b488edb71a9c3cdda618b31e249a07c1c47057caa"
+        }
+      }
+    },
+    "coastal-rock": {
+      "group": "v1-derived",
+      "note": "albedo-1024 in textures/, 512 pair in textures-v2/",
+      "files": {
+        "coastal-rock/nr-1024.webp": {
+          "bytes": 356120,
+          "sha256": "ccc61e9dfc5be325981ce0a5552cb4e119029a63ae57ab4773b3e820c3aa331e"
+        }
+      }
+    },
+    "moss": {
+      "group": "v1-derived",
+      "note": "albedo-1024 in textures/, 512 pair in textures-v2/",
+      "files": {
+        "moss/nr-1024.webp": {
+          "bytes": 300086,
+          "sha256": "b6989acc1d6463ebc67c898aa7d04d60aadc0bd4c865d82603583c2f39e81b2b"
+        }
+      }
+    },
+    "gravel": {
+      "group": "v1-derived",
+      "note": "albedo-1024 in textures/, 512 pair in textures-v2/",
+      "files": {
+        "gravel/nr-1024.webp": {
+          "bytes": 299324,
+          "sha256": "f06690b3b2d0a4174a7fdfe3eb058fa71fd512a3a78972b6ad67f5f7ff24cae9"
+        }
+      }
+    }
+  }
+}

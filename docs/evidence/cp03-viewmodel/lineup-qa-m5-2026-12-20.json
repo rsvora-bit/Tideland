@@ -1,0 +1,311 @@
+{
+  "url": "http://127.0.0.1:4187/",
+  "angle": "metal",
+  "startedAt": "2026-12-20T19:30:43.693Z",
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "dpr": 1,
+    "anisotropy": 16
+  },
+  "checks": [
+    {
+      "label": "hatchet: prototype overlay is active",
+      "ok": true,
+      "detail": {
+        "active": "hatchet",
+        "overlayActive": true
+      }
+    },
+    {
+      "label": "pickaxe: prototype overlay is active",
+      "ok": true,
+      "detail": {
+        "active": "pickaxe",
+        "overlayActive": true
+      }
+    },
+    {
+      "label": "rock: prototype overlay is active",
+      "ok": true,
+      "detail": {
+        "active": "rock",
+        "overlayActive": true
+      }
+    },
+    {
+      "label": "torch: prototype overlay is active",
+      "ok": true,
+      "detail": {
+        "active": "torch",
+        "overlayActive": true
+      }
+    },
+    {
+      "label": "hammer: prototype overlay is active",
+      "ok": true,
+      "detail": {
+        "active": "hammer",
+        "overlayActive": true
+      }
+    },
+    {
+      "label": "no new shader programs when switching between all tools again",
+      "ok": true,
+      "detail": {
+        "afterAttach": 146,
+        "afterFirstCycle": 146,
+        "switches": [
+          {
+            "tool": "hatchet",
+            "programs": 146
+          },
+          {
+            "tool": "pickaxe",
+            "programs": 146
+          },
+          {
+            "tool": "rock",
+            "programs": 146
+          },
+          {
+            "tool": "torch",
+            "programs": 146
+          },
+          {
+            "tool": "hammer",
+            "programs": 146
+          },
+          {
+            "tool": "hatchet",
+            "programs": 146
+          },
+          {
+            "tool": "pickaxe",
+            "programs": 146
+          },
+          {
+            "tool": "rock",
+            "programs": 146
+          },
+          {
+            "tool": "torch",
+            "programs": 146
+          },
+          {
+            "tool": "hammer",
+            "programs": 146
+          }
+        ]
+      }
+    },
+    {
+      "label": "all tools share the runtime material slots (8 slots, flame shader separate)",
+      "ok": true,
+      "detail": {
+        "materials": 8
+      }
+    },
+    {
+      "label": "no application console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    "before-hatchet-idle-day",
+    "before-pickaxe-idle-day",
+    "before-rock-idle-day",
+    "before-torch-idle-day",
+    "before-hammer-idle-day",
+    "after-hatchet-idle-day",
+    "after-hatchet-contact-day",
+    "after-pickaxe-idle-day",
+    "after-pickaxe-contact-day",
+    "after-rock-idle-day",
+    "after-rock-contact-day",
+    "after-torch-idle-day",
+    "after-torch-contact-day",
+    "after-hammer-idle-day",
+    "after-hammer-contact-day",
+    "after-hatchet-idle-night",
+    "after-pickaxe-idle-night",
+    "after-rock-idle-night",
+    "after-torch-idle-night",
+    "after-hammer-idle-night",
+    "before-torch-idle-night",
+    "before-hammer-idle-night"
+  ],
+  "measurements": {
+    "tools": {
+      "hatchet": {
+        "legacyPass": {
+          "calls": 25,
+          "triangles": 3500
+        },
+        "prototypePass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "triangles": {
+          "arms": 6192,
+          "tool": 380,
+          "tools": {
+            "hatchet": 380,
+            "pickaxe": 456,
+            "rock": 320,
+            "torch": 470,
+            "hammer": 392
+          },
+          "total": 6572
+        }
+      },
+      "pickaxe": {
+        "legacyPass": {
+          "calls": 39,
+          "triangles": 5784
+        },
+        "prototypePass": {
+          "calls": 6,
+          "triangles": 6648
+        },
+        "triangles": {
+          "arms": 6192,
+          "tool": 456,
+          "tools": {
+            "hatchet": 380,
+            "pickaxe": 456,
+            "rock": 320,
+            "torch": 470,
+            "hammer": 392
+          },
+          "total": 6648
+        }
+      },
+      "rock": {
+        "legacyPass": {
+          "calls": 37,
+          "triangles": 5224
+        },
+        "prototypePass": {
+          "calls": 4,
+          "triangles": 6512
+        },
+        "triangles": {
+          "arms": 6192,
+          "tool": 320,
+          "tools": {
+            "hatchet": 380,
+            "pickaxe": 456,
+            "rock": 320,
+            "torch": 470,
+            "hammer": 392
+          },
+          "total": 6512
+        }
+      },
+      "torch": {
+        "legacyPass": {
+          "calls": 29,
+          "triangles": 3796
+        },
+        "prototypePass": {
+          "calls": 8,
+          "triangles": 6666
+        },
+        "triangles": {
+          "arms": 6192,
+          "tool": 470,
+          "tools": {
+            "hatchet": 380,
+            "pickaxe": 456,
+            "rock": 320,
+            "torch": 470,
+            "hammer": 392
+          },
+          "total": 6662
+        }
+      },
+      "hammer": {
+        "legacyPass": {
+          "calls": 45,
+          "triangles": 6056
+        },
+        "prototypePass": {
+          "calls": 6,
+          "triangles": 6584
+        },
+        "triangles": {
+          "arms": 6192,
+          "tool": 392,
+          "tools": {
+            "hatchet": 380,
+            "pickaxe": 456,
+            "rock": 320,
+            "torch": 470,
+            "hammer": 392
+          },
+          "total": 6584
+        }
+      }
+    },
+    "attach": {
+      "loadMs": 83.8,
+      "compileMs": 18.6
+    },
+    "programs": {
+      "afterAttach": 146,
+      "afterFirstCycle": 146,
+      "switches": [
+        {
+          "tool": "hatchet",
+          "programs": 146
+        },
+        {
+          "tool": "pickaxe",
+          "programs": 146
+        },
+        {
+          "tool": "rock",
+          "programs": 146
+        },
+        {
+          "tool": "torch",
+          "programs": 146
+        },
+        {
+          "tool": "hammer",
+          "programs": 146
+        },
+        {
+          "tool": "hatchet",
+          "programs": 146
+        },
+        {
+          "tool": "pickaxe",
+          "programs": 146
+        },
+        {
+          "tool": "rock",
+          "programs": 146
+        },
+        {
+          "tool": "torch",
+          "programs": 146
+        },
+        {
+          "tool": "hammer",
+          "programs": 146
+        }
+      ]
+    }
+  },
+  "notes": [
+    "First tool cycle after attach added 0 program(s) (attach compiles the rig before tools are shown)."
+  ],
+  "console": [],
+  "failed": 0,
+  "finishedAt": "2026-12-20T19:31:35.631Z"
+}

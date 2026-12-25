@@ -1,5 +1,7 @@
 # Material and model inventory — v0.17.0 candidate
 
+> Historical v0.17 list. The current state of every model and material is in the [visual catalogue](VISUAL-CATALOGUE.md).
+
 This inventory documents the existing renderer/model paths and the selected v0.17.0 candidate set. The `rock_01` and `Ground085` rows describe the first two-material pilot; the current verified batch and its stricter owner-review boundary are summarized at the end. No row grants approval to promote a candidate into ordinary worlds.
 
 ## Runtime material families
@@ -40,7 +42,7 @@ For the owner's target of roughly 75 unique material sets, keep the same record 
 
 ## Mac batch status — 12 December 2026
 
-The following supersedes only the historical two-material coverage statements above; it does not change any selection or production approval. The authoritative exact IDs and latest checks are in [`asset-selection-v0.17.json`](asset-selection-v0.17.json), enforced by `scripts/verify-development-materials.mjs` and `tests/development-material-manifest.test.ts`.
+The following supersedes only the historical two-material coverage statements above; it does not change any selection or production approval. The authoritative exact IDs and latest checks are in [`asset-selection-v0.17.json`](asset-selection-v0.17.json), enforced by `scripts/verify-development-materials.mjs` and `tests/unit/materials/development-material-manifest.test.ts`.
 
 - Source-backed family output: 62 materials and 376 checked WebP variants across 14 family manifests. The two original pilots (`rock_01`, `Ground085`) additionally have 18 checked WebP variants and 18 registered KTX2 variants. Resolution, source/output SHA-256, channels and asset provenance are verified by the asset verifier; generated outputs are candidates, not visual approvals.
 - Selection-row coverage: 80 of 81 registered material/model requests have a Development Island or isolated Test World candidate/pilot, including atlas-inspection-only cards for `LeafSet005`, `LeafSet023`, and `periwinkle_plant`. One remains unintegrated/deferred: `pine_tree_01`. These are registry rows, not a count of unique runtime materials; material and model subtotals remain authoritative. All atlas cards retain verified provider UV layout, use provenance-recorded map channels with alpha-coverage mip chains, have no inferred physical scale, are not plant models, and are not assigned to foliage UVs. Periwinkle model use remains unapproved.

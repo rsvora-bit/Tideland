@@ -1,0 +1,6 @@
+// Closing the map asks for the mouse; the answer can come after a crate is open. The crate must keep its cursor.
+import assert from 'node:assert/strict';
+import {openGame} from '../lib/play.mjs';
+const g=await openGame({name:'late'}),{page,api}=g;await page.addInitScript(()=>{const real=Element.prototype.requestPointerLock;Element.prototype.requestPointerLock=async function(...a){await new Promise(r=>setTimeout(r,250));return real.apply(this,a);};});await g.world();const id=await api(()=>window.__TIDELAND.snapshot().progression.stations.find(s=>s.kind==='loot'||s.inventory)?.id);let bad=0;
+for(let i=0;i<6;i++){await page.keyboard.press('m');await g.wait(350);await page.keyboard.press('m');await g.wait(i*8);await api(id=>window.__TIDELAND.stationOpen(id),id);await g.wait(700);if(await api(()=>!!document.pointerLockElement))bad++;await page.keyboard.press('Escape');await g.wait(400);}
+console.log('mouse taken away in',bad,'of 6; screen after',await api(()=>document.pointerLockElement?.tagName??'free'));await g.browser.close();assert.equal(bad,0,'A late mouse lock must not take the cursor from an open panel');console.log('PASS An open panel keeps its cursor when the mouse lock comes late');

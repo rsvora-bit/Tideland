@@ -5,6 +5,7 @@ export interface CollisionBounds {
   halfExtents: { x: number; y: number; z: number };
   rotation?: number;
   shape?: 'cuboid'|'capsule';
+  hulls?: readonly Float32Array[];
 }
 
 /** Stable trunk proxy based on the authored species scale and meter height. */
@@ -39,6 +40,53 @@ export function treeAssetCollision(position: { x: number; y: number; z: number }
     halfExtents: { x: proxy.radius * scale, y: proxy.halfHeight * scale, z: proxy.radius * scale },
     shape: 'capsule',
   };
+}
+
+/**
+ * Production V4 trunks: median bark radius at 0.6-1.4 m of LOD0, measured from the GLB files (tests/unit/gameplay/v4-tree-collision.test.ts
+ * checks every LOD). The proxies of the older models were boxes around roots and low branches, an invisible wall around most V4 trees.
+ */
+const V4_TREE_TRUNKS = [
+  { radius: .26, height: 15.5 }, // spruce_a
+  { radius: .27, height: 9.0 }, // oak_a
+  { radius: .25, height: 14.0 }, // fir_a
+  { radius: .30, height: 15.0 }, // pine_a
+  { radius: .34, height: 12.0 }, // birch_a
+  { radius: .19, height: 8.0 }, // palm_a
+  { radius: .12, height: 5.4 }, // spruce_alpine
+  { radius: .35, height: 10.0 }, // birch_b
+  { radius: .23, height: 12.0 }, // pine_b
+  { radius: .38, height: 14.0 }, // beech_a
+  // Woods of world revision 9 (models-v5/woods and variants of the first set).
+  { radius: .26, height: 10.0 }, // alder_a
+  { radius: .21, height: 7.0 }, // alder_b
+  { radius: .34, height: 3.0 }, // willow_a
+  { radius: .48, height: 2.6 }, // willow_b
+  { radius: .15, height: 2.4 }, // pine_dune
+  { radius: .17, height: 4.0 }, // pine_wind
+  { radius: .21, height: 13.0 }, // aspen_a
+  { radius: .25, height: 3.6 }, // rowan_a
+  { radius: .30, height: 9.0 }, // oak_b
+  { radius: .21, height: 12.0 }, // spruce_b
+] as const;
+
+export function v4TreeCollision(position: { x: number; y: number; z: number }, scale: number, species: number): CollisionBounds {
+  const trunk = V4_TREE_TRUNKS[species];
+  if (!trunk) return treeAssetCollision(position, scale, species);
+  const radius = trunk.radius * scale, half = trunk.height * scale / 2;
+  // The capsule starts one radius below ground, so its full width is reached where the player walks.
+  return { position: { x: position.x, y: position.y + half - radius, z: position.z }, halfExtents: { x: radius, y: half, z: radius }, shape: 'capsule' };
+}
+
+/** Exact tapered body of a fallen forest log (`fallenTrunkGeometry`, 2.4 m along Z) under its instance matrix; twig stubs stay passable. */
+export function fallenLogCollision(matrix: THREE.Matrix4): CollisionBounds {
+  const point = new THREE.Vector3(), box = new THREE.Box3(), hull = new Float32Array(2 * 8 * 3);
+  for (let end = 0; end < 2; end++) for (let i = 0; i < 8; i++) {
+    const angle = i / 8 * Math.PI * 2, radius = end ? .14 : .195;
+    point.set(Math.cos(angle) * radius, Math.sin(angle) * radius + end * .02, end ? 1.27 : -1.27).applyMatrix4(matrix); box.expandByPoint(point); point.toArray(hull, (end * 8 + i) * 3);
+  }
+  const center = box.getCenter(new THREE.Vector3()), half = box.getSize(new THREE.Vector3()).multiplyScalar(.5);
+  return { position: { x: center.x, y: center.y, z: center.z }, halfExtents: { x: half.x, y: half.y, z: half.z }, hulls: [hull] };
 }
 
 /** Convert a world-space visual bound into a conservative, axis-aligned proxy. */

@@ -1,0 +1,5852 @@
+{
+ "generator": "tools/world-art/make-biome-map.mjs",
+ "world": {
+  "seed": 731942,
+  "generation": 5,
+  "revision": 6,
+  "sampleMetres": 12,
+  "note": "shares and densities measured on this island; the rules are in worldArtCatalog.ts and landscapeCatalog.ts; POI clearings not subtracted; ground noise approximated on the CPU"
+ },
+ "biomes": {
+  "coast": {
+   "terrainNames": [
+    "COAST"
+   ],
+   "islandShare": 0.213,
+   "ground": {
+    "sand": 0.6,
+    "shingle": 0.248,
+    "drygrass": 0.107,
+    "grass": 0.022,
+    "soil": 0.019,
+    "mud": 0.005
+   },
+   "rockMaterial": "textures-v3/cliff-rock",
+   "trees": {
+    "pine": {
+     "weight": 5,
+     "adult": [
+      "pine_a",
+      "pine_coast"
+     ],
+     "young": [
+      "pine_young",
+      "pine_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    },
+    "oak": {
+     "weight": 2,
+     "adult": [
+      "oak_b",
+      "oak_coast"
+     ],
+     "young": [
+      "oak_young",
+      "oak_sapling"
+     ],
+     "stump": "stump_oak",
+     "log": "log_mossy"
+    },
+    "palm": {
+     "weight": 2,
+     "adult": [
+      "palm_a",
+      "palm_b"
+     ],
+     "young": [
+      "palm_young"
+     ],
+     "stump": "stump_oak",
+     "log": "log_mossy"
+    }
+   },
+   "youngShare": 0.18,
+   "deadShare": 0.05,
+   "deadTrees": [
+    "snag_conifer",
+    "snag_broad"
+   ],
+   "groundPlants": {
+    "drygrass_a": 5,
+    "drygrass_b": 4,
+    "juniper": 1,
+    "heather_a": 2,
+    "heather_b": 1
+   },
+   "groundPlantsPer100m2": 14,
+   "rocks": [
+    "tide_boulders_a",
+    "boulder_c",
+    "boulder_d"
+   ],
+   "landmarks": [
+    "sea_stack_a",
+    "cliff_face_a",
+    "wave_shelf_a"
+   ],
+   "detailsPer1000m2": {
+    "pebbles_a": 27.656,
+    "flower_daisy": 18.379,
+    "pebbles_b": 17.921,
+    "flower_hawkbit": 14.347,
+    "flower_bell": 8.873,
+    "flower_poppy": 6.904,
+    "flower_thrift": 6.567,
+    "twigs_b": 5.542,
+    "kelp_a": 4.355,
+    "shells_a": 4.14,
+    "stones_a": 3.857,
+    "kelp_b": 2.859,
+    "stones_b": 2.198,
+    "stones_c": 1.133,
+    "leaf_pile_a": 0.175,
+    "leaf_pile_b": 0.094,
+    "twigs_a": 0.081,
+    "moss_clump_a": 0.04,
+    "twigs_c": 0.04,
+    "mushroom_b": 0.027,
+    "moss_clump_b": 0.027,
+    "cones_a": 0.013,
+    "mushroom_a": 0.013
+   },
+   "largeDetailsPer1000m2": {
+    "driftwood_b": 1.696,
+    "driftwood_a": 0.472,
+    "driftwood_c": 0.381,
+    "reef_a": 0.138,
+    "boulder_b": 0.098,
+    "tide_boulders_a": 0.051,
+    "cliff_face_b": 0.034,
+    "cliff_face_c": 0.03,
+    "sea_stack_b": 0.02
+   }
+  },
+  "forest": {
+   "terrainNames": [
+    "TEMPERATE FOREST",
+    "FOREST"
+   ],
+   "islandShare": 0.347,
+   "ground": {
+    "grass": 0.46,
+    "litter": 0.162,
+    "drygrass": 0.16,
+    "moss": 0.12,
+    "mud": 0.034,
+    "soil": 0.027,
+    "sand": 0.013,
+    "snow": 0.01,
+    "cliff": 0.007
+   },
+   "rockMaterial": "textures-v4/granite",
+   "trees": {
+    "spruce": {
+     "weight": 4,
+     "adult": [
+      "spruce_a",
+      "spruce_b",
+      "spruce_c"
+     ],
+     "young": [
+      "spruce_young",
+      "spruce_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    },
+    "fir": {
+     "weight": 2,
+     "adult": [
+      "fir_a",
+      "fir_b"
+     ],
+     "young": [
+      "fir_young",
+      "fir_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    },
+    "beech": {
+     "weight": 3,
+     "adult": [
+      "beech_a",
+      "beech_b"
+     ],
+     "young": [
+      "beech_young",
+      "beech_sapling"
+     ],
+     "stump": "stump_oak",
+     "log": "log_mossy"
+    },
+    "birch": {
+     "weight": 2,
+     "adult": [
+      "birch_a",
+      "birch_b"
+     ],
+     "young": [
+      "birch_young",
+      "birch_sapling"
+     ],
+     "stump": "stump_birch",
+     "log": "log_birch"
+    },
+    "oak": {
+     "weight": 2,
+     "adult": [
+      "oak_a",
+      "oak_b"
+     ],
+     "young": [
+      "oak_young",
+      "oak_sapling"
+     ],
+     "stump": "stump_oak",
+     "log": "log_mossy"
+    },
+    "pine": {
+     "weight": 1,
+     "adult": [
+      "pine_a",
+      "pine_b"
+     ],
+     "young": [
+      "pine_young",
+      "pine_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    }
+   },
+   "youngShare": 0.3,
+   "deadShare": 0.08,
+   "deadTrees": [
+    "snag_conifer",
+    "snag_broad"
+   ],
+   "groundPlants": {
+    "fern_a": 5,
+    "fern_b": 4,
+    "bilberry_a": 5,
+    "bilberry_b": 4,
+    "shrub_hazel": 1,
+    "grass_a": 3,
+    "branch_litter": 1
+   },
+   "groundPlantsPer100m2": 34,
+   "rocks": [
+    "boulder_a",
+    "boulder_b",
+    "boulder_e"
+   ],
+   "landmarks": [
+    "ledge_a"
+   ],
+   "detailsPer1000m2": {
+    "leaf_pile_a": 42.395,
+    "leaf_pile_b": 33.295,
+    "twigs_b": 28.349,
+    "twigs_a": 26.719,
+    "twigs_c": 21.177,
+    "flower_daisy": 17.553,
+    "flower_hawkbit": 13.848,
+    "moss_clump_a": 13.823,
+    "flower_bell": 11.697,
+    "moss_clump_b": 11.573,
+    "cones_a": 7.304,
+    "flower_poppy": 5.65,
+    "stones_a": 4.153,
+    "stones_b": 2.482,
+    "mushroom_b": 2.051,
+    "mushroom_a": 1.795,
+    "stones_c": 1.108,
+    "flower_thrift": 0.645,
+    "alpine_cushion": 0.48,
+    "flower_gentian": 0.43
+   },
+   "largeDetailsPer1000m2": {
+    "scree_a": 0.045,
+    "boulder_d": 0.031,
+    "ledge_a": 0.017,
+    "crag_a": 0.014,
+    "crag_b": 0.012,
+    "boulder_b": 0.006,
+    "cliff_face_b": 0.004
+   }
+  },
+  "grassland": {
+   "terrainNames": [
+    "TEMPERATE GRASSLAND",
+    "GRASSLAND"
+   ],
+   "islandShare": 0.246,
+   "ground": {
+    "grass": 0.574,
+    "drygrass": 0.28,
+    "soil": 0.068,
+    "sand": 0.033,
+    "shingle": 0.011,
+    "snow": 0.01,
+    "cliff": 0.009,
+    "alpine": 0.008
+   },
+   "rockMaterial": "textures-v4/granite",
+   "trees": {
+    "oak": {
+     "weight": 4,
+     "adult": [
+      "oak_a",
+      "oak_b"
+     ],
+     "young": [
+      "oak_young",
+      "oak_sapling"
+     ],
+     "stump": "stump_oak",
+     "log": "log_mossy"
+    },
+    "birch": {
+     "weight": 4,
+     "adult": [
+      "birch_a",
+      "birch_b"
+     ],
+     "young": [
+      "birch_young",
+      "birch_sapling"
+     ],
+     "stump": "stump_birch",
+     "log": "log_birch"
+    },
+    "beech": {
+     "weight": 1,
+     "adult": [
+      "beech_a",
+      "beech_b"
+     ],
+     "young": [
+      "beech_young",
+      "beech_sapling"
+     ],
+     "stump": "stump_oak",
+     "log": "log_mossy"
+    }
+   },
+   "youngShare": 0.25,
+   "deadShare": 0.03,
+   "deadTrees": [
+    "snag_broad"
+   ],
+   "groundPlants": {
+    "grass_a": 6,
+    "grass_b": 6,
+    "meadow_mix": 3,
+    "meadow_white": 2,
+    "heather_b": 0.3,
+    "shrub_oak": 0.2
+   },
+   "groundPlantsPer100m2": 40,
+   "rocks": [
+    "boulder_b",
+    "boulder_d"
+   ],
+   "landmarks": [
+    "ledge_a"
+   ],
+   "detailsPer1000m2": {
+    "flower_daisy": 29.015,
+    "flower_hawkbit": 24.451,
+    "flower_bell": 15.675,
+    "leaf_pile_a": 12.967,
+    "twigs_b": 11.123,
+    "leaf_pile_b": 9.092,
+    "flower_poppy": 8.777,
+    "twigs_a": 8.287,
+    "twigs_c": 6.454,
+    "stones_a": 5.112,
+    "moss_clump_a": 4.342,
+    "moss_clump_b": 3.618,
+    "stones_b": 2.766,
+    "cones_a": 2.183,
+    "stones_c": 1.692,
+    "flower_thrift": 1.494,
+    "flower_gentian": 1.109,
+    "alpine_cushion": 0.98,
+    "mushroom_b": 0.607,
+    "mushroom_a": 0.537
+   },
+   "largeDetailsPer1000m2": {
+    "boulder_d": 0.053,
+    "crag_a": 0.032,
+    "ledge_a": 0.032,
+    "scree_a": 0.02,
+    "crag_b": 0.012,
+    "boulder_b": 0.006
+   }
+  },
+  "wetland": {
+   "terrainNames": [
+    "WETLAND / MARSH"
+   ],
+   "islandShare": 0.052,
+   "ground": {
+    "mud": 0.493,
+    "grass": 0.254,
+    "drygrass": 0.08,
+    "litter": 0.068,
+    "moss": 0.066,
+    "sand": 0.026,
+    "shingle": 0.007,
+    "soil": 0.006
+   },
+   "rockMaterial": "textures-v4/granite",
+   "trees": {
+    "birch": {
+     "weight": 5,
+     "adult": [
+      "birch_a",
+      "birch_b"
+     ],
+     "young": [
+      "birch_young",
+      "birch_sapling"
+     ],
+     "stump": "stump_birch",
+     "log": "log_birch"
+    },
+    "pine": {
+     "weight": 2,
+     "adult": [
+      "pine_a",
+      "pine_b"
+     ],
+     "young": [
+      "pine_young",
+      "pine_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    },
+    "spruce": {
+     "weight": 1,
+     "adult": [
+      "spruce_a",
+      "spruce_b",
+      "spruce_c"
+     ],
+     "young": [
+      "spruce_young",
+      "spruce_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    }
+   },
+   "youngShare": 0.35,
+   "deadShare": 0.14,
+   "deadTrees": [
+    "snag_broad",
+    "snag_conifer"
+   ],
+   "groundPlants": {
+    "reed_a": 5,
+    "reed_b": 5,
+    "shrub_willow": 2,
+    "grass_b": 4,
+    "fern_b": 1
+   },
+   "groundPlantsPer100m2": 36,
+   "rocks": [
+    "boulder_e"
+   ],
+   "landmarks": [],
+   "detailsPer1000m2": {
+    "leaf_pile_a": 42.769,
+    "leaf_pile_b": 38.58,
+    "twigs_b": 30.203,
+    "twigs_a": 27.778,
+    "twigs_c": 22.817,
+    "flower_daisy": 17.141,
+    "moss_clump_a": 14.66,
+    "flower_hawkbit": 14.385,
+    "moss_clump_b": 13.338,
+    "flower_bell": 12.18,
+    "cones_a": 8.708,
+    "flower_poppy": 7.165,
+    "stones_a": 3.252,
+    "mushroom_b": 2.48,
+    "mushroom_a": 2.26,
+    "stones_b": 1.709,
+    "stones_c": 0.882
+   },
+   "largeDetailsPer1000m2": {}
+  },
+  "arid": {
+   "terrainNames": [
+    "ARID"
+   ],
+   "islandShare": 0.072,
+   "ground": {
+    "drygrass": 0.37,
+    "grass": 0.335,
+    "soil": 0.213,
+    "sand": 0.061,
+    "shingle": 0.019
+   },
+   "rockMaterial": "textures-v4/sandstone",
+   "trees": {
+    "pine": {
+     "weight": 4,
+     "adult": [
+      "pine_a",
+      "pine_b"
+     ],
+     "young": [
+      "pine_young",
+      "pine_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    },
+    "oak": {
+     "weight": 1,
+     "adult": [
+      "oak_a",
+      "oak_b"
+     ],
+     "young": [
+      "oak_young",
+      "oak_sapling"
+     ],
+     "stump": "stump_oak",
+     "log": "log_mossy"
+    },
+    "palm": {
+     "weight": 1,
+     "adult": [
+      "palm_a",
+      "palm_b"
+     ],
+     "young": [
+      "palm_young"
+     ],
+     "stump": "stump_oak",
+     "log": "log_mossy"
+    }
+   },
+   "youngShare": 0.2,
+   "deadShare": 0.18,
+   "deadTrees": [
+    "snag_conifer",
+    "snag_broad"
+   ],
+   "groundPlants": {
+    "drygrass_a": 6,
+    "drygrass_b": 5,
+    "juniper": 1.5,
+    "heather_b": 0.5
+   },
+   "groundPlantsPer100m2": 10,
+   "rocks": [
+    "boulder_c",
+    "boulder_d"
+   ],
+   "landmarks": [
+    "mesa_a",
+    "arch_a",
+    "hoodoo_a"
+   ],
+   "detailsPer1000m2": {
+    "flower_daisy": 19.305,
+    "flower_hawkbit": 15.987,
+    "flower_bell": 8.633,
+    "stones_a": 8.633,
+    "flower_poppy": 8.513,
+    "stones_b": 5.476,
+    "twigs_b": 3.557,
+    "stones_c": 3.078,
+    "leaf_pile_a": 2.518,
+    "flower_thrift": 2.318,
+    "leaf_pile_b": 1.998,
+    "twigs_a": 1.319,
+    "twigs_c": 0.999,
+    "moss_clump_a": 0.959,
+    "moss_clump_b": 0.48,
+    "cones_a": 0.4,
+    "mushroom_b": 0.16
+   },
+   "largeDetailsPer1000m2": {
+    "cliff_face_c": 0.06,
+    "cliff_face_b": 0.04,
+    "crag_a": 0.01
+   }
+  },
+  "alpine": {
+   "terrainNames": [
+    "SNOW / ALPINE"
+   ],
+   "islandShare": 0.055,
+   "ground": {
+    "snow": 0.756,
+    "grass": 0.128,
+    "alpine": 0.084,
+    "cliff": 0.014,
+    "soil": 0.011
+   },
+   "rockMaterial": "textures-v4/granite",
+   "trees": {
+    "spruce": {
+     "weight": 6,
+     "adult": [
+      "spruce_alpine",
+      "spruce_c"
+     ],
+     "young": [
+      "spruce_young",
+      "spruce_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    },
+    "fir": {
+     "weight": 2,
+     "adult": [
+      "fir_a",
+      "fir_b"
+     ],
+     "young": [
+      "fir_young",
+      "fir_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    }
+   },
+   "youngShare": 0.3,
+   "deadShare": 0.12,
+   "deadTrees": [
+    "snag_conifer"
+   ],
+   "groundPlants": {
+    "drygrass_b": 4,
+    "juniper": 2,
+    "bilberry_b": 1
+   },
+   "groundPlantsPer100m2": 8,
+   "rocks": [
+    "boulder_a",
+    "boulder_c",
+    "scree_a"
+   ],
+   "landmarks": [
+    "crag_a",
+    "crag_b",
+    "ridge_a"
+   ],
+   "detailsPer1000m2": {
+    "alpine_cushion": 10.054,
+    "flower_gentian": 9.743,
+    "stones_a": 7.152,
+    "stones_b": 5.079,
+    "stones_c": 4.82,
+    "flower_daisy": 3.472,
+    "flower_hawkbit": 2.695,
+    "flower_bell": 2.125,
+    "leaf_pile_a": 1.969,
+    "leaf_pile_b": 1.969,
+    "moss_clump_b": 1.917,
+    "twigs_b": 1.71,
+    "twigs_a": 1.607,
+    "twigs_c": 1.555,
+    "moss_clump_a": 1.347,
+    "cones_a": 0.415,
+    "mushroom_a": 0.104
+   },
+   "largeDetailsPer1000m2": {
+    "boulder_d": 0.415,
+    "crag_a": 0.246,
+    "ledge_a": 0.181,
+    "scree_a": 0.155,
+    "crag_b": 0.13
+   }
+  },
+  "mountain": {
+   "terrainNames": [
+    "ROCKY MOUNTAIN",
+    "ROCKY UPLAND"
+   ],
+   "islandShare": 0.015,
+   "ground": {
+    "snow": 0.801,
+    "grass": 0.088,
+    "cliff": 0.074,
+    "alpine": 0.028
+   },
+   "rockMaterial": "textures-v4/granite",
+   "trees": {
+    "spruce": {
+     "weight": 4,
+     "adult": [
+      "spruce_alpine",
+      "spruce_b",
+      "spruce_c"
+     ],
+     "young": [
+      "spruce_young",
+      "spruce_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    },
+    "pine": {
+     "weight": 3,
+     "adult": [
+      "pine_a",
+      "pine_b"
+     ],
+     "young": [
+      "pine_young",
+      "pine_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    },
+    "fir": {
+     "weight": 2,
+     "adult": [
+      "fir_a",
+      "fir_b"
+     ],
+     "young": [
+      "fir_young",
+      "fir_sapling"
+     ],
+     "stump": "stump_conifer",
+     "log": "log_conifer"
+    }
+   },
+   "youngShare": 0.25,
+   "deadShare": 0.12,
+   "deadTrees": [
+    "snag_conifer"
+   ],
+   "groundPlants": {
+    "drygrass_a": 3,
+    "juniper": 2,
+    "heather_a": 3,
+    "heather_b": 2,
+    "bilberry_a": 1
+   },
+   "groundPlantsPer100m2": 12,
+   "rocks": [
+    "boulder_a",
+    "boulder_c",
+    "boulder_e",
+    "scree_a",
+    "scree_b"
+   ],
+   "landmarks": [
+    "crag_a",
+    "crag_b",
+    "ridge_a",
+    "ledge_a"
+   ],
+   "detailsPer1000m2": {
+    "alpine_cushion": 9.85,
+    "stones_a": 6.895,
+    "stones_b": 4.137,
+    "stones_c": 3.546,
+    "flower_gentian": 1.182
+   },
+   "largeDetailsPer1000m2": {
+    "boulder_d": 1.034,
+    "scree_a": 0.443,
+    "crag_a": 0.345,
+    "ledge_a": 0.246,
+    "crag_b": 0.246
+   }
+  }
+ },
+ "materials": {
+  "slots": {
+   "tree:cbark": {
+    "family": "textures-v3/conifer-bark",
+    "projection": "uv",
+    "albedo": "textures-v3/conifer-bark/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/conifer-bark/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v3/conifer-bark/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/conifer-bark/nr-256.ktx2"
+    }
+   },
+   "tree:bark": {
+    "family": "textures-v2/bark",
+    "projection": "uv",
+    "albedo": "textures-v2/bark/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/bark/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v2/bark/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/bark/nr-256.ktx2"
+    }
+   },
+   "tree:birchbark": {
+    "family": "textures-v4/birch-bark-b",
+    "projection": "uv",
+    "albedo": "textures-v4/birch-bark-b/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/birch-bark-b/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/birch-bark-b/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/birch-bark-b/nr-256.ktx2"
+    }
+   },
+   "prop:wood": {
+    "family": "textures-v3/old-wood",
+    "projection": "uv",
+    "metresPerTile": 1.2,
+    "albedo": "textures-v3/old-wood/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/old-wood/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v3/old-wood/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/old-wood/nr-256.ktx2"
+    }
+   },
+   "prop:planks": {
+    "family": "textures-v3/building-wood",
+    "projection": "uv",
+    "metresPerTile": 1.6,
+    "albedo": "textures-v3/building-wood/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/building-wood/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v3/building-wood/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/building-wood/nr-256.ktx2"
+    }
+   },
+   "prop:bark": {
+    "family": "textures-v2/bark",
+    "projection": "uv",
+    "metresPerTile": 1,
+    "albedo": "textures-v2/bark/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/bark/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v2/bark/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/bark/nr-256.ktx2"
+    }
+   },
+   "prop:steel": {
+    "family": "textures-v4/metal-worn",
+    "projection": "uv",
+    "metresPerTile": 1,
+    "metalness": 0.12,
+    "albedo": "textures-v4/metal-worn/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/metal-worn/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/metal-worn/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/metal-worn/nr-256.ktx2"
+    }
+   },
+   "prop:paint": {
+    "family": "textures-v3/painted-metal",
+    "projection": "uv",
+    "metresPerTile": 1,
+    "metalness": 0.05,
+    "albedo": "textures-v3/painted-metal/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/painted-metal/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v3/painted-metal/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/painted-metal/nr-256.ktx2"
+    }
+   },
+   "prop:sheet": {
+    "family": "textures-ind/steel-sheet-rust",
+    "projection": "uv",
+    "metresPerTile": 1.5,
+    "metalness": 0.08,
+    "albedo": "textures-ind/steel-sheet-rust/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/steel-sheet-rust/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-ind/steel-sheet-rust/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/steel-sheet-rust/nr-256.ktx2"
+    }
+   },
+   "prop:rust": {
+    "family": "textures-v3/rust-metal",
+    "projection": "uv",
+    "metresPerTile": 1,
+    "metalness": 0.05,
+    "albedo": "textures-v3/rust-metal/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/rust-metal/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v3/rust-metal/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/rust-metal/nr-256.ktx2"
+    }
+   },
+   "prop:canvas": {
+    "family": "textures-v4/canvas",
+    "projection": "uv",
+    "metresPerTile": 0.3,
+    "albedo": "textures-v4/small/canvas/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/canvas/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/canvas/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/canvas/nr-256.ktx2"
+    }
+   },
+   "prop:leather": {
+    "family": "textures-v4/leather",
+    "projection": "uv",
+    "metresPerTile": 0.45,
+    "albedo": "textures-v4/small/leather/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/leather/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/leather/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/leather/nr-256.ktx2"
+    }
+   },
+   "prop:concrete": {
+    "family": "textures-ind/concrete-old",
+    "projection": "uv",
+    "metresPerTile": 2,
+    "albedo": "textures-ind/concrete-old/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/concrete-old/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-ind/concrete-old/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/concrete-old/nr-256.ktx2"
+    }
+   },
+   "prop:stone": {
+    "family": "textures-v4/granite",
+    "projection": "uv",
+    "metresPerTile": 1.2,
+    "albedo": "textures-v4/granite/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/granite/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/granite/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/granite/nr-256.ktx2"
+    }
+   },
+   "prop:oreiron": {
+    "family": "textures-v4/ore-iron",
+    "projection": "uv",
+    "metresPerTile": 0.5,
+    "albedo": "textures-v4/small/ore-iron/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/ore-iron/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/ore-iron/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/ore-iron/nr-256.ktx2"
+    }
+   },
+   "prop:oresulfur": {
+    "family": "textures-v4/ore-sulfur",
+    "projection": "uv",
+    "metresPerTile": 0.5,
+    "albedo": "textures-v4/small/ore-sulfur/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/ore-sulfur/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/ore-sulfur/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/ore-sulfur/nr-256.ktx2"
+    }
+   },
+   "prop:orehq": {
+    "family": "textures-v4/ore-hq",
+    "projection": "uv",
+    "metresPerTile": 0.5,
+    "albedo": "textures-v4/small/ore-hq/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/ore-hq/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/ore-hq/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/ore-hq/nr-256.ktx2"
+    }
+   },
+   "prop:fur": {
+    "family": "textures-v4/fur",
+    "projection": "uv",
+    "metresPerTile": 0.36,
+    "albedo": "textures-v4/small/fur/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/fur/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/fur/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/fur/nr-256.ktx2"
+    }
+   },
+   "prop:plastic": {
+    "family": "textures-ind/plastic-dark",
+    "projection": "uv",
+    "metresPerTile": 1,
+    "albedo": "textures-ind/plastic-dark/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/plastic-dark/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-ind/plastic-dark/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/plastic-dark/nr-256.ktx2"
+    }
+   },
+   "prop:hide": {
+    "family": "textures-v4/hide",
+    "projection": "uv",
+    "metresPerTile": 0.5,
+    "albedo": "textures-v4/small/hide/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/hide/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/hide/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/hide/nr-256.ktx2"
+    }
+   },
+   "prop:poly": {
+    "family": "textures-v4/suede",
+    "projection": "uv",
+    "metresPerTile": 0.12,
+    "albedo": "textures-v4/small/suede/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/suede/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/suede/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/suede/nr-256.ktx2"
+    }
+   },
+   "skinned:fur": {
+    "family": "textures-v4/fur",
+    "projection": "uv",
+    "albedo": "textures-v4/small/fur/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/fur/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/fur/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/fur/nr-256.ktx2"
+    }
+   },
+   "skinned:hide": {
+    "family": "textures-v4/hide",
+    "projection": "uv",
+    "albedo": "textures-v4/small/hide/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/hide/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/hide/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/hide/nr-256.ktx2"
+    }
+   },
+   "skinned:canvas": {
+    "family": "textures-v4/canvas",
+    "projection": "uv",
+    "albedo": "textures-v4/small/canvas/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/canvas/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/canvas/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/canvas/nr-256.ktx2"
+    }
+   },
+   "skinned:leather": {
+    "family": "textures-v4/leather",
+    "projection": "uv",
+    "albedo": "textures-v4/small/leather/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/leather/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/leather/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/leather/nr-256.ktx2"
+    }
+   },
+   "skinned:skin": {
+    "family": "textures-v4/skin",
+    "projection": "uv",
+    "albedo": "textures-v4/small/skin/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/skin/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/skin/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/skin/nr-256.ktx2"
+    }
+   },
+   "skinned:steel": {
+    "family": "textures-v4/metal-worn",
+    "projection": "uv",
+    "albedo": "textures-v4/metal-worn/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/metal-worn/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/metal-worn/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/metal-worn/nr-256.ktx2"
+    }
+   },
+   "skinned:wood": {
+    "family": "textures-v3/old-wood",
+    "projection": "uv",
+    "albedo": "textures-v3/old-wood/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/old-wood/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v3/old-wood/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/old-wood/nr-256.ktx2"
+    }
+   },
+   "hands:V4_glove": {
+    "family": "textures-v4/suede",
+    "projection": "uv",
+    "albedo": "textures-v4/small/suede/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/suede/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/suede/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/suede/nr-256.ktx2"
+    }
+   },
+   "hands:V4_sleeve": {
+    "family": "textures-v4/canvas",
+    "projection": "uv",
+    "albedo": "textures-v4/small/canvas/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/canvas/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/canvas/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/canvas/nr-256.ktx2"
+    }
+   },
+   "hands:V4_strap": {
+    "family": "textures-v4/leather",
+    "projection": "uv",
+    "albedo": "textures-v4/small/leather/albedo-256.webp",
+    "normalRoughness": "textures-v4/small/leather/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/small/leather/albedo-256.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/leather/nr-256.ktx2"
+    }
+   },
+   "hands:V4_metal": {
+    "family": "textures-v4/metal-worn",
+    "projection": "uv",
+    "albedo": "textures-v4/metal-worn/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/metal-worn/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/metal-worn/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/metal-worn/nr-256.ktx2"
+    }
+   }
+  },
+  "foliage": {
+   "atlas": "textures-v4/foliage-atlas/albedo-alpha-1024.webp",
+   "ktx2": "ktx2/textures-v4/foliage-atlas/albedo-alpha-1024.ktx2"
+  },
+  "untextured": {
+   "eye": "vertex colour",
+   "plain": "vertex colour",
+   "fire": "emissive",
+   "glow": "emissive",
+   "glass": "transparent"
+  },
+  "rock": {
+   "coast": {
+    "family": "textures-v3/cliff-rock",
+    "projection": "triplanar",
+    "albedo": "textures-v3/cliff-rock/albedo-512.webp",
+    "normalRoughness": "textures-v3/cliff-rock/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v3/cliff-rock/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v3/cliff-rock/nr-512.ktx2"
+    }
+   },
+   "forest": {
+    "family": "textures-v4/granite",
+    "projection": "triplanar",
+    "albedo": "textures-v4/granite/albedo-512.webp",
+    "normalRoughness": "textures-v4/granite/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/granite/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/granite/nr-512.ktx2"
+    }
+   },
+   "grassland": {
+    "family": "textures-v4/granite",
+    "projection": "triplanar",
+    "albedo": "textures-v4/granite/albedo-512.webp",
+    "normalRoughness": "textures-v4/granite/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/granite/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/granite/nr-512.ktx2"
+    }
+   },
+   "wetland": {
+    "family": "textures-v4/granite",
+    "projection": "triplanar",
+    "albedo": "textures-v4/granite/albedo-512.webp",
+    "normalRoughness": "textures-v4/granite/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/granite/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/granite/nr-512.ktx2"
+    }
+   },
+   "arid": {
+    "family": "textures-v4/sandstone",
+    "projection": "triplanar",
+    "albedo": "textures-v4/sandstone/albedo-512.webp",
+    "normalRoughness": "textures-v4/sandstone/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/sandstone/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/sandstone/nr-512.ktx2"
+    }
+   },
+   "alpine": {
+    "family": "textures-v4/granite",
+    "projection": "triplanar",
+    "albedo": "textures-v4/granite/albedo-512.webp",
+    "normalRoughness": "textures-v4/granite/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/granite/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/granite/nr-512.ktx2"
+    }
+   },
+   "mountain": {
+    "family": "textures-v4/granite",
+    "projection": "triplanar",
+    "albedo": "textures-v4/granite/albedo-512.webp",
+    "normalRoughness": "textures-v4/granite/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/granite/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/granite/nr-512.ktx2"
+    }
+   }
+  },
+  "rockScattered": {
+   "note": "rocks, cliffs and stones placed by DETAIL_RULES and LANDMARK_RULES use one granite in every biome in the approved look (landscapeShowcase.ts)",
+   "family": "textures-v4/granite",
+   "projection": "triplanar",
+   "albedo": "textures-v4/granite/albedo-512.webp",
+   "normalRoughness": "textures-v4/granite/nr-512.webp",
+   "ktx2": {
+    "albedo": "ktx2/flip/textures-v4/granite/albedo-512.ktx2",
+    "normalRoughness": "ktx2/flip/textures-v4/granite/nr-512.ktx2"
+   }
+  },
+  "moss": {
+   "family": "textures-v4/moss",
+   "projection": "triplanar",
+   "albedo": "textures-v4/moss/albedo-512.webp",
+   "normalRoughness": "textures-v4/moss/nr-512.webp",
+   "ktx2": {
+    "albedo": "ktx2/flip/textures-v4/moss/albedo-512.ktx2",
+    "normalRoughness": "ktx2/flip/textures-v4/moss/nr-512.ktx2"
+   }
+  },
+  "ore": {
+   "metal": {
+    "family": "textures-v4/ore-iron",
+    "projection": "triplanar",
+    "albedo": "textures-v4/ore-iron/albedo-512.webp",
+    "normalRoughness": "textures-v4/ore-iron/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/ore-iron/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/ore-iron/nr-512.ktx2"
+    }
+   },
+   "sulfur": {
+    "family": "textures-v4/ore-sulfur",
+    "projection": "triplanar",
+    "albedo": "textures-v4/ore-sulfur/albedo-512.webp",
+    "normalRoughness": "textures-v4/ore-sulfur/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/ore-sulfur/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/ore-sulfur/nr-512.ktx2"
+    }
+   },
+   "hqmetal": {
+    "family": "textures-v4/ore-hq",
+    "projection": "triplanar",
+    "albedo": "textures-v4/ore-hq/albedo-512.webp",
+    "normalRoughness": "textures-v4/ore-hq/nr-512.webp",
+    "ktx2": {
+     "albedo": "ktx2/flip/textures-v4/ore-hq/albedo-512.ktx2",
+     "normalRoughness": "ktx2/flip/textures-v4/ore-hq/nr-512.ktx2"
+    }
+   }
+  },
+  "driftwood": {
+   "family": "textures-ind/wood-weathered",
+   "projection": "triplanar",
+   "albedo": "textures-ind/wood-weathered/albedo-512.webp",
+   "normalRoughness": "textures-ind/wood-weathered/nr-512.webp",
+   "ktx2": {
+    "albedo": "ktx2/flip/textures-ind/wood-weathered/albedo-512.ktx2",
+    "normalRoughness": "ktx2/flip/textures-ind/wood-weathered/nr-512.ktx2"
+   }
+  },
+  "ground": {
+   "ktx2": {
+    "albedo": "ktx2/textures-land/ground-albedo-512.ktx2",
+    "surface": "ktx2/textures-land/ground-surface-256.ktx2"
+   },
+   "layers": {
+    "grass": {
+     "arrayLayer": 0,
+     "metresPerTile": 2.4,
+     "albedo": "textures-land/grass/albedo-512.webp",
+     "normal": "textures-land/grass/nrm-512.webp",
+     "heightAo": "textures-land/grass/ha-512.webp"
+    },
+    "drygrass": {
+     "arrayLayer": 1,
+     "metresPerTile": 2.4,
+     "albedo": "textures-land/drygrass/albedo-512.webp",
+     "normal": "textures-land/drygrass/nrm-512.webp",
+     "heightAo": "textures-land/drygrass/ha-512.webp"
+    },
+    "litter": {
+     "arrayLayer": 2,
+     "metresPerTile": 2.4,
+     "albedo": "textures-land/litter/albedo-512.webp",
+     "normal": "textures-land/litter/nrm-512.webp",
+     "heightAo": "textures-land/litter/ha-512.webp"
+    },
+    "moss": {
+     "arrayLayer": 3,
+     "metresPerTile": 2,
+     "albedo": "textures-land/moss/albedo-512.webp",
+     "normal": "textures-land/moss/nrm-512.webp",
+     "heightAo": "textures-land/moss/ha-512.webp"
+    },
+    "soil": {
+     "arrayLayer": 4,
+     "metresPerTile": 2.4,
+     "albedo": "textures-land/soil/albedo-512.webp",
+     "normal": "textures-land/soil/nrm-512.webp",
+     "heightAo": "textures-land/soil/ha-512.webp"
+    },
+    "mud": {
+     "arrayLayer": 5,
+     "metresPerTile": 2.6,
+     "albedo": "textures-land/mud/albedo-512.webp",
+     "normal": "textures-land/mud/nrm-512.webp",
+     "heightAo": "textures-land/mud/ha-512.webp"
+    },
+    "sand": {
+     "arrayLayer": 6,
+     "metresPerTile": 3,
+     "albedo": "textures-land/sand/albedo-512.webp",
+     "normal": "textures-land/sand/nrm-512.webp",
+     "heightAo": "textures-land/sand/ha-512.webp"
+    },
+    "shingle": {
+     "arrayLayer": 7,
+     "metresPerTile": 2.2,
+     "albedo": "textures-land/shingle/albedo-512.webp",
+     "normal": "textures-land/shingle/nrm-512.webp",
+     "heightAo": "textures-land/shingle/ha-512.webp"
+    },
+    "scree": {
+     "arrayLayer": 8,
+     "metresPerTile": 2.8,
+     "albedo": "textures-land/scree/albedo-512.webp",
+     "normal": "textures-land/scree/nrm-512.webp",
+     "heightAo": "textures-land/scree/ha-512.webp"
+    },
+    "cliff": {
+     "arrayLayer": 9,
+     "metresPerTile": 5,
+     "albedo": "textures-land/cliff/albedo-512.webp",
+     "normal": "textures-land/cliff/nrm-512.webp",
+     "heightAo": "textures-land/cliff/ha-512.webp"
+    },
+    "snow": {
+     "arrayLayer": 10,
+     "metresPerTile": 4,
+     "albedo": "textures-land/snow/albedo-512.webp",
+     "normal": "textures-land/snow/nrm-512.webp",
+     "heightAo": "textures-land/snow/ha-512.webp"
+    },
+    "alpine": {
+     "arrayLayer": 11,
+     "metresPerTile": 2.4,
+     "albedo": "textures-land/alpine/albedo-512.webp",
+     "normal": "textures-land/alpine/nrm-512.webp",
+     "heightAo": "textures-land/alpine/ha-512.webp"
+    }
+   }
+  }
+ },
+ "assets": {
+  "alpine_cushion": {
+   "file": "models-land/details_meadow.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "moss",
+    "untextured:plain"
+   ],
+   "triangles": [
+    458,
+    183,
+    68
+   ],
+   "collision": "none"
+  },
+  "arch_a": {
+   "file": "models-v4/arid.glb",
+   "roles": [
+    "landmark"
+   ],
+   "biomes": [
+    "arid"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    5199,
+    1449,
+    290
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "arrow": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    72,
+    68,
+    32
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "bandage": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:poly"
+   ],
+   "triangles": [
+    104,
+    72,
+    24
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "bedroll": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather"
+   ],
+   "triangles": [
+    5208,
+    1280,
+    160
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "beech_a": {
+   "file": "models-v4/beech.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    8184,
+    2090,
+    400
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "beech_b": {
+   "file": "models-v4/beech.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    7766,
+    1990,
+    384
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "beech_sapling": {
+   "file": "models-v4/beech.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    656,
+    320,
+    100
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "beech_young": {
+   "file": "models-v4/beech.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    2126,
+    1390,
+    310
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "berries": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:poly"
+   ],
+   "triangles": [
+    1316,
+    356,
+    120
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "berry_bush": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "resource plant (berries)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    588,
+    232,
+    28
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "bilberry_a": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "forest",
+    "mountain"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    372,
+    184,
+    12
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "bilberry_b": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "forest",
+    "alpine"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    472,
+    206,
+    20
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "birch_a": {
+   "file": "models-v4/birch.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "wetland"
+   ],
+   "materials": [
+    "tree:birchbark",
+    "foliage"
+   ],
+   "triangles": [
+    5514,
+    1748,
+    356
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "birch_b": {
+   "file": "models-v4/birch.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "wetland"
+   ],
+   "materials": [
+    "tree:birchbark",
+    "foliage"
+   ],
+   "triangles": [
+    10024,
+    2528,
+    578
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "birch_sapling": {
+   "file": "models-v4/birch.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "wetland"
+   ],
+   "materials": [
+    "tree:birchbark",
+    "foliage"
+   ],
+   "triangles": [
+    656,
+    320,
+    100
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "birch_young": {
+   "file": "models-v4/birch.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "wetland"
+   ],
+   "materials": [
+    "tree:birchbark",
+    "foliage"
+   ],
+   "triangles": [
+    1708,
+    1290,
+    310
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "boots": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:fur",
+    "prop:leather",
+    "prop:plastic"
+   ],
+   "triangles": [
+    1056,
+    296,
+    96
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "boulder_a": {
+   "file": "models-v4/boulders.glb",
+   "roles": [
+    "rock"
+   ],
+   "biomes": [
+    "forest",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1500,
+    420,
+    90
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "boulder_b": {
+   "file": "models-v4/boulders.glb",
+   "roles": [
+    "large detail",
+    "rock"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1500,
+    420,
+    90
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "boulder_c": {
+   "file": "models-v4/boulders.glb",
+   "roles": [
+    "rock"
+   ],
+   "biomes": [
+    "coast",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1500,
+    420,
+    90
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "boulder_d": {
+   "file": "models-v4/boulders.glb",
+   "roles": [
+    "large detail",
+    "rock"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1500,
+    420,
+    90
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "boulder_e": {
+   "file": "models-v4/boulders.glb",
+   "roles": [
+    "rock"
+   ],
+   "biomes": [
+    "forest",
+    "wetland",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    2399,
+    639,
+    130
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "bow": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:wood"
+   ],
+   "triangles": [
+    388,
+    196,
+    160
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "branch_litter": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "forest"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    430,
+    198,
+    72
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "campfire": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:bark",
+    "prop:concrete",
+    "untextured:fire",
+    "prop:stone"
+   ],
+   "triangles": [
+    4392,
+    536,
+    336
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "canteen": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    1512,
+    380,
+    96
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "cliff_face_a": {
+   "file": "models-v4/coastal.glb",
+   "roles": [
+    "landmark"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    6799,
+    1900,
+    359
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "cliff_face_b": {
+   "file": "models-land/coastal_b.glb",
+   "roles": [
+    "large detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "arid"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    6200,
+    1750,
+    339
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "cliff_face_c": {
+   "file": "models-land/coastal_b.glb",
+   "roles": [
+    "large detail"
+   ],
+   "biomes": [
+    "coast",
+    "arid"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    6000,
+    1700,
+    330
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "coastalBoar": {
+   "file": "models-v4/coastalBoar.glb",
+   "roles": [
+    "creature"
+   ],
+   "biomes": "any",
+   "materials": [
+    "untextured:eye",
+    "skinned:fur",
+    "skinned:hide"
+   ],
+   "triangles": [
+    7496,
+    2350,
+    510
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "cones_a": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    840,
+    420,
+    168
+   ],
+   "collision": "none"
+  },
+  "cookedMeat": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:hide"
+   ],
+   "triangles": [
+    1672,
+    420,
+    80
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "crag_a": {
+   "file": "models-v4/mountain.glb",
+   "roles": [
+    "landmark",
+    "large detail"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    4599,
+    1300,
+    260
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "crag_b": {
+   "file": "models-v4/mountain.glb",
+   "roles": [
+    "landmark",
+    "large detail"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    4400,
+    1250,
+    250
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "deathbag": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:steel"
+   ],
+   "triangles": [
+    2720,
+    680,
+    80
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "docksideCleaver": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    208,
+    48,
+    36
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "door_metal": {
+   "file": "models-v4/building_metal.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:hide",
+    "prop:steel"
+   ],
+   "triangles": [
+    620,
+    120,
+    72
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "door_stone": {
+   "file": "models-v4/building_stone.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:planks",
+    "prop:steel"
+   ],
+   "triangles": [
+    1020,
+    216,
+    24
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "door_wood": {
+   "file": "models-v4/building_wood.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:planks",
+    "prop:steel"
+   ],
+   "triangles": [
+    876,
+    216,
+    24
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "doorway_metal": {
+   "file": "models-v4/building_metal.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:sheet",
+    "prop:steel"
+   ],
+   "triangles": [
+    1564,
+    300,
+    300
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "doorway_stone": {
+   "file": "models-v4/building_stone.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "prop:stone"
+   ],
+   "triangles": [
+    2192,
+    624,
+    108
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "doorway_wood": {
+   "file": "models-v4/building_wood.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:planks",
+    "prop:steel"
+   ],
+   "triangles": [
+    1132,
+    276,
+    168
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "driftwood_a": {
+   "file": "models-land/details_shore.glb",
+   "roles": [
+    "large detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "driftwood"
+   ],
+   "triangles": [
+    1506,
+    601,
+    195
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "driftwood_b": {
+   "file": "models-land/details_shore.glb",
+   "roles": [
+    "large detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "driftwood"
+   ],
+   "triangles": [
+    848,
+    338,
+    110
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "driftwood_c": {
+   "file": "models-land/details_shore.glb",
+   "roles": [
+    "large detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "driftwood"
+   ],
+   "triangles": [
+    946,
+    378,
+    122
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "drygrass_a": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "coast",
+    "arid",
+    "mountain"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    72,
+    8,
+    4
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "drygrass_b": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "coast",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    104,
+    14,
+    6
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "fern_a": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "forest"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    272,
+    88,
+    32
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "fern_b": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "forest",
+    "wetland"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    192,
+    64,
+    24
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "fiber": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas"
+   ],
+   "triangles": [
+    556,
+    280,
+    256
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "fieldShotgun": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:leather",
+    "prop:poly",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    1494,
+    347,
+    136
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "fir_a": {
+   "file": "models-v4/fir.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    5198,
+    1340,
+    262
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "fir_b": {
+   "file": "models-v4/fir.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    5260,
+    1192,
+    270
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "fir_sapling": {
+   "file": "models-v4/fir.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "forest",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    372,
+    256,
+    138
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "fir_young": {
+   "file": "models-v4/fir.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "forest",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    3558,
+    508,
+    242
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "firstPerson/arrow": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    72,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/bandage": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:poly"
+   ],
+   "triangles": [
+    104,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/berries": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:poly"
+   ],
+   "triangles": [
+    1316,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/boots": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:fur",
+    "prop:leather",
+    "prop:plastic"
+   ],
+   "triangles": [
+    1056,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/canteen": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    1512,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/cookedMeat": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:hide"
+   ],
+   "triangles": [
+    1672,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/docksideCleaver": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    208,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/fieldShotgun": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:leather",
+    "prop:paint",
+    "prop:poly",
+    "prop:rust",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    1904,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/hide": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:fur",
+    "prop:leather"
+   ],
+   "triangles": [
+    1612,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/homesteadCore": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:concrete",
+    "untextured:glass",
+    "untextured:glow",
+    "prop:hide",
+    "prop:steel"
+   ],
+   "triangles": [
+    888,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/hqMetalOre": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:orehq"
+   ],
+   "triangles": [
+    1120,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/pants": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:steel"
+   ],
+   "triangles": [
+    2412,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/plan": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:hide",
+    "prop:leather",
+    "prop:wood"
+   ],
+   "triangles": [
+    1076,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/protectiveHood": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "untextured:glass",
+    "prop:paint",
+    "prop:steel"
+   ],
+   "triangles": [
+    1576,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/quarryMaul": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:leather",
+    "prop:rust",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    1688,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/rawMeat": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:hide"
+   ],
+   "triangles": [
+    1636,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/relayAccessCard": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:poly",
+    "prop:steel"
+   ],
+   "triangles": [
+    324,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/salvageVest": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:steel"
+   ],
+   "triangles": [
+    2384,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/shirt": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:steel"
+   ],
+   "triangles": [
+    2368,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/sulfurOre": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:oresulfur"
+   ],
+   "triangles": [
+    1120,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/traumaKit": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:plastic",
+    "prop:poly",
+    "prop:steel"
+   ],
+   "triangles": [
+    272,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/warmJacket": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:fur",
+    "prop:steel"
+   ],
+   "triangles": [
+    3052,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "firstPerson/yardPlate": {
+   "file": "models-v4/held_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:rust",
+    "prop:steel"
+   ],
+   "triangles": [
+    2632,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "flax_a": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "resource plant (fiber)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    72,
+    8,
+    4
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "flax_b": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "resource plant (fiber)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    48,
+    6,
+    4
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "floor_metal": {
+   "file": "models-v4/building_metal.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:steel"
+   ],
+   "triangles": [
+    572,
+    156,
+    120
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "floor_stone": {
+   "file": "models-v4/building_stone.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "prop:stone"
+   ],
+   "triangles": [
+    880,
+    240,
+    24
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "floor_wood": {
+   "file": "models-v4/building_wood.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:planks"
+   ],
+   "triangles": [
+    792,
+    216,
+    96
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "flower_bell": {
+   "file": "models-land/details_meadow.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    960,
+    480,
+    211
+   ],
+   "collision": "none"
+  },
+  "flower_daisy": {
+   "file": "models-land/details_meadow.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    896,
+    448,
+    197
+   ],
+   "collision": "none"
+  },
+  "flower_gentian": {
+   "file": "models-land/details_meadow.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    784,
+    392,
+    172
+   ],
+   "collision": "none"
+  },
+  "flower_hawkbit": {
+   "file": "models-land/details_meadow.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    992,
+    496,
+    218
+   ],
+   "collision": "none"
+  },
+  "flower_poppy": {
+   "file": "models-land/details_meadow.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    440,
+    219,
+    96
+   ],
+   "collision": "none"
+  },
+  "flower_thrift": {
+   "file": "models-land/details_meadow.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "arid"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    1224,
+    611,
+    269
+   ],
+   "collision": "none"
+  },
+  "foundation_metal": {
+   "file": "models-v4/building_metal.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "prop:steel"
+   ],
+   "triangles": [
+    1288,
+    360,
+    216
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "foundation_stone": {
+   "file": "models-v4/building_stone.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "prop:stone"
+   ],
+   "triangles": [
+    2984,
+    840,
+    48
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "foundation_wood": {
+   "file": "models-v4/building_wood.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:planks",
+    "prop:steel",
+    "prop:stone"
+   ],
+   "triangles": [
+    1044,
+    252,
+    156
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "fp_arms_v4": {
+   "file": "models-v4/fp_arms_v4.glb",
+   "roles": [
+    "first person"
+   ],
+   "biomes": "any",
+   "materials": [],
+   "triangles": [
+    16516,
+    0,
+    0
+   ],
+   "collision": "none"
+  },
+  "furnace": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "untextured:fire",
+    "prop:rust",
+    "prop:steel",
+    "prop:stone"
+   ],
+   "triangles": [
+    4984,
+    1152,
+    288
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "gears": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:steel"
+   ],
+   "triangles": [
+    1500,
+    360,
+    90
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "generator": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "untextured:glow",
+    "prop:paint",
+    "prop:plastic",
+    "prop:rust",
+    "prop:steel"
+   ],
+   "triangles": [
+    1744,
+    572,
+    252
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "grass_a": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "forest",
+    "grassland"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    64,
+    8,
+    4
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "grass_b": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "grassland",
+    "wetland"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    112,
+    14,
+    8
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "hammer": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:leather",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    576,
+    124,
+    76
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "hatchet": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:stone",
+    "prop:wood"
+   ],
+   "triangles": [
+    628,
+    88,
+    72
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "heather_a": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "coast",
+    "mountain"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    88,
+    12,
+    6
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "heather_b": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "coast",
+    "grassland",
+    "arid",
+    "mountain"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    136,
+    18,
+    10
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "hide": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:fur",
+    "prop:leather"
+   ],
+   "triangles": [
+    1612,
+    412,
+    100
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "homesteadCore": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:concrete",
+    "untextured:glass",
+    "untextured:glow",
+    "prop:hide",
+    "prop:steel"
+   ],
+   "triangles": [
+    888,
+    376,
+    108
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "hoodoo_a": {
+   "file": "models-v4/arid.glb",
+   "roles": [
+    "landmark"
+   ],
+   "biomes": [
+    "arid"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    2600,
+    740,
+    150
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "hqMetalOre": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:orehq"
+   ],
+   "triangles": [
+    1120,
+    280,
+    100
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "islandDeer": {
+   "file": "models-v4/islandDeer.glb",
+   "roles": [
+    "creature"
+   ],
+   "biomes": "any",
+   "materials": [
+    "untextured:eye",
+    "skinned:fur",
+    "skinned:hide"
+   ],
+   "triangles": [
+    7604,
+    2350,
+    498
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "islandScavenger": {
+   "file": "models-v4/islandScavenger.glb",
+   "roles": [
+    "creature"
+   ],
+   "biomes": "any",
+   "materials": [
+    "skinned:canvas",
+    "untextured:eye",
+    "skinned:leather",
+    "skinned:skin",
+    "skinned:steel",
+    "skinned:wood"
+   ],
+   "triangles": [
+    15842,
+    6220,
+    1914
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "islandWolf": {
+   "file": "models-v4/islandWolf.glb",
+   "roles": [
+    "creature"
+   ],
+   "biomes": "any",
+   "materials": [
+    "untextured:eye",
+    "skinned:fur",
+    "skinned:hide"
+   ],
+   "triangles": [
+    7116,
+    2350,
+    504
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "juniper": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "coast",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    580,
+    230,
+    28
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "kelp_a": {
+   "file": "models-land/details_shore.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    608,
+    296,
+    126
+   ],
+   "collision": "none"
+  },
+  "kelp_b": {
+   "file": "models-land/details_shore.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    824,
+    405,
+    173
+   ],
+   "collision": "none"
+  },
+  "lamp": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "untextured:glass",
+    "untextured:glow",
+    "prop:paint",
+    "prop:plastic",
+    "prop:steel"
+   ],
+   "triangles": [
+    696,
+    352,
+    112
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "leaf_pile_a": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    816,
+    448,
+    204
+   ],
+   "collision": "none"
+  },
+  "leaf_pile_b": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    1104,
+    607,
+    276
+   ],
+   "collision": "none"
+  },
+  "ledge_a": {
+   "file": "models-v4/mountain.glb",
+   "roles": [
+    "landmark",
+    "large detail"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    4200,
+    1200,
+    240
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "log_birch": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "log"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "wetland"
+   ],
+   "materials": [
+    "tree:birchbark",
+    "foliage"
+   ],
+   "triangles": [
+    484,
+    260,
+    100
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "log_conifer": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "log"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "wetland",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    484,
+    260,
+    100
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "log_mossy": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "log"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    484,
+    260,
+    100
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "loot": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:hide",
+    "prop:planks",
+    "prop:steel"
+   ],
+   "triangles": [
+    1688,
+    420,
+    372
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "machineParts": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:poly",
+    "prop:steel"
+   ],
+   "triangles": [
+    1498,
+    358,
+    73
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "massif_dome": {
+   "file": "models-land/horizon.glb",
+   "roles": [
+    "horizon"
+   ],
+   "biomes": "any",
+   "materials": [],
+   "triangles": [
+    15708,
+    4030,
+    1018
+   ],
+   "collision": "none"
+  },
+  "massif_escarp": {
+   "file": "models-land/horizon.glb",
+   "roles": [
+    "horizon"
+   ],
+   "biomes": "any",
+   "materials": [],
+   "triangles": [
+    13494,
+    3494,
+    896
+   ],
+   "collision": "none"
+  },
+  "massif_foothills": {
+   "file": "models-land/horizon.glb",
+   "roles": [
+    "horizon"
+   ],
+   "biomes": "any",
+   "materials": [],
+   "triangles": [
+    14652,
+    3778,
+    976
+   ],
+   "collision": "none"
+  },
+  "massif_horn": {
+   "file": "models-land/horizon.glb",
+   "roles": [
+    "horizon"
+   ],
+   "biomes": "any",
+   "materials": [],
+   "triangles": [
+    15706,
+    4006,
+    1010
+   ],
+   "collision": "none"
+  },
+  "massif_twins": {
+   "file": "models-land/horizon.glb",
+   "roles": [
+    "horizon"
+   ],
+   "biomes": "any",
+   "materials": [],
+   "triangles": [
+    14764,
+    3776,
+    980
+   ],
+   "collision": "none"
+  },
+  "massif_wall": {
+   "file": "models-land/horizon.glb",
+   "roles": [
+    "horizon"
+   ],
+   "biomes": "any",
+   "materials": [],
+   "triangles": [
+    15240,
+    3890,
+    994
+   ],
+   "collision": "none"
+  },
+  "meadow_mix": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "grassland"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    96,
+    12,
+    6
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "meadow_white": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "grassland"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    64,
+    8,
+    4
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "mesa_a": {
+   "file": "models-v4/arid.glb",
+   "roles": [
+    "landmark"
+   ],
+   "biomes": [
+    "arid"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    4600,
+    1300,
+    260
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "metal": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:steel"
+   ],
+   "triangles": [
+    112,
+    112,
+    112
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "moss_clump_a": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "moss"
+   ],
+   "triangles": [
+    1600,
+    640,
+    192
+   ],
+   "collision": "none"
+  },
+  "moss_clump_b": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "moss"
+   ],
+   "triangles": [
+    2240,
+    896,
+    268
+   ],
+   "collision": "none"
+  },
+  "mushroom_a": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    720,
+    323,
+    160
+   ],
+   "collision": "none"
+  },
+  "mushroom_b": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    1440,
+    648,
+    326
+   ],
+   "collision": "none"
+  },
+  "node_hqmetal_a": {
+   "file": "models-v4/ore_hqmetal.glb",
+   "roles": [
+    "resource node (hqmetal)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2231,
+    682,
+    210
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_hqmetal_b": {
+   "file": "models-v4/ore_hqmetal.glb",
+   "roles": [
+    "resource node (hqmetal)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2241,
+    675,
+    209
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_hqmetal_c": {
+   "file": "models-v4/ore_hqmetal.glb",
+   "roles": [
+    "resource node (hqmetal)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2246,
+    682,
+    210
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_hqmetal_depleted": {
+   "file": "models-v4/ore_hqmetal.glb",
+   "roles": [
+    "resource node (hqmetal)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    692,
+    234,
+    60
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_metal_a": {
+   "file": "models-v4/ore_metal.glb",
+   "roles": [
+    "resource node (metal)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2298,
+    698,
+    124
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_metal_b": {
+   "file": "models-v4/ore_metal.glb",
+   "roles": [
+    "resource node (metal)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2298,
+    697,
+    126
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_metal_c": {
+   "file": "models-v4/ore_metal.glb",
+   "roles": [
+    "resource node (metal)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2298,
+    698,
+    124
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_metal_depleted": {
+   "file": "models-v4/ore_metal.glb",
+   "roles": [
+    "resource node (metal)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    698,
+    240,
+    51
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_stone_a": {
+   "file": "models-v4/ore_stone.glb",
+   "roles": [
+    "resource node (stone)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1700,
+    480,
+    100
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_stone_b": {
+   "file": "models-v4/ore_stone.glb",
+   "roles": [
+    "resource node (stone)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1700,
+    480,
+    100
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_stone_c": {
+   "file": "models-v4/ore_stone.glb",
+   "roles": [
+    "resource node (stone)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1700,
+    480,
+    100
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_stone_depleted": {
+   "file": "models-v4/ore_stone.glb",
+   "roles": [
+    "resource node (stone)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    700,
+    240,
+    58
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_sulfur_a": {
+   "file": "models-v4/ore_sulfur.glb",
+   "roles": [
+    "resource node (sulfur)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2295,
+    661,
+    209
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_sulfur_b": {
+   "file": "models-v4/ore_sulfur.glb",
+   "roles": [
+    "resource node (sulfur)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2295,
+    651,
+    207
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_sulfur_c": {
+   "file": "models-v4/ore_sulfur.glb",
+   "roles": [
+    "resource node (sulfur)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    2293,
+    661,
+    209
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "node_sulfur_depleted": {
+   "file": "models-v4/ore_sulfur.glb",
+   "roles": [
+    "resource node (sulfur)"
+   ],
+   "biomes": "any",
+   "materials": [
+    "ore",
+    "rock"
+   ],
+   "triangles": [
+    698,
+    233,
+    60
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "oak_a": {
+   "file": "models-v4/oak.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    6808,
+    1828,
+    356
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "oak_b": {
+   "file": "models-v4/oak.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    5978,
+    1780,
+    348
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "oak_coast": {
+   "file": "models-v4/oak.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    5808,
+    1444,
+    310
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "oak_sapling": {
+   "file": "models-v4/oak.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    656,
+    320,
+    100
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "oak_young": {
+   "file": "models-v4/oak.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    2918,
+    1180,
+    274
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "ore": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:oreiron"
+   ],
+   "triangles": [
+    1120,
+    280,
+    100
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "palm_a": {
+   "file": "models-v4/palm.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "coast",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    748,
+    264,
+    144
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "palm_b": {
+   "file": "models-v4/palm.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "coast",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    716,
+    252,
+    136
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "palm_young": {
+   "file": "models-v4/palm.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "coast",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    588,
+    180,
+    96
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "pants": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:steel"
+   ],
+   "triangles": [
+    2412,
+    584,
+    120
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "pebbles_a": {
+   "file": "models-land/details_stone.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    900,
+    380,
+    103
+   ],
+   "collision": "none"
+  },
+  "pebbles_b": {
+   "file": "models-land/details_stone.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    900,
+    380,
+    104
+   ],
+   "collision": "none"
+  },
+  "pickaxe": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:stone",
+    "prop:wood"
+   ],
+   "triangles": [
+    1436,
+    264,
+    128
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "pine_a": {
+   "file": "models-v4/pine.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "wetland",
+    "arid",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    3824,
+    1500,
+    260
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "pine_b": {
+   "file": "models-v4/pine.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "wetland",
+    "arid",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    4296,
+    1684,
+    284
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "pine_coast": {
+   "file": "models-v4/pine.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    3360,
+    1376,
+    248
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "pine_sapling": {
+   "file": "models-v4/pine.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "wetland",
+    "arid",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    592,
+    316,
+    164
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "pine_young": {
+   "file": "models-v4/pine.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "wetland",
+    "arid",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    2296,
+    964,
+    236
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "pistolAmmo": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    908,
+    492,
+    204
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "plan": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:hide",
+    "prop:leather"
+   ],
+   "triangles": [
+    172,
+    72,
+    20
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "powerSwitch": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "untextured:glow",
+    "prop:hide",
+    "prop:paint",
+    "prop:plastic",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    492,
+    140,
+    60
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "protectiveHood": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "untextured:glass",
+    "prop:paint",
+    "prop:steel"
+   ],
+   "triangles": [
+    1576,
+    400,
+    92
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "quarryMaul": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:leather",
+    "prop:rust",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    736,
+    164,
+    60
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "rawMeat": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:hide"
+   ],
+   "triangles": [
+    1636,
+    420,
+    80
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "recycler": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "untextured:glow",
+    "prop:hide",
+    "prop:paint",
+    "prop:plastic",
+    "prop:rust",
+    "prop:sheet",
+    "prop:steel"
+   ],
+   "triangles": [
+    2852,
+    452,
+    240
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "reed_a": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "wetland"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    72,
+    8,
+    4
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "reed_b": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "wetland"
+   ],
+   "materials": [
+    "foliage"
+   ],
+   "triangles": [
+    112,
+    14,
+    8
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "reef_a": {
+   "file": "models-land/coastal_b.glb",
+   "roles": [
+    "large detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    3200,
+    900,
+    180
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "relayAccessCard": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:poly",
+    "prop:steel"
+   ],
+   "triangles": [
+    324,
+    324,
+    90
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "ridge_a": {
+   "file": "models-v4/mountain.glb",
+   "roles": [
+    "landmark"
+   ],
+   "biomes": [
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    6200,
+    1700,
+    330
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "rock": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:stone"
+   ],
+   "triangles": [
+    1280,
+    320,
+    80
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "roof_metal": {
+   "file": "models-v4/building_metal.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:sheet",
+    "prop:steel"
+   ],
+   "triangles": [
+    632,
+    188,
+    132
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "roof_stone": {
+   "file": "models-v4/building_stone.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "prop:stone"
+   ],
+   "triangles": [
+    1056,
+    288,
+    72
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "roof_wood": {
+   "file": "models-v4/building_wood.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:planks"
+   ],
+   "triangles": [
+    1092,
+    324,
+    156
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "salvageRevolver": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:leather",
+    "prop:poly",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    1560,
+    447,
+    300
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "salvageVest": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:steel"
+   ],
+   "triangles": [
+    2384,
+    540,
+    124
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "scrap": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:poly",
+    "prop:steel"
+   ],
+   "triangles": [
+    1498,
+    357,
+    78
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "scree_a": {
+   "file": "models-v4/boulders.glb",
+   "roles": [
+    "large detail",
+    "rock"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1700,
+    480,
+    110
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "scree_b": {
+   "file": "models-v4/boulders.glb",
+   "roles": [
+    "rock"
+   ],
+   "biomes": [
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    1700,
+    480,
+    110
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "sea_stack_a": {
+   "file": "models-v4/coastal.glb",
+   "roles": [
+    "landmark"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    4200,
+    1200,
+    239
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "sea_stack_b": {
+   "file": "models-land/coastal_b.glb",
+   "roles": [
+    "large detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    4399,
+    1249,
+    250
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "secureCache": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "untextured:glow",
+    "prop:hide",
+    "prop:steel"
+   ],
+   "triangles": [
+    1316,
+    312,
+    24
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "shells_a": {
+   "file": "models-land/details_shore.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    864,
+    345,
+    128
+   ],
+   "collision": "none"
+  },
+  "shirt": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:steel"
+   ],
+   "triangles": [
+    2368,
+    572,
+    120
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "shotgunShells": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:paint",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    748,
+    396,
+    140
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "shrub_hazel": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "forest"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    704,
+    258,
+    38
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "shrub_oak": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "grassland"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    516,
+    216,
+    24
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "shrub_willow": {
+   "file": "models-v4/understory.glb",
+   "roles": [
+    "ground plant"
+   ],
+   "biomes": [
+    "wetland"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    676,
+    252,
+    36
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "snag_broad": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "dead tree"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    590,
+    306,
+    84
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "snag_conifer": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "dead tree"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "wetland",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    590,
+    306,
+    84
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "spear": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    696,
+    92,
+    64
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "spruce_a": {
+   "file": "models-v4/spruce.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "wetland"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    5494,
+    1294,
+    274
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "spruce_alpine": {
+   "file": "models-v4/spruce.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    3274,
+    654,
+    286
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "spruce_b": {
+   "file": "models-v4/spruce.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "wetland",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    6472,
+    1706,
+    278
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "spruce_c": {
+   "file": "models-v4/spruce.glb",
+   "roles": [
+    "tree"
+   ],
+   "biomes": [
+    "forest",
+    "wetland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    4202,
+    1008,
+    202
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "spruce_sapling": {
+   "file": "models-v4/spruce.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "forest",
+    "wetland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    416,
+    276,
+    150
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "spruce_young": {
+   "file": "models-v4/spruce.glb",
+   "roles": [
+    "young tree"
+   ],
+   "biomes": [
+    "forest",
+    "wetland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    4752,
+    632,
+    274
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "stone": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:stone"
+   ],
+   "triangles": [
+    1120,
+    280,
+    100
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "stones_a": {
+   "file": "models-land/details_stone.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    620,
+    260,
+    80
+   ],
+   "collision": "none"
+  },
+  "stones_b": {
+   "file": "models-land/details_stone.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    760,
+    300,
+    90
+   ],
+   "collision": "none"
+  },
+  "stones_c": {
+   "file": "models-land/details_stone.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    480,
+    220,
+    70
+   ],
+   "collision": "none"
+  },
+  "storage": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    2000,
+    476,
+    348
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "stump_birch": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "stump"
+   ],
+   "biomes": [
+    "forest",
+    "grassland",
+    "wetland"
+   ],
+   "materials": [
+    "tree:birchbark",
+    "foliage"
+   ],
+   "triangles": [
+    252,
+    143,
+    42
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "stump_conifer": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "stump"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "wetland",
+    "arid",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    252,
+    143,
+    42
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "stump_oak": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "stump"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "arid"
+   ],
+   "materials": [
+    "tree:bark",
+    "foliage"
+   ],
+   "triangles": [
+    252,
+    143,
+    42
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "sulfurOre": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:oresulfur"
+   ],
+   "triangles": [
+    1120,
+    280,
+    100
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "techParts": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:poly",
+    "prop:steel"
+   ],
+   "triangles": [
+    1499,
+    334,
+    77
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "tide_boulders_a": {
+   "file": "models-v4/coastal.glb",
+   "roles": [
+    "large detail",
+    "rock"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    2400,
+    680,
+    150
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "torch": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:rust",
+    "prop:wood"
+   ],
+   "triangles": [
+    980,
+    164,
+    68
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "traumaKit": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:plastic",
+    "prop:poly",
+    "prop:steel"
+   ],
+   "triangles": [
+    272,
+    96,
+    12
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "twigs_a": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    478,
+    286,
+    142
+   ],
+   "collision": "none"
+  },
+  "twigs_b": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    548,
+    327,
+    164
+   ],
+   "collision": "none"
+  },
+  "twigs_c": {
+   "file": "models-land/details_forest.glb",
+   "roles": [
+    "detail"
+   ],
+   "biomes": [
+    "coast",
+    "forest",
+    "grassland",
+    "wetland",
+    "arid",
+    "alpine"
+   ],
+   "materials": [
+    "untextured:plain"
+   ],
+   "triangles": [
+    618,
+    369,
+    185
+   ],
+   "collision": "none"
+  },
+  "wall_metal": {
+   "file": "models-v4/building_metal.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:steel"
+   ],
+   "triangles": [
+    1700,
+    276,
+    276
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "wall_stone": {
+   "file": "models-v4/building_stone.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:concrete",
+    "prop:stone"
+   ],
+   "triangles": [
+    2036,
+    564,
+    36
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "wall_wood": {
+   "file": "models-v4/building_wood.glb",
+   "roles": [
+    "building part"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:planks",
+    "prop:steel"
+   ],
+   "triangles": [
+    1124,
+    252,
+    96
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "warmJacket": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:fur",
+    "prop:steel"
+   ],
+   "triangles": [
+    3052,
+    744,
+    140
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "wave_shelf_a": {
+   "file": "models-v4/coastal.glb",
+   "roles": [
+    "landmark"
+   ],
+   "biomes": [
+    "coast"
+   ],
+   "materials": [
+    "rock"
+   ],
+   "triangles": [
+    3400,
+    950,
+    190
+   ],
+   "collision": "collision/rocks.json"
+  },
+  "windthrow_spruce": {
+   "file": "models-v4/deadwood.glb",
+   "roles": [
+    "dead tree"
+   ],
+   "biomes": [
+    "forest",
+    "wetland",
+    "alpine",
+    "mountain"
+   ],
+   "materials": [
+    "tree:cbark",
+    "foliage"
+   ],
+   "triangles": [
+    700,
+    408,
+    180
+   ],
+   "collision": "trunk: height and radius in models-v4/manifest.json"
+  },
+  "wiring": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:leather",
+    "prop:poly",
+    "prop:steel"
+   ],
+   "triangles": [
+    1498,
+    353,
+    84
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "wood": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:bark",
+    "prop:canvas",
+    "prop:planks"
+   ],
+   "triangles": [
+    584,
+    334,
+    50
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "workbench1": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    1632,
+    372,
+    192
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "workbench2": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:paint",
+    "prop:steel",
+    "prop:stone",
+    "prop:wood"
+   ],
+   "triangles": [
+    1840,
+    452,
+    204
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "workbench3": {
+   "file": "models-v4/stations.glb",
+   "roles": [
+    "station"
+   ],
+   "biomes": "any",
+   "materials": [
+    "untextured:glow",
+    "prop:paint",
+    "prop:plastic",
+    "prop:rust",
+    "prop:steel",
+    "prop:wood"
+   ],
+   "triangles": [
+    1712,
+    412,
+    192
+   ],
+   "collision": "models-v4/manifest.json"
+  },
+  "yardPlate": {
+   "file": "models-v4/items.glb",
+   "roles": [
+    "item"
+   ],
+   "biomes": "any",
+   "materials": [
+    "prop:canvas",
+    "prop:leather",
+    "prop:rust",
+    "prop:steel"
+   ],
+   "triangles": [
+    2632,
+    564,
+    148
+   ],
+   "collision": "models-v4/manifest.json"
+  }
+ }
+}

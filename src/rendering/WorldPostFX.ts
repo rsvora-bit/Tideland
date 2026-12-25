@@ -6,7 +6,10 @@ import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import type {DevelopmentLightingProfile,GraphicsQuality} from '../core/types';
+import {SunVisibilityPass,sunGlareCode,sunGlareUniforms,sunOnScreen} from './SunGlare';
+import {LightShaftPass} from './LightShafts';
+import {duskAmount,styleIndex,styleShafts,type StyleAir} from './shaderStyle';
+import type {DevelopmentLightingProfile,GraphicsQuality,ShaderStyle} from '../core/types';
 
 export function postColorProfile(quality:GraphicsQuality,profile:DevelopmentLightingProfile){
   const candidate=profile==='candidate',ultra=quality==='ultra';
@@ -14,10 +17,25 @@ export function postColorProfile(quality:GraphicsQuality,profile:DevelopmentLigh
 }
 
 const gradingShader={
-  uniforms:{tDiffuse:{value:null},night:{value:0},storm:{value:0},dusk:{value:0},candidateProfile:{value:0}},
+  uniforms:{tDiffuse:{value:null},night:{value:0},storm:{value:0},dusk:{value:0},candidateProfile:{value:0},shaderStyle:{value:0},shafts:{value:null as THREE.Texture|null},shaftColor:{value:new THREE.Color(0,0,0)},...sunGlareUniforms()},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float night;uniform float storm;uniform float dusk;uniform float candidateProfile;varying vec2 vUv;
-    void main(){vec4 src=texture2D(tDiffuse,vUv);vec3 c=src.rgb;float l=dot(c,vec3(.2126,.7152,.0722));if(candidateProfile>.5){
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float night;uniform float storm;uniform float dusk;uniform float candidateProfile,shaderStyle;uniform sampler2D shafts;uniform vec3 shaftColor;varying vec2 vUv;
+    ${sunGlareCode}
+    // Cinematic Coast: cool shadows, warm lights, a soft S-curve. Vibrant Survival: weak colours gain more than strong ones, so greens live and nothing glows.
+    vec3 styled(vec3 c){
+      float l=dot(c,vec3(.2126,.7152,.0722)),top=max(c.r,max(c.g,c.b)),low=min(c.r,min(c.g,c.b)),rich=(top-low)/max(top,.0001),calm=1.-storm*.55;
+      if(shaderStyle<1.5){
+        c=mix(vec3(l),c,1.+(.17-rich*.10)*calm);c*=mix(1.,pow(max(l,.0001)/.20,.15),1.-smoothstep(.20,.62,l));
+        vec3 shade=mix(vec3(.93,.985,1.075),vec3(.86,.94,1.10),night),light=vec3(1.045+dusk*.05,1.005+dusk*.008,.945-dusk*.05);
+        c*=mix(vec3(1.),mix(shade,light,smoothstep(.05,.62,l)),calm);
+      }else{
+        float green=smoothstep(.0,.35,(c.g-max(c.r*.86,c.b))/max(top,.0001));
+        c=mix(vec3(l),c,1.+(.34-rich*.30)*calm*(1.-night*.6));c*=mix(vec3(1.),vec3(.985,1.055,.94),green*(1.-night));
+        c*=mix(1.,pow(max(l,.0001)/.18,.09),1.-smoothstep(.18,.6,l))*(1.+.045*(1.-smoothstep(.25,1.,l))*(1.-night));c*=vec3(1.+dusk*.045,1.+dusk*.008,1.-dusk*.035);
+      }
+      return max(c,0.);
+    }
+    void main(){vec4 src=texture2D(tDiffuse,vUv);vec3 c=src.rgb+sunGlare(vUv);if(shaderStyle>.5){if(shaftColor.r>0.)c+=shaftColor*texture2D(shafts,vUv).r;gl_FragColor=vec4(styled(c),src.a);return;}float l=dot(c,vec3(.2126,.7152,.0722));if(candidateProfile>.5){
       // Keep HDR highlights, avoid an additive black-level lift or another tone map.
       float saturation=1.015-storm*.12;vec3 graded=mix(vec3(l),c,saturation);
       float midtoneWeight=1.-smoothstep(.15,1.2,l);
@@ -33,6 +51,9 @@ export class WorldPostFX {
   private readonly composer:EffectComposer;
   private readonly renderPass:RenderPass;
   private readonly ssao:DepthAO;
+  private readonly sunSeen=new SunVisibilityPass();
+  private readonly shafts=new LightShaftPass();private style:ShaderStyle='original';private styleAirOn=false;private primed=true;
+  private readonly sunGlow={direction:new THREE.Vector3(0,1,0),color:new THREE.Color(),amount:0};
   private readonly antialias:ShaderPass;
   private readonly bloom:UnrealBloomPass;
   private readonly grade:ShaderPass;
@@ -55,17 +76,17 @@ export class WorldPostFX {
   constructor(private readonly renderer:THREE.WebGLRenderer,scene:THREE.Scene,camera:THREE.PerspectiveCamera){
     const target=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType)});
     this.composer=new EffectComposer(renderer,target);
-    this.renderPass=new RenderPass(scene,camera);this.composer.addPass(this.renderPass);
+    this.renderPass=new RenderPass(scene,camera);this.composer.addPass(this.renderPass);this.composer.addPass(this.sunSeen);this.composer.addPass(this.shafts);
     this.ssao=new DepthAO(camera);this.composer.addPass(this.ssao);
     this.bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.15,.38,.94);this.composer.addPass(this.bloom);
-    this.grade=new ShaderPass(gradingShader);this.composer.addPass(this.grade);
+    this.grade=new ShaderPass(gradingShader);this.grade.uniforms.glareSeen.value=this.sunSeen.target.texture;this.grade.uniforms.shafts.value=this.shafts.target.texture;this.composer.addPass(this.grade);
     this.output=new OutputPass();this.composer.addPass(this.output);
     this.antialias=new ShaderPass(FXAAShader);this.composer.addPass(this.antialias);
     this.setQuality('high');
   }
 
   private syncPasses():void{
-    const qualityAllows=this.quality==='high'||this.quality==='ultra';this.enabled=this.userEnabled&&qualityAllows;this.ssao.enabled=this.enabled&&this.userSsao;this.bloom.enabled=this.enabled&&this.userBloom;this.grade.enabled=this.enabled;this.output.enabled=this.enabled;
+    const qualityAllows=this.quality==='high'||this.quality==='ultra';this.enabled=this.userEnabled&&qualityAllows;this.ssao.setOcclusion(this.userSsao);this.ssao.enabled=this.enabled&&(this.userSsao||this.styleAirOn);this.bloom.enabled=this.enabled&&this.userBloom;this.grade.enabled=this.enabled;this.output.enabled=this.enabled;
   }
   setQuality(q:GraphicsQuality):void{
     this.quality=q;this.ssao.setProfile(q,this.aoPreview);const color=postColorProfile(q,this.colorPreview);
@@ -76,16 +97,33 @@ export class WorldPostFX {
 
   update(timeOfDay:number,weatherBlend:number,storm:number):void{
     const night=1-THREE.MathUtils.smoothstep(Math.sin((timeOfDay-6)/24*Math.PI*2),-.16,.28);
-    const dusk=Math.max(0,1-Math.abs((((timeOfDay+6)%24)-12)/3));
+    const dusk=duskAmount(timeOfDay);
     this.grade.uniforms.night.value=THREE.MathUtils.clamp(night,0,1);this.grade.uniforms.storm.value=THREE.MathUtils.clamp(Math.max(weatherBlend*.45,storm),0,1);this.grade.uniforms.dusk.value=THREE.MathUtils.clamp(dusk,0,1);
   }
 
+  /** Look chosen by the player. One frame draws the shafts even without a sun, so their programs are ready before it comes into view. */
+  setStyle(style:ShaderStyle):void{if(style===this.style)return;this.style=style;this.grade.uniforms.shaderStyle.value=styleIndex(style);this.primed=style==='original';if(style==='original')this.setAir(null);}
+  setAir(air:StyleAir|null,color=this.sunGlow.color,sunColor=color,clock=0):void{const on=!!air&&air.density>0;this.ssao.setAir(on?air!.density:0,air?.falloff??.05,air?.sun??0,air?.banks??0,color,sunColor,this.sunGlow.direction,clock);if(on!==this.styleAirOn){this.styleAirOn=on;this.syncPasses();}}
+
+  /** Glare around the sun when the player looks towards it. `amount` already holds height, clouds and water. */
+  setSun(direction:THREE.Vector3,color:THREE.Color,amount:number):void{this.sunGlow.direction.copy(direction);this.sunGlow.color.copy(color);this.sunGlow.amount=amount;}
+  private syncSun():void{
+    this.syncShafts();const camera=this.renderPass.camera as THREE.PerspectiveCamera,glare=this.grade.uniforms.glareColor.value as THREE.Color;let weight=0;
+    if(this.bloom.enabled&&this.sunGlow.amount>.01){camera.updateMatrixWorld();const at=sunOnScreen(camera,this.sunGlow.direction);weight=at.weight*this.sunGlow.amount;this.sunSeen.sunUv.set(at.x,at.y);(this.grade.uniforms.glareUv.value as THREE.Vector2).set(at.x,at.y);this.sunSeen.aspect=camera.aspect;this.grade.uniforms.glareAspect.value=camera.aspect;}
+    this.sunSeen.enabled=weight>0;glare.copy(this.sunGlow.color).multiplyScalar(weight);
+  }
+  private syncShafts():void{
+    const color=this.grade.uniforms.shaftColor.value as THREE.Color,camera=this.renderPass.camera as THREE.PerspectiveCamera;let weight=0;
+    if(this.enabled&&this.style!=='original'){camera.updateMatrixWorld();if(this.sunGlow.amount>.01){const at=sunOnScreen(camera,this.sunGlow.direction,undefined,1.0,1.8);weight=at.weight*this.sunGlow.amount*styleShafts(this.style,this.sunGlow.direction.y);this.shafts.sunUv.set(at.x,at.y);this.shafts.aspect=camera.aspect;}}
+    this.shafts.enabled=weight>.004||!this.primed&&this.enabled;if(this.enabled)this.primed=true;color.copy(this.sunGlow.color).multiplyScalar(weight*.62);
+  }
   render():void{
+    this.syncSun();
     if(this.enabled){this.composer.render();this.renderedProfiles.ao=this.ssao.enabled?this.aoPreview:null;this.renderedProfiles.color=this.grade.enabled?this.colorPreview:null;}
     else{this.renderer.render(this.renderPass.scene,this.renderPass.camera);this.renderedProfiles.ao=null;this.renderedProfiles.color=null;}
     this.renderedFrames++;
   }
   resize(width:number,height:number,pixelRatio:number):void{this.composer.setPixelRatio(Math.max(.5,pixelRatio));this.composer.setSize(Math.max(1,width),Math.max(1,height));this.antialias.uniforms.resolution.value.set(1/Math.max(1,width*pixelRatio),1/Math.max(1,height*pixelRatio));}
   dispose():void{for(const pass of this.composer.passes)pass.dispose();this.composer.dispose();}
-  diagnostics(){return {enabled:this.enabled,quality:this.quality,ssao:this.ssao.enabled,bloom:this.bloom.enabled,bloomStrength:this.bloom.strength,userEnabled:this.userEnabled,renderPath:this.enabled?'composer':'direct',grading:this.enabled&&this.grade.enabled,outputPass:this.enabled&&this.output.enabled,fxaa:this.enabled&&this.antialias.enabled,aoProfile:this.aoPreview,colorProfile:this.colorPreview,aoParameters:this.ssao.diagnostics(),colorParameters:postColorProfile(this.quality,this.colorPreview),renderedProfiles:{...this.renderedProfiles},renderedFrames:this.renderedFrames};}
+  diagnostics(){return {enabled:this.enabled,quality:this.quality,ssao:this.ssao.enabled&&this.userSsao,shaderStyle:this.style,shafts:this.shafts.enabled,air:this.styleAirOn,bloom:this.bloom.enabled,bloomStrength:this.bloom.strength,userEnabled:this.userEnabled,renderPath:this.enabled?'composer':'direct',grading:this.enabled&&this.grade.enabled,outputPass:this.enabled&&this.output.enabled,fxaa:this.enabled&&this.antialias.enabled,aoProfile:this.aoPreview,colorProfile:this.colorPreview,aoParameters:this.ssao.diagnostics(),colorParameters:postColorProfile(this.quality,this.colorPreview),renderedProfiles:{...this.renderedProfiles},renderedFrames:this.renderedFrames};}
 }

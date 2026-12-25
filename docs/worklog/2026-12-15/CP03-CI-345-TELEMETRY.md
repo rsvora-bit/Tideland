@@ -8,7 +8,7 @@ Date: 15 Dec 2026 (Europe/Prague)
 - Exact remote baseline: `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`
 - Failed run: [CI #345](https://github.com/rsvora-bit/Tideland/actions/runs/49468501374)
 - Failed job: World QA (Testing Mode), job `152284442643`
-- Failure location: `scripts/testing-mode-qa.mjs:59`
+- Failure location: `scripts/qa/world/testing-mode-qa.mjs:59`
 - GitHub Actions log: `AssertionError: F3 world telemetry identifies active tree, rock, shoreline LOD and nearest asset ID`; browser errors were empty.
 
 The old check required `/TREES LOD[012]/`, which only describes CP02's single quality-selected LOD index. CP03 reports the number of visible instances at each of its three per-tree LOD levels. The exact build displayed, for example, `TREES LOD6/57/399`; the first count is not an LOD index. The test rejected this valid output before checking its other three conditions.
@@ -33,7 +33,7 @@ The exact LOD counts in the DOM are not compared to a later bridge read because 
 
 - Clean immutable QA build from source SHA `0145138c3a52316b6bdf07ed6c84ddd3499ee1b5`, `VITE_TIDELAND_QA=1`, Node `v22.23.5`, arm64. QA dist manifest: 789 files; write and verification passed.
 - Headed Chrome 159 WebGL renderer: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`, 1280×720, DPR 1. This is hardware accelerated; not SwiftShader.
-- Complete `scripts/testing-mode-qa.mjs --scope=world`: **41 assertions passed**, including telemetry, actual F3 interactions, overlay activation/deactivation, three asset teleports, hazard/weather flow, test save lock, and byte-for-byte unchanged browser saves. Zero unexpected console/page errors.
+- Complete `scripts/qa/world/testing-mode-qa.mjs --scope=world`: **41 assertions passed**, including telemetry, actual F3 interactions, overlay activation/deactivation, three asset teleports, hazard/weather flow, test save lock, and byte-for-byte unchanged browser saves. Zero unexpected console/page errors.
 - `npm test` on Node `v22.23.5`: **760/760 tests, 87/87 files passed**.
 - Node 22 production build (`tsc --noEmit && vite build`): pass; existing bundle-size advisory remains.
 - `scripts/verify-ktx2-bundle.mjs`: pass.

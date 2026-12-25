@@ -1,0 +1,73 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
+const temp=await fs.mkdtemp(path.join(os.tmpdir(),'tideland-future-version-'));
+const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
+const read=async p=>JSON.parse(await fs.readFile(p,'utf8'));
+try{
+ const repo=path.join(temp,'repo'),output=path.join(temp,'project'),sourceSha=git(root,'rev-parse','HEAD');
+ execFileSync('git',['clone','--shared','--quiet',root,repo]);
+ const tagInventory=git(root,'show-ref','--tags');
+ git(repo,'checkout','--quiet','--detach',sourceSha);
+ const build=()=>execFileSync(process.execPath,['scripts/build-project-site.mjs',output],{cwd:repo,stdio:'inherit'});
+ const versionsPath=path.join(repo,'website/data/versions.json');
+ build();
+ const baseline=await read(versionsPath);
+ assert.ok(baseline.versions.length>0&&baseline.publicRelease,'source-backed history and public release required');
+ assert.equal(new Set(baseline.versions.map(v=>v.version)).size,baseline.versions.length,'unique version rows');
+ const old=baseline.versions.find(v=>v.version==='v0.16.0');
+ if(old)assert.equal(old.name,'Interface & Benchmark 2.0','no duplicated version prefix in title');
+ const changelogPath=path.join(repo,'CHANGELOG.md');
+ const changelog=await fs.readFile(changelogPath,'utf8');
+ const tags=new Set(git(repo,'tag','--list','v[0-9]*').split('\n'));
+ const pkg=await read(path.join(repo,'package.json'));
+ const candidate='v'+pkg.version;
+ const currentHeading=changelog.match(/^## (v\d+\.\d+\.\d+)[^\n]*$/m)?.[1];
+ // Exercise the current unreleased candidate when possible. Otherwise use a synthetic future major tag.
+ let simulated=candidate;
+ if(tags.has(simulated)||currentHeading!==simulated){
+  const majors=[...tags,...Array.from(changelog.matchAll(/^## (v\d+\.\d+\.\d+)/gm),m=>m[1])].map(v=>Number(v.slice(1).split('.')[0])).filter(Number.isFinite);
+  simulated='v'+(Math.max(0,...majors)+1)+'.0.0';
+  await fs.writeFile(changelogPath,'## '+simulated+' / EA-0.0 — Simulated Unreleased Candidate (2099-01-01)\n\n- Isolated regression fixture; never published.\n\n'+changelog);
+ }
+ const snapshotPath=path.join(repo,'website/data/github-snapshot.json');
+ const snapshot=await read(snapshotPath);
+ snapshot.releases=snapshot.releases.filter(r=>r.tag!==simulated);
+ await fs.writeFile(snapshotPath,JSON.stringify(snapshot,null,2)+'\n');
+ git(repo,'tag',simulated,sourceSha);
+ build();
+ const data=await read(versionsPath),entry=data.versions.find(v=>v.version===simulated);
+ assert.equal(data.versions.length,baseline.versions.length+1);
+ assert.ok(entry&&!entry.published,'a local tag alone does not publish a release');
+ assert.equal(entry.commit,sourceSha);
+ assert.equal(entry.play,'https://rsvora-bit.github.io/Tideland/versions/'+simulated+'/');
+ assert.equal(data.publicRelease.version,baseline.publicRelease.version,'unpublished tag must not replace public version');
+ assert.equal(data.versions[0].version,simulated);
+ for(const version of data.versions)assert.equal(version.commit,git(repo,'rev-parse',version.version+'^{commit}'));
+ const dev=await read(path.join(repo,'website/data/development.json'));
+ assert.equal(dev.currentPublicVersion,baseline.publicRelease.version);
+ // Simulate publication solely within the temporary clone.
+ snapshot.releases.push({tag:simulated,title:simulated+' – '+entry.name,url:'https://github.com/rsvora-bit/Tideland/releases/tag/'+simulated,publishedAt:'2099-01-01T00:00:00Z'});
+ await fs.writeFile(snapshotPath,JSON.stringify(snapshot,null,2)+'\n');
+ build();
+ const published=await read(versionsPath);
+ assert.equal(published.publicRelease.version,simulated);
+ assert.equal(published.publicRelease.name,entry.name,'public title uses the changelog title, not a duplicated release label');
+ assert.equal((await read(path.join(repo,'website/data/development.json'))).currentPublicVersion,simulated);
+ if(simulated==='v0.17.0')assert.equal((await read(path.join(repo,'website/data/roadmap.json'))).items.find(v=>v.id==='graphics-overhaul').status,'COMPLETED');
+ const assembled=path.join(temp,'pages'),archive=path.join(assembled,'versions','v0.15.0');
+ await fs.mkdir(archive,{recursive:true});
+ await fs.writeFile(path.join(assembled,'index.html'),'existing game root must remain intact\n');
+ await fs.writeFile(path.join(archive,'index.html'),'existing archive must remain intact\n');
+ execFileSync(process.execPath,['scripts/assemble-project-site.mjs',assembled],{cwd:repo,stdio:'inherit'});
+ assert.equal(await fs.readFile(path.join(assembled,'index.html'),'utf8'),'existing game root must remain intact\n');
+ assert.equal(await fs.readFile(path.join(archive,'index.html'),'utf8'),'existing archive must remain intact\n');
+ assert.ok((await fs.stat(path.join(assembled,'project','index.html'))).isFile());
+ assert.ok((await fs.stat(path.join(assembled,'project','favicon.svg'))).isFile());
+ assert.equal(git(root,'show-ref','--tags'),tagInventory,'original repository tags remain unchanged');
+ console.log(JSON.stringify({status:'PASS',sourceSha,baselineVersions:baseline.versions.length,simulatedTag:simulated,originalPublicRelease:baseline.publicRelease.version,rootAndArchivePreserved:true},null,2));
+}finally{await fs.rm(temp,{recursive:true,force:true});}

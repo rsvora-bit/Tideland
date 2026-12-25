@@ -1,0 +1,9 @@
+[
+ {"id":"overview","from":{"x":52,"z":-88,"y":null,"eye":15},"to":{"x":-14,"z":-20,"y":7},"conditions":["day","sunset","rain","night"]},
+ {"id":"hub","from":{"x":-9,"z":26,"y":null,"eye":3.5},"to":{"x":10,"z":-26,"y":9},"conditions":["day"]},
+ {"id":"gallery","from":{"x":17,"z":-26,"y":null,"eye":4.6},"to":{"x":17,"z":-44,"y":3.2},"conditions":["day","sunset","rain"]},
+ {"id":"beds","from":{"x":10,"z":-42.5,"y":null,"eye":2.6},"to":{"x":17,"z":-52,"y":3},"conditions":["day"]},
+ {"id":"terrain","from":{"x":-28,"z":-28,"y":null,"eye":2},"to":{"x":-68,"z":-62,"y":34},"conditions":["day"]},
+ {"id":"rock","from":{"x":-50,"z":48,"y":null,"eye":2},"to":{"x":-92,"z":84,"y":20},"conditions":["day"]},
+ {"id":"coast","from":{"x":74,"z":92,"y":null,"eye":2},"to":{"x":104,"z":50,"y":0},"conditions":["day","sunset"]}
+]

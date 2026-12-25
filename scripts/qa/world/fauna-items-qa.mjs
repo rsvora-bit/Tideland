@@ -1,0 +1,32 @@
+// Real browser check of the phase-two animals and the packed stations.   TIDELAND_QA_URL=… node scripts/qa/world/fauna-items-qa.mjs
+import {chromium} from 'playwright-core';import assert from 'node:assert/strict';import fs from 'node:fs';
+const base=process.env.TIDELAND_QA_URL||'http://127.0.0.1:5071',out=process.env.TIDELAND_QA_DIR||'test-results/fauna-items';fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:[`--use-angle=${process.env.TIDELAND_QA_ANGLE||'metal'}`]}),page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],results=[],report={};page.setDefaultTimeout(120000);
+page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'||/unavailable|keep the bag/.test(m.text()))errors.push(m.text());});const pass=(name,ok,detail='')=>{assert.ok(ok,`${name} ${detail}`);results.push(name);console.log('PASS',name,detail);},shot=name=>page.screenshot({path:`${out}/${name}.jpg`,type:'jpeg',quality:88});
+const playing=()=>page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='playing'&&document.querySelector('.loading-screen')?.hidden);
+try{
+  await page.goto(base);await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='menu'&&document.querySelector('.loading-screen')?.hidden);
+  await page.evaluate(()=>{document.querySelector('.menu-screen [data-action="new"]').click();document.querySelector('#world-seed').value='731942';document.querySelector('[data-save-action="new"][data-save-slot="1"]').click();});await playing();
+  // Dropped stations first, without testing mode, so the save keeps them.
+  const kits=['storage','furnace','workbench1','workbench2','workbench3','bedroll','generator','powerSwitch','lamp','homesteadCore','campfire'];
+  const ids=await page.evaluate(kits=>{const a=window.__TIDELAND,s=a.world().spawn;let spot=null;for(let r=0;r<40&&!spot;r+=4)for(let i=0;i<12&&!spot;i++){const x=s.x+Math.cos(i/2)*r,z=s.z+Math.sin(i/2)*r,h=[[0,0],[3,0],[-3,0],[0,3],[0,-4]].map(([dx,dz])=>a.height(x+dx,z+dz));if(Math.min(...h)>.8&&Math.max(...h)-Math.min(...h)<.7)spot={x,z};}spot??=s;window.kitSpot=spot;
+    const ids=kits.map((id,i)=>{const row=Math.floor(i/4),x=spot.x+(i%4-1.5)*.95,z=spot.z-1.7-row*1.05;return a.dropForTest(id,{x,y:a.height(x,z)+.02,z});});a.teleport({x:spot.x,y:a.height(spot.x,spot.z)+.05,z:spot.z});a.lookAt({x:spot.x,y:a.height(spot.x,spot.z-2.7),z:spot.z-2.7});return ids;},kits);
+  await page.addStyleTag({content:'.qa-clean .game-screen,.qa-clean .game-screen *,.qa-clean .notifications,.qa-clean .notifications *{visibility:hidden!important}'});await page.evaluate(()=>document.body.classList.add('qa-clean'));await page.waitForTimeout(2200);await shot('packed-stations');
+  report.kits=await page.evaluate(()=>window.__TIDELAND.itemModelsForTest());pass('All eleven packed stations show their own model',kits.every(id=>report.kits[id]===3),JSON.stringify(report.kits));
+  // Pick one up with the real key.
+  const target=ids[0];await page.evaluate(id=>{const a=window.__TIDELAND,d=a.snapshot().drops.find(d=>d.id===id);a.teleport({x:d.position.x,y:a.height(d.position.x,d.position.z+1.1)+.05,z:d.position.z+1.1});a.lookAt({x:d.position.x,y:d.position.y+.12,z:d.position.z});},target);
+  await page.waitForFunction(()=>/PICK UP/.test(window.__TIDELAND.interaction()?.action??''));await page.keyboard.press('e');await page.waitForFunction(id=>!window.__TIDELAND.snapshot().drops.some(d=>d.id===id),target);
+  pass('A packed station is picked up with the key and lands in the inventory',await page.evaluate(()=>window.__TIDELAND.sim().count('storage'))===1);
+  // Animals: presence, habitat, photos and reactions.
+  const herd=await page.evaluate(()=>{const a=window.__TIDELAND;return a.wildlife().map(w=>({id:w.id,species:w.species,x:w.position.x,y:w.position.y,z:w.position.z,biome:a.biomeAt(w.position.x,w.position.z),health:w.health}));});report.population=herd.reduce((m,w)=>({...m,[w.species]:(m[w.species]??0)+1}),{});
+  pass('Hares, foxes, goats and bears live on the island',['islandHare','islandFox','mountainGoat','brownBear'].every(s=>report.population[s]>0),JSON.stringify(report.population));
+  await page.evaluate(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');a.dev('time',10.5);});
+  for(const species of ['islandHare','islandFox','mountainGoat','brownBear']){const w=herd.find(h=>h.species===species),d={islandHare:3,islandFox:3.4,mountainGoat:5,brownBear:6}[species];
+    // Arrive, let the world show the animal for a moment, then freeze it for a portrait.
+    const aim=()=>page.evaluate(({id,up})=>{const a=window.__TIDELAND,q=a.wildlife().find(x=>x.id===id).position;a.lookAt({x:q.x,y:q.y+up,z:q.z});},{id:w.id,up:{islandHare:.2,islandFox:.35,mountainGoat:.6,brownBear:.7}[species]});
+    await page.evaluate(({w,d})=>{const a=window.__TIDELAND,p=[...Array(16)].map((_,i)=>{const t=i/16*6.283,x=w.x+Math.cos(t)*d,z=w.z+Math.sin(t)*d;return{x,z,h:a.height(x,z)};}).sort((q,r)=>Math.abs(q.h-w.y)-Math.abs(r.h-w.y))[0];a.setCapturePaused(false);a.teleport({x:p.x,y:p.h+.05,z:p.z});},{w,d});await aim();await page.waitForTimeout(260);await page.evaluate(()=>window.__TIDELAND.setCapturePaused(true));await aim();await page.waitForTimeout(500);await shot(species);
+    await page.evaluate(()=>window.__TIDELAND.setCapturePaused(false));await page.waitForTimeout(700);await aim();await page.waitForTimeout(120);await shot(`${species}-moving`);
+    const after=await page.evaluate(id=>{const w=window.__TIDELAND.wildlife().find(w=>w.id===id);return{state:w.state,x:w.position.x,z:w.position.z,y:w.position.y};},w.id),moved=Math.hypot(after.x-w.x,after.z-w.z);report[species]={...after,moved};
+    pass(`${species} ${species==='brownBear'?'charges':'runs away'}`,species==='brownBear'?['chase','attack'].includes(after.state):after.state==='flee'&&moved>1,JSON.stringify(report[species]));}
+  pass('No browser or application errors',errors.length===0,errors.join(' | '));fs.writeFileSync(`${out}/results.json`,JSON.stringify({passed:true,results,report,errors},null,2));
+}catch(error){console.error('FAIL',error.message);await shot('failure').catch(()=>{});fs.writeFileSync(`${out}/results.json`,JSON.stringify({passed:false,results,report,errors,error:error.message},null,2));process.exitCode=1;}finally{await browser.close();}

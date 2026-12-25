@@ -13,7 +13,7 @@ Status: **READY locally**. Focused QA and full local validation passed; final CI
 
 ## Focused validation
 
-- `npx vitest run tests/benchmark.test.ts`: **4/4 passed**.
+- `npx vitest run tests/unit/gameplay/benchmark.test.ts`: **4/4 passed**.
 - `npm run build`: **passed** with the existing Vite chunk-size advisory (main JavaScript bundle is about 3.58 MB before gzip / 1.23 MB gzip).
 - `npm run test:benchmark` with installed Playwright Chromium and SwiftShader: **passed**. Verified main-menu start, invalid cancellation, save/settings isolation, five fixed scenes, metrics, local history isolation, JSON export/import and no unexpected browser console/page errors.
 - The first attempts that forced the system Google Chrome headless process stalled in its WebGL GPU service; the QA script now uses the installed Playwright Chromium. The successful run used software rendering for functional QA only. It is not a hardware performance result.
@@ -26,7 +26,7 @@ Open the main menu with no active saved world, choose **Cinematic Benchmark**, a
 
 ## Changed files
 
-`README.md`, `scripts/tech-tree-qa.mjs`, `src/app/GameApp.ts`, `src/core/types.ts`, `src/ui/UI.ts`, `src/ui/style.css`, `src/benchmark/`, `src/vite-env.d.ts`, `tests/benchmark.test.ts`, `scripts/benchmark-qa.mjs`, `package.json`, `vite.config.ts`, `website/data/benchmarks.json`, `website/data/development.json`, `website/data/roadmap.json`, `website/assets/screenshots/site/` (fresh desktop/mobile capture and provenance), `docs/ROADMAP-WEB.md`, `docs/OVERNIGHT-PROGRESS.md`, `docs/screenshots/cp24/benchmark-progress.png`.
+`README.md`, `scripts/qa/tech-tree/tech-tree-qa.mjs`, `src/app/GameApp.ts`, `src/core/types.ts`, `src/ui/UI.ts`, `src/ui/style.css`, `src/benchmark/`, `src/vite-env.d.ts`, `tests/unit/gameplay/benchmark.test.ts`, `scripts/qa/gameplay/benchmark-qa.mjs`, `package.json`, `vite.config.ts`, `website/data/benchmarks.json`, `website/data/development.json`, `website/data/roadmap.json`, `website/assets/screenshots/site/` (fresh desktop/mobile capture and provenance), `docs/ROADMAP-WEB.md`, `docs/OVERNIGHT-PROGRESS.md`, `docs/screenshots/cp24/benchmark-progress.png`.
 
 ## CI and release boundary
 

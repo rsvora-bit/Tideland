@@ -8,7 +8,7 @@ The MacBook checkout was verified on `dev/v0.16.0-interface` at the expected sta
 
 ### Tech Tree craft-wait fix
 
-`scripts/tech-tree-qa.mjs` now uses `waitForCraftResult` for every craft-result wait, including Field Shirt, both Field Medicine pieces, Dockside Cleaver, Quarry Plate, Trauma Kit and Quarry Maul. It waits for the exact expected inventory count with a bounded 120-second timeout. On timeout it reports the target item, expected and actual counts, elapsed and allowed time, screen and each queued recipe with remaining and total game seconds. The original research, resource-cost, item-count, equipment, combat, death and save/reload assertions remain intact. Crafting times, game balance, save data and schema were not changed.
+`scripts/qa/tech-tree/tech-tree-qa.mjs` now uses `waitForCraftResult` for every craft-result wait, including Field Shirt, both Field Medicine pieces, Dockside Cleaver, Quarry Plate, Trauma Kit and Quarry Maul. It waits for the exact expected inventory count with a bounded 120-second timeout. On timeout it reports the target item, expected and actual counts, elapsed and allowed time, screen and each queued recipe with remaining and total game seconds. The original research, resource-cost, item-count, equipment, combat, death and save/reload assertions remain intact. Crafting times, game balance, save data and schema were not changed.
 
 ### MacBook validation results
 

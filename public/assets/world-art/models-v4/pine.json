@@ -1,0 +1,47 @@
+{
+ "pine_a": {
+  "tris": [
+   3824,
+   1500,
+   260
+  ],
+  "height": 18.72,
+  "radius": 4.54
+ },
+ "pine_b": {
+  "tris": [
+   4296,
+   1684,
+   284
+  ],
+  "height": 15.17,
+  "radius": 5.29
+ },
+ "pine_coast": {
+  "tris": [
+   3360,
+   1376,
+   248
+  ],
+  "height": 9.66,
+  "radius": 5.22
+ },
+ "pine_young": {
+  "tris": [
+   2296,
+   964,
+   236
+  ],
+  "height": 5.47,
+  "radius": 2.03
+ },
+ "pine_sapling": {
+  "tris": [
+   592,
+   316,
+   164
+  ],
+  "height": 1.92,
+  "radius": 0.85
+ }
+}

@@ -39,8 +39,8 @@ try {
   await page.waitForFunction(()=>!!window.__TIDELAND,null,{timeout:bootTimeout});
   await page.locator('.loading-screen').waitFor({state:'hidden',timeout:bootTimeout});
   console.log('MENU READY');
+  await page.locator('.menu-screen [data-action="new"]').click();
   await page.locator('#world-seed').fill(String(seed));
-  await page.locator('[data-action="new"]').click();
   await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',null,{timeout:bootTimeout});
   console.log('PLAYING');

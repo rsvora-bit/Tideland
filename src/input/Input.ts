@@ -5,8 +5,26 @@ const INTERACTIVE_INPUT_SELECTOR='input,select,textarea,button,a,[role="button"]
 
 /** Preserve native keyboard activation when focus is on a control or one of its descendants. */
 export function shouldIgnoreGameplayKey(target:EventTarget|null,code:string):boolean{
+  // Escape is the global back/pause key, including while a button has focus.
+  // Settings labels it as the back shortcut, and treating it like other
+  // gameplay keys here made keyboard back silently fail after clicking a control.
+  if(code==='Escape')return false;
   if(GLOBAL_DEVELOPER_KEYS.has(code)||!target||typeof (target as Element).closest!=='function')return false;
   return !!(target as Element).closest(INTERACTIVE_INPUT_SELECTOR);
+}
+
+/** Prevent Chrome's close-tab shortcut from stealing Ctrl+W while the player is moving in-game. */
+export function shouldPreventBrowserCloseShortcut(gameplayActive:boolean,code:string,ctrlKey:boolean):boolean{
+  return gameplayActive&&ctrlKey&&code==='KeyW';
+}
+
+/**
+ * Crouch defaults to Ctrl, so crouched play produces Ctrl+R/S/D/F and similar browser
+ * shortcuts. They are suppressed only while the pointer is locked to the game.
+ * Chrome handles Ctrl+W/T/N before the page; GameApp guards those with beforeunload.
+ */
+export function shouldSuppressBrowserShortcut(code:string,ctrlKey:boolean):boolean{
+  return ctrlKey&&/^(Key[A-Z]|Digit\d)$/.test(code);
 }
 
 export class Input {
@@ -20,23 +38,32 @@ export class Input {
   onWheel:(direction:number)=>void=()=>{};
   private handlers: Array<()=>void> = [];
   private readonly lookFilter=new MouseLookFilter(180);
-  private lookFrame=0;
   private ignoreLookUntil=0;
-  constructor(private canvas:HTMLCanvasElement) {
+  /** The console takes the keyboard: keys still reach `onKey`, but nobody walks or shoots with them. */
+  suspended=false;
+  constructor(private canvas:HTMLCanvasElement,private readonly gameplayActive:()=>boolean=()=>false) {
     const bind = (target:EventTarget,type:string,fn:EventListener) => {target.addEventListener(type,fn);this.handlers.push(()=>target.removeEventListener(type,fn));};
     bind(window,'keydown',((e:KeyboardEvent)=>{
       if(shouldIgnoreGameplayKey(e.target,e.code))return;
+      if(shouldPreventBrowserCloseShortcut(this.gameplayActive(),e.code,e.ctrlKey))e.preventDefault();
       if (['Tab','Space','ArrowUp','ArrowDown','F1','F3','F4','F10'].includes(e.code)) e.preventDefault();
-      this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);
+      if(this.locked&&(e.code==='AltLeft'||shouldSuppressBrowserShortcut(e.code,e.ctrlKey)))e.preventDefault();
+      if(!this.suspended)this.keys.add(e.code); if (!e.repeat) this.onKey(e.code,e.shiftKey);
     }) as EventListener);
-    bind(window,'keyup',((e:KeyboardEvent)=>{this.keys.delete(e.code);}) as EventListener);
+    bind(window,'keyup',((e:KeyboardEvent)=>{
+      this.keys.delete(e.code);
+      // macOS never reports keyup for keys released while Command is held, so a
+      // walk key would stay pressed. Physically held keys return via key repeat.
+      if(e.code==='MetaLeft'||e.code==='MetaRight')this.keys.clear();
+    }) as EventListener);
     bind(document,'mousemove',((e:MouseEvent)=>{
       if(!this.locked||performance.now()<this.ignoreLookUntil)return;
       this.lookFilter.add(e.movementX,e.movementY,window.devicePixelRatio||1);
-      if(!this.lookFrame)this.lookFrame=requestAnimationFrame(()=>this.flushLook());
     }) as EventListener);
     bind(document,'pointerlockchange',()=>{
-      this.locked=document.pointerLockElement===canvas;this.keys.clear();this.resetLook();
+      this.locked=document.pointerLockElement===canvas;this.resetLook();
+      // Keys pressed while the lock was being granted are still held; only losing it invalidates them.
+      if(!this.locked)this.keys.clear();
       if(this.locked)this.ignoreLookUntil=performance.now()+80;
       this.onLockChange(this.locked);
     });
@@ -45,14 +72,13 @@ export class Input {
     bind(canvas,'wheel',((e:WheelEvent)=>{e.preventDefault();this.onWheel(Math.sign(e.deltaY));}) as EventListener);
     bind(window,'blur',()=>{this.keys.clear();this.resetLook();this.release();});
   }
-  private flushLook(){
-    this.lookFrame=0;
+  /** Turns the view by everything the pointer did since the last drawn frame. The frame loop calls it, so no picture shows a stale view. */
+  flushLook():void{
     const delta=this.lookFilter.consume();
     if(this.locked&&(delta.x!==0||delta.y!==0))this.onLook(delta.x,delta.y);
   }
   private resetLook(){
     this.lookFilter.clear();
-    if(this.lookFrame){cancelAnimationFrame(this.lookFrame);this.lookFrame=0;}
   }
   down(...keys:string[]) {return keys.some(k=>this.keys.has(k));}
   async lock() {try {await this.canvas.requestPointerLock();this.lastLockError=null;}catch(error) {this.lastLockError=error instanceof Error?`${error.name}: ${error.message}`:String(error);console.warn('[Tideland] Pointer Lock request failed',this.lastLockError);}}

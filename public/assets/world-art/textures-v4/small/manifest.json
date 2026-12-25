@@ -1,0 +1,131 @@
+{
+ "purpose": "256 px maps for prop and skin materials",
+ "source": "tools/world-art/make-small-textures.mjs",
+ "format": "albedo sRGB; nr = RGB OpenGL normal + A linear roughness",
+ "files": {
+  "canvas/nr-256.webp": {
+   "bytes": 19580,
+   "sha256": "232d1a07b4ee4d0a6930d8258ec5f246e76a051fe9b6e70056d1e5295a7ebefb"
+  },
+  "canvas/albedo-256.webp": {
+   "bytes": 16938,
+   "sha256": "20dcde76c1b20a9e52109d7d7b34457575e0a9705777d5b24d003fcd03f2129c"
+  },
+  "leather/nr-256.webp": {
+   "bytes": 77768,
+   "sha256": "4f18dba8875c9b055983f9c321991badf32b45e249c711f5b3e4734bd1c9c456"
+  },
+  "leather/albedo-256.webp": {
+   "bytes": 11382,
+   "sha256": "2aff7acfcdb1848f46cd56418c181a3a88fe19fe0eefd3ed32d9247c1d6c375e"
+  },
+  "hide/nr-256.webp": {
+   "bytes": 76864,
+   "sha256": "8809b64edd5a15eab6bf220e71cba1d02fd464fcf6d78b032b6555231ff4bdd6"
+  },
+  "hide/albedo-256.webp": {
+   "bytes": 18590,
+   "sha256": "6c81a6033d1b59ea14e466e3d96e0d7933f3d70c79e12389462e52299cd91461"
+  },
+  "fur/nr-256.webp": {
+   "bytes": 49950,
+   "sha256": "9c891abaf64f51dc1f1f3b73316399ef4a74ede16348c9a33a286282ee1bcf2b"
+  },
+  "fur/albedo-256.webp": {
+   "bytes": 13392,
+   "sha256": "8809eaf4ce2eb6f010d79ab75b112308e9436751edc4d459ab693f03c3e18583"
+  },
+  "suede/nr-256.webp": {
+   "bytes": 38170,
+   "sha256": "f7aa3ea09aef58372b54072d21a95238e89cdee42c8d28726cf38dbcf7ffed32"
+  },
+  "suede/albedo-256.webp": {
+   "bytes": 15238,
+   "sha256": "b973f57bd10c16b63ce5fcaa12c970d3eb15d66e5654005371b52ec146a175dd"
+  },
+  "skin/nr-256.webp": {
+   "bytes": 64620,
+   "sha256": "bf26a7af7342e0d139a14ca3fd5127f6c70b24e92a8d62a959fc9f6de016f829"
+  },
+  "skin/albedo-256.webp": {
+   "bytes": 5308,
+   "sha256": "1bf0c550402b6d8d10cfad73659d1482529685b7e6e27f0ad1535ebffb61ae5a"
+  },
+  "ore-iron/nr-256.webp": {
+   "bytes": 33590,
+   "sha256": "4ac2bc27aeab742123a75c97a58bd99e4026898aa7cccae102574911edf0844a"
+  },
+  "ore-iron/albedo-256.webp": {
+   "bytes": 10406,
+   "sha256": "4233316876ae0647c22b96ec1e86fdb5adcd392f9993509d768c62efde90f8f3"
+  },
+  "ore-sulfur/nr-256.webp": {
+   "bytes": 32988,
+   "sha256": "14ea73559572421552a4a3e22667959aa5ea1464bc84ceb53084258a0b89baca"
+  },
+  "ore-sulfur/albedo-256.webp": {
+   "bytes": 11100,
+   "sha256": "5385638a56a67d5782ebad3dd2f74af8167b7019909da0c7aee30136b3c9187c"
+  },
+  "ore-hq/nr-256.webp": {
+   "bytes": 50564,
+   "sha256": "61334f5ce0c315481efc3d42798143e37d0e1deb362cc75731d29becc9b8822e"
+  },
+  "ore-hq/albedo-256.webp": {
+   "bytes": 15130,
+   "sha256": "6c3350900ad2bfeb5d8803d89035b870bc9cdf9d95d0db342096f8d6b3d06792"
+  },
+  "granite/nr-256.webp": {
+   "bytes": 32368,
+   "sha256": "da0af471eb28ce0ab40e2819de6e2dd74fad077af4ef32f0d5234e04c60aa863"
+  },
+  "metal-worn/nr-256.webp": {
+   "bytes": 33734,
+   "sha256": "de6b2af6832f23402a51a0b0a13510984f47789a4b7469fe82e519d4cb145fa0"
+  },
+  "old-wood/nr-256.webp": {
+   "bytes": 37486,
+   "sha256": "8207771a0e9bc4b13166ca8bbeb554f3a9002334c0a6e5ccc1e0e53e5367651d"
+  },
+  "building-wood/nr-256.webp": {
+   "bytes": 29888,
+   "sha256": "25e8d369c7672d869e67f6979cdc430a88725b039a3bce0fe33c61d6fcd6daee"
+  },
+  "bark/nr-256.webp": {
+   "bytes": 33850,
+   "sha256": "e97312bdff97fe17f5ef1be0f4fbcfee3a9ae4505e58c83abe5b36ec2a310136"
+  },
+  "conifer-bark/nr-256.webp": {
+   "bytes": 41910,
+   "sha256": "c2a1ab1bb7814d2228320dbbef33b742d0d2016f08e11ba413b0774c5119b419"
+  },
+  "birch-bark/nr-256.webp": {
+   "bytes": 45388,
+   "sha256": "a62b5541e313a14f658bc74f468cb12f27a6c6394f484d6a7c455885251b97b4"
+  },
+  "birch-bark-b/nr-256.webp": {
+   "bytes": 42284,
+   "sha256": "8535ec2dca0b3009d513e939095dfa1c4a06c88c6150e0fb683f343e788f1d32"
+  },
+  "painted-metal/nr-256.webp": {
+   "bytes": 21548,
+   "sha256": "d2246b866fe6c28664bfb06964c459999cd761aab0db087ee093afb7ebcf4bc7"
+  },
+  "rust-metal/nr-256.webp": {
+   "bytes": 58574,
+   "sha256": "b75123a22aee93977d8c8813572495d6d34b63a9000936eaeef53973f119bb0b"
+  },
+  "steel-sheet-rust/nr-256.webp": {
+   "bytes": 27412,
+   "sha256": "9ae9d5ef335ed95c3fc0e836b5bb1ac818cf1b61b1eeac77d21a7e7d8bc34bb9"
+  },
+  "concrete-old/nr-256.webp": {
+   "bytes": 34000,
+   "sha256": "74ed186d70ef4af886323391f3a25cb39383db7f70e48d28e1cd12d3b0560669"
+  },
+  "plastic-dark/nr-256.webp": {
+   "bytes": 23780,
+   "sha256": "fecf0266753ee970f55f7bc160a461d0ef22b64467ef1d1a395c98db594a4af4"
+  }
+ }
+}

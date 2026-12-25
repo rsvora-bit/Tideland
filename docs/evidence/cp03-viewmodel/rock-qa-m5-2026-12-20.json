@@ -1,0 +1,355 @@
+{
+  "tool": "rock",
+  "url": "http://127.0.0.1:4187/",
+  "angle": "metal",
+  "startedAt": "2026-12-20T14:57:50.975Z",
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "dpr": 1,
+    "anisotropy": 16
+  },
+  "checks": [
+    {
+      "label": "four stone nodes exist near spawn",
+      "ok": true,
+      "detail": {
+        "stones": [
+          "stone-1500",
+          "stone-1501",
+          "stone-1685",
+          "stone-1687"
+        ]
+      }
+    },
+    {
+      "label": "legacy rock is active before the prototype attaches",
+      "ok": true,
+      "detail": {
+        "active": "rock",
+        "overlayActive": false
+      }
+    },
+    {
+      "label": "prototype supports the rock and hides the procedural hand",
+      "ok": true,
+      "detail": {
+        "overlayActive": true,
+        "triangles": {
+          "arms": 6192,
+          "tool": 320,
+          "tools": {
+            "hatchet": 380,
+            "pickaxe": 456,
+            "rock": 320
+          },
+          "total": 6512
+        }
+      }
+    },
+    {
+      "label": "rock stays inside the triangle budget (arms <= 12k, tool <= 3k)",
+      "ok": true,
+      "detail": {
+        "arms": 6192,
+        "tool": 320,
+        "tools": {
+          "hatchet": 380,
+          "pickaxe": 456,
+          "rock": 320
+        },
+        "total": 6512
+      }
+    },
+    {
+      "label": "slot switch lowers the rock and re-equips it through equip into idle",
+      "ok": true,
+      "detail": {
+        "off": false,
+        "sequence": [
+          null,
+          "equip",
+          "idle"
+        ],
+        "on": "idle"
+      }
+    },
+    {
+      "label": "viewmodel stays in its depth-cleared pass next to the rock (no world clipping)",
+      "ok": true,
+      "detail": {
+        "nearestDepth": 0.542989512122133
+      }
+    },
+    {
+      "label": "gather on stone drives one contact and one impact, then returns to idle",
+      "ok": true,
+      "detail": {
+        "before": {
+          "contact": 0,
+          "impact": 0,
+          "equipped": 2
+        },
+        "after": {
+          "contact": 1,
+          "impact": 1,
+          "equipped": 2
+        },
+        "midSwing": {
+          "clip": "swing",
+          "time": 0.14950000000000002
+        },
+        "state": "idle"
+      }
+    },
+    {
+      "label": "both strike loops actually gathered stone",
+      "ok": true,
+      "detail": {
+        "legacy": 84,
+        "prototype": 112
+      }
+    },
+    {
+      "label": "walk and sprint keep the tool overlay active; sprint tucks the viewmodel",
+      "ok": true,
+      "detail": {
+        "walk": 4.4,
+        "sprint": 7.1,
+        "sprintPose": 1
+      }
+    },
+    {
+      "label": "crouch lowers the eye with the tool attached",
+      "ok": true,
+      "detail": {
+        "standEye": 5.99,
+        "crouchEye": 5.532
+      }
+    },
+    {
+      "label": "Alt free-look state toggles with the tool attached",
+      "ok": true,
+      "detail": {
+        "during": true
+      }
+    },
+    {
+      "label": "a strike while strafing plays the swing on top of the walk layer",
+      "ok": true,
+      "detail": {
+        "midClip": "swing",
+        "before": {
+          "contact": 7,
+          "impact": 7,
+          "equipped": 2
+        },
+        "after": {
+          "contact": 8,
+          "impact": 8,
+          "equipped": 2
+        }
+      }
+    },
+    {
+      "label": "attach/detach cycles return to identical GPU counters",
+      "ok": true,
+      "detail": [
+        {
+          "programs": 142,
+          "geometries": 503,
+          "textures": 69,
+          "frameDrawCalls": 500,
+          "frameTriangles": 2358535
+        },
+        {
+          "programs": 142,
+          "geometries": 503,
+          "textures": 69,
+          "frameDrawCalls": 500,
+          "frameTriangles": 2358535
+        },
+        {
+          "programs": 142,
+          "geometries": 503,
+          "textures": 69,
+          "frameDrawCalls": 500,
+          "frameTriangles": 2358535
+        }
+      ]
+    },
+    {
+      "label": "no application console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    "before-idle-day-fov40",
+    "before-idle-day-fov50",
+    "before-idle-day-fov75",
+    "before-stone-idle",
+    "before-idle-night",
+    "after-idle-day-fov40",
+    "after-windup-day-fov40",
+    "after-contact-day-fov40",
+    "after-idle-day-fov50",
+    "after-equip-day-fov50",
+    "after-windup-day-fov50",
+    "after-swing-mid-day-fov50",
+    "after-contact-day-fov50",
+    "after-impact-day-fov50",
+    "after-recovery-day-fov50",
+    "after-idle-day-fov75",
+    "after-windup-day-fov75",
+    "after-contact-day-fov75",
+    "after-stone-idle",
+    "after-stone-contact",
+    "after-stone-impact",
+    "after-stone-after-strike",
+    "after-walk",
+    "after-sprint",
+    "after-crouch",
+    "after-freelook-hold",
+    "after-walk-strike",
+    "after-idle-night",
+    "after-contact-night"
+  ],
+  "measurements": {
+    "legacy": {
+      "idle": {
+        "programs": 141,
+        "geometries": 501,
+        "textures": 67,
+        "frameDrawCalls": 493,
+        "frameTriangles": 2378637,
+        "pass": {
+          "calls": 37,
+          "triangles": 5224
+        }
+      },
+      "idleFrames": {
+        "frames": 948,
+        "meanMs": 4.221,
+        "p95Ms": 7.8,
+        "p99Ms": 8.9,
+        "maxMs": 10.9
+      },
+      "swingFrames": {
+        "frames": 938,
+        "meanMs": 4.054,
+        "p95Ms": 7.5,
+        "p99Ms": 8.6,
+        "maxMs": 115.1,
+        "stoneGained": 84
+      }
+    },
+    "attach": {
+      "loadMs": 44,
+      "compileMs": 50.5
+    },
+    "prototype": {
+      "idle": {
+        "programs": 144,
+        "geometries": 507,
+        "textures": 68,
+        "frameDrawCalls": 460,
+        "frameTriangles": 2368618,
+        "pass": {
+          "calls": 4,
+          "triangles": 6512
+        }
+      },
+      "idleFrames": {
+        "frames": 986,
+        "meanMs": 4.058,
+        "p95Ms": 5.3,
+        "p99Ms": 8.1,
+        "maxMs": 8.4
+      },
+      "swingFrames": {
+        "frames": 889,
+        "meanMs": 4.278,
+        "p95Ms": 7.8,
+        "p99Ms": 9,
+        "maxMs": 12.3,
+        "stoneGained": 112
+      },
+      "update": {
+        "updateMsAverage": 0.011017691349895515
+      }
+    },
+    "stoneNodeBefore": {
+      "kind": "stone",
+      "amount": null,
+      "hp": null,
+      "depleted": null,
+      "visible": null
+    },
+    "stoneNodeAfter": {
+      "kind": "stone",
+      "amount": null,
+      "hp": null,
+      "depleted": null,
+      "visible": null
+    },
+    "attachDetachCycles": [
+      {
+        "on": {
+          "programs": 144,
+          "geometries": 470,
+          "textures": 70,
+          "frameDrawCalls": 467,
+          "frameTriangles": 2359823
+        },
+        "off": {
+          "programs": 142,
+          "geometries": 503,
+          "textures": 69,
+          "frameDrawCalls": 500,
+          "frameTriangles": 2358535
+        }
+      },
+      {
+        "on": {
+          "programs": 144,
+          "geometries": 507,
+          "textures": 70,
+          "frameDrawCalls": 467,
+          "frameTriangles": 2359823
+        },
+        "off": {
+          "programs": 142,
+          "geometries": 503,
+          "textures": 69,
+          "frameDrawCalls": 500,
+          "frameTriangles": 2358535
+        }
+      },
+      {
+        "on": {
+          "programs": 144,
+          "geometries": 507,
+          "textures": 70,
+          "frameDrawCalls": 467,
+          "frameTriangles": 2359823
+        },
+        "off": {
+          "programs": 142,
+          "geometries": 503,
+          "textures": 69,
+          "frameDrawCalls": 500,
+          "frameTriangles": 2358535
+        }
+      }
+    ]
+  },
+  "notes": [
+    "Free-look camera rotation needs pointer-lock mouse deltas, which automation cannot provide. Only the state is automated. The overlay renders with the view camera, so it follows cameraYaw by construction."
+  ],
+  "console": [],
+  "failed": 0,
+  "finishedAt": "2026-12-20T14:58:57.441Z"
+}

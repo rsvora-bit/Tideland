@@ -32,7 +32,9 @@ export const RECIPES: Record<string, RecipeDefinition> = {
   workbench1:{id:'workbench1',resultItemId:'workbench1',resultCount:1,ingredients:{wood:250,metal:40},category:'Building',craftTime:6},
   workbench2:{id:'workbench2',resultItemId:'workbench2',resultCount:1,ingredients:{wood:350,metal:150},requiredWorkbenchLevel:1,requiredTech:'workbench2Research',category:'Building',craftTime:8},
   workbench3:{id:'workbench3',resultItemId:'workbench3',resultCount:1,ingredients:{wood:500,metal:350},requiredWorkbenchLevel:2,requiredTech:'workbench3Research',category:'Building',craftTime:10},
-  reinforced_storage:{id:'reinforced_storage',resultItemId:'storage',resultCount:1,ingredients:{wood:240,metal:50},requiredWorkbenchLevel:2,requiredTech:'advancedFabrication',category:'Building',craftTime:5},
+  cooking_bench:{id:'cooking_bench',resultItemId:'cookingBench',resultCount:1,ingredients:{wood:140,stone:80,metal:45,scrap:15},requiredWorkbenchLevel:1,requiredTech:'fieldKitchen',category:'Survival',craftTime:6},
+  // The id stays from the time when it made a second plain box, so queues in old saves keep working.
+  reinforced_storage:{id:'reinforced_storage',resultItemId:'largeStorage',resultCount:1,ingredients:{wood:300,metal:90,gears:1},requiredWorkbenchLevel:2,requiredTech:'advancedFabrication',category:'Building',craftTime:5},
 
   hatchet: { id: 'hatchet', resultItemId: 'hatchet', resultCount: 1, ingredients: { wood: 90, stone: 60, fiber: 10 }, category: 'Tools', craftTime: 3 },
   pickaxe: { id: 'pickaxe', resultItemId: 'pickaxe', resultCount: 1, ingredients: { wood: 90, stone: 90, fiber: 10 }, category: 'Tools', craftTime: 3 },

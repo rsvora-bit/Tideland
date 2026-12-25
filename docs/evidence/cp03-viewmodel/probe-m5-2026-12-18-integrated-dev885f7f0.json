@@ -1,0 +1,490 @@
+{
+  "url": "http://127.0.0.1:4187/",
+  "angle": "metal",
+  "startedAt": "2026-12-18T22:03:50.577Z",
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "dpr": 1,
+    "anisotropy": 16
+  },
+  "steps": [
+    {
+      "name": "legacy-idle",
+      "memory": {
+        "programs": 141,
+        "geometries": 489,
+        "textures": 69,
+        "frameDrawCalls": 481,
+        "frameTriangles": 2376913
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": false,
+        "pass": {
+          "calls": 25,
+          "triangles": 3500
+        },
+        "overlay": null
+      }
+    },
+    {
+      "name": "prototype-idle",
+      "attach": {
+        "loadMs": 38.6,
+        "compileMs": 140
+      },
+      "memory": {
+        "programs": 143,
+        "geometries": 495,
+        "textures": 70,
+        "frameDrawCalls": 462,
+        "frameTriangles": 2379985
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": true,
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "overlay": {
+          "clip": "idle",
+          "time": 0.5,
+          "events": {
+            "contact": 0,
+            "impact": 0,
+            "equipped": 1
+          },
+          "triangles": {
+            "arms": 6192,
+            "tool": 380,
+            "total": 6572
+          },
+          "updateMsAverage": 0.01918819029832678,
+          "updateCount": 271
+        }
+      }
+    },
+    {
+      "name": "03-proto-equip",
+      "memory": {
+        "programs": 143,
+        "geometries": 495,
+        "textures": 70,
+        "frameDrawCalls": 462,
+        "frameTriangles": 2379985
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": true,
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "overlay": {
+          "clip": "equip",
+          "time": 0.12,
+          "events": {
+            "contact": 0,
+            "impact": 0,
+            "equipped": 1
+          },
+          "triangles": {
+            "arms": 6192,
+            "tool": 380,
+            "total": 6572
+          },
+          "updateMsAverage": 0.0186351694147105,
+          "updateCount": 381
+        }
+      }
+    },
+    {
+      "name": "04-proto-windup",
+      "memory": {
+        "programs": 143,
+        "geometries": 495,
+        "textures": 70,
+        "frameDrawCalls": 462,
+        "frameTriangles": 2379985
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": true,
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "overlay": {
+          "clip": "swing",
+          "time": 0.1167,
+          "events": {
+            "contact": 0,
+            "impact": 0,
+            "equipped": 1
+          },
+          "triangles": {
+            "arms": 6192,
+            "tool": 380,
+            "total": 6572
+          },
+          "updateMsAverage": 0.018775509084974017,
+          "updateCount": 490
+        }
+      }
+    },
+    {
+      "name": "05-proto-swing-mid",
+      "memory": {
+        "programs": 143,
+        "geometries": 495,
+        "textures": 70,
+        "frameDrawCalls": 462,
+        "frameTriangles": 2379985
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": true,
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "overlay": {
+          "clip": "swing",
+          "time": 0.2,
+          "events": {
+            "contact": 0,
+            "impact": 0,
+            "equipped": 1
+          },
+          "triangles": {
+            "arms": 6192,
+            "tool": 380,
+            "total": 6572
+          },
+          "updateMsAverage": 0.017696159311845427,
+          "updateCount": 599
+        }
+      }
+    },
+    {
+      "name": "06-proto-contact",
+      "memory": {
+        "programs": 143,
+        "geometries": 495,
+        "textures": 70,
+        "frameDrawCalls": 462,
+        "frameTriangles": 2379985
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": true,
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "overlay": {
+          "clip": "swing",
+          "time": 0.2667,
+          "events": {
+            "contact": 0,
+            "impact": 0,
+            "equipped": 1
+          },
+          "triangles": {
+            "arms": 6192,
+            "tool": 380,
+            "total": 6572
+          },
+          "updateMsAverage": 0.016831682544449264,
+          "updateCount": 707
+        }
+      }
+    },
+    {
+      "name": "07-proto-impact",
+      "memory": {
+        "programs": 143,
+        "geometries": 495,
+        "textures": 70,
+        "frameDrawCalls": 462,
+        "frameTriangles": 2379985
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": true,
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "overlay": {
+          "clip": "impact",
+          "time": 0.0333,
+          "events": {
+            "contact": 0,
+            "impact": 0,
+            "equipped": 1
+          },
+          "triangles": {
+            "arms": 6192,
+            "tool": 380,
+            "total": 6572
+          },
+          "updateMsAverage": 0.016503666825865765,
+          "updateCount": 818
+        }
+      }
+    },
+    {
+      "name": "08-proto-recovery",
+      "memory": {
+        "programs": 143,
+        "geometries": 495,
+        "textures": 70,
+        "frameDrawCalls": 462,
+        "frameTriangles": 2379985
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": true,
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "overlay": {
+          "clip": "recovery",
+          "time": 0.12,
+          "events": {
+            "contact": 0,
+            "impact": 0,
+            "equipped": 1
+          },
+          "triangles": {
+            "arms": 6192,
+            "tool": 380,
+            "total": 6572
+          },
+          "updateMsAverage": 0.016306694782063463,
+          "updateCount": 926
+        }
+      }
+    },
+    {
+      "name": "clipping-tree-contact",
+      "memory": {
+        "programs": 144,
+        "geometries": 497,
+        "textures": 70,
+        "frameDrawCalls": 168,
+        "frameTriangles": 2079683
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": true,
+        "pass": {
+          "calls": 6,
+          "triangles": 6572
+        },
+        "overlay": {
+          "clip": "swing",
+          "time": 0.2667,
+          "events": {
+            "contact": 1,
+            "impact": 1,
+            "equipped": 1
+          },
+          "triangles": {
+            "arms": 6192,
+            "tool": 380,
+            "total": 6572
+          },
+          "updateMsAverage": 0.01269403234684455,
+          "updateCount": 2899
+        }
+      }
+    },
+    {
+      "name": "detached-night",
+      "memory": {
+        "programs": 142,
+        "geometries": 491,
+        "textures": 69,
+        "frameDrawCalls": 482,
+        "frameTriangles": 2374679
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": false,
+        "pass": {
+          "calls": 25,
+          "triangles": 3500
+        },
+        "overlay": null
+      }
+    },
+    {
+      "name": "final-detached",
+      "memory": {
+        "programs": 142,
+        "geometries": 491,
+        "textures": 69,
+        "frameDrawCalls": 481,
+        "frameTriangles": 2374599
+      },
+      "held": {
+        "active": "hatchet",
+        "overlayActive": false,
+        "pass": {
+          "calls": 25,
+          "triangles": 3500
+        },
+        "overlay": null
+      }
+    }
+  ],
+  "screenshots": [
+    "01-legacy-idle-fov50",
+    "02-proto-idle-fov50",
+    "03-proto-equip",
+    "04-proto-windup",
+    "05-proto-swing-mid",
+    "06-proto-contact",
+    "07-proto-impact",
+    "08-proto-recovery",
+    "09-proto-tree-contact-clipping",
+    "10-proto-tree-idle-clipping",
+    "11-proto-idle-fov40",
+    "12-proto-windup-fov40",
+    "12-proto-contact-fov40",
+    "11-proto-idle-fov75",
+    "12-proto-windup-fov75",
+    "12-proto-contact-fov75",
+    "13-proto-idle-night",
+    "14-legacy-idle-night",
+    "15-legacy-idle-fov40",
+    "15-legacy-idle-fov75"
+  ],
+  "measurements": {
+    "legacyFrames": {
+      "frames": 1045,
+      "meanMs": 4.788,
+      "p50Ms": 4.6,
+      "p95Ms": 8.5,
+      "maxMs": 11.4
+    },
+    "attach": {
+      "loadMs": 38.6,
+      "compileMs": 140
+    },
+    "prototypeFrames": {
+      "frames": 1053,
+      "meanMs": 4.749,
+      "p50Ms": 4.6,
+      "p95Ms": 8.5,
+      "maxMs": 9.6
+    },
+    "prototypeUpdate": {
+      "clip": "idle",
+      "time": 0.24209999996421452,
+      "events": {
+        "contact": 0,
+        "impact": 0,
+        "equipped": 1
+      },
+      "triangles": {
+        "arms": 6192,
+        "tool": 380,
+        "total": 6572
+      },
+      "updateMsAverage": 0.013640469598037872,
+      "updateCount": 2214
+    },
+    "gameplaySwing": {
+      "treeId": "tree-0",
+      "before": {
+        "contact": 0,
+        "impact": 0,
+        "equipped": 1
+      },
+      "midSwing": {
+        "clip": "swing",
+        "time": 0.2261999999880792,
+        "state": "swing"
+      },
+      "after": {
+        "contact": 1,
+        "impact": 1,
+        "equipped": 1
+      },
+      "inventorySlotsBefore": 30,
+      "screen": "playing"
+    },
+    "attachDetachCycles": [
+      {
+        "on": {
+          "programs": 144,
+          "geometries": 497,
+          "textures": 70,
+          "frameDrawCalls": 462,
+          "frameTriangles": 2377671
+        },
+        "off": {
+          "programs": 142,
+          "geometries": 491,
+          "textures": 69,
+          "frameDrawCalls": 481,
+          "frameTriangles": 2374599
+        }
+      },
+      {
+        "on": {
+          "programs": 144,
+          "geometries": 497,
+          "textures": 70,
+          "frameDrawCalls": 462,
+          "frameTriangles": 2377671
+        },
+        "off": {
+          "programs": 142,
+          "geometries": 491,
+          "textures": 69,
+          "frameDrawCalls": 481,
+          "frameTriangles": 2374599
+        }
+      },
+      {
+        "on": {
+          "programs": 144,
+          "geometries": 497,
+          "textures": 70,
+          "frameDrawCalls": 462,
+          "frameTriangles": 2377671
+        },
+        "off": {
+          "programs": 142,
+          "geometries": 491,
+          "textures": 69,
+          "frameDrawCalls": 481,
+          "frameTriangles": 2374599
+        }
+      }
+    ]
+  },
+  "console": [
+    {
+      "type": "warning",
+      "text": "using deprecated parameters for the initialization function; pass a single object instead"
+    },
+    {
+      "type": "warning",
+      "text": "[Tideland] Pointer Lock request failed WrongDocumentError: The root document of this element is not valid for pointer lock."
+    }
+  ],
+  "consoleCounts": {
+    "warning": 2
+  },
+  "finishedAt": "2026-12-18T22:04:29.404Z"
+}

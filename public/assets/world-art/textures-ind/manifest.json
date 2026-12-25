@@ -1,0 +1,183 @@
+{
+  "generator": "tools/env-art/make-textures-industrial.mjs",
+  "license": "Original work for Tideland (procedural, no external sources)",
+  "format": "albedo sRGB WebP q90; nr = RGB OpenGL normal + A roughness, WebP q92 (alpha lossless-quality 100)",
+  "materials": {
+    "steel-sheet-rust": {
+      "group": "industrial",
+      "tileMeters": 2,
+      "files": {
+        "steel-sheet-rust/albedo-1024.webp": {
+          "bytes": 45502,
+          "sha256": "0754fcad9d45be05b630a1c4061405b59b36e9d7004ed334ef482343400f0393"
+        },
+        "steel-sheet-rust/nr-1024.webp": {
+          "bytes": 221104,
+          "sha256": "104daba2cfd2c23223204af7a90e26b4a20473438ac999c7d2d46ab14271eeb6"
+        },
+        "steel-sheet-rust/albedo-512.webp": {
+          "bytes": 21402,
+          "sha256": "69695ef61f192fcfbd92dc3970ed388aadf81ccf42ad741335fb95ba9c26d065"
+        },
+        "steel-sheet-rust/nr-512.webp": {
+          "bytes": 92754,
+          "sha256": "5330b2fe4df5af3fb7460baa0dcece2c4743235af2e887c6fb23e99d9e60d0ad"
+        }
+      }
+    },
+    "peeled-paint-metal": {
+      "group": "industrial",
+      "tileMeters": 1.5,
+      "files": {
+        "peeled-paint-metal/albedo-1024.webp": {
+          "bytes": 76198,
+          "sha256": "7e18316b1a19e004ada64a892afdefd371b9cce4d6270038bdaabc6bcf4460f6"
+        },
+        "peeled-paint-metal/nr-1024.webp": {
+          "bytes": 311722,
+          "sha256": "f3f9cf8b118462f5502e2fa3607b40fad7e38920ad276da6854b1b2f4318b7e7"
+        },
+        "peeled-paint-metal/albedo-512.webp": {
+          "bytes": 35034,
+          "sha256": "c1370391c377187b12e9cbfce05d1770757f4bea8b8a0c57318dc7ca44615f3b"
+        },
+        "peeled-paint-metal/nr-512.webp": {
+          "bytes": 132732,
+          "sha256": "7096d24f11d22859bd7751b00b68313d2f98751c69e85bea465a97598731a93d"
+        }
+      }
+    },
+    "concrete-old": {
+      "group": "industrial",
+      "tileMeters": 2,
+      "files": {
+        "concrete-old/albedo-1024.webp": {
+          "bytes": 51790,
+          "sha256": "89c7f48afbb41e16aa179def8508275e372864a719f0400f168eda29b48b8604"
+        },
+        "concrete-old/nr-1024.webp": {
+          "bytes": 349446,
+          "sha256": "bc498a0b65719ef09f1b5fb7c5ac42812a72393713911b6fd6aadaf344f30c32"
+        },
+        "concrete-old/albedo-512.webp": {
+          "bytes": 21226,
+          "sha256": "2c23844776bfd2f21e53607e5df2bc30b55f733a0bde3a61e3663affbb406178"
+        },
+        "concrete-old/nr-512.webp": {
+          "bytes": 134616,
+          "sha256": "9b9bc3425e1554c30bdbcf1cc97ee7a6f8578b46f97484623f03e52dffb079e3"
+        }
+      }
+    },
+    "concrete-wet": {
+      "group": "industrial",
+      "tileMeters": 2,
+      "files": {
+        "concrete-wet/albedo-1024.webp": {
+          "bytes": 32528,
+          "sha256": "697658e15203484b1836d149cd8d7ce15021fe764e0d9326947247dd51867c5a"
+        },
+        "concrete-wet/nr-1024.webp": {
+          "bytes": 398184,
+          "sha256": "9af5de02da7dc1847d4f82b0ede4bb5dead87fdaa4e91f398887c9901f4aef2b"
+        },
+        "concrete-wet/albedo-512.webp": {
+          "bytes": 14548,
+          "sha256": "8c23c2207cd6376147bda89a494facf114a6ce343f6a1a501d6a8daa07d2d6f6"
+        },
+        "concrete-wet/nr-512.webp": {
+          "bytes": 157936,
+          "sha256": "007c04d3f44409c3212123c3d7507abe7d57f0d4af920b2f0b647cf62c1eeba2"
+        }
+      }
+    },
+    "wood-weathered": {
+      "group": "industrial",
+      "tileMeters": 1.2,
+      "files": {
+        "wood-weathered/albedo-1024.webp": {
+          "bytes": 48582,
+          "sha256": "d1c11f2f032c3b7a09591e79ccffd9d31b024e3e986d9c6c498deadae5d445e9"
+        },
+        "wood-weathered/nr-1024.webp": {
+          "bytes": 250332,
+          "sha256": "4a5410c4f19dece51cc1b97bbbda7b5b51a4eb06172c8231981644679a890683"
+        },
+        "wood-weathered/albedo-512.webp": {
+          "bytes": 21334,
+          "sha256": "b1f86968a28322f032979f45b715a539e8d6ad31087cbb0c69a1c5624d0b1a31"
+        },
+        "wood-weathered/nr-512.webp": {
+          "bytes": 103860,
+          "sha256": "f7411bfe9da9034d18d02f3b026ce0255a9ab221fb7606950a2b31e7b496ff32"
+        }
+      }
+    },
+    "wood-wet": {
+      "group": "industrial",
+      "tileMeters": 1.2,
+      "files": {
+        "wood-wet/albedo-1024.webp": {
+          "bytes": 16560,
+          "sha256": "4948e65d54a0fbabe4557ed2106d11df4ae4b58dd4abd70ceeaea5bfc645d43f"
+        },
+        "wood-wet/nr-1024.webp": {
+          "bytes": 196202,
+          "sha256": "db95bf4e7e708db7de480123b89f50001d01791e08a758559002519e17926a54"
+        },
+        "wood-wet/albedo-512.webp": {
+          "bytes": 7116,
+          "sha256": "3b38e2a46b152caa77cb5781a84ae469175df7a2e286fa997c199f8b94875d0f"
+        },
+        "wood-wet/nr-512.webp": {
+          "bytes": 81122,
+          "sha256": "814496565e3e74527043dc62c923684d940ad1a58daab8e2a19269d1fd5478f2"
+        }
+      }
+    },
+    "plastic-dark": {
+      "group": "industrial",
+      "tileMeters": 1,
+      "files": {
+        "plastic-dark/albedo-1024.webp": {
+          "bytes": 103272,
+          "sha256": "1adfe4fd08a09c49230a4741cdc0e3362c5f970f55aa7fca705550e1790c0cb6"
+        },
+        "plastic-dark/nr-1024.webp": {
+          "bytes": 571748,
+          "sha256": "fada4198fb12a2040e1e1adc28dbabb8d65c1fdba86ae0ee80c380e17429912e"
+        },
+        "plastic-dark/albedo-512.webp": {
+          "bytes": 11490,
+          "sha256": "d2c23d1ee36a13f8ab29648b521a1858922ed0f4676ddc283dbbf7a1576672ef"
+        },
+        "plastic-dark/nr-512.webp": {
+          "bytes": 153166,
+          "sha256": "1116537962fb1390029648887f4f4479c296cf909a0b20eb45420f4bbef1eebb"
+        }
+      }
+    },
+    "rubble": {
+      "group": "terrain",
+      "tileMeters": 2.5,
+      "files": {
+        "rubble/albedo-1024.webp": {
+          "bytes": 56046,
+          "sha256": "43061a649061ef9461ae89ad65d6c183b00e6e8badcb0cecbc9184d5c57dd53e"
+        },
+        "rubble/nr-1024.webp": {
+          "bytes": 206650,
+          "sha256": "a55c30334b155229d1bb1ddd7be8072989623b2a8c3ff1e945187fed3c412ad6"
+        },
+        "rubble/albedo-512.webp": {
+          "bytes": 24998,
+          "sha256": "79dd3abba5e117ab6487a4fabaeee7044ce2360a09400a10c05ec0f86b5b17b9"
+        },
+        "rubble/nr-512.webp": {
+          "bytes": 89894,
+          "sha256": "f02fd2c2981a79136f981c16af7b525ad3dce5e9118a71c535ffbf1528aae7e1"
+        }
+      }
+    }
+  }
+}

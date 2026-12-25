@@ -1,9 +1,27 @@
-export const GAME_VERSION='0.18.0';
-export const GAME_BUILD='EA-18.0';
-export const GAME_RELEASE_DATE='2026-12-17';
+export const GAME_VERSION='0.19.0';
+export const GAME_BUILD='EA-19.0';
+export const GAME_RELEASE_DATE='2026-12-25';
+
+/**
+ * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
+ * (`scripts/verify-release-metadata.mjs` checks that they agree), so an unreleased candidate never passes for the published v0.18.0.
+ */
+export const NEXT_VERSION='0.19.0';
+const RELEASED=GAME_VERSION===(NEXT_VERSION as string);
+export const DISPLAY_VERSION=NEXT_VERSION;
+export const DISPLAY_BUILD=`EA-19.0${RELEASED?'':` · candidate ${typeof __TIDELAND_COMMIT__==='string'?__TIDELAND_COMMIT__.replace(/^([0-9a-f]{8})[0-9a-f]*/,'$1'):'local'}`}`;
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
+  {version:'0.19.0',date:'2026-12-25',title:'Player Experience',changes:[
+    'New look of the whole island: terrain, trees, rocks, plants, animals, buildings, stations, items, hands and tools. New worlds have arches, sea stacks and denser woods with ten more kinds of trees; older worlds keep their island.',
+    'Swimming and diving, waking up ashore and getting up with both hands, storms with lightning, birds with their own voices, small animals, and plants and animals that come back.',
+    'Rebuilt interface in Czech and English: menu, inventory, a relief map with your own markers, settings with search, and a workbench with a drawn research tree.',
+    'Seven abandoned places with loot and notes, barrels and junk heaps with real hit points, food crates, a field kitchen and throwing of loose items.',
+    'Ores wear away while you mine and a red cross marks the weak spot. Rocks, trunks and logs are solid where they are drawn. Spatial audio throughout.',
+    'Three shader styles, a real Ultra preset, compressed textures, even frame pacing with a frame limit, and new Quick and Cinematic benchmarks.',
+    'A computer without graphics acceleration no longer gets stuck on the loading screen.'
+  ]},
   {version:'0.18.0',date:'2026-12-17',title:'Living World',changes:[
     'Added 128 m spatial tree cell culling, per-instance authored LOD transitions with immediate camera-pose invalidation, 360-degree nearby shadow-caster retention, and exclusive falling-tree instance ownership while preserving save, collider, harvest, and LOS parity.',
     'Improved Revision-6 ordinary worlds with shoreline coastal sand damp sheen, storm splash opacity tuning, Tech Tree reload canvas-focus recovery, FrameIntervalMonitor live stall preservation, and Original terrain renderer verification (CP04).',
@@ -269,3 +287,5 @@ export const CHANGELOG:ChangeEntry[]=[
     'Performance/visual polish, diagnostics and deterministic browser QA tooling.'
   ]}
 ];
+/** Shown first in the in-game history while a version is a candidate; null once it is released. */
+export const UPCOMING:ChangeEntry|null=null;

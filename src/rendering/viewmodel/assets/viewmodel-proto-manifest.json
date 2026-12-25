@@ -1,0 +1,440 @@
+{
+  "schema": "tideland-viewmodel-prototype/1",
+  "status": "prototype - not approved, not active in public builds",
+  "generator": "tools/viewmodel-prototype/build_fp_prototype.py",
+  "blender": "5.2.2 LTS",
+  "license": "Original Tideland work authored procedurally by the generator script; no third-party meshes, textures or game assets.",
+  "fps": 60,
+  "assets": {
+    "arms": {
+      "file": "fp_arms_proto.glb",
+      "triangles": 6192,
+      "bytes": 1242368,
+      "deformBones": 37,
+      "sockets": [
+        "GripR",
+        "GripL"
+      ],
+      "materials": [
+        "TL_glove",
+        "TL_glove_wear",
+        "TL_sleeve"
+      ]
+    },
+    "stoneHatchet": {
+      "file": "stone_hatchet_proto.glb",
+      "triangles": 380,
+      "bytes": 28904,
+      "socket": "GripR",
+      "materials": [
+        "TL_wood",
+        "TL_stone",
+        "TL_lashing"
+      ]
+    },
+    "stonePickaxe": {
+      "file": "stone_pickaxe_proto.glb",
+      "triangles": 456,
+      "bytes": 34584,
+      "socket": "GripR",
+      "materials": [
+        "TL_wood",
+        "TL_stone",
+        "TL_lashing"
+      ]
+    },
+    "heldRock": {
+      "file": "held_rock_proto.glb",
+      "triangles": 320,
+      "bytes": 41732,
+      "socket": "GripR",
+      "materials": [
+        "TL_stone"
+      ]
+    },
+    "handTorch": {
+      "file": "hand_torch_proto.glb",
+      "triangles": 470,
+      "bytes": 37792,
+      "socket": "GripR",
+      "materials": [
+        "TL_wood",
+        "TL_fibre",
+        "TL_lashing"
+      ],
+      "fxFlame": [
+        0.0,
+        0.452,
+        0.0
+      ]
+    },
+    "buildersHammer": {
+      "file": "builders_hammer_proto.glb",
+      "triangles": 392,
+      "bytes": 30112,
+      "socket": "GripR",
+      "materials": [
+        "TL_wood",
+        "TL_metal",
+        "TL_lashing"
+      ]
+    },
+    "huntingBow": {
+      "file": "hunting_bow_proto.glb",
+      "triangles": 676,
+      "bytes": 42664,
+      "socket": "GripL",
+      "materials": [
+        "TL_fibre",
+        "TL_lashing",
+        "TL_metal",
+        "TL_wood"
+      ],
+      "string": {
+        "top": [
+          0.08322,
+          0.582,
+          -0.09633
+        ],
+        "bottom": [
+          0.08251,
+          -0.502,
+          -0.0955
+        ],
+        "side": [
+          0.65375,
+          0.0,
+          -0.75671
+        ],
+        "drawLength": 0.305
+      },
+      "arrow": {
+        "node": "BowArrow",
+        "rest": [
+          -0.01197,
+          0.075,
+          -0.01827
+        ],
+        "length": 0.58
+      }
+    },
+    "fieldSpear": {
+      "file": "field_spear_proto.glb",
+      "triangles": 496,
+      "bytes": 36400,
+      "socket": "GripR",
+      "frontGrip": [
+        0,
+        0.3,
+        0
+      ],
+      "tip": [
+        0,
+        1.12,
+        0
+      ],
+      "materials": [
+        "TL_wood",
+        "TL_metal",
+        "TL_lashing"
+      ]
+    },
+    "salvageRevolver": {
+      "file": "salvage_revolver_proto.glb",
+      "triangles": 692,
+      "bytes": 51696,
+      "socket": "GripR",
+      "materials": [
+        "TL_lashing",
+        "TL_metal",
+        "TL_wood"
+      ],
+      "fxMuzzle": [
+        0.0,
+        0.14287,
+        0.18905
+      ],
+      "bore": [
+        0.0,
+        0.31022,
+        0.95067
+      ],
+      "cylinder": {
+        "node": "RevolverCylinder",
+        "axis": [
+          0.0,
+          0.31022,
+          0.95067
+        ]
+      }
+    }
+  },
+  "clips": {
+    "hatchet_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "hatchet_equip": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": null
+    },
+    "hatchet_swing": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": 0.26666666666666666
+    },
+    "hatchet_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "hatchet_recovery": {
+      "frames": 15,
+      "duration": 0.25,
+      "loop": false,
+      "contactTime": null
+    },
+    "pickaxe_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "pickaxe_equip": {
+      "frames": 20,
+      "duration": 0.3333333333333333,
+      "loop": false,
+      "contactTime": null
+    },
+    "pickaxe_swing": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": 0.3
+    },
+    "pickaxe_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "pickaxe_recovery": {
+      "frames": 13,
+      "duration": 0.21666666666666667,
+      "loop": false,
+      "contactTime": null
+    },
+    "rock_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "rock_equip": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": null
+    },
+    "rock_swing": {
+      "frames": 15,
+      "duration": 0.25,
+      "loop": false,
+      "contactTime": 0.25
+    },
+    "rock_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "rock_recovery": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": null
+    },
+    "torch_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "torch_equip": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": null
+    },
+    "torch_swing": {
+      "frames": 12,
+      "duration": 0.2,
+      "loop": false,
+      "contactTime": 0.2
+    },
+    "torch_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "torch_recovery": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": null
+    },
+    "hammer_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "hammer_equip": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": null
+    },
+    "hammer_swing": {
+      "frames": 11,
+      "duration": 0.18333333333333332,
+      "loop": false,
+      "contactTime": 0.18333333333333332
+    },
+    "hammer_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "hammer_recovery": {
+      "frames": 12,
+      "duration": 0.2,
+      "loop": false,
+      "contactTime": null
+    },
+    "bow_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "bow_equip": {
+      "frames": 20,
+      "duration": 0.3333333333333333,
+      "loop": false,
+      "contactTime": null
+    },
+    "bow_hold": {
+      "frames": 60,
+      "duration": 1.0,
+      "loop": false,
+      "contactTime": null
+    },
+    "bow_swing": {
+      "frames": 4,
+      "duration": 0.06666666666666667,
+      "loop": false,
+      "contactTime": 0.06666666666666667
+    },
+    "bow_impact": {
+      "frames": 4,
+      "duration": 0.06666666666666667,
+      "loop": false,
+      "contactTime": null
+    },
+    "bow_recovery": {
+      "frames": 22,
+      "duration": 0.36666666666666664,
+      "loop": false,
+      "contactTime": null
+    },
+    "spear_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "spear_equip": {
+      "frames": 18,
+      "duration": 0.3,
+      "loop": false,
+      "contactTime": null
+    },
+    "spear_swing": {
+      "frames": 13,
+      "duration": 0.21666666666666667,
+      "loop": false,
+      "contactTime": 0.21666666666666667
+    },
+    "spear_impact": {
+      "frames": 6,
+      "duration": 0.1,
+      "loop": false,
+      "contactTime": null
+    },
+    "spear_recovery": {
+      "frames": 15,
+      "duration": 0.25,
+      "loop": false,
+      "contactTime": null
+    },
+    "revolver_idle": {
+      "frames": 120,
+      "duration": 2.0,
+      "loop": true,
+      "contactTime": null
+    },
+    "revolver_equip": {
+      "frames": 16,
+      "duration": 0.26666666666666666,
+      "loop": false,
+      "contactTime": null
+    },
+    "revolver_swing": {
+      "frames": 2,
+      "duration": 0.03333333333333333,
+      "loop": false,
+      "contactTime": 0.03333333333333333
+    },
+    "revolver_impact": {
+      "frames": 8,
+      "duration": 0.13333333333333333,
+      "loop": false,
+      "contactTime": null
+    },
+    "revolver_recovery": {
+      "frames": 10,
+      "duration": 0.16666666666666666,
+      "loop": false,
+      "contactTime": null
+    },
+    "revolver_hold": {
+      "frames": 60,
+      "duration": 1.0,
+      "loop": false,
+      "contactTime": null
+    }
+  },
+  "assumptions": [
+    "Forearm lengthened to about 0.40 m so the metric hand reaches first-person framing distance.",
+    "Full-finger work glove; power grip with fingers and thumb wrapped analytically around the handle (thumb above the index finger).",
+    "Left arm is lowered out of view for one-handed tools.",
+    "Clip timings fit the existing 0.62 s gather cooldown (swing + impact + recovery).",
+    "The pickaxe is one-handed on GripR like the legacy procedural pickaxe; a two-handed grip is not part of this prototype.",
+    "The rock is a gather/melee stone held in the right fist (no throw in gameplay); its clips use a looser per-tool finger wrap.",
+    "The torch and the builder's hammer only receive hit() from gameplay (0.5 s cooldown; 0.28 s while placing builds), so swing + recovery stays under 0.5 s.",
+    "The torch flame is not baked into the GLB: the runtime reuses the game's procedural flame shader at the fxFlame socket point.",
+    "The bow is held in the left fist (GripL); its string is runtime geometry from the tips to the drawn nock and the arrow is aimed from nock to rest at runtime. Limbs do not flex.",
+    "`<tool>_hold` clips are scrubbed by a 0-1 gameplay value (bow draw, revolver reload progress) instead of being played.",
+    "The spear is two-handed (GripR rear, GripL front); its thrust moves the rig along the haft. There is no throw in gameplay.",
+    "The revolver muzzle flash is a runtime additive cone at fxMuzzle; the cylinder node spins on reload and advances one chamber per shot."
+  ]
+}

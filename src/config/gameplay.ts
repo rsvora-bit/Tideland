@@ -29,6 +29,11 @@ export const GATHERING: Record<ResourceNode['kind'], GatherRule> = {
 export const CONSUMABLES: Partial<Record<ItemId, Partial<PlayerStats>>> = {
   berries: { hunger: 9, thirst: 5 },
   cookedMeat: { hunger: 24 },
+  cannedFood: { hunger: 30, thirst: 6 },
+  waterBottle: { thirst: 35 },
+  berrySoup: { hunger: 26, thirst: 24 },
+  hunterStew: { hunger: 48, thirst: 18, health: 6 },
+  islandGoulash: { hunger: 65, thirst: 16, health: 12 },
   bandage: { health: 24 },
   traumaKit: { health: 48 },
   canteen: { thirst: 42 },
