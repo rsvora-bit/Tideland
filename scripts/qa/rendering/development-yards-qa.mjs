@@ -25,7 +25,7 @@ async function yards(){
   await page.keyboard.press('Shift+F3');await press('.development-map [data-zone="light"]');await press('[data-development-tool="sky"][data-value="midnight"]');await g.wait(1500);await g.shot('night-fires');await press('.development-map [data-zone="construction"]');await press('[data-development-tool="sky"][data-value="noon"]');await g.wait(900);await g.shot('building');
 }
 async function places(){
-  const sites=await api(()=>window.__TIDELAND.sitesForTest()),stuck=[],loot=[];g.check(sites.length===19,'all nineteen kinds of places stand on the island');
+  const sites=await api(()=>window.__TIDELAND.sitesForTest()),stuck=[],loot=[];g.check(sites.length===22,'all twenty-two kinds of places stand on the island');
   for(const s of sites){let sides=0;for(let k=0;k<4;k++){const a=k*Math.PI/2+.4,far={x:s.x+Math.sin(a)*17,z:s.z+Math.cos(a)*17},h=await height(far.x,far.z);if(h<-.3){sides++;continue;}const r=await walk({x:far.x,y:h+1,z:far.z},{x:s.x+Math.sin(a)*8,y:h+1,z:s.z+Math.cos(a)*8},.035),e=r.at(-1);if(e[1]>await height(e[0],e[2])-.6&&Math.hypot(e[0]-far.x,e[2]-far.z)>3)sides++;}if(sides<4)stuck.push(s.id);
     if(s.kind>=8){const o=await api(id=>window.__TIDELAND.outpostForTest(id),s.id);/* The sunken boat has no paper under water. */if(!o?.loot||!o?.note&&s.kind!==18)loot.push(s.id);}}
   g.check(!stuck.length,'every place can be approached from all sides',stuck.join(' '));g.check(!loot.length,'the abandoned places have loot and a note',loot.join(' '));

@@ -1,5 +1,6 @@
 import {poiName} from '../crafting/craftingGuidance';
-import {DEVELOPMENT_ISLAND,DEVELOPMENT_PLACES,DEVELOPMENT_ZONES,developmentTerrainHeight} from '../world/developmentIsland';
+import {DEVELOPMENT_ALL_PLACES} from '../world/developmentTransport';
+import {DEVELOPMENT_ISLAND,DEVELOPMENT_ZONES,developmentTerrainHeight} from '../world/developmentIsland';
 
 export type DevelopmentTool='place'|'sky'|'style'|'bird'|'critter'|'voice'|'supply';
 type Pair=readonly [en:string,cs:string];
@@ -20,13 +21,13 @@ const size=DEVELOPMENT_ISLAND.sizeMeters,percent=(v:number)=>`${((v+size/2)/size
 
 /** Markup of the Development Island tools: a map of the zones and places, then everything a tester can call up. */
 export function developmentPanel():string{
-  return `<div class="development-map" role="group" aria-label="Development Island test zones"><canvas width="192" height="192" aria-hidden="true"></canvas>${DEVELOPMENT_ZONES.map(zone=>`<button data-development-action="zone" data-zone="${zone.id}" style="--zone-x:${percent(zone.position.x)};--zone-y:${percent(zone.position.z)}">${zone.letter}</button>`).join('')}${DEVELOPMENT_PLACES.map(place=>`<button class="development-place" data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" style="--zone-x:${percent(place.x)};--zone-y:${percent(place.z)}" aria-label="${poiName('en',place.kind)}"></button>`).join('')}</div>`
+  return `<div class="development-map" role="group" aria-label="Development Island test zones"><canvas width="192" height="192" aria-hidden="true"></canvas>${DEVELOPMENT_ZONES.map(zone=>`<button data-development-action="zone" data-zone="${zone.id}" style="--zone-x:${percent(zone.position.x)};--zone-y:${percent(zone.position.z)}">${zone.letter}</button>`).join('')}${DEVELOPMENT_ALL_PLACES.map(place=>`<button class="development-place" data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" style="--zone-x:${percent(place.x)};--zone-y:${percent(place.z)}" aria-label="${poiName('en',place.kind)}"></button>`).join('')}</div>`
     +`<p class="development-use" data-development-use aria-live="polite"></p>`
     +group(['Zones','Zóny'],DEVELOPMENT_ZONES.map(zone=>`<button data-development-action="zone" data-zone="${zone.id}" data-label="zone">${zone.letter} · ${zone.name.en}</button>`).join(''),'development-list')
-    +group(['Places','Lokace'],DEVELOPMENT_PLACES.map(place=>`<button data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" data-label="place">${poiName('en',place.kind)}</button>`).join(''),'development-list')
+    +group(['Places','Lokace'],DEVELOPMENT_ALL_PLACES.map(place=>`<button data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" data-label="place">${poiName('en',place.kind)}</button>`).join(''),'development-list')
     +group(['Time and weather','Čas a počasí'],buttons('sky',SKY))+group(['Graphics style','Grafický styl'],buttons('style',STYLE))+group(['Call a bird','Přivolat ptáka'],buttons('bird',BIRDS))+group(['Call a small animal','Přivolat zvířátko'],buttons('critter',CRITTERS))
     +group(['Sound from a direction','Zvuk ze směru'],`<select data-development-voice aria-label="Sound">${VOICES.map(([cue,label])=>`<option value="${cue}" ${two(label)}>${label[0]}</option>`).join('')}</select><select data-development-distance aria-label="Distance">${[3,10,25,60].map(m=>`<option value="${m}"${m===10?' selected':''}>${m} m</option>`).join('')}</select>${buttons('voice',FROM)}`)
-    +group(['Supplies','Zásoby'],buttons('supply',[['tools',['Tools and torch','Nástroje a pochodeň']],['throw',['Things to throw','Věci k házení']],['new',['New items of v0.20','Nové předměty v0.20']],['build',['Building materials','Stavební materiál']],['refill',['Refill ores and trees','Obnovit rudy a stromy']]]));
+    +group(['Supplies','Zásoby'],buttons('supply',[['tools',['Tools and torch','Nástroje a pochodeň']],['throw',['Things to throw','Věci k házení']],['new',['New items of v0.20','Nové předměty v0.20']],['fish',['Fishing rod and bait','Prut a návnada']],['fuel',['Fuel, pry bar, substation parts','Palivo, páčidlo, díly rozvodny']],['drop',['Call the supply plane','Přivolat letadlo se zásobami']],['build',['Building materials','Stavební materiál']],['refill',['Refill ores and trees','Obnovit rudy a stromy']]]));
 }
 /** Language of the generated labels and the drawing of the map, which is made only when the panel first shows. */
 export function refreshDevelopmentPanel(root:HTMLElement,cs:boolean,draw:boolean):void{

@@ -54,6 +54,10 @@ Hlavní menu → Development Island. Panel zón otevřeš Shift+F3.
 
 - **M – Novinky v0.20:** předměty na stolech, stanice, stavební díly. Vezmi je do ruky a polož.
 - **N – Jezero a potok:** napij se klávesou E, naplň vak, zaplav si, poslouchej potok, podívej se na mapu.
+- **O – Terminál a vlaky:** všechny čtyři lokomotivy a sedm vozů. Nastup, E = řídit, W/S = výkon, mezerník = brzda, H = houkačka, L = světla. Objeď okruh přes most a tunel, zkus spojit vagony a naložit je.
+- **P – Řeka a mosty:** ústí do moře, silniční, železniční a dřevěný most, jezero, vodní kolo. Prut dostaneš v panelu (Zásoby).
+- **Q a R – Metro:** po schodech na nástupiště a zpět, na mapě (M) přepni podzemí klávesou U. Tlačítko R tě přenese rovnou dolů, O zpět nahoru.
+- **S – Proud a zásilka:** v panelu vezmi díly rozvodny, oprav ji klávesou E, pak zkus benzinku a maják. Letadlo se zásobami přivoláš v panelu.
 - **B – Těžba:** rudy, stromy, byliny a houby.
 - **C – Voda:** ryby pod hladinou.
 - **Lokace:** garáž, klinika, loděnice a potopená loď jsou v nabídce Lokace.

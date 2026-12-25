@@ -7,20 +7,21 @@ import {IslandTerrain} from '../../../src/terrain/island';
 
 describe('Development Island fixture',()=>{
   it('keeps its runtime identity, seed, size and layout version stable',()=>{
-    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:512,layoutVersion:6,routeVersion:'development-island-layout-v6'});
+    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:1024,layoutVersion:7,routeVersion:'development-island-layout-v7'});
     expect(developmentIslandLayout()).toEqual(developmentIslandLayout());
   });
 
-  it('defines fifteen unique named, in-bounds teleport and camera markers',()=>{
+  it('defines twenty unique named, in-bounds teleport and camera markers',()=>{
     const layout=developmentIslandLayout();
-    expect(layout.zones.map(zone=>zone.id)).toEqual(['hub','grove','mining','coast','light','physics','construction','styles','sound','places','terrain','rock','forest','new','fresh']);
-    expect(new Set(layout.zones.map(zone=>zone.id)).size).toBe(15);expect(new Set(layout.zones.map(zone=>zone.letter)).size).toBe(15);
+    expect(layout.zones.map(zone=>zone.id)).toEqual(['hub','grove','mining','coast','light','physics','construction','styles','sound','places','terrain','rock','forest','new','fresh','trains','river','metro','platform','power']);
+    expect(new Set(layout.zones.map(zone=>zone.id)).size).toBe(20);expect(new Set(layout.zones.map(zone=>zone.letter)).size).toBe(20);
+    const half=DEVELOPMENT_ISLAND.sizeMeters/2;
     for(const zone of layout.zones){
-      expect(Math.abs(zone.position.x)).toBeLessThan(256);
-      expect(Math.abs(zone.position.z)).toBeLessThan(256);
+      expect(Math.abs(zone.position.x)).toBeLessThan(half);
+      expect(Math.abs(zone.position.z)).toBeLessThan(half);
       const view=zone.viewPosition??zone.position;
-      expect(Math.abs(view.x)).toBeLessThan(256);
-      expect(Math.abs(view.z)).toBeLessThan(256);
+      expect(Math.abs(view.x)).toBeLessThan(half);
+      expect(Math.abs(view.z)).toBeLessThan(half);
       expect([zone.focus.x,zone.focus.y,zone.focus.z].every(Number.isFinite)).toBe(true);
       expect(Math.hypot(view.x-zone.focus.x,view.z-zone.focus.z)).toBeGreaterThan(0);
       expect(developmentZone(zone.id)).toEqual(zone);

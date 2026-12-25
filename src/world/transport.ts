@@ -1,3 +1,5 @@
+import type {VehicleKind} from './rollingStock';
+import type {Cargo} from './train';
 import type {MapRailway} from '../ui/v19/mapRailway';
 import {poiName} from '../crafting/craftingGuidance';
 import {freshLevelAt,freshWaterDistance,lakeEdge,type FreshWaterPlan} from './freshWater';
@@ -17,7 +19,7 @@ export type RailBed='ground'|'bridge'|'tunnel';
 export interface RailStop{id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null;/** Small car park: its middle, and its +Z away from the station. */lot:Lot|null;/** Goods are handled here. */terminal:boolean}
 export interface Lot{x:number;y:number;z:number;yaw:number}
 export interface Crossing{at:number;road:string;point:number}
-export interface RailLine{/** Closed: the last point is followed by the first. Points lie `RAIL_STEP` apart. */points:Way[];bed:RailBed[];length:number;stops:RailStop[];portals:number[];crossings:Crossing[];/** Second tracks beside the line, each between two sets of points. */sidings:Siding[]}
+export interface RailLine{/** Closed: the last point is followed by the first. Points lie `RAIL_STEP` apart. */points:Way[];bed:RailBed[];length:number;stops:RailStop[];portals:number[];crossings:Crossing[];/** Second tracks beside the line, each between two sets of points. */sidings:Siding[];/** Trains that wait on each second track, where the line itself says so. */stock?:readonly (readonly (readonly (readonly [VehicleKind,Cargo?])[])[])[]}
 export interface Siding{from:number;to:number;side:1|-1;/** Index of the stop it belongs to, -1 for the long stretch of double track. */stop:number}
 export interface TransportPlan{roads:Road[];junctions:Junction[];rail:RailLine|null}
 
@@ -269,4 +271,5 @@ function planSidings(land:TransportLand,line:RailLine,roads:readonly Road[]):voi
   let best:Siding|null=null,most=DOUBLE_MIN-1;for(const side of [1,-1] as const){const good=Array.from({length:n},(_,i)=>open(i,side)&&clear(i,side)&&!line.stops.some(s=>!s.under&&apart(Math.round(s.at/RAIL_STEP),i)<STOP_FLAT+3));for(let i=0;i<n;i++){if(!good[i]||good[(i+n-1)%n])continue;let long=0;while(long<DOUBLE_MAX&&good[(i+long)%n])long++;if(long-1>most){most=long-1;best={from:i*RAIL_STEP,to:((i+long-1)%n)*RAIL_STEP,side,stop:-1};}}}
   if(best)line.sidings.push(best);
 }
-export function planTransport(land:TransportLand,places:readonly TransportPlace[]):TransportPlan{const rail=planRail(land,places);if(rail)planLots(land,places,rail);const {roads,junctions}=planRoads(land,places,rail);if(rail)planSidings(land,rail,roads);return{roads,junctions,rail};}
+/** `laid` is a line drawn by hand, as on the Development Island; everything else follows from it in the same way. */
+export function planTransport(land:TransportLand,places:readonly TransportPlace[],laid?:RailLine):TransportPlan{const rail=laid??planRail(land,places);if(rail)planLots(land,places,rail);const {roads,junctions}=planRoads(land,places,rail);if(rail)planSidings(land,rail,roads);return{roads,junctions,rail};}

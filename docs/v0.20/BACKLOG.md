@@ -63,10 +63,10 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X7 | gathering, renewal | done behind `?world=12`; frame time not measured |
 | X8 | small places and a world event | built: lighthouse, petrol station, substation with power to restore; supply plane with parachute and smoke ([rules](WORLD-EVENTS.md)); world renewal checked, no gap found. The owner has not seen or heard it in the game yet |
 | X9 | postponed ideas | built: lids, nailed crates and pry bar, names in the binoculars, crafting from chests, water wheel, barrel fire, floating debris, zip line ([rules](CAMP-EXTRAS.md)). The owner has not seen it in the game yet |
-| X10 | graphics | in progress: snow without moss and tufts, slim cattails, light under station and petrol station lamps, lying glass, brown shrub stems done; styles, Low to Ultra and rain seen in pictures. Open: pop-in while walking, wind and shadows, a lying pane seen from above, readability of new models |
+| X10 | graphics | in progress: snow without moss and tufts, slim cattails, light under station and petrol station lamps, lying glass, brown shrub stems done; styles, Low to Ultra and rain seen in pictures. wind, shadows and pop-in on a meadow walk checked. Open: pop-in in a wood, a lying pane seen from above, readability of new models |
 | X11 | atmosphere of the metro | built behind `?world=12`; frame time not measured, sounds not judged by ear |
 | X12 | map: surface and underground | done, see `reports/TRANSPORT.md` |
-| X13 | Development Island: transport and water area | open |
+| X13 | Development Island: transport and water area | done: land in the east with a closed railway, terminal, all engines and wagons, metro station, roads, three bridges, river, lake, powered places, supply plane; zones O to S |
 | X14 | four pictures, README and web | open, after everything else |
 | X15 | holes in walls and ground along the railway | done behind `?world=12`: closed on five islands by scan; not played by the owner |
 | X16 | cab of the train | goes on as X21 and X22 |
@@ -86,9 +86,9 @@ Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět
 
 | Stav | Úkoly |
 | --- | --- |
-| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
-| 🟡 Právě se dělá | X10 grafika |
-| ⏳ Zbývá | X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
+| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr a stíny · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
+| 🟡 Právě se dělá | Integrační milník: savy, výkon, Full Release QA |
+| ⏳ Zbývá | X14 čtyři obrázky, README a web · zbytek X10 (sklo shora, čitelnost modelů, vegetace v lese) |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.

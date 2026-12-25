@@ -4,11 +4,12 @@
  * `ride` drives the open workcart with its wagon once round the island. `couple` releases a wagon with the key and joins it again.
  * `save` leaves the game on the moving train inside a tunnel, and on a platform of the metro, and comes back.
  * `freight` loads and unloads the wagon in its window, fills the tank of the engine from a tank wagon and drives at night with horn and lamps.
+ * With TIDELAND_QA_ISLAND=1 all parts but `save` run on the Development Island.
  * `walk` goes down to every station and along the tunnels on foot.
  */
 import {openGame} from '../lib/play.mjs';
 const seed=process.env.TIDELAND_QA_SEED||'731942',part=process.argv[2]||'ride',g=await openGame({name:`train-qa-${part}-${seed}`,query:'?world=12'}),{page,api}=g,T=()=>api(()=>window.__TIDELAND.trainForTest()),me=()=>api(()=>({...window.__TIDELAND.sim().state.player.position}));
-await g.world(seed);if(part!=='save')await api(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');a.sim().state.timeOfDay=11;});
+if(process.env.TIDELAND_QA_ISLAND)await g.island();else await g.world(seed);if(part!=='save'&&!process.env.TIDELAND_QA_ISLAND)await api(()=>{const a=window.__TIDELAND;a.dev('testing');});if(part!=='save')await api(()=>{const a=window.__TIDELAND;a.dev('god');a.sim().state.timeOfDay=11;});
 // Everything but the first set leaves the line, so that the ride is about driving; coupling has its own part.
 const alone=()=>api(()=>{const a=window.__TIDELAND,t=a.sim().state.progression.train;t.rakes=t.rakes.filter(r=>r.cars[0].kind==='open');a.trainDo('refit');return t.rakes[0].cars.map(c=>c.id);});
 const [cart,wagon]=await alone(),find=(t,id)=>{const r=t.rakes.find(x=>x.cars.some(c=>c.id===id));return{rake:r,car:r.cars.find(c=>c.id===id)};},local=id=>api(id=>{const a=window.__TIDELAND,o=a.trainPlaceForTest(id,0,0,0),p=a.sim().state.player.position,x=p.x-o.x,z=p.z-o.z,c=Math.cos(o.yaw),n=Math.sin(o.yaw);return{x:x*c-z*n,y:p.y-o.y,z:x*n+z*c};},id);

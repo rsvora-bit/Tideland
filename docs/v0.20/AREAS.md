@@ -373,6 +373,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | yard M with all new items and stations | done |
 | new building pieces in three materials, yard M | done |
 | river and lake prototype | done, yard N |
+| transport land: roads, bridges, railway, metro, every train, powered places, air drop | done, zones O to S |
 
 - **Reworked:** nothing.
 - **Kept:** existing zones, their places and their tests.

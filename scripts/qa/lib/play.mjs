@@ -22,6 +22,8 @@ export async function openGame({name,width=1280,height=720,args=[],query=''}){
     async menu(){await page.goto(base+query,{waitUntil:'domcontentloaded',timeout:60000});await this.ready('menu');},
     ready:screen=>page.waitForFunction(value=>window.__TIDELAND?.getScreen?.()===value&&document.querySelector('.loading-screen')?.hidden===true,screen,{timeout:360000,polling:250}),
     async world(seed='731942'){await this.menu();await page.locator('.menu-screen [data-action="new"]').click();await page.locator('#world-seed').fill(seed);await page.locator('[data-save-action="new"][data-save-slot="1"]').click();await this.ready('playing');await this.lock();},
+    /** The Development Island; it never saves. */
+    async island(){await this.menu();await page.locator('[data-action="developmentIsland"]').first().click();await this.ready('playing');await page.waitForTimeout(1500);await this.lock();},
     async lock(){for(let i=0;i<12;i++){if(await page.evaluate(()=>window.__TIDELAND.inputStateForTest().pointerLocked))return true;await page.mouse.click(width/2,height/2);await page.waitForTimeout(300);}return false;},
     shot:file=>page.screenshot({path:path.join(out,`${file}.png`)}),
     async finish(extra={}){assert.deepEqual(errors,[],'no page or console errors');const device=await page.evaluate(()=>window.__TIDELAND?.graphicsDeviceInfo?.()??null);fs.writeFileSync(path.join(out,`${name}.json`),JSON.stringify({device,checks,errors,...extra},null,2));console.log(`QA PASS ${checks.length}/${checks.length} · ${device?.renderer??''}`);},

@@ -37,7 +37,7 @@ export function newRailway(line:RailLine):RailState{
   const state:RailState={version:2,next:1,rakes:[],/* the first set leaves over its points; the others keep the main line free until somebody throws theirs */points:line.sidings.map((_,k)=>k?[false,false]:[true,true])};
   const sets:readonly (readonly [VehicleKind,Cargo?][])[]=[[['open'],['flat',{wood:40}]],[['heavy'],['metalOre',{ore:60}],['service']],[['metro'],['loot',{scrap:18,rope:3,cannedFood:2}]],[['covered'],['fuelTank',{fuel:4}]]];
   // Where the second stop has no room for another track, the heavy set waits at the first one: both stand there one behind the other.
-  line.sidings.forEach((siding,k)=>{const here=sets.filter((_,i)=>i===siding.stop||i===1&&siding.stop===0&&!line.sidings.some(s=>s.stop===1));if(siding.stop<0)return;
+  line.sidings.forEach((siding,k)=>{const here=line.stock?line.stock[k]??[]:sets.filter((_,i)=>i===siding.stop||i===1&&siding.stop===0&&!line.sidings.some(s=>s.stop===1));if(!here.length||siding.stop<0&&!line.stock)return;
     const rakes=here.map((set):Rake=>({at:0,speed:0,cars:set.map(([kind,cargo])=>makeCar(state,kind,{aside:k,...(cargo?{cargo:{...cargo}}:{})}))})),long=(r:Rake)=>front(r)-rear(r),GAP=2.5;while(rakes.length>1&&rakes.reduce((sum,r)=>sum+long(r)+GAP,-GAP)>span(line,k)-28)rakes.pop();
     let head=siding.from+span(line,k)/2+rakes.reduce((sum,r)=>sum+long(r)+GAP,-GAP)/2;for(const rake of rakes){const l=long(rake);rake.at=mod(head-STOCK[rake.cars[0]!.kind].half,line.length);head-=l+GAP;state.rakes.push(rake);}});
   return state;

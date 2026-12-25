@@ -4,10 +4,10 @@ import {DEVELOPMENT_FRESH_WATER,carveFreshWater,freshWaterDistance} from './fres
 export const DEVELOPMENT_ISLAND = Object.freeze({
   id: 'tideland-development-island',
   seed: 731942,
-  layoutVersion: 6,
-  sizeMeters: 512,
-  terrainResolution: 256,
-  routeVersion: 'development-island-layout-v6',
+  layoutVersion: 7,
+  sizeMeters: 1024,
+  terrainResolution: 512,
+  routeVersion: 'development-island-layout-v7',
 });
 /** Fixed Ground085 surface target on the readable temperate side of the Terrain zone. */
 export const DEVELOPMENT_MATERIAL_SURFACES=Object.freeze({ground085:Object.freeze({x:-46,z:-58,sizeMeters:16,uvMetersPerRepeat:2})});
@@ -26,7 +26,7 @@ export function isInsideDevelopmentFernShowcase(x:number,z:number,marginMeters=0
   return Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x-DEVELOPMENT_FERN_SHOWCASE.x,z-DEVELOPMENT_FERN_SHOWCASE.z)<radius;
 }
 
-export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new'|'fresh';
+export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new'|'fresh'|'trains'|'river'|'metro'|'platform'|'power';
 export interface DevelopmentZone {
   id: DevelopmentZoneId;
   /** Letter on the sign, on the panel map and in the QA guide. */
@@ -36,6 +36,8 @@ export interface DevelopmentZone {
   use:{en:string;cs:string};
   position: Readonly<Vec3>;
   viewPosition?: Readonly<{x:number;z:number}>;
+  /** Floor to stand on where that is not the ground: the platform under the hill. */
+  floor?:number;
   focus: Readonly<Vec3>;
 }
 /** The first six zones keep the coordinates of layout 4; the others stand on the two new meadows north and south of them. */
@@ -56,9 +58,17 @@ export const DEVELOPMENT_ZONES: readonly DevelopmentZone[] = Object.freeze([
   {id:'forest',letter:'L',name:{en:'Plant samples',cs:'Vzorky rostlin'},use:{en:'Plant models side by side',cs:'Modely rostlin vedle sebe'},position:{x:20,y:0,z:30},viewPosition:{x:20,z:30},focus:{x:20,y:8,z:37}},
   {id:'new',letter:'M',name:{en:'New in v0.20',cs:'Novinky v0.20'},use:{en:'Items on tables, stations and building pieces of v0.20',cs:'Předměty na stolech, stanice a stavební díly v0.20'},position:{x:62,y:0,z:192},focus:{x:62,y:7,z:214}},
   {id:'fresh',letter:'N',name:{en:'Lake and stream',cs:'Jezero a potok'},use:{en:'Prototype: drinking, filling, swimming, sound and map of fresh water',cs:'Prototyp: pití, plnění, plavání, zvuk a mapa sladké vody'},position:{x:16,y:0,z:-60},focus:{x:35,y:3.4,z:-62}},
+  // The transport land in the east. Its rails, roads, stations and water are planned and built like those of a new island.
+  {id:'trains',letter:'O',name:{en:'Terminal and trains',cs:'Terminál a vlaky'},use:{en:'All engines and wagons, coupling, loading, points, signals, passing tracks',cs:'Všechny lokomotivy a vozy, spojování, nakládání, výhybky, návěstidla, výhybny'},position:{x:436,y:0,z:72},viewPosition:{x:421,z:68},floor:7.45,focus:{x:417,y:8.6,z:46}},
+  {id:'river',letter:'P',name:{en:'River and bridges',cs:'Řeka a mosty'},use:{en:'River mouth, road and railway bridge, footbridge over the brook, lake without sea waves, fishing',cs:'Ústí řeky, silniční a železniční most, lávka přes potok, jezero bez mořských vln, rybaření'},position:{x:434,y:0,z:-10},viewPosition:{x:427,z:-20.5},focus:{x:448,y:3.4,z:-33}},
+  {id:'metro',letter:'Q',name:{en:'Metro entrance',cs:'Vstup do metra'},use:{en:'Walk down the stairs to the platform; the tunnel leads back to the terminal',cs:'Po schodech dolů na nástupiště; tunel vede zpět k terminálu'},position:{x:268,y:0,z:22},focus:{x:281,y:20,z:0}},
+  {id:'platform',letter:'R',name:{en:'Metro platform',cs:'Nástupiště metra'},use:{en:'Lit hall and tunnel, trains, map level Underground (U)',cs:'Osvětlená hala a tunel, vlaky, mapa podzemí (U)'},position:{x:289,y:0,z:12},floor:7.45,focus:{x:291.5,y:8.6,z:-14}},
+  {id:'power',letter:'S',name:{en:'Power and air drop',cs:'Proud a zásilka z letadla'},use:{en:'Petrol station, substation and lighthouse with real power; call the supply plane in the panel',cs:'Benzinka, rozvodna a maják se skutečným proudem; letadlo se zásobami přivoláš v panelu'},position:{x:444,y:0,z:-70},focus:{x:456,y:9,z:-92}},
 ] as const);
 
 const ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+/** The transport land in the east, joined to the old island by a causeway: a level shore for the open line and a hill over the metro. */
+export const DEVELOPMENT_EAST=Object.freeze({x:352,z:0,rx:140,rz:212,ground:6,hill:12.5,causeway:190});
 /** Two level meadows for the yards and places that do not fit on the old hill. */
 const MEADOWS=[{x:-20,z:-168,rx:162,rz:76},{x:-4,z:172,rx:164,rz:74}] as const,MEADOW_HEIGHT=6;
 /** Walkways. The ground wears them in and the map draws them. */
@@ -113,6 +123,12 @@ export function developmentZone(id:string):DevelopmentZone|undefined {
   return DEVELOPMENT_ZONES.find(zone=>zone.id===id);
 }
 
+function eastHeight(x:number,z:number,height:number,ripple:number):number{
+  const e=DEVELOPMENT_EAST;if(x<104)return height;const way=ease((13-Math.abs(z-e.causeway))/8)*ease((x-104)/14)*ease((316-x)/20);if(way>0)height+=(Math.max(height,4.6)-height)*way;
+  const dx=(x-e.x)/e.rx,dz=(z-e.z)/e.rz,bay=Math.sin(z*.047+1.2)*.022+Math.sin(x*.061-z*.019)*.018,w=ease((1-Math.pow(dx**4+dz**4,.25)-bay)/.2);
+  if(w>0)height+=(Math.max(height,e.ground+ripple*.1+(e.hill+Math.sin(x*.07+z*.031)*.45+Math.sin(z*.058+1)*.6)*ease((338-x+Math.sin(z*.05)*3.5-Math.max(0,Math.abs(z)-84)**2*.009)/36)*ease((142-Math.abs(z)+Math.sin(x*.08)*2)/36))-height)*w;return height;
+}
+
 export function developmentTerrainHeight(seed:number,x:number,z:number):number {
   // A deterministic raised spine with a low coastal shelf and an ocean edge.
   const ripple=Math.sin(x*.035+seed*.00013)*1.5+Math.cos(z*.041-seed*.00009)*1.2;
@@ -125,8 +141,9 @@ export function developmentTerrainHeight(seed:number,x:number,z:number):number {
   const land=shore*shore*(3-2*shore);
   let height=-5+(4+hill+ridge+hubRise+terrace+ripple+westShelf)*land;
   for(const m of MEADOWS){const dx=(x-m.x)/m.rx,dz=(z-m.z)/m.rz,bay=Math.sin(x*.052+m.z)*.035+Math.sin(x*.021+z*.045)*.045+Math.sin(z*.083+x*.017)*.03,w=ease((1-Math.pow(dx**4+dz**4,.25)-bay)/.26);height+=(Math.max(height,MEADOW_HEIGHT+ripple*.1)-height)*w;}
-  // The sea floor in front of the Water zone falls away for diving.
-  return carveFreshWater(DEVELOPMENT_FRESH_WATER,x,z,height-9*ease((x-122)/46)*ease(-height/3));
+  height=eastHeight(x,z,height,ripple);
+  // The sound between both lands is deep enough for diving.
+  return carveFreshWater(DEVELOPMENT_FRESH_WATER,x,z,height-9*ease((x-122)/46)*ease((255-x)/60)*ease((120-Math.abs(z-76))/70)*ease(-height/3));
 }
 
 export function developmentIslandLayout():{id:string;seed:number;layoutVersion:number;sizeMeters:number;zones:DevelopmentZone[]} {

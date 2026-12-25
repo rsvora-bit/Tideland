@@ -97,8 +97,11 @@ export function freshWaterDistance(plan:FreshWaterPlan,x:number,z:number):number
 export const SHORE=2.4;
 /** A spring under the hub, a lake, and the stream that carries it to the sea in the east. */
 export const DEVELOPMENT_FRESH_WATER:FreshWaterPlan={
-  lakes:[{x:35,z:-62,rx:17,rz:14,level:3.4,deep:2.35}],
+  lakes:[{x:35,z:-62,rx:17,rz:14,level:3.4,deep:2.35},{x:368,z:0,rx:14,rz:13,level:4.1,deep:2.6}],
   streams:[
+    // The transport land in the east: a brook into its lake, and the river under rails and road to its mouth.
+    [{x:374,z:74,level:5.4,half:.4},{x:371,z:62,level:5.2,half:1.2},{x:376,z:48,level:4.95,half:1.6},{x:369,z:32,level:4.55,half:1.8},{x:370,z:18,level:4.2,half:2},{x:369,z:10,level:4.1,half:2.4}],
+    [{x:378,z:-5,level:4.1,half:2.6},{x:389,z:-15,level:3.75,half:2.6},{x:402,z:-25,level:3.3,half:2.8},{x:417,z:-29,level:2.85,half:3},{x:433,z:-29,level:2.2,half:3.2},{x:447,z:-34,level:1.5,half:3.6},{x:460,z:-33,level:.7,half:4.2},{x:470,z:-36,level:.1,half:5},{x:479,z:-36,level:-.45,half:6}],
     [{x:19,z:-17,level:5.25,half:.3},{x:20,z:-21,level:5.1,half:1.3},{x:24,z:-29,level:4.75,half:1.9},{x:21,z:-38,level:4.2,half:2.1},{x:28,z:-46,level:3.7,half:2.3},{x:31,z:-53,level:3.4,half:2.6}],
     [{x:47,z:-66,level:3.4,half:2.5},{x:55,z:-71,level:2.75,half:2.3},{x:61,z:-69,level:2.0,half:2.3},{x:68,z:-74,level:1.05,half:2.6},{x:76,z:-73,level:.2,half:3.2},{x:85,z:-76,level:-.45,half:4}],
   ],
