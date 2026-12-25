@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {describe,expect,it} from 'vitest';
-import {createTerrainTiles,terrainTileCellsFromSearch} from './terrainTiles';
+import {createTerrainTiles,terrainTileCellsFromSearch,terrainTilesFor} from './terrainTiles';
 
 function grid(n:number){
   const g=new THREE.PlaneGeometry(n,n,n,n);g.rotateX(-Math.PI/2);
@@ -35,6 +35,9 @@ describe('render-only terrain tiles',()=>{
     expect(terrainTileCellsFromSearch('?qa-terrain-tiles=512',true)).toBeNull();
     expect(terrainTileCellsFromSearch('?qa-terrain-tiles=128',false)).toBeNull();
     expect(terrainTileCellsFromSearch('',true)).toBeNull();
+  });
+  it('are part of the game, and only a QA build can draw the island as one mesh',()=>{
+    expect(terrainTilesFor('',false)).toBe(64);expect(terrainTilesFor('?qa-terrain-tiles=off',true)).toBeNull();expect(terrainTilesFor('?qa-terrain-tiles=off',false)).toBe(64);expect(terrainTilesFor('?qa-terrain-tiles=128',true)).toBe(128);
   });
   it('preserves every oriented triangle and every attribute even on partial edge tiles',()=>{
     const source=grid(5),tiles=createTerrainTiles(source,5,2);

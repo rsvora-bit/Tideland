@@ -61,7 +61,7 @@ try{
     await page.addInitScript(()=>{Element.prototype.requestPointerLock=async()=>{};});
     page.on('pageerror',error=>errors.push(String(error)));
     page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
-    const url=new URL(base);url.searchParams.set('qa-benchmark','1');if(variant.cells===null)url.searchParams.delete('qa-terrain-tiles');else url.searchParams.set('qa-terrain-tiles',String(variant.cells));
+    const url=new URL(base);url.searchParams.set('qa-benchmark','1');if(variant.cells===null)url.searchParams.set('qa-terrain-tiles','off');else url.searchParams.set('qa-terrain-tiles',String(variant.cells));
     await page.goto(url.href);await page.waitForFunction(()=>window.__TIDELAND?.renderingSnapshotForTest,undefined,{timeout:120000});
     await page.locator('.menu-screen [data-action="new"]').click();await page.locator('#world-seed').fill('731942');await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
     await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:120000});

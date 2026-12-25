@@ -20,6 +20,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - Grass, herbs and bushes no longer appear right in front of the player. Every plant grows in by its own distance, detail levels blend into each other, and the ground on the way of a runner is planned ahead. Plants stand where they stood.
 - The old slider "Foliage draw distance" now sets trees only and is called Tree distance.
 - New stations show their range and links while being placed.
+- The ground is drawn in tiles from front to back, equal crates and barrels in one call, and grading shares a pass with the output. On the M5 (High) the graphics card needs about 10.3 ms instead of 11.6 ms; the picture is the same.
 
 ## v0.19.0 / EA-19.0 — Player Experience (2026-12-25)
 

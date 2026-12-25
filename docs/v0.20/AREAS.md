@@ -242,7 +242,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | --- | --- |
 | G11 sky after the ground; same picture in six fixed views, saving not measured yet | in progress |
 | G3 darker closed rooms | done |
-| G2 cheaper post pass and dense forest | planned |
+| G2 one screen pass less, crates and barrels drawn together, ground in tiles: 550 to 442 draw calls, GPU p50 11.6 to 10.3 ms on the M5 ([report](reports/DRAWING-COST.md)) | done |
 | G4 surf, G5 weather, G6 smoke | planned |
 
 - **Reworked:** order of drawing and the post pass.
@@ -349,7 +349,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 
 ## Performance
 
-**State: planned**
+**State: in progress**
 
 **Today.** Budgets by profile, GPU and processor time, six and fourteen benchmark scenes.
 
@@ -357,7 +357,9 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | --- | --- |
 | write down v0.19.0 on the RTX 5060 | planned |
 | 400-piece base as a scene | planned |
-| G2 dense forest, G11 sky | planned |
+| G2 draw calls and ground, in the forest too ([report](reports/DRAWING-COST.md)) | done |
+| G11 saving of the sky order alone | planned |
+| menu ready within 5.5 s on the M5; now 6.3 to 6.6 s | planned |
 
 - **Reworked:** drawing of bases and forest.
 - **Kept:** limits of all profiles; 14.5 ms for High on the M5 stays preliminary.

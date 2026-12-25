@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {seesRepeated} from '../../rendering/repeatedProps';
 import {Environment} from '../../rendering/environment';
 import {PlayerController} from '../../player/PlayerController';
 import {GameSimulation} from '../../simulation/GameSimulation';
@@ -47,7 +48,7 @@ export interface RangedCombatHost {
 export class RangedCombat {
   private bowDrawStarted:number|null=null;private arrows:LiveArrow[]=[];
   private reloadRemaining=0;private reloadSlot=-1;private firearmShotSequence=0;
-  private readonly ray=new THREE.Raycaster();private readonly direction=new THREE.Vector3();
+  private readonly ray=seesRepeated(new THREE.Raycaster());private readonly direction=new THREE.Vector3();
   private readonly arrowShaftGeometry=new THREE.CylinderGeometry(.012,.018,.72,6);private readonly arrowHeadGeometry=new THREE.ConeGeometry(.045,.14,6);
   private readonly arrowShaftMaterial=new THREE.MeshStandardMaterial({color:0x8e7957,roughness:.9});private readonly arrowHeadMaterial=new THREE.MeshStandardMaterial({color:0x858b83,roughness:.75,metalness:.35});
   constructor(private readonly host:RangedCombatHost){}

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type {InteractionInfo,Vec3} from '../core/types';
+import {seesRepeated} from '../rendering/repeatedProps';
 export interface Interactable {id:string;object:THREE.Object3D;position:()=>Vec3;enabled:()=>boolean;info:()=>InteractionInfo;interact:()=>void;kind:string}
 function effectivelyVisible(object:THREE.Object3D):boolean{for(let node:THREE.Object3D|null=object;node;node=node.parent)if(!node.visible)return false;return true;}
 export class InteractionSystem {
-  readonly entries=new Map<string,Interactable>();private ray=new THREE.Raycaster();private center=new THREE.Vector2();current:Interactable|null=null;
+  readonly entries=new Map<string,Interactable>();private ray=seesRepeated(new THREE.Raycaster());private center=new THREE.Vector2();current:Interactable|null=null;
   private readonly hits:THREE.Intersection[]=[];
   private readonly blocking:THREE.Intersection[]=[];
   register(entry:Interactable){this.entries.set(entry.id,entry);}

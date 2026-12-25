@@ -4,3 +4,4 @@ One file per hand-over: `<date>-codex.md`, `<date>-antigravity.md`. See the [Cod
 
 - [Vegetation distance](VEGETATION-DISTANCE.md): cause, change, speed old and new.
 - [First half hour](FIRST-HALF-HOUR.md): v0.20 played without cheats, compared with v0.19.
+- [Drawing cost](DRAWING-COST.md): draw calls and ground, before and after on the M5.

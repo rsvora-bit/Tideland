@@ -10,6 +10,14 @@ export function terrainTileCellsFromSearch(search:string,isDevelopment:boolean):
   return null;
 }
 
+/** Cells along one side of a drawn ground tile. One mesh of the whole island cannot be drawn from front to back, so hills behind hills were painted as well. */
+export const TERRAIN_TILE_CELLS=64;
+/** Ground tiles of the game. A QA build can compare other sizes, and `qa-terrain-tiles=off` draws the island as one mesh again. */
+export function terrainTilesFor(search:string,isDevelopment:boolean):64|128|256|null{
+  if(isDevelopment&&new URLSearchParams(search).get('qa-terrain-tiles')==='off')return null;
+  return terrainTileCellsFromSearch(search,isDevelopment)??TERRAIN_TILE_CELLS;
+}
+
 /**
  * Render-only partition of the row-major indexed PlaneGeometry from IslandTerrain.
  * Copy the original attributes and triangles, including shared boundary normals,

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {seesRepeated} from '../../rendering/repeatedProps';
 import {SCENERY_PATHS} from '../../benchmark/scenery';
 import type {Environment} from '../../rendering/environment';
 import type {ImpactFX} from '../../rendering/ImpactFX';
@@ -22,7 +23,7 @@ export const STRIKE_EVERY=.8,TREE_FALLS=[3,8,13,17.5] as const;
  */
 export class BenchmarkStage {
   stations:Station[]=[];structures:Structure[]=[];torch=false;
-  private ores:Environment['nodes']=[];private trees:Environment['nodes']=[];private strikes=0;private falls=0;private touched=new Map<string,number>();private areas:string[]=[];private readonly ray=new THREE.Raycaster();
+  private ores:Environment['nodes']=[];private trees:Environment['nodes']=[];private strikes=0;private falls=0;private touched=new Map<string,number>();private areas:string[]=[];private readonly ray=seesRepeated(new THREE.Raycaster());
   constructor(private readonly host:StageHost){}
   build():void{
     this.clear();const env=this.host.environment,ground=(x:number,z:number)=>env.heightAt(x,z),camp=SCENERY_PATHS['campfire-clearing']!,home=SCENERY_PATHS['homestead']!,night=SCENERY_PATHS['night-camp']!;
