@@ -29,6 +29,17 @@ Asphalt with cracks, patches, holes and worn paint belongs to the ground shader,
 - The train: a small diesel engine and an open wagon. Climb the ladder, take the desk, W and S set the power, space brakes, H sounds the horn. It burns fuel cans, slows for curves and closed points, comes to a stop when nobody drives, and knocks people aside: it hurts, but nobody ends up under it. Place, fuel and points are saved. After loading it stands still.
 - The rules of the train are in `src/world/train.ts` without any picture or physics; `RailService` joins them with the game.
 
+## Caves and old mines
+
+![Caves](../../screenshots/v0.20/caves.webp)
+
+- `src/world/caves.ts` looks for steep hillsides after roads, rails and yards are done. A passage is kept only if there are 2 m of rock above it past the entrance, its floor lies 2 m above the sea, and it stays clear of rivers, lakes, rails, stairs of the metro and the ground of every place. All twelve islands looked at got four: two mines, two caves.
+- The rock is worked out as a field and turned into one skin, so side passages open without seams. The same triangles are the collision. A lump of rock covers the place where the ground is cut open.
+- Each has a lit chamber with a chest, one or two dark side passages, ore that can be mined, and a crate. A blind gallery of a mine is closed with crossed boards. The map shows the entrances.
+- The rules of the metro hold here too: no building, things and packs stay on the floor, animals stay out.
+
+## Faults found
+
 Three faults were found by walking and are fixed: the line ran through an abandoned place, came out of a tunnel on the beach, and slopes covered the rails at some mouths. The player also stuck to the floor of a vehicle with a kinematic body, so vehicles are fixed bodies set in place each step.
 
 ## Checks
@@ -43,5 +54,8 @@ Three faults were found by walking and are fixed: the line ran through an abando
 | `train-qa.mjs save`: leave on the moving train in a tunnel and on a metro platform, come back | 731942 | 8/8 |
 | `same-world.mjs`: revision 11 islands before and after | 731942, 88 | identical |
 | `map-qa.mjs` | – | 32/32 |
+| `tests/unit/world/caves.test.ts`: cover, sea, rivers, rails, places, ore on open floor, closed skin | 731942, 42 | 8/8 |
+| `caves-qa.mjs walk`: every passage in and out; ore on the floor | 731942, 1, 12, 42, 4242 | pass |
+| `caves-qa.mjs save`: leave inside a mine, come back to the same floor | 731942 | pass |
 
 Not measured yet: frame time and memory with roads and railway, and nobody has judged the sounds by ear. Known limits: curves are as tight as 17–20 m on some islands (the train slows there), stairs only, no lift, and on seed 15, one of twelve plans looked at, the open line comes down to 1.4 m above the sea. The road picture is 2048² with four channels (16 MB) instead of one.

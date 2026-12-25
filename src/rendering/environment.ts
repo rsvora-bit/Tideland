@@ -52,6 +52,8 @@ import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
 import {planTransport,shapeGround,ROAD_HALF,RAIL_STEP,STOP_FLAT,type TransportPlan} from '../world/transport';
 import {Underground,groundHoles,openGround} from '../world/underground';
+import {caveAprons,caveHole,planCaves,type Cave} from '../world/caves';
+import {IslandCaves} from './caves/IslandCaves';
 import {createHorizon,type HorizonHandle} from './envArt/landscape/landscapeHorizon';
 import {envArtAssetUrl} from './envArt/envArtAssetPath';
 
@@ -267,7 +269,7 @@ export class Environment {
   private readonly palm:THREE.MeshLambertMaterial;
   readonly layout?:WorldLayout;
   /** Roads, railway and metro of revision 12; null on every older island. */
-  readonly transport:TransportPlan|null=null;/** Knows the tunnels and stations of this island. */readonly underground:Underground|null=null;transportWorks:IslandTransport|null=null;
+  readonly transport:TransportPlan|null=null;/** Knows the tunnels and stations of this island. */readonly underground:Underground|null=null;transportWorks:IslandTransport|null=null;/** Caves and old mines of this island. */readonly caves:readonly Cave[]=[];caveWorks:IslandCaves|null=null;/** Floor under a rock that stands in a cave, by its id. */private readonly caveFloors=new Map<string,number>();
   /** Authored landmark sites of revision 7; earlier worlds keep the simple landmarks of WorldSurvival. */
   readonly sites:readonly LandmarkSite[]=[];
   /** Test equipment of the Development Island that stops the player; empty in every other world. */
@@ -396,11 +398,11 @@ export class Environment {
       // Yards of the stops: no trees, rocks or chests on a platform or beside the stairs.
       for(const stop of plan.rail?.stops??[]){const line=plan.rail!,n=line.points.length,e=stop.entrance;if(e)for(let x=-9;x<=9;x+=3)for(let z=-12;z<=12;z+=3)mark({x:e.x+x*Math.cos(e.yaw)+z*Math.sin(e.yaw),y:e.y,z:e.z-x*Math.sin(e.yaw)+z*Math.cos(e.yaw)},2.4);else for(let k=-STOP_FLAT;k<=STOP_FLAT;k++){const i=Math.round(stop.at/RAIL_STEP)+k,p=line.points[(i+n)%n]!,q=line.points[(i+1+n)%n]!,l=Math.hypot(q.x-p.x,q.z-p.z)||1;for(const d of [-6.5,6.5])mark({x:p.x-(q.z-p.z)/l*d,y:p.y,z:p.z+(q.x-p.x)/l*d},2.6);}}}
     if(this.layout&&worldRevision>=7)this.sites=measureSync('env.sites','world',()=>placeLandmarkSites(this.terrain,this.layout!));
-    if(this.transport){const t=this.terrain;t.shape(shapeGround(this.transport,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights,wet:(x,z)=>this.wet(x,z,.6)},[...this.sites,...this.transport.rail?.stops.flatMap(stop=>stop.entrance??[])??[]]).heights);}
+    if(this.transport){const t=this.terrain;t.shape(shapeGround(this.transport,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights,wet:(x,z)=>this.wet(x,z,.6)},[...this.sites,...this.transport.rail?.stops.flatMap(stop=>stop.entrance??[])??[]]).heights);this.placeCaves(this.transport);}
     if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&!this.sites.some(site=>siteCovers(site,x,z,r+3))&&!this.wet(x,z,r+2)&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
     endSpan(sLayout);
     const terrainMat=measureSync('env.terrainMaterial','world',()=>terrainMaterial(this.worldRevision));this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
-    if(this.transport?.rail){(this as {underground:Underground|null}).underground=new Underground(this.transport.rail);const t=this.terrain;openGround(this.terrainGeometry.index!,this.terrainGeometry.getAttribute('position'),t.halfSize,t.step,t.resolution,groundHoles(this.transport.rail));}
+    if(this.transport?.rail||this.caves.length){(this as {underground:Underground|null}).underground=new Underground(this.transport?.rail??null,this.caves);const t=this.terrain;openGround(this.terrainGeometry.index!,this.terrainGeometry.getAttribute('position'),t.halfSize,t.step,t.resolution,[...this.transport?.rail?groundHoles(this.transport.rail):[],...this.caves.map(caveHole)]);}
     measureSync('env.terrainTiles','world',()=>{
       const renderGeometries=terrainTileCells?createTerrainTiles(this.terrainGeometry,this.terrain.resolution,terrainTileCells):[this.terrainGeometry];
       renderGeometries.forEach((geometry,index)=>{const ground=new THREE.Mesh(geometry,terrainMat);ground.name=index===0?'Island ground':`Island ground tile ${index}`;ground.receiveShadow=true;ground.frustumCulled=true;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(geometry);});
@@ -901,6 +903,7 @@ export class Environment {
   heightAt(x:number,z:number):number{return this.terrain.heightAt(x,z);}
   /** Draws the metro only for someone who can see it: below, or near a way down. */
   showBelow(camera:Vec3,deep:number):void{
+    this.caveWorks?.show(camera);
     const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.under.visible=deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130);
   }
   private ways:{x:number;z:number}[]|null=null;
@@ -924,8 +927,8 @@ export class Environment {
   }
 
   own<T extends THREE.BufferGeometry>(g:T):T {this.geometries.add(g);return g;}
-  private addNode(kind:ResourceNode['kind'],x:number,z:number,scale:number,rotation:number,capacity:number):ResourceNode {
-    const node:ResourceNode={id:`${kind}-${this.nodes.length}`,kind,position:{x,y:this.heightAt(x,z),z},scale,rotation,capacity,remaining:capacity};this.nodes.push(node);this.nodesById.set(node.id,node);return node;
+  private addNode(kind:ResourceNode['kind'],x:number,z:number,scale:number,rotation:number,capacity:number,floor?:number):ResourceNode {
+    const node:ResourceNode={id:`${kind}-${this.nodes.length}`,kind,position:{x,y:floor??this.heightAt(x,z),z},scale,rotation,capacity,remaining:capacity};this.nodes.push(node);this.nodesById.set(node.id,node);return node;
   }
   private place(object:THREE.Object3D,node:ResourceNode):void {
     object.position.set(node.position.x,node.position.y,node.position.z);object.rotation.y=node.rotation;object.scale.setScalar(node.scale);object.userData.nodeId=node.id;object.traverse(o=>{o.userData.nodeId=node.id;});this.nodeObjects.set(node.id,object);this.resources.push(object);this.root.add(object);
@@ -945,8 +948,19 @@ export class Environment {
     for(const node of this.nodes)mark(node.position.x,node.position.z,node.kind==='tree'?1.1*node.scale:.9*node.scale);for(const box of this.colliders)mark(box.position.x,box.position.z,Math.min(20,Math.hypot(box.halfExtents.x,box.halfExtents.z)));
     const free=(x:number,z:number,room:number)=>{const h=this.heightAt(x,z);if(h<.9||h>74||Math.hypot(x-this.spawn.x,z-this.spawn.z)<22||this.wet(x,z,room+.4)||!this.besideRoads(x,z,room*.75)||this.sites.some(site=>siteCovers(site,x,z,room+1)))return false;for(let i=Math.floor((x-room)/8);i<=Math.floor((x+room)/8);i++)for(let j=Math.floor((z-room)/8);j<=Math.floor((z+room)/8);j++)if(cells.get(`${i},${j}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room))return false;return true;};
     const works=new IslandTransport(this.transport,new Map(this.layout!.pois.map(p=>[p.id,p.kind])),{heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),free,water:(x,z)=>this.terrain.fresh?freshLevelAt(this.terrain.fresh,x,z):null},this.seed);
-    await works.dress(library,this.surfaceWetness);if(this.disposed){works.dispose();return 0;}this.transportWorks=works;this.root.add(works.root);this.colliders.push(...works.solids);return works.solids.length;
+    await works.dress(library,this.surfaceWetness);if(this.disposed){works.dispose();return 0;}this.transportWorks=works;this.root.add(works.root);this.colliders.push(...works.solids);
+    if(this.caves.length){const caves=new IslandCaves(this.caves,(x,z)=>this.heightAt(x,z));await caves.dress(library,this.surfaceWetness);if(this.disposed){caves.dispose();return 0;}this.caveWorks=caves;this.root.add(caves.root);this.colliders.push(...caves.solids);}
+    return works.solids.length;
   }
+  /** Caves go where roads, rails, places and water leave room; the ground before their entrances is levelled. */
+  private placeCaves(plan:TransportPlan):void{
+    const t=this.terrain,stops=plan.rail?.stops??[];(this as {caves:readonly Cave[]}).caves=measureSync('env.caves','world',()=>planCaves({halfSize:t.halfSize,spawn:this.spawn,heightAt:(x,z)=>t.heightAt(x,z),wet:(x,z,m)=>this.wet(x,z,m)},[...this.layout!.pois.map(p=>({x:p.position.x,z:p.position.z,r:26})),...plan.roads.flatMap(r=>r.points.map(p=>({x:p.x,z:p.z,r:ROAD_HALF[r.kind]+2,mouth:true}))),...(plan.rail?.points??[]).map(p=>({x:p.x,z:p.z,r:9})),...stops.flatMap(s=>s.entrance?[{x:s.entrance.x,z:s.entrance.z,r:16}]:[])],this.seed));
+    if(!this.caves.length)return;t.shape(caveAprons(this.caves,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights}));
+    // Nothing grows or lies in the entrance and on the rock above it.
+    for(const c of this.caves)for(let d=-c.collar-1;d<=8;d+=2.5){const x=c.mouth.x+Math.sin(c.mouth.out)*d,z=c.mouth.z+Math.cos(c.mouth.out)*d,key=`${Math.floor(x/16)},${Math.floor(z/16)}`,cell=this.roadCells.get(key),point={x,y:c.mouth.y,z,wide:2.4};if(cell)cell.push(point);else this.roadCells.set(key,[point]);}
+  }
+  /** Ground under a rock: the floor of its cave, or the land. */
+  private groundOf(id:string|undefined):(x:number,z:number)=>number{const floor=id===undefined||!this.caves?.length?undefined:this.caveFloors.get(id);return floor===undefined?(x,z)=>this.heightAt(x,z):()=>floor;}
   /** Models of the planned landforms and their exact colliders. Call before physics is built. */
   async loadLandforms(textures:NatureTextures):Promise<number>{
     if(!this.landforms.length||this.islandLandforms||this.disposed)return 0;const sand=new Set(['mesa_a','arch_a','hoodoo_a']),library=await loadNatureParts(['models-v4/arid','models-v4/coastal','models-v4/mountain','models-v4/boulders','models-v4/deadwood','models-land/coastal_b'],sand);
@@ -1118,15 +1132,15 @@ export class Environment {
   private settleOre(group:THREE.Object3D,mesh:THREE.Mesh,geometry:THREE.BufferGeometry,nodeId:string):void{
     // The test island keeps the procedural originals for its Original/Candidate switch.
     if(!this.developmentIsland)for(const child of [...group.children])if(child!==mesh&&!child.name)child.removeFromParent();
-    const collider=this.colliders.find(entry=>entry.nodeId===nodeId),node=this.nodes.find(entry=>entry.id===nodeId);if(!collider||!node)return;const x=node.position.x,z=node.position.z,ground=(px:number,pz:number)=>this.heightAt(px,pz);
+    const collider=this.colliders.find(entry=>entry.nodeId===nodeId),node=this.nodes.find(entry=>entry.id===nodeId);if(!collider||!node)return;const x=node.position.x,z=node.position.z,ground=this.groundOf(nodeId);
     const local=visibleBounds(geometry).getSize(new THREE.Vector3()),wanted=(collider.halfExtents.x+collider.halfExtents.z)/((local.x+local.z)/2*group.scale.x);mesh.scale.setScalar(THREE.MathUtils.clamp(wanted*1.06,.62,1.5));
     const reach=(local.x+local.z)/4*group.scale.x*mesh.scale.x,up=new THREE.Vector3(ground(x-reach,z)-ground(x+reach,z),reach*2,ground(x,z-reach)-ground(x,z+reach)).normalize(),lean=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),up.lerp(new THREE.Vector3(0,1,0),.25).normalize()),turned=lean.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),node.rotation));
     // The group keeps its transform for the save and the strike reaction; only the mesh inside it moves.
-    group.updateMatrixWorld(true);mesh.quaternion.copy(group.quaternion).invert().multiply(turned);let sink=0;for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=new THREE.Vector3(Math.cos(a)*reach,0,Math.sin(a)*reach).applyQuaternion(turned);sink=Math.max(sink,this.heightAt(x,z)+p.y-ground(x+p.x,z+p.z));}
-    mesh.position.copy(group.worldToLocal(new THREE.Vector3(x,this.heightAt(x,z)-Math.min(.32,sink)-.02,z)));mesh.updateMatrixWorld(true);Object.assign(collider,this.oreBounds(geometry,mesh.matrixWorld));
+    group.updateMatrixWorld(true);mesh.quaternion.copy(group.quaternion).invert().multiply(turned);let sink=0;for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=new THREE.Vector3(Math.cos(a)*reach,0,Math.sin(a)*reach).applyQuaternion(turned);sink=Math.max(sink,ground(x,z)+p.y-ground(x+p.x,z+p.z));}
+    mesh.position.copy(group.worldToLocal(new THREE.Vector3(x,ground(x,z)-Math.min(.32,sink)-.02,z)));mesh.updateMatrixWorld(true);Object.assign(collider,this.oreBounds(geometry,mesh.matrixWorld,ground));
   }
-  private oreBounds(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4):Pick<NaturalCollider,'position'|'halfExtents'>{
-    const box=visibleBounds(geometry,matrix,(x,z)=>this.heightAt(x,z)),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3()),low=box.min.y-.15,high=box.max.y-.03;
+  private oreBounds(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4,ground:(x:number,z:number)=>number):Pick<NaturalCollider,'position'|'halfExtents'>{
+    const box=visibleBounds(geometry,matrix,ground),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3()),low=box.min.y-.15,high=box.max.y-.03;
     // Outlying chips and corners of the box are thin air: the solid part covers nine tenths of the outline.
     return {position:{x:centre.x,y:(low+high)/2,z:centre.z},halfExtents:{x:size.x*.45,y:(high-low)/2,z:size.z*.45}};
   }
@@ -1154,7 +1168,7 @@ export class Environment {
     const collider=this.colliders.find(item=>item.nodeId===node.id);if(!collider)return;entry.mesh.updateWorldMatrix(true,false);
     // Always worked out from the untouched rock through every stage, so a loaded save has the same solid shape as the rock that was mined.
     const whole=(entry.mesh.userData.oreSolid??={position:{...collider.position},halfExtents:{...collider.halfExtents}}) as {position:Vec3;halfExtents:Vec3},solid={position:{...whole.position},halfExtents:{...whole.halfExtents}};
-    for(let at=1;at<=stage;at++){const bounds=this.oreBounds(shape(at)[0]!,entry.mesh.matrixWorld);
+    for(let at=1;at<=stage;at++){const bounds=this.oreBounds(shape(at)[0]!,entry.mesh.matrixWorld,this.groundOf(node.id));
       // A tightly seated rock can show slightly more than its first box. Mining may only take solid space away.
       for(const axis of ['x','y','z'] as const){const low=Math.max(bounds.position[axis]-bounds.halfExtents[axis],solid.position[axis]-solid.halfExtents[axis]),high=Math.min(bounds.position[axis]+bounds.halfExtents[axis],solid.position[axis]+solid.halfExtents[axis]);if(high-low<.1)continue;solid.position[axis]=(low+high)/2;solid.halfExtents[axis]=(high-low)/2;}}
     Object.assign(collider,solid);if((collider as CollisionBox).hulls)(collider as CollisionBox).hulls=[hullOf(levels[1]??levels[0]!,entry.mesh.matrixWorld)];this.onOreCollider?.(node.id,collider);
@@ -1197,7 +1211,7 @@ export class Environment {
       const variant=Math.floor(Math.abs(Math.sin(node.position.x*12.9898+node.position.z*78.233))*resourceIds.length),assetId=resourceIds[variant]!,asset=models[assetId];if(!asset)continue;
       let levels=resourceLods.get(variant);if(!levels){levels=this.authoredResourceRockLods(asset,variant)??undefined;if(!levels)continue;resourceLods.set(variant,levels);}
       const lodIndex=this.quality==='low'?2:this.quality==='medium'?1:0,mesh=new THREE.Mesh(levels[lodIndex]!,resourceMaterial(node.kind));mesh.name='Authored resource rock';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.nodeId=node.id;mesh.userData.generatedWorldAsset=assetId;mesh.userData.generatedWorldLod=lodIndex;
-      group.remove(...baseMeshes);group.add(mesh);group.updateMatrixWorld(true);group.position.y+=terrainContactOffset(levels,mesh.matrixWorld,(x,z)=>this.heightAt(x,z),.035);group.updateMatrixWorld(true);
+      group.remove(...baseMeshes);group.add(mesh);group.updateMatrixWorld(true);group.position.y+=terrainContactOffset(levels,mesh.matrixWorld,this.groundOf(node.id),.035);group.updateMatrixWorld(true);
       this.resourceRockMeshes.push({mesh,originalMeshes:[],nodeId:node.id,variant,generatedLods:levels});integrated++;
     }
     const debrisAsset=models.broken_stone;
@@ -1240,7 +1254,7 @@ export class Environment {
     const nodeColliders=new Map(this.colliders.filter(collider=>collider.nodeId).map(collider=>[collider.nodeId,collider]));
     for(const {mesh,nodeId,generatedLods} of this.resourceRockMeshes){const group=mesh.parent;if(!group)continue;mesh.updateWorldMatrix(true,false);
       // Keep ore easy to see and reach: it settles at most a quarter of its height.
-      const drop=rockSeatDrop(generatedLods[0]!,mesh.matrixWorld,heightAt,.04,.25);if(drop<=0)continue;group.position.y-=drop;group.updateMatrixWorld(true);seated(drop,nodeColliders.get(nodeId));}
+      const drop=rockSeatDrop(generatedLods[0]!,mesh.matrixWorld,this.groundOf(nodeId),.04,.25);if(drop<=0)continue;group.position.y-=drop;group.updateMatrixWorld(true);seated(drop,nodeColliders.get(nodeId));}
     return {instances,maximumDrop};
   }
   /**
@@ -1510,10 +1524,10 @@ export class Environment {
         mesh.computeBoundingSphere();this.root.add(mesh);this.cliffBatches.push({mesh,variant,collisionRefs});
       }
     }
-    const make=(kind:'stone'|'metal'|'sulfur'|'hqmetal',x:number,z:number,size:number)=>{
+    const make=(kind:'stone'|'metal'|'sulfur'|'hqmetal',x:number,z:number,size:number,floor?:number)=>{
       const capacity=kind==='stone'?240:kind==='metal'?180:kind==='sulfur'?160:90;
       const material=kind==='stone'?this.stone:kind==='metal'?this.metal:kind==='sulfur'?this.sulfur:this.hqmetal;
-      const node=this.addNode(kind,x,z,size,rand()*6.28,capacity),group=new THREE.Group(),main=new THREE.Mesh(geos[Math.floor(rand()*3)]!,material);main.position.y=.39;main.scale.set(.94,.82,.88);main.castShadow=main.receiveShadow=true;group.add(main);
+      const node=this.addNode(kind,x,z,size,rand()*6.28,capacity,floor);if(floor!==undefined)this.caveFloors.set(node.id,floor);const ground=this.groundOf(node.id),group=new THREE.Group(),main=new THREE.Mesh(geos[Math.floor(rand()*3)]!,material);main.position.y=.39;main.scale.set(.94,.82,.88);main.castShadow=main.receiveShadow=true;group.add(main);
       const secondary=new THREE.Mesh(geos[Math.floor(rand()*3)]!,material);secondary.position.set(.57,.22,.19);secondary.scale.set(.5,.5,.55);secondary.castShadow=true;group.add(secondary);
       if(kind!=='stone'){
         const colors={metal:0xb46e43,sulfur:0xe0c83d,hqmetal:0xacc7ce} as const,veinMat=new THREE.MeshStandardMaterial({color:colors[kind],metalness:kind==='sulfur'?.08:.62,roughness:kind==='sulfur'?.76:.38,emissive:kind==='sulfur'?0x302700:kind==='hqmetal'?0x10191b:0x1e0d05,emissiveIntensity:.18});this.materials.add(veinMat);
@@ -1523,8 +1537,8 @@ export class Environment {
       this.place(group,node);
       // Keep resource identity and the gameplay collider upright, while the
       // rendered mineral mass settles into the local terrain plane.
-      const gradeX=(this.heightAt(x+2,z)-this.heightAt(x-2,z))*.25,gradeZ=(this.heightAt(x,z+2)-this.heightAt(x,z-2))*.25;
-      const surfaceNormal=new THREE.Vector3(-gradeX,1,-gradeZ).normalize();group.quaternion.copy(surfaceAlignedQuaternion(surfaceNormal,node.rotation));group.updateMatrixWorld(true);group.position.y+=terrainContactOffset(main.geometry,main.matrixWorld,(px,pz)=>this.heightAt(px,pz));
+      const gradeX=(ground(x+2,z)-ground(x-2,z))*.25,gradeZ=(ground(x,z+2)-ground(x,z-2))*.25;
+      const surfaceNormal=new THREE.Vector3(-gradeX,1,-gradeZ).normalize();group.quaternion.copy(surfaceAlignedQuaternion(surfaceNormal,node.rotation));group.updateMatrixWorld(true);group.position.y+=terrainContactOffset(main.geometry,main.matrixWorld,ground);
       this.colliders.push({...collisionBoundsFromObject(group,.08),nodeId:node.id,rainSurface:false});
     };
     if(this.developmentIsland)for(const ore of DEVELOPMENT_ORES)make(ore.kind,ore.x,ore.z,ore.size);
@@ -1542,6 +1556,7 @@ export class Environment {
       const x=(rand()-.5)*540,z=(rand()-.5)*540,h=this.heightAt(x,z);if(h<2.1||Math.hypot(x-this.spawn.x,z-this.spawn.z)<17||this.terrain.slopeAt(x,z)>.9)continue;
       if(rand()>(h>20?.72:.31))continue;const roll=rand(),kind=roll<.57?'stone':roll<.80?'metal':roll<.95?'sulfur':'hqmetal';make(kind,x,z,.8+rand()*.65);count++;
     }
+    for(const cave of this.caves)for(const ore of cave.ores)make(ore.kind,ore.x,ore.z,ore.size,ore.y);
   }
   private populatePlants():void {
     if(this.terrain.generation===5&&this.worldRevision>=6)this.noteSolidPlaces();

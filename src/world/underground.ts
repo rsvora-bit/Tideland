@@ -1,5 +1,6 @@
 import {ENTRANCE_SIDE,RAIL_STEP,type RailLine} from './transport';
 import type {Vec3} from '../core/types';
+import {caveDepth,type Cave} from './caves';
 
 /** Rectangle of the ground that is taken away: middle, turn and half sizes. */
 export interface GroundHole{x:number;z:number;yaw:number;hx:number;hz:number}
@@ -31,7 +32,9 @@ function touches(p:readonly (readonly [number,number])[],hx:number,hz:number):bo
 /** Knows which places lie below the ground of the island. */
 export class Underground{
   private readonly cells=new Map<string,number[]>();private readonly yaw:number[];private readonly reach:number[];private readonly halls:{i:number;side:number}[];
-  constructor(private readonly line:RailLine){
+  private readonly line:RailLine;
+  constructor(rail:RailLine|null,private readonly caves:readonly Cave[]=[]){
+    const line=this.line=rail??{points:[],bed:[],length:0,stops:[],portals:[],crossings:[],siding:null};
     const n=line.points.length;this.yaw=line.points.map((_,i)=>facing(line,i));const mouths=portalsOf(line).map(p=>p.i);
     this.reach=line.points.map((_,i)=>line.bed[i]==='tunnel'?Math.min(...mouths.map(m=>{const d=Math.abs(m-i);return Math.min(d,n-d);}),1e3)*RAIL_STEP:-1);
     line.points.forEach((p,i)=>{if(this.reach[i]!<0&&this.reach[(i+1)%n]!<0)return;const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`,list=this.cells.get(key);if(list)list.push(i);else this.cells.set(key,[i]);});
@@ -39,6 +42,7 @@ export class Underground{
   }
   /** Metres from the open air along the way out; -1 above the ground. */
   depthAt(p:Vec3):number{
+    const cave=caveDepth(this.caves,p);if(cave>=0)return cave*1.6;
     for(const s of this.line.stops){const e=s.entrance;if(!e)continue;const c=Math.cos(e.yaw),n=Math.sin(e.yaw),x=(p.x-e.x)*c-(p.z-e.z)*n,z=(p.x-e.x)*n+(p.z-e.z)*c;if(Math.abs(x)<SHAFT.x+.15&&Math.abs(z)<SHAFT.z+.15&&p.y<e.y-.6)return Math.max(1,(e.y-p.y)*3.2);
       // The passage between the shaft and the platform.
       if(Math.abs(x)<ENTRANCE_SIDE-HALL_FAR+.5&&Math.abs(z)<SHAFT.z+.15&&p.y<e.y-5)return 42;}

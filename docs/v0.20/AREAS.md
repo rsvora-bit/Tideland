@@ -319,10 +319,10 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 
 | Change | State |
 | --- | --- |
-| X2 one plan of roads, railway and metro for each seed, checked on 12 islands | done, caves and new places still to be planned with it |
+| X2 one plan of roads, railway and metro for each seed, checked on 12 islands | done, caves included; new places still to be planned with it |
 | X3 roads, bridges, signposts, poles, wrecks | in progress: built and walked, frame time not measured |
 | X4 railway, two metro stations, work train | in progress: built, walked and driven by scripts, frame time not measured, not played by Roman |
-| X5 caves and mine shafts | planned |
+| X5 caves and mine shafts: up to two of each | in progress: built, walked in and out on five islands, frame time not measured |
 
 ## Map
 

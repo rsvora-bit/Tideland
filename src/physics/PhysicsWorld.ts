@@ -36,6 +36,8 @@ export class PhysicsWorld {
     this.world.timestep=1/60;
     this.world.step();
   }
+  /** Rock drawn as a skin of triangles: the inside of a cave. */
+  addRock(positions:Float32Array,indices:Uint32Array):void{this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices,RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.9));}
   /** Solid things that stay where they are. Those with a `nodeId` go away with their resource. */
   addProps(props:readonly CollisionBox[]):void{for(const p of props){const made=p.hulls?this.createHulls(p.hulls):[this.createCollider(p)];if(p.nodeId)this.naturalColliders.set(p.nodeId,[...this.naturalColliders.get(p.nodeId)??[],...made]);if(p.rainSurface===false)for(const collider of made)this.excludedRainSurfaces.add(collider.handle);}}
   private createCollider(box:CollisionBox){
