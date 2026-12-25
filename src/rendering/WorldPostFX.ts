@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {DepthAO} from './DepthAO';
+import {DepthAO,depthAOProfile} from './DepthAO';
 import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
@@ -113,7 +113,7 @@ export class WorldPostFX {
   }
 
   /** Look chosen by the player. One frame draws the shafts even without a sun, so their programs are ready before it comes into view. */
-  setStyle(style:ShaderStyle):void{if(style===this.style)return;this.style=style;this.grade.shaderStyle.value=styleIndex(style);this.primed=style==='original';if(style==='original')this.setAir(null);}
+  setStyle(style:ShaderStyle):void{if(style===this.style)return;this.style=style;this.grade.shaderStyle.value=styleIndex(style);this.primed=style==='original';const p=depthAOProfile(this.quality,this.aoPreview);this.ssao.uniforms.strength!.value=style==='ultra'?p.strength*1.18:p.strength;this.ssao.uniforms.maxDarkening!.value=style==='ultra'?p.maxDarkening*1.15:p.maxDarkening;if(style==='original')this.setAir(null);}
   setAir(air:StyleAir|null,color=this.sunGlow.color,sunColor=color,clock=0):void{const on=!!air&&air.density>0;this.ssao.setAir(on?air!.density:0,air?.falloff??.05,air?.sun??0,air?.banks??0,color,sunColor,this.sunGlow.direction,clock);if(on!==this.styleAirOn){this.styleAirOn=on;this.syncPasses();}}
 
   /** Glare around the sun when the player looks towards it. `amount` already holds height, clouds and water. */

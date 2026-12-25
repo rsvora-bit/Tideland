@@ -23,7 +23,12 @@ Profil je plně volitelný v Nastavení grafiky (**Vzhled světa -> Ultra atmosf
   - Nová grading křivka pro `shaderStyle > 2.5` (filmový kontrast se zachováním detailů ve stínech, chladné stíny, teplé světla, jemná viněta a `0.88` váha paprsků).
 - **[src/world/materials.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/world/materials.ts):**
   - Napojení `styleUniforms.shaderStyle` na `terrainMaterial`: zesílený blízký mikro-reliéf (`1.72×`) a dynamické dešťové kaluže (`roughnessFactor -> 0.05` při `surfaceWetness > 0.04` na plochém terénu).
-- **[src/ui/UI.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/ui/UI.ts), [src/ui/i18n.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/ui/i18n.ts), [src/rendering/materialSamples.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/rendering/materialSamples.ts):** Přidána karta `Ultra Atmosphere` / `Ultra atmosféra` do UI a tabulek materiálových vzorků.
+- **[src/rendering/FreshWaterSurface.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/rendering/FreshWaterSurface.ts):**
+  - Řeky a jezera napojeny na `styleUniforms.shaderStyle` (`fwStyle`) a `rainRings(vAt)` při dešti, jasnější mělčina (`shallow`), výraznější proudové vlny (`1.45×`) a pěna peřejí (`1.35×`).
+- **[src/rendering/skyReflection.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/rendering/skyReflection.ts):**
+  - `skStyle` pro přirozenější odlesky oblohy a slunce na kovu, skle a mokrém kameni/dřevě.
+- **[src/rendering/WorldPostFX.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/rendering/WorldPostFX.ts) (`DepthAO`):** Zesílení kontaktního AO pod stromy a podrostem (`1.18×` síla, `1.15×` maxDarkening) pro `ultra`.
+- **[src/ui/UI.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/ui/UI.ts), [src/ui/i18n.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/ui/i18n.ts), [src/rendering/materialSamples.ts](file:///T:/Tideland-v020-ShaderOverhaul/src/rendering/materialSamples.ts):** Přidána karta `Ultra Atmosphere` / `Ultra atmosféra`; ověřeno přetrvání v `localStorage` po reloadu (`persistedStyle: "ultra"`).
 
 ---
 
