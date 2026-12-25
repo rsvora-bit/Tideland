@@ -15,19 +15,7 @@
   "bareHands": 53,
   "placeable": 26,
   "withoutUnitTest": [
-   "relayAccessCard",
-   "gunpowder",
-   "metalPipe",
-   "sheetMetal",
-   "huntingKnife",
-   "oilLantern",
-   "binoculars",
-   "mushroomSoup",
-   "leatherCap",
-   "clothHeadwrap",
-   "rainCape",
-   "metalBlade",
-   "windGenerator"
+   "relayAccessCard"
   ],
   "recipes": 72,
   "researchNodes": 14,
@@ -1289,7 +1277,7 @@
     "triangles": 1808,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "A",
    "visual": "",
@@ -2285,7 +2273,7 @@
     "triangles": 908,
     "lods": 3
    },
-   "unitTests": 3,
+   "unitTests": 4,
    "browserTests": 2,
    "grade": "B",
    "visual": "",
@@ -2350,7 +2338,7 @@
     "triangles": 748,
     "lods": 3
    },
-   "unitTests": 5,
+   "unitTests": 6,
    "browserTests": 4,
    "grade": "B",
    "visual": "",
@@ -2897,7 +2885,7 @@
     "triangles": 2380,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -2932,7 +2920,7 @@
     "triangles": 936,
     "lods": 3
    },
-   "unitTests": 5,
+   "unitTests": 6,
    "browserTests": 11,
    "grade": "N",
    "visual": "",
@@ -2979,7 +2967,7 @@
     "triangles": 2606,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3234,7 +3222,7 @@
     "triangles": 3528,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3320,7 +3308,7 @@
     "triangles": 2680,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3501,7 +3489,7 @@
     "triangles": 1572,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3646,7 +3634,7 @@
     "triangles": 2080,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3694,7 +3682,7 @@
     "triangles": 3534,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3742,7 +3730,7 @@
     "triangles": 3408,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3776,7 +3764,7 @@
     "triangles": 1852,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -4060,7 +4048,7 @@
     "triangles": 3136,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -4106,7 +4094,7 @@
     "triangles": 5468,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -4153,7 +4141,7 @@
     "triangles": 4966,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -4249,7 +4237,7 @@
     "triangles": 738,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -4617,7 +4605,7 @@
     "pack": "models-v7/stations_v7.glb",
     "triangles": 3814
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
