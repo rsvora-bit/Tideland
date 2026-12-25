@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {freshCells,freshLevelAt,freshSheetAt,type FreshWaterPlan} from '../world/freshWater';
 import {reflectSky} from './skyReflection';
+import {styleUniforms} from './shaderStyle';
 
 /** Water drawn as one piece reaches this far, so a river behind the player costs nothing. */
 const TILE=128;
@@ -29,22 +30,22 @@ function sheet(plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number,step:num
 function freshWaterMaterial(time:{value:number}):THREE.MeshStandardMaterial{
   const m=new THREE.MeshStandardMaterial({name:'Fresh water',color:0xffffff,roughness:.08,transparent:true,depthWrite:false,side:THREE.DoubleSide});
   m.onBeforeCompile=s=>{
-    s.uniforms.fwTime=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 freshWater,freshFlow;varying vec2 vWater,vFlow,vAt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWater=freshWater;vFlow=freshFlow;vAt=position.xz;');
+    s.uniforms.fwTime=time;s.uniforms.fwStyle=styleUniforms.shaderStyle;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 freshWater,freshFlow;varying vec2 vWater,vFlow,vAt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWater=freshWater;vFlow=freshFlow;vAt=position.xz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform float fwTime;varying vec2 vWater,vFlow,vAt;
+uniform float fwTime,fwStyle;varying vec2 vWater,vFlow,vAt;
 float fwH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float fwN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fwH(i),fwH(i+vec2(1.,0.)),f.x),mix(fwH(i+vec2(0.,1.)),fwH(i+1.),f.x),f.y);}
 // Two copies of the pattern slide with the stream and take turns, so it never stretches.
 float fwWave(vec2 p,float scale){float t=fwTime*.55,a=fract(t),b=fract(t+.5);vec2 f=vFlow*(1.4+vWater.y*9.);vec2 drift=vec2(fwTime*.07,-fwTime*.05);float wa=fwN((p-f*a*1.8)*scale+drift+floor(t)*3.7),wb=fwN((p-f*b*1.8)*scale+drift+floor(t+.5)*3.7+9.1);return mix(wa,wb,abs(a*2.-1.));}
 float fwFoam=0.;`).replace('#include <color_fragment>',`if(vWater.x<=0.)discard;
-{float d=vWater.x,run=length(vFlow),rough=run*smoothstep(.035,.13,vWater.y);float web=fwWave(vAt,3.1)*.6+fwWave(vAt+4.3,7.3)*.4;
+{float d=vWater.x,run=length(vFlow),rough=run*smoothstep(.035,.13,vWater.y)*(fwStyle>2.5?1.35:1.);float web=fwWave(vAt,3.1)*.6+fwWave(vAt+4.3,7.3)*.4;
 fwFoam=max(rough*smoothstep(.52,.7,web),smoothstep(.09,.0,d)*smoothstep(.42,.62,web)*(.35+.4*run));
-vec3 deep=vec3(.010,.034,.030),shallow=vec3(.045,.075,.052);diffuseColor.rgb=mix(shallow,deep,1.-exp(-d*1.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.77,.75),fwFoam);
+vec3 deep=fwStyle>2.5?vec3(.008,.038,.036):vec3(.010,.034,.030),shallow=fwStyle>2.5?vec3(.052,.092,.072):vec3(.045,.075,.052);diffuseColor.rgb=mix(shallow,deep,1.-exp(-d*1.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.77),fwFoam);
 diffuseColor.a=max(smoothstep(.0,.05,d)*mix(.30,.93,1.-exp(-d*1.15)),fwFoam*.85);}`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-{float e=.09,run=length(vFlow),amp=.045+.16*run*(.4+vWater.y*6.);vec2 slope=vec2(fwWave(vAt+vec2(e,0.),2.4)-fwWave(vAt-vec2(e,0.),2.4),fwWave(vAt+vec2(0.,e),2.4)-fwWave(vAt-vec2(0.,e),2.4))/(2.*e)*amp;slope+=vec2(fwWave(vAt+vec2(e,7.),6.1)-fwWave(vAt+vec2(-e,7.),6.1),fwWave(vAt+vec2(7.,e),6.1)-fwWave(vAt+vec2(7.,-e),6.1))/(2.*e)*amp*.22;
+{float e=.09,run=length(vFlow),amp=(.045+.16*run*(.4+vWater.y*6.))*(fwStyle>2.5?1.45:1.);vec2 slope=vec2(fwWave(vAt+vec2(e,0.),2.4)-fwWave(vAt-vec2(e,0.),2.4),fwWave(vAt+vec2(0.,e),2.4)-fwWave(vAt-vec2(0.,e),2.4))/(2.*e)*amp;slope+=vec2(fwWave(vAt+vec2(e,7.),6.1)-fwWave(vAt+vec2(-e,7.),6.1),fwWave(vAt+vec2(7.,e),6.1)-fwWave(vAt+vec2(7.,-e),6.1))/(2.*e)*amp*.22;if(fwStyle>2.5)slope+=rainRings(vAt)*(1.-fwFoam)*.42;
 vec3 up=normalize(vec3(-slope.x,1.,-slope.y));normal=normalize((viewMatrix*vec4(up,0.)).xyz)*(gl_FrontFacing?1.:-1.);}`)
-      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.08,.75,fwFoam);');
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.06,.75,fwFoam);');
   };
   m.customProgramCacheKey=()=>'tideland-fresh-water-v1';reflectSky(m,'fresh','1.-fwFoam');return m;
 }
