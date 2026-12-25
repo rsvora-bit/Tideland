@@ -185,10 +185,11 @@ export function terrainContactOffset(geometry:THREE.BufferGeometry|readonly THRE
  * `foot` limits the rim to the lowest share of the shape, for forms with arches, undercuts or branches.
  */
 export function rockRimGap(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4,heightAt:(x:number,z:number)=>number,foot=1):{gap:number;height:number} {
-  const position=geometry.getAttribute('position'),point=new THREE.Vector3(),cx=matrix.elements[12]!,cz=matrix.elements[14]!,count=position.count,radii=new Float32Array(count),clearances=new Float32Array(count),sectors=new Uint8Array(count);let reach=0,top=-Infinity,bottom=Infinity,low=Infinity,high=-Infinity;
+  const position=geometry.getAttribute('position'),point=new THREE.Vector3(),cx=matrix.elements[12]!,cz=matrix.elements[14]!,count=position.count,radii=new Float32Array(count),placed=new Float64Array(count*3);let reach=0,top=-Infinity,bottom=Infinity,low=Infinity,high=-Infinity;
   if(foot<1)for(let i=0;i<count;i++){low=Math.min(low,position.getY(i));high=Math.max(high,position.getY(i));}const limit=foot<1?low+(high-low)*foot:Infinity;
-  for(let i=0;i<count;i++){point.fromBufferAttribute(position,i).applyMatrix4(matrix);const dx=point.x-cx,dz=point.z-cz;radii[i]=Math.hypot(dx,dz);sectors[i]=Math.min(11,Math.floor((Math.atan2(dz,dx)/Math.PI+1)*6));clearances[i]=point.y-heightAt(point.x,point.z);if(position.getY(i)<=limit)reach=Math.max(reach,radii[i]!);top=Math.max(top,point.y);bottom=Math.min(bottom,point.y);}
-  const lowest=new Array<number>(12).fill(Infinity);for(let i=0;i<count;i++)if(radii[i]!>=reach*.4&&position.getY(i)<=limit)lowest[sectors[i]!]=Math.min(lowest[sectors[i]!]!,clearances[i]!);
+  for(let i=0;i<count;i++){point.fromBufferAttribute(position,i);const inFoot=point.y<=limit;point.applyMatrix4(matrix);const {x,y,z}=point,dx=x-cx,dz=z-cz;placed[i*3]=x;placed[i*3+1]=y;placed[i*3+2]=z;if(y>top)top=y;if(y<bottom)bottom=y;radii[i]=inFoot?Math.hypot(dx,dz):-1;if(radii[i]!>reach)reach=radii[i]!;}
+  // Only the rim asks for the ground: that is the costly part of seating a rock.
+  const lowest=new Array<number>(12).fill(Infinity);for(let i=0;i<count;i++)if(radii[i]!>=reach*.4){const x=placed[i*3]!,z=placed[i*3+2]!,sector=Math.min(11,Math.floor((Math.atan2(z-cz,x-cx)/Math.PI+1)*6));lowest[sector]=Math.min(lowest[sector]!,Math.fround(placed[i*3+1]!-heightAt(x,z)));}
   return {gap:Math.max(...lowest.filter(Number.isFinite)),height:top-bottom};
 }
 /**

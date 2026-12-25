@@ -7,8 +7,19 @@ import {smoothstep,type Noise} from '../world/noise';
 /** Gradient noise around 0. The island's older value noise shows its square lattice once it shapes the ground this strongly. */
 export function gradientNoise(n:Noise,x:number,z:number):number{
   const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz,u=fx*fx*fx*(fx*(fx*6-15)+10),v=fz*fz*fz*(fz*(fz*6-15)+10);
-  const dot=(i:number,j:number)=>{const a=n.hash(ix+i,iz+j)*Math.PI*2;return Math.cos(a)*(fx-i)+Math.sin(a)*(fz-j);};
-  const top=dot(0,0)*(1-u)+dot(1,0)*u,bottom=dot(0,1)*(1-u)+dot(1,1)*u;return (top*(1-v)+bottom*v)*1.45;
+  if(n!==slopesOf){slopesOf=n;slopeX.fill(NaN);}
+  const a=slope(n,ix,iz),b=slope(n,ix+1,iz),c=slope(n,ix,iz+1),d=slope(n,ix+1,iz+1);
+  const top=(slopeCos[a]!*fx+slopeSin[a]!*fz)*(1-u)+(slopeCos[b]!*(fx-1)+slopeSin[b]!*fz)*u,bottom=(slopeCos[c]!*fx+slopeSin[c]!*(fz-1))*(1-u)+(slopeCos[d]!*(fx-1)+slopeSin[d]!*(fz-1))*u;return (top*(1-v)+bottom*v)*1.45;
+}
+/**
+ * Slopes of the lattice points used last. Neighbouring samples ask for the same points again and again, and the angle of each costs a
+ * hash, a sine and a cosine; the numbers are exactly those computed afresh. The four corners of a cell never share a place.
+ */
+const SLOPES=1<<14,slopeX=new Float64Array(SLOPES).fill(NaN),slopeZ=new Float64Array(SLOPES),slopeCos=new Float64Array(SLOPES),slopeSin=new Float64Array(SLOPES);let slopesOf:Noise|null=null;
+function slope(n:Noise,i:number,j:number):number{
+  const at=(i&127)|(j&127)<<7;
+  if(slopeX[at]!==i||slopeZ[at]!==j){const a=n.hash(i,j)*Math.PI*2;slopeX[at]=i;slopeZ[at]=j;slopeCos[at]=Math.cos(a);slopeSin[at]=Math.sin(a);}
+  return at;
 }
 /** Octaves turned against each other; about -1..1, mostly within -.6...6. */
 export function relief(n:Noise,x:number,z:number,metres:number,salt:number,octaves=3):number{

@@ -214,14 +214,28 @@ export function leafMassTexture(seed=741):THREE.CanvasTexture {
   }
   return texture(c);
 }
+/**
+ * Textures that are painted when a material is first compiled. The ordinary island covers its ground with the landscape surface before
+ * anything is drawn, so the painted ground is needed only if that surface cannot be loaded; painting it took a quarter of a second of every start.
+ */
+function paintedOnDemand(){
+  const waiting:(()=>void)[]=[];
+  return {
+    /** `data`: the painter returns a DataTexture, which is uploaded in another way than a canvas. */
+    later(make:()=>THREE.Texture,data=false):THREE.Texture{const texture=data?new THREE.DataTexture():new THREE.Texture();waiting.push(()=>{texture.copy(make());texture.needsUpdate=true;});return texture;},
+    paint():void{for(const make of waiting.splice(0))make();}
+  };
+}
 export function terrainMaterial(worldRevision=0):THREE.MeshStandardMaterial {
-  const grass=groundTexture('grass',184),dry=groundTexture('dry',318),sand=groundTexture('sand',921),rock=worldRevision>=6?mineralColorTexture('rock',541):groundTexture('rock',541),dirt=worldRevision>=6?mineralColorTexture('soil',712):groundTexture('dirt',712),mud=worldRevision>=6?mineralColorTexture('soil',1962):groundTexture('dirt',1962),snow=groundTexture('snow',1181,worldRevision),detailNormal=worldRevision>=6?mineralTerrainNormalTexture(8241):terrainDetailNormalTexture(8241);
+  const {later,paint}=paintedOnDemand();
+  const grass=later(()=>groundTexture('grass',184)),dry=later(()=>groundTexture('dry',318)),sand=later(()=>groundTexture('sand',921)),rock=later(()=>worldRevision>=6?mineralColorTexture('rock',541):groundTexture('rock',541),worldRevision>=6),dirt=later(()=>worldRevision>=6?mineralColorTexture('soil',712):groundTexture('dirt',712),worldRevision>=6),mud=later(()=>worldRevision>=6?mineralColorTexture('soil',1962):groundTexture('dirt',1962),worldRevision>=6),snow=later(()=>groundTexture('snow',1181,worldRevision)),detailNormal=later(()=>worldRevision>=6?mineralTerrainNormalTexture(8241):terrainDetailNormalTexture(8241),true);
   const revision6=worldRevision>=6,surfaceWetness={value:0},revision6Moss={value:revision6?1:0},mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98,metalness:0,normalMap:detailNormal,normalScale:new THREE.Vector2(.16,.16)});
   const coastalPreview={value:0};mat.userData.coastalPreview=coastalPreview;
   mat.customProgramCacheKey=()=>`tideland-terrain-v1-${revision6?'rev6':'legacy'}${coastalPreview.value?'-coastal-preview':''}`;
   mat.userData.surfaceWetness=surfaceWetness;
   mat.userData.textures=[grass,dry,sand,rock,dirt,mud,snow,detailNormal];
   mat.onBeforeCompile=shader=>{
+    paint();
     const sharedRev6Fields=`float macro=groundNoise(gp.xz*.13+warp*2.)*.62+groundNoise(gp.xz*.034)*.38;float micro=groundNoise(gp.xz*3.7)*.72+groundNoise(gp.xz*11.3)*.28;float snowDrift=macro*.62+micro*.38;float duneField=macro*.72+micro*.28;float strata=macro*.42+micro*.58;`;
     const legacyFields=`float snowDrift=groundNoise(gp.xz*.12+warp*.35)*.62+groundNoise(gp.xz*.43+vec2(19.,-7.))*.38;float duneField=groundNoise(gp.xz*.035+warp*.24)*.62+groundNoise(gp.xz*.11+vec2(37.,-19.))*.38;float strata=groundNoise(gp.xz*.052+8.)*.62+groundNoise(gp.xz*.21-14.)*.38;`;
     const sharedFields=revision6?sharedRev6Fields:legacyFields,macroField=revision6?'':'float macro=groundNoise(gp.xz*.13+warp*2.)*.62+groundNoise(gp.xz*.034)*.38;',microField=revision6?'':'float micro=groundNoise(gp.xz*3.7)*.72+groundNoise(gp.xz*11.3)*.28;',mossField=revision6?'float mossNoise=macro*.68+micro*.32;':'float mossNoise=macro*.58+micro*.27+groundNoise(gp.xz*.47+vec2(29.,-13.))*.15;',reliefField=revision6?'float relief=(micro-.5)*.10;':'float relief=(groundNoise(vGroundPosition.xz*5.)*.044+groundNoise(vGroundPosition.xz*21.)*.010)*(1.-smoothstep(10.,72.,viewDist));';

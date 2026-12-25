@@ -21,6 +21,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - The old slider "Foliage draw distance" now sets trees only and is called Tree distance.
 - New stations show their range and links while being placed.
 - The ground is drawn in tiles from front to back, equal crates and barrels in one call, and grading shares a pass with the output. On the M5 (High) the graphics card needs about 10.3 ms instead of 11.6 ms; the picture is the same.
+- The menu is ready about 0.8 s sooner on the M5; the islands are the same.
 
 ## v0.19.0 / EA-19.0 — Player Experience (2026-12-25)
 

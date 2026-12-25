@@ -359,7 +359,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | 400-piece base as a scene | planned |
 | G2 draw calls and ground, in the forest too ([report](reports/DRAWING-COST.md)) | done |
 | G11 saving of the sky order alone | planned |
-| menu ready within 5.5 s on the M5; now 6.3 to 6.6 s | planned |
+| menu ready within 5.5 s on the M5: 5.2 to 5.9 s now, 5.8 to 6.7 s before | in progress |
 
 - **Reworked:** drawing of bases and forest.
 - **Kept:** limits of all profiles; 14.5 ms for High on the M5 stays preliminary.

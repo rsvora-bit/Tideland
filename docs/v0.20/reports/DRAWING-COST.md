@@ -9,7 +9,21 @@ Measured on 2026-12-25 on a Mac with Apple M5 (Chrome, Metal, High, 1280×720, s
 | Draw calls | 550 | 391 | **442** | 550 |
 | Triangles | 2.58 M | 2.51 M | **2.42 M** | 2.6 M |
 
-The menu is still ready too late (6.3 and 6.6 s against 5.5 s), so the whole check does not pass yet.
+## Menu ready
+
+Limit 5.5 s. Same machine and check, one run after another:
+
+| Build | Seconds |
+| --- | --- |
+| before | 5.83, 6.65 |
+| with the drawing changes | 6.31, 6.70, 6.28, 6.63 |
+| remembered noise slopes, rim-only rock seating | 5.64, 6.01 |
+| fallback ground painted only when needed | **5.15**, 5.61 |
+| fewer road cells searched | **5.29**, 5.69, 5.89 |
+
+The whole check passed in two of the last five runs; the others missed only this limit. So the menu is about 0.8 s faster and stands at the edge, not safely inside. The largest parts left: the collision mesh of the island (about 0.5 s), compiling shaders (0.45 s), terrain heights (0.4 s).
+
+The generated worlds did not change: `scripts/qa/world/same-world.mjs` finds the same nodes, rocks, places, roads, barrels, stations, heights and biomes in both builds for three seeds. `scripts/qa/rendering/fallback-ground-qa.mjs` starts the game without its ground textures and finds the painted ground.
 
 ## What changed
 
@@ -26,5 +40,6 @@ The dense forest was read back frame by frame: 9.42 ms before, 8.80 ms after (on
 ## Tools
 
 - `scripts/qa/rendering/draw-census.mjs`: what each draw call of a frame is spent on.
+- `scripts/qa/rendering/load-profile.mjs`: processor time by function until the menu is ready.
 - `scripts/qa/rendering/cost-parts.mjs`: time of a frame with one part left out at a time.
 - `?qa-terrain-tiles=off` in a QA build draws the ground as one mesh again; `terrain-tiling-qa.mjs` uses it for its original.

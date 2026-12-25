@@ -155,6 +155,8 @@ export function boxUnwrapped(source:THREE.BufferGeometry):THREE.BufferGeometry{
     for(let k=i;k<i+3;k++){uv[k*2]=(x>y&&x>z?p.getZ(k):p.getX(k))/2;uv[k*2+1]=(y>=x&&y>=z?p.getZ(k):p.getY(k))/2;}}
   out.setAttribute('uv',new THREE.BufferAttribute(uv,2));out.setAttribute('color',new THREE.BufferAttribute(new Float32Array(p.count*3).fill(1),3));return out;
 }
+/** Same answer as `Math.hypot(dx,dz)<reach`, asked first of each side alone: nearly every pair is far apart. */
+const closer=(dx:number,dz:number,reach:number)=>Math.abs(dx)<reach&&Math.abs(dz)<reach&&Math.hypot(dx,dz)<reach;
 export class Environment {
   readonly root=new THREE.Group();
   readonly nodes:ResourceNode[]=[];
@@ -903,7 +905,7 @@ export class Environment {
   private place(object:THREE.Object3D,node:ResourceNode):void {
     object.position.set(node.position.x,node.position.y,node.position.z);object.rotation.y=node.rotation;object.scale.setScalar(node.scale);object.userData.nodeId=node.id;object.traverse(o=>{o.userData.nodeId=node.id;});this.nodeObjects.set(node.id,object);this.resources.push(object);this.root.add(object);
   }
-  private landformClear(x:number,z:number,margin:number):boolean{for(const form of this.landformCells.get(`${Math.floor(x/16)},${Math.floor(z/16)}`)??[])if(Math.hypot(form.x-x,form.z-z)<form.radius*.92+margin)return false;return true;}
+  private landformClear(x:number,z:number,margin:number):boolean{for(const form of this.landformCells.get(`${Math.floor(x/16)},${Math.floor(z/16)}`)??[])if(closer(form.x-x,form.z-z,form.radius*.92+margin))return false;return true;}
   /** Climate cover sampled on a 4 m grid: neighbouring plants share it, and planning a cell stays cheap. */
   private coverClimate():(x:number,z:number)=>{arid:number;snow:number;forest:number;marsh:number}{const cache=new Map<number,{arid:number;snow:number;forest:number;marsh:number}>();return (x,z)=>{const i=Math.round(x/4),j=Math.round(z/4),key=(i+4096)*8192+j+4096;let value=cache.get(key);if(!value){if(cache.size>20000)cache.clear();const px=i*4,pz=j*4,h=this.heightAt(px,pz);value=surfaceClimate(this.terrain.climateAtSample(px,pz,h),h,this.terrain.slopeAt(px,pz),this.terrain.noise.at(px*.0071+72,pz*.0071-31));cache.set(key,value);}return value;};}
   /** Rock forms whose foot would hang over a dip go down until it meets the ground. Picture and collider share the corrected height. */
@@ -937,9 +939,11 @@ export class Environment {
     if(this.developmentIsland)return developmentSpotFree(x,z,margin)&&!this.sites.some(site=>siteCovers(site,x,z,1.8));
     if(!this.layout)return true;
     if(this.landformCells.size&&!this.landformClear(x,z,Math.min(1.6,margin*.3)))return false;
-    if(this.layout.pois.some(p=>Math.hypot(x-p.position.x,z-p.position.z)<(this.sites.length?12.5:9)))return false;
+    const clear=this.sites.length?12.5:9;if(this.layout.pois.some(p=>closer(x-p.position.x,z-p.position.z,clear)))return false;
     if(this.sites.some(site=>siteCovers(site,x,z,1.8)))return false;
-    const cx=Math.floor(x/16),cz=Math.floor(z/16);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const cell=this.roadCells.get(`${cx+dx},${cz+dz}`);if(cell)for(const p of cell)if(Math.hypot(x-p.x,z-p.z)<margin+1.25)return false;}return true;
+    // Only the cells of the road that the circle reaches, at most one beside its own.
+    const reach=margin+1.25,near=Math.min(16,reach),x1=Math.floor((x+near)/16),z0=Math.floor((z-near)/16),z1=Math.floor((z+near)/16);
+    for(let cx=Math.floor((x-near)/16);cx<=x1;cx++)for(let cz=z0;cz<=z1;cz++){const cell=this.roadCells.get(`${cx},${cz}`);if(cell)for(const p of cell)if(closer(x-p.x,z-p.z,reach))return false;}return true;
   }
   /** Bushes and saplings of revision 9; pictures only, without collision or saved state. */
   private undergrowth:PlantedShrub[]=[];
@@ -1728,8 +1732,8 @@ export class Environment {
     const total=this.developmentIsland?22000:this.terrain.generation===5?(this.worldRevision>=6?84000:68000):16000;
     for(let attempt=0,count=0;attempt<total*8&&count<total;attempt++){
       const near=count<(this.developmentIsland?1500:this.terrain.generation===5?(this.worldRevision>=6?18000:15000):2800),span=this.terrain.generation===5?this.terrain.size*.94:this.terrain.generation>=4?650:560,x=near?this.spawn.x+(rand()-.5)*82:(rand()-.5)*span,z=near?this.spawn.z+(rand()-.5)*82:(rand()-.5)*span;
-      const h=this.heightAt(x,z);if(h<2||h>48||this.terrain.slopeAt(x,z)>.55||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2))||!this.roadClear(x,z,3.1))continue;
-      const n=this.terrain.noise.at(x*.12,z*.12),patch=this.terrain.noise.fbm(x*.035+41,z*.035-17,3),slope=this.terrain.slopeAt(x,z),wetlandNoise=this.worldRevision>=6?this.terrain.noise.at(x*.0071+72,z*.0071-31):0,climateSample=this.terrain.generation===5?this.terrain.climateAtSample(x,z,h):null;const climate=climateSample?surfaceClimate(climateSample,h,slope,wetlandNoise):null;const legacyCover=climate?(1-climate.arid*.80)*(1-climate.snow*.94)*(1-climate.marsh*.52):1,cover=climateSample&&revision6?grassSurfaceCover(climateSample,h,slope,wetlandNoise):legacyCover;if(rand()>(smoothstep(.2,.73,n)*smoothstep(.24,.68,patch)*.94+.035)*cover)continue;
+      const h=this.heightAt(x,z);if(h<2||h>48)continue;const slope=this.terrain.slopeAt(x,z);if(slope>.55||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2))||!this.roadClear(x,z,3.1))continue;
+      const n=this.terrain.noise.at(x*.12,z*.12),patch=this.terrain.noise.fbm(x*.035+41,z*.035-17,3),wetlandNoise=this.worldRevision>=6?this.terrain.noise.at(x*.0071+72,z*.0071-31):0,climateSample=this.terrain.generation===5?this.terrain.climateAtSample(x,z,h):null;const climate=climateSample?surfaceClimate(climateSample,h,slope,wetlandNoise):null;const legacyCover=climate?(1-climate.arid*.80)*(1-climate.snow*.94)*(1-climate.marsh*.52):1,cover=climateSample&&revision6?grassSurfaceCover(climateSample,h,slope,wetlandNoise):legacyCover;if(rand()>(smoothstep(.2,.73,n)*smoothstep(.24,.68,patch)*.94+.035)*cover)continue;
       const cx=Math.floor(x/chunkSize),cz=Math.floor(z/chunkSize),type=rand()<Math.max(climate?.arid??0,smoothstep(.44,.7,patch)*.36)?1:0,key=revision6?`${cx},${cz}`:`${cx},${cz},${type}`;let chunk=chunks.get(key);if(!chunk){const variant=revision6?(((cx*73856093)^(cz*19349663)^this.seed)>>>0)%grassVariants.length:0;chunk={positions:[],x:cx*chunkSize+chunkSize/2,z:cz*chunkSize+chunkSize/2,type:revision6?0:type,variant};chunks.set(key,chunk);}
       chunk.positions.push({x,y:h-.02,z,s:(.35+Math.pow(rand(),1.55)*.78)*(h<4?.82:1),r:rand()*Math.PI*2,dry:revision6&&type===1});count++;
     }
