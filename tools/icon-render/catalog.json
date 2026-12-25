@@ -115,6 +115,8 @@
   "divingTank",
   "divingMask",
   "divingFins",
+  "paddle",
+  "foldingKayak",
   "barrelFire",
   "waterWheel",
   "zipPost"

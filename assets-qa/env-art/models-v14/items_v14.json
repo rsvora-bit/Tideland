@@ -86,5 +86,28 @@
    "steel",
    "wood"
   ]
+ },
+ "foldingKayak": {
+  "triangles": [
+   5014,
+   1446,
+   598
+  ],
+  "min": [
+   -0.52,
+   0.0,
+   -0.144
+  ],
+  "max": [
+   0.53,
+   0.38,
+   0.145
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel",
+   "wood"
+  ]
  }
 }

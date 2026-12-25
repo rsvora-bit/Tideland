@@ -70,6 +70,12 @@ export class PhysicsWorld {
   addMover(id:string,boxes:readonly {p:readonly [number,number,number];half:readonly [number,number,number]}[]):void{/* a fixed body that is set in its place: the player's controller sticks to a floor of a kinematic one */const body=this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());for(const b of boxes)this.world.createCollider(RAPIER.ColliderDesc.cuboid(...b.half).setTranslation(...b.p).setFriction(.9),body);this.movers.set(id,body);}
   removeMover(id:string):void{const body=this.movers.get(id);if(body)this.world.removeRigidBody(body);this.movers.delete(id);}
   placeMover(id:string,p:Vec3,q:{x:number;y:number;z:number;w:number}):void{const body=this.movers.get(id);if(!body)return;body.setTranslation({x:p.x,y:p.y,z:p.z},false);body.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},false);}
+  /** Does anything but the ground, loose items and the player stand where a hull of a mover would be? */
+  hullBlocked(id:string,center:Vec3,q:{x:number;y:number;z:number;w:number},half:readonly [number,number,number]):boolean{return this.world.intersectionWithShape(center,q,new RAPIER.Cuboid(...half),undefined,WITHOUT_ITEMS,this.collider,this.movers.get(id),c=>c.shape.type!==RAPIER.ShapeType.TriMesh)!==null;}
+  /** First solid below a point, as a height, or null. */
+  floorBelow(from:Vec3,max:number):number|null{const hit=this.world.castRay(new RAPIER.Ray(from,{x:0,y:-1,z:0}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?from.y-hit.timeOfImpact:null;}
+  /** Takes in what was added or moved while the player is carried and does not walk. */
+  refresh():void{this.world.step();this.pendingStructureColliders.clear();}
   move(delta:Vec3){
     this.controller.computeColliderMovement(this.collider,delta,undefined,WITHOUT_ITEMS);
     let m=this.controller.computedMovement();const p=this.body.translation();

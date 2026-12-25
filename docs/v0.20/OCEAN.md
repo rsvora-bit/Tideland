@@ -56,6 +56,17 @@ Opened in the browser on 26 December 2026; text read in full or in the first 150
 
 No name, model, picture, sound or number was copied.
 
+## Boats and the submarine (O-E)
+
+- Rules in `src/world/craft.ts` (pure, tested), seats, mooring, cargo and sounds in `src/app/CraftService.ts`, pictures in `src/rendering/craft/craftView.ts`.
+- Landings are planned from the seed and checked for depth, obstacles and room to get out: 4 kayaks, 3 motor boats, 2 fast boats, 2 submarines; at most 18 craft. A place is filled again after 90 minutes without its boat, never near the player.
+- Speeds: kayak 3, motor boat 7.6, fast boat 14.5, submarine 3.6 m/s. Without a paddle a kayak is slow. Motors start with the first push of the lever and stop when idle.
+- Fuel 10, 12 and 10 cans; one can lasts 95, 42 and 150 s at full power. An empty submarine comes up by itself.
+- Hulls wear by blows and slowly when left for more than three hours, never below 50 % by standing. At 0 % the pilot is put out and the cargo stays. Repair: hammer and wood or metal.
+- Submarine: 42 m at most, sonar of 100 m with the real bed, laboratories, wrecks and craft. Below a pool the use key lets the guide bring it in.
+- Saved: kind, place, heading, fuel, hull, cargo, mooring, lamps and who sits at the helm. After loading the motor stands.
+- Known: rings of raindrops and splashes can show on the floor of an open boat.
+
 ## Checks
 
 - `tests/unit/world/lab-plan.test.ts`, `lab-walk.test.ts`: plans on six seeds; over the real solids everything can be reached on foot from the pool.
@@ -64,3 +75,4 @@ No name, model, picture, sound or number was copied.
 - `tests/unit/world/sea-floor.test.ts`: land unchanged, no step at the seam, drawn, solid and asked heights agree, plants by depth.
 - `scripts/qa/world/ocean-qa.mjs`: bed and rocks stop a diver beyond the old edge, the current at the end, a save made there opens there.
 - `scripts/qa/visual/ocean-views.mjs`: pictures by day, at night and in a storm.
+- `tests/unit/world/craft.test.ts`, `scripts/qa/world/craft-qa.mjs`: boats and submarine by keyboard. `scripts/qa/visual/craft-views.mjs`: wake, night, storm.

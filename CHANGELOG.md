@@ -4,6 +4,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Boats on islands with a deep sea: kayak with a paddle, motor boat, fast boat and a one-seat submarine with sonar. They wait at landings round the coast, carry goods, burn fuel, wear and are repaired with a hammer. The submarine moors in the pool of a laboratory. A folding kayak can be made and carried.
 - Diving tank, mask and fins: eight minutes of air, a clearer view and a third more speed. Tanks are filled at a bench for 1 fuel or in a laboratory with power. Worn things can be taken off in the inventory.
 - Deep sea with plants, rocks and fish, and laboratories on its bed: swim up through the pool, bring the power back and open the store with an access card. The map shows the plan of every floor. Until it is finished only test builds make such a world.
 - The map in the Development Island panel shows the land closer and its zone buttons no longer cover each other.

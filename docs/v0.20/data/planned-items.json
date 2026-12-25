@@ -1619,5 +1619,61 @@
    "station": "workbench1",
    "research": "fieldWorkshop"
   }
+ },
+ {
+  "id": "paddle",
+  "en": "Paddle",
+  "cs": "Pádlo",
+  "stage": 8,
+  "priority": "P1",
+  "use": "a kayak goes at its full speed",
+  "design": "Double paddle with feathered blades and wrapped grips",
+  "size": "2.11 x 0.15 x 0.06 m",
+  "parts": "shaft, two blades, tips, grips",
+  "materials": "wood, enamel, canvas",
+  "triangles": 3148,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 60,
+    "cloth": 1
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  }
+ },
+ {
+  "id": "foldingKayak",
+  "en": "Folding kayak",
+  "cs": "Skládací kajak",
+  "stage": 8,
+  "priority": "P1",
+  "use": "unfolds on the water into a kayak",
+  "design": "Painted skin rolled round wooden ribs, two rings of the frame, straps and a grip",
+  "size": "1.0 x 0.4 x 0.35 m",
+  "parts": "skin, ribs, frame rings, straps, grip",
+  "materials": "canvas, wood, leather, steel",
+  "triangles": 5014,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 140,
+    "tarp": 2,
+    "rope": 2,
+    "leather": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": "fieldWorkshop"
+  }
  }
 ]

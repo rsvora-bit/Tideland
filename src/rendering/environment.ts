@@ -10,7 +10,7 @@ import {GroundCover,COVER_PLANTS} from './nature/groundCover';
 import {loadNatureParts,loadPlantParts,natureMaterials,type NatureTextures} from './nature/natureAssets';
 import {landformCollider,landformMatrix,planLandforms,type Landform,type LandformHulls} from '../world/landforms';
 import {LEAFY_TREES,TREE,TREE_KINDS,WOODS_ASSETS,plantUndergrowth,plantWoods,type PlantedShrub,type WoodsWorld} from '../world/woods';
-import {placeLandmarkSites,siteCovers,type LandmarkSite} from '../world/landmarkSites';
+import {BOAT_SHED,COAST_STATION,PIER,placeLandmarkSites,siteCovers,type LandmarkSite} from '../world/landmarkSites';
 import landformHulls from '../world/landformHulls.json';
 import {EVERYWHERE,PlantLevels,VEGETATION_REACH,fadeVegetation,fadedCopy,plantView,type PlantView,type VegetationDistance} from './vegetationDistance';
 import {DistanceInstances} from './distanceInstances';
@@ -51,7 +51,8 @@ import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundMaterialHandle,type GroundTextures,roadField,transportField,type RoadField} from './envArt/landscape/landscapeGround';
 import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
-import {planLabs,type Lab} from '../world/labPlan';
+import {LAB,planLabs,type Lab} from '../world/labPlan';
+import {planCraft,type CraftSpot} from '../world/craft';
 import {DEVELOPMENT_ALL_PLACES,planDevelopmentTransport} from '../world/developmentTransport';
 import {planTransport,shapeGround,ROAD_HALF,RAIL_STEP,STOP_FLAT,type TransportPlan} from '../world/transport';
 import {Underground,groundHoles,groundRim,openGround} from '../world/underground';
@@ -967,6 +968,9 @@ export class Environment {
   /** Bridges, poles, signs and wrecks along the roads with their solids. Call after the landforms and before physics is built. */
   private labList:readonly Lab[]|null=null;
   /** Laboratories on the bed of a deep sea; none in older worlds. */
+  private craftList:readonly CraftSpot[]|null=null;
+  /** Landings where boats and submarines wait; none on older islands. */
+  get craftSpots():readonly CraftSpot[]{if(this.craftList)return this.craftList;const t=this.terrain;if(!t.sea)return this.craftList=[];return this.craftList=planCraft({seed:t.noise.seed,half:t.halfSize,heightAt:(x,z)=>this.heightAt(x,z),fresh:(x,z)=>!!t.fresh&&freshWaterDistance(t.fresh,x,z)<14,busy:[...this.labs.map(l=>({x:l.x,z:l.z,r:8+Math.max(...l.rooms.map(q=>Math.hypot(q.gx,q.gz)))*LAB.PITCH})),...this.sites.map(s=>({x:s.x,z:s.z,r:s.kind===PIER?12:16}))],landings:this.sites.filter(s=>s.kind===PIER||s.kind===BOAT_SHED||s.kind===COAST_STATION).map(s=>({x:s.x,z:s.z})),start:this.spawn});}
   get labs():readonly Lab[]{return this.labList??=this.terrain.sea?planLabs({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),start:this.spawn,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14}))}).labs:[];}
   async loadTransport(library:V4SurfaceLibrary):Promise<number>{
     if(!this.transport||this.transportWorks||this.disposed)return 0;const cells=new Map<string,{x:number;z:number;r:number}[]>(),mark=(x:number,z:number,r:number)=>{for(let i=Math.floor((x-r)/8);i<=Math.floor((x+r)/8);i++)for(let j=Math.floor((z-r)/8);j<=Math.floor((z+r)/8);j++){const key=`${i},${j}`,list=cells.get(key);if(list)list.push({x,z,r});else cells.set(key,[{x,z,r}]);}};

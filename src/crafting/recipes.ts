@@ -58,6 +58,8 @@ export const RECIPES: Record<string, RecipeDefinition> = {
   fish_trap:{id:'fish_trap',resultItemId:'fishTrap',resultCount:1,ingredients:{wood:80,rope:2,fiber:30},category:'Survival',craftTime:5},
   diving_tank:{id:'diving_tank',resultItemId:'divingTank',resultCount:1,ingredients:{sheetMetal:3,metalPipe:2,gears:2,leather:2},requiredWorkbenchLevel:2,requiredTech:'advancedFabrication',category:'Equipment',craftTime:9},
   diving_mask:{id:'diving_mask',resultItemId:'divingMask',resultCount:1,ingredients:{glassPane:1,leather:2,cloth:1},requiredWorkbenchLevel:1,requiredTech:'fieldWorkshop',category:'Equipment',craftTime:4},
+  paddle:{id:'paddle',resultItemId:'paddle',resultCount:1,ingredients:{wood:60,cloth:1},category:'Tools',craftTime:4},
+  folding_kayak:{id:'folding_kayak',resultItemId:'foldingKayak',resultCount:1,ingredients:{wood:140,tarp:2,rope:2,leather:1},requiredWorkbenchLevel:1,requiredTech:'fieldWorkshop',category:'Equipment',craftTime:9},
   diving_fins:{id:'diving_fins',resultItemId:'divingFins',resultCount:1,ingredients:{tarp:2,leather:2,rope:1},requiredWorkbenchLevel:1,requiredTech:'fieldWorkshop',category:'Equipment',craftTime:4},
   pry_bar:{id:'pry_bar',resultItemId:'pryBar',resultCount:1,ingredients:{metal:45,cloth:1},requiredWorkbenchLevel:1,requiredTech:'fieldWorkshop',category:'Tools',craftTime:4},
   barrel_fire:{id:'barrel_fire',resultItemId:'barrelFire',resultCount:1,ingredients:{metal:60,stone:40},category:'Survival',craftTime:4},

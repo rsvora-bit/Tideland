@@ -1,17 +1,17 @@
 {
  "summary": {
-  "existing": 119,
-  "implemented": 119,
+  "existing": 121,
+  "implemented": 121,
   "gradeA": 29,
   "gradeB": 32,
   "plannedC": 1,
   "laterD": 65,
-  "v020Total": 120,
-  "withRecipe": 77,
+  "v020Total": 122,
+  "withRecipe": 79,
   "inLoot": 39,
-  "icons": 119,
-  "groundModels": 119,
-  "handModels": 119,
+  "icons": 121,
+  "groundModels": 121,
+  "handModels": 121,
   "bareHands": 0,
   "placeable": 30,
   "withoutUnitTest": [
@@ -21,7 +21,7 @@
    "divingFins",
    "pryBar"
   ],
-  "recipes": 83,
+  "recipes": 85,
   "researchNodes": 14,
   "plannedResearchNodes": 3,
   "meals": 7,
@@ -991,7 +991,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "36 recipes",
+    "38 recipes",
     "processed",
     "fuel"
    ],
@@ -1003,8 +1003,8 @@
     "triangles": 584,
     "lods": 3
    },
-   "unitTests": 37,
-   "browserTests": 37,
+   "unitTests": 38,
+   "browserTests": 39,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1086,7 +1086,7 @@
     "lods": 3
    },
    "unitTests": 29,
-   "browserTests": 57,
+   "browserTests": 59,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2656,7 +2656,7 @@
     "lods": 3
    },
    "unitTests": 6,
-   "browserTests": 10,
+   "browserTests": 12,
    "grade": "B",
    "visual": "",
    "work": "Repair, upgrade and safe demolition with a time limit and part of the cost back",
@@ -3116,7 +3116,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "7 recipes"
+    "8 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3166,7 +3166,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "9 recipes"
+    "10 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3201,7 +3201,7 @@
    ],
    "loot": [],
    "uses": [
-    "7 recipes"
+    "8 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3452,7 +3452,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "4 recipes"
+    "5 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3499,8 +3499,8 @@
     "triangles": 1040,
     "lods": 3
    },
-   "unitTests": 5,
-   "browserTests": 6,
+   "unitTests": 6,
+   "browserTests": 8,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -5420,6 +5420,104 @@
    },
    "unitTests": 0,
    "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "paddle",
+   "en": "Paddle",
+   "cs": "Pádlo",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "paddle",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "wood": 60,
+      "cloth": 1
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:paddle"
+   ],
+   "loot": [],
+   "uses": [
+    "drives a kayak"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v14/items_v14.glb",
+    "triangles": 3148,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 2,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "foldingKayak",
+   "en": "Folding kayak",
+   "cs": "Skládací kajak",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "folding_kayak",
+     "count": 1,
+     "seconds": 9,
+     "ingredients": {
+      "wood": 140,
+      "tarp": 2,
+      "rope": 2,
+      "leather": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:folding_kayak"
+   ],
+   "loot": [],
+   "uses": [
+    "used in the hand"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v14/items_v14.glb",
+    "triangles": 5014,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",

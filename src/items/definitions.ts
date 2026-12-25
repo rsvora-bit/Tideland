@@ -119,6 +119,8 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   divingTank: item('divingTank','Diving tank','Eight minutes of air for the back. It is filled at a workbench or a repair bench for 1 fuel, or at the switchboard of a laboratory with power. The surface does not fill it.','utility',1,['equipment','diving']),
   divingMask: item('divingMask','Diving mask','A clear view under water: you see about half as far again.','utility',1,['equipment','diving']),
   divingFins: item('divingFins','Diving fins','Swim a third faster. On land they only get in the way.','utility',1,['equipment','diving']),
+  paddle: item('paddle','Paddle','A kayak needs it to go fast and turn well. Carry it with you; it goes into your hands by itself.','utility',1,['boat']),
+  foldingKayak: item('foldingKayak','Folding kayak','Use it beside the water to unfold it. A sound kayak folds back with a hammer. It needs no fuel and carries 60 pieces.','utility',1,['boat']),
   pryBar: item('pryBar','Pry bar','Carry it to open crates that are nailed shut. Breaks barrels faster, too.','tool',1,['salvage']),
   barrelFire: item('barrelFire','Barrel fire','A drum full of embers. Warms from farther than a campfire, gives light and cooks.','utility',1,['camp'],{placeable:true}),
   waterWheel: item('waterWheel','Water wheel','Power from a river, day and night. Stand it in flowing water up to your waist.','utility',1,['power'],{placeable:true}),

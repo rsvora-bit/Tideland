@@ -59,6 +59,14 @@ def it_paddle(a):
         solid(a, 'wood', [(s * x, y) for x, y in ((.70, -.012), (.78, -.050), (.90, -.082), (1.02, -.074), (1.055, -.030), (1.050, .034), (1.00, .070), (.88, .068), (.77, .040), (.70, .012))][::s], lambda x, y: .007 + .011 * max(0, 1 - abs(y) * 30), (0, 0, z), (0, 0, 0), grid=.03, n=3, tint=(1.05, .78, .48), round_=True, mid=lambda x, y: -.10 * y * y * 8); [a.cyl('steel', .017, .012, (s * x, 0, z), 'X', k=1, seg=12, tint=.75) for x in (.695, .66)]
         solid(a, 'enamel', [(s * x, y) for x, y in ((.985, -.079), (1.045, -.058), (1.060, -.02), (1.056, .036), (1.005, .073), (.985, .073))][::s], lambda x, y: .0095, (0, 0, z), (0, 0, 0), k=1, grid=.05, n=2, tint=(.62, .15, .06), mid=lambda x, y: -.10 * y * y * 8)
         a.cyl('canvas', .0185, .16, (s * .34, 0, z + .002), 'X', k=1, seg=12, tint=(.55, .46, .32)); [ring(a, 'canvas', .0185, (s * (.265 + i * .0167), 0, z + .002), .003, 11, 4, 0, ROPE, (0, pi / 2, 0)) for i in range(10)]; ring(a, 'enamel', .020, (s * .56, 0, z), .006, 14, 6, 1, RUBBER, (0, pi / 2, 0))
+def it_foldingKayak(a):
+    """Kayak taken apart: the skin rolled round its wooden ribs, two rings of the frame on top, all under two straps."""
+    TEAL, ORANGE = (.13, .36, .37), (.86, .30, .08); roll(a, 'canvas', .86, .125, (0, 0, .003), 3.4, .014, TEAL, 2, .05, .10, 3)
+    for i in range(7): t = i * 2 * pi / 6; a.cyl('wood', .0135, .98 + .03 * (i % 3), (.01 * (i % 2), (math.cos(t) * .045 if i < 6 else 0), .125 + (math.sin(t) * .045 if i < 6 else 0)), 'X', seg=9, tint=(1.1, .84, .56))
+    for x in (-.36, .36): lathe(a, 'canvas', [(.131, 0), (.137, .003), (.137, .035), (.131, .038)], (x - .019, 0, .128), (0, pi / 2, 0), 24, k=2, tint=ORANGE)
+    for s, x in ((-1, -.20), (1, .16)): sweep(a, 'wood', [(x - .16, s * .012, .262), (x - .12, s * .012 - .075, .270), (x, s * .012 - .105, .272), (x + .12, s * .012 - .075, .270), (x + .16, s * .012, .262), (x + .10, s * .012 + .060, .268), (x - .10, s * .012 + .060, .268)], .0095, 2, 8, 4, (1.0, .74, .48), closed=True)
+    for x in (-.17, .17): sweep(a, 'leather', [(x + math.cos(j * pi / 5) * 0, math.sin(j * pi / 5) * .140, .135 + math.cos(j * pi / 5) * .150) for j in range(10)], .014, 2, 7, 3, (.30, .16, .08), closed=True, flat=.35); a.box('steel', (.040, .012, .034), (x, -.139, .16), k=1, bev=.003, tint=1.)
+    sweep(a, 'canvas', [(-.13, -.05, .283), (-.10, -.07, .335), (0, -.08, .352), (.10, -.07, .335), (.13, -.05, .283)], .013, 1, 8, 4, ORANGE, flat=.5)
 def ic_paddle(a): it_paddle(a); [setattr(v.co, 'x', math.copysign(.30 + (abs(v.co.x) - .30) * (.25 if abs(v.co.x) < .68 else 1) - (0 if abs(v.co.x) < .68 else .285), v.co.x)) for bm in a.g.values() for v in bm.verts if abs(v.co.x) > .30]
 
 def write14(name, prefix):
