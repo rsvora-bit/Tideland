@@ -4,7 +4,20 @@ Stage 8 of the [v0.20 plan](../../V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md), item
 
 ## How to see it
 
-Islands with roads are world revision 12. The published game and new worlds still use revision 11. A development or QA build makes a revision 12 island with `?world=12` in the address. The switch becomes the default at the integration milestone. Saves keep the revision they were made with.
+Islands with roads are world revision 12. Every new game of this branch gets one (owner's decision, 2026-12-25). The published v0.19.0 does not have it. Saves keep the revision they were made with. A development or QA build makes the island before it with `?world=11` in the address.
+
+Cost against the island before it, both seed 731942, 1280×720, High, Apple M5, Metal, measured alone with `world-performance-qa.mjs`:
+
+| | limit | revision 11 | revision 12 |
+| --- | --- | --- | --- |
+| GPU p95 | 14.5 ms | 11.3 ms | 11.6 ms |
+| draw calls | 550 | 472 | 527 |
+| triangles | 2,600,000 | 2,445,436 | 2,598,931 |
+| menu ready | 5500 ms | 4524 ms | 5432 ms |
+
+The reserve in triangles and start time is thin: of the last three runs of the new island two passed (5442 and 5432 ms) and one, slower in every step at once, needed 5743 ms. Before the work of 2026-12-25 it was 967 calls, 2,695,276 triangles and 6100 ms.
+
+Known limits of the ground: on seed 15 the platform of the first stop ends at a steep river bank on one side; the way off is the other side.
 
 ## One plan for the island
 

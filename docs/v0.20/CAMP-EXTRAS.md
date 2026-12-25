@@ -1,6 +1,6 @@
 # Camp extras (X9)
 
-What the postponed ideas of the v0.20 brief became. The rules live in the files named here. Things found on the island (nailed crates, drifting cargo) appear on worlds of revision 12 only (`?world=12` in a test build); everything a player makes works on every island.
+What the postponed ideas of the v0.20 brief became. The rules live in the files named here. Things found on the island (nailed crates, drifting cargo) appear on worlds of revision 12 only (every new game); everything a player makes works on every island.
 
 | Idea | State | Rule |
 | --- | --- | --- |

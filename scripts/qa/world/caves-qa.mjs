@@ -3,7 +3,7 @@
  *   TIDELAND_QA_URL=<QA build> TIDELAND_QA_SEED=731942 node scripts/qa/world/caves-qa.mjs [walk|shots|save]
  */
 import {openGame} from '../lib/play.mjs';
-const seed=process.env.TIDELAND_QA_SEED||'731942',part=process.argv[2]||'walk',g=await openGame({name:`caves-qa-${part}-${seed}`,query:'?world=12'}),{api}=g;
+const seed=process.env.TIDELAND_QA_SEED||'731942',part=process.argv[2]||'walk',g=await openGame({name:`caves-qa-${part}-${seed}`}),{api}=g;
 await g.world(seed);if(part!=='save')await api(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');a.sim().state.timeOfDay=11;});
 const caves=await api(()=>window.__TIDELAND.cavesForTest());g.check(caves.length>1,'the island has caves',caves.map(c=>`${c.kind} ${c.mouth.x.toFixed(0)},${c.mouth.z.toFixed(0)}`).join(' | '));
 if(part==='walk'){

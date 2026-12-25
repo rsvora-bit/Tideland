@@ -24,8 +24,9 @@ export class IslandCaves{
     for(const [slot,m] of await library.apply(this.parts.map(p=>p.under),'prop',{value:0})){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot);}
     this.root.traverse(o=>{if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});for(const p of this.parts)p.under.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=o.receiveShadow=false;});
   }
+  get insides():THREE.Group[]{return this.parts.map(p=>p.under);}
   /** Draws the inside only when somebody can look into it. */
-  show(camera:{x:number;z:number}):void{for(const p of this.parts)p.under.visible=Math.hypot(p.cave.mouth.x-camera.x,p.cave.mouth.z-camera.z)<120;}
+  show(camera:{x:number;z:number},wait=false):void{for(const p of this.parts)p.under.visible=!wait&&Math.hypot(p.cave.mouth.x-camera.x,p.cave.mouth.z-camera.z)<120;}
   dispose():void{this.root.removeFromParent();for(const thing of this.own)thing.dispose();}
 }
 /** Daylight from the entrance, a trace of light everywhere and the lamp in the large chamber. */

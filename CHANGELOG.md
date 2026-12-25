@@ -4,9 +4,10 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Every new game gets the island with roads, a railway, a metro and caves. Saved games keep their island.
 - Development Island: a new land in the east, reached by road, with a closed railway, a freight terminal, every engine and wagon, a metro station, a river with three bridges, a lake, petrol station, lighthouse, substation and a supply plane on call.
 - Reeds carry slim cattails, moss and grass no longer lie on white snow, and the lamps of stops and of a powered petrol station light the ground at night.
-- Trains (new worlds of a test build only, `?world=12`): three workcarts, a heavy locomotive and seven wagons with their own models, a clear view from the cab, working gauges, display and levers, coupling and releasing, drops on the windows in the rain, real freight that shows and weighs, engines and horns from real recordings (CC0) and lamps on the track.
+- Trains (new worlds): three workcarts, a heavy locomotive and seven wagons with their own models, a clear view from the cab, working gauges, display and levers, coupling and releasing, drops on the windows in the rain, real freight that shows and weighs, engines and horns from real recordings (CC0) and lamps on the track.
 - Crafting takes material from your own chests within 8 m and shows how much; Settings can switch it off.
 - Zip line between two posts, water wheel for rivers, barrel fire and pry bar. Lids of chests and crates open, and an emptied crate stays open for a while.
 - Binoculars name what they are aimed at, with its distance.
@@ -31,12 +32,12 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - Development Island: the four new places, and yard N with a lake and a stream.
 - Fishing in rivers, lakes and the sea: a rod with bait, a strike at the right moment and a line that breaks when it is only pulled; which fish bites depends on depth, current and the time of day. A fish trap works on its own for bait. Every place has a small stock that runs out and comes back with the time of play. Fish are roasted on a fire or a camp stove. Perch and trout can be seen in lakes and rivers.
 - Picked plants no longer grow back through a floor or a chest; around a house they still do.
-- In development, only with `?world=12` in a test build: the metro is dark between its lights, with tired tubes, red emergency lamps, damp walls, puddles and drips, pipes and service doors, boards with the next stations, echo and a far hum. Daylight reaches the entrances by day only, and the light changes gradually on the stairs.
-- In development, only with `?world=12` in a test build: a network of roads with bridges, guard rails, signposts, power lines and wrecks; a railway round the island with two metro stations, and a work train to drive; caves and old mines with ore, loot and rock you can walk into (bring a torch); loose stones, fallen branches, ore chips and water mint to pick up.
+- In new worlds: the metro is dark between its lights, with tired tubes, red emergency lamps, damp walls, puddles and drips, pipes and service doors, boards with the next stations, echo and a far hum. Daylight reaches the entrances by day only, and the light changes gradually on the stairs.
+- In new worlds: a network of roads with bridges, guard rails, signposts, power lines and wrecks; a railway round the island with two metro stations, and a work train to drive; caves and old mines with ore, loot and rock you can walk into (bring a torch); loose stones, fallen branches, ore chips and water mint to pick up.
 
 ### Fixed
 
-- In development, only with `?world=12` in a test build: no more views under the map along the railway, at its stops, stairs and tunnel mouths.
+- In new worlds: no more views under the map along the railway, at its stops, stairs and tunnel mouths.
 - Rivers and lakes no longer hang in the air where the bank is lower than the water.
 - No rain falls inside caves and tunnels.
 - The sea no longer comes up through the beds of low lakes, and no wedge of sea runs up the rivers. Rivers pass into the sea in level, colour and foam. On new islands the banks are smooth, without triangles along the water.

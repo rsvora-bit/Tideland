@@ -1,7 +1,7 @@
 // Lighthouse, petrol station and substation of a revision 12 island in the real game: way in on foot, stairs, repair, pump, light, save.
 // TIDELAND_QA_URL=… TIDELAND_QA_ANGLE=metal node scripts/qa/world/power-places-qa.mjs [seed]
 import {openGame} from '../lib/play.mjs';
-const seed=process.argv[2]||'731942',g=await openGame({name:'power-places',query:'?world=12'});
+const seed=process.argv[2]||'731942',g=await openGame({name:'power-places'});
 try{
   await g.world(seed);await g.lock();await g.api(()=>{const t=window.__TIDELAND;t.settingsForTest({language:'cs'});t.sim().state.timeOfDay=11;return t.command('weather clear');});
   const sites=Object.fromEntries((await g.api(()=>window.__TIDELAND.sitesForTest())).filter(s=>s.kind>=19).map(s=>[s.kind,s]));g.check([19,20,21].every(k=>sites[k]),'All three places stand on the island');

@@ -1,7 +1,7 @@
 // Supply plane of a revision 12 island in the real game: warning, flight, parachute, landing, smoke, map, loot, save in mid-air, expiry.
 // TIDELAND_QA_URL=… TIDELAND_QA_ANGLE=metal node scripts/qa/world/air-drop-qa.mjs [seed]
 import {openGame} from '../lib/play.mjs';
-const seed=process.argv[2]||'731942',g=await openGame({name:'air-drop',query:'?world=12'});
+const seed=process.argv[2]||'731942',g=await openGame({name:'air-drop'});
 const read=()=>g.api(()=>window.__TIDELAND.airDropForTest()),jump=s=>g.api(s=>{window.__TIDELAND.sim().state.elapsed+=s;},s),crates=()=>g.api(()=>window.__TIDELAND.snapshot().progression.stations.filter(s=>s.id.startsWith('event-air-drop')));
 /** Stands on open ground some way from a point and looks at it. */
 const watch=async(target,far,name,wait=500)=>{await g.api(([t,far])=>{const a=window.__TIDELAND;let best=null;for(let i=0;i<32;i++){const x=t.x+Math.cos(i*Math.PI/16)*far,z=t.z+Math.sin(i*Math.PI/16)*far,h=a.height(x,z);let v=h;for(let k=1;k<8;k++){const q=k/8;v-=Math.max(0,a.height(x+(t.x-x)*q,z+(t.z-z)*q)-h-(t.y-h)*q)*6;}if(h>1&&(!best||v>best.v))best={x,z,h,v};}a.teleport({x:best.x,y:best.h+.05,z:best.z});a.lookAt(t);},[target,far]);await g.wait(wait);if(name)await g.shot(name);};

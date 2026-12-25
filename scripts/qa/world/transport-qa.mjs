@@ -3,7 +3,7 @@
  *   TIDELAND_QA_URL=<QA build> TIDELAND_QA_SEED=731942 node scripts/qa/world/transport-qa.mjs
  */
 import {openGame} from '../lib/play.mjs';
-const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`transport-qa-${seed}`,query:'?world=12'}),{page,api,check}=g;await g.world(seed);
+const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`transport-qa-${seed}`}),{page,api,check}=g;await g.world(seed);
 await api(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');});
 const world=await api(()=>({revision:window.__TIDELAND.sim().state.worldRevision,works:window.__TIDELAND.transportWorksForTest().counts}));
 g.check(world.revision===12&&world.works.poles>20,'the island has roads and poles',JSON.stringify(world.works));

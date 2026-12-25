@@ -88,7 +88,7 @@ export class TrainStock{
   }
   /** Chooses the detail by distance and lays out the running gear. `gear` gives the turn of both bogies and of the wheels. */
   draw(eye:THREE.Vector3,gear:(id:number)=>{bogies:readonly [number,number];roll:number}|null):void{
-    const counts=new Map<string,number>();for(const [id,v] of this.views){const d=v.root.position.distanceTo(eye),lod=d<LOD[0]?0:d<LOD[1]?1:d<LOD[2]?2:-1;if(lod!==v.shown){v.shown=lod;v.levels.forEach((g,i)=>{g.visible=i===lod;});v.root.visible=lod>=0;}if(lod<0)continue;const g=gear(id);if(!g)continue;const h=STOCK[v.kind].bogie;
+    const counts=new Map<string,number>();for(const [id,v] of this.views){const d=v.root.position.distanceTo(eye),lod=d<LOD[0]?0:d<LOD[1]?1:d<LOD[2]?2:-1;if(lod!==v.shown){v.shown=lod;v.levels.forEach((g,i)=>{g.visible=i===lod;});v.root.visible=lod>=0;}if(lod<0)continue;for(const l of v.lamps)l.mesh.visible=(l.own||l.mesh.material===this.lens.red)&&(lod<2||l.mesh.material!==this.lens.dark);const g=gear(id);if(!g)continue;const h=STOCK[v.kind].bogie;
       for(const e of [0,1] as const){this.t.makeRotationY(g.bogies[e]);this.t.setPosition(0,0,e?h:-h);this.t.premultiply(v.root.matrixWorld);const k=`b${lod}`,n=counts.get(k)??0;if(n>=REACH*2)continue;for(const x of this.gear)if(!x.axle&&x.lod===lod)x.mesh.setMatrixAt(n,this.t);counts.set(k,n+1);
         for(const dz of [-.55,.55]){this.m.makeRotationX(g.roll);this.m.setPosition(0,TRAIN.WHEEL,dz);this.m.premultiply(this.t);const q=`a${lod}`,j=counts.get(q)??0;for(const x of this.gear)if(x.axle&&x.lod===lod)x.mesh.setMatrixAt(j,this.m);counts.set(q,j+1);}}}
     for(const x of this.gear){x.mesh.count=counts.get(`${x.axle?'a':'b'}${x.lod}`)??0;x.mesh.visible=x.mesh.count>0;x.mesh.instanceMatrix.needsUpdate=x.mesh.visible;}

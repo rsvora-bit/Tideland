@@ -315,7 +315,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 
 **State: in progress**
 
-**Today.** Published islands have dirt paths. In a test build `?world=12` makes an island with the network below. [Report](reports/TRANSPORT.md).
+**Today.** Published islands have dirt paths. Every new game of this branch has the network below. [Report](reports/TRANSPORT.md).
 
 | Change | State |
 | --- | --- |

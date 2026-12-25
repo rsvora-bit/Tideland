@@ -19,12 +19,12 @@ export class PhysicsWorld {
   private naturalColliders = new Map<string,RAPIER.Collider[]>();
   private readonly excludedRainSurfaces=new Set<number>();
   private readonly rainRay=new RAPIER.Ray({x:0,y:0,z:0},{x:0,y:-1,z:0});
-  constructor(terrain:THREE.BufferGeometry,props:CollisionBox[],spawn:Vec3){
+  constructor(terrain:THREE.BufferGeometry,props:CollisionBox[],spawn:Vec3,/** More solids follow at once; `settle` takes them in together. */more=false){
     this.world = new RAPIER.World({x:0,y:-PLAYER.GRAVITY,z:0});
     this.standingShape=new RAPIER.Capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS,PLAYER.RADIUS);
     const positions = new Float32Array(terrain.getAttribute('position').array);
     const indices = terrain.index ? solidTriangles(terrain.index.array) : new Uint32Array(Array.from({length:positions.length/3},(_,i)=>i));
-    this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices).setFriction(0.9));
+    this.ground=RAPIER.ColliderDesc.trimesh(positions,indices).setFriction(0.9);
     this.addProps(props);
     this.body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x,spawn.y+PLAYER.HEIGHT/2,spawn.z));
     this.collider=this.world.createCollider(RAPIER.ColliderDesc.capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS,PLAYER.RADIUS).setCollisionGroups(PLAYER_GROUPS),this.body);
@@ -34,8 +34,12 @@ export class PhysicsWorld {
     this.controller.setMaxSlopeClimbAngle(47*Math.PI/180);
     this.controller.setMinSlopeSlideAngle(51*Math.PI/180);
     this.world.timestep=1/60;
-    this.world.step();
+    if(!more)this.settle();
   }
+  /** The ground touches the box of every solid. Rapier looks through all pairs of the older of two shapes for each new one, so the ground comes last: 5 ms instead of 300. */
+  private ground:RAPIER.ColliderDesc|null=null;
+  /** Makes every solid added so far answer to rays and shapes. */
+  settle():void{if(this.ground)this.world.createCollider(this.ground);this.ground=null;this.world.step();}
   /** Rock drawn as a skin of triangles: the inside of a cave. */
   addRock(positions:Float32Array,indices:Uint32Array):void{this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices,RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.9));}
   /** Solid things that stay where they are. Those with a `nodeId` go away with their resource. */

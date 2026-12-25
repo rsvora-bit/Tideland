@@ -17,6 +17,10 @@ describe('edge of the ground round a hole',()=>{
     const g=grid(),hole:GroundHole={x:0,z:0,yaw:0,hx:3,hz:2,roof:.5},taken:number[]=[];const gone=openGround(g.index,g.positions,g.half,g.step,g.n,[hole],taken);
     /* the ground rises by half a metre per metre along x, so the hole ends at x = 1 */expect(-area(at(g,groundRim(taken,g.positions,[hole])))).toBeCloseTo(gone*4.5-4*4,5);
   });
+  it('cuts only what hangs into the way when the bed is to stay',()=>{
+    const g=grid(),hole:GroundHole={x:0,z:0,yaw:0,hx:3,hz:2,roof:.5,floor:-.5},taken:number[]=[];const gone=openGround(g.index,g.positions,g.half,g.step,g.n,[hole],taken);
+    /* the cut runs from x = -1 to x = 1 */expect(-area(at(g,groundRim(taken,g.positions,[hole])))).toBeCloseTo(gone*4.5-2*4,5);
+  });
   it('keeps the front of the ground up, also between two holes',()=>{
     const g=grid(),holes:GroundHole[]=[{x:-2,z:0,yaw:.3,hx:1.5,hz:2},{x:2.5,z:.5,yaw:-.5,hx:1.4,hz:1.4}],taken:number[]=[];const gone=openGround(g.index,g.positions,g.half,g.step,g.n,holes,taken),corners=at(g,groundRim(taken,g.positions,holes));
     for(let i=0;i<corners.length;i+=3)expect(area(corners.slice(i,i+3))).toBeLessThan(1e-9);expect(-area(corners)).toBeCloseTo(gone*4.5-12-7.84,5);

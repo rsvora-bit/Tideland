@@ -55,20 +55,21 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | WP | Content | State |
 | --- | --- | --- |
 | X1 | water | done |
-| X2 | transport graph and ground, caves planned with it | graph and ground done behind `?world=12`, caves included |
-| X3 | roads, bridges, poles, scrap | done behind `?world=12`; frame time not measured |
-| X4 | railway, metro, train | done behind `?world=12`; frame time not measured, not played by the owner |
-| X5 | caves and old mines | done behind `?world=12`; frame time not measured |
+| X2 | transport graph and ground, caves planned with it | graph and ground done in every new world, caves included |
+| X3 | roads, bridges, poles, scrap | done in every new world; frame time not measured |
+| X4 | railway, metro, train | done in every new world; frame time not measured, not played by the owner |
+| X5 | caves and old mines | done in every new world; frame time not measured |
 | X6 | fishing | done; not played by the owner |
-| X7 | gathering, renewal | done behind `?world=12`; frame time not measured |
+| X7 | gathering, renewal | done in every new world; frame time not measured |
 | X8 | small places and a world event | built: lighthouse, petrol station, substation with power to restore; supply plane with parachute and smoke ([rules](WORLD-EVENTS.md)); world renewal checked, no gap found. The owner has not seen or heard it in the game yet |
 | X9 | postponed ideas | built: lids, nailed crates and pry bar, names in the binoculars, crafting from chests, water wheel, barrel fire, floating debris, zip line ([rules](CAMP-EXTRAS.md)). The owner has not seen it in the game yet |
 | X10 | graphics | in progress: snow without moss and tufts, slim cattails, light under station and petrol station lamps, lying glass, brown shrub stems done; styles, Low to Ultra and rain seen in pictures. wind, shadows and pop-in on a meadow walk checked. Open: pop-in in a wood, a lying pane seen from above, readability of new models |
-| X11 | atmosphere of the metro | built behind `?world=12`; frame time not measured, sounds not judged by ear |
+| X11 | atmosphere of the metro | built in every new world; frame time not measured, sounds not judged by ear |
 | X12 | map: surface and underground | done, see `reports/TRANSPORT.md` |
 | X13 | Development Island: transport and water area | done: land in the east with a closed railway, terminal, all engines and wagons, metro station, roads, three bridges, river, lake, powered places, supply plane; zones O to S |
+| X12b, X13b | exploring the underground in Fly Mode (owner, 2026-12-25): fly below the ground and see the real metro, tunnels, stations and railway from below, from the side and from afar; see-through or hidden ground; the line and the names of the stations marked; data of the world and the graph of map M; only in Fly/Development, normal play and its savings unchanged | in progress |
 | X14 | four pictures, README and web | open, after everything else |
-| X15 | holes in walls and ground along the railway | done behind `?world=12`: closed on five islands by scan; not played by the owner |
+| X15 | holes in walls and ground along the railway | done in every new world: closed on five islands by scan; not played by the owner |
 | X16 | cab of the train | goes on as X21 and X22 |
 | X17 | stations, car parks, signs | done, see `reports/TRANSPORT.md` |
 | X18 | double track | done, see `reports/TRANSPORT.md` |
@@ -82,7 +83,7 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 
 ## Průběžný přehled pro Romana
 
-Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět se zapíná přes `?world=12` v testovacím buildu.
+Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí a metrem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
 
 | Stav | Úkoly |
 | --- | --- |

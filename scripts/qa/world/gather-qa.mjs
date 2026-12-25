@@ -3,7 +3,7 @@
  *   TIDELAND_QA_URL=<QA build> TIDELAND_QA_SEED=731942 node scripts/qa/world/gather-qa.mjs
  */
 import {openGame} from '../lib/play.mjs';
-const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`gather-qa-${seed}`,query:'?world=12'}),{api,page}=g,KINDS={pebbles:'stone',sticks:'wood',orebits:'ore',mint:'herbs'};
+const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`gather-qa-${seed}`}),{api,page}=g,KINDS={pebbles:'stone',sticks:'wood',orebits:'ore',mint:'herbs'};
 await g.world(seed);await api(()=>{const a=window.__TIDELAND;a.dev('god');a.sim().state.timeOfDay=11;});
 const found=await api(kinds=>{const a=window.__TIDELAND,t=a.transportForTest(),nodes=a.nodes().filter(n=>kinds.includes(n.kind)),count={},bad=[];const lines=[...(t?.roads??[]),...(t?.rails??[])].map(r=>r.points??r);for(const n of nodes){count[n.kind]=(count[n.kind]??0)+1;const p=n.position;if(Math.abs(p.y-a.height(p.x,p.z))>.02)bad.push([n.id,'off the ground']);if(p.y<1.2)bad.push([n.id,'in the sea']);for(const l of lines)if(Array.isArray(l))for(const q of l)if(Math.abs(q.x-p.x)<1.6&&Math.abs(q.z-p.z)<1.6){bad.push([n.id,'on a road']);break;}}return{count,bad:bad.slice(0,8),n:bad.length,lines:lines.filter(Array.isArray).length};},Object.keys(KINDS));
 g.check(Object.keys(KINDS).every(k=>(found.count[k]??0)>15),'every kind lies about on the island',JSON.stringify(found.count));g.check(found.n===0&&found.lines>0,'none on a road, on the rails or in the sea',JSON.stringify(found));

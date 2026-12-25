@@ -3,7 +3,7 @@ import type {CollisionBox} from '../../physics/PhysicsWorld';
 import {stopName,type RailStop,type TransportPlan} from '../../world/transport';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import {poiName} from '../../crafting/craftingGuidance';
-import {Kit} from './kit';
+import {Kit,showKit} from './kit';
 import {buildRailWorks,type RailWorks} from './railWorks';
 import {gravelMaterial,underMaterial} from './underMaterial';
 import {buildRoadWorks,type RoadSide,type RoadWorks} from './roadWorks';
@@ -14,12 +14,14 @@ const SHORT:Record<TransportLanguage,(name:string)=>string>={cs:name=>name,en:na
 export class IslandTransport{
   readonly root=new THREE.Group();readonly solids:CollisionBox[];/** Solids below the ground; nothing on the surface asks about them. */readonly underSolids:CollisionBox[]=[];readonly rail:RailWorks|null=null;/** Everything below the ground; hidden while nobody can see it. */readonly under=new THREE.Group();readonly counts:Readonly<Record<string,number>>;readonly triangles:number;
   get samples(){return this.works.samples;}
-  private readonly works:RoadWorks;private readonly built:THREE.Group;private readonly tunnels:THREE.Group;private readonly own:(THREE.BufferGeometry|THREE.Material|THREE.Texture)[]=[];private signs:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;private language:TransportLanguage|null=null;
+  private readonly works:RoadWorks;private readonly built:THREE.Group;private readonly tunnels:THREE.Group;private readonly own:{dispose():unknown}[]=[];private signs:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;private language:TransportLanguage|null=null;
   constructor(private readonly plan:TransportPlan,private readonly kinds:ReadonlyMap<string,number>,land:RoadSide,seed:number){
-    this.root.name='Island transport';const kit=new Kit();this.works=buildRoadWorks(kit,plan,land,seed);const below=new Kit();if(plan.rail){this.rail=buildRailWorks(kit,below,plan.rail,land);this.underSolids=below.solids;}this.solids=kit.solids;this.counts=this.works.counts;this.triangles=kit.triangles+below.triangles;this.under.name='Metro';this.tunnels=below.build('metro');this.under.add(this.tunnels);this.root.add(this.under);this.built=kit.build('roads');this.root.add(this.built);
+    this.root.name='Island transport';const kit=new Kit(true);this.works=buildRoadWorks(kit,plan,land,seed);const below=new Kit();if(plan.rail){this.rail=buildRailWorks(kit,below,plan.rail,land);this.underSolids=below.solids;}this.solids=kit.solids;this.counts=this.works.counts;this.triangles=kit.triangles+below.triangles;this.under.name='Metro';this.tunnels=below.build('metro');this.under.add(this.tunnels);this.root.add(this.under);this.built=kit.build('roads');this.root.add(this.built);
     if(this.works.wires.length){const g=new THREE.BufferGeometry(),m=new THREE.LineBasicMaterial({color:0x15171a,name:'Overhead wires'});g.setAttribute('position',new THREE.Float32BufferAttribute(this.works.wires,3));const lines=new THREE.LineSegments(g,m);lines.name='Overhead wires';this.root.add(lines);this.own.push(g,m);}
   }
-  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply([this.built],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='gravel')gravelMaterial(m);}if(this.rail){const dark=await library.apply([this.tunnels],'prop',{value:0});for(const [slot,m] of dark){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot);}this.tunnels.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=false;this.own.push(o.geometry as THREE.BufferGeometry);}});}this.built.traverse(o=>{if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});}
+  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply([this.built],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='gravel')gravelMaterial(m);}if(this.rail){const dark=await library.apply([this.tunnels],'prop',{value:0});for(const [slot,m] of dark){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot);}this.tunnels.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=false;this.own.push(o.geometry as THREE.BufferGeometry);}});}this.built.traverse(o=>{if(o instanceof THREE.BatchedMesh)this.own.push(o);else if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});}
+  /** Small things beside the roads are drawn only near the eye. */
+  show(eye:{x:number;z:number},zoom:number):void{showKit(this.built,eye.x,eye.z,zoom);}
   /** Paints the boards at the forks; again only when the language changes. */
   setLanguage(language:TransportLanguage):void{
     if(this.language===language)return;this.language=language;this.paintStops(language);this.paintWays(language);const {signs}=this.works;if(!signs.length)return;const cols=4,rows=Math.ceil(signs.length/cols),W=256,H=56;

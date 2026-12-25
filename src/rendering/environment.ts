@@ -386,7 +386,7 @@ export class Environment {
     this.terrainTileCells=terrainTileCells;
     this.developmentIsland=developmentIsland;this.root.name=developmentIsland?'Tideland — Development Island':'Tideland — procedural island';scene.add(this.root);
     this.terrain=measureSync('env.terrain','world',()=>new IslandTerrain(seed,worldGeneration,worldRevision,developmentIsland),{generation:worldGeneration,revision:worldRevision});this.terrainGeometry=this.terrain.geometry;this.spawn={...this.terrain.spawn};
-    const sLayout=beginSpan('env.layout','world');
+    const sLayout=beginSpan('env.layout','world');this.terrain.hold();
     if(!developmentIsland&&worldGeneration===5&&worldRevision>=2)this.layout=generateWorldLayout(this.terrain,this.spawn,[],seed,worldRevision);
     if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`;const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
     if(this.layout&&worldRevision>=8)this.layout.pois.push(...measureSync('env.outposts','world',()=>planOutposts({halfSize:this.terrain.halfSize,heightAt:(x,z)=>this.terrain.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:(x,z)=>this.terrain.biomeAt(x,z),revision:worldRevision,wet:(x,z,margin)=>this.wet(x,z,margin)},this.layout!.pois.map(p=>p.position),this.layout!.trails,this.spawn,seed)));
@@ -408,7 +408,7 @@ export class Environment {
     if(this.layout&&worldRevision>=7)this.sites=measureSync('env.sites','world',()=>placeLandmarkSites(this.terrain,this.layout!));
     if(this.layout&&this.transport){dig(this.transportYards());this.placeCaves(this.transport);}
     if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&!this.sites.some(site=>siteCovers(site,x,z,r+3))&&!this.wet(x,z,r+2)&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
-    endSpan(sLayout);
+    this.terrain.release();endSpan(sLayout);
     const terrainMat=measureSync('env.terrainMaterial','world',()=>terrainMaterial(this.worldRevision));this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
     if(this.transport?.rail||this.caves.length){(this as {underground:Underground|null}).underground=new Underground(this.transport?.rail??null,this.caves);const t=this.terrain,holes=[...this.transport?.rail?groundHoles(this.transport.rail):[],...this.caves.map(caveHole)],taken:number[]=[],at=this.terrainGeometry.getAttribute('position');openGround(this.terrainGeometry.index!,at,t.halfSize,t.step,t.resolution,holes,taken);
       const rim=groundRim(taken,at,holes),g=new THREE.BufferGeometry();for(const [name,source] of Object.entries(this.terrainGeometry.attributes)){const size=source.itemSize,values=new Float32Array(rim.length*size);rim.forEach((p,i)=>{for(let k=0;k<size;k++)values[i*size+k]=p.share.reduce((sum,w,c)=>sum+w*source.getComponent(p.corner[c]!,k),0);});g.setAttribute(name,new THREE.BufferAttribute(values,size));}g.setIndex(Array.from({length:rim.length},(_,i)=>i));if(rim.length)this.groundEdge=g;}
@@ -912,10 +912,12 @@ export class Environment {
   get landscapeHorizonStats():{active:boolean;triangles:number;textureBytes:number}{return{active:!!this.landscapeHorizon,triangles:this.landscapeHorizon?.triangles??0,textureBytes:this.landscapeHorizon?.bytes??0};}
   heightAt(x:number,z:number):number{return this.terrain.heightAt(x,z);}
   /** Draws the metro only for someone who can see it: below, or near a way down. */
-  showBelow(camera:Vec3,deep:number):void{
-    this.caveWorks?.show(camera);
-    const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.under.visible=deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130);
+  showBelow(camera:Vec3,deep:number,fov=70,/** Not yet, unless somebody stands below. */wait=false):void{
+    wait&&=deep<0;this.caveWorks?.show(camera,wait);this.transportWorks?.show(camera,Math.max(1,.7/Math.tan(fov*Math.PI/360)));
+    const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.under.visible=!wait&&(deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130));
   }
+  /** Metro and caves nobody can see from here. Their shaders can wait until the island is ready. */
+  hiddenBelow():THREE.Object3D[]{return [this.transportWorks?.under,...this.caveWorks?.insides??[]].filter((o):o is THREE.Group=>!!o&&!o.visible);}
   /** Ground cut along the edges of tunnel mouths, stairs and caves. */groundEdge:THREE.BufferGeometry|null=null;
   groundForTest():readonly THREE.Mesh[]{return this.groundMeshes;}
   private ways:{x:number;z:number}[]|null=null;

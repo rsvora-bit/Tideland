@@ -3,7 +3,7 @@
  *   TIDELAND_QA_URL=<QA build> TIDELAND_QA_SEED=731942 node scripts/qa/world/fishing-qa.mjs [catch|trap]
  */
 import {openGame} from '../lib/play.mjs';
-const part=process.argv[2]||'catch',seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`fishing-qa-${part}-${seed}`,query:'?world=12'}),{api,page}=g;
+const part=process.argv[2]||'catch',seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`fishing-qa-${part}-${seed}`}),{api,page}=g;
 await g.world(seed);await api(()=>{const a=window.__TIDELAND,s=a.sim();a.dev('god');s.state.timeOfDay=10;s.addItem('fishingRod',1);s.addItem('bait',12);s.addItem('fishTrap',1);s.addItem('rawFish',1);s.addItem('campfire',1);s.addItem('wood',50);});
 const state=()=>api(()=>window.__TIDELAND.fishingForTest()),count=id=>api(id=>window.__TIDELAND.sim().count(id),id);
 /** Puts the item into the hand through its place on the belt. */

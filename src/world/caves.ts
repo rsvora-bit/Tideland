@@ -54,13 +54,19 @@ function dig(land:CaveLand,free:(x:number,z:number,margin:number,mouth:boolean)=
 }
 function turnOf(branch:readonly CavePoint[],main:readonly CavePoint[]):number{const p=branch[0]!,i=main.findIndex(m=>m.x===p.x&&m.z===p.z),q=main[i+1]??p,b=branch[2]!;return Math.sign((q.z-p.z)*(b.x-p.x)-(q.x-p.x)*(b.z-p.z))||1;}
 
-/** Nearest place on the passages: signed metres to the rock (negative in the open space), level of the floor and the way to the open air. */
-export function caveSpace(cave:Cave,x:number,y:number,z:number):{gap:number;floor:number;reach:number}{
-  let gap=Infinity,floor=0,reach=0;for(const r of cave.runs)for(let i=1;i<r.length;i++){const a=r[i-1]!,b=r[i]!,dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz))),half=a.half+(b.half-a.half)*t,off=hypot(x-a.x-dx*t,z-a.z-dz*t);if(off-half>5)continue;
-    const f=a.y+(b.y-a.y)*t,top=a.top+(b.top-a.top)*t,spring=top*.42,up=Math.max(0,y-f-spring)/(top-spring),wall=(Math.pow(Math.pow(off/half,2.6)+Math.pow(up,2.6),1/2.6)-1)*Math.min(half,top-spring),d=Math.max(wall,f-y);
-    if(d<gap){gap=d;floor=f;reach=a.reach+(b.reach-a.reach)*t;}}
+interface CaveCut{off:number;half:number;floor:number;top:number;reach:number}
+/** What the passages offer above and below one place on the map; `spaceIn` then answers for any height. */
+export function caveColumn(cave:Cave,x:number,z:number,out:CaveCut[]=[]):CaveCut[]{
+  out.length=0;for(const r of cave.runs)for(let i=1;i<r.length;i++){const a=r[i-1]!,b=r[i]!,dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz))),half=a.half+(b.half-a.half)*t,px=x-a.x-dx*t,pz=z-a.z-dz*t;if(Math.abs(px)-half>5||Math.abs(pz)-half>5)continue;const off=hypot(px,pz);if(off-half>5)continue;
+    out.push({off,half,floor:a.y+(b.y-a.y)*t,top:a.top+(b.top-a.top)*t,reach:a.reach+(b.reach-a.reach)*t});}
+  return out;
+}
+export function spaceIn(cuts:readonly CaveCut[],y:number):{gap:number;floor:number;reach:number}{
+  let gap=Infinity,floor=0,reach=0;for(const {off,half,floor:f,top,reach:far} of cuts){const spring=top*.42,up=Math.max(0,y-f-spring)/(top-spring),across=off/half,span=Math.min(half,top-spring);/* the wall is never nearer than this */if((Math.max(across,up)-1)*span>gap+1e-6||f-y>gap)continue;const wall=(Math.pow(Math.pow(across,2.6)+Math.pow(up,2.6),1/2.6)-1)*span,d=Math.max(wall,f-y);if(d<gap){gap=d;floor=f;reach=far;}}
   return{gap,floor,reach};
 }
+/** Nearest place on the passages: signed metres to the rock (negative in the open space), level of the floor and the way to the open air. */
+export const caveSpace=(cave:Cave,x:number,y:number,z:number):{gap:number;floor:number;reach:number}=>spaceIn(caveColumn(cave,x,z),y);
 export const caveHole=(c:Cave):GroundHole=>{const long=c.collar-1.2;return{x:c.mouth.x-Math.sin(c.mouth.out)*long/2,z:c.mouth.z-Math.cos(c.mouth.out)*long/2,yaw:c.mouth.out,hx:2,hz:long/2};};
 /** Level ground before the entrances: index of the height grid and its new height. */
 export function caveAprons(caves:readonly Cave[],land:{halfSize:number;step:number;resolution:number;heights:ArrayLike<number>}):Map<number,number>{

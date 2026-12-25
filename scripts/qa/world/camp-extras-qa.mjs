@@ -3,7 +3,7 @@
  *   TIDELAND_QA_URL=<QA build> TIDELAND_QA_SEED=731942 node scripts/qa/world/camp-extras-qa.mjs <zip|wheel|chest|crate|glass>
  */
 import {openGame} from '../lib/play.mjs';
-const part=process.argv[2]||'zip',seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`camp-extras-${part}-${seed}`,query:'?world=12'}),{api,page}=g;
+const part=process.argv[2]||'zip',seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`camp-extras-${part}-${seed}`}),{api,page}=g;
 const give=items=>api(items=>{const s=window.__TIDELAND.sim();for(const [id,n] of Object.entries(items))s.addItem(id,n);},items),count=id=>api(id=>window.__TIDELAND.sim().count(id),id);
 const hold=async id=>{const slot=await api(id=>{const s=window.__TIDELAND.sim(),i=s.state.inventory.findIndex(x=>x?.itemId===id);if(i>5){s.moveItem(i,2,false);return 2;}return i;},id);await page.keyboard.press(`Digit${slot+1}`);await g.wait(900);return api(()=>{const s=window.__TIDELAND.sim().state;return s.inventory[s.activeSlot]?.itemId;});};
 const stations=kind=>api(kind=>window.__TIDELAND.snapshot().progression.stations.filter(s=>s.kind===kind),kind),feet=()=>api(()=>({...window.__TIDELAND.sim().state.player.position}));

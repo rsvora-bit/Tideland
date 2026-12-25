@@ -4,7 +4,7 @@
  */
 import path from 'node:path';
 import {openGame} from '../lib/play.mjs';
-const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`map-rail-${seed}`,query:'?world=12'}),{page,api}=g;await page.setViewportSize({width:1600,height:900});await g.world(seed);await g.wait(1200);
+const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`map-rail-${seed}`}),{page,api}=g;await page.setViewportSize({width:1600,height:900});await g.world(seed);await g.wait(1200);
 const picture=name=>page.screenshot({path:path.join(g.out,`${name}.jpg`),type:'jpeg',quality:92}),map=(fn,arg)=>page.evaluate(fn,arg),side=()=>map(()=>window.__TIDELAND_UI.map.side);
 const open=async()=>{await page.keyboard.press('KeyM');await page.locator('.map-v19').waitFor({state:'visible'});await g.wait(300);},close=async()=>{await page.keyboard.press('Escape');await g.ready('playing');},rest=()=>g.until(()=>{const m=window.__TIDELAND_UI.map,v=m.painter.close?.view;return v&&!m.painter.working&&Math.abs(v.x-(m.centre.x-document.querySelector('.map-v19 canvas').clientWidth/2/m.scale))<1e-6;},null,9000).catch(()=>{});
 await api(()=>window.__TIDELAND.dev('testing'));

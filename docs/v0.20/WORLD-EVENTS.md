@@ -1,6 +1,6 @@
 # Small places and world events of v0.20
 
-In development, only in worlds of revision 12 (`?world=12` in a test build).
+In development, in worlds of revision 12: every new game.
 
 ## Places
 

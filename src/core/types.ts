@@ -5,10 +5,10 @@ export type Vec3 = {x:number; y:number; z:number};
 export type WorldGeneration=1|2|3|4|5;
 export type WorldRevision=1|2|3|4|5|6|7|8|9|10|11|12;
 /** Island shape of a new world. Saved worlds keep the revision they were created with. */
-export const LATEST_WORLD_REVISION:WorldRevision=11;
-/** Island with roads, a railway and a metro. Until it is approved, only a development or QA build makes one, with `?world=12`. */
-export const TRANSPORT_REVISION:WorldRevision=12;
-export function newWorldRevision(search:string,testBuild:boolean):WorldRevision{return testBuild&&new URLSearchParams(search).get('world')==='12'?TRANSPORT_REVISION:LATEST_WORLD_REVISION;}
+export const LATEST_WORLD_REVISION:WorldRevision=12;
+/** The last island without roads, railway and metro. A development or QA build still makes one for comparison, with `?world=11`. */
+export const BEFORE_TRANSPORT:WorldRevision=11;
+export function newWorldRevision(search:string,testBuild:boolean):WorldRevision{return testBuild&&new URLSearchParams(search).get('world')==='11'?BEFORE_TRANSPORT:LATEST_WORLD_REVISION;}
 /** Items added in v0.20. */
 export type NewItemId = 'pryBar'|'barrelFire'|'waterWheel'|'zipPost'|'charcoal'|'sulfur'|'gunpowder'|'hqMetal'|'cloth'|'rope'|'leather'|'animalFat'|'metalPipe'|'spring'|'sheetMetal'|'glassPane'|'tarp'|'fuel'|'herbs'|'mushroom'|'steelHatchet'|'steelPickaxe'|'huntingKnife'|'oilLantern'|'binoculars'|'mushroomSoup'|'herbTea'|'driedMeat'|'cannedFruit'|'cannedFish'|'herbalSalve'|'airFilter'|'leatherCap'|'clothHeadwrap'|'rainCape'|'waterJug'|'metalBlade'|'dryingRack'|'repairBench'|'largeFurnace'|'campStove'|'fieldBed'|'rainCollector'|'windGenerator'|'solarPanel'|'batteryBank'|'wallLamp'|'woodenLadder'|'woodenSign'|'furRug'|'fishingRod'|'bait'|'rawFish'|'cookedFish'|'fishTrap';
 export type ItemId = NewItemId|'cannedFood'|'waterBottle'|'berrySoup'|'hunterStew'|'islandGoulash'|'cookingBench'|'largeStorage'|'rock'|'torch'|'wood'|'stone'|'metal'|'fiber'|'berries'|'rawMeat'|'cookedMeat'|'hide'|'shirt'|'pants'|'boots'|'warmJacket'|'protectiveHood'|'salvageVest'|'yardPlate'|'bow'|'arrow'|'spear'|'docksideCleaver'|'quarryMaul'|'salvageRevolver'|'fieldShotgun'|'pistolAmmo'|'shotgunShells'|'relayAccessCard'|'homesteadCore'|'sulfurOre'|'hqMetalOre'|'scrap'|'gears'|'wiring'|'machineParts'|'techParts'|'hatchet'|'pickaxe'|'hammer'|'plan'|'bandage'|'traumaKit'|'canteen'|'emptyCanteen'|'campfire'|'ore'|'storage'|'furnace'|'workbench1'|'workbench2'|'workbench3'|'bedroll'|'generator'|'powerSwitch'|'lamp';

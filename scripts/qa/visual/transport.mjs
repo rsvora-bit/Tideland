@@ -3,7 +3,7 @@
  *   TIDELAND_QA_URL=<QA build or dev server> TIDELAND_QA_SEED=731942 node scripts/qa/visual/transport.mjs [view,...]
  */
 import {openGame} from '../lib/play.mjs';
-const seed=process.env.TIDELAND_QA_SEED||'731942',only=process.argv[2]?.split(','),g=await openGame({name:`transport-${seed}`,query:'?world=12'}),{page,api}=g;
+const seed=process.env.TIDELAND_QA_SEED||'731942',only=process.argv[2]?.split(','),g=await openGame({name:`transport-${seed}`}),{page,api}=g;
 await g.world(seed);await page.addStyleTag({content:'.game-screen,.notifications,.test-badge{visibility:hidden!important}'});
 await api(look=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');const s=a.sim().state;s.timeOfDay=look==='night'?22.5:11;Object.assign(s.progression.weather,look==='rain'?{kind:'rain',blend:1,rain:1,storm:0,mist:.1,remaining:9000}:{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:9000});},process.env.TIDELAND_LOOK||'day');
 const views=await api(()=>{const a=window.__TIDELAND,plan=a.transportForTest(),out=[],H=(x,z)=>a.height(x,z);if(!plan)return out;

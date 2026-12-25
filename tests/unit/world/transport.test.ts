@@ -46,4 +46,4 @@ describe.each([731942,4242,42,1])('transport of island %i',seed=>{
     for(const s of map.stops){const real=r.stops.find(q=>q.id===s.id)!;expect(s.under).toBe(real.under);expect(s.entrance!==null).toBe(real.entrance!==null);if(s.under)expect(s.depth).toBeGreaterThan(5);}
   });
 });
-it('stays out of the published game',()=>{expect(newWorldRevision('?world=12',false)).toBe(LATEST_WORLD_REVISION);expect(newWorldRevision('',true)).toBe(LATEST_WORLD_REVISION);expect(newWorldRevision('?world=12',true)).toBe(12);});
+it('is part of every new world; the island before it can be made in a test build only',()=>{expect(LATEST_WORLD_REVISION).toBe(12);for(const test of [true,false])expect(newWorldRevision('',test)).toBe(12);expect(newWorldRevision('?world=11',false)).toBe(12);expect(newWorldRevision('?world=11',true)).toBe(11);});

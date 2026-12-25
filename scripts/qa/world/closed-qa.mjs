@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';import path from 'node:path';
 import {openGame} from '../lib/play.mjs';
-const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`closed-qa-${seed}`,query:process.env.WORLD==='11'?'':'?world=12'}),{api}=g;await g.world(seed);await g.wait(300);
+const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`closed-qa-${seed}`,query:process.env.WORLD==='11'?'?world=11':''}),{api}=g;await g.world(seed);await g.wait(300);
 const water=await api(()=>window.__TIDELAND.hangingWaterForTest());console.log('WATER',seed,JSON.stringify(water));
 const eyes=await api(()=>{const a=window.__TIDELAND,r=a.transportForTest()?.rail;if(!r)return[];const n=r.points.length,out=[],at=(i,side,up,along=0)=>{const p=r.points[((i%n)+n)%n],q=r.points[(((i+1)%n)+n)%n],l=Math.hypot(q.x-p.x,q.z-p.z),dx=(q.x-p.x)/l,dz=(q.z-p.z)/l;return{x:p.x-dz*side+dx*along,y:p.y+up,z:p.z+dx*side+dz*along};},put=(id,p,below)=>out.push({id,...p,below});
   const bed=i=>r.bed[((i%n)+n)%n];for(let i=0;i<n;i+=3){const below=bed(i)==='tunnel'&&bed(i-1)==='tunnel'&&bed(i+1)==='tunnel';if(!below&&bed(i)==='tunnel')continue;put(`track-${i}`,at(i,i%2?1.7:-1.7,1.55),below);put(`cab-${i}`,at(i,.6,2.9),below);}

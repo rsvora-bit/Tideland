@@ -8,7 +8,7 @@
  * `walk` goes down to every station and along the tunnels on foot.
  */
 import {openGame} from '../lib/play.mjs';
-const seed=process.env.TIDELAND_QA_SEED||'731942',part=process.argv[2]||'ride',g=await openGame({name:`train-qa-${part}-${seed}`,query:'?world=12'}),{page,api}=g,T=()=>api(()=>window.__TIDELAND.trainForTest()),me=()=>api(()=>({...window.__TIDELAND.sim().state.player.position}));
+const seed=process.env.TIDELAND_QA_SEED||'731942',part=process.argv[2]||'ride',g=await openGame({name:`train-qa-${part}-${seed}`}),{page,api}=g,T=()=>api(()=>window.__TIDELAND.trainForTest()),me=()=>api(()=>({...window.__TIDELAND.sim().state.player.position}));
 if(process.env.TIDELAND_QA_ISLAND)await g.island();else await g.world(seed);if(part!=='save'&&!process.env.TIDELAND_QA_ISLAND)await api(()=>{const a=window.__TIDELAND;a.dev('testing');});if(part!=='save')await api(()=>{const a=window.__TIDELAND;a.dev('god');a.sim().state.timeOfDay=11;});
 // Everything but the first set leaves the line, so that the ride is about driving; coupling has its own part.
 const alone=()=>api(()=>{const a=window.__TIDELAND,t=a.sim().state.progression.train;t.rakes=t.rakes.filter(r=>r.cars[0].kind==='open');a.trainDo('refit');return t.rakes[0].cars.map(c=>c.id);});

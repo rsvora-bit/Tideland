@@ -4,7 +4,7 @@
  * `outside` lines up one vehicle of every kind on the longest open stretch; `cab` stands in the cab of each engine.
  */
 import {openGame} from '../lib/play.mjs';
-const part=process.argv[2]||'outside',hour=Number(process.argv[3]||11),rain=process.argv[4]==='rain',g=await openGame({name:`train-look-${part}-${hour}${rain?'-rain':''}`,query:'?world=12'}),{api}=g;
+const part=process.argv[2]||'outside',hour=Number(process.argv[3]||11),rain=process.argv[4]==='rain',g=await openGame({name:`train-look-${part}-${hour}${rain?'-rain':''}`}),{api}=g;
 await g.world(process.env.TIDELAND_QA_SEED||'731942');await api(([h,r])=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');a.setHourForTest(h);a.setWeatherForTest(r?'rain':'clear');},[hour,rain]);
 await g.wait(1500);const line=await api(()=>{const r=window.__TIDELAND.transportForTest().rail;return{n:r.points.length,bed:r.bed,length:r.length,siding:r.sidings[0]};});
 // The longest run of open track without points or bridges.
