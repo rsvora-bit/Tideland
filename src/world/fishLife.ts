@@ -1,0 +1,50 @@
+/** Schools of fish around a swimmer. Where they live follows from the island's seed; where they swim is a pure function of time, so nothing is saved. */
+export type FishKind='sprat'|'mackerel'|'cod';
+export const FISH_LIMIT=72;
+/** Size in metres, fish in a school, metres kept from the bottom, metres per second. */
+export const FISH:Readonly<Record<FishKind,{size:number;count:number;above:number;pace:number;spread:number}>>={
+  sprat:{size:.21,count:30,above:1.1,pace:1.1,spread:1.3},mackerel:{size:.42,count:14,above:1.3,pace:1.7,spread:1.9},cod:{size:.62,count:4,above:.45,pace:.55,spread:2.4},
+};
+export interface School {id:string;kind:FishKind;x:number;z:number;/** Lowest and highest a fish may swim here. */low:number;high:number;radius:number;turn:number;phase:number;/** Pushed aside by a swimmer. */dx:number;dz:number}
+export interface FishFrame {x:number;y:number;z:number;yaw:number;pitch:number;beat:number;size:number;kind:FishKind;shade:number}
+const CELL=34,REACH=62,WANDER=5,SHY=4;
+const roll=(seed:number,x:number,z:number,n:number)=>{const v=Math.sin(seed*.000173+x*127.1+z*311.7+n*74.7)*43758.5453;return v-Math.floor(v);};
+
+/** The school of one square of the sea, or none: too shallow, too uneven or simply empty. */
+export function schoolIn(seed:number,cx:number,cz:number,heightAt:(x:number,z:number)=>number):School|null{
+  if(roll(seed,cx,cz,0)>.62)return null;
+  const x=(cx+.25+roll(seed,cx,cz,1)*.5)*CELL,z=(cz+.25+roll(seed,cx,cz,2)*.5)*CELL,pick=roll(seed,cx,cz,3),kind:FishKind=pick<.45?'sprat':pick<.75?'mackerel':'cod',look=FISH[kind];
+  // The whole circle they use must be deep enough, with the reach of a frightened school.
+  let bottom=-Infinity;const reach=WANDER+SHY+look.spread;for(let i=0;i<16;i++){const a=i/16*Math.PI*2;for(const r of [reach*.5,reach])bottom=Math.max(bottom,heightAt(x+Math.cos(a)*r,z+Math.sin(a)*r));}bottom=Math.max(bottom,heightAt(x,z));
+  const low=bottom+look.above,high=-1.1;if(high-low<.7)return null;
+  return {id:`${cx}:${cz}`,kind,x,z,low,high:kind==='cod'?Math.min(high,low+.9):high,radius:WANDER*(.55+.45*roll(seed,cx,cz,4)),turn:roll(seed,cx,cz,5)<.5?-1:1,phase:roll(seed,cx,cz,6)*Math.PI*2,dx:0,dz:0};
+}
+export class FishLife {
+  readonly schools=new Map<string,School|null>();readonly frames:FishFrame[]=[];count=0;private time=0;
+  constructor(private readonly seed:number,private readonly heightAt:(x:number,z:number)=>number){for(let i=0;i<FISH_LIMIT;i++)this.frames.push({x:0,y:0,z:0,yaw:0,pitch:0,beat:0,size:0,kind:'sprat',shade:1});}
+  /** Schools close enough to be seen through the water, nearest first. */
+  near(x:number,z:number):School[]{
+    const cx=Math.floor(x/CELL),cz=Math.floor(z/CELL),found:{school:School;d:number}[]=[];
+    for(let i=-2;i<=2;i++)for(let k=-2;k<=2;k++){const key=`${cx+i}:${cz+k}`;let school=this.schools.get(key);if(school===undefined)this.schools.set(key,school=schoolIn(this.seed,cx+i,cz+k,this.heightAt));if(!school)continue;const d=Math.hypot(school.x-x,school.z-z);if(d<REACH)found.push({school,d});}
+    // A long swim does not collect the whole sea.
+    if(this.schools.size>240)for(const key of this.schools.keys()){if(this.schools.size<=120)break;this.schools.delete(key);}
+    return found.sort((a,b)=>a.d-b.d).map(f=>f.school);
+  }
+  update(dt:number,viewer:{x:number;y:number;z:number}):void{
+    this.time+=dt;this.count=0;
+    for(const s of this.near(viewer.x,viewer.z)){
+      const look=FISH[s.kind];if(this.count+look.count>FISH_LIMIT)continue;
+      const w=look.pace/s.radius*s.turn,a=s.phase+this.time*w,cx=s.x+Math.cos(a)*s.radius+s.dx,cz=s.z+Math.sin(a)*s.radius*.8+s.dz,cy=(s.low+s.high)/2+Math.sin(this.time*.21+s.phase)*(s.high-s.low)*.3;
+      const ax=cx-viewer.x,az=cz-viewer.z,away=Math.hypot(ax,az)||1,fear=Math.max(0,1-away/4.2)*Math.max(0,1-Math.abs(cy-viewer.y)/5),ease=1-Math.exp(-dt*(fear>0?2.4:.35)),tx=fear>0?ax/away*SHY*fear*1.6:0,tz=fear>0?az/away*SHY*fear*1.6:0;
+      s.dx+=(tx-s.dx)*ease;s.dz+=(tz-s.dz)*ease;const over=Math.hypot(s.dx,s.dz)/SHY;if(over>1){s.dx/=over;s.dz/=over;}
+      const vx=-Math.sin(a)*w*s.radius,vz=Math.cos(a)*w*s.radius*.8,yaw=Math.atan2(vx,vz),cos=Math.cos(yaw),sin=Math.sin(yaw);
+      for(let i=0;i<look.count;i++){
+        const r=(n:number)=>roll(this.seed,s.x+i*3.7,s.z,n),sway=this.time*(.5+r(1)*.5)+r(2)*6.28,side=(r(3)*2-1)*look.spread*.62+Math.sin(sway)*.16,along=(r(4)*2-1)*look.spread+Math.sin(sway*.7)*.24,up=(r(5)*2-1)*Math.min(look.spread*.5,(s.high-s.low)*.5)+Math.sin(sway*1.1)*.07;
+        const f=this.frames[this.count++]!;f.x=cx+cos*side+sin*along;f.z=cz-sin*side+cos*along;f.y=Math.min(s.high,Math.max(s.low,cy+up));
+        // They part around a swimmer instead of passing through.
+        const px=f.x-viewer.x,py=f.y-viewer.y,pz=f.z-viewer.z,d=Math.hypot(px,pz)||1,room=1.5-Math.hypot(d,py);if(room>0){f.x+=px/d*room;f.z+=pz/d*room;}
+        f.yaw=yaw+Math.sin(sway*1.3)*.13;f.pitch=Math.cos(sway*1.1)*.05;f.beat=this.time*(7+4*r(6))*(1+fear*1.4)*(s.kind==='cod'?.5:1)+r(7)*6.28;f.size=look.size*(.85+r(8)*.3);f.kind=s.kind;f.shade=.86+r(9)*.24;
+      }
+    }
+  }
+}

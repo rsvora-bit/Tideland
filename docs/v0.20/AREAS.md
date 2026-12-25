@@ -182,8 +182,21 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | Change | State |
 | --- | --- |
 | L3 ore comes back out of sight, never near a base | done |
-| L4 density by biome | planned |
+| L4 density by biome measured on three islands, table below | done |
 | L8 river and lake as a prototype | planned |
+
+**Things to gather per hectare of each biome** (seeds 731942 / 4021 / 88, `scripts/qa/world/density-by-biome.mjs`, new worlds of v0.20):
+
+| Biome | Hectares | Trees | Stone | Metal | Sulfur | Fiber | Berries |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Forest | 50 / 47 / 45 | 49 / 52 / 52 | 0.5 / 0.6 / 0.6 | 0.6 / 0.4 / 0.2 | 0.2 / 0.2 / 0.2 | 1.0 / 1.0 / 1.0 | 0.9 / 1.1 / 1.2 |
+| Grassland | 34 / 37 / 42 | 23 / 24 / 26 | 0.7 / 1.0 / 0.8 | 0.5 / 0.3 / 0.6 | 0.3 / 0.3 / 0.3 | 0.5 / 1.0 / 0.9 | 0.9 / 0.9 / 0.7 |
+| Coast | 17 / 16 / 13 | 6 / 8 / 10 | 0.4 / 0.5 / 0.5 | 0.3 / 0.2 / 0.2 | 0.1 / 0.1 / 0.2 | 0.5 / 0.4 / 0.2 | 0.7 / 0.4 / 0.6 |
+| Snow | 9 / 11 / 11 | 10 / 18 / 11 | 2.6 / 1.2 / 1.4 | 0.8 / 0.9 / 0.8 | 0.2 / 0.8 / 0.6 | 0.0 / 0.4 / 0.1 | 0.1 / 0.2 / 0.0 |
+| Arid | 9 / 12 / 10 | 15 / 11 / 21 | 0.5 / 1.0 / 1.3 | 0.8 / 0.8 / 1.0 | 0.4 / 0.3 / 0.4 | 0.9 / 0.8 / 1.6 | 1.0 / 0.8 / 1.0 |
+| Marsh | 5 / 1 / 0 | 60 / 49 / – | 0.4 / 0.7 / – | 0.2 / 0.7 / – | 0.4 / 0.7 / – | 0.7 / 0.0 / – | 1.1 / 0.7 / – |
+
+On the first island the middle walk in a straight line is 6 to 21 m to a tree, 28 to 94 m to stone, 37 to 88 m to metal, 100 to 224 m to sulfur and 133 to 234 m to high quality ore. Wood belongs to the forest, stone and metal to the heights; no biome is empty of everything. Nothing had to be moved.
 
 - **Reworked:** renewal of ore.
 - **Kept:** shape of every saved island.
@@ -223,7 +236,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | Change | State |
 | --- | --- |
 | animal fat; more yield with the hunting knife | done |
-| L7 fish | planned |
+| L7 fish: schools of sprat, mackerel and cod around a swimmer, 72 at most in one draw call; no fishing yet | done, look not approved yet |
 
 - **Reworked:** what an animal gives.
 - **Kept:** behaviour, bodies and hits.
@@ -240,7 +253,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 
 | Change | State |
 | --- | --- |
-| G11 sky after the ground; same picture in six fixed views, saving not measured yet | in progress |
+| G11 sky after the ground; same picture in six fixed views; saves 0.15 to 0.30 ms of an 8.1 to 8.7 ms frame on the M5 | done |
 | G3 darker closed rooms | done |
 | G2 one screen pass less, crates and barrels drawn together, ground in tiles: 550 to 442 draw calls, GPU p50 11.6 to 10.3 ms on the M5 ([report](reports/DRAWING-COST.md)) | done |
 | G4 soft edge of the sea: wet sand seen through shallow water, light on the bottom, foam and low waves running in | done, look not approved yet |
@@ -284,7 +297,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | hand poses of the new items in the approved clips | done |
 | wind rotor, needle of the battery, grindstone | in progress |
 | G9 doors, shutters and hatches turn; the way is free at once | done |
-| G9 chests, stations, picking up | planned |
+| G9 lids of chests: put off, the chest window covers the whole view the moment it opens | put off |
 
 - **Reworked:** nothing approved.
 - **Kept:** skeleton, clips and timing of all approved tools.
@@ -361,7 +374,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | write down v0.19.0 on the RTX 5060 | planned |
 | 400-piece base as a scene: 623 extra draw calls before, 20 now (limit 60); placement check 0.11 ms ([report](reports/DRAWING-COST.md)) | done |
 | G2 draw calls and ground, in the forest too ([report](reports/DRAWING-COST.md)) | done |
-| G11 saving of the sky order alone | planned |
+| G11 saving of the sky order alone: 0.15 to 0.30 ms on the M5 | done |
 | menu ready within 5.5 s on the M5: 4.9 to 5.9 s in the last five runs, 5.8 to 6.7 s before; on the edge | in progress |
 
 - **Reworked:** drawing of bases and forest.

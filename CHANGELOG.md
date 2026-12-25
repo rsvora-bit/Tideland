@@ -23,6 +23,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - The ground is drawn in tiles from front to back, equal crates and barrels in one call, and grading shares a pass with the output. On the M5 (High) the graphics card needs about 10.3 ms instead of 11.6 ms; the picture is the same.
 - The menu is ready about 0.8 s sooner on the M5; the islands are the same.
 - Large bases cost far fewer draw calls (400 pieces: 623 before, 20 now), and the first placed wall no longer waits for its shaders.
+- Schools of sprat, mackerel and cod swim around a diver and part when the diver comes near.
 - The sea ends softly on the beach: shallow water shows the wet sand, foam lies on the edge and low waves run in, higher in a storm.
 - Smoke of fires, stoves and generators is soft, follows the wind and glows above a fire at night.
 - Wooden and stone models get wet: a mistake in their surface kept every model with packed textures dry in v0.19. Porous ones turn darker, metal shines.
