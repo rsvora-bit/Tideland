@@ -179,7 +179,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 
 **State: in progress**
 
-**Today.** World revision 10 for new games: lakes, rivers, relief, coast, roads, arches, crags, biomes, 3,800 trees.
+**Today.** World revision 11 for new games: lakes, rivers, relief, coast, roads, arches, crags, biomes, 3,800 trees.
 
 | Change | State |
 | --- | --- |
@@ -262,6 +262,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | G4 soft edge of the sea: wet sand seen through shallow water, light on the bottom, foam and low waves running in | done, look not approved yet |
 | G6 soft smoke that leaves through the flue, goes with the wind and is lit by the fire at night | done, look not approved yet |
 | G13 fourth shader style Ultra Atmosphere by Antigravity: light, sky, forest, sea, fresh water, wet ground ([report](reports/ULTRA-ATMOSPHERE.md)); integration approved | done |
+| X1 sea, rivers and lakes with their own levels, smooth banks and mouths ([report](reports/WATER.md)) | done, look not approved yet |
 | G5 weather gathers pace for five seconds; 18 changes by day and night without a jump (at most 7 of 255 in a quarter of a second) | done |
 
 - **Reworked:** order of drawing and the post pass.

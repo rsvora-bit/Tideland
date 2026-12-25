@@ -35,15 +35,21 @@ function bend(points:readonly {x:number;z:number}[],seed:number):{x:number;z:num
   return list.map((p,i)=>{if(i<2||i>list.length-3)return p;const a=list[i-1]!,b=list[i+1]!,l=Math.hypot(b.x-a.x,b.z-a.z)||1,w=(Math.sin(i*.83+seed)+Math.sin(i*.37+seed*1.7))*1.3;return{x:p.x-(b.z-a.z)/l*w,z:p.z+(b.x-a.x)/l*w};});
 }
 /** Level of a river along its way: always falling, a little below the lowest ground beside it. `null` when it would have to cut too deep. */
-function levels(land:FreshLand,way:readonly {x:number;z:number}[],from:number,half:(t:number)=>number,floor=-Infinity):P[]|null{
-  const out:P[]=[];let level=from;
+function levels(land:FreshLand,way:readonly {x:number;z:number}[],from:number,half:(t:number)=>number,floor=-Infinity,even=false):P[]|null{
+  const out:P[]=[],highs:number[]=[];let level=from;
   for(let i=0;i<way.length;i++){const p=way[i]!,a=way[Math.max(0,i-1)]!,b=way[Math.min(way.length-1,i+1)]!,l=Math.hypot(b.x-a.x,b.z-a.z)||1,w=half(i/(way.length-1)),nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l;
     let low=Infinity,high=-Infinity;for(const side of [-1,-.5,0,.5,1]){const g=land.heightAt(p.x+nx*side*(w+3),p.z+nz*side*(w+3));low=Math.min(low,g);high=Math.max(high,g);}
-    level=Math.max(floor,Math.min(level,Math.max(-.45,low-RIVER_DEEP)));if(high-level>MAX_CUT)return null;out.push({x:p.x,z:p.z,level,half:w});}
+    level=Math.max(floor,Math.min(level,Math.max(-.45,low-RIVER_DEEP)));if(high-level>MAX_CUT)return null;out.push({x:p.x,z:p.z,level,half:w});highs.push(high);}
+  // A high step becomes a longer rapid: the river cuts in earlier, as gently as the ground and its spring allow.
+  if(even)for(const steep of [.07,.1,.14,.2,.3]){
+    const next=out.map(p=>p.level);for(let i=out.length-2;i>=0;i--)next[i]=Math.min(next[i]!,next[i+1]!+steep*Math.hypot(out[i]!.x-out[i+1]!.x,out[i]!.z-out[i+1]!.z));
+    if(Number.isFinite(from)&&next[0]!<out[0]!.level-.02||next.some((v,i)=>highs[i]!-v>MAX_CUT))continue;
+    next.forEach((v,i)=>{out[i]!.level=v;});break;
+  }
   return out;
 }
-export function planFreshWater(land:FreshLand,seed:number):FreshWaterPlan{
-  const rand=randomSource(seed+60493),flow=drainage(land),{n,at,h,filled,next,drains,sea,around}=flow,plan:{lakes:LakePlan[];streams:StreamPlan[]}={lakes:[],streams:[]};
+export function planFreshWater(land:FreshLand,seed:number,even=false):FreshWaterPlan{
+  const rand=randomSource(seed+60493),flow=drainage(land),{n,at,h,filled,next,drains,sea,around}=flow,plan:{lakes:LakePlan[];streams:StreamPlan[];even?:boolean}=even?{lakes:[],streams:[],even}:{lakes:[],streams:[]};
   const spots:{id:number;x:number;z:number;rx:number;rz:number;level:number;score:number;home:number}[]=[];
   for(let j=4;j<n-4;j+=2)for(let k=4;k<n-4;k+=2){
     const id=j*n+k,luck=rand(),size=rand(),shape=rand(),x=at(k),z=at(j);if(filled[id]!<5||filled[id]!>34||drains[id]!<24||sea[id]!<120||sea[id]!>900)continue;const home=Math.hypot(x-land.spawn.x,z-land.spawn.z);if(home<NEAR+36)continue;
@@ -54,13 +60,15 @@ export function planFreshWater(land:FreshLand,seed:number):FreshWaterPlan{
     if(plan.lakes.some(l=>Math.hypot(l.x-s.x,l.z-s.z)<LAKE_APART)||plan.streams.length&&freshWaterDistance(plan,s.x,s.z)<60)return false;
     const lake:LakePlan={x:s.x,z:s.z,rx:s.rx,rz:s.rz,level:s.level,deep:2.1+rand()*.9},down:{x:number;z:number}[]=[];let joined=false;
     for(let id=s.id;id>=0;id=next[id]!){const p={x:at(id%n),z:at(Math.floor(id/n))};if(lakeEdge(lake,p.x,p.z)<-STEP*1.5)continue;down.push(p);if(plan.lakes.length&&freshWaterDistance(plan,p.x,p.z)<=0){joined=true;break;}if(h[id]!<-1.4&&filled[id]!<=0)break;}
-    if(down.length<8)return false;const width=2.9+rand()*.9,mouth=levels(land,bend(down,seed+s.id),lake.level,t=>width+t*1.3);if(!mouth)return false;
+    if(down.length<8)return false;const width=2.9+rand()*.9,mouth=levels(land,bend(down,seed+s.id),lake.level,t=>width+t*1.3,-Infinity,even);if(!mouth)return false;
     if(mouth.some((p,i)=>i>2&&lakeEdge(lake,p.x,p.z)<-2)||mouth.some(p=>Math.hypot(p.x-land.spawn.x,p.z-land.spawn.z)<NEAR))return false;
     if(joined){const last=mouth.at(-1)!,into=freshLevelAt(plan,last.x,last.z);if(into===null||last.level<into-.05)return false;last.level=into;}else if(mouth.at(-1)!.level>-.3)return false;
+    // The river widens over its last metres before the sea.
+    if(even&&!joined){let left=0;for(let i=mouth.length-1;i>=0&&left<46;i--){const p=mouth[i]!,b=mouth[i+1];if(b)left+=Math.hypot(p.x-b.x,p.z-b.z);p.half+=4.5*Math.max(0,1-left/46)**2;}}
     // Upstream along the strongest feeder to a spring.
     const up:{x:number;z:number}[]=[];let id=s.id;for(let i=0;i<64;i++){let best=-1;around(id,other=>{if(next[other]===id&&h[other]!<56&&(best<0||drains[other]!>drains[best]!))best=other;});if(best<0||drains[best]!<5)break;id=best;const p={x:at(id%n),z:at(Math.floor(id/n))};if(lakeEdge(lake,p.x,p.z)>-STEP*1.5)up.push(p);}
     plan.lakes.push(lake);plan.streams.push(mouth);
-    if(up.length>=8){const way=bend(up.reverse(),seed+s.id*3),top=levels(land,way,Infinity,t=>2.5+t*.6,lake.level);if(top&&!top.some((p,i)=>i<top.length-3&&(lakeEdge(lake,p.x,p.z)<0||Math.hypot(p.x-land.spawn.x,p.z-land.spawn.z)<NEAR))&&!top.some(p=>plan.lakes.slice(0,-1).some(l=>lakeEdge(l,p.x,p.z)<25)))plan.streams.push(top);}
+    if(up.length>=8){const way=bend(up.reverse(),seed+s.id*3),top=levels(land,way,Infinity,t=>2.5+t*.6,lake.level,even);if(top&&!top.some((p,i)=>i<top.length-3&&(lakeEdge(lake,p.x,p.z)<0||Math.hypot(p.x-land.spawn.x,p.z-land.spawn.z)<NEAR))&&!top.some(p=>plan.lakes.slice(0,-1).some(l=>lakeEdge(l,p.x,p.z)<25)))plan.streams.push(top);}
     return true;
   };
   // The first lake lies within an easy walk of the start.

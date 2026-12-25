@@ -5,7 +5,9 @@
 export interface LakePlan {x:number;z:number;rx:number;rz:number;level:number;/** Metres from the surface to the bed in the middle. */deep:number}
 /** Points of a stream from its spring to the sea; `level` falls from point to point. */
 export type StreamPlan=readonly Readonly<{x:number;z:number;level:number;half:number}>[];
-export interface FreshWaterPlan {lakes:readonly LakePlan[];streams:readonly StreamPlan[]}
+export interface FreshWaterPlan {lakes:readonly LakePlan[];streams:readonly StreamPlan[];/** Banks of worlds of revision 11 and newer: an even slope over more than two squares of the ground, so its triangles do not show in the waterline. */even?:boolean}
+/** Rise of an even bank per metre, and how far it goes on land. */
+const RISE=.25,BANK=3.6;
 const STREAM_DEEP=.85,ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
 
 /** Metres outside (+) or inside (-) the edge of a lake; the shore is not a perfect oval. */
@@ -14,13 +16,16 @@ export function lakeEdge(l:LakePlan,x:number,z:number):number{
 }
 const STARTS=new WeakMap<StreamPlan,number[]>();
 function startsOf(s:StreamPlan):number[]{let list=STARTS.get(s);if(!list){let along=0;list=s.map((p,i)=>i?along+=Math.hypot(p.x-s[i-1]!.x,p.z-s[i-1]!.z)||1:0);STARTS.set(s,list);}return list;}
+const FALLS=new WeakMap<StreamPlan,number[]>();
+/** Fall at every point: the mean of the pieces before and after it, so rapids begin and end gently. */
+function fallsOf(s:StreamPlan):number[]{let list=FALLS.get(s);if(!list){const piece=(i:number)=>{const a=s[i]!,b=s[i+1]!;return(a.level-b.level)/(Math.hypot(b.x-a.x,b.z-a.z)||1);},last=s.length-2;list=s.map((_,i)=>(piece(Math.max(0,i-1))+piece(Math.min(last,i)))/2);FALLS.set(s,list);}return list;}
 export interface StreamSpot {/** Metres from the bank: negative in the water. */edge:number;level:number;half:number;/** Direction of the flow and how steep it falls. */fx:number;fz:number;fall:number;/** Metres from the spring. */along:number}
 export function streamAt(s:StreamPlan,x:number,z:number,pieces?:readonly number[]):StreamSpot{
-  let best=Infinity,spot:StreamSpot={edge:Infinity,level:0,half:1,fx:0,fz:1,fall:0,along:0};const starts=startsOf(s),count=pieces?.length??s.length-1;
+  let best=Infinity,spot:StreamSpot={edge:Infinity,level:0,half:1,fx:0,fz:1,fall:0,along:0};const starts=startsOf(s),falls=fallsOf(s),count=pieces?.length??s.length-1;
   for(let k=0;k<count;k++){
     const i=pieces?pieces[k]!:k;
     const a=s[i]!,b=s[i+1]!,dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz)||1,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(length*length))),half=a.half+(b.half-a.half)*t,edge=Math.hypot(x-a.x-dx*t,z-a.z-dz*t)-half;
-    if(edge<best){best=edge;spot={edge,level:a.level+(b.level-a.level)*t,half,fx:dx/length,fz:dz/length,fall:(a.level-b.level)/length,along:starts[i]!+length*t};}
+    if(edge<best){best=edge;spot={edge,level:a.level+(b.level-a.level)*t,half,fx:dx/length,fz:dz/length,fall:falls[i]!+(falls[i+1]!-falls[i]!)*t,along:starts[i]!+length*t};}
   }
   return spot;
 }
@@ -41,6 +46,19 @@ export function freshCells(plan:FreshWaterPlan):{x:number;z:number;side:number}[
 /** The ground with beds cut into it and banks that hold the water. */
 export function carveFreshWater(plan:FreshWaterPlan,x:number,z:number,ground:number):number{
   let h=ground,inLake=0;const near=nearOf(plan,x,z);
+  if(plan.even){
+    for(const l of near.lakes){
+      const d=lakeEdge(l,x,z);if(d>19)continue;
+      const target=d<0?l.level-Math.min(l.deep,-d*RISE+d*d*.02):l.level+Math.min(BANK,d)*RISE,w=1-ease((d-BANK)/15);h+=(target-h)*w;inLake=Math.max(inLake,1-ease((d+1.5)/3));
+    }
+    for(const s of near.streams){
+      const n=streamAt(s.plan,x,z,s.pieces);if(n.edge>12)continue;
+      const target=n.edge<0?n.level-Math.min(STREAM_DEEP+.15,-n.edge*RISE*1.2):n.level+Math.min(BANK,n.edge)*RISE,w=(1-ease((n.edge-BANK)/8))*(1-inLake);
+      // A bank is built up on land only; out in the sea the river leaves the ground as it is.
+      h+=(target-h)*w*(target>h?ease((ground+.1)/1.1):1);
+    }
+    return h;
+  }
   for(const l of near.lakes){
     const d=lakeEdge(l,x,z);if(d>17)continue;
     const target=d<0?l.level-.08-(l.deep-.08)*ease(-d/8):l.level-.08+.62*ease(d/2.4),w=1-ease((d-2)/15);h+=(target-h)*w;inLake=Math.max(inLake,1-ease((d+1.5)/3));
@@ -58,10 +76,18 @@ export function freshLevelAt(plan:FreshWaterPlan,x:number,z:number):number|null{
   for(const s of near.streams){const n=streamAt(s.plan,x,z,s.pieces);if(n.edge<.8)level=Math.max(level??-Infinity,n.level);}
   return level;
 }
+/** How far the sea reaches into fresh water: 1 at the mouth and everywhere outside, 0 in lakes and up the river. */
+export function tideAt(plan:FreshWaterPlan,x:number,z:number):number{
+  const near=nearOf(plan,x,z);let tide=1,edge=Infinity;for(const l of near.lakes)if(lakeEdge(l,x,z)<4)return 0;
+  for(const s of near.streams){const n=streamAt(s.plan,x,z,s.pieces);if(n.edge<12&&n.edge<edge){edge=n.edge;tide=1-Math.max(0,Math.min(1,(n.level+.35)/1.75));/* Beside the mouth lies the open shore. */if(tide>0)tide=Math.max(tide,ease((n.edge-3.5)/4.5));}}
+  return tide;
+}
+/** Level of a river at its mouth: held up by a high sea, and falling to it where the river ends. The sheet of FreshWaterSurface.ts does the same. */
+export function mouthLevel(level:number,sea:number,tide:number):number{return tide<=0?level:Math.max(level,sea)+(sea-Math.max(level,sea))*ease((tide-.8)/.2);}
 /** A corner of the drawn sheet: its level, and the direction and fall of the stream; null away from the water. */
 export function freshSheetAt(plan:FreshWaterPlan,x:number,z:number):{level:number;fx:number;fz:number;fall:number}|null{
   const near=nearOf(plan,x,z);let level=-Infinity,fx=0,fz=0,fall=0;for(const l of near.lakes)if(lakeEdge(l,x,z)<2.2)level=Math.max(level,l.level);
-  for(const s of near.streams){const n=streamAt(s.plan,x,z,s.pieces);if(n.edge<2&&n.level>=level-.02){level=Math.max(level,n.level);const w=1-Math.max(0,n.edge)/2;fx=n.fx*w;fz=n.fz*w;fall=n.fall*w;}}
+  for(const s of near.streams){const n=streamAt(s.plan,x,z,s.pieces);/* Near the sea the sheet reaches over the banks that a high sea covers. */if(n.edge<(n.level<1.5?9:plan.even?3:2)&&n.level>=level-.02){level=Math.max(level,n.level);const w=1-Math.min(2,Math.max(0,n.edge))/2;fx=n.fx*w;fz=n.fz*w;fall=n.fall*w;}}
   return Number.isFinite(level)?{level,fx,fz,fall}:null;
 }
 /** Metres to the nearest fresh water; 0 in it, Infinity when none is within about 28 m. Plants, trees and rocks keep away from it. */

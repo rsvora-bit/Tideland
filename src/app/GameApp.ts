@@ -765,7 +765,7 @@ export class GameApp {
   private get waterLevels():CollectorLevels{return ensureProgression(this.simulation.state).water??={};}
   /** Lakes and rivers. Whoever looks at the water drinks from it; a pouch or a jug in the hand is filled. */
   private addFreshWater(plan:FreshWaterPlan):void{
-    const fresh=this.fresh=new FreshWaterSurface(this.scene,plan,(x,z)=>this.environment.heightAt(x,z),this.environment.developmentIsland?.8:1.6),at=new THREE.Vector3();
+    const fresh=this.fresh=new FreshWaterSurface(this.scene,plan,(x,z)=>this.environment.heightAt(x,z),this.environment.atmosphere.seaUniforms,this.environment.developmentIsland?.8:1.6),at=new THREE.Vector3();
     // The sheet covers the whole lake, so its place is always beside the player; the ray decides what is looked at.
     this.interactions.register({id:'fresh-water',kind:'water',object:fresh.root,position:()=>at.copy(this.camera.position),enabled:()=>!this.player.swim.headUnder,info:()=>{const cs=this.settings.language==='cs',jug=this.activeItem()==='waterJug',filling=this.activeItem()==='emptyCanteen'||jug;return{title:cs?'Sladká voda':'Fresh water',action:filling?(jug?(cs?'NAPLNIT KANYSTR':'FILL THE JUG'):cs?'NAPLNIT VAK':'FILL THE POUCH'):cs?'NAPÍT SE':'DRINK FRESH WATER',key:keyLabel(this.settings.keybinds.interact),detail:cs?'Jezero a potok nevyschnou':'A lake never runs dry'};},interact:()=>{const p=this.simulation.state.player.position;this.drawWater({x:p.x,y:this.seaAt(p.x,p.z)-.7,z:p.z},()=>1,()=>true);}});
   }
@@ -809,7 +809,7 @@ export class GameApp {
   }
   /** Lightning sound, leaves in the wind, and rain that fills the barrels. */
   /** Level of whatever water covers this place: the waving sea, a lake or a stream. */
-  private readonly seaAt=(x:number,z:number)=>Math.max(this.environment.atmosphere.seaHeightAt(x,z),this.fresh?.levelAt(x,z)??-Infinity);
+  private readonly seaAt=(x:number,z:number)=>{const sea=this.environment.atmosphere.seaHeightAt(x,z);return this.fresh?.surfaceAt(x,z,sea)??sea;};
   /** Ground for large animals and scavengers: in deep fresh water they swim, with the back above it. */
   private readonly walkedGround=(x:number,z:number)=>{const ground=this.environment.heightAt(x,z),level=this.fresh?.levelAt(x,z)??null;return level===null?ground:Math.max(ground,level-.62);};
   private fresh:FreshWaterSurface|null=null;
@@ -1554,6 +1554,7 @@ export class GameApp {
       // QA: places of the note and the crate of an abandoned place, a try to stand somewhere looking at a point, and what the player would use now.
       outpostForTest:(id:string)=>{const site=this.environment.sites.find(entry=>entry.id===id);if(!site)return null;const crate=ensureProgression(this.simulation.state).stations.find(entry=>entry.id===`loot-${id}`)?.position,note=notePlace(site),floor=(y:number,lift:number)=>y-lift;return{note:note&&{...note,floor:site.kind===13?site.y+4.6:floor(note.y,site.kind===11?.9:.95)},loot:crate&&{...crate,y:crate.y+.4,floor:crate.y}};},
       standAtForTest:(p:Vec3,look:Vec3)=>{const y=p.y+.06;if(this.physics.insideSolid({x:p.x,y,z:p.z}))return false;this.player.teleport({x:p.x,y,z:p.z});const eye=y+PLAYER.EYE_HEIGHT,dx=look.x-p.x,dz=look.z-p.z;this.player.yaw=Math.atan2(-dx,-dz);this.player.pitch=Math.atan2(look.y-eye,Math.hypot(dx,dz));return true;},targetForTest:()=>this.interactions.current?.id??null,
+      seaClockForTest:(clock:number|null,x:number,z:number)=>{const a=this.environment.atmosphere;if(clock!==null)a.clock=clock;return{clock:a.clock,sea:a.seaHeightAt(x,z)};},
       freshWaterForTest:()=>this.fresh?{plan:this.fresh.plan,triangles:this.fresh.triangles,pieces:this.fresh.root.children.length}:null,
       waterForTest:()=>{const p=this.simulation.state.player.position;return{mode:this.player.swim.mode,depth:this.player.depth,sea:this.seaAt(p.x,p.z),bed:this.environment.heightAt(p.x,p.z),feet:p.y,eye:this.camera.position.y,oxygen:this.simulation.state.player.oxygen??100,stamina:this.simulation.state.player.stats.stamina,health:this.simulation.state.player.stats.health,speed:this.player.speed,picture:this.environment.atmosphere.submerged,fx:this.waterFx?.stats??null,stowed:this.held.stowed};},
       wakeForTest:()=>({phase:this.wake.phase,rise:this.wake.rise,hands:this.held.stroke.other?[this.held.stroke.hand(1),this.held.stroke.hand(-1)]:null,ground:this.environment.heightAt(this.camera.position.x,this.camera.position.z),eye:this.camera.position.y-this.simulation.state.player.position.y,pitch:this.camera.rotation.x,roll:this.camera.rotation.z,sea:this.environment.atmosphere.seaHeightAt(this.simulation.state.player.position.x,this.simulation.state.player.position.z),feet:this.simulation.state.player.position.y,biome:this.environment.biomeAt(this.simulation.state.player.position.x,this.simulation.state.player.position.z)}),

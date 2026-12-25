@@ -50,6 +50,19 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X05 | building pieces in three grades | exact socket sizes from W01 |
 | X06 | rework of 18 weak models and 4 weak icons | X02 approved |
 
+## Stage 8 — the island as a whole (Claude Code)
+
+| WP | Content | State |
+| --- | --- | --- |
+| X1 | water | done |
+| X2 | transport graph and ground, caves planned with it | next |
+| X3 | roads, bridges, poles, scrap | open |
+| X4 | railway, metro, train | open |
+| X5 | caves and shafts | open |
+| X6, X7 | fishing, gathering, renewal | open |
+| X8, X9 | small places, event, postponed ideas | open |
+| X10 | graphics, Development Island, gallery | open |
+
 ## Antigravity
 
 Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
