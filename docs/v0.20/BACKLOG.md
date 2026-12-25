@@ -60,7 +60,7 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X4 | railway, metro, train | done behind `?world=12`; frame time not measured, not played by the owner |
 | X5 | caves and old mines | done behind `?world=12`; frame time not measured |
 | X6 | fishing | done; not played by the owner |
-| X7 | gathering, renewal | open |
+| X7 | gathering, renewal | done behind `?world=12`; frame time not measured |
 | X8, X9 | small places, event, postponed ideas | open |
 | X10 | graphics, gallery | open |
 | X11 | atmosphere of the metro | open |

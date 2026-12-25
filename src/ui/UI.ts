@@ -390,7 +390,7 @@ export class UI {
 
   resourceHit(kind: ResourceNode['kind'], amount: number, depleted = false, weakSpot = false): void {
     const feedback=this.find<HTMLElement>('.resource-feedback');
-    const resourceLabels:Record<ResourceNode['kind'],string>=this.settings.language==='cs'?{tree:'DŘEVO',wood:'DŘEVO',stone:'KÁMEN',metal:'KOVOVÁ RUDA',sulfur:'SÍROVÁ RUDA',hqmetal:'HQ KOVOVÁ RUDA',fiber:'VLÁKNO',berries:'BOBULE',herbs:'BYLINY',mushroom:'HOUBY'}:{tree:'WOOD',wood:'WOOD',stone:'STONE',metal:'METAL ORE',sulfur:'SULFUR ORE',hqmetal:'HIGH QUALITY METAL ORE',fiber:'CLOTH FIBER',berries:'BERRIES',herbs:'HERBS',mushroom:'MUSHROOMS'};
+    const resourceLabels:Record<ResourceNode['kind'],string>=this.settings.language==='cs'?{tree:'DŘEVO',wood:'DŘEVO',stone:'KÁMEN',metal:'KOVOVÁ RUDA',sulfur:'SÍROVÁ RUDA',hqmetal:'HQ KOVOVÁ RUDA',fiber:'VLÁKNO',berries:'BOBULE',herbs:'BYLINY',mushroom:'HOUBY',pebbles:'KÁMEN',sticks:'DŘEVO',orebits:'KOVOVÁ RUDA',mint:'BYLINY'}:{tree:'WOOD',wood:'WOOD',stone:'STONE',metal:'METAL ORE',sulfur:'SULFUR ORE',hqmetal:'HIGH QUALITY METAL ORE',fiber:'CLOTH FIBER',berries:'BERRIES',herbs:'HERBS',mushroom:'MUSHROOMS',pebbles:'STONE',sticks:'WOOD',orebits:'METAL ORE',mint:'HERBS'};
     feedback.className=`resource-feedback ${kind}${depleted?' depleted':''}${weakSpot?' weak-spot':''}`;
     const weak=this.settings.language==='cs'?'SLABÉ MÍSTO':'WEAK SPOT';
     feedback.innerHTML=`<span class="resource-hit-mark"><i></i><i></i></span><div><strong>+${amount}</strong><small>${resourceLabels[kind]}${weakSpot?' · '+weak:''}${depleted?' · '+this.tx('depleted'):''}</small></div>`;

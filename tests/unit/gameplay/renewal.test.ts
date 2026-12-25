@@ -4,6 +4,7 @@ import {createWildlifePopulation,type WildlifeSpawnContext} from '../../../src/c
 import {RENEWAL,updateRenewal} from '../../../src/survival/renewal';
 import {ensureProgression} from '../../../src/survival/progression';
 import {deathCauseText} from '../../../src/survival/deathCause';
+import {containerPresent,emptyContainer,renewContainers} from '../../../src/survival/containers';
 import {validateGameState} from '../../../src/save/storage';
 import type {ResourceNode} from '../../../src/core/types';
 
@@ -23,6 +24,22 @@ describe('renewal of the island',()=>{
     expect(updateRenewal(state,nodes,[],far).plants).toEqual([]);state.elapsed+=RENEWAL.PLANT_SECONDS-1;expect(updateRenewal(state,nodes,[],far).plants).toEqual([]);
     state.elapsed+=1;expect(updateRenewal(state,nodes,[],spawn).plants).toEqual([]);
     expect(updateRenewal(state,nodes,[],far).plants.map(node=>node.id)).toEqual(['a','b','c']);expect(nodes[0]!.remaining).toBe(30);expect(state.nodeChanges).toEqual({d:0,e:0});expect(Object.keys(ensureProgression(state).taken!)).toEqual(['d','e']);
+  });
+  it('lets nothing grow through a floor, and lets it grow again once the house is gone',()=>{
+    const {state}=new GameSimulation(1,spawn),nodes=[plant('p','pebbles'),plant('s','sticks',30)];for(const node of nodes)state.nodeChanges[node.id]=0;updateRenewal(state,nodes,[],far);
+    state.structures.push({id:'floor',pieceType:'foundation',position:{x:1,y:4,z:0},rotation:0,health:100,createdAt:0});state.elapsed+=RENEWAL.PLANT_SECONDS;expect(updateRenewal(state,nodes,[],far).plants.map(n=>n.id)).toEqual(['s']);
+    state.structures.length=0;expect(updateRenewal(state,nodes,[],far).plants.map(n=>n.id)).toEqual(['p']);
+  });
+  it('stays in balance over a hundred days of play with a load every day',()=>{
+    let {state}=new GameSimulation(1,spawn);const kinds=['berries','sticks','pebbles','orebits','mint','stone'] as const,nodes=Array.from({length:60},(_,i)=>({...plant(`${kinds[i%6]}-${i}`,kinds[i%6]!,i*3),remaining:30})),spots=Array.from({length:12},(_,i)=>({id:`barrel-${i}`,kind:'barrelBlue' as const,x:i*20,y:4,z:40,yaw:0}));let picked=0,opened=0,sizes=0;
+    for(let step=0;step<1000;step++){
+      state.elapsed+=180;for(const node of nodes)if(node.remaining>0){node.remaining=0;state.nodeChanges[node.id]=0;picked++;}
+      for(const spot of spots)if(containerPresent(state,spot.id)&&emptyContainer(state,1,spot))opened++;
+      updateRenewal(state,nodes,[],far);renewContainers(state,spots,{x:far.x,z:far.z,fx:1,fz:0});
+      if(step%10===9){expect(validateGameState(state)).toBe(true);state=JSON.parse(JSON.stringify(state)) as typeof state;for(const node of nodes)node.remaining=state.nodeChanges[node.id]===0?0:30;sizes=Math.max(sizes,Object.keys(state.nodeChanges).length+Object.keys(ensureProgression(state).taken??{}).length);}
+    }
+    // Every thing comes back at most once per wait, and the save never holds more than one entry of each.
+    const seconds=180*1000;expect(picked).toBeLessThanOrEqual(50*(1+seconds/RENEWAL.PLANT_SECONDS)+10*(1+seconds/RENEWAL.ORE_SECONDS));expect(picked).toBeGreaterThan(60*20);expect(opened).toBeGreaterThan(12);expect(sizes).toBeLessThanOrEqual(nodes.length*2);
   });
   it('keeps the wait in the save, so loading neither shortens nor restarts it',()=>{
     const {state}=new GameSimulation(1,spawn),nodes=[plant('a','fiber')];state.nodeChanges.a=0;updateRenewal(state,nodes,[],far);state.elapsed+=RENEWAL.PLANT_SECONDS/2;

@@ -30,7 +30,7 @@ export interface RecipeDefinition {id:string; resultItemId:ItemId; resultCount:n
 export type PieceType = 'foundation'|'wall'|'doorway'|'floor'|'roof'|'door'|'triFoundation'|'pileFoundation'|'triFloor'|'window'|'shutter'|'halfWall'|'lowWall'|'frame'|'hatchFloor'|'hatch'|'stairs'|'ramp';
 export type StructureGrade = 'wood'|'stone'|'metal';
 export interface Structure {id:string; pieceType:PieceType; position:Vec3; rotation:number; /** Legacy v0.7.6 health mirror. */ health:number; grade?:StructureGrade; currentHealth?:number; maxHealth?:number; createdAt:number; open?:boolean; locked?:boolean; flipped?:boolean; parentId?:string; socketId?:string}
-export interface ResourceNode {id:string; kind:'tree'|'stone'|'metal'|'sulfur'|'hqmetal'|'fiber'|'berries'|'wood'|'herbs'|'mushroom'; position:Vec3; scale:number; rotation:number; capacity:number; remaining:number; depletedAt?:number}
+export interface ResourceNode {id:string; kind:'tree'|'stone'|'metal'|'sulfur'|'hqmetal'|'fiber'|'berries'|'wood'|'herbs'|'mushroom'|/** Lying about on islands since revision 12. */'pebbles'|'sticks'|'orebits'|'mint'; position:Vec3; scale:number; rotation:number; capacity:number; remaining:number; depletedAt?:number}
 export interface DroppedItem {id:string; stack:ItemStack; position:Vec3}
 export interface PlayerStats {health:number; hunger:number; thirst:number; stamina:number}
 export interface CraftJob {recipeId:string; remaining:number; total:number}

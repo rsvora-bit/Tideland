@@ -19,7 +19,7 @@ const GATHER_TOOLS:Partial<Record<ItemId,{like:GatherTool;yield:number}>>={rock:
 export const gatherTool=(item:ItemId|null|undefined):GatherTool|null=>item?GATHER_TOOLS[item]?.like??null:null;
 export const gatherYield=(item:ItemId|null|undefined):number=>item?GATHER_TOOLS[item]?.yield??1:1;
 /** Plants and driftwood picked up with E. */
-export const PICKED_KINDS:readonly ResourceNode['kind'][]=['fiber','berries','wood','herbs','mushroom'];
+export const PICKED_KINDS:readonly ResourceNode['kind'][]=['fiber','berries','wood','herbs','mushroom','pebbles','sticks','orebits','mint'];
 export interface GatherRule { itemId: ItemId; amount: number; preferredTool?: ItemId; toolMultiplier: number; weakSpotMultiplier?:number; toolYield?:Partial<Record<GatherTool,number>>; label: string }
 export const GATHERING: Record<ResourceNode['kind'], GatherRule> = {
   tree: { itemId: 'wood', amount: 18, preferredTool: 'hatchet', toolMultiplier: 1, weakSpotMultiplier:1.5, toolYield:{rock:18,hatchet:42,pickaxe:12}, label: 'Tree' },
@@ -32,6 +32,10 @@ export const GATHERING: Record<ResourceNode['kind'], GatherRule> = {
   berries: { itemId: 'berries', amount: 4, toolMultiplier: 1, label: 'Berry bush' },
   herbs: { itemId: 'herbs', amount: 3, toolMultiplier: 1, label: 'Wild yarrow' },
   mushroom: { itemId: 'mushroom', amount: 2, toolMultiplier: 1, label: 'Wild mushrooms' },
+  pebbles: { itemId: 'stone', amount: 8, toolMultiplier: 1, label: 'Loose stones' },
+  sticks: { itemId: 'wood', amount: 10, toolMultiplier: 1, label: 'Fallen branches' },
+  orebits: { itemId: 'ore', amount: 3, toolMultiplier: 1, label: 'Loose ore' },
+  mint: { itemId: 'herbs', amount: 2, toolMultiplier: 1, label: 'Water mint' },
 };
 
 export const CONSUMABLES: Partial<Record<ItemId, Partial<PlayerStats>>> = {

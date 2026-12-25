@@ -1,4 +1,4 @@
-import {forageMaterial,mushroomClumpGeometry,yarrowGeometry} from '../world/forageVisuals';
+import {branchesGeometry,looseStonesGeometry,mintGeometry,forageMaterial,mushroomClumpGeometry,yarrowGeometry} from '../world/forageVisuals';
 import * as THREE from 'three';
 import {createTerrainTiles} from './terrainTiles';
 import {buildVegetationCellIndex,cameraNeedsVegetationRecull,cellIntersectsHorizontalRadius,nearbyShadowKeepRadius,queryVegetationCells,shouldRenderTreeInCull,vegetationCellIntersectsFrustum,treeFallDirection,vegetationLodForDistance,vegetationLodThresholds,worldTreeLodThresholds,type VegetationCell} from './vegetationSpatial';
@@ -19,6 +19,7 @@ import {GRASS_VARIANTS,UNDERSTORY_BATCHES,grassVariantForBiome,keepAuthoredNorma
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
 import {planOutposts} from '../world/outposts';
+import {GATHERING} from '../config/gameplay';
 import {freshLevelAt,freshWaterDistance} from '../world/freshWater';
 import {generateWorldLayout,type WorldLayout} from '../survival/WorldSurvival';
 import {grassSurfaceCover,palmShore,palmSuitability,rainPuddleOpacity,rainPuddleSuitability,surfaceClimate,vegetationCover} from '../world/climate';
@@ -1288,7 +1289,7 @@ export class Environment {
     const matrix=new THREE.Matrix4(),box=new THREE.Box3(),c=new THREE.Vector3(),h=new THREE.Vector3(),solids:ReturnType<Environment['solidsForTest']>['solids']=[],add=(kind:string,geometry:THREE.BufferGeometry,m:THREE.Matrix4,solid:boolean)=>{const piece=hullOf(geometry,m);box.setFromArray(piece);box.getCenter(c);box.getSize(h).multiplyScalar(.5);solids.push({kind,x:c.x,z:c.z,hx:h.x,hz:h.z,top:box.max.y,ground:this.heightAt(c.x,c.z),solid});};
     for(const [kind,batches] of [['outcrop',this.outcropBatches],['cliff',this.cliffBatches]] as const)for(const batch of batches)for(let i=0;i<batch.mesh.count;i++){batch.mesh.getMatrixAt(i,matrix);add(kind,batch.mesh.geometry,matrix,!!(batch.collisionRefs[i] as CollisionBox|undefined)?.hulls);}
     const logs=this.root.getObjectByName('Forest fallen logs');if(logs instanceof THREE.InstancedMesh)for(let i=0;i<logs.count;i++){logs.getMatrixAt(i,matrix);add('log',logs.geometry,matrix,true);}
-    for(const node of this.nodes){if(['tree','fiber','berries','herbs','mushroom'].includes(node.kind))continue;let mesh:THREE.Mesh|null=null;this.nodeObjects.get(node.id)?.traverse(object=>{if(!mesh&&object instanceof THREE.Mesh&&object.visible)mesh=object;});if(mesh){(mesh as THREE.Mesh).updateWorldMatrix(true,false);add(node.kind,(mesh as THREE.Mesh).geometry,(mesh as THREE.Mesh).matrixWorld,true);}}
+    for(const node of this.nodes){if(['tree','fiber','berries','herbs','mushroom','pebbles','sticks','orebits','mint'].includes(node.kind))continue;let mesh:THREE.Mesh|null=null;this.nodeObjects.get(node.id)?.traverse(object=>{if(!mesh&&object instanceof THREE.Mesh&&object.visible)mesh=object;});if(mesh){(mesh as THREE.Mesh).updateWorldMatrix(true,false);add(node.kind,(mesh as THREE.Mesh).geometry,(mesh as THREE.Mesh).matrixWorld,true);}}
     // A landform is measured by its own collision shape: a trunk is long but thin.
     for(const form of this.landforms){const local=new THREE.Box3(),pieces=(landformHulls as LandformHulls)[form.asset]??[];for(const piece of pieces)local.union(new THREE.Box3().setFromArray(piece));solids.push({kind:'landform '+form.asset,x:form.x,z:form.z,hx:(local.max.x-local.min.x)/2*form.scale,hz:(local.max.z-local.min.z)/2*form.scale,top:form.y+local.max.y*form.scale,ground:this.heightAt(form.x,form.z),solid:pieces.length>0});}
     const overlaps:ReturnType<Environment['solidsForTest']>['overlaps']=[],plants=this.nodes.filter(node=>['berries','fiber','herbs','mushroom'].includes(node.kind));
@@ -1585,7 +1586,7 @@ export class Environment {
       const span=this.terrain.generation===5?this.terrain.size*.94:this.terrain.generation>=4?640:520,x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z);if(!this.roadClear(x,z,3.5)||h<2.3||h>34||this.terrain.slopeAt(x,z)>.6||Math.hypot(x-this.spawn.x,z-this.spawn.z)<12||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2)))continue;
       if(rand()>.62)continue;const roll=rand();create(roll<.40?'wood':roll<.70?'berries':'fiber',x,z,.75+rand()*.45);count++;
     }
-    if(this.terrain.generation===5&&this.worldRevision>=6){this.spreadGatherables();/* Older islands stay exactly as they were. */if(this.worldRevision>=9||this.developmentIsland)this.populateForage();}
+    if(this.terrain.generation===5&&this.worldRevision>=6){this.spreadGatherables();/* Older islands stay exactly as they were. */if(this.worldRevision>=9||this.developmentIsland)this.populateForage();if(this.worldRevision>=12||this.developmentIsland)this.populateLoose();}
   }
   /** Yarrow in the meadows and mushrooms under the trees. They come last and draw their own numbers, so every older plant keeps its name and place. */
   private populateForage():void{
@@ -1594,12 +1595,27 @@ export class Environment {
       const node=this.addNode(kind,x,z,size,turn,kind==='herbs'?6:4),group=new THREE.Group(),mesh=new THREE.Mesh(geometry,material);mesh.name=kind==='herbs'?'Wild yarrow':'Wild mushrooms';mesh.receiveShadow=true;const lod=new THREE.LOD();lod.addLevel(mesh,0,.05);lod.addLevel(new THREE.Object3D(),kind==='herbs'?60:42,.05);group.add(lod);this.place(group,node);
     };
     // The Development Island shows a few of each beside the other plants.
-    if(this.developmentIsland){DEVELOPMENT_FORAGE.forEach(({kind,x,z},i)=>create(kind,kinds.find(k=>k.kind===kind)!.geometry,x,z,.9+i%3*.2,i*1.7));return;}
+    if(this.developmentIsland){DEVELOPMENT_FORAGE.forEach(({kind,x,z},i)=>{if(kind==='herbs'||kind==='mushroom')create(kind,kinds.find(k=>k.kind===kind)!.geometry,x,z,.9+i%3*.2,i*1.7);});return;}
     for(const {kind,geometry,target,own} of kinds)for(let i=0,count=0;i<6000&&count<target;i++){
       const span=this.terrain.size*.94,x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z),forest=this.terrain.forestAt(x,z),turn=rand()*6.28,size=.85+rand()*.45;
       if(h<3||h>(kind==='herbs'?46:38)||this.terrain.slopeAt(x,z)>.5||(kind==='herbs'?forest>.34:forest<.5)||!this.roadClear(x,z,3)||Math.hypot(x-this.spawn.x,z-this.spawn.z)<14||!this.clearance.free(x,z,own)||(this.landformCells.size&&!this.landformClear(x,z,own)))continue;
       create(kind,geometry,x,z,size,turn);count++;
     }
+  }
+  /** Loose stones, fallen branches, chips beside ore and mint of the banks. Last again, with numbers of their own. */
+  private populateLoose():void{
+    const rand=randomSource(this.seed+31337),material=forageMaterial(),shapes={pebbles:[3,14,25].map(s=>this.own(looseStonesGeometry(s))),orebits:[8,19].map(s=>this.own(looseStonesGeometry(s,true))),sticks:[4,17,31].map(s=>this.own(branchesGeometry(s))),mint:[9,22].map(s=>this.own(mintGeometry(s)))},far={pebbles:55,orebits:55,sticks:65,mint:50},full={pebbles:8,orebits:3,sticks:10,mint:4};
+    type Loose=keyof typeof shapes;this.materials.add(material);
+    const create=(kind:Loose,x:number,z:number,size:number,turn:number)=>{const node=this.addNode(kind,x,z,size,turn,full[kind]),group=new THREE.Group(),mesh=new THREE.Mesh(shapes[kind][Math.floor(rand()*shapes[kind].length)]!,material);mesh.name=GATHERING[kind].label;mesh.receiveShadow=true;const lod=new THREE.LOD();lod.addLevel(mesh,0,.05);lod.addLevel(new THREE.Object3D(),far[kind],.05);group.add(lod);this.place(group,node);this.clearance.add(x,z,.3);};
+    if(this.developmentIsland){DEVELOPMENT_FORAGE.forEach(({kind,x,z},i)=>{if(kind!=='herbs'&&kind!=='mushroom')create(kind,x,z,.95+i%3*.12,i*1.7);});return;}
+    const span=this.terrain.size*.94,free=(x:number,z:number,low:number,high:number,steep:number,margin:number)=>{const h=this.heightAt(x,z);return h>low&&h<high&&this.terrain.slopeAt(x,z)<steep&&this.roadClear(x,z,margin)&&Math.hypot(x-this.spawn.x,z-this.spawn.z)>7&&this.clearance.free(x,z,.35)&&(!this.landformCells.size||this.landformClear(x,z,.3));};
+    const scatter=(kind:Loose,target:number,tries:number,at:()=>{x:number;z:number}|null)=>{for(let i=0,n=0;i<tries&&n<target;i++){const p=at();if(!p)continue;create(kind,p.x,p.z,.85+rand()*.4,rand()*6.28);n++;}};
+    const any=()=>({x:(rand()-.5)*span,z:(rand()-.5)*span});
+    scatter('sticks',150,6000,()=>{const p=any();return this.terrain.forestAt(p.x,p.z)>.42&&free(p.x,p.z,2.4,40,.5,2.5)?p:null;});
+    scatter('pebbles',150,6000,()=>{const p=any();return free(p.x,p.z,1.6,60,.55,2.5)?p:null;});
+    const ores=this.nodes.filter(n=>n.kind==='metal'&&!this.caveFloors.has(n.id));if(ores.length)scatter('orebits',55,900,()=>{const n=ores[Math.floor(rand()*ores.length)]!,a=rand()*6.28,r=1.7*n.scale+.8+rand()*2.4,x=n.position.x+Math.cos(a)*r,z=n.position.z+Math.sin(a)*r;return free(x,z,1.6,70,.6,2)?{x,z}:null;});
+    const fresh=this.terrain.fresh;if(!fresh)return;const banks=[...fresh.streams.flatMap(s=>s.map(p=>({x:p.x,z:p.z,r:p.half}))),...fresh.lakes.flatMap(l=>Array.from({length:14},(_,i)=>({x:l.x+Math.cos(i*.449)*l.rx,z:l.z+Math.sin(i*.449)*l.rz,r:1})))];
+    if(banks.length)scatter('mint',70,3000,()=>{const b=banks[Math.floor(rand()*banks.length)]!,a=rand()*6.28,r=b.r+.8+rand()*3,x=b.x+Math.cos(a)*r,z=b.z+Math.sin(a)*r,d=freshWaterDistance(fresh,x,z);return d>1&&d<3.4&&free(x,z,1.4,45,.75,1)?{x,z}:null;});
   }
   private populateUnderstory():void {
     const revision6=this.worldRevision>=6,rand=randomSource(this.seed+4421),fernG=this.own(fernGeometry(revision6)),twigG=this.own(twigGeometry()),tuftG=this.own(grassGeometry(revision6));
