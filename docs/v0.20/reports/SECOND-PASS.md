@@ -39,3 +39,14 @@ A few road points cross a river at a ford (0 to 7 on an island); there are no br
 | The same for the commit of the morning (`6f12cbb6`), in turns | 4.60 to 4.77 s |
 
 The first version of the rivers and places made the menu slower and passed the limit in only one of three quiet runs (5.39 to 5.71 s, the morning commit 4.83 to 4.97 s). Seating the rocks now skips repeated corners and only the ground near water asks how far the water is; the islands stay identical (`same-world`, positions of rocks). Runs directly after one another heat the computer: both commits then need 6 to 8 s, so the final runs had 75 s of rest between them.
+
+## Full Release QA
+
+| Commit | Jobs | Result |
+| --- | --- | --- |
+| [`22360ee1`](https://github.com/rsvora-bit/Tideland/actions/runs/51778733148) (`22360ee1653881257a0ddef18ab5024d7875ac4e`) | 32 of 32 succeeded, none skipped | **pass** |
+| [`69b77def`](https://github.com/rsvora-bit/Tideland/actions/runs/51769671110) | 30 of 32 | failed: Tech Tree QA and, because of it, the summary |
+
+The first run ended 2.4 s of game time before a crafted plate was ready: a frame moves the game by at most 0.1 s and the runner draws in software. The wait there is now 15 minutes instead of 10; the checks are the same. On the M5, also drawn in software, a frame takes about 1.22 s, v0.19.0 1.16 s.
+
+Commits after `22360ee1` that change only documents are not covered by this run. A release needs a new run on its own commit. There are no numbers from the RTX 5060 yet.

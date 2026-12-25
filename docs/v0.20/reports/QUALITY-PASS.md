@@ -35,7 +35,7 @@ All 107 items were photographed on the ground, 54 with a hand model in the hand 
 
 Death and respawn ran into a time limit once while two browsers and a build shared the computer; three runs after it passed.
 
-**CI:** pushes to this branch run Quick CI and the production build only. The browser suites are skipped there, so they are not proven on CI. Full Release QA has not run on v0.20.
+**CI:** pushes to this branch run Quick CI and the production build only. The browser suites are skipped there, so they are not proven on CI. Full Release QA of the later state is in the [second pass](SECOND-PASS.md#full-release-qa).
 
 ## Speed, High on the M5, nothing else running
 
