@@ -928,6 +928,17 @@
      "normalRoughness": "ktx2/textures-v4/small/granite/nr-256.ktx2"
     }
    },
+   "prop:gravel": {
+    "family": "textures-v4/granite",
+    "projection": "uv",
+    "metresPerTile": 0.5,
+    "albedo": "textures-v4/granite/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/granite/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/granite/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/granite/nr-256.ktx2"
+    }
+   },
    "prop:oreiron": {
     "family": "textures-v4/ore-iron",
     "projection": "uv",
