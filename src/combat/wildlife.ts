@@ -31,6 +31,8 @@ const SHY:Partial<Record<WildlifeSpecies,{near:number;seconds:number;speed:numbe
 /** Centre and radius of the body for shots and blows; the first species keep the values they always had. */
 const BODY:Partial<Record<WildlifeSpecies,{height:number;radius:number}>>={islandFox:{height:.36,radius:.34},islandHare:{height:.2,radius:.24},mountainGoat:{height:.74,radius:.55},brownBear:{height:.92,radius:.86}};
 export function wildlifeBody(species:WildlifeSpecies,height:number,radius:number):{height:number;radius:number}{return BODY[species]??{height,radius};}
+/** Fat of a killed animal. */
+export const wildlifeFat=(species:WildlifeSpecies):number=>species==='brownBear'?4:species==='islandHare'||species==='islandScavenger'?0:species==='islandFox'?1:2;
 /** Meat and hide of a killed animal. */
 export function wildlifeYield(species:WildlifeSpecies):{rawMeat:number;hide:number}{return species==='islandDeer'?{rawMeat:2,hide:3}:species==='islandFox'?{rawMeat:1,hide:2}:species==='islandHare'?{rawMeat:1,hide:1}:species==='mountainGoat'?{rawMeat:3,hide:3}:species==='brownBear'?{rawMeat:6,hide:5}:{rawMeat:3,hide:2};}
 

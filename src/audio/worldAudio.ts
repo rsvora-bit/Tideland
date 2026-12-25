@@ -13,6 +13,9 @@ export const STATION_LOOPS:Partial<Record<Station['kind'],{kind:LoopEmitter['kin
   campfire:{kind:'fire',gain:.55,max:24,ref:2.5,running:s=>s.active&&stationStatus(s)!=='BLOCKED_NO_FUEL'},
   cookingBench:{kind:'fire',gain:.4,max:18,ref:2,running:s=>s.active&&stationStatus(s)==='PROCESSING'},
   furnace:{kind:'furnace',gain:.6,max:28,ref:3,running:s=>s.active&&(stationStatus(s)==='ON'||stationStatus(s)==='PROCESSING')},
+  largeFurnace:{kind:'furnace',gain:.75,max:34,ref:3.5,running:s=>s.active&&(stationStatus(s)==='ON'||stationStatus(s)==='PROCESSING')},
+  campStove:{kind:'fire',gain:.4,max:16,ref:2,running:s=>s.active&&stationStatus(s)!=='BLOCKED_NO_FUEL'},
+  windGenerator:{kind:'machine',gain:.16,max:20,ref:4,running:s=>(s.level??0)>.12},
   generator:{kind:'machine',gain:.45,max:30,ref:3,running:s=>s.active&&stationStatus(s)==='ON'},
   recycler:{kind:'recycler',gain:.5,max:24,ref:3,running:s=>s.active&&stationStatus(s)==='PROCESSING'},
 };

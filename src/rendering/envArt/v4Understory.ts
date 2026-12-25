@@ -4,13 +4,13 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** One V4 plant that takes over an existing ground-cover batch. Placement, counts and seeds stay with the environment. */
-export interface UnderstoryChoice {variant:string;lod:0|1;scale:number;/** Metres after which the batch is not drawn. */near:number;/** Brightness of the batch next to the ground it grows on. */tone:number}
+export interface UnderstoryChoice {variant:string;scale:number;/** Metres up to which the detailed and the middle model are drawn. */levels:readonly [number,number];/** Bushes are drawn further than herbs. */shrub:boolean;/** Brightness of the batch next to the ground it grows on. */tone:number}
 export const UNDERSTORY_BATCHES:Readonly<Record<string,UnderstoryChoice>>={
-  'Forest fern understory':{variant:'fern_a',lod:0,scale:1.4,near:75,tone:0.6},
-  'Forest shrub understory':{variant:'shrub_hazel',lod:0,scale:.75,near:110,tone:0.68},
-  'Coastal shrubs':{variant:'shrub_oak',lod:0,scale:.9,near:120,tone:0.74},
-  'Dry meadow tufts':{variant:'drygrass_a',lod:0,scale:1.3,near:95,tone:1},
-  'Marsh reeds':{variant:'reed_a',lod:0,scale:1.1,near:130,tone:0.9},
+  'Forest fern understory':{variant:'fern_a',scale:1.4,levels:[11,30],shrub:false,tone:0.6},
+  'Forest shrub understory':{variant:'shrub_hazel',scale:.75,levels:[16,42],shrub:true,tone:0.68},
+  'Coastal shrubs':{variant:'shrub_oak',scale:.9,levels:[16,42],shrub:true,tone:0.74},
+  'Dry meadow tufts':{variant:'drygrass_a',scale:1.3,levels:[11,28],shrub:false,tone:1},
+  'Marsh reeds':{variant:'reed_a',scale:1.1,levels:[12,32],shrub:false,tone:0.9},
 };
 const MEADOW=['grass_a','meadow_mix','grass_b','meadow_white'] as const,SHORE=['grass_b','drygrass_a'] as const,DRY=['drygrass_a','drygrass_b'] as const,HIGH=['drygrass_b','heather_a'] as const,WET=['grass_b','flax_b'] as const;
 export const GRASS_VARIANTS:readonly string[]=[...new Set([...MEADOW,...SHORE,...DRY,...HIGH,...WET])];

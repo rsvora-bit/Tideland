@@ -42,6 +42,9 @@ export function poiName(language:Language,kind:number):string{
 const techNames:Record<TechNodeId,[string,string]>={
   efficiencyTooling:['Efficiency Tooling','Zdokonalené nástroje'],
   fieldEngineering:['Field Engineering','Polní inženýrství'],
+  fieldWorkshop:['Field Workshop','Polní dílna'],
+  materialRefining:['Material Refining','Zpracování materiálů'],
+  renewablePower:['Renewable Power','Obnovitelná energie'],
   fieldKitchen:['Field Kitchen','Polní kuchyně'],
   workbench2Research:['Workbench II Research','Výzkum pracovního stolu II'],
   fieldMedicine:['Field Medicine','Polní medicína'],
@@ -57,6 +60,6 @@ export function techNodeName(language:Language,id:TechNodeId):string{return tech
 
 export function recipeCategoryName(language:Language,category:string):string{
   if(language!=='cs')return category;
-  const names:Record<string,string>={Tools:'Nástroje',Survival:'Přežití',Building:'Stavby',Weapons:'Zbraně',Utilities:'Užitkové',Equipment:'Výstroj',Ammunition:'Munice'};
+  const names:Record<string,string>={Tools:'Nástroje',Survival:'Přežití',Building:'Stavby',Weapons:'Zbraně',Utilities:'Užitkové',Equipment:'Výstroj',Ammunition:'Munice',Materials:'Materiály'};
   return names[category]??category;
 }

@@ -1,6 +1,7 @@
+import {reflectSky} from './skyReflection';
 import * as THREE from 'three';
 import type {CollisionBox} from '../physics/PhysicsWorld';
-import {DEVELOPMENT_ZONES} from '../world/developmentIsland';
+import {DEVELOPMENT_NEW_YARD,DEVELOPMENT_ZONES} from '../world/developmentIsland';
 import type {LandmarkSite} from '../world/landmarkSites';
 import {poiName} from '../crafting/craftingGuidance';
 import {addWeatherSurfaceResponse} from './materials';
@@ -16,7 +17,7 @@ type Turn=readonly [yaw:number,pitch?:number,roll?:number];
 /** Builds the test equipment of the Development Island: steps, slopes, gaps, logs, depth poles, material samples and the signs of all places. */
 export function buildDevelopmentYards(host:YardHost):{root:THREE.Group;solids:CollisionBox[]}{
   const root=new THREE.Group(),solids:CollisionBox[]=[];root.name='Development Island yards';
-  const surface=(name:string,color:number,roughness:number,metalness:number,porous=.6)=>{const material=new THREE.MeshStandardMaterial({name:`Development Island ${name}`,color,roughness,metalness});addWeatherSurfaceResponse(material,host.wetness,porous,porous*.6);host.keep(material);return material;};
+  const surface=(name:string,color:number,roughness:number,metalness:number,porous=.6)=>{const material=new THREE.MeshStandardMaterial({name:`Development Island ${name}`,color,roughness,metalness});addWeatherSurfaceResponse(material,host.wetness,porous,porous*.6);if(metalness>=.3)reflectSky(material,'sample','1.-roughnessFactor*.8');host.keep(material);return material;};
   const concrete=surface('concrete',0x8d8a80,.93,0),timber=surface('timber',0x7b6142,.9,0),steel=surface('steel',0x7f8788,.42,.85,.2),paint=surface('marker paint',0xc9743f,.7,.05,.3);
   const add=(geometry:THREE.BufferGeometry,material:THREE.Material,x:number,y:number,z:number,turn:Turn=[0],name='Yard piece')=>{const mesh=new THREE.Mesh(host.own(geometry),material);mesh.name=name;mesh.position.set(x,y,z);mesh.rotation.set(turn[1]??0,turn[0],turn[2]??0,'YXZ');mesh.castShadow=mesh.receiveShadow=true;mesh.updateMatrixWorld(true);root.add(mesh);return mesh;};
   /** The exact shape that is drawn also stops the player and loose items. */
@@ -54,6 +55,12 @@ export function buildDevelopmentYards(host:YardHost):{root:THREE.Group;solids:Co
   // H: marks at known distances from the listening point, so the ear can be checked against the eye.
   for(const metres of [5,10,20,30]){const z=150+metres,y=host.heightAt(26,z);block(paint,26,y+.35,z,.14,1,.14);sign(27.1,z,26.6,148,`${metres} m`,`${metres} m`,.6);}
   sign(22,151,26,146,'Listening point','Místo poslechu',.8);
+
+  // M: tables for the items of v0.20 and the names of the rows behind them.
+  const yard=DEVELOPMENT_NEW_YARD,tables=host.heightAt(yard.x,yard.tableZ);
+  for(const x of yard.tables)block(timber,x,tables+.42,yard.tableZ,yard.tableWidth,.84,1.3);
+  sign(38.4,196.4,44,188,'New and reworked items','Nové a předělané předměty',.9);sign(36,201.4,44,190,'New stations','Nové stanice',.9);
+  for(const [i,[en,cs]] of ([['New pieces: wood','Nové díly: dřevo'],['New pieces: stone','Nové díly: kámen'],['New pieces: metal','Nové díly: kov']] as const).entries())sign(33.6,yard.pieceZ[i]!-1,44,yard.pieceZ[i]!-10,en,cs,.9);
 
   // B: names of the columns.
   for(const [i,[en,cs]] of ([['Stone','Kámen'],['Metal ore','Kovová ruda'],['Sulphur ore','Sirná ruda'],['High quality ore','Kvalitní ruda']] as const).entries())sign(-87.2+i*7,155,-87.2+i*7,148,en,cs,.85);

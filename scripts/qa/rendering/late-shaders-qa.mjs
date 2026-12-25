@@ -1,0 +1,7 @@
+/** Nothing may be compiled during the first run through the island: every shader belongs to the loading. */
+import {openGame} from '../lib/play.mjs';
+const g=await openGame({name:'late-shaders'}),{page,api}=g;
+await page.addInitScript(()=>{const P=WebGL2RenderingContext.prototype,link=P.linkProgram,source=P.shaderSource,attach=P.attachShader,text=new WeakMap(),parts=new WeakMap();window.__linked=[];P.shaderSource=function(s,t){text.set(s,t);return source.call(this,s,t);};P.attachShader=function(p,s){if(!parts.has(p))parts.set(p,[]);parts.get(p).push(s);return attach.call(this,p,s);};P.linkProgram=function(p){const t=(parts.get(p)??[]).map(s=>text.get(s)??'').join('\n');window.__linked.push([...new Set([...t.matchAll(/^#define (USE_\w+|DOUBLE_SIDED|FLIP_SIDED|DEPTH_PACKING \d+)/gm)].map(m=>m[1]))].join(' ')+' · '+[...new Set([...t.matchAll(/uniform \w+ (\w+);/g)].map(m=>m[1]))].slice(-8).join(','));return link.call(this,p);};});
+await g.world('731942');const ready=await page.evaluate(()=>window.__linked.length);
+await api(async()=>{const a=window.__TIDELAND,s=a.snapshot().player.position;a.dev('god');for(let i=0;i<160;i++){const x=s.x-i*3,z=s.z+Math.sin(i/9)*40;a.teleport({x,y:a.height(x,z)+.1,z});await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);}});
+const late=await page.evaluate(n=>window.__linked.slice(n),ready);g.check(ready>50,'the loading prepares the shaders',`${ready}`);g.check(!late.length,'nothing is prepared during the run',late.join(' || '));await g.finish({ready,late});process.exit(0);

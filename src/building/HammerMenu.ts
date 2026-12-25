@@ -1,4 +1,5 @@
 import type {GameState,Structure} from '../core/types';
+import {pieceTitle} from './rules';
 import {BUILDING_GRADES,nextGrade,repairCost,resourceCount,structureCurrentHealth,structureGrade,structureMaxHealth,upgradeCost,type StructureActionResult} from './grades';
 
 interface HammerMenuActions {
@@ -14,7 +15,7 @@ interface HammerMenuActions {
 }
 
 const esc=(value:unknown)=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
-const pieceName=(structure:Structure)=>structure.pieceType.toUpperCase();
+const pieceName=(structure:Structure)=>pieceTitle(structure.pieceType);
 const costLabel=(state:GameState,cost:ReturnType<typeof upgradeCost>)=>{if(!cost)return '';const quote=resourceCount(state,cost);return `${quote.required} ${quote.item.toUpperCase()} <small>YOU HAVE ${quote.have}</small>`;};
 
 export class HammerMenu {

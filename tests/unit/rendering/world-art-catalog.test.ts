@@ -10,10 +10,10 @@ const { existsSync, readdirSync } = fs as { existsSync(p: string): boolean; read
 const readFileSync = (p: string, _enc: 'utf8') => fs.readFileSync(p, 'utf8') as string;
 const DIR = 'assets-qa/env-art/models-v4/';
 /** Stations and food of v0.19; at runtime this pack goes over the older one. */
-const NEWER = 'assets-qa/env-art/models-v6/';
+const NEWER = 'assets-qa/env-art/models-v6/', NEWEST = 'assets-qa/env-art/models-v7/';
 function glb(file: string, dir = DIR) { const b = new Uint8Array(fs.readFileSync(dir + file)), n = new DataView(b.buffer, b.byteOffset).getUint32(12, true); return JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + n))) as { nodes: { name: string; mesh?: number }[]; animations?: { name: string }[]; materials?: { name: string }[] }; }
 const nodes = new Map(readdirSync(DIR).filter(f => f.endsWith('.glb')).map(f => [f, glb(f)]));
-const stationNodes = [...nodes.get('stations.glb')!.nodes, ...glb('stations_v6.glb', NEWER).nodes];
+const stationNodes = [...nodes.get('stations.glb')!.nodes, ...glb('stations_v6.glb', NEWER).nodes, ...glb('stations_v7.glb', NEWEST).nodes];
 const names = (f: string) => new Set(nodes.get(f)!.nodes.filter(n => n.mesh !== undefined).map(n => n.name.split('__')[0]!));
 const world = new Set([...nodes.keys()].filter(f => !/^(items|stations|building|fp_|island|coastalBoar)/.test(f)).flatMap(f => [...names(f)]));
 const BIOMES = ['COAST', 'TEMPERATE FOREST', 'TEMPERATE GRASSLAND', 'WETLAND / MARSH', 'ARID', 'SNOW / ALPINE', 'ROCKY MOUNTAIN', 'ROCKY UPLAND', 'FOREST', 'GRASSLAND'];
@@ -27,7 +27,7 @@ describe('world art catalog', () => {
   it('covers every station, building piece and item id with three LODs', () => {
     for (const k of STATION_KINDS) for (const lod of [0, 1, 2]) expect(stationNodes.some(n => n.name.startsWith(`${k}__lod${lod}__`)), `${k} lod${lod}`).toBe(true);
     for (const g of ['wood', 'stone', 'metal']) for (const p of ['foundation', 'wall', 'doorway', 'floor', 'roof', 'door']) expect(names(`building_${g}.glb`).has(`${p}_${g}`), `${p}_${g}`).toBe(true);
-    const meta = { ...JSON.parse(readFileSync(`${DIR}items.json`, 'utf8')), ...JSON.parse(readFileSync(`${NEWER}items_v6.json`, 'utf8')) } as Record<string, unknown>;
+    const meta = { ...JSON.parse(readFileSync(`${DIR}items.json`, 'utf8')), ...JSON.parse(readFileSync(`${NEWER}items_v6.json`, 'utf8')), ...JSON.parse(readFileSync(`${NEWEST}items_v7.json`, 'utf8')), ...JSON.parse(readFileSync(`${NEWEST}stations_v7.json`, 'utf8')) } as Record<string, unknown>;
     expect(Object.keys(ITEMS).filter(id => !(id in meta))).toEqual([]);
     for (const [k, parts] of Object.entries(STATION_PARTS)) for (const p of parts!) expect(stationNodes.some(n => n.name.startsWith(`${k}__`) && (n.name.endsWith(`__${p}`))), `${k} ${p}`).toBe(true);
   });

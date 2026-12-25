@@ -39,12 +39,12 @@ export function fillSalvageLoot(station:Station,tier:LootTier,rand:()=>number){
 
 /** New-world POI caches have a light loot identity; existing saved stations are never rerolled. */
 export function fillPoiLoot(station:Station,kind:number,tier:LootTier,rand:()=>number){
-  const relay:[ItemId,number,number,number][]=[['scrap',8,24,.78],['wiring',1,4,.78],['gears',1,2,.46],['machineParts',1,2,.31],['techParts',1,1,.10],['pistolAmmo',2,4,.22],['bandage',1,2,.16]];
-  const quarry:[ItemId,number,number,number][]=[['metal',10,34,.74],['ore',24,86,.84],['sulfurOre',12,54,.42],['gears',1,3,.42],['machineParts',1,2,.22],['shotgunShells',1,2,.18],['scrap',6,20,.52]];
-  const coast:[ItemId,number,number,number][]=[['scrap',5,18,.62],['wiring',1,3,.48],['wood',30,100,.78],['fiber',12,42,.65],['berries',2,8,.38],['canteen',1,2,.34],['bandage',1,2,.20]];
-  const camp:[ItemId,number,number,number][]=[['wood',35,110,.84],['fiber',16,48,.75],['berries',3,10,.58],['bandage',1,3,.43],['canteen',1,2,.40],['scrap',4,14,.34]];
-  const stormwatch:[ItemId,number,number,number][]=[['wiring',2,6,.88],['machineParts',1,3,.52],['gears',1,2,.38],['scrap',10,28,.62],['techParts',1,1,.16],['pistolAmmo',2,4,.26],['bandage',1,2,.22],['canteen',1,2,.30]];
-  const wreck:[ItemId,number,number,number][]=[['scrap',8,26,.76],['machineParts',1,3,.38],['gears',1,2,.31],['wiring',1,4,.42],['shotgunShells',2,6,.34],['pistolAmmo',2,5,.26],['canteen',1,2,.48],['cookedMeat',1,2,.32],['wood',25,80,.55]];
+  const relay:[ItemId,number,number,number][]=[['scrap',8,24,.78],['wiring',1,4,.78],['gears',1,2,.46],['machineParts',1,2,.31],['techParts',1,1,.10],['pistolAmmo',2,4,.22],['bandage',1,2,.16],['glassPane',1,1,.22],['spring',1,1,.18],['fuel',1,1,.16]];
+  const quarry:[ItemId,number,number,number][]=[['metal',10,34,.74],['ore',24,86,.84],['sulfurOre',12,54,.42],['gears',1,3,.42],['machineParts',1,2,.22],['shotgunShells',1,2,.18],['scrap',6,20,.52],['metalPipe',1,3,.32],['sheetMetal',1,2,.26],['fuel',1,1,.24]];
+  const coast:[ItemId,number,number,number][]=[['scrap',5,18,.62],['wiring',1,3,.48],['wood',30,100,.78],['fiber',12,42,.65],['berries',2,8,.38],['canteen',1,2,.34],['bandage',1,2,.20],['rope',1,2,.32],['tarp',1,1,.24],['cannedFish',1,2,.26],['glassPane',1,1,.12]];
+  const camp:[ItemId,number,number,number][]=[['wood',35,110,.84],['fiber',16,48,.75],['berries',3,10,.58],['bandage',1,3,.43],['canteen',1,2,.40],['scrap',4,14,.34],['rope',1,2,.30],['cloth',1,3,.30],['cannedFruit',1,2,.24]];
+  const stormwatch:[ItemId,number,number,number][]=[['wiring',2,6,.88],['machineParts',1,3,.52],['gears',1,2,.38],['scrap',10,28,.62],['techParts',1,1,.16],['pistolAmmo',2,4,.26],['bandage',1,2,.22],['canteen',1,2,.30],['glassPane',1,2,.34],['spring',1,2,.20],['fuel',1,2,.28]];
+  const wreck:[ItemId,number,number,number][]=[['scrap',8,26,.76],['machineParts',1,3,.38],['gears',1,2,.31],['wiring',1,4,.42],['shotgunShells',2,6,.34],['pistolAmmo',2,5,.26],['canteen',1,2,.48],['cookedMeat',1,2,.32],['wood',25,80,.55],['tarp',1,2,.46],['rope',1,3,.38],['cannedFish',1,3,.36],['fuel',1,1,.24]];
   const table=kind===1||kind===9||kind===13?relay:kind===2||kind===10?quarry:kind===3||kind===8||kind===12?camp:kind===4?stormwatch:kind===5?wreck:coast;
   const scale=tier==='lucky'?1.45:tier==='decent'?1.2:1;
   let total=0;

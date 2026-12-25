@@ -3,10 +3,10 @@ import type {Vec3} from '../core/types';
 export const DEVELOPMENT_ISLAND = Object.freeze({
   id: 'tideland-development-island',
   seed: 731942,
-  layoutVersion: 5,
+  layoutVersion: 6,
   sizeMeters: 512,
   terrainResolution: 256,
-  routeVersion: 'development-island-layout-v5',
+  routeVersion: 'development-island-layout-v6',
 });
 /** Fixed Ground085 surface target on the readable temperate side of the Terrain zone. */
 export const DEVELOPMENT_MATERIAL_SURFACES=Object.freeze({ground085:Object.freeze({x:-46,z:-58,sizeMeters:16,uvMetersPerRepeat:2})});
@@ -25,7 +25,7 @@ export function isInsideDevelopmentFernShowcase(x:number,z:number,marginMeters=0
   return Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x-DEVELOPMENT_FERN_SHOWCASE.x,z-DEVELOPMENT_FERN_SHOWCASE.z)<radius;
 }
 
-export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places';
+export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new';
 export interface DevelopmentZone {
   id: DevelopmentZoneId;
   /** Letter on the sign, on the panel map and in the QA guide. */
@@ -53,6 +53,7 @@ export const DEVELOPMENT_ZONES: readonly DevelopmentZone[] = Object.freeze([
   {id:'rock',letter:'K',name:{en:'Rocks',cs:'Skály'},use:{en:'Large rocks: models, seating, collisions',cs:'Velké skály: modely, usazení, kolize'},position:{x:-72,y:0,z:66},focus:{x:-88,y:12,z:84}},
   // Keep the fern/material test point in the dry temperate forest instead of the submerged east shelf.
   {id:'forest',letter:'L',name:{en:'Plant samples',cs:'Vzorky rostlin'},use:{en:'Plant models side by side',cs:'Modely rostlin vedle sebe'},position:{x:20,y:0,z:30},viewPosition:{x:20,z:30},focus:{x:20,y:8,z:37}},
+  {id:'new',letter:'M',name:{en:'New in v0.20',cs:'Novinky v0.20'},use:{en:'Items on tables, stations and building pieces of v0.20',cs:'Předměty na stolech, stanice a stavební díly v0.20'},position:{x:62,y:0,z:192},focus:{x:62,y:7,z:214}},
 ] as const);
 
 const ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
@@ -63,6 +64,7 @@ export const DEVELOPMENT_PATHS:readonly (readonly Readonly<{x:number;z:number}>[
   ...(['terrain','rock','construction','coast'] as const).map(id=>[{x:0,z:0},DEVELOPMENT_ZONES.find(zone=>zone.id===id)!.position]),
   [{x:0,z:0},{x:-15,z:22},{x:-15,z:70},{x:-6,z:118},{x:-6,z:141}],
   [{x:-108,z:160},{x:-104,z:146},{x:-70,z:141},{x:-20,z:141},{x:26,z:141},{x:66,z:141},{x:98,z:143},{x:104,z:150}],
+  [{x:31.5,z:141},{x:31.5,z:186},{x:44,z:192},{x:62,z:192}],
   [{x:-20,z:141},{x:-19,z:158},{x:-22,z:176},{x:-19,z:206}],
   [{x:0,z:0},{x:9,z:-32},{x:9,z:-80},{x:-14,z:-116},{x:-20,z:-157}],
   [{x:-134,z:-157},{x:-20,z:-156},{x:96,z:-157}],
@@ -87,12 +89,14 @@ export const DEVELOPMENT_TREES:readonly Readonly<{x:number;z:number;scale:number
   ...Array.from({length:13*15},(_,i)=>{const n=(k:number)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);},x=-46+(i%13)*4.4+(n(1)-.5)*1.7,z=154+Math.floor(i/13)*4.1+(n(2)-.5)*1.6;return{x,z,scale:.74+n(3)*.5,species:[1,8,4,1,0,2,9,3,7,1][Math.floor(n(4)*10)]!};})
     .filter(tree=>((tree.x+20)/27)**2+((tree.z-182)/29)**2<1&&Math.abs(tree.x+20-Math.sin(tree.z*.13)*1.5)>2.6),
 ];
+/** The yard with everything v0.20 brings: tables with items, a row of stations, one row of pieces for each material. */
+export const DEVELOPMENT_NEW_YARD=Object.freeze({x:62,tables:[44,56,68,80] as readonly number[],tableZ:197,tableWidth:8,perRow:8,stationZ:202,pieceZ:[208,214,220] as readonly number[]});
 /** Big rocks stand only where they serve a test: collisions and climbing here, models and seating in the zones Rocks and Mountains. */
 export const DEVELOPMENT_BOULDERS:readonly (readonly [x:number,z:number,sx:number,sy:number,sz:number])[]=[[84,160,2.6,2.3,2.4],[89,168,3.4,3,3.1],[83,176,4.1,3.6,3.9]];
 export const DEVELOPMENT_BOULDER_ZONES=[{x:-80,z:76,r:46},{x:-66,z:-58,r:58}] as const;
 
 /** Ground kept free of scattered plants, trees and rocks. */
-const YARDS:readonly (readonly [x:number,z:number,rx:number,rz:number])[]=[[-72,168,24,24],[-114,170,16,18],[66,166,27,22],[106,160,15,17],[26,160,9,14],[70,40,25,24],[64,61,12,8],[52,57,5,5],[64,92,10,6]];
+const YARDS:readonly (readonly [x:number,z:number,rx:number,rz:number])[]=[[-72,168,24,24],[-114,170,16,18],[66,166,27,22],[106,160,15,17],[62,206,31,16],[26,160,9,14],[70,40,25,24],[64,61,12,8],[52,57,5,5],[64,92,10,6]];
 export function developmentSpotFree(x:number,z:number,margin:number):boolean{
   if(YARDS.some(([cx,cz,rx,rz])=>Math.abs(x-cx)<rx+margin&&Math.abs(z-cz)<rz+margin))return false;
   return !DEVELOPMENT_PATHS.some(path=>path.some((a,i)=>{const b=path[i+1];if(!b)return false;const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)<margin*.6+1.6;}));

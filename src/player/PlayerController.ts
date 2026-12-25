@@ -46,6 +46,8 @@ export class PlayerController {
   readonly swim=new Swimming();
   /** Height of the drawn sea at a point; without it the world is dry. */
   seaAt:((x:number,z:number)=>number)|null=null;
+  /** Height of the top of a ladder within reach, or null. */
+  ladderTop:((p:{x:number;y:number;z:number},towards:{x:number;z:number})=>number|null)|null=null;
   halfSize=Infinity;
   /** Depth of the feet below the surface, metres. */
   depth=0;
@@ -163,6 +165,9 @@ export class PlayerController {
     else if(this.grounded&&this.vertical<0)this.vertical=-1.2;
     else{this.vertical-=PLAYER.GRAVITY*dt;if(this.depth>.4&&this.vertical<-3)this.vertical*=Math.exp(-5*dt);}
     this.vertical=Math.max(this.vertical,-32);
+    // On a ladder: towards it climbs up, or down while looking down; away from it or a jump lets go.
+    const ladder=!water.swimming&&active?this.ladderTop?.(start,{x:this.wish.x,z:this.wish.z})??null:null;
+    if(ladder!==null&&this.jumpCooldown<=0){const down=this.pitch<-.75&&!this.grounded;this.vertical=hasWish?(down?-2.1:start.y>ladder-.12?1.5:2.3):0;if(!hasWish)this.velocity.set(0,0);else if(start.y<ladder-.12)this.velocity.multiplyScalar(.35);}
 
     const impactVelocity=this.vertical,before=this.physics.position();
     this.grounded=this.physics.move({x:this.velocity.x*dt,y:this.vertical*dt,z:this.velocity.y*dt});

@@ -1,3 +1,26 @@
+## v0.20.0 — World & Survival Overhaul (in development)
+
+Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md).
+
+### Added
+
+- Settings → Graphics → Vegetation Distance: Low, Medium, High, Ultra. It sets how far grass, herbs and bushes are drawn, belongs to every graphics profile and is saved. Settings saved earlier get the level nearest to their old number.
+- Building: triangles, stairs, ramp, windows with shutters, half and low walls, frame, hatch and a foundation on piles; pieces need support and fall with a warning. Shift+Q goes back through the pieces.
+- Items, stations and food of the first v0.20 list, with their own models, icons, recipes and sources; wind and sun power with a battery; charcoal, sulfur and high quality metal.
+- Red barrel, large crate, tool chest, medical case and sunken chest on new islands.
+- Shelter from rain and cold, sorting, base overview, a pinned goal. Trees grow back and ore returns out of sight, never near a base.
+- Development Island: yard M with every new item, station and building piece.
+
+### Changed
+
+- The crafting list starts with the hatchet, pickaxe, campfire and sleeping roll; what still needs research comes last. A recipe says which bench it waits for instead of only "locked".
+- The research tree can be used without a mouse. Stations close by open from the inventory.
+- Plants bend in one wind direction; before, each one had its own.
+- Shaders of coloured shadows, animals and water are prepared during loading instead of on first sight.
+- Grass, herbs and bushes no longer appear right in front of the player. Every plant grows in by its own distance, detail levels blend into each other, and the ground on the way of a runner is planned ahead. Plants stand where they stood.
+- The old slider "Foliage draw distance" now sets trees only and is called Tree distance.
+- New stations show their range and links while being placed.
+
 ## v0.19.0 / EA-19.0 — Player Experience (2026-12-25)
 
 Pictures: [v0.18 → v0.19 gallery](docs/V0.19-GALLERY.md). Results and limits: [release notes](docs/releases/v0.19.0.md).

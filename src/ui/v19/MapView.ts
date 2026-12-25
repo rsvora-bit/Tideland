@@ -1,6 +1,7 @@
 import type { Vec3 } from '../../core/types';
 import { poiName } from '../../crafting/craftingGuidance';
 import { MARKER_ICONS, MARKER_LIMIT, MARKER_NAME, addMarker, markerName, type MapMarker, type MarkerIcon } from '../../survival/mapMarkers';
+import { HOMESTEAD_RADIUS } from '../../survival/stations';
 import { COPY, type CopyKey } from './copy';
 import { bearing, cardinal, gridCell, yawToHeading } from './heading';
 import { MapPainter } from './MapPainter';
@@ -8,7 +9,7 @@ import { OPEN_SEA, contourInterval, type MapTerrain } from './mapRaster';
 
 type P = { x: number; z: number };
 export interface MapSource { root: HTMLElement; /** Copies the terrain for the painter; asked once per world. */ terrain: () => MapTerrain; size: number; pois: readonly { name: string; position: Vec3; kind: number }[]; trails: readonly Vec3[][]; recyclers: readonly Vec3[]; zones?: readonly { name: { en: string; cs: string }; position: Vec3 }[]; exhibits?: readonly { name: { en: string; cs: string }; x: number; z: number; radiusMeters: number }[]; setWaypoint: (p: P | null) => void; close: () => void }
-export interface MapFrame { player: Vec3; yaw: number; waypoint?: P; packs: readonly Vec3[]; event?: Vec3; signal?: Vec3 }
+export interface MapFrame { player: Vec3; yaw: number; waypoint?: P; packs: readonly Vec3[]; event?: Vec3; signal?: Vec3; /** Homestead beacons with the names the player gave them. */ bases?: readonly { x: number; z: number; name: string }[] }
 /** The player's own markers; the interface keeps them in the saved progression. */
 export interface MarkerStore { read: () => readonly MapMarker[]; write: (list: MapMarker[]) => void }
 const COLOR = { ink: '#0a1311', text: '#ebeadd', sea: '#83b9b2', copper: '#d98f62', danger: '#e27f72', recycler: '#b6d77f', own: '#f2d48a' };
@@ -39,7 +40,7 @@ const SWATCH: Record<Layer, string> = { relief: 's-relief', contours: 's-contour
 /** Full-screen map. MapPainter paints the terrain in the background; signs and texts are drawn here, so they stay sharp at every zoom. */
 export class MapView {
   private canvas: HTMLCanvasElement; private editor: HTMLElement; private zoom = 1.15; private centre: P = { x: 0, z: 0 }; private drag: { x: number; y: number; c: P; moved: boolean } | null = null; private cs = false; private last: MapFrame | null = null; private card = '';
-  private layers: Layers; private painter: MapPainter; private chosen = 0; private cross = false; private pointer: P | null = null; private drawn = ''; private wish = ''; private wishAt = 0; private listKey = ''; private unit = 16; private paths = new Map<MarkerIcon, Path2D>();
+  private layers: Layers; private painter: MapPainter; private chosen = 0; private cross = false; private pointer: P | null = null; private drawn = ''; private wish = ''; private wishAt = 0; private listKey = ''; private unit = 16; private house?: Path2D; private paths = new Map<MarkerIcon, Path2D>();
   constructor(private source: MapSource, private icon: string, private home: () => Vec3 | undefined, private store: MarkerStore) {
     let saved: string | null = null; try { saved = localStorage.getItem(LAYER_KEY); } catch { /* private session */ } this.layers = readLayers(saved);
     source.root.className = 'v9 map-v19'; source.root.setAttribute('role', 'dialog');
@@ -47,7 +48,7 @@ export class MapView {
       <header class="hd">${icon}<nav class="tabs"><button data-v9="openInventory"><span data-t="inventory"></span><kbd data-key="inventory"></kbd></button><button class="on" aria-current="page"><span data-t="map"></span><kbd data-key="map"></kbd></button></nav><button class="close" data-map="close"><span data-t="close"></span><kbd>Esc</kbd><i aria-hidden="true">×</i></button></header>
       <div class="zm"><button data-map="in" data-l="zoomIn">+</button><button data-map="out" data-l="zoomOut">−</button><button data-map="me" data-l="centre"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button><button data-map="fit" data-l="whole"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
       <details class="card key" open><summary data-t="legend"></summary><h2 data-t="layers"></h2><ul class="lay">${LAYERS.map((l, i) => `<li><button data-layer="${l}" aria-keyshortcuts="${i + 1}"><i class="${SWATCH[l]}"></i><span data-t="${LAYER_COPY[l]}"></span></button></li>`).join('')}</ul>
-      <ul class="leg"><li><i class="m-you"></i><span data-t="you"></span></li><li><i class="m-target"></i><span data-t="target"></span></li><li><i class="m-home"></i><span data-t="home"></span></li><li><i class="m-pack"></i><span data-t="pack"></span></li><li><i class="m-recycler"></i><span data-t="recycler"></span></li><li><i class="m-event"></i><span data-t="event"></span></li></ul>
+      <ul class="leg"><li><i class="m-you"></i><span data-t="you"></span></li><li><i class="m-target"></i><span data-t="target"></span></li><li><i class="m-home"></i><span data-t="home"></span></li><li><i class="m-base"></i><span data-t="base"></span></li><li><i class="m-pack"></i><span data-t="pack"></span></li><li><i class="m-recycler"></i><span data-t="recycler"></span></li><li><i class="m-event"></i><span data-t="event"></span></li></ul>
       <h2><span data-t="ownMarkers"></span> <small class="own-count"></small></h2><ul class="own"></ul><button class="btn" data-map="add" data-t="markHere"></button></details>
       <aside class="card tgt" aria-live="polite"></aside><div class="scale"><i></i><span></span><small class="at"></small></div>
       <form class="card edit" hidden><label><span data-t="markerName"></span><input maxlength="${MARKER_NAME}" autocomplete="off" spellcheck="false"></label><div class="icons" role="group" data-l="markerIcon">${MARKER_ICONS.map(i => `<button type="button" data-icon="${i}" data-l="icon${i[0]!.toUpperCase()}${i.slice(1)}">${svg(i)}</button>`).join('')}</div><div class="row"><button type="submit" class="btn" data-t="done"></button><button type="button" class="btn" data-map="aim" data-t="setTarget"></button><button type="button" class="btn del" data-map="remove" data-t="deleteMarker"></button></div></form>`;
@@ -128,7 +129,7 @@ export class MapView {
   update(f: MapFrame): void {
     this.last = f; const cv = this.canvas, w = cv.clientWidth, h = cv.clientHeight, r = window.devicePixelRatio || 1; if (!w || !h) return; const own = this.store.read(), home = this.home(), k = this.scale; this.list(own); this.target(f);
     // Nothing moved: keep the picture that is already there.
-    const at = (p?: P) => p && [p.x.toFixed(1), p.z.toFixed(1)], key = JSON.stringify([w, h, r, this.centre, this.zoom, this.painter.version, at(f.player), f.yaw.toFixed(2), at(f.waypoint), f.packs.map(at), at(f.event), at(f.signal), at(home), own, this.layers, this.cs, this.chosen, this.cross, document.fonts?.status]);
+    const at = (p?: P) => p && [p.x.toFixed(1), p.z.toFixed(1)], key = JSON.stringify([w, h, r, this.centre, this.zoom, this.painter.version, at(f.player), f.yaw.toFixed(2), at(f.waypoint), f.packs.map(at), at(f.event), at(f.signal), at(home), f.bases, own, this.layers, this.cs, this.chosen, this.cross, document.fonts?.status]);
     this.paintClose(w, h, r); this.readout(); if (key === this.drawn) return; this.drawn = key; this.draw(f, own, home, w, h, r, k); if (!this.editor.hidden) this.place();
   }
   /** Orders the part on screen in exact screen pixels once the view rests; meanwhile the last pictures are stretched. */
@@ -158,15 +159,17 @@ export class MapView {
     const px = X(f.player.x), py = Y(f.player.z), q = u * .55, places = on.places ? [...this.source.pois.map(p => ({ p: p.position, name: poiName(this.cs ? 'cs' : 'en', p.kind) })), ...(this.source.zones ?? []).map(z => ({ p: z.position, name: this.cs ? z.name.cs : z.name.en }))] : [], recyclers = on.places ? this.source.recyclers : [], marks = on.markers ? own : [];
     // Labels avoid each other and every sign: right, left, above, below
     const boxes: [number, number, number, number][] = [[px - u, py - u, u * 2, u * 2]], block = (p: P, s: number) => boxes.push([X(p.x) - s, Y(p.z) - s, s * 2, s * 2]), free = (a: number, b: number, tw: number, th: number) => !boxes.some(o => a < o[0] + o[2] && a + tw > o[0] && b < o[1] + o[3] && b + th > o[1]);
-    for (const p of places) block(p.p, q); for (const p of recyclers) block(p, q * .7); for (const m of marks) block(m, u * .85); for (const p of [...f.packs, f.event, f.signal, f.waypoint, home]) if (p) block(p, q);
+    for (const p of places) block(p.p, q); for (const p of recyclers) block(p, q * .7); for (const m of marks) block(m, u * .85); const bases = on.places ? f.bases ?? [] : []; for (const p of [...f.packs, f.event, f.signal, f.waypoint, home]) if (p) block(p, q); for (const b of bases) block(b, u * .8);
+    for (const b of bases) { c.beginPath(); c.arc(X(b.x), Y(b.z), HOMESTEAD_RADIUS * k, 0, 7); c.fillStyle = 'rgb(131 185 178 / 14%)'; c.fill(); c.strokeStyle = COLOR.sea; c.lineWidth = 1.8; c.stroke(); }
     if (f.waypoint) { c.strokeStyle = COLOR.copper; c.lineWidth = 2.6; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(px, py); c.lineTo(X(f.waypoint.x), Y(f.waypoint.z)); c.stroke(); c.setLineDash([]); }
     const texts: (() => void)[] = [], label = (text: string, x: number, y: number, color = COLOR.text) => { c.font = `600 ${u * 1.1}px 'Barlow Condensed', sans-serif`; const tw = c.measureText(text).width, th = u * 1.2, o: [number, number][] = [[x + u, y - th / 2], [x - u - tw, y - th / 2], [x - tw / 2, y - u * 1.1 - th], [x - tw / 2, y + u * 1.1]], p = o.find(([a, b]) => a > 4 && a + tw < w - 4 && free(a, b, tw, th)) ?? o[0]!; boxes.push([p[0], p[1], tw, th]); texts.push(() => { c.font = `600 ${u * 1.1}px 'Barlow Condensed', sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3.5; c.strokeStyle = 'rgb(8 16 14 / 88%)'; c.strokeText(text, p[0], p[1] + th / 2); c.fillStyle = color; c.fillText(text, p[0], p[1] + th / 2); }); };
     for (const m of marks) if (m.name) label(m.name, X(m.x), Y(m.z), COLOR.own); for (const p of places) label(p.name, X(p.p.x), Y(p.p.z)); if (on.places) for (const a of this.source.exhibits ?? []) label(this.cs ? a.name.cs : a.name.en, X(a.x), Y(a.z));
-    if (home) label(this.t('home'), X(home.x), Y(home.z)); for (const p of f.packs) label(this.t('pack'), X(p.x), Y(p.z));
+    for (const b of bases) label(b.name || this.t('base'), X(b.x), Y(b.z)); if (home) label(this.t('home'), X(home.x), Y(home.z)); for (const p of f.packs) label(this.t('pack'), X(p.x), Y(p.z));
     if (on.contours) this.heights(c, w, h, k, X, Y, free);
     const diamond = (x: number, y: number, s: number, fill: string, edge: string) => { c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x - s, y); c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = 2.4; c.strokeStyle = edge; c.stroke(); };
     for (const p of places) diamond(X(p.p.x), Y(p.p.z), q, COLOR.ink, COLOR.text);
     for (const p of recyclers) { c.fillStyle = COLOR.recycler; c.strokeStyle = COLOR.ink; c.lineWidth = 2; c.beginPath(); c.rect(X(p.x) - q * .7, Y(p.z) - q * .7, q * 1.4, q * 1.4); c.fill(); c.stroke(); }
+    for (const b of bases) { const x = X(b.x), y = Y(b.z), s = u * 1.05 / 24; c.beginPath(); c.arc(x, y, u * .8, 0, 7); c.fillStyle = COLOR.ink; c.fill(); c.lineWidth = 2; c.strokeStyle = COLOR.sea; c.stroke(); c.save(); c.translate(x - 12 * s, y - 12.4 * s); c.scale(s, s); c.fillStyle = COLOR.sea; c.fill(this.house ??= new Path2D(ICON.home), 'evenodd'); c.restore(); }
     if (home) { c.beginPath(); c.arc(X(home.x), Y(home.z), q * .9, 0, 7); c.fillStyle = COLOR.sea; c.fill(); c.lineWidth = 2.2; c.strokeStyle = '#fff'; c.stroke(); }
     for (const m of marks) { const x = X(m.x), y = Y(m.z), chosen = m.id === this.chosen; c.beginPath(); c.arc(x, y, u * .8, 0, 7); c.fillStyle = COLOR.ink; c.fill(); c.lineWidth = chosen ? 3 : 1.8; c.strokeStyle = chosen ? COLOR.copper : COLOR.own; c.stroke(); let path = this.paths.get(m.icon); if (!path) this.paths.set(m.icon, path = new Path2D(ICON[m.icon])); const s = u * .92 / 24; c.save(); c.translate(x - 12 * s, y - 12 * s); c.scale(s, s); c.fillStyle = COLOR.own; c.fill(path, 'evenodd'); c.restore(); }
     for (const p of f.packs) { c.beginPath(); c.rect(X(p.x) - q * .8, Y(p.z) - q * .8, q * 1.6, q * 1.6); c.fillStyle = COLOR.danger; c.fill(); c.lineWidth = 2.2; c.strokeStyle = '#fff'; c.stroke(); }

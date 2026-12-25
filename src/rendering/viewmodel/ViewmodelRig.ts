@@ -177,8 +177,9 @@ export class ViewmodelRig implements ViewmodelOverlay {
       for(const [item,entry] of held.entries()){
         grip.add(entry.object);entry.object.visible=false;
         const actions=new Map<ViewmodelAnyClip,THREE.AnimationAction>();
-        for(const [clip,source] of entry.clips){const action=this.mixer.clipAction(source);action.setLoop(clip==='idle'?THREE.LoopRepeat:THREE.LoopOnce,Infinity);action.clampWhenFinished=true;action.enabled=false;actions.set(clip,action);}
-        this.tools.set(item,{object:entry.object,animator:new ViewmodelAnimator(entry.durations),actions,triangles:entry.triangles});
+        const durations=entry.armSet?toolDurations(entry.armSet as ViewmodelTool):entry.durations,clips=entry.armSet?(durations.hold?[...CLIPS,'hold' as const]:CLIPS).map(clip=>{const source=sources.arms.animations.find(animation=>animation.name===`${entry.armSet}_${clip}`);if(!source)throw new Error(`Viewmodel arms are missing clip ${entry.armSet}_${clip}`);return [clip,source] as const;}):entry.clips;
+        for(const [clip,source] of clips){const action=this.mixer.clipAction(source);action.setLoop(clip==='idle'?THREE.LoopRepeat:THREE.LoopOnce,Infinity);action.clampWhenFinished=true;action.enabled=false;actions.set(clip,action);}
+        this.tools.set(item,{object:entry.object,animator:new ViewmodelAnimator(durations),actions,triangles:entry.triangles});
       }
     }
     this.triangles={arms:armsTriangles,tool:0,tools:Object.fromEntries([...this.tools].map(([tool,slot])=>[tool,slot.triangles]))};

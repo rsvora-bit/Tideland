@@ -14,6 +14,12 @@ export const SURVIVAL = {
 } as const;
 
 export type GatherTool='rock'|'hatchet'|'pickaxe';
+/** Forged tools gather like their stone counterparts, only more with every blow. */
+const GATHER_TOOLS:Partial<Record<ItemId,{like:GatherTool;yield:number}>>={rock:{like:'rock',yield:1},hatchet:{like:'hatchet',yield:1},pickaxe:{like:'pickaxe',yield:1},steelHatchet:{like:'hatchet',yield:1.55},steelPickaxe:{like:'pickaxe',yield:1.55}};
+export const gatherTool=(item:ItemId|null|undefined):GatherTool|null=>item?GATHER_TOOLS[item]?.like??null:null;
+export const gatherYield=(item:ItemId|null|undefined):number=>item?GATHER_TOOLS[item]?.yield??1:1;
+/** Plants and driftwood picked up with E. */
+export const PICKED_KINDS:readonly ResourceNode['kind'][]=['fiber','berries','wood','herbs','mushroom'];
 export interface GatherRule { itemId: ItemId; amount: number; preferredTool?: ItemId; toolMultiplier: number; weakSpotMultiplier?:number; toolYield?:Partial<Record<GatherTool,number>>; label: string }
 export const GATHERING: Record<ResourceNode['kind'], GatherRule> = {
   tree: { itemId: 'wood', amount: 18, preferredTool: 'hatchet', toolMultiplier: 1, weakSpotMultiplier:1.5, toolYield:{rock:18,hatchet:42,pickaxe:12}, label: 'Tree' },
@@ -24,6 +30,8 @@ export const GATHERING: Record<ResourceNode['kind'], GatherRule> = {
   hqmetal: { itemId: 'hqMetalOre', amount: 3, preferredTool: 'pickaxe', toolMultiplier: 1, weakSpotMultiplier:1.5, toolYield:{rock:2,hatchet:1,pickaxe:8}, label: 'High Quality Metal Ore' },
   fiber: { itemId: 'fiber', amount: 25, toolMultiplier: 1, label: 'Wild flax' },
   berries: { itemId: 'berries', amount: 4, toolMultiplier: 1, label: 'Berry bush' },
+  herbs: { itemId: 'herbs', amount: 3, toolMultiplier: 1, label: 'Wild yarrow' },
+  mushroom: { itemId: 'mushroom', amount: 2, toolMultiplier: 1, label: 'Wild mushrooms' },
 };
 
 export const CONSUMABLES: Partial<Record<ItemId, Partial<PlayerStats>>> = {
@@ -37,7 +45,17 @@ export const CONSUMABLES: Partial<Record<ItemId, Partial<PlayerStats>>> = {
   bandage: { health: 24 },
   traumaKit: { health: 48 },
   canteen: { thirst: 42 },
+  mushroom: { hunger: 6 },
+  mushroomSoup: { hunger: 34, thirst: 22 },
+  herbTea: { thirst: 30, health: 8 },
+  driedMeat: { hunger: 20 },
+  cannedFruit: { hunger: 18, thirst: 20 },
+  cannedFish: { hunger: 26 },
+  waterJug: { thirst: 35 },
 };
+/** Slow healing of a salve and the warmth of a hot drink. */
+export const LASTING={SALVE_SECONDS:30,SALVE_HEALTH:36,TEA_SECONDS:240,TEA_COLD:.45} as const;
+export const JUG_DRINKS=4;
 
 export const BUILDING_RULES = {
   MAX_TERRAIN_VARIATION: 0.72,

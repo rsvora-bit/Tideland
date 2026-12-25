@@ -1,3 +1,4 @@
+import {reflectSky} from './skyReflection';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rockGeometry} from '../world/models';
@@ -37,7 +38,7 @@ function weatheredMetalTexture(){
 function detailedMetal(color:string,roughness:number,metalness:number,seed:number,baseColorMap?:THREE.Texture){
   const maps=metalSurfaceMaps(seed);if(baseColorMap)maps.color.dispose();
   const material=new THREE.MeshStandardMaterial({color,map:baseColorMap??maps.color,roughness,metalness,roughnessMap:maps.roughness,normalMap:maps.normal,normalScale:new THREE.Vector2(.075,.075)});
-  material.userData.textures=[...(baseColorMap?[baseColorMap]:[maps.color]),maps.roughness,maps.normal];return material;
+  material.userData.textures=[...(baseColorMap?[baseColorMap]:[maps.color]),maps.roughness,maps.normal];reflectSky(material,'held-metal','(1.-roughnessFactor)*.8');return material;
 }
 const hiddenItems:ItemId[]=['wood','stone','metal','ore','fiber','scrap','gears','wiring','machineParts','techParts','pistolAmmo','shotgunShells','campfire','storage','furnace','bedroll','workbench1','workbench2','workbench3','generator','powerSwitch','lamp'];
 

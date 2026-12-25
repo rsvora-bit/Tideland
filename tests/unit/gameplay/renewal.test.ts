@@ -18,11 +18,11 @@ describe('cause of death',()=>{it('names the killer or the reason in both langua
 });});
 
 describe('renewal of the island',()=>{
-  it('grows picked plants back after their time and only out of sight; ores and trees stay gone',()=>{
+  it('grows picked plants back after their time and only out of sight; ores and trees take longer',()=>{
     const {state}=new GameSimulation(1,spawn),nodes=[plant('a','fiber'),plant('b','berries'),plant('c','wood'),plant('d','stone'),plant('e','tree')];for(const node of nodes)state.nodeChanges[node.id]=0;
     expect(updateRenewal(state,nodes,[],far).plants).toEqual([]);state.elapsed+=RENEWAL.PLANT_SECONDS-1;expect(updateRenewal(state,nodes,[],far).plants).toEqual([]);
     state.elapsed+=1;expect(updateRenewal(state,nodes,[],spawn).plants).toEqual([]);
-    expect(updateRenewal(state,nodes,[],far).plants.map(node=>node.id)).toEqual(['a','b','c']);expect(nodes[0]!.remaining).toBe(30);expect(state.nodeChanges).toEqual({d:0,e:0});expect(ensureProgression(state).taken).toEqual({});
+    expect(updateRenewal(state,nodes,[],far).plants.map(node=>node.id)).toEqual(['a','b','c']);expect(nodes[0]!.remaining).toBe(30);expect(state.nodeChanges).toEqual({d:0,e:0});expect(Object.keys(ensureProgression(state).taken!)).toEqual(['d','e']);
   });
   it('keeps the wait in the save, so loading neither shortens nor restarts it',()=>{
     const {state}=new GameSimulation(1,spawn),nodes=[plant('a','fiber')];state.nodeChanges.a=0;updateRenewal(state,nodes,[],far);state.elapsed+=RENEWAL.PLANT_SECONDS/2;

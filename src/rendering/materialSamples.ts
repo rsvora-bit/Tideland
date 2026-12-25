@@ -6,8 +6,8 @@ type Pair=readonly [en:string,cs:string];
 /** The balls at the viewpoint of the Development Island. Each shows one kind of surface, so that a change of light, weather or graphics style can be judged on all of them at once. */
 export interface StyleSample {id:string;name:Pair;type:Pair;/** What to look at. */watch:Pair;color:number;roughness:number;metalness:number}
 export const STYLE_SAMPLES:readonly StyleSample[]=[
-  {id:'mirror ball',name:['Mirror ball','Zrcadlová koule'],type:['polished metal','leštěný kov'],watch:['only the sun shows; the game has no mirrored sky yet, so pure metal stays dark','odráží se jen slunce, zrcadlenou oblohu hra zatím nemá, proto je čistý kov tmavý'],color:0xffffff,roughness:.04,metalness:1},
-  {id:'brushed metal',name:['Brushed steel','Broušená ocel'],type:['bare metal','holý kov'],watch:['wide, soft highlight of the sun on dark metal','široký měkký odlesk slunce na tmavém kovu'],color:0xb9bec0,roughness:.38,metalness:1},
+  {id:'mirror ball',name:['Mirror ball','Zrcadlová koule'],type:['polished metal','leštěný kov'],watch:['sky, clouds and sun are mirrored; ground below the skyline is a plain dark shape','odráží se obloha, mraky a slunce; pod obzorem je jen tmavý obrys země'],color:0xffffff,roughness:.04,metalness:1},
+  {id:'brushed metal',name:['Brushed steel','Broušená ocel'],type:['bare metal','holý kov'],watch:['soft sheen of the sky and a wide highlight of the sun','měkký lesk oblohy a široký odlesk slunce'],color:0xb9bec0,roughness:.38,metalness:1},
   {id:'rust',name:['Rust','Rez'],type:['corroded metal','zrezivělý kov'],watch:['warm colour without shine','teplá barva bez lesku'],color:0x8a5236,roughness:.82,metalness:.35},
   {id:'stone sample',name:['Stone','Kámen'],type:['rough mineral','drsný nerost'],watch:['shadow side and wetness in rain','stinná strana a vlhkost v dešti'],color:0x878378,roughness:.92,metalness:0},
   {id:'wood sample',name:['Wood','Dřevo'],type:['raw timber','surové dřevo'],watch:['darkening in rain','ztmavnutí v dešti'],color:0x80603c,roughness:.86,metalness:0},

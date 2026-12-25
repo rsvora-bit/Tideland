@@ -3,8 +3,8 @@ import {GATHERING} from '../../../src/config/gameplay';
 import type {ItemId,ResourceNode} from '../../../src/core/types';
 import {GameSimulation} from '../../../src/simulation/GameSimulation';
 
-const expectedRockYield:Record<ResourceNode['kind'],number>={tree:18,wood:35,stone:14,metal:8,sulfur:6,hqmetal:2,fiber:25,berries:4};
-const expectedItem:Record<ResourceNode['kind'],ItemId>={tree:'wood',wood:'wood',stone:'stone',metal:'ore',sulfur:'sulfurOre',hqmetal:'hqMetalOre',fiber:'fiber',berries:'berries'};
+const expectedRockYield:Record<ResourceNode['kind'],number>={tree:18,wood:35,stone:14,metal:8,sulfur:6,hqmetal:2,fiber:25,berries:4,herbs:3,mushroom:2};
+const expectedItem:Record<ResourceNode['kind'],ItemId>={tree:'wood',wood:'wood',stone:'stone',metal:'ore',sulfur:'sulfurOre',hqmetal:'hqMetalOre',fiber:'fiber',berries:'berries',herbs:'herbs',mushroom:'mushroom'};
 
 describe('gather yield parity',()=>{
   it('keeps the normal rock-tool yield and inventory delta for every resource kind',()=>{

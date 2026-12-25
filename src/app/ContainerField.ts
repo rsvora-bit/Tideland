@@ -8,30 +8,32 @@ import {SAVE} from '../config/gameplay';
 import {siteCovers} from '../world/landmarkSites';
 import {CONTAINERS,CONTAINER_REVISION,containerHealth,containerPresent,emptyContainer,planContainers,renewContainers,strikeContainer,type ContainerSpot} from '../survival/containers';
 
-export const CONTAINER_NAMES:Readonly<Record<ContainerKind,readonly [string,string]>>={barrelBlue:['Blue barrel','Modrý barel'],barrelYellow:['Yellow barrel','Žlutý barel'],scrapPile:['Junk heap','Hromada šrotu'],foodCrate:['Food crate','Bedna s jídlem'],foodBag:['Supply bag','Vak se zásobami']};
+export const CONTAINER_NAMES:Readonly<Record<ContainerKind,readonly [string,string]>>={barrelBlue:['Blue barrel','Modrý barel'],barrelYellow:['Yellow barrel','Žlutý barel'],scrapPile:['Junk heap','Hromada šrotu'],foodCrate:['Food crate','Bedna s jídlem'],foodBag:['Supply bag','Vak se zásobami'],redBarrel:['Fuel barrel','Barel s palivem'],supplyCrate:['Large supply crate','Velká zásobní bedna'],toolChest:['Tool chest','Dílenská skříň'],medicalCase:['Medical case','Zdravotnický kufr'],sunkenChest:['Sunken chest','Potopená truhla']};
 export interface ContainerHost {
   scene:THREE.Scene;environment:Environment;physics:PhysicsWorld;interactions:InteractionSystem;state:()=>GameState;language:()=>Language;interactKey:()=>string;
   /** Puts items into the pack and returns how many did not fit. */
   give:(item:ItemId,count:number)=>number;opened:(kind:ContainerKind,at:Vec3,taken:ItemStack[],left:number)=>void;dropsChanged:()=>void;blocked:()=>void;
 }
 /** Where the containers of a world stand. The Development Island has one row with every kind. */
-export function containerSpots(environment:Environment,seed:number):ContainerSpot[]{
+/** `edition` 2 adds the containers of v0.20; islands made before keep exactly what they had. */
+export function containerSpots(environment:Environment,seed:number,edition=1):ContainerSpot[]{
   if(environment.developmentIsland)return (Object.keys(CONTAINERS) as ContainerKind[]).map((kind,i)=>({id:`development-container-${kind}`,kind,x:53+i*2.6,y:environment.heightAt(53+i*2.6,46.5),z:46.5,yaw:.3*i}));
   if(environment.worldRevision<CONTAINER_REVISION)return [];
   const cell=8,near=new Map<string,{x:number;z:number;r:number}[]>(),mark=(x:number,z:number,r:number)=>{for(let i=Math.floor((x-r)/cell);i<=Math.floor((x+r)/cell);i++)for(let j=Math.floor((z-r)/cell);j<=Math.floor((z+r)/cell);j++){const key=`${i},${j}`,list=near.get(key);if(list)list.push({x,z,r});else near.set(key,[{x,z,r}]);}};
-  for(const node of environment.nodes)mark(node.position.x,node.position.z,node.kind==='tree'?.75*node.scale:node.kind==='fiber'||node.kind==='berries'?.6:1.1*node.scale);
+  for(const node of environment.nodes)if(node.kind!=='herbs'&&node.kind!=='mushroom')mark(node.position.x,node.position.z,node.kind==='tree'?.75*node.scale:node.kind==='fiber'||node.kind==='berries'?.6:1.1*node.scale);
   for(const box of environment.colliders)mark(box.position.x,box.position.z,Math.min(24,Math.hypot(box.halfExtents.x,box.halfExtents.z)));
   const road=new Map<string,{x:number;z:number}[]>();for(const trail of environment.layout?.trails??[])for(const p of trail){const key=`${Math.floor(p.x/cell)},${Math.floor(p.z/cell)}`,list=road.get(key);if(list)list.push(p);else road.set(key,[p]);}
   return planContainers({seed,heightAt:(x,z)=>environment.heightAt(x,z),sites:environment.sites,trails:environment.layout?.trails??[],free:(x,z,room)=>{
     const y=environment.heightAt(x,z);if(y<.9||y>70||environment.terrain.slopeAt(x,z)>.42||Math.hypot(x-environment.spawn.x,z-environment.spawn.z)<12)return false;
     if(environment.sites.some(site=>siteCovers(site,x,z,room*.6+.1)))return false;const cx=Math.floor(x/cell),cz=Math.floor(z/cell);
     if(near.get(`${cx},${cz}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room))return false;
-    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(road.get(`${cx+i},${cz+j}`)?.some(p=>Math.hypot(p.x-x,p.z-z)<2.3+room*.4))return false;return true;}});
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(road.get(`${cx+i},${cz+j}`)?.some(p=>Math.hypot(p.x-x,p.z-z)<2.3+room*.4))return false;return true;},
+    ...(edition>=2?{more:{half:environment.terrain.size/2,start:environment.spawn,seaFree:(x:number,z:number,room:number)=>environment.terrain.slopeAt(x,z)<.35&&!near.get(`${Math.floor(x/cell)},${Math.floor(z/cell)}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room)}}:{})});
 }
 /** Containers of one running world: pictures, collision, blows, contents and renewal. */
 export class ContainerField {
   readonly view:LootContainers;readonly spots:ContainerSpot[];private readonly solid=new Set<string>();private readonly byId:Map<string,ContainerSpot>;
-  constructor(private readonly host:ContainerHost){this.view=new LootContainers(host.scene);this.spots=containerSpots(host.environment,host.state().seed);this.byId=new Map(this.spots.map(spot=>[spot.id,spot]));this.sync();for(const spot of this.spots)this.register(spot);}
+  constructor(private readonly host:ContainerHost){this.view=new LootContainers(host.scene);this.spots=containerSpots(host.environment,host.state().seed,host.state().progression?.lootEdition??1);this.byId=new Map(this.spots.map(spot=>[spot.id,spot]));this.sync();for(const spot of this.spots)this.register(spot);}
   private register(spot:ContainerSpot):void{
     const object=this.view.objectFor(spot.id);if(!object)return;const rule=CONTAINERS[spot.kind];
     this.host.interactions.register({id:spot.id,kind:rule.hp?'barrel':'container',object,position:()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const cs=this.host.language()==='cs',title=CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot);

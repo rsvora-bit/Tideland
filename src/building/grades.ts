@@ -1,4 +1,6 @@
 import type {GameState,ItemId,PieceType,Structure,StructureGrade} from '../core/types';
+import {getSockets,normalizeRotation} from './rules';
+import {MIN_SUPPORT,supportValues} from './support';
 import {copyInventory,deductCosts,itemCount} from '../inventory/inventory';
 
 export interface GradeDefinition {health:number;label:string;resource:ItemId}
@@ -11,8 +13,11 @@ export const BUILDING_GRADES:Record<StructureGrade,GradeDefinition>={
 const UPGRADE_COSTS:Record<PieceType,Record<'stone'|'metal',number>>={
   foundation:{stone:160,metal:140},wall:{stone:100,metal:90},doorway:{stone:90,metal:80},
   floor:{stone:120,metal:110},roof:{stone:120,metal:110},door:{stone:60,metal:55},
+  triFoundation:{stone:80,metal:70},pileFoundation:{stone:180,metal:150},triFloor:{stone:60,metal:55},window:{stone:90,metal:80},shutter:{stone:25,metal:25},
+  halfWall:{stone:50,metal:45},lowWall:{stone:35,metal:32},frame:{stone:50,metal:45},hatchFloor:{stone:105,metal:95},hatch:{stone:30,metal:30},stairs:{stone:120,metal:105},ramp:{stone:80,metal:70},
 };
-const WOOD_REPAIR_BASE:Record<PieceType,number>={foundation:60,wall:45,doorway:35,floor:45,roof:45,door:35};
+const WOOD_REPAIR_BASE:Record<PieceType,number>={foundation:60,wall:45,doorway:35,floor:45,roof:45,door:35,
+  triFoundation:30,pileFoundation:110,triFloor:25,window:40,shutter:15,halfWall:25,lowWall:18,frame:25,hatchFloor:40,hatch:20,stairs:60,ramp:35};
 
 export interface StructureActionResult {ok:boolean;reason:'ok'|'missing-resources'|'max-grade'|'full-health'|'not-found'|'has-dependents'|'rotation-unavailable'|'invalid';cost?:Partial<Record<ItemId,number>>;removedIds?:string[]}
 
@@ -57,10 +62,37 @@ export function repairStructure(state:GameState,structure:Structure):StructureAc
   return {ok:true,reason:'ok',cost:quote.cost};
 }
 
+/** A free socket of an older piece at the same place: a wall between two foundations stays when one of them goes. */
+function anotherHold(piece:Structure,standing:readonly Structure[]):{parentId:string;socketId:string}|null{
+  for(const other of standing){
+    if(other===piece)return null; // a saved piece always comes after the piece that holds it
+    if(Math.abs(other.position.x-piece.position.x)>4.5||Math.abs(other.position.z-piece.position.z)>4.5)continue;
+    for(const socket of getSockets(other))if(socket.accepts.includes(piece.pieceType)&&Math.hypot(socket.position.x-piece.position.x,socket.position.y-piece.position.y,socket.position.z-piece.position.z)<=.02&&Math.abs(normalizeRotation(socket.rotation-piece.rotation))<=.02&&!standing.some(entry=>entry.socketId===socket.id))return {parentId:other.id,socketId:socket.id};
+  }
+  return null;
+}
+/** What stays when these pieces go: held pieces move to another socket, the rest falls. Pieces of an older base that were weak before stay as they are. */
+export function withoutPieces(structures:readonly Structure[],gone:readonly string[]):{standing:Structure[];fallen:string[]}{
+  const before=supportValues(structures),fallen=new Set(gone);let standing=structures.filter(piece=>!fallen.has(piece.id));
+  for(let changed=true;changed;){
+    changed=false;const ids=new Set(standing.map(piece=>piece.id)),next:Structure[]=[];
+    for(const piece of standing){
+      if(!piece.parentId||ids.has(piece.parentId)){next.push(piece);continue;}
+      const hold=anotherHold(piece,standing);if(hold)next.push({...piece,...hold});else{fallen.add(piece.id);changed=true;}
+    }
+    const after=supportValues(next);standing=next.filter(piece=>{const value=after.get(piece.id)??0,was=before.get(piece.id)??0;if(value>=MIN_SUPPORT||was<MIN_SUPPORT&&value>=was-1e-9)return true;fallen.add(piece.id);changed=true;return false;});
+  }
+  return {standing,fallen:[...fallen]};
+}
+function apply(state:GameState,standing:readonly Structure[]):void{
+  const holds=new Map(standing.map(piece=>[piece.id,piece]));
+  state.structures=state.structures.filter(piece=>holds.has(piece.id));
+  for(const piece of state.structures){const {parentId,socketId}=holds.get(piece.id)!;if(parentId&&socketId){piece.parentId=parentId;piece.socketId=socketId;}}
+}
 export function demolishStructure(state:GameState,id:string):StructureActionResult{
-  const index=state.structures.findIndex(structure=>structure.id===id);if(index<0)return {ok:false,reason:'not-found'};
-  if(state.structures.some(structure=>structure.parentId===id))return {ok:false,reason:'has-dependents'};
-  state.structures.splice(index,1);return {ok:true,reason:'ok',removedIds:[id]};
+  if(!state.structures.some(structure=>structure.id===id))return {ok:false,reason:'not-found'};
+  const {standing,fallen}=withoutPieces(state.structures,[id]);if(fallen.length>1)return {ok:false,reason:'has-dependents',removedIds:fallen.filter(entry=>entry!==id)};
+  apply(state,standing);return {ok:true,reason:'ok',removedIds:[id]};
 }
 
 export function rotateStructure(structure:Structure):StructureActionResult{
@@ -68,12 +100,12 @@ export function rotateStructure(structure:Structure):StructureActionResult{
   structure.flipped=!structure.flipped;return {ok:true,reason:'ok'};
 }
 
-/** Future combat/decay entrypoint. Lethal damage removes the piece and all dependent descendants. */
+/** Future combat/decay entrypoint. Lethal damage removes the piece and everything that it alone held up. */
 export function damageStructure(state:GameState,id:string,amount:number):StructureActionResult{
   const structure=state.structures.find(entry=>entry.id===id);if(!structure)return {ok:false,reason:'not-found'};
   if(!Number.isFinite(amount)||amount<=0)return {ok:false,reason:'invalid'};
   migrateStructure(structure);structure.currentHealth=Math.max(0,structure.currentHealth!-amount);structure.health=structure.currentHealth;
   if(structure.currentHealth>0)return {ok:true,reason:'ok',removedIds:[]};
-  const removed=new Set<string>([id]);let changed=true;while(changed){changed=false;for(const entry of state.structures)if(entry.parentId&&removed.has(entry.parentId)&&!removed.has(entry.id)){removed.add(entry.id);changed=true;}}
-  state.structures=state.structures.filter(entry=>!removed.has(entry.id));return {ok:true,reason:'ok',removedIds:[...removed]};
+  const {standing,fallen}=withoutPieces(state.structures,[id]);apply(state,standing);
+  return {ok:true,reason:'ok',removedIds:fallen};
 }

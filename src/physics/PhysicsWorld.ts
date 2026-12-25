@@ -59,12 +59,19 @@ export class PhysicsWorld {
   clearance(from:Vec3,dx:number,dz:number,max:number):number{const hit=this.world.castRay(new RAPIER.Ray(from,{x:dx,y:0,z:dz}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?hit.timeOfImpact:max;}
   move(delta:Vec3){
     this.controller.computeColliderMovement(this.collider,delta,undefined,WITHOUT_ITEMS);
-    const m=this.controller.computedMovement(),p=this.body.translation();
+    let m=this.controller.computedMovement();const p=this.body.translation();
+    if(this.standsStill(delta,m))m={x:0,y:Math.abs(m.y)<.004?0:m.y,z:0};
     this.body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});
     this.world.step();
     this.pendingStructureColliders.clear();
     return this.controller.computedGrounded();
   }
+  /** Without a wish to move, the push into the slope must not turn into a slow slide. A slope too steep to stand on moves the body far more than this. */
+  private standsStill(delta:Vec3,m:Vec3):boolean{
+    const calm=delta.y<=0&&delta.y>-.05&&Math.hypot(delta.x,delta.z)<1e-5&&this.controller.computedGrounded()&&Math.hypot(m.x,m.z)<.001;
+    this.calmSteps=calm?this.calmSteps+1:0;return this.calmSteps>8;
+  }
+  private calmSteps=0;
   get isCrouched(){return this.playerHeight<PLAYER.HEIGHT;}
   canStand():boolean{
     if(!this.isCrouched)return true;

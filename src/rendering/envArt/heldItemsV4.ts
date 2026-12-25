@@ -6,21 +6,27 @@ import type { ViewmodelAnyClip, ViewmodelClipDurations } from '../viewmodel/View
 import type { TextureCache } from './environmentArtOverhaul';
 import { enamelMaterial, loadPair, propMaterial } from './worldArtMaterials';
 import { PROP_SLOT } from './worldArtCatalog';
+import { replaceModels } from './modelsV6';
 
 /** Clip set of every item the CP03 rig has no clips for; the models are in the space of the GripR socket. */
 export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
   docksideCleaver: 'cleaver', quarryMaul: 'maul', fieldShotgun: 'shotgun', plan: 'plan', canteen: 'canteen', emptyCanteen: 'canteen', arrow: 'arrow',
   berries: 'hold', bandage: 'hold', rawMeat: 'hold', cookedMeat: 'hold', relayAccessCard: 'hold', sulfurOre: 'hold', hqMetalOre: 'hold', homesteadCore: 'hold',
   traumaKit: 'carry', shirt: 'carry', pants: 'carry', boots: 'carry', salvageVest: 'carry', yardPlate: 'carry', warmJacket: 'carry', protectiveHood: 'carry', hide: 'carry',
+  steelHatchet: 'hatchet', steelPickaxe: 'pickaxe', huntingKnife: 'cleaver', waterJug: 'canteen',
+  mushroom: 'hold', oilLantern: 'hold', mushroomSoup: 'hold', herbTea: 'hold', driedMeat: 'hold', cannedFruit: 'hold', cannedFish: 'hold', herbalSalve: 'hold',
+  binoculars: 'carry', fuel: 'carry', leatherCap: 'carry', clothHeadwrap: 'carry', rainCape: 'carry',
   ...{ cannedFood: 'hold', berrySoup: 'hold', hunterStew: 'hold', islandGoulash: 'hold', waterBottle: 'canteen' },
 };
 /** Models of the newer pack: without the file these items are held as bare gloves. */
 const FOOD_V6: ReadonlySet<string> = new Set(['cannedFood', 'berrySoup', 'hunterStew', 'islandGoulash', 'waterBottle']);
 /** Items shown as bare gloves, exactly like the game's own viewmodel (materials and building kits have no hand model). */
-export const BARE_ITEMS: readonly ItemId[] = ['wood', 'stone', 'metal', 'ore', 'fiber', 'scrap', 'gears', 'wiring', 'machineParts', 'techParts', 'pistolAmmo', 'shotgunShells', 'campfire', 'storage', 'furnace', 'bedroll', 'workbench1', 'workbench2', 'workbench3', 'generator', 'powerSwitch', 'lamp', ...(['cookingBench', 'largeStorage'] as string[] as ItemId[])];
+export const BARE_ITEMS: readonly ItemId[] = ['wood', 'stone', 'metal', 'ore', 'fiber', 'scrap', 'gears', 'wiring', 'machineParts', 'techParts', 'pistolAmmo', 'shotgunShells', 'campfire', 'storage', 'furnace', 'bedroll', 'workbench1', 'workbench2', 'workbench3', 'generator', 'powerSwitch', 'lamp', 'charcoal', 'sulfur', 'gunpowder', 'hqMetal', 'cloth', 'rope', 'leather', 'animalFat', 'metalPipe', 'spring', 'sheetMetal', 'glassPane', 'tarp', 'herbs', 'airFilter', 'metalBlade', 'dryingRack', 'repairBench', 'largeFurnace', 'campStove', 'fieldBed', 'rainCollector', 'windGenerator', 'solarPanel', 'batteryBank', 'wallLamp', 'woodenLadder', 'woodenSign', 'furRug', ...(['cookingBench', 'largeStorage'] as string[] as ItemId[])];
+/** Forged tools swing exactly like the stone ones. */
+const ARM_SETS: ReadonlySet<string> = new Set(['hatchet', 'pickaxe']);
 const CLIPS: ViewmodelAnyClip[] = ['equip', 'idle', 'swing', 'impact', 'recovery', 'hold'], FLASH = .07, BREAK = .42;
 const step = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-export interface HeldEntry { object: THREE.Object3D; clips: Map<ViewmodelAnyClip, THREE.AnimationClip>; durations: ViewmodelClipDurations; triangles: number }
+export interface HeldEntry { object: THREE.Object3D; clips: Map<ViewmodelAnyClip, THREE.AnimationClip>; durations: ViewmodelClipDurations; triangles: number; /** Moves with these approved clips of the arms, which the rig looks up, instead of `clips` and `durations`. */ armSet?: string }
 interface ShotgunInfo { muzzle: number[]; bore: number[]; up: number[] }
 
 /** Clips of one set (`<set>_<clip>`) and their durations, read from the clips themselves. */
@@ -42,8 +48,9 @@ export class HeldItemsV4 {
   private flashTime = 0;
 
   static async load(loader: GLTFLoader, cache: TextureCache, base: string): Promise<HeldItemsV4> {
-    const [grips, held, newer, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
+    const [grips, held, newer, latest, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v7/held_v7.glb`).catch(error => { console.warn('Newer hand models unavailable; keeping the older ones.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
     if (newer) held.scene.add(newer.scene);
+    if (latest) replaceModels(held.scene, latest.scene);
     const slots = new Set<string>(); held.scene.traverse(o => { if (o instanceof THREE.Mesh) slots.add(o.name.split('__')[1]!); });
     const dry = { value: 0 }, materials = new Map(await Promise.all([...slots].map(async s => { const family = PROP_SLOT[s === 'enamel' ? 'paint' : s]?.family, pair = family ? await loadPair(cache, family) : null; return [s, s === 'enamel' ? enamelMaterial(pair!, dry) : propMaterial(s, pair, dry)] as const; })));
     return new HeldItemsV4(grips, held, materials, info.shotgun);
@@ -60,7 +67,7 @@ export class HeldItemsV4 {
       if (item === 'fieldShotgun' && part) { this.barrel.push(m); this.rest.push(m.quaternion.clone()); }
     }
     this.items.set('empty', { object: new THREE.Group(), ...clipSet(grips.animations, 'empty'), triangles: 0 });
-    for (const [item, set] of Object.entries(HELD_SETS) as [ItemId, string][]) { const object = item === 'emptyCanteen' ? groups.get('canteen')?.clone() : groups.get(item); if (object) object.name = `v4 held ${item}`; if (!object) { if (FOOD_V6.has(item)) continue; throw new Error(`v4 held model missing: ${item}`); } this.items.set(item, { object, ...clipSet(grips.animations, set), triangles: triangles.get(modelItem(item))! }); }
+    for (const [item, set] of Object.entries(HELD_SETS) as [ItemId, string][]) { const object = item === 'emptyCanteen' ? groups.get('canteen')?.clone() : groups.get(item); if (object) object.name = `v4 held ${item}`; if (!object) { if (FOOD_V6.has(item)) continue; throw new Error(`v4 held model missing: ${item}`); } this.items.set(item, { object, ...(ARM_SETS.has(set) ? { ...clipSet(grips.animations, 'cleaver'), armSet: set } : clipSet(grips.animations, set)), triangles: triangles.get(modelItem(item))! }); }
     const bore = new THREE.Vector3(...shotgun.bore as [number, number, number]), up = new THREE.Vector3(...shotgun.up as [number, number, number]); this.axis.crossVectors(up, bore).normalize();
     const cone = new THREE.ConeGeometry(.05, .20, 9, 1, true); cone.rotateX(Math.PI); cone.translate(0, .10, 0);
     this.flash = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: 0xffa94c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));

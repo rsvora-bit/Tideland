@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {PlantQuarters,anyInView,type PlantView} from './vegetationDistance';
 
 export interface DistanceInstanceOptions {
   /** Metres up to which the source geometry is drawn, with the shadow setting of the source. */
@@ -19,7 +20,7 @@ export class DistanceInstances {
   readonly near:THREE.InstancedMesh;
   readonly distant:THREE.InstancedMesh|null=null;
   private readonly last=new THREE.Vector3(Infinity,Infinity,Infinity);private lastCount=-1;private lastVersion=-1;
-  private readonly nearNow:Uint8Array;
+  private readonly nearNow:Uint8Array;/** Furthest reach of a placed model from its root. */private width=0;
   private readonly matrix=new THREE.Matrix4();private readonly color=new THREE.Color();private readonly scale=new THREE.Vector3();
 
   constructor(private readonly source:THREE.InstancedMesh,private readonly options:DistanceInstanceOptions){
@@ -33,14 +34,18 @@ export class DistanceInstances {
     this.nearNow=new Uint8Array(capacity);source.layers.disableAll();
   }
 
-  update(camera:THREE.Vector3):void {
+  /** With a view, a few models that are all behind the back are not drawn. Those that cast shadows always are. */
+  update(camera:THREE.Vector3,view:PlantView|null=null):void {
+    this.renew(camera);if(!view)return;for(const mesh of [this.near,this.distant])if(mesh?.visible&&!mesh.castShadow&&mesh.count<=PlantQuarters.FEW&&!anyInView(mesh,view,this.width))mesh.visible=false;
+  }
+  private renew(camera:THREE.Vector3):void {
     const {source,near,distant}=this;near.visible=source.visible&&near.count>0;near.geometry=source.geometry;near.material=source.material;if(distant){distant.visible=source.visible&&distant.count>0;distant.material=source.material;}
     // A new matrix version means that a building covered or uncovered plants.
     const version=source.instanceMatrix.version;if(this.lastCount===source.count&&this.lastVersion===version&&this.last.distanceToSquared(camera)<9)return;this.last.copy(camera);this.lastCount=source.count;this.lastVersion=version;
-    const array=source.instanceMatrix.array,limit=this.options.near,fadeStart=limit*.8;let nearCount=0,distantCount=0;
+    const array=source.instanceMatrix.array,limit=this.options.near,fadeStart=limit*.8;let nearCount=0,distantCount=0;this.width=0;const sphere=(near.geometry.boundingSphere??(near.geometry.computeBoundingSphere(),near.geometry.boundingSphere))!,size=sphere.radius+sphere.center.length();
     for(let index=0;index<source.count;index++){
       const o=index*16,distance=Math.hypot(array[o+12]!-camera.x,array[o+13]!-camera.y,array[o+14]!-camera.z),isNear=distance<(this.nearNow[index]?limit*1.06:limit);this.nearNow[index]=isNear?1:0;
-      const target=isNear?near:distant,end=this.options.far??Infinity;if(!target||!isNear&&distance>end)continue;const slot=isNear?nearCount++:distantCount++;source.getMatrixAt(index,this.matrix);
+      const target=isNear?near:distant,end=this.options.far??Infinity;if(!target||!isNear&&distance>end)continue;const slot=isNear?nearCount++:distantCount++;source.getMatrixAt(index,this.matrix);this.width=Math.max(this.width,size*this.matrix.getMaxScaleOnAxis());
       if(isNear&&this.options.fade&&distance>fadeStart)this.matrix.scale(this.scale.setScalar(Math.max(.05,1-(distance-fadeStart)/(limit*1.06-fadeStart))));
       if(!isNear&&distance>end*.8)this.matrix.scale(this.scale.setScalar(Math.max(.05,1-(distance-end*.8)/(end*.2))));
       target.setMatrixAt(slot,this.matrix);if(source.instanceColor){source.getColorAt(index,this.color);target.setColorAt(slot,this.color);}

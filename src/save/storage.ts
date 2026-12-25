@@ -1,4 +1,5 @@
 import {validContainerMemories} from '../survival/containers';
+import {VEGETATION_DISTANCES,vegetationDistanceFrom} from '../config/vegetationDistance';
 import {cleanMarkers} from '../survival/mapMarkers';
 import {validateStations} from '../survival/stations';
 import {normalizeFov} from '../camera/FirstPersonProjection';
@@ -44,6 +45,7 @@ export function validateGameState(value: unknown): value is GameState {
   if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9) && value.worldGeneration !== 5) return false;
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
   if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
+  if(value.player.salve!==undefined&&!finite(value.player.salve,0,600)||value.player.warmth!==undefined&&!finite(value.player.warmth,0,3600))return false;
   if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
   if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
   if(!equipmentConditionValid(value.player))return false;
@@ -78,12 +80,13 @@ export function validateGameState(value: unknown): value is GameState {
     if (!record(job) || typeof job.recipeId !== 'string' || !Object.hasOwn(RECIPES, job.recipeId) || !finite(job.total, 0, 3600) || !finite(job.remaining, 0, job.total) || job.total !== RECIPES[job.recipeId].craftTime) return false;
   }
   if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
+    if(p.lootEdition!==undefined&&!integer(p.lootEdition,1,2))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)))return false;
     const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;
-    if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&s.kind==='bedroll')))return false;
+    if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&(s.kind==='bedroll'||s.kind==='fieldBed'))))return false;
     const worldHalf=savedWorldHalf(value);
     if(p.waypoint!==undefined&&(!record(p.waypoint)||!finite(p.waypoint.x,-worldHalf,worldHalf)||!finite(p.waypoint.z,-worldHalf,worldHalf)))return false;
     if(p.landing!==undefined&&(!position(p.landing)||!finite(p.landing.x,-worldHalf,worldHalf)||!finite(p.landing.z,-worldHalf,worldHalf)))return false;
@@ -99,8 +102,10 @@ export function validateGameState(value: unknown): value is GameState {
 
 interface SaveEnvelope {savedAt:number; state:GameState}
 const slotKey=(slot:number):string=>`${SAVE.GAME_KEY}:slot:${Math.max(1,Math.min(SAVE.SLOT_COUNT,Math.trunc(slot)))}`;
-function migrateState(state:GameState):GameState {const migrated=structuredClone(state);migrated.player.equipment??={};for(const structure of migrated.structures)migrateStructure(structure);ensureTech(migrated);cleanMapMarkers(migrated);return migrated;}
+function migrateState(state:GameState):GameState {const migrated=structuredClone(state);migrated.player.equipment??={};for(const structure of migrated.structures)migrateStructure(structure);ensureTech(migrated);cleanMapMarkers(migrated);cleanGoal(migrated);return migrated;}
 /** Own map markers are a convenience: unreadable ones are left out and never refuse the save. */
+/** A goal whose recipe no longer exists is dropped; it must never cost the player a save. */
+function cleanGoal(state:GameState):void{const p=state.progression;if(p?.goal!==undefined&&!Object.hasOwn(RECIPES,String(p.goal)))delete p.goal;}
 function cleanMapMarkers(state:GameState):void{const p=state.progression;if(!p||p.mapMarkers===undefined)return;const half=savedWorldHalf(state),list=cleanMarkers(p.mapMarkers,half);if(list.length)p.mapMarkers=list;else delete p.mapMarkers;}
 function decodeSave(raw:string|null):SaveEnvelope|null {
   if(!raw||raw.length>12_000_000)return null;
@@ -206,6 +211,8 @@ function normalizeSettings(value: unknown): Settings {
     shadowDistance: finite(value.shadowDistance, 35, 120) ? value.shadowDistance : DEFAULT_SETTINGS.shadowDistance,
     foliageDensity: finite(value.foliageDensity, 0.25, 1) ? value.foliageDensity : DEFAULT_SETTINGS.foliageDensity,
     foliageDistance: finite(value.foliageDistance, 0.5, 1.5) ? value.foliageDistance : presetFoliageDistance,
+    // Older settings know one number for grass and trees; it leads to the nearest level.
+    vegetationDistance: VEGETATION_DISTANCES.includes(value.vegetationDistance as Settings['vegetationDistance']) ? value.vegetationDistance as Settings['vegetationDistance'] : finite(value.foliageDistance, 0.5, 1.5) ? vegetationDistanceFrom(value.foliageDistance) : graphicsQuality,
     waterQuality: value.waterQuality === 'low' || value.waterQuality === 'medium' || value.waterQuality === 'high' ? value.waterQuality : presetEffectQuality,
     weatherEffectsQuality: value.weatherEffectsQuality === 'low' || value.weatherEffectsQuality === 'medium' || value.weatherEffectsQuality === 'high' ? value.weatherEffectsQuality : presetEffectQuality,
     postProcessing: typeof value.postProcessing === 'boolean' ? value.postProcessing : DEFAULT_SETTINGS.postProcessing,
