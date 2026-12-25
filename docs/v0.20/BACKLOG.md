@@ -55,8 +55,8 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | WP | Content | State |
 | --- | --- | --- |
 | X1 | water | done |
-| X2 | transport graph and ground, caves planned with it | next |
-| X3 | roads, bridges, poles, scrap | open |
+| X2 | transport graph and ground, caves planned with it | graph and ground done behind `?world=12`; caves open |
+| X3 | roads, bridges, poles, scrap | done behind `?world=12`; frame time not measured |
 | X4 | railway, metro, train | open |
 | X5 | caves and shafts | open |
 | X6, X7 | fishing, gathering, renewal | open |

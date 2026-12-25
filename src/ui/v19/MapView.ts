@@ -8,7 +8,7 @@ import { MapPainter } from './MapPainter';
 import { OPEN_SEA, contourInterval, type MapTerrain } from './mapRaster';
 
 type P = { x: number; z: number };
-export interface MapSource { root: HTMLElement; /** Copies the terrain for the painter; asked once per world. */ terrain: () => MapTerrain; size: number; pois: readonly { name: string; position: Vec3; kind: number }[]; trails: readonly Vec3[][]; recyclers: readonly Vec3[]; zones?: readonly { name: { en: string; cs: string }; position: Vec3 }[]; exhibits?: readonly { name: { en: string; cs: string }; x: number; z: number; radiusMeters: number }[]; setWaypoint: (p: P | null) => void; close: () => void }
+export interface MapSource { root: HTMLElement; /** Copies the terrain for the painter; asked once per world. */ terrain: () => MapTerrain; size: number; pois: readonly { name: string; position: Vec3; kind: number }[]; trails: readonly Vec3[][]; /** Class of every trail on an island with real roads. */ roads?: readonly ('main' | 'side' | 'track')[]; /** The railway, in runs above and under the ground, and its stops. */ rail?: { runs: readonly { under: boolean; points: readonly { x: number; z: number }[] }[]; stops: readonly { x: number; z: number; under: boolean; name: { en: string; cs: string } }[] }; recyclers: readonly Vec3[]; zones?: readonly { name: { en: string; cs: string }; position: Vec3 }[]; exhibits?: readonly { name: { en: string; cs: string }; x: number; z: number; radiusMeters: number }[]; setWaypoint: (p: P | null) => void; close: () => void }
 export interface MapFrame { player: Vec3; yaw: number; waypoint?: P; packs: readonly Vec3[]; event?: Vec3; signal?: Vec3; /** Homestead beacons with the names the player gave them. */ bases?: readonly { x: number; z: number; name: string }[] }
 /** The player's own markers; the interface keeps them in the saved progression. */
 export interface MarkerStore { read: () => readonly MapMarker[]; write: (list: MapMarker[]) => void }
@@ -16,10 +16,10 @@ const COLOR = { ink: '#0a1311', text: '#ebeadd', sea: '#83b9b2', copper: '#d98f6
 const SEA = `rgb(${OPEN_SEA.join(' ')})`;
 export const MIN_ZOOM = .85, MAX_ZOOM = 6;
 
-export const LAYERS = ['relief', 'contours', 'biomes', 'trails', 'places', 'markers', 'grid'] as const;
+export const LAYERS = ['relief', 'contours', 'biomes', 'trails', 'places', 'markers', 'grid', 'rail', 'metro'] as const;
 export type Layer = typeof LAYERS[number];
 export type Layers = Record<Layer, boolean>;
-const LAYER_KEY = 'tideland:map-layers', LAYER_COPY: Record<Layer, CopyKey> = { relief: 'layerRelief', contours: 'layerContours', biomes: 'layerBiomes', trails: 'layerTrails', places: 'layerPlaces', markers: 'layerMarkers', grid: 'layerGrid' };
+const LAYER_KEY = 'tideland:map-layers', LAYER_COPY: Record<Layer, CopyKey> = { relief: 'layerRelief', contours: 'layerContours', biomes: 'layerBiomes', trails: 'layerTrails', places: 'layerPlaces', markers: 'layerMarkers', grid: 'layerGrid', rail: 'layerRail', metro: 'layerMetro' };
 /** Every layer is on until the player hides it; anything unreadable counts as on. */
 export function readLayers(text: string | null): Layers {
   let saved: Partial<Record<string, unknown>> = {}; try { const v: unknown = JSON.parse(text ?? '{}'); if (v && typeof v === 'object') saved = v as typeof saved; } catch { /* keep the defaults */ }
@@ -35,7 +35,7 @@ const ICON: Record<MarkerIcon, string> = {
   water: 'M12 2.500c4 5 6.500 8.300 6.500 12a6.500 6.500 0 0 1-13 0c0-3.700 2.500-7 6.500-12z', chest: 'M4 5h16v6H4zM4 12.500h6V15h4v-2.500h6V20H4z', danger: 'M12 2 1.500 21h21zM11 9h2v6h-2zM11 16.500h2v2h-2z', star: 'm12 2 3 6.600 7.200.9-5.300 4.900 1.400 7.100L12 18l-6.300 3.500 1.400-7.100-5.300-4.900L9 8.600z',
 };
 const svg = (icon: MarkerIcon) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${ICON[icon]}"/></svg>`;
-const SWATCH: Record<Layer, string> = { relief: 's-relief', contours: 's-contours', biomes: 's-biomes', trails: 'm-trail', places: 'm-poi', markers: 'm-own', grid: 's-grid' };
+const SWATCH: Record<Layer, string> = { relief: 's-relief', contours: 's-contours', biomes: 's-biomes', trails: 'm-trail', places: 'm-poi', markers: 'm-own', grid: 's-grid', rail: 's-rail', metro: 's-metro' };
 
 /** Full-screen map. MapPainter paints the terrain in the background; signs and texts are drawn here, so they stay sharp at every zoom. */
 export class MapView {
@@ -47,7 +47,7 @@ export class MapView {
     source.root.innerHTML = `<canvas tabindex="0"></canvas><div class="map-veil"></div>
       <header class="hd">${icon}<nav class="tabs"><button data-v9="openInventory"><span data-t="inventory"></span><kbd data-key="inventory"></kbd></button><button class="on" aria-current="page"><span data-t="map"></span><kbd data-key="map"></kbd></button></nav><button class="close" data-map="close"><span data-t="close"></span><kbd>Esc</kbd><i aria-hidden="true">×</i></button></header>
       <div class="zm"><button data-map="in" data-l="zoomIn">+</button><button data-map="out" data-l="zoomOut">−</button><button data-map="me" data-l="centre"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button><button data-map="fit" data-l="whole"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
-      <details class="card key" open><summary data-t="legend"></summary><h2 data-t="layers"></h2><ul class="lay">${LAYERS.map((l, i) => `<li><button data-layer="${l}" aria-keyshortcuts="${i + 1}"><i class="${SWATCH[l]}"></i><span data-t="${LAYER_COPY[l]}"></span></button></li>`).join('')}</ul>
+      <details class="card key" open><summary data-t="legend"></summary><h2 data-t="layers"></h2><ul class="lay">${LAYERS.filter(l => source.rail || l !== 'rail' && l !== 'metro').map((l, i) => `<li><button data-layer="${l}" aria-keyshortcuts="${i + 1}"><i class="${SWATCH[l]}"></i><span data-t="${LAYER_COPY[l]}"></span></button></li>`).join('')}</ul>
       <ul class="leg"><li><i class="m-you"></i><span data-t="you"></span></li><li><i class="m-target"></i><span data-t="target"></span></li><li><i class="m-home"></i><span data-t="home"></span></li><li><i class="m-base"></i><span data-t="base"></span></li><li><i class="m-pack"></i><span data-t="pack"></span></li><li><i class="m-recycler"></i><span data-t="recycler"></span></li><li><i class="m-event"></i><span data-t="event"></span></li></ul>
       <h2><span data-t="ownMarkers"></span> <small class="own-count"></small></h2><ul class="own"></ul><button class="btn" data-map="add" data-t="markHere"></button></details>
       <aside class="card tgt" aria-live="polite"></aside><div class="scale"><i></i><span></span><small class="at"></small></div>
@@ -63,10 +63,10 @@ export class MapView {
     c.oncontextmenu = e => { e.preventDefault(); const own = this.hit(e.clientX, e.clientY); if (own) this.edit(own.id); else this.add(this.world(e.clientX, e.clientY)); };
     c.onwheel = e => { e.preventDefault(); this.zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX, e.clientY); };
     c.onkeydown = e => {
-      const s = 60 / this.scale, m: Record<string, [number, number]> = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }, d = m[e.key], layer = /^(?:Digit|Numpad)([1-7])$/.exec(e.code);
+      const s = 60 / this.scale, m: Record<string, [number, number]> = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }, d = m[e.key], layer = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
       if (d) { e.preventDefault(); this.cross = true; this.centre = { x: this.centre.x + d[0], z: this.centre.z + d[1] }; this.clamp(); this.pointer = { ...this.centre }; }
       else if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') this.zoomBy(1.4); else if (e.key === '-' || e.code === 'NumpadSubtract') this.zoomBy(1 / 1.4);
-      else if (layer && !e.repeat) this.toggle(LAYERS[Number(layer[1]) - 1]!);
+      else if (layer && !e.repeat && (source.rail || Number(layer[1]) < 8)) this.toggle(LAYERS[Number(layer[1]) - 1]!);
       else if (e.key === 'Enter' && this.cross) { e.preventDefault(); this.aim(this.centre); } else if (e.code === 'KeyN' && !e.repeat) { e.preventDefault(); this.add(this.cross || !this.last ? this.centre : this.last.player); }
     };
     this.painter = new MapPainter(source.terrain); this.paintWhole(); this.showLayers();
@@ -153,7 +153,9 @@ export class MapView {
       c.fillStyle = 'rgb(245 244 232 / 66%)'; c.font = `600 ${u * .95}px 'Barlow Condensed', sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top'; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const x = X(-S / 2 + S * i / 12) + 5, y = Y(-S / 2 + S * j / 12) + 5; if (x > -u * 2 && y > -u * 2 && x < w && y < h) c.fillText(`${String.fromCharCode(65 + i)}${j + 1}`, x, y); }
     }
     c.lineJoin = c.lineCap = 'round'; const wide = Math.max(1, Math.min(1.7, k / 1.4)) * u / 16;
-    if (on.trails) for (const [style, width] of [['rgb(48 36 22 / 78%)', 4.8], ['#f3e3b8', 2.4]] as const) { c.strokeStyle = style; c.lineWidth = width * wide; for (const t of this.source.trails) { c.beginPath(); t.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); } }
+    if (on.trails) for (const [style, width] of [['rgb(48 36 22 / 78%)', 4.8], ['#f3e3b8', 2.4]] as const) { for (const [i, t] of this.source.trails.entries()) { const kind = this.source.roads?.[i]; c.strokeStyle = kind === 'main' && width < 3 ? '#f2c879' : style; c.lineWidth = width * wide * (kind === 'main' ? 1.5 : kind === 'track' ? .6 : 1); c.beginPath(); t.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); } }
+    for (const run of this.source.rail?.runs ?? []) if (run.under ? on.metro : on.rail) { const path = () => { c.beginPath(); run.points.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); };
+      c.strokeStyle = COLOR.ink; c.lineWidth = 4.4 * wide; path(); c.strokeStyle = run.under ? '#8fb7d9' : '#f4f1e4'; c.lineWidth = 2.2 * wide; c.setLineDash(run.under ? [3 * wide, 5 * wide] : [8 * wide, 6 * wide]); path(); c.setLineDash([]); }
     // Test island: exhibit yards are outlined, so samples are not mistaken for landscape
     if (on.places) for (const a of this.source.exhibits ?? []) { c.beginPath(); c.arc(X(a.x), Y(a.z), a.radiusMeters * k, 0, 7); c.fillStyle = 'rgb(217 143 98 / 16%)'; c.fill(); c.strokeStyle = COLOR.copper; c.lineWidth = 1.8; c.setLineDash([6, 5]); c.stroke(); c.setLineDash([]); }
     const px = X(f.player.x), py = Y(f.player.z), q = u * .55, places = on.places ? [...this.source.pois.map(p => ({ p: p.position, name: poiName(this.cs ? 'cs' : 'en', p.kind) })), ...(this.source.zones ?? []).map(z => ({ p: z.position, name: this.cs ? z.name.cs : z.name.en }))] : [], recyclers = on.places ? this.source.recyclers : [], marks = on.markers ? own : [];
@@ -165,9 +167,11 @@ export class MapView {
     const texts: (() => void)[] = [], label = (text: string, x: number, y: number, color = COLOR.text) => { c.font = `600 ${u * 1.1}px 'Barlow Condensed', sans-serif`; const tw = c.measureText(text).width, th = u * 1.2, o: [number, number][] = [[x + u, y - th / 2], [x - u - tw, y - th / 2], [x - tw / 2, y - u * 1.1 - th], [x - tw / 2, y + u * 1.1]], p = o.find(([a, b]) => a > 4 && a + tw < w - 4 && free(a, b, tw, th)) ?? o[0]!; boxes.push([p[0], p[1], tw, th]); texts.push(() => { c.font = `600 ${u * 1.1}px 'Barlow Condensed', sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3.5; c.strokeStyle = 'rgb(8 16 14 / 88%)'; c.strokeText(text, p[0], p[1] + th / 2); c.fillStyle = color; c.fillText(text, p[0], p[1] + th / 2); }); };
     for (const m of marks) if (m.name) label(m.name, X(m.x), Y(m.z), COLOR.own); for (const p of places) label(p.name, X(p.p.x), Y(p.p.z)); if (on.places) for (const a of this.source.exhibits ?? []) label(this.cs ? a.name.cs : a.name.en, X(a.x), Y(a.z));
     for (const b of bases) label(b.name || this.t('base'), X(b.x), Y(b.z)); if (home) label(this.t('home'), X(home.x), Y(home.z)); for (const p of f.packs) label(this.t('pack'), X(p.x), Y(p.z));
+    const stops = (this.source.rail?.stops ?? []).filter(s => s.under ? on.metro : on.rail); for (const s of stops) label(this.cs ? s.name.cs : s.name.en, X(s.x), Y(s.z), s.under ? '#a9cbe6' : COLOR.text);
     if (on.contours) this.heights(c, w, h, k, X, Y, free);
     const diamond = (x: number, y: number, s: number, fill: string, edge: string) => { c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x - s, y); c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = 2.4; c.strokeStyle = edge; c.stroke(); };
     for (const p of places) diamond(X(p.p.x), Y(p.p.z), q, COLOR.ink, COLOR.text);
+    for (const s of stops) { c.beginPath(); c.arc(X(s.x), Y(s.z), q * .8, 0, 7); c.fillStyle = s.under ? '#8fb7d9' : '#f4f1e4'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = COLOR.ink; c.stroke(); }
     for (const p of recyclers) { c.fillStyle = COLOR.recycler; c.strokeStyle = COLOR.ink; c.lineWidth = 2; c.beginPath(); c.rect(X(p.x) - q * .7, Y(p.z) - q * .7, q * 1.4, q * 1.4); c.fill(); c.stroke(); }
     for (const b of bases) { const x = X(b.x), y = Y(b.z), s = u * 1.05 / 24; c.beginPath(); c.arc(x, y, u * .8, 0, 7); c.fillStyle = COLOR.ink; c.fill(); c.lineWidth = 2; c.strokeStyle = COLOR.sea; c.stroke(); c.save(); c.translate(x - 12 * s, y - 12.4 * s); c.scale(s, s); c.fillStyle = COLOR.sea; c.fill(this.house ??= new Path2D(ICON.home), 'evenodd'); c.restore(); }
     if (home) { c.beginPath(); c.arc(X(home.x), Y(home.z), q * .9, 0, 7); c.fillStyle = COLOR.sea; c.fill(); c.lineWidth = 2.2; c.strokeStyle = '#fff'; c.stroke(); }

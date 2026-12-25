@@ -1,0 +1,56 @@
+import * as THREE from 'three';
+import type {CollisionBox} from '../../physics/PhysicsWorld';
+import type {Vec3} from '../../core/types';
+
+/** Surfaces of `V4SurfaceLibrary` used by roads and railways. */
+export type KitSlot='concrete'|'wood'|'planks'|'steel'|'rust'|'enamel'|'sheet'|'glass'|'glow'|'plastic'|'stone'|'canvas';
+type Tint=readonly [number,number,number];
+interface Part{pos:number[];nor:number[];uv:number[];col:number[];index:number[]}
+const CELL=96,WHITE:Tint=[1,1,1],a=new THREE.Vector3(),b=new THREE.Vector3(),n=new THREE.Vector3();
+const CORNERS=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] as const,FACES=[[1,0,3,2],[4,5,6,7],[0,4,7,3],[5,1,2,6],[3,7,6,2],[0,1,5,4]] as const;
+
+/** Collects simple shapes into few meshes: one for every surface in every square of the island. Texture coordinates are metres. */
+export class Kit{
+  readonly solids:CollisionBox[]=[];private readonly parts=new Map<string,Part>();
+  private part(slot:KitSlot,x:number,z:number):Part{const key=`${slot}|${Math.floor(x/CELL)},${Math.floor(z/CELL)}`;let part=this.parts.get(key);if(!part)this.parts.set(key,part={pos:[],nor:[],uv:[],col:[],index:[]});return part;}
+  /** Four corners in turn, seen from the front. */
+  quad(slot:KitSlot,p:readonly THREE.Vector3[],tint:Tint=WHITE,uv?:readonly (readonly [number,number])[]):void{
+    a.subVectors(p[1]!,p[0]!);b.subVectors(p[3]!,p[0]!);const w=a.length(),h=b.length();n.crossVectors(a,b);if(n.lengthSq()<1e-10){a.subVectors(p[2]!,p[1]!);n.crossVectors(b,a).negate();}n.normalize();
+    const part=this.part(slot,p[0]!.x,p[0]!.z),at=part.pos.length/3,off=(p[0]!.x*.37+p[0]!.z*.73+p[0]!.y)%7;p.forEach((v,i)=>{part.pos.push(v.x,v.y,v.z);part.nor.push(n.x,n.y,n.z);part.col.push(...tint);const t=uv?.[i];part.uv.push(t?t[0]:(i===1||i===2?w:0)+off,t?t[1]:(i>1?h:0)+off*.5);});part.index.push(at,at+1,at+2,at,at+2,at+3);
+  }
+  /** A box in the frame of `m`, centred; `skip` leaves out faces: 0 back, 1 front, 2 left, 3 right, 4 top, 5 bottom. */
+  box(slot:KitSlot,m:THREE.Matrix4,size:readonly [number,number,number],tint:Tint=WHITE,skip:readonly number[]=[]):void{
+    const p=CORNERS.map(c=>new THREE.Vector3(c[0]*size[0]/2,c[1]*size[1]/2,c[2]*size[2]/2).applyMatrix4(m));FACES.forEach((f,i)=>{if(!skip.includes(i))this.quad(slot,f.map(k=>p[k]!),tint);});
+  }
+  /** A round post or pipe along the Y axis of `m`, from 0 to `length`. */
+  tube(slot:KitSlot,m:THREE.Matrix4,r0:number,r1:number,length:number,sides=8,tint:Tint=WHITE,caps=true):void{
+    const part=this.part(slot,m.elements[12]!,m.elements[14]!),at=part.pos.length/3,normal=new THREE.Matrix3().getNormalMatrix(m);
+    for(let i=0;i<=sides;i++){const t=i/sides*Math.PI*2,c=Math.cos(t),s=Math.sin(t);for(const end of [0,1]){a.set(c*(end?r1:r0),end*length,s*(end?r1:r0)).applyMatrix4(m);n.set(c,(r0-r1)/length,s).applyMatrix3(normal).normalize();part.pos.push(a.x,a.y,a.z);part.nor.push(n.x,n.y,n.z);part.col.push(...tint);part.uv.push(i/sides*Math.PI*2*Math.max(r0,r1),end*length);}
+      if(i){const q=at+i*2;part.index.push(q-2,q-1,q+1,q-2,q+1,q);}}
+    if(caps)for(const end of [0,1]){const r=end?r1:r0,c0=part.pos.length/3;a.set(0,end*length,0).applyMatrix4(m);n.set(0,end?1:-1,0).applyMatrix3(normal).normalize();part.pos.push(a.x,a.y,a.z);part.nor.push(n.x,n.y,n.z);part.col.push(...tint);part.uv.push(0,0);for(let i=0;i<=sides;i++){const t=i/sides*Math.PI*2;a.set(Math.cos(t)*r,end*length,Math.sin(t)*r).applyMatrix4(m);part.pos.push(a.x,a.y,a.z);part.nor.push(n.x,n.y,n.z);part.col.push(...tint);part.uv.push(Math.cos(t)*r,Math.sin(t)*r);if(i)part.index.push(...(end?[c0,c0+i+1,c0+i]:[c0,c0+i,c0+i+1]));}}
+  }
+  /** Joins rings of points into a skin. Each ring runs the same way round; `closed` joins its last point to the first. Faces keep hard edges across the ring and are smooth along it. */
+  loft(slot:KitSlot,rings:readonly (readonly THREE.Vector3[])[],closed:boolean,tint:Tint|((ring:number,edge:number)=>Tint)=WHITE,step=1):void{
+    const k=rings[0]!.length,edges=closed?k:k-1;for(let e=0;e<edges;e++){let along=0;for(let r=1;r<rings.length;r++){const p=rings[r-1]!,q=rings[r]!,p0=p[e]!,p1=p[(e+1)%k]!,q0=q[e]!,q1=q[(e+1)%k]!,part=this.part(slot,p0.x,p0.z),at=part.pos.length/3,wide=p0.distanceTo(p1),long=(p0.distanceTo(q0)+p1.distanceTo(q1))/2;
+      if(long>1e-5&&wide>1e-5){const face=(r0:number)=>{const s=rings[Math.max(0,r0-1)]!,t=rings[Math.min(rings.length-1,r0+1)]!;a.subVectors(rings[r0]![(e+1)%k]!,rings[r0]![e]!);b.subVectors(t[e]!,s[e]!);return n.crossVectors(a,b).normalize();};const n0=face(r-1).clone(),n1=face(r).clone(),c=typeof tint==='function'?tint(r-1,e):tint;
+        for(const [v,m,s,t] of [[p0,n0,0,along],[p1,n0,wide,along],[q1,n1,wide,along+long],[q0,n1,0,along+long]] as const){part.pos.push(v.x,v.y,v.z);part.nor.push(m.x,m.y,m.z);part.col.push(...c);part.uv.push(s*step,t*step);}part.index.push(at,at+1,at+2,at,at+2,at+3);}
+      along+=long;}}
+  }
+  /** Solid piece with the corners of a box. */
+  solid(m:THREE.Matrix4,size:readonly [number,number,number]):void{this.hull(CORNERS.map(c=>new THREE.Vector3(c[0]*size[0]/2,c[1]*size[1]/2,c[2]*size[2]/2).applyMatrix4(m)));}
+  hull(points:readonly THREE.Vector3[]):void{const box=new THREE.Box3().setFromPoints(points as THREE.Vector3[]),c=box.getCenter(a),s=box.getSize(b);this.solids.push({position:{x:c.x,y:c.y,z:c.z},halfExtents:{x:s.x/2,y:s.y/2,z:s.z/2},hulls:[new Float32Array(points.flatMap(p=>[p.x,p.y,p.z]))]});}
+  /** Meshes named for `V4SurfaceLibrary.apply`. */
+  build(name:string):THREE.Group{
+    const root=new THREE.Group();root.name=name;for(const [key,part] of this.parts){const [slot]=key.split('|'),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(part.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(part.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(part.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(part.col,3));g.setIndex(part.index);
+      const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial());mesh.name=`${name}__lod0__${slot}`;mesh.castShadow=slot!=='glass'&&slot!=='glow';mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;root.add(mesh);}
+    this.parts.clear();return root;
+  }
+  get triangles():number{let t=0;for(const part of this.parts.values())t+=part.index.length/3;return t;}
+}
+/** Frame of a thing standing at a place: turned by `yaw`, its front along +Z. */
+export function frame(x:number,y:number,z:number,yaw=0,pitch=0,roll=0):THREE.Matrix4{return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch,yaw,roll,'YXZ')).setPosition(x,y,z);}
+export const within=(m:THREE.Matrix4,x:number,y:number,z:number,yaw=0,pitch=0,roll=0):THREE.Matrix4=>m.clone().multiply(frame(x,y,z,yaw,pitch,roll));
+export interface Station{p:Vec3;/** Level direction of the way. */dx:number;dz:number;/** To its right. */sx:number;sz:number;yaw:number}
+/** Direction of a way at each of its points. */
+export function stations(points:readonly Vec3[],closed=false):Station[]{const k=points.length;return points.map((p,i)=>{const q=closed?points[(i+k-1)%k]!:points[Math.max(0,i-1)]!,r=closed?points[(i+1)%k]!:points[Math.min(k-1,i+1)]!,l=Math.hypot(r.x-q.x,r.z-q.z)||1,dx=(r.x-q.x)/l,dz=(r.z-q.z)/l;return{p,dx,dz,sx:-dz,sz:dx,yaw:Math.atan2(dx,dz)};});}
+export const beside=(s:Station,side:number,up:number):THREE.Vector3=>new THREE.Vector3(s.p.x+s.sx*side,s.p.y+up,s.p.z+s.sz*side);

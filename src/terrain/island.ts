@@ -25,7 +25,7 @@ export class IslandTerrain {
   readonly heightTexture:THREE.DataTexture;
   readonly spawn:{x:number;y:number;z:number};
   readonly size:number;readonly halfSize:number;readonly resolution:number;readonly bounds:{minX:number;maxX:number;minZ:number;maxZ:number};readonly satellites:SatelliteIsland[]=[];
-  private readonly step:number;
+  readonly step:number;
   /** Lakes and rivers cut into this ground, or null: older islands have only the sea. */
   readonly fresh:FreshWaterPlan|null;
   /** Vertices near fresh water; the others need not ask how far it is. */
@@ -72,9 +72,15 @@ export class IslandTerrain {
   }
   /** Levels the yards of landmark sites into terraces that blend into the slope around them. Heights, normals and surface weights follow. */
   levelSites(yards:readonly {x:number;z:number;y:number;inner:number;outer:number}[]):void{
-    const n=this.resolution,p=this.geometry.getAttribute('position') as THREE.BufferAttribute,touched=new Set<number>(),texture=this.heightTexture.image.data as Uint8Array;
+    const n=this.resolution,p=this.geometry.getAttribute('position') as THREE.BufferAttribute,touched=new Set<number>();
     for(const yard of yards){const x0=Math.max(0,Math.floor((yard.x-yard.outer+this.halfSize)/this.step)),x1=Math.min(n,Math.ceil((yard.x+yard.outer+this.halfSize)/this.step)),z0=Math.max(0,Math.floor((yard.z-yard.outer+this.halfSize)/this.step)),z1=Math.min(n,Math.ceil((yard.z+yard.outer+this.halfSize)/this.step));
       for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const i=j*(n+1)+k,d=Math.hypot(p.getX(i)-yard.x,p.getZ(i)-yard.z);if(d>=yard.outer)continue;const h=this.heights[i]!,w=1-smoothstep(yard.inner,yard.outer,d);this.heights[i]=h+(yard.y-h)*w;touched.add(i);}}
+    this.settle(touched);
+  }
+  /** Gives single corners of the ground a new height: the beds of roads and railways. */
+  shape(heights:ReadonlyMap<number,number>):void{for(const [i,h] of heights)this.heights[i]=h;this.settle(new Set(heights.keys()));}
+  private settle(touched:ReadonlySet<number>):void{
+    const p=this.geometry.getAttribute('position') as THREE.BufferAttribute,texture=this.heightTexture.image.data as Uint8Array;
     if(!touched.size)return;for(const i of touched){p.setY(i,this.heights[i]!);texture[i*4]=texture[i*4+2]=Math.round(Math.max(0,Math.min(1,(this.heights[i]!+20)/100))*255);}
     this.geometry.computeVertexNormals();for(const i of touched)this.describeSurface(i);p.needsUpdate=true;this.heightTexture.needsUpdate=true;for(const name of ['color','surfaceWeights','surfaceClimate','normal'])this.geometry.getAttribute(name).needsUpdate=true;
   }

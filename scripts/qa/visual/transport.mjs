@@ -1,0 +1,29 @@
+/**
+ * Roads, bridges, railway and metro of a new island (revision 12) from fixed cameras.
+ *   TIDELAND_QA_URL=<QA build or dev server> TIDELAND_QA_SEED=731942 node scripts/qa/visual/transport.mjs [view,...]
+ */
+import {openGame} from '../lib/play.mjs';
+const seed=process.env.TIDELAND_QA_SEED||'731942',only=process.argv[2]?.split(','),g=await openGame({name:`transport-${seed}`,query:'?world=12'}),{page,api}=g;
+await g.world(seed);await page.addStyleTag({content:'.game-screen,.notifications,.test-badge{visibility:hidden!important}'});
+await api(look=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');const s=a.sim().state;s.timeOfDay=look==='night'?22.5:11;Object.assign(s.progression.weather,look==='rain'?{kind:'rain',blend:1,rain:1,storm:0,mist:.1,remaining:9000}:{kind:'clear',blend:0,rain:0,storm:0,mist:0,remaining:9000});},process.env.TIDELAND_LOOK||'day');
+const views=await api(()=>{const a=window.__TIDELAND,plan=a.transportForTest(),out=[],H=(x,z)=>a.height(x,z);if(!plan)return out;
+  const see=(id,points,i,ahead,side,up)=>{const n=points.length,p=points[i],q=points[Math.max(0,Math.min(n-1,i+ahead))],l=Math.hypot(q.x-p.x,q.z-p.z)||1,x=p.x-(q.z-p.z)/l*side,z=p.z+(q.x-p.x)/l*side;out.push({id,x,z,y:Math.max(H(x,z),p.y)+up,to:[q.x,q.y+.4,q.z]});};
+  const long=kind=>plan.roads.filter(r=>r.kind===kind).sort((p,q)=>q.points.length-p.points.length)[0],main=long('main').points,side=long('side')?.points;
+  see('main',main,Math.floor(main.length*.45),14,.8,1.7);see('main-top',main,Math.floor(main.length*.4),22,16,20);if(side)see('side',side,Math.floor(side.length*.5),12,.6,1.7);
+  const j=[...plan.junctions].sort((p,q)=>q.roads-p.roads)[0];if(j)out.push({id:'junction',x:j.x+16,z:j.z+16,y:Math.max(H(j.x+16,j.z+16),j.y)+11,to:[j.x,j.y,j.z]});
+  const wet=plan.roads.find(r=>r.bridges.length);if(wet){const b=wet.bridges[0],m=Math.round((b.from+b.to)/2);see('bridge',wet.points,Math.max(0,b.from-7),12,5,3.2);see('bridge-side',wet.points,m,1,17,3);out.at(-1).to=[wet.points[m].x,wet.points[m].y-.5,wet.points[m].z];}
+  const samples=a.transportWorksForTest().samples,close=(id,p,d,up,turn=.6)=>{if(p){const x=p.x+Math.sin(turn)*d,z=p.z+Math.cos(turn)*d;out.push({id,x,z,y:Math.max(H(x,z)+1,H(p.x,p.z)+up),to:[p.x,H(p.x,p.z)+up*.35,p.z]});}};
+  for(let i=0;i<3;i++){close(`wreck-${i}`,samples.wrecks?.[i],5.2,2.1,.6+i*2);close(`litter-${i}`,samples.litter?.[i],3.6,1.8,1+i);}close('heap',samples.heaps?.[0],4,1.9);close('guard',samples.guards?.[1],7,2.2);close('culvert',samples.culverts?.[0],6,1.5);
+  for(const i of [0,3]){const s=samples.signs?.[i],j=plan.junctions.reduce((m,j)=>s&&Math.hypot(j.x-s.x,j.z-s.z)<Math.hypot(m.x-s.x,m.z-s.z)?j:m);if(s){const l=Math.hypot(j.x-s.x,j.z-s.z);out.push({id:`sign-${i}`,x:s.x+(j.x-s.x)/l*3.4,z:s.z+(j.z-s.z)/l*3.4,y:s.y+.3,to:[s.x,s.y+.65,s.z]});}}
+  const r=plan.rail;if(r){const at=(m)=>((Math.floor(m/4)%r.points.length)+r.points.length)%r.points.length,ring=(id,i,ahead,side,up)=>{const pts=Array.from({length:40},(_,k)=>r.points[(i+k)%r.points.length]);see(id,pts,0,ahead,side,up);};
+    const ground=r.bed.findIndex((_,i)=>[0,8,16,24].every(k=>r.bed[(i+k)%r.bed.length]==='ground'));ring('rail',ground,12,3,2.2);ring('rail-top',ground,20,18,16);
+    if(r.crossings[0])ring('crossing',at(r.crossings[0].at-22),6,7,3.5);const via=r.bed.findIndex((b,i)=>b==='bridge'&&r.bed[(i+6)%r.bed.length]==='bridge');if(via>=0)ring('viaduct',via,8,20,4);
+    for(const [k,p] of r.portals.slice(0,2).entries()){const i=at(p),out1=r.bed[i]==='tunnel'?1:-1,q=r.points[(i+out1*9+r.points.length)%r.points.length],m=r.points[i];out.push({id:`portal-${k}`,x:q.x,z:q.z,y:q.y+2.6,to:[m.x,m.y+2,m.z]});}
+    for(const s of r.stops){const p=r.points[at(s.at)],q=r.points[at(s.at+24)],l=Math.hypot(q.x-p.x,q.z-p.z);out.push(s.under?{id:s.id,x:q.x-(q.x-p.x)/l*3,z:q.z,y:p.y+2.6,to:[p.x,p.y+1.6,p.z]}:{id:s.id,x:p.x-(q.z-p.z)/l*17,z:p.z+(q.x-p.x)/l*17,y:Math.max(H(p.x-(q.z-p.z)/l*17,p.z+(q.x-p.x)/l*17),p.y)+4,to:[p.x,p.y+1,p.z]});}}
+  return out;});
+const works=await api(()=>window.__TIDELAND.transportWorksForTest());console.log(JSON.stringify({...works,samples:undefined}));
+for(const v of views){if(only&&!only.includes(v.id))continue;
+  const hold=()=>api(v=>{const a=window.__TIDELAND,c=a.cameraState().world.position;if(Math.hypot(c[0]-v.x,c[1]-v.y,c[2]-v.z)>.02){const s=a.sim().state.player.position;a.teleport({x:v.x,y:s.y+v.y-c[1],z:v.z});}a.lookAt({x:v.to[0],y:v.to[1],z:v.to[2]});},v);
+  await api(v=>{const a=window.__TIDELAND;a.setCapturePaused(false);a.teleport({x:v.x,y:v.y-1.6,z:v.z});},v);for(let i=0;i<8;i++){await hold();await g.wait(130);}
+  await api(()=>window.__TIDELAND.setCapturePaused(true));await hold();await g.wait(250);await g.shot(v.id);console.log(v.id,[v.x,v.y,v.z].map(n=>n.toFixed(0)).join(' '));}
+await g.finish();await g.browser.close();

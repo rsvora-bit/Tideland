@@ -52,3 +52,7 @@ The style adds 0.2 to 0.8 ms on High and 0.3 to 1.65 ms on the Ultra preset. The
 - On Low and Medium there are no light shafts, contact shadows or colour grading; sky, sea, fresh water, leaves and ground still change.
 - The clouds are layers of a picture, not a volume.
 - Shallow sea has the turquoise of Vibrant Survival, as in the research.
+
+## The research branch
+
+`research/antigravity-v020-shader-overhaul` was removed from GitHub on 2026-12-25 at Roman's request; it had no local copy. Checked before: its last commit `e46fe536` is part of the development branch, no commit or file existed only there, the settings suite (15 checks, four profiles) and the check of the published build passed on `114ea98a`. The commits `c35214c9`, `39ceac3d` and `e46fe536` keep their authors and texts.

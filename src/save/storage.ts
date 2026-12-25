@@ -36,14 +36,14 @@ const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
 
 /** Reject the whole snapshot, rather than silently discarding the player's saved items. */
 /** Half the edge of a saved world in metres, by its generation and revision. */
-function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9||value.worldRevision===10||value.worldRevision===11?832:640):360;}
+function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9||value.worldRevision===10||value.worldRevision===11||value.worldRevision===12?832:640):360;}
 export function validateGameState(value: unknown): value is GameState {
   // The menu accepts ten digit seeds. Keep the complete safe-integer range
   // here so a valid custom island can be saved and continued later.
   if (!record(value) || value.version !== 1 || !integer(value.seed, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER) || !finite(value.elapsed, 0, 1e10) || !finite(value.timeOfDay, 0, 24) || !integer(value.nextId, 1)) return false;
   if (value.worldGeneration !== undefined && value.worldGeneration !== 1 && value.worldGeneration !== 2 && value.worldGeneration !== 3 && value.worldGeneration !== 4 && value.worldGeneration !== 5) return false;
-  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9 && value.worldRevision !== 10 && value.worldRevision !== 11) return false;
-  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9 || value.worldRevision === 10 || value.worldRevision === 11) && value.worldGeneration !== 5) return false;
+  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9 && value.worldRevision !== 10 && value.worldRevision !== 11 && value.worldRevision !== 12) return false;
+  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9 || value.worldRevision === 10 || value.worldRevision === 11 || value.worldRevision === 12) && value.worldGeneration !== 5) return false;
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
   if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
   if(value.player.salve!==undefined&&!finite(value.player.salve,0,600)||value.player.warmth!==undefined&&!finite(value.player.warmth,0,3600))return false;

@@ -85,7 +85,7 @@ const MORE_AT_SITE:Readonly<Record<number,readonly ContainerKind[]>>={0:['toolCh
 /** Metres around the start without a large crate, and the depth of sunken chests. */
 export const CRATE_START=250,SUNKEN={COUNT:14,APART:110,SHALLOW:-3,DEEP:-6.5} as const;
 export interface ContainerGround {seed:number;heightAt(x:number,z:number):number;/** Dry, level ground without trees, rocks, buildings or road. */free(x:number,z:number,room:number):boolean;
-  sites:readonly {id:string;kind:number;x:number;z:number}[];trails:readonly (readonly {x:number;z:number}[])[];
+  sites:readonly {id:string;kind:number;x:number;z:number}[];trails:readonly (readonly {x:number;z:number}[])[];/** How much wider than an old path each of them is. */verge?(trail:number):number;
   /** Present for islands that also get the containers of v0.20. */more?:{half:number;start:{x:number;z:number};seaFree(x:number,z:number,room:number):boolean}}
 /** Decides once per world where containers stand. Only the generated world counts, never what the player did, so names and places stay the same in every session. */
 export function planContainers(ground:ContainerGround):ContainerSpot[]{
@@ -97,14 +97,14 @@ export function planContainers(ground:ContainerGround):ContainerSpot[]{
   ground.trails.forEach((trail,t)=>{const rand=randomSource((ground.seed+7717*(t+1)+55001)|0);let next=26+rand()*26,done=0,group=0;
     for(let i=1;i<trail.length;i++){const a=trail[i-1]!,b=trail[i]!,length=Math.hypot(b.x-a.x,b.z-a.z);if(length<1e-3)continue;
       while(done+length>=next){const k=(next-done)/length,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k,nx=-(b.z-a.z)/length,nz=(b.x-a.x)/length,side=rand()<.5?-1:1,heap=group%4===3,name=`road-${t}-${group}`,wanted:ContainerKind[]=heap?['scrapPile','barrelBlue']:rand()<.34?['barrelYellow','barrelBlue']:rand()<.5?['barrelBlue','barrelBlue','barrelYellow']:['barrelBlue'];
-        wanted.forEach((kind,n)=>{for(let tries=0;tries<14;tries++){const off=side*(tries<9?1:-1)*(3.5+rand()*2.2),along=(rand()-.5)*3;if(put(`${name}-${n}`,kind,x+nx*off+nz*along,z+nz*off-nx*along,rand()*Math.PI*2))break;}});
+        wanted.forEach((kind,n)=>{for(let tries=0;tries<14;tries++){const off=side*(tries<9?1:-1)*(3.5+rand()*2.2+(ground.verge?.(t)??0)),along=(rand()-.5)*3;if(put(`${name}-${n}`,kind,x+nx*off+nz*along,z+nz*off-nx*along,rand()*Math.PI*2))break;}});
         group++;next+=54+rand()*40;}
       done+=length;}});
   // Everything below comes after the older kinds, so those stand where they always did.
   const more=ground.more;if(!more)return out;const far=(x:number,z:number)=>Math.hypot(x-more.start.x,z-more.start.z);
   for(const site of ground.sites){const rand=randomSource((ground.seed+hash(`${site.id}:v20`))|0),yard=rand()*Math.PI*2;(MORE_AT_SITE[site.kind]??[]).forEach((kind,n)=>{if(kind==='supplyCrate'&&far(site.x,site.z)<CRATE_START)return;
     for(let i=0;i<340;i++){const r=3.4+i*.06+rand()*1.6,a=yard+(rand()-.5)*(1.6+i*.03)+n*Math.PI*.7;if(put(`${site.id}-m${n}`,kind,site.x+Math.cos(a)*r,site.z+Math.sin(a)*r,rand()*Math.PI*2))break;}});}
-  ground.trails.forEach((trail,t)=>{const rand=randomSource((ground.seed+9949*(t+1)+20201)|0);let next=140+rand()*160,done=0,group=0;for(let i=1;i<trail.length;i++){const a=trail[i-1]!,b=trail[i]!,length=Math.hypot(b.x-a.x,b.z-a.z);if(length<1e-3)continue;while(done+length>=next){const k=(next-done)/length,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k;for(let tries=0;tries<20;tries++){const off=(rand()<.5?-1:1)*(3.4+rand()*2.6),along=(rand()-.5)*8;if(put(`road-${t}-red-${group}`,'redBarrel',x-(b.z-a.z)/length*off+(b.x-a.x)/length*along,z+(b.x-a.x)/length*off+(b.z-a.z)/length*along,rand()*Math.PI*2))break;}group++;next+=320+rand()*220;}done+=length;}});
+  ground.trails.forEach((trail,t)=>{const rand=randomSource((ground.seed+9949*(t+1)+20201)|0);let next=140+rand()*160,done=0,group=0;for(let i=1;i<trail.length;i++){const a=trail[i-1]!,b=trail[i]!,length=Math.hypot(b.x-a.x,b.z-a.z);if(length<1e-3)continue;while(done+length>=next){const k=(next-done)/length,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k;for(let tries=0;tries<20;tries++){const off=(rand()<.5?-1:1)*(3.4+rand()*2.6+(ground.verge?.(t)??0)),along=(rand()-.5)*8;if(put(`road-${t}-red-${group}`,'redBarrel',x-(b.z-a.z)/length*off+(b.x-a.x)/length*along,z+(b.x-a.x)/length*off+(b.z-a.z)/length*along,rand()*Math.PI*2))break;}group++;next+=320+rand()*220;}done+=length;}});
   const rand=randomSource((ground.seed+40487)|0),sunk:{x:number;z:number}[]=[];let placed=0;
   // One chest beside every sunken boat, on the sand between the spilled crates.
   for(const site of ground.sites){if(site.kind!==18)continue;const lot=randomSource((ground.seed+hash(`${site.id}:chest`))|0);for(let i=0;i<60;i++){const a=lot()*Math.PI*2,r=4.6+lot()*2.4+i*.03,x=site.x+Math.cos(a)*r,z=site.z+Math.sin(a)*r,y=ground.heightAt(x,z);if(y>-2.6||!more.seaFree(x,z,ROOM.sunkenChest))continue;out.push({id:`${site.id}-chest`,kind:'sunkenChest',x,y:y-.01,z,yaw:lot()*Math.PI*2});sunk.push({x,z});break;}}

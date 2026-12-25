@@ -1,5 +1,6 @@
 import { styleUniforms } from '../../shaderStyle';
 import * as THREE from 'three';
+import { ROAD_HALF, type TransportPlan } from '../../../world/transport';
 import { asset } from '../environmentArtOverhaul';
 import { envArtAssetUrl } from '../envArtAssetPath';
 import { compressedSource } from '../compressedTextures';
@@ -26,11 +27,12 @@ export async function loadGroundTextures(anisotropy: number, colour: 512 | 1024 
 }
 const L = Object.fromEntries(GROUND_LAYERS.map((n, i) => [n, i])) as Record<typeof GROUND_LAYERS[number], number>;
 const HEAD = /* glsl */`
-uniform sampler2DArray lsA;uniform sampler2DArray lsS;uniform float lsWet,lsPool;uniform float shaderStyle;uniform float lsDebug;uniform sampler2D lsRoad;uniform float lsRoadSize;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;
+uniform sampler2DArray lsA;uniform sampler2DArray lsS;uniform float lsWet,lsPool;uniform float shaderStyle;uniform float lsDebug;uniform sampler2D lsRoad;uniform float lsRoadSize;uniform float lsPaved;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;
 const float lsTile[12]=float[12](${GROUND_LAYERS.map(n => GROUND_TILE[n].toFixed(2)).join(',')});
 float lsH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float lsN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lsH(i),lsH(i+vec2(1,0)),f.x),mix(lsH(i+vec2(0,1)),lsH(i+1.),f.x),f.y);}
 float lsF(vec2 p){return lsN(p)*.55+lsN(p*2.13+7.1)*.28+lsN(p*4.31-3.7)*.17;}
+float lsCrack(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=g+vec2(lsH(i+g),lsH(i+g+17.3))-f;float d=dot(o,o);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 const mat2 lsR=mat2(.7986,.6018,-.6018,.7986);
 void lsTop(int i,vec2 p,vec2 dx,vec2 dy,float pick,out vec4 a,out vec4 s){float t=1./lsTile[i],l=float(i);vec2 q=lsR*p*t*.713+vec2(.37,.61),qx=lsR*dx*t*.713,qy=lsR*dy*t*.713;vec4 a0=textureGrad(lsA,vec3(p*t,l),dx*t,dy*t),a1=textureGrad(lsA,vec3(q,l),qx,qy);float m=smoothstep(.42,.58,pick+(a1.a-a0.a)*.22);a=mix(a0,a1,m);vec4 s0=textureGrad(lsS,vec3(p*t,l),dx*t,dy*t),s1=textureGrad(lsS,vec3(q,l),qx,qy);vec2 n0=(s0.xy*2.-1.)*vec2(1,-1),n1=((s1.xy*2.-1.)*vec2(1,-1))*lsR;s=vec4(mix(n0,n1,m),mix(s0.zw,s1.zw,m));}`;
 const BODY = /* glsl */`
@@ -53,6 +55,13 @@ vec3 col=A0.rgb*b3.x+A1.rgb*b3.y+A2.rgb*b3.z;vec4 sf=S0*b3.x+S1*b3.y+S2*b3.z;flo
 float wetL=lsWet<=.001?0.:pow(lsWet,mix(1.45,.62,cl.z)),poolL=lsPool<=.001?0.:pow(lsPool,mix(1.15,.72,cl.z));
 float cw=(i0==${L.cliff}?b3.x:0.)+(i1==${L.cliff}?b3.y:0.)+(i2==${L.cliff}?b3.z:0.);
 if(cw>.01&&steep>.06){vec3 tb=pow(abs(gN),vec3(5.));tb.y*=.35;tb/=tb.x+tb.y+tb.z;float t=1./lsTile[${L.cliff}];vec2 ux=vec2(gp.z,-gp.y)*t+vec2((n3-.5)*.05),uz=vec2(gp.x,-gp.y)*t+vec2((n3-.5)*.05),ux2=ux*.31+.4,uz2=uz*.31+.4;const float C=${L.cliff}.;vec4 cx=mix(texture(lsA,vec3(ux,C)),texture(lsA,vec3(ux2,C)),.38),cz=mix(texture(lsA,vec3(uz,C)),texture(lsA,vec3(uz2,C)),.38);vec4 sx=texture(lsS,vec3(ux,C)),sz=texture(lsS,vec3(uz,C)),sx2=texture(lsS,vec3(ux2,C)),sz2=texture(lsS,vec3(uz2,C));vec4 ca=(cx*tb.x+cz*tb.z)/max(.001,tb.x+tb.z);float side=smoothstep(.06,.24,steep);col=mix(col,ca.rgb,cw*side);relief=mix(relief,ca.a,cw*side);vec2 nx=(sx.xy+sx2.xy*1.2)-1.1,nz=(sz.xy+sz2.xy*1.2)-1.1;pert=mix(pert,vec3(nz.x*tb.z,nx.y*tb.x+nz.y*tb.z,nx.x*tb.x)*1.9,cw*side);sf.zw=mix(sf.zw,(sx.zw*tb.x+sz.zw*tb.z)/max(.001,tb.x+tb.z),cw*side);}
+// Asphalt of the big roads: old, cracked, patched, eaten by grass and earth from the sides, with worn white paint.
+float asphalt=0.;if(lsPaved>0.){vec4 rf=texture2D(lsRoad,gp.xz/lsRoadSize+.5);float inside=rf.g*7.-3.;if(rf.g>.02&&inside>-.9){
+float ragged=(n3-.5)*1.1+(n2-.5)*.9;asphalt=smoothstep(-.12,.10,inside+ragged*.55);float hole=smoothstep(.70,.76,n3*.52+n2*.48)*step(.5,inside);asphalt*=1.-hole*.85;
+if(asphalt>.003){float far=smoothstep(14.,60.,viewD),fine=mix(lsN(gp.xz*31.),.5,far),grit=mix(lsN(gp.xz*83.+4.),.5,smoothstep(5.,18.,viewD));vec2 cp=gp.xz+vec2(n3-.5,n2-.5)*1.3+vec2(fine-.5,grit-.5)*.10;float c1=lsCrack(cp*.42),c2=lsCrack(cp*1.9+7.),net=smoothstep(.54,.68,lsN(gp.xz*.17+5.)*.6+n2*.4),crack=(1.-smoothstep(.004,.016,c1))*.85+(1.-smoothstep(.012,.05,c2))*net*.9;crack=min(1.,crack)*(1.-far*.6);
+float across=(rf.b-.5)*12.,patchy=step(.60,lsN(floor(gp.xz*.21)+3.))*step(.5,lsH(floor(gp.xz*.42)));vec3 tar=mix(vec3(.066,.067,.069),vec3(.112,.109,.102),n2*.6+n1*.4)*(.80+fine*.26+grit*.22);tar*=1.-patchy*.24;tar=mix(tar,tar*1.13,exp(-pow((abs(across)-1.55)/.55,2.)));tar=mix(tar,vec3(.050,.047,.042),crack*.75);tar=mix(tar,vec3(.20,.165,.115),smoothstep(.55,-.1,inside)*.55*(.5+n3));
+float px=max(.012,fwidth(across)*.75),main=smoothstep(.22,.30,rf.a),wear=smoothstep(.30,.56,n3*.55+fine*.45),centre=(1.-smoothstep(.07,.07+px,abs(across)))*smoothstep(.60,.70,rf.a),side=1.-smoothstep(.055,.055+px,abs(inside-.42)),paint=max(centre,side*.9)*main*wear*(1.-crack*.8);tar=mix(tar,vec3(.50,.49,.44),paint*.78);
+col=mix(col,tar,asphalt);for(int i=0;i<12;i++)W[i]*=1.-asphalt;relief=mix(relief,.45+fine*.1-crack*.35,asphalt);pert=mix(pert,vec3((fine-.5)*.35,0.,(grit-.5)*.35),asphalt);sf.zw=mix(sf.zw,vec2(mix(.86,.72,patchy),1.-crack*.5),asphalt);}}}
 // snow settles into the hollows first, then covers; it slides off steep faces
 float snowW=smoothstep(.16,.62,cl.y+(n3-.5)*.22-relief*.20+(1.-steep)*.10-.06-road*.20-rut*.22)*(1.-smoothstep(.20,.40,steep));if(snowW>.01){vec4 a,s;lsTop(${L.snow},gp.xz,gx,gy,pick,a,s);col=mix(col,a.rgb*.70,snowW);sf=mix(sf,s,snowW);pert=mix(pert,vec3(s.x,0.,s.y),snowW);}
 col*=mix(1.,.74,clamp(W[6]+W[7]*.4,0.,1.)*(1.-snowW));
@@ -73,7 +82,7 @@ diffuseColor.rgb=col*mix(1.,ao,.35);if(lsDebug>.5){vec3 dc=vec3(0.);for(int i=0;
 
 export interface GroundMaterialHandle { material: THREE.MeshStandardMaterial; debug: { value: number }; /** Swaps the texture arrays in place; the caller disposes the old ones. */ use(tex: GroundTextures): void }
 /** Distance to the nearest trail over the whole island: 1 on its centre line, 0 at 6 m. */
-export interface RoadField { texture: THREE.DataTexture; size: number }
+export interface RoadField { texture: THREE.DataTexture; size: number; paved?: boolean }
 export function roadField(trails: readonly (readonly { x: number; z: number }[])[], size: number, resolution = 2048): RoadField {
   const data = new Uint8Array(resolution * resolution), step = size / resolution, reach = 6;
   for (const trail of trails) for (let i = 1; i < trail.length; i++) { const a = trail[i - 1]!, b = trail[i]!, dx = b.x - a.x, dz = b.z - a.z, length2 = dx * dx + dz * dz || 1, at = (v: number) => (v + size / 2) / step - .5;
@@ -81,11 +90,24 @@ export function roadField(trails: readonly (readonly { x: number; z: number }[])
     for (let j = z0; j <= z1; j++) for (let k = x0; k <= x1; k++) { const x = (k + .5) * step - size / 2, z = (j + .5) * step - size / 2, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / length2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t), v = Math.round(255 * Math.max(0, 1 - d / reach)), o = j * resolution + k; if (v > data[o]!) data[o] = v; } }
   const texture = new THREE.DataTexture(data, resolution, resolution, THREE.RedFormat); texture.magFilter = texture.minFilter = THREE.LinearFilter; texture.needsUpdate = true; return { texture, size };
 }
+/** Ground picture of the roads of revision 12. R: distance to a dirt track, as `roadField`. G: metres inside the edge of a paved road. B: place across the road. A: dashes along a main road, 0 on a side road and at crossings. */
+export function transportField(plan: TransportPlan, size: number, resolution = 2048): RoadField {
+  const data = new Uint8Array(resolution * resolution * 4), step = size / resolution, byte = (v: number) => Math.max(0, Math.min(255, Math.round(v))), busy = new Map<string, number>();
+  for (const road of plan.roads) if (road.kind !== 'track') for (const end of road.ends) busy.set(end, (busy.get(end) ?? 0) + 1);
+  for (const road of plan.roads) { const half = ROAD_HALF[road.kind], paved = road.kind !== 'track', reach = paved ? half + 3 : 6, total = (road.points.length - 1) * 3;
+    road.points.forEach((b, i) => { const a = road.points[i - 1]; if (!a || road.bridges.some(s => i > s.from + 1 && i < s.to)) return;
+      const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, at = (v: number) => (v + size / 2) / step - .5, x0 = Math.max(0, Math.floor(at(Math.min(a.x, b.x) - reach))), x1 = Math.min(resolution - 1, Math.ceil(at(Math.max(a.x, b.x) + reach))), z0 = Math.max(0, Math.floor(at(Math.min(a.z, b.z) - reach))), z1 = Math.min(resolution - 1, Math.ceil(at(Math.max(a.z, b.z) + reach)));
+      for (let j = z0; j <= z1; j++) for (let k = x0; k <= x1; k++) { const x = (k + .5) * step - size / 2, z = (j + .5) * step - size / 2, raw = ((x - a.x) * dx + (z - a.z) * dz) / l, t = Math.max(0, Math.min(l, raw)), d = Math.hypot(x - a.x - dx / l * t, z - a.z - dz / l * t), o = (j * resolution + k) * 4;
+        if (!paved) { data[o] = Math.max(data[o]!, byte(255 * (1 - d / 6))); continue; }
+        const edge = byte((half - d + 3) / 7 * 255); if (edge <= data[o + 1]!) continue; const s = (i - 1) * 3 + t, open = Math.min((busy.get(road.ends[0]) ?? 0) > 2 ? s : 99, (busy.get(road.ends[1]) ?? 0) > 2 ? total - s : 99);
+        data[o + 1] = edge; data[o + 2] = byte(127.5 + ((x - a.x) * -dz + (z - a.z) * dx) / l / 6 * 127.5); data[o + 3] = road.kind !== 'main' || open < 9 ? 0 : byte(165 + Math.cos(s / 9 * Math.PI * 2) * 85); } }); }
+  const texture = new THREE.DataTexture(data, resolution, resolution, THREE.RGBAFormat); texture.magFilter = texture.minFilter = THREE.LinearFilter; texture.needsUpdate = true; return { texture, size, paved: true };
+}
 export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: number }, road?: RoadField, pool: { value: number } = wetness): GroundMaterialHandle {
   const m = new THREE.MeshStandardMaterial({ name: 'landscape ground', roughness: 1, metalness: 0 }), debug = { value: 0 }, albedo = { value: tex.albedo }, surface = { value: tex.surface };
   m.userData.surfaceWetness = wetness;
   m.onBeforeCompile = s => {
-    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsPool: pool, lsDebug: debug, shaderStyle: styleUniforms.shaderStyle, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 } });
+    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsPool: pool, lsDebug: debug, shaderStyle: styleUniforms.shaderStyle, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 }, lsPaved: { value: road?.paved ? 1 : 0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 surfaceWeights;attribute vec4 surfaceClimate;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP=position;vLN=normal;vLW=surfaceWeights;vLC=surfaceClimate;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SKY_REFLECTION_GLSL}\n${HEAD}`).replace('#include <map_fragment>', BODY)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sf.z,.05,1.);roughnessFactor=mix(roughnessFactor,.42,damp*.6);roughnessFactor=mix(roughnessFactor,.10,film*.85);roughnessFactor=mix(roughnessFactor,.04,pool);')
@@ -94,5 +116,5 @@ export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: n
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.45,1.,damp);material.specularF90*=mix(.35,1.,damp);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(1.,ao,.6)*1.25;reflectedLight.indirectSpecular*=ao;');
   };
-  m.customProgramCacheKey = () => 'landscape-ground-v5'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
+  m.customProgramCacheKey = () => 'landscape-ground-v6'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
 }
