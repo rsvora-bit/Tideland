@@ -81,6 +81,21 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X24 | trains: freight and terminal | done, see `reports/TRANSPORT.md` |
 | X25 | trains: engines, horn, lights | built, sounds wait for the owner |
 
+## Stage 9 — the ocean (approved by the owner on 2026-12-25; Claude Code)
+
+World revision 13. Until the whole stage is checked, only a development or QA build makes one, with `?world=13`; every other new game gets revision 12 and old saves keep their own island. Rules and numbers: [OCEAN](OCEAN.md).
+
+| WP | Content | State |
+| --- | --- | --- |
+| O-A | inventory of water queries, revision 13, baseline | done; frame time of the finished sea is measured in O-G |
+| O-B | deep and wide sea, light under water, plants, rocks, fish | built; coastal wrecks and light shafts not decided |
+| O-C | underwater laboratories: graph, rooms, moonpool, puzzle, loot, map | open |
+| O-D | diving: tank, mask, fins, air refill | open |
+| O-E | kayak, motor boat, fast boat, one-seat submarine | open |
+| O-F | bicycle, salt water, sea area on the Development Island | open |
+| O-G | saves, performance, integration, revision 13 for every new game | open |
+| O-H | pictures for README and web, hand-over (takes over X14) | open |
+
 ## Průběžný přehled pro Romana
 
 Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí a metrem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
@@ -121,7 +136,8 @@ Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
 | Moss as dark ovals on snow in old saves; blocky reeds up close | G7, P2 |
 | Frame times of Windows RTX 5060 not written down | QA plan, first measurement |
 | Tasks from the notes in the places | later version |
-| Farming, illness, salt water, boats, swimming animals | later version |
+| Salt water, boats, life in the sea | stage 9 below |
+| Farming, illness | later version |
 
 ## After the main scope: quality pass
 

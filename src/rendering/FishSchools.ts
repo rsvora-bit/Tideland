@@ -6,6 +6,7 @@ import type {FreshWaterPlan} from '../world/freshWater';
 const LOOK:Readonly<Record<FishKind,{back:string;side:string;belly:string;deep:number;wide:number;marks:number}>>={
   sprat:{back:'#3f5d63',side:'#b9c9cc',belly:'#eef2f0',deep:.95,wide:.9,marks:0},mackerel:{back:'#1f4f57',side:'#9fb8b6',belly:'#eceee6',deep:1,wide:1,marks:1},cod:{back:'#5d5a3c',side:'#8d8660',belly:'#d3ccb0',deep:1.22,wide:1.35,marks:.55},
   trout:{back:'#4c4f2c',side:'#a59a63',belly:'#e0d6b4',deep:1.02,wide:1.1,marks:.7},perch:{back:'#3f4a26',side:'#8f9250',belly:'#d9d3ac',deep:1.28,wide:1.05,marks:1},
+  bream:{back:'#5c4a45',side:'#b7a49b',belly:'#dcd2c8',deep:1.75,wide:.95,marks:.35},pollock:{back:'#2f3b35',side:'#7d8c84',belly:'#cfd3cb',deep:1.08,wide:1.1,marks:0},basker:{back:'#33383a',side:'#565b5a',belly:'#8b8c86',deep:.92,wide:1.25,marks:.15},
 };
 /** A fish one metre long, head towards +z: ten rings, a forked tail, back, belly and side fins. `zone` is 0 on the belly, 1 on the back, 2 on fins, 3 on the eye. */
 export function fishGeometry():THREE.BufferGeometry{
@@ -49,8 +50,8 @@ export class FishSchools {
   readonly life:FishLife;readonly mesh:THREE.InstancedMesh;private readonly swim:THREE.InstancedBufferAttribute;private readonly paint:readonly THREE.InstancedBufferAttribute[];private readonly dummy=new THREE.Object3D();
   private readonly colors=Object.fromEntries((Object.keys(LOOK) as FishKind[]).map(k=>[k,[LOOK[k].back,LOOK[k].side,LOOK[k].belly].map(c=>new THREE.Color(c))])) as Record<FishKind,THREE.Color[]>;
   lastMs=0;private readonly glow={value:.3};
-  constructor(scene:THREE.Scene,seed:number,heightAt:(x:number,z:number)=>number,plan:FreshWaterPlan|null=null,sea=true){
-    this.life=new FishLife(seed,heightAt,plan,sea);const geometry=fishGeometry();this.swim=new THREE.InstancedBufferAttribute(new Float32Array(FISH_LIMIT*4),4).setUsage(THREE.DynamicDrawUsage);this.paint=['fishBack','fishSide','fishBelly'].map(name=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(FISH_LIMIT*3),3).setUsage(THREE.DynamicDrawUsage);geometry.setAttribute(name,a);return a;});geometry.setAttribute('swim',this.swim);
+  constructor(scene:THREE.Scene,seed:number,heightAt:(x:number,z:number)=>number,plan:FreshWaterPlan|null=null,sea=true,deep=false){
+    this.life=new FishLife(seed,heightAt,plan,sea,deep);const geometry=fishGeometry();this.swim=new THREE.InstancedBufferAttribute(new Float32Array(FISH_LIMIT*4),4).setUsage(THREE.DynamicDrawUsage);this.paint=['fishBack','fishSide','fishBelly'].map(name=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(FISH_LIMIT*3),3).setUsage(THREE.DynamicDrawUsage);geometry.setAttribute(name,a);return a;});geometry.setAttribute('swim',this.swim);
     this.mesh=new THREE.InstancedMesh(geometry,fishMaterial(this.glow),FISH_LIMIT);this.mesh.name='Schools of fish';this.mesh.frustumCulled=false;this.mesh.visible=false;this.mesh.count=0;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.mesh.raycast=()=>{};scene.add(this.mesh);
   }
   update(dt:number,eye:THREE.Vector3Like,underWater:boolean,daylight=1):void{

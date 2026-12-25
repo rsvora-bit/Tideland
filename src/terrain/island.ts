@@ -1,3 +1,4 @@
+import {SeaFloor,drawSeaGround,seaBed} from '../world/seaFloor';
 import * as THREE from 'three';
 import {WORLD,WORLD_GENERATION_5,WORLD_REVISION_6} from '../config/balance';
 import type {WorldGeneration,WorldRevision} from '../core/types';
@@ -34,6 +35,8 @@ export class IslandTerrain {
   readonly spawn:{x:number;y:number;z:number};
   readonly size:number;readonly halfSize:number;readonly resolution:number;readonly bounds:{minX:number;maxX:number;minZ:number;maxZ:number};readonly satellites:SatelliteIsland[]=[];
   readonly step:number;
+  /** Coarse bed round the fine ground of worlds with a deep sea, or null. */
+  readonly sea:SeaFloor|null;
   /** Lakes and rivers cut into this ground, or null: older islands have only the sea. */
   readonly fresh:FreshWaterPlan|null;
   /** Vertices near fresh water; the others need not ask how far it is. */
@@ -52,6 +55,8 @@ export class IslandTerrain {
     const p=this.geometry.getAttribute('position');this.heights=new Float32Array((n+1)*(n+1));
     const texData=new Uint8Array(p.count*4);
     for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=this.rawHeight(x,z);p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);/* Red is the height, green how far the sea reaches. */texData.set([v,255,v,255],i*4);}
+    this.sea=generation===5&&revision>=13&&!developmentIsland?new SeaFloor(this.halfSize,this.step,this.noise,(x,z)=>this.rawHeight(x,z)):null;
+    if(this.sea){this.sea.hem(this.heights,n);for(let i=0;i<p.count;i++)if(i<=n||i>=n*(n+1)||i%(n+1)===0||i%(n+1)===n)p.setY(i,this.heights[i]!);}
     this.fresh=developmentIsland?DEVELOPMENT_FRESH_WATER:generation===5&&revision>=10?this.cutFreshWater(seed,texData):null;
     if(developmentIsland)for(let i=0;i<p.count;i++)texData[i*4+1]=Math.round(tideAt(DEVELOPMENT_FRESH_WATER,p.getX(i),p.getZ(i))*255);
     groundNormals(this.geometry);
@@ -74,6 +79,7 @@ export class IslandTerrain {
       let sand=(1-smoothstep(1.6,4.8,h))*(1-rock);
       // The bed and the edge of a river are gravel and mud, not grass.
       if(this.fresh&&this.nearFresh?.[i])sand=Math.max(sand,(1-smoothstep(.4,SHORE+1.6,freshWaterDistance(this.fresh,x,z)))*.86*(1-rock));
+      if(this.sea&&h<-2.4){drawSeaGround(this.noise,x,z,h,slope,rock,i,weights,climateWeights,colors);return;}
       weights[i*3]=sand;weights[i*3+1]=rock;weights[i*3+2]=1-sand-rock;
       const variation=.87+n1*.24;let tr=1,tg=1,tb=1,arid=0,snow=0,forest=0,marsh=0;if(this.generation===5){const c=this.climateAtRaw(x,z,h),wetlandNoise=this.revision>=6?this.noise.at(x*.0071+72,z*.0071-31):0;({snow,arid,forest,marsh}=surfaceClimate(c,h,slope,wetlandNoise));tr=.95+(.78-.95)*forest;tg=1+(.94-1)*forest;tb=.86+(.72-.86)*forest;tr+=(1.08-tr)*arid;tg+=(.93-tg)*arid;tb+=(.70-tb)*arid;tr+=(1.28-tr)*snow;tg+=(1.30-tg)*snow;tb+=(1.34-tb)*snow;tr+=(.91-tr)*rock;tg+=(.94-tg)*rock;tb+=(.96-tb)*rock;tr+=(1.03-tr)*marsh;tg+=(.99-tg)*marsh;tb+=(.87-tb)*marsh;}/* Wet ground beside fresh water. */if(this.fresh?.even&&this.nearFresh?.[i]){const dry=.66+.34*smoothstep(0,3,freshWaterDistance(this.fresh,x,z));tr*=dry;tg*=dry;tb*=dry;}colors[i*3]=variation*tr;colors[i*3+1]=variation*tg;colors[i*3+2]=variation*tb;
       climateWeights[i*4]=arid;climateWeights[i*4+1]=snow;climateWeights[i*4+2]=forest;climateWeights[i*4+3]=marsh;
@@ -185,11 +191,14 @@ export class IslandTerrain {
     h+=(fold-.47)*12*land+(detail-.5)*4.2*smoothstep(5,85,edge);
     if(this.revision>=7)h+=landRelief(n,x,z,edge,h);
     if(satelliteHeight>-19)h=Math.max(h,satelliteHeight);
+    if(this.revision>=13&&h<-5)h=seaBed(n,x*worldScale,z*worldScale,-edge*worldScale,h);
     const scale=this.revision>=6?WORLD_REVISION_6.HORIZONTAL_SCALE:1,starter=1-smoothstep(18,48,Math.hypot(x-this.spawn.x/scale,z-this.spawn.z/scale));return h*(1-starter)+4.6*starter;
   }
 
   /** Triangle interpolation is identical to the indexed Rapier ground mesh. */
-  heightAt(x:number,z:number):number {return gridHeight(this,x,z);}
+  heightAt(x:number,z:number):number {return this.sea&&(x<-this.halfSize||z<-this.halfSize||x>=this.halfSize||z>=this.halfSize)?this.sea.heightAt(x,z):gridHeight(this,x,z);}
+  /** Half the edge of the world with its sea. */
+  get seaHalf():number{return this.sea?.half??this.halfSize;}
   slopeAt(x:number,z:number):number{return Math.hypot(this.heightAt(x+2,z)-this.heightAt(x-2,z),this.heightAt(x,z+2)-this.heightAt(x,z-2))/4;}
   private climateAtRaw(x:number,z:number,h:number):ClimateSample{const px=x,pz=z;if(this.revision>=7&&!this.developmentIsland){const [ox,oz]=climateWarp(this.noise,x,z);x+=ox;z+=oz;}const macro=this.noise.fbm(x*.0021+70,z*.0021-33,4),wet=this.noise.fbm(x*.0027-12,z*.0027+57,4);return {temperature:Math.max(0,Math.min(1,.62+pz/this.size*.42-h*.006+(macro-.5)*.18)),moisture:Math.max(0,Math.min(1,.54-px/this.size*.20+(wet-.5)*.38)),continentalness:Math.max(0,Math.min(1,(h+5)/45))};}
   climateAtSample(x:number,z:number,h:number):ClimateSample{if(this.generation<5)return {temperature:Math.max(0,Math.min(1,.58-h*.004)),moisture:this.forestAtSample(x,z,h),continentalness:Math.max(0,Math.min(1,(h+4)/30))};return this.climateAtRaw(x,z,h);}

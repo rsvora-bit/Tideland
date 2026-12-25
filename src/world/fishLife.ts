@@ -1,11 +1,12 @@
 import type {FreshWaterPlan} from './freshWater';
 /** Schools of fish around a swimmer. Where they live follows from the island's seed; where they swim is a pure function of time, so nothing is saved. */
-export type FishKind='sprat'|'mackerel'|'cod'|'trout'|'perch';
+export type FishKind='sprat'|'mackerel'|'cod'|'trout'|'perch'|/* deep sea of revision 13 */'bream'|'pollock'|'basker';
 export const FISH_LIMIT=72;
 /** Size in metres, fish in a school, metres kept from the bottom, metres per second. */
 export const FISH:Readonly<Record<FishKind,{size:number;count:number;above:number;pace:number;spread:number}>>={
   sprat:{size:.21,count:30,above:1.1,pace:1.1,spread:1.3},mackerel:{size:.42,count:14,above:1.3,pace:1.7,spread:1.9},cod:{size:.62,count:4,above:.45,pace:.55,spread:2.4},
   trout:{size:.34,count:4,above:.16,pace:.35,spread:.7},perch:{size:.25,count:9,above:.3,pace:.5,spread:1.1},
+  bream:{size:.36,count:11,above:.5,pace:.6,spread:1.8},pollock:{size:.74,count:9,above:2,pace:1,spread:3},/** A basking shark: slow, alone and harmless. */basker:{size:5.4,count:1,above:3.4,pace:.85,spread:.4},
 };
 export interface School {id:string;kind:FishKind;x:number;z:number;/** Lowest and highest a fish may swim here. */low:number;high:number;radius:number;turn:number;phase:number;/** Pushed aside by a swimmer. */dx:number;dz:number;/** In a lake or a river. */fresh?:boolean}
 export interface FishFrame {x:number;y:number;z:number;yaw:number;pitch:number;beat:number;size:number;kind:FishKind;shade:number}
@@ -21,6 +22,14 @@ export function schoolIn(seed:number,cx:number,cz:number,heightAt:(x:number,z:nu
   const low=bottom+look.above,high=-1.1;if(high-low<.7)return null;
   return {id:`${cx}:${cz}`,kind,x,z,low,high:kind==='cod'?Math.min(high,low+.9):high,radius:WANDER*(.55+.45*roll(seed,cx,cz,4)),turn:roll(seed,cx,cz,5)<.5?-1:1,phase:roll(seed,cx,cz,6)*Math.PI*2,dx:0,dz:0};
 }
+/** The same for the deep sea: bream round rocks, pollock over the open bed and now and then one large, slow shark. */
+export function deepSchoolIn(seed:number,cx:number,cz:number,heightAt:(x:number,z:number)=>number):School|null{
+  const x=(cx+.25+roll(seed,cx,cz,1)*.5)*CELL,z=(cz+.25+roll(seed,cx,cz,2)*.5)*CELL,bed=heightAt(x,z);if(bed>-9.5)return schoolIn(seed,cx,cz,heightAt);if(roll(seed,cx,cz,0)>.68)return null;
+  const pick=roll(seed,cx,cz,3),kind:FishKind=bed<-17&&pick<.05?'basker':bed<-13?(pick<.36?'pollock':pick<.58?'bream':pick<.72?'cod':pick<.88?'mackerel':'sprat'):pick<.34?'bream':pick<.52?'cod':pick<.76?'mackerel':'sprat',look=FISH[kind],circle=kind==='basker'?15:kind==='pollock'?8:WANDER;
+  let bottom=bed;const reach=circle+(kind==='basker'?2:SHY)+look.spread;for(let i=0;i<16;i++){const a=i/16*Math.PI*2;for(const r of [reach*.5,reach])bottom=Math.max(bottom,heightAt(x+Math.cos(a)*r,z+Math.sin(a)*r));}
+  const low=bottom+look.above,top=kind==='basker'?-3.2:-1.4;if(top-low<.8)return null;const high=kind==='cod'||kind==='bream'?Math.min(top,low+1.6):kind==='pollock'?Math.min(top,low+5):top;
+  return {id:`${cx}:${cz}`,kind,x,z,low,high,radius:circle*(.6+.4*roll(seed,cx,cz,4)),turn:roll(seed,cx,cz,5)<.5?-1:1,phase:roll(seed,cx,cz,6)*Math.PI*2,dx:0,dz:0};
+}
 /** Perch in the lakes and trout in the deeper reaches of the rivers. They follow from the island, like the schools of the sea. */
 export function freshSchools(seed:number,plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number):School[]{
   const out:School[]=[],add=(id:string,kind:FishKind,x:number,z:number,level:number,room:number)=>{
@@ -33,14 +42,14 @@ export function freshSchools(seed:number,plan:FreshWaterPlan,heightAt:(x:number,
 export class FishLife {
   readonly schools=new Map<string,School|null>();readonly frames:FishFrame[]=[];count=0;private time=0;
   private readonly inland:readonly School[];
-  constructor(private readonly seed:number,private readonly heightAt:(x:number,z:number)=>number,plan:FreshWaterPlan|null=null,/** Older islands have no fish in the sea. */private readonly sea=true){this.inland=plan?freshSchools(seed,plan,heightAt):[];for(let i=0;i<FISH_LIMIT;i++)this.frames.push({x:0,y:0,z:0,yaw:0,pitch:0,beat:0,size:0,kind:'sprat',shade:1});}
+  constructor(private readonly seed:number,private readonly heightAt:(x:number,z:number)=>number,plan:FreshWaterPlan|null=null,/** Older islands have no fish in the sea. */private readonly sea=true,/** Bed of revision 13 with its own species. */private readonly deep=false){this.inland=plan?freshSchools(seed,plan,heightAt):[];for(let i=0;i<FISH_LIMIT;i++)this.frames.push({x:0,y:0,z:0,yaw:0,pitch:0,beat:0,size:0,kind:'sprat',shade:1});}
   /** A school of a lake or river within this distance, for rings on the water. */
   risingNear(x:number,z:number,reach:number):School|null{let best:School|null=null,far=reach;for(const s of this.inland){const d=Math.hypot(s.x-x,s.z-z);if(d<far){far=d;best=s;}}return best;}
   /** Schools close enough to be seen through the water, nearest first. */
   near(x:number,z:number):School[]{
     const cx=Math.floor(x/CELL),cz=Math.floor(z/CELL),found:{school:School;d:number}[]=[];
     for(const school of this.inland){const d=Math.hypot(school.x-x,school.z-z);if(d<REACH*.8)found.push({school,d});}
-    if(this.sea)for(let i=-2;i<=2;i++)for(let k=-2;k<=2;k++){const key=`${cx+i}:${cz+k}`;let school=this.schools.get(key);if(school===undefined)this.schools.set(key,school=schoolIn(this.seed,cx+i,cz+k,this.heightAt));if(!school)continue;const d=Math.hypot(school.x-x,school.z-z);if(d<REACH)found.push({school,d});}
+    if(this.sea)for(let i=-2;i<=2;i++)for(let k=-2;k<=2;k++){const key=`${cx+i}:${cz+k}`;let school=this.schools.get(key);if(school===undefined)this.schools.set(key,school=(this.deep?deepSchoolIn:schoolIn)(this.seed,cx+i,cz+k,this.heightAt));if(!school)continue;const d=Math.hypot(school.x-x,school.z-z);if(d<REACH)found.push({school,d});}
     // A long swim does not collect the whole sea.
     if(this.schools.size>240)for(const key of this.schools.keys()){if(this.schools.size<=120)break;this.schools.delete(key);}
     return found.sort((a,b)=>a.d-b.d).map(f=>f.school);
@@ -59,7 +68,7 @@ export class FishLife {
         const f=this.frames[this.count++]!;f.x=cx+cos*side+sin*along;f.z=cz-sin*side+cos*along;f.y=Math.min(s.high,Math.max(s.low,cy+up));
         // They part around a swimmer instead of passing through.
         const px=f.x-viewer.x,py=f.y-viewer.y,pz=f.z-viewer.z,d=Math.hypot(px,pz)||1,room=1.5-Math.hypot(d,py);if(room>0){f.x+=px/d*room;f.z+=pz/d*room;}
-        f.yaw=yaw+Math.sin(sway*1.3)*.13;f.pitch=Math.cos(sway*1.1)*.05;f.beat=this.time*(7+4*r(6))*(1+fear*1.4)*(s.kind==='cod'?.5:1)+r(7)*6.28;f.size=look.size*(.85+r(8)*.3);f.kind=s.kind;f.shade=.86+r(9)*.24;
+        f.yaw=yaw+Math.sin(sway*1.3)*.13;f.pitch=Math.cos(sway*1.1)*.05;f.beat=this.time*(7+4*r(6))*(1+fear*1.4)*(s.kind==='cod'?.5:s.kind==='basker'?.16:s.kind==='pollock'?.6:1)+r(7)*6.28;f.size=look.size*(.85+r(8)*.3);f.kind=s.kind;f.shade=.86+r(9)*.24;
       }
     }
   }

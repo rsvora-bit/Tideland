@@ -1,3 +1,4 @@
+import { lightUnderSea } from '../../sea/seaLight';
 import { styleUniforms } from '../../shaderStyle';
 import * as THREE from 'three';
 import { ROAD_HALF, type TransportPlan } from '../../../world/transport';
@@ -72,10 +73,10 @@ col*=mix(1.,1.55,clamp(W[0]+W[2]+W[3]*.7+W[4]*.8+W[5]*.5+W[11]*.7+W[1]*.3,0.,1.)
 // water: swash and tide line, wrack, rain. Loose ground darkens, hollows hold a film of water
 col*=1.-rut*.24;
 float porous=1.-clamp(W[${L.cliff}]*.6+snowW*.7,0.,1.),shore=(1.-smoothstep(.35,1.15,gp.y+(n2-.5)*.7+(n3-.5)*.25))*clamp(vLW.x*1.4+vLW.y,0.,1.),wrack=smoothstep(.95,1.08,gp.y+(n2-.5)*.55)*(1.-smoothstep(1.12,1.42,gp.y+(n2-.5)*.55))*smoothstep(.42,.62,n3)*clamp(vLW.x*1.6,0.,1.);col=mix(col,vec3(.055,.043,.026),wrack*.62*(1.-snowW));
-float damp=max(max(wetL*(.85+rut*.15),shore),cl.w*.55*W[${L.mud}]);col*=mix(vec3(1.),mix(vec3(.72,.74,.76),vec3(.46,.50,.52),porous),damp);float film=damp*smoothstep(.55,.15,relief-rut*wetL*.30+(1.-wetL)*(1.-shore)*.4)*(1.-smoothstep(.05,.14,steep))*(1.-snowW);// Standing water: ruts and hollows of flat ground fill first and spread as the rain goes on. Sand, gravel and snow let it through.
+float sunk=seaView*smoothstep(-.1,-.7,gp.y);shore*=1.-sunk;float damp=max(max(wetL*(.85+rut*.15),shore),cl.w*.55*W[${L.mud}])*(1.-sunk);col*=mix(vec3(1.),mix(vec3(.72,.74,.76),vec3(.46,.50,.52),porous),damp);float film=damp*smoothstep(.55,.15,relief-rut*wetL*.30+(1.-wetL)*(1.-shore)*.4)*(1.-smoothstep(.05,.14,steep))*(1.-snowW);// Standing water: ruts and hollows of flat ground fill first and spread as the rain goes on. Sand, gravel and snow let it through.
 // The shader styles let it collect a little sooner and on slightly less even ground; Ultra Atmosphere sooner still, with stronger grain.
 float styled=step(.5,shaderStyle),ultra=step(2.5,shaderStyle),hold=(1.-smoothstep(.012,mix(.045,.060,styled),steep))*(1.-snowW)*(1.-clamp(W[${L.sand}]*1.3+W[${L.shingle}]*.8*(1.-road)+W[${L.scree}]+W[${L.cliff}],0.,1.))*(1.-shore),basin=lsF(gp.xz*.21+61.)*.62+lsF(gp.xz*.83-23.)*.25+(1.-relief)*.13+rut*.17+road*.03+cl.w*.06;
-float pool=poolL>.02?smoothstep(0.,.035,basin-mix(.80,mix(mix(.615,.575,styled),.545,ultra),smoothstep(.02,.95,poolL)))*hold:0.;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));
+float pool=poolL>.02?smoothstep(0.,.035,basin-mix(.80,mix(mix(.615,.575,styled),.545,ultra),smoothstep(.02,.95,poolL)))*hold:0.;pool*=1.-sunk;film*=1.-sunk;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));
 col=mix(col,col*vec3(.50,.50,.47),pool*.85);film=max(film,pool);
 float ao=mix(1.,sf.w,.85);
 diffuseColor.rgb=col*mix(1.,ao,.35);if(lsDebug>.5){vec3 dc=vec3(0.);for(int i=0;i<12;i++){float a=float(i)*2.399;dc+=W[i]*(.5+.5*cos(vec3(a,a+2.09,a+4.19)));}diffuseColor.rgb=mix(dc,vec3(1.),snowW);}`;
@@ -115,6 +116,7 @@ export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: n
       .replace('#include <opaque_fragment>', `{float k=clamp(film*.55+pool*mix(mix(.6,.8,styled),.95,ultra)+damp*.10,0.,1.);if(k>.012){vec3 V=normalize(cameraPosition-gp),R=reflect(-V,wN);float F=.03+.97*pow(1.-clamp(dot(wN,V),0.,1.),5.);outgoingLight=mix(outgoingLight,skyMirror(R,mix(.42,.03,max(pool,film*.7))),F*k);}}\n#include <opaque_fragment>`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.45,1.,damp);material.specularF90*=mix(.35,1.,damp);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(1.,ao,.6)*1.25;reflectedLight.indirectSpecular*=ao;');
+    lightUnderSea(s, 'vLP', 'gN');
   };
-  m.customProgramCacheKey = () => 'landscape-ground-v6'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
+  m.customProgramCacheKey = () => 'landscape-ground-v7'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
 }
