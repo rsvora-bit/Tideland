@@ -76,3 +76,22 @@ Roman saw the underside of the map at stops and beside the line, and a river in 
 - **Walked and driven.** All seven ways on 731942 and 4242, the ride round 731942 (10 checks, before the last change of the mouths) and saving on the way (8 checks).
 - **Not measured:** frame time.
 
+## New trains and cabs (X21, X22, X16)
+
+The first train of boxes is gone. A set is now a list of vehicles, each with its own number, load, fuel and direction.
+
+- **Vehicles.** Underground, open and covered workcart, heavy locomotive; flat, metal ore, sulfur, charcoal, fuel tank, loot and service wagon. Original Blender models with three details, bogies that turn in curves and wheels that roll. Every island starts with sets of them on its passing track.
+- **Cab.** The driver stands at the desk with the real height of the cab. Glass is a clear pane without depth, with a little dirt and fine drops in the rain. The key line above the window is all that is left of the old panel, and the belt is hidden while driving.
+- **Instruments.** Speedometer, fuel gauge, display with speed, step (three ahead, neutral, three back), brake, obstacle, mass and number of vehicles, lamps for engine, lights, brake and caution. Levers, needles, horn button and light switch move. All values come from the simulation of the same step.
+- **Coupling.** E at the coupling releases a standing set, a slow approach (under 2.2 m/s) joins it. Order, load, fuel and points are saved; trains of older test worlds are converted.
+
+| Check | Island | Result |
+| --- | --- | --- |
+| `tests/unit/world/train.test.ts` | – | 19/19 |
+| `train-qa.mjs ride`: ladder, all steps on the keys, lamps, one round (2122 m, 204 s, top 43 km/h, 1.7 cans), brake, wagon | 731942 | 13/13 |
+| `train-qa.mjs couple` | 731942 | 5/5 |
+| `train-qa.mjs save` | 731942 | 9/9 |
+| `train-qa.mjs walk` | 731942 | 7 ways |
+| `train-look.mjs`: all vehicles outside, four cabs by day, night and rain | 731942 | looked at by eye |
+
+**Not done yet:** loading by the player, new engine and horn sounds, light of the headlamps on surface rails at night, freight terminal. **Not measured:** frame time.

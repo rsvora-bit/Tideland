@@ -49,7 +49,7 @@ export class Underground{
   private readonly cells=new Map<string,number[]>();private readonly yaw:number[];private readonly reach:number[];private readonly halls:{i:number;side:number}[];
   private readonly line:RailLine;
   constructor(rail:RailLine|null,private readonly caves:readonly Cave[]=[]){
-    const line=this.line=rail??{points:[],bed:[],length:0,stops:[],portals:[],crossings:[],siding:null};
+    const line=this.line=rail??{points:[],bed:[],length:0,stops:[],portals:[],crossings:[],sidings:[]};
     const n=line.points.length;this.yaw=line.points.map((_,i)=>facing(line,i));const mouths=portalsOf(line).map(p=>p.i);
     this.reach=line.points.map((_,i)=>line.bed[i]==='tunnel'?Math.min(...mouths.map(m=>{const d=Math.abs(m-i);return Math.min(d,n-d);}),1e3)*RAIL_STEP:-1);
     line.points.forEach((p,i)=>{if(this.reach[i]!<0&&this.reach[(i+1)%n]!<0)return;const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`,list=this.cells.get(key);if(list)list.push(i);else this.cells.set(key,[i]);});

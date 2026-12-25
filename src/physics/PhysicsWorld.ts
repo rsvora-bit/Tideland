@@ -64,6 +64,7 @@ export class PhysicsWorld {
   carry:Vec3|null=null;
   /** A solid thing that is driven, such as a railway vehicle. */
   addMover(id:string,boxes:readonly {p:readonly [number,number,number];half:readonly [number,number,number]}[]):void{/* a fixed body that is set in its place: the player's controller sticks to a floor of a kinematic one */const body=this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());for(const b of boxes)this.world.createCollider(RAPIER.ColliderDesc.cuboid(...b.half).setTranslation(...b.p).setFriction(.9),body);this.movers.set(id,body);}
+  removeMover(id:string):void{const body=this.movers.get(id);if(body)this.world.removeRigidBody(body);this.movers.delete(id);}
   placeMover(id:string,p:Vec3,q:{x:number;y:number;z:number;w:number}):void{const body=this.movers.get(id);if(!body)return;body.setTranslation({x:p.x,y:p.y,z:p.z},false);body.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},false);}
   move(delta:Vec3){
     this.controller.computeColliderMovement(this.collider,delta,undefined,WITHOUT_ITEMS);

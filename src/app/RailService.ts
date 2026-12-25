@@ -5,98 +5,143 @@ import type {PhysicsWorld} from '../physics/PhysicsWorld';
 import type {PlayerController} from '../player/PlayerController';
 import type {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import type {IslandTransport} from '../rendering/transport/IslandTransport';
-import {headlight,trainMaterial} from '../rendering/transport/underMaterial';
-import {buildTrain,type CarShape} from '../rendering/transport/trainModel';
-import {aspects,carPose,crossingShut,newTrain,pointsFree,restTrain,stepTrain,validTrain,TRAIN,type CarPose,type TrainState} from '../world/train';
-import type {RailLine} from '../world/transport';
+import {TrainStock} from '../rendering/transport/trainStock';
+import {cabin,headlight} from '../rendering/transport/underMaterial';
+import {COUPLER,isEngine,STOCK,VEHICLE_NAME,type VehicleSpec} from '../world/rollingStock';
+import {aspects,carPose,crossingShut,findCar,newRailway,obstacle,pointsFree,rakeMass,restTrain,stepRailway,TRAIN,trackOffset,uncouple,validTrain,type Car,type CarPose,type RailState} from '../world/train';
+import {RAIL_STEP,type RailLine} from '../world/transport';
 import {ensureProgression} from '../survival/progression';
 import type {LoopEmitter} from '../audio/AudioMixer';
 
-export interface RailHost{scene:THREE.Scene;line:RailLine;works:IslandTransport;physics:PhysicsWorld;player:PlayerController;interactions:InteractionSystem;panel:HTMLElement;state():GameState;language():Language;interactKey():string;down(code:string):boolean;keys():{forward:string;backward:string;jump:string};
-  fuelInHand():boolean;useFuel():boolean;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;hurt(amount:number):void}
-interface Car{shape:CarShape;now:CarPose;before:CarPose}
-const DESK={x:.3,z:-1.0},UP=new THREE.Vector3(0,1,0);
-/** The running railway: train, passengers, points, signals and crossings. */
+export interface RailHost{scene:THREE.Scene;camera:THREE.Camera;line:RailLine;works:IslandTransport;physics:PhysicsWorld;player:PlayerController;interactions:InteractionSystem;panel:HTMLElement;state():GameState;language():Language;interactKey():string;down(code:string):boolean;keys():{forward:string;backward:string;jump:string};
+  /** Rain on the windows and daylight outside, 0 to 1. */weather():{rain:number;day:number};fuelInHand():boolean;useFuel():boolean;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;hurt(amount:number):void}
+interface Unit{id:number;car:Car;spec:VehicleSpec;now:CarPose;before:CarPose;/** Turn of the wheels. */roll:number;spots:string[]}
+/** The driver stands this far behind the front wall of the cab. */
+const STAND=.98;
+/** The running railway: all sets, passengers, points, signals and crossings. */
 export class RailService{
-  readonly root=new THREE.Group();driving=false;private readonly cars:Car[];private readonly own:(THREE.Material|THREE.BufferGeometry)[]=[];private readonly q=new THREE.Quaternion();private readonly e=new THREE.Euler(0,0,0,'YXZ');private readonly v=new THREE.Vector3();
-  private hold=0;private held=0;private bell=0;private roll=0;private lastSpeed=0;private squeal=0;private panelText='';private readonly signalDots:{red:THREE.Mesh;amber:THREE.Mesh;green:THREE.Mesh}[]=[];private readonly arms:{arm:THREE.Group;lamps:THREE.Mesh[];at:number;shut:number}[]=[];private readonly handles:{mesh:THREE.Object3D;end:0|1}[]=[];private readonly lamp:{on:THREE.MeshBasicMaterial;tail:THREE.MeshBasicMaterial};private time=0;aboard:-1|0|1=-1;
+  readonly root=new THREE.Group();readonly stock=new TrainStock();/** Number of the engine somebody drives. */engine:number|null=null;/** Number of the vehicle the player stands on, or -1. */aboard=-1;
+  private readonly units=new Map<number,Unit>();private readonly own:(THREE.Material|THREE.BufferGeometry)[]=[];private readonly q=new THREE.Quaternion();private readonly e=new THREE.Euler(0,0,0,'YXZ');private readonly v=new THREE.Vector3();
+  private hold=0;private held=0;private braking=false;private stalled=false;private warned=0;private bell=0;private lastSpeed=0;private squeal=0;private power=0;private panelText='';private hit=-9;private time=0;private cabTime=0;
+  private readonly signalDots:{red:THREE.Mesh;amber:THREE.Mesh;green:THREE.Mesh}[]=[];private readonly arms:{arm:THREE.Group;lamps:THREE.Mesh[];at:number;shut:number}[]=[];private readonly handles:{mesh:THREE.Object3D;siding:number;end:0|1}[]=[];
   constructor(private readonly host:RailHost){
-    const p=ensureProgression(host.state()),line=host.line;p.train=validTrain(p.train)?restTrain(p.train,line):newTrain(line);
-    const {loco,wagon}=buildTrain();this.root.name='Railway service';this.cars=[loco,wagon].map((shape,i)=>{const pose=carPose(line,p.train!,i);this.root.add(shape.root);host.physics.addMover(`train-${i}`,shape.solids);host.physics.placeMover(`train-${i}`,pose,this.quaternion(pose));return{shape,now:pose,before:pose};});
-    host.scene.add(this.root);this.lamp={on:this.plain(0xfff0c8),tail:this.plain(0xff2a16)};const disc=new THREE.CircleGeometry(.13,16);this.own.push(disc);
-    for(const x of [-.42,.42]){const m=new THREE.Mesh(disc,this.lamp.on);m.position.set(x,TRAIN.FLOOR+.36,3.28);loco.root.add(m);const t=new THREE.Mesh(disc,this.lamp.tail);t.scale.setScalar(.55);t.position.set(x*2.1,TRAIN.FLOOR-.32,-TRAIN.HALF-.02);t.rotation.y=Math.PI;wagon.root.add(t);}
-    this.fittings();this.register();this.draw(1);
+    const p=ensureProgression(host.state()),line=host.line;p.train=validTrain(p.train)?restTrain(p.train,line):newRailway(line);this.root.name='Railway service';this.root.add(this.stock.root);host.scene.add(this.root);this.fittings();this.refit();this.draw(1);
   }
+  get driving():boolean{return this.engine!==null;}
+  get state():RailState{return ensureProgression(this.host.state()).train!;}
   private plain(color:number):THREE.MeshBasicMaterial{const m=new THREE.MeshBasicMaterial({color});this.own.push(m);return m;}
-  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply(this.cars.map(c=>c.shape.root).flatMap(r=>{const out:THREE.Object3D[]=[];r.traverse(o=>{if(o instanceof THREE.Mesh&&o.name.includes('__lod0__'))out.push(o);});return out;}),'prop',wetness);for(const m of made.values()){this.own.push(m);trainMaterial(m);}}
-  get train():TrainState{return ensureProgression(this.host.state()).train!;}
+  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{try{await this.stock.load(library,wetness);this.stock.sync(this.cars());}catch(error){console.warn('Trains unavailable.',error);}}
+  private cars():Car[]{return this.state.rakes.flatMap(r=>r.cars);}
   private quaternion(p:CarPose):THREE.Quaternion{return new THREE.Quaternion().setFromEuler(new THREE.Euler(p.pitch,p.yaw,0,'YXZ'));}
+  /** Gives every vehicle of the state its solid body and its places to use; again after vehicles were added or removed. */
+  refit():void{
+    const line=this.host.line,live=new Set<number>();for(const rake of this.state.rakes)rake.cars.forEach((car,i)=>{live.add(car.id);const pose=carPose(line,rake,i),known=this.units.get(car.id);if(known){known.car=car;return;}const spec=STOCK[car.kind],unit:Unit={id:car.id,car,spec,now:pose,before:pose,roll:0,spots:[]};this.host.physics.addMover(`train-${car.id}`,spec.solids);this.host.physics.placeMover(`train-${car.id}`,pose,this.quaternion(pose));this.units.set(car.id,unit);this.register(unit);});
+    for(const [id,u] of this.units)if(!live.has(id)){u.spots.forEach(s=>this.host.interactions.remove(s));this.host.physics.removeMover(`train-${id}`);this.units.delete(id);}this.stock.sync(this.cars());
+  }
   /** Moving parts beside the line. */
   private fittings():void{
     const rail=this.host.works.rail!,dot=new THREE.CircleGeometry(.075,12),dark=this.plain(0x120a08),lit={red:this.plain(0xff2413),amber:this.plain(0xffa51f),green:this.plain(0x35ff86)};this.own.push(dot);
     for(const s of rail.signals){const make=(k:'red'|'amber'|'green',y:number)=>{const m=new THREE.Mesh(dot,dark);m.matrixAutoUpdate=false;m.matrix.copy(s.m).multiply(new THREE.Matrix4().makeTranslation(0,y,.02));m.userData.lit=lit[k];m.userData.dark=dark;this.root.add(m);return m;};this.signalDots.push({red:make('red',.22),amber:make('amber',0),green:make('green',-.22)});}
     const stripe=[this.plain(0xb8ada0),this.plain(0x8f1d12)],bar=new THREE.BoxGeometry(.06,.11,.84);this.own.push(bar);
     for(const b of rail.barriers){const g=new THREE.Group(),arm=new THREE.Group();g.matrixAutoUpdate=false;g.matrix.copy(b.m);for(let k=0;k<9;k++){const m=new THREE.Mesh(bar,stripe[k%2]);m.position.z=.3+k*.84;arm.add(m);}const lamps=[-.18,.18].map(y=>{const m=new THREE.Mesh(dot,dark);m.position.set(0,1+y,.03);g.add(m);const back=new THREE.Mesh(dot,dark);back.position.set(0,1+y,-.03);back.rotation.y=Math.PI;g.add(back);return[m,back];}).flat();lamps.forEach(m=>{m.userData.lit=lit.red;m.userData.dark=dark;});g.add(arm);this.root.add(g);this.arms.push({arm,lamps,at:b.at,shut:0});}
-    const rod=new THREE.CylinderGeometry(.025,.03,.95,7),knob=new THREE.SphereGeometry(.06,10,8),iron=new THREE.MeshStandardMaterial({color:0x2c2f30,roughness:.6,metalness:.4}),red=new THREE.MeshStandardMaterial({color:0x9a2a1c,roughness:.7});this.own.push(rod,knob,iron,red);
-    rail.levers.forEach(l=>{const g=new THREE.Group(),h=new THREE.Group(),r=new THREE.Mesh(rod,iron),k=new THREE.Mesh(knob,red);r.position.y=.47;k.position.y=.97;h.add(r,k);h.position.y=.24;g.add(h);g.applyMatrix4(l.m);this.root.add(g);this.handles.push({mesh:h,end:l.at==='from'?0:1});});
+    const rod=new THREE.CylinderGeometry(.025,.03,.95,7),knob=new THREE.SphereGeometry(.06,10,8),iron=new THREE.MeshStandardMaterial({color:0x2c2f30,roughness:.6,metalness:.4}),red=new THREE.MeshStandardMaterial({color:0x9a2a1c,roughness:.7});this.own.push(rod,knob,iron,red);const cs=()=>this.host.language()==='cs';
+    rail.levers.forEach(l=>{const g=new THREE.Group(),h=new THREE.Group(),r=new THREE.Mesh(rod,iron),k=new THREE.Mesh(knob,red),end=l.at==='from'?0:1;r.position.y=.47;k.position.y=.97;h.add(r,k);h.position.y=.24;g.add(h);g.applyMatrix4(l.m);this.root.add(g);this.handles.push({mesh:h,siding:l.siding,end});
+      this.host.interactions.register({id:`points-${l.siding}-${end}`,kind:'train',object:g,position:()=>h.getWorldPosition(new THREE.Vector3()),enabled:()=>true,info:()=>({title:cs()?'Výhybka':'Points',action:`${cs()?'PŘESTAVIT':'THROW'} · ${this.state.points[l.siding]?.[end]?(cs()?'teď na vedlejší kolej':'now to the passing track'):(cs()?'teď rovně':'now straight on')}`,key:this.host.interactKey()}),interact:()=>this.throw(l.siding,end)});});
   }
-  private register():void{
-    const {interactions}=this.host,loco=this.cars[0]!.shape.root,cs=()=>this.host.language()==='cs',spot=(x:number,y:number,z:number)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(1.3,.5,.5),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));o.position.set(x,y,z);loco.add(o);this.own.push(o.geometry as THREE.BufferGeometry,o.material as THREE.Material);return o;},at=(o:THREE.Object3D)=>o.getWorldPosition(new THREE.Vector3());
-    const desk=spot(.55,TRAIN.FLOOR+1.02,-.32);interactions.register({id:'train-desk',kind:'train',object:desk,position:()=>at(desk),enabled:()=>this.aboard===0||this.driving,info:()=>({title:cs()?'Řídicí pult':'Driver\'s desk',action:this.driving?(cs()?'PUSTIT ŘÍZENÍ':'LET GO'):(cs()?'ŘÍDIT':'DRIVE'),key:this.host.interactKey()}),interact:()=>this.toggle()});
-    const tank=spot(-.85,TRAIN.FLOOR+.5,-.3);tank.scale.set(.42,1.6,.9);interactions.register({id:'train-tank',kind:'train',object:tank,position:()=>at(tank),enabled:()=>this.aboard===0&&!this.driving,info:()=>({title:cs()?'Nádrž vlaku':'Fuel tank',action:`${cs()?'DOLÍT KANYSTR':'POUR IN A CAN'} · ${this.fuelText()}`,key:this.host.interactKey(),progress:this.train.fuel/TRAIN.TANK}),interact:()=>this.refuel()});
-    this.handles.forEach(h=>interactions.register({id:`points-${h.end}`,kind:'train',object:h.mesh.parent!,position:()=>at(h.mesh),enabled:()=>true,info:()=>({title:cs()?'Výhybka':'Points',action:`${cs()?'PŘESTAVIT':'THROW'} · ${this.train.points[h.end]?(cs()?'teď na vedlejší kolej':'now to the passing track'):(cs()?'teď rovně':'now straight on')}`,key:this.host.interactKey()}),interact:()=>this.throw(h.end)}));
+  /** Invisible boxes the player looks at: desk and tank of an engine, coupling behind every vehicle. */
+  private register(u:Unit):void{
+    const {interactions}=this.host,cs=()=>this.host.language()==='cs',root=new THREE.Group();root.name=`Places of vehicle ${u.id}`;this.root.add(root);this.anchors.set(u.id,root);
+    const spot=(id:string,at:[number,number,number],size:[number,number,number],enabled:()=>boolean,info:()=>{title:string;action:string;progress?:number},interact:()=>void)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(...size),this.ghost);o.position.set(...at);root.add(o);this.own.push(o.geometry as THREE.BufferGeometry);u.spots.push(id);interactions.register({id,kind:'train',object:o,position:()=>o.getWorldPosition(new THREE.Vector3()),enabled,info:()=>({...info(),key:this.host.interactKey()}),interact});};
+    const engine=u.spec.engine;if(engine){const {to,floor}=engine.cab;
+      spot(`train-desk-${u.id}`,[0,floor+1.02,to-.34],[1.7,.5,.5],()=>this.engine===u.id||this.engine===null&&this.inCab(u),()=>({title:VEHICLE_NAME[u.car.kind][cs()?0:1],action:this.engine===u.id?(cs()?'PUSTIT ŘÍZENÍ':'LET GO'):(cs()?'ŘÍDIT':'DRIVE')}),()=>this.toggle(undefined,u.id));
+      const filler:[number,number,number]=u.car.kind==='heavy'?[1.0,.8,.3]:[u.spec.width-.12,.62,engine.cab.from-.55];
+      spot(`train-tank-${u.id}`,filler,[.5,.7,.8],()=>this.engine===null,()=>({title:cs()?'Nádrž lokomotivy':'Fuel tank of the engine',action:`${cs()?'DOLÍT KANYSTR':'POUR IN A CAN'} · ${this.fuelText(u.car)}`,progress:u.car.fuel!/engine.tank}),()=>this.refuel(u.id));}
+    // At the end that lies further back along the line, whichever way the vehicle looks.
+    const coupled=()=>{const f=findCar(this.state,u.id);return f&&f.i<f.rake.cars.length-1?f:null;};
+    spot(`train-coupling-${u.id}`,[0,.72,(u.car.flip?1:-1)*(u.spec.half+COUPLER/2)],[1.5,.7,.5],()=>this.engine===null&&!!coupled(),()=>({title:cs()?'Spřáhlo':'Coupling',action:cs()?'ROZPOJIT':'RELEASE'}),()=>this.release(u.id));
   }
-  private fuelText():string{const f=this.train.fuel.toFixed(1);return this.host.language()==='cs'?`${f.replace('.',',')} / ${TRAIN.TANK}`:`${f} / ${TRAIN.TANK}`;}
-  refuel():boolean{const t=this.train;if(t.fuel>TRAIN.TANK-1){this.host.notify('Nádrž je plná','The tank is full');return false;}if(!this.host.useFuel()){this.host.notify('Potřebuješ kanystr s palivem','You need a fuel can');return false;}t.fuel=Math.min(TRAIN.TANK,t.fuel+1);this.host.sound('foley.pour',this.deskAt());return true;}
-  throw(end:0|1):boolean{const t=this.train,h=this.handles.find(x=>x.end===end);if(!pointsFree(this.host.line,t,end)){this.host.notify('Na výhybce stojí vlak','The train stands on the points');return false;}t.points[end]=!t.points[end];if(h)this.host.sound('train.points',h.mesh.getWorldPosition(new THREE.Vector3()));return true;}
-  private deskAt():Vec3{const v=this.v.set(.5,1.6,-.6);return this.cars[0]!.shape.root.localToWorld(v.clone());}
-  toggle(force?:boolean):void{
-    const next=force??!this.driving;if(next===this.driving)return;this.driving=next;this.hold=this.held=0;if(next){this.host.player.autoRun=false;this.host.player.face(this.cars[0]!.now.yaw+Math.PI,-.06);this.host.player.stand(this.world(this.cars[0]!.now,DESK.x,TRAIN.FLOOR+.02,DESK.z));if(!(this.train.fuel>0))this.host.notify('Nádrž je prázdná','The tank is empty');}this.host.sound('train.lever',this.deskAt());this.refresh(true);
+  private readonly anchors=new Map<number,THREE.Group>();private readonly ghost=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  private fuelText(car:Car):string{const f=(car.fuel??0).toFixed(1),tank=STOCK[car.kind].engine!.tank;return this.host.language()==='cs'?`${f.replace('.',',')} / ${tank}`:`${f} / ${tank}`;}
+  /** Engine that a command without a number means: the driven one, the one aboard, or the nearest. */
+  private nearest():Unit|null{const me=this.host.state().player.position;let best:Unit|null=null,d=Infinity;for(const u of this.units.values()){if(!u.spec.engine)continue;const v=u.id===this.engine?-2:u.id===this.aboard?-1:Math.hypot(u.now.x-me.x,u.now.z-me.z);if(v<d){d=v;best=u;}}return best;}
+  refuel(id=this.nearest()?.id):boolean{const u=this.units.get(id??-1),tank=u?.spec.engine?.tank;if(!u||!tank)return false;if(u.car.fuel!>tank-1){this.host.notify('Nádrž je plná','The tank is full');return false;}if(!this.host.useFuel()){this.host.notify('Potřebuješ kanystr s palivem','You need a fuel can');return false;}u.car.fuel=Math.min(tank,u.car.fuel!+1);this.host.sound('foley.pour',this.world(u.now,0,1.2,0));return true;}
+  throw(siding:number,end:0|1):boolean{const points=this.state.points[siding],h=this.handles.find(x=>x.siding===siding&&x.end===end);if(!points)return false;if(!pointsFree(this.host.line,this.state,siding,end)){this.host.notify('Na výhybce stojí vlak','A train stands on the points');return false;}points[end]=!points[end];if(h)this.host.sound('train.points',h.mesh.getWorldPosition(new THREE.Vector3()));return true;}
+  /** Releases the coupling behind a vehicle. */
+  release(id:number):boolean{
+    const f=findCar(this.state,id),u=this.units.get(id);if(!f||!u)return false;if(Math.abs(f.rake.speed)>.6){this.host.notify('Rozpojit lze jen stojící soupravu','Release a standing train only');return false;}if(!uncouple(this.host.line,this.state,f.rake,f.i))return false;
+    this.host.sound('train.points',this.world(u.now,0,.7,(u.car.flip?1:-1)*u.spec.half));this.host.notify('Vozy rozpojeny','Coupling released');return true;
   }
-  /** Horn, while driving. */
-  horn():boolean{if(!this.driving)return false;this.host.sound('train.horn',this.deskAt());return true;}
+  private deskAt(u:Unit):Vec3{const cab=u.spec.engine!.cab;return this.world(u.now,0,cab.floor+1,cab.to-.4);}
+  private inCab(u:Unit):boolean{const cab=u.spec.engine?.cab;if(!cab||this.aboard!==u.id)return false;const l=this.local(u.now,this.host.state().player.position);return l.z>cab.from-.2&&l.y>cab.floor-.3;}
+  toggle(force?:boolean,id=this.engine??this.nearest()?.id):void{
+    const u=this.units.get(id??-1),next=force??!this.driving;if(next===this.driving||!u?.spec.engine)return;this.engine=next?u.id:null;this.hold=this.held=0;this.braking=false;const {player}=this.host;
+    if(next){const cab=u.spec.engine.cab;player.autoRun=false;player.face(u.now.yaw+Math.PI,-.10);player.stand(this.world(u.now,0,cab.floor+.02,cab.to-STAND));if(!(u.car.fuel!>0))this.host.notify('Nádrž je prázdná','The tank is empty');}this.host.sound('train.lever',this.deskAt(u));this.refresh(true);
+  }
+  /** Horn and lamps, while driving. */
+  horn():boolean{const u=this.units.get(this.engine??-1);if(!u)return false;this.stock.cab(u.id)?.press();this.host.sound('train.horn',this.deskAt(u));return true;}
+  lights():boolean{const u=this.units.get(this.engine??-1);if(!u)return false;u.car.lights=!u.car.lights;this.host.sound('train.lever',this.deskAt(u),.5);return true;}
   private world(p:CarPose,x:number,y:number,z:number):Vec3{const v=this.v.set(x,y,z).applyQuaternion(this.q.setFromEuler(this.e.set(p.pitch,p.yaw,0)));return{x:p.x+v.x,y:p.y+v.y,z:p.z+v.z};}
   /** A place in the frame of a vehicle, for tests and pictures. */
-  place(car:0|1,x:number,y:number,z:number):Vec3&{yaw:number}{const p=this.cars[car]!.now;return{...this.world(p,x,y,z),yaw:p.yaw};}
+  place(id:number,x:number,y:number,z:number):(Vec3&{yaw:number})|null{const p=this.units.get(id)?.now;return p?{...this.world(p,x,y,z),yaw:p.yaw}:null;}
   private local(p:CarPose,w:Vec3):Vec3{const v=this.v.set(w.x-p.x,w.y-p.y,w.z-p.z).applyQuaternion(this.q.setFromEuler(this.e.set(p.pitch,p.yaw,0)).invert());return{x:v.x,y:v.y,z:v.z};}
   /** One physics step, before the player moves. */
   tick(dt:number,playing:boolean):void{
-    this.time+=dt;const {line,physics,player}=this.host,t=this.train,me=this.host.state().player.position,keys=this.host.keys();
-    if(this.driving&&this.aboard!==0)this.toggle(false);
-    if(this.driving&&playing){const want=Number(this.host.down(keys.forward))-Number(this.host.down(keys.backward));if(want!==this.held){this.held=want;this.hold=0;}if(want){if(this.hold<=0){const was=t.notch;t.notch=Math.max(TRAIN.MIN,Math.min(TRAIN.MAX,t.notch+want));/* a stop at zero, so that nobody reverses by accident */this.hold=t.notch===0&&was!==0?.7:.28;if(t.notch!==was)this.host.sound('train.lever',this.deskAt(),.6);}this.hold-=dt;}}
-    const brake=this.driving&&playing&&this.host.down(keys.jump);if(brake)t.notch=0;
-    const {moved,empty}=stepTrain(line,t,dt,{manned:this.driving,brake});if(empty)this.host.notify('Došlo palivo','Out of fuel');
-    this.roll+=moved/.38;const slowing=Math.abs(t.speed)<Math.abs(this.lastSpeed)-.9*dt&&Math.abs(t.speed)>1.2;this.squeal=THREE.MathUtils.damp(this.squeal,slowing?1:0,4,dt);if(this.lastSpeed&&!t.speed&&Math.abs(this.lastSpeed)>.01)this.host.sound('train.stop',this.world(this.cars[1]!.now,0,.5,3.2),.7);this.lastSpeed=t.speed;
-    this.aboard=-1;this.cars.forEach((car,i)=>{car.before=car.now;car.now=moved?carPose(line,t,i):car.now;if(moved)physics.placeMover(`train-${i}`,car.now,this.quaternion(car.now));
-      const l=this.local(car.before,me);if(Math.abs(l.z)<TRAIN.HALF+(i?0:.26)&&Math.abs(l.x)<TRAIN.WIDTH+.12&&l.y>TRAIN.FLOOR-.25&&l.y<TRAIN.FLOOR+2.2){this.aboard=i as 0|1;if(moved){const n=this.world(car.now,l.x,l.y,l.z),turn=car.now.yaw-car.before.yaw;physics.carry={x:n.x-me.x,y:n.y-me.y,z:n.z-me.z};player.turn(Math.atan2(Math.sin(turn),Math.cos(turn)));}}
-      else if(moved&&Math.abs(l.x)<TRAIN.WIDTH+.32&&Math.abs(l.z)<TRAIN.HALF+.75&&l.y<TRAIN.FLOOR-.25&&l.y>-1.6){/* knocked out of the way, never crushed */const side=l.x<0?-1:1,n=this.world(car.now,side*(TRAIN.WIDTH+.42),l.y,l.z);physics.carry={x:n.x-me.x,y:.02,z:n.z-me.z};if(Math.abs(t.speed)>1.5&&this.time-this.hit>1){this.hit=this.time;this.host.hurt(Math.min(70,Math.abs(t.speed)*7));}}});
+    this.time+=dt;const {line,physics,player}=this.host,state=this.state,me=this.host.state().player.position,keys=this.host.keys();
+    if(this.driving&&this.aboard!==this.engine)this.toggle(false);const mine=this.units.get(this.engine??-1);
+    if(mine&&playing){const want=Number(this.host.down(keys.forward))-Number(this.host.down(keys.backward));if(want!==this.held){this.held=want;this.hold=0;}if(want){if(this.hold<=0){const was=mine.car.notch!;mine.car.notch=Math.max(-TRAIN.STEPS,Math.min(TRAIN.STEPS,was+want));/* a stop at zero, so that nobody reverses by accident */this.hold=mine.car.notch===0&&was!==0?.8:.38;if(mine.car.notch!==was)this.host.sound('train.lever',this.deskAt(mine),.6);}this.hold-=dt;}}
+    this.braking=!!mine&&playing&&this.host.down(keys.jump);if(this.braking&&mine)mine.car.notch=0;
+    const sets=state.rakes.length,events=stepRailway(line,state,dt,{car:this.engine,brake:this.braking});this.stalled=events.stalled;if(events.empty)this.host.notify('Došlo palivo','Out of fuel');
+    const spot=(at:number,aside:number):Vec3=>{const i=Math.floor(((at%line.length)+line.length)%line.length/RAIL_STEP)%line.points.length,p=line.points[i]!,n=line.points[(i+1)%line.points.length]!,l=Math.hypot(n.x-p.x,n.z-p.z)||1,d=trackOffset(line,at,aside);return{x:p.x-(n.z-p.z)/l*d,y:p.y+.8,z:p.z+(n.x-p.x)/l*d};};
+    for(const j of events.joined)this.host.sound('train.stop',spot(j.at,j.aside),Math.min(1,.5+j.speed*.25));for(const b of events.bumped)if(this.time-this.hit>.4||b.speed>1){this.host.sound('train.stop',spot(b.at,b.aside),1);this.host.sound('train.points',spot(b.at,b.aside),1);if(this.aboard>=0&&b.speed>5&&this.time-this.hit>1){this.hit=this.time;this.host.hurt(Math.min(35,b.speed*3));}}
+    if(state.rakes.length<sets)this.host.notify('Vozy spojeny','Coupled');
+    this.aboard=-1;for(const rake of state.rakes)rake.cars.forEach((car,i)=>{const u=this.units.get(car.id);if(!u)return;const moved=events.moved.get(car.id)??0,near=Math.abs(u.now.x-me.x)+Math.abs(u.now.z-me.z)<26;u.before=u.now;if(moved){u.now=carPose(line,rake,i);u.roll+=moved*(car.flip?-1:1)/TRAIN.WHEEL;physics.placeMover(`train-${car.id}`,u.now,this.quaternion(u.now));}if(!near)return;
+      const l=this.local(u.before,me),h=u.spec.half,w=u.spec.width;if(this.aboard<0&&Math.abs(l.z)<h+COUPLER/2+.01&&Math.abs(l.x)<w+.12&&l.y>.75&&l.y<4.6){this.aboard=car.id;if(moved){const n=this.world(u.now,l.x,l.y,l.z),turn=u.now.yaw-u.before.yaw;physics.carry={x:n.x-me.x,y:n.y-me.y,z:n.z-me.z};player.turn(Math.atan2(Math.sin(turn),Math.cos(turn)));}}
+      else if(moved&&Math.abs(l.x)<w+.32&&Math.abs(l.z)<h+.75&&l.y<=.75&&l.y>-1.6){/* knocked out of the way, never crushed */const side=l.x<0?-1:1,n=this.world(u.now,side*(w+.42),l.y,l.z),fast=Math.abs(rake.speed);physics.carry={x:n.x-me.x,y:.02,z:n.z-me.z};if(fast>1.5&&this.time-this.hit>1){this.hit=this.time;this.host.hurt(Math.min(70,fast*7));}}});
+    const heard=mine?findCar(state,mine.id)?.rake:state.rakes.find(r=>Math.abs(r.speed)>.05),speed=Math.abs(heard?.speed??0),slowing=speed<this.lastSpeed-.9*dt&&speed>1.2;this.squeal=THREE.MathUtils.damp(this.squeal,slowing?1:0,4,dt);if(this.lastSpeed>.01&&!speed&&mine)this.host.sound('train.stop',this.world(mine.now,0,.5,-mine.spec.half),.7);this.lastSpeed=speed;this.power=THREE.MathUtils.damp(this.power,mine?Math.abs(mine.car.notch??0)/TRAIN.STEPS:0,2.2,dt);
+    this.warned-=dt;if(mine&&this.warned<=0&&speed>1&&obstacle(line,state,mine.id,this.sight(speed))<Infinity){this.warned=1.1;this.host.sound('train.bell',this.deskAt(mine),.35);}
     // Crossings: bell and barriers.
-    let ring:number|null=null;for(const a of this.arms){const shut=crossingShut(line,t,a.at);a.shut=THREE.MathUtils.clamp(a.shut+(shut?1:-1)*dt/2.6,0,1);if(shut&&a.shut<1)ring=a.at;}
+    let ring:number|null=null;for(const a of this.arms){const shut=crossingShut(line,state,a.at);a.shut=THREE.MathUtils.clamp(a.shut+(shut?1:-1)*dt/2.6,0,1);if(shut&&a.shut<1)ring=a.at;}
     this.bell-=dt;if(ring!==null&&this.bell<=0){this.bell=.62;const i=this.arms.findIndex(a=>a.at===ring);this.host.sound('train.bell',this.arms[i]!.arm.getWorldPosition(new THREE.Vector3()));}
   }
-  private hit=-9;
+  /** How far ahead the desk looks for an obstacle: a full stop and a little more. */
+  private sight(speed:number):number{return 14+speed*speed*.75;}
   /** A ladder at the doors lets the player climb aboard from the ballast. */
   ladder(p:Vec3,towards:{x:number;z:number}):number|null{
-    for(const car of this.cars){const l=this.local(car.now,p);if(l.y>TRAIN.FLOOR-.02||l.y<-1.2)continue;for(const d of car.shape.doors){const out=l.x*d.side-TRAIN.WIDTH;if(out<-.1||out>.62||l.z<d.from-.15||l.z>d.to+.15)continue;const c=Math.cos(car.now.yaw),s=Math.sin(car.now.yaw);if((towards.x*c-towards.z*s)*d.side<-.2)return car.now.y+TRAIN.FLOOR+.1;}}return null;
+    for(const u of this.units.values()){if(Math.abs(u.now.x-p.x)+Math.abs(u.now.z-p.z)>14)continue;const l=this.local(u.now,p);if(l.y<-1.2)continue;for(const d of u.spec.doors){if(l.y>d.y-.02)continue;const out=l.x*d.side-d.x;if(out<-.1||out>.62||l.z<d.from-.15||l.z>d.to+.15)continue;const c=Math.cos(u.now.yaw),s=Math.sin(u.now.yaw);if((towards.x*c-towards.z*s)*d.side<-.2)return u.now.y+d.y+.1;}}return null;
   }
+  /** Sound of a step on the vehicle underfoot. */
+  footing():'wood'|'metal'|null{const u=this.units.get(this.aboard);return u?u.spec.engine&&u.car.kind!=='open'&&u.car.kind!=='covered'||u.car.kind==='fuelTank'?'metal':'wood':null;}
   /** Pictures between two physics steps, so the train and the eyes of its passenger move together. */
   draw(alpha:number):void{
-    const t=this.train;for(const {shape,now,before} of this.cars){const k=alpha,turn=Math.atan2(Math.sin(now.yaw-before.yaw),Math.cos(now.yaw-before.yaw));shape.root.position.set(before.x+(now.x-before.x)*k,before.y+(now.y-before.y)*k,before.z+(now.z-before.z)*k);shape.root.rotation.set(before.pitch+(now.pitch-before.pitch)*k,before.yaw+turn*k,0,'YXZ');for(const w of shape.wheels)w.rotation.x=this.roll;}
-    const a=aspects(this.host.line,this.host.works.rail!.signals.map(s=>s.at),t);this.signalDots.forEach((d,i)=>{for(const k of ['red','amber','green'] as const)d[k].material=a[i]===k?d[k].userData.lit:d[k].userData.dark;});
+    const state=this.state,line=this.host.line,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-this.cabTime));this.cabTime=now;const mine=this.units.get(this.engine??-1),weather=this.host.weather();cabin.rain.value=weather.rain;cabin.day.value=weather.day;cabin.time.value=this.time;
+    const at=new THREE.Vector3(),turn=new THREE.Euler(0,0,0,'YXZ');let beam:Unit|null=null,way:1|-1=1;
+    for(const rake of state.rakes){
+      // White lamps where the set is going, red ones at its tail; both only while an engine of it runs.
+      const lead=rake.cars.find(c=>c.id===this.engine)??null,live=!!lead&&lead.fuel!>0&&!!lead.lights,dir=rake.speed?Math.sign(rake.speed):(lead?.notch??0)<0===!!lead?.flip?1:-1;
+      rake.cars.forEach((car,i)=>{const u=this.units.get(car.id);if(!u)return;const {now:n,before:b}=u,k=alpha,spin=Math.atan2(Math.sin(n.yaw-b.yaw),Math.cos(n.yaw-b.yaw));at.set(b.x+(n.x-b.x)*k,b.y+(n.y-b.y)*k,b.z+(n.z-b.z)*k);turn.set(b.pitch+(n.pitch-b.pitch)*k,b.yaw+spin*k,0,'YXZ');
+        // Ends as the vehicle looks: a turned one has its front towards the rear of the set.
+        const first=i===0,last=i===rake.cars.length-1,end=(forward:boolean):number=>{if(!live)return 0;const outer=forward?first:last,ahead=forward===(dir>0);return ahead?(outer||car===lead?1:0):outer?-1:0;},lit:[number,number]=car.flip?[end(false),end(true)]:[end(true),end(false)];
+        this.stock.place(car,at,turn,lit);const anchor=this.anchors.get(car.id);if(anchor){anchor.position.copy(at);anchor.rotation.copy(turn);anchor.updateMatrixWorld();}if(car===lead&&live){beam=u;way=(dir>0)!==car.flip?1:-1;}});}
+    this.stock.draw(this.host.camera.position,id=>{const u=this.units.get(id);return u?{bogies:u.now.bogies,roll:u.roll}:null;});
+    const lit=beam as Unit|null;if(lit){const a=this.anchors.get(lit.id)!;headlight.at.value.set(0,1.6,way*(lit.spec.half+.1)).applyMatrix4(a.matrixWorld);headlight.way.value.set(0,-.05,way).applyQuaternion(a.quaternion);headlight.on.value=1;}else headlight.on.value=0;
+    cabin.lamp.value=mine?1:0;for(const u of this.units.values()){const cab=this.stock.cab(u.id);if(!cab||Math.hypot(u.now.x-this.host.camera.position.x,u.now.z-this.host.camera.position.z)>14)continue;const rake=findCar(state,u.id)!.rake,speed=Math.abs(rake.speed),far=u===mine?obstacle(line,state,u.id,this.sight(speed)):Infinity;
+      cab.update(dt,{speed:speed*3.6,notch:u.car.notch!,fuel:u.car.fuel!/u.spec.engine!.tank,brake:u===mine?this.braking||rake.speed===0&&u.car.notch===0:true,engine:u===mine&&u.car.fuel!>0,lights:!!u.car.lights&&u===mine,obstacle:Number.isFinite(far)?far:null,mass:rakeMass(rake),cars:rake.cars.length,stalled:u===mine&&this.stalled,language:this.host.language()},weather.day);}
+    const a=aspects(line,this.host.works.rail!.signals.map(s=>s.at),state);this.signalDots.forEach((d,i)=>{for(const k of ['red','amber','green'] as const)d[k].material=a[i]===k?d[k].userData.lit:d[k].userData.dark;});
     for(const arm of this.arms){arm.arm.rotation.x=-(1-arm.shut*arm.shut*(3-2*arm.shut))*1.38;const flash=arm.shut>0?Math.floor(this.time*2.2)%2:-1;arm.lamps.forEach((m,i)=>{m.material=(i>>1)===flash?m.userData.lit:m.userData.dark;});}
-    for(const h of this.handles){const goal=t.points[h.end]?-.62:.62;h.mesh.rotation.x+=(goal-h.mesh.rotation.x)*.18;}
-    const live=t.fuel>0&&(this.driving||Math.abs(t.speed)>.05);this.lamp.on.color.setHex(live?0xfff0c8:0x3a3832);this.lamp.tail.color.setHex(live?0xff2a16:0x35100b);const loco=this.cars[0]!.shape.root;headlight.at.value.set(0,1.5,3.4).applyMatrix4(loco.matrixWorld);headlight.way.value.set(0,-.05,1).applyQuaternion(loco.quaternion);headlight.on.value=live?1:0;void UP;
+    for(const h of this.handles){const goal=state.points[h.siding]?.[h.end]?-.62:.62;h.mesh.rotation.x+=(goal-h.mesh.rotation.x)*.18;}
     this.refresh(false);
   }
+  /** Only the keys: everything else is on the desk. */
   private refresh(force:boolean):void{
-    const t=this.train,cs=this.host.language()==='cs',keys=this.host.keys(),name=(c:string)=>c==='Space'?(cs?'MEZERNÍK':'SPACE'):c.replace(/^Key/,'');this.host.panel.hidden=!this.driving;if(!this.driving)return;
-    const text=[Math.round(Math.abs(t.speed)*3.6),t.notch,t.fuel.toFixed(1),cs].join('|');if(!force&&text===this.panelText)return;this.panelText=text;
-    const notch=t.notch===0?(cs?'volnoběh':'idle'):t.notch>0?`${cs?'vpřed':'ahead'} ${t.notch}/${TRAIN.MAX}`:`${cs?'vzad':'back'} ${-t.notch}/${-TRAIN.MIN}`;
-    this.host.panel.innerHTML=`<b>${Math.round(Math.abs(t.speed)*3.6)}<i>km/h</i></b><span><em>${cs?'Výkon':'Power'}</em>${notch}</span><span><em>${cs?'Palivo':'Fuel'}</em>${this.fuelText()}</span><small>${name(keys.forward)}/${name(keys.backward)} ${cs?'výkon':'power'} · ${name(keys.jump)} ${cs?'brzda':'brake'} · H ${cs?'houkačka':'horn'} · ${this.host.interactKey()} ${cs?'pustit':'let go'}</small>`;
+    const {panel}=this.host,cs=this.host.language()==='cs',keys=this.host.keys(),name=(c:string)=>c==='Space'?(cs?'MEZERNÍK':'SPACE'):c.replace(/^Key/,'');panel.hidden=!this.driving;/* the instruments of the cab lie where the belt is drawn */panel.parentElement?.classList.toggle('driving-train',this.driving);if(!this.driving)return;
+    const text=`${name(keys.forward)}/${name(keys.backward)} ${cs?'výkon':'power'} · ${name(keys.jump)} ${cs?'brzda':'brake'} · H ${cs?'houkačka':'horn'} · L ${cs?'světla':'lights'} · ${this.host.interactKey()} ${cs?'pustit':'let go'}`;if(!force&&text===this.panelText)return;this.panelText=text;panel.textContent=text;
   }
   emitters():LoopEmitter[]{
-    const t=this.train,out:LoopEmitter[]=[],v=Math.abs(t.speed),loco=this.world(this.cars[0]!.now,0,1.6,1.6),wagon=this.world(this.cars[1]!.now,0,.4,0);if(t.fuel>0&&this.driving)out.push({id:'train:engine',kind:'diesel',position:loco,gain:.34+.07*Math.abs(t.notch),max:95,ref:5,rate:.72+Math.abs(t.notch)*.1+v*.012});
-    if(v>.25){out.push({id:'train:roll',kind:'rolling',position:wagon,gain:Math.min(.75,.12+v*.055),max:90,ref:5,rate:.45+v*.05});if(this.squeal>.08)out.push({id:'train:brake',kind:'squeal',position:wagon,gain:.16*this.squeal,max:70,ref:4});}return out;
+    const out:LoopEmitter[]=[],mine=this.units.get(this.engine??-1);if(mine&&mine.car.fuel!>0)out.push({id:'train:engine',kind:'diesel',position:this.world(mine.now,0,1.6,-1),gain:.34+.24*this.power,max:95,ref:5,rate:(mine.car.kind==='heavy'?.52:.76)+this.power*.42+this.lastSpeed*.01});
+    const me=this.host.camera.position;let best:{u:Unit;v:number}|null=null,near=Infinity;for(const rake of this.state.rakes){const v=Math.abs(rake.speed);if(v<.25)continue;for(const c of rake.cars){const u=this.units.get(c.id)!,d=Math.hypot(u.now.x-me.x,u.now.z-me.z);if(d<near){near=d;best={u,v};}}}
+    if(best){const {u,v}=best,position=this.world(u.now,0,.4,0);out.push({id:'train:roll',kind:'rolling',position,gain:Math.min(.75,.12+v*.055),max:90,ref:5,rate:.45+v*.05});if(this.squeal>.08)out.push({id:'train:brake',kind:'squeal',position,gain:.16*this.squeal,max:70,ref:4});}return out;
   }
-  dispose():void{this.root.removeFromParent();for(const t of this.own)t.dispose();this.root.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});for(const id of ['train-desk','train-tank','points-0','points-1'])this.host.interactions.remove(id);this.host.panel.remove();headlight.on.value=0;}
+  /** Where every vehicle is, for the map and for tests. */
+  report():{id:number;kind:Car['kind'];x:number;y:number;z:number;yaw:number;engine:boolean;rake:number}[]{return this.state.rakes.flatMap((r,k)=>r.cars.map(c=>{const p=this.units.get(c.id)!.now;return{id:c.id,kind:c.kind,x:p.x,y:p.y,z:p.z,yaw:p.yaw,engine:isEngine(c.kind),rake:k};}));}
+  dispose():void{this.root.removeFromParent();this.stock.dispose();for(const t of [...this.own,this.ghost])t.dispose();for(const u of this.units.values())u.spots.forEach(id=>this.host.interactions.remove(id));for(const h of this.handles)this.host.interactions.remove(`points-${h.siding}-${h.end}`);this.host.panel.parentElement?.classList.remove('driving-train');this.host.panel.remove();headlight.on.value=0;cabin.lamp.value=0;}
 }

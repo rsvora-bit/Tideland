@@ -4,11 +4,32 @@ import * as THREE from 'three';
 const NO_SUN=THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS > 0 )','( 0 > 0 )');
 /** The lamp of the train, the only moving light the tunnels know. */
 export const headlight={at:{value:new THREE.Vector3()},way:{value:new THREE.Vector3(0,0,1)},on:{value:0}};
-/** The train has its own lamp in the cab: it stays readable in a tunnel, where neither sun nor sky lights it. */
-export function trainMaterial(material:THREE.Material):void{
+/** Weather on the windows and light in the cabs: rain 0 to 1, seconds, daylight outside 0 to 1, ceiling lamp 0 to 1. */
+export const cabin={rain:{value:0},time:{value:0},day:{value:1},lamp:{value:0}};
+/** Trains stay readable in a tunnel, where neither sun nor sky lights them; the lamp in the ceiling reaches only what `cabin` marks as inside. */
+export function trainMaterial(material:THREE.Material,slot=''):void{
   if(!(material instanceof THREE.MeshStandardMaterial)||material.name.includes('glow')||material.transparent)return;const before=material.onBeforeCompile,key=material.customProgramCacheKey;
-  material.onBeforeCompile=function(shader,renderer){Reflect.apply(before,this,[shader,renderer]);shader.uniforms.trainOn=headlight.on;shader.fragmentShader=shader.fragmentShader.replace('void main() {','uniform float trainOn;\nvoid main() {').replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.035,.04,.045),vec3(.34,.28,.19),trainOn);');};
-  material.customProgramCacheKey=function(){return `${key.call(this)}|train`;};material.needsUpdate=true;
+  material.onBeforeCompile=function(shader,renderer){Reflect.apply(before,this,[shader,renderer]);shader.uniforms.cabinLamp=cabin.lamp;
+    shader.vertexShader=shader.vertexShader.replace('void main() {','attribute float cabin;varying float vCabin;\nvoid main() {vCabin=cabin;');
+    shader.fragmentShader=shader.fragmentShader.replace('void main() {','varying float vCabin;uniform float cabinLamp;\nvoid main() {').replace('#include <metalnessmap_fragment>',`${/* Paint of vehicles is kept: worn at the edges, not blotched all over, and nearly clean inside. */slot==='enamel'?'{float worn=clamp(enamelWear*5.5,.42,1.18);diffuseColor.rgb*=mix(1.,worn,mix(.30,.10,vCabin))/worn;}':''}\n#include <metalnessmap_fragment>`).replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.030,.034,.038),mix(vec3(.10,.11,.115),vec3(.34,.31,.25),cabinLamp),vCabin);');};
+  material.customProgramCacheKey=function(){return `${key.call(this)}|train|${slot}`;};material.needsUpdate=true;
+}
+/** Window of a cab: clear glass with a little dirt and fine drops in the rain. It never writes depth, so nothing behind it is lost. */
+export function cabGlass():THREE.MeshBasicMaterial{
+  const m=new THREE.MeshBasicMaterial({name:'Cab glass',transparent:true,depthWrite:false,color:0xffffff,opacity:1});
+  m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,{glassRain:cabin.rain,glassTime:cabin.time,glassDay:cabin.day});
+    shader.vertexShader=shader.vertexShader.replace('void main() {','varying vec3 vPane;\nvoid main() {vPane=position;');
+    shader.fragmentShader=shader.fragmentShader.replace('void main() {',`varying vec3 vPane;uniform float glassRain,glassTime,glassDay;
+float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}
+// Drops sit in cells: each is born small, stays, runs down a little and dries.
+vec2 drops(vec2 p,float size,float keep){vec2 c=p/size,i=floor(c);float seed=gh(i+size),life=fract(seed*7.3+glassTime*(.05+.06*seed));if(gh(i*1.7+floor(seed*7.3+glassTime*(.05+.06*seed)))>keep)return vec2(0.);vec2 o=vec2(.3+.4*gh(i+3.),.35+.35*gh(i+5.)-.18*life*life),d=fract(c)-o;float r=.10+.14*seed*smoothstep(0.,.2,life),e=length(d*vec2(1.,.82))/r;float body=1.-smoothstep(.75,1.,e);return vec2(body*(1.-smoothstep(.85,1.,life)),clamp(.5-d.y/r*.6,0.,1.));}
+void main() {`).replace('#include <opaque_fragment>',`vec2 q=abs(dFdx(vPane.x))+abs(dFdy(vPane.x))>abs(dFdx(vPane.z))+abs(dFdy(vPane.z))?vPane.xy:vPane.zy;
+float dirt=smoothstep(.45,.95,gn(q*2.3)*.6+gn(q*7.)*.4),dust=gn(q*60.)*.5+.5;float a=.012+.035*dirt*dust;vec3 tint=mix(vec3(.02),vec3(.46,.47,.44),glassDay);
+if(glassRain>.01){vec2 b=drops(q,.055,glassRain*.42),s=drops(q+3.1,.026,glassRain*.42);vec2 w=b.x>s.x?b:s;tint=mix(tint,mix(vec3(.03),vec3(.72,.76,.80),glassDay)*(.55+.7*w.y),w.x);a=mix(a+.02*glassRain,.22,w.x);}
+outgoingLight=tint;diffuseColor.a=a;
+#include <opaque_fragment>`);};
+  m.customProgramCacheKey=()=>'cab-glass';return m;
 }
 /** Ballast: loose stones of the granite texture, each with its own shade and a dark gap round it. */
 export function gravelMaterial(material:THREE.Material):void{
