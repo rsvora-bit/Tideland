@@ -130,3 +130,16 @@ Survey of 16 islands (731942, 4242, 42, 1 to 10, 15, 99, 1234): every one has a 
 The wall scan first failed on 4242 (2.09 % back faces): its eye, set 1.65 m over the ground, came out 13 cm above the raised floor of the shed, at its end. That eye now stands beside the shed, and 14 were added on its floor and past its end. The limit is unchanged. From standing height the same edge shows 0.15 %, less than the platforms (0.24 %); it was not removed.
 
 Limits: on islands 3 and 15 the terminal has no second track, so loading there blocks the line. Lamps above the ground give no light at night (X10). The frame time of the new stations is not measured.
+
+## Railway on the island map (X12)
+
+- **Two levels.** Buttons "Surface / Povrch" and "Underground / Podzemí" and the key U. Zoom, place, layers, own markers and all former controls stay. When the player went down into the tunnels, the map opens on the underground.
+- **Surface:** roads, bridges, railway, entrances of the metro, tunnel mouths, places, trains. **Underground:** the tunnels as thick lines over a dimmed island, stations, dotted ways to the entrances, points as they are set, trains. The other level stays visible as thin dots.
+- **Stations.** A click, or the list in the key, opens a card: name, entrance square, stairs, car park, terminal, second track, next stations with the distance along the line. It sets the entrance as the target.
+- **Source.** `transportLayers` takes everything from the line the trains run on; `mapFrame` reads trains and points from the running service. Two stations at places of one kind are told apart by a number, on the map and on the boards.
+
+| Check | Island | Result |
+| --- | --- | --- |
+| `transport.test.ts`: lines, second tracks, points and portals of the map lie on the rails | test islands | passed |
+| `scripts/qa/ui/map-rail-qa.mjs` | 731942 | 17/17 |
+| `scripts/qa/ui/map-qa.mjs` (the former map check) | 731942, older worlds, Development Island | 32/32 |

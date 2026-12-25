@@ -64,7 +64,7 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X8, X9 | small places, event, postponed ideas | open |
 | X10 | graphics, gallery | open |
 | X11 | atmosphere of the metro | built behind `?world=12`; frame time not measured, sounds not judged by ear |
-| X12 | map: surface and underground | open |
+| X12 | map: surface and underground | done, see `reports/TRANSPORT.md` |
 | X13 | Development Island: transport and water area | open |
 | X14 | four pictures, README and web | open, after everything else |
 | X15 | holes in walls and ground along the railway | done behind `?world=12`: closed on five islands by scan; not played by the owner |
@@ -85,9 +85,9 @@ Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět
 
 | Stav | Úkoly |
 | --- | --- |
-| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
-| 🟡 Právě se dělá | X12 mapa: povrch, podzemí a poloha vlaků |
-| ⏳ Zbývá | X8 malá místa a světová událost · X9 odložené návrhy · X10 grafika · X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
+| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
+| 🟡 Právě se dělá | X8 malá místa a světová událost |
+| ⏳ Zbývá | X9 odložené návrhy · X10 grafika · X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.

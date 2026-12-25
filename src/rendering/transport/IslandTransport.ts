@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type {CollisionBox} from '../../physics/PhysicsWorld';
-import type {RailStop,TransportPlan} from '../../world/transport';
+import {stopName,type RailStop,type TransportPlan} from '../../world/transport';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import {poiName} from '../../crafting/craftingGuidance';
 import {Kit} from './kit';
@@ -34,6 +34,7 @@ export class IslandTransport{
     this.signs.texture.needsUpdate=true;
   }
   private directions:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;
+  private stopName(stop:RailStop,language:TransportLanguage):string{return stopName(stop,this.plan.rail?.stops??[],[...this.kinds].map(([id,kind])=>({id,kind})))[language];}
   /** The next stations each way, as somebody on the platform sees them. */
   neighbours(stop:RailStop,way:1|-1):RailStop{const list=[...(this.plan.rail?.stops??[])].sort((a,b)=>a.at-b.at),i=list.indexOf(stop);return list[(i+way+list.length)%list.length]!;}
   private paintWays(language:TransportLanguage):void{
@@ -42,7 +43,7 @@ export class IslandTransport{
       for(const b of ways){const at=pos.length/3,r=row(b);for(const [x,y] of [[-w,-h],[w,-h],[w,h],[-w,h]] as const){v.set(x,y,0).applyMatrix4(b.m);pos.push(v.x,v.y,v.z);uv.push(x>0?1:0,1-(r+(y>0?0:1))/rows);}index.push(at,at+1,at+2,at,at+2,at+3);}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);const m=new THREE.MeshBasicMaterial({map:texture,color:0x9d9a90,fog:false,name:'Directions below'}),mesh=new THREE.Mesh(g,m);mesh.name=m.name;this.under.add(mesh);this.own.push(g,m,texture);}
     const c=this.directions.canvas.getContext('2d')!;kinds.forEach((k,i)=>{const y=i*H;c.fillStyle='#d9d4c4';c.fillRect(0,y,W,H);c.fillStyle='#1d4256';c.fillRect(0,y,W,9);c.fillRect(W/2-1.5,y+22,3,H-36);c.textBaseline='middle';
-      for(const left of [true,false]){const next=this.neighbours(k.stop,(left?k.left:-k.left) as 1|-1),name=poiName(language,this.kinds.get(next.place)??0),x0=left?18:W/2+18,wide=W/2-36,tip=left?x0:x0+wide,d=left?1:-1;c.fillStyle='#1d4256';c.beginPath();c.moveTo(tip,y+58);c.lineTo(tip+d*30,y+34);c.lineTo(tip+d*30,y+50);c.lineTo(tip+d*52,y+50);c.lineTo(tip+d*52,y+66);c.lineTo(tip+d*30,y+66);c.lineTo(tip+d*30,y+82);c.fill();
+      for(const left of [true,false]){const next=this.neighbours(k.stop,(left?k.left:-k.left) as 1|-1),name=this.stopName(next,language),x0=left?18:W/2+18,wide=W/2-36,tip=left?x0:x0+wide,d=left?1:-1;c.fillStyle='#1d4256';c.beginPath();c.moveTo(tip,y+58);c.lineTo(tip+d*30,y+34);c.lineTo(tip+d*30,y+50);c.lineTo(tip+d*52,y+50);c.lineTo(tip+d*52,y+66);c.lineTo(tip+d*30,y+66);c.lineTo(tip+d*30,y+82);c.fill();
         c.textAlign=left?'left':'right';c.fillStyle='#23221e';let size=36;do c.font=`600 ${size}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;while(c.measureText(name).width>wide-66&&--size>15);c.fillText(name,tip+d*64,y+50);c.font='600 18px "Barlow Condensed","Arial Narrow",Arial,sans-serif';c.fillStyle='#6b675b';c.fillText(next.under?(language==='cs'?'podzemní stanice':'underground station'):(language==='cs'?'zastávka na povrchu':'stop on the surface'),tip+d*64,y+80);}
       c.textAlign='left';let r=i*6143+97;for(let q=0;q<50;q++){r=(r*1103515245+12345)&0x7fffffff;c.fillStyle=q%3?'rgba(60,52,44,.26)':'rgba(120,70,38,.36)';c.fillRect(r%W,y+(r>>9)%H,1+(r>>5)%6,2+(r>>13)%12);}});
     this.directions.texture.needsUpdate=true;
@@ -56,7 +57,7 @@ export class IslandTransport{
         if(!index.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);
         /* The boards of the platforms are lit by the lamps above them all the time. */const m=below?new THREE.MeshBasicMaterial({map:texture,color:0x9d9a90,fog:false,name:'Station names below'}):new THREE.MeshStandardMaterial({map:texture,roughness:.7,name:'Station names'}),mesh=new THREE.Mesh(g,m);mesh.name=m.name;mesh.receiveShadow=!below;(below?this.under:this.root).add(mesh);this.own.push(g,m);}
       this.own.push(texture);}
-    const c=this.stops.canvas.getContext('2d')!;stops.forEach((s,i)=>{const y=i*H,name=SHORT[language](poiName(language,this.kinds.get(s.place)??0));c.save();c.beginPath();c.rect(0,y,W,H);c.clip();c.fillStyle=s.under?'#1d4256':'#d8d3c2';c.fillRect(0,y,W,H);c.fillStyle=s.under?'#d8b04a':'#8c3b26';c.fillRect(0,y+H-11,W,5);
+    const c=this.stops.canvas.getContext('2d')!;stops.forEach((s,i)=>{const y=i*H,name=this.stopName(s,language);c.save();c.beginPath();c.rect(0,y,W,H);c.clip();c.fillStyle=s.under?'#1d4256':'#d8d3c2';c.fillRect(0,y,W,H);c.fillStyle=s.under?'#d8b04a':'#8c3b26';c.fillRect(0,y+H-11,W,5);
       const ink=s.under?'#eee9da':'#23221e';let from=24;if(s.under){c.fillStyle='#d8b04a';c.beginPath();c.arc(50,y+42,27,0,7);c.fill();c.fillStyle='#1d4256';c.font='700 40px "Barlow Condensed","Arial Narrow",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('M',50,y+44);from=94;}
       c.textAlign='left';c.textBaseline='middle';c.fillStyle=ink;let size=54;do c.font=`600 ${size}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;while(c.measureText(name).width>W-from-20&&--size>20);c.fillText(name,from,y+43);
       let r=i*7919+31;for(let k=0;k<44;k++){r=(r*1103515245+12345)&0x7fffffff;c.fillStyle=k%3?'rgba(60,52,44,.30)':'rgba(120,70,38,.40)';c.fillRect(r%W,y+(r>>9)%H,1+(r>>5)%6,2+(r>>13)%12);}c.restore();});

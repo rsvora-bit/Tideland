@@ -1,3 +1,4 @@
+import {pointAt} from '../../../src/world/train';
 import {describe,expect,it} from 'vitest';
 import {IslandTerrain} from '../../../src/terrain/island';
 import {generateWorldLayout} from '../../../src/survival/WorldSurvival';
@@ -36,5 +37,13 @@ describe.each([731942,4242,42,1])('transport of island %i',seed=>{
     for(const s of lots){const l=s.lot!;expect(plan.roads.some(q=>q.ends.includes(s.id)),s.id).toBe(true);expect(freshWaterDistance(fresh,l.x,l.z)).toBeGreaterThan(4);r.points.forEach((p,i)=>{if(r.bed[i]!=='tunnel')expect(Math.hypot(p.x-l.x,p.z-l.z)).toBeGreaterThan(11);});}
   });
   it('gives the map both layers',()=>{const map=transportLayers(plan,places);expect(map.roads).toHaveLength(plan.roads.length);expect(map.rail!.runs.some(r=>r.under)&&map.rail!.runs.some(r=>!r.under)).toBe(true);});
+  it('draws the map from the rails the trains run on',()=>{
+    const r=plan.rail!,map=transportLayers(plan,places).rail!,near=(p:{x:number;z:number},q:{x:number;z:number})=>Math.hypot(p.x-q.x,p.z-q.z);
+    for(const run of map.runs)for(const p of run.points)expect(Math.min(...r.points.map(q=>near(p,q)))).toBe(0);
+    expect(map.sidings).toHaveLength(r.sidings.length);map.sidings.forEach((s,k)=>s.points.forEach((p,j)=>expect(near(p,pointAt(r,r.sidings[k]!.from+j*RAIL_STEP,k)),`track ${k}`).toBeLessThan(.6)));
+    expect(map.switches).toHaveLength(r.sidings.length*2);for(const s of map.switches)expect(near(s.main,s.aside)).toBeGreaterThan(1);
+    expect(map.portals).toHaveLength(r.portals.length);expect(new Set(map.stops.map(s=>s.name.en)).size).toBe(map.stops.length);expect(new Set(map.stops.map(s=>s.name.cs)).size).toBe(map.stops.length);
+    for(const s of map.stops){const real=r.stops.find(q=>q.id===s.id)!;expect(s.under).toBe(real.under);expect(s.entrance!==null).toBe(real.entrance!==null);if(s.under)expect(s.depth).toBeGreaterThan(5);}
+  });
 });
 it('stays out of the published game',()=>{expect(newWorldRevision('?world=12',false)).toBe(LATEST_WORLD_REVISION);expect(newWorldRevision('',true)).toBe(LATEST_WORLD_REVISION);expect(newWorldRevision('?world=12',true)).toBe(12);});

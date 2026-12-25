@@ -1,3 +1,4 @@
+import type {MapRailway} from '../ui/v19/mapRailway';
 import {poiName} from '../crafting/craftingGuidance';
 import {freshLevelAt,freshWaterDistance,lakeEdge,type FreshWaterPlan} from './freshWater';
 
@@ -232,15 +233,22 @@ export function shapeGround(plan:TransportPlan,land:{halfSize:number;step:number
 }
 /** Height of the running surface of the rails above the graded ground. */
 export const RAIL_TOP=.52;
-/** What the map shows of the roads and rails. A stop carries the name of the place it serves. */
 /** Sideways place of the passing track beside point `i`, 0 where there is none. */
 export function sidingAt(line:Pick<RailLine,'sidings'|'length'>,metres:number,k=0):number{const s=line.sidings[k];if(!s)return 0;const at=((metres-s.from)%line.length+line.length)%line.length,long=((s.to-s.from)%line.length+line.length)%line.length;if(at>long)return 0;return s.side*SIDING_GAP*smooth(at/22)*smooth((long-at)/22);}
-export function transportLayers(plan:TransportPlan|null,places:readonly {id:string;kind:number}[]):{roads?:RoadClass[];rail?:{runs:{under:boolean;points:{x:number;z:number}[]}[];stops:{x:number;z:number;under:boolean;name:{en:string;cs:string}}[]}}{
-  if(!plan)return{};const roads=plan.roads.map(r=>r.kind),line=plan.rail;if(!line)return{roads};const runs:{under:boolean;points:{x:number;z:number}[]}[]=[];
-  line.points.forEach((p,i)=>{const under=line.bed[i]==='tunnel',q=line.points[(i+1)%line.points.length]!,last=runs.at(-1);if(last&&last.under===under)last.points.push({x:q.x,z:q.z});else runs.push({under,points:[{x:p.x,z:p.z},{x:q.x,z:q.z}]});});
-  return{roads,rail:{runs,stops:line.stops.map(s=>{const p=line.points[Math.round(s.at/RAIL_STEP)%line.points.length]!;return{x:p.x,z:p.z,under:s.under,name:stopName(s,places)};})}};
+/** What the map shows of the roads and rails, taken from the same line the trains run on. A stop carries the name of the place it serves. */
+export function transportLayers(plan:TransportPlan|null,places:readonly {id:string;kind:number}[],heightAt:(x:number,z:number)=>number=()=>0):{roads?:RoadClass[];bridges?:P2[][];rail?:MapRailway}{
+  if(!plan)return{};const roads=plan.roads.map(r=>r.kind),bridges=plan.roads.flatMap(r=>r.bridges.map(b=>r.points.slice(b.from,b.to+1).map(flat))),line=plan.rail;if(!line)return{roads,bridges};
+  const n=line.points.length,at=(metres:number)=>line.points[mod(Math.round(metres/RAIL_STEP),n)]!,below=(metres:number)=>line.bed[mod(Math.round(metres/RAIL_STEP),n)]==='tunnel',runs:{under:boolean;bridge:boolean;points:P2[]}[]=[];
+  line.points.forEach((p,i)=>{const bed=line.bed[i]!,under=bed==='tunnel',bridge=bed==='bridge',q=line.points[(i+1)%n]!,last=runs.at(-1);if(last&&last.under===under&&last.bridge===bridge)last.points.push(flat(q));else runs.push({under,bridge,points:[flat(p),flat(q)]});});
+  const way=(k:number,metres:number)=>beam(line,metres/RAIL_STEP).at(sidingAt(line,mod(metres,line.length),k)),sidings=line.sidings.map((s,k)=>({under:below(s.from),points:Array.from({length:Math.round(mod(s.to-s.from,line.length)/RAIL_STEP)+1},(_,j)=>way(k,s.from+j*RAIL_STEP))}));
+  const switches=line.sidings.flatMap((s,k)=>([0,1] as const).map(end=>{const from=end?s.to:s.from,far=from+(end?-1:1)*RAIL_STEP*4;return{...flat(at(from)),siding:k,end,under:below(from),main:flat(at(far)),aside:way(k,far)};}));
+  const stops=line.stops.map((s,k)=>{const p=at(s.at),e=s.entrance;return{...flat(p),id:s.id,at:s.at,under:s.under,name:stopName(s,line.stops,places),twin:line.sidings.some(t=>t.stop===k),terminal:s.terminal,lot:s.lot!==null,entrance:e?flat(e):null,depth:Math.max(0,(e?e.y:heightAt(p.x,p.z))-p.y)};}).sort((a,b)=>a.at-b.at);
+  return{roads,bridges,rail:{length:line.length,runs,sidings,switches,portals:line.portals.map(m=>flat(at(m))),stops}};
 }
-export function stopName(stop:RailStop,places:readonly {id:string;kind:number}[]):{en:string;cs:string}{const kind=places.find(p=>p.id===stop.place)?.kind??0;return{en:poiName('en',kind),cs:poiName('cs',kind)};}
+type P2={x:number;z:number};const flat=(p:P2):P2=>({x:p.x,z:p.z}),mod=(v:number,n:number):number=>((v%n)+n)%n;
+/** Name of a stop. Two stops at places of one kind are told apart by a number. */
+export function stopName(stop:RailStop,stops:readonly RailStop[],places:readonly {id:string;kind:number}[]):{en:string;cs:string}{
+  const kind=(s:RailStop)=>places.find(p=>p.id===s.place)?.kind??0,mine=kind(stop),same=stops.filter(s=>kind(s)===mine),k=same.indexOf(stop),no=k>0?` ${k+1}`:'';return{en:poiName('en',mine)+no,cs:poiName('cs',mine)+no};}
 /** Is there room for two tracks, or a platform, beside point i of the open line? */
 const doubled=(line:RailLine,i:number):boolean=>{const n=line.points.length,near=(a:number)=>Math.abs(((i-a+n*1.5)%n)-n/2);return line.stops.some(s=>!s.under&&near(s.at/RAIL_STEP)<=STOP_FLAT)||line.sidings.some(s=>{const from=s.from/RAIL_STEP,long=((s.to-s.from)/RAIL_STEP+n)%n;return((i-from+1+n)%n)<=long+2;});};
 const beam=(line:RailLine,i:number)=>{const n=line.points.length,p=line.points[((i%n)+n)%n]!,a=line.points[(((i-1)%n)+n)%n]!,b=line.points[(((i+1)%n)+n)%n]!,l=hypot(b.x-a.x,b.z-a.z)||1;return{p,dx:(b.x-a.x)/l,dz:(b.z-a.z)/l,at:(d:number)=>({x:p.x-(b.z-a.z)/l*d,z:p.z+(b.x-a.x)/l*d})};};

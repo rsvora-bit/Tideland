@@ -1,3 +1,4 @@
+import type {RailFrame} from '../ui/v19/mapRailway';
 import * as THREE from 'three';
 import type {GameState,Language,Vec3} from '../core/types';
 import type {InteractionSystem} from '../entities/InteractionSystem';
@@ -160,5 +161,9 @@ export class RailService{
   lamp(out:THREE.Vector3):boolean{if(!headlight.on.value)return false;out.copy(headlight.at.value).addScaledVector(headlight.way.value,8.5);out.y+=1.7;return true;}
   /** Where every vehicle is, for the map and for tests. */
   report():{id:number;kind:Car['kind'];x:number;y:number;z:number;yaw:number;engine:boolean;rake:number}[]{return this.state.rakes.flatMap((r,k)=>r.cars.map(c=>{const p=this.units.get(c.id)!.now;return{id:c.id,kind:c.kind,x:p.x,y:p.y,z:p.z,yaw:p.yaw,engine:isEngine(c.kind),rake:k};}));}
+  /** Trains and points for the map, and whether the player is in the tunnels. */
+  mapFrame():RailFrame&{below:boolean}{
+    const {line}=this.host,me=this.host.state().player.position,under=(p:{x:number;y:number;z:number})=>line.points.some((q,i)=>line.bed[i]==='tunnel'&&Math.hypot(q.x-p.x,q.z-p.z)<14&&Math.abs(q.y-p.y)<9);
+    return{points:this.state.points,below:under(me),trains:this.state.rakes.flatMap(r=>{const lead=r.cars.find(c=>isEngine(c.kind))??r.cars[0],p=lead&&this.units.get(lead.id)?.now;return lead&&p?[{x:p.x,z:p.z,yaw:p.yaw,under:under(p),engine:isEngine(lead.kind),cars:r.cars.length,name:{cs:VEHICLE_NAME[lead.kind][0],en:VEHICLE_NAME[lead.kind][1]},mine:r.cars.some(c=>c.id===this.engine||c.id===this.aboard)}]:[];})};}
   dispose():void{this.root.removeFromParent();this.stock.dispose();for(const t of [...this.own,this.ghost])t.dispose();for(const u of this.units.values())u.spots.forEach(id=>this.host.interactions.remove(id));for(const h of this.handles)this.host.interactions.remove(`points-${h.siding}-${h.end}`);this.host.panel.parentElement?.classList.remove('driving-train');this.host.panel.remove();headlight.on.value=0;cabin.lamp.value=0;}
 }
