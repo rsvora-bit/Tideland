@@ -52,4 +52,7 @@ Zdroj: [metrics.json](file:///T:/Tideland-v020-ShaderOverhaul/test-results/v020-
 ## 3. Instrukce pro integraci do `dev/v0.20.0-world-survival-overhaul`
 1. Po vizuálním schválení v [GALLERY.html](file:///T:/Tideland-v020-ShaderOverhaul/test-results/v020-shaders/GALLERY.html) přenést změny z větve `research/antigravity-v020-shader-overhaul` (`cherry-pick` nebo `merge --no-ff`).
 2. Všechny úpravy jsou vázané na `shaderStyle === 'ultra'` (`shaderStyle > 2.5`), takže stávající profily a testy (`original`, `cinematic`, `vibrant`) zůstávají nedotčené.
-3. **Známé omezení:** Na `Low` a `Medium` grafickém presetu je `WorldPostFX` vypnutý (zůstávají vylepšení oblohy, vody, terénu a prosvítání listů, bez paprsků a filmického gradingu).
+3. **Známá omezení vizuálního QA:**
+   - **Low / Medium preset:** `WorldPostFX` (`LightShaftPass`, `DepthAO` a `OutputPass` grading) je na `Low` a `Medium` vypnutý; aktivní zůstávají vylepšení oblohy, oceánu, sladké vody, prosvítání listů a mikro-reliéfu terénu.
+   - **Automatické rámování řek a jezer:** `window.__TIDELAND.world()` neexponuje souřadnice `freshWater` (`streams` / `lakes`), takže automatické snímky `05-river-bank` a `06-lake-view` padaly zpět k pobřežnímu spawnu. Funkčnost `FreshWaterSurface.ts` je nutné ověřit při manuálním průchodu světem nebo po vystavení souřadnic v QA bridge.
+   - **Přetrvání nastavení:** Ověřeno automaticky přes `localStorage` (`persistedStyle: "ultra"` po `page.reload()`).
