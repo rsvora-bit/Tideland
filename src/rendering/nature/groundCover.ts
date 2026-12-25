@@ -8,8 +8,8 @@ import {EVERYWHERE,PlantQuarters,fadedCopy,stillGrows,type PlantView} from '../v
  * Small plants, stones and litter around the player. Every 8 m cell is a pure function of the seed, so leaving and coming back
  * shows the same ground; nothing here collides, is saved or can be gathered. It belongs to the picture only, for old worlds too.
  */
-const not=(v:number)=>1-v,land=(c:DetailContext)=>c.band==='inland'||c.band==='backshore'?1:0,wood=(c:DetailContext)=>land(c)*c.forest*not(c.snow),high=(c:DetailContext)=>land(c)*sst(24,40,c.height)*not(sst(.12,.42,c.snow));
-const open=(c:DetailContext)=>land(c)*not(c.forest)*not(c.snow)*not(c.arid)*not(c.marsh)*not(sst(34,48,c.height)),marsh=(c:DetailContext)=>land(c)*c.marsh,dry=(c:DetailContext)=>land(c)*c.arid*not(c.snow),shore=(c:DetailContext)=>c.band==='backshore'?1:c.band==='berm'?.22:0;
+const not=(v:number)=>1-v,/* the ground is painted white from here on */bare=(c:DetailContext)=>not(sst(.24,.6,c.snow)),land=(c:DetailContext)=>c.band==='inland'||c.band==='backshore'?1:0,wood=(c:DetailContext)=>land(c)*c.forest*bare(c),high=(c:DetailContext)=>land(c)*sst(24,40,c.height)*not(sst(.12,.42,c.snow));
+const open=(c:DetailContext)=>land(c)*not(c.forest)*bare(c)*not(c.arid)*not(c.marsh)*not(sst(34,48,c.height)),marsh=(c:DetailContext)=>land(c)*c.marsh*bare(c),dry=(c:DetailContext)=>land(c)*c.arid*bare(c),shore=(c:DetailContext)=>c.band==='backshore'?1:c.band==='berm'?.22:0;
 const PLANTS:readonly DetailRule[]=[
   {asset:'grass_a',density:105,where:c=>open(c)+.30*wood(c)+.35*marsh(c),scale:[.6,1.35],maxSlope:.75},
   {asset:'grass_b',density:85,where:c=>open(c)+.26*wood(c)+.6*marsh(c)+.3*shore(c),scale:[.6,1.35],maxSlope:.75},

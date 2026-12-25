@@ -127,7 +127,9 @@ vec4 plNr=${pick('normalMap')};diffuseColor*=mix(vec4(${pick('plBark')}.rgb,1.),
 export function propMaterial(slot: string, pair: PackedPair | null, wet: { value: number }) {
   if (slot === 'glow') return new THREE.MeshStandardMaterial({ name: 'world-art glow', vertexColors: true, color: 0x222222, emissive: 0xffc98a, emissiveIntensity: 1.6 });
   if (slot === 'fire') return new THREE.MeshBasicMaterial({ name: 'world-art fire', color: 0xff7a26, side: THREE.DoubleSide });
-  if (slot === 'glass') { const glass = new THREE.MeshStandardMaterial({ name: 'world-art glass', color: 0xbfd0c8, roughness: .12, transparent: true, opacity: .45 }); reflectSky(glass, 'glass', '1.'); return glass; }
+  if (slot === 'glass') { const glass = new THREE.MeshStandardMaterial({ name: 'world-art glass', color: 0xbfd0c8, roughness: .12, transparent: true, opacity: .45 }); reflectSky(glass, 'glass', '1.');
+    // A lying pane is looked through, not at: clear from above, milky only at a low angle. Upright glass (lamps, windows) stays as it was approved.
+    const compile = glass.onBeforeCompile, key = glass.customProgramCacheKey; glass.onBeforeCompile = function (shader, renderer) { Reflect.apply(compile, this, [shader, renderer]); shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', '{float gUp=abs(inverseTransformDirection(normal,viewMatrix).y),gSide=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);diffuseColor.a*=mix(1.,.38+.62*gSide*gSide,smoothstep(.45,.85,gUp));}\n#include <opaque_fragment>'); }; glass.customProgramCacheKey = () => `${key.call(glass)}|lying-clear`; return glass; }
   const metal = PROP_SLOT[slot]?.metal ?? 0, m = surfaceMaterial(slot, pair, { gain: PROP_SLOT[slot]?.metal ? 2.7 : 2, metal: PROP_SLOT[slot]?.metal, double: slot === 'canvas' || slot === 'leather' || slot === 'sheet', wet });
   // Metal has no colour of its own but what it mirrors: rough sheets show a blurred sky, or they would be black. Everything else mirrors only its film of rain.
   if (slot !== 'canvas' && slot !== 'leather') reflectSky(m, metal ? 'metal' : 'wet', metal ? 'mix(.55,.85,1.-roughnessFactor)+waWet*.3' : 'waWet*.75');

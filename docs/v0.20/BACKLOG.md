@@ -63,7 +63,7 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X7 | gathering, renewal | done behind `?world=12`; frame time not measured |
 | X8 | small places and a world event | built: lighthouse, petrol station, substation with power to restore; supply plane with parachute and smoke ([rules](WORLD-EVENTS.md)); world renewal checked, no gap found. The owner has not seen or heard it in the game yet |
 | X9 | postponed ideas | built: lids, nailed crates and pry bar, names in the binoculars, crafting from chests, water wheel, barrel fire, floating debris, zip line ([rules](CAMP-EXTRAS.md)). The owner has not seen it in the game yet |
-| X10 | graphics, gallery | in progress |
+| X10 | graphics | in progress: snow without moss and tufts, slim cattails, light under station and petrol station lamps, lying glass, brown shrub stems done; styles, Low to Ultra and rain seen in pictures. Open: pop-in while walking, wind and shadows, a lying pane seen from above, readability of new models |
 | X11 | atmosphere of the metro | built behind `?world=12`; frame time not measured, sounds not judged by ear |
 | X12 | map: surface and underground | done, see `reports/TRANSPORT.md` |
 | X13 | Development Island: transport and water area | open |
@@ -142,7 +142,7 @@ Ideas from the pass:
 | --- | --- |
 | P1 | More reserve for the menu start: 4.75 to 5.54 s of 5.5 s on the M5 |
 | P1 | Frame times on the RTX 5060, v0.19.0 and v0.20 |
-| P2 | Clearer glass when seen from above; the material is shared with approved lamps |
+| P2 | Clearer glass when seen from above: built for lying panes only, upright lamp glass unchanged; still to be seen in game |
 | P3 | A sample of the wall lamp on a wall in the gallery |
 
 Further ideas go into this backlog by priority. No large new system without approval; no multiplayer; no release of v0.20; `main` and release tags stay as they are.

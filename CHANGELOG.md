@@ -4,6 +4,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Reeds carry slim cattails, moss and grass no longer lie on white snow, and the lamps of stops and of a powered petrol station light the ground at night.
 - Trains (new worlds of a test build only, `?world=12`): three workcarts, a heavy locomotive and seven wagons with their own models, a clear view from the cab, working gauges, display and levers, coupling and releasing, drops on the windows in the rain, real freight that shows and weighs, engines and horns from real recordings (CC0) and lamps on the track.
 - Crafting takes material from your own chests within 8 m and shows how much; Settings can switch it off.
 - Zip line between two posts, water wheel for rivers, barrel fire and pry bar. Lids of chests and crates open, and an emptied crate stays open for a while.

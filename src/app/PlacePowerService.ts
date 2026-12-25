@@ -41,6 +41,9 @@ export class PlacePowerService{
     return{title:cs?'Vypínač majáku':'Lighthouse switch',action:!p.on?(cs?'BEZ PROUDU':'NO POWER'):p.lit?(cs?'ZHASNOUT':'SWITCH OFF'):cs?'ROZSVÍTIT':'SWITCH ON',detail:!p.on?(cs?'Proud obnoví rozvodna':'The substation can restore power'):cs?'Podle světla létají letadla se zásobami častěji':'Supply planes come more often when it shines',
       use:()=>{if(!switchLighthouse(h.state())){h.notify('Maják nemá proud · hledej rozvodnu','The lighthouse has no power · look for the substation');return;}h.sound('foley.item.move',this.at);if(p.lit)h.notify('Maják svítí · piloti ho uvidí z dálky','The lighthouse shines · pilots will see it from afar');h.save();}};
   }
+  /** Where the canopy of a petrol station throws its light, once there is power. */
+  canopies():Vec3[]{return this.host.sites.filter(s=>s.kind===PETROL_STATION).map(s=>({x:s.x,y:s.y+3.7,z:s.z}));}
+  get on():boolean{return !!this.host.state().progression?.placePower?.on;}
   /** `day` 0 at night, 1 in full light. */
   update(time:number,day:number):void{
     const s=this.host.state(),on=!!s.progression?.placePower?.on,lit=lighthouseLit(s),dark=1-THREE.MathUtils.smoothstep(day,.12,.6);for(const top of this.house)top.visible=lit;for(const arms of this.beams){arms.visible=dark>.02;arms.rotation.y=time*TURN;}this.beamLight.uniforms.strength!.value=.30*dark;
