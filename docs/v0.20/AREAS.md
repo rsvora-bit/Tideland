@@ -205,7 +205,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | V1 grass, herbs and bushes drawn further, planned ahead of the player, with smooth sizes and blended detail levels | done, speed in the [report](reports/VEGETATION-DISTANCE.md) |
 | V2 setting Vegetation Distance: Low, Medium, High, Ultra | done |
 | G7 one wind direction for all plants (a gust used to bend each plant its own way), small ones quiver, big ones sway slowly | done, look not approved yet |
-| G7 distant trees move in the wind | planned |
+| G7 distant trees move in the wind: every level of detail uses the same moving crown | done |
 
 - **Reworked:** felled trees, which never come back today; how grass, herbs and bushes come into view.
 - **Kept:** species, places and look of approved plants; every plant stands where it stood, so saves and seeds agree; tree distances of all profiles.
@@ -245,7 +245,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | G2 one screen pass less, crates and barrels drawn together, ground in tiles: 550 to 442 draw calls, GPU p50 11.6 to 10.3 ms on the M5 ([report](reports/DRAWING-COST.md)) | done |
 | G4 soft edge of the sea: wet sand seen through shallow water, light on the bottom, foam and low waves running in | done, look not approved yet |
 | G6 soft smoke that leaves through the flue, goes with the wind and is lit by the fire at night | done, look not approved yet |
-| G5 weather: no jump in any change | planned |
+| G5 weather gathers pace for five seconds; 18 changes by day and night without a jump (at most 7 of 255 in a quarter of a second) | done |
 
 - **Reworked:** order of drawing and the post pass.
 - **Kept:** Original as the default, the other two styles, all profiles and their limits.
