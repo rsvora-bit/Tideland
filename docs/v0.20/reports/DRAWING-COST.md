@@ -33,6 +33,22 @@ The generated worlds did not change: `scripts/qa/world/same-world.mjs` finds the
 
 The dense forest was read back frame by frame: 9.42 ms before, 8.80 ms after (one run each).
 
+## A base of 400 pieces
+
+`tests/fixtures/largeBase.ts` builds two storeys, rooms, doors and shutters in three materials by the rules of the game; `scripts/qa/rendering/large-base-qa.mjs` puts it into a save, loads it and measures the same view with and without it (High, 1600 × 900, M5, whole frame read back).
+
+| | Draw calls added | Frame, median |
+| --- | --- | --- |
+| nothing built | | 9.0 ms |
+| before | 623 | 11.3 ms |
+| now | 20 | 11.0 ms |
+
+Two causes. Every floor stood on four posts down to the ground, right through the rooms below: 384 calls, and posts to bump into. A post now stands only where no foundation or floor lies under the corner. Doors and shutters were drawn one by one, and each shape and grade had its own batch; now all pieces of one material are one call (`src/building/pieceBatches.ts`). The gain in time is small on the M5, since the triangles stay the same.
+
+The new way needs shaders of its own, so they are prepared during loading. The check of late shaders now also places the first pieces: the build before compiled two shaders at that moment, this one none.
+
+Finding a place for a new piece among 400: median 0.11 ms, 95th percentile 0.40 ms (unit test on the M5, limit 1 ms). The base is the same after saving and loading.
+
 ## Same picture
 
 `scripts/qa/rendering/same-picture.mjs` compares both builds in ten views: day, dusk, night, both other styles, crates and barrels. Leaves move with the wind, so mean colours of blocks are compared: the change (0.1 to 1.9 of 255) is of the size of the difference between two pictures of the same build (0.6 to 1.6). The pictures were looked at in pairs as well.
@@ -42,4 +58,5 @@ The dense forest was read back frame by frame: 9.42 ms before, 8.80 ms after (on
 - `scripts/qa/rendering/draw-census.mjs`: what each draw call of a frame is spent on.
 - `scripts/qa/rendering/load-profile.mjs`: processor time by function until the menu is ready.
 - `scripts/qa/rendering/cost-parts.mjs`: time of a frame with one part left out at a time.
+- `scripts/qa/rendering/large-base-qa.mjs --census`: the same for a base of 400 pieces.
 - `?qa-terrain-tiles=off` in a QA build draws the ground as one mesh again; `terrain-tiling-qa.mjs` uses it for its original.

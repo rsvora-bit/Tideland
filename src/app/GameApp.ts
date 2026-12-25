@@ -505,7 +505,7 @@ export class GameApp {
     const precompileStart=performance.now();this.precompileTimedOut=false;
     const timeOfDay=this.simulation?.state?.timeOfDay??9.4;
     this.environment.update(0,timeOfDay,this.camera.position,this.camera.fov,this.camera);
-    this.postFX.update(timeOfDay,0,0);this.gatheringFeedback.warm(true);this.waterFx??=new WaterFx(this.scene);this.waterFx.warm();const shadows=shadowWarmup();shadows.root.position.copy(this.camera.position);this.scene.add(shadows.root);
+    this.postFX.update(timeOfDay,0,0);this.gatheringFeedback.warm(true);this.waterFx??=new WaterFx(this.scene);this.waterFx.warm();const building=this.structures.warm(this.camera.position.clone()),shadows=shadowWarmup();shadows.root.position.copy(this.camera.position);this.scene.add(shadows.root);
     measureSync('warmup.precompile','warmup',()=>{
       const programsBefore=this.renderer.info.programs?.length??0;
       const timeoutMs=this.environment.worldRevision>=6?2000:8000;
@@ -550,7 +550,7 @@ export class GameApp {
       let stable=0,previous=performance.now(),iterations=0,renderCpuMs=0,rafWaitMs=0;for(let i=0;i<8&&stable<2;i++){iterations++;const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const now=performance.now();rafWaitMs+=now-w0;const frame=now-previous;previous=now;stable=frame<34?stable+1:0;const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(97+Math.min(2.4,(i+1)*.3),'Stabilizing frame pacing',`Stable frames ${stable} / 2 · last ${frame.toFixed(1)} ms`);}
       setSpanMeta('warmup.stabilizeLoop',{iterations,stable,renderCpuMs:Number(renderCpuMs.toFixed(2)),rafWaitMs:Number(rafWaitMs.toFixed(2))});
     });
-    this.torchLight.visible=torchVisible;this.gatheringFeedback.warm(false);this.waterFx.reset();shadows.dispose();
+    this.torchLight.visible=torchVisible;this.gatheringFeedback.warm(false);this.waterFx.reset();shadows.dispose();building.dispose();
     this.ui.setLoadingProgress(100,'Ready','Renderer warm-up complete · entering the island with clean FPS timing');
     this.last=performance.now();this.accumulator=0;
   }
@@ -856,7 +856,7 @@ export class GameApp {
   private lastWeather:Record<string,number>={};private strikeLog:{x:number;z:number;distance:number;heard:boolean;elapsed:number}[]=[];private leaves:FallingLeaves|null=null;private heatClock=0;private readonly collectorDrip=new THREE.Vector3();
   private syncStructures(){this.containers?.sync();
     const state=this.simulation.state,standing=new Set(state.structures.map(s=>s.id)),gone=this.lastStructures.filter(s=>!standing.has(s.id));this.lastStructures=[...state.structures];if(gone.length)this.settleStations(gone);for(const id of this.knownStructures.keys())if(!standing.has(id)){this.physics.removeStructure(id);this.interactions.remove(id);this.knownStructures.delete(id);this.itemPhysics?.wake(this.simulation.state.player.position,14,state.drops);}this.structures.sync(this.benchmarkStage.structures.length?[...state.structures,...this.benchmarkStage.structures]:state.structures);this.environment.coverGrass(state.structures);
-    for(const s of state.structures){const signature=`${s.open??false}|${s.flipped??false}|${structureGrade(s)}`;if(!this.knownStructures.has(s.id)||this.knownStructures.get(s.id)!==signature){this.physics.setStructure(s.id,this.structures.boxes(s));this.knownStructures.set(s.id,signature);}
+    for(const s of state.structures){const signature=`${s.open??false}|${s.flipped??false}|${structureGrade(s)}|${this.structures.posts(s)}`;if(!this.knownStructures.has(s.id)||this.knownStructures.get(s.id)!==signature){this.physics.setStructure(s.id,this.structures.boxes(s));this.knownStructures.set(s.id,signature);}
       const existing=this.interactions.entries.get(s.id);if(existing)existing.object=this.structures.objects.get(s.id)!;else this.interactions.register({id:s.id,kind:'structure',object:this.structures.objects.get(s.id)!,position:()=>s.position,enabled:()=>this.activeItem()==='hammer'||opens(s.pieceType),info:()=>this.activeItem()==='hammer'?{title:pieceTitle(s.pieceType),action:'',key:'RMB',structure:{grade:structureGrade(s),currentHealth:structureCurrentHealth(s),maxHealth:structureMaxHealth(s)}}:{title:s.pieceType==='shutter'?'Shutter':s.pieceType==='hatch'?'Hatch':'Timber door',action:s.locked?'LOCKED':s.open?'CLOSE':'OPEN',key:keyLabel(this.settings.keybinds.interact),detail:s.locked?'Unlock with the builder’s hammer':''},interact:()=>{if(this.activeItem()==='hammer')return;if(s.locked){this.ui.notify('Door is locked · use the builder’s hammer to unlock it');return;}if(this.simulation.toggleDoor(s.id)){this.syncStructures();this.audio.play('door',s.position);}}});}
   }
   private lastStructures:Structure[]=[];

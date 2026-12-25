@@ -7,22 +7,20 @@ import {addWeatherSurfaceResponse,disposeMaterialTextures,metalMaterial,woodMate
 import {disposeObject3DResources} from '../rendering/resourceOwnership';
 import {cloneV4Lod0Parts} from '../rendering/envArt/v4ModelParts';
 import {structureGrade} from './grades';
-import {APOTHEM,HATCH,isTriangle,opens,pieceHeight,slopeCorners,solidBoxes,WINDOW} from './shapes';
+import {PieceBatches,type PiecePart as Part} from './pieceBatches';
+import {APOTHEM,DECK_PIECES,GROUND_PIECES,HATCH,isTriangle,opens,outline,pieceHeight,slopeCorners,solidBoxes,WINDOW} from './shapes';
 /** How far a shutter swings back to the wall and a hatch leans open. */
 const SHUTTER_OPEN=2.8,HATCH_OPEN=-1.75,HATCH_SEAT=BUILD.THICKNESS-.035;
-/** Pieces are drawn together in squares of this size, so that a base behind the player still costs nothing. */
-const CELL=64;
 const FIRST_PIECES:ReadonlySet<PieceType>=new Set<PieceType>(['foundation','wall','doorway','floor','roof','door']);
-type Part={name:string;geometry:THREE.BufferGeometry;material:THREE.Material|THREE.Material[]};
 const S=BUILD.SIZE,H=BUILD.WALL_HEIGHT,T=BUILD.THICKNESS,F=BUILD.FOUNDATION_HEIGHT,DW=BUILD.DOOR_WIDTH,DH=BUILD.DOOR_HEIGHT;
 export class StructureRenderer {
   readonly group=new THREE.Group();readonly objects=new Map<string,THREE.Group>();readonly ghost=new THREE.Group();private ghostSupportSignature='';private readonly developmentStructureOriginals=new Map<THREE.Mesh,THREE.Material>();private developmentStructureCandidates=new Map<'wood'|'stone'|'metal',THREE.Material>();
   private readonly weatherWetness={value:0};
   private wood=woodMaterial('#969286');private darkWood=woodMaterial('#777467');private stone=stoneMaterial();private stoneTrim=new THREE.MeshStandardMaterial({color:'#62655c',roughness:.98});private metal=metalMaterial(0x59615f,.72,.52,702);private metalTrim=metalMaterial(0x262e2e,.55,.72,703);
   private ghostMaterial=new THREE.MeshBasicMaterial({color:'#8bbb84',transparent:true,opacity:.35,depthWrite:false});private ghostType:PieceType|null=null;
-  private readonly templates=new Map<string,Part[]|null>();private readonly batches=new Map<string,{signature:string;group:THREE.Group}>();
+  private readonly templates=new Map<string,Part[]|null>();private readonly batches:PieceBatches;
   private interactionMaterial=new THREE.MeshBasicMaterial({visible:false});
-  constructor(scene:THREE.Scene,private readonly heightAt:(x:number,z:number)=>number=()=>0,private readonly authoredModels:Partial<Record<StructureGrade,THREE.Object3D>>={}){for(const material of [this.wood,this.darkWood,this.stone,this.stoneTrim,this.metal,this.metalTrim])addWeatherSurfaceResponse(material,this.weatherWetness,.72,.44);scene.add(this.group,this.ghost);this.ghost.visible=false;}
+  constructor(scene:THREE.Scene,private readonly heightAt:(x:number,z:number)=>number=()=>0,private readonly authoredModels:Partial<Record<StructureGrade,THREE.Object3D>>={}){for(const material of [this.wood,this.darkWood,this.stone,this.stoneTrim,this.metal,this.metalTrim])addWeatherSurfaceResponse(material,this.weatherWetness,.72,.44);this.batches=new PieceBatches(this.group);scene.add(this.group,this.ghost);this.ghost.visible=false;}
   setWeatherWetness(rain:number,storm=0):void{this.weatherWetness.value=THREE.MathUtils.clamp(rain*.58+storm*.42,0,1);}
   private box(parent:THREE.Group,w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material=this.wood){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);const uv=mesh.geometry.getAttribute('uv'),normal=mesh.geometry.getAttribute('normal');for(let i=0;i<uv.count;i++){const nx=Math.abs(normal.getX(i)),ny=Math.abs(normal.getY(i));const across=nx>.5?d:w,along=ny>.5?d:h;uv.setXY(i,uv.getX(i)*across*2.1+x*.173+z*.211,uv.getY(i)*along*.47+y*.13);}mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
   private brace(parent:THREE.Group,x1:number,y1:number,x2:number,y2:number,z:number){const length=Math.hypot(x2-x1,y2-y1);const beam=this.box(parent,.11,length,.09,(x1+x2)/2,(y1+y2)/2,z,this.darkWood);beam.rotation.z=-Math.atan2(x2-x1,y2-y1);}
@@ -80,23 +78,26 @@ export class StructureRenderer {
   private drawnParts(piece:PieceType,grade:StructureGrade):THREE.Group|null{
     const parts=this.parts(piece,grade);if(!parts)return null;const group=new THREE.Group();for(const part of parts){const mark=new THREE.Object3D();mark.name=part.name;group.add(mark);}return group;
   }
-  /** Everything that does not open is drawn together with its neighbours of the same kind; aiming still meets each piece on its own. */
+  /** Pieces are drawn together by material; aiming still meets each piece on its own. */
   private syncBatches(structures:readonly Structure[]):void{
-    const cells=new Map<string,Structure[]>();
-    for(const s of structures){if(opens(s.pieceType)||!this.parts(s.pieceType,structureGrade(s)))continue;const key=`${s.pieceType}|${structureGrade(s)}|${Math.floor(s.position.x/CELL)}|${Math.floor(s.position.z/CELL)}`,list=cells.get(key);if(list)list.push(s);else cells.set(key,[s]);}
-    for(const [key,batch] of this.batches)if(!cells.has(key)){this.dropBatch(batch.group);this.batches.delete(key);}
-    const matrix=new THREE.Matrix4(),position=new THREE.Vector3(),turn=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1),up=new THREE.Vector3(0,1,0);
-    for(const [key,list] of cells){
-      const signature=list.map(s=>`${s.id}@${s.position.x.toFixed(3)},${s.position.y.toFixed(3)},${s.position.z.toFixed(3)},${s.rotation.toFixed(3)}`).join(';'),old=this.batches.get(key);if(old?.signature===signature)continue;if(old)this.dropBatch(old.group);
-      const [piece,grade]=key.split('|') as [PieceType,StructureGrade],group=new THREE.Group();group.name=`V4 structure batch ${piece} ${grade}`;
-      for(const part of this.parts(piece,grade)!){
-        const mesh=new THREE.InstancedMesh(part.geometry,part.material,list.length);list.forEach((s,i)=>mesh.setMatrixAt(i,matrix.compose(position.set(s.position.x,s.position.y,s.position.z),turn.setFromAxisAngle(up,s.rotation),one)));
-        mesh.raycast=()=>{};mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
-      }
-      this.group.add(group);this.batches.set(key,{signature,group});
+    this.batches.keep(new Set(structures.map(s=>s.id)));
+    const root=new THREE.Matrix4(),position=new THREE.Vector3(),turn=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1),up=new THREE.Vector3(0,1,0),leaf=new THREE.Object3D();
+    for(const s of structures){
+      const grade=structureGrade(s),parts=this.parts(s.pieceType,grade);if(!parts)continue;
+      const signature=`${s.position.x},${s.position.y},${s.position.z},${s.rotation},${s.pieceType},${grade},${Boolean(s.open)},${Boolean(s.flipped)}`;if(this.batches.has(s.id)&&this.placed.get(s.id)===signature)continue;this.placed.set(s.id,signature);
+      root.compose(position.set(s.position.x,s.position.y,s.position.z),turn.setFromAxisAngle(up,s.rotation),one);
+      if(opens(s.pieceType)){leaf.position.set(0,0,0);leaf.rotation.set(0,0,0);leaf.scale.set(1,1,1);this.pose(s,leaf);leaf.updateMatrix();root.multiply(leaf.matrix);}
+      this.batches.put(s.id,`${s.pieceType}_${grade}`,parts,root);
     }
+    for(const id of [...this.placed.keys()])if(!this.batches.has(id))this.placed.delete(id);
   }
-  private dropBatch(group:THREE.Group):void{group.removeFromParent();for(const mesh of group.children)(mesh as THREE.InstancedMesh).dispose();}
+  /** Hair-thin pieces of every building material, so that the first wall placed in the game does not wait for its shaders. */
+  warm(position:THREE.Vector3):{dispose():void}{
+    const group=new THREE.Group();group.name='Building warm-up';const batches=new PieceBatches(group),matrix=new THREE.Matrix4().compose(position,new THREE.Quaternion(),new THREE.Vector3(1e-5,1e-5,1e-5)),seen=new Set<THREE.Material>();
+    for(const grade of ['wood','stone','metal'] as const)for(const piece of ['wall','foundation','floor','window','door','shutter'] as const){const parts=(this.parts(piece,grade)??[]).filter(part=>!Array.isArray(part.material)&&!seen.has(part.material));for(const part of parts)seen.add(part.material as THREE.Material);if(parts.length)batches.put(`${piece}_${grade}`,'warm',parts,matrix);}
+    this.group.add(group);return{dispose:()=>{batches.dispose();group.removeFromParent();}};
+  }
+  private readonly placed=new Map<string,string>();
   make(piece:PieceType,ghost=false,grade:StructureGrade='wood'){
     if(!FIRST_PIECES.has(piece))return this.makeSimple(piece,ghost,grade);
     if(!ghost&&grade!=='wood')return this.makeGrade(piece,grade);
@@ -143,10 +144,22 @@ export class StructureRenderer {
     }
     return g;
   }
+  /** Foundations and floors by the square they stand in. A post goes to the ground only where no other piece lies below: it used to run through the rooms. */
+  private decks=new Map<string,Structure[]>();
+  private listDecks(structures:readonly Structure[]):void{this.decks.clear();for(const s of structures)if(GROUND_PIECES.has(s.pieceType)||DECK_PIECES.has(s.pieceType)){const key=`${Math.floor(s.position.x/S)},${Math.floor(s.position.z/S)}`,list=this.decks.get(key);if(list)list.push(s);else this.decks.set(key,[s]);}}
+  private carried(s:Structure,x:number,z:number):boolean{
+    const cx=Math.floor(x/S),cz=Math.floor(z/S);for(let i=-1;i<=1;i++)for(let k=-1;k<=1;k++)for(const deck of this.decks.get(`${cx+i},${cz+k}`)??[]){
+      if(deck.id===s.id||deck.position.y>s.position.y-1)continue;const dx=x-deck.position.x,dz=z-deck.position.z,c=Math.cos(deck.rotation),sn=Math.sin(deck.rotation),lx=dx*c-dz*sn,lz=dx*sn+dz*c,points=outline(deck.pieceType);let side=0,inside=true;
+      for(let n=0;n<points.length&&inside;n++){const [ax,az]=points[n]!,[bx,bz]=points[(n+1)%points.length]!,turn=Math.sign((bx-ax)*(lz-az)-(bz-az)*(lx-ax));if(!turn)continue;if(side&&turn!==side)inside=false;side=turn;}
+      if(inside)return true;
+    }return false;
+  }
+  /** Which posts a floor stands on now; they change with the pieces below it. */
+  posts(s:Structure):string{return this.supportColumns(s).map(p=>`${p.localX>0?1:0}${p.localZ>0?1:0}`).join();}
   private supportColumns(s:Structure){
     const piles=s.pieceType==='pileFoundation';if(s.pieceType!=='floor'&&!piles)return [];
     const inset=S/2-(piles?.12:.28),c=Math.cos(s.rotation),sn=Math.sin(s.rotation),columns:{localX:number;localZ:number;ground:number;worldX:number;worldZ:number}[]=[];
-    for(const localX of [-inset,inset])for(const localZ of [-inset,inset]){const worldX=s.position.x+localX*c+localZ*sn,worldZ=s.position.z+localZ*c-localX*sn,ground=this.heightAt(worldX,worldZ);if(!Number.isFinite(ground)||ground<-9.9||!piles&&s.position.y-ground<1.15)continue;columns.push({localX,localZ,ground,worldX,worldZ});}
+    for(const localX of [-inset,inset])for(const localZ of [-inset,inset]){const worldX=s.position.x+localX*c+localZ*sn,worldZ=s.position.z+localZ*c-localX*sn;if(!piles&&this.carried(s,worldX,worldZ))continue;const ground=this.heightAt(worldX,worldZ);if(!Number.isFinite(ground)||ground<-9.9||!piles&&s.position.y-ground<1.15)continue;columns.push({localX,localZ,ground,worldX,worldZ});}
     return columns;
   }
   private makeSupports(s:Structure,ghost=false){
@@ -159,12 +172,12 @@ export class StructureRenderer {
   private rayVolume(body:THREE.Group):THREE.Group{body.name='Structure ray volume';body.position.set(0,0,0);body.rotation.set(0,0,0);body.traverse(object=>{if(object instanceof THREE.Mesh){object.material=this.interactionMaterial;object.castShadow=object.receiveShadow=false;}});return body;}
   add(s:Structure){
     if(this.objects.has(s.id))return;
-    const grade=structureGrade(s),root=new THREE.Group();let body=this.make(s.pieceType,false,grade);const leaf=opens(s.pieceType),authored=leaf?this.authoredModels[grade]&&cloneV4Lod0Parts(this.authoredModels[grade]!,`${s.pieceType}_${grade}__lod0__`):this.drawnParts(s.pieceType,grade);if(authored){authored.add(this.rayVolume(leaf?body:this.solid(s.pieceType,body)));body=authored;body.name=`V4 structure ${s.pieceType} ${grade}`;}root.add(body);if(s.pieceType==='floor'||s.pieceType==='pileFoundation')root.add(this.makeSupports(s));root.position.set(s.position.x,s.position.y,s.position.z);root.rotation.y=s.rotation;
+    const grade=structureGrade(s),root=new THREE.Group();let body=this.make(s.pieceType,false,grade);const leaf=opens(s.pieceType),authored=this.drawnParts(s.pieceType,grade);if(authored){authored.add(this.rayVolume(leaf?body:this.solid(s.pieceType,body)));body=authored;body.name=`V4 structure ${s.pieceType} ${grade}`;}root.add(body);if(s.pieceType==='floor'||s.pieceType==='pileFoundation')root.add(this.makeSupports(s));root.position.set(s.position.x,s.position.y,s.position.z);root.rotation.y=s.rotation;
     this.pose(s,body);
     if(s.pieceType==='door'&&s.locked){const lock=new THREE.Group(),bodyLock=new THREE.Mesh(new THREE.BoxGeometry(.18,.22,.07),this.metal),shackle=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,6,10,Math.PI),this.metalTrim);bodyLock.position.set(.22,1.03,-.105);shackle.position.set(.22,1.16,-.105);shackle.rotation.z=Math.PI;lock.add(bodyLock,shackle);lock.name='Visible door padlock';root.add(lock);}
-    root.traverse(o=>{o.userData.structureId=s.id;});root.userData.grade=grade;root.userData.flipped=s.flipped;root.userData.locked=Boolean(s.locked);root.userData.pieceType=s.pieceType;this.objects.set(s.id,root);this.group.add(root);
+    root.traverse(o=>{o.userData.structureId=s.id;});root.userData.grade=grade;root.userData.posts=this.posts(s);root.userData.flipped=s.flipped;root.userData.locked=Boolean(s.locked);root.userData.pieceType=s.pieceType;this.objects.set(s.id,root);this.group.add(root);
   }
-  sync(structures:Structure[]){const candidates=new Map(this.developmentStructureCandidates);if(candidates.size)this.setDevelopmentConstructionMaterialCandidates(new Map());const ids=new Set(structures.map(s=>s.id));for(const [id,g] of this.objects)if(!ids.has(id)){this.group.remove(g);this.disposeGroup(g);this.objects.delete(id);}for(const s of structures){const old=this.objects.get(s.id),grade=structureGrade(s);if(old&&(old.userData.grade!==grade||old.userData.flipped!==s.flipped||old.userData.locked!==Boolean(s.locked))){this.disposeGroup(old);old.removeFromParent();this.objects.delete(s.id);}this.add(s);const g=this.objects.get(s.id)!;if(opens(s.pieceType))this.pose(s,g.children[0]!);}this.syncBatches(structures);if(candidates.size)this.setDevelopmentConstructionMaterialCandidates(candidates);}
+  sync(structures:Structure[]){const candidates=new Map(this.developmentStructureCandidates);if(candidates.size)this.setDevelopmentConstructionMaterialCandidates(new Map());this.listDecks(structures);const ids=new Set(structures.map(s=>s.id));for(const [id,g] of this.objects)if(!ids.has(id)){this.group.remove(g);this.disposeGroup(g);this.objects.delete(id);}for(const s of structures){const old=this.objects.get(s.id),grade=structureGrade(s);if(old&&(old.userData.grade!==grade||old.userData.flipped!==s.flipped||old.userData.locked!==Boolean(s.locked)||old.userData.posts!==this.posts(s))){this.disposeGroup(old);old.removeFromParent();this.objects.delete(s.id);}this.add(s);const g=this.objects.get(s.id)!;if(opens(s.pieceType))this.pose(s,g.children[0]!);}this.syncBatches(structures);if(candidates.size)this.setDevelopmentConstructionMaterialCandidates(candidates);}
   setDevelopmentConstructionMaterialCandidate(slot:'wood'|'stone'|'metal'|null,material:THREE.Material|null):number{
     const candidates=new Map(this.developmentStructureCandidates);if(slot&&material)candidates.set(slot,material);else if(slot)candidates.delete(slot);else candidates.clear();return this.setDevelopmentConstructionMaterialCandidates(candidates);
   }
@@ -184,5 +197,5 @@ export class StructureRenderer {
     return boxes;
   }
   private disposeGroup(group:THREE.Object3D){group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});}
-  dispose(){this.setDevelopmentConstructionMaterialCandidate(null,null);for(const {group} of this.batches.values())this.dropBatch(group);this.batches.clear();for(const parts of this.templates.values())parts?.forEach(part=>part.geometry.dispose());this.templates.clear();this.disposeGroup(this.group);this.disposeGroup(this.ghost);this.group.removeFromParent();this.ghost.removeFromParent();for(const mat of [this.wood,this.darkWood,this.stone,this.stoneTrim,this.metal,this.metalTrim,this.ghostMaterial,this.interactionMaterial])disposeMaterialTextures(mat);disposeObject3DResources(Object.values(this.authoredModels));}
+  dispose(){this.setDevelopmentConstructionMaterialCandidate(null,null);this.batches.dispose();for(const parts of this.templates.values())parts?.forEach(part=>part.geometry.dispose());this.templates.clear();this.disposeGroup(this.group);this.disposeGroup(this.ghost);this.group.removeFromParent();this.ghost.removeFromParent();for(const mat of [this.wood,this.darkWood,this.stone,this.stoneTrim,this.metal,this.metalTrim,this.ghostMaterial,this.interactionMaterial])disposeMaterialTextures(mat);disposeObject3DResources(Object.values(this.authoredModels));}
 }

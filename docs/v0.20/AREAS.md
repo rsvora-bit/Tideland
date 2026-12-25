@@ -356,7 +356,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | Change | State |
 | --- | --- |
 | write down v0.19.0 on the RTX 5060 | planned |
-| 400-piece base as a scene | planned |
+| 400-piece base as a scene: 623 extra draw calls before, 20 now (limit 60); placement check 0.11 ms ([report](reports/DRAWING-COST.md)) | done |
 | G2 draw calls and ground, in the forest too ([report](reports/DRAWING-COST.md)) | done |
 | G11 saving of the sky order alone | planned |
 | menu ready within 5.5 s on the M5: 5.2 to 5.9 s now, 5.8 to 6.7 s before | in progress |
