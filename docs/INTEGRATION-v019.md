@@ -1,8 +1,8 @@
 # Tideland v0.19.0 — Master Integration (`transfer/tideland-v019-unified`)
 
-Datum: 2026-12-21  
-Integrační worktree: `T:\tideland-v019-unified`  
-Výchozí kandidát: `85349a3ea9c814b49b2bb2b3cf8736c0d7bd212b` (`transfer/codex-v019-final-integration`)
+- Datum: 2026-12-21
+- Integrační worktree: `T:\tideland-v019-unified`
+- Výchozí kandidát: `85349a3ea9c814b49b2bb2b3cf8736c0d7bd212b` (`transfer/codex-v019-final-integration`)
 
 ## 1. Původní větve a SHA
 
