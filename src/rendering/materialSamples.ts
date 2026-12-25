@@ -14,7 +14,7 @@ export const STYLE_SAMPLES:readonly StyleSample[]=[
   {id:'white sample',name:['White reference','Bílá reference'],type:['white paint','bílý nátěr'],watch:['tint and brightness of the light','zabarvení a jas světla'],color:0xeeeeea,roughness:.6,metalness:0},
   {id:'glazed blue',name:['Blue glaze','Modrá glazura'],type:['glazed ceramic','glazovaná keramika'],watch:['sharp highlight on a dark colour','ostrý odlesk na tmavé barvě'],color:0x2c5f78,roughness:.12,metalness:0},
 ];
-const STYLE_NAMES:Readonly<Record<ShaderStyle,Pair>>={original:['Original','Původní'],cinematic:['Cinematic Coast','Filmové pobřeží'],vibrant:['Vibrant Survival','Živé barvy']};
+const STYLE_NAMES:Readonly<Record<ShaderStyle,Pair>>={original:['Original','Původní'],cinematic:['Cinematic Coast','Filmové pobřeží'],vibrant:['Vibrant Survival','Živé barvy'],ultra:['Ultra Atmosphere','Ultra atmosféra']};
 const SURFACES:Readonly<Record<string,Pair>>={terrain:['ground','povrch země'],rock:['rock','skála'],bark:['bark','kůra stromu'],structure:['building part','stavební díl'],equipment:['equipment','vybavení']};
 export type SampleTag={style:string}|{material:ApprovedDevelopmentMaterial;mode:'original'|'candidate'};
 const number=(value:number,cs:boolean)=>cs?String(value).replace('.',','):String(value);

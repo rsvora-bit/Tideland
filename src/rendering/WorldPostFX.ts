@@ -28,10 +28,16 @@ const grading={
         c=mix(vec3(l),c,1.+(.17-rich*.10)*calm);c*=mix(1.,pow(max(l,.0001)/.20,.15),1.-smoothstep(.20,.62,l));
         vec3 shade=mix(vec3(.93,.985,1.075),vec3(.86,.94,1.10),night),light=vec3(1.045+dusk*.05,1.005+dusk*.008,.945-dusk*.05);
         c*=mix(vec3(1.),mix(shade,light,smoothstep(.05,.62,l)),calm);
-      }else{
+      }else if(shaderStyle<2.5){
         float green=smoothstep(.0,.35,(c.g-max(c.r*.86,c.b))/max(top,.0001));
         c=mix(vec3(l),c,1.+(.34-rich*.30)*calm*(1.-night*.6));c*=mix(vec3(1.),vec3(.985,1.055,.94),green*(1.-night));
         c*=mix(1.,pow(max(l,.0001)/.18,.09),1.-smoothstep(.18,.6,l))*(1.+.045*(1.-smoothstep(.25,1.,l))*(1.-night));c*=vec3(1.+dusk*.045,1.+dusk*.008,1.-dusk*.035);
+      }else{
+        // Tideland Ultra Atmosphere: crisp filmic contrast, lifted shadow detail, warm highlights, cool shadows & soft vignette
+        c=mix(vec3(l),c,1.+(.24-rich*.12)*calm);c*=mix(1.,pow(max(l,.0001)/.22,.11),1.-smoothstep(.20,.64,l));
+        vec3 shade=mix(vec3(.90,.97,1.09),vec3(.84,.93,1.12),night),light=vec3(1.08+dusk*.08,1.01+dusk*.012,.92-dusk*.07);
+        c*=mix(vec3(1.),mix(shade,light,smoothstep(.05,.66,l)),calm);
+        c*=1.-smoothstep(.62,1.42,length(vUv-.5))*.11;
       }
       return max(c,0.);
     }
@@ -120,7 +126,7 @@ export class WorldPostFX {
   private syncShafts():void{
     const color=this.grade.shaftColor.value as THREE.Color,camera=this.renderPass.camera as THREE.PerspectiveCamera;let weight=0;
     if(this.enabled&&this.style!=='original'){camera.updateMatrixWorld();if(this.sunGlow.amount>.01){const at=sunOnScreen(camera,this.sunGlow.direction,undefined,1.0,1.8);weight=at.weight*this.sunGlow.amount*styleShafts(this.style,this.sunGlow.direction.y);this.shafts.sunUv.set(at.x,at.y);this.shafts.aspect=camera.aspect;}}
-    this.shafts.enabled=weight>.004||!this.primed&&this.enabled;if(this.enabled)this.primed=true;color.copy(this.sunGlow.color).multiplyScalar(weight*.62);
+    this.shafts.enabled=weight>.004||!this.primed&&this.enabled;if(this.enabled)this.primed=true;color.copy(this.sunGlow.color).multiplyScalar(weight*(this.style==='ultra'?.88:.62));
   }
   render():void{
     this.syncSun();
