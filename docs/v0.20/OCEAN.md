@@ -30,6 +30,17 @@ Measured on revision 12 with the seeds 42, 99, 1234, 4242, 731942 and 314159: 50
 - Light is written into the shape: no new real lamps, no shadows. A laboratory is drawn within 95 m and solid within 62 m.
 - No inhabitants: there is no way finding for them inside, and the brief asks for none without it.
 
+### Diving gear
+
+| Item | Worn on | What it does | Made from |
+|---|---|---|---|
+| Diving tank | back (new slot) | eight minutes of air, less when sprinting (x 1.4) | 3 sheet metal, 2 pipes, 2 gears, 2 leather; workbench II, Advanced Fabrication |
+| Diving mask | head | fog of the water 34 % thinner | 1 glass pane, 2 leather, 1 cloth; workbench I, Field Workshop |
+| Diving fins | feet | 35 % faster in water, 28 % slower on land | 2 tarps, 2 leather, 1 rope; workbench I, Field Workshop |
+
+The air is the condition of the tank (`src/survival/diving.ts`), so it stays with the tank on the back, in the pack, on the ground and in the save. While the head is under water the tank empties and the lungs fill up; after it is empty the diver still has the whole breath of 42 seconds. Blows and use never destroy a tank. Warnings come at two minutes, at forty seconds and at the end; the HUD shows minutes and seconds.
+Filling: in the inventory within 5 m of a workbench or repair bench for 1 fuel, or free at the switchboard of a laboratory with power. Neither the surface nor the pool fills it. All three can also lie in sunken chests; every laboratory has one by its pool. Worn things can now be taken off in the inventory, and the figure there shows the gear.
+
 ### What the references showed
 
 Opened in the browser on 26 December 2026; text read in full or in the first 1500 to 5000 characters, one picture seen (the header of Going Deep: modules on legs on a dark bed, a submarine with a head lamp).

@@ -34,7 +34,7 @@ const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
   if(!record(player.equipmentCondition))return false;
   const equipment=record(player.equipment)?player.equipment:{};
   return Object.entries(player.equipmentCondition).every(([rawSlot,condition])=>{
-    if(!['head','body','legs','feet'].includes(rawSlot))return false;
+    if(!['head','body','legs','feet','back'].includes(rawSlot))return false;
     const itemId=equipment[rawSlot as EquipmentSlot];if(typeof itemId!=='string'||!isItemId(itemId))return false;
     const max=maxDurability(itemId);return max>0&&finite(condition,0,max);
   });
@@ -54,7 +54,7 @@ export function validateGameState(value: unknown): value is GameState {
   if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
   if(value.player.salve!==undefined&&!finite(value.player.salve,0,600)||value.player.warmth!==undefined&&!finite(value.player.warmth,0,3600))return false;
   if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
-  if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
+  if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet','back'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
   if(!equipmentConditionValid(value.player))return false;
   if (!Array.isArray(value.inventory) || value.inventory.length !== INVENTORY.SLOTS || !value.inventory.every(item => item === null || stack(item)) || !integer(value.activeSlot, 0, INVENTORY.HOTBAR_SLOTS - 1)) return false;
   if (!Array.isArray(value.structures) || value.structures.length > BUILDING_RULES.MAX_STRUCTURES || !Array.isArray(value.drops) || value.drops.length > SAVE.MAX_DROPS) return false;

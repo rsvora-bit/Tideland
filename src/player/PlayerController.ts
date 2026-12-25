@@ -5,6 +5,7 @@ import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { Input } from '../input/Input';
 import type {GameState,Settings,Vec3} from '../core/types';
 import {Swimming,WATER,edgeCurrent,wadeFactor} from './swimming';
+import {FINS} from '../survival/diving';
 import type {WakePose} from './wakeUp';
 
 export class PlayerController {
@@ -125,8 +126,9 @@ export class PlayerController {
     if(this.sprintRecoveryLocked&&state.player.stats.stamina>=PLAYER.SPRINT_RESUME_STAMINA)this.sprintRecoveryLocked=false;
     this.sprinting=Boolean(sprintHeld&&sprintDirection&&sprintPosture&&sprintGroundState&&!this.sprintRecoveryLocked&&!this.blocked&&state.player.stats.stamina>3);
 
+    const fins=state.player.equipment?.feet==='divingFins';
     const postureSpeed=THREE.MathUtils.lerp(PLAYER.WALK_SPEED,PLAYER.CROUCH_SPEED,this.crouchBlend);
-    const moveSpeed=(this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed)*(inWater?1:wadeFactor(this.depth));
+    const moveSpeed=(this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed)*(inWater?1:wadeFactor(this.depth)*(fins?FINS.LAND:1));
 
     // Ground movement follows the body heading, while free-look can rotate the camera independently.
     this.camera.rotation.order='YXZ';
@@ -135,7 +137,7 @@ export class PlayerController {
     const hasWish=this.wish.lengthSq()>.0001;
     this.targetVelocity.set(hasWish?this.wish.x*moveSpeed:0,hasWish?this.wish.z*moveSpeed:0);
 
-    const water=this.swim.step(dt,this.vertical,{depth:this.depth,grounded:this.grounded,forward,moving:hasWish,pitch:this.pitch,up:active&&this.input.down(keys.jump),down:active&&this.input.down(keys.crouch),sprint:sprintHeld,stamina:state.player.stats.stamina,stuck:this.stuck});
+    const water=this.swim.step(dt,this.vertical,{depth:this.depth,grounded:this.grounded,forward,moving:hasWish,pitch:this.pitch,up:active&&this.input.down(keys.jump),down:active&&this.input.down(keys.crouch),sprint:sprintHeld,stamina:state.player.stats.stamina,stuck:this.stuck,push:fins?FINS.SWIM:1});
     if(water.swimming!==inWater&&water.swimming){this.onWater('enter',Math.min(1,Math.max(.25,-this.vertical/9)));this.jumpBufferRemaining=0;}
     if(water.swimming){
       this.sprinting=water.sprinting;const pace=water.speed*water.flat;this.targetVelocity.set(this.wish.x*pace,this.wish.z*pace);

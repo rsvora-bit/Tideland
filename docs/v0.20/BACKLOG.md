@@ -90,7 +90,7 @@ World revision 13. Until the whole stage is checked, only a development or QA bu
 | O-A | inventory of water queries, revision 13, baseline | done; frame time of the finished sea is measured in O-G |
 | O-B | deep and wide sea, light under water, plants, rocks, fish | built; coastal wrecks and light shafts not decided |
 | O-C | underwater laboratories: graph, rooms, moonpool, puzzle, loot, map | built and walked through in the game; waits for Roman's play test; frame time in O-G |
-| O-D | diving: tank, mask, fins, air refill | open |
+| O-D | diving: tank, mask, fins, air refill | done and checked in the game (`diving-qa.mjs`); waits for Roman's play test |
 | O-E | kayak, motor boat, fast boat, one-seat submarine | open |
 | O-F | bicycle, salt water, sea area on the Development Island | open |
 | O-G | saves, performance, integration, revision 13 for every new game | open |

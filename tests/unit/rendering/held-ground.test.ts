@@ -17,7 +17,7 @@ describe('materials and building kits in the hands', () => {
   it('every one of them shows its ground model, sized for the hands', async () => {
     const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
     const load = async (file: string) => (await loader.parseAsync((await readFile(root + file)).slice().buffer, '')).scene;
-    const models = await load('models-v4/items.glb'); models.add(await load('models-v5/kits.glb')); replaceModels(models, await load('models-v6/items_v6.glb')); replaceModels(models, await load('models-v7/items_v7.glb')); models.add(stationKits(await load('models-v7/stations_v7.glb'))); models.add(await load('models-v11/items_v11.glb')); models.add(stationKits(await load('models-v11/stations_v11.glb')));
+    const models = await load('models-v4/items.glb'); models.add(await load('models-v5/kits.glb')); replaceModels(models, await load('models-v6/items_v6.glb')); replaceModels(models, await load('models-v7/items_v7.glb')); models.add(stationKits(await load('models-v7/stations_v7.glb'))); models.add(await load('models-v11/items_v11.glb')); models.add(await load('models-v14/items_v14.glb')); models.add(stationKits(await load('models-v11/stations_v11.glb')));
     const { rig } = await loadHeld(readFile, new GLTFLoader()), lying = new WorldItems(new THREE.Scene(), async () => models);
     rig.setModels(item => lying.model(item)); lying.model('wood'); await settle();
     for (const item of BARE_ITEMS) {

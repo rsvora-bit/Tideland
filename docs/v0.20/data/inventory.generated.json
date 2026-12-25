@@ -1,34 +1,36 @@
 {
  "summary": {
-  "existing": 116,
-  "implemented": 116,
+  "existing": 119,
+  "implemented": 119,
   "gradeA": 29,
   "gradeB": 32,
   "plannedC": 1,
-  "laterD": 67,
-  "v020Total": 117,
-  "withRecipe": 74,
-  "inLoot": 36,
-  "icons": 116,
-  "groundModels": 116,
-  "handModels": 116,
+  "laterD": 65,
+  "v020Total": 120,
+  "withRecipe": 77,
+  "inLoot": 39,
+  "icons": 119,
+  "groundModels": 119,
+  "handModels": 119,
   "bareHands": 0,
   "placeable": 30,
   "withoutUnitTest": [
    "relayAccessCard",
    "fishingRod",
+   "divingMask",
+   "divingFins",
    "pryBar"
   ],
-  "recipes": 80,
+  "recipes": 83,
   "researchNodes": 14,
   "plannedResearchNodes": 3,
   "meals": 7,
   "containers": 10,
   "gemini": {
    "lines": 150,
-   "inTheGame": 94,
+   "inTheGame": 96,
    "v020": 2,
-   "later": 54
+   "later": 52
   },
   "modelJobs": 23,
   "reworkModelJobs": 22,
@@ -233,7 +235,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "13 recipes",
+    "14 recipes",
     "recycled"
    ],
    "icon": true,
@@ -290,7 +292,7 @@
     "lods": 3
    },
    "unitTests": 5,
-   "browserTests": 3,
+   "browserTests": 5,
    "grade": "B",
    "visual": "One neat coil of three thin cables with a connector; today the tubes are too thick to read",
    "work": "",
@@ -335,7 +337,7 @@
     "lods": 3
    },
    "unitTests": 8,
-   "browserTests": 5,
+   "browserTests": 7,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -896,8 +898,8 @@
     "triangles": 5180,
     "lods": 3
    },
-   "unitTests": 26,
-   "browserTests": 13,
+   "unitTests": 27,
+   "browserTests": 14,
    "grade": "B",
    "visual": "Clearer hand-held stone: one worn grip side and one chipped edge, so it differs from the raw stone",
    "work": "",
@@ -1084,7 +1086,7 @@
     "lods": 3
    },
    "unitTests": 29,
-   "browserTests": 53,
+   "browserTests": 57,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2433,7 +2435,7 @@
     "lods": 3
    },
    "unitTests": 0,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "B",
    "visual": "Printed stripe, chip and punched corner; today it is a plain slab",
    "work": "",
@@ -3114,7 +3116,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "6 recipes"
+    "7 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3164,7 +3166,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "8 recipes"
+    "9 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3199,7 +3201,7 @@
    ],
    "loot": [],
    "uses": [
-    "4 recipes"
+    "7 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3287,7 +3289,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "6 recipes"
+    "7 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3375,7 +3377,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "3 recipes"
+    "4 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3413,7 +3415,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "4 recipes"
+    "5 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3450,7 +3452,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "3 recipes"
+    "4 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3497,8 +3499,8 @@
     "triangles": 1040,
     "lods": 3
    },
-   "unitTests": 4,
-   "browserTests": 5,
+   "unitTests": 5,
+   "browserTests": 6,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4444,8 +4446,8 @@
     "pack": "models-v7/stations_v7.glb",
     "triangles": 4604
    },
-   "unitTests": 1,
-   "browserTests": 1,
+   "unitTests": 2,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -5263,6 +5265,160 @@
     "triangles": 5776
    },
    "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "divingTank",
+   "en": "Diving tank",
+   "cs": "Potápěčská lahev",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 481,
+   "recipes": [
+    {
+     "id": "diving_tank",
+     "count": 1,
+     "seconds": 9,
+     "ingredients": {
+      "sheetMetal": 3,
+      "metalPipe": 2,
+      "gears": 2,
+      "leather": 2
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:diving_tank"
+   ],
+   "loot": [
+    "sunkenChest"
+   ],
+   "uses": [
+    "worn:back"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v14/items_v14.glb",
+    "triangles": 4748,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "divingMask",
+   "en": "Diving mask",
+   "cs": "Potápěčská maska",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 70,
+   "recipes": [
+    {
+     "id": "diving_mask",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "glassPane": 1,
+      "leather": 2,
+      "cloth": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:diving_mask"
+   ],
+   "loot": [
+    "sunkenChest"
+   ],
+   "uses": [
+    "worn:head"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v14/items_v14.glb",
+    "triangles": 5602,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "divingFins",
+   "en": "Diving fins",
+   "cs": "Ploutve",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 90,
+   "recipes": [
+    {
+     "id": "diving_fins",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "tarp": 2,
+      "leather": 2,
+      "rope": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:diving_fins"
+   ],
+   "loot": [
+    "sunkenChest"
+   ],
+   "uses": [
+    "worn:feet"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v14/items_v14.glb",
+    "triangles": 3072,
+    "lods": 3
+   },
+   "unitTests": 0,
    "browserTests": 1,
    "grade": "N",
    "visual": "",

@@ -63,7 +63,7 @@ export function planLabs(g:LabGround):{labs:Lab[];report:LabReport}{
     no('no place at all');});
   return{labs,report};
 }
-const HOLDS:Partial<Record<LabRoomKind,readonly LabLoot['kind'][]>>={pool:['foodCrate'],technical:['toolChest'],research:['medicalCase'],living:['foodCrate','foodCrate'],service:['toolChest'],store:['supplyCrate','supplyCrate','medicalCase','toolChest']};
+const HOLDS:Partial<Record<LabRoomKind,readonly LabLoot['kind'][]>>={pool:['sunkenChest'],technical:['toolChest'],research:['medicalCase'],living:['foodCrate','foodCrate'],service:['toolChest'],store:['supplyCrate','supplyCrate','medicalCase','toolChest']};
 /** Corners of the rooms stay free of furniture; what can be taken stands there. */
 function lootOf(lab:Lab,seed:number):LabLoot[]{const out:LabLoot[]=[];for(const r of lab.rooms){const rand=randomSource((seed*17+r.id*4099+lab.id.charCodeAt(4)*613)|0),h=labHalf(r.kind)-.72,from=Math.floor(rand()*4);(HOLDS[r.kind]??[]).forEach((kind,k)=>{const c=[[1,1],[-1,1],[-1,-1],[1,-1]][(from+k)%4]!,p=labWorld(lab,r.gx*LAB.PITCH+c[0]!*h,r.level*LAB.LEVEL,r.gz*LAB.PITCH+c[1]!*h);out.push({id:`${lab.id}-r${r.id}-${k}`,kind,...p,yaw:lab.yaw+Math.atan2(-c[0]!,-c[1]!)});});}return out;}
 

@@ -1,3 +1,5 @@
+import type {EquipmentSlot} from '../core/types';
+import {TANK,fillTank} from '../survival/diving';
 import {layDrop} from './drops';
 import {ensureProgression} from '../survival/progression';
 import {tickPower} from '../survival/power';
@@ -159,6 +161,7 @@ export class GameSimulation implements Damageable {
   }
   repairTool(slot:number):{ok:boolean;reason:'ok'|'invalid'|'full'|'workbench'|'resources'}{
     if(!validSlot(slot))return {ok:false,reason:'invalid'};const stack=this.state.inventory[slot];if(!stack||maxDurability(stack.itemId)===0)return {ok:false,reason:'invalid'};
+    if(stack.itemId===TANK.ITEM)return this.fillTank('bench',slot);
     const max=maxDurability(stack.itemId),current=itemCondition(stack);if(current>=max)return {ok:false,reason:'full'};
     const p=this.state.player.position,bench=ensureProgression(this.state).stations.some(s=>s.kind==='repairBench'&&Math.hypot(p.x-s.position.x,p.y-s.position.y,p.z-s.position.z)<=WORKBENCH_CRAFT_RANGE);
     if(!bench&&nearbyWorkbench(ensureProgression(this.state).stations,p)<1)return {ok:false,reason:'workbench'};
@@ -278,6 +281,16 @@ export class GameSimulation implements Damageable {
 
   selectSlot(slot: number): void {
     if (Number.isInteger(slot) && slot >= 0 && slot < INVENTORY.HOTBAR_SLOTS) this.state.activeSlot = slot;
+  }
+
+  /** Fills one tank with air: the given place of the pack, else the one on the back. */
+  fillTank(source:'bench'|'lab',slot?:number):{ok:boolean;reason:'ok'|'full'|'workbench'|'resources'}{const reason=fillTank(this.state,source,slot,this.testingMode);if(reason==='ok')this.onNotify('Diving tank filled');return{ok:reason==='ok',reason};}
+  /** Puts a worn thing back into the pack; without a free place it stays on. */
+  takeOff(slot:EquipmentSlot):boolean{
+    const {equipment,equipmentCondition}=this.state.player,itemId=equipment?.[slot];if(!itemId)return false;const inventory=copyInventory(this.state.inventory),max=maxDurability(itemId),condition=equipmentCondition?.[slot]??max;
+    const at=inventory.findIndex((stack,i)=>!stack&&i>=INVENTORY.HOTBAR_SLOTS),free=at>=0?at:inventory.findIndex(stack=>!stack);if(free>=0)inventory[free]={itemId,count:1,...(condition<max?{condition:Math.max(1,condition)}:{})};
+    if(free<0||!this.fitsQueue(inventory)){this.onNotify('No free place in the pack');return false;}
+    this.state.inventory=inventory;delete equipment![slot];if(equipmentCondition)delete equipmentCondition[slot];return true;
   }
 
   equip(slot:number):boolean {

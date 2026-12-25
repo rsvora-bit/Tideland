@@ -12,6 +12,7 @@ Original geometry, made by scripts for Tideland (Claude Code, December 2026, Ble
 | `models-v12/trains_v12`: four engines, seven wagons, bogie and axle, three details each | `tools/world-art/build_trains_v12.py`; checked with `scripts/qa/world/train-look.mjs` |
 | `models-v5/site_19` to `site_21`: lighthouse, petrol station, substation | `tools/world-art/build_places_v13.py <rawDir> <kind>`, helpers of `build_places_v10.py`; no brands |
 | `models-v13/air_v13`: supply plane, propeller, crate, parachute in the air and on the ground | `tools/world-art/build_air_v13.py`; no real type or marking |
+| `models-v14/items_v14`: diving tank, mask, fins, paddle; `ui-v19/worn-*`: the gear on the inventory figure | `tools/world-art/build_items_v14.py`, icons `render_icons_v14.py`; `ui/render_survivor_gear.py`, `ui/pack-survivor-gear.mjs` |
 | `icons-v7` | `tools/world-art/render_icons_v7.py`, then `lift-dark-icons.mjs`; rendered from the models above |
 
     blender -b --factory-startup -P <script> -- <rawDir>

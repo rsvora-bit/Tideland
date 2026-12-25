@@ -224,7 +224,7 @@ export class Atmosphere {
   get sunTint():THREE.Color{return this.skySun.value;}
   /** Colours of the sky drawn this frame, for surfaces that mirror it. */
   get reflectedSky(){return{horizon:this.skyHorizon.value,zenith:this.skyZenith.value,sun:this.skySun.value,cloudLit:this.skyCloudLit.value,cloudShade:this.skyCloudShade.value};}
-  private submergedDepth=0;
+  private submergedDepth=0;/** A diving mask keeps the view clear. */diveMask=false;
   /** Two limits a few centimetres apart: the picture changes once when the eyes pass the surface. */
   /** 0 in the open, 1 deep in a tunnel: neither sun nor sky gets there. */
   /** Sky, sea and mountains on the horizon, not their lights. */
@@ -240,7 +240,7 @@ export class Atmosphere {
   private shadeWater():void{
     if(this.underwater<=.001)return;const u=this.underwater,deep=1-Math.exp(-this.submergedDepth/7),day=.10+.90*this.daylight,style=this.style==='vibrant'?1.18:1;
     this.waterFog.setRGB((.055-.043*deep)*style,(.235-.135*deep)*style,(.265-.115*deep)*style).multiplyScalar(day);this.fog.color.lerp(this.waterFog,u);
-    this.fog.density=THREE.MathUtils.lerp(this.fog.density,this.worldRevision>=13?.026+.016*deep+.012*(1-this.daylight):.040+.034*deep+.02*(1-this.daylight),u);
+    this.fog.density=THREE.MathUtils.lerp(this.fog.density,this.worldRevision>=13?.026+.016*deep+.012*(1-this.daylight):.040+.034*deep+.02*(1-this.daylight),u)*(this.diveMask?1-.34*u:1);
     this.sun.intensity*=1-u*(.35+.5*deep);this.fill.intensity*=1-u*(.10+.45*deep);this.sun.color.lerp(this.waterLight,u*.7);this.fill.color.lerp(this.waterLight,u*.75);
   }
 

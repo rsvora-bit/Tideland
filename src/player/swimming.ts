@@ -3,7 +3,7 @@ export const WATER={WADE:.3,SWIM_IN:1.32,SWIM_OUT:1.12,FLOAT:1.5,EYE:1.65,SURFAC
 export const BREATH={SECONDS:42,SPRINT_FACTOR:1.7,RECOVER_SECONDS:5,DROWN_PER_SECOND:7,LOW:30} as const;
 export const SWIM_STAMINA={tread:7,surface:-1.6,dive:-2.4,sprint:-8.5} as const;
 export type WaterMode='dry'|'wade'|'swim'|'dive';
-export interface SwimInput {depth:number;grounded:boolean;forward:number;moving:boolean;pitch:number;up:boolean;down:boolean;sprint:boolean;stamina:number;/** The body wanted to move and hardly did: a bank, a rock or a wall. */stuck:boolean}
+export interface SwimInput {depth:number;grounded:boolean;forward:number;moving:boolean;pitch:number;up:boolean;down:boolean;sprint:boolean;stamina:number;/** The body wanted to move and hardly did: a bank, a rock or a wall. */stuck:boolean;/** Fins on the feet: factor of the speed. */push?:number}
 export interface SwimStep {mode:WaterMode;swimming:boolean;speed:number;flat:number;vertical:number;hoist:boolean;sprinting:boolean}
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 
@@ -22,7 +22,7 @@ export class Swimming {
     const swims=this.hoisting>0?false:was?!(i.depth<.85||i.grounded&&i.depth<WATER.SWIM_OUT):i.depth>WATER.SWIM_IN;
     if(!swims){this.mode=i.depth>WATER.WADE?'wade':'dry';return{mode:this.mode,swimming:false,speed:0,flat:1,vertical,hoist:false,sprinting:false};}
     const eyeDepth=i.depth-WATER.EYE,under=this.mode==='dive'?eyeDepth>-.04:eyeDepth>.1;this.mode=under?'dive':'swim';
-    const sprinting=i.sprint&&i.forward>.2&&i.stamina>3,speed=i.stamina<=3?WATER.TIRED_SPEED:sprinting?WATER.SPRINT_SPEED:under?WATER.DIVE_SPEED:WATER.SURFACE_SPEED;
+    const sprinting=i.sprint&&i.forward>.2&&i.stamina>3,speed=(i.stamina<=3?WATER.TIRED_SPEED:sprinting?WATER.SPRINT_SPEED:under?WATER.DIVE_SPEED:WATER.SURFACE_SPEED)*(i.push??1);
     // The view steers under water. At the surface only a clear look down starts a dive, so looking at the horizon stays at the top.
     // The same holds for a body that slid in from a steep bank: until a dive is meant, it comes up whatever the view does.
     if(!under)this.meant=false;if(i.down||i.forward>.2&&i.pitch<-.42)this.meant=true;

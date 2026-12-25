@@ -336,18 +336,6 @@
   "reason": "Armour round with new enemies"
  },
  {
-  "id": "divingTank",
-  "en": "Diving tank",
-  "cs": "Potápěčská láhev",
-  "reason": "After the underwater places (L6) prove worth longer dives"
- },
- {
-  "id": "divingFins",
-  "en": "Diving fins",
-  "cs": "Ploutve",
-  "reason": "After the underwater places (L6)"
- },
- {
   "id": "medicalSyringe",
   "en": "Field injection",
   "cs": "Polní injekce",

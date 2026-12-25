@@ -1534,5 +1534,90 @@
    "station": "workbench1",
    "research": "fieldWorkshop"
   }
+ },
+ {
+  "id": "divingTank",
+  "en": "Diving tank",
+  "cs": "Potápěčská lahev",
+  "stage": 8,
+  "priority": "P1",
+  "use": "eight minutes of air under water; filled at a bench or in a laboratory",
+  "design": "Yellow steel bottle on a back plate with valve, hose and straps",
+  "size": "0.30 x 0.67 x 0.34 m",
+  "parts": "bottle, valve, hose, mouthpiece, harness",
+  "materials": "canvas, enamel, steel",
+  "triangles": 4748,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "sheetMetal": 3,
+    "metalPipe": 2,
+    "gears": 2,
+    "leather": 2
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "advancedFabrication"
+  }
+ },
+ {
+  "id": "divingMask",
+  "en": "Diving mask",
+  "cs": "Potápěčská maska",
+  "stage": 8,
+  "priority": "P1",
+  "use": "a clearer view under water",
+  "design": "One wide pane in a rubber skirt, orange frame, snorkel",
+  "size": "0.30 x 0.12 x 0.34 m",
+  "parts": "frame, pane, skirt, strap, snorkel",
+  "materials": "enamel, glass, steel",
+  "triangles": 5602,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "glassPane": 1,
+    "leather": 2,
+    "cloth": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": "fieldWorkshop"
+  }
+ },
+ {
+  "id": "divingFins",
+  "en": "Diving fins",
+  "cs": "Ploutve",
+  "stage": 8,
+  "priority": "P1",
+  "use": "a third more speed in water, slower on land",
+  "design": "Pair of ribbed blades with foot pockets and heel straps",
+  "size": "0.44 x 0.09 x 0.58 m",
+  "parts": "blades, ribs, pockets, straps",
+  "materials": "enamel, steel",
+  "triangles": 3072,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "tarp": 2,
+    "leather": 2,
+    "rope": 1
+   },
+   "count": 1,
+   "station": "workbench1",
+   "research": "fieldWorkshop"
+  }
  }
 ]
