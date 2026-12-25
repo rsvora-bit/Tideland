@@ -29,6 +29,12 @@ Asphalt with cracks, patches, holes and worn paint belongs to the ground shader,
 - The train: a small diesel engine and an open wagon. Climb the ladder, take the desk, W and S set the power, space brakes, H sounds the horn. It burns fuel cans, slows for curves and closed points, comes to a stop when nobody drives, and knocks people aside: it hurts, but nobody ends up under it. Place, fuel and points are saved. After loading it stands still.
 - The rules of the train are in `src/world/train.ts` without any picture or physics; `RailService` joins them with the game.
 
+## Light and air of the metro
+
+`src/rendering/transport/undergroundAir.ts` and `underMaterial.ts`. No new real lights: the light of the lamps is baked into the corners of the shapes when the island is built. A second value per corner holds what changes: tubes that falter and the share of daylight, which follows the hour and the storm. Glints in puddles and on damp walls come from the four nearest lamps that burn. Sky reflections are off below the ground. The shown depth follows the real one with a delay, so the picture and the sound change over a second or two on the stairs; after a jump of more than 20 m it changes at once.
+
+Sound: `buzz` at the two nearest tubes, `deep` as the hum far away, drips, and an echo on effects and loops that grows with depth. All are synthesised here. Nobody has judged them by ear.
+
 ## Caves and old mines
 
 ![Caves](../../screenshots/v0.20/caves.webp)

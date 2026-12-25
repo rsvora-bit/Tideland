@@ -159,9 +159,9 @@ export function limitPeak<T extends Float32Array>(data:T,ceiling=.9):T{
   return data;
 }
 
-export type LoopKind='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'diesel'|'rolling'|'squeal';
+export type LoopKind='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'diesel'|'rolling'|'squeal'|'buzz'|'deep';
 
-export const LOOP_SECONDS:Record<LoopKind,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,diesel:2,rolling:4,squeal:3};
+export const LOOP_SECONDS:Record<LoopKind,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,diesel:2,rolling:4,squeal:3,buzz:2,deep:9};
 
 /** Renders a seamless loop: the tail is cross-faded into the head over 0.25 s. */
 export function renderLoop(kind:LoopKind,sampleRate:number,seed:number):Float32Array<ArrayBuffer>{
@@ -196,6 +196,9 @@ export function renderLoop(kind:LoopKind,sampleRate:number,seed:number):Float32A
     case 'furnace':add('brown','lowpass',260,.7,2.6);add('pink','bandpass',700,.6,.12);crackle(7,2300,.22);break;
     // Running water: a soft body, a bright ripple that comes and goes, and drops.
     case 'stream':add('pink','bandpass',520,.6,.42,t=>.7+.3*Math.sin(2*Math.PI*t/period(3)+.5)**2);add('pink','bandpass',1500,.8,.26,t=>.5+.5*Math.sin(2*Math.PI*t/period(7))**2);add('white','bandpass',3600,.9,.05);crackle(16,1250,.16);crackle(7,780,.2);break;
+    // Below the ground: a tired tube, and air that moves through kilometres of tunnel.
+    case 'buzz':hum(100,'saw',.05);hum(200,'triangle',.05);hum(300,'sine',.02);add('white','bandpass',4200,3,.012);break;
+    case 'deep':add('brown','lowpass',120,.7,1.5,t=>.55+.45*Math.sin(2*Math.PI*t/period(2))**2);add('pink','bandpass',310,2.2,.05,t=>Math.sin(2*Math.PI*t/period(3)+.7)**2);hum(41,'sine',.05,t=>.5+.5*Math.sin(2*Math.PI*t/period(1)));break;
     // Railway: a slow four-stroke beat, wheels over joints in the rail and a dry brake.
     case 'diesel':{const beat=(t:number)=>{const s=Math.abs(Math.sin(Math.PI*t*11));return .35+.65*s**3;};hum(44,'saw',.11,beat);hum(88,'triangle',.09,beat);hum(22,'sine',.12);add('brown','lowpass',300,.8,1.5,beat);add('pink','bandpass',1500,.7,.10,beat);break;}
     case 'rolling':{const joint=(t:number)=>{const u=(t+.5)%1;return .5+1.1*Math.exp(-u*26)+.8*Math.exp(-Math.abs(u-.16)*34);};add('brown','lowpass',240,.7,1.8,joint);add('pink','bandpass',760,.8,.30,joint);hum(196,'sine',.012);add('white','bandpass',2900,1.6,.03,joint);break;}

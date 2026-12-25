@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type {CollisionBox} from '../../physics/PhysicsWorld';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import type {Cave} from '../../world/caves';
-import {Kit,frame,within} from '../transport/kit';
+import {Kit,frame,lightShape,within} from '../transport/kit';
 import {gravelMaterial,underMaterial} from '../transport/underMaterial';
 import {caveSkin,type CaveSkin} from './caveShape';
 
@@ -21,7 +21,7 @@ export class IslandCaves{
   }
   async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{
     for(const [slot,m] of await library.apply(this.open,'prop',wetness)){this.own.push(m);if(slot==='gravel')gravelMaterial(m);}
-    for(const [slot,m] of await library.apply(this.parts.map(p=>p.under),'prop',{value:0})){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot==='glow');}
+    for(const [slot,m] of await library.apply(this.parts.map(p=>p.under),'prop',{value:0})){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot);}
     this.root.traverse(o=>{if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});for(const p of this.parts)p.under.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=o.receiveShadow=false;});
   }
   /** Draws the inside only when somebody can look into it. */
@@ -30,14 +30,14 @@ export class IslandCaves{
 }
 /** Daylight from the entrance, a trace of light everywhere and the lamp in the large chamber. */
 function lightOf(cave:Cave):NonNullable<Kit['light']>{const m=cave.mouth,s=Math.sin(m.out),c=Math.cos(m.out);return(p,n)=>{let v=.016;for(const l of cave.lamps){const x=l.x-p.x,y=l.y-p.y,z=l.z-p.z,d=Math.sqrt(x*x+y*y+z*z)+.01,face=Math.max(0,(x*n.x+y*n.y+z*n.z)/d);v+=(.3+.7*face)*1.15/(1+d*d*.28)*Math.max(0,1-d/12);}
-  const deep=Math.max(0,-((p.x-m.x)*s+(p.z-m.z)*c)),day=Math.exp(-Math.max(0,Math.hypot(p.x-m.x,p.z-m.z)-1)/6)*(.75+.25*Math.max(0,n.x*s+n.z*c))*(deep>0||p.y>m.y-1?1:.6);return[v+day*.34,v*.84+day*.37,v*.58+day*.40];};}
+  const deep=Math.max(0,-((p.x-m.x)*s+(p.z-m.z)*c)),day=Math.exp(-Math.max(0,Math.hypot(p.x-m.x,p.z-m.z)-1)/6)*(.75+.25*Math.max(0,n.x*s+n.z*c))*(deep>0||p.y>m.y-1?1:.6);return[v,v*.84,v*.58,0,0,day*.37];};}
 function rock(skin:CaveSkin,index:readonly number[],name:string,cave:Cave,inside:boolean):THREE.Mesh{
   // Each face takes its picture from the side it looks to; corners are shared again where they agree.
   const pos:number[]=[],nor:number[]=[],uv:number[]=[],col:number[]=[],out:number[]=[],seen=new Map<number,number>(),{positions:p,normals:q}=skin;
   for(let f=0;f<index.length;f+=3){const t=[index[f]!,index[f+1]!,index[f+2]!];let x=0,y=0,z=0;for(const v of t){x+=q[v*3]!;y+=q[v*3+1]!;z+=q[v*3+2]!;}const axis=Math.abs(y)>=Math.abs(x)&&Math.abs(y)>=Math.abs(z)?1:Math.abs(x)>Math.abs(z)?0:2;
     for(const v of t){const key=v*3+axis;let at=seen.get(key);if(at===undefined){at=pos.length/3;seen.set(key,at);const X=p[v*3]!,Y=p[v*3+1]!,Z=p[v*3+2]!;pos.push(X,Y,Z);nor.push(q[v*3]!,q[v*3+1]!,q[v*3+2]!);uv.push(axis===0?Z:X,axis===1?Z:Y);const w=.82+Math.sin(X*.9+Z*.6)*Math.sin(Y*1.1+Z*.8)*.14,warm=cave.kind==='mine'?.94:.88,up=q[v*3+1]!;if(inside){const f=up>.75?.74:1;col.push(w*f,w*f*(.94+warm*.04),w*f*warm);}else{/* the open rock is weathered: dark in the hollows, mossy where rain stays */const moss=Math.max(0,Math.min(1,(up-.35)*1.6+Math.sin(X*1.7+Z*2.1)*.35)),d=.50*w;col.push(d*(1-moss*.30),d*(.98-moss*.10),d*(.92-moss*.48));}}out.push(at);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(out);
-  if(inside){const light=lightOf(cave),bake=new Float32Array(pos.length),a=new THREE.Vector3(),b=new THREE.Vector3();for(let i=0;i<pos.length;i+=3)bake.set(light(a.fromArray(pos,i),b.fromArray(nor,i)),i);g.setAttribute('bake',new THREE.BufferAttribute(bake,3));}
+  if(inside){const light=lightOf(cave);lightShape(g,pos,nor,(a,b)=>light(a,b,'stone'));}
   const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial());mesh.name=`${name}__lod0__stone`;mesh.castShadow=mesh.receiveShadow=!inside;mesh.matrixAutoUpdate=false;return mesh;
 }
 function furnish(cave:Cave,open:Kit,under:Kit,loot:CaveLoot[]):void{

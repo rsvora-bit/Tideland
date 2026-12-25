@@ -63,10 +63,16 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X7 | gathering, renewal | done behind `?world=12`; frame time not measured |
 | X8, X9 | small places, event, postponed ideas | open |
 | X10 | graphics, gallery | open |
-| X11 | atmosphere of the metro | open |
+| X11 | atmosphere of the metro | built behind `?world=12`; frame time not measured, sounds not judged by ear |
 | X12 | map: surface and underground | open |
 | X13 | Development Island: transport and water area | open |
 | X14 | four pictures, README and web | open, after everything else |
+| X15 | holes in walls and ground along the railway | open |
+| X16 | cab of the train | open |
+| X17 | stations, car parks, signs | open |
+| X18 | double track | open |
+| X19 | engine and horn | open |
+| X20 | river above the ground | open |
 
 ## Antigravity
 

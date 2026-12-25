@@ -2,24 +2,32 @@ import * as THREE from 'three';
 import {ENTRANCE_SIDE,RAIL_STEP,RAIL_TOP,SIDING_GAP,sidingAt,type RailLine,type RailStop} from '../../world/transport';
 import {PORTAL_DEPTH,TUNNEL,portalsOf} from '../../world/underground';
 import type {RoadSide} from './roadWorks';
+import type {DripSpot,UnderLamp} from './undergroundAir';
 import {Kit,beside,frame,stations,within,type Station} from './kit';
 
 export const PLATFORM={near:1.62,far:6.4,height:1,points:8};
 const HALL_TOP=5.3,LAMP_EVERY=6;
 export interface RailBoard{stop:RailStop;m:THREE.Matrix4;width:number;metro:boolean}
-export interface RailWorks{boards:RailBoard[];lamps:{x:number;y:number;z:number;under:boolean}[];/** Places for chests and cases below. */loot:{id:string;x:number;y:number;z:number;yaw:number}[];levers:{m:THREE.Matrix4;at:'from'|'to'}[];signals:{at:number;m:THREE.Matrix4}[];barriers:{at:number;m:THREE.Matrix4;length:number}[]}
+export interface RailWorks{boards:RailBoard[];lamps:UnderLamp[];/** Where water comes through the ceiling. */drips:DripSpot[];/** Boards with the next stations; `m` faces the reader. */ways:{stop:RailStop;m:THREE.Matrix4;/** Direction of the line to the left of the reader. */left:1|-1}[];/** Places for chests and cases below. */loot:{id:string;x:number;y:number;z:number;yaw:number}[];levers:{m:THREE.Matrix4;at:'from'|'to'}[];signals:{at:number;m:THREE.Matrix4}[];barriers:{at:number;m:THREE.Matrix4;length:number}[]}
 type Tint=readonly [number,number,number];
 const CONCRETE:Tint=[.62,.61,.58],PALE:Tint=[.85,.84,.79],RUSTY:Tint=[.36,.38,.40],TILE:Tint=[.62,.61,.52],BLUE:Tint=[.075,.15,.19];
 
 export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide):RailWorks{
-  const out:RailWorks={boards:[],lamps:[],loot:[],levers:[],signals:[],barriers:[]},way=stations(line.points,true),n=way.length,at=(i:number)=>way[(i%n+n)%n]!,index=(m:number)=>Math.round(m/RAIL_STEP);
+  const out:RailWorks={boards:[],lamps:[],drips:[],ways:[],loot:[],levers:[],signals:[],barriers:[]},way=stations(line.points,true),n=way.length,at=(i:number)=>way[(i%n+n)%n]!,index=(m:number)=>Math.round(m/RAIL_STEP);
   const halls=line.stops.filter(s=>s.under).map(s=>({stop:s,i:index(s.at)})),hallAt=(i:number)=>halls.find(h=>Math.abs(((i-h.i+n*1.5)%n)-n/2)<=PLATFORM.points);
   // ── The lamps come first: the walls below are painted with their light.
-  for(let i=0;i<n;i++){if(line.bed[i]!=='tunnel')continue;const hall=hallAt(i);if(hall?(i-hall.i+n)%2===0:i%LAMP_EVERY===0&&(i*7919)%11<8){const s=at(i),p=beside(s,hall?hall.stop.side*2.2:TUNNEL.half-.45,hall?HALL_TOP-.35:3.55);out.lamps.push({x:p.x,y:p.y,z:p.z,under:true});}}
-  for(const h of halls){const e=h.stop.entrance!;out.lamps.push({x:e.x,y:e.y+2.5,z:e.z,under:true},{x:e.x,y:(e.y+line.points[((h.i%n)+n)%n]!.y)/2+1.6,z:e.z,under:true});}
+  for(let i=0;i<n;i++){if(line.bed[i]!=='tunnel')continue;const hall=hallAt(i);if(hall?(i-hall.i+n)%2===0:i%LAMP_EVERY===0&&(i*7919)%11<8){const s=at(i),p=beside(s,hall?hall.stop.side*2.2:TUNNEL.half-.45,hall?HALL_TOP-.35:3.55);/* A station keeps most of its tubes; in the tunnels long stretches stay dark. */const roll=(i*7919+13)%23,odd=((i-(hall?.i??0)+n*2)>>1)%5,kind=hall?(odd===3?'dead':'tube'):roll<7?'tube':roll<11?'emergency':'dead',flick=hall?(odd===1?.13+.07*(i%7):0):kind==='tube'&&roll<3?.21+.09*roll:0;out.lamps.push({x:p.x,y:p.y,z:p.z,under:true,kind,flick});}}
+  for(const h of halls){const e=h.stop.entrance!;out.lamps.push({x:e.x,y:e.y+2.75,z:e.z,under:true,kind:'tube',flick:0},{x:e.x,y:(e.y+line.points[((h.i%n)+n)%n]!.y)/2+1.6,z:e.z,under:true,kind:'tube',flick:0});}
   const cells=new Map<string,typeof out.lamps>();for(const l of out.lamps)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const key=`${Math.floor(l.x/16)+i},${Math.floor(l.z/16)+j}`,list=cells.get(key);if(list)list.push(l);else cells.set(key,[l]);}
   const mouths=line.portals.map(m=>at(index(m)).p);
-  under.light=(p,normal)=>{let v=.02;for(const l of cells.get(`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`)??[]){const x=l.x-p.x,y=l.y-p.y,z=l.z-p.z,d=Math.sqrt(x*x+y*y+z*z)+.01,face=Math.max(0,(x*normal.x+y*normal.y+z*normal.z)/d);v+=(.35+.65*face)*2.6/(1+d*d*.22)*Math.max(0,1-d/17);}let day=0;for(const m of mouths){const d=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z);day=Math.max(day,Math.exp(-d/9));}return[v*1.0+day*.62,v*.86+day*.66,v*.62+day*.70];};
+  const doors=halls.map(h=>{const e=h.stop.entrance!,v=new THREE.Vector3(-h.stop.side*1.5,0,-6.2).applyMatrix4(frame(e.x,e.y+1.3,e.z,e.yaw));return v;});
+  under.light=(p,normal,slot)=>{
+    // A lamp knows only whether it falters; nothing else lights its glass.
+    if(slot==='glow'){let best:UnderLamp|null=null,d=1;for(const l of cells.get(`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`)??[]){const far=Math.hypot(l.x-p.x,l.y-p.y,l.z-p.z);if(far<d){d=far;best=l;}}return[0,0,0,best?.flick?1:0,best?.flick??0,0];}
+    let r=.013,g=.015,b=.017,flick=0,phase=0,top=0;for(const l of cells.get(`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`)??[]){if(l.kind==='dead')continue;const x=l.x-p.x,y=l.y-p.y,z=l.z-p.z,d=Math.sqrt(x*x+y*y+z*z)+.01,face=Math.max(0,(x*normal.x+y*normal.y+z*normal.z)/d),v=(.30+.70*face)*2.5/(1+d*d*.24)*Math.max(0,1-d/17);
+      if(l.kind==='emergency'){r+=v*.34;g+=v*.075;b+=v*.022;}else if(l.flick){flick+=v;if(v>top){top=v;phase=l.flick;}}else{r+=v*.92;g+=v;b+=v*.84;}}
+    let day=0;for(const m of mouths)day=Math.max(day,.7*Math.exp(-Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z)/9));for(const m of doors){const x=m.x-p.x,y=m.y-p.y,z=m.z-p.z,d=Math.sqrt(x*x+y*y+z*z)+.01;if(d<30)day=Math.max(day,.95*Math.exp(-d/4.6)*(.55+.45*Math.max(0,(x*normal.x+y*normal.y+z*normal.z)/d)));}
+    return[r,g,b,flick,phase,day];};
   // ── Track.
   const track=(from:number,to:number,shift:(i:number)=>number,main:boolean)=>{for(let i=from;i<to;i++){const a=at(i),b=at(i+1),da=shift(i),db=shift(i+1),bed=line.bed[((i%n)+n)%n]!,kit=bed==='tunnel'?under:open;if(!main&&Math.abs(da)<.25&&Math.abs(db)<.25)continue;
       if(bed!=='tunnel'){const ring=(s:Station,d:number)=>[[-2.35,-RAIL_TOP-.12],[-1.5,-.17],[1.5,-.17],[2.35,-RAIL_TOP-.12]].map(([x,y])=>beside(s,d+x!,y!));open.loft('gravel',[ring(a,da),ring(b,db)],false,[.62,.60,.57],1);open.hull([...ring(a,da),...ring(b,db),beside(a,da-1.5,-1),beside(a,da+1.5,-1),beside(b,db-1.5,-1),beside(b,db+1.5,-1)]);}
@@ -40,15 +48,22 @@ export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide):R
   for(let i=0;i<n;i++){if(line.bed[i]!=='tunnel')continue;const a=at(i),b=at(i+1),hall=hallAt(i)&&hallAt(i+1);if(hall)continue;const ring=(s:Station)=>tube.map(([x,y])=>beside(s,x,y)),soot=.75+((i*37)%7)*.04;
     under.loft('concrete',[ring(b),ring(a)],false,(_,e)=>e===0||e===4?[.60*soot,.58*soot,.54*soot]:[.5*soot,.49*soot,.46*soot]);under.quad('concrete',[beside(a,-T.half,T.floor),beside(a,T.half,T.floor),beside(b,T.half,T.floor),beside(b,-T.half,T.floor)],[.35,.34,.32]);
     if(i%3===0)under.loft('concrete',[ring(a).map((p,k)=>p.lerp(beside(a,0,2),.03+k*0)),ring({...a,p:{x:a.p.x-a.dx*.35,y:a.p.y,z:a.p.z-a.dz*.35}}).map(p=>p.lerp(beside(a,0,2),.03))],false,[.45,.44,.41]);
-    for(const [x,y] of [[T.half-.07,2.3],[T.half-.07,2.5],[-T.half+.09,1.9]] as const){const c=(s:Station)=>Array.from({length:5},(_,k)=>beside(s,x+Math.cos(k/5*6.283)*.05,y+Math.sin(k/5*6.283)*.05));under.loft('plastic',[c(b),c(a)],true,[.25,.24,.23]);}
+    const pipe=(slot:'plastic'|'rust'|'steel',x:number,y:number,r:number,sides:number,tint:Tint)=>{const c=(s:Station)=>Array.from({length:sides},(_,k)=>beside(s,x+Math.cos(k/sides*6.283)*r,y+Math.sin(k/sides*6.283)*r));under.loft(slot,[c(b),c(a)],true,tint);};
+    // Cables lie on a tray to the right, two mains run along the left wall on brackets.
+    pipe('plastic',T.half-.10,2.36,.028,5,[.30,.29,.27]);pipe('plastic',T.half-.17,2.36,.035,5,[.16,.17,.18]);pipe('plastic',T.half-.24,2.35,.024,5,[.42,.20,.12]);under.loft('steel',[[[T.half,2.31],[T.half-.29,2.31],[T.half-.29,2.38]].map(([x,y])=>beside(b,x!,y!)),[[T.half,2.31],[T.half-.29,2.31],[T.half-.29,2.38]].map(([x,y])=>beside(a,x!,y!))],false,[.46,.47,.46]);
+    pipe('steel',-T.half+.19,2.62,.105,8,[.42,.33,.26]);pipe('steel',-T.half+.14,2.32,.055,7,[.44,.47,.47]);const pb=beside(a,-T.half+.15,2.2),cb=beside(a,T.half-.15,2.27);under.box('steel',frame(pb.x,pb.y,pb.z,a.yaw),[.3,.05,.07],RUSTY);under.box('steel',frame(cb.x,cb.y,cb.z,a.yaw),[.3,.06,.05],RUSTY);
+    if(i%5===2){const v=((i*7919)%17)/17,p=beside(a,v*3-1.5,0);out.drips.push({x:p.x,z:p.z,top:a.p.y+T.top-.05,floor:a.p.y+(Math.abs(v*3-1.5)<1.4?-.17:T.floor)});}
+    // Service doors with a number, always shut.
+    if(i%19===7&&!mouths.some(m=>Math.hypot(m.x-a.p.x,m.z-a.p.z)<24)){const p=beside(a,T.half-.035,T.floor),m=frame(p.x,p.y,p.z,a.yaw-Math.PI/2);for(const [x,y,w,h] of [[-.56,1.05,.1,2.1],[.56,1.05,.1,2.1],[0,2.13,1.22,.1]] as const)under.box('steel',within(m,x,y,0),[w,h,.12],[.34,.35,.35]);under.box('enamel',within(m,0,1.04,-.01),[1.02,2.08,.05],[.20,.27,.25]);under.box('rust',within(m,.38,1.05,.05),[.12,.03,.06],RUSTY);under.box('enamel',within(m,0,1.62,.02),[.3,.16,.02],[.60,.50,.14]);under.box('concrete',within(m,0,.06,.28),[1.3,.12,.6],[.4,.39,.37]);}
     floorOf(a,b,-T.half-.3,T.half+.3,T.floor);floorOf(a,b,-1.4,1.4,-.17);wallOf(a,b,-T.half-.5,-T.half,T.floor-.2,T.wall+.4);wallOf(a,b,T.half,T.half+.5,T.floor-.2,T.wall+.4);wallOf(a,b,-T.half,T.half,T.top,T.top+.4);}
   // ── Lamps in the tunnels.
-  for(const l of out.lamps){const i=((nearest(way,l.x,l.z)%n)+n)%n,s=at(i);under.box('rust',frame(l.x,l.y+.10,l.z,s.yaw),[.24,.07,.9],RUSTY);under.box('glow',frame(l.x,l.y,l.z,s.yaw),[.14,.12,.72],[1,.86,.62]);}
+  for(const l of out.lamps){const i=((nearest(way,l.x,l.z)%n)+n)%n,s=at(i);if(l.kind==='emergency'){under.box('steel',frame(l.x,l.y+.02,l.z,s.yaw),[.16,.2,.3],RUSTY);under.box('glow',frame(l.x-s.sx*.07,l.y-.02,l.z-s.sz*.07,s.yaw),[.08,.12,.2],[1,.22,.05]);continue;}
+    under.box('steel',frame(l.x,l.y+.10,l.z,s.yaw),[.24,.07,1.25],[.30,.31,.30]);for(const u of [-.05,.05])if(l.kind==='dead')under.box('plastic',frame(l.x+s.sx*u,l.y+.02,l.z+s.sz*u,s.yaw),[.045,.05,1.12],[.42,.43,.41]);else under.box('glow',frame(l.x+s.sx*u,l.y+.02,l.z+s.sz*u,s.yaw),[.045,.05,1.12],[.92,1,.84]);}
   for(const h of halls)hallAround(under,out,line,way,h.stop,h.i,open);
   // ── Mouths of the tunnels.
   for(const mouth of portalsOf(line)){const turn=mouth.out,f=frame(mouth.x,mouth.y,mouth.z,turn),deep=PORTAL_DEPTH;
     // Front of the block at +Z; the hill begins behind it.
-    for(const side of [-1,1]){open.box('concrete',within(f,side*(T.half+2.1),2.6,-deep/2+.9),[4.2,7.4,deep],CONCRETE);open.solid(within(f,side*(T.half+2.1),2.6,-deep/2+.9),[4.2,7.4,deep]);
+    for(const side of [-1,1]){open.box('concrete',within(f,side*(T.half+2.14),2.6,-deep/2+.9),[4.2,7.4,deep],CONCRETE);open.solid(within(f,side*(T.half+2.1),2.6,-deep/2+.9),[4.2,7.4,deep]);
       const wing=within(f,side*(T.half+4.6),1.1,3.4,side*.42);open.box('concrete',wing,[.45,4.4,6.4],CONCRETE);open.solid(wing,[.45,4.4,6.4]);open.box('concrete',within(wing,0,2.25,0),[.6,.16,6.5],PALE);}
     open.box('concrete',within(f,0,(T.top+6.3)/2+.05,-deep/2+.9),[T.half*2+.02,6.3-T.top+.1,deep],CONCRETE,[2,3]);open.solid(within(f,0,5.5,-deep/2+.9),[T.half*2,1.7,deep]);open.box('concrete',within(f,0,6.42,.95),[T.half*2+8.8,.28,.5],PALE);
     // A worn hazard frame round the opening and a number plate of the line.
@@ -71,7 +86,7 @@ function hallAround(kit:Kit,out:RailWorks,line:RailLine,way:readonly Station[],s
   const n=way.length,at=(k:number)=>way[((i+k)%n+n)%n]!,P=PLATFORM,side=stop.side,far=P.far,near=-side*TUNNEL.half,half=P.points,x=(v:number)=>side*v,flip=<T,>(list:T[])=>side>0?list.reverse():list;
   // The door to the stairs is cut into the platform wall between these points.
   const c=at(0),e=stop.entrance!,Y=c.p.y,frameHall=frame(c.p.x,Y,c.p.z,c.yaw),door=[-1.5,-.5];void door;
-  for(let k=-half;k<half;k++){const a=at(k),b=at(k+1),q=(pts:[number,number][],slot:'concrete'|'stone'|'enamel',tint:Tint)=>{const ring=(s:Station)=>pts.map(([u,v])=>beside(s,u,v));kit.loft(slot,flip([ring(a),ring(b)]),false,tint);};
+  for(let k=-half;k<half;k++){const a=at(k),b=at(k+1),q=(pts:[number,number][],slot:'concrete'|'stone'|'enamel',tint:Tint)=>{const ring=(s:Station)=>pts.map(([u,v])=>beside(s,u,v));kit.loft(slot,flip([ring(a),ring(b)]),false,tint,1,slot==='enamel');};
     q([[near,TUNNEL.floor],[near,1.1]],'enamel',BLUE);q([[near,1.1],[near,HALL_TOP-.6]],'enamel',TILE);q([[near,HALL_TOP-.6],[x(-1.7),HALL_TOP],[x(far-.9),HALL_TOP],[x(far),HALL_TOP-.6]],'concrete',PALE);
     const opening=k===-2;if(!opening){q([[x(far),HALL_TOP-.6],[x(far),P.height+1.1]],'enamel',TILE);q([[x(far),P.height+1.1],[x(far),P.height]],'enamel',BLUE);}else q([[x(far),HALL_TOP-.6],[x(far),P.height+2.6]],'enamel',TILE);
     q([[x(far),P.height],[x(P.near+.42),P.height]],'concrete',[.55,.54,.51]);q([[x(P.near+.42),P.height],[x(P.near),P.height]],'enamel',[.55,.44,.10]);q([[x(P.near),P.height],[x(P.near),TUNNEL.floor]],'concrete',[.42,.41,.39]);q([[x(P.near),TUNNEL.floor],[near,TUNNEL.floor]],'concrete',[.33,.32,.30]);
@@ -81,9 +96,12 @@ function hallAround(kit:Kit,out:RailWorks,line:RailLine,way:readonly Station[],s
   // End walls close the hall round the tunnel.
   for(const end of [-half,half]){const s=at(end),turn=end<0?1:-1,wall=(u0:number,u1:number,v0:number,v1:number)=>{const pts=[beside(s,u0,v0),beside(s,u1,v0),beside(s,u1,v1),beside(s,u0,v1)];kit.quad('concrete',(u1-u0)*turn<0?pts:pts.reverse(),TILE);kit.solid(frame(s.p.x+s.sx*(u0+u1)/2-s.dx*turn*.2,s.p.y+(v0+v1)/2,s.p.z+s.sz*(u0+u1)/2-s.dz*turn*.2,s.yaw),[Math.abs(u1-u0),v1-v0,.4]);};
     const r=TUNNEL.half;wall(side>0?r:-far,side>0?far:-r,TUNNEL.floor,HALL_TOP);wall(-r,r,TUNNEL.top,HALL_TOP);for(const u of [-1,1])kit.quad('concrete',(()=>{const pts=[beside(s,u*r,TUNNEL.wall),beside(s,u*r,TUNNEL.top),beside(s,u*1.55,TUNNEL.top)];pts.push(pts[2]!.clone());return u*turn>0?pts:[pts[0]!,pts[2]!,pts[1]!,pts[1]!.clone()];})(),TILE);}
+  /* Walls are flat between two points of the line, so boards hang there and never cut into a curve. */const mid=(k:number):Station=>{const a=at(k),b=at(k+1),dx=b.p.x-a.p.x,dz=b.p.z-a.p.z,l=Math.hypot(dx,dz)||1;return{...a,p:{x:(a.p.x+b.p.x)/2,y:(a.p.y+b.p.y)/2,z:(a.p.z+b.p.z)/2},dx:dx/l,dz:dz/l,sx:-dz/l,sz:dx/l};},wallAt=(k:number,u:number,y:number)=>{const p=beside(at(k),u,y),q=beside(at(k+1),u,y);return p.add(q).multiplyScalar(.5);};
   // Benches, name boards, a bin and a fallen trolley.
   for(const k of [-6,4]){const s=at(k),p=beside(s,x(far-.45),P.height),m=frame(p.x,p.y,p.z,s.yaw+(side>0?-Math.PI/2:Math.PI/2)+Math.PI*0);for(let j=0;j<3;j++)kit.box('planks',within(m,0,.45,-.16+j*.16),[1.9,.05,.13]);kit.box('planks',within(m,0,.78,-.27),[1.9,.22,.04]);for(const u of [-.8,.8])kit.box('rust',within(m,u,.22,0),[.07,.44,.42],RUSTY);kit.solid(within(m,0,.25,0),[1.9,.5,.5]);}
-  for(const k of [-5,2,6]){const s=at(k),p=beside(s,x(far-.03),3.05),m=frame(p.x,p.y,p.z,s.yaw+(side>0?1:-1)*(-Math.PI/2)*-1*-1);out.boards.push({stop,m:frame(p.x,p.y,p.z,Math.atan2(-s.sx*side,-s.sz*side)),width:3.4,metro:true});void m;const q=beside(s,near+side*.03,2.6);out.boards.push({stop,m:frame(q.x,q.y,q.z,Math.atan2(s.sx*side,s.sz*side)),width:3.4,metro:true});}
+  for(const k of [-5,2,6]){const s=mid(k),p=wallAt(k,x(far-.04),3.05),m=frame(p.x,p.y,p.z,s.yaw+(side>0?1:-1)*(-Math.PI/2)*-1*-1);out.boards.push({stop,m:frame(p.x,p.y,p.z,Math.atan2(-s.sx*side,-s.sz*side)),width:3.4,metro:true});void m;const q=wallAt(k,near+side*.04,2.6);out.boards.push({stop,m:frame(q.x,q.y,q.z,Math.atan2(s.sx*side,s.sz*side)),width:3.4,metro:true});}
+  for(const k of [0,4]){const s=mid(k),p=wallAt(k,x(far-.04),3.05);out.ways.push({stop,m:frame(p.x,p.y,p.z,Math.atan2(-s.sx*side,-s.sz*side)),left:side>0?1:-1});}
+  for(const [k,u] of [[-5,2.6],[3,4.1],[6,-1.9]] as const){const s=at(k),p=beside(s,x(u),0),floor=Y+(u>0?P.height:TUNNEL.floor);out.drips.push({x:p.x,z:p.z,top:Y+HALL_TOP-.4,floor});}
   // Service room at the end of the platform: shelves, a desk and what was left on them.
   {const s=at(5),p=beside(s,x(far-1),P.height);out.loot.push({id:`${stop.id}-chest`,x:p.x,y:p.y,z:p.z,yaw:Math.atan2(-s.sx*side,-s.sz*side)});const u=at(1),w=beside(u,x(far-.7),P.height);out.loot.push({id:`${stop.id}-crate`,x:w.x,y:w.y,z:w.z,yaw:Math.atan2(-u.sx*side,-u.sz*side)+.2});const q=at(-7),v=beside(q,x(far-.8),P.height);out.loot.push({id:`${stop.id}-case`,x:v.x,y:v.y,z:v.z,yaw:Math.atan2(-q.sx*side,-q.sz*side)});}
   for(const [k,u,tilt] of [[1,5.3,.4],[3,5.4,0],[-4,3.1,1.45]] as const){const s=at(k),p=beside(s,x(u),P.height),m=frame(p.x,p.y+(tilt>1?.3:.32),p.z,s.yaw+k,tilt>1?tilt:0);kit.box('rust',m,[.6,.62,.6],RUSTY);kit.box('sheet',within(m,0,.32,0,.2),[.66,.03,.66]);kit.solid(m,[.6,.62,.6]);}
@@ -110,6 +128,9 @@ function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailS
   const hw=W+.35,hl=L+.35,tall=3.1,piece=(x:number,y:number,z:number,size:[number,number,number],tint:Tint=PALE)=>{open.box('concrete',within(m,X(x),G+y,z),size,tint);open.solid(within(m,X(x),G+y,z),size);};
   piece(hw,tall/2,0,[.3,tall,hl*2]);piece(-hw,tall/2,0,[.3,tall,hl*2]);piece(0,tall/2,hl,[hw*2,tall,.3]);piece(-1.6,tall/2,-hl,[hw*2-3.2,tall,.3]);piece(3.1,tall/2,-hl,[.5,tall,.3]);piece(1.5,tall-.3,-hl,[3,.6,.3]);piece(0,tall+.14,-.3,[hw*2+1.2,.28,hl*2+1.9],[.6,.59,.56]);
   for(const [x,z,w,d] of [[hw+.16,0,.03,hl*2],[-hw-.16,0,.03,hl*2]] as const)open.box('enamel',within(m,X(x),G+.45,z),[w,.9,d],BLUE);
+  // Inside, the house is lit like the stairs: by the sky at the door and by its own lamp. The lining hides the outer walls.
+  const line=(x:number,y:number,z:number,size:[number,number,number],tint:Tint=TILE)=>box('enamel',x,G+y,z,size,tint);for(const [y,h,tint] of [[.45,.9,BLUE],[2,2.2,TILE]] as const){line(hw-.17,y,0,[.04,h,hl*2-.3],tint);line(-hw+.17,y,0,[.04,h,hl*2-.3],tint);line(0,y,hl-.17,[hw*2-.3,h,.04],tint);line(-1.6,y,-hl+.17,[hw*2-3.5,h,.04],tint);}
+  box('concrete',0,G+tall-.02,0,[hw*2-.3,.04,hl*2-.3],PALE);open.box('rust',within(m,X(1.5),G+tall-.78,-hl-.24),[.9,.07,.2],RUSTY);open.box('glow',within(m,X(1.5),G+tall-.85,-hl-.24),[.74,.06,.09],[.92,1,.84]);
   // A low wall keeps people out of the first flight below.
   box('concrete',-1.5,G+.5,-3.95,[3,1,.18],PALE);solid(-1.5,G+.5,-3.95,[3,1,.18]);box('concrete',-1.5,G-.15,-5,[W,.3,2],[.5,.49,.46]);solid(-1.5,G-.15,-5,[W,.3,2]);
   out.boards.push({stop,m:within(m,X(1.2),G+tall-.28,-hl-.17,Math.PI),width:3.2,metro:true},{stop,m:within(m,X(hw+.18),G+2.2,0,X(1)>0?Math.PI/2:-Math.PI/2),width:3.6,metro:true});

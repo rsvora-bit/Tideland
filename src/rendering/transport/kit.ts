@@ -9,9 +9,11 @@ interface Part{pos:number[];nor:number[];uv:number[];col:number[];index:number[]
 const CELL=96,WHITE:Tint=[1,1,1],a=new THREE.Vector3(),b=new THREE.Vector3(),n=new THREE.Vector3();
 const CORNERS=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] as const,FACES=[[1,0,3,2],[4,5,6,7],[0,4,7,3],[5,1,2,6],[3,7,6,2],[0,1,5,4]] as const;
 
+/** Steady light as red, green and blue, then what changes: light of a faltering tube, its phase, share of daylight. */
+export type UnderLight=readonly [number,number,number,number,number,number];
 /** Collects simple shapes into few meshes: one for every surface in every square of the island. Texture coordinates are metres. */
 export class Kit{
-  readonly solids:CollisionBox[]=[];/** Light that reaches a point under the ground; kept in the shape because no sun and sky get there. */light:((p:THREE.Vector3,normal:THREE.Vector3)=>readonly [number,number,number])|null=null;private readonly parts=new Map<string,Part>();
+  readonly solids:CollisionBox[]=[];/** Light that reaches a point under the ground; kept in the shape because no sun and sky get there. */light:((p:THREE.Vector3,normal:THREE.Vector3,slot:KitSlot)=>UnderLight)|null=null;private readonly parts=new Map<string,Part>();
   private part(slot:KitSlot,x:number,z:number):Part{const key=`${slot}|${Math.floor(x/CELL)},${Math.floor(z/CELL)}`;let part=this.parts.get(key);if(!part)this.parts.set(key,part={pos:[],nor:[],uv:[],col:[],index:[]});return part;}
   /** Four corners in turn, seen from the front. */
   quad(slot:KitSlot,p:readonly THREE.Vector3[],tint:Tint=WHITE,uv?:readonly (readonly [number,number])[]):void{
@@ -30,10 +32,10 @@ export class Kit{
     if(caps)for(const end of [0,1]){const r=end?r1:r0,c0=part.pos.length/3;a.set(0,end*length,0).applyMatrix4(m);n.set(0,end?1:-1,0).applyMatrix3(normal).normalize();part.pos.push(a.x,a.y,a.z);part.nor.push(n.x,n.y,n.z);part.col.push(...tint);part.uv.push(0,0);for(let i=0;i<=sides;i++){const t=i/sides*Math.PI*2;a.set(Math.cos(t)*r,end*length,Math.sin(t)*r).applyMatrix4(m);part.pos.push(a.x,a.y,a.z);part.nor.push(n.x,n.y,n.z);part.col.push(...tint);part.uv.push(Math.cos(t)*r,Math.sin(t)*r);if(i)part.index.push(...(end?[c0,c0+i+1,c0+i]:[c0,c0+i,c0+i+1]));}}
   }
   /** Joins rings of points into a skin. Each ring runs the same way round; `closed` joins its last point to the first. Faces keep hard edges across the ring and are smooth along it. */
-  loft(slot:KitSlot,rings:readonly (readonly THREE.Vector3[])[],closed:boolean,tint:Tint|((ring:number,edge:number)=>Tint)=WHITE,step=1):void{
+  loft(slot:KitSlot,rings:readonly (readonly THREE.Vector3[])[],closed:boolean,tint:Tint|((ring:number,edge:number)=>Tint)=WHITE,step=1,/** Picture turned a quarter, so that rows of tiles run along the way. */turned=false):void{
     const k=rings[0]!.length,edges=closed?k:k-1;for(let e=0;e<edges;e++){let along=0;for(let r=1;r<rings.length;r++){const p=rings[r-1]!,q=rings[r]!,p0=p[e]!,p1=p[(e+1)%k]!,q0=q[e]!,q1=q[(e+1)%k]!,part=this.part(slot,p0.x,p0.z),at=part.pos.length/3,wide=p0.distanceTo(p1),long=(p0.distanceTo(q0)+p1.distanceTo(q1))/2;
       if(long>1e-5&&wide>1e-5){const face=(r0:number)=>{const s=rings[Math.max(0,r0-1)]!,t=rings[Math.min(rings.length-1,r0+1)]!;a.subVectors(rings[r0]![(e+1)%k]!,rings[r0]![e]!);b.subVectors(t[e]!,s[e]!);return n.crossVectors(a,b).normalize();};const n0=face(r-1).clone(),n1=face(r).clone(),c=typeof tint==='function'?tint(r-1,e):tint;
-        for(const [v,m,s,t] of [[p0,n0,0,along],[p1,n0,wide,along],[q1,n1,wide,along+long],[q0,n1,0,along+long]] as const){part.pos.push(v.x,v.y,v.z);part.nor.push(m.x,m.y,m.z);part.col.push(...c);part.uv.push(s*step,t*step);}part.index.push(at,at+1,at+2,at,at+2,at+3);}
+        for(const [v,m,s,t] of [[p0,n0,0,along],[p1,n0,wide,along],[q1,n1,wide,along+long],[q0,n1,0,along+long]] as const){part.pos.push(v.x,v.y,v.z);part.nor.push(m.x,m.y,m.z);part.col.push(...c);turned?part.uv.push(t*step,s*step):part.uv.push(s*step,t*step);}part.index.push(at,at+1,at+2,at,at+2,at+3);}
       along+=long;}}
   }
   /** Solid piece with the corners of a box. */
@@ -42,11 +44,16 @@ export class Kit{
   /** Meshes named for `V4SurfaceLibrary.apply`. */
   build(name:string):THREE.Group{
     const root=new THREE.Group();root.name=name;for(const [key,part] of this.parts){const [slot]=key.split('|'),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(part.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(part.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(part.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(part.col,3));g.setIndex(part.index);
-      if(this.light){const bake=new Float32Array(part.pos.length),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<bake.length;i+=3)bake.set(this.light(p.fromArray(part.pos,i),m.fromArray(part.nor,i)),i);g.setAttribute('bake',new THREE.BufferAttribute(bake,3));}
+      if(this.light){lightShape(g,part.pos,part.nor,(p,m)=>this.light!(p,m,slot as KitSlot));}
       const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial());mesh.name=`${name}__lod0__${slot}`;mesh.castShadow=slot!=='glass'&&slot!=='glow';mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;root.add(mesh);}
     this.parts.clear();return root;
   }
   get triangles():number{let t=0;for(const part of this.parts.values())t+=part.index.length/3;return t;}
+}
+/** Writes the light below the ground into a shape. */
+export function lightShape(g:THREE.BufferGeometry,pos:readonly number[],nor:readonly number[],light:(p:THREE.Vector3,normal:THREE.Vector3)=>UnderLight):void{
+  const bake=new Float32Array(pos.length),live=new Float32Array(pos.length),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<pos.length;i+=3){const l=light(p.fromArray(pos,i),m.fromArray(nor,i));for(let k=0;k<3;k++){bake[i+k]=l[k]!;live[i+k]=l[k+3]!;}}
+  g.setAttribute('bake',new THREE.BufferAttribute(bake,3));g.setAttribute('live',new THREE.BufferAttribute(live,3));
 }
 /** Frame of a thing standing at a place: turned by `yaw`, its front along +Z. */
 export function frame(x:number,y:number,z:number,yaw=0,pitch=0,roll=0):THREE.Matrix4{return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch,yaw,roll,'YXZ')).setPosition(x,y,z);}

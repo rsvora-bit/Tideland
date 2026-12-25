@@ -138,6 +138,16 @@ export class AudioMixer {
   private cover:RoofSound|null=null;private closed=0;
   /** Rain on a roof: walls take the open rain away, the roof drums in the voice of what it is made of. */
   setShelter(shelter:{roof:boolean;closed:number;cover:'wood'|'stone'|'metal'|null}){const cover=shelter.roof?ROOF_SOUND[shelter.cover??'wood']:null;if(cover===this.cover&&Math.abs(shelter.closed-this.closed)<.05)return;this.cover=cover;this.closed=shelter.roof?shelter.closed:0;this.updateBeds();}
+  private hall:{send:GainNode;wet:GainNode;room:ConvolverNode}|null=null;private echo=0;
+  /** Bare walls round the player, 0 outside to 1 deep in a tunnel: steps and engines come back from them and the weather stays outside. */
+  setEcho(amount:number){
+    const next=Math.max(0,Math.min(1,amount));if(!this.ctx||Math.abs(next-this.echo)<.02&&(next>0)===(this.echo>0))return;this.echo=next;const ctx=this.ctx;
+    if(!this.hall&&next>0&&typeof ctx.createConvolver==='function'){
+      const seconds=1.7,n=Math.round(ctx.sampleRate*seconds),tail=ctx.createBuffer(2,n,ctx.sampleRate),random=seededRandom(0x3e7a1);for(let c=0;c<2;c++){const d=tail.getChannelData(c);let low=0;for(let i=0;i<n;i++){const t=i/ctx.sampleRate;low+=((random()*2-1)-low)*(.55*Math.exp(-t*1.8)+.05);d[i]=i<ctx.sampleRate*.018?0:low*Math.exp(-t*3.6);}}
+      const room=ctx.createConvolver(),send=ctx.createGain(),wet=ctx.createGain();room.buffer=tail;wet.gain.value=0;send.gain.value=1;send.connect(room);room.connect(wet);wet.connect(this.master!);this.sfx!.connect(send);this.emitterBus!.connect(send);this.hall={send,wet,room};
+    }
+    setParam(this.hall?.wet.gain,.85*next,ctx.currentTime,.35);setParam(this.beds?.gain,1-.93*next,ctx.currentTime,.4);
+  }
   private water:BiquadFilterNode|null=null;private underWater=0;
   /** With the head under water everything above it turns dull and the sea itself comes close. */
   setUnderwater(depth:number){const next=depth>0?Math.min(1,.55+depth/12):0;if(!this.ctx||Math.abs(next-this.underWater)<.02&&(next>0)===(this.underWater>0))return;this.underWater=next;setParam(this.water?.frequency,next>0?900-560*next:20000,this.ctx.currentTime,next>0?.05:.09);this.updateBeds();}
@@ -475,7 +485,7 @@ export class AudioMixer {
   async dispose(){
     for(const voice of [...this.voices])this.releaseVoice(voice);
     for(const voice of [...this.loops.values()])this.releaseLoop(voice);
-    const ctx=this.ctx;this.ctx=null;this.state='idle';this.ears=null;this.worker?.terminate();this.worker=null;this.jobs.clear();this.loopWaiters=[];this.pendingLoops.clear();this.pendingCues.clear();for(const source of this.bedSources){try{source.stop();}catch{/* never started */}source.disconnect();}this.bedSources=[];this.pools.clear();this.renderedVariations.clear();this.loopBuffers.clear();
+    const ctx=this.ctx;this.hall=null;this.echo=0;this.ctx=null;this.state='idle';this.ears=null;this.worker?.terminate();this.worker=null;this.jobs.clear();this.loopWaiters=[];this.pendingLoops.clear();this.pendingCues.clear();for(const source of this.bedSources){try{source.stop();}catch{/* never started */}source.disconnect();}this.bedSources=[];this.pools.clear();this.renderedVariations.clear();this.loopBuffers.clear();
     if(ctx&&ctx.state!=='closed')await ctx.close();
   }
 }

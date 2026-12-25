@@ -21,10 +21,12 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - Development Island: the four new places, and yard N with a lake and a stream.
 - Fishing in rivers, lakes and the sea: a rod with bait, a strike at the right moment and a line that breaks when it is only pulled; which fish bites depends on depth, current and the time of day. A fish trap works on its own for bait. Every place has a small stock that runs out and comes back with the time of play. Fish are roasted on a fire or a camp stove. Perch and trout can be seen in lakes and rivers.
 - Picked plants no longer grow back through a floor or a chest; around a house they still do.
+- In development, only with `?world=12` in a test build: the metro is dark between its lights, with tired tubes, red emergency lamps, damp walls, puddles and drips, pipes and service doors, boards with the next stations, echo and a far hum. Daylight reaches the entrances by day only, and the light changes gradually on the stairs.
 - In development, only with `?world=12` in a test build: a network of roads with bridges, guard rails, signposts, power lines and wrecks; a railway round the island with two metro stations, and a work train to drive; caves and old mines with ore, loot and rock you can walk into (bring a torch); loose stones, fallen branches, ore chips and water mint to pick up.
 
 ### Fixed
 
+- No rain falls inside caves and tunnels.
 - The sea no longer comes up through the beds of low lakes, and no wedge of sea runs up the rivers. Rivers pass into the sea in level, colour and foam. On new islands the banks are smooth, without triangles along the water.
 - `npm run dev` starts like the published game: waking up on the shore and the new hands no longer need a switch in the address.
 - When the model of the hands fails to load, the game tries again instead of keeping the first hands until the page is reloaded.

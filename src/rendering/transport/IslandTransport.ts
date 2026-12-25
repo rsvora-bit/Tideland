@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type {CollisionBox} from '../../physics/PhysicsWorld';
-import type {TransportPlan} from '../../world/transport';
+import type {RailStop,TransportPlan} from '../../world/transport';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import {poiName} from '../../crafting/craftingGuidance';
 import {Kit} from './kit';
@@ -19,10 +19,10 @@ export class IslandTransport{
     this.root.name='Island transport';const kit=new Kit();this.works=buildRoadWorks(kit,plan,land,seed);const below=new Kit();if(plan.rail){this.rail=buildRailWorks(kit,below,plan.rail,land);this.underSolids=below.solids;}this.solids=kit.solids;this.counts=this.works.counts;this.triangles=kit.triangles+below.triangles;this.under.name='Metro';this.tunnels=below.build('metro');this.under.add(this.tunnels);this.root.add(this.under);this.built=kit.build('roads');this.root.add(this.built);
     if(this.works.wires.length){const g=new THREE.BufferGeometry(),m=new THREE.LineBasicMaterial({color:0x15171a,name:'Overhead wires'});g.setAttribute('position',new THREE.Float32BufferAttribute(this.works.wires,3));const lines=new THREE.LineSegments(g,m);lines.name='Overhead wires';this.root.add(lines);this.own.push(g,m);}
   }
-  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply([this.built],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='gravel')gravelMaterial(m);}if(this.rail){const dark=await library.apply([this.tunnels],'prop',{value:0});for(const [slot,m] of dark){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot==='glow');}this.tunnels.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=false;this.own.push(o.geometry as THREE.BufferGeometry);}});}this.built.traverse(o=>{if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});}
+  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply([this.built],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='gravel')gravelMaterial(m);}if(this.rail){const dark=await library.apply([this.tunnels],'prop',{value:0});for(const [slot,m] of dark){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot);}this.tunnels.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=false;this.own.push(o.geometry as THREE.BufferGeometry);}});}this.built.traverse(o=>{if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});}
   /** Paints the boards at the forks; again only when the language changes. */
   setLanguage(language:TransportLanguage):void{
-    if(this.language===language)return;this.language=language;this.paintStops(language);const {signs}=this.works;if(!signs.length)return;const cols=4,rows=Math.ceil(signs.length/cols),W=256,H=56;
+    if(this.language===language)return;this.language=language;this.paintStops(language);this.paintWays(language);const {signs}=this.works;if(!signs.length)return;const cols=4,rows=Math.ceil(signs.length/cols),W=256,H=56;
     if(!this.signs){const canvas=document.createElement('canvas');canvas.width=cols*W;canvas.height=rows*H;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;this.signs={canvas,texture};
       const pos:number[]=[],uv:number[]=[],nor:number[]=[],index:number[]=[],v=new THREE.Vector3();signs.forEach((s,i)=>{const u0=(i%cols)/cols,v1=1-Math.floor(i/cols)/rows,at=pos.length/3;for(const [x,y] of [[-.7,-.153],[.7,-.153],[.7,.153],[-.7,.153]] as const){v.set(x,y,0).applyMatrix4(s.m);pos.push(v.x,v.y,v.z);v.set(0,0,1).transformDirection(s.m);nor.push(v.x,v.y,v.z);uv.push(u0+(x>0?1:0)/cols,v1-(y>0?0:1)/rows);}index.push(at,at+1,at+2,at,at+2,at+3);});
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);const m=new THREE.MeshStandardMaterial({map:texture,roughness:.75,name:'Road signs'}),mesh=new THREE.Mesh(g,m);mesh.name='Road signs';mesh.receiveShadow=true;this.root.add(mesh);this.own.push(g,m,texture);}
@@ -32,6 +32,20 @@ export class IslandTransport{
       // Years of rain and rust.
       let r=i*7919+13;for(let k=0;k<26;k++){r=(r*1103515245+12345)&0x7fffffff;const px=x+r%W,py=y+(r>>9)%H,w=1+(r>>5)%5;c.fillStyle=k%3?'rgba(70,58,44,.35)':'rgba(120,70,38,.45)';c.fillRect(px,py,w,w+((r>>13)%9));}c.restore();});
     this.signs.texture.needsUpdate=true;
+  }
+  private directions:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;
+  /** The next stations each way, as somebody on the platform sees them. */
+  neighbours(stop:RailStop,way:1|-1):RailStop{const list=[...(this.plan.rail?.stops??[])].sort((a,b)=>a.at-b.at),i=list.indexOf(stop);return list[(i+way+list.length)%list.length]!;}
+  private paintWays(language:TransportLanguage):void{
+    const ways=this.rail?.ways??[];if(!ways.length)return;const kinds=[...new Map(ways.map(w=>[`${w.stop.id}|${w.left}`,w])).values()],row=(w:{stop:RailStop;left:number})=>kinds.findIndex(k=>k.stop===w.stop&&k.left===w.left),W=768,H=104,rows=kinds.length;
+    if(!this.directions){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H*rows;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;this.directions={canvas,texture};const pos:number[]=[],uv:number[]=[],index:number[]=[],v=new THREE.Vector3(),w=1.8,h=w*H/W;
+      for(const b of ways){const at=pos.length/3,r=row(b);for(const [x,y] of [[-w,-h],[w,-h],[w,h],[-w,h]] as const){v.set(x,y,0).applyMatrix4(b.m);pos.push(v.x,v.y,v.z);uv.push(x>0?1:0,1-(r+(y>0?0:1))/rows);}index.push(at,at+1,at+2,at,at+2,at+3);}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);const m=new THREE.MeshBasicMaterial({map:texture,color:0x9d9a90,fog:false,name:'Directions below'}),mesh=new THREE.Mesh(g,m);mesh.name=m.name;this.under.add(mesh);this.own.push(g,m,texture);}
+    const c=this.directions.canvas.getContext('2d')!;kinds.forEach((k,i)=>{const y=i*H;c.fillStyle='#d9d4c4';c.fillRect(0,y,W,H);c.fillStyle='#1d4256';c.fillRect(0,y,W,9);c.fillRect(W/2-1.5,y+22,3,H-36);c.textBaseline='middle';
+      for(const left of [true,false]){const next=this.neighbours(k.stop,(left?k.left:-k.left) as 1|-1),name=poiName(language,this.kinds.get(next.place)??0),x0=left?18:W/2+18,wide=W/2-36,tip=left?x0:x0+wide,d=left?1:-1;c.fillStyle='#1d4256';c.beginPath();c.moveTo(tip,y+58);c.lineTo(tip+d*30,y+34);c.lineTo(tip+d*30,y+50);c.lineTo(tip+d*52,y+50);c.lineTo(tip+d*52,y+66);c.lineTo(tip+d*30,y+66);c.lineTo(tip+d*30,y+82);c.fill();
+        c.textAlign=left?'left':'right';c.fillStyle='#23221e';let size=36;do c.font=`600 ${size}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;while(c.measureText(name).width>wide-66&&--size>15);c.fillText(name,tip+d*64,y+50);c.font='600 18px "Barlow Condensed","Arial Narrow",Arial,sans-serif';c.fillStyle='#6b675b';c.fillText(next.under?(language==='cs'?'podzemní stanice':'underground station'):(language==='cs'?'zastávka na povrchu':'stop on the surface'),tip+d*64,y+80);}
+      c.textAlign='left';let r=i*6143+97;for(let q=0;q<50;q++){r=(r*1103515245+12345)&0x7fffffff;c.fillStyle=q%3?'rgba(60,52,44,.26)':'rgba(120,70,38,.36)';c.fillRect(r%W,y+(r>>9)%H,1+(r>>5)%6,2+(r>>13)%12);}});
+    this.directions.texture.needsUpdate=true;
   }
   private stops:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;
   /** Name boards of the stations: white on blue below the ground, black on white above. One picture for every stop and kind. */
