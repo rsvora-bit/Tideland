@@ -3,7 +3,7 @@ import {IslandTerrain} from '../../../src/terrain/island';
 import {generateWorldLayout} from '../../../src/survival/WorldSurvival';
 import {planOutposts} from '../../../src/world/outposts';
 import {freshLevelAt,freshWaterDistance,lakeEdge} from '../../../src/world/freshWater';
-import {RAIL_GRADE,RAIL_STEP,ROAD_GRADE,OPEN_LOW,PLACE_CLEAR,TUNNEL_COVER,planTransport,transportLayers} from '../../../src/world/transport';
+import {RAIL_GRADE,RAIL_STEP,ROAD_GRADE,OPEN_LOW,PLACE_CLEAR,TUNNEL_COVER,planTransport,sidingAt,transportLayers} from '../../../src/world/transport';
 import {LATEST_WORLD_REVISION,newWorldRevision} from '../../../src/core/types';
 
 function island(seed:number){
@@ -26,6 +26,15 @@ describe.each([731942,4242,42,1])('transport of island %i',seed=>{
     expect(rail.stops.filter(s=>s.under)).toHaveLength(2);expect(rail.stops).toHaveLength(4);expect(rail.portals.length%2).toBe(0);expect(rail.portals.length).toBeGreaterThan(1);
   });
   it('leads the open railway round every place and above the sea',()=>{const r=plan.rail!;r.points.forEach((p,i)=>{if(r.bed[i]!=='tunnel')expect(p.y).toBeGreaterThanOrEqual(OPEN_LOW);if(r.bed[i]!=='tunnel')for(const q of places)expect(Math.hypot(p.x-q.x,p.z-q.z),`${q.id} at ${i}`).toBeGreaterThanOrEqual(PLACE_CLEAR);});});
+  it('lays second tracks at stops and leaves them clear of crossings, roads, water and mouths',()=>{
+    const r=plan.rail!,n=r.points.length;expect(r.sidings[0]!.stop).toBe(0);expect(r.sidings.length).toBeGreaterThan(1);expect(new Set(r.sidings.map(s=>s.stop)).size).toBe(r.sidings.length);
+    r.sidings.forEach((s,k)=>{const beds=new Set<string>(),from=s.from/RAIL_STEP,long=((s.to-s.from)/RAIL_STEP+n)%n;for(let j=0;j<=long;j++){const i=(from+j)%n,p=r.points[i]!,q=r.points[(i+1)%n]!,l=Math.hypot(q.x-p.x,q.z-p.z),d=sidingAt(r,i*RAIL_STEP,k),x=p.x-(q.z-p.z)/l*d,z=p.z+(q.x-p.x)/l*d;beds.add(r.bed[i]!);if(k&&r.bed[i]!=='tunnel'){expect(freshWaterDistance(fresh,x,z)).toBeGreaterThan(5);for(const road of plan.roads)if(road.kind!=='track')for(const w of road.points)expect(Math.hypot(w.x-x,w.z-z)).toBeGreaterThan(4);}}
+      expect(beds.size,`track ${k}`).toBe(1);});
+  });
+  it('puts car parks beside stations, level, dry and reached by a road, and one freight terminal',()=>{
+    const r=plan.rail!,lots=r.stops.filter(s=>s.lot);expect(lots.length).toBeGreaterThan(0);expect(r.stops.filter(s=>s.terminal)).toHaveLength(1);const t=r.stops.find(s=>s.terminal)!;expect(t.under).toBe(false);expect(t.lot).not.toBeNull();expect(r.sidings.some(s=>r.stops[s.stop]===t)).toBe(true);
+    for(const s of lots){const l=s.lot!;expect(plan.roads.some(q=>q.ends.includes(s.id)),s.id).toBe(true);expect(freshWaterDistance(fresh,l.x,l.z)).toBeGreaterThan(4);r.points.forEach((p,i)=>{if(r.bed[i]!=='tunnel')expect(Math.hypot(p.x-l.x,p.z-l.z)).toBeGreaterThan(11);});}
+  });
   it('gives the map both layers',()=>{const map=transportLayers(plan,places);expect(map.roads).toHaveLength(plan.roads.length);expect(map.rail!.runs.some(r=>r.under)&&map.rail!.runs.some(r=>!r.under)).toBe(true);});
 });
 it('stays out of the published game',()=>{expect(newWorldRevision('?world=12',false)).toBe(LATEST_WORLD_REVISION);expect(newWorldRevision('',true)).toBe(LATEST_WORLD_REVISION);expect(newWorldRevision('?world=12',true)).toBe(12);});

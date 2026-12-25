@@ -109,3 +109,24 @@ The first train of boxes is gone. A set is now a list of vehicles, each with its
 | `train-qa.mjs save`, `couple` | 731942 | 9/9, 5/5 |
 
 The sounds were checked by their spectrum and loop seams, **not by ear**. **Not done yet:** freight terminal. **Not measured:** frame time.
+
+## Stations, freight terminal and second tracks (X17, X18, X24)
+
+- **Halls below.** Steel beams, water mains, cables on a tray, service doors, an emergency phone and a hose box, stop signs and distance marks join the benches, boards, puddles and faltering tubes that were there. A train that stands in a hall is lit by its tubes; it was nearly black before.
+- **Car parks.** Stops with room have a paved car park reached by a road: bays, crossing, P sign, lamp, bin, sometimes a wreck, tyres or pallets and loot barrels of the usual kind. The metro has a tall name sign there. Steps lead up to the platforms above the ground.
+- **Freight terminal.** One a world, at the first stop with a car park: a shed with racks, a ramp and a crane. The racks hold 2400 pieces, are saved and start empty; a wagon that stands within 34 m is emptied or filled with one button.
+- **Second tracks.** At stops with room and on one long stretch in the open where the land allows it. Tunnels and halls widen for them and get columns.
+
+Survey of 16 islands (731942, 4242, 42, 1 to 10, 15, 99, 1234): every one has a terminal, a second track at the first stop, two to five second tracks in all and a road to all four stops. 8 have the long stretch (112 to 180 m). Not every stop has room for a car park.
+
+| Check | Island | Result |
+| --- | --- | --- |
+| `tests/unit/world/transport.test.ts`: second tracks, car parks, terminal | test islands | passed |
+| `train-qa.mjs twin`: every second track on both branches, then past the sets that stand there | 731942, 4242 | 3/3 each |
+| `train-qa.mjs terminal`: on foot by steps and ramp, racks, one button there and back | 731942, 4242 | 5/5 each |
+| `train-qa.mjs ride`, `save`, `couple`, `freight`, `walk` | 731942 | 13/13, 9/9, 5/5, 7/7, 7 ways |
+| `closed-qa.mjs` | 731942, 4242, 99 | closed |
+
+The wall scan first failed on 4242 (2.09 % back faces): its eye, set 1.65 m over the ground, came out 13 cm above the raised floor of the shed, at its end. That eye now stands beside the shed, and 14 were added on its floor and past its end. The limit is unchanged. From standing height the same edge shows 0.15 %, less than the platforms (0.24 %); it was not removed.
+
+Limits: on islands 3 and 15 the terminal has no second track, so loading there blocks the line. Lamps above the ground give no light at night (X10). The frame time of the new stations is not measured.

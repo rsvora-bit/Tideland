@@ -4,7 +4,7 @@ import {COUPLER,STOCK,VEHICLES,type VehicleKind} from '../../../src/world/rollin
 import {RAIL_STEP,SIDING_GAP,type RailLine} from '../../../src/world/transport';
 
 // A flat ring of 300 points with two passing tracks.
-const n=300,radius=n*RAIL_STEP/(2*Math.PI),line:RailLine={points:Array.from({length:n},(_,i)=>({x:Math.sin(i/n*2*Math.PI)*radius,y:5,z:Math.cos(i/n*2*Math.PI)*radius})),bed:Array(n).fill('ground'),length:n*RAIL_STEP,stops:[],portals:[],crossings:[],sidings:[{from:40,to:140,side:1},{from:600,to:700,side:-1}]};
+const n=300,radius=n*RAIL_STEP/(2*Math.PI),line:RailLine={points:Array.from({length:n},(_,i)=>({x:Math.sin(i/n*2*Math.PI)*radius,y:5,z:Math.cos(i/n*2*Math.PI)*radius})),bed:Array(n).fill('ground'),length:n*RAIL_STEP,stops:[],portals:[],crossings:[],sidings:[{from:40,to:140,side:1,stop:0},{from:600,to:700,side:-1,stop:1}]};
 const plain:RailLine={...line,sidings:[]};
 const hill:RailLine={...line,points:line.points.map((p,i)=>({...p,y:5+(i<150?i:300-i)*RAIL_STEP*.045})),sidings:[]};
 const set=(kinds:VehicleKind[],at=300,flip=false):RailState=>{const s:RailState={version:2,next:1,rakes:[],points:[[true,true],[true,true]]};s.rakes.push({at,speed:0,cars:kinds.map(k=>makeCar(s,k,{flip}))});return s;};

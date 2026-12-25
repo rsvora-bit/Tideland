@@ -6,8 +6,8 @@ import type {PlayerController} from '../player/PlayerController';
 import type {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import type {IslandTransport} from '../rendering/transport/IslandTransport';
 import {TrainStock} from '../rendering/transport/trainStock';
-import {cabin,headlight} from '../rendering/transport/underMaterial';
-import {cargoSolids} from '../world/freight';
+import {cabin,headlight,trainHalls} from '../rendering/transport/underMaterial';
+import {cargoSolids,STORE_ROOM,storeOf} from '../world/freight';
 import {COUPLER,isEngine,STOCK,VEHICLE_NAME,type VehicleSpec} from '../world/rollingStock';
 import {aspects,carPose,crossingShut,findCar,newRailway,obstacle,pointsFree,rakeMass,takeOut,restTrain,stepRailway,TRAIN,trackOffset,uncouple,validTrain,loadOf,type Car,type CarPose,type RailState} from '../world/train';
 import {RAIL_STEP,type RailLine} from '../world/transport';
@@ -43,12 +43,16 @@ export class RailService{
   reload(id:number):void{
     const u=this.units.get(id);if(!u)return;const goods=cargoSolids(u.car),key=JSON.stringify(goods);if(key===u.goods)return;u.goods=key;const {physics}=this.host;physics.removeMover(`train-${id}`);physics.addMover(`train-${id}`,[...u.spec.solids,...goods]);physics.placeMover(`train-${id}`,u.now,this.quaternion(u.now));
   }
+  /** Racks of the freight terminal for a wagon that stands beside them. */
+  storeFor(car:Car):Car|null{const s=this.host.works.rail!.store,u=this.units.get(car.id),f=findCar(this.state,car.id);return s&&u&&f&&Math.abs(f.rake.speed)<.6&&Math.hypot(u.now.x-s.x,u.now.z-s.z)<34?storeOf(this.state):null;}
   /** Moving parts beside the line. */
   private fittings():void{
     const rail=this.host.works.rail!,dot=new THREE.CircleGeometry(.075,12),dark=this.plain(0x120a08),lit={red:this.plain(0xff2413),amber:this.plain(0xffa51f),green:this.plain(0x35ff86)};this.own.push(dot);
     for(const s of rail.signals){const make=(k:'red'|'amber'|'green',y:number)=>{const m=new THREE.Mesh(dot,dark);m.matrixAutoUpdate=false;m.matrix.copy(s.m).multiply(new THREE.Matrix4().makeTranslation(0,y,.02));m.userData.lit=lit[k];m.userData.dark=dark;this.root.add(m);return m;};this.signalDots.push({red:make('red',.22),amber:make('amber',0),green:make('green',-.22)});}
     const stripe=[this.plain(0xb8ada0),this.plain(0x8f1d12)],bar=new THREE.BoxGeometry(.06,.11,.84);this.own.push(bar);
     for(const b of rail.barriers){const g=new THREE.Group(),arm=new THREE.Group();g.matrixAutoUpdate=false;g.matrix.copy(b.m);for(let k=0;k<9;k++){const m=new THREE.Mesh(bar,stripe[k%2]);m.position.z=.3+k*.84;arm.add(m);}const lamps=[-.18,.18].map(y=>{const m=new THREE.Mesh(dot,dark);m.position.set(0,1+y,.03);g.add(m);const back=new THREE.Mesh(dot,dark);back.position.set(0,1+y,-.03);back.rotation.y=Math.PI;g.add(back);return[m,back];}).flat();lamps.forEach(m=>{m.userData.lit=lit.red;m.userData.dark=dark;});g.add(arm);this.root.add(g);this.arms.push({arm,lamps,at:b.at,shut:0});}
+    const {line}=this.host,halls=line.stops.filter(s=>s.under);trainHalls.value.forEach((v,i)=>{const s=halls[i],p=s&&line.points[Math.round(s.at/RAIL_STEP)%line.points.length];if(p)v.set(p.x,p.y+2,p.z,1);else v.set(0,-999,0,0);});
+    const racks=rail.store;if(racks){const o=new THREE.Mesh(new THREE.BoxGeometry(5,2.1,1.1),this.ghost);o.applyMatrix4(racks.m);this.root.add(o);this.own.push(o.geometry as THREE.BufferGeometry);const load=()=>loadOf(storeOf(this.state)),cs=()=>this.host.language()==='cs';this.host.interactions.register({id:'rail-store',kind:'train',object:o,position:()=>o.getWorldPosition(new THREE.Vector3()),enabled:()=>true,info:()=>({title:cs()?'Sklad terminálu':'Store of the terminal',action:`${cs()?'NÁKLAD':'FREIGHT'} · ${load()} / ${STORE_ROOM}`,progress:load()/STORE_ROOM,key:this.host.interactKey()}),interact:()=>this.host.cargo(storeOf(this.state))});}
     const rod=new THREE.CylinderGeometry(.025,.03,.95,7),knob=new THREE.SphereGeometry(.06,10,8),iron=new THREE.MeshStandardMaterial({color:0x2c2f30,roughness:.6,metalness:.4}),red=new THREE.MeshStandardMaterial({color:0x9a2a1c,roughness:.7});this.own.push(rod,knob,iron,red);const cs=()=>this.host.language()==='cs';
     rail.levers.forEach(l=>{const g=new THREE.Group(),h=new THREE.Group(),r=new THREE.Mesh(rod,iron),k=new THREE.Mesh(knob,red),end=l.at==='from'?0:1;r.position.y=.47;k.position.y=.97;h.add(r,k);h.position.y=.24;g.add(h);g.applyMatrix4(l.m);this.root.add(g);this.handles.push({mesh:h,siding:l.siding,end});
       this.host.interactions.register({id:`points-${l.siding}-${end}`,kind:'train',object:g,position:()=>h.getWorldPosition(new THREE.Vector3()),enabled:()=>true,info:()=>({title:cs()?'Výhybka':'Points',action:`${cs()?'PŘESTAVIT':'THROW'} · ${this.state.points[l.siding]?.[end]?(cs()?'teď na vedlejší kolej':'now to the passing track'):(cs()?'teď rovně':'now straight on')}`,key:this.host.interactKey()}),interact:()=>this.throw(l.siding,end)});});

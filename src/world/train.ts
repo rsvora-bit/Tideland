@@ -4,10 +4,10 @@ import type {ItemId,Vec3} from '../core/types';
 
 export type Cargo=Partial<Record<ItemId,number>>;
 /** One vehicle. `flip`: it looks against the way the line runs. `aside`: the passing track it stands on, -1 for the main line. */
-export interface Car{id:number;kind:VehicleKind;flip:boolean;aside:number;/** Engines: cans in the tank, step of the power lever (-3 back to 3 ahead, as the driver sees it) and the lamps. */fuel?:number;notch?:number;lights?:boolean;cargo?:Cargo}
+export interface Car{id:number;kind:VehicleKind;flip:boolean;aside:number;/** Engines: cans in the tank, step of the power lever (-3 back to 3 ahead, as the driver sees it) and the lamps. */fuel?:number;notch?:number;lights?:boolean;cargo?:Cargo;/** Room that is not the one of the kind: the store of the freight terminal. */room?:number}
 /** Coupled vehicles, the foremost along the line first. `at`: metres along the line of the middle of the first one. */
 export interface Rake{at:number;/** Metres a second, forward along the line. */speed:number;cars:Car[]}
-export interface RailState{version:2;next:number;rakes:Rake[];/** Points at both ends of every passing track: true leads to it. */points:[boolean,boolean][]}
+export interface RailState{version:2;next:number;rakes:Rake[];/** Points at both ends of every passing track: true leads to it. */points:[boolean,boolean][];/** Goods in the racks of the freight terminal. */store?:Cargo}
 /** The one train of worlds saved during the development of revision 12. */
 interface FirstTrain{version:1;at:number;speed:number;notch:number;fuel:number;points:[boolean,boolean];aside:[boolean,boolean]}
 export const TRAIN={STEPS:3,/** Slowest approach that breaks nothing but still joins, metres a second. */JOIN:2.2,BRAKE:2.6,/** Share of real gravity on slopes: the island is steeper than a real railway. */GRAVITY:3.5,/** Two tracks nearer than this foul each other. */CLEAR:2.9,WHEEL:.38}as const;
@@ -34,16 +34,19 @@ const within=(line:RailLine,k:number,at:number,bogie:number)=>mod(at-line.siding
 export function makeCar(state:{next:number},kind:VehicleKind,more:Partial<Car>={}):Car{const spec=STOCK[kind];return{id:state.next++,kind,flip:false,aside:-1,...(spec.engine?{fuel:Math.round(spec.engine.tank*.3),notch:0,lights:true}:{}),...(spec.cargo?{cargo:{}}:{}),...more};}
 /** Trains of a new island: one on every passing track, the first with the open workcart. */
 export function newRailway(line:RailLine):RailState{
-  const state:RailState={version:2,next:1,rakes:[],points:line.sidings.map(()=>[true,true])};
+  const state:RailState={version:2,next:1,rakes:[],/* the first set leaves over its points; the others keep the main line free until somebody throws theirs */points:line.sidings.map((_,k)=>k?[false,false]:[true,true])};
   const sets:readonly (readonly [VehicleKind,Cargo?][])[]=[[['open'],['flat',{wood:40}]],[['heavy'],['metalOre',{ore:60}],['service']],[['metro'],['loot',{scrap:18,rope:3,cannedFood:2}]],[['covered'],['fuelTank',{fuel:4}]]];
-  line.sidings.forEach((_,k)=>{const set=sets[k];if(!set)return;const rake:Rake={at:0,speed:0,cars:set.map(([kind,cargo])=>makeCar(state,kind,{aside:k,...(cargo?{cargo:{...cargo}}:{})}))},long=front(rake)-rear(rake);rake.at=mod(line.sidings[k]!.from+span(line,k)/2+long/2-STOCK[rake.cars[0]!.kind].half,line.length);state.rakes.push(rake);});
+  // Where the second stop has no room for another track, the heavy set waits at the first one: both stand there one behind the other.
+  line.sidings.forEach((siding,k)=>{const here=sets.filter((_,i)=>i===siding.stop||i===1&&siding.stop===0&&!line.sidings.some(s=>s.stop===1));if(siding.stop<0)return;
+    const rakes=here.map((set):Rake=>({at:0,speed:0,cars:set.map(([kind,cargo])=>makeCar(state,kind,{aside:k,...(cargo?{cargo:{...cargo}}:{})}))})),long=(r:Rake)=>front(r)-rear(r),GAP=2.5;while(rakes.length>1&&rakes.reduce((sum,r)=>sum+long(r)+GAP,-GAP)>span(line,k)-28)rakes.pop();
+    let head=siding.from+span(line,k)/2+rakes.reduce((sum,r)=>sum+long(r)+GAP,-GAP)/2;for(const rake of rakes){const l=long(rake);rake.at=mod(head-STOCK[rake.cars[0]!.kind].half,line.length);head-=l+GAP;state.rakes.push(rake);}});
   return state;
 }
 const num=(v:unknown,a:number,b:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b,pair=(v:unknown):boolean=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='boolean');
 const validFirst=(t:FirstTrain):boolean=>num(t.at,0,1e5)&&num(t.speed,-30,30)&&num(t.notch,-3,5)&&num(t.fuel,0,10)&&pair(t.points)&&pair(t.aside);
 export function validTrain(value:unknown):value is RailState{
   if(!value||typeof value!=='object')return false;if((value as {version:unknown}).version===1)return validFirst(value as unknown as FirstTrain);const s=value as RailState;
-  if(s.version!==2||!num(s.next,1,1e6)||!Array.isArray(s.rakes)||s.rakes.length>40||!Array.isArray(s.points)||s.points.length>12||!s.points.every(pair))return false;const seen=new Set<number>();
+  if(s.version!==2||!num(s.next,1,1e6)||!Array.isArray(s.rakes)||s.rakes.length>40||!Array.isArray(s.points)||s.points.length>12||!s.points.every(pair)||s.store!==undefined&&!(s.store&&typeof s.store==='object'&&Object.values(s.store).every(v=>Number.isInteger(v)&&num(v,1,1e4))))return false;const seen=new Set<number>();
   return s.rakes.every(r=>!!r&&num(r.at,0,1e5)&&num(r.speed,-30,30)&&Array.isArray(r.cars)&&r.cars.length>0&&r.cars.length<=40&&r.cars.every(c=>{
     if(!c||!num(c.id,1,s.next-1)||seen.has(c.id)||!VEHICLES.includes(c.kind)||typeof c.flip!=='boolean'||!Number.isInteger(c.aside)||c.aside< -1||c.aside>=s.points.length)return false;seen.add(c.id);const spec=STOCK[c.kind];
     if(spec.engine&&!(num(c.fuel,0,spec.engine.tank)&&num(c.notch,-TRAIN.STEPS,TRAIN.STEPS)&&Number.isInteger(c.notch)&&typeof c.lights==='boolean'))return false;
@@ -52,7 +55,7 @@ export function validTrain(value:unknown):value is RailState{
 /** A loaded railway stands: nobody holds a lever. Vehicles that would stand in each other are moved apart, never lost. */
 export function restTrain(saved:RailState,line:RailLine):RailState{
   if((saved as unknown as FirstTrain).version===1){const old=saved as unknown as FirstTrain,state=newRailway(line),rake=state.rakes[0];if(rake){rake.at=mod(old.at,line.length);rake.cars.forEach((c,i)=>{c.aside=line.sidings.length&&old.aside[Math.min(1,i)]?0:-1;});rake.cars[0]!.fuel=Math.min(old.fuel,STOCK.open.engine!.tank);}if(state.points[0])state.points[0]=[...old.points];return state;}
-  const state:RailState={version:2,next:saved.next,points:line.sidings.map((_,k)=>[...(saved.points[k]??[true,true])] as [boolean,boolean]),rakes:saved.rakes.map(r=>({at:mod(r.at,line.length),speed:0,cars:r.cars.map(c=>({...c,aside:c.aside<line.sidings.length?c.aside:-1,...(c.cargo?{cargo:{...c.cargo}}:{}),...(c.notch===undefined?{}:{notch:0})}))}))};
+  const state:RailState={version:2,next:saved.next,...(saved.store?{store:{...saved.store}}:{}),points:line.sidings.map((_,k)=>[...(saved.points[k]??[true,true])] as [boolean,boolean]),rakes:saved.rakes.map(r=>({at:mod(r.at,line.length),speed:0,cars:r.cars.map(c=>({...c,aside:c.aside<line.sidings.length?c.aside:-1,...(c.cargo?{cargo:{...c.cargo}}:{}),...(c.notch===undefined?{}:{notch:0})}))}))};
   for(let round=0;round<8;round++){let moved=false;for(const a of state.rakes)for(const b of state.rakes){if(a===b)continue;const d=along(line,front(b),rear(a));if(d<0&&d>-3&&Math.abs(trackOffset(line,rear(a),a.cars[a.cars.length-1]!.aside)-trackOffset(line,rear(a),b.cars[0]!.aside))<TRAIN.CLEAR){a.at=mod(a.at-d+.05,line.length);moved=true;}}if(!moved)break;}
   return state;
 }
@@ -148,7 +151,7 @@ export function crossingShut(line:RailLine,state:RailState,at:number):boolean{
 
 // ---------------------------------------------------------------- freight
 /** How many of an item still fit; 0 when the wagon is not made for it. */
-export function roomFor(car:Car,item:ItemId):number{const spec=STOCK[car.kind].cargo;return !spec||spec.items&&!spec.items.includes(item)?0:Math.max(0,spec.room-loadOf(car));}
+export function roomFor(car:Car,item:ItemId):number{const spec=STOCK[car.kind].cargo;return !spec||spec.items&&!spec.items.includes(item)?0:Math.max(0,(car.room??spec.room)-loadOf(car));}
 /** Puts up to `count` in and says how many it took: the caller takes exactly that many from the player. */
 export function putIn(car:Car,item:ItemId,count:number):number{const n=Math.min(Math.max(0,Math.floor(count)),roomFor(car,item));if(n&&car.cargo)car.cargo[item]=(car.cargo[item]??0)+n;return n;}
 /** Takes up to `count` out and says how many came. */

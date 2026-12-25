@@ -1,4 +1,4 @@
-import {ENTRANCE_SIDE,RAIL_STEP,type RailLine} from './transport';
+import {ENTRANCE_SIDE,RAIL_STEP,sidingAt,type RailLine} from './transport';
 import type {Vec3} from '../core/types';
 import {caveDepth,type Cave} from './caves';
 
@@ -66,7 +66,7 @@ export class Underground{
     if(best<0)return -1;const q=this.line.points[best]!,yaw=this.yaw[best]!,x=-(p.x-q.x)*Math.cos(yaw)+(p.z-q.z)*Math.sin(yaw),along=(p.x-q.x)*Math.sin(yaw)+(p.z-q.z)*Math.cos(yaw),up=p.y-q.y;
     if(this.reach[best]!<0||Math.abs(along)>RAIL_STEP||up<TUNNEL.floor-.6)return -1;
     const hall=this.halls.find(h=>{const d=Math.abs(h.i-best);return Math.min(d,n-d)<=HALL_POINTS;});
-    if(hall)return up<5.8&&x*hall.side<HALL_FAR+.6&&x*hall.side>-TUNNEL.half-.6?45:-1;
-    return up<TUNNEL.top+.5&&Math.abs(x)<TUNNEL.half+.5?Math.max(.5,this.reach[best]!+Math.min(0,-Math.abs(along))):-1;
+    let l=0,r=0;this.line.sidings.forEach((_,k)=>{const d=sidingAt(this.line,best*RAIL_STEP,k);l=Math.max(l,-d);r=Math.max(r,d);});const out=x<0?-x-l:x-r;/* a second track widens the tunnel */if(hall)return up<5.8&&x*hall.side<HALL_FAR+.6&&(x*hall.side>0||out<TUNNEL.half+.6)?45:-1;
+    return up<TUNNEL.top+.5&&out<TUNNEL.half+.5?Math.max(.5,this.reach[best]!+Math.min(0,-Math.abs(along))):-1;
   }
 }

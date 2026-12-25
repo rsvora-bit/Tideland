@@ -2,7 +2,7 @@ import type {ItemId} from '../core/types';
 import {copyInventory,deductCosts,insertItem,itemCount,type InventorySlots} from '../inventory/inventory';
 import {ITEMS} from '../items/definitions';
 import {STOCK,type Solid} from './rollingStock';
-import {filled,loadOf,putIn,roomFor,takeOut,type Car} from './train';
+import {filled,loadOf,putIn,roomFor,takeOut,type Car,type RailState} from './train';
 
 /** Only goods in stacks travel by rail: a wagon counts pieces, so a worn tool would come back as new. */
 export const isFreight=(item:ItemId):boolean=>ITEMS[item].maxStack>1;
@@ -16,6 +16,12 @@ export function loadCargo(pack:InventorySlots,car:Car,item:ItemId,count:number):
 export function unloadCargo(pack:InventorySlots,car:Car,item:ItemId,count:number,fits:(pack:InventorySlots)=>boolean=()=>true):number{
   const want=Math.min(Math.max(0,Math.floor(count)),car.cargo?.[item]??0);if(!want)return 0;const next=copyInventory(pack),n=want-insertItem(next,item,want);if(!n||!fits(next))return 0;commit(pack,next);return takeOut(car,item,n);
 }
+
+export const STORE_ROOM=2400;
+/** The racks of the terminal, used like a wagon that never leaves. No vehicle has the number 0. */
+export const storeOf=(state:RailState):Car=>({id:0,kind:'loot',flip:false,aside:-1,cargo:state.store??={},room:STORE_ROOM});
+/** Moves everything that fits; gives the pieces moved. */
+export function transfer(from:Car,to:Car):number{let n=0;for(const [item,had] of Object.entries(from.cargo??{}) as [ItemId,number][])n+=takeOut(from,item,putIn(to,item,Math.min(had,canLoad(to,item))));return n;}
 
 export type CargoProp='crate'|'logs'|'rubble'|'pipes';
 export interface CargoPiece{prop:CargoProp;x:number;y:number;z:number;turn:number}

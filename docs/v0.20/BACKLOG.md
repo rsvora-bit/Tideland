@@ -69,14 +69,14 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X14 | four pictures, README and web | open, after everything else |
 | X15 | holes in walls and ground along the railway | done behind `?world=12`: closed on five islands by scan; not played by the owner |
 | X16 | cab of the train | goes on as X21 and X22 |
-| X17 | stations, car parks, signs | open |
-| X18 | double track | open |
+| X17 | stations, car parks, signs | done, see `reports/TRANSPORT.md` |
+| X18 | double track | done, see `reports/TRANSPORT.md` |
 | X19 | engine and horn | goes on as X25: the synthetic sounds were rejected, now real CC0 recordings; the owner has the samples |
 | X20 | river above the ground | done: no hanging edge on five islands by scan; not played by the owner |
 | X21 | trains: types, wagons, models | open |
 | X22 | trains: view and instruments | open |
 | X23 | trains: coupling, mass, saves | open |
-| X24 | trains: freight and terminal | open |
+| X24 | trains: freight and terminal | done, see `reports/TRANSPORT.md` |
 | X25 | trains: engines, horn, lights | open |
 
 ## Průběžný přehled pro Romana
@@ -85,9 +85,9 @@ Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět
 
 | Stav | Úkoly |
 | --- | --- |
-| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad ve vagonech (kromě terminálu) · X25 a X19 motory, houkačka, světla na kolejích |
-| 🟡 Právě se dělá | X17 stanice a parkoviště, X24 nákladový terminál u silnice, X18 dvojkolejné úseky |
-| ⏳ Zbývá | X12 mapa: povrch a podzemí · X8 malá místa a světová událost · X9 odložené návrhy · X10 grafika · X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
+| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
+| 🟡 Právě se dělá | X12 mapa: povrch, podzemí a poloha vlaků |
+| ⏳ Zbývá | X8 malá místa a světová událost · X9 odložené návrhy · X10 grafika · X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.

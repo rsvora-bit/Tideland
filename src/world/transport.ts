@@ -13,10 +13,11 @@ export interface Span{from:number;to:number}
 export interface Road{id:string;kind:RoadClass;points:Way[];/** Stretches of points carried by a bridge. */bridges:Span[];ends:[string,string]}
 export interface Junction{id:string;x:number;y:number;z:number;roads:number}
 export type RailBed='ground'|'bridge'|'tunnel';
-export interface RailStop{id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null}
+export interface RailStop{id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null;/** Small car park: its middle, and its +Z away from the station. */lot:Lot|null;/** Goods are handled here. */terminal:boolean}
+export interface Lot{x:number;y:number;z:number;yaw:number}
 export interface Crossing{at:number;road:string;point:number}
 export interface RailLine{/** Closed: the last point is followed by the first. Points lie `RAIL_STEP` apart. */points:Way[];bed:RailBed[];length:number;stops:RailStop[];portals:number[];crossings:Crossing[];/** Second tracks beside the line, each between two sets of points. */sidings:Siding[]}
-export interface Siding{from:number;to:number;side:1|-1}
+export interface Siding{from:number;to:number;side:1|-1;/** Index of the stop it belongs to, -1 for the long stretch of double track. */stop:number}
 export interface TransportPlan{roads:Road[];junctions:Junction[];rail:RailLine|null}
 
 export const ROAD_HALF:Readonly<Record<RoadClass,number>>={main:3.3,side:2.7,track:1.7};
@@ -25,6 +26,10 @@ export const RAIL_STEP=4,RAIL_GRADE=.045,RAIL_RADIUS=42,ROAD_GRADE=.15;
 export const TUNNEL_COVER=8.5;
 /** Points of the line on both sides of a surface stop that lie on level, widened ground, and half the length of the passing track, in points. */
 export const STOP_FLAT=13,SIDING=12,SIDING_GAP=4.6;
+/** Half sizes of a car park along the line and away from it. */
+export const LOT={x:11,z:5.5} as const;
+/** The long stretch of double track, in points. */
+export const DOUBLE_MIN=22,DOUBLE_MAX=46;
 /** From the rails of an underground stop to the middle of the house over its stairs. */
 export const ENTRANCE_SIDE=11.6;
 /** Underground stops lie this far below the ground beside their entrance. */
@@ -132,25 +137,27 @@ function planRail(land:TransportLand,places:readonly TransportPlace[]):RailLine|
   const share=(kind:RailBed)=>bed.filter(b=>b===kind).length*RAIL_STEP;faults+=Math.max(0,420-share('ground'))*.12+Math.max(0,700-share('tunnel'))*.1+Math.max(0,share('bridge')-90)*.12;
   for(let i=0;i<n;i++){const a=line[(i+n-3)%n]!,p=line[i]!,b=line[(i+3)%n]!,turn=Math.atan2(b.z-p.z,b.x-p.x)-Math.atan2(p.z-a.z,p.x-a.x),radius=3*RAIL_STEP/(Math.abs(Math.atan2(Math.sin(turn),Math.cos(turn)))+1e-6);faults+=Math.max(0,36-radius)*.5+Math.max(0,Math.abs(y[(i+1)%n]!-y[i]!)/RAIL_STEP-.056)*200;if(bed[i]==='ground')faults+=Math.max(0,Math.abs(ground[i]!-y[i]!)-4.5)*.3;if(bed[i]==='tunnel'&&roof[i]!<Infinity)faults+=Math.max(0,y[i]!-roof[i]!-.8)*3;}
   for(let k=0;k<4;k++)faults+=Math.max(0,170-((stops[(k+1)%4]!-stops[k]!+n)%n)*RAIL_STEP);
-  return{faults,line:{points:line.map((p,i)=>({x:p.x,y:y[i]!,z:p.z})),bed,length,stops:stops.map((i,k)=>({id:`stop-${k}`,place:choice[k]!.place,at:i*RAIL_STEP,under:k>1,...placed[k]!})),portals,crossings:[],sidings:[{from:((stops[0]!-SIDING+n)%n)*RAIL_STEP,to:((stops[0]!+SIDING)%n)*RAIL_STEP,side:placed[0]!.side===1?-1:1}]}};
+  return{faults,line:{points:line.map((p,i)=>({x:p.x,y:y[i]!,z:p.z})),bed,length,stops:stops.map((i,k)=>({id:`stop-${k}`,place:choice[k]!.place,at:i*RAIL_STEP,under:k>1,lot:null,terminal:false,...placed[k]!})),portals,crossings:[],sidings:[{from:((stops[0]!-SIDING+n)%n)*RAIL_STEP,to:((stops[0]!+SIDING)%n)*RAIL_STEP,side:placed[0]!.side===1?-1:1,stop:0}]}};
   }
 }
 
 /** Stops join the road network like small places. */
 const STOP_KIND=99;
 function planRoads(land:TransportLand,sites:readonly TransportPlace[],rail:RailLine|null):{roads:Road[];junctions:Junction[]}{
-  const places=[...sites,...rail?.stops.map(s=>{const p=rail.points[s.at/RAIL_STEP]!,q=rail.points[(s.at/RAIL_STEP+1)%rail.points.length]!,l=hypot(q.x-p.x,q.z-p.z)||1;return{id:s.id,kind:STOP_KIND,x:s.entrance?.x??p.x-(q.z-p.z)/l*s.side*9,z:s.entrance?.z??p.z+(q.x-p.x)/l*s.side*9};})??[]];
+  const places=[...sites,...rail?.stops.map(s=>{const p=rail.points[s.at/RAIL_STEP]!,q=rail.points[(s.at/RAIL_STEP+1)%rail.points.length]!,l=hypot(q.x-p.x,q.z-p.z)||1;return{id:s.id,kind:STOP_KIND,x:s.lot?.x??s.entrance?.x??p.x-(q.z-p.z)/l*s.side*9,z:s.lot?.z??s.entrance?.z??p.z+(q.x-p.x)/l*s.side*9};})??[]];
   const router=new Router(land,CELL),{h,n}=router,fresh=land.fresh,cost=new Float32Array(h.length),railNear=new Map<number,number>();
   if(rail)rail.points.forEach((p,i)=>{if(rail.bed[i]==='tunnel')return;const id=router.id(p.x,p.z);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const q=id+dz*n+dx;if(!railNear.has(q)||dx===0&&dz===0)railNear.set(q,i);}});
   for(let i=0;i<cost.length;i++){const p=router.at(i),g=h[i]!;let low=g;for(const [dx,dz] of [[8,0],[-8,0],[0,8],[0,-8]] as const)low=Math.min(low,land.heightAt(p.x+dx,p.z+dz));let v=low<1.9?Infinity:1+Math.pow(Math.max(0,g-20)/22,2)*2+Math.max(0,1-(low-1.9)/3)*2;
     if(fresh){if(fresh.lakes.some(l=>lakeEdge(l,p.x,p.z)<12))v=Infinity;else if(freshWaterDistance(fresh,p.x,p.z)<8)v=v===Infinity?Infinity:v+9;}
-    if(places.some(q=>q.kind!==18&&hypot(q.x-p.x,q.z-p.z)<(q.kind===STOP_KIND?15:25)))v=Infinity;if(hypot(land.spawn.x-p.x,land.spawn.z-p.z)<24)v=Infinity;if(railNear.has(i)){const at=railNear.get(i)!;v+=5+Math.max(0,Math.abs(g-rail!.points[at]!.y)-1.5)*9;if(rail!.stops.some(s=>!s.under&&Math.abs(((at-s.at/RAIL_STEP+rail!.points.length*1.5)%rail!.points.length)-rail!.points.length/2)<STOP_FLAT+3)||rail!.portals.some(q=>Math.abs(q/RAIL_STEP-at)<5))v=Infinity;}cost[i]=v;}
+    if(places.some(q=>q.kind!==18&&hypot(q.x-p.x,q.z-p.z)<(q.kind===STOP_KIND?15:25)))v=Infinity;if(rail?.stops.some(s=>s.lot&&s.entrance&&hypot(s.entrance.x-p.x,s.entrance.z-p.z)<14))v=Infinity;if(hypot(land.spawn.x-p.x,land.spawn.z-p.z)<24)v=Infinity;if(railNear.has(i)){const at=railNear.get(i)!;v+=5+Math.max(0,Math.abs(g-rail!.points[at]!.y)-1.5)*9;if(rail!.stops.some(s=>!s.under&&Math.abs(((at-s.at/RAIL_STEP+rail!.points.length*1.5)%rail!.points.length)-rail!.points.length/2)<STOP_FLAT+3)||rail!.portals.some(q=>Math.abs(q/RAIL_STEP-at)<5))v=Infinity;}cost[i]=v;}
   const edges=new Map<string,{a:number;b:number;kind:RoadClass}>(),onRoad=new Uint8Array(h.length),key=(a:number,b:number)=>a<b?`${a}:${b}`:`${b}:${a}`;
   const price=(a:number,b:number,l:number,known=.3)=>{if(cost[b]===Infinity)return Infinity;const grade=Math.abs(h[b]!-h[a]!)/l;if(grade>.75)return Infinity;if(railNear.has(a)&&railNear.has(b)&&onRoad[b]===0){/* along the rails is dear, across them cheap */const i=railNear.get(b)!,p=rail!.points[i]!,q=rail!.points[(i+1)%rail!.points.length]!,u=router.at(a),v=router.at(b),dot=Math.abs((q.x-p.x)*(v.x-u.x)+(q.z-p.z)*(v.z-u.z))/(hypot(q.x-p.x,q.z-p.z)*l||1);if(dot>.72)return l*30;}
     return l*(edges.has(key(a,b))?known:(cost[a]!+cost[b]!)*.5+grade*grade*110+Math.max(0,grade-.11)*120);};
   const lay=(way:readonly number[],kind:RoadClass)=>{for(let i=1;i<way.length;i++){const k=key(way[i-1]!,way[i]!);if(!edges.has(k))edges.set(k,{a:way[i-1]!,b:way[i]!,kind});}for(const id of way)onRoad[id]=1;};
+  // A car park is entered from the side away from the station.
+  const lots=new Map((rail?.stops??[]).flatMap(s=>s.lot?[[s.id,s.lot] as const]:[])),behind=(id:string,x:number,z:number)=>{const l=lots.get(id);return !!l&&(x-l.x)*Math.sin(l.yaw)+(z-l.z)*Math.cos(l.yaw)<-.15*hypot(x-l.x,z-l.z);};
   // Every place has a gate: the best open cell some way in front of it. The ring joins the gates of the large places.
-  const gates=new Map<string,number>(),gate=(p:TransportPlace)=>{let best=-1,v=Infinity;for(let a=0;a<32;a++)for(const d of p.kind===STOP_KIND?[19,25,31,40]:[31,39,48,58]){const id=router.id(p.x+Math.cos(a*Math.PI/16)*d,p.z+Math.sin(a*Math.PI/16)*d);if(cost[id]===Infinity)continue;const q=router.at(id),s=cost[id]!+Math.max(0,Math.abs(h[id]!-land.heightAt(p.x,p.z))-d*.12)*3+hypot(q.x-p.x,q.z-p.z)*.05+hypot(q.x,q.z)*.004;if(s<v){v=s;best=id;}}return best;};
+  const gates=new Map<string,number>(),gate=(p:TransportPlace)=>{let best=-1,v=Infinity;for(let a=0;a<32;a++)for(const d of p.kind===STOP_KIND?[19,25,31,40]:[31,39,48,58]){const id=router.id(p.x+Math.cos(a*Math.PI/16)*d,p.z+Math.sin(a*Math.PI/16)*d);if(cost[id]===Infinity)continue;const q=router.at(id);if(behind(p.id,q.x,q.z))continue;const s=cost[id]!+Math.max(0,Math.abs(h[id]!-land.heightAt(p.x,p.z))-d*.12)*3+hypot(q.x-p.x,q.z-p.z)*.05+hypot(q.x,q.z)*.004;if(s<v){v=s;best=id;}}return best;};
   for(const p of places)if(p.kind!==18){const id=gate(p);if(id>=0)gates.set(p.id,id);}
   const large=places.filter(p=>p.kind<8&&gates.has(p.id)).sort((a,b)=>Math.atan2(a.z,a.x)-Math.atan2(b.z,b.x));
   for(let i=0;i<large.length;i++){const a=gates.get(large[i]!.id)!,b=gates.get(large[(i+1)%large.length]!.id)!;if(a===b)continue;const way=router.way(a,id=>id===b,(p,q,l)=>price(p,q,l,.8),router.at(b),.8);if(way)lay(way,'main');}
@@ -190,8 +197,8 @@ function planRoads(land:TransportLand,sites:readonly TransportPlace[],rail:RailL
   };
   drafts.forEach(build);const junctionHeight=new Map(nodes);
   // A dirt track into every yard, from the nearest point of a road; the yard keeps its height.
-  /* the yard of an underground stop is levelled to the floor of its house */const floorOf=(p:TransportPlace)=>{const s=rail?.stops.find(s=>s.id===p.id);return s?s.entrance?s.entrance.y-.12:rail!.points[Math.round(s.at/RAIL_STEP)%rail!.points.length]!.y-RAIL_TOP:land.heightAt(p.x,p.z);};
-  const paved=roads.slice();for(const p of places){const id=gates.get(p.id);if(id===undefined||!around.has(id))continue;let from:Way|null=null,least=Infinity;for(const road of paved)road.points.forEach((q,i)=>{if(road.bridges.some(b=>i>=b.from-2&&i<=b.to+2))return;const y=floorOf(p),d=hypot(q.x-p.x,q.z-p.z)+Math.max(0,Math.abs(q.y-y)-hypot(q.x-p.x,q.z-p.z)*.2)*4;if(d<least){least=d;from=q;}});
+  /* the yard of an underground stop is levelled to the floor of its house */const floorOf=(p:TransportPlace)=>{const s=rail?.stops.find(s=>s.id===p.id);return s?s.lot?s.lot.y:s.entrance?s.entrance.y-.12:rail!.points[Math.round(s.at/RAIL_STEP)%rail!.points.length]!.y-RAIL_TOP:land.heightAt(p.x,p.z);};
+  const paved=roads.slice();for(const p of places){const id=gates.get(p.id);if(id===undefined||!around.has(id))continue;let from:Way|null=null,least=Infinity;for(const road of paved)road.points.forEach((q,i)=>{if(road.bridges.some(b=>i>=b.from-2&&i<=b.to+2)||behind(p.id,q.x,q.z))return;const y=floorOf(p),d=hypot(q.x-p.x,q.z-p.z)+Math.max(0,Math.abs(q.y-y)-hypot(q.x-p.x,q.z-p.z)*.2)*4;if(d<least){least=d;from=q;}});
     const g=from as Way|null;if(!g||hypot(g.x-p.x,g.z-p.z)>90)continue;const before=drafts.length;yards.add(p.id);nodes.delete(`node-${id}`);draft(Array.from({length:7},(_,i)=>({x:g.x+(p.x-g.x)*i/6,z:g.z+(p.z-g.z)*i/6})),'track',[`node-${id}`,p.id],g.y,floorOf(p));if(drafts.length>before)build(drafts.at(-1)!);nodes.set(`node-${id}`,junctionHeight.get(`node-${id}`)!);}
   const junctions=[...around.entries()].filter(([,list])=>list.length>2).map(([id,list])=>({id:`node-${id}`,...router.at(id),y:nodes.get(`node-${id}`)??high(id),roads:list.length}));
   return{roads,junctions};
@@ -207,12 +214,16 @@ export function shapeGround(plan:TransportPlan,land:{halfSize:number;step:number
   const n=land.resolution,best=new Map<number,{edge:number;y:number}>(),paved=new Uint8Array((n+1)*(n+1));
   const strip=(a:Way,b:Way,half:number,rank:number,startCut=false,endCut=false)=>{const reach=half+SLOPE,x0=Math.max(0,Math.ceil((Math.min(a.x,b.x)-reach+land.halfSize)/land.step)),x1=Math.min(n,Math.floor((Math.max(a.x,b.x)+reach+land.halfSize)/land.step)),z0=Math.max(0,Math.ceil((Math.min(a.z,b.z)-reach+land.halfSize)/land.step)),z1=Math.min(n,Math.floor((Math.max(a.z,b.z)+reach+land.halfSize)/land.step)),dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1;
     for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const x=k*land.step-land.halfSize,z=j*land.step-land.halfSize,raw=((x-a.x)*dx+(z-a.z)*dz)/l2;/* nothing is dug in front of a tunnel mouth into the hill */const past=raw<0?-raw:raw-1,into=past*Math.sqrt(l2);if((startCut&&raw<0||endCut&&raw>1)&&(into>MOUTH||Math.abs((x-a.x)*dz-(z-a.z)*dx)/Math.sqrt(l2)>4.2))continue;const t=Math.max(0,Math.min(1,raw)),edge=hypot(x-a.x-dx*t,z-a.z-dz*t)-half;if(edge>SLOPE)continue;const id=j*(n+1)+k,old=best.get(id),/* a yard rules its flat part only; a road may cross its slope */e=rank>5&&edge>.5?edge:edge-rank;if(!old||e<old.edge)best.set(id,{edge:e,y:a.y+(b.y-a.y)*t});if(edge<.6)paved[id]=1;}};
+  const park=()=>{for(const s of plan.rail?.stops??[])if(s.lot){const l=s.lot,c=Math.cos(l.yaw)*7,q=-Math.sin(l.yaw)*7;strip({x:l.x-c,y:l.y,z:l.z-q},{x:l.x+c,y:l.y,z:l.z+q},9.8,9);}};
   for(const road of plan.roads)for(let i=1;i<road.points.length;i++){const at=road.points[i]!;if(yards&&(road.kind!=='track'||yards.some(y=>hypot(y.x-at.x,y.z-at.z)<13.5)))continue;if(road.bridges.some(b=>i>b.from&&i<=b.to))continue;/* one square of the ground beyond the edge stays level, so the surface has no fold */strip(road.points[i-1]!,road.points[i]!,ROAD_HALF[road.kind]+(road.kind==='track'?1.5:1.4),0);}
+  // A car park keeps its level where the track comes in.
+  if(yards)park();
   if(yards)for(const road of plan.roads)if(road.kind!=='track')for(const p of road.points)for(const id of [...best.keys()]){const x=id%(n+1)*land.step-land.halfSize-p.x;if(Math.abs(x)>5)continue;const z=Math.floor(id/(n+1))*land.step-land.halfSize-p.z;if(Math.abs(z)<5&&hypot(x,z)<ROAD_HALF[road.kind]+1.6)best.delete(id);}
   // The tracks that are cut once more leave the open line and its platforms as they are.
-  if(yards&&plan.rail){const {points,bed,stops}=plan.rail;points.forEach((p,i)=>{if(bed[i]!=='ground')return;const wide=stops.some(s=>!s.under&&Math.abs(((i-s.at/RAIL_STEP+points.length*1.5)%points.length)-points.length/2)<=STOP_FLAT)?5.6:0,r=RAIL_HALF+2.4+wide;for(const id of [...best.keys()]){const x=id%(n+1)*land.step-land.halfSize-p.x,z=Math.floor(id/(n+1))*land.step-land.halfSize-p.z;if(Math.abs(x)<r&&Math.abs(z)<r&&hypot(x,z)<r)best.delete(id);}});}
-  if(plan.rail&&!yards){const {points,bed}=plan.rail;for(let i=0;i<points.length;i++){if(bed[i]!=='ground')continue;const a=points[i]!,b=points[(i+1)%points.length]!;const wide=plan.rail.stops.some(s=>!s.under&&Math.abs(((i-s.at/RAIL_STEP+points.length*1.5)%points.length)-points.length/2)<=STOP_FLAT)?5.6:0;strip({...a,y:a.y-RAIL_TOP},{...b,y:b.y-RAIL_TOP},RAIL_HALF+1+wide,.6,bed[(i+points.length-1)%points.length]==='tunnel',bed[(i+1)%points.length]==='tunnel');}
-    for(const s of plan.rail.stops)if(s.entrance){const e=s.entrance,at={x:e.x,y:e.y-.12,z:e.z};strip(at,{...at,x:at.x+.01},11.5,9);}}
+  if(yards&&plan.rail){const {points,bed,stops}=plan.rail;points.forEach((p,i)=>{if(bed[i]!=='ground')return;const wide=doubled(plan.rail!,i)?5.6:0,r=RAIL_HALF+2.4+wide;for(const id of [...best.keys()]){const x=id%(n+1)*land.step-land.halfSize-p.x,z=Math.floor(id/(n+1))*land.step-land.halfSize-p.z;if(Math.abs(x)<r&&Math.abs(z)<r&&hypot(x,z)<r)best.delete(id);}});}
+  if(plan.rail&&!yards){const {points,bed}=plan.rail;for(let i=0;i<points.length;i++){if(bed[i]!=='ground')continue;const a=points[i]!,b=points[(i+1)%points.length]!;const wide=doubled(plan.rail,i)?5.6:0;strip({...a,y:a.y-RAIL_TOP},{...b,y:b.y-RAIL_TOP},RAIL_HALF+1+wide,.6,bed[(i+points.length-1)%points.length]==='tunnel',bed[(i+1)%points.length]==='tunnel');}
+    for(const s of plan.rail.stops)if(s.entrance){const e=s.entrance,at={x:e.x,y:e.y-.12,z:e.z};strip(at,{...at,x:at.x+.01},11.5,9);}
+    park();}
   const heights=new Map<number,number>();for(const [id,v] of best){const x=id%(n+1)*land.step-land.halfSize,z=Math.floor(id/(n+1))*land.step-land.halfSize,g=land.heights[id]!;if(land.wet(x,z))continue;const w=1-smooth(Math.max(0,v.edge)/SLOPE);heights.set(id,g+(v.y-g)*w);}
   // The slopes beside the open line end at a tunnel mouth: behind it the ground covers the tunnel.
   if(plan.rail){const {points,bed}=plan.rail,m=points.length;for(let i=0;i<m;i++){if([-1,0,1].some(k=>bed[(i+k+m)%m]!=='tunnel'))continue;const p=points[i]!,q=points[(i+1)%m]!,r=5.2,l=hypot(q.x-p.x,q.z-p.z)||1,dx=(q.x-p.x)/l,dz=(q.z-p.z)/l;
@@ -223,11 +234,31 @@ export function shapeGround(plan:TransportPlan,land:{halfSize:number;step:number
 export const RAIL_TOP=.52;
 /** What the map shows of the roads and rails. A stop carries the name of the place it serves. */
 /** Sideways place of the passing track beside point `i`, 0 where there is none. */
-export function sidingAt(line:RailLine,metres:number,k=0):number{const s=line.sidings[k];if(!s)return 0;const at=((metres-s.from)%line.length+line.length)%line.length,long=((s.to-s.from)%line.length+line.length)%line.length;if(at>long)return 0;return s.side*SIDING_GAP*smooth(at/22)*smooth((long-at)/22);}
+export function sidingAt(line:Pick<RailLine,'sidings'|'length'>,metres:number,k=0):number{const s=line.sidings[k];if(!s)return 0;const at=((metres-s.from)%line.length+line.length)%line.length,long=((s.to-s.from)%line.length+line.length)%line.length;if(at>long)return 0;return s.side*SIDING_GAP*smooth(at/22)*smooth((long-at)/22);}
 export function transportLayers(plan:TransportPlan|null,places:readonly {id:string;kind:number}[]):{roads?:RoadClass[];rail?:{runs:{under:boolean;points:{x:number;z:number}[]}[];stops:{x:number;z:number;under:boolean;name:{en:string;cs:string}}[]}}{
   if(!plan)return{};const roads=plan.roads.map(r=>r.kind),line=plan.rail;if(!line)return{roads};const runs:{under:boolean;points:{x:number;z:number}[]}[]=[];
   line.points.forEach((p,i)=>{const under=line.bed[i]==='tunnel',q=line.points[(i+1)%line.points.length]!,last=runs.at(-1);if(last&&last.under===under)last.points.push({x:q.x,z:q.z});else runs.push({under,points:[{x:p.x,z:p.z},{x:q.x,z:q.z}]});});
   return{roads,rail:{runs,stops:line.stops.map(s=>{const p=line.points[Math.round(s.at/RAIL_STEP)%line.points.length]!;return{x:p.x,z:p.z,under:s.under,name:stopName(s,places)};})}};
 }
 export function stopName(stop:RailStop,places:readonly {id:string;kind:number}[]):{en:string;cs:string}{const kind=places.find(p=>p.id===stop.place)?.kind??0;return{en:poiName('en',kind),cs:poiName('cs',kind)};}
-export function planTransport(land:TransportLand,places:readonly TransportPlace[]):TransportPlan{const rail=planRail(land,places),{roads,junctions}=planRoads(land,places,rail);return{roads,junctions,rail};}
+/** Is there room for two tracks, or a platform, beside point i of the open line? */
+const doubled=(line:RailLine,i:number):boolean=>{const n=line.points.length,near=(a:number)=>Math.abs(((i-a+n*1.5)%n)-n/2);return line.stops.some(s=>!s.under&&near(s.at/RAIL_STEP)<=STOP_FLAT)||line.sidings.some(s=>{const from=s.from/RAIL_STEP,long=((s.to-s.from)/RAIL_STEP+n)%n;return((i-from+1+n)%n)<=long+2;});};
+const beam=(line:RailLine,i:number)=>{const n=line.points.length,p=line.points[((i%n)+n)%n]!,a=line.points[(((i-1)%n)+n)%n]!,b=line.points[(((i+1)%n)+n)%n]!,l=hypot(b.x-a.x,b.z-a.z)||1;return{p,dx:(b.x-a.x)/l,dz:(b.z-a.z)/l,at:(d:number)=>({x:p.x-(b.z-a.z)/l*d,z:p.z+(b.x-a.x)/l*d})};};
+/** Car parks: in the open behind the platform, for the metro in front of the door of its house. */
+function planLots(land:TransportLand,places:readonly TransportPlace[],line:RailLine):void{
+  const fresh=land.fresh;for(const s of line.stops){const b=beam(line,s.at/RAIL_STEP),e=s.entrance,yaw=e?e.yaw+Math.PI:Math.atan2(-b.dz*s.side,b.dx*s.side),far=e?14.2:12.9,from=e??b.p,x=from.x+Math.sin(yaw)*far,z=from.z+Math.cos(yaw)*far,y=e?e.y-.12:b.p.y-RAIL_TOP;let ok=hypot(x-land.spawn.x,z-land.spawn.z)>26&&!places.some(p=>hypot(p.x-x,p.z-z)<29);
+    for(let u=-14;u<=14&&ok;u+=7)for(let v=-3.5;v<=10.5;v+=7){const X=x+Math.cos(yaw)*u+Math.sin(yaw)*v,Z=z-Math.sin(yaw)*u+Math.cos(yaw)*v,g=land.heightAt(X,Z);if(g<1.9||Math.abs(g-y)>6||fresh&&(freshWaterDistance(fresh,X,Z)<5||fresh.lakes.some(l=>lakeEdge(l,X,Z)<7))){ok=false;break;}}
+    if(ok&&line.points.some((p,i)=>line.bed[i]!=='tunnel'&&hypot(p.x-x,p.z-z)<(e?17:11.6)))ok=false;if(ok)s.lot={x,y,z,yaw};}
+  const open=line.stops.filter(s=>!s.under&&s.lot);/* the first stop with a car park; it has a second track on most islands, so loading rarely blocks the line */const chosen=open[0];if(chosen)chosen.terminal=true;
+}
+/** Second tracks: at every stop that has room, and one long stretch in the open where trains pass each other. */
+function planSidings(land:TransportLand,line:RailLine,roads:readonly Road[]):void{
+  const n=line.points.length,fresh=land.fresh,bed=(i:number)=>line.bed[((i%n)+n)%n]!,apart=(i:number,k:number)=>Math.abs((((i-k)%n+n*1.5)%n)-n/2);
+  const open=(i:number,side:number)=>{if([-3,0,3].some(k=>bed(i+k)!=='ground'))return false;const b=beam(line,i),p=b.at(side*SIDING_GAP),q=b.at(side*(SIDING_GAP+3)),g=land.heightAt(p.x,p.z),h=land.heightAt(q.x,q.z);if(Math.min(g,h)<2||Math.abs(g-b.p.y)>4.5||fresh&&freshWaterDistance(fresh,p.x,p.z)<7)return false;return!line.crossings.some(c=>apart(Math.round(c.at/RAIL_STEP),i)<5);};
+  const clear=(i:number,side:number)=>{const p=beam(line,i).at(side*SIDING_GAP);return!roads.some(r=>r.points.some(q=>Math.abs(q.x-p.x)<10&&Math.abs(q.z-p.z)<10&&hypot(q.x-p.x,q.z-p.z)<ROAD_HALF[r.kind]+4));};
+  const deep=(i:number,side:number)=>{if([-5,0,5].some(k=>bed(i+k)!=='tunnel'))return false;const b=beam(line,i);for(const d of [SIDING_GAP,SIDING_GAP+4]){const p=b.at(side*d);if(land.heightAt(p.x,p.z)-b.p.y<TUNNEL_COVER-1.6||fresh&&fresh.lakes.some(l=>lakeEdge(l,p.x,p.z)<8))return false;}const p=b.at(side*(SIDING_GAP+1));return!line.points.some((q,k)=>apart(k,i)>18&&hypot(q.x-p.x,q.z-p.z)<13);};
+  line.stops.forEach((s,k)=>{if(!k)return;const i=Math.round(s.at/RAIL_STEP),side=-s.side as 1|-1;for(let j=-SIDING;j<=SIDING;j++)if(!(s.under?deep(i+j,side):open(i+j,side)&&clear(i+j,side)))return;line.sidings.push({from:((i-SIDING+n)%n)*RAIL_STEP,to:((i+SIDING)%n)*RAIL_STEP,side,stop:k});});
+  let best:Siding|null=null,most=DOUBLE_MIN-1;for(const side of [1,-1] as const){const good=Array.from({length:n},(_,i)=>open(i,side)&&clear(i,side)&&!line.stops.some(s=>!s.under&&apart(Math.round(s.at/RAIL_STEP),i)<STOP_FLAT+3));for(let i=0;i<n;i++){if(!good[i]||good[(i+n-1)%n])continue;let long=0;while(long<DOUBLE_MAX&&good[(i+long)%n])long++;if(long-1>most){most=long-1;best={from:i*RAIL_STEP,to:((i+long-1)%n)*RAIL_STEP,side,stop:-1};}}}
+  if(best)line.sidings.push(best);
+}
+export function planTransport(land:TransportLand,places:readonly TransportPlace[]):TransportPlan{const rail=planRail(land,places);if(rail)planLots(land,places,rail);const {roads,junctions}=planRoads(land,places,rail);if(rail)planSidings(land,rail,roads);return{roads,junctions,rail};}
