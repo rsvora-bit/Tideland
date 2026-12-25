@@ -48,10 +48,12 @@ export function upgradeStructure(state:GameState,structure:Structure):StructureA
   return {ok:true,reason:'ok',cost};
 }
 
+/** Material of a full repair of a piece in its grade. */
+export function maintenanceBase(structure:Structure):number{const grade=structureGrade(structure);return grade==='wood'?WOOD_REPAIR_BASE[structure.pieceType]:UPGRADE_COSTS[structure.pieceType][grade];}
 export function repairCost(structure:Structure):{cost:Partial<Record<ItemId,number>>;amount:number}|null{
   const grade=structureGrade(structure),max=structureMaxHealth(structure),current=structureCurrentHealth(structure),amount=Math.min(max-current,Math.ceil(max*.25));
   if(amount<=0)return null;
-  const base=grade==='wood'?WOOD_REPAIR_BASE[structure.pieceType]:UPGRADE_COSTS[structure.pieceType][grade];
+  const base=maintenanceBase(structure);
   return {cost:{[BUILDING_GRADES[grade].resource]:Math.max(1,Math.ceil(base*amount/max))},amount};
 }
 

@@ -78,6 +78,9 @@ export class HeldItem {
   private muzzleFlashTime=0;
   // CP03 prototype hook: inert unless a DEV/QA build attaches an overlay.
   private overlay:ViewmodelOverlay|null=null;
+  private models:((item:ItemId)=>THREE.Object3D|null)|null=null;
+  /** Ground models of the current world, for items without a hand model. */
+  setModels(source:((item:ItemId)=>THREE.Object3D|null)|null){this.models=source;this.overlay?.setModels?.(source);}
   private readonly lastPass={calls:0,triangles:0};
   private readonly overlayPose:ViewmodelProceduralPose={x:0,y:0,z:0,pitch:0,yaw:0,roll:0};
 
@@ -298,7 +301,7 @@ export class HeldItem {
   setOverlay(overlay:ViewmodelOverlay|null){
     if(this.overlay&&this.overlay!==overlay)this.scene.remove(this.overlay.root);
     this.overlay=overlay;
-    if(overlay){this.scene.add(overlay.root);overlay.setItem(this.active);}
+    overlay?.setModels?.(this.models);if(overlay){this.scene.add(overlay.root);overlay.setItem(this.active);}
     if(this.swimming){this.swimming=false;this.setSwimming(true);}else this.hand.visible=!this.overlayActive();
   }
   private overlayActive(){return !!this.overlay&&this.overlay.supports(this.active);}

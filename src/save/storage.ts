@@ -197,6 +197,7 @@ function normalizeSettings(value: unknown): Settings {
     ambientVolume: finite(value.ambientVolume, 0, 1) ? value.ambientVolume : DEFAULT_SETTINGS.ambientVolume,
     natureVolume: finite(value.natureVolume, 0, 1) ? value.natureVolume : DEFAULT_SETTINGS.natureVolume,
     animalVolume: finite(value.animalVolume, 0, 1) ? value.animalVolume : DEFAULT_SETTINGS.animalVolume,
+    upkeep: typeof value.upkeep === 'boolean' ? value.upkeep : DEFAULT_SETTINGS.upkeep,
     wakeUp: typeof value.wakeUp === 'boolean' ? value.wakeUp : DEFAULT_SETTINGS.wakeUp,
     reduceFlashes: typeof value.reduceFlashes === 'boolean' ? value.reduceFlashes : DEFAULT_SETTINGS.reduceFlashes,
     quality: graphicsQuality,

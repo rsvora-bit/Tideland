@@ -7,6 +7,7 @@ import type { TextureCache } from './environmentArtOverhaul';
 import { enamelMaterial, loadPair, propMaterial } from './worldArtMaterials';
 import { PROP_SLOT } from './worldArtCatalog';
 import { replaceModels } from './modelsV6';
+import { fillFromGround, GROUND_POSES } from './heldGround';
 
 /** Clip set of every item the CP03 rig has no clips for; the models are in the space of the GripR socket. */
 export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
@@ -20,8 +21,8 @@ export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
 };
 /** Models of the newer pack: without the file these items are held as bare gloves. */
 const FOOD_V6: ReadonlySet<string> = new Set(['cannedFood', 'berrySoup', 'hunterStew', 'islandGoulash', 'waterBottle']);
-/** Items shown as bare gloves, exactly like the game's own viewmodel (materials and building kits have no hand model). */
-export const BARE_ITEMS: readonly ItemId[] = ['wood', 'stone', 'metal', 'ore', 'fiber', 'scrap', 'gears', 'wiring', 'machineParts', 'techParts', 'pistolAmmo', 'shotgunShells', 'campfire', 'storage', 'furnace', 'bedroll', 'workbench1', 'workbench2', 'workbench3', 'generator', 'powerSwitch', 'lamp', 'charcoal', 'sulfur', 'gunpowder', 'hqMetal', 'cloth', 'rope', 'leather', 'animalFat', 'metalPipe', 'spring', 'sheetMetal', 'glassPane', 'tarp', 'herbs', 'airFilter', 'metalBlade', 'dryingRack', 'repairBench', 'largeFurnace', 'campStove', 'fieldBed', 'rainCollector', 'windGenerator', 'solarPanel', 'batteryBank', 'wallLamp', 'woodenLadder', 'woodenSign', 'furRug', ...(['cookingBench', 'largeStorage'] as string[] as ItemId[])];
+/** Items without a hand model of their own: they show their ground model, see `heldGround.ts`. Until it is loaded the hands are empty. */
+export const BARE_ITEMS = Object.keys(GROUND_POSES) as ItemId[];
 /** Forged tools swing exactly like the stone ones. */
 const ARM_SETS: ReadonlySet<string> = new Set(['hatchet', 'pickaxe']);
 const CLIPS: ViewmodelAnyClip[] = ['equip', 'idle', 'swing', 'impact', 'recovery', 'hold'], FLASH = .07, BREAK = .42;
@@ -46,6 +47,7 @@ export class HeldItemsV4 {
   private readonly turn = new THREE.Quaternion();
   private flash: THREE.Mesh<THREE.ConeGeometry, THREE.MeshBasicMaterial> | null = null;
   private flashTime = 0;
+  private source: ((item: ItemId) => THREE.Object3D | null) | null = null;
 
   static async load(loader: GLTFLoader, cache: TextureCache, base: string): Promise<HeldItemsV4> {
     const [grips, held, newer, latest, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v7/held_v7.glb`).catch(error => { console.warn('Newer hand models unavailable; keeping the older ones.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
@@ -68,6 +70,7 @@ export class HeldItemsV4 {
     }
     this.items.set('empty', { object: new THREE.Group(), ...clipSet(grips.animations, 'empty'), triangles: 0 });
     for (const [item, set] of Object.entries(HELD_SETS) as [ItemId, string][]) { const object = item === 'emptyCanteen' ? groups.get('canteen')?.clone() : groups.get(item); if (object) object.name = `v4 held ${item}`; if (!object) { if (FOOD_V6.has(item)) continue; throw new Error(`v4 held model missing: ${item}`); } this.items.set(item, { object, ...(ARM_SETS.has(set) ? { ...clipSet(grips.animations, 'cleaver'), armSet: set } : clipSet(grips.animations, set)), triangles: triangles.get(modelItem(item))! }); }
+    for (const [item, pose] of Object.entries(GROUND_POSES) as [ItemId, NonNullable<(typeof GROUND_POSES)[ItemId]>][]) { const object = new THREE.Group(); object.name = `v4 held ${item}`; this.items.set(item, { object, ...clipSet(grips.animations, pose.set), triangles: 0 }); }
     const bore = new THREE.Vector3(...shotgun.bore as [number, number, number]), up = new THREE.Vector3(...shotgun.up as [number, number, number]); this.axis.crossVectors(up, bore).normalize();
     const cone = new THREE.ConeGeometry(.05, .20, 9, 1, true); cone.rotateX(Math.PI); cone.translate(0, .10, 0);
     this.flash = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: 0xffa94c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
@@ -75,6 +78,14 @@ export class HeldItemsV4 {
   }
 
   entries() { return this.items.entries(); }
+  /** Where ground models come from. A new world brings new ones, so what the hands borrowed from the last one goes. */
+  setModels(source: ((item: ItemId) => THREE.Object3D | null) | null) { this.source = source; for (const item of BARE_ITEMS) this.items.get(item)?.object.clear(); }
+  /** Fills the hand with the ground model of an item; true when nothing is left to do. */
+  fill(item: ItemId | null): boolean {
+    const pose = item && GROUND_POSES[item], entry = pose && this.items.get(item); if (!pose || !entry || entry.object.children.length) return true;
+    const model = this.source?.(item); if (!model) return !this.source;
+    entry.triangles = fillFromGround(entry.object as THREE.Group, model, pose, this.materials); return true;
+  }
   fire() { this.flashTime = FLASH; }
   /** Shotgun only: muzzle flash and the barrels tipping open while the reload hold (0-1) runs. */
   update(dt: number, hold: number) {

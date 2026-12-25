@@ -2,6 +2,7 @@ import {ensureProgression} from '../survival/progression';
 import {tickPower} from '../survival/power';
 import {sleepHours} from '../survival/comfort';
 import {FILL_SECONDS} from '../survival/rainCollectors';
+import {tickUpkeep,type UpkeepDay} from '../survival/upkeep';
 import {tickStation,nearbyWorkbench,migrateStationInventories,WORKBENCH_CRAFT_RANGE} from '../survival/stations';
 import {LOOT_EDITION} from '../survival/containers';
 import { LATEST_WORLD_REVISION } from '../core/types';
@@ -46,6 +47,8 @@ export class GameSimulation implements Damageable {
     const progress=ensureProgression(this.state);if(!saved)progress.lootEdition=LOOT_EDITION;migrateStationInventories(this.state.progression!.stations);ensureTech(this.state);
   }
 
+  /** Optional care for buildings; the setting of the player decides. */
+  upkeep=false;onUpkeep?:(day:UpkeepDay)=>void;
   /** `staminaRate` replaces the rules of dry land while the player swims. */
   tick(dt: number, sprinting: boolean, staminaRate?: number): void {
     if (!Number.isFinite(dt) || dt <= 0 || this.state.player.stats.health <= 0) return;
@@ -53,6 +56,7 @@ export class GameSimulation implements Damageable {
     this.benchTimer-=dt;if(this.benchTimer<=0){this.benchTimer=.25;this.workbenchLevel=nearbyWorkbench(progress.stations,this.state.player.position);}
     const stats = this.state.player.stats;
     this.state.elapsed += dt;
+    const day=tickUpkeep(this.state,this.upkeep);if(day)this.onUpkeep?.(day);
     this.state.timeOfDay = (this.state.timeOfDay + dt * 24 / SURVIVAL.DAY_LENGTH_SECONDS) % 24;
     stats.hunger = clamp(stats.hunger - PLAYER.HUNGER_DRAIN * dt * (sprinting ? 1.5 : 1));
     stats.thirst = clamp(stats.thirst - PLAYER.THIRST_DRAIN * dt * (sprinting ? 1.7 : 1));

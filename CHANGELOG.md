@@ -10,6 +10,10 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - Red barrel, large crate, tool chest, medical case and sunken chest on new islands.
 - Shelter from rain and cold, sorting, base overview, a pinned goal. Trees grow back and ore returns out of sight, never near a base.
 - Development Island: yard M with every new item, station and building piece.
+- Every item is seen in the hands: 53 materials, ammunition and building kits show their own model instead of empty gloves.
+- Optional base upkeep, off by default: buildings near a Homestead Beacon use a little material from its chests each day; unpaid pieces wear, but never fall.
+- The window of a switch, source, battery or lamp shows supply, demand and batteries of its network.
+- The needle of a battery shows its charge and the grindstone turns when a repair bench is used.
 - Development Island, yard B: medicinal herbs and mushrooms.
 - Development Island, yard N: prototype of a freshwater lake and a stream. Drinking, filling a pouch or jug, swimming, sound and map work there. Ordinary islands do not have it.
 

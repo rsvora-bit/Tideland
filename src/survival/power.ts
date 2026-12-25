@@ -34,6 +34,11 @@ export function powerNetworks(stations:readonly Station[]):PowerNetwork[]{
   for(const net of nets.values())net.live=net.supply>=net.load&&net.supply>0||net.supply+net.batteries.filter(b=>(b.level??0)>.002).length*BATTERY.FLOW>=net.load&&net.batteries.some(b=>(b.level??0)>.002);
   return [...nets.values()];
 }
+/** The network a switch joins or a source, battery or lamp belongs to; null while no switch that is on reaches it. */
+export function networkOf(station:Station,stations:readonly Station[]):PowerNetwork|null{
+  if(!isElectric(station.kind))return null;const nets=powerNetworks(stations);if(station.kind!=='powerSwitch')return nets.find(net=>net.members.some(s=>s.id===station.id))??null;
+  return station.active?nets.find(net=>net.members.some(s=>(s.position.x-station.position.x)**2+(s.position.z-station.position.z)**2<=POWER_RANGE**2))??null:null;
+}
 export function poweredIds(stations:readonly Station[],kinds:readonly string[]):Set<string>{
   const out=new Set<string>();if(!stations.some(s=>kinds.includes(s.kind)))return out;for(const net of powerNetworks(stations))if(net.live)for(const s of net.members)if(kinds.includes(s.kind))out.add(s.id);return out;
 }

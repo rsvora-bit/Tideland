@@ -117,7 +117,8 @@
   "hand": true,
   "sources": [
    "start"
-  ]
+  ],
+  "state": "look done"
  },
  "stone": {
   "grade": "B",
@@ -126,7 +127,8 @@
   "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
   "work": "",
   "needs": [],
-  "hand": false
+  "hand": false,
+  "state": "look done"
  },
  "ore": {
   "grade": "B",
@@ -135,7 +137,8 @@
   "visual": "Iron ore: grey host rock with rust-brown veins; today the whole lump is orange",
   "work": "",
   "needs": [],
-  "hand": false
+  "hand": false,
+  "state": "look done"
  },
  "sulfurOre": {
   "grade": "B",
@@ -146,7 +149,8 @@
   "needs": [
    "sulfur"
   ],
-  "hand": true
+  "hand": true,
+  "state": "look done; function done: field processor and large furnace, both ammunition recipes stay"
  },
  "hqMetalOre": {
   "grade": "B",
@@ -157,7 +161,8 @@
   "needs": [
    "hqMetal"
   ],
-  "hand": true
+  "hand": true,
+  "state": "look done; function done: smelted with charcoal"
  },
  "fiber": {
   "grade": "B",
@@ -166,7 +171,8 @@
   "visual": "Loose flax bundle with fine stems and a twisted tie; the stems are too thick today",
   "work": "",
   "needs": [],
-  "hand": false
+  "hand": false,
+  "state": "look done"
  },
  "hide": {
   "grade": "B",
@@ -177,7 +183,8 @@
   "needs": [
    "leather"
   ],
-  "hand": true
+  "hand": true,
+  "state": "look done; function done: drying rack"
  },
  "wiring": {
   "grade": "B",
@@ -186,7 +193,8 @@
   "visual": "One neat coil of three thin cables with a connector; today the tubes are too thick to read",
   "work": "",
   "needs": [],
-  "hand": false
+  "hand": false,
+  "state": "look done"
  },
  "berries": {
   "grade": "B",
@@ -195,7 +203,8 @@
   "visual": "Smooth round berries on a twig with real leaf shapes instead of green blocks",
   "work": "",
   "needs": [],
-  "hand": true
+  "hand": true,
+  "state": "look done"
  },
  "cookedMeat": {
   "grade": "B",
@@ -204,7 +213,8 @@
   "visual": "Seared steak with grill marks in the surface instead of dark bars lying on it",
   "work": "",
   "needs": [],
-  "hand": true
+  "hand": true,
+  "state": "look done"
  },
  "shirt": {
   "grade": "B",
@@ -213,7 +223,8 @@
   "visual": "Laid out with sleeves and collar visible; the five folded stacks look the same at 48 px",
   "work": "",
   "needs": [],
-  "hand": true
+  "hand": true,
+  "state": "look done"
  },
  "pants": {
   "grade": "B",
@@ -222,7 +233,8 @@
   "visual": "Laid out with two legs, belt loops and knee patches",
   "work": "",
   "needs": [],
-  "hand": true
+  "hand": true,
+  "state": "look done"
  },
  "warmJacket": {
   "grade": "B",
@@ -233,7 +245,8 @@
   "needs": [
    "H2"
   ],
-  "hand": true
+  "hand": true,
+  "state": "look done; function done: cold follows shelter and dryness"
  },
  "salvageVest": {
   "grade": "B",
@@ -242,7 +255,8 @@
   "visual": "Standing torso rig with plates and side straps",
   "work": "",
   "needs": [],
-  "hand": true
+  "hand": true,
+  "state": "look done"
  },
  "yardPlate": {
   "grade": "B",
@@ -251,7 +265,8 @@
   "visual": "Standing plate rig, heavier than the vest, with painted warning stripes",
   "work": "",
   "needs": [],
-  "hand": true
+  "hand": true,
+  "state": "look done"
  },
  "protectiveHood": {
   "grade": "B",
@@ -262,7 +277,8 @@
   "needs": [
    "airFilter"
   ],
-  "hand": true
+  "hand": true,
+  "state": "look done; function done: toxic air wears it, an air filter renews it"
  },
  "fieldShotgun": {
   "grade": "B",
@@ -271,7 +287,8 @@
   "visual": "Longer barrels, clear break hinge and wooden stock; today it looks short and toy-like",
   "work": "",
   "needs": [],
-  "hand": true
+  "hand": true,
+  "state": "look done"
  },
  "relayAccessCard": {
   "grade": "B",
@@ -283,7 +300,8 @@
   "hand": true,
   "uses": [
    "opens a sealed case"
-  ]
+  ],
+  "state": "look done"
  },
  "bow": {
   "grade": "B",
@@ -295,7 +313,8 @@
   "hand": false,
   "uses": [
    "ranged weapon"
-  ]
+  ],
+  "state": "look done"
  },
  "arrow": {
   "grade": "B",
@@ -307,7 +326,8 @@
   "hand": false,
   "uses": [
    "ammunition of the bow"
-  ]
+  ],
+  "state": "look done"
  },
  "spear": {
   "grade": "B",
@@ -316,7 +336,8 @@
   "visual": "Icon only: closer crop on the head and binding",
   "work": "",
   "needs": [],
-  "hand": false
+  "hand": false,
+  "state": "look done"
  },
  "hammer": {
   "grade": "B",
@@ -330,7 +351,8 @@
   "hand": false,
   "uses": [
    "repair and upgrade"
-  ]
+  ],
+  "state": "function done: half of the cost back, no time limit (nothing can be gained)"
  },
  "plan": {
   "grade": "B",
@@ -347,7 +369,8 @@
   "hand": false,
   "uses": [
    "building"
-  ]
+  ],
+  "state": "function done: 14 pieces more, reasons of refusal; piles in place of height steps"
  },
  "storage": {
   "grade": "B",
@@ -361,7 +384,8 @@
   "hand": false,
   "uses": [
    "18 slots"
-  ]
+  ],
+  "state": "function done"
  },
  "largeStorage": {
   "grade": "B",
@@ -376,7 +400,8 @@
   "hand": false,
   "uses": [
    "36 slots"
-  ]
+  ],
+  "state": "function done; lock put off, nobody else opens a chest"
  },
  "furnace": {
   "grade": "B",
@@ -389,7 +414,8 @@
    "hqMetal",
    "charcoal"
   ],
-  "hand": false
+  "hand": false,
+  "state": "function done"
  },
  "generator": {
   "grade": "B",
@@ -401,7 +427,8 @@
    "E1",
    "fuel"
   ],
-  "hand": false
+  "hand": false,
+  "state": "function done: petrol or wood"
  },
  "powerSwitch": {
   "grade": "B",
@@ -412,7 +439,8 @@
   "needs": [
    "E1"
   ],
-  "hand": false
+  "hand": false,
+  "state": "function done: supply, demand, batteries and state of the network"
  },
  "lamp": {
   "grade": "B",
@@ -424,7 +452,8 @@
    "E1",
    "E3"
   ],
-  "hand": false
+  "hand": false,
+  "state": "look done; function done: 5 W, a fixed number of real lights"
  },
  "homesteadCore": {
   "grade": "B",
@@ -435,7 +464,8 @@
   "needs": [
    "H4"
   ],
-  "hand": false
+  "hand": false,
+  "state": "function done: name, overview, one owner"
  },
  "pistolAmmo": {
   "grade": "B",
@@ -446,7 +476,8 @@
   "needs": [
    "gunpowder"
   ],
-  "hand": false
+  "hand": false,
+  "state": "function done"
  },
  "shotgunShells": {
   "grade": "B",
@@ -457,6 +488,7 @@
   "needs": [
    "gunpowder"
   ],
-  "hand": false
+  "hand": false,
+  "state": "function done"
  }
 }

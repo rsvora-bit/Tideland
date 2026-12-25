@@ -22,9 +22,9 @@ export function sceneInventory(roots:readonly THREE.Object3D[]):InventoryEntry[]
   for(const root of roots)walk(root,[],true);return[...rows.values()];
 }
 /** World positions of the first copies of every mesh with this name, so a before/after camera can stand at the same thing. */
-export function scenePositions(root:THREE.Object3D,name:string,limit=60):{x:number;y:number;z:number;scale:number;asset:string}[]{
-  const found:{x:number;y:number;z:number;scale:number;asset:string}[]=[],matrix=new THREE.Matrix4();
-  root.traverse(object=>{if(object.name!==name||found.length>=limit*8)return;const asset=String(object.userData.generatedWorldAsset??''),add=(m:THREE.Matrix4)=>{const e=m.elements;found.push({x:e[12]!,y:e[13]!,z:e[14]!,scale:Math.hypot(e[4]!,e[5]!,e[6]!),asset});};
+export function scenePositions(root:THREE.Object3D,name:string,limit=60):{x:number;y:number;z:number;scale:number;asset:string;turn:[number,number,number]}[]{
+  const found:ReturnType<typeof scenePositions>=[],matrix=new THREE.Matrix4();
+  root.traverse(object=>{if(object.name!==name||found.length>=limit*8)return;const asset=String(object.userData.generatedWorldAsset??''),add=(m:THREE.Matrix4)=>{const e=m.elements;found.push({x:e[12]!,y:e[13]!,z:e[14]!,scale:Math.hypot(e[4]!,e[5]!,e[6]!),asset,turn:[object.rotation.x,object.rotation.y,object.rotation.z]});};
     if(object instanceof THREE.InstancedMesh)for(let i=0;i<Math.min(limit,object.instanceMatrix.count);i++){object.getMatrixAt(i,matrix);add(matrix.premultiply(object.matrixWorld));}else add(object.matrixWorld);});
   return found;
 }

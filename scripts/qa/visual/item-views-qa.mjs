@@ -25,3 +25,4 @@ for(const id of items.filter(id=>placed.has(id))){
   await api(([s,id])=>{const a=window.__TIDELAND,st=a.sim().state;for(let k=0;k<6;k++)st.inventory[k]=null;st.progression.stations=[];st.drops=[];st.drops=[];a.dropForTest('stone',{x:s.x+60,y:a.height(s.x+60,s.z)+.1,z:s.z});const y=a.height(s.x,s.z)+.02;a.stationPlace(id,{x:s.x,y,z:s.z});},[spot,id]);await page.keyboard.press('Digit6');await at(['windGenerator'].includes(id)?6.5:['largeFurnace','woodenLadder','workbench3'].includes(id)?4:2.7,['windGenerator'].includes(id)?2:.6);await g.wait(900);await shoot(`${id}-placed`,{left:160,top:0,width:960,height:720});
 }
 await g.finish({spot,missing});if(missing.length)console.log('gone from the ground:',missing.join(' '));
+process.exit(0);

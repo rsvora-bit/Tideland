@@ -38,7 +38,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | H4 names of beacons and chests, overview of a base | done |
 | H5 stack and sort in chests | done |
 | H6 chest locks: put off, nobody but the player opens a chest, so a lock would do nothing | put off |
-| H7 optional upkeep | planned |
+| H7 optional upkeep, a switch in the settings, off by default | done |
 
 - **Reworked:** how cold and wet are counted.
 - **Kept:** chests, slots and claims of old saves; no forced upkeep.
@@ -58,7 +58,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | comparison and mapping to our ItemIds | done |
 | 46 of 47 new items: materials, food, tools, clothing, stations | done |
 | the 47th, `chestLock`, waits for a reason to exist (see H6) | put off |
-| changes of function for reworked items | in progress |
+| changes of function for reworked items: each of the 32 with its state in the [catalogue](ITEM-CATALOGUE.md) | done; lock of the large chest put off |
 
 - **Reworked:** 32 of 61 items in look or function.
 - **Kept:** every ItemId, 29 approved items, recipes and their IDs.
@@ -295,7 +295,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | Change | State |
 | --- | --- |
 | hand poses of the new items in the approved clips | done |
-| wind rotor, needle of the battery, grindstone | in progress |
+| wind rotor, needle of the battery, grindstone | done |
 | G9 doors, shutters and hatches turn; the way is free at once | done |
 | G9 lids of chests: put off, the chest window covers the whole view the moment it opens | put off |
 
