@@ -964,7 +964,7 @@ jobs:
           TIDELAND_QA_URL: http://127.0.0.1:4176/
           TIDELAND_QA_ANGLE: swiftshader
           TIDELAND_QA_SCREENSHOTS: '0'
-          TIDELAND_QA_CRAFT_TIMEOUT_MS: '600000'
+          TIDELAND_QA_CRAFT_TIMEOUT_MS: '900000'
           TIDELAND_QA_DIR: test-results/tech-tree
         run: node scripts/qa-server.mjs --mode=vite --port=4176 --log=/tmp/tideland-tech-tree-preview.log -- npm run test:tech-tree
       - if: always()

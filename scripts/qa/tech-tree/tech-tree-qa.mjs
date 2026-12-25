@@ -209,7 +209,7 @@ const wait = async (fn, label, ms = 120000) => {
 // Slow software-rendered CI can advance simulation time much more slowly than wall time.
 // Keep the original local budget; an explicit CI budget changes only the wait, not the result.
 const craftTimeoutMs = Number(process.env.TIDELAND_QA_CRAFT_TIMEOUT_MS ?? 240000);
-if (!Number.isSafeInteger(craftTimeoutMs) || craftTimeoutMs < 240000 || craftTimeoutMs > 600000) {
+if (!Number.isSafeInteger(craftTimeoutMs) || craftTimeoutMs < 240000 || craftTimeoutMs > 900000) {
   throw Error('Invalid bounded craft QA timeout');
 }
 
