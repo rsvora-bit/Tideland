@@ -1,32 +1,33 @@
 {
  "summary": {
-  "existing": 107,
-  "implemented": 107,
+  "existing": 112,
+  "implemented": 112,
   "gradeA": 29,
   "gradeB": 32,
   "plannedC": 1,
-  "laterD": 70,
-  "v020Total": 108,
-  "withRecipe": 67,
+  "laterD": 67,
+  "v020Total": 113,
+  "withRecipe": 70,
   "inLoot": 36,
-  "icons": 107,
-  "groundModels": 107,
-  "handModels": 107,
+  "icons": 112,
+  "groundModels": 112,
+  "handModels": 112,
   "bareHands": 0,
-  "placeable": 26,
+  "placeable": 27,
   "withoutUnitTest": [
-   "relayAccessCard"
+   "relayAccessCard",
+   "fishingRod"
   ],
-  "recipes": 72,
+  "recipes": 76,
   "researchNodes": 14,
   "plannedResearchNodes": 3,
-  "meals": 6,
+  "meals": 7,
   "containers": 10,
   "gemini": {
    "lines": 150,
-   "inTheGame": 91,
+   "inTheGame": 94,
    "v020": 2,
-   "later": 57
+   "later": 54
   },
   "modelJobs": 23,
   "reworkModelJobs": 22,
@@ -985,7 +986,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "32 recipes",
+    "34 recipes",
     "processed",
     "fuel"
    ],
@@ -997,8 +998,8 @@
     "triangles": 584,
     "lods": 3
    },
-   "unitTests": 32,
-   "browserTests": 32,
+   "unitTests": 33,
+   "browserTests": 33,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1106,7 +1107,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "27 recipes"
+    "29 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -1147,6 +1148,7 @@
    ],
    "uses": [
     "consumed",
+    "1 recipe",
     "2 meals"
    ],
    "icon": true,
@@ -1182,6 +1184,7 @@
    ],
    "loot": [],
    "uses": [
+    "1 recipe",
     "3 meals",
     "processed"
    ],
@@ -1193,7 +1196,7 @@
     "triangles": 1636,
     "lods": 3
    },
-   "unitTests": 8,
+   "unitTests": 9,
    "browserTests": 5,
    "grade": "A",
    "visual": "",
@@ -2696,7 +2699,7 @@
     "triangles": 172,
     "lods": 3
    },
-   "unitTests": 2,
+   "unitTests": 3,
    "browserTests": 7,
    "grade": "B",
    "visual": "",
@@ -3157,7 +3160,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "5 recipes"
+    "7 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3490,7 +3493,7 @@
     "triangles": 1040,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 2,
    "grade": "N",
    "visual": "",
@@ -5033,6 +5036,239 @@
    "state": "implemented"
   },
   {
+   "id": "fishingRod",
+   "en": "Fishing rod",
+   "cs": "Rybářský prut",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 70,
+   "recipes": [
+    {
+     "id": "fishing_rod",
+     "count": 1,
+     "seconds": 4,
+     "ingredients": {
+      "wood": 60,
+      "rope": 1,
+      "fiber": 10
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:fishing_rod"
+   ],
+   "loot": [],
+   "uses": [
+    "used in the hand"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v11/held_v11.glb (1884 tris)",
+   "ground": {
+    "pack": "models-v11/items_v11.glb",
+    "triangles": 1884,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "bait",
+   "en": "Bait",
+   "cs": "Návnada",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 50,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "bait",
+     "count": 2,
+     "seconds": 1.5,
+     "ingredients": {
+      "berries": 3
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    },
+    {
+     "id": "bait_meat",
+     "count": 5,
+     "seconds": 1.5,
+     "ingredients": {
+      "rawMeat": 1
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:bait",
+    "craft:bait_meat"
+   ],
+   "loot": [],
+   "uses": [
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v11/items_v11.glb",
+    "triangles": 1728,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "rawFish",
+   "en": "Raw fish",
+   "cs": "Syrová ryba",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 20,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:fishTrap"
+   ],
+   "loot": [],
+   "uses": [
+    "1 meal",
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v11/items_v11.glb",
+    "triangles": 502,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "cookedFish",
+   "en": "Cooked fish",
+   "cs": "Pečená ryba",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 20,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "cook:panFish",
+    "process:cookFish"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v11/items_v11.glb",
+    "triangles": 906,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "fishTrap",
+   "en": "Fish trap",
+   "cs": "Past na ryby",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "fish_trap",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "wood": 80,
+      "rope": 2,
+      "fiber": 30
+     },
+     "workbench": 0,
+     "research": null,
+     "researchCost": 0
+    }
+   ],
+   "sources": [
+    "craft:fish_trap"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v11/stations_v11.glb",
+    "triangles": 5776,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v11/stations_v11.glb",
+    "triangles": 5776
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
    "id": "campfire",
    "en": "Campfire kit",
    "cs": "Táborový oheň",
@@ -5073,8 +5309,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 4392
    },
-   "unitTests": 7,
-   "browserTests": 11,
+   "unitTests": 8,
+   "browserTests": 12,
    "grade": "A",
    "visual": "",
    "work": "",

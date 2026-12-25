@@ -15,7 +15,7 @@ export function coldLeft(stations:readonly Station[],p:Vec3,underRoof:boolean,cl
 export const SLEEP={FROM:19,UNTIL:6.5,DANGER:26} as const;
 export const sleepHours=(hour:number)=>hour>=SLEEP.FROM?24-hour+SLEEP.UNTIL:hour<SLEEP.UNTIL-1?SLEEP.UNTIL-hour:0;
 /** Everything light enough to carry away again once it is empty. */
-export const CARRIED_BACK:ReadonlySet<string>=new Set(['repairBench','campStove','fieldBed','rainCollector','windGenerator','solarPanel','batteryBank','wallLamp','woodenLadder','woodenSign','furRug','dryingRack']);
+export const CARRIED_BACK:ReadonlySet<string>=new Set(['repairBench','campStove','fieldBed','rainCollector','windGenerator','solarPanel','batteryBank','wallLamp','woodenLadder','woodenSign','furRug','dryingRack','fishTrap']);
 export const SIGN_LENGTH=36;
 export const signText=(text:unknown)=>String(text??'').replace(/\s+/g,' ').trim().slice(0,SIGN_LENGTH);
 /** Somebody standing at a ladder and between its foot and its top. */

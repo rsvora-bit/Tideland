@@ -1,11 +1,13 @@
+import type {FreshWaterPlan} from './freshWater';
 /** Schools of fish around a swimmer. Where they live follows from the island's seed; where they swim is a pure function of time, so nothing is saved. */
-export type FishKind='sprat'|'mackerel'|'cod';
+export type FishKind='sprat'|'mackerel'|'cod'|'trout'|'perch';
 export const FISH_LIMIT=72;
 /** Size in metres, fish in a school, metres kept from the bottom, metres per second. */
 export const FISH:Readonly<Record<FishKind,{size:number;count:number;above:number;pace:number;spread:number}>>={
   sprat:{size:.21,count:30,above:1.1,pace:1.1,spread:1.3},mackerel:{size:.42,count:14,above:1.3,pace:1.7,spread:1.9},cod:{size:.62,count:4,above:.45,pace:.55,spread:2.4},
+  trout:{size:.34,count:4,above:.16,pace:.35,spread:.7},perch:{size:.25,count:9,above:.3,pace:.5,spread:1.1},
 };
-export interface School {id:string;kind:FishKind;x:number;z:number;/** Lowest and highest a fish may swim here. */low:number;high:number;radius:number;turn:number;phase:number;/** Pushed aside by a swimmer. */dx:number;dz:number}
+export interface School {id:string;kind:FishKind;x:number;z:number;/** Lowest and highest a fish may swim here. */low:number;high:number;radius:number;turn:number;phase:number;/** Pushed aside by a swimmer. */dx:number;dz:number;/** In a lake or a river. */fresh?:boolean}
 export interface FishFrame {x:number;y:number;z:number;yaw:number;pitch:number;beat:number;size:number;kind:FishKind;shade:number}
 const CELL=34,REACH=62,WANDER=5,SHY=4;
 const roll=(seed:number,x:number,z:number,n:number)=>{const v=Math.sin(seed*.000173+x*127.1+z*311.7+n*74.7)*43758.5453;return v-Math.floor(v);};
@@ -19,20 +21,34 @@ export function schoolIn(seed:number,cx:number,cz:number,heightAt:(x:number,z:nu
   const low=bottom+look.above,high=-1.1;if(high-low<.7)return null;
   return {id:`${cx}:${cz}`,kind,x,z,low,high:kind==='cod'?Math.min(high,low+.9):high,radius:WANDER*(.55+.45*roll(seed,cx,cz,4)),turn:roll(seed,cx,cz,5)<.5?-1:1,phase:roll(seed,cx,cz,6)*Math.PI*2,dx:0,dz:0};
 }
+/** Perch in the lakes and trout in the deeper reaches of the rivers. They follow from the island, like the schools of the sea. */
+export function freshSchools(seed:number,plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number):School[]{
+  const out:School[]=[],add=(id:string,kind:FishKind,x:number,z:number,level:number,room:number)=>{
+    const look=FISH[kind],reach=room+look.spread*.6;let bottom=heightAt(x,z);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;bottom=Math.max(bottom,heightAt(x+Math.cos(a)*reach,z+Math.sin(a)*reach));}
+    const low=bottom+look.above,high=level-.14;if(high-low<.12)return;out.push({id,kind,x,z,low,high,radius:room,turn:roll(seed,x,z,5)<.5?-1:1,phase:roll(seed,x,z,6)*Math.PI*2,dx:0,dz:0,fresh:true});};
+  plan.lakes.forEach((l,i)=>{const n=Math.min(3,1+Math.floor(l.rx*l.rz/220));for(let k=0;k<n;k++){const a=(k+roll(seed,l.x,l.z,k))/n*Math.PI*2,r=n>1?.34:.1;add(`lake${i}:${k}`,'perch',l.x+Math.cos(a)*l.rx*r,l.z+Math.sin(a)*l.rz*r,l.level,1.6);}});
+  plan.streams.forEach((s,i)=>{let since=30;for(let k=1;k<s.length;k++){const a=s[k-1]!,b=s[k]!;since+=Math.hypot(b.x-a.x,b.z-a.z);if(since<46||b.level<.4||b.half<1.9||roll(seed,b.x,b.z,1)>.8)continue;since=0;add(`river${i}:${k}`,'trout',b.x,b.z,b.level,.35);}});
+  return out;
+}
 export class FishLife {
   readonly schools=new Map<string,School|null>();readonly frames:FishFrame[]=[];count=0;private time=0;
-  constructor(private readonly seed:number,private readonly heightAt:(x:number,z:number)=>number){for(let i=0;i<FISH_LIMIT;i++)this.frames.push({x:0,y:0,z:0,yaw:0,pitch:0,beat:0,size:0,kind:'sprat',shade:1});}
+  private readonly inland:readonly School[];
+  constructor(private readonly seed:number,private readonly heightAt:(x:number,z:number)=>number,plan:FreshWaterPlan|null=null,/** Older islands have no fish in the sea. */private readonly sea=true){this.inland=plan?freshSchools(seed,plan,heightAt):[];for(let i=0;i<FISH_LIMIT;i++)this.frames.push({x:0,y:0,z:0,yaw:0,pitch:0,beat:0,size:0,kind:'sprat',shade:1});}
+  /** A school of a lake or river within this distance, for rings on the water. */
+  risingNear(x:number,z:number,reach:number):School|null{let best:School|null=null,far=reach;for(const s of this.inland){const d=Math.hypot(s.x-x,s.z-z);if(d<far){far=d;best=s;}}return best;}
   /** Schools close enough to be seen through the water, nearest first. */
   near(x:number,z:number):School[]{
     const cx=Math.floor(x/CELL),cz=Math.floor(z/CELL),found:{school:School;d:number}[]=[];
-    for(let i=-2;i<=2;i++)for(let k=-2;k<=2;k++){const key=`${cx+i}:${cz+k}`;let school=this.schools.get(key);if(school===undefined)this.schools.set(key,school=schoolIn(this.seed,cx+i,cz+k,this.heightAt));if(!school)continue;const d=Math.hypot(school.x-x,school.z-z);if(d<REACH)found.push({school,d});}
+    for(const school of this.inland){const d=Math.hypot(school.x-x,school.z-z);if(d<REACH*.8)found.push({school,d});}
+    if(this.sea)for(let i=-2;i<=2;i++)for(let k=-2;k<=2;k++){const key=`${cx+i}:${cz+k}`;let school=this.schools.get(key);if(school===undefined)this.schools.set(key,school=schoolIn(this.seed,cx+i,cz+k,this.heightAt));if(!school)continue;const d=Math.hypot(school.x-x,school.z-z);if(d<REACH)found.push({school,d});}
     // A long swim does not collect the whole sea.
     if(this.schools.size>240)for(const key of this.schools.keys()){if(this.schools.size<=120)break;this.schools.delete(key);}
     return found.sort((a,b)=>a.d-b.d).map(f=>f.school);
   }
-  update(dt:number,viewer:{x:number;y:number;z:number}):void{
+  /** `clear`: from above only the fish of lakes and rivers can be seen; the sea is drawn solid. */
+  update(dt:number,viewer:{x:number;y:number;z:number},clear=true):void{
     this.time+=dt;this.count=0;
-    for(const s of this.near(viewer.x,viewer.z)){
+    for(const s of this.near(viewer.x,viewer.z)){if(!clear&&!s.fresh)continue;
       const look=FISH[s.kind];if(this.count+look.count>FISH_LIMIT)continue;
       const w=look.pace/s.radius*s.turn,a=s.phase+this.time*w,cx=s.x+Math.cos(a)*s.radius+s.dx,cz=s.z+Math.sin(a)*s.radius*.8+s.dz,cy=(s.low+s.high)/2+Math.sin(this.time*.21+s.phase)*(s.high-s.low)*.3;
       const ax=cx-viewer.x,az=cz-viewer.z,away=Math.hypot(ax,az)||1,fear=Math.max(0,1-away/4.2)*Math.max(0,1-Math.abs(cy-viewer.y)/5),ease=1-Math.exp(-dt*(fear>0?2.4:.35)),tx=fear>0?ax/away*SHY*fear*1.6:0,tz=fear>0?az/away*SHY*fear*1.6:0;

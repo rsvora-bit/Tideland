@@ -1,23 +1,5 @@
 [
  {
-  "id": "rawFish",
-  "en": "Raw fish",
-  "cs": "Syrová ryba",
-  "reason": "Depends on L7 (fish), which is P2"
- },
- {
-  "id": "cookedFish",
-  "en": "Cooked fish",
-  "cs": "Pečená ryba",
-  "reason": "Same as raw fish"
- },
- {
-  "id": "fishingRod",
-  "en": "Fishing rod",
-  "cs": "Rybářský prut",
-  "reason": "Needs fish and its own activity"
- },
- {
   "id": "huntingRifle",
   "en": "Hunting rifle",
   "cs": "Lovecká puška",

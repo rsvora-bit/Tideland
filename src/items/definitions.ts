@@ -111,6 +111,11 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   woodenLadder: item('woodenLadder','Wooden ladder','Stands against a wall or a rock. Walk into it to climb.','building',1,['building'],{placeable:true}),
   woodenSign: item('woodenSign','Wooden sign','Carries a short text of your own.','building',1,['building'],{placeable:true}),
   furRug: item('furRug','Fur rug','Keeps a roofed room warmer.','building',1,['building'],{placeable:true}),
+  fishingRod: item('fishingRod','Fishing rod','A wooden rod with a simple reel. Left-click at deep water to cast, strike when it bites and keep the line tight.','tool',1,['fishing']),
+  bait: item('bait','Bait','A tin of worms and scraps. Goes on the hook or into a fish trap.','resource',50,['fishing']),
+  rawFish: item('rawFish','Raw fish','A fresh catch from the river, the lake or the sea. Cook it before eating.','resource',20,['food','cooking','fishing']),
+  cookedFish: item('cookedFish','Cooked fish','Fish roasted over a fire. Restores 22 food and 3 health.','food',20,['food','cooking','fishing'],{ consumable: true }),
+  fishTrap: item('fishTrap','Fish trap','A woven basket for water at least knee-deep. Put bait in and come back later.','building',1,['fishing','survival'],{placeable:true}),
   campfire: item('campfire', 'Campfire kit', 'A bundle of fuel and stones prepared for a sheltered fire.', 'utility', 1, ['camp'], { placeable: true }),
 };
 

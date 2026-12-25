@@ -8,6 +8,7 @@ const cs:Record<ItemId,string>={
   shirt:'Plátěná košile',pants:'Pracovní kalhoty',boots:'Kožené boty',warmJacket:'Zateplená bunda',protectiveHood:'Filtrační kukla',salvageVest:'Záchranářská vesta',yardPlate:'Lomová plátová vesta',bow:'Lovecký luk',spear:'Oštěp ze šrotu',docksideCleaver:'Přístavní sekáček',quarryMaul:'Lomové kladivo',arrow:'Polní šíp',salvageRevolver:'Revolver ze šrotu',fieldShotgun:'Pobřežní brokovnice',pistolAmmo:'Náboje do pistole',shotgunShells:'Brokové náboje',relayAccessCard:'Přístupová karta vysílače',homesteadCore:'Maják usedlosti',
   hatchet:'Kamenná sekera',pickaxe:'Kamenný krumpáč',hammer:'Stavební kladivo',plan:'Stavební plán',bandage:'Polní obvaz',traumaKit:'Traumatická souprava',canteen:'Vak na dešťovou vodu',emptyCanteen:'Prázdný vak na vodu',campfire:'Táborový oheň',
   cannedFood:'Konzerva',waterBottle:'Lahev vody',berrySoup:'Lesní polévka',hunterStew:'Lovecké dušené maso',islandGoulash:'Ostrovní guláš',cookingBench:'Polní kuchyně',largeStorage:'Zesílená truhla',
+  fishingRod:'Rybářský prut',bait:'Návnada',rawFish:'Syrová ryba',cookedFish:'Pečená ryba',fishTrap:'Past na ryby',
   charcoal:'Dřevěné uhlí',sulfur:'Síra',gunpowder:'Střelný prach',hqMetal:'Ušlechtilý kov',cloth:'Plátno',rope:'Lano',leather:'Vydělaná kůže',animalFat:'Zvířecí tuk',metalPipe:'Kovová trubka',spring:'Ocelová pružina',sheetMetal:'Plech',glassPane:'Tabule skla',tarp:'Plachta',fuel:'Kanystr paliva',herbs:'Léčivé byliny',mushroom:'Lesní houba',steelHatchet:'Ocelová sekera',steelPickaxe:'Ocelový krumpáč',huntingKnife:'Lovecký nůž',oilLantern:'Olejová lucerna',binoculars:'Dalekohled',mushroomSoup:'Houbová polévka',herbTea:'Bylinkový čaj',driedMeat:'Sušené maso',cannedFruit:'Kompot',cannedFish:'Rybí konzerva',herbalSalve:'Bylinná mast',airFilter:'Vzduchový filtr',leatherCap:'Kožená čepice',clothHeadwrap:'Plátěný šátek',rainCape:'Pláštěnka',waterJug:'Kanystr na vodu',metalBlade:'Kovová čepel',dryingRack:'Sušák',repairBench:'Opravárenský stůl',largeFurnace:'Velká pec',campStove:'Kamínka',fieldBed:'Polní postel',rainCollector:'Sběrač dešťové vody',windGenerator:'Větrná turbína',solarPanel:'Solární panel',batteryBank:'Bateriová stanice',wallLamp:'Nástěnná lampa',woodenLadder:'Dřevěný žebřík',woodenSign:'Dřevěná cedule',furRug:'Kožešinový koberec'
 };
 
@@ -51,6 +52,11 @@ const csDescription:Record<ItemId,string>={
   campStove:'Vyhřejí zastřešenou místnost, topí dřevem a upečou kus masa.',
   fieldBed:'Místo, kam se vrátíš. Od večera v ní můžeš přespat do rána.',
   rainCollector:'Plachta, která chytá déšť. Napij se, naplň vak nebo kanystr.',
+  fishingRod:'Dřevěný prut s jednoduchým navijákem. Levým tlačítkem nahodíš do hlubší vody, při záběru zasekni a drž vlasec napnutý.',
+  bait:'Plechovka žížal a zbytků. Patří na háček nebo do pasti na ryby.',
+  rawFish:'Čerstvý úlovek z řeky, jezera nebo moře. Před jídlem ji upeč.',
+  cookedFish:'Ryba pečená na ohni. Doplní 22 jídla a 3 zdraví.',
+  fishTrap:'Pletený koš do vody aspoň po kolena. Vlož návnadu a později se vrať.',
   windGenerator:'Proud podle větru. Nejvíc dává za bouře a na kopcích.',
   solarPanel:'Proud ve dne, pod mraky méně.',
   batteryBank:'Ukládá přebytek proudu a v noci ho vrací.',

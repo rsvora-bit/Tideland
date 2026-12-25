@@ -21,7 +21,7 @@ const SOLIDS_V6:Readonly<Record<string,readonly (readonly [number,number,number,
  rainCollector:[[0,.31,0,.37,.31,.37],[-.77,.75,-.77,.06,.75,.06],[.77,.75,-.77,.06,.75,.06],[-.77,.75,.77,.06,.75,.06],[.77,.75,.77,.06,.75,.06]],
  windGenerator:[[0,1.2,0,.62,1.2,.62],[0,3.5,0,.34,1.1,.34]],solarPanel:[[0,.5,0,.7,.5,.42]],batteryBank:[[0,.32,0,.46,.32,.25]],woodenSign:[[0,.65,-.035,.05,.65,.05]],
  // Nobody bumps into a lamp, a rug or a ladder: the last one is climbed.
- wallLamp:[],woodenLadder:[],furRug:[],
+ wallLamp:[],woodenLadder:[],fishTrap:[],furRug:[],
 };
 /** Metres at which these stations change their level of detail, and where the stove lets out its smoke. */
 /** Height at which these fires let out their smoke, and where beside the middle. */

@@ -8,7 +8,7 @@ export const SOURCES:Partial<Record<ItemId,readonly [string,string]>>={
   ore:['rusty rocks','rezavé skály'],sulfurOre:['yellow rocks','žluté skály'],hqMetalOre:['rare rocks in the hills','vzácné skály v horách'],
   metal:['furnace: metal ore','pec: železná ruda'],sulfur:['furnace: sulfur ore','pec: sirná ruda'],hqMetal:['furnace: quality ore','pec: kvalitní ruda'],charcoal:['left in a furnace heated with wood','zbude v peci po dřevu'],leather:['drying rack: hide','sušák: kůže'],
   scrap:['barrels, crates, recycler','barely, bedny, recyklér'],gears:['barrels and crates','barely a bedny'],spring:['yellow barrels, tool chests','žluté barely, bedny na nářadí'],machineParts:['crates, abandoned places','bedny, opuštěná místa'],wiring:['crates, abandoned places','bedny, opuštěná místa'],techParts:['guarded places','hlídaná místa'],glassPane:['crates, abandoned places','bedny, opuštěná místa'],tarp:['crates, abandoned places','bedny, opuštěná místa'],
-  herbs:['yarrow in meadows','řebříček na loukách'],mushroom:['forest','les'],berries:['berry bushes','keře s bobulemi'],
+  herbs:['yarrow in meadows','řebříček na loukách'],mushroom:['forest','les'],berries:['berry bushes','keře s bobulemi'],rawMeat:['animals','zvířata'],rawFish:['rivers, lakes and the sea','řeky, jezera a moře'],
 };
 export interface ChainLine {itemId:ItemId;count:number;/** Made by hand on the way, not gathered. */made:boolean}
 /** Everything one recipe needs down to what lies on the island, in whole batches, using nothing the player carries. */

@@ -55,13 +55,18 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | WP | Content | State |
 | --- | --- | --- |
 | X1 | water | done |
-| X2 | transport graph and ground, caves planned with it | graph and ground done behind `?world=12`; caves open |
+| X2 | transport graph and ground, caves planned with it | graph and ground done behind `?world=12`, caves included |
 | X3 | roads, bridges, poles, scrap | done behind `?world=12`; frame time not measured |
 | X4 | railway, metro, train | done behind `?world=12`; frame time not measured, not played by the owner |
-| X5 | caves and shafts | open |
-| X6, X7 | fishing, gathering, renewal | open |
+| X5 | caves and old mines | done behind `?world=12`; frame time not measured |
+| X6 | fishing | done; not played by the owner |
+| X7 | gathering, renewal | open |
 | X8, X9 | small places, event, postponed ideas | open |
-| X10 | graphics, Development Island, gallery | open |
+| X10 | graphics, gallery | open |
+| X11 | atmosphere of the metro | open |
+| X12 | map: surface and underground | open |
+| X13 | Development Island: transport and water area | open |
+| X14 | four pictures, README and web | open, after everything else |
 
 ## Antigravity
 

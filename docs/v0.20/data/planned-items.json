@@ -1301,5 +1301,126 @@
   "needs": [
    "H2"
   ]
+ },
+ {
+  "id": "fishingRod",
+  "en": "Fishing rod",
+  "cs": "Rybářský prut",
+  "stage": 8,
+  "priority": "P1",
+  "use": "catching fish in rivers, lakes and the sea",
+  "design": "Peeled pole with leather grip and a wooden reel made of two discs",
+  "size": "2.15 x 0.16 x 0.12 m",
+  "parts": "pole, grip, reel, line guides",
+  "materials": "wood, leather, steel, canvas",
+  "triangles": 1884,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 60,
+    "rope": 1,
+    "fiber": 10
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  },
+  "animation": "cleaver clip set; the line starts at the tip of the rod"
+ },
+ {
+  "id": "bait",
+  "en": "Bait",
+  "cs": "Návnada",
+  "stage": 8,
+  "priority": "P1",
+  "use": "one bite on the rod or one fish in a trap",
+  "design": "Open round tin with worms and berries",
+  "size": "0.10 x 0.10 x 0.05 m",
+  "parts": "tin, lid, bait",
+  "materials": "enamel, vertex colour",
+  "triangles": 900,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "berries": 3
+   },
+   "count": 2,
+   "station": "hand",
+   "research": null
+  }
+ },
+ {
+  "id": "rawFish",
+  "en": "Raw fish",
+  "cs": "Syrová ryba",
+  "stage": 8,
+  "priority": "P1",
+  "use": "cooked on a fire or in the field kitchen",
+  "design": "Slim silver fish with a dark back",
+  "size": "0.34 x 0.09 x 0.05 m",
+  "parts": "body, fins, eye",
+  "materials": "vertex colour",
+  "triangles": 502,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": null
+ },
+ {
+  "id": "cookedFish",
+  "en": "Cooked fish",
+  "cs": "Pečená ryba",
+  "stage": 8,
+  "priority": "P1",
+  "use": "a light meal",
+  "design": "The same fish roasted on a small plank",
+  "size": "0.38 x 0.14 x 0.07 m",
+  "parts": "fish, plank",
+  "materials": "vertex colour, wood",
+  "triangles": 700,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": null
+ },
+ {
+  "id": "fishTrap",
+  "en": "Fish trap",
+  "cs": "Past na ryby",
+  "stage": 8,
+  "priority": "P1",
+  "use": "catches a fish for each bait while the water has any",
+  "design": "Wicker basket with a funnel mouth, stones as weight and a rope",
+  "size": "0.90 x 0.55 x 0.55 m",
+  "parts": "basket, funnel, weights, rope",
+  "materials": "wood, canvas, stone",
+  "triangles": 5776,
+  "forms": [
+   "icon",
+   "ground",
+   "placed"
+  ],
+  "recipe": {
+   "ingredients": {
+    "wood": 80,
+    "rope": 2,
+    "fiber": 30
+   },
+   "count": 1,
+   "station": "hand",
+   "research": null
+  }
  }
 ]

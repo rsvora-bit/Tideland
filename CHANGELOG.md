@@ -19,6 +19,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - New islands have up to three freshwater lakes and rivers that run down to the sea. Drink from them, fill a pouch or jug, swim; the map shows them. Islands of existing saves stay exactly as they are.
 - New islands have a roadside garage, a boat shed, a field clinic and two sunken fishing boats, each with its own loot, collisions and a place on the map.
 - Development Island: the four new places, and yard N with a lake and a stream.
+- Fishing in rivers, lakes and the sea: a rod with bait, a strike at the right moment and a line that breaks when it is only pulled; which fish bites depends on depth, current and the time of day. A fish trap works on its own for bait. Every place has a small stock that runs out and comes back with the time of play. Fish are roasted on a fire or a camp stove. Perch and trout can be seen in lakes and rivers.
 - In development, only with `?world=12` in a test build: a network of roads with bridges, guard rails, signposts, power lines and wrecks; a railway round the island with two metro stations, and a work train to drive; caves and old mines with ore, loot and rock you can walk into. Bring a torch.
 
 ### Fixed

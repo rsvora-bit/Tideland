@@ -105,5 +105,10 @@
   "wallLamp",
   "woodenLadder",
   "woodenSign",
-  "furRug"
+  "furRug",
+  "fishingRod",
+  "bait",
+  "rawFish",
+  "cookedFish",
+  "fishTrap"
 ]

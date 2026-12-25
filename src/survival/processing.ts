@@ -15,9 +15,11 @@ export const DRYING:readonly ProcessRecipe[]=[
   {id:'leather',inputs:[['hide',2],['animalFat',1]],fuels:[],seconds:90,output:'leather',amount:2},
   {id:'driedMeat',inputs:[['rawMeat',2]],fuels:[],seconds:75,output:'driedMeat',amount:2},
 ];
+export const TRAPPING:readonly ProcessRecipe[]=[{id:'trap',inputs:[['bait',1]],fuels:[],seconds:240,output:'rawFish',amount:1}];
 export const PROCESS_LAYOUTS:Readonly<Record<string,ProcessLayout>>={
   furnace:{inputs:[0,1],fuel:2,outputs:[3,4],recipes:SMELTING,residue:{fuel:'wood',output:'charcoal',amount:2}},
   largeFurnace:{inputs:[0,1,2,3,4,5],fuel:6,outputs:[7,8,9],recipes:SMELTING,residue:{fuel:'wood',output:'charcoal',amount:2}},
+  /* The trap only looks like a process: its fish come from the water, see fishing.ts. */fishTrap:{inputs:[0],fuel:null,outputs:[1,2,3],recipes:TRAPPING},
   dryingRack:{inputs:[0,1,2,3],fuel:null,outputs:[4,5,6],recipes:DRYING},
 };
 type Slots=(ItemStack|null)[];

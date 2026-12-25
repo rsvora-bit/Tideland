@@ -61,6 +61,13 @@ export class HeldItem {
   private lookSway=new THREE.Vector2();
   private lookTarget=new THREE.Vector2();
   private aspectOffset=0;
+  private rod:{mesh:THREE.Mesh;tip:THREE.Vector3}|null=null;
+  /** Where the end of the rod shows on the screen, as normalized coordinates; false while no rod is held. */
+  rodTip(out:THREE.Vector3):boolean{
+    if(!this.rod){let mesh:THREE.Mesh|null=null;this.scene.traverse(o=>{if(o instanceof THREE.Mesh&&o.name.startsWith('fishingRod__wood'))mesh=o;});if(!mesh)return false;
+      const found=mesh as THREE.Mesh,p=found.geometry.getAttribute('position'),box=new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute),v=new THREE.Vector3(),tip=new THREE.Vector3(),origin=new THREE.Vector3();if(box.isEmpty())return false;let far=-1;for(let i=0;i<p.count;i++){const d=v.fromBufferAttribute(p,i).distanceToSquared(origin);if(d>far){far=d;tip.copy(v);}}this.rod={mesh:found,tip};}
+    if(!this.rod.mesh.parent){this.rod=null;return false;}this.rod.mesh.updateWorldMatrix(true,false);this.camera.updateMatrixWorld();out.copy(this.rod.tip).applyMatrix4(this.rod.mesh.matrixWorld).project(this.camera);return Number.isFinite(out.x)&&out.z<1;
+  }
   /** Burning state of the hand torch; the game decides, this only animates. */
   readonly torch=new TorchFlame();
   private flameOuter:THREE.Mesh|null=null;

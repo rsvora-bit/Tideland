@@ -4,7 +4,9 @@ import {tickPower} from '../survival/power';
 import {sleepHours} from '../survival/comfort';
 import {FILL_SECONDS} from '../survival/rainCollectors';
 import {tickUpkeep,type UpkeepDay} from '../survival/upkeep';
-import {tickStation,nearbyWorkbench,migrateStationInventories,WORKBENCH_CRAFT_RANGE} from '../survival/stations';
+import {tickStation,nearbyWorkbench,migrateStationInventories,WORKBENCH_CRAFT_RANGE,type Station} from '../survival/stations';
+import {tickTrap,type FishingSpot} from '../survival/fishing';
+import {finishProcess,PROCESS_LAYOUTS} from '../survival/processing';
 import {LOOT_EDITION} from '../survival/containers';
 import { LATEST_WORLD_REVISION } from '../core/types';
 import type { BuildCandidate, CraftJob, DroppedItem, GameState, ItemId, ResourceNode, Structure, Vec3 } from '../core/types';
@@ -48,12 +50,15 @@ export class GameSimulation implements Damageable {
     const progress=ensureProgression(this.state);if(!saved)progress.lootEdition=LOOT_EDITION;migrateStationInventories(this.state.progression!.stations);ensureTech(this.state);
   }
 
+  /** The water at a place; the island says so. */
+  waterSpot:(p:Vec3)=>FishingSpot|null=()=>null;
+  private tickTrap(s:Station,dt:number):void{const layout=PROCESS_LAYOUTS.fishTrap!,recipe=layout.recipes[0]!;tickTrap(s,dt,this.waterSpot(s.position),ensureProgression(this.state).fishing??={},this.state.elapsed,slots=>finishProcess(layout,copyInventory(slots),recipe),slots=>finishProcess(layout,slots,recipe));}
   /** Optional care for buildings; the setting of the player decides. */
   upkeep=false;onUpkeep?:(day:UpkeepDay)=>void;
   /** `staminaRate` replaces the rules of dry land while the player swims. */
   tick(dt: number, sprinting: boolean, staminaRate?: number): void {
     if (!Number.isFinite(dt) || dt <= 0 || this.state.player.stats.health <= 0) return;
-    const progress=ensureProgression(this.state);for(const station of progress.stations)tickStation(station,station.kind==='dryingRack'?dt*(progress.weather.kind==='rain'||progress.weather.kind==='storm'?.4:1):dt);this.tickRemedies(dt);this.tickAir(dt);
+    const progress=ensureProgression(this.state);for(const station of progress.stations)if(station.kind==='fishTrap')this.tickTrap(station,dt);else tickStation(station,station.kind==='dryingRack'?dt*(progress.weather.kind==='rain'||progress.weather.kind==='storm'?.4:1):dt);this.tickRemedies(dt);this.tickAir(dt);
     this.benchTimer-=dt;if(this.benchTimer<=0){this.benchTimer=.25;this.workbenchLevel=nearbyWorkbench(progress.stations,this.state.player.position);}
     const stats = this.state.player.stats;
     this.state.elapsed += dt;
@@ -256,8 +261,8 @@ export class GameSimulation implements Damageable {
   }
 
   /** Puts one item into the pack, or at the player's feet when the pack is full. Nothing is ever lost. */
-  private giveOrDrop(itemId: ItemId): void {
-    if (this.addItem(itemId, 1) > 0) layDrop(this.state, { itemId, count: 1 }, this.state.player.position);
+  giveOrDrop(itemId: ItemId, count = 1): void {
+    const left = this.addItem(itemId, count); if (left > 0) layDrop(this.state, { itemId, count: left }, this.state.player.position);
   }
   /** Turns one empty pouch of a stack into a full one. */
   fillPouch(slot: number): boolean {

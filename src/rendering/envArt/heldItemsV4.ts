@@ -16,6 +16,7 @@ export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
   traumaKit: 'carry', shirt: 'carry', pants: 'carry', boots: 'carry', salvageVest: 'carry', yardPlate: 'carry', warmJacket: 'carry', protectiveHood: 'carry', hide: 'carry',
   steelHatchet: 'hatchet', steelPickaxe: 'pickaxe', huntingKnife: 'cleaver', waterJug: 'canteen',
   mushroom: 'hold', oilLantern: 'hold', mushroomSoup: 'hold', herbTea: 'hold', driedMeat: 'hold', cannedFruit: 'hold', cannedFish: 'hold', herbalSalve: 'hold',
+  fishingRod: 'cleaver',
   binoculars: 'carry', fuel: 'carry', leatherCap: 'carry', clothHeadwrap: 'carry', rainCape: 'carry',
   ...{ cannedFood: 'hold', berrySoup: 'hold', hunterStew: 'hold', islandGoulash: 'hold', waterBottle: 'canteen' },
 };
@@ -50,9 +51,10 @@ export class HeldItemsV4 {
   private source: ((item: ItemId) => THREE.Object3D | null) | null = null;
 
   static async load(loader: GLTFLoader, cache: TextureCache, base: string): Promise<HeldItemsV4> {
-    const [grips, held, newer, latest, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v7/held_v7.glb`).catch(error => { console.warn('Newer hand models unavailable; keeping the older ones.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
+    const [grips, held, newer, latest, fishing, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v7/held_v7.glb`).catch(error => { console.warn('Newer hand models unavailable; keeping the older ones.', error); return null; }), loader.loadAsync(`${base}models-v11/held_v11.glb`).catch(error => { console.warn('Fishing models unavailable; the gloves stay empty.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
     if (newer) held.scene.add(newer.scene);
     if (latest) replaceModels(held.scene, latest.scene);
+    if (fishing) held.scene.add(fishing.scene);
     const slots = new Set<string>(); held.scene.traverse(o => { if (o instanceof THREE.Mesh) slots.add(o.name.split('__')[1]!); });
     const dry = { value: 0 }, materials = new Map(await Promise.all([...slots].map(async s => { const family = PROP_SLOT[s === 'enamel' ? 'paint' : s]?.family, pair = family ? await loadPair(cache, family) : null; return [s, s === 'enamel' ? enamelMaterial(pair!, dry) : propMaterial(s, pair, dry)] as const; })));
     return new HeldItemsV4(grips, held, materials, info.shotgun);
