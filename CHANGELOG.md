@@ -1,4 +1,4 @@
-## v0.20.0 — World & Survival Overhaul (in development)
+## Unreleased — v0.20.0
 
 Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md).
 
