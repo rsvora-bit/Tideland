@@ -22,6 +22,8 @@ import {WaterFx} from '../rendering/WaterFx';
 import {shadowWarmup} from '../rendering/shadowWarmup';
 import {RailService} from './RailService';
 import {carAt,findCar} from '../world/train';
+import {loadCargo,unloadCargo} from '../world/freight';
+import {RailCargo} from '../ui/railCargo';
 import {STOCK} from '../world/rollingStock';
 import {BREATH,breathe,swimStamina} from '../player/swimming';
 import {WakeUp} from '../player/wakeUp';
@@ -329,7 +331,7 @@ export class GameApp {
     this.homesteadAlarmKeys.clear();this.poweredHomesteadCores.clear();this.poweredHomesteadStations=[];this.homesteadAlarmCores.clear();this.scavengerRaidTargets.clear();this.lastHomesteadPowerRefresh=-1;
     this.ranged.reset();this.cancelThrow();this.itemPhysics?.dispose();this.itemPhysics=null;
     this.coastShowcase?.release(this.environment,this.worldSurvival);
-    this.barrelRepeats?.dispose();this.barrelRepeats=null;this.rail?.dispose();this.rail=null;this.containers?.dispose();this.containers=null;this.pendingBlow=null;this.fish?.dispose();this.fish=null;this.fishing?.dispose();this.fishing=null;this.air?.dispose();this.air=null;this.fresh?.dispose();this.fresh=null;this.interactions.remove('fresh-water');this.birds?.dispose();this.birds=null;this.critters?.dispose();this.critters=null;this.leaves?.dispose();this.leaves=null;this.waterFx?.dispose();this.waterFx=null;this.stopWake();this.collectorPlaces=[];for(const note of this.notes.splice(0)){note.removeFromParent();note.geometry.dispose();(note.material as THREE.Material).dispose();}disposeWorldSession({renderer:this.renderer,wildlife:this.wildlife,worldSurvival:this.worldSurvival,weather:this.weather,islandMap:this.islandMap,stationRenderer:this.stationRenderer,stationIds:this.stationIds,stationUI:this.stationUI,closeStationState:()=>{this.openStation=null;this.techTreeUI.close();},interactions:this.interactions,gatheringFeedback:this.gatheringFeedback,knownStructures:this.knownStructures,rainBarrels:this.rainBarrels,groundMesh:this.groundMesh,structures:this.structures,worldItems:this.worldItems,physics:this.physics,environment:this.environment});
+    this.barrelRepeats?.dispose();this.barrelRepeats=null;this.rail?.dispose();this.rail=null;this.railCargo?.root.remove();this.railCargo=null;this.containers?.dispose();this.containers=null;this.pendingBlow=null;this.fish?.dispose();this.fish=null;this.fishing?.dispose();this.fishing=null;this.air?.dispose();this.air=null;this.fresh?.dispose();this.fresh=null;this.interactions.remove('fresh-water');this.birds?.dispose();this.birds=null;this.critters?.dispose();this.critters=null;this.leaves?.dispose();this.leaves=null;this.waterFx?.dispose();this.waterFx=null;this.stopWake();this.collectorPlaces=[];for(const note of this.notes.splice(0)){note.removeFromParent();note.geometry.dispose();(note.material as THREE.Material).dispose();}disposeWorldSession({renderer:this.renderer,wildlife:this.wildlife,worldSurvival:this.worldSurvival,weather:this.weather,islandMap:this.islandMap,stationRenderer:this.stationRenderer,stationIds:this.stationIds,stationUI:this.stationUI,closeStationState:()=>{this.openStation=null;this.techTreeUI.close();},interactions:this.interactions,gatheringFeedback:this.gatheringFeedback,knownStructures:this.knownStructures,rainBarrels:this.rainBarrels,groundMesh:this.groundMesh,structures:this.structures,worldItems:this.worldItems,physics:this.physics,environment:this.environment});
     });
     await this.loadingStage(17,'Shaping terrain heightfield','Generating beaches, valleys, slopes and the player spawn');
     this.environment=measureSync('world.envConstruct','world',()=>new Environment(this.scene,seed,saved ? saved.worldGeneration ?? 1 : 5,true,saved ? saved.worldRevision ?? 1 : developmentIsland ? 6 : newWorldRevision(location.search,import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1'),developmentIsland,terrainTilesFor(location.search,import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1')));
@@ -609,6 +611,7 @@ export class GameApp {
     if(code==='F1'||code==='F10'||code==='Backquote'){if(!this.loading)this.terminal.toggle();return;}
     if(this.terminal.isOpen){if(code==='Escape')this.terminal.close();return;}
     if(code==='Escape'&&this.techTreeUI?.isOpen){this.closeTechTree();return;}
+    if((code==='Escape'||code===keys.interact)&&this.railCargo?.isOpen){this.closeCargo();return;}
     if(code==='Escape'&&this.stationUI.isOpen){this.stationUI.close();this.openStation=null;this.setScreen('playing',false);return;}
     if(code===keys.maintenance&&this.screen==='playing'){if(this.activeItem()==='hammer')this.openHammerMenu();else this.ui.notify('Equip a builder\'s hammer, aim at a structure and use RMB');return;}
     if(code==='Escape'&&this.screen==='settings'){this.ui.backFromSettings();return;}
@@ -656,7 +659,7 @@ export class GameApp {
     if(!this.simulation){this.torchLight.intensity=0;return;}
     const active=this.simulation.state.inventory[this.simulation.state.activeSlot]?.itemId;
     const level=this.benchmarkStage.torch?1:playing&&(active==='torch'||active==='oilLantern')?this.held.torch.level:0,lit=level>.01;this.torchLight.visible=lit;
-    if(!lit){this.torchLight.intensity=0;return;}
+    if(!lit){const night=1-this.environment.atmosphere.daylightAmount;/* the hands of a driver are free, so the lamp of the hands lights the track */if(this.below<0&&night>.15&&this.rail?.lamp(this.torchLight.position)){this.torchLight.visible=true;this.torchLight.intensity=130*night;this.torchLight.distance=34;return;}this.torchLight.intensity=0;return;}
     this.camera.getWorldDirection(this.direction);
     this.torchLight.position.copy(this.camera.position).addScaledVector(this.direction,.42);this.torchLight.position.y-=.65;
     // The physical light is intentionally broader than the flame mesh: a
@@ -712,7 +715,7 @@ export class GameApp {
   /** Puts the work train of the save on the rails. */
   private startRailway():void{
     const works=this.environment.transportWorks,line=this.environment.transport?.rail;if(!works?.rail||!line)return;const panel=document.createElement('div');panel.className='train-panel';panel.hidden=true;this.uiContainer.append(panel);
-    const rail=this.rail=new RailService({scene:this.scene,camera:this.camera,weather:()=>({rain:this.below>=0?0:this.lastWeather.rain,day:this.below>=0?0:this.environment.atmosphere.daylightAmount}),line,works,physics:this.physics,player:this.player,interactions:this.interactions,panel,state:()=>this.simulation.state,language:()=>this.settings.language,interactKey:()=>this.settings.keybinds.interact.replace(/^Key/,''),down:code=>this.input.down(code),keys:()=>this.settings.keybinds,
+    const rail=this.rail=new RailService({cargo:car=>{this.railCargo??=new RailCargo(this.uiContainer,{pack:()=>this.simulation.state.inventory,language:()=>this.settings.language,close:()=>this.closeCargo(),move:(c,item,count,load)=>{const pack=this.simulation.state.inventory,n=load?loadCargo(pack,c,item,count):unloadCargo(pack,c,item,count,p=>this.simulation.fitsQueue(p));if(!n){this.ui.notify(this.settings.language==='cs'?(load?'Vůz je plný':'V batohu není místo'):(load?'The wagon is full':'No room in the pack'));return;}this.audio.emit({cueId:'foley.item.move'});this.rail?.reload(c.id);this.syncHeld();}});this.setScreen('station');this.railCargo.open(car);},scene:this.scene,camera:this.camera,weather:()=>({rain:this.below>=0?0:this.lastWeather.rain,day:this.below>=0?0:this.environment.atmosphere.daylightAmount}),line,works,physics:this.physics,player:this.player,interactions:this.interactions,panel,state:()=>this.simulation.state,language:()=>this.settings.language,interactKey:()=>this.settings.keybinds.interact.replace(/^Key/,''),down:code=>this.input.down(code),keys:()=>this.settings.keybinds,
       fuelInHand:()=>this.simulation.count('fuel')>0,useFuel:()=>{if(!this.simulation.count('fuel'))return false;this.simulation.removeItem('fuel',1);this.syncHeld();return true;},notify:(cs,en)=>this.ui.notify(this.settings.language==='cs'?cs:en),sound:(cueId,position,volume)=>void this.audio.emit({cueId,position,...(volume===undefined?{}:{volume})}),hurt:amount=>{this.damagePlayer(amount,'train');this.audio.play('error');}});
     void rail.dress(this.surfaceLibrary(),{value:0});
   }
@@ -964,6 +967,8 @@ export class GameApp {
   }
   /** A workbench has nothing to store: it opens straight on its research tree. */
   private showStation(s:Station):void{this.stationUI.sleep=sleepHours(this.simulation.state.timeOfDay)>0;if(s.kind.startsWith('workbench')){this.stationUI.close();this.techTreeUI.open(s,this.simulation.state);return;}this.stationUI.open(s,this.simulation.state.inventory,ensureProgression(this.simulation.state).stations,this.simulation.state.structures,this.stationPoiLabel(s));}
+  private railCargo:RailCargo|null=null;
+  private closeCargo():void{this.railCargo?.close();this.setScreen('playing',false);}
   private closeTechTree(){this.techTreeUI.close();this.openStation=null;this.setScreen('playing',false);}
   private sleepIn(id:string):void{
     const state=this.simulation.state,bed=this.station(id),p=state.player.position;if(bed?.kind!=='fieldBed')return;

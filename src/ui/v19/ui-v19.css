@@ -234,3 +234,5 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
 .train-panel[hidden]{display:none}
 /* The instruments of a cab lie where the belt is drawn. */
 #ui.v19.driving-train .hotbar-wrap.hotbar-wrap{display:none}
+.rail-cargo-list li>span{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rail-cargo-list li>span button{padding:6px 10px}.rail-cargo-list li>span button:disabled{opacity:.35;cursor:default}
+.rail-cargo .station-title-block{margin-bottom:14px}

@@ -85,10 +85,10 @@ Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět
 
 | Stav | Úkoly |
 | --- | --- |
-| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje |
-| 🟡 Právě se dělá | X23 spojování, hmotnost a uložení souprav (spojení, rozpojení a uložení fungují, zbývá doladění) · X24 náklad · X25 motory, klakson a světla |
-| ⏳ Zbývá | X24 nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch a podzemí · X8 malá místa a světová událost · X9 odložené návrhy · X10 grafika · X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra. Práce na to nečeká. |
+| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad ve vagonech (kromě terminálu) · X25 a X19 motory, houkačka, světla na kolejích |
+| 🟡 Právě se dělá | X17 stanice a parkoviště, X24 nákladový terminál u silnice, X18 dvojkolejné úseky |
+| ⏳ Zbývá | X12 mapa: povrch a podzemí · X8 malá místa a světová událost · X9 odložené návrhy · X10 grafika · X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

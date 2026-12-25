@@ -312,6 +312,41 @@ def tr_service(a):
     N(a, 'rust', [(.0, .10), (.20, .10, 2), (.21, .16, 2), (.19, .62, 2), (.16, .72, 2), (.06, .75)], -.92, F, .35, 'Y', 1, 18, 2, .45); C(a, 'rust', .055, 1.85, -.92, F + 1.62, .35, seg=10, tint=.5); [T(a, 'rust', [(-.92 + math.cos(t) * .15, F, .35 + math.sin(t) * .15), (-.92 + math.cos(t) * .15, F + .14, .35 + math.sin(t) * .15)], .016, 1, 6, .5) for t in (.5, 2.6, 4.7)]
     B(a, 'glow', 0, y1 - .02, 1.0, .14, .05, .14, (1, .85, .6), k=1, bev=0, part='lamp'); handbrake(a, H, F)
 
+# Goods that stand on the vehicles; the origin lies on the floor under the middle.
+def tr_crate(a):
+    """Shipping crate: boards in a frame, a stencil bar, rope handles."""
+    w, h = .88, .78
+    for s in (-1, 1):
+        for i in range(4): B(a, 'planks', s * (w / 2 - .02), .10 + (i + .5) * .165, 0, .022, .158, w - .06, .72 + .12 * (i * 5 % 3), k=2, bev=.004); B(a, 'planks', 0, .10 + (i + .5) * .165, s * (w / 2 - .02), w - .06, .158, .022, .66 + .12 * (i * 7 % 3), k=2, bev=.004)
+        for q in (-1, 1): B(a, 'planks', s * (w / 2 - .01), h / 2, q * (w / 2 - .06), .04, h, .09, .52, k=2, bev=.006); B(a, 'planks', q * (w / 2 - .06), h / 2, s * (w / 2 - .01), .09, h, .04, .52, k=2, bev=.006)
+        T(a, 'steel', [(s * (w / 2 + .02), .50, -.13), (s * (w / 2 + .05), .44, 0), (s * (w / 2 + .02), .50, .13)], .012, 1, 6, IRON); bolts(a, [(s * (w / 2 + .012), y, q * (w / 2 - .06)) for y in (.12, h - .10) for q in (-1, 1)], r=.012)
+    for i in range(5): B(a, 'planks', -w / 2 + .09 + i * .175, h - .015, 0, .168, .024, w, .80 + .10 * (i * 3 % 3), k=2, bev=.004)
+    B(a, 'planks', 0, .03, 0, w - .08, .05, w - .08, .5, k=1); [B(a, 'planks', x, h + .008, 0, .07, .022, w, .5, k=1) for x in (-.30, .30)]
+def tr_logs(a):
+    """Seven debarked logs on two bearers, tied with chains."""
+    r = random.Random(11); R = .145
+    for z in (-.7, .7): B(a, 'planks', 0, .04, z, 1.06, .08, .12, .5, k=1)
+    rows = [(4, .08 + R), (3, .08 + R + .245)]
+    for n, y in rows:
+        for i in range(n):
+            x = (i - (n - 1) / 2) * .272; q = R * r.uniform(.86, 1.); dz = r.uniform(-.05, .05); C(a, 'planks', q, 2.02, x, y, dz, 'Z', k=2, seg=[14, 9, 6][a.lod], r2=q * .93, tint=(.62 + .12 * r.random(), .52, .42)); [C(a, 'planks', q * .90, .012, x, y, dz + e * 1.012, 'Z', k=1, seg=[14, 9, 6][a.lod], tint=(1.25, 1.08, .82)) for e in (-1, 1)]
+    for z in (-.45, .45): S(a, 'steel', [(-.56, .06, z), (-.50, .40, z), (-.22, .68, z), (.22, .68, z), (.50, .40, z), (.56, .06, z)], .013, 1, 6, IRON)
+def tr_rubble(a):
+    """Quarried stone in a low box of boards."""
+    r = random.Random(23)
+    for s in (-1, 1):
+        for i in range(2): B(a, 'planks', s * .53, .13 + i * .21, 0, .035, .20, 1.96, .62 + .1 * i, k=2, bev=.005); B(a, 'planks', 0, .13 + i * .21, s * .97, 1.04, .20, .035, .58 + .1 * i, k=2, bev=.005)
+        for q in (-1, 1): B(a, 'steel', s * .55, .24, q * .95, .03, .46, .08, IRON, k=1)
+    B(a, 'planks', 0, .03, 0, 1.04, .05, 1.94, .5, k=1)
+    for i in range([46, 22, 9][a.lod]): x, z = r.uniform(-.40, .40), r.uniform(-.84, .84); s = r.uniform(.13, .23) * [1, 1.2, 1.7][a.lod]; e = 1 - max(abs(x) / .5, abs(z) / .95) ** 2; g = r.uniform(.75, 1.2); a.blob('stone', (s, s * .8, s * .8), P(x, .34 + .28 * e * r.uniform(.6, 1), z), (r.random() * 3, r.random() * 3, r.random() * 3), sub=2, sq=.4, noi=.4, tint=(g, g * .97, g * .92))
+def tr_pipes(a):
+    """Steel pipes over a few sheets, on bearers and under two straps."""
+    for z in (-.7, .7): B(a, 'planks', 0, .04, z, 1.0, .08, .12, .5, k=1)
+    for i in range(3): B(a, 'steel', .01 * (i - 1), .092 + i * .014, 0, .94, .010, 1.96 - i * .03, (.72, .74, .76), k=2, bev=0)
+    for n, y in ((8, .19), (7, .29), (6, .39)):
+        for i in range(n): x = (i - (n - 1) / 2) * .112; C(a, 'rust' if (i * 5 + n) % 6 == 0 else 'steel', .054, 2.05, x, y, .02 * ((i * 3 + n) % 4 - 1.5), 'Z', k=2, seg=[12, 8, 5][a.lod], tint=.8); [C(a, 'steel', .043, .006, x, y, .02 * ((i * 3 + n) % 4 - 1.5) + e * 1.026, 'Z', k=0, seg=10, tint=(.02, .02, .02)) for e in (-1, 1)]
+    for z in (-.45, .45): S(a, 'steel', [(-.50, .06, z), (-.50, .22, z), (-.36, .455, z), (.36, .455, z), (.50, .22, z), (.50, .06, z)], .011, 1, 6, IRON)
+
 ONLY = argv[1].split(',') if len(argv) > 1 else None
 bpy.ops.wm.read_factory_settings(use_empty=True); REPORT.clear()
 for i, (n, fn) in enumerate([(k[3:], v) for k, v in list(globals().items()) if k.startswith('tr_')]):

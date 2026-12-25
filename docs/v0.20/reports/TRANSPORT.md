@@ -94,4 +94,18 @@ The first train of boxes is gone. A set is now a list of vehicles, each with its
 | `train-qa.mjs walk` | 731942 | 7 ways |
 | `train-look.mjs`: all vehicles outside, four cabs by day, night and rain | 731942 | looked at by eye |
 
-**Not done yet:** loading by the player, new engine and horn sounds, light of the headlamps on surface rails at night, freight terminal. **Not measured:** frame time.
+## Freight, sounds and lamps (X23, X24, X25, X19)
+
+- **Freight.** E at a stopped wagon opens its window: goods in stacks go between pack and wagon, up to the room of the wagon and the pack. Things that wear stay out, because a wagon counts pieces and would renew them. Logs, stones, pipes and crates stand on the vehicles, with solid bodies; heaps and the float of the tank follow the load. A full wagon weighs 16 t more. The engine can take fuel from a tank wagon of its own train.
+- **Engines.** Two families of loops made in the game, idle and full load, for small carts and for the heavy locomotive. The lever fades between them, speed and power raise the pitch. A starter sounds at the desk. The rail sound is unchanged. No recordings and no outside sources.
+- **Horn.** Two notes on the carts, four on the heavy locomotive; it sounds as long as H is held and carries 300 or 420 m.
+- **Lamps.** White at the leading end, red at the tail. Above the ground the light of the hands, free while driving, lights the track ahead, so no light was added to the scene.
+
+| Check | Island | Result |
+| --- | --- | --- |
+| `tests/unit/world/freight.test.ts` | – | 4/4 |
+| `train-qa.mjs freight` | 731942 | 7/7 |
+| `train-qa.mjs ride` | 731942, 4242 | 13/13 each |
+| `train-qa.mjs save`, `couple` | 731942 | 9/9, 5/5 |
+
+The sounds were checked by their spectrum and loop seams, **not by ear**. **Not done yet:** freight terminal. **Not measured:** frame time.

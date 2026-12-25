@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {isEngine,STOCK,VEHICLES,type EngineKind,type VehicleKind} from '../../world/rollingStock';
+import {cargoLayout,type CargoProp} from '../../world/freight';
 import {filled,TRAIN,type Car} from '../../world/train';
 import {loadModelsV6} from '../envArt/modelsV6';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
@@ -51,11 +52,11 @@ export class Cab{
   dispose():void{for(const o of this.own)o.dispose();}
 }
 
-interface View{kind:VehicleKind;root:THREE.Group;levels:THREE.Group[];cab:Cab|null;load:THREE.Object3D|null;level:THREE.Object3D|null;lamps:{mesh:THREE.Mesh;end:1|-1;own:boolean}[];shown:number}
+interface View{kind:VehicleKind;root:THREE.Group;levels:THREE.Group[];cab:Cab|null;load:THREE.Object3D|null;level:THREE.Object3D|null;lamps:{mesh:THREE.Mesh;end:1|-1;own:boolean}[];shown:number;cargo:string;goods:THREE.InstancedMesh[]}
 /** Pictures of all vehicles: one group each, bogies and axles of all of them in shared instances. */
 export class TrainStock{
   readonly root=new THREE.Group();ready=false;private readonly library=new Map<string,Part[][]>();private readonly views=new Map<number,View>();private readonly own:(THREE.Material|THREE.BufferGeometry)[]=[];private readonly gear:{mesh:THREE.InstancedMesh;lod:number;axle:boolean}[]=[];private readonly lens:{geometry:THREE.CircleGeometry;white:THREE.MeshBasicMaterial;red:THREE.MeshBasicMaterial;dark:THREE.MeshBasicMaterial};
-  private readonly m=new THREE.Matrix4();private readonly t=new THREE.Matrix4();private readonly far=new THREE.Vector3();
+  private readonly m=new THREE.Matrix4();private readonly t=new THREE.Matrix4();
   constructor(){this.root.name='Rolling stock';this.lens={geometry:new THREE.CircleGeometry(1,20),white:new THREE.MeshBasicMaterial({color:0xfff2d0,toneMapped:false}),red:new THREE.MeshBasicMaterial({color:0xff2a16,toneMapped:false}),dark:new THREE.MeshBasicMaterial({color:0x35342f})};this.own.push(this.lens.geometry,this.lens.white,this.lens.red,this.lens.dark);}
   async load(surfaces:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{
     const scene=await loadModelsV6('trains_v12'),made=await surfaces.apply([scene],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='glass'){const glass=cabGlass();this.own.push(glass);made.set(slot,glass);}else trainMaterial(m,slot);}
@@ -64,10 +65,10 @@ export class TrainStock{
   }
   /** Makes and removes pictures so that there is exactly one for every vehicle. */
   sync(cars:readonly Car[]):void{
-    if(!this.ready)return;const live=new Set(cars.map(c=>c.id));for(const [id,v] of this.views)if(!live.has(id)){v.root.removeFromParent();v.cab?.dispose();this.views.delete(id);}for(const car of cars)if(!this.views.has(car.id))this.views.set(car.id,this.make(car.kind));
+    if(!this.ready)return;const live=new Set(cars.map(c=>c.id));for(const [id,v] of this.views)if(!live.has(id)){v.root.removeFromParent();v.cab?.dispose();v.goods.forEach(g=>g.dispose());this.views.delete(id);}for(const car of cars)if(!this.views.has(car.id))this.views.set(car.id,this.make(car.kind));
   }
   private make(kind:VehicleKind):View{
-    const root=new THREE.Group(),view:View={kind,root,levels:[],cab:null,load:null,level:null,lamps:[],shown:-1},moving=new Set(['power','brake','horn','light']);root.name=`Vehicle ${kind}`;
+    const root=new THREE.Group(),view:View={kind,root,levels:[],cab:null,load:null,level:null,lamps:[],shown:-1,cargo:'',goods:[]},moving=new Set(['power','brake','horn','light']);root.name=`Vehicle ${kind}`;
     this.library.get(kind)?.forEach((parts,lod)=>{const g=new THREE.Group();for(const p of parts){if(moving.has(p.part)&&lod===0)continue;const mesh=new THREE.Mesh(p.geometry,p.material);mesh.castShadow=lod<2&&p.slot!=='glass';mesh.receiveShadow=p.slot!=='glass';if(p.slot==='glass')mesh.renderOrder=12;g.add(mesh);if(p.part==='load'){mesh.userData.load=true;}if(p.part==='level')view.level=mesh;}
       if(lod===0&&isEngine(kind)){view.cab=new Cab(kind,parts.filter(p=>moving.has(p.part)));g.add(view.cab.root);}g.visible=false;root.add(g);view.levels.push(g);});
     const spec=STOCK[kind],lamp=(x:number,y:number,z:number,r:number,end:1|-1,own:boolean)=>{const mesh=new THREE.Mesh(this.lens.geometry,this.lens.dark);mesh.position.set(x,y,z+end*.012);mesh.scale.setScalar(r*.9);if(end<0)mesh.rotation.y=Math.PI;root.add(mesh);view.lamps.push({mesh,end,own});};
@@ -77,17 +78,22 @@ export class TrainStock{
   cab(id:number):Cab|null{return this.views.get(id)?.cab??null;}
   /** Sets one vehicle in its place. `lit`: +1 white and -1 red at its front and rear end, 0 dark. */
   place(car:Car,position:THREE.Vector3,rotation:THREE.Euler,lit:readonly [front:number,rear:number]):void{
-    const v=this.views.get(car.id);if(!v)return;v.root.position.copy(position);v.root.rotation.copy(rotation);v.root.updateMatrixWorld();const share=filled(car);for(const g of v.levels)for(const o of g.children)if(o.userData.load){o.visible=share>0;o.position.y=(share-1)*.98;}if(v.level)v.level.position.y=share*.84;
+    const v=this.views.get(car.id);if(!v)return;v.root.position.copy(position);v.root.rotation.copy(rotation);v.root.updateMatrixWorld();const share=filled(car);for(const g of v.levels)for(const o of g.children)if(o.userData.load){o.visible=share>0;o.position.y=(share-1)*.98;}if(v.level)v.level.position.y=share*.84;this.goods(v,car);
     for(const l of v.lamps){const s=lit[l.end>0?0:1]!;l.mesh.visible=l.own||s<0;l.mesh.material=s>0?this.lens.white:s<0?this.lens.red:this.lens.dark;}
+  }
+  /** Crates, logs and the like that stand on a vehicle; made again when the load changed enough to be seen. */
+  private goods(v:View,car:Car):void{
+    const pieces=cargoLayout(car),key=pieces.map(p=>p.prop+p.x+p.y+p.z).join();if(key===v.cargo)return;v.cargo=key;v.goods.forEach(g=>{g.removeFromParent();g.dispose();});v.goods=[];const up=new THREE.Vector3(0,1,0),one=new THREE.Vector3(1,1,1);
+    for(const prop of new Set<CargoProp>(pieces.map(p=>p.prop))){const mine=pieces.filter(p=>p.prop===prop);this.library.get(prop)?.forEach((parts,lod)=>{for(const p of parts){const mesh=new THREE.InstancedMesh(p.geometry,p.material,mine.length);mine.forEach((q,i)=>mesh.setMatrixAt(i,this.m.compose(new THREE.Vector3(q.x,q.y,q.z),new THREE.Quaternion().setFromAxisAngle(up,q.turn),one)));mesh.castShadow=lod<2;mesh.receiveShadow=true;v.levels[lod]!.add(mesh);v.goods.push(mesh);}});}
   }
   /** Chooses the detail by distance and lays out the running gear. `gear` gives the turn of both bogies and of the wheels. */
   draw(eye:THREE.Vector3,gear:(id:number)=>{bogies:readonly [number,number];roll:number}|null):void{
     const counts=new Map<string,number>();for(const [id,v] of this.views){const d=v.root.position.distanceTo(eye),lod=d<LOD[0]?0:d<LOD[1]?1:d<LOD[2]?2:-1;if(lod!==v.shown){v.shown=lod;v.levels.forEach((g,i)=>{g.visible=i===lod;});v.root.visible=lod>=0;}if(lod<0)continue;const g=gear(id);if(!g)continue;const h=STOCK[v.kind].bogie;
       for(const e of [0,1] as const){this.t.makeRotationY(g.bogies[e]);this.t.setPosition(0,0,e?h:-h);this.t.premultiply(v.root.matrixWorld);const k=`b${lod}`,n=counts.get(k)??0;if(n>=REACH*2)continue;for(const x of this.gear)if(!x.axle&&x.lod===lod)x.mesh.setMatrixAt(n,this.t);counts.set(k,n+1);
         for(const dz of [-.55,.55]){this.m.makeRotationX(g.roll);this.m.setPosition(0,TRAIN.WHEEL,dz);this.m.premultiply(this.t);const q=`a${lod}`,j=counts.get(q)??0;for(const x of this.gear)if(x.axle&&x.lod===lod)x.mesh.setMatrixAt(j,this.m);counts.set(q,j+1);}}}
-    for(const x of this.gear){x.mesh.count=counts.get(`${x.axle?'a':'b'}${x.lod}`)??0;x.mesh.visible=x.mesh.count>0;x.mesh.instanceMatrix.needsUpdate=x.mesh.visible;}void this.far;
+    for(const x of this.gear){x.mesh.count=counts.get(`${x.axle?'a':'b'}${x.lod}`)??0;x.mesh.visible=x.mesh.count>0;x.mesh.instanceMatrix.needsUpdate=x.mesh.visible;}
   }
-  dispose():void{this.root.removeFromParent();for(const v of this.views.values())v.cab?.dispose();this.views.clear();for(const g of this.gear)g.mesh.dispose();for(const o of this.own)o.dispose();}
+  dispose():void{this.root.removeFromParent();for(const v of this.views.values()){v.cab?.dispose();v.goods.forEach(g=>g.dispose());}this.views.clear();for(const g of this.gear)g.mesh.dispose();for(const o of this.own)o.dispose();}
 }
 /** Marks what lies inside a cab: only there does the ceiling lamp shine. */
 function inCab(geometry:THREE.BufferGeometry,kind:VehicleKind):void{
