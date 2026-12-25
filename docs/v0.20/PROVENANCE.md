@@ -16,6 +16,8 @@ The scripts load the helpers of `build_stations_v6.py` and `build_props.py` and 
 
 ## held_v7
 
+Exported again on 2026-12-25 with Blender 5.2.2: both plate vests lean back in the hands so that their plates are seen. No model changed.
+
 | Model | Triangles LOD0 / 1 / 2 |
 | --- | --- |
 | steelHatchet | 1966 / 0 / 0 |

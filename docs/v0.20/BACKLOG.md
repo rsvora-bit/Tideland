@@ -82,7 +82,7 @@ Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
 
 ## After the main scope: quality pass
 
-**State: planned.** Asked for by Roman on 2026-12-25; begins only when the main scope of v0.20 is finished.
+**State: done on 2026-12-25** ([report](reports/QUALITY-PASS.md)). Asked for by Roman the same day. Some lines of the main scope were still open and stay listed in [Areas](AREAS.md).
 
 1. Look at every new model and icon in the game itself.
 2. Repair weak materials, unnatural proportions, plain silhouettes and bad lighting.
@@ -93,5 +93,15 @@ Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
 7. Gallery before and after, contact sheet of all new icons.
 8. Regression tests and performance.
 9. Write down the results and push to the v0.20 branch.
+
+Ideas from the pass:
+
+| Priority | Idea |
+| --- | --- |
+| P1 | More reserve for the menu start: 4.75 to 5.54 s of 5.5 s on the M5 |
+| P1 | Frame times on the RTX 5060, v0.19.0 and v0.20 |
+| P2 | Hand models for materials: 53 kinds show empty gloves |
+| P2 | Clearer glass when seen from above; the material is shared with approved lamps |
+| P3 | A sample of the wall lamp on a wall in the gallery |
 
 Further ideas go into this backlog by priority. No large new system without approval; no multiplayer; no release of v0.20; `main` and release tags stay as they are.

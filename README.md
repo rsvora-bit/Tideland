@@ -261,7 +261,7 @@ All 8 `v0.18.0` scenes (including Main Menu) and historical captures across prev
 | --- | --- | --- |
 | v0.18.0 | Living World | Released |
 | v0.19.0 | Player Experience | Released |
-| v0.20.0 | [World & Survival Overhaul](./docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md): building, survival, economy, living island, graphics | Planned next |
+| v0.20.0 | [World & Survival Overhaul](./docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md): building, survival, economy, living island, graphics | In development, not released |
 | v0.23+ | Multiplayer research and further refinement | Future, subject to validation |
 
 The public game is built from `main`. The next version is developed on its own branch after this release; planned features are not part of the published game.

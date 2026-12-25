@@ -15,6 +15,8 @@
 | [Provenance](PROVENANCE.md) | who made the models and icons, with which script, triangles |
 | [Hand-over for Codex](HANDOFF-CODEX.md) | tasks that can start without further questions |
 | [Hand-over for Antigravity](HANDOFF-ANTIGRAVITY.md) | prototypes and checks in the game |
+| [Gallery](GALLERY.md) | new and reworked items, before and after |
+| [Windows playtest](WINDOWS-PLAYTEST.md) | what Roman tries on the RTX 5060 (Czech) |
 | [QA plan](QA-PLAN.md) | tests, saves, performance, visual approval |
 
 ## Data

@@ -354,7 +354,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | --- | --- |
 | yard M with all new items and stations | done |
 | new building pieces in three materials, yard M | done |
-| river and lake prototype | planned |
+| river and lake prototype | done, yard N |
 
 - **Reworked:** nothing.
 - **Kept:** existing zones, their places and their tests.
@@ -375,7 +375,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 | 400-piece base as a scene: 623 extra draw calls before, 20 now (limit 60); placement check 0.11 ms ([report](reports/DRAWING-COST.md)) | done |
 | G2 draw calls and ground, in the forest too ([report](reports/DRAWING-COST.md)) | done |
 | G11 saving of the sky order alone: 0.15 to 0.30 ms on the M5 | done |
-| menu ready within 5.5 s on the M5: 4.9 to 5.9 s in the last five runs, 5.8 to 6.7 s before; on the edge | in progress |
+| menu ready within 5.5 s on the M5: 4.75 to 4.92 s in three runs, 5.54 s once right after the test suites; on the edge | in progress |
 
 - **Reworked:** drawing of bases and forest.
 - **Kept:** limits of all profiles; 14.5 ms for High on the M5 stays preliminary.

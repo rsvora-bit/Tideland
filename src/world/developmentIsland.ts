@@ -84,6 +84,8 @@ export const DEVELOPMENT_ORES:readonly Readonly<{kind:'stone'|'metal'|'sulfur'|'
   // The model of an ore follows from its place, so each column looks for a spot that shows the next of the three models.
   const x=-85+column*7;let z=158+variant*6;for(let i=0;i<200&&Math.floor(Math.abs(Math.sin(x*12.9898+z*78.233))*3)!==variant;i++)z+=.013;return{kind,x,z,size:[.85,1.1,1.35][variant]!};}));
 export const DEVELOPMENT_PLANTS:readonly Readonly<{kind:'fiber'|'berries'|'wood';x:number;z:number;size:number}>[]=(['fiber','berries','wood'] as const).flatMap((kind,row)=>[0,1].map(i=>({kind,x:-57+i*3,z:158+row*5,size:1+i*.25})));
+/** Yarrow and mushrooms of v0.20, one row further. */
+export const DEVELOPMENT_FORAGE:readonly Readonly<{kind:'herbs'|'mushroom';x:number;z:number}>[]=(['herbs','mushroom'] as const).flatMap((kind,row)=>[0,1,2].map(i=>({kind,x:-51+row*3,z:158+i*3})));
 /** One tree of every species for felling, then the grove. Species as in Environment.populateTrees. */
 export const DEVELOPMENT_TREES:readonly Readonly<{x:number;z:number;scale:number;species:number}>[]=[
   ...Array.from({length:10},(_,species)=>({x:-94+(species%5)*9,z:180+Math.floor(species/5)*10,scale:.95,species})),

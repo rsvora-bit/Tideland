@@ -194,7 +194,7 @@
     "lods": 3
    },
    "unitTests": 7,
-   "browserTests": 7,
+   "browserTests": 8,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -417,7 +417,7 @@
     "triangles": 2000
    },
    "unitTests": 13,
-   "browserTests": 11,
+   "browserTests": 12,
    "grade": "B",
    "visual": "",
    "work": "Name, quick stack, sort",
@@ -471,7 +471,7 @@
     "triangles": 4984
    },
    "unitTests": 10,
-   "browserTests": 8,
+   "browserTests": 11,
    "grade": "B",
    "visual": "",
    "work": "Refines sulfur and high quality metal and leaves charcoal; same slots, old jobs go on",
@@ -577,7 +577,7 @@
     "triangles": 7780
    },
    "unitTests": 6,
-   "browserTests": 7,
+   "browserTests": 8,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -628,7 +628,7 @@
     "triangles": 5272
    },
    "unitTests": 4,
-   "browserTests": 6,
+   "browserTests": 7,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -732,7 +732,7 @@
     "triangles": 1744
    },
    "unitTests": 6,
-   "browserTests": 6,
+   "browserTests": 7,
    "grade": "B",
    "visual": "",
    "work": "Producer in the power network; accepts liquid fuel, wood keeps working",
@@ -978,8 +978,8 @@
     "triangles": 584,
     "lods": 3
    },
-   "unitTests": 28,
-   "browserTests": 27,
+   "unitTests": 30,
+   "browserTests": 31,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1014,8 +1014,8 @@
     "triangles": 3600,
     "lods": 3
    },
-   "unitTests": 25,
-   "browserTests": 25,
+   "unitTests": 27,
+   "browserTests": 28,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
    "work": "",
@@ -1057,8 +1057,8 @@
     "triangles": 112,
     "lods": 3
    },
-   "unitTests": 27,
-   "browserTests": 46,
+   "unitTests": 28,
+   "browserTests": 50,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1095,7 +1095,7 @@
     "lods": 3
    },
    "unitTests": 9,
-   "browserTests": 12,
+   "browserTests": 13,
    "grade": "B",
    "visual": "Loose flax bundle with fine stems and a twisted tie; the stems are too thick today",
    "work": "",
@@ -1135,7 +1135,7 @@
     "lods": 3
    },
    "unitTests": 6,
-   "browserTests": 11,
+   "browserTests": 12,
    "grade": "B",
    "visual": "Smooth round berries on a twig with real leaf shapes instead of green blocks",
    "work": "",
@@ -1170,7 +1170,7 @@
     "lods": 3
    },
    "unitTests": 7,
-   "browserTests": 4,
+   "browserTests": 5,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2816,7 +2816,7 @@
     "lods": 3
    },
    "unitTests": 4,
-   "browserTests": 4,
+   "browserTests": 5,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2850,7 +2850,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -3005,7 +3005,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3103,7 +3103,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3259,7 +3259,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3418,7 +3418,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3455,7 +3455,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3490,7 +3490,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 0,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3683,7 +3683,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4395,7 +4395,7 @@
     "triangles": 15986
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4447,7 +4447,7 @@
     "triangles": 3298
    },
    "unitTests": 2,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4606,7 +4606,7 @@
     "triangles": 3814
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4764,7 +4764,7 @@
     "triangles": 2470
    },
    "unitTests": 2,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4815,7 +4815,7 @@
     "triangles": 6148
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4967,7 +4967,7 @@
     "triangles": 4392
    },
    "unitTests": 7,
-   "browserTests": 9,
+   "browserTests": 11,
    "grade": "A",
    "visual": "",
    "work": "",

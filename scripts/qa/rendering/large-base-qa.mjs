@@ -29,4 +29,6 @@ if(process.argv.includes('--census')){await look();await game.wait(1500);const r
 const extra=built.calls-empty.calls;for(const [name,v] of Object.entries({empty,built,inside}))console.log(name,JSON.stringify(v));
 game.check(extra<=DRAW_LIMIT,`the base adds at most ${DRAW_LIMIT} draw calls`,`${extra}`);
 await game.finish({spot,empty,built,inside,extra});
+// The service of esbuild would keep the process open.
+process.exit(0);
 function sorted(v){return Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;}
