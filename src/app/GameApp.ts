@@ -102,6 +102,7 @@ import {graphicsSignature} from '../benchmark/graphicsSignature';
 import {BENCHMARK_SEED,CINEMATIC_SCENES} from '../benchmark/protocol';
 import {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import {planMenuPreview,PREVIEW_ATTEMPT_KEY} from './menuPreview';
+import {playMode} from './playMode';
 import {MenuScene} from './menu/MenuScene';
 import {GAME_VERSION} from '../config/version';
 import {saveGame,loadGame,listSaveSlots,latestSaveSlot,deleteSave,resetSave,loadSettings,saveSettings} from '../save/storage';
@@ -163,6 +164,7 @@ function createSandRockPreviewLod(source:THREE.Object3D):THREE.LOD{
 // Rock faces are too steep to stand on, so a mountain jump ends on the nearest ledge below one.
 /** Stations that work only with nothing above them. */
 const OPEN_SKY:ReadonlySet<string>=new Set(['rainCollector','solarPanel','windGenerator']);
+const PLAY_MODE=playMode(location.search,{dev:import.meta.env.DEV,qa:import.meta.env.VITE_TIDELAND_QA==='1'});
 export class GameApp {
   readonly scene=new THREE.Scene();readonly camera=new THREE.PerspectiveCamera(60,1,.075,1700);private readonly projection=new FirstPersonProjection(this.camera);readonly renderer:THREE.WebGLRenderer;
   private readonly reducedMotionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -296,7 +298,7 @@ export class GameApp {
   }
   /** Build the island the player will most likely enter, so Continue or the first New Game does not load twice. */
   private async makePreviewWorld(){
-    const parameters=new URLSearchParams(location.search),qa=import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1',plan=planMenuPreview({fixed:qa&&parameters.get('menu-island')!=='player',previousAttemptFailed:sessionStorage.getItem(PREVIEW_ATTEMPT_KEY)!==null,latestSlot:latestSaveSlot(),load:loadGame,randomSeed:()=>this.randomWorldSeed(),defaultSeed:WORLD.SEED});
+    const plan=planMenuPreview({fixed:!PLAY_MODE.playerIsland,previousAttemptFailed:sessionStorage.getItem(PREVIEW_ATTEMPT_KEY)!==null,latestSlot:latestSaveSlot(),load:loadGame,randomSeed:()=>this.randomWorldSeed(),defaultSeed:WORLD.SEED});
     if(plan.kind==='save'){
       // A save that breaks world creation must not lock the player out of the menu: the next load falls back.
       sessionStorage.setItem(PREVIEW_ATTEMPT_KEY,String(plan.slot));
@@ -837,7 +839,7 @@ export class GameApp {
   }
   /** A new survivor lies on the shore with closed eyes. Loading a save never comes here. */
   private beginWake(short:boolean):void{
-    const qa=import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1';if(!this.settings.wakeUp||qa&&new URLSearchParams(location.search).get('wake')!=='1')return;
+    if(!this.settings.wakeUp||!PLAY_MODE.wake)return;
     this.wake.onPhase=phase=>{if(phase==='eyes')this.audio.emit({cueId:'foley.body.stir',volume:.6});if(phase==='rising'){this.audio.emit({cueId:'foley.body.stir'});this.wakeStill=0;}if(phase==='off')this.stopWake();};
     this.player.autoRun=false;this.wake.start(short,!this.settings.cameraShake||this.reducedMotionQuery.matches);this.held.stowed=true;this.updateWake(0);
   }
@@ -1424,20 +1426,18 @@ export class GameApp {
    * production builds drop it together with its GLB assets.
    */
   private viewmodelPrototype:import('../rendering/viewmodel/ViewmodelRig').ViewmodelRig|null=null;
-  private runtimeViewmodelAttempted=false;
-  /** Production-only V4 viewmodel. A failed asset load leaves the legacy hands untouched. */
+  private runtimeViewmodelTries=0;private runtimeViewmodelLoading=false;
+  /** The hands of the published game. A failed load leaves the first hands until a world starts, then it is tried again. */
   private async ensureRuntimeV4Viewmodel():Promise<void>{
-    const qaBuild=import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1';
-    // QA builds compare against the legacy hands unless a suite asks for the shipped ones.
-    if(this.runtimeViewmodelAttempted||qaBuild&&new URLSearchParams(location.search).get('viewmodel')!=='production')return;
-    this.runtimeViewmodelAttempted=true;
+    if(!PLAY_MODE.hands||this.viewmodelPrototype||this.runtimeViewmodelLoading||this.runtimeViewmodelTries>=3)return;
+    this.runtimeViewmodelTries++;this.runtimeViewmodelLoading=true;
     try{
       const {loadRuntimeV4Viewmodel}=await import('../rendering/viewmodel/runtimeV4Viewmodel');
       const rig=await loadRuntimeV4Viewmodel();
       this.viewmodelPrototype=rig;this.held.setOverlay(rig);rig.warmup(this.renderer,this.held.camera);this.held.warmup(this.renderer);
     }catch(error){
       console.warn('V4 first-person model unavailable; keeping the legacy viewmodel.',error);
-    }
+    }finally{this.runtimeViewmodelLoading=false;}
   }
   private async setViewmodelPrototype(enabled:boolean){
     if(!(import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1'))return {enabled:false,reason:'unavailable in this build'};

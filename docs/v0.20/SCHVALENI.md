@@ -1,6 +1,6 @@
-# Galerie ke schválení
+# Schválená galerie
 
-Snímky ze hry, stejný svět (seed 731942), stejné místo, vlevo předchozí a vpravo nový stav. Vzhled zatím **není schválený**; u každé části stačí napsat ano, ne, nebo co změnit.
+Snímky ze hry, stejný svět (seed 731942), stejné místo, vlevo předchozí a vpravo nový stav. Vzhled **schválil Roman 25. 12. 2026** (části A až F).
 
 | Část | Galerie |
 | --- | --- |

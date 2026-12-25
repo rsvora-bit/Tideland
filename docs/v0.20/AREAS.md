@@ -6,7 +6,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 
 ## Building
 
-**State: done, look not approved yet**
+**State: done**
 
 **Today.** Six pieces (foundation, wall, doorway, floor, roof, door) in wood, stone and metal, damage, repair and upgrade with the hammer, homestead beacon and door locks.
 
@@ -81,7 +81,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | hand models | done |
 | 12 building pieces in three grades, five containers | done |
 | vehicles and new places | planned |
-| approval of the looks by Roman | planned |
+| approval of the looks by Roman (items, building, places, lakes and rivers), 2026-12-25 | done |
 
 - **Reworked:** 18 weak models and 4 weak icons.
 - **Kept:** workbenches I to III, field kitchen, reinforced chest, the 29 approved items; older files stay in the repository.
@@ -164,8 +164,8 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | --- | --- |
 | new materials and food in existing containers | done |
 | red barrel, large crate, tool chest, medical case, sunken chest; new islands only | done |
-| L5 garage, boat shed and field clinic on new islands: loot, notes, sealed cases, reached on foot | done, look not approved yet |
-| L6 two sunken fishing boats with a crate, a sealed case and a sunken chest | done, look not approved yet |
+| L5 garage, boat shed and field clinic on new islands: loot, notes, sealed cases, reached on foot | done |
+| L6 two sunken fishing boats with a crate, a sealed case and a sunken chest | done |
 | single abandoned vehicles between the places | planned; a pickup stands at the garage and a van at the clinic |
 
 - **Reworked:** tables of contents.
@@ -186,7 +186,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | L3 ore comes back out of sight, never near a base | done |
 | L4 density by biome measured on three islands, table below | done |
 | L8 river and lake: prototype on the Development Island, yard N | done |
-| Lakes and rivers on new islands: beds, banks, drinking, swimming, sound, map; older islands stay as they are | done, look not approved yet |
+| Lakes and rivers on new islands: beds, banks, drinking, swimming, sound, map; older islands stay as they are | done |
 
 **Things to gather per hectare of each biome** (seeds 731942 / 4021 / 88, `scripts/qa/world/density-by-biome.mjs`, new worlds of v0.20):
 

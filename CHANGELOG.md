@@ -21,6 +21,8 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Fixed
 
+- `npm run dev` starts like the published game: waking up on the shore and the new hands no longer need a switch in the address.
+- When the model of the hands fails to load, the game tries again instead of keeping the first hands until the page is reloaded.
 - A long game could no longer be saved once more than 500 things lay on the ground: arrows, spoils and leftovers were not counted. Small piles of the same item now join when the limit is reached.
 - Automatic saving no longer reads and checks all five slots each time; after a simulated game of 200 days a save takes 17.5 ms instead of 56.8 ms on the M5.
 

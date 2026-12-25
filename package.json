@@ -54,6 +54,7 @@
     "test:asset-requests": "node scripts/qa/visual/asset-requests-qa.mjs",
     "test:development-yards": "node scripts/qa/rendering/development-yards-qa.mjs",
     "test:containers-cooking": "node scripts/qa/gameplay/containers-cooking-qa.mjs",
+    "test:arrival": "node scripts/qa/player/arrival-qa.mjs",
     "test:swim-wake": "node scripts/qa/player/swim-wake-qa.mjs",
     "test:outposts": "node scripts/qa/world/outposts-qa.mjs",
     "test:frame-measure": "node scripts/qa/rendering/frame-measure-qa.mjs",

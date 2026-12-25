@@ -55,4 +55,4 @@ In the failed run every step of the start was slower by about a sixth; the compu
 - Single vehicles between the places. (Hand models of the 53 materials and kits, optional upkeep, new places and rivers came later: [second pass](SECOND-PASS.md).)
 - Reworked items have new looks; planned changes of their function are only partly done.
 - Limits for the size of a save are not measured.
-- Nobody but the agent has looked at the new models. Roman's approval is open.
+- Roman approved the looks of the galleries on 2026-12-25.

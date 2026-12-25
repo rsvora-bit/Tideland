@@ -279,7 +279,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Run the unit suite and production build with:
+Open the URL printed by Vite. To play or measure the game as it is published, use `npm run build` and `npm run preview` instead (http://localhost:4173). Run the unit suite and production build with:
 
 ```bash
 npm test

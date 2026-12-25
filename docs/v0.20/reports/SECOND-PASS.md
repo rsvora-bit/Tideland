@@ -1,6 +1,6 @@
 # Second pass: hands, upkeep, animations, places, rivers
 
-2026-12-25, M5, High, Chrome with Metal. Pictures for approval: [SCHVALENI](../SCHVALENI.md) (Czech). The looks are **not approved yet** and v0.20 is not released.
+2026-12-25, M5, High, Chrome with Metal. Pictures: [SCHVALENI](../SCHVALENI.md) (Czech). Roman approved these looks on 2026-12-25; v0.20 is not released.
 
 | Asked for | State | What is there, what is not |
 | --- | --- | --- |
