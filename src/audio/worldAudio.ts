@@ -77,6 +77,8 @@ export interface WorldAudioFrame {
   heightAt:HeightSampler;
   torchLit:boolean;
   torchPosition?:Vec3Like;
+  /** Nearest points of running fresh water. */
+  streams?:readonly (Vec3Like&{loud:number})[];
   moment?:NatureMoment;
 }
 
@@ -100,6 +102,7 @@ export class WorldAudio {
     if(this.shoreTimer<=0){this.shoreTimer=SHORE_INTERVAL;this.shore=probeShore(frame.heightAt,l.x,l.z);this.mixer.setShore(this.shore);}
     const emitters=stationEmitters(frame.stations);
     if(frame.torchLit&&frame.torchPosition)emitters.push({id:'held:torch',kind:'torch',position:frame.torchPosition,gain:.22,max:10,ref:1});
+    frame.streams?.forEach((s,i)=>emitters.push({id:`stream:${i}`,kind:'stream',position:{x:s.x,y:s.y,z:s.z},gain:.34*s.loud,max:26,ref:2.5}));
     this.mixer.setEmitters(emitters);
     this.hush-=frame.dt;const night=moment?Math.max(0,1-moment.daylight/.3):0,dusk=moment?Math.max(0,1-Math.abs(moment.daylight-.35)/.35):0,rain=moment?.rain??0,storm=moment?.storm??0;
     for(const actor of frame.actors){

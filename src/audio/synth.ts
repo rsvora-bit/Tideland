@@ -159,9 +159,9 @@ export function limitPeak<T extends Float32Array>(data:T,ceiling=.9):T{
   return data;
 }
 
-export type LoopKind='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch';
+export type LoopKind='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream';
 
-export const LOOP_SECONDS:Record<LoopKind,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3};
+export const LOOP_SECONDS:Record<LoopKind,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6};
 
 /** Renders a seamless loop: the tail is cross-faded into the head over 0.25 s. */
 export function renderLoop(kind:LoopKind,sampleRate:number,seed:number):Float32Array<ArrayBuffer>{
@@ -194,6 +194,8 @@ export function renderLoop(kind:LoopKind,sampleRate:number,seed:number):Float32A
     case 'foliage':add('pink','bandpass',2100,.45,.32,t=>.55+.45*Math.sin(2*Math.PI*t/period(3)+1)**2);break;
     case 'fire':add('brown','lowpass',420,.6,1.4);crackle(11,2600,.35);crackle(3,900,.25);break;
     case 'furnace':add('brown','lowpass',260,.7,2.6);add('pink','bandpass',700,.6,.12);crackle(7,2300,.22);break;
+    // Running water: a soft body, a bright ripple that comes and goes, and drops.
+    case 'stream':add('pink','bandpass',520,.6,.42,t=>.7+.3*Math.sin(2*Math.PI*t/period(3)+.5)**2);add('pink','bandpass',1500,.8,.26,t=>.5+.5*Math.sin(2*Math.PI*t/period(7))**2);add('white','bandpass',3600,.9,.05);crackle(16,1250,.16);crackle(7,780,.2);break;
     case 'torch':add('brown','lowpass',900,.5,.8);crackle(6,3200,.18);break;
     case 'machine':hum(55,'saw',.05);hum(110,'sine',.08);add('pink','bandpass',1200,.8,.05);break;
     case 'recycler':hum(80,'triangle',.06,t=>.7+.3*Math.sin(2*Math.PI*t/period(8)));add('brown','bandpass',1500,1.2,1.1,t=>.5+.5*Math.sin(2*Math.PI*t/period(12))**4);break;

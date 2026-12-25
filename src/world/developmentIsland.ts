@@ -1,4 +1,5 @@
 import type {Vec3} from '../core/types';
+import {DEVELOPMENT_FRESH_WATER,carveFreshWater,freshWaterDistance} from './freshWater';
 
 export const DEVELOPMENT_ISLAND = Object.freeze({
   id: 'tideland-development-island',
@@ -25,7 +26,7 @@ export function isInsideDevelopmentFernShowcase(x:number,z:number,marginMeters=0
   return Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x-DEVELOPMENT_FERN_SHOWCASE.x,z-DEVELOPMENT_FERN_SHOWCASE.z)<radius;
 }
 
-export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new';
+export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new'|'fresh';
 export interface DevelopmentZone {
   id: DevelopmentZoneId;
   /** Letter on the sign, on the panel map and in the QA guide. */
@@ -54,6 +55,7 @@ export const DEVELOPMENT_ZONES: readonly DevelopmentZone[] = Object.freeze([
   // Keep the fern/material test point in the dry temperate forest instead of the submerged east shelf.
   {id:'forest',letter:'L',name:{en:'Plant samples',cs:'Vzorky rostlin'},use:{en:'Plant models side by side',cs:'Modely rostlin vedle sebe'},position:{x:20,y:0,z:30},viewPosition:{x:20,z:30},focus:{x:20,y:8,z:37}},
   {id:'new',letter:'M',name:{en:'New in v0.20',cs:'Novinky v0.20'},use:{en:'Items on tables, stations and building pieces of v0.20',cs:'Předměty na stolech, stanice a stavební díly v0.20'},position:{x:62,y:0,z:192},focus:{x:62,y:7,z:214}},
+  {id:'fresh',letter:'N',name:{en:'Lake and stream',cs:'Jezero a potok'},use:{en:'Prototype: drinking, filling, swimming, sound and map of fresh water',cs:'Prototyp: pití, plnění, plavání, zvuk a mapa sladké vody'},position:{x:16,y:0,z:-60},focus:{x:35,y:3.4,z:-62}},
 ] as const);
 
 const ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
@@ -99,6 +101,7 @@ export const DEVELOPMENT_BOULDER_ZONES=[{x:-80,z:76,r:46},{x:-66,z:-58,r:58}] as
 const YARDS:readonly (readonly [x:number,z:number,rx:number,rz:number])[]=[[-72,168,24,24],[-114,170,16,18],[66,166,27,22],[106,160,15,17],[62,206,31,16],[26,160,9,14],[70,40,25,24],[64,61,12,8],[52,57,5,5],[64,92,10,6]];
 export function developmentSpotFree(x:number,z:number,margin:number):boolean{
   if(YARDS.some(([cx,cz,rx,rz])=>Math.abs(x-cx)<rx+margin&&Math.abs(z-cz)<rz+margin))return false;
+  if(freshWaterDistance(DEVELOPMENT_FRESH_WATER,x,z)<.6+margin*.5)return false;
   return !DEVELOPMENT_PATHS.some(path=>path.some((a,i)=>{const b=path[i+1];if(!b)return false;const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)<margin*.6+1.6;}));
 }
 
@@ -119,7 +122,7 @@ export function developmentTerrainHeight(seed:number,x:number,z:number):number {
   let height=-5+(4+hill+ridge+hubRise+terrace+ripple+westShelf)*land;
   for(const m of MEADOWS){const dx=(x-m.x)/m.rx,dz=(z-m.z)/m.rz,bay=Math.sin(x*.052+m.z)*.035+Math.sin(x*.021+z*.045)*.045+Math.sin(z*.083+x*.017)*.03,w=ease((1-Math.pow(dx**4+dz**4,.25)-bay)/.26);height+=(Math.max(height,MEADOW_HEIGHT+ripple*.1)-height)*w;}
   // The sea floor in front of the Water zone falls away for diving.
-  return height-9*ease((x-122)/46)*ease(-height/3);
+  return carveFreshWater(DEVELOPMENT_FRESH_WATER,x,z,height-9*ease((x-122)/46)*ease(-height/3));
 }
 
 export function developmentIslandLayout():{id:string;seed:number;layoutVersion:number;sizeMeters:number;zones:DevelopmentZone[]} {

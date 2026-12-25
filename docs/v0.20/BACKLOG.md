@@ -60,7 +60,7 @@ Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
 | A02 | G1 sky reflection for materials | A01 measured |
 | A03 | G4, G5 water and weather | A01 |
 | A04 | G3, G6, G7 light in houses, smoke, plants | A02, W07 |
-| A05 | L8 river and lake on the Development Island | A03 |
+| A05 | L8 river and lake on the Development Island: done, new worlds need Roman's decision | A03 |
 | A06 | look at every batch of Codex in the game, day, night and rain | X02 and later |
 
 ## Left from earlier plans, with a place now
@@ -71,7 +71,7 @@ Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
 | Sky drawn before the ground | G11, A01 |
 | Survivor creeps on a slope | G12, W07 |
 | Black metal without sky reflection | G1, A02 |
-| Steep river banks, no real rivers | L8, A05 |
+| Steep river banks, no real rivers on ordinary islands | L8 prototype done, rivers in new worlds need approval |
 | Unused old art in the download | W16, after checking archives and fallbacks |
 | Main script of 4.1 MB in one file | W16, P2 |
 | QA-only V4 sets: desert, deadwood, ground details | G7, A04 |

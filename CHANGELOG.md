@@ -10,6 +10,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - Red barrel, large crate, tool chest, medical case and sunken chest on new islands.
 - Shelter from rain and cold, sorting, base overview, a pinned goal. Trees grow back and ore returns out of sight, never near a base.
 - Development Island: yard M with every new item, station and building piece.
+- Development Island, yard N: prototype of a freshwater lake and a stream. Drinking, filling a pouch or jug, swimming, sound and map work there. Ordinary islands do not have it.
 
 ### Changed
 

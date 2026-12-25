@@ -183,7 +183,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | --- | --- |
 | L3 ore comes back out of sight, never near a base | done |
 | L4 density by biome measured on three islands, table below | done |
-| L8 river and lake as a prototype | planned |
+| L8 river and lake as a prototype | done: Development Island, yard N. Rivers in new worlds wait for Roman's decision |
 
 **Things to gather per hectare of each biome** (seeds 731942 / 4021 / 88, `scripts/qa/world/density-by-biome.mjs`, new worlds of v0.20):
 
