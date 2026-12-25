@@ -4,7 +4,7 @@ import {boulderHull,seaShape} from './seaShapes';
 import {seaMaterial,seaUniforms} from './seaLight';
 
 /** Metres to which each kind is drawn whole, and as a simpler shape after that; 0 for no second shape. */
-const RANGE:Record<string,readonly [number,number]>={grass:[17,42],kelp:[22,64],wrack:[34,0],fan:[36,0],sponge:[34,0],anemone:[22,0],urchin:[20,0],star:[18,0],shell:[14,0],boulder:[20,66]};
+const RANGE:Record<string,readonly [number,number]>={grass:[17,42],kelp:[15,64],wrack:[34,0],fan:[36,0],sponge:[34,0],anemone:[22,0],urchin:[20,0],star:[18,0],shell:[14,0],boulder:[20,66]};
 const REACH=66,range=(k:SeaKind)=>RANGE[k.startsWith('boulder')?'boulder':k]!;
 interface Batch{kind:SeaKind;lod:number;mesh:THREE.InstancedMesh;from:number;to:number}
 interface Cell{x:number;z:number;at:Map<SeaKind,{matrix:Float32Array;color:Float32Array;count:number}>;stones:SeaThing[]}
@@ -22,8 +22,8 @@ export class SeaGarden{
 #endif`);
       // Thin leaves let the light through.
       s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.15,.12)*(.10+.90*seaSun);');};
-    green.customProgramCacheKey=()=>'sea-plants-1';seaMaterial(green);const rock=stone.clone() as THREE.MeshStandardMaterial;rock.color.setRGB(.82,.84,.78);rock.name='Sea rocks';seaMaterial(rock);this.own.push(green,rock);
-    const room:Record<string,number>={grass:1500,kelp:220,wrack:300,fan:200,sponge:200,anemone:160,urchin:60,star:60,shell:70,boulder:160},far:Record<string,number>={grass:3400,kelp:420,boulder:420};
+    green.customProgramCacheKey=()=>'sea-plants-1';seaMaterial(green);const rock=stone.clone() as THREE.MeshStandardMaterial;rock.color.setRGB(1.12,1.14,1.06);rock.name='Sea rocks';/* light scattered by the water reaches the far side too */rock.emissive.setRGB(.012,.026,.028);seaMaterial(rock);this.own.push(green,rock);
+    const room:Record<string,number>={grass:1500,kelp:130,wrack:300,fan:200,sponge:200,anemone:160,urchin:60,star:60,shell:70,boulder:160},far:Record<string,number>={grass:3400,kelp:420,boulder:420};
     for(const kind of SEA_KINDS){const [near,out]=range(kind),name=kind.startsWith('boulder')?'boulder':kind;for(const lod of out?[0,1]:[0]){const g=seaShape(kind,lod),mesh=new THREE.InstancedMesh(g,name==='boulder'?rock:green,(lod?far:room)[name]!);mesh.name=`Sea ${kind}${lod?' far':''}`;mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=!lod&&(name==='boulder'||name==='kelp');mesh.receiveShadow=true;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.setColorAt(0,new THREE.Color(1,1,1));mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage);mesh.raycast=()=>{};this.root.add(mesh);this.own.push(g,mesh);this.batches.push({kind,lod,mesh,from:lod?near:0,to:lod?out:near});}}
   }
   private make(cx:number,cz:number):Cell{

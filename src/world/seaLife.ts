@@ -23,7 +23,7 @@ export function seaCell(bed:SeaBed,cx:number,cz:number):SeaThing[]{
     if(inside)continue;
     const meadow=smoothstep(.42,.54,noise.fbm(p.x*.028+301,p.z*.028-77,2)),forest=smoothstep(.45,.60,noise.fbm(p.x*.019-140,p.z*.019+260,2));
     if(q<meadow*grows.grass(d)*(1-stone)*.95){/* tufts stand close together */const high=.45+roll()*.6;for(let q=0;q<3;q++){const x=p.x+(q?(roll()-.5)*1.1:0),z=p.z+(q?(roll()-.5)*1.1:0);put('grass',{x,z,y:bed.heightAt(x,z)},.75+roll()*.6,high*(.8+roll()*.4));}continue;}
-    if(q>.62&&q<.62+forest*grows.kelp(d)*(.10+.26*stone)){put('kelp',p,.8+roll()*.5,Math.min(d-1.1,3.2+roll()*5.4));continue;}
+    if(q>.62&&q<.62+forest*grows.kelp(d)*(.07+.15*stone)){put('kelp',p,.8+roll()*.5,Math.min(d-1.1,3.2+roll()*5.4));continue;}
     if(q>.40&&q<.40+stone*grows.wrack(d)*.42){put('wrack',p,.6+roll()*.7);continue;}
     const cold=grows.cold(d);if(q<stone*cold*.10){put('fan',p,.5+roll()*.8);continue;}if(q<stone*cold*.17){put('sponge',p,.45+roll()*.7);continue;}if(q<stone*(.17+.1*cold)*smoothstep(3,6,d)){put('anemone',p,.6+roll()*.6);continue;}
     if(q>.955){const r=roll();put(r<.34?'star':r<.62&&stone>.3?'urchin':'shell',p,.7+roll()*.7);}}
