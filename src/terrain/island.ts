@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {WORLD,WORLD_GENERATION_5,WORLD_REVISION_6} from '../config/balance';
 import type {WorldGeneration,WorldRevision} from '../core/types';
+import {gridHeight} from './heightGrid';
 import {Noise,randomSource,smoothstep} from '../world/noise';
 import {climateWarp,coastBreaks,landRelief,relief} from './relief';
 import {surfaceClimate} from '../world/climate';
@@ -188,13 +189,7 @@ export class IslandTerrain {
   }
 
   /** Triangle interpolation is identical to the indexed Rapier ground mesh. */
-  heightAt(x:number,z:number):number {
-    const n=this.resolution,u=(x+this.halfSize)/this.step,v=(z+this.halfSize)/this.step;
-    if(u<0||v<0||u>=n||v>=n)return -10;
-    const ix=Math.floor(u),iz=Math.floor(v),fx=u-ix,fz=v-iz,i=iz*(n+1)+ix;
-    const a=this.heights[i]!,b=this.heights[i+1]!,c=this.heights[i+n+1]!,d=this.heights[i+n+2]!;
-    return fx+fz<=1?a+(b-a)*fx+(c-a)*fz:d+(c-d)*(1-fx)+(b-d)*(1-fz);
-  }
+  heightAt(x:number,z:number):number {return gridHeight(this,x,z);}
   slopeAt(x:number,z:number):number{return Math.hypot(this.heightAt(x+2,z)-this.heightAt(x-2,z),this.heightAt(x,z+2)-this.heightAt(x,z-2))/4;}
   private climateAtRaw(x:number,z:number,h:number):ClimateSample{const px=x,pz=z;if(this.revision>=7&&!this.developmentIsland){const [ox,oz]=climateWarp(this.noise,x,z);x+=ox;z+=oz;}const macro=this.noise.fbm(x*.0021+70,z*.0021-33,4),wet=this.noise.fbm(x*.0027-12,z*.0027+57,4);return {temperature:Math.max(0,Math.min(1,.62+pz/this.size*.42-h*.006+(macro-.5)*.18)),moisture:Math.max(0,Math.min(1,.54-px/this.size*.20+(wet-.5)*.38)),continentalness:Math.max(0,Math.min(1,(h+5)/45))};}
   climateAtSample(x:number,z:number,h:number):ClimateSample{if(this.generation<5)return {temperature:Math.max(0,Math.min(1,.58-h*.004)),moisture:this.forestAtSample(x,z,h),continentalness:Math.max(0,Math.min(1,(h+4)/30))};return this.climateAtRaw(x,z,h);}

@@ -67,7 +67,7 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X11 | atmosphere of the metro | built in every new world; frame time not measured, sounds not judged by ear |
 | X12 | map: surface and underground | done, see `reports/TRANSPORT.md` |
 | X13 | Development Island: transport and water area | done: land in the east with a closed railway, terminal, all engines and wagons, metro station, roads, three bridges, river, lake, powered places, supply plane; zones O to S |
-| X12b, X13b | exploring the underground in Fly Mode (owner, 2026-12-25): fly below the ground and see the real metro, tunnels, stations and railway from below, from the side and from afar; see-through or hidden ground; the line and the names of the stations marked; data of the world and the graph of map M; only in Fly/Development, normal play and its savings unchanged | in progress |
+| X12b, X13b | exploring the underground in Fly Mode (owner, 2026-12-25): fly below the ground and see the real metro, tunnels, stations and railway from below, from the side and from afar; see-through or hidden ground; the line and the names of the stations marked; data of the world and the graph of map M; only in Fly/Development, normal play and its savings unchanged | built and checked on the big island and the Development Island (`underground-flight-qa.mjs`, 11 of 11 each); not played by the owner |
 | X14 | four pictures, README and web | open, after everything else |
 | X15 | holes in walls and ground along the railway | done in every new world: closed on five islands by scan; not played by the owner |
 | X16 | cab of the train | goes on as X21 and X22 |
@@ -87,9 +87,9 @@ Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět
 
 | Stav | Úkoly |
 | --- | --- |
-| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr a stíny · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
-| 🟡 Právě se dělá | Integrační milník: savy, výkon, Full Release QA |
-| ⏳ Zbývá | X14 čtyři obrázky, README a web · zbytek X10 (sklo shora, čitelnost modelů, vegetace v lese) |
+| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X12b/X13b průzkum podzemí ve Fly Mode · přepnutí nových her na svět s metrem · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr a stíny · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
+| 🟡 Právě se dělá | zbytek X10 (sklo shora, čitelnost modelů, vegetace v lese) |
+| ⏳ Zbývá | Full Release QA na integračním milníku · X14 čtyři obrázky, README a web |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
@@ -141,7 +141,7 @@ Ideas from the pass:
 
 | Priority | Idea |
 | --- | --- |
-| P1 | More reserve for the menu start: 4.75 to 5.54 s of 5.5 s on the M5 |
+| P1 | More reserve for the menu start: 5.27 and 5.29 s of 5.5 s on the M5 since cave rock is worked out in a worker |
 | P1 | Frame times on the RTX 5060, v0.19.0 and v0.20 |
 | P2 | Clearer glass when seen from above: built for lying panes only, upright lamp glass unchanged; still to be seen in game |
 | P3 | A sample of the wall lamp on a wall in the gallery |

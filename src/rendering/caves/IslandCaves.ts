@@ -4,7 +4,7 @@ import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import type {Cave} from '../../world/caves';
 import {Kit,frame,lightShape,within} from '../transport/kit';
 import {gravelMaterial,underMaterial} from '../transport/underMaterial';
-import {caveSkin,type CaveSkin} from './caveShape';
+import type {CaveSkin} from './caveShape';
 
 type Tint=readonly [number,number,number];
 const TIMBER:Tint=[.50,.44,.36],OLD:Tint=[.40,.37,.33],RUSTY:Tint=[.34,.27,.22];
@@ -13,9 +13,9 @@ export interface CaveLoot{id:string;x:number;y:number;z:number;yaw:number}
 export class IslandCaves{
   readonly root=new THREE.Group();readonly solids:CollisionBox[];readonly underSolids:CollisionBox[];/** Rock as triangles for physics. */readonly skins:{positions:Float32Array;indices:Uint32Array}[]=[];readonly loot:CaveLoot[]=[];readonly triangles:number;
   private readonly parts:{cave:Cave;under:THREE.Group}[]=[];private readonly open:THREE.Group[]=[];private readonly own:(THREE.BufferGeometry|THREE.Material)[]=[];
-  constructor(readonly caves:readonly Cave[],heightAt:(x:number,z:number)=>number){
+  constructor(readonly caves:readonly Cave[],skins:readonly CaveSkin[]){
     this.root.name='Island caves';const solids:CollisionBox[]=[],below:CollisionBox[]=[];let triangles=0;
-    for(const cave of caves){const open=new Kit(),under=new Kit(),skin=caveSkin(cave,heightAt);under.light=lightOf(cave);furnish(cave,open,under,this.loot);solids.push(...open.solids);below.push(...under.solids);this.skins.push({positions:skin.positions,indices:Uint32Array.from([...skin.inside,...skin.outside])});triangles+=(skin.inside.length+skin.outside.length)/3+open.triangles+under.triangles;
+    for(const [i,cave] of caves.entries()){const open=new Kit(),under=new Kit(),skin=skins[i]!;under.light=lightOf(cave);furnish(cave,open,under,this.loot);solids.push(...open.solids);below.push(...under.solids);this.skins.push({positions:skin.positions,indices:Uint32Array.from([...skin.inside,...skin.outside])});triangles+=(skin.inside.length+skin.outside.length)/3+open.triangles+under.triangles;
       const group=under.build(`${cave.id}-in`),front=open.build(`${cave.id}-out`);group.add(rock(skin,skin.inside,`${cave.id}-in`,cave,true));front.add(rock(skin,skin.outside,`${cave.id}-out`,cave,false));this.parts.push({cave,under:group});this.open.push(front);this.root.add(group,front);}
     this.solids=solids;this.underSolids=below;this.triangles=triangles;
   }
@@ -26,7 +26,7 @@ export class IslandCaves{
   }
   get insides():THREE.Group[]{return this.parts.map(p=>p.under);}
   /** Draws the inside only when somebody can look into it. */
-  show(camera:{x:number;z:number},wait=false):void{for(const p of this.parts)p.under.visible=!wait&&Math.hypot(p.cave.mouth.x-camera.x,p.cave.mouth.z-camera.z)<120;}
+  show(camera:{x:number;z:number},wait=false,all=false):void{for(const p of this.parts)p.under.visible=!wait&&(all||Math.hypot(p.cave.mouth.x-camera.x,p.cave.mouth.z-camera.z)<120);}
   dispose():void{this.root.removeFromParent();for(const thing of this.own)thing.dispose();}
 }
 /** Daylight from the entrance, a trace of light everywhere and the lamp in the large chamber. */

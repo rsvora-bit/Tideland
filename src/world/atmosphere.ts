@@ -203,7 +203,7 @@ export class Atmosphere {
     this.fog.color.setRGB(.05+.48*this.daylight,.078+.55*this.daylight,.14+.61*this.daylight).lerp(this.stormTint,storm*.45);
     const fogBlend=THREE.MathUtils.clamp(.72+storm*.23+(1-this.daylight)*.22,0,.96);if(this.worldRevision>=6)this.fog.color.lerp(this.skyFogTarget.setRGB(...fogTone.fog),fogBlend);
     this.fog.color.lerp(this.underwaterTint,this.underwater*.78);
-    this.fog.density=.00105+(1-this.daylight)*.00162+storm*.00048+weather*.00012+this.underwater*.015;
+    this.fog.density=.00105+(1-this.daylight)*.00162+storm*.00048+weather*.00012+this.underwater*.015;this.fog.density*=this.haze;
     this.lightingWeather=weather;this.lightingStorm=storm;
     if(this.worldRevision>=6&&!(this.allowLightingPreview&&this.lightingSelection==='candidate'&&!this.developmentIslandPreviewAllowed)){const candidate=this.allowLightingPreview&&this.lightingSelection==='candidate',profile=(candidate?naturalCoastalLighting:coastalLighting)(this.daylight,this.sunDirection.y,weather,storm);this.renderedLighting=candidate?'candidate':'original';this.sun.intensity=profile.sunIntensity;this.fill.intensity=profile.fillIntensity;this.sun.color.setRGB(...profile.sunColor);this.fill.color.setRGB(...profile.fillColor);this.fill.groundColor.setRGB(...profile.groundColor);this.fog.density=profile.fogDensity+this.underwater*.015;}
     if(this.worldRevision>=6&&this.allowLightingPreview&&this.lightingSelection==='candidate'&&!this.developmentIslandPreviewAllowed){const candidate=true,profile=(candidate?naturalCoastalLighting:coastalLighting)(this.daylight,this.sunDirection.y,weather,storm);this.renderedLighting=candidate?'candidate':'original';const sunset=THREE.MathUtils.clamp((1-THREE.MathUtils.smoothstep(this.sunDirection.y,.04,.45))*THREE.MathUtils.smoothstep(this.sunDirection.y,-.2,.1),0,1);this.sun.intensity=profile.sunIntensity*(1+.10*this.daylight*(1-storm*.6));this.fill.intensity=profile.fillIntensity*(1-.08*sunset);this.sun.color.setRGB(profile.sunColor[0]+sunset*.12*(1-storm*.7),profile.sunColor[1]-sunset*.04*(1-storm*.7),profile.sunColor[2]-sunset*.16*(1-storm*.7));this.fill.color.setRGB(profile.fillColor[0]-sunset*.06,profile.fillColor[1]-sunset*.02,profile.fillColor[2]+sunset*.10);this.fill.groundColor.setRGB(profile.groundColor[0]*.92,profile.groundColor[1]*.94,profile.groundColor[2]*.96);this.fog.density=profile.fogDensity+this.underwater*.015;}
@@ -226,8 +226,10 @@ export class Atmosphere {
   private submergedDepth=0;
   /** Two limits a few centimetres apart: the picture changes once when the eyes pass the surface. */
   /** 0 in the open, 1 deep in a tunnel: neither sun nor sky gets there. */
+  /** Sky, sea and mountains on the horizon, not their lights. */
+  get backdrop():THREE.Object3D[]{return [this.sky,this.ocean,this.horizon];}
   setBelowGround(v:number,inside=false):void{this.belowGround=v;this.ocean.visible=!inside;}
-  private belowGround=0;
+  private belowGround=0;/** Share of the haze that is left; less only for a flight round the metro. */haze=1;
   setSubmerged(cameraHeight:number,surface=SEA_LEVEL):void{const over=cameraHeight-surface;this.underwaterTarget=this.underwaterTarget>.5?(over>.03?0:1):(over<-.05?1:0);this.submergedDepth=Math.max(0,-over);}
   get submerged(){return{amount:this.underwater,depth:this.submergedDepth};}
   seaHeightAt(x:number,z:number):number{const u=this.ocean.material.uniforms;return drawnSeaAt(x,z,oceanSizeFor(this.terrainSize),{clock:u.clock.value as number,weather:u.weather.value as number,storm:u.storm.value as number,revision6:u.revision6.value as number});}

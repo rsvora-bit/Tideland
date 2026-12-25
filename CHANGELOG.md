@@ -4,6 +4,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Fly Mode goes through the ground: the metro, tunnels, stations, trains and caves are seen from below, from the side and from afar. K makes the ground see-through or hides it, N marks the line and names the stations. Testing Mode only.
 - Every new game gets the island with roads, a railway, a metro and caves. Saved games keep their island.
 - Development Island: a new land in the east, reached by road, with a closed railway, a freight terminal, every engine and wagon, a metro station, a river with three bridges, a lake, petrol station, lighthouse, substation and a supply plane on call.
 - Reeds carry slim cattails, moss and grass no longer lie on white snow, and the lamps of stops and of a powered petrol station light the ground at night.

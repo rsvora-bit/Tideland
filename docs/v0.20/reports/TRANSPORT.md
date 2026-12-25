@@ -13,9 +13,9 @@ Cost against the island before it, both seed 731942, 1280×720, High, Apple M5, 
 | GPU p95 | 14.5 ms | 11.3 ms | 11.6 ms |
 | draw calls | 550 | 472 | 527 |
 | triangles | 2,600,000 | 2,445,436 | 2,598,931 |
-| menu ready | 5500 ms | 4524 ms | 5432 ms |
+| menu ready | 5500 ms | 4524 ms | 5287 ms |
 
-The reserve in triangles and start time is thin: of the last three runs of the new island two passed (5442 and 5432 ms) and one, slower in every step at once, needed 5743 ms. Before the work of 2026-12-25 it was 967 calls, 2,695,276 triangles and 6100 ms.
+Since the rock of the caves is worked out in a worker (`caveSkins.ts`; without workers the same code runs on the main thread), two runs in a row needed 5271 and 5287 ms, with GPU p95 11.46 and 11.52 ms, 526 and 527 calls, 2,598,832 and 2,598,987 triangles. The reserve in triangles stays thin. Before that the start was at the limit: 5636 ms in one run, and of the three runs before it of the new island two passed (5442 and 5432 ms) and one, slower in every step at once, needed 5743 ms. Before the work of 2026-12-25 it was 967 calls, 2,695,276 triangles and 6100 ms.
 
 Known limits of the ground: on seed 15 the platform of the first stop ends at a steep river bank on one side; the way off is the other side.
 
@@ -156,3 +156,27 @@ Limits: on islands 3 and 15 the terminal has no second track, so loading there b
 | `transport.test.ts`: lines, second tracks, points and portals of the map lie on the rails | test islands | passed |
 | `scripts/qa/ui/map-rail-qa.mjs` | 731942 | 17/17 |
 | `scripts/qa/ui/map-qa.mjs` (the former map check) | 731942, older worlds, Development Island | 32/32 |
+
+## Looking at it from outside: Fly Mode
+
+Fly Mode (Testing Mode, `Shift+F3` → FLY MODE, or `fly` in the terminal) passes through the ground.
+
+| Key | What it does |
+| --- | --- |
+| K | ground as in the game → see-through → hidden; what grows and lies on it goes with it |
+| N | line of the railway, ways down, names and depth of the stations, a dot for each engine |
+
+The same is on the developer panel and in the terminal (`underground ground`, `underground line`). The marks are drawn from the points the trains run on and carry the names of map M (`transportLayers`).
+
+What made things vanish before, and what holds now while flying:
+
+| Cause | Now |
+| --- | --- |
+| metro and caves are drawn only near an entrance (130 and 120 m) | drawn at any distance |
+| walls of tunnels face inward and are left out from behind | a see-through shell on their back; tracks, halls and trains show through |
+| tunnels hold only their own lamp light | light of its own while the eye is outside, none inside |
+| below sea level the picture turned into deep water | no water round an eye in the soil |
+| trains end at 300 m, signals at 320 m, the view at 1700 m | trains and signals at any distance, view to 3200 m |
+| the ground has no underside | two-sided while the view is on |
+
+Normal play keeps all of these savings: the view exists only while flying, and `scripts/qa/world/underground-flight-qa.mjs` checks that everything returns to its state. Switching flight off inside the soil lands on the surface above.

@@ -56,6 +56,8 @@ import {planTransport,shapeGround,ROAD_HALF,RAIL_STEP,STOP_FLAT,type TransportPl
 import {Underground,groundHoles,groundRim,openGround} from '../world/underground';
 import {caveAprons,caveHole,planCaves,type Cave} from '../world/caves';
 import {IslandCaves} from './caves/IslandCaves';
+import {caveSkins} from './caves/caveSkins';
+import type {CaveSkin} from './caves/caveShape';
 import {createHorizon,type HorizonHandle} from './envArt/landscape/landscapeHorizon';
 import {envArtAssetUrl} from './envArt/envArtAssetPath';
 
@@ -912,9 +914,9 @@ export class Environment {
   get landscapeHorizonStats():{active:boolean;triangles:number;textureBytes:number}{return{active:!!this.landscapeHorizon,triangles:this.landscapeHorizon?.triangles??0,textureBytes:this.landscapeHorizon?.bytes??0};}
   heightAt(x:number,z:number):number{return this.terrain.heightAt(x,z);}
   /** Draws the metro only for someone who can see it: below, or near a way down. */
-  showBelow(camera:Vec3,deep:number,fov=70,/** Not yet, unless somebody stands below. */wait=false):void{
-    wait&&=deep<0;this.caveWorks?.show(camera,wait);this.transportWorks?.show(camera,Math.max(1,.7/Math.tan(fov*Math.PI/360)));
-    const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.under.visible=!wait&&(deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130));
+  showBelow(camera:Vec3,deep:number,fov=70,/** Not yet, unless somebody stands below. */wait=false,/** All of it, however far: a flight through the ground. */all=false):void{
+    wait&&=deep<0;this.caveWorks?.show(camera,wait,all);this.transportWorks?.show(camera,Math.max(1,.7/Math.tan(fov*Math.PI/360))*(all?6:1));
+    const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.under.visible=!wait&&(all||deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130));
   }
   /** Metro and caves nobody can see from here. Their shaders can wait until the island is ready. */
   hiddenBelow():THREE.Object3D[]{return [this.transportWorks?.under,...this.caveWorks?.insides??[]].filter((o):o is THREE.Group=>!!o&&!o.visible);}
@@ -965,13 +967,15 @@ export class Environment {
     const free=(x:number,z:number,room:number)=>{const h=this.heightAt(x,z);if(h<.9||h>74||Math.hypot(x-this.spawn.x,z-this.spawn.z)<22||this.wet(x,z,room+.4)||!this.besideRoads(x,z,room*.75)||this.sites.some(site=>siteCovers(site,x,z,room+1)))return false;for(let i=Math.floor((x-room)/8);i<=Math.floor((x+room)/8);i++)for(let j=Math.floor((z-room)/8);j<=Math.floor((z+room)/8);j++)if(cells.get(`${i},${j}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room))return false;return true;};
     const works=new IslandTransport(this.transport,new Map((this.layout?.pois??DEVELOPMENT_ALL_PLACES).map(p=>[p.id,p.kind])),{heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),free,water:(x,z)=>this.terrain.fresh?freshLevelAt(this.terrain.fresh,x,z):null},this.seed);
     await works.dress(library,this.surfaceWetness);if(this.disposed){works.dispose();return 0;}this.transportWorks=works;this.root.add(works.root);this.colliders.push(...works.solids);
-    if(this.caves.length){const caves=new IslandCaves(this.caves,(x,z)=>this.heightAt(x,z));await caves.dress(library,this.surfaceWetness);if(this.disposed){caves.dispose();return 0;}this.caveWorks=caves;this.root.add(caves.root);this.colliders.push(...caves.solids);}
+    if(this.caves.length){const skins=await this.caveRock!();if(this.disposed)return 0;const caves=new IslandCaves(this.caves,skins);await caves.dress(library,this.surfaceWetness);if(this.disposed){caves.dispose();return 0;}this.caveWorks=caves;this.root.add(caves.root);this.colliders.push(...caves.solids);}
     return works.solids.length;
   }
   /** Caves go where roads, rails, places and water leave room; the ground before their entrances is levelled. */
+  private caveRock:(()=>Promise<CaveSkin[]>)|null=null;
   private placeCaves(plan:TransportPlan):void{
     const t=this.terrain,stops=plan.rail?.stops??[];(this as {caves:readonly Cave[]}).caves=measureSync('env.caves','world',()=>planCaves({halfSize:t.halfSize,spawn:this.spawn,heightAt:(x,z)=>t.heightAt(x,z),wet:(x,z,m)=>this.wet(x,z,m)},[...this.layout!.pois.map(p=>({x:p.position.x,z:p.position.z,r:26})),...plan.roads.flatMap(r=>r.points.map(p=>({x:p.x,z:p.z,r:ROAD_HALF[r.kind]+2,mouth:true}))),...(plan.rail?.points??[]).map(p=>({x:p.x,z:p.z,r:9})),/* tunnels are wider where a second track lies */...(plan.rail?.sidings??[]).flatMap(s=>{const {points}=plan.rail!,n=points.length,out:{x:number;z:number;r:number}[]=[];for(let i=s.from/RAIL_STEP;i!==s.to/RAIL_STEP;i=(i+1)%n){const p=points[i]!,q=points[(i+1)%n]!,l=Math.hypot(q.x-p.x,q.z-p.z)||1;out.push({x:p.x-(q.z-p.z)/l*5*s.side,z:p.z+(q.x-p.x)/l*5*s.side,r:9});}return out;}),...stops.flatMap(s=>s.lot?[{x:s.lot.x,z:s.lot.z,r:15}]:[]),...stops.flatMap(s=>s.entrance?[{x:s.entrance.x,z:s.entrance.z,r:16}]:[])],this.seed));
     if(!this.caves.length)return;t.shape(caveAprons(this.caves,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights}));
+    this.caveRock=caveSkins(this.caves,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights});
     // Nothing grows or lies in the entrance and on the rock above it.
     for(const c of this.caves)for(let d=-c.collar-1;d<=8;d+=2.5){const x=c.mouth.x+Math.sin(c.mouth.out)*d,z=c.mouth.z+Math.cos(c.mouth.out)*d,key=`${Math.floor(x/16)},${Math.floor(z/16)}`,cell=this.roadCells.get(key),point={x,y:c.mouth.y,z,wide:2.4};if(cell)cell.push(point);else this.roadCells.set(key,[point]);}
   }

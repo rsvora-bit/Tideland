@@ -42,7 +42,7 @@ export function gravelMaterial(material:THREE.Material):void{
   material.customProgramCacheKey=function(){return `${key.call(this)}|gravel`;};material.needsUpdate=true;
 }
 /** Shared state of everything below the ground: time, light of the sky at the entrances and the nearest tubes for glints. */
-export const below={time:{value:0},day:{value:new THREE.Color(1,1,1)},lamps:{value:Array.from({length:4},()=>new THREE.Vector4(0,-999,0,0))}};
+export const below={/** 1 while somebody flies outside the tunnels and looks in: light to see them by. */look:{value:0},time:{value:0},day:{value:new THREE.Color(1,1,1)},lamps:{value:Array.from({length:4},()=>new THREE.Vector4(0,-999,0,0))}};
 const fract=(x:number)=>x-Math.floor(x),hash=(x:number)=>fract(Math.sin(x*12.9898)*43758.5453);
 /** Light of a tired tube, .3 to 1: mostly steady, now and then a short soft falter. Same rule as in the shader. */
 export function flicker(time:number,phase:number):number{const calm=hash(Math.floor(time*.45+phase*17)+phase*91)<.74;return calm?1:1-.7*(hash(Math.floor(time*6)+phase*31)<.45?1:0);}
@@ -59,8 +59,8 @@ vec4 l=vec4(UH(i),UH(i+vec3(1,0,0)),UH(i+vec3(0,1,0)),UH(i+vec3(1,1,0))),h=vec4(
 export function underMaterial(material:THREE.Material,slot=''):void{
   if('fog' in material)material.fog=false;if(!(material instanceof THREE.MeshStandardMaterial))return;
   const before=material.onBeforeCompile,key=material.customProgramCacheKey,glow=slot==='glow',damp=slot==='concrete'||slot==='stone',tiles=slot==='enamel',metres=material.map?.repeat.x??1;
-  material.onBeforeCompile=function(shader,renderer){Reflect.apply(before,this,[shader,renderer]);Object.assign(shader.uniforms,{trainAt:headlight.at,trainWay:headlight.way,trainOn:headlight.on,underTime:below.time,underDay:below.day,underLamp:below.lamps});
-    shader.vertexShader=shader.vertexShader.replace('void main() {',`attribute vec3 bake,live;varying vec3 vBake,vUnder;uniform float underTime;uniform vec3 underDay;\n${FLICKER}\nvoid main() {${glow?'vBake=vec3(live.x>0.?underFlick(live.y):1.);':'vBake=bake+vec3(.92,1.,.84)*live.x*underFlick(live.y)+underDay*live.z;'}vUnder=(modelMatrix*vec4(position,1.)).xyz;`);
+  material.onBeforeCompile=function(shader,renderer){Reflect.apply(before,this,[shader,renderer]);Object.assign(shader.uniforms,{trainAt:headlight.at,trainWay:headlight.way,trainOn:headlight.on,underTime:below.time,underLook:below.look,underDay:below.day,underLamp:below.lamps});
+    shader.vertexShader=shader.vertexShader.replace('void main() {',`attribute vec3 bake,live;varying vec3 vBake,vUnder;uniform float underTime,underLook;uniform vec3 underDay;\n${FLICKER}\nvoid main() {${glow?'vBake=vec3(live.x>0.?underFlick(live.y):1.);':'vBake=bake+vec3(.92,1.,.84)*live.x*underFlick(live.y)+underDay*live.z+underLook*(.34+.16*normal.y);'}vUnder=(modelMatrix*vec4(position,1.)).xyz;`);
     if(glow){shader.fragmentShader=shader.fragmentShader.replace('void main() {','varying vec3 vBake,vUnder;\nvoid main() {').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=vColor*1.9*vBake;');return;}
     // No sky is mirrored below the ground.
     shader.fragmentShader=shader.fragmentShader.replace('*skOpen;','*0.;').replace('void main() {',`varying vec3 vBake,vUnder;uniform vec3 trainAt,trainWay;uniform float trainOn;uniform vec4 underLamp[4];\n${damp?NOISE:''}\nvoid main() {float uWet=0.,uDamp=0.;vec3 uN=normalize((vec4(vNormal,0.)*viewMatrix).xyz);`).replace('#include <lights_fragment_begin>',NO_SUN)
@@ -68,5 +68,5 @@ export function underMaterial(material:THREE.Material,slot=''):void{
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
 reflectedLight.indirectDiffuse=diffuseColor.rgb*vBake;if(trainOn>0.){vec3 ray=vUnder-trainAt;float far=length(ray);ray/=max(far,.01);float cone=smoothstep(.72,.97,dot(ray,trainWay));reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.93,.76)*cone*trainOn*(.25+.75*abs(dot(ray,normalize((vec4(normal,0.)*viewMatrix).xyz))))*5./(1.+far*.12+far*far*.006);}reflectedLight.indirectSpecular=vBake*mix(vec3(.012),material.specularColor*.55,metalnessFactor);
 ${damp?`float shine=max(uWet,uDamp*.16);if(shine>.01){vec3 V=normalize(vUnder-cameraPosition),nn=uWet>.01?vec3(0.,1.,0.):uN,R=reflect(V,nn);float F=.05+.75*pow(1.-clamp(dot(R,nn),0.,1.),4.),s=0.,k=uWet>.01?26.:.9;for(int i=0;i<4;i++){vec3 L=underLamp[i].xyz-vUnder;float t=max(dot(L,R),0.);vec3 o=L-R*t;s+=underLamp[i].w*(exp(-dot(o,o)*k)+uWet*.10*exp(-dot(o,o)*1.6));}reflectedLight.indirectSpecular+=shine*F*(vec3(.92,1.,.84)*s*(uWet>.01?5.:.8)+vBake*uWet*.55);}`:''}`);};
-  material.customProgramCacheKey=function(){return `${key.call(this)}|under2|${glow?'g':damp?'d':tiles?`t${metres.toFixed(3)}`:''}`;};material.needsUpdate=true;
+  material.customProgramCacheKey=function(){return `${key.call(this)}|under3|${glow?'g':damp?'d':tiles?`t${metres.toFixed(3)}`:''}`;};material.needsUpdate=true;
 }
