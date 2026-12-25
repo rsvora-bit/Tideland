@@ -180,14 +180,27 @@ export function terrainContactOffset(geometry:THREE.BufferGeometry|readonly THRE
   }}
   return Number.isFinite(lowestClearance)?embed-lowestClearance:0;
 }
+/** The different corners of a shape: flat shading repeats each of them for every face that meets there. Kept until the positions change. */
+const CORNERS=new WeakMap<object,{version:number;at:Float64Array;low:number;high:number}>();
+function cornersOf(position:THREE.BufferAttribute|THREE.InterleavedBufferAttribute):{at:Float64Array;low:number;high:number}{
+  const version='version' in position?position.version:position.data.version,old=CORNERS.get(position);if(old?.version===version)return old;
+  const count=position.count,all=new Float64Array(count*3);let size=16;while(size<count*2)size*=2;
+  const slots=new Int32Array(size).fill(-1),bits=new Uint32Array(3),floats=new Float32Array(bits.buffer);let found=0,low=Infinity,high=-Infinity;
+  for(let i=0;i<count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);floats[0]=x;floats[1]=y;floats[2]=z;
+    let slot=(Math.imul(bits[0]!,73856093)^Math.imul(bits[1]!,19349663)^Math.imul(bits[2]!,83492791));slot=(slot^slot>>>15)&(size-1);
+    for(;;){const k=slots[slot]!;if(k<0){slots[slot]=found;all[found*3]=x;all[found*3+1]=y;all[found*3+2]=z;found++;if(y<low)low=y;if(y>high)high=y;break;}if(all[k*3]===x&&all[k*3+1]===y&&all[k*3+2]===z)break;slot=(slot+1)&(size-1);}
+  }
+  const corners={version,at:all.slice(0,found*3),low,high};CORNERS.set(position,corners);return corners;
+}
 /**
  * The widest gap between the ground and the rim of a rock, over twelve directions; negative when the whole rim is buried.
  * `foot` limits the rim to the lowest share of the shape, for forms with arches, undercuts or branches.
  */
 export function rockRimGap(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4,heightAt:(x:number,z:number)=>number,foot=1):{gap:number;height:number} {
-  const position=geometry.getAttribute('position'),point=new THREE.Vector3(),cx=matrix.elements[12]!,cz=matrix.elements[14]!,count=position.count,radii=new Float32Array(count),placed=new Float64Array(count*3);let reach=0,top=-Infinity,bottom=Infinity,low=Infinity,high=-Infinity;
-  if(foot<1)for(let i=0;i<count;i++){low=Math.min(low,position.getY(i));high=Math.max(high,position.getY(i));}const limit=foot<1?low+(high-low)*foot:Infinity;
-  for(let i=0;i<count;i++){point.fromBufferAttribute(position,i);const inFoot=point.y<=limit;point.applyMatrix4(matrix);const {x,y,z}=point,dx=x-cx,dz=z-cz;placed[i*3]=x;placed[i*3+1]=y;placed[i*3+2]=z;if(y>top)top=y;if(y<bottom)bottom=y;radii[i]=inFoot?Math.hypot(dx,dz):-1;if(radii[i]!>reach)reach=radii[i]!;}
+  const {at,low,high}=cornersOf(geometry.getAttribute('position')),e=matrix.elements,cx=e[12]!,cz=e[14]!,count=at.length/3,radii=new Float32Array(count),placed=new Float64Array(at.length);let reach=0,top=-Infinity,bottom=Infinity;
+  const limit=foot<1?low+(high-low)*foot:Infinity;
+  for(let i=0;i<count;i++){const px=at[i*3]!,py=at[i*3+1]!,pz=at[i*3+2]!,w=1/(e[3]!*px+e[7]!*py+e[11]!*pz+e[15]!),x=(e[0]!*px+e[4]!*py+e[8]!*pz+e[12]!)*w,y=(e[1]!*px+e[5]!*py+e[9]!*pz+e[13]!)*w,z=(e[2]!*px+e[6]!*py+e[10]!*pz+e[14]!)*w;placed[i*3]=x;placed[i*3+1]=y;placed[i*3+2]=z;if(y>top)top=y;if(y<bottom)bottom=y;radii[i]=py<=limit?Math.hypot(x-cx,z-cz):-1;if(radii[i]!>reach)reach=radii[i]!;}
   // Only the rim asks for the ground: that is the costly part of seating a rock.
   const lowest=new Array<number>(12).fill(Infinity);for(let i=0;i<count;i++)if(radii[i]!>=reach*.4){const x=placed[i*3]!,z=placed[i*3+2]!,sector=Math.min(11,Math.floor((Math.atan2(z-cz,x-cx)/Math.PI+1)*6));lowest[sector]=Math.min(lowest[sector]!,Math.fround(placed[i*3+1]!-heightAt(x,z)));}
   return {gap:Math.max(...lowest.filter(Number.isFinite)),height:top-bottom};

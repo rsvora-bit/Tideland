@@ -26,6 +26,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Changed
 
+- New islands load a little faster: seating the rocks takes about a third of the time, with the same result.
 - The crafting list starts with the hatchet, pickaxe, campfire and sleeping roll; what still needs research comes last. A recipe says which bench it waits for instead of only "locked".
 - The research tree can be used without a mouse. Stations close by open from the inventory.
 - Plants bend in one wind direction; before, each one had its own.

@@ -28,6 +28,8 @@ export class IslandTerrain {
   private readonly step:number;
   /** Lakes and rivers cut into this ground, or null: older islands have only the sea. */
   readonly fresh:FreshWaterPlan|null;
+  /** Vertices near fresh water; the others need not ask how far it is. */
+  private nearFresh:Uint8Array|null=null;
   constructor(seed:number,readonly generation:WorldGeneration=5,readonly revision:WorldRevision=5,readonly developmentIsland=false){
     this.noise=new Noise(seed);
     const expanded=generation===5&&revision>=6,scale=expanded?WORLD_REVISION_6.HORIZONTAL_SCALE:1;
@@ -50,9 +52,9 @@ export class IslandTerrain {
     this.spawn.y=this.heightAt(this.spawn.x,this.spawn.z)+2;
   }
   private cutFreshWater(seed:number,texture:Uint8Array):FreshWaterPlan{
-    const plan=planFreshWater({halfSize:this.halfSize,spawn:this.spawn,heightAt:(x,z)=>this.heightAt(x,z)},seed),n=this.resolution,p=this.geometry.getAttribute('position');
+    const plan=planFreshWater({halfSize:this.halfSize,spawn:this.spawn,heightAt:(x,z)=>this.heightAt(x,z)},seed),n=this.resolution,p=this.geometry.getAttribute('position'),near=this.nearFresh=new Uint8Array(p.count);
     for(const cell of freshCells(plan)){const x0=Math.max(0,Math.ceil((cell.x+this.halfSize)/this.step)),x1=Math.min(n,Math.ceil((cell.x+cell.side+this.halfSize)/this.step)-1),z0=Math.max(0,Math.ceil((cell.z+this.halfSize)/this.step)),z1=Math.min(n,Math.ceil((cell.z+cell.side+this.halfSize)/this.step)-1);
-      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const i=j*(n+1)+k,h=carveFreshWater(plan,p.getX(i),p.getZ(i),this.heights[i]!);p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);texture.set([v,v,v,255],i*4);}}
+      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const i=j*(n+1)+k,h=carveFreshWater(plan,p.getX(i),p.getZ(i),this.heights[i]!);near[i]=1;p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);texture.set([v,v,v,255],i*4);}}
     return plan;
   }
   /** Vertex colour, surface weights and climate of one terrain vertex, from its height and normal. */
@@ -62,7 +64,7 @@ export class IslandTerrain {
       const rock=terrainRockWeight(slope,h,this.generation);
       let sand=(1-smoothstep(1.6,4.8,h))*(1-rock);
       // The bed and the edge of a river are gravel and mud, not grass.
-      if(this.revision>=10&&this.fresh)sand=Math.max(sand,(1-smoothstep(.4,SHORE+1.6,freshWaterDistance(this.fresh,x,z)))*.86*(1-rock));
+      if(this.fresh&&this.nearFresh?.[i])sand=Math.max(sand,(1-smoothstep(.4,SHORE+1.6,freshWaterDistance(this.fresh,x,z)))*.86*(1-rock));
       weights.set([sand,rock,1-sand-rock],i*3);
       const variation=.87+n1*.24;let tr=1,tg=1,tb=1,arid=0,snow=0,forest=0,marsh=0;if(this.generation===5){const c=this.climateAtRaw(x,z,h),wetlandNoise=this.revision>=6?this.noise.at(x*.0071+72,z*.0071-31):0;({snow,arid,forest,marsh}=surfaceClimate(c,h,slope,wetlandNoise));tr=.95+(.78-.95)*forest;tg=1+(.94-1)*forest;tb=.86+(.72-.86)*forest;tr+=(1.08-tr)*arid;tg+=(.93-tg)*arid;tb+=(.70-tb)*arid;tr+=(1.28-tr)*snow;tg+=(1.30-tg)*snow;tb+=(1.34-tb)*snow;tr+=(.91-tr)*rock;tg+=(.94-tg)*rock;tb+=(.96-tb)*rock;tr+=(1.03-tr)*marsh;tg+=(.99-tg)*marsh;tb+=(.87-tb)*marsh;}colors.set([variation*tr,variation*tg,variation*tb],i*3);
       climateWeights.set([arid,snow,forest,marsh],i*4);

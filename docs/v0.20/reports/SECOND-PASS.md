@@ -33,9 +33,9 @@ A few road points cross a river at a ford (0 to 7 on an island); there are no br
 
 | Measured | Result |
 | --- | --- |
-| Official limits, High, graphics card p50 / p95 | 8.2 to 9.6 / 9.6 to 11.6 ms in six runs, limits 11.5 / 14.5 ms: pass |
-| Draw calls, triangles | 470 to 471, 2.43 million; limits 550, 2.6 million: pass |
-| Menu readiness, limit 5.5 s | **not settled**: 5.47 to 6.62 s in six runs, one of them under the limit |
-| Menu, alternating with the commit of the morning (`6f12cbb6`) | 4.64 → 4.81 s, so the new world costs about 0.17 s |
+| Official limits, High, graphics card p50 / p95 | 9.6 to 10.2 / 10.3 to 11.5 ms in four runs, limits 11.5 / 14.5 ms: pass |
+| Draw calls, triangles | 470, 2.43 million; limits 550, 2.6 million: pass |
+| Menu readiness, limit 5.5 s | 4.63 to 4.78 s in four runs: pass |
+| The same for the commit of the morning (`6f12cbb6`), in turns | 4.60 to 4.77 s |
 
-The computer itself changed during the day: later the morning commit needed 7.8 s in the same official run.
+The first version of the rivers and places made the menu slower and passed the limit in only one of three quiet runs (5.39 to 5.71 s, the morning commit 4.83 to 4.97 s). Seating the rocks now skips repeated corners and only the ground near water asks how far the water is; the islands stay identical (`same-world`, positions of rocks). Runs directly after one another heat the computer: both commits then need 6 to 8 s, so the final runs had 75 s of rest between them.
