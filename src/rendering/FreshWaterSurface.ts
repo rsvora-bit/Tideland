@@ -26,6 +26,10 @@ function sheet(plan:FreshWaterPlan,heightAt:(x:number,z:number)=>number,step:num
       if([a,b,c,d].every(v=>tide[v]!>=1||(tide[v]!>0?Math.max(position[v*3+1]!,1.5)-position[v*3+1]!:0)+water[v*2]!<-.12))continue;index.push(a,c,b,b,c,d);
     }}
   if(!index.length)return null;
+  // Where the bank is lower than the water, the edge of the sheet dips into the ground: nothing hangs in the air. Seams of two tiles stay.
+  const open=new Map<number,[number,number]>();for(let i=0;i<index.length;i+=3)for(let k=0;k<3;k++){const a=index[i+k]!,b=index[i+(k+1)%3]!,key=Math.min(a,b)*1e6+Math.max(a,b);if(!open.delete(key))open.set(key,[a,b]);}
+  const seam=(v:number)=>{const m=Math.abs(v)%TILE;return m<.01||m>TILE-.01;};
+  for(const v of new Set([...open.values()].flat())){const depth=water[v*2]!;if(depth<=-.12||tide[v]!>0||seam(position[v*3]!)||seam(position[v*3+2]!))continue;position[v*3+1]!-=depth+.12;water[v*2]=-.12;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(position,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(position.map((_,i)=>i%3===1?1:0),3));g.setAttribute('freshWater',new THREE.Float32BufferAttribute(water,2));g.setAttribute('freshFlow',new THREE.Float32BufferAttribute(flow,2));g.setAttribute('freshTide',new THREE.Float32BufferAttribute(tide,1));g.setIndex(index);g.computeBoundingSphere();return g;
 }
 /** Clear water over a dark bed: the bed shows at the edge and fades with depth; ripples run with the stream and break into foam where it falls. */

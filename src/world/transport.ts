@@ -112,6 +112,8 @@ function planRail(land:TransportLand,places:readonly TransportPlace[]):RailLine|
   for(const kind of ['tunnel','bridge'] as const)for(let i=0;i<n;i++)if(bed[i]===kind&&bed[(i+1)%n]!==kind)for(let k=2;k<=5;k++)if(bed[(i+k)%n]===kind){for(let q=1;q<k;q++)bed[(i+q)%n]=kind;break;}
   // A platform stands on solid ground: a hollow under it is filled instead of bridged.
   for(const stop of stops.slice(0,2))for(let k=-STOP_FLAT;k<=STOP_FLAT;k++){const i=(stop+k+n)%n;if(bed[i]==='bridge'&&y[i]!-ground[i]!<7&&floor[i]===-Infinity)bed[i]='ground';}
+  // A hump that hides the line for less than 28 m is cut open: two mouths would stand in each other's way.
+  for(let i=0;i<n;i++)if(bed[i]==='tunnel'&&bed[(i+n-1)%n]!=='tunnel'){let long=0;while(long<n&&bed[(i+long)%n]==='tunnel')long++;if(long<8)for(let k=0;k<long;k++)bed[(i+k)%n]='ground';}
   const portals:number[]=[];for(let i=0;i<n;i++)if((bed[i]==='tunnel')!==(bed[(i+1)%n]==='tunnel'))portals.push(i*RAIL_STEP+RAIL_STEP/2);
   const dirAt=(i:number)=>{const a=line[(i+n-3)%n]!,b=line[(i+3)%n]!,l=hypot(b.x-a.x,b.z-a.z)||1;return{dx:(b.x-a.x)/l,dz:(b.z-a.z)/l};};let bad=0;
   // In the open the line keeps clear of every place, also where a curve was widened or a tunnel comes up.
@@ -198,7 +200,7 @@ export const RAIL_HALF=2.9,SLOPE=9;
 /** Ground right behind a tunnel mouth, metres above the rails: over the vault of the tunnel. */
 const COVERED=5.6;
 /** So far behind the mouth the ground is still dug away, metres: the portal stands there. */
-const MOUTH=3.4;
+const MOUTH=7.3;
 /** Corners of the ground near roads and rails: their new height, and whether the ground is open there for a tunnel mouth. */
 export function shapeGround(plan:TransportPlan,land:{halfSize:number;step:number;resolution:number;heights:Float32Array;/** Nothing is filled into rivers and lakes. */wet(x:number,z:number):boolean},/** The levelled yards exist already: only the tracks that lead into them are cut once more. */yards?:readonly {x:number;z:number}[]):{heights:Map<number,number>;paved:Uint8Array}{
   const n=land.resolution,best=new Map<number,{edge:number;y:number}>(),paved=new Uint8Array((n+1)*(n+1));

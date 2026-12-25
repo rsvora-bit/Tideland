@@ -52,7 +52,7 @@ import {landscapeGroundMaterial,loadGroundTextures,type GroundMaterialHandle,typ
 import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
 import {planTransport,shapeGround,ROAD_HALF,RAIL_STEP,STOP_FLAT,type TransportPlan} from '../world/transport';
-import {Underground,groundHoles,openGround} from '../world/underground';
+import {Underground,groundHoles,groundRim,openGround} from '../world/underground';
 import {caveAprons,caveHole,planCaves,type Cave} from '../world/caves';
 import {IslandCaves} from './caves/IslandCaves';
 import {createHorizon,type HorizonHandle} from './envArt/landscape/landscapeHorizon';
@@ -395,7 +395,7 @@ export class Environment {
       t.shape(shapeGround(plan,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights,wet:(x,z)=>this.wet(x,z,.6)}).heights);
       // The roads take the place of the old paths, in the same order as in the plan.
       this.layout.trails.splice(0,Infinity,...plan.roads.map(road=>road.points.map(p=>({...p}))));this.roadCells.clear();const mark=(p:Vec3,wide:number)=>{const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`,cell=this.roadCells.get(key),point={x:p.x,y:p.y,z:p.z,wide};if(cell)cell.push(point);else this.roadCells.set(key,[point]);};
-      for(const road of plan.roads)for(const p of road.points)mark(p,ROAD_HALF[road.kind]-1.25);if(plan.rail)plan.rail.points.forEach((p,i)=>{if(plan.rail!.bed[i]!=='tunnel')mark(p,2.6);});
+      for(const road of plan.roads)for(const p of road.points)mark(p,ROAD_HALF[road.kind]-1.25);if(plan.rail)plan.rail.points.forEach((p,i)=>{/* and the first metres of a tunnel, where the ground is open */if([-3,-2,-1,0,1,2,3].some(k=>plan.rail!.bed[(i+k+plan.rail!.bed.length)%plan.rail!.bed.length]!=='tunnel'))mark(p,2.6);});
       // Yards of the stops: no trees, rocks or chests on a platform or beside the stairs.
       for(const stop of plan.rail?.stops??[]){const line=plan.rail!,n=line.points.length,e=stop.entrance;if(e)for(let x=-9;x<=9;x+=3)for(let z=-12;z<=12;z+=3)mark({x:e.x+x*Math.cos(e.yaw)+z*Math.sin(e.yaw),y:e.y,z:e.z-x*Math.sin(e.yaw)+z*Math.cos(e.yaw)},2.4);else for(let k=-STOP_FLAT;k<=STOP_FLAT;k++){const i=Math.round(stop.at/RAIL_STEP)+k,p=line.points[(i+n)%n]!,q=line.points[(i+1+n)%n]!,l=Math.hypot(q.x-p.x,q.z-p.z)||1;for(const d of [-6.5,6.5])mark({x:p.x-(q.z-p.z)/l*d,y:p.y,z:p.z+(q.x-p.x)/l*d},2.6);}}}
     if(this.layout&&worldRevision>=7)this.sites=measureSync('env.sites','world',()=>placeLandmarkSites(this.terrain,this.layout!));
@@ -403,10 +403,12 @@ export class Environment {
     if(this.layout&&worldRevision>=7){this.landforms=measureSync('env.landforms','world',()=>planLandforms({heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:()=>'',climateAt:this.coverClimate(),free:(x,z,r)=>Math.hypot(x-this.spawn.x,z-this.spawn.z)>30+r&&this.layout!.pois.every(p=>Math.hypot(x-p.position.x,z-p.position.z)>17+r)&&!this.sites.some(site=>siteCovers(site,x,z,r+3))&&!this.wet(x,z,r+2)&&this.roadClear(x,z,1.6+r)},this.terrain.halfSize,seed,landformHulls as LandformHulls));for(const form of this.landforms){const n=Math.ceil((form.radius+6)/16),cx=Math.floor(form.x/16),cz=Math.floor(form.z/16);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const key=`${cx+i},${cz+j}`,cell=this.landformCells.get(key);if(cell)cell.push(form);else this.landformCells.set(key,[form]);}}}
     endSpan(sLayout);
     const terrainMat=measureSync('env.terrainMaterial','world',()=>terrainMaterial(this.worldRevision));this.surfaceWetness=terrainMat.userData.surfaceWetness as {value:number};this.materials.add(terrainMat);this.geometries.add(this.terrainGeometry);
-    if(this.transport?.rail||this.caves.length){(this as {underground:Underground|null}).underground=new Underground(this.transport?.rail??null,this.caves);const t=this.terrain;openGround(this.terrainGeometry.index!,this.terrainGeometry.getAttribute('position'),t.halfSize,t.step,t.resolution,[...this.transport?.rail?groundHoles(this.transport.rail):[],...this.caves.map(caveHole)]);}
+    if(this.transport?.rail||this.caves.length){(this as {underground:Underground|null}).underground=new Underground(this.transport?.rail??null,this.caves);const t=this.terrain,holes=[...this.transport?.rail?groundHoles(this.transport.rail):[],...this.caves.map(caveHole)],taken:number[]=[],at=this.terrainGeometry.getAttribute('position');openGround(this.terrainGeometry.index!,at,t.halfSize,t.step,t.resolution,holes,taken);
+      const rim=groundRim(taken,at,holes),g=new THREE.BufferGeometry();for(const [name,source] of Object.entries(this.terrainGeometry.attributes)){const size=source.itemSize,values=new Float32Array(rim.length*size);rim.forEach((p,i)=>{for(let k=0;k<size;k++)values[i*size+k]=p.share.reduce((sum,w,c)=>sum+w*source.getComponent(p.corner[c]!,k),0);});g.setAttribute(name,new THREE.BufferAttribute(values,size));}g.setIndex(Array.from({length:rim.length},(_,i)=>i));if(rim.length)this.groundEdge=g;}
     measureSync('env.terrainTiles','world',()=>{
       const renderGeometries=terrainTileCells?createTerrainTiles(this.terrainGeometry,this.terrain.resolution,terrainTileCells):[this.terrainGeometry];
       renderGeometries.forEach((geometry,index)=>{const ground=new THREE.Mesh(geometry,terrainMat);ground.name=index===0?'Island ground':`Island ground tile ${index}`;ground.receiveShadow=true;ground.frustumCulled=true;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(geometry);});
+      if(this.groundEdge){const ground=new THREE.Mesh(this.groundEdge,terrainMat);ground.name='Island ground edge';ground.receiveShadow=true;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(this.groundEdge);}
     });
     this.atmosphere=measureSync('env.atmosphere','world',()=>new Atmosphere(scene,this.terrain.heightTexture,this.terrain.size,seed,this.worldRevision,developmentIsland));
     const sFoliage=beginSpan('env.foliageAndBarkMaterials','world');
@@ -907,6 +909,8 @@ export class Environment {
     this.caveWorks?.show(camera);
     const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.under.visible=deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130);
   }
+  /** Ground cut along the edges of tunnel mouths, stairs and caves. */groundEdge:THREE.BufferGeometry|null=null;
+  groundForTest():readonly THREE.Mesh[]{return this.groundMeshes;}
   private ways:{x:number;z:number}[]|null=null;
   private waysDown(){return this.ways??=this.transport?.rail?groundHoles(this.transport.rail):[];}
   biomeAt(x:number,z:number):string{return this.terrain.biomeAt(x,z);}

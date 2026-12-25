@@ -67,12 +67,30 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X12 | map: surface and underground | open |
 | X13 | Development Island: transport and water area | open |
 | X14 | four pictures, README and web | open, after everything else |
-| X15 | holes in walls and ground along the railway | open |
-| X16 | cab of the train | open |
+| X15 | holes in walls and ground along the railway | done behind `?world=12`: closed on five islands by scan; not played by the owner |
+| X16 | cab of the train | goes on as X21 and X22 |
 | X17 | stations, car parks, signs | open |
 | X18 | double track | open |
-| X19 | engine and horn | open |
-| X20 | river above the ground | open |
+| X19 | engine and horn | goes on as X25 |
+| X20 | river above the ground | done: no hanging edge on five islands by scan; not played by the owner |
+| X21 | trains: types, wagons, models | open |
+| X22 | trains: view and instruments | open |
+| X23 | trains: coupling, mass, saves | open |
+| X24 | trains: freight and terminal | open |
+| X25 | trains: engines, horn, lights | open |
+
+## Průběžný přehled pro Romana
+
+Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět se zapíná přes `?world=12` v testovacím buildu.
+
+| Stav | Úkoly |
+| --- | --- |
+| ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X11 atmosféra metra · X15 díry ve stěnách a terénu · X20 řeky nad terénem |
+| 🟡 Právě se dělá | X21 modely čtyř vlaků a sedmi vagonů, X22 výhled a přístroje v kabině |
+| ⏳ Zbývá | X23 spojování, hmotnost a uložení souprav · X24 náklad a terminál · X25 motory, klakson a světla · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch a podzemí · X8 malá místa a světová událost · X9 odložené návrhy · X10 grafika · X13 Development Island · X14 čtyři obrázky, README a web · Full Release QA na milníku |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření a sběr; poslechnout zvuky metra. Práce na to nečeká. |
+
+Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 
 ## Antigravity
 

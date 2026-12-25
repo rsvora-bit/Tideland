@@ -3,7 +3,7 @@ import type {Vec3} from '../core/types';
 import {caveDepth,type Cave} from './caves';
 
 /** Rectangle of the ground that is taken away: middle, turn and half sizes. */
-export interface GroundHole{x:number;z:number;yaw:number;hx:number;hz:number}
+export interface GroundHole{x:number;z:number;yaw:number;hx:number;hz:number;/** Ground above this height stays: it runs into the roof of what stands in the hole. */roof?:number}
 /** Clear section of a tunnel, metres from the middle and above the rails. */
 export const TUNNEL={half:2.55,wall:3,top:4.6,floor:-.5} as const;
 export const PORTAL_DEPTH=5.4,HALL_POINTS=8,HALL_FAR=6.4,SHAFT={x:3,z:6} as const;
@@ -13,15 +13,30 @@ export function portalsOf(line:RailLine):{i:number;x:number;y:number;z:number;ou
   const n=line.points.length;return line.portals.map(m=>{const k=Math.floor(m/RAIL_STEP)%n,i=line.bed[k]==='tunnel'?k:(k+1)%n,p=line.points[i]!,yaw=facing(line,i);return{i,x:p.x,y:p.y,z:p.z,out:line.bed[(i+1)%n]==='tunnel'?yaw+Math.PI:yaw};});
 }
 export function groundHoles(line:RailLine):GroundHole[]{
-  return[...portalsOf(line).map(p=>{const d=PORTAL_DEPTH/2-.9;return{x:p.x-Math.sin(p.out)*d,z:p.z-Math.cos(p.out)*d,yaw:p.out,hx:TUNNEL.half+.2,hz:PORTAL_DEPTH/2};}),
+  return[...portalsOf(line).map(p=>{const d=PORTAL_DEPTH/2-.9;return{x:p.x-Math.sin(p.out)*d,z:p.z-Math.cos(p.out)*d,yaw:p.out,hx:TUNNEL.half+.2,hz:PORTAL_DEPTH/2,roof:p.y+TUNNEL.top+.85};}),
+    // A slope that has not yet risen over the lining behind the mouth must not cross the tunnel.
+    ...portalsOf(line).flatMap(p=>{const n=line.points.length,step=line.bed[(p.i+1)%n]==='tunnel'?1:-1;return[0,1,2].flatMap(k=>{const a=line.points[(p.i+k*step+n)%n]!,b=line.points[(p.i+(k+1)*step+n)%n]!;return line.bed[(p.i+(k+1)*step+n)%n]!=='tunnel'?[]:[{x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:Math.atan2(b.x-a.x,b.z-a.z),hx:TUNNEL.half+.1,hz:Math.hypot(b.x-a.x,b.z-a.z)/2+.05,roof:Math.min(a.y,b.y)+TUNNEL.top+.1}];});}),
     ...line.stops.flatMap(s=>s.entrance?[{x:s.entrance.x,z:s.entrance.z,yaw:s.entrance.yaw,hx:SHAFT.x+.1,hz:SHAFT.z+.1}]:[])];
 }
 /** Takes away the triangles of the ground grid that reach into a hole. The index keeps its length: tiles are cut from it by position. */
-export function openGround(index:{getX(i:number):number;setX(i:number,v:number):unknown;count:number},positions:{getX(i:number):number;getZ(i:number):number},halfSize:number,step:number,resolution:number,holes:readonly GroundHole[]):number{
+export function openGround(index:{getX(i:number):number;setX(i:number,v:number):unknown;count:number},positions:{getX(i:number):number;getZ(i:number):number},halfSize:number,step:number,resolution:number,holes:readonly GroundHole[],/** Gets the corners of every triangle that was taken away. */taken?:number[]):number{
   let gone=0;for(const hole of holes){const c=Math.cos(hole.yaw),s=Math.sin(hole.yaw),r=Math.hypot(hole.hx,hole.hz)+step*2,i0=Math.max(0,Math.floor((hole.x-r+halfSize)/step)),i1=Math.min(resolution-1,Math.floor((hole.x+r+halfSize)/step)),j0=Math.max(0,Math.floor((hole.z-r+halfSize)/step)),j1=Math.min(resolution-1,Math.floor((hole.z+r+halfSize)/step));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)for(const half of [0,3]){const at=(j*resolution+i)*6+half,v=[0,1,2].map(k=>index.getX(at+k));if(v[0]===v[1])continue;const p=v.map(k=>{const x=positions.getX(k)-hole.x,z=positions.getZ(k)-hole.z;return[x*c-z*s,x*s+z*c] as const;});
-      if(touches(p,hole.hx,hole.hz)){index.setX(at+1,v[0]!);index.setX(at+2,v[0]!);gone++;}}}
+      if(touches(p,hole.hx,hole.hz)){taken?.push(v[0]!,v[1]!,v[2]!);index.setX(at+1,v[0]!);index.setX(at+2,v[0]!);gone++;}}}
   return gone;
+}
+/**
+ * What is left of the taken triangles round the holes, cut exactly along their edges: corners as shares of the three old ones. Without it
+ * the ground would end a whole square before the walls that are to close it, and one could look under the island.
+ */
+export function groundRim(taken:readonly number[],positions:{getX(i:number):number;getY(i:number):number;getZ(i:number):number},holes:readonly GroundHole[]):{corner:readonly [number,number,number];share:readonly [number,number,number]}[]{
+  type P=readonly [number,number,number];const out:{corner:readonly [number,number,number];share:P}[]=[];
+  for(let i=0;i<taken.length;i+=3){const v=[taken[i]!,taken[i+1]!,taken[i+2]!] as const,X=v.map(k=>positions.getX(k)),Z=v.map(k=>positions.getZ(k)),Y=v.map(k=>positions.getY(k));let pieces:P[][]=[[[1,0,0],[0,1,0],[0,0,1]]];
+    for(const h of holes){if(Math.hypot(h.x-X[0]!,h.z-Z[0]!)>Math.hypot(h.hx,h.hz)+16)continue;const c=Math.cos(h.yaw),s=Math.sin(h.yaw),dist=(p:P,k:number)=>{const x=p[0]*X[0]!+p[1]*X[1]!+p[2]*X[2]!-h.x,z=p[0]*Z[0]!+p[1]*Z[1]!+p[2]*Z[2]!-h.z,u=x*c-z*s,w=x*s+z*c;return k===4?p[0]*Y[0]!+p[1]*Y[1]!+p[2]*Y[2]!-h.roof!:k===0?u-h.hx:k===1?-u-h.hx:k===2?w-h.hz:-w-h.hz;};
+      const next:P[][]=[];for(let piece of pieces){for(let k=0;k<(h.roof===undefined?4:5)&&piece.length>2;k++){const outer:P[]=[],inner:P[]=[];piece.forEach((p,j)=>{const q=piece[(j+1)%piece.length]!,a=dist(p,k),b=dist(q,k);(a>=0?outer:inner).push(p);if(a>=0!==b>=0){const t=a/(a-b),m:P=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t];outer.push(m);inner.push(m);}});if(outer.length>2)next.push(outer);piece=inner;}}
+      pieces=next;}
+    for(const piece of pieces)for(let k=2;k<piece.length;k++)for(const p of [piece[0]!,piece[k-1]!,piece[k]!])out.push({corner:v,share:p});}
+  return out;
 }
 /** Does a triangle overlap a rectangle round the origin? */
 function touches(p:readonly (readonly [number,number])[],hx:number,hz:number):boolean{

@@ -65,3 +65,14 @@ Three faults were found by walking and are fixed: the line ran through an abando
 | `caves-qa.mjs save`: leave inside a mine, come back to the same floor | 731942 | pass |
 
 Not measured yet: frame time and memory with roads and railway, and nobody has judged the sounds by ear. Known limits: curves are as tight as 17–20 m on some islands (the train slows there), stairs only, no lift, and on seed 15, one of twelve plans looked at, the open line comes down to 1.4 m above the sea. The road picture is 2048² with four channels (16 MB) instead of one.
+
+## Closed walls and rivers (X15, X20)
+
+Roman saw the underside of the map at stops and beside the line, and a river in the air.
+
+- **Causes.** The ground lost whole triangles of 3 m round every hole. The lining ran one piece too far at two of four mouths, ends of platforms and viaducts had no face, the passage to the stairs missed the curved hall, and tunnels of 8 m had two mouths in each other's way.
+- **Repairs.** The ground is cut exactly along the edge of a hole, and the cut edge has its own collision. Mouths got a deeper block that follows the line. Tunnels shorter than 28 m are open cuttings. Edges of the water sheet dip into a bank that lies lower than the water.
+- **Check.** `scripts/qa/world/closed-qa.mjs` looks in all directions from 450 to 686 places on each island: from the track, the cab, platforms, stairs and round every mouth. It counts surfaces seen from behind and views into nothing. Islands 731942, 4242, 42, 99 and 1234 pass on the final state; 15 and 7 passed before the last change of the mouths. The limits are 0.4 and 0.15 thousandths of the sphere, and a turned surface with a closed one less than a metre behind it does not count. Before the repair 417 of 582 places failed on 731942.
+- **Walked and driven.** All seven ways on 731942 and 4242, the ride round 731942 (10 checks, before the last change of the mouths) and saving on the way (8 checks).
+- **Not measured:** frame time.
+

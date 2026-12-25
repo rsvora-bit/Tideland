@@ -26,6 +26,8 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Fixed
 
+- In development, only with `?world=12` in a test build: no more views under the map along the railway, at its stops, stairs and tunnel mouths.
+- Rivers and lakes no longer hang in the air where the bank is lower than the water.
 - No rain falls inside caves and tunnels.
 - The sea no longer comes up through the beds of low lakes, and no wedge of sea runs up the rivers. Rivers pass into the sea in level, colour and foam. On new islands the banks are smooth, without triangles along the water.
 - `npm run dev` starts like the published game: waking up on the shore and the new hands no longer need a switch in the address.
