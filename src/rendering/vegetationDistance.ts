@@ -6,7 +6,14 @@ export {VEGETATION_REACH,type VegetationDistance} from '../config/vegetationDist
 export const EVERYWHERE=():THREE.Vector4=>new THREE.Vector4(-2,-1,1e6,1e6+1);
 export interface VegetationFade{
   /** Eye on the ground plane, renewed every frame, so nothing waits for the next list of plants. */eye:{value:THREE.Vector2};reach:{value:number};band:{value:THREE.Vector4};
-  /** Share of the reach at which the first plants end. Each plant has its own end between it and the reach. */thinFrom:number;/** How much wider the last plants stand for the missing ones. */widen:number;
+  /** Share of the reach at which the first plants end. Each plant has its own end between it and the reach. */thinFrom:number;/** How much wider the last plants stand for the missing ones. */widen:number;/** Low plants give way to things lying on the ground. */low?:boolean;
+}
+/** Things lying on the ground nearest to the eye: place and the radius in which grass is pressed down, so that small ones are not lost in it. */
+export const LYING_MOST=6,LYING_REACH=12;
+export const lying={places:{value:Array.from({length:LYING_MOST},()=>new THREE.Vector4())},count:{value:0}};
+export function markLying(eye:{x:number;y:number;z:number},things:Iterable<{x:number;y:number;z:number}>,radius=.42):void{
+  const near:{x:number;y:number;z:number;d:number}[]=[];for(const p of things){const d=Math.hypot(p.x-eye.x,p.y-eye.y,p.z-eye.z);if(d<LYING_REACH)near.push({x:p.x,y:p.y,z:p.z,d});}
+  near.sort((a,b)=>a.d-b.d);lying.count.value=Math.min(near.length,LYING_MOST);for(let i=0;i<lying.count.value;i++){const p=near[i]!;lying.places.value[i]!.set(p.x,p.y,p.z,radius);}
 }
 /** Every plant has a fixed share between 0 and 1 from its place; it says where between `thinFrom` and the reach the plant ends. The shader works it out the same way. */
 export const growthRank=(x:number,z:number):number=>{const v=Math.floor(x*8)*.7548777+Math.floor(z*8)*.5698403;return v-Math.floor(v);};
@@ -19,12 +26,12 @@ uniform vec2 vegetationEye;uniform float vegetationReach;uniform vec4 vegetation
  * in the shader; the lists of plants only have to hold a few metres more than what is seen.
  */
 export function fadeVegetation<T extends THREE.Material>(material:T,fade:VegetationFade):T{
-  const compile=material.onBeforeCompile,key=material.customProgramCacheKey,tag=`vegetation-fade-${fade.thinFrom}-${fade.widen}`;
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey,tag=`vegetation-fade-${fade.thinFrom}-${fade.widen}${fade.low?'-low':''}`;
   material.onBeforeCompile=function(shader,renderer){
-    Reflect.apply(compile,this,[shader,renderer]);shader.uniforms.vegetationEye=fade.eye;shader.uniforms.vegetationReach=fade.reach;shader.uniforms.vegetationBand=fade.band;
-    shader.vertexShader=shader.vertexShader.replace('#include <common>',COMMON).replace('#include <project_vertex>',`float vegetationSize=1.;vVegetationFade=vec2(1.);
+    Reflect.apply(compile,this,[shader,renderer]);shader.uniforms.vegetationEye=fade.eye;shader.uniforms.vegetationReach=fade.reach;shader.uniforms.vegetationBand=fade.band;if(fade.low){shader.uniforms.lyingPlaces=lying.places;shader.uniforms.lyingCount=lying.count;}
+    shader.vertexShader=shader.vertexShader.replace('#include <common>',fade.low?`${COMMON}\nuniform vec4 lyingPlaces[${LYING_MOST}];uniform int lyingCount;`:COMMON).replace('#include <project_vertex>',`float vegetationSize=1.;vVegetationFade=vec2(1.);
 #ifdef USE_INSTANCING
-{vec2 root=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz;float far=distance(root,vegetationEye),rank=fract(dot(floor(root*8.),vec2(.7548777,.5698403))),end=vegetationReach*mix(${fade.thinFrom.toFixed(3)},1.,rank);
+{vec3 base=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;vec2 root=base.xz;${fade.low?'for(int i=0;i<lyingCount;i++){vec4 thing=lyingPlaces[i];if(abs(base.y-thing.y)<1.)transformed.y*=mix(.07,1.,smoothstep(thing.w*.7,thing.w*1.5,distance(root,thing.xz)));}':''}float far=distance(root,vegetationEye),rank=fract(dot(floor(root*8.),vec2(.7548777,.5698403))),end=vegetationReach*mix(${fade.thinFrom.toFixed(3)},1.,rank);
 vegetationSize=1.-smoothstep(end*.8,end,far);float wide=1.+${fade.widen.toFixed(3)}*smoothstep(vegetationReach*${(fade.thinFrom*.8).toFixed(3)},vegetationReach,far);transformed*=vec3(wide,1.,wide)*vegetationSize;
 vVegetationFade=vec2(smoothstep(vegetationBand.x,vegetationBand.y,far),1.-smoothstep(vegetationBand.z,vegetationBand.w,far));}
 #endif

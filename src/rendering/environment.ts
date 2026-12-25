@@ -1360,8 +1360,8 @@ export class Environment {
       for(let i=0;i<mesh.instanceMatrix.count;i++){const value=(.82+rand()*.3)*choice.tone;mesh.setColorAt(i,tint.setRGB(value*(.95+rand()*.12),value,value*(.92+rand()*.1)));}
       mesh.instanceColor!.needsUpdate=true;mesh.computeBoundingSphere();this.addPlantLevels(mesh,[0,1,2].map(lod=>({geometry:geometries.get(`${name}:${lod}`)!,until:lod===2?Infinity:choice.levels[lod]!})),choice.shrub?this.shrubReach:this.meadowReach);instances+=mesh.instanceMatrix.count;this.authoredUnderstory.add(name);
     }
-    const meadow=understoryMaterial(atlas);this.addFoliageWeatherResponse(meadow,.42);this.addRevision6FoliageWindResponse(meadow,1,.13);fadeVegetation(meadow,{eye:this.vegetationEye,reach:this.meadowReach,band:this.meadowBand,thinFrom:.42,widen:.6});this.materials.add(meadow);
-    const nearMeadow=fadedCopy(material,{eye:this.vegetationEye,reach:this.meadowReach,band:{value:NEAR_GRASS_BAND},thinFrom:.42,widen:0});this.materials.add(nearMeadow);this.nearGrass=new NearGrass(this.root,new Map(GRASS_VARIANTS.map(variant=>[variant,geometries.get(`${variant}:near`)!])),nearMeadow,grassReceivesShadows(this.worldRevision),5000,this.meadowBand);
+    const meadow=understoryMaterial(atlas);this.addFoliageWeatherResponse(meadow,.42);this.addRevision6FoliageWindResponse(meadow,1,.13);fadeVegetation(meadow,{eye:this.vegetationEye,reach:this.meadowReach,band:this.meadowBand,thinFrom:.42,widen:.6,low:true});this.materials.add(meadow);
+    const nearMeadow=fadedCopy(material,{eye:this.vegetationEye,reach:this.meadowReach,band:{value:NEAR_GRASS_BAND},thinFrom:.42,widen:0,low:true});this.materials.add(nearMeadow);this.nearGrass=new NearGrass(this.root,new Map(GRASS_VARIANTS.map(variant=>[variant,geometries.get(`${variant}:near`)!])),nearMeadow,grassReceivesShadows(this.worldRevision),5000,this.meadowBand);
     for(const [index,chunk] of this.grassChunks.entries()){const variant=grassVariantForBiome(this.biomeAt(chunk.center.x,chunk.center.z),index);chunk.detail=variant;chunk.mesh.geometry=geometries.get(variant)!;chunk.mesh.material=meadow;this.blendGrassWithGround(chunk.mesh);chunk.mesh.computeBoundingSphere();instances+=chunk.fullCount;}
     const berrySkin=berryMaterial();this.materials.add(berrySkin);
     for(const node of this.nodes){
@@ -1821,7 +1821,7 @@ export class Environment {
     for(const color of (revision6?[0xffffff]:[0xffffff,0xd5c39a])){
       const mat=new THREE.MeshLambertMaterial({color,vertexColors:true,side:THREE.DoubleSide});
       addInstanceWindResponse(mat,this.windUniform,this.windStrengthUniform,1,.13);addWeatherSurfaceResponse(mat,this.surfaceWetness,.54,.66);
-      fadeVegetation(mat,{eye:this.vegetationEye,reach:this.meadowReach,band:{value:EVERYWHERE()},thinFrom:.42,widen:.6});this.grassMaterials.push(mat);this.materials.add(mat);
+      fadeVegetation(mat,{eye:this.vegetationEye,reach:this.meadowReach,band:{value:EVERYWHERE()},thinFrom:.42,widen:.6,low:true});this.grassMaterials.push(mat);this.materials.add(mat);
     }
     const total=this.developmentIsland?22000:this.terrain.generation===5?(this.worldRevision>=6?84000:68000):16000;
     for(let attempt=0,count=0;attempt<total*8&&count<total;attempt++){

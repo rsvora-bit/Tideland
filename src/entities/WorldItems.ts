@@ -16,6 +16,8 @@ export class WorldItems {
     for(const d of drops){if(this.objects.has(d.id))continue;const g=new THREE.Group();g.position.set(d.position.x,d.position.y,d.position.z);g.rotation.y=this.yaw(d.id);this.items.set(d.id,d.stack.itemId);this.fill(g,d.id);this.root.add(g);this.objects.set(d.id,g);}
     if(drops.length)this.request();
   }
+  /** Where the items lie now. */
+  *places():Iterable<THREE.Vector3>{for(const g of this.objects.values())yield g.position;}
   /** Heading an item was given when it was dropped; its body starts with the same one. */
   yaw(id:string):number{return [...id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%628,7)/100;}
   /** Moves an item with its body. The model stands on the origin of its group. */
