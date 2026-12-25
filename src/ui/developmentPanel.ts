@@ -17,11 +17,19 @@ export const VOICES:readonly (readonly [cue:string,label:Pair])[]=[
 const FROM:readonly (readonly [string,Pair])[]=[['0',['Ahead','Vpředu']],['90',['Right','Vpravo']],['180',['Behind','Vzadu']],['270',['Left','Vlevo']],['circle',['Walk around me','Obejít mě']]];
 const two=(pair:Pair)=>`data-en="${pair[0]}" data-cs="${pair[1]}"`,buttons=(tool:DevelopmentTool,list:readonly (readonly [string,Pair])[])=>list.map(([value,label])=>`<button data-development-tool="${tool}" data-value="${value}" ${two(label)}>${label[0]}</button>`).join('');
 const group=(title:Pair,body:string,cls='')=>`<div class="development-group ${cls}"><h5 ${two(title)}>${title[0]}</h5><div>${body}</div></div>`;
-const size=DEVELOPMENT_ISLAND.sizeMeters,percent=(v:number)=>`${((v+size/2)/size*100).toFixed(1)}%`;
+/** Part of the world on the map of the panel: the land without the empty sea round it. */
+const MAP={x:120,z:0,size:780},percent=(v:number)=>`${v.toFixed(1)}%`,onMap=(p:{x:number;z:number})=>({x:((p.x-MAP.x)/MAP.size+.5)*100,y:((p.z-MAP.z)/MAP.size+.5)*100});
+/** Percent of the map between the middles of two zone buttons, so that none covers another. */
+export const ZONE_GAP=8.8;
+/** Moves crowded buttons apart, each as little as it can; the order of the points stays. */
+export function spreadZones(points:readonly {x:number;y:number}[],gap=ZONE_GAP):{x:number;y:number}[]{
+  const out=points.map(p=>({...p}));for(let round=0;round<400;round++){let moved=false;for(let i=0;i<out.length;i++)for(let j=0;j<i;j++){const a=out[i]!,b=out[j]!;let dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d>=gap)continue;if(d<.01){dx=1;dy=i%2?.5:-.5;d=Math.hypot(dx,dy);}const push=(gap+.05-Math.min(d,gap))/2/d;a.x+=dx*push;a.y+=dy*push;b.x-=dx*push;b.y-=dy*push;moved=true;}
+    for(const p of out){p.x=Math.max(5,Math.min(95,p.x));p.y=Math.max(5,Math.min(95,p.y));}if(!moved)break;}return out;}
+export const ZONE_PLACES=spreadZones(DEVELOPMENT_ZONES.map(zone=>onMap(zone.position)));
 
 /** Markup of the Development Island tools: a map of the zones and places, then everything a tester can call up. */
 export function developmentPanel():string{
-  return `<div class="development-map" role="group" aria-label="Development Island test zones"><canvas width="192" height="192" aria-hidden="true"></canvas>${DEVELOPMENT_ZONES.map(zone=>`<button data-development-action="zone" data-zone="${zone.id}" style="--zone-x:${percent(zone.position.x)};--zone-y:${percent(zone.position.z)}">${zone.letter}</button>`).join('')}${DEVELOPMENT_ALL_PLACES.map(place=>`<button class="development-place" data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" style="--zone-x:${percent(place.x)};--zone-y:${percent(place.z)}" aria-label="${poiName('en',place.kind)}"></button>`).join('')}</div>`
+  return `<div class="development-map" role="group" aria-label="Development Island test zones"><canvas width="192" height="192" aria-hidden="true"></canvas>${DEVELOPMENT_ZONES.map((zone,i)=>`<button data-development-action="zone" data-zone="${zone.id}" style="--zone-x:${percent(ZONE_PLACES[i]!.x)};--zone-y:${percent(ZONE_PLACES[i]!.y)}">${zone.letter}</button>`).join('')}${DEVELOPMENT_ALL_PLACES.map(place=>`<button class="development-place" data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" style="--zone-x:${percent(onMap(place).x)};--zone-y:${percent(onMap(place).y)}" aria-label="${poiName('en',place.kind)}"></button>`).join('')}</div>`
     +`<p class="development-use" data-development-use aria-live="polite"></p>`
     +group(['Zones','Zóny'],DEVELOPMENT_ZONES.map(zone=>`<button data-development-action="zone" data-zone="${zone.id}" data-label="zone">${zone.letter} · ${zone.name.en}</button>`).join(''),'development-list')
     +group(['Places','Lokace'],DEVELOPMENT_ALL_PLACES.map(place=>`<button data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" data-label="place">${poiName('en',place.kind)}</button>`).join(''),'development-list')
@@ -36,7 +44,7 @@ export function refreshDevelopmentPanel(root:HTMLElement,cs:boolean,draw:boolean
   for(const zone of DEVELOPMENT_ZONES){const name=cs?zone.name.cs:zone.name.en;for(const node of panel.querySelectorAll<HTMLElement>(`[data-zone="${zone.id}"]`)){node.title=`${name} · ${cs?zone.use.cs:zone.use.en}`;node.setAttribute('aria-label',name);if(node.dataset.label)node.textContent=`${zone.letter} · ${name}`;}}
   for(const node of panel.querySelectorAll<HTMLElement>('[data-kind]')){const name=poiName(cs?'cs':'en',Number(node.dataset.kind));node.title=name;node.setAttribute('aria-label',name);if(node.dataset.label)node.textContent=name;}
   const canvas=panel.querySelector('canvas'),c=draw&&canvas&&!canvas.dataset.drawn?canvas.getContext('2d'):null;if(!canvas||!c)return;canvas.dataset.drawn='1';
-  const n=canvas.width,image=c.createImageData(n,n),at=(i:number)=>(i/(n-1)-.5)*size;
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h=developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,at(i),at(j)),slope=h-developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,at(i)+3,at(j)+3),shade=1+Math.max(-.22,Math.min(.22,slope*.09)),color=h<-7?[24,66,86]:h<-2.4?[33,86,106]:h<-.12?[62,122,134]:h<1.3?[196,180,138]:h<14?[106,128,80]:h<27?[128,128,106]:[176,178,172],k=(j*n+i)*4;for(let q=0;q<3;q++)image.data[k+q]=color[q]!*(h<-.12?1:shade);image.data[k+3]=255;}
+  const n=canvas.width,image=c.createImageData(n,n),at=(i:number,middle:number)=>(i/(n-1)-.5)*MAP.size+middle;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=at(i,MAP.x),z=at(j,MAP.z),h=developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z),slope=h-developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x+3,z+3),shade=1+Math.max(-.22,Math.min(.22,slope*.09)),color=h<-7?[24,66,86]:h<-2.4?[33,86,106]:h<-.12?[62,122,134]:h<1.3?[196,180,138]:h<14?[106,128,80]:h<27?[128,128,106]:[176,178,172],k=(j*n+i)*4;for(let q=0;q<3;q++)image.data[k+q]=color[q]!*(h<-.12?1:shade);image.data[k+3]=255;}
   c.putImageData(image,0,0);
 }

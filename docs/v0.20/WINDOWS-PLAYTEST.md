@@ -46,7 +46,31 @@ Dříve `npm run dev` probuzení přeskočil a ukázal staré ruce. To je oprave
 8. Garáž, loděnice a polní klinika jsou na mapě. Projdi dveřmi, přečti vzkaz, vyber bednu.
 9. Potopená loď: leží 4 až 6 metrů hluboko u pobřeží. Stihneš bednu na jeden nádech?
 10. Vezmi do ruky materiály a stavební sady, žádná ruka nemá být prázdná.
-11. Starý svět z dřívějšího testu: krajina se nesmí změnit a řeky v něm nebudou.
+11. Starý svět z dřívějšího testu: krajina se nesmí změnit, řeky, silnice ani železnice v něm nebudou.
+
+### Doprava, podzemí a nové činnosti
+
+Každá nová hra má silnice, železnici s metrem a jeskyně. Na stejném ostrově budeme, když zadáš seed 731942.
+
+1. Mapa (M): najdi trať a stanice, klávesou U přepni povrch a podzemí.
+2. Dojdi po silnici na stanici a po schodech do metra. Svítilna se hodí. Jaká je tam atmosféra a jak zní?
+3. Nastup do vlaku (E). W a S výkon, mezerník brzda, H houkačka, L světla. Objeď celý okruh a za jízdy přejdi na vagon.
+4. Ulož hru ve vlaku a v metru, načti ji. Vlak, náklad i ty musíte být na stejném místě.
+5. Jeskyně a důl: vejdi, vytěž rudu, vrať se. Vidíš někde dírou ven?
+6. Prut a past na ryby u jezera, řeky a moře. Volné kameny, větve, úlomky rud a máta u vody.
+7. Benzinka, rozvodna, maják a letadlo se zásobami.
+8. Polož na zem malé věci (bylinky, nůž, konzerva). Tráva kolem nich má lehnout.
+
+## 2b. Průzkum podzemí ve Fly Mode (5 minut)
+
+Shift+F3 → Testing Mode → FLY MODE. V testovacím režimu se hra neukládá.
+
+| Klávesa | Co dělá |
+| --- | --- |
+| K | terén: jako ve hře → průhledný → skrytý |
+| N | trasa metra, vchody a názvy stanic |
+
+Proleť pod terén, podél celé trasy a zpátky nahoru. Zmizí někde tunel, stanice nebo vlak?
 
 ## 3. Development Island (20 minut)
 

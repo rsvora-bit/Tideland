@@ -4,6 +4,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- The map in the Development Island panel shows the land closer and its zone buttons no longer cover each other.
 - Grass gives way round things lying on the ground, so that small items are not lost in it.
 - Fly Mode goes through the ground: the metro, tunnels, stations, trains and caves are seen from below, from the side and from afar. K makes the ground see-through or hides it, N marks the line and names the stations. Testing Mode only.
 - Every new game gets the island with roads, a railway, a metro and caves. Saved games keep their island.
