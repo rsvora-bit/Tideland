@@ -48,6 +48,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Fixed
 
+- Foam in a storm lies in torn streaks on the backs of the waves. Whole fields of the sea turned white like ice before.
 - In new worlds: no more views under the map along the railway, at its stops, stairs and tunnel mouths.
 - Rivers and lakes no longer hang in the air where the bank is lower than the water.
 - No rain falls inside caves and tunnels.
