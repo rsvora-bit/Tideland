@@ -5,12 +5,14 @@ export type Vec3 = {x:number; y:number; z:number};
 export type WorldGeneration=1|2|3|4|5;
 export type WorldRevision=1|2|3|4|5|6|7|8|9|10|11|12|13;
 /** Island shape of a new world. Saved worlds keep the revision they were created with. */
-export const LATEST_WORLD_REVISION:WorldRevision=12;
+export const LATEST_WORLD_REVISION:WorldRevision=13;
 /** The last island without roads, railway and metro. A development or QA build still makes one for comparison, with `?world=11`. */
 export const BEFORE_TRANSPORT:WorldRevision=11;
-/** The deep sea with its laboratories. Being built: only a development or QA build makes one, with `?world=13`. */
+/** The last island before the deep sea; `?world=12` in a development or QA build. */
+export const BEFORE_OCEAN:WorldRevision=12;
+/** The deep sea with its laboratories. */
 export const OCEAN_REVISION=13 as const;
-export function newWorldRevision(search:string,testBuild:boolean):WorldRevision{const asked=testBuild?new URLSearchParams(search).get('world'):null;return asked==='11'?BEFORE_TRANSPORT:asked==='13'?OCEAN_REVISION:LATEST_WORLD_REVISION;}
+export function newWorldRevision(search:string,testBuild:boolean):WorldRevision{const asked=testBuild?new URLSearchParams(search).get('world'):null;return asked==='11'?BEFORE_TRANSPORT:asked==='12'?BEFORE_OCEAN:LATEST_WORLD_REVISION;}
 /** Items added in v0.20. */
 export type NewItemId = 'bicycle'|'seaWater'|'paddle'|'foldingKayak'|'divingTank'|'divingMask'|'divingFins'|'pryBar'|'barrelFire'|'waterWheel'|'zipPost'|'charcoal'|'sulfur'|'gunpowder'|'hqMetal'|'cloth'|'rope'|'leather'|'animalFat'|'metalPipe'|'spring'|'sheetMetal'|'glassPane'|'tarp'|'fuel'|'herbs'|'mushroom'|'steelHatchet'|'steelPickaxe'|'huntingKnife'|'oilLantern'|'binoculars'|'mushroomSoup'|'herbTea'|'driedMeat'|'cannedFruit'|'cannedFish'|'herbalSalve'|'airFilter'|'leatherCap'|'clothHeadwrap'|'rainCape'|'waterJug'|'metalBlade'|'dryingRack'|'repairBench'|'largeFurnace'|'campStove'|'fieldBed'|'rainCollector'|'windGenerator'|'solarPanel'|'batteryBank'|'wallLamp'|'woodenLadder'|'woodenSign'|'furRug'|'fishingRod'|'bait'|'rawFish'|'cookedFish'|'fishTrap';
 export type ItemId = NewItemId|'cannedFood'|'waterBottle'|'berrySoup'|'hunterStew'|'islandGoulash'|'cookingBench'|'largeStorage'|'rock'|'torch'|'wood'|'stone'|'metal'|'fiber'|'berries'|'rawMeat'|'cookedMeat'|'hide'|'shirt'|'pants'|'boots'|'warmJacket'|'protectiveHood'|'salvageVest'|'yardPlate'|'bow'|'arrow'|'spear'|'docksideCleaver'|'quarryMaul'|'salvageRevolver'|'fieldShotgun'|'pistolAmmo'|'shotgunShells'|'relayAccessCard'|'homesteadCore'|'sulfurOre'|'hqMetalOre'|'scrap'|'gears'|'wiring'|'machineParts'|'techParts'|'hatchet'|'pickaxe'|'hammer'|'plan'|'bandage'|'traumaKit'|'canteen'|'emptyCanteen'|'campfire'|'ore'|'storage'|'furnace'|'workbench1'|'workbench2'|'workbench3'|'bedroll'|'generator'|'powerSwitch'|'lamp';

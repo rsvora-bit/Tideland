@@ -30,6 +30,7 @@ export function relief(n:Noise,x:number,z:number,metres:number,salt:number,octav
 export function coastBreaks(n:Noise,x:number,z:number):number{return relief(n,x,z,120,1,4)*66;}
 /** Metres to add. `edge` is the distance to the shore, positive inland. */
 export function landRelief(n:Noise,x:number,z:number,edge:number,height:number):number{
+  /* Bluffs start 8 m from the water, the rest farther in: the sea has none of it. */if(edge<=8)return 0;
   const inland=smoothstep(30,115,edge),low=1-smoothstep(34,62,height);
   // Stretches of the shore end in a short steep step instead of a beach.
   const bluff=smoothstep(.06,.26,relief(n,x,z,170,2))*smoothstep(8,19,edge)*(1-smoothstep(60,150,edge))*7;

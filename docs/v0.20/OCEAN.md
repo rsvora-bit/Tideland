@@ -82,6 +82,38 @@ No name, model, picture, sound or number was copied.
 - V `lab`: a real small laboratory with seven rooms, laid by the rules of the main island at one fixed place (floor 14.7 m below the surface, bed 19 to 21 m).
 - Flying: J into the nearest laboratory and back to where the flight was, on every island that has one; N also shows the names of rooms, the pool as the way in, joints and card locks. In ordinary play there is no such way.
 
+## Saves, start and frame time (O-G)
+
+Every new game gets revision 13; a development or QA build can still make the island before it with `?world=12`. Saved games keep their island: a save of v0.19.0 opens with all of its 4,328 nodes in place, and 200 herbs and mushrooms are added. A save holds the revision, opened laboratories, boats with fuel and cargo, and gear, not plants or fish.
+
+A game saved in the pool, in open water or at the surface opens there. A place inside a wall, a rock or under the bed leads to the floor beside the nearest pool or to the surface above.
+
+What nobody can see from the menu is made 0.35 s after it appears: the bed as a picture and as a solid, plants, laboratories and boats. Starting a game waits for it. A game saved under water makes it at once. From land one mesh of the shallow bed is drawn instead of 24 tiles.
+
+Measured on 2026-12-26 on the M5, High, seed 731942, headed Chrome with Metal, `scripts/performance` budget run, limits unchanged. The last build, runs in turn:
+
+| | world 12, 2 runs | world 13, 4 runs | limit |
+| --- | --- | --- | --- |
+| menu ready, ms | 5293, 5323 | 5318, 5334, 5366, 5484 | 5500 |
+| GPU p95, ms | 11.7 to 12.5 | 11.2 to 11.8 | 14.5 |
+| draw calls | 526 to 527 | 532 to 533 | 550 |
+| triangles | 2,598,826 to 2,598,828 | 2,598,976 to 2,599,251 | 2,600,000 |
+
+The reserve is small in triangles and in the menu. Before the last changes three of the first seven runs of world 13 were over the menu limit (5525, 5767 and 6001 ms). The shape of the island is now worked out about 87 ms faster (384 to 297 ms in Node) with identical results: 54 islands, six seeds by nine kinds of world, compared byte for byte.
+
+At sea, one run of `scripts/qa/rendering/sea-performance-qa.mjs` before those last changes to the start, time between frames asked for by the page and not frames shown on the display:
+
+| place | p50 ms | p95 ms | p99 ms | GPU p95 ms | calls |
+| --- | --- | --- | --- | --- | --- |
+| boats at the coast | 3.7 | 5.2 | 5.5 | 8.1 | 247 |
+| open water | 3.8 | 5.6 | 6.8 | 7.5 | 273 |
+| outside a laboratory | 4.5 | 6.4 | 7.9 | 9.6 | 314 |
+| sea bed | 3.5 | 5.5 | 6.3 | 11.6 | 112 |
+| in a laboratory | 3.6 | 5.3 | 6.6 | 7.4 | 152 |
+| fast boat | 4.1 | 6.9 | 7.7 | 8.4 | 169 |
+
+The JavaScript heap went from 527 to 569 MB in that run. The first seconds on land have one frame of 100 to 118 ms in world 12 and 13 alike. Not measured: RTX 5060 and other seeds.
+
 ## Checks
 
 - `tests/unit/world/lab-plan.test.ts`, `lab-walk.test.ts`: plans on six seeds; over the real solids everything can be reached on foot from the pool.
@@ -92,4 +124,6 @@ No name, model, picture, sound or number was copied.
 - `scripts/qa/visual/ocean-views.mjs`: pictures by day, at night and in a storm.
 - `tests/unit/world/craft.test.ts`, `scripts/qa/world/craft-qa.mjs`: boats and submarine by keyboard. `scripts/qa/visual/craft-views.mjs`: wake, night, storm.
 - `tests/unit/world/bicycle.test.ts`, `sea-water.test.ts`, `scripts/qa/world/bike-qa.mjs`: riding, surfaces, obstacle, folding, saving; salt water from the pouch to the fire.
+- `scripts/qa/world/sea-saves-qa.mjs`: saves at seven places, right and wrong, on six seeds (one half of the places on each of the other five).
+- `scripts/qa/world/sea-states-qa.mjs`: under, up and out by day, at night and in a storm; Continue at the first moment of the menu.
 - `scripts/qa/world/island-sea-qa.mjs`: zones T, U and V, flight, marks, map, and the ride over the bridge.

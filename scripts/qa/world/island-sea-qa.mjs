@@ -31,4 +31,4 @@ if(part==='road'){
   // Map: what it draws is where things really are.
   await zone('sea',1200);await press('KeyM');await wait(1200);await g.shot('s8-map');const map=await api(()=>window.__TIDELAND.mapForTest?.()??null);console.log('MAP',JSON.stringify(map)?.slice(0,300));await press('KeyM');
 }
-await g.finish();
+await g.finish();await g.browser.close();

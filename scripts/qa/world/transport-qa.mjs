@@ -6,7 +6,7 @@ import {openGame} from '../lib/play.mjs';
 const seed=process.env.TIDELAND_QA_SEED||'731942',g=await openGame({name:`transport-qa-${seed}`}),{page,api,check}=g;await g.world(seed);
 await api(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');});
 const world=await api(()=>({revision:window.__TIDELAND.sim().state.worldRevision,works:window.__TIDELAND.transportWorksForTest().counts}));
-g.check(world.revision===12&&world.works.poles>20,'the island has roads and poles',JSON.stringify(world.works));
+g.check(world.revision>=12&&world.works.poles>20,'the island has roads and poles',JSON.stringify(world.works));
 const walked=await api(()=>{const a=window.__TIDELAND,plan=a.transportForTest(),bad=[];let metres=0,bridges=0;
   for(const road of plan.roads){const p=road.points,step=road.kind==='track'?1:3;for(let i=0;i+1<p.length;){let j=Math.min(p.length-1,i+step);const b=road.bridges.find(b=>j>=b.from-1&&i<=b.to+1);if(b){i=Math.max(0,Math.min(i,b.from-3));j=Math.min(p.length-1,b.to+3);}
       // A dirt track is narrow: the player steers every three metres. It ends in the yard, among its buildings.

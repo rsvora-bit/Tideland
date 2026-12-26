@@ -56,15 +56,27 @@ export class SeaFloor{
     return fx+fz<=1?a+(b-a)*fx+(c-a)*fz:d+(c-d)*(1-fx)+(b-d)*(1-fz);
   }
   /** The ring as triangles, in squares of `tile` coarse cells so that only the near ones are drawn. */
-  tiles(tile=16):SeaTile[]{
-    const out:SeaTile[]=[],h=this.heights,n=this.count,a=OCEAN.RING,b=n-a;
-    for(let z=0;z<n;z+=tile)for(let x=0;x<n;x+=tile){const w=Math.min(tile,n-x),d=Math.min(tile,n-z),pos=new Float32Array((w+1)*(d+1)*3),index:number[]=[];
-      for(let k=0;k<=d;k++)for(let i=0;i<=w;i++){const o=(k*(w+1)+i)*3;pos[o]=(x+i)*this.cell-this.half;pos[o+1]=h[(z+k)*(n+1)+x+i]!;pos[o+2]=(z+k)*this.cell-this.half;}
-      for(let k=0;k<d;k++)for(let i=0;i<w;i++){const cx=x+i,cz=z+k;if(cx>=a&&cx<b&&cz>=a&&cz<b)continue;const p=k*(w+1)+i;index.push(p,p+w+1,p+1,p+1,p+w+1,p+w+2);}
-      if(!index.length)continue;const count=pos.length/3,normals=new Float32Array(count*3),colors=new Float32Array(count*3),weights=new Float32Array(count*3),climate=new Float32Array(count*4),e=this.cell;
-      for(let i=0;i<count;i++){const px=pos[i*3]!,pz=pos[i*3+2]!,gx=(this.raw(px-e,pz)-this.raw(px+e,pz))/(2*e),gz=(this.raw(px,pz-e)-this.raw(px,pz+e))/(2*e),l=Math.hypot(gx,1,gz);normals[i*3]=gx/l;normals[i*3+1]=1/l;normals[i*3+2]=gz/l;drawSeaGround(this.noise,px,pz,pos[i*3+1]!,1-1/l,0,i,weights,climate,colors);}
-      out.push({positions:pos,index:new Uint32Array(index),normals,colors,weights,climate});}
+  tiles(tile=16):SeaTile[]{return[...this.grow(tile)];}
+  /** The same one by one, so that a menu need not wait for all of them. */
+  *grow(tile=16):Generator<SeaTile,void>{const n=this.count;for(let z=0;z<n;z+=tile)for(let x=0;x<n;x+=tile){const t=this.net(x,z,tile,-1e3);if(t)yield t;}}
+  /** Only the triangles that reach above `y`: what can be seen of the bed through the surface. */
+  shallows(y:number,tile=16):SeaTile[]{const out:SeaTile[]=[],n=this.count;for(let z=0;z<n;z+=tile)for(let x=0;x<n;x+=tile){const t=this.net(x,z,tile,y);if(t)out.push(t);}return out;}
+  /** What stops a body there: the same triangles, only places, for the physics that must be ready at once. */
+  solids(tile=16):{positions:Float32Array;index:Uint32Array}[]{
+    const out:{positions:Float32Array;index:Uint32Array}[]=[],h=this.heights,n=this.count,a=OCEAN.RING,b=n-a;
+    for(let z=0;z<n;z+=tile)for(let x=0;x<n;x+=tile){const w=Math.min(tile,n-x),d=Math.min(tile,n-z),positions=new Float32Array((w+1)*(d+1)*3),index:number[]=[];
+      for(let k=0;k<d;k++)for(let i=0;i<w;i++){const cx=x+i,cz=z+k;if(cx>=a&&cx<b&&cz>=a&&cz<b)continue;const p=k*(w+1)+i;index.push(p,p+w+1,p+1,p+1,p+w+1,p+w+2);}if(!index.length)continue;
+      for(let k=0;k<=d;k++)for(let i=0;i<=w;i++){const o=(k*(w+1)+i)*3;positions[o]=(x+i)*this.cell-this.half;positions[o+1]=h[(z+k)*(n+1)+x+i]!;positions[o+2]=(z+k)*this.cell-this.half;}
+      out.push({positions,index:new Uint32Array(index)});}
     return out;
+  }
+  private net(x:number,z:number,tile:number,above:number):SeaTile|null{
+    const h=this.heights,n=this.count,a=OCEAN.RING,b=n-a,w=Math.min(tile,n-x),d=Math.min(tile,n-z),at=new Map<number,number>(),index:number[]=[],high=(p:number)=>h[(z+Math.floor(p/(w+1)))*(n+1)+x+p%(w+1)]!,put=(...c:number[])=>{if(above>-1e3&&!c.some(p=>high(p)>above))return;for(const p of c){let q=at.get(p);if(q===undefined)at.set(p,q=at.size);index.push(q);}};
+    for(let k=0;k<d;k++)for(let i=0;i<w;i++){const cx=x+i,cz=z+k;if(cx>=a&&cx<b&&cz>=a&&cz<b)continue;const p=k*(w+1)+i;put(p,p+w+1,p+1);put(p+1,p+w+1,p+w+2);}
+    if(!index.length)return null;const count=at.size,pos=new Float32Array(count*3),normals=new Float32Array(count*3),colors=new Float32Array(count*3),weights=new Float32Array(count*3),climate=new Float32Array(count*4),e=this.cell;
+    for(const [p,q] of at){const i=p%(w+1),k=Math.floor(p/(w+1)),px=pos[q*3]=(x+i)*this.cell-this.half,pz=pos[q*3+2]=(z+k)*this.cell-this.half;pos[q*3+1]=high(p);
+      const gx=(this.raw(px-e,pz)-this.raw(px+e,pz))/(2*e),gz=(this.raw(px,pz-e)-this.raw(px,pz+e))/(2*e),l=Math.hypot(gx,1,gz);normals[q*3]=gx/l;normals[q*3+1]=1/l;normals[q*3+2]=gz/l;drawSeaGround(this.noise,px,pz,pos[q*3+1]!,1-1/l,0,q,weights,climate,colors);}
+    return{positions:pos,index:new Uint32Array(index),normals,colors,weights,climate};
   }
   /** Corners on the edge of the fine ground take the straight line between two coarse ones, so that no gap opens. */
   hem(heights:Float32Array,resolution:number):void{

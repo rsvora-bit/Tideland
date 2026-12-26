@@ -1042,7 +1042,7 @@
     "lods": 3
    },
    "unitTests": 31,
-   "browserTests": 32,
+   "browserTests": 33,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
    "work": "",
@@ -1086,7 +1086,7 @@
     "lods": 3
    },
    "unitTests": 29,
-   "browserTests": 60,
+   "browserTests": 61,
    "grade": "A",
    "visual": "",
    "work": "",

@@ -83,7 +83,7 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 
 ## Stage 9 — the ocean (approved by the owner on 2026-12-25; Claude Code)
 
-World revision 13. Until the whole stage is checked, only a development or QA build makes one, with `?world=13`; every other new game gets revision 12 and old saves keep their own island. Rules and numbers: [OCEAN](OCEAN.md).
+World revision 13, given to every new game since 2026-12-26. Old saves keep their own island; a development or QA build still makes the one before with `?world=12`. Rules and numbers: [OCEAN](OCEAN.md).
 
 | WP | Content | State |
 | --- | --- | --- |
@@ -93,19 +93,19 @@ World revision 13. Until the whole stage is checked, only a development or QA bu
 | O-D | diving: tank, mask, fins, air refill | done and checked in the game (`diving-qa.mjs`); waits for Roman's play test |
 | O-E | kayak, motor boat, fast boat, one-seat submarine | done and checked in the game (`craft-qa.mjs`, 42 checks); waits for Roman's play test |
 | O-F | bicycle, salt water, sea area on the Development Island | done and checked in the game (`bike-qa.mjs`, `island-sea-qa.mjs`); waits for Roman's play test |
-| O-G | saves, performance, integration, revision 13 for every new game | open |
+| O-G | saves, performance, integration, revision 13 for every new game | done on the M5, numbers in [OCEAN](OCEAN.md); RTX 5060 not measured |
 | O-H | pictures for README and web, hand-over (takes over X14) | open |
 
 ## Průběžný přehled pro Romana
 
-Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí a metrem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
+Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí, metrem a hlubokým mořem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
 
 | Stav | Úkoly |
 | --- | --- |
 | ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X12b/X13b průzkum podzemí ve Fly Mode · přepnutí nových her na svět s metrem · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr, stíny, sklo, předměty v trávě a dohled v lese · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
-| ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu |
-| 🟡 Právě se dělá | O-G savy, výkon, integrace a zapnutí nového moře pro nové hry |
-| ⏳ Zbývá | O-H (X14) obrázky, README a web · jedna Full Release QA na finálním kandidátovi |
+| ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře |
+| 🟡 Právě se dělá | O-H (X14) obrázky, README a web |
+| ⏳ Zbývá | předání k hraní · jedna Full Release QA na finálním kandidátovi |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.

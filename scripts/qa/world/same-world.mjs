@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {openGame} from '../lib/play.mjs';
 const saved=process.argv.includes('--saved'),saves={},[before,after,...seeds]=process.argv.slice(2).filter(v=>v!=='--saved'),list=seeds.length?seeds:['731942','4021','88'],results=[];
-for(const base of [before,after]){const rows={};for(const seed of list){process.env.TIDELAND_QA_URL=base;const game=await openGame({name:'same-world'});
+for(const base of [before,after]){const rows={};for(const seed of list){process.env.TIDELAND_QA_URL=base;const game=await openGame({name:'same-world',query:process.env.TIDELAND_QA_QUERY??''});
   if(saved){
     // The save is written by the first build, then each build continues from that same text.
     if(!saves[seed]){await game.world(seed);await game.api(()=>window.__TIDELAND.save());saves[seed]=await game.page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));}

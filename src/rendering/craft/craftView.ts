@@ -54,7 +54,7 @@ export class CraftView{
     v.manned.forEach(o=>{o.visible=false;});if(v.paddle)v.paddle.visible=false;this.root.add(root);return v;
   }
   place(c:Craft,position:THREE.Vector3,turn:THREE.Quaternion,eye:THREE.Vector3,pose:CraftPose,dt:number,under:number,day=1):void{
-    const v=this.views.get(c.id);if(!v)return;v.root.position.copy(position);v.root.quaternion.copy(turn);const d=position.distanceTo(eye),lod=d<LOD[0]?0:d<LOD[1]?1:d<LOD[2]?2:-1;if(lod!==v.shown){v.shown=lod;v.levels.forEach((g,i)=>{g.visible=i===lod;});v.root.visible=lod>=0;}if(lod<0)return;
+    const v=this.views.get(c.id);if(!v)return;v.root.position.copy(position);v.root.quaternion.copy(turn);/* a kayak is small: its simpler forms come sooner */const d=position.distanceTo(eye)*(c.kind==='kayak'?1.35:1),lod=d<LOD[0]?0:d<LOD[1]?1:d<LOD[2]?2:-1;if(lod!==v.shown){v.shown=lod;v.levels.forEach((g,i)=>{g.visible=i===lod;});v.root.visible=lod>=0;}if(lod<0)return;
     const slant=WHEEL[v.kind],turnBy=(name:string,set:(g:THREE.Group)=>void)=>{for(const k of [0,1]){const g=v.pivots.get(`${k}:${name}`);if(g)set(g);}};v.spin+=pose.power*dt*34;
     const wheel=(g:THREE.Group)=>{g.quaternion.setFromAxisAngle(this.axis.set(0,Math.sin(slant),Math.cos(slant)),-pose.steer*(v.kind==='submarine'?.30:.42));};turnBy('wheel',wheel);turnBy('hands',wheel);
     for(const m of ['motor','motorL','motorR','rudder'])turnBy(m,g=>{g.rotation.y=pose.steer*(m==='rudder'?.5:.40);});turnBy('lever',g=>{g.rotation.x=-pose.power*.5;});for(const [k,s] of [['prop',1],['propL',-1],['propR',1]] as const)turnBy(k,g=>{g.rotation.z=v.spin*s;});

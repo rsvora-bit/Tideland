@@ -182,7 +182,9 @@ export class IslandTerrain {
     if(this.revision>=7){edge+=coastBreaks(n,x,z);for(const island of this.satellites){const s=WORLD_REVISION_6.HORIZONTAL_SCALE,reach=Math.max(island.radiusX,island.radiusZ)/s+42;edge-=230*Math.exp(-Math.pow(Math.hypot(x-island.x/s,z-island.z/s)/reach,4));}}
     let satelliteHeight=-20;
     const worldScale=this.revision>=6?WORLD_REVISION_6.HORIZONTAL_SCALE:1;
-    for(const island of this.satellites){const ix=island.x/worldScale,iz=island.z/worldScale,rx=island.radiusX/worldScale,rz=island.radiusZ/worldScale,dx=(x-ix)/rx,dz=(z-iz)/rz,d=Math.hypot(dx,dz)*(this.revision>=7?1.12-relief(n,x,z,46,10)*.62:1),islandEdge=(1-d)*Math.min(rx,rz);edge=Math.max(edge,islandEdge);satelliteHeight=Math.max(satelliteHeight,-8+smoothstep(-8,18,islandEdge)*(island.height+3)+(n.fbm(x*.025,z*.025,3)-.5)*2.8);}
+    // The same for every small island, so it is worked out once.
+    const ragged=this.revision>=7&&this.satellites.length?1.12-relief(n,x,z,46,10)*.62:1,mottle=this.satellites.length?(n.fbm(x*.025,z*.025,3)-.5)*2.8:0;
+    for(const island of this.satellites){const ix=island.x/worldScale,iz=island.z/worldScale,rx=island.radiusX/worldScale,rz=island.radiusZ/worldScale,dx=(x-ix)/rx,dz=(z-iz)/rz,d=Math.hypot(dx,dz)*ragged,islandEdge=(1-d)*Math.min(rx,rz);edge=Math.max(edge,islandEdge);satelliteHeight=Math.max(satelliteHeight,-8+smoothstep(-8,18,islandEdge)*(island.height+3)+mottle);}
     const land=smoothstep(12,96,edge);let h=-13+15.2*smoothstep(-42,24,edge)+4.1*smoothstep(12,110,edge);
     const ridge=(cx:number,cz:number,sx:number,sz:number,rotation:number)=>{const c=Math.cos(rotation),s=Math.sin(rotation),dx=wx-cx,dz=wz-cz,u=(dx*c-dz*s)/sx,v=(dx*s+dz*c)/sz;return Math.exp(-(u*u+v*v));};
     const massifNorth=ridge(-70,-245,215,52,-.28),massifCentral=ridge(55,-35,245,60,.64),massifEast=ridge(285,105,150,50,-.75),massifSouth=ridge(-180,245,130,58,.35);

@@ -10,7 +10,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 - Development Island: a deep sea with a beach, one of every craft, diving gear, a complete laboratory and a bicycle route. In Fly Mode J leads into the nearest laboratory and back, N names its rooms, entrance and joints.
 - Boats on islands with a deep sea: kayak with a paddle, motor boat, fast boat and a one-seat submarine with sonar. They wait at landings round the coast, carry goods, burn fuel, wear and are repaired with a hammer. The submarine moors in the pool of a laboratory. A folding kayak can be made and carried.
 - Diving tank, mask and fins: eight minutes of air, a clearer view and a third more speed. Tanks are filled at a bench for 1 fuel or in a laboratory with power. Worn things can be taken off in the inventory.
-- Deep sea with plants, rocks and fish, and laboratories on its bed: swim up through the pool, bring the power back and open the store with an access card. The map shows the plan of every floor. Until it is finished only test builds make such a world.
+- Deep sea with plants, rocks and fish, and laboratories on its bed: swim up through the pool, bring the power back and open the store with an access card. The map shows the plan of every floor. Every new game has it; saved games keep their island.
 - The map in the Development Island panel shows the land closer and its zone buttons no longer cover each other.
 - Grass gives way round things lying on the ground, so that small items are not lost in it.
 - Fly Mode goes through the ground: the metro, tunnels, stations, trains and caves are seen from below, from the side and from afar. K makes the ground see-through or hides it, N marks the line and names the stations. Testing Mode only.
