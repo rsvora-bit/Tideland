@@ -16,6 +16,9 @@ Original geometry, made by scripts for Tideland (Claude Code, December 2026, Ble
 | `ui-v19/bench-<scene>.webp` of the seventeen new benchmark scenes | frames of the running game on seed 731942 (the last one on the Development Island) taken with the QA hooks `previewBenchmarkSceneForTest` and `benchmarkPreviewAtForTest`, reduced to 480×270; nothing painted |
 | `models-v15/craft_v15`: kayak, motor boat, fast boat, submarine | `tools/world-art/build_craft_v15.py`; own design, sounds from the recordings already listed |
 | `models-v15/bike_v15`: bicycle; `items_v14`: folded bicycle, pouch of sea water | `tools/world-art/build_bike_v15.py`, `build_items_v14.py`; own design, bell and tyres are synthesised in `src/audio/synth.ts` |
+| `models-v16/items_v16`, `held_v16`: 25 items made again after Roman's descriptions of 2026-12-26, and the single arrow in flight | `tools/world-art/build_items_v16.py`; own shapes, the linked wiki pictures were neither copied nor traced |
+| `models-v16/held_tools_v16`: hatchet, pickaxe, hammer and torch in the hand | `tools/world-art/build-hand-tools-v16.mjs` from `items_v16`, same grips as before |
+| `icons-v16`: the 25 items, lamp and revolver | `tools/world-art/render_icons_v16.py`, then `lift-dark-icons.mjs` |
 | `icons-v7` | `tools/world-art/render_icons_v7.py`, then `lift-dark-icons.mjs`; rendered from the models above |
 
     blender -b --factory-startup -P <script> -- <rawDir>

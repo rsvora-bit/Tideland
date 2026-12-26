@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {ICONS_V7} from '../../../src/items/iconSet';
+import {ICONS_V7,ICONS_V16} from '../../../src/items/iconSet';
 import {ITEMS} from '../../../src/items/definitions';
 import type {ItemId} from '../../../src/core/types';
 import {DEVELOPMENT_NEW_YARD,DEVELOPMENT_ORES,DEVELOPMENT_PATHS,DEVELOPMENT_PLACES,DEVELOPMENT_TREES,developmentSpotFree,DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,developmentIslandLayout,developmentTerrainHeight,developmentZone,isInsideDevelopmentFernShowcase} from '../../../src/world/developmentIsland';
@@ -34,7 +34,7 @@ describe('Development Island fixture',()=>{
   it('stands the yard of v0.20 on level dry ground, with a table place for every new or reworked item',()=>{
     const yard=DEVELOPMENT_NEW_YARD,h=(x:number,z:number)=>developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z);
     for(const z of [yard.tableZ,yard.stationZ,...yard.pieceZ])for(let x=36;x<=88;x+=4){expect(h(x,z)).toBeGreaterThan(5);expect(Math.abs(h(x,z)-h(yard.x,z))).toBeLessThan(.6);}
-    const items=[...ICONS_V7].filter(id=>!ITEMS[id as ItemId].placeable);expect(items.length).toBeLessThanOrEqual(yard.tables.length*yard.perRow*2);
+    const items=[...new Set([...ICONS_V7,...ICONS_V16])].filter(id=>!ITEMS[id as ItemId].placeable);expect(items.length).toBeLessThanOrEqual(yard.tables.length*yard.perRow*2);
   });
 
   it('keeps the forest material and vegetation fixture above water at its authored and camera positions',()=>{

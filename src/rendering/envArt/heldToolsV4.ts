@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { ViewmodelTool } from '../viewmodel/ViewmodelRig';
 import type { TextureCache } from './environmentArtOverhaul';
-import { loadPair, propMaterial } from './worldArtMaterials';
+import { enamelMaterial, loadPair, propMaterial } from './worldArtMaterials';
 import { PROP_SLOT } from './worldArtCatalog';
+import { replaceModels } from './modelsV6';
 
 /** Nodes the rig moves on its own, by the third part of the mesh name (none = the tool itself). */
 const NODES: Partial<Record<ViewmodelTool, Record<string, string>>> = { bow: { '': 'HuntingBow', arrow: 'BowArrow' }, salvageRevolver: { '': 'SalvageRevolver', cylinder: 'RevolverCylinder' } };
@@ -25,7 +26,9 @@ export function groupTools(pack: THREE.Object3D): Map<ViewmodelTool, THREE.Group
 
 /** The V4 tools in hand: the same models as on the ground, posed in the hand sockets of the approved clips. */
 export async function loadToolsV4(loader: GLTFLoader, cache: TextureCache, base: string): Promise<{ tools: Map<ViewmodelTool, THREE.Group>; materials: Map<string, THREE.MeshStandardMaterial> }> {
-  const { scene } = await loader.loadAsync(`${base}models-v4/held_tools_v4.glb`), slots = new Set<string>(); scene.traverse(o => { if (o instanceof THREE.Mesh) slots.add(o.name.split('__')[1]!); });
-  const dry = { value: 0 }, materials = new Map(await Promise.all([...slots].map(async slot => [toolMaterialName(slot), propMaterial(slot, await loadPair(cache, PROP_SLOT[slot]!.family), dry) as THREE.MeshStandardMaterial] as const)));
+  const [{ scene }, reviewed] = await Promise.all([loader.loadAsync(`${base}models-v4/held_tools_v4.glb`), loader.loadAsync(`${base}models-v16/held_tools_v16.glb`).catch(error => { console.warn('Reviewed hand tools unavailable; keeping the older ones.', error); return null; })]), slots = new Set<string>();
+  if (reviewed) replaceModels(scene, reviewed.scene);
+  scene.traverse(o => { if (o instanceof THREE.Mesh) slots.add(o.name.split('__')[1]!); });
+  const dry = { value: 0 }, materials = new Map(await Promise.all([...slots].map(async slot => [toolMaterialName(slot), (slot === 'enamel' ? enamelMaterial(await loadPair(cache, PROP_SLOT.paint!.family), dry) : propMaterial(slot, await loadPair(cache, PROP_SLOT[slot]!.family), dry)) as THREE.MeshStandardMaterial] as const)));
   return { tools: groupTools(scene), materials };
 }

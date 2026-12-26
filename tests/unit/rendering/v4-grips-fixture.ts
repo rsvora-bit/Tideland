@@ -16,6 +16,7 @@ export async function loadHeld(read: (file: string) => Promise<Uint8Array>, load
   held!.scene.add((await parse(await read('assets-qa/env-art/models-v6/held_v6.glb'))).scene);
   replaceModels(held!.scene, (await parse(await read('assets-qa/env-art/models-v7/held_v7.glb'))).scene);
   held!.scene.add((await parse(await read('assets-qa/env-art/models-v11/held_v11.glb'))).scene);
+  replaceModels(held!.scene, (await parse(await read('assets-qa/env-art/models-v16/held_v16.glb'))).scene);
   const info = JSON.parse(new TextDecoder().decode(await read(`${V4}fp_grips_v4-manifest.json`))) as { clips: Record<string, { duration: number }>; shotgun: { muzzle: number[]; bore: number[]; up: number[] } };
   const plain = (keys: string[]) => new Map(keys.map(k => [k, new THREE.MeshStandardMaterial({ name: k })])), items = new HeldItemsV4(grips!, held!, plain([...Object.keys(PROP_SLOT), 'enamel', 'glow', 'fire', 'glass', 'poly']), info.shotgun);
   const { ViewmodelRig } = await import('../../../src/rendering/viewmodel/ViewmodelRig');

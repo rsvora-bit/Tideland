@@ -161,7 +161,7 @@ export const DEVELOPMENT_TREES:readonly Readonly<{x:number;z:number;scale:number
     .filter(tree=>((tree.x+20)/27)**2+((tree.z-182)/29)**2<1&&Math.abs(tree.x+20-Math.sin(tree.z*.13)*1.5)>2.6),
 ];
 /** The yard with everything v0.20 brings: tables with items, a row of stations, one row of pieces for each material. */
-export const DEVELOPMENT_NEW_YARD=Object.freeze({x:62,tables:[32,44,56,68,80] as readonly number[],tableZ:197,tableWidth:8,perRow:8,stationZ:202,pieceZ:[208,214,220] as readonly number[]});
+export const DEVELOPMENT_NEW_YARD=Object.freeze({x:62,tables:[32,44,56,68,80] as readonly number[],tableZ:197,tableWidth:8,perRow:9,stationZ:202,pieceZ:[208,214,220] as readonly number[]});
 /** Big rocks stand only where they serve a test: collisions and climbing here, models and seating in the zones Rocks and Mountains. */
 export const DEVELOPMENT_BOULDERS:readonly (readonly [x:number,z:number,sx:number,sy:number,sz:number])[]=[[84,160,2.6,2.3,2.4],[89,168,3.4,3,3.1],[83,176,4.1,3.6,3.9]];
 export const DEVELOPMENT_BOULDER_ZONES=[{x:-80,z:76,r:46},{x:-66,z:-58,r:58}] as const;

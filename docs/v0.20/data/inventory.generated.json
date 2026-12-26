@@ -191,8 +191,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 1498,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 8716,
     "lods": 3
    },
    "unitTests": 8,
@@ -236,8 +236,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 1500,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 3376,
     "lods": 3
    },
    "unitTests": 8,
@@ -326,8 +326,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 1498,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 6200,
     "lods": 3
    },
    "unitTests": 8,
@@ -366,8 +366,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 1499,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 3880,
     "lods": 3
    },
    "unitTests": 7,
@@ -948,13 +948,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v4/held_tools_v4.glb (980 tris)",
+   "hand": "models-v16/held_tools_v16.glb (6658 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 980,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 6658,
     "lods": 3
    },
-   "unitTests": 7,
+   "unitTests": 8,
    "browserTests": 8,
    "grade": "A",
    "visual": "",
@@ -993,8 +993,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 584,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 13908,
     "lods": 3
    },
    "unitTests": 40,
@@ -1075,8 +1075,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 112,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 932,
     "lods": 3
    },
    "unitTests": 30,
@@ -1190,13 +1190,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v4/held_v4.glb (1636 tris)",
+   "hand": "models-v16/held_v16.glb (2828 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 1636,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 2828,
     "lods": 3
    },
-   "unitTests": 10,
+   "unitTests": 11,
    "browserTests": 6,
    "grade": "A",
    "visual": "",
@@ -1265,13 +1265,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v6/held_v6.glb (736 tris)",
+   "hand": "models-v16/held_v16.glb (4212 tris)",
    "ground": {
-    "pack": "models-v6/items_v6.glb",
-    "triangles": 736,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 4212,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 0,
    "grade": "A",
    "visual": "",
@@ -2051,13 +2051,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v4/held_v4.glb (208 tris)",
+   "hand": "models-v16/held_v16.glb (2672 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 208,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 2672,
     "lods": 3
    },
-   "unitTests": 3,
+   "unitTests": 4,
    "browserTests": 4,
    "grade": "A",
    "visual": "",
@@ -2155,11 +2155,11 @@
    "fallbackIcon": true,
    "hand": "models-v4/held_v4.glb (72 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 72,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 1532,
     "lods": 3
    },
-   "unitTests": 3,
+   "unitTests": 4,
    "browserTests": 2,
    "grade": "B",
    "visual": "Icon only: a bundle of three arrows",
@@ -2319,8 +2319,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 908,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 2940,
     "lods": 3
    },
    "unitTests": 4,
@@ -2385,8 +2385,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 748,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 3660,
     "lods": 3
    },
    "unitTests": 6,
@@ -2529,13 +2529,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v4/held_tools_v4.glb (628 tris)",
+   "hand": "models-v16/held_tools_v16.glb (4392 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 628,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 4392,
     "lods": 3
    },
-   "unitTests": 23,
+   "unitTests": 24,
    "browserTests": 12,
    "grade": "A",
    "visual": "",
@@ -2594,13 +2594,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v4/held_tools_v4.glb (1436 tris)",
+   "hand": "models-v16/held_tools_v16.glb (4200 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 1436,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 4200,
     "lods": 3
    },
-   "unitTests": 11,
+   "unitTests": 12,
    "browserTests": 6,
    "grade": "A",
    "visual": "",
@@ -2642,13 +2642,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v4/held_tools_v4.glb (576 tris)",
+   "hand": "models-v16/held_tools_v16.glb (3004 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 576,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 3004,
     "lods": 3
    },
-   "unitTests": 6,
+   "unitTests": 7,
    "browserTests": 13,
    "grade": "B",
    "visual": "",
@@ -2694,8 +2694,8 @@
    "fallbackIcon": true,
    "hand": "models-v4/held_v4.glb (1076 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 172,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 1708,
     "lods": 3
    },
    "unitTests": 4,
@@ -2871,13 +2871,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v4/held_v4.glb (1512 tris)",
+   "hand": "models-v16/held_v16.glb (2902 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 1512,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 2902,
     "lods": 3
    },
-   "unitTests": 5,
+   "unitTests": 6,
    "browserTests": 6,
    "grade": "A",
    "visual": "",
@@ -2906,13 +2906,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v4/held_v4.glb (1512 tris)",
+   "hand": "models-v16/held_v16.glb (3162 tris)",
    "ground": {
-    "pack": "models-v4/items.glb",
-    "triangles": 1512,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 3162,
     "lods": 3
    },
-   "unitTests": 3,
+   "unitTests": 4,
    "browserTests": 2,
    "grade": "A",
    "visual": "",
@@ -3202,8 +3202,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v7/items_v7.glb",
-    "triangles": 1306,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 3062,
     "lods": 3
    },
    "unitTests": 1,
@@ -3290,8 +3290,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v7/items_v7.glb",
-    "triangles": 3528,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 4180,
     "lods": 3
    },
    "unitTests": 1,
@@ -3416,8 +3416,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v7/items_v7.glb",
-    "triangles": 5296,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 580,
     "lods": 3
    },
    "unitTests": 1,
@@ -3453,8 +3453,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v7/items_v7.glb",
-    "triangles": 6124,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 6252,
     "lods": 3
    },
    "unitTests": 1,
@@ -4198,13 +4198,13 @@
    ],
    "icon": true,
    "fallbackIcon": true,
-   "hand": "models-v7/held_v7.glb (5468 tris)",
+   "hand": "models-v16/held_v16.glb (8182 tris)",
    "ground": {
-    "pack": "models-v7/items_v7.glb",
-    "triangles": 5468,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 8182,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -5217,8 +5217,8 @@
    "fallbackIcon": true,
    "hand": "its ground model",
    "ground": {
-    "pack": "models-v11/items_v11.glb",
-    "triangles": 906,
+    "pack": "models-v16/items_v16.glb",
+    "triangles": 1768,
     "lods": 3
    },
    "unitTests": 1,

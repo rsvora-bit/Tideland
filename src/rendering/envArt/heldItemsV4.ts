@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { GLTFLoader, GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { ItemId } from '../../core/types';
-import { modelItem } from '../../items/definitions';
 import type { ViewmodelAnyClip, ViewmodelClipDurations } from '../viewmodel/ViewmodelAnimator';
 import type { TextureCache } from './environmentArtOverhaul';
 import { enamelMaterial, loadPair, propMaterial } from './worldArtMaterials';
@@ -11,7 +10,7 @@ import { fillFromGround, GROUND_POSES } from './heldGround';
 
 /** Clip set of every item the CP03 rig has no clips for; the models are in the space of the GripR socket. */
 export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
-  docksideCleaver: 'cleaver', quarryMaul: 'maul', fieldShotgun: 'shotgun', plan: 'plan', canteen: 'canteen', emptyCanteen: 'canteen', arrow: 'arrow',
+  docksideCleaver: 'cleaver', quarryMaul: 'maul', fieldShotgun: 'shotgun', plan: 'plan', canteen: 'canteen', emptyCanteen: 'hold', arrow: 'arrow',
   berries: 'hold', bandage: 'hold', rawMeat: 'hold', cookedMeat: 'hold', relayAccessCard: 'hold', sulfurOre: 'hold', hqMetalOre: 'hold', homesteadCore: 'hold',
   traumaKit: 'carry', shirt: 'carry', pants: 'carry', boots: 'carry', salvageVest: 'carry', yardPlate: 'carry', warmJacket: 'carry', protectiveHood: 'carry', hide: 'carry',
   steelHatchet: 'hatchet', steelPickaxe: 'pickaxe', huntingKnife: 'cleaver', waterJug: 'canteen',
@@ -51,10 +50,11 @@ export class HeldItemsV4 {
   private source: ((item: ItemId) => THREE.Object3D | null) | null = null;
 
   static async load(loader: GLTFLoader, cache: TextureCache, base: string): Promise<HeldItemsV4> {
-    const [grips, held, newer, latest, fishing, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v7/held_v7.glb`).catch(error => { console.warn('Newer hand models unavailable; keeping the older ones.', error); return null; }), loader.loadAsync(`${base}models-v11/held_v11.glb`).catch(error => { console.warn('Fishing models unavailable; the gloves stay empty.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
+    const [grips, held, newer, latest, fishing, reviewed, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v7/held_v7.glb`).catch(error => { console.warn('Newer hand models unavailable; keeping the older ones.', error); return null; }), loader.loadAsync(`${base}models-v11/held_v11.glb`).catch(error => { console.warn('Fishing models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v16/held_v16.glb`).catch(error => { console.warn('Reviewed hand models unavailable; keeping the older ones.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
     if (newer) held.scene.add(newer.scene);
     if (latest) replaceModels(held.scene, latest.scene);
     if (fishing) held.scene.add(fishing.scene);
+    if (reviewed) replaceModels(held.scene, reviewed.scene);
     const slots = new Set<string>(); held.scene.traverse(o => { if (o instanceof THREE.Mesh) slots.add(o.name.split('__')[1]!); });
     const dry = { value: 0 }, materials = new Map(await Promise.all([...slots].map(async s => { const family = PROP_SLOT[s === 'enamel' ? 'paint' : s]?.family, pair = family ? await loadPair(cache, family) : null; return [s, s === 'enamel' ? enamelMaterial(pair!, dry) : propMaterial(s, pair, dry)] as const; })));
     return new HeldItemsV4(grips, held, materials, info.shotgun);
@@ -71,7 +71,7 @@ export class HeldItemsV4 {
       if (item === 'fieldShotgun' && part) { this.barrel.push(m); this.rest.push(m.quaternion.clone()); }
     }
     this.items.set('empty', { object: new THREE.Group(), ...clipSet(grips.animations, 'empty'), triangles: 0 });
-    for (const [item, set] of Object.entries(HELD_SETS) as [ItemId, string][]) { const object = item === 'emptyCanteen' ? groups.get('canteen')?.clone() : groups.get(item); if (object) object.name = `v4 held ${item}`; if (!object) { if (FOOD_V6.has(item)) continue; throw new Error(`v4 held model missing: ${item}`); } this.items.set(item, { object, ...(ARM_SETS.has(set) ? { ...clipSet(grips.animations, 'cleaver'), armSet: set } : clipSet(grips.animations, set)), triangles: triangles.get(modelItem(item))! }); }
+    for (const [item, set] of Object.entries(HELD_SETS) as [ItemId, string][]) { const object = groups.get(item) ?? (item === 'emptyCanteen' ? groups.get('canteen')?.clone() : undefined); if (object) object.name = `v4 held ${item}`; if (!object) { if (FOOD_V6.has(item)) continue; throw new Error(`v4 held model missing: ${item}`); } this.items.set(item, { object, ...(ARM_SETS.has(set) ? { ...clipSet(grips.animations, 'cleaver'), armSet: set } : clipSet(grips.animations, set)), triangles: triangles.get(item) ?? triangles.get('canteen')! }); }
     for (const [item, pose] of Object.entries(GROUND_POSES) as [ItemId, NonNullable<(typeof GROUND_POSES)[ItemId]>][]) { const object = new THREE.Group(); object.name = `v4 held ${item}`; this.items.set(item, { object, ...clipSet(grips.animations, pose.set), triangles: 0 }); }
     const bore = new THREE.Vector3(...shotgun.bore as [number, number, number]), up = new THREE.Vector3(...shotgun.up as [number, number, number]); this.axis.crossVectors(up, bore).normalize();
     const cone = new THREE.ConeGeometry(.05, .20, 9, 1, true); cone.rotateX(Math.PI); cone.translate(0, .10, 0);

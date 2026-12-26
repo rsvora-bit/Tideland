@@ -190,10 +190,11 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | ✅ Hotovo (benchmarky) | BM sedmnáct nových scén s náhledy ze hry, velký test s 31 scénami a vlastní výběr klepnutím na náhledy; rychlý a filmový test beze změny |
 | ✅ Hotovo (závěr) | FI obrázky, README, web, návod k hraní a závěrečná kontrola |
 | ✅ Hotovo (hotfix A a výkon) | A HUD · B díry v metru · C mořské dno · D ryby · E výkon ([měření](reports/PERFORMANCE-HOTFIX.md)) · F kontrola hlavního ostrova ([nálezy](reports/ISLAND-CHECK.md)) · body z kontroly Gemini: demolice, palivo z tuku, katalog a testy, `test:world-art`, pozdní shadery, obaly skal · [návrh v0.21](../v0.21-PROPOSAL.md) |
+| ✅ Hotovo (předměty) | porovnáno všech 123 předmětů s popisy od Romana: 98 sedělo, 25 má nový model a ikonu, lampa a revolver novou ikonu · [40 nových předmětů v návrhu v0.21](../v0.21-ITEMS.md) |
 | 🟡 Právě se dělá | nic, čeká se na playtest |
-| ⏳ Zbývá | hotfixy z dalšího playtestu · nové ikony a modely, až budou podklady · Full Release QA na finálním kandidátovi |
+| ⏳ Zbývá | hotfixy z dalšího playtestu · Full Release QA na finálním kandidátovi |
 | 🧪 Testy | Full Release QA prošla na `d47fba40`: [32 z 32 úloh, nic přeskočeno](https://github.com/rsvora-bit/Tideland/actions/runs/51919980499), tedy před hotfixem A; po něm jen cílené testy; neověřeno: RTX 5060, zvuky poslechem |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit 16 obrázků v README a na webu a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN); spustit velký benchmark na RTX 5060 (BM). Práce na to nečeká. |
+| ⚠️ Čeká na Romana | schválit [25 předělaných předmětů](GALLERY.md) a rozhodnout body u 40 nových; zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit 16 obrázků v README a na webu a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN); spustit velký benchmark na RTX 5060 (BM). Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

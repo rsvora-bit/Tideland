@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import {modelItem} from '../items/definitions';
 import type {DroppedItem} from '../core/types';
 
 type ItemModels=()=>Promise<THREE.Object3D>;
@@ -39,7 +38,7 @@ export class WorldItems {
   private itemModel(itemId:string):THREE.LOD|null{
     if(!this.models)return null;const lod=new THREE.LOD(),bounds=new THREE.Box3();
     for(const [index,distance] of ITEM_LODS.entries()){
-      const level=new THREE.Group(),prefix=`${modelItem(itemId)}__lod${index}__`;
+      const level=new THREE.Group(),prefix=`${itemId}__lod${index}__`;
       this.models.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.name.startsWith(prefix))return;const mesh=new THREE.Mesh(object.geometry,object.material);mesh.name=object.name;object.matrixWorld.decompose(mesh.position,mesh.quaternion,mesh.scale);mesh.castShadow=index===0;mesh.receiveShadow=true;level.add(mesh);if(index===0)bounds.expandByObject(mesh);});
       if(!level.children.length)return null;lod.addLevel(level,distance);
     }
