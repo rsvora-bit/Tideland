@@ -4,24 +4,18 @@
   "implemented": 123,
   "gradeA": 29,
   "gradeB": 32,
-  "plannedC": 1,
-  "laterD": 65,
-  "v020Total": 124,
-  "withRecipe": 80,
+  "plannedC": 0,
+  "laterD": 66,
+  "v020Total": 123,
+  "withRecipe": 81,
   "inLoot": 39,
   "icons": 123,
   "groundModels": 123,
   "handModels": 123,
   "bareHands": 0,
   "placeable": 30,
-  "withoutUnitTest": [
-   "relayAccessCard",
-   "fishingRod",
-   "divingMask",
-   "divingFins",
-   "pryBar"
-  ],
-  "recipes": 86,
+  "withoutUnitTest": [],
+  "recipes": 87,
   "researchNodes": 14,
   "plannedResearchNodes": 3,
   "meals": 8,
@@ -29,10 +23,10 @@
   "gemini": {
    "lines": 150,
    "inTheGame": 96,
-   "v020": 2,
-   "later": 52
+   "v020": 0,
+   "later": 54
   },
-  "modelJobs": 23,
+  "modelJobs": 22,
   "reworkModelJobs": 22,
   "iconOnlyJobs": 4,
   "worldAssets": 22
@@ -898,7 +892,7 @@
     "triangles": 5180,
     "lods": 3
    },
-   "unitTests": 27,
+   "unitTests": 28,
    "browserTests": 14,
    "grade": "B",
    "visual": "Clearer hand-held stone: one worn grip side and one chipped edge, so it differs from the raw stone",
@@ -1003,7 +997,7 @@
     "triangles": 584,
     "lods": 3
    },
-   "unitTests": 39,
+   "unitTests": 40,
    "browserTests": 40,
    "grade": "A",
    "visual": "",
@@ -1041,7 +1035,7 @@
     "triangles": 3600,
     "lods": 3
    },
-   "unitTests": 31,
+   "unitTests": 32,
    "browserTests": 33,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
@@ -1085,7 +1079,7 @@
     "triangles": 112,
     "lods": 3
    },
-   "unitTests": 29,
+   "unitTests": 30,
    "browserTests": 61,
    "grade": "A",
    "visual": "",
@@ -1530,13 +1524,12 @@
    "browserTests": 2,
    "grade": "B",
    "visual": "",
-   "work": "Name, quick stack, sort, lock",
+   "work": "Name, quick stack, sort",
    "progress": "function done; lock put off, nobody else opens a chest",
    "stage": 2,
    "priority": "P1",
    "needs": [
-    "H5",
-    "chestLock"
+    "H5"
    ],
    "state": "implemented"
   },
@@ -2117,7 +2110,7 @@
     "triangles": 736,
     "lods": 3
    },
-   "unitTests": 4,
+   "unitTests": 5,
    "browserTests": 3,
    "grade": "A",
    "visual": "",
@@ -2434,7 +2427,7 @@
     "triangles": 686,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 3,
    "grade": "B",
    "visual": "Printed stripe, chip and punched corner; today it is a plain slab",
@@ -2542,7 +2535,7 @@
     "triangles": 628,
     "lods": 3
    },
-   "unitTests": 22,
+   "unitTests": 23,
    "browserTests": 12,
    "grade": "A",
    "visual": "",
@@ -2660,7 +2653,7 @@
    "grade": "B",
    "visual": "",
    "work": "Repair, upgrade and safe demolition with a time limit and part of the cost back",
-   "progress": "function done: half of the cost back, no time limit (nothing can be gained)",
+   "progress": "function done: half of the cost back for 30 minutes of play after placing, less for damage; later nothing",
    "stage": 1,
    "priority": "P0",
    "needs": [
@@ -3118,7 +3111,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "8 recipes"
+    "9 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3128,7 +3121,7 @@
     "triangles": 7434,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3238,7 +3231,7 @@
    ],
    "loot": [],
    "uses": [
-    "2 recipes",
+    "3 recipes",
     "processed"
    ],
    "icon": true,
@@ -3249,7 +3242,7 @@
     "triangles": 2092,
     "lods": 3
    },
-   "unitTests": 2,
+   "unitTests": 3,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3483,8 +3476,23 @@
    "category": "resource",
    "stack": 10,
    "durability": 0,
-   "recipes": [],
-   "sources": [],
+   "recipes": [
+    {
+     "id": "fuel_from_fat",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "animalFat": 3,
+      "cloth": 1
+     },
+     "workbench": 1,
+     "research": "fieldWorkshop",
+     "researchCost": 60
+    }
+   ],
+   "sources": [
+    "craft:fuel_from_fat"
+   ],
    "loot": [
     "barrelYellow",
     "redBarrel",
@@ -3501,7 +3509,7 @@
     "triangles": 1040,
     "lods": 3
    },
-   "unitTests": 6,
+   "unitTests": 7,
    "browserTests": 8,
    "grade": "N",
    "visual": "",
@@ -5082,7 +5090,7 @@
     "triangles": 1884,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 1,
    "grade": "N",
    "visual": "",
@@ -5369,7 +5377,7 @@
     "triangles": 5602,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 1,
    "grade": "N",
    "visual": "",
@@ -5420,7 +5428,7 @@
     "triangles": 3072,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 1,
    "grade": "N",
    "visual": "",
@@ -5653,7 +5661,7 @@
     "triangles": 1248,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 1,
    "grade": "N",
    "visual": "",

@@ -11,54 +11,6 @@
  ],
  "items": [
   {
-   "itemId": "chestLock",
-   "kind": "new",
-   "stage": 2,
-   "priority": "P2",
-   "name": {
-    "en": "Chest lock",
-    "cs": "Zámek na bednu"
-   },
-   "purpose": "locks one chest inside a claimed homestead",
-   "design": "Heavy round padlock with a sliding cover",
-   "sizeMeters": "0.10 x 0.05 x 0.14 m",
-   "parts": "body, shackle, cover",
-   "materials": "steel, rust",
-   "trianglesLod0": 900,
-   "lod": "3 levels at 0, 6 and 14 m: 100 / 35 / 10 % of the triangles",
-   "pivot": "centre of the footprint, lowest point at Y 0",
-   "orientation": "metres, glTF +Y up, front +Z; long items along X in the source, grip as in the GripR socket for the hand model",
-   "animation": "none",
-   "collision": "none; dropped items use the shared pickup radius",
-   "forms": [
-    "icon",
-    "ground"
-   ],
-   "glb": {
-    "ground": "public/assets/world-art/models-v7/items_v7.glb#chestLock__lod0"
-   },
-   "source": "assets-qa/env-art/models-v7/raw/chest_lock.glb",
-   "icon": "public/assets/world-art/icons-v4/chestLock.webp",
-   "fallback": "plain shape in code, present icon until the new one is approved",
-   "checks": [
-    "original design, source script or .blend in the repository",
-    "no external picture, logo, text of a real brand, or model",
-    "size within 5 % of the brief",
-    "no hole, flipped face or z-fighting from any side",
-    "only slots of PROP_SLOT, UVs in metres",
-    "three levels of detail without a visible jump at their distances",
-    "icon readable at 48 px and different from its neighbours in grey scale",
-    "item in inventory, hand and on the ground is the same thing",
-    "fallback works when the file is missing",
-    "name and description in Czech and English fit the picture"
-   ],
-   "needs": [
-    "H4",
-    "H6"
-   ],
-   "approval": "not started"
-  },
-  {
    "itemId": "ore",
    "kind": "rework",
    "stage": 6,

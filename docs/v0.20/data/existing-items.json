@@ -352,7 +352,7 @@
   "uses": [
    "repair and upgrade"
   ],
-  "state": "function done: half of the cost back, no time limit (nothing can be gained)"
+  "state": "function done: half of the cost back for 30 minutes of play after placing, less for damage; later nothing"
  },
  "plan": {
   "grade": "B",
@@ -392,10 +392,9 @@
   "stage": 2,
   "priority": "P1",
   "visual": "",
-  "work": "Name, quick stack, sort, lock",
+  "work": "Name, quick stack, sort",
   "needs": [
-   "H5",
-   "chestLock"
+   "H5"
   ],
   "hand": false,
   "uses": [

@@ -1,5 +1,5 @@
 import type {GameState,ItemId,PieceType,Structure,StructureGrade} from '../core/types';
-import {getSockets,normalizeRotation} from './rules';
+import {getSockets,normalizeRotation,PIECES} from './rules';
 import {MIN_SUPPORT,supportValues} from './support';
 import {copyInventory,deductCosts,itemCount} from '../inventory/inventory';
 
@@ -90,6 +90,14 @@ function apply(state:GameState,standing:readonly Structure[]):void{
   const holds=new Map(standing.map(piece=>[piece.id,piece]));
   state.structures=state.structures.filter(piece=>holds.has(piece.id));
   for(const piece of state.structures){const {parentId,socketId}=holds.get(piece.id)!;if(parentId&&socketId){piece.parentId=parentId;piece.socketId=socketId;}}
+}
+/** Seconds of play after placing in which taking a piece down gives material back. */
+export const RETURN_SECONDS=1800;
+/** Half of what a piece cost to place, less for damage. Upgrades are lost, so building and removing never gains anything. */
+export function demolitionReturn(piece:Structure,elapsed:number):Partial<Record<ItemId,number>>{
+  if(elapsed-piece.createdAt>RETURN_SECONDS)return {};
+  const share=Math.max(0,Math.min(1,structureCurrentHealth(piece)/structureMaxHealth(piece)))/2;
+  return Object.fromEntries(Object.entries(PIECES[piece.pieceType].cost).map(([item,amount])=>[item,Math.floor((amount??0)*share)] as const).filter(([,amount])=>amount>0));
 }
 export function demolishStructure(state:GameState,id:string):StructureActionResult{
   if(!state.structures.some(structure=>structure.id===id))return {ok:false,reason:'not-found'};

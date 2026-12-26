@@ -36,6 +36,7 @@ export const RECIPES: Record<string, RecipeDefinition> = {
   // The id stays from the time when it made a second plain box, so queues in old saves keep working.
   reinforced_storage:{id:'reinforced_storage',resultItemId:'largeStorage',resultCount:1,ingredients:{wood:300,metal:90,gears:1},requiredWorkbenchLevel:2,requiredTech:'advancedFabrication',category:'Building',craftTime:5},
   gunpowder:{id:'gunpowder',resultItemId:'gunpowder',resultCount:10,ingredients:{charcoal:3,sulfur:2},requiredWorkbenchLevel:2,requiredTech:'materialRefining',category:'Materials',craftTime:4},
+  fuel_from_fat:{id:'fuel_from_fat',resultItemId:'fuel',resultCount:1,ingredients:{animalFat:3,cloth:1},requiredWorkbenchLevel:1,requiredTech:'fieldWorkshop',category:'Materials',craftTime:6},
   cloth:{id:'cloth',resultItemId:'cloth',resultCount:1,ingredients:{fiber:20},category:'Materials',craftTime:2},
   rope:{id:'rope',resultItemId:'rope',resultCount:1,ingredients:{fiber:25},category:'Materials',craftTime:2},
   metal_pipe:{id:'metal_pipe',resultItemId:'metalPipe',resultCount:1,ingredients:{metal:25},requiredWorkbenchLevel:2,requiredTech:'materialRefining',category:'Materials',craftTime:3},

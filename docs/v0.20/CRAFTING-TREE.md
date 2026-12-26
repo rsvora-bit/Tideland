@@ -36,6 +36,7 @@ wood → charcoal ─┐
 sulfur ore → sulfur ─┴→ gunpowder → cartridges, shells
 HQ ore + charcoal → high quality metal → steel hatchet, steel pickaxe, large processor, battery bank
 hide + animal fat → leather → cap, knife, steel tools
+animal fat + cloth → fuel → generator, diving tank
 fibre → cloth → field bed, salve, filter, wind generator
 fibre → rope → drying rack → leather, dried meat
 metal → pipe, sheet metal → camp stove, repair bench, large processor

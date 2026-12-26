@@ -17,7 +17,7 @@ const esc=(value:unknown)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 const nodeCs:Record<TechNodeId,{name:string;description:string}>={
   efficiencyTooling:{name:'Zdokonalené nástroje',description:'Vylepšené výrobní postupy pro účinnější těžební nástroje.'},
   fieldEngineering:{name:'Polní inženýrství',description:'Praktický ostrovní postup pro lovecký oštěp s delším dosahem.'},
-  fieldWorkshop:{name:'Polní dílna',description:'Čepele, lovecký nůž, olejová lucerna, mast, pláštěnka, kamínka, postel a opravárenský stůl.'},
+  fieldWorkshop:{name:'Polní dílna',description:'Čepele, lovecký nůž, olejová lucerna, mast, palivo z tuku, pláštěnka, kamínka, postel a opravárenský stůl.'},
   materialRefining:{name:'Zpracování materiálů',description:'Trubky, plech, střelný prach, kované nástroje a velká pec.'},
   renewablePower:{name:'Obnovitelná energie',description:'Vítr, slunce a baterie: světlo na celou noc bez paliva.'},
   fieldKitchen:{name:'Polní kuchyně',description:'Pořádný kuchyňský stůl na polévky, dušené maso a guláš, které zasytí mnohem víc než syrové nálezy.'},

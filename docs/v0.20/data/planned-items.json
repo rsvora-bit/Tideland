@@ -1080,36 +1080,6 @@
   ]
  },
  {
-  "id": "chestLock",
-  "en": "Chest lock",
-  "cs": "Zámek na bednu",
-  "stage": 2,
-  "priority": "P2",
-  "use": "locks one chest inside a claimed homestead",
-  "design": "Heavy round padlock with a sliding cover",
-  "size": "0.10 x 0.05 x 0.14 m",
-  "parts": "body, shackle, cover",
-  "materials": "steel, rust",
-  "triangles": 900,
-  "forms": [
-   "icon",
-   "ground"
-  ],
-  "recipe": {
-   "ingredients": {
-    "metal": 20,
-    "spring": 1
-   },
-   "count": 1,
-   "station": "workbench2",
-   "research": "advancedFabrication"
-  },
-  "needs": [
-   "H4",
-   "H6"
-  ]
- },
- {
   "id": "metalBlade",
   "en": "Metal blade",
   "cs": "Kovová čepel",

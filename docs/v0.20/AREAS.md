@@ -16,7 +16,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | B3 support, B4 collapse from the top with a warning, contents drop | done |
 | B5 triangles, B6 half and low walls, windows with shutters, B7 stairs, ramp, hatch, frame (in place of the pillar), B9 foundation on piles | done |
 | B8 every refusal names its reason in both languages; foundations on piles stand in for height steps on slopes | done, with that change |
-| B10 demolition gives half of the cost back, less for damage, never the upgrade; no time limit, for nothing can be gained | done, with that change |
+| B10 demolition gives half of the cost back for 30 minutes of play after placing, less for damage, never the upgrade; later a piece can still be taken down, for nothing | done |
 
 - **Reworked:** drawing and searching of pieces, the ghost, removal.
 - **Kept:** IDs, sizes and sockets of the six pieces, prices, bases of old saves.
@@ -57,7 +57,7 @@ What works today, what changes, what stays, and how far it is. The stages and th
 | --- | --- |
 | comparison and mapping to our ItemIds | done |
 | 46 of 47 new items: materials, food, tools, clothing, stations | done |
-| the 47th, `chestLock`, waits for a reason to exist (see H6) | put off |
+| the 47th, `chestLock`, put off to a later version: nobody but the player opens a chest (see H6); its icon and model are ready | put off |
 | changes of function for reworked items: each of the 32 with its state in the [catalogue](ITEM-CATALOGUE.md) | done; lock of the large chest put off |
 
 - **Reworked:** 32 of 61 items in look or function.

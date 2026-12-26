@@ -20,7 +20,7 @@ import { RECIPES } from '../crafting/recipes';
 import { copyInventory, deductCosts, hasCosts, insertItem, itemCount, moveStack, type InventorySlots } from '../inventory/inventory';
 import { PIECES, validateStructurePlacement } from '../building/rules';
 import { opens } from '../building/shapes';
-import {damageStructure as applyStructureDamage,demolishStructure,migrateStructure,repairStructure,rotateStructure,structureCurrentHealth,structureMaxHealth,upgradeStructure} from '../building/grades';
+import {damageStructure as applyStructureDamage,demolishStructure,demolitionReturn,migrateStructure,repairStructure,rotateStructure,structureCurrentHealth,structureMaxHealth,upgradeStructure} from '../building/grades';
 import {createStarterInventory} from '../inventory/starter';
 import {ensureTech,researchTech,type ResearchResult,TECH_NODES,type TechNodeId} from '../crafting/techTree';
 import {damageTypeForCause,resolveDamage,type Damageable,type DamagePacket,type DamageResult} from '../combat/damage';
@@ -365,10 +365,10 @@ export class GameSimulation implements Damageable {
 
   upgradeStructure(id:string){const structure=this.state.structures.find(entry=>entry.id===id);if(!structure)return {ok:false,reason:'not-found' as const};if(!this.testingMode||!this.testingNoCostUpgrades)return upgradeStructure(this.state,structure);const inventory=this.state.inventory;this.state.inventory=Array.from({length:INVENTORY.SLOTS},()=>null);this.addItem('stone',10000);this.addItem('metal',10000);const result=upgradeStructure(this.state,structure);this.state.inventory=inventory;return result;}
   repairStructure(id:string){const structure=this.state.structures.find(entry=>entry.id===id);if(!structure)return {ok:false,reason:'not-found' as const};if(!this.testingMode||!this.testingInstantRepair)return repairStructure(this.state,structure);if(structureCurrentHealth(structure)>=structureMaxHealth(structure))return {ok:false,reason:'full-health' as const};structure.currentHealth=structureMaxHealth(structure);structure.health=structure.currentHealth;return {ok:true,reason:'ok' as const};}
-  /** Taking a piece down gives back half of what it cost to place, less for damage; upgrades are lost. */
+  /** Soon after placing, a piece taken down gives back part of its cost. What the pack does not hold lies at the player's feet. */
   demolishStructure(id:string){
-    const piece=this.state.structures.find(entry=>entry.id===id),share=piece?structureCurrentHealth(piece)/structureMaxHealth(piece)/2:0,result=demolishStructure(this.state,id);
-    if(result.ok&&piece&&!(this.testingMode&&this.testingFreeBuild))for(const [item,amount] of Object.entries(PIECES[piece.pieceType].cost)){const back=Math.floor((amount??0)*share);if(back)this.addItem(item as ItemId,back);}
+    const piece=this.state.structures.find(entry=>entry.id===id),back=piece?demolitionReturn(piece,this.state.elapsed):{},result=demolishStructure(this.state,id);
+    if(result.ok&&piece&&!(this.testingMode&&this.testingFreeBuild))for(const [item,amount] of Object.entries(back))this.giveOrDrop(item as ItemId,amount);
     return result;
   }
   rotateStructure(id:string){const structure=this.state.structures.find(entry=>entry.id===id);return structure?rotateStructure(structure):{ok:false,reason:'not-found' as const};}

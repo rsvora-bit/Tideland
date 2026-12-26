@@ -309,7 +309,7 @@
   "id": "wolfHeaddress",
   "en": "Animal headdress",
   "cs": "Zvířecí čelenka",
-  "reason": "The island has no wolves; belongs to bones and trophies"
+  "reason": "Belongs to a set of trophies made from hunted animals; v0.20 has no such set. The island has wolves, so nothing else stands in its way"
  },
  {
   "id": "hazmatSuit",
@@ -388,5 +388,11 @@
   "en": "Shotgun trap",
   "cs": "Broková past",
   "reason": "Needs attacks on bases"
+ },
+ {
+  "id": "chestLock",
+  "en": "Chest lock",
+  "cs": "Zámek na bednu",
+  "reason": "Nobody but the player opens a chest, so a lock would do nothing; first with raiders that take from chests. Icon and model are ready"
  }
 ]
