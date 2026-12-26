@@ -26,10 +26,23 @@ Dříve `npm run dev` probuzení přeskočil a ukázal staré ruce. To je oprave
 
 **Kontrola na začátku:** v novém světě ležíš a vidíš nebe, stiskneš klávesu a při vstávání se opřeš rukama v zelených rukávech o písek. Načtená hra začíná rovnou na nohou. Pokud to vypadá jinak, napiš to jako první věc.
 
+## Co je nové od minulého hraní (20 minut)
+
+Nejrychleji na Development Islandu, panel zón otevřeš Shift+F3.
+
+1. **Voda, mosty a přejezdy:** ústí řek, silniční mosty, závory na přejezdech, střecha majáku. Vidíš ještě někde divný obdélník nebo díru?
+2. **Metro:** světlý obdélník na zdi má být pryč, stejně tak díry u portálů.
+3. **Laboratoř:** podlaha má být šedá a rezavá. V sestaveních mezi opravou metra a tímto stavem svítila zeleně.
+4. **Lanovka:** obě ruce drží hrazdu, obraz se netřese, tělo se lehce houpe.
+5. **Vlak:** E pustí páku a vlak jede dál. A a D volí větev na příští výhybce, k dispozici je čtvrtý stupeň výkonu. Vystup za jízdy: zhruba za 14 sekund zastaví sám. Zvuk kol posuď sluchem.
+6. **Cesty Development Islandu:** projdi hlavní zóny po pěšinách. Potom ve Fly Mode přeleť celý ostrov. Trhá se obraz?
+7. **Sněžení, zóna W:** v panelu postupně Mraky, slabé, silné, všechno bílé, tání. V novém světě sněží hlavně v horách a na severu, někdy jen prší. Nížina mimo chladné období zůstává zelená.
+8. **Benchmark:** v menu vyber Velký benchmark (31 scén, asi 8 minut), nebo si klepáním na náhledy sestav vlastní. Výsledek exportuj a pošli.
+
 ## 1. Výkon jako první (10 minut)
 
 1. V `chrome://gpu` ověř, že se používá RTX 5060.
-2. High, VSync vypnutý: Quick benchmark třikrát, potom Cinematic. Výsledek exportuj a pošli soubor.
+2. High, VSync vypnutý: Rychlý benchmark třikrát, potom Velký. Výsledek exportuj a pošli soubor.
 3. Totéž udělej na veřejné hře v0.19.0. Tahle čísla nám chybí a bez nich nejde v0.20 porovnat.
 4. Nový styl: Nastavení → Grafika → Shaderové styly → Ultra atmosféra. Quick benchmark třikrát na profilu High a třikrát na Ultra, stejně tak s Původním stylem. Střídej je, zajímá nás hlavně 1% low.
 5. Zapiš rozlišení, obnovovací frekvenci a případné trhání při prvním sprintu.

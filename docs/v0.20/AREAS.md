@@ -402,7 +402,7 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 
 **State: in progress**
 
-**Today.** Budgets by profile, GPU and processor time, six and fourteen benchmark scenes.
+**Today.** Budgets by profile, GPU and processor time, benchmarks of 6, 14 and 31 scenes and an own choice.
 
 | Change | State |
 | --- | --- |

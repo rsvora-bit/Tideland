@@ -1,10 +1,10 @@
 {
  "version": "v0.20.0 in development, not released",
- "commit": "0a4a9c3f5173ae90622b6ab80e5620326b6523a3",
+ "commit": "9bcfa946283356bb38c59bd2d5019ddf7054eed9",
  "seed": "731942",
  "preset": "ultra",
  "interface": "hidden, nothing painted afterwards",
- "note": "Taken on a QA build of the source of this commit. The lightning is a frame of the running storm. Originals are lossless.",
+ "note": "The lightning is a frame of the running storm. Four pictures are moments of benchmark scenes, whose camera is part of the game. Originals are lossless.",
  "pictures": [
   {
    "name": "sunrise",
@@ -71,7 +71,7 @@
     7.55,
     -185.31
    ],
-   "lightning": 0.941
+   "lightning": 0.655
   },
   {
    "name": "overview",
@@ -94,6 +94,58 @@
     13.19,
     -490
    ]
+  },
+  {
+   "name": "bridge",
+   "caption": "A freight train on the railway bridge",
+   "original": "originals/bridge.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "bridge.webp",
+   "hour": 10.3,
+   "weather": "clear",
+   "scene": "benchmark scene railway-bridge at 45 %"
+  },
+  {
+   "name": "cab",
+   "caption": "View from the cab of a heavy engine",
+   "original": "originals/cab.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "cab.webp",
+   "hour": 9.6,
+   "weather": "clear",
+   "scene": "benchmark scene train-cab at 30 %"
+  },
+  {
+   "name": "metro",
+   "caption": "A freight train at the platform of the metro",
+   "original": "originals/metro.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "metro.webp",
+   "hour": 13,
+   "weather": "clear",
+   "scene": "benchmark scene underground-metro at 70 %"
+  },
+  {
+   "name": "snowfall",
+   "caption": "Snowfall on the mountain",
+   "original": "originals/snowfall.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "snowfall.webp",
+   "hour": 13.4,
+   "weather": "snow",
+   "scene": "benchmark scene mountain-snowfall at 85 %"
   },
   {
    "name": "seabed",

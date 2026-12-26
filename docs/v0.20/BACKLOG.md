@@ -107,7 +107,7 @@ Order by Roman: HF1, HF2, HF3, SN, the rest of the ocean, BM, FI. His screenshot
 | HF3 | Development Island: paths between all zones; frame time measured before and after with the same cameras | done; menu start over its budget, see below |
 | SN | snowfall that comes and goes slowly, lies on ground, roofs, trees and roads, melts, is saved; sample on the Development Island | done |
 | BM | seventeen new benchmark scenes with previews from the game, grand test of 31 scenes, own choice by previews; quick and cinematic unchanged (`src/app/benchmark/BenchmarkTour.ts`, check `benchmark-view-qa.mjs` with mode `grand` or `custom`). Found on the way and fixed: green floors in laboratories since HF1, hard edge of the sea in river mouths, stopped clock of the ocean during a benchmark | done |
-| FI | pictures, README, website, one Full Release QA on the final candidate | planned |
+| FI | sixteen pictures from the running game in README and website, guide and hand-over; budgets of the M5 pass (GPU p50 9.09, p95 10.74 ms, 524 draws, 2,586,874 triangles, menu start 5,316 ms) | done; Full Release QA of the candidate open |
 
 What HF1 found:
 
@@ -164,6 +164,8 @@ What SN brings:
 
 Measured on the M5, High, 1280 × 720, three states in turns within one page (medians of three): seed 13: 257.6 FPS without snow, 260.8 lying, 263.6 falling; Development Island 173.8, 171.3, 178.6. Budgets on the ordinary island: GPU p50 9.40, p95 11.41 ms, 524 draws, 2,587,153 triangles within limits; menu start 6,975 ms, still over its limit (open since HF3). Not measured on the RTX 5060.
 
+Corrected with the final pictures: lasting snow began below the white mountains, so hilltops and crowns in cool places stayed white in clear weather. It now lies in the mountains only, and snow on the hills under them melts within the hour.
+
 Limits: snow lies as a white layer without depth, no tracks stay in it; the lower side of some round crowns stays green; distant mountains on the horizon do not change.
 
 Check: `snowfall-qa.mjs` (7 checks), `snow.test.ts`.
@@ -179,9 +181,9 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro · HF2 lanovka s rukama na hrazdě, vlak jede dál bez řidiče a sám bezpečně zastaví, výhybky klávesami A/D, čtvrtý rychlostní stupeň, nový zvuk kol · HF3 pěšiny, schody a rozcestníky mezi všemi zónami Development Islandu, méně záseků při průletu |
 | ✅ Hotovo (sněžení) | SN postupné sněžení, hromadění, tání a ukládání do savu; vzorek na Development Islandu v zóně W s tlačítky v panelu |
 | ✅ Hotovo (benchmarky) | BM sedmnáct nových scén s náhledy ze hry, velký test s 31 scénami a vlastní výběr klepnutím na náhledy; rychlý a filmový test beze změny |
-| 🟡 Právě se dělá | FI · finální integrace |
-| ⏳ Zbývá | FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN); spustit velký benchmark na RTX 5060 (BM). Práce na to nečeká. |
+| 🟡 Právě se dělá | FI · obrázky, README a web hotové, běží závěrečná kontrola |
+| ⏳ Zbývá | jedna Full Release QA na finálním kandidátovi |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit 16 obrázků v README a na webu a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN); spustit velký benchmark na RTX 5060 (BM). Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

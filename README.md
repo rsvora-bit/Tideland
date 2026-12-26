@@ -43,7 +43,7 @@ The game has its own coastal-industrial visual identity and runs on a custom Typ
 
 **Not released.** These pictures come from the development branch and things may still change. The public game is v0.19.0.
 
-New games get an island with roads, a railway, a metro and caves, and a deep sea around it with laboratories, boats and a submarine. Saved games keep their island.
+New games get an island with roads, a railway, a metro and caves, and a deep sea around it with laboratories, boats and a submarine. Saved games keep their island. It can snow, first a few flakes and in the end a white land, and the benchmark has a grand test of 31 places with trains, the metro, a dive and a boat.
 
 [![Golden sunset at the mouth of a river](./docs/screenshots/v0.20/presentation/sunset.webp)](./docs/screenshots/v0.20/presentation/originals/sunset.webp)
 
@@ -51,6 +51,14 @@ New games get an island with roads, a railway, a metro and caves, and a deep sea
   <tr>
     <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/storm.webp"><img src="./docs/screenshots/v0.20/presentation/storm.webp" alt="Lightning strikes an islet in a thunderstorm" /></a><br /><sub><strong>Thunderstorm</strong>: a real strike in a running storm</sub></td>
     <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/overview.webp"><img src="./docs/screenshots/v0.20/presentation/overview.webp" alt="Island with railway, bridge, lake, river and metro entrance" /></a><br /><sub><strong>One island</strong>: railway, bridge, lake, river and the way down to the metro</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/bridge.webp"><img src="./docs/screenshots/v0.20/presentation/bridge.webp" alt="Blue engine with wagons on a long concrete bridge" /></a><br /><sub><strong>Railway</strong>: real freight on bridges, through tunnels and stations</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/cab.webp"><img src="./docs/screenshots/v0.20/presentation/cab.webp" alt="Tracks ahead seen from the cab of an engine" /></a><br /><sub><strong>In the cab</strong>: levers, gauges and points to set</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/metro.webp"><img src="./docs/screenshots/v0.20/presentation/metro.webp" alt="Red freight wagons at an underground platform" /></a><br /><sub><strong>Metro</strong> below the island</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/snowfall.webp"><img src="./docs/screenshots/v0.20/presentation/snowfall.webp" alt="Heavy snowfall round a radio mast on a white mountain" /></a><br /><sub><strong>Snowfall</strong> that gathers slowly and melts again</sub></td>
   </tr>
   <tr>
     <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/laboratory.webp"><img src="./docs/screenshots/v0.20/presentation/laboratory.webp" alt="Underwater laboratory on its legs" /></a><br /><sub><strong>Laboratories</strong> on the bed of a deep sea</sub></td>
