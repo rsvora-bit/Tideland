@@ -144,7 +144,9 @@ function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailS
   const top=G-.02,wall=(x:number,z:number,w:number,d:number,y0=low-.3,y1=top)=>{box('enamel',x,(y0+y1)/2,z,[w,y1-y0,d],TILE);solid(x,(y0+y1)/2,z,[w,y1-y0,d]);};
   wall(W+.2,0,.4,L*2+.8);wall(0,L+.2,W*2,.4);wall(0,-L-.2,W*2,.4);wall(-W-.2,1,.4,L*2-2);wall(-W-.2,-5,.4,2.8,low+2.6,top);
   // Middle wall between the flights with a rail on both sides.
-  for(let k=0;k<8;k++){const z=-3.5+k,y=low+(k+.5)*H/16;box('concrete',0,(low+y)/2+.15,z,[.2,y-low+1.3,1.01],PALE);solid(0,(low+y)/2+.15,z,[.2,y-low+1.3,1]);const y2=low+H-(k+.5)*H/16;box('concrete',.06,y2+.35,z,[.14,1.5,1.01],PALE);solid(.06,y2+.35,z,[.14,1.5,1]);}
+  for(let k=0;k<8;k++){const z=-3.5+k,y=low+(k+.5)*H/16;box('concrete',0,(low+y)/2+.15,z,[.2,y-low+1.3,1.01],PALE);solid(0,(low+y)/2+.15,z,[.2,y-low+1.3,1]);const y2=low+H-(k+.5)*H/16;box('concrete',.06,y2+.35,z,[.14,1.5,1.01],PALE);solid(.06,y2+.35,z,[.14,1.5,1]);
+    // The wall goes on up to the flight above: nobody sees or climbs into the dead room under it.
+    const from=y+.76,to=y2-.36;if(to>from){box('enamel',0,(from+to)/2,z,[.16,to-from,1.01],TILE);solid(0,(from+to)/2,z,[.2,to-from,1]);}}
   // Passage from the platform: the house stands a little way from the hall wall.
   /* The hall may bend, the stairs do not: the passage is drawn from the real corners of the opening. */{const world=(x:number,z:number)=>new THREE.Vector3(X(x),0,z).applyMatrix4(m),near=[world(-W-.4,-8.2),world(-W-.4,-4)],far=opening,inside=[...near,...far].reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(.25),up=(p:THREE.Vector3,y:number)=>p.clone().setY(y+p.y),middle=inside.clone().setY(low+1.3);
     // Seen from inside: `away` gets a point behind each piece.

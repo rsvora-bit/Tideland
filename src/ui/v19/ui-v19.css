@@ -138,8 +138,10 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
 
   /* --- HUD --- */
   .v9.game-screen { pointer-events: none; background: linear-gradient(0deg, rgb(5 10 9 / 34%), transparent 20%), radial-gradient(ellipse 34rem 9rem at 50% 0, rgb(5 10 9 / 40%), transparent); opacity: var(--hud-opacity, 1);
+    /* `zoom` below carries the HUD scale; the older sheet scales the same parts too, which made it count twice. */
+    :is(.compass-wrap, .hotbar-wrap, .vitals, .hud-craft-queue, .onboarding, .build-panel, .interaction-prompt) { scale: none; }
     .compass-value, .compass-line, .compass-needle, .biome-label, .hotbar-caption, .help-shortcut, .hint-rule { display: none; }
-    .compass-wrap { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); width: 44rem; zoom: var(--hud-scale, 1); } .v9-compass { display: block; width: 100%; height: 4.4rem; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); } .v9-heading { width: max-content; margin: .25rem auto 0; padding: .25rem .7rem; background: rgb(10 18 16 / 58%); font-variant-numeric: tabular-nums; } .v9-heading span::before { content: ', '; }
+    .compass-wrap { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); width: min(44rem, max(24rem, 100vw / var(--hud-scale, 1) - 27rem)); zoom: var(--hud-scale, 1); } .v9-compass { display: block; width: 100%; height: 4.4rem; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); } .v9-heading { width: max-content; margin: .25rem auto 0; padding: .25rem .7rem; background: rgb(10 18 16 / 58%); font-variant-numeric: tabular-nums; } .v9-heading span::before { content: ', '; }
     .fps-counter { position: absolute; left: calc(2rem / var(--fps-scale, 1)); top: 1.2rem; z-index: 2; display: flex; align-items: center; gap: .45rem; height: 3rem; padding: 0 .95rem 0 .85rem; border: 0; border-left: 3px solid var(--v-copper); border-radius: 0; background: rgb(8 15 13 / 78%); box-shadow: none; backdrop-filter: none; color: #fff; letter-spacing: 0; scale: none; zoom: calc(var(--hud-scale, 1) * var(--fps-scale, 1)); font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: none; &[hidden] { display: none; }
       b, > span, dt, dd { line-height: 1; }
       b { min-width: 2.1ch; font-size: 1.95rem; font-weight: 700; color: #fff; text-align: right; } > span { align-self: flex-end; margin-bottom: .62rem; font-size: .85rem; color: #d8e0d6; opacity: 1; } dl { display: flex; gap: 1rem; margin: 0 0 0 .55rem; padding-left: .95rem; border-left: 1px solid rgb(255 255 255 / 22%); } dl div { display: grid; gap: .24rem; &[hidden] { display: none; } } dt { font-size: .74rem; color: #c3cec2; } dd { margin: 0; min-width: 3ch; font-size: 1.08rem; color: #fff; } [data-f="ms"], [data-f="gpu"] { min-width: 6.2ch; }
@@ -238,13 +240,17 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
 @keyframes v9-low { to { outline-color: transparent; } }
 
 /* Panel of the work train, shown while the player drives. */
-.fishing-panel{position:absolute;left:50%;top:58%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;min-width:230px;padding:9px 16px;background:rgb(12 17 15/.74);color:#eef0e6;font-family:var(--v9-font,'Barlow Semi Condensed','Barlow',sans-serif);text-align:center;pointer-events:none}
-.fishing-panel[hidden]{display:none}.fishing-panel b{font-size:17px;letter-spacing:.08em}.fishing-panel small{font-size:13px;opacity:.82}.fishing-gauge{width:210px;height:7px;background:rgb(255 255 255/.14);overflow:hidden}.fishing-gauge i{display:block;height:100%;width:100%;transform-origin:0 50%;background:#8fb07a}
+.fishing-panel{position:absolute;left:50%;top:58%;transform:translateX(-50%);display:grid;justify-items:center;gap:.4rem;min-width:16rem;padding:.6rem 1.1rem;zoom:var(--hud-scale,1);background:rgb(12 17 15/.74);color:#eef0e6;font-family:var(--v9-font,'Barlow Semi Condensed','Barlow',sans-serif);text-align:center;pointer-events:none}
+.fishing-panel[hidden]{display:none}.fishing-panel b{font-size:1.2rem;letter-spacing:.08em}.fishing-panel small{font-size:.95rem;opacity:.82}.fishing-gauge{width:14.6rem;height:.5rem;background:rgb(255 255 255/.14);overflow:hidden}.fishing-gauge i{display:block;height:100%;width:100%;transform-origin:0 50%;background:#8fb07a}
 .fishing-panel:not([data-phase=fight]) .fishing-gauge{display:none}.fishing-panel[data-load=high] .fishing-gauge i{background:#d5603f}.fishing-panel[data-load=slack] .fishing-gauge i{background:#c9b15a}.fishing-panel[data-phase=bite] b{color:#f2c25a}
-.train-panel{position:absolute;left:50%;top:calc(136px*var(--hud-scale,1));transform:translateX(-50%);max-width:min(92vw,620px);padding:4px 12px;background:rgb(12 17 15/.55);color:#ece6d4;font:500 14px/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-align:center;pointer-events:none;z-index:7}
+.train-panel{position:absolute;left:50%;top:8.9rem;transform:translateX(-50%);width:max-content;max-width:min(46rem,max(26rem,100vw/var(--hud-scale,1) - 27rem));padding:.35rem .9rem;background:rgb(12 17 15/.66);color:#ece6d4;font:500 1.05rem/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-align:center;pointer-events:none;z-index:7;zoom:var(--hud-scale,1)}
+.hide-compass ~ .train-panel{top:1.2rem}
 .train-panel[hidden]{display:none}
-.train-panel .points{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:3px;font-size:16px}.train-panel .points b{padding:1px 9px;border:1px solid rgb(236 230 212/.28);font-weight:500;opacity:.72}.train-panel .points b.on{background:#d9a441;border-color:#d9a441;color:#17150f;font-weight:700;opacity:1}.train-panel .points i{font-style:normal;min-width:104px}
-.craft-panel{white-space:pre-line;font-size:calc(16px*var(--hud-scale,1));padding:6px 14px}
+.tide-ui:not([data-screen='playing']) ~ :is(.train-panel,.fishing-panel){visibility:hidden}
+/* In a narrow window the hint has no room beside the panel, so it goes under it. */
+#ui.v19.driving-train .onboarding{margin-top:clamp(0rem,(99rem - 100vw / var(--hud-scale,1))*1000,9rem)}
+.train-panel .points{display:flex;justify-content:center;align-items:center;gap:.7rem;margin-bottom:.25rem;font-size:1.2rem}.train-panel .points b{padding:.05rem .65rem;border:1px solid rgb(236 230 212/.28);font-weight:500;opacity:.72}.train-panel .points b.on{background:#d9a441;border-color:#d9a441;color:#17150f;font-weight:700;opacity:1}.train-panel .points i{font-style:normal;min-width:7.4rem}
+.craft-panel{white-space:pre-line;font-size:1.1rem;padding:.4rem 1rem}
 .craft-panel::first-line{font-size:1.2em;font-weight:600}
 /* The instruments of a cab lie where the belt is drawn. */
 #ui.v19.driving-train .hotbar-wrap.hotbar-wrap{display:none}
