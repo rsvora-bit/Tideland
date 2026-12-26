@@ -19,7 +19,12 @@ export function seaCell(bed:SeaBed,cx:number,cz:number,only?:'rocks'):SeaThing[]
   // Rocks first; what grows on stone stands round and on them.
   const stones=rocky>.15?Math.floor(rocky*3.2+roll()):roll()<.05?1:0,rocks:{x:number;z:number;y:number;r:number}[]=[];
   for(let k=0;k<stones;k++){const p=spot();if(p.y>-4.5||!free(p))continue;const big=roll(),size=.55+big*big*big*(1.2+rocky*2.4);if(p.y+size*1.25>-2.2)continue;put(`boulder${Math.floor(roll()*3)}` as SeaKind,{...p,y:p.y-size*.22},size,size*(.65+roll()*.5));rocks.push({...p,r:size});}
+  // Below the kelp the light is gone and sand would lie bare: small groups of stones carry the life of the deep. Their dice are their own, so the shallows stay as they were.
+  const deep=smoothstep(14,19,-bed.heightAt(mx,mz)),kept=n,first=rocks.length;n=900;
+  if(deep>0&&rocky<=.35&&roll()<deep*(.10+.42*smoothstep(.40,.60,noise.fbm(mx*.016+90,mz*.016-210,2)))){const c=spot(),many=2+Math.floor(roll()*3);for(let k=0;k<many;k++){const a=roll()*Math.PI*2,far=k?.9+roll()*1.6:0,x=c.x+Math.cos(a)*far,z=c.z+Math.sin(a)*far,p={x,z,y:bed.heightAt(x,z)},size=(k?.45:.8)+roll()*(k?.5:.9);if(p.y>-13||!free(p))continue;put(`boulder${Math.floor(roll()*3)}` as SeaKind,{...p,y:p.y-size*.24},size,size*(.6+roll()*.45));rocks.push({...p,r:size});}}
   if(only)return out;
+  n=2000;for(const r of rocks.slice(first))for(let j=0;j<3;j++){const b=roll()*Math.PI*2,far=r.r*(1+roll()*.7),x=r.x+Math.cos(b)*far,z=r.z+Math.sin(b)*far,g={x,z,y:bed.heightAt(x,z)},t=roll();if(free(g))put(t<.38?'fan':t<.72?'sponge':t<.9?'anemone':'star',g,.55+roll()*.75);}
+  n=kept;
   for(let k=0;k<46;k++){const p=spot(),d=-p.y;if(d<1.4||!free(p))continue;const g=seaGround(noise,p.x,p.z,p.y,0),stone=Math.max(g.rock,rocky*.8,...rocks.map(r=>1-smoothstep(r.r*.8,r.r*1.7,Math.hypot(r.x-p.x,r.z-p.z)))),inside=rocks.some(r=>Math.hypot(r.x-p.x,r.z-p.z)<r.r*.75),q=roll();
     if(inside)continue;
     const meadow=smoothstep(.42,.54,noise.fbm(p.x*.028+301,p.z*.028-77,2)),forest=smoothstep(.45,.60,noise.fbm(p.x*.019-140,p.z*.019+260,2));

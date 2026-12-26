@@ -4,8 +4,10 @@ import {boulderHull,seaShape} from './seaShapes';
 import {seaMaterial,seaUniforms} from './seaLight';
 
 /** Metres to which each kind is drawn whole, and as a simpler shape after that; 0 for no second shape. */
-const RANGE:Record<string,readonly [number,number]>={grass:[17,42],kelp:[15,64],wrack:[34,0],fan:[36,0],sponge:[34,0],anemone:[22,0],urchin:[20,0],star:[18,0],shell:[14,0],boulder:[20,66]};
-const REACH=66,range=(k:SeaKind)=>RANGE[k.startsWith('boulder')?'boulder':k]!;
+const RANGE:Record<string,readonly [number,number]>={grass:[17,54],kelp:[15,76],wrack:[46,0],fan:[50,0],sponge:[46,0],anemone:[34,0],urchin:[28,0],star:[26,0],shell:[26,0],boulder:[20,76]};
+const REACH=76,range=(k:SeaKind)=>RANGE[k.startsWith('boulder')?'boulder':k]!;
+/** Things grow out of the bed as the eye comes near instead of appearing at once. */
+const SHRINK='if(limit>0.){float away=distance(instanceMatrix[3].xz,cameraPosition.xz);transformed*=1.-smoothstep((limit-7.5)*.68,limit-7.5,away);}\n';
 interface Batch{kind:SeaKind;lod:number;mesh:THREE.InstancedMesh;from:number;to:number}
 interface Cell{x:number;z:number;at:Map<SeaKind,{matrix:Float32Array;color:Float32Array;count:number}>;stones:SeaThing[]}
 export interface SeaSolids{set(id:string,hulls:Float32Array[]):void;remove(id:string):void}
@@ -16,15 +18,15 @@ export class SeaGarden{
   constructor(private readonly bed:SeaBed,stone:THREE.Material,private readonly solids:SeaSolids|null){
     this.root.name='Life of the sea bed';this.root.visible=false;
     const green=new THREE.MeshStandardMaterial({name:'Sea plants',vertexColors:true,side:THREE.DoubleSide,roughness:.72});
-    green.onBeforeCompile=s=>{Object.assign(s.uniforms,seaUniforms);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float bend;uniform float seaTime;').replace('#include <begin_vertex>',`#include <begin_vertex>
+    green.onBeforeCompile=s=>{Object.assign(s.uniforms,seaUniforms);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float bend,limit;uniform float seaTime;').replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
 {vec3 o=instanceMatrix[3].xyz;float tall=length(instanceMatrix[1].xyz),wide=max(.05,length(instanceMatrix[0].xyz));vec2 swell=vec2(sin(seaTime*.62+o.x*.13+o.z*.07)+.35*sin(seaTime*1.7+o.x*.9+position.y*3.),cos(seaTime*.47+o.z*.12-o.x*.05)*.7+.3*sin(seaTime*1.4+o.z*.8+position.y*2.6));vec3 push=vec3(swell.x,0.,swell.y)*mat3(instanceMatrix);transformed+=push/(wide*wide)*bend*.17*min(tall,2.6);}
-#endif`);
+${SHRINK}#endif`);
       // Thin leaves let the light through.
       s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.15,.12)*(.10+.90*seaSun);');};
-    green.customProgramCacheKey=()=>'sea-plants-1';seaMaterial(green);const rock=stone.clone() as THREE.MeshStandardMaterial;rock.color.setRGB(1.12,1.14,1.06);rock.name='Sea rocks';/* light scattered by the water reaches the far side too */rock.emissive.setRGB(.012,.026,.028);seaMaterial(rock);this.own.push(green,rock);
-    const room:Record<string,number>={grass:1500,kelp:130,wrack:300,fan:200,sponge:200,anemone:160,urchin:60,star:60,shell:70,boulder:160},far:Record<string,number>={grass:3400,kelp:420,boulder:420};
-    for(const kind of SEA_KINDS){const [near,out]=range(kind),name=kind.startsWith('boulder')?'boulder':kind;for(const lod of out?[0,1]:[0]){const g=seaShape(kind,lod),mesh=new THREE.InstancedMesh(g,name==='boulder'?rock:green,(lod?far:room)[name]!);mesh.name=`Sea ${kind}${lod?' far':''}`;mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=!lod&&(name==='boulder'||name==='kelp');mesh.receiveShadow=true;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.setColorAt(0,new THREE.Color(1,1,1));mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage);mesh.raycast=()=>{};this.root.add(mesh);this.own.push(g,mesh);this.batches.push({kind,lod,mesh,from:lod?near:0,to:lod?out:near});}}
+    green.customProgramCacheKey=()=>'sea-plants-1';seaMaterial(green);const rock=stone.clone() as THREE.MeshStandardMaterial;rock.color.setRGB(1.12,1.14,1.06);rock.name='Sea rocks';/* light scattered by the water reaches the far side too */rock.emissive.setRGB(.012,.026,.028);const dressed=rock.onBeforeCompile;rock.onBeforeCompile=function(s,r){Reflect.apply(dressed,this,[s,r]);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float limit;').replace('#include <begin_vertex>',`#include <begin_vertex>\n#ifdef USE_INSTANCING\n${SHRINK}#endif`);};const rockKey=rock.customProgramCacheKey;rock.customProgramCacheKey=function(){return`${rockKey.call(this)}|shrink`;};seaMaterial(rock);this.own.push(green,rock);
+    const room:Record<string,number>={grass:1500,kelp:130,wrack:460,fan:320,sponge:300,anemone:260,urchin:90,star:90,shell:140,boulder:160},far:Record<string,number>={grass:4600,kelp:560,boulder:560};
+    for(const kind of SEA_KINDS){const [near,out]=range(kind),name=kind.startsWith('boulder')?'boulder':kind;for(const lod of out?[0,1]:[0]){const g=seaShape(kind,lod);/* 0: the simpler shape follows, nothing ends here */g.setAttribute('limit',new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(lod?out:out?0:near),1));const mesh=new THREE.InstancedMesh(g,name==='boulder'?rock:green,(lod?far:room)[name]!);mesh.name=`Sea ${kind}${lod?' far':''}`;mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=!lod&&(name==='boulder'||name==='kelp');mesh.receiveShadow=true;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.setColorAt(0,new THREE.Color(1,1,1));mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage);mesh.raycast=()=>{};this.root.add(mesh);this.own.push(g,mesh);this.batches.push({kind,lod,mesh,from:lod?near:0,to:lod?out:near});}}
   }
   private make(cx:number,cz:number):Cell{
     const list=seaCell(this.bed,cx,cz),at:Cell['at']=new Map(),d=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),n=new THREE.Vector3(),lean=new THREE.Quaternion(),turn=new THREE.Quaternion();

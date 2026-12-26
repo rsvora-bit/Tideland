@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {DepthAO,depthAOProfile} from './DepthAO';
+import {seaUniforms} from './sea/seaLight';
 import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
@@ -64,7 +65,7 @@ export class WorldPostFX {
   private readonly renderPass:RenderPass;
   private readonly ssao:DepthAO;
   private readonly sunSeen=new SunVisibilityPass();
-  private readonly shafts=new LightShaftPass();private style:ShaderStyle='original';private styleAirOn=false;private primed=true;
+  private readonly shafts=new LightShaftPass();private style:ShaderStyle='original';private styleAirOn=false;private primed=true;private sunPrimed=false;
   private readonly sunGlow={direction:new THREE.Vector3(0,1,0),color:new THREE.Color(),amount:0};
   private readonly antialias:ShaderPass;
   private readonly bloom:UnrealBloomPass;
@@ -124,7 +125,7 @@ export class WorldPostFX {
   private syncSun():void{
     this.syncShafts();const camera=this.renderPass.camera as THREE.PerspectiveCamera,glare=this.grade.glareColor.value as THREE.Color;let weight=0;
     if(this.bloom.enabled&&this.sunGlow.amount>.01){camera.updateMatrixWorld();const at=sunOnScreen(camera,this.sunGlow.direction);weight=at.weight*this.sunGlow.amount;this.sunSeen.sunUv.set(at.x,at.y);(this.grade.glareUv.value as THREE.Vector2).set(at.x,at.y);this.sunSeen.aspect=camera.aspect;this.grade.glareAspect.value=camera.aspect;}
-    this.sunSeen.enabled=weight>0;glare.copy(this.sunGlow.color).multiplyScalar(weight);
+    /* drawn once without a sun, so its program is ready before the first look at it */this.sunSeen.enabled=weight>0||!this.sunPrimed&&this.enabled;if(this.enabled)this.sunPrimed=true;glare.copy(this.sunGlow.color).multiplyScalar(weight);
   }
   private syncShafts():void{
     const color=this.grade.shaftColor.value as THREE.Color,camera=this.renderPass.camera as THREE.PerspectiveCamera;let weight=0;
@@ -133,6 +134,7 @@ export class WorldPostFX {
   }
   render():void{
     this.syncSun();
+    {const fog=this.renderPass.scene.fog,view=seaUniforms.seaView.value;this.ssao.uniforms.murk!.value=view>.01&&fog instanceof THREE.FogExp2?fog.density*view:0;}
     if(this.enabled){/* The number of passes may be odd; the world is still always drawn into the same buffer. */this.composer.writeBuffer=this.composer.renderTarget1;this.composer.readBuffer=this.composer.renderTarget2;this.composer.render();this.renderedProfiles.ao=this.ssao.enabled?this.aoPreview:null;this.renderedProfiles.color=this.output.enabled?this.colorPreview:null;}
     else{this.renderer.render(this.renderPass.scene,this.renderPass.camera);this.renderedProfiles.ao=null;this.renderedProfiles.color=null;}
     this.renderedFrames++;
