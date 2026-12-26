@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {snowOutside,withoutSnow} from '../snowCover';
 
 /** Loops over the sun leave the program: below the ground it never shines, whatever the shadow map knows. */
+import '../steadyLights';
 const NO_SUN=THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS > 0 )','( 0 > 0 )');
 /** The lamp of the train, the only moving light the tunnels know. */
 export const headlight={at:{value:new THREE.Vector3()},way:{value:new THREE.Vector3(0,0,1)},on:{value:0}};

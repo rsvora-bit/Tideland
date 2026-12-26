@@ -4,6 +4,7 @@ import {SEA_GLSL,seaMaterial,seaUniforms} from './seaLight';
 
 /** State of the laboratory the player is in or near: power of its lamps 0 to 1, and 1 while the eye is inside. */
 export const labUniforms={labPower:{value:0},labInside:{value:0},labTime:{value:0}};
+import '../steadyLights';
 const NO_SUN=THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS > 0 )','( 0 > 0 )');
 const FOG='#ifdef USE_FOG\n{vec3 dry=gl_FragColor.rgb;gl_FragColor.rgb=seaLoss(gl_FragColor.rgb,vFogDepth);float ff=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(mix(gl_FragColor.rgb,fogColor,ff),dry,labInside);}\n#endif';
 /** Rooms get the light written into their shape: `bake` always burns, `live` waits for the power. Neither sun nor sky comes in; the water lies between the eye and the room only from outside. */
