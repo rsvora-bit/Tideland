@@ -319,6 +319,7 @@ export class GameApp {
       // Opening the audio device blocks for 130-400 ms on macOS. Do it behind the loading screen; the
       // context stays suspended until the first gesture, when start() only has to resume it.
       measureSync('init.audioContext','init',()=>{void this.audio.start();});
+      if(PLAY_MODE.hands){this.handsAhead=this.loadHands();/* a failure is reported where the hands are awaited */this.handsAhead.catch(()=>{});}
       await measureAsync('init.physics','init',()=>initPhysics());
       await this.loadingStage(13,'Preparing preview island','Generating a ready-to-play world behind the main menu');
       await measureAsync('init.makeWorld','init',()=>this.makePreviewWorld());
@@ -374,6 +375,8 @@ export class GameApp {
     const stationModels=await this.loadV4StationModels();await this.applyLandmarkSurfaces();const collector=await this.loadCampProps();measureSync('world.lowSolids','world',()=>{const gone=new Set(this.environment.nodes.filter(node=>(this.simulation.state.nodeChanges[node.id]??node.remaining)<=0).map(node=>node.id));this.physics.addProps(this.environment.lowSolids().filter(box=>!box.nodeId||!gone.has(box.nodeId)));this.physics.settle();if(saved)this.leaveSolid();});this.environment.gatherDevelopment();
     await this.loadingStage(84,'Preparing map and stations','Building navigation, station renderers and interaction data');measureSync('world.mapAndStations','world',()=>{this.islandMap=new IslandMap(this.uiContainer,this.worldSurvival,this.environment,p=>{const progress=ensureProgression(this.simulation.state);if(p)progress.waypoint=p;else delete progress.waypoint;},()=>{this.islandMap.close();this.setScreen('playing',false);});if(this.uiCandidate)this.uiCandidate.attachMap(this.islandMap);
     this.stationRenderer=new StationRenderer(this.scene,stationModels);this.syncStations();});
+    // The graphics driver can already link the shaders of the island while the processor builds the rest.
+    measureSync('world.headStart','world',()=>{const n=this.renderer.info.programs?.length??0;const torch=this.loopStarted?[true,false]:[false];this.compileFor(this.environment.root,torch);this.compileFor(this.worldSurvival.group,torch);setSpanMeta('world.headStart',{before:n,after:this.renderer.info.programs?.length??0});});
     const constructionModels=await this.loadV4ConstructionModels();
     measureSync('world.structuresAndApply','world',()=>{
     this.structures=new StructureRenderer(this.scene,(x,z)=>this.environment.heightAt(x,z),constructionModels);this.worldItems=new WorldItems(this.scene,()=>this.loadItemModels());const lying=this.worldItems;this.held.setModels(item=>lying.model(item));this.itemPhysics=new WorldItemPhysics(this.physics,this.worldItems,this.terrainHeightAt,landing=>this.itemLanded(landing),item=>this.ui.notify(this.settings.language==='cs'?`${itemName(item,'cs')} · moře to vyplavilo na břeh`:`${itemName(item,'en')} · washed back to the shore`));
@@ -548,7 +551,7 @@ export class GameApp {
   }
   private async start(seed:number,saved?:GameState,slot:number|null=1,testing=false,developmentIsland=false){
     if(this.loading)return;if(this.worldStartFailed){this.ui.notify('Reload the page before creating another island');return;}this.loading=true;this.terminal.close(false);const tested=this.testingSessionDirty;if(!testing)this.leaveTestingSession();const normalized=Number.isFinite(seed)?Math.trunc(seed):WORLD.SEED,prepared=!tested&&!developmentIsland&&!this.activeWorld&&this.environment?.seed===normalized&&(saved?this.previewSave!==null&&this.previewSave.slot===slot&&this.previewSave.fingerprint===JSON.stringify(saved):this.previewSave===null);await this.leaveDevelopmentPreviews();this.lastYieldMs=0;this.testingSessionDirty=this.testingSessionDirty||testing;this.developmentIslandActive=developmentIsland;this.ui.setDevelopmentIslandActive(developmentIsland);this.ui.setDevelopmentWorldPreviewActive(testing&&!developmentIsland);this.flyMode=false;this.godMode=false;this.testMode.endlessStamina=false;this.debug.grounding=false;this.debug.shadowCasters=false;this.debug.lod=false;this.timeMultiplier=1;this.ui.setTestingMode(testing);this.ui.setDevModes(false,false,false,false,false,false);if(!prepared)this.ui.setLoading(true);void this.audio.start();if(!testing&&!this.ui.developerToolsInteractive)void this.input.lock();
-    try {await measureAsync('app.start','start',async()=>{await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));setSpanMeta('app.start',{prepared,seed:normalized,saved:!!saved,developmentIsland});if(prepared){await this.loadingStage(82,'Using prepared island','The menu preview already contains this seed, so the world can be reused');await this.raiseSea();}else{await measureAsync('start.makeWorld','start',()=>this.makeWorld(normalized,saved,developmentIsland));await measureAsync('start.warmUpWorld','warmup',()=>this.warmUpWorld());}measureSync('start.finalize','start',()=>{this.environment?.atmosphere.setTemporaryWorldPreviewAllowed(testing&&!developmentIsland&&slot===null);if(this.developmentIslandActive&&this.environment.developmentIsland&&this.simulation.state.structures.length===0){this.seedDevelopmentConstruction();this.seedDevelopmentYards();this.syncStructures();}this.simulation.testingMode=testing;this.activeWorld=true;this.activeSaveSlot=slot;this.ui.setTestingMode(testing);this.refreshSaveSlots();if(this.simulation.state.player.stats.health<=0)this.handleDeathLifecycle('legacy-save');else{this.setScreen('playing',false);if(!saved&&!testing&&!this.developmentIslandActive)this.beginWake(false);this.ui.notify(testing?'Test world · all changes are temporary':saved?`Welcome back · save slot ${slot}.`:`Washed ashore · save slot ${slot}.`);}if(!saved&&!testing&&slot!==null){if(!saveGame(this.simulation.state,slot))this.ui.notify(this.settings.language==='cs'?'Nový svět se zatím nepodařilo uložit · předchozí save zůstává zachován':'New world could not be saved yet · the previous save remains intact');this.refreshSaveSlots();}});this.previewSave=null;this.previewNewGameSeed=null;recordStartupSnapshot('after-start',{geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length??0});});await this.ensureRuntimeV4Viewmodel();}
+    try {await measureAsync('app.start','start',async()=>{await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));setSpanMeta('app.start',{prepared,seed:normalized,saved:!!saved,developmentIsland});if(prepared){await this.loadingStage(82,'Using prepared island','The menu preview already contains this seed, so the world can be reused');await this.raiseSea();measureSync('start.finishShaders','start',()=>this.finishShaders());}else{await measureAsync('start.makeWorld','start',()=>this.makeWorld(normalized,saved,developmentIsland));await measureAsync('start.warmUpWorld','warmup',()=>this.warmUpWorld());}measureSync('start.finalize','start',()=>{this.environment?.atmosphere.setTemporaryWorldPreviewAllowed(testing&&!developmentIsland&&slot===null);if(this.developmentIslandActive&&this.environment.developmentIsland&&this.simulation.state.structures.length===0){this.seedDevelopmentConstruction();this.seedDevelopmentYards();this.syncStructures();}this.simulation.testingMode=testing;this.activeWorld=true;this.activeSaveSlot=slot;this.ui.setTestingMode(testing);this.refreshSaveSlots();if(this.simulation.state.player.stats.health<=0)this.handleDeathLifecycle('legacy-save');else{this.setScreen('playing',false);if(!saved&&!testing&&!this.developmentIslandActive)this.beginWake(false);this.ui.notify(testing?'Test world · all changes are temporary':saved?`Welcome back · save slot ${slot}.`:`Washed ashore · save slot ${slot}.`);}if(!saved&&!testing&&slot!==null){if(!saveGame(this.simulation.state,slot))this.ui.notify(this.settings.language==='cs'?'Nový svět se zatím nepodařilo uložit · předchozí save zůstává zachován':'New world could not be saved yet · the previous save remains intact');this.refreshSaveSlots();}});this.previewSave=null;this.previewNewGameSeed=null;recordStartupSnapshot('after-start',{geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length??0});});await this.ensureRuntimeV4Viewmodel();}
     catch(error){console.error(error);this.activeWorld=false;this.activeSaveSlot=null;this.worldStartFailed=true;this.ui.notify('The island could not be created. Reload to try again.');this.setScreen('menu');}
     finally{this.loading=false;this.ui.setLoading(false);}
   }
@@ -580,7 +583,7 @@ export class GameApp {
     const torchVisible=this.torchLight.visible;this.torchLight.visible=false;
     await measureAsync('warmup.viewsLoop','warmup',async()=>{
       let renderCpuMs=0,rafWaitMs=0,views=0;/* A very slow renderer gains nothing from more headings: they only keep the player on this screen. */const from=performance.now(),patience=12000;
-      for(let i=0;i<8;i++){if(i>1&&performance.now()-from>patience)break;views=i+1;const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();/* what casts a shadow depends on the heading, and the torch makes its own variants */if(i%2){this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;}renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
+      for(let i=0;i<8;i++){if(i>1&&performance.now()-from>patience)break;views=i+1;const turn=new THREE.Quaternion().setFromAxisAngle(up,i*Math.PI/4);this.camera.quaternion.copy(original).premultiply(turn);const r0=performance.now();this.postFX.render();/* what casts a shadow depends on the heading, and the torch makes its own variants */if(i%2&&this.loopStarted){this.torchLight.visible=true;this.postFX.render();this.torchLight.visible=false;}renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(94+(i+1)*.32,'Uploading visible geometry',`Warm-up view ${i+1} / 8`);if(i%2===1){const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));rafWaitMs+=performance.now()-w0;}}
       if(!this.loopStarted){
         this.updateMenuCamera();
         this.environment.update(0,9.4,this.camera.position,this.camera.fov,this.camera);
@@ -596,7 +599,7 @@ export class GameApp {
       let stable=0,previous=performance.now(),iterations=0,renderCpuMs=0,rafWaitMs=0;for(let i=0;i<8&&stable<2;i++){iterations++;const w0=performance.now();await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));const now=performance.now();rafWaitMs+=now-w0;const frame=now-previous;previous=now;stable=frame<34?stable+1:0;if(i>0&&frame>700)break;const r0=performance.now();this.postFX.render();renderCpuMs+=performance.now()-r0;this.ui.setLoadingProgress(97+Math.min(2.4,(i+1)*.3),'Stabilizing frame pacing',`Stable frames ${stable} / 2 · last ${frame.toFixed(1)} ms`);}
       setSpanMeta('warmup.stabilizeLoop',{iterations,stable,renderCpuMs:Number(renderCpuMs.toFixed(2)),rafWaitMs:Number(rafWaitMs.toFixed(2))});
     });
-    this.torchLight.visible=torchVisible;this.gatheringFeedback.warm(false);this.waterFx.reset();if(this.fish)this.fish.mesh.visible=false;this.sea?.warmed();shadows.dispose();building.dispose();
+    if(!this.loopStarted)this.readyTorch();this.torchLight.visible=torchVisible;this.gatheringFeedback.warm(false);this.waterFx.reset();if(this.fish)this.fish.mesh.visible=false;this.sea?.warmed();shadows.dispose();building.dispose();
     this.ui.setLoadingProgress(100,'Ready','Renderer warm-up complete · entering the island with clean FPS timing');
     this.last=performance.now();this.accumulator=0;
   }
@@ -811,7 +814,18 @@ export class GameApp {
     const seen=new Set<string>();for(const root of roots)root.traverse(o=>{if(!(o instanceof THREE.Mesh))return;const {color,tangent}=(o.geometry as THREE.BufferGeometry).attributes;for(const m of [o.material].flat() as THREE.Material[]){const key=[m.uuid,o instanceof THREE.InstancedMesh?1+Number(!!o.instanceColor):o instanceof THREE.BatchedMesh?3:0,color?.itemSize===4,!!tangent].join('|');if(!seen.has(key)){seen.add(key);this.later.push(o);}}});
     this.later.push(...Array<null>(12).fill(null));
   }
-  private compileLater():void{const mesh=this.later.shift();if(!mesh?.parent)return;this.compileFor(mesh);if(mesh instanceof THREE.Mesh)for(const m of [mesh.material].flat() as THREE.MeshStandardMaterial[])for(const t of [m.map,m.normalMap,m.roughnessMap])if(t?.image)this.renderer.initTexture(t);}
+  /** Shaders for the light of the torch: the menu does not need them, so they are made behind it, and then finished a few in a frame. */
+  private torchLater:THREE.Object3D[]=[];private unfinished:THREE.WebGLProgram[]=[];
+  private readyTorch():void{
+    const seen=new Set<string>();this.torchLater=[];this.scene.traverse(o=>{if(!(o instanceof THREE.Mesh)||!o.visible)return;const {color,tangent}=(o.geometry as THREE.BufferGeometry).attributes,key=[...[o.material].flat().map(m=>(m as THREE.Material).uuid),o instanceof THREE.InstancedMesh?1+Number(!!o.instanceColor):o instanceof THREE.BatchedMesh?3:0,o.receiveShadow,color?.itemSize===4,!!tangent].join('|');if(!seen.has(key)){seen.add(key);this.torchLater.push(o);}});
+  }
+  private torchStep():void{
+    if(this.torchLater.length){for(const mesh of this.torchLater.splice(0,2))if(mesh.parent)this.compileFor(mesh,[true]);if(!this.torchLater.length)this.unfinished=[...this.renderer.info.programs??[]];return;}
+    for(const program of this.unfinished.splice(0,3))if((this.renderer.info.programs??[]).includes(program))program.getUniforms();
+  }
+  /** A start before the queues are empty: a short share of the rest is prepared behind the loading screen, what remains follows a little in a frame. */
+  private finishShaders():void{const until=performance.now()+30;while(performance.now()<until&&(this.later.length||this.torchLater.length||this.unfinished.length))this.compileLater();}
+  private compileLater():void{if(!this.later.length)this.torchStep();const mesh=this.later.shift();if(!mesh?.parent)return;this.compileFor(mesh);if(mesh instanceof THREE.Mesh)for(const m of [mesh.material].flat() as THREE.MeshStandardMaterial[])for(const t of [m.map,m.normalMap,m.roughnessMap])if(t?.image)this.renderer.initTexture(t);}
   /** The bed of the open sea for the physics. Nobody swims behind the menu, so there it comes with the laboratories. */
   private hardenSea():void{for(const bed of this.environment.terrain.sea?.solids()??[])this.physics.addRock(bed.positions,bed.index);}
   private raising:Promise<void>|null=null;
@@ -820,15 +834,15 @@ export class GameApp {
   /** Everything in the scene. The trains and what lies below the ground wait, unless the player stands there. */
   private compileWorld():void{
     const c=this.camera.position;this.environment.showBelow(c,this.environment.underground?.depthAt(c)??-1,this.camera.fov,true);const trains=this.rail?.close(60)?null:this.rail?.stock.root,hidden=[...this.environment.hiddenBelow(),...trains?[trains]:[],...this.sea&&this.environment.heightAt(c.x,c.z)>0?this.sea.roots:[]].map(o=>({o,parent:o.parent}));hidden.forEach(h=>h.o.removeFromParent());
-    try{this.compileFor(this.scene);}finally{for(const {o,parent} of hidden)parent?.add(o);this.later=[];this.readyLater(hidden.map(h=>h.o));}
+    try{this.compileFor(this.scene,this.loopStarted?[true,false]:[false]);}finally{for(const {o,parent} of hidden)parent?.add(o);this.later=[];this.readyLater(hidden.map(h=>h.o));}
     this.outlines.clear();this.outlines.add(this.groundMesh,this.environment.root,this.worldSurvival.group,...this.structures.objects.values());
   }
   /** Program keys include the output target and the number of visible lights. Compile for the composer's target when it is active, once with and once without the torch, so neither the first menu/gameplay frame nor equipping the torch has to link shaders. */
-  private compileFor(object:THREE.Object3D):void{
+  private compileFor(object:THREE.Object3D,torch:readonly boolean[]=[true,false]):void{
     const torchVisible=this.torchLight.visible,previousTarget=this.renderer.getRenderTarget(),offscreen=this.postFX.diagnostics().renderPath==='composer'?new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType}):null;
     try{
       if(offscreen)this.renderer.setRenderTarget(offscreen);
-      for(const lit of [true,false]){this.torchLight.visible=lit;this.renderer.compile(object,this.camera,this.scene);}
+      for(const lit of torch){this.torchLight.visible=lit;this.renderer.compile(object,this.camera,this.scene);}
     }finally{this.renderer.setRenderTarget(previousTarget);offscreen?.dispose();this.torchLight.visible=torchVisible;}
   }
   /** Stairs, tunnel mouths and passages change the light over a second or two, never at one step. */
@@ -1646,12 +1660,14 @@ export class GameApp {
   private viewmodelPrototype:import('../rendering/viewmodel/ViewmodelRig').ViewmodelRig|null=null;
   private runtimeViewmodelTries=0;private runtimeViewmodelLoading=false;
   /** The hands of the published game. A failed load leaves the first hands until a world starts, then it is tried again. */
+  /** The hands come from the network while the island is being built. */
+  private handsAhead:ReturnType<GameApp['loadHands']>|null=null;
+  private async loadHands(){const {loadRuntimeV4Viewmodel}=await import('../rendering/viewmodel/runtimeV4Viewmodel');return loadRuntimeV4Viewmodel();}
   private async ensureRuntimeV4Viewmodel():Promise<void>{
     if(!PLAY_MODE.hands||this.viewmodelPrototype||this.runtimeViewmodelLoading||this.runtimeViewmodelTries>=3)return;
     this.runtimeViewmodelTries++;this.runtimeViewmodelLoading=true;
     try{
-      const {loadRuntimeV4Viewmodel}=await import('../rendering/viewmodel/runtimeV4Viewmodel');
-      const rig=await loadRuntimeV4Viewmodel();
+      const ahead=this.handsAhead??this.loadHands();this.handsAhead=null;const rig=await ahead;
       this.viewmodelPrototype=rig;this.held.setOverlay(rig);rig.warmup(this.renderer,this.held.camera);this.held.warmup(this.renderer);
     }catch(error){
       console.warn('V4 first-person model unavailable; keeping the legacy viewmodel.',error);

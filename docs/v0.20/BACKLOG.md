@@ -178,7 +178,7 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře · O-H (X14) obrázky, README, web a návod k hraní · pěna v bouři · paprsky slunce pod hladinou |
 | ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro · HF2 lanovka s rukama na hrazdě, vlak jede dál bez řidiče a sám bezpečně zastaví, výhybky klávesami A/D, čtvrtý rychlostní stupeň, nový zvuk kol · HF3 pěšiny, schody a rozcestníky mezi všemi zónami Development Islandu, méně záseků při průletu |
 | ✅ Hotovo (sněžení) | SN postupné sněžení, hromadění, tání a ukládání do savu; vzorek na Development Islandu v zóně W s tlačítky v panelu |
-| 🟡 Právě se dělá | rychlejší start menu |
+| 🟡 Právě se dělá | BM · benchmarky s náhledy |
 | ⏳ Zbývá | BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN). Práce na to nečeká. |
 
@@ -232,7 +232,8 @@ Ideas from the pass:
 
 | Priority | Idea |
 | --- | --- |
-| P1 | More reserve for the menu start: 5.27 and 5.29 s of 5.5 s on the M5 since cave rock is worked out in a worker |
+| P1 | More reserve for the menu start: 5.21 and 5.36 s of 5.5 s on the M5 (2026-12-26). Done so far: hands load beside the island, shader links start early, torch shaders are made behind the menu, cheaper road and grass tests. Next candidate: hulls of the rocks (130 ms) |
+| P2 | `late-shaders-qa` fails (four shaders are still made in the first run; the build before HF3 fails too) |
 | P1 | Frame times on the RTX 5060, v0.19.0 and v0.20 |
 | P2 | Clearer glass when seen from above: built for lying panes only, upright lamp glass unchanged; still to be seen in game |
 | P3 | A sample of the wall lamp on a wall in the gallery |

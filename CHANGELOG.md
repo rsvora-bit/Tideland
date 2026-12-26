@@ -5,6 +5,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 ### Added
 
 - Snowfall (islands of v0.19 and later): clouds come first, flakes grow and thin out again, snow gathers on ground, rocks, roads, roofs, trees, stations and buildings and slowly melts. Mountains and the north get snow where the south gets rain, rooms stay dry, and the cover is saved.
+- The menu is ready sooner: hands load beside the island and the shaders of the torch are prepared behind the menu.
 - Sun rays fall through the waves for a diver, by the sun, the depth and the weather.
 - Development Island: zone W shows snowfall in all its stages from the panel.
 - Development Island: paths, timber steps and finger posts join all test areas, the station, the metro, the lighthouse and the other places. Flying across it no longer stops for a moment when something is seen for the first time.
