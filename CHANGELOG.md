@@ -4,6 +4,8 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Trains run on when the driver lets go of the lever, brake before anything on the track and stop by themselves once nobody is aboard. A and D choose the branch at the next points, and there is a fourth step of power.
+- Zip line: hands hold the bar, the ride is smooth and the body swings with it. Wheels of trains strike the joints of the rails at their real speed.
 - Bicycle: found by the roads or made at workbench II, faster on asphalt than on grass or sand, with a brake, a bell and a place in the pack.
 - Sea water can be filled into a pouch and boiled into drinking water. The sea itself is not for drinking; rivers and lakes still are.
 - The map shows the boats and bicycles you have used.

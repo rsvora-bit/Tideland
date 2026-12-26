@@ -16,7 +16,7 @@ const W=1024,H=236,WIDE=1.02,HIGH=.235;
 /** Angle of a needle for a value from 0 to 1, seen by the driver. */
 export const needleAngle=(v:number):number=>(225-270*Math.min(1,Math.max(0,v)))*Math.PI/180;
 /** End of the scale of the speedometer, km/h. */
-export const DIAL=60;
+export const DIAL=90;
 
 /** Moving parts and lit instruments of one cab. */
 export class Cab{
@@ -41,11 +41,11 @@ export class Cab{
     const c=this.canvas.getContext('2d')!,cs=r.language==='cs',font=(px:number,weight=600)=>{c.font=`${weight} ${px}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;};c.fillStyle='#17191a';c.fillRect(0,0,W,H);c.textBaseline='middle';
     const dial=(x:number,marks:readonly string[],unit:string,low:number)=>{const y=96,R=94;c.fillStyle='#ded8c4';c.beginPath();c.arc(x,y,R,0,7);c.fill();c.textAlign='center';for(let i=0;i<=30;i++){const v=i/30,a=needleAngle(v),big=i%5===0,k=Math.cos(a),s=-Math.sin(a);c.strokeStyle=v<low?'#b23a22':'#26282a';c.lineWidth=big?5:2;c.beginPath();c.moveTo(x+k*(R-5),y+s*(R-5));c.lineTo(x+k*(R-(big?22:14)),y+s*(R-(big?22:14)));c.stroke();}
       c.fillStyle='#26282a';font(24);marks.forEach((m,i)=>{const a=needleAngle(i/(marks.length-1));c.fillText(m,x+Math.cos(a)*(R-37),y-Math.sin(a)*(R-37)+1);});font(20,500);c.fillText(unit,x,y+R-22);};
-    dial(512-402,['0','10','20','30','40','50','60'],'km/h',0);dial(512+402,cs?['0','½','P']:['E','½','F'],cs?'palivo':'fuel',.17);
+    dial(512-402,['0','15','30','45','60','75','90'],'km/h',0);dial(512+402,cs?['0','½','P']:['E','½','F'],cs?'palivo':'fuel',.17);
     // Display: real speed large, the chosen step apart from it.
     c.fillStyle='#07130d';c.fillRect(306,0,412,194);const lit='#8df0a4',dim='#2d6a43';c.textAlign='right';c.fillStyle=lit;font(118,700);c.fillText(String(Math.round(r.speed)),470,72);font(28);c.textAlign='left';c.fillText('km/h',478,98);
-    const steps=[3,2,1,0,-1,-2,-3];steps.forEach((s,i)=>{const y=17+i*24.5,on=s===r.notch,half=s>0?s<=r.notch:s<0?s>=r.notch:true;c.fillStyle=on?lit:half&&s?'#4fae69':dim;c.fillRect(640,y-9,66,18);c.fillStyle=on||half&&s?'#07130d':'#8bc79a';font(20,700);c.textAlign='center';c.fillText(s===0?'N':s>0?`▲${s}`:`▼${-s}`,673,y+1);});
-    c.textAlign='left';font(23);c.fillStyle=lit;const state=!r.engine&&r.fuel<=0?(cs?'NÁDRŽ PRÁZDNÁ':'TANK EMPTY'):r.obstacle!==null?`${cs?'PŘEKÁŽKA':'OBSTACLE'} ${Math.round(r.obstacle/5)*5} m`:r.stalled?(cs?'PŘÍLIŠ TĚŽKÁ SOUPRAVA':'TRAIN TOO HEAVY'):r.brake?(cs?'BRZDA':'BRAKE'):r.notch===0?(cs?'NEUTRÁL':'NEUTRAL'):r.notch>0?`${cs?'VPŘED':'AHEAD'} ${r.notch}/3`:`${cs?'VZAD':'BACK'} ${-r.notch}/3`;if(r.obstacle!==null||r.stalled)c.fillStyle='#ffc04a';c.fillText(state,318,146);c.fillStyle='#5fbd79';font(21,500);c.fillText(`${Math.round(r.mass)} t · ${cs?'vozidel':'vehicles'} ${r.cars}`,318,175);
+    const steps=[4,3,2,1,0,-1,-2,-3];steps.forEach((s,i)=>{const y=14+i*22.4,on=s===r.notch,half=s>0?s<=r.notch:s<0?s>=r.notch:true;c.fillStyle=on?lit:half&&s?'#4fae69':dim;c.fillRect(640,y-8.5,66,17);c.fillStyle=on||half&&s?'#07130d':'#8bc79a';font(20,700);c.textAlign='center';c.fillText(s===0?'N':s>0?`▲${s}`:`▼${-s}`,673,y+1);});
+    c.textAlign='left';font(23);c.fillStyle=lit;const state=!r.engine&&r.fuel<=0?(cs?'NÁDRŽ PRÁZDNÁ':'TANK EMPTY'):r.obstacle!==null?`${cs?'PŘEKÁŽKA':'OBSTACLE'} ${Math.round(r.obstacle/5)*5} m`:r.stalled?(cs?'PŘÍLIŠ TĚŽKÁ SOUPRAVA':'TRAIN TOO HEAVY'):r.brake?(cs?'BRZDA':'BRAKE'):r.notch===0?(cs?'NEUTRÁL':'NEUTRAL'):r.notch>0?`${cs?'VPŘED':'AHEAD'} ${r.notch}/4`:`${cs?'VZAD':'BACK'} ${-r.notch}/3`;if(r.obstacle!==null||r.stalled)c.fillStyle='#ffc04a';c.fillText(state,318,146);c.fillStyle='#5fbd79';font(21,500);c.fillText(`${Math.round(r.mass)} t · ${cs?'vozidel':'vehicles'} ${r.cars}`,318,175);
     const lamps:readonly (readonly [string,boolean,string,string])[]=[[cs?'MOTOR':'ENGINE',r.engine,'#6dff8c','#17341e'],[cs?'SVĚTLA':'LIGHTS',r.lights,'#d9ecff','#26303a'],[cs?'BRZDA':'BRAKE',r.brake,'#ff4b32','#3c1610'],[cs?'POZOR':'CAUTION',blink,'#ffb52e','#3b2a0c']];
     lamps.forEach(([name,on,color,off],i)=>{const x=322+i*104;c.fillStyle=on?color:off;c.beginPath();c.arc(x,215,13,0,7);c.fill();c.fillStyle='#b9b6a8';font(20,600);c.textAlign='left';c.fillText(name,x+19,216);});
   }

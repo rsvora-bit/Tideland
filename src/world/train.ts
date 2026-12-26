@@ -10,7 +10,7 @@ export interface Rake{at:number;/** Metres a second, forward along the line. */s
 export interface RailState{version:2;next:number;rakes:Rake[];/** Points at both ends of every passing track: true leads to it. */points:[boolean,boolean][];/** Goods in the racks of the freight terminal. */store?:Cargo}
 /** The one train of worlds saved during the development of revision 12. */
 interface FirstTrain{version:1;at:number;speed:number;notch:number;fuel:number;points:[boolean,boolean];aside:[boolean,boolean]}
-export const TRAIN={STEPS:3,/** Slowest approach that breaks nothing but still joins, metres a second. */JOIN:2.2,BRAKE:2.6,/** Share of real gravity on slopes: the island is steeper than a real railway. */GRAVITY:3.5,/** Two tracks nearer than this foul each other. */CLEAR:2.9,WHEEL:.38}as const;
+export const TRAIN={STEPS:3,/** One more step ahead, for long straight track. */FAST:4,/** Seconds an engine runs on after its driver has left the train. */ALONE:14,/** Lateral pull a curve allows, m/s². */LATERAL:2.1,/** Slowest approach that breaks nothing but still joins, metres a second. */JOIN:2.2,BRAKE:2.6,/** Share of real gravity on slopes: the island is steeper than a real railway. */GRAVITY:3.5,/** Two tracks nearer than this foul each other. */CLEAR:2.9,WHEEL:.38}as const;
 const mod=(v:number,n:number)=>((v%n)+n)%n;
 /** Signed way along the line from a to b, the shorter one. */
 export const along=(line:RailLine,a:number,b:number):number=>mod(b-a+line.length/2,line.length)-line.length/2;
@@ -49,7 +49,7 @@ export function validTrain(value:unknown):value is RailState{
   if(s.version!==2||!num(s.next,1,1e6)||!Array.isArray(s.rakes)||s.rakes.length>40||!Array.isArray(s.points)||s.points.length>12||!s.points.every(pair)||s.store!==undefined&&!(s.store&&typeof s.store==='object'&&Object.values(s.store).every(v=>Number.isInteger(v)&&num(v,1,1e4))))return false;const seen=new Set<number>();
   return s.rakes.every(r=>!!r&&num(r.at,0,1e5)&&num(r.speed,-30,30)&&Array.isArray(r.cars)&&r.cars.length>0&&r.cars.length<=40&&r.cars.every(c=>{
     if(!c||!num(c.id,1,s.next-1)||seen.has(c.id)||!VEHICLES.includes(c.kind)||typeof c.flip!=='boolean'||!Number.isInteger(c.aside)||c.aside< -1||c.aside>=s.points.length)return false;seen.add(c.id);const spec=STOCK[c.kind];
-    if(spec.engine&&!(num(c.fuel,0,spec.engine.tank)&&num(c.notch,-TRAIN.STEPS,TRAIN.STEPS)&&Number.isInteger(c.notch)&&typeof c.lights==='boolean'))return false;
+    if(spec.engine&&!(num(c.fuel,0,spec.engine.tank)&&num(c.notch,-TRAIN.STEPS,TRAIN.FAST)&&Number.isInteger(c.notch)&&typeof c.lights==='boolean'))return false;
     return !spec.cargo||!!c.cargo&&typeof c.cargo==='object'&&Object.values(c.cargo).every(v=>Number.isInteger(v)&&num(v,1,1e4))&&loadOf(c)<=spec.cargo.room;}));
 }
 /** A loaded railway stands: nobody holds a lever. Vehicles that would stand in each other are moved apart, never lost. */
@@ -76,36 +76,40 @@ export function carPose(line:RailLine,rake:Rake,i:number):CarPose{
   return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2,yaw:turn(yaw+(car.flip?Math.PI:0)),pitch:pitch*s,bogies:car.flip?[ahead,back]:[back,ahead]};
 }
 /** Highest safe speed of a place: slower in tight curves and over points. */
-export function speedLimit(line:RailLine,at:number,top=14):number{
+export function speedLimit(line:RailLine,at:number,top=24):number{
   const n=line.points.length,i=Math.round(at/RAIL_STEP),p=(k:number)=>line.points[mod(i+k,n)]!,a=p(-3),b=p(0),c=p(3),u=Math.atan2(b.x-a.x,b.z-a.z),v=Math.atan2(c.x-b.x,c.z-b.z),bend=Math.abs(turn(v-u)),radius=bend<1e-3?1e4:3*RAIL_STEP/bend;
-  let limit=Math.min(top,Math.sqrt(2.1*radius));for(const s of line.sidings)for(const end of [s.from,s.to])if(Math.abs(along(line,at,end))<26)limit=Math.min(limit,6);return limit;
+  let limit=Math.min(top,Math.sqrt(TRAIN.LATERAL*radius));for(const s of line.sidings)for(const end of [s.from,s.to])if(Math.abs(along(line,at,end))<26)limit=Math.min(limit,6);return limit;
 }
 
 // ---------------------------------------------------------------- the drive
-export interface Hands{/** Engine somebody stands in, by its number. */car:number|null;brake:boolean}
+export interface Hands{/** Engine somebody stands in, by its number. */car:number|null;brake:boolean;/** Engines that run on without anybody at the lever; `stop` once the guard brings them to rest. */running?:ReadonlyMap<number,{stop:boolean}>}
 export interface RailEvents{/** Metres every vehicle rolled, by its number. */moved:Map<number,number>;empty:boolean;/** Two sets have joined, or hit each other harder than that: where along the line, and how fast. */joined:{at:number;aside:number;speed:number}[];bumped:{at:number;aside:number;speed:number}[];/** The engine pulls, but the set is too heavy for this slope. */stalled:boolean}
 /** One step of all sets. A set without a driver is held by its brakes, so no wagon ever runs away. */
 export function stepRailway(line:RailLine,state:RailState,dt:number,hands:Hands):RailEvents{
   const out:RailEvents={moved:new Map(),empty:false,joined:[],bumped:[],stalled:false};
-  for(const rake of [...state.rakes]){if(!state.rakes.includes(rake))continue;drive(line,rake,dt,hands,out);if(rake.speed)roll(line,state,rake,dt,out);}
+  for(const rake of [...state.rakes]){if(!state.rakes.includes(rake))continue;drive(line,state,rake,dt,hands,out);if(rake.speed)roll(line,state,rake,dt,out);}
   return out;
 }
 /** Tonnes that brakes hold: a load is carried, not braked, so a full set needs a longer way. */
-export const brakeForce=(rake:Rake):number=>rake.cars.reduce((sum,car)=>sum+STOCK[car.kind].mass,0)*TRAIN.BRAKE;
-function drive(line:RailLine,rake:Rake,dt:number,hands:Hands,out:RailEvents):void{
-  const i=hands.car===null?-1:rake.cars.findIndex(c=>c.id===hands.car),car=rake.cars[i],engine=car&&STOCK[car.kind].engine,mass=rakeMass(rake);let v=rake.speed;for(const c of rake.cars)if(c!==car&&c.notch)c.notch=0;
+export const brakeForce=(rake:Rake):number=>rake.cars.reduce((sum,car)=>sum+STOCK[car.kind].mass*(STOCK[car.kind].engine?.grip??1),0)*TRAIN.BRAKE;
+function drive(line:RailLine,state:RailState,rake:Rake,dt:number,hands:Hands,out:RailEvents):void{
+  const held=hands.car===null?-1:rake.cars.findIndex(c=>c.id===hands.car),i=held>=0?held:rake.cars.findIndex(c=>!!hands.running?.has(c.id)),car=rake.cars[i],engine=car&&STOCK[car.kind].engine,mass=rakeMass(rake);let v=rake.speed;for(const c of rake.cars)if(c!==car&&c.notch)c.notch=0;
   const stop=(rate:number)=>{const cut=rate*dt;v=Math.abs(v)<=cut?0:v-Math.sign(v)*cut;},brake=brakeForce(rake)/mass;
   if(!car||!engine){if(v)stop(brake*.6);rake.speed=v;return;}
-  const notch=car.fuel!>0?car.notch!:0,ahead=(notch<0?-1:1)*(car.flip?-1:1),want=notch===0?0:ahead*Math.abs(notch)/TRAIN.STEPS*(notch>0?engine.top:engine.back),s=Math.sign(v),head=s<0?rear(rake):front(rake);
+  // Nobody at the lever: the guard brakes gently at the end, and in time before anything on the track.
+  if(held<0){const free=obstacle(line,state,car.id,20+v*v);if(hands.running!.get(car.id)!.stop||free<8+v*v/(brake*1.1)){car.notch=0;stop(free<Infinity?brake:Math.min(brake,.9));rake.speed=v;return;}}
+  const notch=car.fuel!>0?car.notch!:0,power=Math.abs(notch)/TRAIN.STEPS,fast=notch>TRAIN.STEPS,top=fast?engine.fast:engine.top,ahead=(notch<0?-1:1)*(car.flip?-1:1),want=notch===0?0:fast?ahead*top:ahead*power*(notch>0?top:engine.back),s=Math.sign(v),head=s<0?rear(rake):front(rake);
   let slope=0;rake.cars.forEach((c,k)=>{const at=carAt(rake,k),h=STOCK[c.kind].bogie;slope+=massOf(c)*(pointAt(line,at+h).y-pointAt(line,at-h).y)/(h*2);});slope*=TRAIN.GRAVITY/mass;
-  const limit=Math.min(speedLimit(line,head),speedLimit(line,carAt(rake,rake.cars.length>>1)),speedLimit(line,head+s*14)+1,speedLimit(line,head+s*28)+2.4),goal=Math.abs(want)>limit?Math.sign(want)*limit:want;
+  const limit=Math.min(speedLimit(line,head),speedLimit(line,carAt(rake,rake.cars.length>>1)),speedLimit(line,head+s*14)+1,speedLimit(line,head+s*28)+2.4,braked(line,head,s,v)),goal=Math.abs(want)>limit?Math.sign(want)*limit:want;
   if(hands.brake)stop(brake);else if(Math.abs(v)>limit+.2)stop(Math.min(brake,1.3));else if(notch!==0&&v!==0&&Math.sign(v)!==ahead)stop(brake*.6);
   else if(notch===0){/* coasting: rolls on by its weight, but a standing set stays where it is */if(v){const next=v-slope*dt;v=next;stop(.17);}}
   else if(Math.abs(v)>Math.abs(goal))stop(Math.min(brake,.9));
-  else{const pull=engine.force*Math.abs(notch)/TRAIN.STEPS*Math.min(1.15,1.2-Math.abs(v)/(engine.top*1.12))/mass-slope*ahead-.035;if(pull<=0&&Math.abs(v)<.05){v=0;out.stalled=true;}else if(pull<0)stop(-pull);else v+=ahead*Math.min(pull*dt,Math.abs(goal-v));}
-  if(notch!==0){const had=car.fuel!;car.fuel=Math.max(0,had-dt*engine.burn*(.12+.88*Math.abs(notch)/TRAIN.STEPS));if(had>0&&car.fuel===0){car.notch=0;out.empty=true;}}
+  else{const pull=engine.force*power*Math.min(1.15,1.2-Math.abs(v)/(top*1.12))/mass-slope*ahead-.035;if(pull<=0&&Math.abs(v)<.05){v=0;out.stalled=true;}else if(pull<0)stop(-pull);else v+=ahead*Math.min(pull*dt,Math.abs(goal-v));}
+  if(notch!==0){const had=car.fuel!;car.fuel=Math.max(0,had-dt*engine.burn*(.12+.88*power));if(had>0&&car.fuel===0){car.notch=0;out.empty=true;}}
   rake.speed=v;
 }
+/** Speed that still leaves room to slow down for the curves and points further ahead. */
+function braked(line:RailLine,head:number,s:number,v:number):number{let best=Infinity;for(let d=42;d<v*v/2+14;d+=14){const l=speedLimit(line,head+s*d);best=Math.min(best,Math.sqrt(l*l+2*d));}return best;}
 function roll(line:RailLine,state:RailState,rake:Rake,dt:number,out:RailEvents):void{
   const s=rake.speed>0?1:-1;let moved=rake.speed*dt;
   // What stands ahead: another set on the same track is joined or pushed, one that fouls the track stops the train.
@@ -137,6 +141,14 @@ export function obstacle(line:RailLine,state:RailState,id:number,far=90):number{
 }
 /** Points may not be thrown under a vehicle, nor between two that belong together. */
 export function pointsFree(line:RailLine,state:RailState,k:number,end:0|1):boolean{const s=line.sidings[k];if(!s)return false;const at=end?s.to:s.from;return state.rakes.every(r=>{const a=along(line,at,front(r)),long=front(r)-rear(r);return a< -3||a>long+3;});}
+export interface PointsAhead{siding:number;end:0|1;/** Metres to the blades. */metres:number;/** On which hand the passing track lies, for somebody who looks where the train goes. */aside:'left'|'right';/** Points lead to the passing track now. */open:boolean;/** Nothing stands on them or reaches into them. */free:boolean}
+/** Way the engine goes, or would go by its lever: +1 forward along the line. */
+export function heading(rake:Rake,car:Car):1|-1{return rake.speed?(Math.sign(rake.speed) as 1|-1):((car.notch??0)<0)===car.flip?1:-1;}
+/** The next points where the track in front of an engine divides, or null. */
+export function pointsAhead(line:RailLine,state:RailState,id:number,far=260):PointsAhead|null{
+  const found=findCar(state,id);if(!found)return null;const {rake,car}=found,s=heading(rake,car),head=s>0?front(rake):rear(rake);let best:PointsAhead|null=null;
+  line.sidings.forEach((siding,k)=>{const end=s>0?0:1,at=end?siding.to:siding.from,metres=along(line,head,at)*s;if(metres<-2||metres>far||best&&metres>=best.metres)return;const side=sidingAt(line,mod(siding.from+span(line,k)/2,line.length),k)*s;best={siding:k,end,metres:Math.max(0,metres),aside:side>0?'right':'left',open:state.points[k]![end],free:pointsFree(line,state,k,end)};});return best;
+}
 export type Aspect='red'|'amber'|'green';
 /** Aspect of every signal, in order along the line: red while a vehicle is on the main line of the section behind it, amber one before. */
 export function aspects(line:RailLine,signals:readonly number[],state:RailState):Aspect[]{

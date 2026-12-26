@@ -243,6 +243,7 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
 .fishing-panel:not([data-phase=fight]) .fishing-gauge{display:none}.fishing-panel[data-load=high] .fishing-gauge i{background:#d5603f}.fishing-panel[data-load=slack] .fishing-gauge i{background:#c9b15a}.fishing-panel[data-phase=bite] b{color:#f2c25a}
 .train-panel{position:absolute;left:50%;top:calc(136px*var(--hud-scale,1));transform:translateX(-50%);max-width:min(92vw,620px);padding:4px 12px;background:rgb(12 17 15/.55);color:#ece6d4;font:500 14px/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-align:center;pointer-events:none;z-index:7}
 .train-panel[hidden]{display:none}
+.train-panel .points{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:3px;font-size:16px}.train-panel .points b{padding:1px 9px;border:1px solid rgb(236 230 212/.28);font-weight:500;opacity:.72}.train-panel .points b.on{background:#d9a441;border-color:#d9a441;color:#17150f;font-weight:700;opacity:1}.train-panel .points i{font-style:normal;min-width:104px}
 .craft-panel{white-space:pre-line;font-size:calc(16px*var(--hud-scale,1));padding:6px 14px}
 .craft-panel::first-line{font-size:1.2em;font-weight:600}
 /* The instruments of a cab lie where the belt is drawn. */

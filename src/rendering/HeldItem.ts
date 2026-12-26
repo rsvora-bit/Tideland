@@ -336,7 +336,7 @@ export class HeldItem {
   }
 
   /** The swimmer's hands: the tool goes down out of sight, then empty hands come up and stroke. The chosen slot stays as it is. */
-  swim:SwimMotion|null=null;readonly stroke=new SwimStroke();private swimming=false;private swimHands:THREE.Group|null=null;
+  swim:SwimMotion|null=null;/** The hands hold something of the world: no sway of their own. */pinned=false;readonly stroke=new SwimStroke();private swimming=false;private swimHands:THREE.Group|null=null;
   /** Tangent of half the view angle of the hands. */
   get lens(){return Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));}
   get swimState(){return{active:this.swimming,...this.stroke.snapshot()};}
@@ -427,7 +427,7 @@ export class HeldItem {
     if((this.active==='salvageRevolver'||this.active==='fieldShotgun')&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
 
     if(this.swimming){
-      const k=.6,pose={x:this.lookSway.x*k,y:-this.stowBlend*.62+this.lookSway.y*.3,z:0,pitch:this.lookSway.y*k,yaw:-this.lookSway.x*k,roll:this.lookSway.x*.35};
+      const k=this.pinned?0:.6,pose={x:this.lookSway.x*k,y:-this.stowBlend*.62+this.lookSway.y*.5*k,z:0,pitch:this.lookSway.y*k,yaw:-this.lookSway.x*k,roll:this.lookSway.x*.583*k};
       if(this.swimHands)this.moveSimpleHands(pose);else this.overlay?.update(dt,pose);
     }else if(this.overlayActive()){
       // Same procedural feel as the legacy hand (look sway, walk bob, sprint and

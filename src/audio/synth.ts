@@ -160,9 +160,9 @@ export function limitPeak<T extends Float32Array>(data:T,ceiling=.9):T{
 }
 
 /** Loops the game makes itself. */
-export type SynthLoop='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'tyres'|'squeal'|'buzz'|'deep';
+export type SynthLoop='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'rollingBridge'|'rollingTunnel'|'tyres'|'squeal'|'buzz'|'deep';
 
-export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,tyres:4,squeal:3,buzz:2,deep:9};
+export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,rollingBridge:4,rollingTunnel:4,tyres:4,squeal:3,buzz:2,deep:9};
 
 /** Renders a seamless loop: the tail is cross-faded into the head over 0.25 s. */
 export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32Array<ArrayBuffer>{
@@ -200,8 +200,11 @@ export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32
     // Below the ground: a tired tube, and air that moves through kilometres of tunnel.
     case 'buzz':hum(100,'saw',.05);hum(200,'triangle',.05);hum(300,'sine',.02);add('white','bandpass',4200,3,.012);break;
     case 'deep':add('brown','lowpass',120,.7,1.5,t=>.55+.45*Math.sin(2*Math.PI*t/period(2))**2);add('pink','bandpass',310,2.2,.05,t=>Math.sin(2*Math.PI*t/period(3)+.7)**2);hum(41,'sine',.05,t=>.5+.5*Math.sin(2*Math.PI*t/period(1)));break;
-    // Railway: wheels over joints in the rail and a dry brake. Engines and horns are recordings (`recordings.ts`).
-    case 'rolling':{const joint=(t:number)=>{const u=(t+.5)%1;return .5+1.1*Math.exp(-u*26)+.8*Math.exp(-Math.abs(u-.16)*34);};add('brown','lowpass',240,.7,1.8,joint);add('pink','bandpass',760,.8,.30,joint);hum(196,'sine',.012);add('white','bandpass',2900,1.6,.03,joint);break;}
+    // Railway: steel wheels on steel; the joints of the rails are strokes of their own (`train.joint`). Engines and horns are recordings (`recordings.ts`).
+    case 'rolling':{const sway=(t:number)=>.86+.14*Math.sin(2*Math.PI*t/period(3));add('brown','lowpass',240,.7,1.5,sway);add('pink','bandpass',620,.7,.24,sway);hum(196,'sine',.010);add('white','bandpass',2500,1.2,.016,sway);break;}
+    // On a bridge the open steel below answers, in a tunnel the lining gives everything back.
+    case 'rollingBridge':{const sway=(t:number)=>.8+.2*Math.sin(2*Math.PI*t/period(5));add('brown','lowpass',190,1.1,2.1,sway);add('pink','bandpass',330,2.6,.55,sway);add('pink','bandpass',870,3,.16);hum(98,'sine',.03,sway);break;}
+    case 'rollingTunnel':{const sway=(t:number)=>.85+.15*Math.sin(2*Math.PI*t/period(3)+.6);add('brown','lowpass',330,.6,1.9,sway);add('pink','bandpass',520,.6,.42,sway);add('pink','bandpass',1500,.8,.09,sway);break;}
     // Bicycle: rubber on a hard road and the ticking of the free wheel.
     case 'tyres':{const tick=(t:number)=>Math.exp(-((t*8)%1)*22);add('pink','bandpass',420,.6,.30);add('brown','lowpass',180,.7,.7);add('white','bandpass',3400,2.4,.22,tick);add('white','bandpass',2100,3,.10,t=>Math.exp(-((t*8+.5)%1)*26));break;}
     case 'squeal':hum(1870,'sine',.09,t=>.6+.4*Math.sin(2*Math.PI*t/period(9)));hum(2433,'sine',.05,t=>.6+.4*Math.sin(2*Math.PI*t/period(13)));add('pink','bandpass',2100,2.2,.35);break;
