@@ -80,17 +80,59 @@ const ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
 export const DEVELOPMENT_EAST=Object.freeze({x:352,z:0,rx:140,rz:212,ground:6,hill:12.5,causeway:190});
 /** Two level meadows for the yards and places that do not fit on the old hill. */
 const MEADOWS=[{x:-20,z:-168,rx:162,rz:76},{x:-4,z:172,rx:164,rz:74}] as const,MEADOW_HEIGHT=6;
-/** Walkways. The ground wears them in and the map draws them. */
+/** Walkways. The ground wears them in and the map draws them. Laid over the terrain by a search for the gentlest way: round water, open rails, buildings and samples. */
 export const DEVELOPMENT_PATHS:readonly (readonly Readonly<{x:number;z:number}>[])[]=[
-  ...(['terrain','rock','construction','coast'] as const).map(id=>[{x:0,z:0},DEVELOPMENT_ZONES.find(zone=>zone.id===id)!.position]),
-  [{x:0,z:0},{x:-15,z:22},{x:-15,z:70},{x:-6,z:118},{x:-6,z:141}],
-  [{x:-108,z:160},{x:-104,z:146},{x:-70,z:141},{x:-20,z:141},{x:26,z:141},{x:66,z:141},{x:98,z:143},{x:104,z:150}],
-  [{x:31.5,z:141},{x:31.5,z:186},{x:44,z:192},{x:62,z:192}],
-  [{x:-20,z:141},{x:-19,z:158},{x:-22,z:176},{x:-19,z:206}],
-  [{x:0,z:0},{x:9,z:-32},{x:9,z:-80},{x:-14,z:-116},{x:-20,z:-157}],
-  [{x:-134,z:-157},{x:-20,z:-156},{x:96,z:-157}],
-  [{x:-134,z:-157},{x:-143,z:-163}],[{x:104,z:150},{x:113,z:168},{x:119,z:181}],
+  /* hill J */[{x:0,z:0},{x:0,z:-3.5},{x:-1.5,z:-6},{x:-4.5,z:-8.5},{x:-15,z:-16},{x:-21.5,z:-19},{x:-29,z:-21.5},{x:-36.5,z:-22.5},{x:-45,z:-23},{x:-59,z:-25.5},{x:-64,z:-27},{x:-71.5,z:-31.5},{x:-74.5,z:-34.5},{x:-77,z:-38},{x:-79,z:-42},{x:-80,z:-46.5},{x:-80.5,z:-51},{x:-79.5,z:-57.5},{x:-76,z:-70}],
+  /* rocks K */[{x:-15,z:22},{x:-41.5,z:52.5},{x:-54,z:65.5},{x:-61,z:71},{x:-66.5,z:71.5},{x:-72,z:66}],
+  /* south */[{x:0,z:0},{x:-3.5,z:1},{x:-5.5,z:3},{x:-10,z:11},{x:-15,z:22},{x:-17.5,z:33.5},{x:-18,z:43},{x:-17.5,z:59},{x:-15,z:70},{x:-7.5,z:89},{x:-5,z:98},{x:-4,z:103.5},{x:-4,z:107},{x:-5.5,z:109},{x:-7,z:112},{x:-8,z:121},{x:-7.5,z:135.5},{x:-6,z:141}],
+  /* building F and water C */[{x:0,z:0},{x:0,z:-3.5},{x:0.5,z:-5},{x:2,z:-6.5},{x:6.5,z:-8.5},{x:9,z:-9},{x:14.5,z:-7.5},{x:17.5,z:-6},{x:21,z:-3},{x:28,z:8},{x:35.5,z:23.5},{x:40.5,z:38},{x:45,z:54},{x:50,z:63},{x:64,z:62},{x:86.5,z:77},{x:91.5,z:81},{x:91,z:82}],
+  /* plants L */[{x:-15,z:22},{x:1,z:24},{x:8,z:26.5},{x:14.5,z:29.5},{x:20,z:30}],
+  /* north */[{x:0,z:0},{x:0,z:-15.5},{x:0.5,z:-24.5},{x:1.5,z:-32},{x:4,z:-41},{x:9,z:-58},{x:4.5,z:-68},{x:-3.5,z:-78},{x:-12.5,z:-93},{x:-15.5,z:-100.5},{x:-17,z:-109.5},{x:-18,z:-120},{x:-18.5,z:-148.5},{x:-19,z:-153},{x:-20,z:-157}],
+  /* lake N */[{x:9,z:-58},{x:16,z:-60}],
+  /* street */[{x:-143,z:-163},{x:-134,z:-157},{x:-20,z:-157},{x:96,z:-157}],
+  /* behind 1 */[{x:-20,z:-157},{x:-20,z:-198},{x:-58,z:-199}],
+  /* station 5 */[{x:-58,z:-199},{x:-61.5,z:-199.5},{x:-65,z:-201},{x:-95,z:-218}],
+  /* pier 11 */[{x:-20,z:-198},{x:-20,z:-214}],
+  /* behind 2 */[{x:-20,z:-198},{x:22,z:-195.5},{x:60,z:-217}],
+  /* shed 16 */[{x:22,z:-195.5},{x:42.5,z:-196.5},{x:53,z:-198},{x:62,z:-201},{x:71.5,z:-202},{x:85,z:-201.5},{x:95,z:-199}],
+  /* place -125 a */[{x:-125,z:-157},{x:-125,z:-147}],
+  /* place -125 b */[{x:-125,z:-157},{x:-125,z:-163.5}],
+  /* place -83 a */[{x:-83,z:-157},{x:-83,z:-147}],
+  /* place -83 b */[{x:-83,z:-157},{x:-83,z:-163.5}],
+  /* place -41 a */[{x:-41,z:-157},{x:-41,z:-147}],
+  /* place -41 b */[{x:-41,z:-157},{x:-41,z:-163.5}],
+  /* place 1 a */[{x:1,z:-157},{x:1,z:-147}],
+  /* place 1 b */[{x:1,z:-157},{x:1,z:-163.5}],
+  /* place 43 a */[{x:43,z:-157},{x:43,z:-147}],
+  /* place 43 b */[{x:43,z:-157},{x:43,z:-163.5}],
+  /* place 85 a */[{x:85,z:-157},{x:85,z:-147}],
+  /* place 85 b */[{x:85,z:-157},{x:85,z:-163.5}],
+  /* row */[{x:-108,z:160},{x:-104,z:146},{x:-93,z:142.5},{x:-70,z:141},{x:-20,z:141},{x:-16.5,z:142.5},{x:-13.5,z:143.5},{x:-3.5,z:144},{x:14.5,z:143.5},{x:26,z:141},{x:66,z:141},{x:78.5,z:142.5},{x:98,z:149.5},{x:104,z:150},{x:114,z:150.5},{x:116.5,z:151},{x:120,z:152.5},{x:120.5,z:155},{x:121,z:159},{x:119,z:181},{x:114,z:186}],
+  /* B */[{x:-70,z:141},{x:-70,z:149}],
+  /* E */[{x:66,z:141},{x:66,z:149}],
+  /* new M */[{x:31.5,z:141},{x:35.5,z:155.5},{x:39,z:192},{x:62,z:192},{x:73,z:189},{x:93,z:188},{x:103.5,z:186.5},{x:115.5,z:183.5},{x:117.5,z:182.5},{x:119,z:181}],
+  /* grove */[{x:-20,z:141},{x:-19,z:158},{x:-22,z:176},{x:-19,z:206}],
+  /* metro Q */[{x:262,z:22},{x:267,z:22},{x:267.5,z:21},{x:267,z:20},{x:272,z:10},{x:280,z:9.5}],
+  /* terminal O */[{x:446,z:62},{x:436,z:72}],
+  /* river P */[{x:446,z:-10},{x:434,z:-10},{x:433.5,z:-15},{x:431.5,z:-17.5},{x:428,z:-20}],
+  /* footpath a */[{x:347,z:10},{x:337,z:9}],
+  /* footpath b */[{x:397,z:62},{x:396,z:108}],
+  /* power S */[{x:444,z:-70},{x:446,z:-62}],
 ];
+/** Centre lines of the walkways, about 2.5 m from point to point, wandering a little like worn ways do. */
+export function developmentWalkLines():{x:number;z:number}[][]{
+    return DEVELOPMENT_PATHS.map(path=>path.flatMap((from,leg)=>{const to=path[leg+1];if(!to)return leg?[{x:from.x,z:from.z}]:[];const dx=to.x-from.x,dz=to.z-from.z,full=Math.hypot(dx,dz)||1,count=Math.ceil(full/2.5);
+      return Array.from({length:count},(_,i)=>{const along=i/count*full,fade=Math.min(1,along/3,(full-along)/3),wander=(Math.sin(along*.21+dx)*.55+Math.sin(along*.07+dz)*1.4)*fade;return{x:from.x+dx*i/count-dz/full*wander,z:from.z+dz*i/count+dx/full*wander};});}));
+}
+/** Finger posts where ways part. Each arm points along the way to its zone. */
+export const DEVELOPMENT_FINGERPOSTS:readonly Readonly<{x:number;z:number;arms:readonly (readonly [zone:DevelopmentZoneId,x:number,z:number])[]}>[]=Object.freeze([
+  {x:2.8,z:2.6,arms:[['places',0,-40],['fresh',0,-40],['terrain',-24,-22],['rock',-15,22],['grove',-15,22],['construction',2,36]]},
+  {x:-8.6,z:137.5,arms:[['grove',-20,141],['mining',-70,141],['light',-108,150],['sound',26,141],['styles',104,146],['road',104,146],['hub',-8,110]]},
+  {x:-22.6,z:-153.8,arms:[['sea',-120,-157],['lab',-120,-157],['places',40,-157],['fresh',-20,-120],['hub',-20,-120]]},
+  {x:115.5,z:182.5,arms:[['trains',160,190],['metro',160,190],['power',160,190],['river',160,190],['new',62,192],['styles',119,160]]},
+  {x:437.6,z:125.5,arms:[['trains',446,90],['river',446,90],['power',446,90],['metro',400,117],['road',420,170]]},
+  {x:329.5,z:-20,arms:[['metro',318,-60],['platform',318,-60],['power',372,-56],['trains',336,20],['road',336,20]]},
+]);
 
 /** All kinds of places of the main island, each once. Buildings face the street; the wreck, the station and the pier face the sea. */
 const COLUMN=[-125,-83,-41,1,43,85];

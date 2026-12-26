@@ -1,6 +1,6 @@
 import {beforeAll,describe,expect,it} from 'vitest';
 import {IslandTerrain} from '../../../src/terrain/island';
-import {DEVELOPMENT_ISLAND,DEVELOPMENT_PLACES,developmentTerrainHeight,developmentZone} from '../../../src/world/developmentIsland';
+import {DEVELOPMENT_ISLAND,DEVELOPMENT_PLACES,developmentTerrainHeight,developmentWalkLines,DEVELOPMENT_ZONES,developmentZone} from '../../../src/world/developmentIsland';
 import {DEVELOPMENT_ALL_PLACES,DEVELOPMENT_EAST_PLACES,planDevelopmentTransport} from '../../../src/world/developmentTransport';
 import {freshLevelAt} from '../../../src/world/freshWater';
 import {VEHICLES} from '../../../src/world/rollingStock';
@@ -10,6 +10,12 @@ import {RAIL_STEP,TUNNEL_COVER,type TransportPlan} from '../../../src/world/tran
 describe('Transport land of the Development Island',()=>{
   let terrain:IslandTerrain,plan:TransportPlan;const make=()=>planDevelopmentTransport({halfSize:terrain.halfSize,spawn:terrain.spawn,fresh:terrain.fresh,heightAt:(x,z)=>terrain.heightAt(x,z)});
   beforeAll(()=>{terrain=new IslandTerrain(DEVELOPMENT_ISLAND.seed,5,6,true);plan=make();});
+  it('joins every zone on land with walkways that cross neither open rails nor water nor a building',()=>{
+    const ways=developmentWalkLines(),rail=plan.rail!;for(const way of ways)for(const p of way){expect(terrain.heightAt(p.x,p.z)).toBeGreaterThan(.6);expect(freshLevelAt(terrain.fresh!,p.x,p.z)).toBeNull();rail.points.forEach((q,i)=>{if(rail.bed[i]!=='tunnel')expect(Math.hypot(q.x-p.x,q.z-p.z)).toBeGreaterThan(3.5);});}
+    // Walkways and roads that touch form one net; every zone but the laboratory lies on it.
+    const lines:{x:number;z:number}[][]=[...ways,...plan.roads.map(r=>r.points)],near=(a:{x:number;z:number}[],b:{x:number;z:number}[],d:number)=>a.some(p=>b.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<d)),reached=new Set([0]);for(let grew=true;grew;){grew=false;lines.forEach((l,i)=>{if(!reached.has(i)&&[...reached].some(k=>near(l,lines[k]!,5))){reached.add(i);grew=true;}});}
+    expect(reached.size).toBe(lines.length);const net=lines.flat();for(const zone of DEVELOPMENT_ZONES){if(zone.id==='lab'||zone.id==='platform')continue;expect(near([zone.position],net,12),zone.id).toBe(true);}
+  });
   it('is the same every time',()=>expect(make()).toEqual(plan));
   it('closes one line with open rails, a bridge and one tunnel, level and with wide curves',()=>{
     const rail=plan.rail!,n=rail.points.length;expect(rail.portals).toHaveLength(2);expect(new Set(rail.bed)).toEqual(new Set(['ground','bridge','tunnel']));

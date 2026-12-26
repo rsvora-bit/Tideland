@@ -1,3 +1,4 @@
+import {batched} from '../batched';
 import * as THREE from 'three';
 import type {CollisionBox} from '../../physics/PhysicsWorld';
 import type {Vec3} from '../../core/types';
@@ -59,7 +60,7 @@ export class Kit{
       if(this.light){lightShape(g,part.pos,part.nor,(p,m)=>this.light!(p,m,slot),part.dry);}
       if(!this.wide){add(new THREE.Mesh(g,new THREE.MeshStandardMaterial()),slot);continue;}const list=pieces.get(slot),piece={g,reach:Number(reach)};if(list)list.push(piece);else pieces.set(slot,[piece]);}
     // One draw for a surface: the squares of the island are pieces of one batch and still leave the picture one by one.
-    for(const [slot,list] of pieces){const sum=(f:(g:THREE.BufferGeometry)=>number)=>list.reduce((n,p)=>n+f(p.g),0),mesh=new THREE.BatchedMesh(list.length,sum(g=>g.getAttribute('position').count),sum(g=>g.index!.count),new THREE.MeshStandardMaterial()),cells:KitCell[]=[];
+    for(const [slot,list] of pieces){const sum=(f:(g:THREE.BufferGeometry)=>number)=>list.reduce((n,p)=>n+f(p.g),0),mesh=batched(list.length,sum(g=>g.getAttribute('position').count),sum(g=>g.index!.count),new THREE.MeshStandardMaterial()),cells:KitCell[]=[];
       for(const {g,reach} of list){const id=mesh.addInstance(mesh.addGeometry(g));if(reach){g.computeBoundingBox();const {min,max}=g.boundingBox!;cells.push({id,reach,x0:min.x,x1:max.x,z0:min.z,z1:max.z});}g.dispose();}
       mesh.computeBoundingSphere();mesh.computeBoundingBox();mesh.userData.cells=cells;add(mesh,slot);}
     this.parts.clear();return root;

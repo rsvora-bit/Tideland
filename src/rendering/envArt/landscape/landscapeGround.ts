@@ -92,10 +92,10 @@ export function roadField(trails: readonly (readonly { x: number; z: number }[])
   const texture = new THREE.DataTexture(data, resolution, resolution, THREE.RedFormat); texture.magFilter = texture.minFilter = THREE.LinearFilter; texture.needsUpdate = true; return { texture, size };
 }
 /** Ground picture of the roads of revision 12. R: distance to a dirt track, as `roadField`. G: metres inside the edge of a paved road. B: place across the road. A: dashes along a main road, 0 on a side road and at crossings. */
-export function transportField(plan: TransportPlan, size: number, resolution = 2048): RoadField {
+export function transportField(plan: TransportPlan, size: number, resolution = 2048, walks: readonly (readonly { x: number; z: number }[])[] = []): RoadField {
   const data = new Uint8Array(resolution * resolution * 4), step = size / resolution, byte = (v: number) => Math.max(0, Math.min(255, Math.round(v))), busy = new Map<string, number>();
   for (const road of plan.roads) if (road.kind !== 'track') for (const end of road.ends) busy.set(end, (busy.get(end) ?? 0) + 1);
-  for (const road of plan.roads) { const half = ROAD_HALF[road.kind], paved = road.kind !== 'track', reach = paved ? half + 3 : 6, total = (road.points.length - 1) * 3;
+  for (const road of [...plan.roads, ...walks.map(points => ({ kind: 'track' as const, points, bridges: [] as readonly { from: number; to: number }[], ends: ['', ''] as const }))]) { const half = ROAD_HALF[road.kind], paved = road.kind !== 'track', reach = paved ? half + 3 : 6, total = (road.points.length - 1) * 3;
     road.points.forEach((b, i) => { const a = road.points[i - 1]; if (!a || road.bridges.some(s => i > s.from && i <= s.to)) return;
       const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, at = (v: number) => (v + size / 2) / step - .5, x0 = Math.max(0, Math.floor(at(Math.min(a.x, b.x) - reach))), x1 = Math.min(resolution - 1, Math.ceil(at(Math.max(a.x, b.x) + reach))), z0 = Math.max(0, Math.floor(at(Math.min(a.z, b.z) - reach))), z1 = Math.min(resolution - 1, Math.ceil(at(Math.max(a.z, b.z) + reach)));
       for (let j = z0; j <= z1; j++) for (let k = x0; k <= x1; k++) { const x = (k + .5) * step - size / 2, z = (j + .5) * step - size / 2, raw = ((x - a.x) * dx + (z - a.z) * dz) / l, t = Math.max(0, Math.min(l, raw)), d = Math.hypot(x - a.x - dx / l * t, z - a.z - dz / l * t), o = (j * resolution + k) * 4;

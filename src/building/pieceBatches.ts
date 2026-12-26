@@ -1,3 +1,4 @@
+import {batched} from '../rendering/batched';
 import * as THREE from 'three';
 
 export type PiecePart={name:string;geometry:THREE.BufferGeometry;material:THREE.Material|THREE.Material[]};
@@ -28,7 +29,7 @@ export class PieceBatches {
   private add(geometry:THREE.BufferGeometry,material:THREE.Material):{batch:Batch;id:number}{
     const key=`${material.uuid}|${layout(geometry)}`,vertices=geometry.getAttribute('position').count,indices=geometry.index?.count??0;let batch=this.batches.get(key);
     if(!batch){
-      const mesh=new THREE.BatchedMesh(ROOM,vertices*4,Math.max(1,indices*4),material);mesh.name=`V4 structure batch ${material.name}`;mesh.castShadow=mesh.receiveShadow=true;
+      const mesh=batched(ROOM,vertices*4,Math.max(1,indices*4),material);mesh.name=`V4 structure batch ${material.name}`;mesh.castShadow=mesh.receiveShadow=true;
       // Each piece is tested on its own; aiming meets the pieces, not the shared mesh.
       mesh.frustumCulled=false;mesh.raycast=()=>{};this.parent.add(mesh);batch={mesh,ids:new Map(),instances:0,room:ROOM,vertices:0,indices:0,vertexRoom:vertices*4,indexRoom:Math.max(1,indices*4)};this.batches.set(key,batch);
     }

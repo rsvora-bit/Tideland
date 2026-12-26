@@ -104,8 +104,8 @@ Order by Roman: HF1, HF2, HF3, SN, the rest of the ocean, BM, FI. His screenshot
 | --- | --- | --- |
 | HF1 | water at the coast, lighthouse roof, road bridges, level crossings, bright patches of the metro | done |
 | HF2 | zip line: hands on the grip, no jitter; trains go on without a driver and stop safely; points with A and D from the cab; faster engines; wheel sounds by speed, joints, points, bridges and tunnels | done, sounds not yet heard by a person |
-| HF3 | Development Island: paths between all zones; frame time measured before and after with the same cameras | next |
-| SN | snowfall that comes and goes slowly, lies on ground, roofs, trees and roads, melts, is saved; sample on the Development Island | planned |
+| HF3 | Development Island: paths between all zones; frame time measured before and after with the same cameras | done; menu start over its budget, see below |
+| SN | snowfall that comes and goes slowly, lies on ground, roofs, trees and roads, melts, is saved; sample on the Development Island | in progress |
 | BM | about seventeen new benchmark scenes with previews from the game | planned |
 | FI | pictures, README, website, one Full Release QA on the final candidate | planned |
 
@@ -125,6 +125,31 @@ What HF2 changed:
 - **Speed:** a fourth step ahead. Curves and points still limit it, so it matters on long straight track. The heavy engine pulls most and needs the longest way to stop. The dial goes to 90 km/h.
 - **Wheels:** the rattle that only played faster is gone. Every axle strikes the joints at its real speed, with its own strokes on points and bridges; the rolling differs on ground, bridge and in tunnels.
 
+What HF3 changed:
+
+- **Paths:** they stood in the data, but since the transport land was added nothing drew them. They are laid out anew by the slope of the ground and join every zone on land, the terminal, the metro, the lighthouse, petrol station, substation and pier. Steep parts have timber steps, six finger posts stand where ways part. A test proves that they form one net and cross no open rails and no water; `development-ways-qa.mjs` walks all of them both ways (72 walks, 4,082 m).
+- **Fewer draws:** 247 pieces and boards of the test yards are drawn as a few shapes with one sheet for all boards; samples whose material can be switched stay on their own. From the hub 814 → 632 draws, the picture stays the same.
+- **Work for nothing:** batches of roads and buildings worked out their shader again at every draw (a missing field in three.js 0.180); hidden and still objects had their place worked out in every frame.
+- **Long frames:** shapes are measured ahead instead of at the first look of an animal, and the shaders of the trains are made ready before a train is first seen.
+
+Measured on the M5, High, 1280 × 720, no frame limit, with `route-performance-qa.mjs`, two runs of each build in the order old, new, new, old:
+
+| Scene | Before | After |
+| --- | --- | --- |
+| Flight across the island, mean FPS | 142.2 / 141.9 | 145.8 / 161.9 |
+| Flight, 1% low FPS | 38.4 / 50.5 | 68.5 / 78.9 |
+| Flight, p95 / p99 ms | 9.4, 9.3 / 11.2, 10.4 | 10.4, 8.9 / 12.5, 10.6 |
+| Flight, longest frame | 104.3 / 62.0 ms | 26.1 / 26.2 ms |
+| Flight, GPU p50 | 8.61 / 8.03 ms | 7.97 / 7.12 ms |
+| Train, mean FPS | 151.1 / 149.0 | 142.5 / 163.4 |
+| Train, 1% low FPS | 85.8 / 84.0 | 70.5 / 87.8 |
+
+Standing at the hub, both states in turns within one page (medians of six): 159.5 → 166.2 FPS, 1% low 122.3 → 110.6, GPU p50 8.66 → 8.22 ms, GPU p95 11.11 → 10.49 ms. So the long frames of the flight are clearly better, the mean only a little, and for the ride and the calm view the 1% low shows no gain. The M5 waits for its GPU here; what fewer draws bring on the RTX 5060 is not measured.
+
+Budgets on the ordinary island: GPU p50 9.39, p95 10.98 ms, 525 draws, 2,587,289 triangles, all within limits. **Menu start 6,805 ms, over the limit of 5,500 ms.** Compared in turns the same hour, the build before HF1 needed 5,646 to 5,807 ms and this one 5,462 to 5,986 ms, so HF3 did not cause it; later runs of one build spread from 5.8 to 7.1 s. It stays open and has to be met before the final candidate.
+
+`train-qa.mjs free` failed once out of seven runs; the message of that run was not kept and the other six passed 12/12. Watch it.
+
 Checks: `train-qa.mjs ride|free|save|couple|freight`, `camp-extras-qa.mjs zip`. Checks of HF1: `closed-qa.mjs` (also `ISLAND=1`), `road-joints-qa.mjs`, `power-places-qa.mjs`, `rivers-qa.mjs`, `water-levels-qa.mjs`, `transport-qa.mjs`.
 
 ## Průběžný přehled pro Romana
@@ -135,10 +160,10 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | --- | --- |
 | ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X12b/X13b průzkum podzemí ve Fly Mode · přepnutí nových her na svět s metrem · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr, stíny, sklo, předměty v trávě a dohled v lese · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
 | ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře · O-H (X14) obrázky, README, web a návod k hraní · pěna v bouři |
-| ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro · HF2 lanovka s rukama na hrazdě, vlak jede dál bez řidiče a sám bezpečně zastaví, výhybky klávesami A/D, čtvrtý rychlostní stupeň, nový zvuk kol |
-| 🟡 Právě se dělá | HF3 cesty mezi zónami Development Islandu a jeho výkon |
-| ⏳ Zbývá | SN sněžení s hromaděním a táním a jeho vzorek na Development Islandu · BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2). Práce na to nečeká. |
+| ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro · HF2 lanovka s rukama na hrazdě, vlak jede dál bez řidiče a sám bezpečně zastaví, výhybky klávesami A/D, čtvrtý rychlostní stupeň, nový zvuk kol · HF3 pěšiny, schody a rozcestníky mezi všemi zónami Development Islandu, méně záseků při průletu |
+| 🟡 Právě se dělá | SN postupné sněžení, hromadění a tání |
+| ⏳ Zbývá | SN vzorek sněžení na Development Islandu · zrychlit start menu (teď nad limitem 5,5 s) · BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3). Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

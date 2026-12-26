@@ -36,8 +36,10 @@ import {collisionBoundsFromGeometries,collisionBoundsFromGeometry,collisionBound
 import {randomSource,smoothstep} from '../world/noise';
 import {barkTexture,pineTexture,palmTexture,leavesTexture,leafMassTexture as makeLeafMassTexture,liftFoliageBaseColor,stoneMaterial,rockMaterialStyle,rockInstanceTint,terrainMaterial,setTerrainCandidateLayers,groundDecalTexture,groundTexture,type TerrainCandidateLayer} from '../world/materials';
 import {pineGeometry,pineMassGeometry,broadleafGeometry,palmGeometry,palmTrunkGeometry,trunkGeometry,rockGeometry,surfaceAlignedQuaternion,rockSeatDrop,rockRimGap,terrainContactOffset,bushGeometry,grassGeometry,fiberGeometry,berryGeometry,fernGeometry,forestShrubGeometry,twigGeometry,fallenLogGeometry,seaweedGeometry,reedGeometry,marshPoolGeometry} from '../world/models';
-import {DEVELOPMENT_BOULDERS,DEVELOPMENT_BOULDER_ZONES,DEVELOPMENT_ORES,DEVELOPMENT_PATHS,DEVELOPMENT_PLANTS,DEVELOPMENT_TREES,developmentSpotFree,DEVELOPMENT_EXHIBITS,DEVELOPMENT_FORAGE,DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,developmentCraftSpots,developmentLab,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
+import {DEVELOPMENT_BOULDERS,DEVELOPMENT_BOULDER_ZONES,DEVELOPMENT_ORES,developmentWalkLines,DEVELOPMENT_PLANTS,DEVELOPMENT_TREES,developmentSpotFree,DEVELOPMENT_EXHIBITS,DEVELOPMENT_FORAGE,DEVELOPMENT_FERN_SHOWCASE,DEVELOPMENT_ISLAND,DEVELOPMENT_MATERIAL_SURFACES,DEVELOPMENT_ZONES,developmentCraftSpots,developmentLab,isInsideDevelopmentFernShowcase} from '../world/developmentIsland';
+import {buildDevelopmentWays} from './developmentWays';
 import {buildDevelopmentYards} from './developmentYards';
+import {gatherDevelopmentPieces,type Gathered} from './developmentGather';
 import {sampleLabel} from './materialSamples';
 import {DEVELOPMENT_MATERIAL_VARIANTS,type ApprovedDevelopmentMaterial} from './developmentMaterialVariants';
 import {trunkHitGeometry} from './trunkHitGeometry';
@@ -443,7 +445,7 @@ export class Environment {
     endSpan(sRocks);
     this.fiber=new THREE.MeshStandardMaterial({color:0x5e753e,roughness:.85,side:THREE.DoubleSide});this.berries=new THREE.MeshStandardMaterial({color:0x98383c,roughness:.7});
     [this.bark,this.shoreWood,this.leaves,this.leafMass,this.pineMass,this.pine,this.palm,this.stone,this.outcrop,this.metal,this.sulfur,this.hqmetal,this.fiber,this.berries,this.invisible].forEach(m=>this.materials.add(m));
-    if(developmentIsland){this.addDevelopmentZoneMarkers();this.addDevelopmentPaths();const yards=buildDevelopmentYards({heightAt:(x,z)=>this.heightAt(x,z),wetness:this.surfaceWetness,sites:this.sites,sign:(en,cs,letter)=>this.developmentSign(en,cs,letter),own:geometry=>this.own(geometry),keep:material=>{this.materials.add(material);}});this.root.add(yards.root);this.yardSolids.push(...yards.solids);this.addDevelopmentMaterialPreviews();this.addDevelopmentGroundPatch();}
+    if(developmentIsland){this.addDevelopmentZoneMarkers();this.addDevelopmentPaths();const yards=buildDevelopmentYards({heightAt:(x,z)=>this.heightAt(x,z),wetness:this.surfaceWetness,sites:this.sites,sign:(en,cs,letter)=>this.developmentSign(en,cs,letter),own:geometry=>this.own(geometry),keep:material=>{this.materials.add(material);}});this.root.add(yards.root,buildDevelopmentWays({heightAt:(x,z)=>this.heightAt(x,z),wetness:this.surfaceWetness,own:g=>this.own(g),keep:m=>{this.materials.add(m);}}));this.yardSolids.push(...yards.solids);this.addDevelopmentMaterialPreviews();this.addDevelopmentGroundPatch();}
     if(!deferPopulation)this.populateNow();
   }
   private addDevelopmentMaterialPreviews():void {
@@ -837,6 +839,9 @@ export class Environment {
     }
     this.addDevelopmentExhibitFence();
   }
+  private gathered:Gathered|null=null;
+  /** After the yards and the boards have their last materials; may be asked again when those change. */
+  gatherDevelopment():void{if(!this.developmentIsland)return;this.gathered?.dispose();this.gathered=gatherDevelopmentPieces(this.root);}
   private developmentSign(en:string,cs:string,letter?:string):THREE.Material{
     const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;const c=canvas.getContext('2d');
     if(c){c.fillStyle='#3b3226';c.fillRect(0,0,512,160);for(let y=0;y<160;y+=3){c.fillStyle=`rgba(${y%9?20:150},${y%9?16:126},${y%9?10:92},.13)`;c.fillRect(0,y,512,1.6);}c.strokeStyle='#d98f62';c.lineWidth=5;c.strokeRect(9,9,494,142);c.textAlign='center';c.textBaseline='middle';const middle=letter?316:256,room=letter?350:470;if(letter){c.fillStyle='#d98f62';c.fillRect(22,24,104,112);c.fillStyle='#2a2218';c.font="700 96px 'Barlow Condensed',sans-serif";c.fillText(letter,74,84);}c.fillStyle='#ebeadd';c.font="700 66px 'Barlow Condensed',sans-serif";c.fillText(cs.toUpperCase(),middle,66,room);c.font="500 36px 'Barlow Condensed',sans-serif";c.fillStyle='#cbbf9f';c.fillText(en,middle,120,room);}
@@ -854,8 +859,7 @@ export class Environment {
   private readonly developmentPathMeshes:THREE.Mesh[]=[];
   /** Centre lines of the walkways between the test zones. The landscape ground wears them into the terrain itself. */
   private developmentPathLines():{x:number;z:number}[][]{
-    return DEVELOPMENT_PATHS.map(path=>path.flatMap((from,leg)=>{const to=path[leg+1];if(!to)return leg?[{x:from.x,z:from.z}]:[];const dx=to.x-from.x,dz=to.z-from.z,full=Math.hypot(dx,dz)||1,count=Math.ceil(full/2.5);
-      return Array.from({length:count},(_,i)=>{const along=i/count*full,fade=Math.min(1,along/3,(full-along)/3),wander=(Math.sin(along*.21+dx)*.55+Math.sin(along*.07+dz)*1.4)*fade;return{x:from.x+dx*i/count-dz/full*wander,z:from.z+dz*i/count+dx/full*wander};});}));
+    return developmentWalkLines();
   }
   private addDevelopmentPaths():void {
     // Only seen while the landscape ground is missing: five vertices across follow the terrain, the outer ones are transparent.
@@ -907,7 +911,7 @@ export class Environment {
     if(this.disposed)return false;if(this.landscapeGroundActive)return this.setGroundDetail(anisotropy,fine);
     const textures=await loadGroundTextures(Math.max(1,Math.min(16,anisotropy)),fine?1024:512,fine?512:256);this.groundFine=fine;
     if(this.disposed){textures.dispose();return false;}
-    this.roads=this.transport?transportField(this.transport,this.terrain.size):this.layout?roadField(this.layout.trails,this.terrain.size):this.developmentIsland?roadField(this.developmentPathLines(),this.terrain.size,1024):undefined;for(const path of this.developmentPathMeshes)path.visible=false;const handle=landscapeGroundMaterial(textures,this.surfaceWetness,this.roads,this.puddleLevel),material=handle.material;this.groundHandle=handle;
+    this.roads=this.transport?transportField(this.transport,this.terrain.size,2048,this.developmentIsland?this.developmentPathLines():[]):this.layout?roadField(this.layout.trails,this.terrain.size):this.developmentIsland?roadField(this.developmentPathLines(),this.terrain.size,1024):undefined;for(const path of this.developmentPathMeshes)path.visible=false;const handle=landscapeGroundMaterial(textures,this.surfaceWetness,this.roads,this.puddleLevel),material=handle.material;this.groundHandle=handle;
     material.userData.landscapeTextureBytes=textures.bytes;
     this.landscapeGroundTextures=textures;this.materials.add(material);for(const mesh of this.groundMeshes)mesh.material=material;this.landscapeGroundActive=true;/* the new ground carries its own standing water */if(this.rainPuddleMaterial)this.rainPuddleMaterial.visible=false;
     // It also paints its own soil, litter, stones, mud and moss; the old flat patches only showed as bright ovals on it. Oil and rust stay.
@@ -1998,7 +2002,7 @@ export class Environment {
   uncoverArea(id:string):void {const area=this.footprints.get(id);if(area){this.footprints.delete(id);this.groundCover?.invalidate(area.x,area.z,Math.max(area.width,area.depth));}this.grassCoverage.remove(id);this.undergrowthCoverage.remove(id);this.showcaseUnderstoryCoverage.remove(id);}
   dispose():void {
     if(this.disposed)return;
-    this.disposed=true;this.transportWorks?.dispose();this.transportWorks=null;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();this.groundCover?.dispose();this.roads?.texture.dispose();this.landscapeGroundTextures?.dispose();this.landscapeGroundTextures=undefined;
+    this.disposed=true;this.gathered?.dispose();this.gathered=null;this.transportWorks?.dispose();this.transportWorks=null;this.developmentDiversity?.dispose();this.developmentDiversity=undefined;this.developmentTreeSmallImpostor?.dispose();this.developmentTreeSmallImpostor=undefined;this.clearDevelopmentMaterialPreview();this.scene.remove(this.root);this.atmosphere.dispose();this.terrain.heightTexture.dispose();disposeInstancedMeshes(this.root);for(const g of this.geometries)g.dispose();this.groundCover?.dispose();this.roads?.texture.dispose();this.landscapeGroundTextures?.dispose();this.landscapeGroundTextures=undefined;
     for(const mat of this.materials)disposeMaterialTextures(mat);
     this.root.clear();
   }
