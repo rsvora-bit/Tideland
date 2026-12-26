@@ -1,14 +1,19 @@
 import type {Vec3} from '../core/types';
+import type {BikeSpot} from './bicycle';
+import {CRAFT_KINDS,type CraftSpot} from './craft';
+import {labLanding,layLab,type Lab} from './labPlan';
 import {DEVELOPMENT_FRESH_WATER,carveFreshWater,freshWaterDistance} from './freshWater';
 
 export const DEVELOPMENT_ISLAND = Object.freeze({
   id: 'tideland-development-island',
   seed: 731942,
-  layoutVersion: 7,
+  layoutVersion: 8,
   sizeMeters: 1024,
   terrainResolution: 512,
-  routeVersion: 'development-island-layout-v7',
+  routeVersion: 'development-island-layout-v8',
 });
+/** The deep sea west of the places: middle, reach and depth below the shelf. */
+export const DEVELOPMENT_SEA=Object.freeze({x:-300,z:-165,r:108,deep:15.5});
 /** Fixed Ground085 surface target on the readable temperate side of the Terrain zone. */
 export const DEVELOPMENT_MATERIAL_SURFACES=Object.freeze({ground085:Object.freeze({x:-46,z:-58,sizeMeters:16,uvMetersPerRepeat:2})});
 /** Reserved dry clearing around the matched fern Original/Candidate display.
@@ -26,7 +31,7 @@ export function isInsideDevelopmentFernShowcase(x:number,z:number,marginMeters=0
   return Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x-DEVELOPMENT_FERN_SHOWCASE.x,z-DEVELOPMENT_FERN_SHOWCASE.z)<radius;
 }
 
-export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new'|'fresh'|'trains'|'river'|'metro'|'platform'|'power';
+export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new'|'fresh'|'trains'|'river'|'metro'|'platform'|'power'|'road'|'sea'|'lab';
 export interface DevelopmentZone {
   id: DevelopmentZoneId;
   /** Letter on the sign, on the panel map and in the QA guide. */
@@ -64,6 +69,10 @@ export const DEVELOPMENT_ZONES: readonly DevelopmentZone[] = Object.freeze([
   {id:'metro',letter:'Q',name:{en:'Metro entrance',cs:'Vstup do metra'},use:{en:'Walk down the stairs to the platform; the tunnel leads back to the terminal',cs:'Po schodech dolů na nástupiště; tunel vede zpět k terminálu'},position:{x:268,y:0,z:22},focus:{x:281,y:20,z:0}},
   {id:'platform',letter:'R',name:{en:'Metro platform',cs:'Nástupiště metra'},use:{en:'Lit hall and tunnel, trains, map level Underground (U)',cs:'Osvětlená hala a tunel, vlaky, mapa podzemí (U)'},position:{x:289,y:0,z:12},floor:7.45,focus:{x:291.5,y:8.6,z:-14}},
   {id:'power',letter:'S',name:{en:'Power and air drop',cs:'Proud a zásilka z letadla'},use:{en:'Petrol station, substation and lighthouse with real power; call the supply plane in the panel',cs:'Benzinka, rozvodna a maják se skutečným proudem; letadlo se zásobami přivoláš v panelu'},position:{x:444,y:0,z:-70},focus:{x:456,y:9,z:-92}},
+  {id:'road',letter:'T',name:{en:'Bicycle',cs:'Jízdní kolo'},use:{en:'Ride: causeway, asphalt, sand beside it, the hill, the bridge over the river in zone P',cs:'Projížďka: hráz, asfalt, písek vedle něj, kopec, most přes řeku v zóně P'},position:{x:119,y:0,z:181},focus:{x:152,y:5,z:189}},
+  // The deep sea in the west: a beach with all four craft, shallows, an open bed and a small complete laboratory.
+  {id:'sea',letter:'U',name:{en:'Boats and diving',cs:'Lodě a potápění'},use:{en:'Kayak, two boats, submarine, diving gear in the chest, tank refill at the repair bench, salt water and a fire to boil it',cs:'Kajak, dva čluny, ponorka, potápěčská výstroj v bedně, plnění lahve u opravářského stolu, slaná voda a oheň na převaření'},position:{x:-143,y:0,z:-163},focus:{x:-176,y:0,z:-168}},
+  {id:'lab',letter:'V',name:{en:'Laboratory under the sea',cs:'Laboratoř pod mořem'},use:{en:'The pool, seven rooms, switchboard, card reader, loot; zone U leads back to the shore',cs:'Bazén, sedm místností, rozvaděč, čtečka karet, kořist; zpět na břeh vede zóna U'},position:{get x(){return labLanding(developmentLab()).x;},y:0,get z(){return labLanding(developmentLab()).z;}},get floor(){return developmentLab().floor;},focus:{get x(){return developmentLab().x;},get y(){return developmentLab().floor+.4;},get z(){return developmentLab().z;}}},
 ] as const);
 
 const ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
@@ -80,6 +89,7 @@ export const DEVELOPMENT_PATHS:readonly (readonly Readonly<{x:number;z:number}>[
   [{x:-20,z:141},{x:-19,z:158},{x:-22,z:176},{x:-19,z:206}],
   [{x:0,z:0},{x:9,z:-32},{x:9,z:-80},{x:-14,z:-116},{x:-20,z:-157}],
   [{x:-134,z:-157},{x:-20,z:-156},{x:96,z:-157}],
+  [{x:-134,z:-157},{x:-143,z:-163}],[{x:104,z:150},{x:113,z:168},{x:119,z:181}],
 ];
 
 /** All kinds of places of the main island, each once. Buildings face the street; the wreck, the station and the pier face the sea. */
@@ -106,13 +116,13 @@ export const DEVELOPMENT_TREES:readonly Readonly<{x:number;z:number;scale:number
     .filter(tree=>((tree.x+20)/27)**2+((tree.z-182)/29)**2<1&&Math.abs(tree.x+20-Math.sin(tree.z*.13)*1.5)>2.6),
 ];
 /** The yard with everything v0.20 brings: tables with items, a row of stations, one row of pieces for each material. */
-export const DEVELOPMENT_NEW_YARD=Object.freeze({x:62,tables:[44,56,68,80] as readonly number[],tableZ:197,tableWidth:8,perRow:8,stationZ:202,pieceZ:[208,214,220] as readonly number[]});
+export const DEVELOPMENT_NEW_YARD=Object.freeze({x:62,tables:[32,44,56,68,80] as readonly number[],tableZ:197,tableWidth:8,perRow:8,stationZ:202,pieceZ:[208,214,220] as readonly number[]});
 /** Big rocks stand only where they serve a test: collisions and climbing here, models and seating in the zones Rocks and Mountains. */
 export const DEVELOPMENT_BOULDERS:readonly (readonly [x:number,z:number,sx:number,sy:number,sz:number])[]=[[84,160,2.6,2.3,2.4],[89,168,3.4,3,3.1],[83,176,4.1,3.6,3.9]];
 export const DEVELOPMENT_BOULDER_ZONES=[{x:-80,z:76,r:46},{x:-66,z:-58,r:58}] as const;
 
 /** Ground kept free of scattered plants, trees and rocks. */
-const YARDS:readonly (readonly [x:number,z:number,rx:number,rz:number])[]=[[-72,168,24,24],[-114,170,16,18],[66,166,27,22],[106,160,15,17],[62,206,31,16],[26,160,9,14],[70,40,25,24],[64,61,12,8],[52,57,5,5],[64,92,10,6]];
+const YARDS:readonly (readonly [x:number,z:number,rx:number,rz:number])[]=[[-72,168,24,24],[-114,170,16,18],[66,166,27,22],[106,160,15,17],[62,206,31,16],[26,160,9,14],[70,40,25,24],[64,61,12,8],[52,57,5,5],[64,92,10,6],[-148,-168,12,30],[119,182,7,6]];
 export function developmentSpotFree(x:number,z:number,margin:number):boolean{
   if(YARDS.some(([cx,cz,rx,rz])=>Math.abs(x-cx)<rx+margin&&Math.abs(z-cz)<rz+margin))return false;
   if(freshWaterDistance(DEVELOPMENT_FRESH_WATER,x,z)<.6+margin*.5)return false;
@@ -122,6 +132,17 @@ export function developmentSpotFree(x:number,z:number,margin:number):boolean{
 export function developmentZone(id:string):DevelopmentZone|undefined {
   return DEVELOPMENT_ZONES.find(zone=>zone.id===id);
 }
+
+export const inDevelopmentSea=(x:number,z:number):boolean=>Math.hypot(x-DEVELOPMENT_SEA.x,z-DEVELOPMENT_SEA.z)<DEVELOPMENT_SEA.r+14&&x<-172;
+let lab:Lab|null=null;
+/** The one laboratory of the island. */
+export const developmentLab=():Lab=>lab??=layLab('lab-0',DEVELOPMENT_ISLAND.seed,DEVELOPMENT_SEA.x,DEVELOPMENT_SEA.z,Math.PI/2,(x,z)=>developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z));
+/** Where the shore of the west beach reaches a height, going out to sea. */
+export function developmentShore(z:number,height:number):number{let x=-138;while(x>-200&&developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z)>height)x-=.25;return x;}
+/** One landing for each craft, bow to the open sea, and the row on the beach where its sign stands. */
+export const DEVELOPMENT_LANDINGS:Readonly<Record<CraftSpot['kind'],{z:number;depth:number}>>=Object.freeze({kayak:{z:-148,depth:1},motorBoat:{z:-160,depth:1.9},speedBoat:{z:-173,depth:2.5},submarine:{z:-187,depth:3.9}});
+export const developmentCraftSpots=():CraftSpot[]=>CRAFT_KINDS.map((kind,id)=>{const {z,depth}=DEVELOPMENT_LANDINGS[kind];return{id,kind,x:developmentShore(z,-depth),z,yaw:Math.PI/2};});
+export const DEVELOPMENT_BIKES:readonly BikeSpot[]=Object.freeze([{id:'bike-0',x:121.5,z:183.5,yaw:-1.7},{id:'bike-1',x:121.5,z:180.5,yaw:-1.7},{id:'bike-2',x:-139,z:-159,yaw:1.2}]);
 
 function eastHeight(x:number,z:number,height:number,ripple:number):number{
   const e=DEVELOPMENT_EAST;if(x<104)return height;const way=ease((13-Math.abs(z-e.causeway))/8)*ease((x-104)/14)*ease((316-x)/20);if(way>0)height+=(Math.max(height,4.6)-height)*way;
@@ -142,6 +163,7 @@ export function developmentTerrainHeight(seed:number,x:number,z:number):number {
   let height=-5+(4+hill+ridge+hubRise+terrace+ripple+westShelf)*land;
   for(const m of MEADOWS){const dx=(x-m.x)/m.rx,dz=(z-m.z)/m.rz,bay=Math.sin(x*.052+m.z)*.035+Math.sin(x*.021+z*.045)*.045+Math.sin(z*.083+x*.017)*.03,w=ease((1-Math.pow(dx**4+dz**4,.25)-bay)/.26);height+=(Math.max(height,MEADOW_HEIGHT+ripple*.1)-height)*w;}
   height=eastHeight(x,z,height,ripple);
+  const w=ease((DEVELOPMENT_SEA.r-Math.hypot(x-DEVELOPMENT_SEA.x,z-DEVELOPMENT_SEA.z))/46);if(w>0&&height<0)height-=w*(DEVELOPMENT_SEA.deep+Math.sin(x*.11+z*.03)*.5+Math.sin(z*.09-x*.04)*.7);
   // The sound between both lands is deep enough for diving.
   return carveFreshWater(DEVELOPMENT_FRESH_WATER,x,z,height-9*ease((x-122)/46)*ease((255-x)/60)*ease((120-Math.abs(z-76))/70)*ease(-height/3));
 }

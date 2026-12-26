@@ -120,6 +120,8 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   divingMask: item('divingMask','Diving mask','A clear view under water: you see about half as far again.','utility',1,['equipment','diving']),
   divingFins: item('divingFins','Diving fins','Swim a third faster. On land they only get in the way.','utility',1,['equipment','diving']),
   paddle: item('paddle','Paddle','A kayak needs it to go fast and turn well. Carry it with you; it goes into your hands by itself.','utility',1,['boat']),
+  bicycle: item('bicycle','Bicycle','Use it to unfold it on the ground in front of you. Fastest on a road, slow in sand and snow. Fold it back with a hammer.','utility',1,['road']),
+  seaWater: item('seaWater','Pouch of sea water','Salt water, not for drinking. Boil it over a fire: 2 wood and 24 seconds give one pouch of drinking water.','resource',6,['water']),
   foldingKayak: item('foldingKayak','Folding kayak','Use it beside the water to unfold it. A sound kayak folds back with a hammer. It needs no fuel and carries 60 pieces.','utility',1,['boat']),
   pryBar: item('pryBar','Pry bar','Carry it to open crates that are nailed shut. Breaks barrels faster, too.','tool',1,['salvage']),
   barrelFire: item('barrelFire','Barrel fire','A drum full of embers. Warms from farther than a campfire, gives light and cooks.','utility',1,['camp'],{placeable:true}),

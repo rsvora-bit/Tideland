@@ -7,14 +7,14 @@ import {IslandTerrain} from '../../../src/terrain/island';
 
 describe('Development Island fixture',()=>{
   it('keeps its runtime identity, seed, size and layout version stable',()=>{
-    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:1024,layoutVersion:7,routeVersion:'development-island-layout-v7'});
+    expect(DEVELOPMENT_ISLAND).toMatchObject({id:'tideland-development-island',seed:731942,sizeMeters:1024,layoutVersion:8,routeVersion:'development-island-layout-v8'});
     expect(developmentIslandLayout()).toEqual(developmentIslandLayout());
   });
 
-  it('defines twenty unique named, in-bounds teleport and camera markers',()=>{
+  it('defines twenty-three unique named, in-bounds teleport and camera markers',()=>{
     const layout=developmentIslandLayout();
-    expect(layout.zones.map(zone=>zone.id)).toEqual(['hub','grove','mining','coast','light','physics','construction','styles','sound','places','terrain','rock','forest','new','fresh','trains','river','metro','platform','power']);
-    expect(new Set(layout.zones.map(zone=>zone.id)).size).toBe(20);expect(new Set(layout.zones.map(zone=>zone.letter)).size).toBe(20);
+    expect(layout.zones.map(zone=>zone.id)).toEqual(['hub','grove','mining','coast','light','physics','construction','styles','sound','places','terrain','rock','forest','new','fresh','trains','river','metro','platform','power','road','sea','lab']);
+    expect(new Set(layout.zones.map(zone=>zone.id)).size).toBe(23);expect(new Set(layout.zones.map(zone=>zone.letter)).size).toBe(23);
     const half=DEVELOPMENT_ISLAND.sizeMeters/2;
     for(const zone of layout.zones){
       expect(Math.abs(zone.position.x)).toBeLessThan(half);

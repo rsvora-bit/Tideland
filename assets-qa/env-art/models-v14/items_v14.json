@@ -109,5 +109,50 @@
    "steel",
    "wood"
   ]
+ },
+ "bicycle": {
+  "triangles": [
+   3694,
+   1514,
+   504
+  ],
+  "min": [
+   -0.171,
+   0.0,
+   -0.396
+  ],
+  "max": [
+   0.171,
+   0.943,
+   0.366
+  ],
+  "slots": [
+   "enamel",
+   "leather",
+   "steel"
+  ]
+ },
+ "seaWater": {
+  "triangles": [
+   3014,
+   1288,
+   56
+  ],
+  "min": [
+   -0.1,
+   0.0,
+   -0.1
+  ],
+  "max": [
+   0.1,
+   0.301,
+   0.1
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "glass",
+   "wood"
+  ]
  }
 }

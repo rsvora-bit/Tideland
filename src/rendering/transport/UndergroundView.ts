@@ -4,7 +4,9 @@ import {LineSegments2} from 'three/examples/jsm/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import type {Vec3} from '../../core/types';
 import {sidingAt,transportLayers,type RailLine,type TransportPlan} from '../../world/transport';
+import {LAB,LAB_DIRS,labWorld,type Lab,type LabRoomKind} from '../../world/labPlan';
 import {below} from './underMaterial';
+const ROOM:Readonly<Record<LabRoomKind,readonly [cs:string,en:string]>>={pool:['vstup · bazén','entrance · pool'],corridor:['chodba','corridor'],research:['výzkum','research'],technical:['strojovna','pump room'],store:['sklad','store'],living:['ubytování','quarters'],service:['šachta','service room'],stairs:['schodiště','stairs'],landing:['schodiště','stairs']};
 
 /** How the ground is drawn while somebody flies: as in the game, see-through, or not at all. */
 export type GroundLook='solid'|'glass'|'hidden';
@@ -17,7 +19,7 @@ export interface UndergroundHost{
   readonly scene:THREE.Scene;readonly camera:THREE.PerspectiveCamera;readonly ground:readonly THREE.Mesh[];
   /** Everything that grows, lies or flows on the ground; it goes with it. */surface():readonly THREE.Object3D[];/** Parts of `surface` that stay. */keep():readonly THREE.Object3D[];
   /** Built spaces below the ground: tunnels, halls and caves. */spaces():readonly THREE.Object3D[];
-  readonly plan:TransportPlan|null;places():readonly {id:string;kind:number}[];heightAt(x:number,z:number):number;language():'cs'|'en';
+  readonly plan:TransportPlan|null;places():readonly {id:string;kind:number}[];heightAt(x:number,z:number):number;readonly labs?:readonly Lab[];language():'cs'|'en';
 }
 /** Pieces of the line as pairs of points, and whether each lies below the ground. The same points the trains run on and the map draws. */
 export function lineMarks(line:RailLine):{points:Vec3[];under:boolean[]}{
@@ -59,20 +61,27 @@ export class UndergroundView{
     const walls:THREE.Mesh[]=[];for(const space of this.host.spaces())space.traverse(o=>{if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&/concrete|stone|enamel/.test(((o.material as THREE.Material).name+o.name).toLowerCase()))walls.push(o);});
     for(const wall of walls){const shell=new THREE.Mesh(wall.geometry as THREE.BufferGeometry,m);shell.name='Tunnel shell';shell.renderOrder=2;shell.visible=false;this.shells.push(shell);wall.add(shell);}
   }
+  /** Names of the rooms, the pool as the way in, and every joint between two rooms; a locked one says so. */
+  private markLab(g:THREE.Group,lab:Lab,language:'cs'|'en'):void{
+    const cs=language==='cs',top=lab.rooms.some(r=>r.level)?LAB.LEVEL:0,roof=labWorld(lab,0,top+LAB.HIGH+2.4,0);g.add(this.label(cs?'Laboratoř':'Laboratory',`${cs?'pod hladinou':'below the surface'} · −${Math.round(-lab.floor)} m`,true,roof.x,roof.y,roof.z));
+    for(const r of lab.rooms){const x=r.gx*LAB.PITCH,z=r.gz*LAB.PITCH,y=r.level*LAB.LEVEL,p=labWorld(lab,x,y+(r.kind==='pool'?.2:1.5),z),s=this.label(ROOM[r.kind][cs?0:1],'',r.kind!=='pool',p.x,p.y,p.z,.62);s.userData.near=70;g.add(s);
+      for(const d of r.doors){if(d.to<r.id)continue;const [dx,dz]=LAB_DIRS[d.dir]!,q=labWorld(lab,x+dx*LAB.PITCH/2,y+1.1,z+dz*LAB.PITCH/2),joint=this.label(d.locked?(cs?'zámek na kartu':'card lock'):cs?'spoj':'joint','',!d.locked,q.x,q.y,q.z,.40);joint.userData.near=34;g.add(joint);}}
+  }
   private readonly dots:THREE.Sprite[]=[];private dotTexture:THREE.Texture|null=null;
   /** The line, the ways down, the names of the stops and a dot for each engine, over everything. */
   private drawMarks(trains:readonly Vec3[]):void{
-    const {plan,camera}=this.host,line=plan?.rail;if(!line)return;const language=this.host.language();
+    const {plan,camera}=this.host,line=plan?.rail,labs=this.host.labs??[];if(!line&&!labs.length)return;const language=this.host.language();
     if(!this.signs||this.language!==language){this.signs?.removeFromParent();this.dots.length=0;const g=this.signs=new THREE.Group();g.name='Underground marks';this.language=language;
-      const rail=transportLayers(plan,this.host.places(),(x,z)=>this.host.heightAt(x,z)).rail!,{points,under}=lineMarks(line),pieces=(test:(i:number)=>boolean)=>points.flatMap((p,i)=>test(i>>1)?[p.x,p.y,p.z]:[]);
+      for(const lab of labs)this.markLab(g,lab,language);
+      if(line&&plan){const rail=transportLayers(plan,this.host.places(),(x,z)=>this.host.heightAt(x,z)).rail!,{points,under}=lineMarks(line),pieces=(test:(i:number)=>boolean)=>points.flatMap((p,i)=>test(i>>1)?[p.x,p.y,p.z]:[]);
       const links=rail.stops.flatMap(s=>{const stop=line.stops.find(q=>q.id===s.id),e=stop?.entrance;if(!e)return[];const p=line.points[Math.round(s.at/(line.length/line.points.length))%line.points.length]!;return[p.x,p.y+1.2,p.z,e.x,p.y+1.2,e.z,e.x,p.y+1.2,e.z,e.x,e.y+3,e.z];});
       const add=(at:number[],color:number,width:number,order:number)=>{if(!at.length)return;const geometry=new LineSegmentsGeometry().setPositions(at),material=new LineMaterial({color,linewidth:width,depthTest:false,transparent:true,fog:false});const mesh=new LineSegments2(geometry,material);mesh.renderOrder=order;mesh.frustumCulled=false;mesh.name='Line of the railway';g.add(mesh);this.lineMaterials.push(material);this.own.push(geometry,material);};
       const deep=pieces(i=>under[i]!),open=pieces(i=>!under[i]);add([...deep,...open],0x10202a,8,900);add(open,OPEN,3,901);add(deep,METRO,5,902);add(links,LINK,2.5,903);
       for(const s of rail.stops){const stop=line.stops.find(q=>q.id===s.id)!,p=line.points[Math.round(s.at/(line.length/line.points.length))%line.points.length]!;g.add(this.label(s.name[language],s.under?`metro · −${Math.round(s.depth)} m`:language==='cs'?'zastávka':'stop',s.under,p.x,p.y+(s.under?7.5:9),p.z));if(stop.entrance)g.add(this.label(language==='cs'?'vchod':'entrance','',true,stop.entrance.x,stop.entrance.y+7,stop.entrance.z,.6));}
-      this.host.scene.add(g);}
+      }this.host.scene.add(g);}
     const w=typeof innerWidth==='number'?innerWidth:1280,h=typeof innerHeight==='number'?innerHeight:720;for(const m of this.lineMaterials)m.resolution.set(w,h);
     while(this.dots.length<trains.length){this.dotTexture??=this.paint(64,64,c=>{c.beginPath();c.arc(32,32,24,0,7);c.fillStyle='#e0713c';c.fill();c.lineWidth=6;c.strokeStyle='#10202a';c.stroke();});const dot=new THREE.Sprite(this.sprite(this.dotTexture));dot.renderOrder=905;dot.name='Engine';this.dots.push(dot);this.signs.add(dot);}
-    const size=Math.tan(camera.fov*Math.PI/360)*2;this.dots.forEach((dot,i)=>{const t=trains[i];dot.visible=!!t;if(t){dot.position.set(t.x,t.y+2,t.z);dot.scale.setScalar(size*.024);}});for(const o of this.signs.children)if(o.userData.high){o.visible=!o.userData.close||o.position.distanceTo(camera.position)<220;o.scale.set(size*o.userData.high*o.userData.wide,size*o.userData.high,1);}
+    const size=Math.tan(camera.fov*Math.PI/360)*2;this.dots.forEach((dot,i)=>{const t=trains[i];dot.visible=!!t;if(t){dot.position.set(t.x,t.y+2,t.z);dot.scale.setScalar(size*.024);}});for(const o of this.signs.children)if(o.userData.high){o.visible=!o.userData.close||o.position.distanceTo(camera.position)<(o.userData.near??220);o.scale.set(size*o.userData.high*o.userData.wide,size*o.userData.high,1);}
   }
   private sprite(map:THREE.Texture):THREE.SpriteMaterial{const m=new THREE.SpriteMaterial({map,depthTest:false,transparent:true,sizeAttenuation:false,fog:false});this.own.push(m);return m;}
   private paint(w:number,h:number,draw:(c:CanvasRenderingContext2D)=>void):THREE.Texture{const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;draw(canvas.getContext('2d')!);const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;this.own.push(t);return t;}

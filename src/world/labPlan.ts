@@ -63,6 +63,14 @@ export function planLabs(g:LabGround):{labs:Lab[];report:LabReport}{
     no('no place at all');});
   return{labs,report};
 }
+/** One laboratory at a place chosen by hand, on the bed that is there. */
+export function layLab(id:string,seed:number,x:number,z:number,yaw:number,heightAt:(x:number,z:number)=>number):Lab{
+  let rooms:LabRoom[]|null=null;for(let i=0;i<40&&!rooms;i++)rooms=growLab('small',seed+i);rooms??=PLAIN();let low=Infinity,high=-Infinity;
+  for(const r of rooms)for(const [ox,oz] of [[0,0],[-3.6,-3.6],[3.6,-3.6],[-3.6,3.6],[3.6,3.6]] as const){const p=turned(x,z,yaw,r.gx*LAB.PITCH+ox,r.gz*LAB.PITCH+oz),h=heightAt(p.x,p.z);low=Math.min(low,h);high=Math.max(high,h);}
+  const lab:Lab={id,size:'small',x,z,yaw,floor:high+LAB.CLEAR,rooms,loot:[],bed:[low,high]};lab.loot=lootOf(lab,seed);return lab;
+}
+/** Dry floor beside the pool, where a visitor may be put down; `yaw` looks at the water. */
+export function labLanding(lab:Lab):{x:number;y:number;z:number;yaw:number}{const pool=lab.rooms.find(r=>r.kind==='pool')!,x=pool.gx*LAB.PITCH,z=pool.gz*LAB.PITCH,p=labWorld(lab,x,pool.level*LAB.LEVEL+.05,z+(LAB.POOL_Z+LAB.HALF)/2);return{...p,yaw:lab.yaw};}
 const HOLDS:Partial<Record<LabRoomKind,readonly LabLoot['kind'][]>>={pool:['sunkenChest'],technical:['toolChest'],research:['medicalCase'],living:['foodCrate','foodCrate'],service:['toolChest'],store:['supplyCrate','supplyCrate','medicalCase','toolChest']};
 /** Corners of the rooms stay free of furniture; what can be taken stands there. */
 function lootOf(lab:Lab,seed:number):LabLoot[]{const out:LabLoot[]=[];for(const r of lab.rooms){const rand=randomSource((seed*17+r.id*4099+lab.id.charCodeAt(4)*613)|0),h=labHalf(r.kind)-.72,from=Math.floor(rand()*4);(HOLDS[r.kind]??[]).forEach((kind,k)=>{const c=[[1,1],[-1,1],[-1,-1],[1,-1]][(from+k)%4]!,p=labWorld(lab,r.gx*LAB.PITCH+c[0]!*h,r.level*LAB.LEVEL,r.gz*LAB.PITCH+c[1]!*h);out.push({id:`${lab.id}-r${r.id}-${k}`,kind,...p,yaw:lab.yaw+Math.atan2(-c[0]!,-c[1]!)});});}return out;}

@@ -31,12 +31,13 @@ export const STATIONS:Record<StationKind,{name:string;slots:number;size:[number,
   barrelFire:{name:'Barrel fire',slots:3,size:[.66,.89,.66]},waterWheel:{name:'Water wheel',slots:0,size:[1.7,2,1.8]},zipPost:{name:'Zip line post',slots:0,size:[.7,3.06,.7]},
 };
 export const HOMESTEAD_RADIUS=42;
-export const PROCESSING={metal:{input:'ore' as ItemId,count:10,fuel:5,output:'metal' as ItemId,amount:10,seconds:8},fire:{input:'wood' as ItemId,count:0,fuel:1,output:null,amount:0,seconds:30},cook:{input:'rawMeat' as ItemId,fuel:1,output:'cookedMeat' as ItemId,amount:1,seconds:12},cookFish:{input:'rawFish' as ItemId,fuel:1,output:'cookedFish' as ItemId,amount:1,seconds:10},power:{input:'wood' as ItemId,count:1,fuel:0,output:null,amount:0,seconds:120},/** One can of petrol in the generator. */petrol:{input:'fuel' as ItemId,count:1,fuel:0,output:null,amount:0,seconds:600}};
+export const PROCESSING={metal:{input:'ore' as ItemId,count:10,fuel:5,output:'metal' as ItemId,amount:10,seconds:8},fire:{input:'wood' as ItemId,count:0,fuel:1,output:null,amount:0,seconds:30},cook:{input:'rawMeat' as ItemId,fuel:1,output:'cookedMeat' as ItemId,amount:1,seconds:12},/** Salt stays in the pot: twice the wood and twice the time of a meal. */boil:{input:'seaWater' as ItemId,fuel:2,output:'canteen' as ItemId,amount:1,seconds:24},cookFish:{input:'rawFish' as ItemId,fuel:1,output:'cookedFish' as ItemId,amount:1,seconds:10},power:{input:'wood' as ItemId,count:1,fuel:0,output:null,amount:0,seconds:120},/** One can of petrol in the generator. */petrol:{input:'fuel' as ItemId,count:1,fuel:0,output:null,amount:0,seconds:600}};
 export {POWER_RANGE} from './power';
 /** A stove burns and cooks exactly as an open fire does. */
 export const isFire=(s:{kind:StationKind})=>s.kind==='campfire'||s.kind==='campStove'||s.kind==='barrelFire';
 /** What an open fire roasts. */
-const roast=(item:ItemId|undefined):'cook'|'cookFish'|null=>item==='rawMeat'?'cook':item==='rawFish'?'cookFish':null;
+type Dish='cook'|'cookFish'|'boil';
+const DISHES:readonly Dish[]=['cook','cookFish','boil'],roast=(item:ItemId|undefined):Dish|null=>DISHES.find(d=>PROCESSING[d].input===item)??null;
 /** How much faster than the small furnace a station works. */
 const WORK_SPEED:Partial<Record<StationKind,number>>={largeFurnace:2.5};
 export const secondsLeft=(s:Station)=>s.job?s.job.remaining/(WORK_SPEED[s.kind]??1):0;
@@ -92,7 +93,7 @@ export function stationStatus(s:Station){
   if(isFire(s)){
     if(s.job)return s.job.remaining<=0?'BLOCKED_OUTPUT_FULL':'PROCESSING';
     const dish=roast(s.inventory[1]?.itemId),ready=s.inventory[2];if(dish&&ready&&(ready.itemId!==PROCESSING[dish].output||ready.count>=ITEMS[ready.itemId].maxStack))return 'BLOCKED_OUTPUT_FULL';
-    return s.inventory[0]?.itemId==='wood'?'ON':'BLOCKED_NO_FUEL';
+    return s.inventory[0]?.itemId==='wood'&&s.inventory[0].count>=(dish?PROCESSING[dish].fuel:1)?'ON':'BLOCKED_NO_FUEL';
   }if(s.job){if(s.job.remaining<=0)return 'BLOCKED_OUTPUT_FULL';return 'PROCESSING';}return 'ON';
 }
 
@@ -120,7 +121,7 @@ export function tickStation(s:Station,dt:number){
       const used=Math.min(budget,s.job!.remaining);s.job!.remaining-=used;budget-=used;if(s.job!.remaining>0)return;
       if(!completeRecycler(s,recipe))return;s.job=null;if(budget<=0)return;continue;
     }
-    const dish=s.job?(s.job.recipe==='cook'||s.job.recipe==='cookFish'?s.job.recipe:null):roast(s.inventory[1]?.itemId),recipe=dish?PROCESSING[dish]:PROCESSING.fire;
+    const dish=s.job?DISHES.find(d=>d===s.job!.recipe)??null:roast(s.inventory[1]?.itemId),recipe=dish?PROCESSING[dish]:PROCESSING.fire;
     if(!s.job){if(stationStatus(s)!=='ON')return;if(dish){const meat=s.inventory[1]!;if(--meat.count===0)s.inventory[1]=null;}const stack=s.inventory[0];if(!stack)return;stack.count-=recipe.fuel;if(!stack.count)s.inventory[0]=null;s.job={recipe:dish??'fire',remaining:recipe.seconds};}
     const used=Math.min(budget,s.job.remaining);s.job.remaining-=used;budget-=used;if(s.job.remaining>0)return;
     if(recipe.output){const output=copyInventory([s.inventory[2]??null]);if(insertItem(output,recipe.output,recipe.amount))return;s.inventory[2]=output[0]??null;}s.job=null;if(budget<=0)return;
@@ -148,14 +149,14 @@ export function validateStations(value:unknown):value is Station[]{
     ids.add(s.id);if(s.level!==undefined&&(!LEVEL_KINDS.includes(s.kind)||!Number.isFinite(s.level)||s.level<0||s.level>1)||s.text!==undefined&&(!NAMED_KINDS.includes(s.kind)||typeof s.text!=='string'||s.text.length>SIGN_LENGTH))return false;if(s.link!==undefined&&(s.kind!=='zipPost'||typeof s.link!=='string'||s.link.length>100))return false;if(s.locked!==undefined&&(s.kind!=='secureCache'||typeof s.locked!=='boolean'))return false;if(s.kind==='deathbag'&&(s.active||s.job!==null||s.createdAt===undefined))return false;
     if(!s.inventory.every(x=>x===null||(x&&isItemId(x.itemId)&&Number.isSafeInteger(x.count)&&x.count>0&&x.count<=ITEMS[x.itemId].maxStack&&(x.condition===undefined||(maxDurability(x.itemId)>0&&Number.isFinite(x.condition)&&x.condition>=1&&x.condition<=maxDurability(x.itemId))))))return false;
     const layout=PROCESS_LAYOUTS[s.kind];if(layout&&!s.inventory.every((x,i)=>!x||(layout.outputs.includes(i)?isProcessOutput(layout,x.itemId):processAccepts(layout,i,x.itemId))))return false;
-    if(isFire(s)&&!s.inventory.every((x,i)=>!x||(i===0?x.itemId==='wood':i===1?roast(x.itemId)!==null:x.itemId==='cookedMeat'||x.itemId==='cookedFish')))return false;
+    if(isFire(s)&&!s.inventory.every((x,i)=>!x||(i===0?x.itemId==='wood':i===1?roast(x.itemId)!==null:DISHES.some(d=>PROCESSING[d].output===x.itemId))))return false;
     if(s.kind==='cookingBench'&&!s.inventory.every((x,i)=>!x||(i===COOK_SLOTS.fuel?x.itemId==='wood':i<COOK_SLOTS.outputs[0]?isIngredient(x.itemId):isCookOutput(x.itemId))))return false;
     if(s.kind==='generator'&&!s.inventory.every(x=>!x||x.itemId==='wood'||x.itemId==='fuel'))return false;
     if(s.kind==='recycler'&&!s.inventory.every((x,i)=>!x||(i<3?isSalvageComponent(x.itemId):x.itemId==='scrap'||x.itemId==='metal')))return false;
     if(s.job===null)return true;
     if(!Number.isFinite(s.job.remaining)||s.job.remaining<0)return false;
     if(layout){const recipe=processRecipe(layout,s.job.recipe);return !!recipe&&s.job.remaining<=recipe.seconds;}
-    if(isFire(s))return s.job.recipe==='fire'&&s.job.remaining<=PROCESSING.fire.seconds||(s.job.recipe==='cook'||s.job.recipe==='cookFish')&&s.job.remaining<=PROCESSING[s.job.recipe].seconds;
+    if(isFire(s))return s.job.recipe==='fire'&&s.job.remaining<=PROCESSING.fire.seconds||DISHES.some(d=>d===s.job!.recipe&&s.job!.remaining<=PROCESSING[d].seconds);
     if(s.kind==='generator')return s.job.recipe==='power'&&s.job.remaining<=PROCESSING.power.seconds||s.job.recipe==='petrol'&&s.job.remaining<=PROCESSING.petrol.seconds;
     if(s.kind==='cookingBench'){const meal=cookRecipe(s.job.recipe);return !!meal&&s.job.remaining<=meal.seconds;}
     if(s.kind==='recycler'&&isSalvageComponent(s.job.recipe))return s.job.remaining<=RECYCLE_RECIPES[s.job.recipe].seconds;

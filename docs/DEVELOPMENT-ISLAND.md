@@ -11,7 +11,7 @@ Status: implemented on `dev/v0.17.0-world-overhaul`; candidate work is not relea
 ## Fixture identity and layout
 
 - ID: `tideland-development-island` · seed `731942`
-- Layout version `7` · route version `development-island-layout-v7`
+- Layout version `8` · route version `development-island-layout-v8`
 - Footprint `1024 × 1024 m`, 512 terrain intervals, still 2 m each (layouts 5 and 6 were 512 m, layout 4 was 320 m; all older zones keep their IDs and coordinates)
 - The transport land in the east (centre 352, 0) is described by `DEVELOPMENT_EAST` and `src/world/developmentTransport.ts`: a rail line drawn by hand, then the planner of the main island for roads, junctions, car parks, passing tracks and the terminal
 - Zone IDs, coordinates, paths and planting live in `src/world/developmentIsland.ts`; steps, slopes, walls, signs and other yard pieces in `src/rendering/developmentYards.ts`. Moving an established zone needs a new layout version.
@@ -35,6 +35,9 @@ Status: implemented on `dev/v0.17.0-world-overhaul`; candidate work is not relea
 | Q Metro entrance | `metro` | Car park, stairs, sign, zip line on the hill |
 | R Metro platform | `platform` | Lit hall and tunnel, trains, map level Underground |
 | S Power and air drop | `power` | Petrol station, substation, lighthouse, supply plane |
+| T Bicycle | `road` | Two bicycles: causeway, asphalt and sand, hill, bridge in zone P |
+| U Boats and diving | `sea` | Kayak, two boats, submarine, diving gear, tank refill, salt water and a fire |
+| V Laboratory under the sea | `lab` | A complete small laboratory; zone U leads back |
 | J Mountain, K Rock, L Plant samples | `terrain`, `rock`, `forest` | The older terrain, rock and plant samples |
 
 **Shift+F3** opens the panel: a map with every zone and place (a click travels there), time of day and weather, graphics style, calling a bird species, playing a sound from ahead, right, behind or left at 5 to 40 m, and supplies for mining, building, throwing, water and night. Signs in the world are in Czech and English.

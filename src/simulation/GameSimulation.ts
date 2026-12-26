@@ -273,9 +273,10 @@ export class GameSimulation implements Damageable {
     const left = this.addItem(itemId, count); if (left > 0) layDrop(this.state, { itemId, count: left }, this.state.player.position);
   }
   /** Turns one empty pouch of a stack into a full one. */
-  fillPouch(slot: number): boolean {
-    const stack = validSlot(slot) ? this.state.inventory[slot] : null; if (stack?.itemId !== 'emptyCanteen') return false;
-    if (--stack.count === 0) this.state.inventory[slot] = { itemId: 'canteen', count: 1 }; else this.giveOrDrop('canteen');
+  fillPouch(slot: number, water: 'canteen' | 'seaWater' = 'canteen'): boolean {
+    // Sea water is poured out where there is better water.
+    const stack = validSlot(slot) ? this.state.inventory[slot] : null; if (stack?.itemId !== 'emptyCanteen' && !(stack?.itemId === 'seaWater' && water === 'canteen')) return false;
+    if (--stack.count === 0) this.state.inventory[slot] = { itemId: water, count: 1 }; else this.giveOrDrop(water);
     return true;
   }
 

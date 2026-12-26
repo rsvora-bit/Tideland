@@ -1675,5 +1675,54 @@
    "station": "workbench1",
    "research": "fieldWorkshop"
   }
+ },
+ {
+  "id": "bicycle",
+  "en": "Bicycle",
+  "cs": "Jízdní kolo",
+  "stage": 8,
+  "priority": "P1",
+  "use": "unfolds on the ground into a bicycle that is ridden",
+  "design": "Folded frame of painted tube with both wheels beside it, leather saddle and grips",
+  "size": "0.76 x 0.34 x 0.94 m folded",
+  "parts": "frame, wheels, saddle, handlebar, chain",
+  "materials": "painted steel, leather, bare steel",
+  "triangles": 3694,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": {
+   "ingredients": {
+    "metalPipe": 4,
+    "gears": 2,
+    "spring": 2,
+    "leather": 1,
+    "rope": 1
+   },
+   "count": 1,
+   "station": "workbench2",
+   "research": "materialRefining"
+  }
+ },
+ {
+  "id": "seaWater",
+  "en": "Pouch of sea water",
+  "cs": "Vak s mořskou vodou",
+  "stage": 8,
+  "priority": "P1",
+  "use": "boiled over a fire into drinking water: 2 wood and 24 seconds a pouch",
+  "design": "The water pouch with a white salt crust and a marked tag",
+  "size": "0.2 x 0.2 x 0.3 m",
+  "parts": "pouch, stopper, strap, tag",
+  "materials": "canvas, wood, enamel, glass",
+  "triangles": 3014,
+  "forms": [
+   "icon",
+   "ground",
+   "hand"
+  ],
+  "recipe": null
  }
 ]

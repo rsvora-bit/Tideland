@@ -1,17 +1,17 @@
 {
  "summary": {
-  "existing": 121,
-  "implemented": 121,
+  "existing": 123,
+  "implemented": 123,
   "gradeA": 29,
   "gradeB": 32,
   "plannedC": 1,
   "laterD": 65,
-  "v020Total": 122,
-  "withRecipe": 79,
+  "v020Total": 124,
+  "withRecipe": 80,
   "inLoot": 39,
-  "icons": 121,
-  "groundModels": 121,
-  "handModels": 121,
+  "icons": 123,
+  "groundModels": 123,
+  "handModels": 123,
   "bareHands": 0,
   "placeable": 30,
   "withoutUnitTest": [
@@ -21,10 +21,10 @@
    "divingFins",
    "pryBar"
   ],
-  "recipes": 85,
+  "recipes": 86,
   "researchNodes": 14,
   "plannedResearchNodes": 3,
-  "meals": 7,
+  "meals": 8,
   "containers": 10,
   "gemini": {
    "lines": 150,
@@ -235,7 +235,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "14 recipes",
+    "15 recipes",
     "recycled"
    ],
    "icon": true,
@@ -1003,8 +1003,8 @@
     "triangles": 584,
     "lods": 3
    },
-   "unitTests": 38,
-   "browserTests": 39,
+   "unitTests": 39,
+   "browserTests": 40,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1086,7 +1086,7 @@
     "lods": 3
    },
    "unitTests": 29,
-   "browserTests": 59,
+   "browserTests": 60,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2656,7 +2656,7 @@
     "lods": 3
    },
    "unitTests": 6,
-   "browserTests": 12,
+   "browserTests": 13,
    "grade": "B",
    "visual": "",
    "work": "Repair, upgrade and safe demolition with a time limit and part of the cost back",
@@ -2863,7 +2863,9 @@
     }
    ],
    "sources": [
-    "craft:canteen"
+    "craft:canteen",
+    "cook:boiledSea",
+    "process:boil"
    ],
    "loot": [
     "cache-decent",
@@ -2882,8 +2884,8 @@
     "triangles": 1512,
     "lods": 3
    },
-   "unitTests": 4,
-   "browserTests": 5,
+   "unitTests": 5,
+   "browserTests": 6,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2917,8 +2919,8 @@
     "triangles": 1512,
     "lods": 3
    },
-   "unitTests": 2,
-   "browserTests": 1,
+   "unitTests": 3,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -3166,7 +3168,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "10 recipes"
+    "11 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3201,7 +3203,7 @@
    ],
    "loot": [],
    "uses": [
-    "8 recipes"
+    "9 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3289,7 +3291,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "7 recipes"
+    "8 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3326,7 +3328,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "1 recipe"
+    "2 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -5478,6 +5480,93 @@
    "state": "implemented"
   },
   {
+   "id": "bicycle",
+   "en": "Bicycle",
+   "cs": "Jízdní kolo",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "bicycle",
+     "count": 1,
+     "seconds": 12,
+     "ingredients": {
+      "metalPipe": 4,
+      "gears": 2,
+      "spring": 2,
+      "leather": 1,
+      "rope": 1
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:bicycle"
+   ],
+   "loot": [],
+   "uses": [
+    "used in the hand"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v14/items_v14.glb",
+    "triangles": 3694,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "seaWater",
+   "en": "Pouch of sea water",
+   "cs": "Vak mořské vody",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 6,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "gather:sea"
+   ],
+   "loot": [],
+   "uses": [
+    "1 meal",
+    "processed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v14/items_v14.glb",
+    "triangles": 3014,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "N",
+   "visual": "",
+   "work": "",
+   "progress": "",
+   "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
    "id": "foldingKayak",
    "en": "Folding kayak",
    "cs": "Skládací kajak",
@@ -5776,8 +5865,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 4392
    },
-   "unitTests": 9,
-   "browserTests": 12,
+   "unitTests": 10,
+   "browserTests": 13,
    "grade": "A",
    "visual": "",
    "work": "",

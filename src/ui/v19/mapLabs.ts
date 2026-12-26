@@ -28,3 +28,11 @@ export function labCard(lab: Lab, cs: boolean, grid: (p: { x: number; z: number 
   const pools = lab.rooms.filter(r => r.kind === 'pool').length, floors = 1 + Math.max(...lab.rooms.map(r => r.level)), named = lab.rooms.filter(r => !['pool', 'corridor', 'landing'].includes(r.kind)), row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`;
   return { title: labTitle(lab, cs), body: `<dl>${row(cs ? 'Čtverec' : 'Square', grid(lab))}${row(cs ? 'Vstupy' : 'Entrances', `${pools} × ${cs ? 'bazén zespodu' : 'pool from below'}`)}${row(cs ? 'Hloubka vstupu' : 'Entrance depth', `${Math.round(-(lab.floor - LAB.SKIRT))} m`)}${row(cs ? 'Místnosti' : 'Rooms', String(lab.rooms.length))}</dl><div class="plans">${Array.from({ length: floors }, (_, l) => floorPlan(lab, l, cs)).join('')}</div><p class="rooms">${named.map(r => `${lab.rooms.indexOf(r) + 1} ${NAME[r.kind][cs ? 1 : 0]}`).join(' · ')}</p>` };
 }
+
+/** A boat from above, pointing the way it lies, or two wheels. */
+export function drawCraft({ c, ink }: Pen, x: number, y: number, s: number, yaw: number, kind: string): void {
+  c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = ink; c.fillStyle = kind === 'submarine' ? '#e0a63c' : '#f2e3b8';
+  if (kind === 'bicycle') { c.beginPath(); c.arc(0, 0, s, 0, 7); c.fillStyle = ink; c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#f2e3b8'; for (const k of [-.46, .46]) { c.beginPath(); c.arc(k * s, s * .22, s * .30, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-.46 * s, s * .22); c.lineTo(-.14 * s, -.30 * s); c.lineTo(.34 * s, -.30 * s); c.lineTo(.46 * s, s * .22); c.moveTo(.34 * s, -.30 * s); c.lineTo(.26 * s, -.52 * s); c.stroke(); }
+  else { c.rotate(-yaw); c.beginPath(); c.moveTo(0, -s * 1.15); c.quadraticCurveTo(s * .62, -s * .35, s * .46, s * .85); c.lineTo(-s * .46, s * .85); c.quadraticCurveTo(-s * .62, -s * .35, 0, -s * 1.15); c.closePath(); c.fill(); c.stroke(); }
+  c.restore();
+}

@@ -92,20 +92,21 @@ World revision 13. Until the whole stage is checked, only a development or QA bu
 | O-C | underwater laboratories: graph, rooms, moonpool, puzzle, loot, map | built and walked through in the game; waits for Roman's play test; frame time in O-G |
 | O-D | diving: tank, mask, fins, air refill | done and checked in the game (`diving-qa.mjs`); waits for Roman's play test |
 | O-E | kayak, motor boat, fast boat, one-seat submarine | done and checked in the game (`craft-qa.mjs`, 42 checks); waits for Roman's play test |
-| O-F | bicycle, salt water, sea area on the Development Island | open |
+| O-F | bicycle, salt water, sea area on the Development Island | done and checked in the game (`bike-qa.mjs`, `island-sea-qa.mjs`); waits for Roman's play test |
 | O-G | saves, performance, integration, revision 13 for every new game | open |
 | O-H | pictures for README and web, hand-over (takes over X14) | open |
 
 ## Průběžný přehled pro Romana
 
-Aktualizováno 2026-12-25. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí a metrem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
+Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí a metrem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
 
 | Stav | Úkoly |
 | --- | --- |
 | ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X12b/X13b průzkum podzemí ve Fly Mode · přepnutí nových her na svět s metrem · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr, stíny, sklo, předměty v trávě a dohled v lese · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
-| 🟡 Právě se dělá | integrační milník: savy, výkon, Full Release QA, předávací dokumenty |
-| ⏳ Zbývá | X14 čtyři obrázky, README a web |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky. Práce na to nečeká. |
+| ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu |
+| 🟡 Právě se dělá | O-G savy, výkon, integrace a zapnutí nového moře pro nové hry |
+| ⏳ Zbývá | O-H (X14) obrázky, README a web · jedna Full Release QA na finálním kandidátovi |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

@@ -37,9 +37,9 @@ export class PhysicsWorld {
     if(!more)this.settle();
   }
   /** The ground touches the box of every solid. Rapier looks through all pairs of the older of two shapes for each new one, so the ground comes last: 5 ms instead of 300. */
-  private ground:RAPIER.ColliderDesc|null=null;
+  private ground:RAPIER.ColliderDesc|null=null;private soil=-1;
   /** Makes every solid added so far answer to rays and shapes. */
-  settle():void{if(this.ground)this.world.createCollider(this.ground);this.ground=null;this.world.step();}
+  settle():void{if(this.ground)this.soil=this.world.createCollider(this.ground).handle;this.ground=null;this.world.step();}
   /** Rock drawn as a skin of triangles: the inside of a cave. */
   addRock(positions:Float32Array,indices:Uint32Array):void{this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices,RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.9));}
   /** Solid things that stay where they are. Those with a `nodeId` go away with their resource. */
@@ -71,7 +71,7 @@ export class PhysicsWorld {
   removeMover(id:string):void{const body=this.movers.get(id);if(body)this.world.removeRigidBody(body);this.movers.delete(id);}
   placeMover(id:string,p:Vec3,q:{x:number;y:number;z:number;w:number}):void{const body=this.movers.get(id);if(!body)return;body.setTranslation({x:p.x,y:p.y,z:p.z},false);body.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},false);}
   /** Does anything but the ground, loose items and the player stand where a hull of a mover would be? */
-  hullBlocked(id:string,center:Vec3,q:{x:number;y:number;z:number;w:number},half:readonly [number,number,number]):boolean{return this.world.intersectionWithShape(center,q,new RAPIER.Cuboid(...half),undefined,WITHOUT_ITEMS,this.collider,this.movers.get(id),c=>c.shape.type!==RAPIER.ShapeType.TriMesh)!==null;}
+  hullBlocked(id:string,center:Vec3,q:{x:number;y:number;z:number;w:number},half:readonly [number,number,number],/** Walls of caves count as well. */rocks=false):boolean{return this.world.intersectionWithShape(center,q,new RAPIER.Cuboid(...half),undefined,WITHOUT_ITEMS,this.collider,this.movers.get(id),c=>rocks?c.handle!==this.soil:c.shape.type!==RAPIER.ShapeType.TriMesh)!==null;}
   /** First solid below a point, as a height, or null. */
   floorBelow(from:Vec3,max:number):number|null{const hit=this.world.castRay(new RAPIER.Ray(from,{x:0,y:-1,z:0}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?from.y-hit.timeOfImpact:null;}
   /** Takes in what was added or moved while the player is carried and does not walk. */

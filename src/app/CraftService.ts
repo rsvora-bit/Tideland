@@ -85,7 +85,7 @@ export class CraftService{
     this.host.notify('Kajak patří na vodu · postav se k ní blíž','A kayak belongs on the water · stand closer to it');return false;
   }
   private board(u:Unit,quiet=false):void{
-    const {player}=this.host,c=u.craft;this.pilot=u;this.memory.helm=c.id;c.last=this.now;this.input=REST;this.steer=0;this.stroke=0;this.warned=0;this.docking=null;player.autoRun=false;player.face(c.yaw,c.kind==='motorBoat'||c.kind==='speedBoat'?-.15:-.06);this.seat(u,true);this.wake.clear();this.panelText='';this.started=-9;if(quiet)return;this.host.sound(c.kind==='kayak'?'foley.bag':'foley.crate',{x:c.x,y:c.y+.4,z:c.z},.5);this.host.save();
+    const {player}=this.host,c=u.craft;this.pilot=u;this.memory.helm=c.id;c.last=this.now;c.used=true;this.input=REST;this.steer=0;this.stroke=0;this.warned=0;this.docking=null;player.autoRun=false;player.face(c.yaw,c.kind==='motorBoat'||c.kind==='speedBoat'?-.15:-.06);this.seat(u,true);this.wake.clear();this.panelText='';this.started=-9;if(quiet)return;this.host.sound(c.kind==='kayak'?'foley.bag':'foley.crate',{x:c.x,y:c.y+.4,z:c.z},.5);this.host.save();
   }
   private seat(u:Unit,first:boolean):void{const s=CRAFT[u.craft.kind],p=u.now;this.v.set(...s.eye).applyQuaternion(this.turn(p,this.q));const feet={x:p.x+this.v.x,y:p.y+this.v.y-PLAYER.EYE_HEIGHT,z:p.z+this.v.z};this.host.player.glide(feet,first);this.host.moved(feet);}
   /** Gets out: onto a jetty or the shore when there is one within reach, into the laboratory from its pool, else into the water beside the hull. */
@@ -169,7 +169,7 @@ export class CraftService{
   }
   /** Light of the lamps for the one lamp the player carries. */
   lamp(out:THREE.Vector3):boolean{const u=this.pilot;if(!u||!u.craft.lights||u.craft.fuel<=0||u.craft.kind==='kayak')return false;const f=ahead(u.now.yaw),d=u.craft.kind==='submarine'?5:7;out.set(u.now.x+f.x*d,u.now.y+(u.craft.kind==='submarine'?.4:1.3),u.now.z+f.z*d);return true;}
-  report():{id:string;kind:CraftKind;x:number;y:number;z:number;yaw:number;speed:number;mine:boolean;fuel:number;hull:number;dock:string|null}[]{return [...this.units.values()].map(u=>({id:u.craft.id,kind:u.craft.kind,x:u.craft.x,y:u.craft.y,z:u.craft.z,yaw:u.craft.yaw,speed:craftSpeed(u.craft,u.motion),mine:u===this.pilot,fuel:u.craft.fuel,hull:u.craft.hull,dock:u.craft.dock??null}));}
+  report():{id:string;kind:CraftKind;x:number;y:number;z:number;yaw:number;speed:number;mine:boolean;fuel:number;hull:number;dock:string|null;used:boolean}[]{return [...this.units.values()].map(u=>({id:u.craft.id,kind:u.craft.kind,x:u.craft.x,y:u.craft.y,z:u.craft.z,yaw:u.craft.yaw,speed:craftSpeed(u.craft,u.motion),mine:u===this.pilot,fuel:u.craft.fuel,hull:u.craft.hull,dock:u.craft.dock??null,used:!!u.craft.used}));}
   boardById(id:string):boolean{const u=this.units.get(id);if(!u)return false;this.board(u);return true;}
   dispose():void{for(const u of this.units.values())this.drop(u);this.units.clear();this.view.dispose();this.wake.dispose();this.ghost.dispose();this.host.panel.remove();for(const at of dryHulls.at.value)at.set(0,0,0,0);}
 }

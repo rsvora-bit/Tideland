@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {disposeObject3DResources} from '../resourceOwnership';
 
-export type ModelPackV6='stations_v6'|'containers_v6'|'items_v6'|'held_v6'|'stations_v7'|'items_v7'|'containers_v9'|'items_v11'|'items_v14'|'stations_v11'|'trains_v12'|'air_v13'|'craft_v15';
+export type ModelPackV6='stations_v6'|'containers_v6'|'items_v6'|'held_v6'|'stations_v7'|'items_v7'|'containers_v9'|'items_v11'|'items_v14'|'stations_v11'|'trains_v12'|'air_v13'|'craft_v15'|'bike_v15';
 /** One pack of tools/world-art/build_stations_v6.py, build_items_v7.py or build_containers_v9.py. Its meshes carry no materials: `V4SurfaceLibrary.apply` gives every slot its surface. */
 export async function loadModelsV6(pack:ModelPackV6):Promise<THREE.Group>{
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);

@@ -67,6 +67,26 @@ def it_foldingKayak(a):
     for s, x in ((-1, -.20), (1, .16)): sweep(a, 'wood', [(x - .16, s * .012, .262), (x - .12, s * .012 - .075, .270), (x, s * .012 - .105, .272), (x + .12, s * .012 - .075, .270), (x + .16, s * .012, .262), (x + .10, s * .012 + .060, .268), (x - .10, s * .012 + .060, .268)], .0095, 2, 8, 4, (1.0, .74, .48), closed=True)
     for x in (-.17, .17): sweep(a, 'leather', [(x + math.cos(j * pi / 5) * 0, math.sin(j * pi / 5) * .140, .135 + math.cos(j * pi / 5) * .150) for j in range(10)], .014, 2, 7, 3, (.30, .16, .08), closed=True, flat=.35); a.box('steel', (.040, .012, .034), (x, -.139, .16), k=1, bev=.003, tint=1.)
     sweep(a, 'canvas', [(-.13, -.05, .283), (-.10, -.07, .335), (0, -.08, .352), (.10, -.07, .335), (.13, -.05, .283)], .013, 1, 8, 4, ORANGE, flat=.5)
+def folded_wheel(a, x, y0, z0, r):
+    ring = lambda q, n: [(x, y0 + math.cos(i / n * 2 * pi) * q, z0 + math.sin(i / n * 2 * pi) * q) for i in range(n)]
+    sweep(a, 'leather', ring(r - .020, 16), .0205, 2, 9, 2, (.075, .075, .075), closed=True); sweep(a, 'steel', ring(r - .043, 16), .0100, 1, 6, 2, .85, closed=True); a.cyl('steel', .021, .07, (x, y0, z0), 'X', seg=12, tint=.75)
+    for i in range(14): q = i / 14 * 2 * pi; w = q + (.42 if i % 2 else -.42); a.tube('steel', [(x + (.022 if i % 4 < 2 else -.022), y0 + math.cos(w) * .028, z0 + math.sin(w) * .028), (x, y0 + math.cos(q) * (r - .045), z0 + math.sin(q) * (r - .045))], .0028, k=1, seg=4, tint=.9)
+def it_bicycle(a):
+    """The bicycle folded in the middle: wheels side by side, frame between them, bar turned down, seat on top."""
+    PAINT = (.10, .30, .26); folded_wheel(a, -.085, -.03, .335, .335); folded_wheel(a, .085, .06, .335, .335)
+    for p, q, r, c in (((-.02, -.03, .335), (-.01, .10, .74), .0165, PAINT), ((.02, .06, .335), (.01, .10, .74), .0165, PAINT), ((-.03, -.24, .40), (0, .10, .60), .0190, PAINT), ((.03, .30, .40), (0, .02, .58), .0190, PAINT), ((0, .10, .70), (0, .12, .90), .0125, (.7, .7, .7))): a.tube('enamel' if r > .013 else 'steel', [p, q], r, k=2, seg=11, tint=c)
+    a.blob('leather', (.105, .140, .034), (0, .14, .925), k=2, sub=3, sq=.55, tint=(.36, .18, .09)); a.cyl('steel', .088, .005, (.0, .04, .40), 'X', seg=24, tint=.75); a.tube('steel', [(0, .04, .40), (0, .15, .27)], .009, k=1, seg=7, tint=.85); a.box('leather', (.09, .066, .022), (.03, .15, .27), k=1, bev=.005, tint=.07)
+    sweep(a, 'steel', [(-.155, -.22, .42), (-.150, -.25, .52), (-.09, -.27, .66), (0, -.25, .70), (.09, -.27, .66), (.150, -.25, .52), (.155, -.22, .42)], .0110, 2, 9, 4, .95)
+    for s in (-1, 1): a.tube('leather', [(s * .155, -.22, .43), (s * .153, -.215, .32)], .0168, k=2, seg=11, tint=(.34, .16, .08))
+    a.tube('steel', [(0, -.24, .40), (0, -.25, .70)], .0125, k=1, seg=9, tint=.95)
+def it_seaWater(a):
+    """Clear carboy in a rope net: sea water with a crust of salt at the neck."""
+    lathe(a, 'glass', [(.0, .004), (.072, .004), (.088, .018, 2), (.092, .060, 2), (.090, .135, 2), (.070, .178, 2), (.032, .200, 2), (.027, .232), (.030, .236)], (0, 0, 0), (0, 0, 0), 24, k=2, tint=(.50, .72, .74), cap=False)
+    lathe(a, 'enamel', [(0, .008), (.068, .008), (.083, .021, 2), (.0865, .060, 2), (.0855, .128, 2), (.0, .129)], (0, 0, 0), (0, 0, 0), 22, k=2, tint=(.06, .34, .38)); a.cyl('wood', .0245, .045, (0, 0, .246), 'Z', seg=12, tint=(1.05, .78, .50))
+    for i in range(11): q = i / 11 * 2 * pi; a.blob('canvas', (.013, .013, .008 + .004 * (i % 3)), (math.cos(q) * .033, math.sin(q) * .033, .203 + .004 * (i % 2)), k=1, sub=1, sq=.2, tint=(1.5, 1.5, 1.45))
+    for z, r in ((.030, .0935), (.085, .0955), (.140, .0925)): sweep(a, 'canvas', [(math.cos(j * pi / 6) * r, math.sin(j * pi / 6) * r, z) for j in range(12)], .0042, 1, 6, 2, (.62, .50, .32), closed=True)
+    for i in range(8): q = i * pi / 4; sweep(a, 'canvas', [(math.cos(q) * .094, math.sin(q) * .094, .020), (math.cos(q + .25) * .097, math.sin(q + .25) * .097, .085), (math.cos(q) * .093, math.sin(q) * .093, .145), (math.cos(q) * .040, math.sin(q) * .040, .204)], .0036, 1, 5, 4, (.62, .50, .32))
+    sweep(a, 'canvas', [(-.034, 0, .206), (-.060, 0, .262), (0, 0, .300), (.060, 0, .262), (.034, 0, .206)], .0055, 1, 7, 4, (.62, .50, .32))
 def ic_paddle(a): it_paddle(a); [setattr(v.co, 'x', math.copysign(.30 + (abs(v.co.x) - .30) * (.25 if abs(v.co.x) < .68 else 1) - (0 if abs(v.co.x) < .68 else .285), v.co.x)) for bm in a.g.values() for v in bm.verts if abs(v.co.x) > .30]
 
 def write14(name, prefix):

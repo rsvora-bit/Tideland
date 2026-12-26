@@ -67,6 +67,21 @@ No name, model, picture, sound or number was copied.
 - Saved: kind, place, heading, fuel, hull, cargo, mooring, lamps and who sits at the helm. After loading the motor stands.
 - Known: rings of raindrops and splashes can show on the floor of an open boat.
 
+## Bicycle and salt water (O-F)
+
+- Rules in `src/world/bicycle.ts` (pure, tested), riding, bell and folding in `src/app/BikeService.ts`, picture in `src/rendering/craft/bikeView.ts`. Two to four bicycles stand by the roads of an island that has roads; at most 10.
+- Pedals, standing up in them, brakes, slope and surface: a road rolls best, then track, grass, snow and sand. Measured in the game on seed 731942: 22 km/h on a road, 17 on grass. Solid things stop it, deep water puts the rider off, a brake holds on a slope.
+- Made at workbench II after Material Refining: 4 metal pipes, 2 gears, 2 springs, leather, rope. A hammer folds it into the pack. The saddle, place and heading are saved.
+- The map shows boats and bicycles the player has used.
+- The sea is salt: an empty pouch can be filled, but not drunk. Boiling costs 2 wood and 24 seconds for one pouch, or 3 wood for two in the kitchen. Rivers, lakes and rain collectors are as before.
+
+## Development Island: zones T, U and V
+
+- T `road`: two bicycles at the causeway; asphalt, sand beside it, the hill and the road bridge of zone P.
+- U `sea`: beach with one of each craft, filled up, a sign each; a chest with the diving gear, paddle, fuel, card and parts; a repair bench that fills tanks; a fire with salt water. Animals keep 55 m away.
+- V `lab`: a real small laboratory with seven rooms, laid by the rules of the main island at one fixed place (floor 14.7 m below the surface, bed 19 to 21 m).
+- Flying: J into the nearest laboratory and back to where the flight was, on every island that has one; N also shows the names of rooms, the pool as the way in, joints and card locks. In ordinary play there is no such way.
+
 ## Checks
 
 - `tests/unit/world/lab-plan.test.ts`, `lab-walk.test.ts`: plans on six seeds; over the real solids everything can be reached on foot from the pool.
@@ -76,3 +91,5 @@ No name, model, picture, sound or number was copied.
 - `scripts/qa/world/ocean-qa.mjs`: bed and rocks stop a diver beyond the old edge, the current at the end, a save made there opens there.
 - `scripts/qa/visual/ocean-views.mjs`: pictures by day, at night and in a storm.
 - `tests/unit/world/craft.test.ts`, `scripts/qa/world/craft-qa.mjs`: boats and submarine by keyboard. `scripts/qa/visual/craft-views.mjs`: wake, night, storm.
+- `tests/unit/world/bicycle.test.ts`, `sea-water.test.ts`, `scripts/qa/world/bike-qa.mjs`: riding, surfaces, obstacle, folding, saving; salt water from the pouch to the fire.
+- `scripts/qa/world/island-sea-qa.mjs`: zones T, U and V, flight, marks, map, and the ride over the bridge.

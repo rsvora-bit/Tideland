@@ -6,7 +6,7 @@ import {gridHeight} from './heightGrid';
 import {Noise,randomSource,smoothstep} from '../world/noise';
 import {climateWarp,coastBreaks,landRelief,relief} from './relief';
 import {surfaceClimate} from '../world/climate';
-import {DEVELOPMENT_ISLAND,developmentTerrainHeight} from '../world/developmentIsland';
+import {DEVELOPMENT_ISLAND,developmentTerrainHeight,inDevelopmentSea} from '../world/developmentIsland';
 import {DEVELOPMENT_FRESH_WATER,SHORE,carveFreshWater,tideAt,freshCells,freshWaterDistance,type FreshWaterPlan} from '../world/freshWater';
 import {planFreshWater} from '../world/freshPlan';
 
@@ -79,7 +79,7 @@ export class IslandTerrain {
       let sand=(1-smoothstep(1.6,4.8,h))*(1-rock);
       // The bed and the edge of a river are gravel and mud, not grass.
       if(this.fresh&&this.nearFresh?.[i])sand=Math.max(sand,(1-smoothstep(.4,SHORE+1.6,freshWaterDistance(this.fresh,x,z)))*.86*(1-rock));
-      if(this.sea&&h<-2.4){drawSeaGround(this.noise,x,z,h,slope,rock,i,weights,climateWeights,colors);return;}
+      if((this.sea||this.developmentIsland&&inDevelopmentSea(x,z))&&h<-2.4){drawSeaGround(this.noise,x,z,h,slope,rock,i,weights,climateWeights,colors);return;}
       weights[i*3]=sand;weights[i*3+1]=rock;weights[i*3+2]=1-sand-rock;
       const variation=.87+n1*.24;let tr=1,tg=1,tb=1,arid=0,snow=0,forest=0,marsh=0;if(this.generation===5){const c=this.climateAtRaw(x,z,h),wetlandNoise=this.revision>=6?this.noise.at(x*.0071+72,z*.0071-31):0;({snow,arid,forest,marsh}=surfaceClimate(c,h,slope,wetlandNoise));tr=.95+(.78-.95)*forest;tg=1+(.94-1)*forest;tb=.86+(.72-.86)*forest;tr+=(1.08-tr)*arid;tg+=(.93-tg)*arid;tb+=(.70-tb)*arid;tr+=(1.28-tr)*snow;tg+=(1.30-tg)*snow;tb+=(1.34-tb)*snow;tr+=(.91-tr)*rock;tg+=(.94-tg)*rock;tb+=(.96-tb)*rock;tr+=(1.03-tr)*marsh;tg+=(.99-tg)*marsh;tb+=(.87-tb)*marsh;}/* Wet ground beside fresh water. */if(this.fresh?.even&&this.nearFresh?.[i]){const dry=.66+.34*smoothstep(0,3,freshWaterDistance(this.fresh,x,z));tr*=dry;tg*=dry;tb*=dry;}colors[i*3]=variation*tr;colors[i*3+1]=variation*tg;colors[i*3+2]=variation*tb;
       climateWeights[i*4]=arid;climateWeights[i*4+1]=snow;climateWeights[i*4+2]=forest;climateWeights[i*4+3]=marsh;
@@ -197,6 +197,8 @@ export class IslandTerrain {
 
   /** Triangle interpolation is identical to the indexed Rapier ground mesh. */
   heightAt(x:number,z:number):number {return this.sea&&(x<-this.halfSize||z<-this.halfSize||x>=this.halfSize||z>=this.halfSize)?this.sea.heightAt(x,z):gridHeight(this,x,z);}
+  /** Is there a deep sea with its laboratories, boats and life? */
+  get deep():boolean{return !!this.sea||this.developmentIsland;}
   /** Half the edge of the world with its sea. */
   get seaHalf():number{return this.sea?.half??this.halfSize;}
   slopeAt(x:number,z:number):number{return Math.hypot(this.heightAt(x+2,z)-this.heightAt(x-2,z),this.heightAt(x,z+2)-this.heightAt(x,z-2))/4;}

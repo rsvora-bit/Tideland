@@ -14,6 +14,7 @@ Original geometry, made by scripts for Tideland (Claude Code, December 2026, Ble
 | `models-v13/air_v13`: supply plane, propeller, crate, parachute in the air and on the ground | `tools/world-art/build_air_v13.py`; no real type or marking |
 | `models-v14/items_v14`: diving tank, mask, fins, paddle, folding kayak; `ui-v19/worn-*`: the gear on the inventory figure | `tools/world-art/build_items_v14.py`, icons `render_icons_v14.py`; `ui/render_survivor_gear.py`, `ui/pack-survivor-gear.mjs` |
 | `models-v15/craft_v15`: kayak, motor boat, fast boat, submarine | `tools/world-art/build_craft_v15.py`; own design, sounds from the recordings already listed |
+| `models-v15/bike_v15`: bicycle; `items_v14`: folded bicycle, pouch of sea water | `tools/world-art/build_bike_v15.py`, `build_items_v14.py`; own design, bell and tyres are synthesised in `src/audio/synth.ts` |
 | `icons-v7` | `tools/world-art/render_icons_v7.py`, then `lift-dark-icons.mjs`; rendered from the models above |
 
     blender -b --factory-startup -P <script> -- <rawDir>

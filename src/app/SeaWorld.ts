@@ -1,3 +1,4 @@
+import {inDevelopmentSea} from '../world/developmentIsland';
 import * as THREE from 'three';
 import type {Environment} from '../rendering/environment';
 import type {PhysicsWorld} from '../physics/PhysicsWorld';
@@ -22,7 +23,7 @@ export class SeaWorld{
   /** Laboratory in which the eye is, or null. */
   inside:Lab|null=null;private elapsed=0;
   constructor(private readonly host:SeaHost){
-    const e=host.environment,labs=e.labs;this.garden=new SeaGarden({noise:e.terrain.noise,heightAt:(x,z)=>e.heightAt(x,z),free:(x,z)=>labClear(labs,x,z)},e.stoneOfSea,{set:(id,hulls)=>host.physics()?.setStructure(id,hulls.map(h=>({position:{x:0,y:0,z:0},halfExtents:{x:0,y:0,z:0},hulls:[h]}))),remove:id=>host.physics()?.removeStructure(id)});host.scene.add(this.garden.root);
+    const e=host.environment,labs=e.labs;this.garden=new SeaGarden({noise:e.terrain.noise,heightAt:(x,z)=>e.heightAt(x,z),free:(x,z)=>labClear(labs,x,z)&&(!e.developmentIsland||inDevelopmentSea(x,z))},e.stoneOfSea,{set:(id,hulls)=>host.physics()?.setStructure(id,hulls.map(h=>({position:{x:0,y:0,z:0},halfExtents:{x:0,y:0,z:0},hulls:[h]}))),remove:id=>host.physics()?.removeStructure(id)});host.scene.add(this.garden.root);
     this.works=labs.map(lab=>{const w=new LabWorks(lab,(x,z)=>e.heightAt(x,z),e.terrain.noise.seed);w.root.visible=false;host.scene.add(w.root);return w;});
   }
   async dress(library:V4SurfaceLibrary,cs:boolean):Promise<void>{for(const w of this.works){await w.dress(library);w.setLanguage(cs);}}
