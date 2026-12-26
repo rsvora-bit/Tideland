@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {withoutSnow} from '../snowCover';
 import {SEA_GLSL,seaMaterial,seaUniforms} from './seaLight';
 
 /** State of the laboratory the player is in or near: power of its lamps 0 to 1, and 1 while the eye is inside. */
@@ -7,7 +8,7 @@ const NO_SUN=THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS >
 const FOG='#ifdef USE_FOG\n{vec3 dry=gl_FragColor.rgb;gl_FragColor.rgb=seaLoss(gl_FragColor.rgb,vFogDepth);float ff=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(mix(gl_FragColor.rgb,fogColor,ff),dry,labInside);}\n#endif';
 /** Rooms get the light written into their shape: `bake` always burns, `live` waits for the power. Neither sun nor sky comes in; the water lies between the eye and the room only from outside. */
 export function labMaterial(material:THREE.Material,slot:string):void{
-  if(!(material instanceof THREE.MeshStandardMaterial))return;const before=material.onBeforeCompile,key=material.customProgramCacheKey,glow=slot==='glow'||slot==='lamp',lamp=slot==='lamp';
+  if(!(material instanceof THREE.MeshStandardMaterial))return;withoutSnow(material);const before=material.onBeforeCompile,key=material.customProgramCacheKey,glow=slot==='glow'||slot==='lamp',lamp=slot==='lamp';
   material.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);Object.assign(s.uniforms,seaUniforms,labUniforms);
     s.vertexShader=s.vertexShader.replace('void main() {',`${lamp?'':'attribute vec3 bake,live;'}uniform float labPower,labTime;varying vec3 vLab;\nvoid main() {${lamp?'vLab=vec3(.75);':`float beat=1.-.12*step(.985,fract(sin(floor(labTime*9.)*12.9898)*43758.5453));vLab=bake+live*labPower*beat;`}`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\n${SEA_GLSL}\nuniform float labInside;varying vec3 vLab;`).replace('#include <fog_fragment>',FOG);
@@ -21,7 +22,7 @@ export function labMaterial(material:THREE.Material,slot:string):void{
 }
 /** The hull has stood in the sea for years: a film of algae in patches, thicker on whatever faces up. */
 export function hullMaterial(material:THREE.Material):void{
-  seaMaterial(material,'lab');const before=material.onBeforeCompile;material.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','{vec3 q=vSeaAt;float g=sin(q.x*1.3+sin(q.y*2.1))*sin(q.z*1.1+sin(q.x*1.9))+.5*sin(q.y*3.7+q.x*2.3)*sin(q.z*4.1);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.045),clamp(smoothstep(.15,1.1,g)*.42+max(0.,vSeaN.y)*.4,0.,.65));}\n#include <roughnessmap_fragment>');};
+  withoutSnow(material);seaMaterial(material,'lab');const before=material.onBeforeCompile;material.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','{vec3 q=vSeaAt;float g=sin(q.x*1.3+sin(q.y*2.1))*sin(q.z*1.1+sin(q.x*1.9))+.5*sin(q.y*3.7+q.x*2.3)*sin(q.z*4.1);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.045),clamp(smoothstep(.15,1.1,g)*.42+max(0.,vSeaN.y)*.4,0.,.65));}\n#include <roughnessmap_fragment>');};
 }
 /** Thick panes: a faint green body, brighter where one looks along them. */
 export function labGlass():THREE.ShaderMaterial{return new THREE.ShaderMaterial({name:'Laboratory glass',transparent:true,depthWrite:false,side:THREE.DoubleSide,

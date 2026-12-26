@@ -11,10 +11,10 @@ describe('Development Island fixture',()=>{
     expect(developmentIslandLayout()).toEqual(developmentIslandLayout());
   });
 
-  it('defines twenty-three unique named, in-bounds teleport and camera markers',()=>{
+  it('defines twenty-four unique named, in-bounds teleport and camera markers',()=>{
     const layout=developmentIslandLayout();
-    expect(layout.zones.map(zone=>zone.id)).toEqual(['hub','grove','mining','coast','light','physics','construction','styles','sound','places','terrain','rock','forest','new','fresh','trains','river','metro','platform','power','road','sea','lab']);
-    expect(new Set(layout.zones.map(zone=>zone.id)).size).toBe(23);expect(new Set(layout.zones.map(zone=>zone.letter)).size).toBe(23);
+    expect(layout.zones.map(zone=>zone.id)).toEqual(['hub','grove','mining','coast','light','physics','construction','styles','sound','places','terrain','rock','forest','new','fresh','trains','river','metro','platform','power','road','sea','lab','snow']);
+    expect(new Set(layout.zones.map(zone=>zone.id)).size).toBe(24);expect(new Set(layout.zones.map(zone=>zone.letter)).size).toBe(24);
     const half=DEVELOPMENT_ISLAND.sizeMeters/2;
     for(const zone of layout.zones){
       expect(Math.abs(zone.position.x)).toBeLessThan(half);

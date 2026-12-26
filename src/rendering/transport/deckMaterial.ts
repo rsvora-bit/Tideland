@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {snowHold} from '../snowCover';
 import {ROAD_HALF,type TransportPlan} from '../../world/transport';
 import {beside,stations} from './kit';
 import {crossingAprons,type CrossingShape} from './crossing';
@@ -9,6 +10,7 @@ float dkH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract
 float dkN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dkH(i),dkH(i+vec2(1,0)),f.x),mix(dkH(i+vec2(0,1)),dkH(i+1.),f.x),f.y);}
 float dkCrack(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=g+vec2(dkH(i+g),dkH(i+g+17.3))-f;float d=dot(o,o);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 `;
+/** Asphalt. Dark and smooth, it holds less snow than grass, so its lines stay readable for a while. */
 export function deckMaterial(wetness:{value:number}):THREE.MeshStandardMaterial{
   const m=new THREE.MeshStandardMaterial({name:'Road deck',roughness:.86,metalness:0});m.userData.surfaceWetness=wetness;
   m.onBeforeCompile=s=>{s.uniforms.dkWet=wetness;
@@ -22,7 +24,7 @@ float dash=vLane.z<-.5?0.:.5+.5*cos(vLane.z/9.*6.2831853),main=step(-.5,vLane.z)
 diffuseColor.rgb=tar*(1.-.38*dkWet);`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.86,.72,patchy),.34,dkWet*.8);')
       .replace('#include <normal_fragment_maps>','{vec3 bump=vec3((fine-.5)*.35,0.,(grit-.5)*.35)*(1.-far);normal=normalize(normal+mat3(viewMatrix)*bump*.6);}');};
-  m.customProgramCacheKey=()=>'road-deck-v1';return m;
+  snowHold(m,.72);m.customProgramCacheKey=()=>'road-deck-v1';return m;
 }
 /** Top of every asphalted bridge between its kerbs and the asphalt up to the rails; null on an island without either. */
 export function roadDecks(plan:TransportPlan,rise:(road:TransportPlan['roads'][number],from:number,to:number,i:number)=>number,crossings:readonly CrossingShape[]=[]):THREE.BufferGeometry|null{

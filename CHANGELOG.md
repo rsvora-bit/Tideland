@@ -4,6 +4,8 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Snowfall (islands of v0.19 and later): clouds come first, flakes grow and thin out again, snow gathers on ground, rocks, roads, roofs, trees, stations and buildings and slowly melts. Mountains and the north get snow where the south gets rain, rooms stay dry, and the cover is saved.
+- Development Island: zone W shows snowfall in all its stages from the panel.
 - Development Island: paths, timber steps and finger posts join all test areas, the station, the metro, the lighthouse and the other places. Flying across it no longer stops for a moment when something is seen for the first time.
 - Trains run on when the driver lets go of the lever, brake before anything on the track and stop by themselves once nobody is aboard. A and D choose the branch at the next points, and there is a fourth step of power.
 - Zip line: hands hold the bar, the ride is smooth and the body swings with it. Wheels of trains strike the joints of the rails at their real speed.

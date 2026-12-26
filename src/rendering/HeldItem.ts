@@ -1,5 +1,6 @@
 import {reflectSky} from './skyReflection';
 import * as THREE from 'three';
+import {pauseSnow} from './snowCover';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rockGeometry} from '../world/models';
 import {flameMaterial} from './Flame';
@@ -459,7 +460,7 @@ export class HeldItem {
     const autoClear=renderer.autoClear;renderer.autoClear=false;
     // Cost of this pass alone (GameApp accumulates renderer.info across the frame's passes).
     const info=renderer.info?.autoReset===false?renderer.info.render:null,calls=info?.calls??0,triangles=info?.triangles??0;
-    try{renderer.clearDepth();renderer.render(this.scene,this.camera);}finally{renderer.autoClear=autoClear;}
+    try{renderer.clearDepth();pauseSnow(()=>renderer.render(this.scene,this.camera));}finally{renderer.autoClear=autoClear;}
     if(info){this.lastPass.calls=info.calls-calls;this.lastPass.triangles=info.triangles-triangles;}
   }
 }

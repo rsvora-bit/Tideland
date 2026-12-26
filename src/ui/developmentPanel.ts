@@ -2,9 +2,10 @@ import {poiName} from '../crafting/craftingGuidance';
 import {DEVELOPMENT_ALL_PLACES} from '../world/developmentTransport';
 import {DEVELOPMENT_ISLAND,DEVELOPMENT_ZONES,developmentTerrainHeight} from '../world/developmentIsland';
 
-export type DevelopmentTool='place'|'sky'|'style'|'bird'|'critter'|'voice'|'supply';
+export type DevelopmentTool='place'|'sky'|'style'|'bird'|'critter'|'voice'|'supply'|'snow';
 type Pair=readonly [en:string,cs:string];
 const SKY:readonly (readonly [string,Pair])[]=[['sunrise',['Sunrise','Východ']],['noon',['Noon','Poledne']],['sunset',['Sunset','Západ']],['midnight',['Night','Noc']],['clear',['Clear','Jasno']],['fog',['Fog','Mlha']],['rain',['Rain','Déšť']],['storm',['Storm','Bouřka']]];
+const SNOW:readonly (readonly [string,Pair])[]=[['begin',['Clouds come first','Začátek: přicházejí mraky']],['light',['Light snow','Slabé sněžení']],['heavy',['Heavy snow','Silné sněžení']],['covered',['Everything white','Vše pod sněhem']],['melting',['Melting','Tání']],['normal',['Back to normal weather','Zpět na běžné počasí']]];
 const STYLE:readonly (readonly [string,Pair])[]=[['original',['Original','Original']],['cinematic',['Cinematic Coast','Cinematic Coast']],['vibrant',['Vibrant Survival','Vibrant Survival']]];
 const BIRDS:readonly (readonly [string,Pair])[]=[['gull',['Gull','Racek']],['tit',['Tit','Sýkora']],['robin',['Robin','Červenka']],['finch',['Finch','Pěnkava']],['raven',['Raven','Krkavec']],['buzzard',['Buzzard','Káně']],['owl',['Owl','Sova']],['all',['Natural mix','Přirozená směs']]];
 const CRITTERS:readonly (readonly [string,Pair])[]=[['squirrel',['Squirrel','Veverka']],['crab',['Crab','Krab']],['frog',['Frog','Žába']],['butterfly',['Butterfly','Motýl']],['dragonfly',['Dragonfly','Vážka']],['all',['Natural mix','Přirozená směs']]];
@@ -33,7 +34,7 @@ export function developmentPanel():string{
     +`<p class="development-use" data-development-use aria-live="polite"></p>`
     +group(['Zones','Zóny'],DEVELOPMENT_ZONES.map(zone=>`<button data-development-action="zone" data-zone="${zone.id}" data-label="zone">${zone.letter} · ${zone.name.en}</button>`).join(''),'development-list')
     +group(['Places','Lokace'],DEVELOPMENT_ALL_PLACES.map(place=>`<button data-development-tool="place" data-value="${place.id}" data-kind="${place.kind}" data-label="place">${poiName('en',place.kind)}</button>`).join(''),'development-list')
-    +group(['Time and weather','Čas a počasí'],buttons('sky',SKY))+group(['Graphics style','Grafický styl'],buttons('style',STYLE))+group(['Call a bird','Přivolat ptáka'],buttons('bird',BIRDS))+group(['Call a small animal','Přivolat zvířátko'],buttons('critter',CRITTERS))
+    +group(['Time and weather','Čas a počasí'],buttons('sky',SKY))+group(['Snowfall (zone W)','Sněžení (zóna W)'],buttons('snow',SNOW))+group(['Graphics style','Grafický styl'],buttons('style',STYLE))+group(['Call a bird','Přivolat ptáka'],buttons('bird',BIRDS))+group(['Call a small animal','Přivolat zvířátko'],buttons('critter',CRITTERS))
     +group(['Sound from a direction','Zvuk ze směru'],`<select data-development-voice aria-label="Sound">${VOICES.map(([cue,label])=>`<option value="${cue}" ${two(label)}>${label[0]}</option>`).join('')}</select><select data-development-distance aria-label="Distance">${[3,10,25,60].map(m=>`<option value="${m}"${m===10?' selected':''}>${m} m</option>`).join('')}</select>${buttons('voice',FROM)}`)
     +group(['Supplies','Zásoby'],buttons('supply',[['tools',['Tools and torch','Nástroje a pochodeň']],['throw',['Things to throw','Věci k házení']],['new',['New items of v0.20','Nové předměty v0.20']],['fish',['Fishing rod and bait','Prut a návnada']],['fuel',['Fuel, pry bar, substation parts','Palivo, páčidlo, díly rozvodny']],['sea',['Diving gear, paddle, card and parts','Výstroj na potápění, pádlo, karta a díly']],['drop',['Call the supply plane','Přivolat letadlo se zásobami']],['build',['Building materials','Stavební materiál']],['refill',['Refill ores and trees','Obnovit rudy a stromy']]]));
 }

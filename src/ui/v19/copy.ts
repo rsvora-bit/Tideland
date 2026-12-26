@@ -22,7 +22,7 @@ export const COPY = {
   sideSurface: ['Surface', 'Povrch'], sideUnder: ['Underground', 'Podzemí'], sideLabel: ['Level of the map', 'Úroveň mapy'], stations: ['Stations', 'Stanice'], train: ['Train', 'Vlak'], railSwitch: ['Points', 'Výhybka'], portal: ['Tunnel mouth', 'Ústí tunelu'], entrance: ['Metro entrance', 'Vchod do metra'], stop: ['Station', 'Stanice'], nextStops: ['Next stations', 'Sousední stanice'],
   ownMarkers: ['My markers', 'Moje značky'], marker: ['Marker', 'Značka'], markHere: ['Mark my position', 'Označit moji polohu'], markerName: ['Marker name', 'Název značky'], markerIcon: ['Icon', 'Ikona'], done: ['Done', 'Hotovo'], setTarget: ['Set as target', 'Nastavit cíl'], deleteMarker: ['Delete', 'Smazat'],
   iconFlag: ['Flag', 'Vlajka'], iconHome: ['House', 'Dům'], iconOre: ['Ore', 'Ruda'], iconWood: ['Wood', 'Dřevo'], iconWater: ['Water', 'Voda'], iconChest: ['Storage', 'Zásoby'], iconDanger: ['Danger', 'Nebezpečí'], iconStar: ['Star', 'Hvězda'],
-  clearSky: ['Clear', 'Jasno'], rain: ['Rain', 'Déšť'], fog: ['Fog', 'Mlha'], storm: ['Storm', 'Bouře'], firstLoad: ['The first load takes the longest', 'První načtení trvá nejdéle'], tip: ['Tip.', 'Tip.'],
+  clearSky: ['Clear', 'Jasno'], rain: ['Rain', 'Déšť'], fog: ['Fog', 'Mlha'], snow: ['Snow', 'Sníh'], storm: ['Storm', 'Bouře'], firstLoad: ['The first load takes the longest', 'První načtení trvá nejdéle'], tip: ['Tip.', 'Tip.'],
 } as const satisfies Record<string, readonly [string, string]>;
 /** Controls panel: [keys, English, Czech]. `{action}` is replaced by the player's own binding. */
 export const CONTROLS: readonly (readonly [string, string, string])[] = [

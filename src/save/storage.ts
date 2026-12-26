@@ -88,11 +88,11 @@ export function validateGameState(value: unknown): value is GameState {
   for (const job of value.craftQueue) {
     if (!record(job) || typeof job.recipeId !== 'string' || !Object.hasOwn(RECIPES, job.recipeId) || !finite(job.total, 0, 3600) || !finite(job.remaining, 0, job.total) || job.total !== RECIPES[job.recipeId].craftTime) return false;
   }
-  if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
+  if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm','snow'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
     if(p.lootEdition!==undefined&&!integer(p.lootEdition,1,2))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)))return false;
-    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
+    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(weather.cover!==undefined&&(!Array.isArray(weather.cover)||weather.cover.length!==16||weather.cover.some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool','flakes','force','spell','chill'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;
     if(p.train!==undefined&&!validTrain(p.train))return false;

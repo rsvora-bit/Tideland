@@ -1,5 +1,5 @@
 import {WorldSurvival} from '../../survival/WorldSurvival';
-import {Weather,WEATHER} from '../../survival/Weather';
+import {ALL_WEATHER,Weather} from '../../survival/Weather';
 import {STATION_KINDS,type StationKind} from '../../survival/stations';
 import {ensureProgression} from '../../survival/progression';
 import {DevTerminal} from '../../survival/DevTerminal';
@@ -130,7 +130,7 @@ export class TestMode {
     t.register('teleport','spawn | <biome> | <landmark> · names: places',teleport,{...fixture,suggest:places});
     t.register('tp','spawn | <biome> | <landmark> · short for teleport',teleport,{...test,suggest:places});
     t.register('places','Landmarks and biomes you can teleport to',()=>{const here=this.host.simulation.state.player.position,rows=this.host.worldSurvival.pois.map(poi=>({poi,far:Math.hypot(poi.position.x-here.x,poi.position.z-here.z)})).sort((a,b)=>a.far-b.far).map(({poi,far})=>`${poi.id}  ${poi.name} · ${far.toFixed(0)} m`);return ['spawn',`biomes: ${Object.keys(TEST_BIOMES).join(', ')}`,...rows].join('\n');},test);
-    t.register('weather','clear | rain | fog | storm',args=>{if(!WEATHER.includes(args[0] as typeof WEATHER[number]))throw Error('Unknown weather');const w=ensureProgression(this.host.simulation.state).weather;w.kind=args[0] as typeof w.kind;w.remaining=300;},{...fixture,suggest:(_args,index)=>index===0?WEATHER:[]});
+    t.register('weather','clear | rain | fog | storm | snow',args=>{if(!ALL_WEATHER.includes(args[0] as typeof ALL_WEATHER[number]))throw Error('Unknown weather');const w=ensureProgression(this.host.simulation.state).weather;w.kind=args[0] as typeof w.kind;w.chill=1;w.remaining=300;},{...fixture,suggest:(_args,index)=>index===0?ALL_WEATHER:[]});
     t.register('heal','Restore all vitals',()=>this.host.dev('heal'),test);
     t.register('god','on | off · no damage, hunger or thirst',args=>{const on=onOff(args[0],this.host.godMode);if(on!==this.host.godMode)this.host.dev('god');return on?'God mode on':'God mode off';},{...test,suggest:switches});
     t.register('noclip','Toggle flight mode',()=>this.host.dev('fly'),test);

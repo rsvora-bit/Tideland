@@ -1,6 +1,7 @@
 import { lightUnderSea } from '../../sea/seaLight';
 import { styleUniforms } from '../../shaderStyle';
 import * as THREE from 'three';
+import { snowExpression } from '../../snowCover';
 import { ROAD_HALF, type TransportPlan } from '../../../world/transport';
 import { asset } from '../environmentArtOverhaul';
 import { envArtAssetUrl } from '../envArtAssetPath';
@@ -118,5 +119,7 @@ export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: n
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(1.,ao,.6)*1.25;reflectedLight.indirectSpecular*=ao;');
     lightUnderSea(s, 'vLP', 'gN');
   };
+  // Trodden ways and asphalt turn white last and thaw first, so they can be followed.
+  snowExpression(m, '1.-.47*max(road,asphalt)');
   m.customProgramCacheKey = () => 'landscape-ground-v7'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {snowOutside,withoutSnow} from '../snowCover';
 
 /** Loops over the sun leave the program: below the ground it never shines, whatever the shadow map knows. */
 const NO_SUN=THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS > 0 )','( 0 > 0 )');
@@ -14,7 +15,7 @@ export function trainMaterial(material:THREE.Material,slot=''):void{
   material.onBeforeCompile=function(shader,renderer){Reflect.apply(before,this,[shader,renderer]);shader.uniforms.cabinLamp=cabin.lamp;shader.uniforms.cabinDay=cabin.day;shader.uniforms.trainHalls=trainHalls;
     shader.vertexShader=shader.vertexShader.replace('void main() {','attribute float cabin;varying float vCabin;varying vec3 vPlace;\nvoid main() {vCabin=cabin;vec4 place=vec4(position,1.);\n#ifdef USE_INSTANCING\nplace=instanceMatrix*place;\n#endif\nvPlace=(modelMatrix*place).xyz;');
     shader.fragmentShader=shader.fragmentShader.replace('void main() {','varying float vCabin;varying vec3 vPlace;uniform float cabinLamp,cabinDay;uniform vec4 trainHalls[2];\nvoid main() {').replace('#include <metalnessmap_fragment>',`${/* Paint of vehicles is kept: worn at the edges, not blotched all over, and nearly clean inside. */slot==='enamel'?'{float worn=clamp(enamelWear*5.5,.42,1.18);diffuseColor.rgb*=mix(1.,worn,mix(.30,.10,vCabin))/worn;}':''}\n#include <metalnessmap_fragment>`).replace('#include <aomap_fragment>','#include <aomap_fragment>\n/* the roof keeps the light of the track out at night */reflectedLight.directDiffuse*=mix(1.,.06+.94*cabinDay,vCabin);reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.030,.034,.038),mix(vec3(.10,.11,.115),vec3(.34,.31,.25),cabinLamp),vCabin);\n{vec3 tn=normalize((vec4(normal,0.)*viewMatrix).xyz);float hall=0.;for(int i=0;i<2;i++){vec3 d=vPlace-trainHalls[i].xyz;hall+=trainHalls[i].w*(1.-smoothstep(26.,44.,length(d.xz)))*(1.-smoothstep(6.,8.,abs(d.y)));}reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.92,1.,.84)*hall*(.20+.26*max(tn.y,0.)+.10*abs(tn.x))*(1.-.6*vCabin);}');};
-  material.customProgramCacheKey=function(){return `${key.call(this)}|train|${slot}`;};material.needsUpdate=true;
+  snowOutside(material,'vCabin');material.customProgramCacheKey=function(){return `${key.call(this)}|train|${slot}`;};material.needsUpdate=true;
 }
 /** Window of a cab: clear glass with a little dirt and fine drops in the rain. It never writes depth, so nothing behind it is lost. */
 export function cabGlass():THREE.MeshBasicMaterial{
@@ -57,7 +58,7 @@ vec4 l=vec4(UH(i),UH(i+vec3(1,0,0)),UH(i+vec3(0,1,0)),UH(i+vec3(1,1,0))),h=vec4(
  * of the nearest tubes; nothing here adds a real light.
  */
 export function underMaterial(material:THREE.Material,slot=''):void{
-  if('fog' in material)material.fog=false;if(!(material instanceof THREE.MeshStandardMaterial))return;
+  withoutSnow(material);if('fog' in material)material.fog=false;if(!(material instanceof THREE.MeshStandardMaterial))return;
   const before=material.onBeforeCompile,key=material.customProgramCacheKey,glow=slot==='glow',damp=slot==='concrete'||slot==='stone',tiles=slot==='enamel',metres=material.map?.repeat.x??1;
   material.onBeforeCompile=function(shader,renderer){Reflect.apply(before,this,[shader,renderer]);Object.assign(shader.uniforms,{trainAt:headlight.at,trainWay:headlight.way,trainOn:headlight.on,underTime:below.time,underLook:below.look,underDay:below.day,underLamp:below.lamps});
     shader.vertexShader=shader.vertexShader.replace('void main() {',`attribute vec3 bake,live;varying vec3 vBake,vUnder;varying float vNarrow;uniform float underTime,underLook;uniform vec3 underDay;\n${FLICKER}\nvoid main() {vNarrow=step(1.5,live.y);${glow?'vBake=vec3(live.x>0.?underFlick(live.y):1.);':'vBake=bake+vec3(.92,1.,.84)*live.x*underFlick(live.y-2.*vNarrow)+underDay*live.z+underLook*(.34+.16*normal.y);'}vUnder=(modelMatrix*vec4(position,1.)).xyz;`);

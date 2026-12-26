@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {modelWithoutSnow,withoutSnow} from '../rendering/snowCover';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 import {wildlifeClip} from '../rendering/envArt/worldArtCatalog';
@@ -406,13 +407,14 @@ export class WildlifeSystem {
       }
     }
     const geometry=mergeGeometries(parts,false);for(const part of parts)part.dispose();if(!geometry)throw new Error('Could not combine wildlife model geometry');geometry.computeBoundingSphere();this.geometries.set(key,geometry);
-    let material=this.materials.get(key);if(!material){material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94});this.materials.set(key,material);}return geometry;
+    let material=this.materials.get(key);if(!material){material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94});withoutSnow(material);this.materials.set(key,material);}return geometry;
   }
   private createModel(actor:WildlifeActor){const key=this.geometryKey(actor),mesh=new THREE.Mesh(this.geometryFor(actor),this.materials.get(key)!);mesh.scale.setScalar(SPECIES[actor.species].scale);mesh.position.set(actor.position.x,actor.position.y,actor.position.z);mesh.rotation.y=actor.yaw+Math.PI;mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=true;return mesh;}
   /** Visual-only GLB substitution. Actor IDs, transforms, AI and gameplay boxes stay owned by the original system. */
   useAuthoredModels(models:Readonly<Partial<Record<WildlifeSpecies,{scene:THREE.Object3D;animations:readonly THREE.AnimationClip[]}>>>):number{
     if(this.authored.size)throw new Error('Authored wildlife models have already been installed');
     for(const species of new Set(this.actors.map(actor=>actor.species))){const source=models[species];if(!source)throw new Error(`Missing authored wildlife model for ${species}`);const names=new Set(source.animations.map(clip=>clip.name));if(!names.has('idle')&&!names.has('forage'))throw new Error(`Authored wildlife model ${species} is missing idle clips`);}
+    for(const source of Object.values(models))modelWithoutSnow(source.scene);
     const staged:{actor:WildlifeActor;root:THREE.Object3D;mixer:THREE.AnimationMixer;actions:Map<string,THREE.AnimationAction>;lods:THREE.Mesh[][]}[]=[];
     for(const actor of this.actors){
       const source=models[actor.species];if(!source)throw new Error(`Missing authored wildlife model for ${actor.species}`);

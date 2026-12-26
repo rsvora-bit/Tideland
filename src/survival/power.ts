@@ -7,13 +7,13 @@ export const POWER_RANGE=11;
 export const WATTS={generator:600,windGenerator:45,solarPanel:50,waterWheel:60,lamp:5,wallLamp:4,homesteadCore:10} as const;
 /** Watt-seconds of a full battery bank and the most it takes in or gives out: a small house for one night. */
 export const BATTERY={CAPACITY:18000,FLOW:60} as const;
-export interface PowerAir {/** Share of full power the river gives a wheel standing here. */flow?:(p:Vec3)=>number;hour:number;weather:'clear'|'rain'|'fog'|'storm';elapsed:number}
+export interface PowerAir {/** Share of full power the river gives a wheel standing here. */flow?:(p:Vec3)=>number;hour:number;weather:'clear'|'rain'|'fog'|'storm'|'snow';elapsed:number}
 const SOURCES=['generator','windGenerator','solarPanel','waterWheel'],LOADS=['lamp','wallLamp','homesteadCore'];
 export const LEVEL_KINDS:readonly string[]=['windGenerator','solarPanel','waterWheel','batteryBank','rainCollector'];
 
-export function solarOutput(air:PowerAir):number{const h=((air.hour%24)+24)%24;return Math.max(0,Math.min(1,(h-6)/2.5,(18.5-h)/2.5))*{clear:1,fog:.5,rain:.3,storm:.15}[air.weather];}
+export function solarOutput(air:PowerAir):number{const h=((air.hour%24)+24)%24;return Math.max(0,Math.min(1,(h-6)/2.5,(18.5-h)/2.5))*{clear:1,fog:.5,snow:.35,rain:.3,storm:.15}[air.weather];}
 /** Follows the weather, breathes slowly and is stronger on high ground. */
-export function windOutput(air:PowerAir,height:number):number{return Math.max(0,Math.min(1,({clear:.38,fog:.16,rain:.62,storm:.95}[air.weather])*(1+.35*Math.sin(air.elapsed/53)+.15*Math.sin(air.elapsed/17))+Math.max(0,Math.min(.25,height/240))));}
+export function windOutput(air:PowerAir,height:number):number{return Math.max(0,Math.min(1,({clear:.38,fog:.16,snow:.5,rain:.62,storm:.95}[air.weather])*(1+.35*Math.sin(air.elapsed/53)+.15*Math.sin(air.elapsed/17))+Math.max(0,Math.min(.25,height/240))));}
 export const generatorRuns=(s:Station)=>s.kind==='generator'&&s.active&&((s.job?.remaining??0)>0||!!s.inventory[0]);
 export const outputWatts=(s:Station)=>s.kind==='generator'?(generatorRuns(s)?WATTS.generator:0):s.kind==='windGenerator'||s.kind==='solarPanel'||s.kind==='waterWheel'?WATTS[s.kind]*(s.level??0):0;
 
@@ -44,7 +44,7 @@ export function poweredIds(stations:readonly Station[],kinds:readonly string[]):
 }
 /** Sun, wind and batteries. Charge moves by what the sources of a network leave over or lack. */
 export function tickPower(stations:readonly Station[],dt:number,air:PowerAir):void{
-  let battery=false,any=false;for(const s of stations){if(s.kind==='windGenerator'){s.level=windOutput(air,s.position.y);any=true;}else if(s.kind==='solarPanel'){s.level=solarOutput(air);any=true;}else if(s.kind==='waterWheel'){s.level=Math.min(1,(air.flow?.(s.position)??0)*({clear:1,fog:1,rain:1.1,storm:1.2}[air.weather]));any=true;}else if(s.kind==='batteryBank')battery=true;}
+  let battery=false,any=false;for(const s of stations){if(s.kind==='windGenerator'){s.level=windOutput(air,s.position.y);any=true;}else if(s.kind==='solarPanel'){s.level=solarOutput(air);any=true;}else if(s.kind==='waterWheel'){s.level=Math.min(1,(air.flow?.(s.position)??0)*({clear:1,fog:1,snow:1,rain:1.1,storm:1.2}[air.weather]));any=true;}else if(s.kind==='batteryBank')battery=true;}
   if(!battery||!(dt>0)&&!any)return;
   for(const net of powerNetworks(stations)){if(!net.batteries.length||!net.live)continue;const flow=Math.max(-BATTERY.FLOW,Math.min(BATTERY.FLOW,(net.supply-net.load)/net.batteries.length));for(const b of net.batteries)b.level=Math.max(0,Math.min(1,(b.level??0)+flow*dt/BATTERY.CAPACITY));}
 }

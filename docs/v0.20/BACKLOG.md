@@ -105,7 +105,7 @@ Order by Roman: HF1, HF2, HF3, SN, the rest of the ocean, BM, FI. His screenshot
 | HF1 | water at the coast, lighthouse roof, road bridges, level crossings, bright patches of the metro | done |
 | HF2 | zip line: hands on the grip, no jitter; trains go on without a driver and stop safely; points with A and D from the cab; faster engines; wheel sounds by speed, joints, points, bridges and tunnels | done, sounds not yet heard by a person |
 | HF3 | Development Island: paths between all zones; frame time measured before and after with the same cameras | done; menu start over its budget, see below |
-| SN | snowfall that comes and goes slowly, lies on ground, roofs, trees and roads, melts, is saved; sample on the Development Island | in progress |
+| SN | snowfall that comes and goes slowly, lies on ground, roofs, trees and roads, melts, is saved; sample on the Development Island | done |
 | BM | about seventeen new benchmark scenes with previews from the game | planned |
 | FI | pictures, README, website, one Full Release QA on the final candidate | planned |
 
@@ -152,6 +152,22 @@ Budgets on the ordinary island: GPU p50 9.39, p95 10.98 ms, 525 draws, 2,587,289
 
 Checks: `train-qa.mjs ride|free|save|couple|freight`, `camp-extras-qa.mjs zip`. Checks of HF1: `closed-qa.mjs` (also `ISLAND=1`), `road-joints-qa.mjs`, `power-places-qa.mjs`, `rivers-qa.mjs`, `water-levels-qa.mjs`, `transport-qa.mjs`.
 
+What SN brings:
+
+- **Weather:** some spells of rain and fog are cold ones (their known order does not change). Clouds come first, faster in wind, then a few flakes, then more; at the end the flakes thin out before the sky opens. A usual spell snows in the mountains and the north and rains in the south; the hardest one reaches the lowland. Coldest places keep snow all year.
+- **Cover:** kept for 16 bands of temperature and stored in the save; old saves load as before. About 3.5 minutes of heavy snowfall turn everything white, it melts more slowly. Warm rain takes it faster.
+- **Surfaces:** one common piece of shader for every lit material: ground, rocks, roads, bridges, rails, roofs, trees, bushes, stations, things and buildings. Flat parts first and in patches, steep ones late, walls never; roads and paths last. Nothing lies in rooms, under roofs or bridges: a picture of the roofs from above, 256 m wide, is drawn again only when the player has moved on, something was built or 25 s have passed. No geometry is added.
+- **Flakes:** 1,400 to 14,000 points by quality, drawn at once, none under a roof.
+- **Play:** colder, view a little shorter, footsteps in snow, less power from the sun. Vehicles, buildings and water behave as before; water does not freeze.
+- **Sample:** zone W of the Development Island, a hut between road and rails. The panel group Snowfall jumps to: clouds, light, heavy, everything white, melting, normal weather. Console: `weather snow`.
+- Found on the way: the huts of the building yard (zone F) had their roof lying on the floor; now it is on top.
+
+Measured on the M5, High, 1280 × 720, three states in turns within one page (medians of three): seed 13: 257.6 FPS without snow, 260.8 lying, 263.6 falling; Development Island 173.8, 171.3, 178.6. Budgets on the ordinary island: GPU p50 9.40, p95 11.41 ms, 524 draws, 2,587,153 triangles within limits; menu start 6,975 ms, still over its limit (open since HF3). Not measured on the RTX 5060.
+
+Limits: snow lies as a white layer without depth, no tracks stay in it; the lower side of some round crowns stays green; distant mountains on the horizon do not change.
+
+Check: `snowfall-qa.mjs` (7 checks), `snow.test.ts`.
+
 ## Průběžný přehled pro Romana
 
 Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí, metrem a hlubokým mořem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
@@ -161,9 +177,10 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X12b/X13b průzkum podzemí ve Fly Mode · přepnutí nových her na svět s metrem · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr, stíny, sklo, předměty v trávě a dohled v lese · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
 | ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře · O-H (X14) obrázky, README, web a návod k hraní · pěna v bouři |
 | ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro · HF2 lanovka s rukama na hrazdě, vlak jede dál bez řidiče a sám bezpečně zastaví, výhybky klávesami A/D, čtvrtý rychlostní stupeň, nový zvuk kol · HF3 pěšiny, schody a rozcestníky mezi všemi zónami Development Islandu, méně záseků při průletu |
-| 🟡 Právě se dělá | SN postupné sněžení, hromadění a tání |
-| ⏳ Zbývá | SN vzorek sněžení na Development Islandu · zrychlit start menu (teď nad limitem 5,5 s) · BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3). Práce na to nečeká. |
+| ✅ Hotovo (sněžení) | SN postupné sněžení, hromadění, tání a ukládání do savu; vzorek na Development Islandu v zóně W s tlačítky v panelu |
+| 🟡 Právě se dělá | zbývající body oceánu, potom rychlejší start menu |
+| ⏳ Zbývá | zrychlit start menu (teď nad limitem 5,5 s) · BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN). Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

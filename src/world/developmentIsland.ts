@@ -31,7 +31,7 @@ export function isInsideDevelopmentFernShowcase(x:number,z:number,marginMeters=0
   return Number.isFinite(x)&&Number.isFinite(z)&&Math.hypot(x-DEVELOPMENT_FERN_SHOWCASE.x,z-DEVELOPMENT_FERN_SHOWCASE.z)<radius;
 }
 
-export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new'|'fresh'|'trains'|'river'|'metro'|'platform'|'power'|'road'|'sea'|'lab';
+export type DevelopmentZoneId='hub'|'forest'|'terrain'|'rock'|'construction'|'coast'|'grove'|'mining'|'light'|'physics'|'styles'|'sound'|'places'|'new'|'fresh'|'trains'|'river'|'metro'|'platform'|'power'|'road'|'sea'|'lab'|'snow';
 export interface DevelopmentZone {
   id: DevelopmentZoneId;
   /** Letter on the sign, on the panel map and in the QA guide. */
@@ -73,6 +73,8 @@ export const DEVELOPMENT_ZONES: readonly DevelopmentZone[] = Object.freeze([
   // The deep sea in the west: a beach with all four craft, shallows, an open bed and a small complete laboratory.
   {id:'sea',letter:'U',name:{en:'Boats and diving',cs:'Lodě a potápění'},use:{en:'Kayak, two boats, submarine, diving gear in the chest, tank refill at the repair bench, salt water and a fire to boil it',cs:'Kajak, dva čluny, ponorka, potápěčská výstroj v bedně, plnění lahve u opravářského stolu, slaná voda a oheň na převaření'},position:{x:-143,y:0,z:-163},focus:{x:-176,y:0,z:-168}},
   {id:'lab',letter:'V',name:{en:'Laboratory under the sea',cs:'Laboratoř pod mořem'},use:{en:'The pool, seven rooms, switchboard, card reader, loot; zone U leads back to the shore',cs:'Bazén, sedm místností, rozvaděč, čtečka karet, kořist; zpět na břeh vede zóna U'},position:{get x(){return labLanding(developmentLab()).x;},y:0,get z(){return labLanding(developmentLab()).z;}},get floor(){return developmentLab().floor;},focus:{get x(){return developmentLab().x;},get y(){return developmentLab().floor+.4;},get z(){return developmentLab().z;}}},
+  /* a hut between the road and the rails: ground, asphalt, sleepers, roofs, trees and things all in one view */
+  {id:'snow',letter:'W',name:{en:'Snowfall',cs:'Sněžení'},use:{en:'Start, light and heavy snow, cover, melting: buttons in the panel under Snowfall. Hut, things, road and rails side by side',cs:'Začátek, slabé a silné sněžení, pokrytí, tání: tlačítka v panelu pod Sněžení. Chata, předměty, silnice a koleje vedle sebe'},position:{x:441,y:0,z:36},viewPosition:{x:443,z:37},focus:{x:432,y:7,z:27}},
 ] as const);
 
 const ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
@@ -114,6 +116,7 @@ export const DEVELOPMENT_PATHS:readonly (readonly Readonly<{x:number;z:number}>[
   /* grove */[{x:-20,z:141},{x:-19,z:158},{x:-22,z:176},{x:-19,z:206}],
   /* metro Q */[{x:262,z:22},{x:267,z:22},{x:267.5,z:21},{x:267,z:20},{x:272,z:10},{x:280,z:9.5}],
   /* terminal O */[{x:446,z:62},{x:436,z:72}],
+  /* snow W */[{x:446,z:36},{x:441,z:36},{x:436,z:33}],
   /* river P */[{x:446,z:-10},{x:434,z:-10},{x:433.5,z:-15},{x:431.5,z:-17.5},{x:428,z:-20}],
   /* footpath a */[{x:347,z:10},{x:337,z:9}],
   /* footpath b */[{x:397,z:62},{x:396,z:108}],
@@ -164,7 +167,7 @@ export const DEVELOPMENT_BOULDERS:readonly (readonly [x:number,z:number,sx:numbe
 export const DEVELOPMENT_BOULDER_ZONES=[{x:-80,z:76,r:46},{x:-66,z:-58,r:58}] as const;
 
 /** Ground kept free of scattered plants, trees and rocks. */
-const YARDS:readonly (readonly [x:number,z:number,rx:number,rz:number])[]=[[-72,168,24,24],[-114,170,16,18],[66,166,27,22],[106,160,15,17],[62,206,31,16],[26,160,9,14],[70,40,25,24],[64,61,12,8],[52,57,5,5],[64,92,10,6],[-148,-168,12,30],[119,182,7,6]];
+const YARDS:readonly (readonly [x:number,z:number,rx:number,rz:number])[]=[[-72,168,24,24],[-114,170,16,18],[66,166,27,22],[106,160,15,17],[62,206,31,16],[26,160,9,14],[70,40,25,24],[64,61,12,8],[52,57,5,5],[64,92,10,6],[-148,-168,12,30],[119,182,7,6],[433,29,10,10]];
 export function developmentSpotFree(x:number,z:number,margin:number):boolean{
   if(YARDS.some(([cx,cz,rx,rz])=>Math.abs(x-cx)<rx+margin&&Math.abs(z-cz)<rz+margin))return false;
   if(freshWaterDistance(DEVELOPMENT_FRESH_WATER,x,z)<.6+margin*.5)return false;
