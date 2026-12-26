@@ -10,7 +10,7 @@ Original geometry, made by scripts for Tideland (Claude Code, December 2026, Ble
 | `models-v5/site_15` to `site_18`: garage, boat shed, field clinic, sunken boat | `tools/world-art/build_places_v10.py <rawDir> <kind>`, helpers of `build_outposts_v6.py`; own invented vehicles and signs, no brands |
 | `models-v11/items_v11`, `held_v11`, `stations_v11`: fishing rod, bait, fish, fish trap; pry bar, barrel fire, water wheel, cable post | `tools/world-art/build_items_v11.py`, icons `render_icons_v11.py` |
 | `models-v12/trains_v12`: four engines, seven wagons, bogie and axle, three details each | `tools/world-art/build_trains_v12.py`; checked with `scripts/qa/world/train-look.mjs` |
-| `models-v5/site_19` to `site_21`: lighthouse, petrol station, substation | `tools/world-art/build_places_v13.py <rawDir> <kind>`, helpers of `build_places_v10.py`; no brands |
+| `models-v5/site_19` to `site_21`: lighthouse, petrol station, substation | `tools/world-art/build_places_v13.py <rawDir> <kind>`, helpers of `build_places_v10.py`; no brands. Lighthouse rebuilt 2026-12-26 with an inner side of roof and walls; the earlier file is in the history at `3152d62f` |
 | `models-v13/air_v13`: supply plane, propeller, crate, parachute in the air and on the ground | `tools/world-art/build_air_v13.py`; no real type or marking |
 | `models-v14/items_v14`: diving tank, mask, fins, paddle, folding kayak; `ui-v19/worn-*`: the gear on the inventory figure | `tools/world-art/build_items_v14.py`, icons `render_icons_v14.py`; `ui/render_survivor_gear.py`, `ui/pack-survivor-gear.mjs` |
 | `models-v15/craft_v15`: kayak, motor boat, fast boat, submarine | `tools/world-art/build_craft_v15.py`; own design, sounds from the recordings already listed |

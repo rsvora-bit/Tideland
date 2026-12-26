@@ -48,6 +48,12 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Fixed
 
+- Road bridges carry the same asphalt as the road, join their banks without a step and have girders below.
+- Level crossings: asphalt up to the rails at the angle of the road, a board with two warning lamps, signs towards the driver, a weighted barrier. It opens once the last wagon is well past. Viaduct railings no longer bar the road.
+- Guard rails end at the bridge instead of running on under it through the water.
+- Rivers of the Development Island reach the open sea.
+- The lighthouse roof is closed from inside and its walls are painted.
+- No bright rectangles on walls of the metro stairs, a lamp over the turn of the stairs, and no holes in the ground at tunnel mouths.
 - Foam in a storm lies in torn streaks on the backs of the waves. Whole fields of the sea turned white like ice before.
 - In new worlds: no more views under the map along the railway, at its stops, stairs and tunnel mouths.
 - Rivers and lakes no longer hang in the air where the bank is lower than the water.

@@ -4,9 +4,16 @@
 import os
 HERE4 = os.path.dirname(os.path.abspath(__file__)); places = open(os.path.join(HERE4, 'build_places_v10.py')).read(); exec(compile(places.split('# ---------- 15 Roadside garage')[0].replace('os.path.dirname(os.path.abspath(__file__))', 'HERE4'), 'build_places_v10', 'exec'))
 D2 = pi / 180
-def ring(a, slot, cx, cy, r0, r1, z0, z1, n, tint=1., skip=(), t=0., k=2, hit=0):
+def ring(a, slot, cx, cy, r0, r1, z0, z1, n, tint=1., skip=(), t=0., k=2, hit=0, inner=None):
     """Round wall of `n` flat panels, r0 at the foot and r1 at the top; `skip` are panels left open. With `t` it has an inner face."""
     if a.skip(k): return
+    if t and inner is not None and a.lod == 0: # lining in its own colour, a finger before the inner face
+        l = bmesh.new()
+        for i in range(n):
+            if i in skip: continue
+            u, v = i / n * 2 * pi, (i + 1) / n * 2 * pi; w = t + .012; c = lambda q, r, z: l.verts.new((cx + math.cos(q) * r, cy + math.sin(q) * r, z)); l.faces.new((c(v, r0 - w, z0), c(u, r0 - w, z0), c(u, r1 - w, z1), c(v, r1 - w, z1)))
+        a._put(slot, l, Matrix(), inner, '')
+    if inner is not None and a.lod == 2: t = 0. # nobody looks inside from that far
     b = bmesh.new()
     for i in range(n):
         if i in skip: continue
@@ -31,13 +38,13 @@ def sector(a, slot, cx, cy, r0, r1, z, h, u, v, n, tint=1., hit=True, k=2):
         a._put(slot, b, Matrix(), tint, '')
     if hit:
         for i in range(n): w = (u + (v - u) * (i + .5) / n) * D2; r = (r0 + r1) / 2; solid(a, (r1 - r0, 2 * r1 * math.sin((v - u) / n * D2 / 2) + .03, h), (cx + math.cos(w) * r, cy + math.sin(w) * r, z - h / 2), (0, 0, w))
-WHITE, RED, NAVY = (1.35, 1.32, 1.22), (1.15, .26, .17), (.20, .34, .46)
+WHITE, RED, NAVY = (1.35, 1.32, 1.22), (1.15, .26, .17), (.20, .34, .46); LINING = (1.55, 1.52, 1.42)
 # ---------- 19 Lighthouse ----------
 def site19(a):
     X, Y = 0., 3.6; N = 24; door = (16, 17, 18, 19); Z = 9.1
     ring(a, 'stone', X, Y, 3.5, 3.3, -.9, .12, N, tint=.95); sector(a, 'concrete', X, Y, 0., 3.32, .12, .3, 0, 360, 12, tint=.9); slab(a, 2.4, 2.4, (0, -.3), .10)
     zs = [(.12, 2.25, 3.0, 2.86), (2.25, 4.1, 2.86, 2.74), (4.1, 6.0, 2.74, 2.61), (6.0, 7.9, 2.61, 2.48), (7.9, Z, 2.48, 2.4)]
-    for i, (z0, z1, r0, r1) in enumerate(zs): ring(a, 'enamel', X, Y, r0, r1, z0, z1, N, tint=RED if i in (1, 3) else WHITE, skip=door if i == 0 else (), t=.28, hit=1)
+    for i, (z0, z1, r0, r1) in enumerate(zs): ring(a, 'enamel', X, Y, r0, r1, z0, z1, N, tint=RED if i in (1, 3) else WHITE, skip=door if i == 0 else (), t=.28, hit=1, inner=LINING)
     a.box('concrete', (1.7, .5, .22), (X, Y - 2.86, 2.36), bev=.03, tint=1.1); [a.box('concrete', (.18, .42, 2.2), (X + s * .80, Y - 2.78, 1.2), bev=.02, tint=1.05) for s in (-1, 1)]; a.box('planks', (1.4, .07, 2.05), (X + 1.45, Y - 3.35, 1.14), (0, 0, -.75), tint=(.35, .55, .62)); solid(a, (1.4, .1, 2.05), (X + 1.45, Y - 3.35, 1.14), (0, 0, -.75))
     for q, z in ((200, 3.4), (20, 5.2), (120, 6.9)): # small windows
         w = q * D2; r = 2.86 - (z - 2.2) * .067; a.box('steel', (.62, .12, .86), (X + math.cos(w) * r, Y + math.sin(w) * r, z), (0, 0, w + pi / 2), tint=.6, bev=.02); a.box('glass', (.46, .15, .70), (X + math.cos(w) * r, Y + math.sin(w) * r, z), (0, 0, w + pi / 2), k=1, tint=.9)
@@ -54,7 +61,7 @@ def site19(a):
     for i in range(12):
         q = i / 12 * 2 * pi; beam(a, 'steel', (X + math.cos(q) * 2.3, Y + math.sin(q) * 2.3, Z), (X + math.cos(q) * 2.3, Y + math.sin(q) * 2.3, Z + 2.3), .08, k=2, tint=.45)
         if i not in gap: q += pi / 12; solid(a, (1.2, .08, 1.7), (X + math.cos(q) * 2.2, Y + math.sin(q) * 2.2, Z + 1.4), (0, 0, q + pi / 2))
-    ring(a, 'enamel', X, Y, 2.62, 1.0, Z + 2.25, Z + 3.35, N, tint=RED); ring(a, 'enamel', X, Y, 1.0, .12, Z + 3.35, Z + 3.75, N, tint=RED); ring(a, 'steel', X, Y, 2.0, 2.62, Z + 2.26, Z + 2.24, N, tint=.5, k=1); a.blob('steel', (.42, .42, .42), (X, Y, Z + 3.95), sub=2, tint=.6); beam(a, 'steel', (X, Y, Z + 4.0), (X, Y, Z + 5.1), .035, k=1, tint=.5); solid(a, (4.6, 4.6, .2), (X, Y, Z + 2.5))
+    ring(a, 'enamel', X, Y, 2.62, 1.0, Z + 2.25, Z + 3.35, N, tint=RED, t=.06, inner=LINING); ring(a, 'enamel', X, Y, 1.0, .12, Z + 3.35, Z + 3.75, N, tint=RED, t=.06, inner=LINING); ring(a, 'steel', X, Y, 2.0, 2.62, Z + 2.26, Z + 2.24, N, tint=.5, k=1); a.blob('steel', (.42, .42, .42), (X, Y, Z + 3.95), sub=2, tint=.6); beam(a, 'steel', (X, Y, Z + 4.0), (X, Y, Z + 5.1), .035, k=1, tint=.5); solid(a, (4.6, 4.6, .2), (X, Y, Z + 2.5))
     a.cyl('steel', .42, .3, (X, Y, Z + .6), seg=16, tint=.6); a.cyl('glass', .46, .85, (X, Y, Z + 1.22), seg=16, tint=1.5); [a.cyl('steel', .49, .03, (X, Y, Z + .82 + i * .2), k=1, seg=16, tint=.6) for i in range(5)]; solid(a, (.7, .7, 1.7), (X, Y, Z + .85))
     sector(a, 'steel', X, Y, 2.3, 3.5, Z, .1, 0, 360, 16, tint=.8)
     for i in range(16):

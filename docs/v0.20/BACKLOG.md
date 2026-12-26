@@ -96,6 +96,29 @@ World revision 13, given to every new game since 2026-12-26. Old saves keep thei
 | O-G | saves, performance, integration, revision 13 for every new game | done on the M5, numbers in [OCEAN](OCEAN.md); RTX 5060 not measured |
 | O-H | pictures for README and web, hand-over (takes over X14) | done: 12 pictures with lossless originals and web sizes, README, development section of the website, [Windows guide](WINDOWS-PLAYTEST.md); Roman's look at the pictures and at the new storm foam is open |
 
+## Playtest of 2026-12-26: hotfixes, snow, benchmarks (Claude Code)
+
+Order by Roman: HF1, HF2, HF3, SN, the rest of the ocean, BM, FI. His screenshots did not arrive; the faults were found from his descriptions.
+
+| WP | Content | State |
+| --- | --- | --- |
+| HF1 | water at the coast, lighthouse roof, road bridges, level crossings, bright patches of the metro | done |
+| HF2 | zip line: hands on the grip, no jitter; trains go on without a driver and stop safely; points with A and D from the cab; faster engines; wheel sounds by speed, joints, points, bridges and tunnels | next |
+| HF3 | Development Island: paths between all zones; frame time measured before and after with the same cameras | planned |
+| SN | snowfall that comes and goes slowly, lies on ground, roofs, trees and roads, melts, is saved; sample on the Development Island | planned |
+| BM | about seventeen new benchmark scenes with previews from the game | planned |
+| FI | pictures, README, website, one Full Release QA on the final candidate | planned |
+
+What HF1 found:
+
+- **Water:** both rivers of the Development Island were closed from the sea by walls of sand built up in the water. Rivers of new islands were open already. Guard rails went on under the bridges along the river bed and lay in the water like a tin trough; this fits what Roman saw best.
+- **Bridges:** the top of every road bridge was inside out, so one saw into the slab; the new deck carries the same asphalt as the road. The river bridge lay 70 cm under its bank.
+- **Crossings:** warning lamps hung in the air and faced along the track; signs sat behind their posts. Where a viaduct begins at a crossing its railing barred the road. Barriers now wait until the last wagon is 9 m past.
+- **Metro:** the bright rectangle was a puddle drawn on the narrow top of a wall; puddles lie on floors only. The stair lamp hung inside the middle wall. Beside the ballast at some tunnel mouths the ground had real holes.
+- **Lighthouse:** the roof had no inner side.
+
+Checks: `closed-qa.mjs` (also `ISLAND=1`), `road-joints-qa.mjs`, `power-places-qa.mjs`, `rivers-qa.mjs`, `water-levels-qa.mjs`, `transport-qa.mjs`.
+
 ## Průběžný přehled pro Romana
 
 Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí, metrem a hlubokým mořem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
@@ -104,9 +127,10 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | --- | --- |
 | ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X12b/X13b průzkum podzemí ve Fly Mode · přepnutí nových her na svět s metrem · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr, stíny, sklo, předměty v trávě a dohled v lese · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
 | ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře · O-H (X14) obrázky, README, web a návod k hraní · pěna v bouři |
-| 🟡 Právě se dělá | nic velkého, čeká se na hotfixy z playtestu |
-| ⏳ Zbývá | jedna Full Release QA na finálním kandidátovi, až bude rozsah uzavřený |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři. Práce na to nečeká. |
+| ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro |
+| 🟡 Právě se dělá | HF2 lanovka a vlaky: držení a plynulost lanovky, jízda po opuštění kabiny, výhybky A/D z kabiny, vyšší rychlosti, zvuk kol |
+| ⏳ Zbývá | HF3 cesty a výkon Development Islandu · SN sněžení s hromaděním a táním a jeho vzorek na Development Islandu · BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

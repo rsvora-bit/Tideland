@@ -4,7 +4,7 @@ import type {Vec3} from '../../core/types';
 import {below,flicker} from './underMaterial';
 
 /** `flick` 0 burns steadily; other values are the phase of a tube that is about to give up. */
-export interface UnderLamp{x:number;y:number;z:number;under:boolean;kind?:'tube'|'emergency'|'dead';flick?:number}
+export interface UnderLamp{x:number;y:number;z:number;under:boolean;kind?:'tube'|'emergency'|'dead';flick?:number;/** Turn of the tube; along the track without it. */yaw?:number}
 export interface DripSpot{x:number;z:number;top:number;floor:number}
 export interface AirHost{sound(cue:string,at:Vec3,volume:number):void;ring(at:Vec3,size:number):void}
 const DROPS=6,FALL=9.8;

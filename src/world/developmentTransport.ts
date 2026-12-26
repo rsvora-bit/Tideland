@@ -40,6 +40,8 @@ function layByHand(plan:TransportPlan,land:TransportLand,way:(typeof BY_HAND)[nu
   const last=path.length-1,wet=path.map(p=>land.fresh?freshLevelAt(land.fresh,p.x,p.z):null),bridges:Span[]=[];for(let i=0;i<=last;i++){if(wet[i]===null)continue;let to=i;while(to<last&&wet[to+1]!==null)to++;bridges.push({from:Math.max(1,i-2),to:Math.min(last-1,to+2)});i=to;}
   const grade=way.kind==='track'?.5:.36,lift=way.kind==='track'?1.2:1.75;let y=path.map((_,i)=>{let sum=0;for(let k=-3;k<=3;k++){const p=path[Math.max(0,Math.min(last,i+k))]!;sum+=land.heightAt(p.x,p.z)/7;}return sum;});
   y=y.map((v,i)=>Math.max(v,...bridges.map(b=>Math.max(...wet.slice(b.from,b.to+1).map(w=>w??-Infinity))+lift-Math.max(0,b.from-i,i-b.to)*grade)));
+  // The deck runs from bank to bank: never below the ground it starts and ends on.
+  const bank=y.slice();for(const b of bridges){const from=Math.max(0,b.from-1),to=Math.min(last,b.to+1);for(let i=from;i<=to;i++)y[i]=Math.max(y[i]!,bank[from]!+(bank[to]!-bank[from]!)*(i-from)/(to-from));}
   if(ends[0])y=y.map((v,i)=>Math.max(ends[0]!.y-i*grade,Math.min(ends[0]!.y+i*grade,v)));if(ends[1])y=y.map((v,i)=>Math.max(ends[1]!.y-(last-i)*grade,Math.min(ends[1]!.y+(last-i)*grade,v)));
   plan.roads.push({id:`road-${way.id}`,kind:way.kind,points:path.map((p,i)=>({...p,y:y[i]!})),bridges,ends:[`${way.id}-a`,`${way.id}-b`]});
 }

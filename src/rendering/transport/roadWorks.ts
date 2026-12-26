@@ -12,18 +12,20 @@ const SIGN_Y=2.35;
 export function buildRoadWorks(kit:Kit,plan:TransportPlan,land:RoadSide,seed:number):RoadWorks{
   const out:RoadWorks={signs:[],wires:[],counts:{bridges:0,footbridges:0,culverts:0,guards:0,poles:0,wrecks:0,heaps:0,litter:0},samples:{}},add=(k:string,p?:{x:number;y:number;z:number})=>{out.counts[k]=(out.counts[k]??0)+1;if(p)(out.samples[k]??=[]).push({x:p.x,y:p.y,z:p.z});};
   plan.roads.forEach((road,r)=>{const way=stations(road.points),rand=randomSource((seed+r*8117+641)|0);
-    for(const b of road.bridges){bridge(kit,road,way,b.from,b.to,land);add(road.kind==='main'?'bridges':'footbridges',road.points[Math.round((b.from+b.to)/2)]);}
+    for(const b of road.bridges){bridge(kit,road,way,b.from,b.to,land);add(road.kind!=='track'?'bridges':'footbridges',road.points[Math.round((b.from+b.to)/2)]);}
     if(road.kind!=='track'){culverts(kit,road,way,land,p=>add('culverts',p));guards(kit,road,way,land,p=>add('guards',p));litter(kit,road,way,land,rand,add);}
   });
   poles(kit,plan,land,seed,out,()=>add('poles'));signs(kit,plan,land,out);return out;
 }
 const onBridge=(road:Road,i:number,room=0)=>road.bridges.some(b=>i>=b.from-room&&i<=b.to+room);
 
+/** Level of a bridge against its road: a little above the painted ground, and just under it where the bridge begins and ends, so neither shows through the other. */
+export const bridgeRise=(road:Road,from:number,to:number,i:number):number=>i<=Math.max(0,from-1)||i>=Math.min(road.points.length-1,to+1)?-.05:.05;
 function bridge(kit:Kit,road:Road,way:readonly Station[],from:number,to:number,land:RoadSide):void{
-  const heavy=road.kind==='main',half=ROAD_HALF[road.kind]+(heavy?.45:.15),a=Math.max(0,from-1),b=Math.min(way.length-1,to+1),deck=way.slice(a,b+1),thick=heavy?.55:.12;
-  // The surface lies a little above the painted ground at both ends, so neither shows through the other.
-  const up=(i:number)=>i===0||i===deck.length-1?-.05:.05;
-  if(heavy){kit.loft('concrete',deck.map((s,i)=>[beside(s,-half,up(i)),beside(s,half,up(i)),beside(s,half,up(i)-thick),beside(s,-half,up(i)-thick)]).reverse(),true,(_,e)=>e===2?[.42,.42,.43]:[.8,.8,.78]);
+  const heavy=road.kind!=='track',half=ROAD_HALF[road.kind]+(heavy?.45:.15),a=Math.max(0,from-1),b=Math.min(way.length-1,to+1),deck=way.slice(a,b+1),thick=heavy?.55:.12;
+  const up=(i:number)=>bridgeRise(road,from,to,a+i);
+  if(heavy){kit.loft('concrete',deck.map((s,i)=>[beside(s,-half,up(i)),beside(s,half,up(i)),beside(s,half,up(i)-thick),beside(s,-half,up(i)-thick)].map((p,k)=>k<2?p.setY(p.y-.02):p)),true,[.72,.71,.68]);/* girders under the slab, seen from the bank */kit.within(150,()=>{for(const u of [-.62,0,.62])kit.loft('concrete',deck.map((s,i)=>[beside(s,u*half-.22,up(i)-thick+.02),beside(s,u*half+.22,up(i)-thick+.02),beside(s,u*half+.17,up(i)-thick-.42),beside(s,u*half-.17,up(i)-thick-.42)]),true,[.62,.61,.58]);});
+    /* steel joints where the slab rests on its ends */for(const i of [1,deck.length-2]){const s=deck[i]!;kit.box('steel',frame(s.p.x,s.p.y+up(i)+.004,s.p.z,s.yaw),[ROAD_HALF[road.kind]*2+.4,.02,.16],[.42,.41,.40]);}
     for(const side of [-1,1]){kit.loft('concrete',deck.map((s,i)=>[beside(s,side*(half-.22),up(i)-.02),beside(s,side*(half-.22),up(i)+.24),beside(s,side*(half+.06),up(i)+.24),beside(s,side*(half+.06),up(i)-thick-.1)]).map(p=>side>0?p.reverse():p).reverse(),false,[.86,.85,.80]);}}
   else for(let i=1;i<deck.length;i++){const p=deck[i-1]!,q=deck[i]!;for(let k=0;k<11;k++){const t=(k+.5)/11,x=p.p.x+(q.p.x-p.p.x)*t,z=p.p.z+(q.p.z-p.p.z)*t,y=p.p.y+up(i-1)+(q.p.y+up(i)-p.p.y-up(i-1))*t,m=frame(x,y-.035,z,p.yaw,-Math.atan2(q.p.y-p.p.y,3));kit.box('planks',m,[half*2+(k%3)*.05,.07,.255],[.78+((k*7+i*3)%5)*.05,.76+((k*7+i*3)%5)*.05,.72]);}
     for(const side of [-.62,0,.62]){const c=p.p,d=q.p,m=frame((c.x+d.x)/2+p.sx*side*half,(c.y+d.y)/2-.20,(c.z+d.z)/2+p.sz*side*half,p.yaw,-Math.atan2(d.y-c.y,3));kit.box('wood',m,[.22,.26,3.1],[.6,.58,.55]);}}
@@ -42,10 +44,10 @@ function culverts(kit:Kit,road:Road,way:readonly Station[],land:RoadSide,made:(p
   }
 }
 function guards(kit:Kit,road:Road,way:readonly Station[],land:RoadSide,made:(p:THREE.Vector3)=>void):void{
-  const half=ROAD_HALF[road.kind];for(const side of [-1,1]){const risky=way.map((s,i)=>{if(i<4||i>way.length-5)return false;const at=(d:number)=>land.heightAt(s.p.x+s.sx*side*d,s.p.z+s.sz*side*d);return s.p.y-at(half+7)>2.5||at(half+9)<.6&&s.p.y>1.6||!!road.bridges.find(b=>i>=b.from-3&&i<=b.to+3&&!(i>=b.from-1&&i<=b.to+1));});
-    for(let i=0;i<risky.length;i++)if(!risky[i]){let k=i;while(k<risky.length&&!risky[k])k++;if(i>0&&k<risky.length&&k-i<4)for(let q=i;q<k;q++)if(!onBridge(road,q,1))risky[q]=true;i=k;}
-    for(let i=0;i<risky.length;i++){if(!risky[i])continue;let to=i;while(to+1<risky.length&&risky[to+1])to++;if(to-i>=1&&(to-i>=4||onBridge(road,i,3))){const run=way.slice(i,to+1),d=side*(half+.45);made(beside(run[run.length>>1]!,d,0));const y=(k:number)=>{const s=run[k]!,p=beside(s,d,0);return land.heightAt(p.x,p.z);};
-        const beam=(k:number)=>{const s=run[k]!,end=k===0||k===run.length-1?-.28:0,p=beside(s,d,0),base=y(k)+end,o=-side;return [[0,.44],[.05,.50],[.05,.55],[0,.60],[.05,.65],[.05,.70],[0,.76]].map(([x,h])=>new THREE.Vector3(p.x+s.sx*o*x!,base+h!,p.z+s.sz*o*x!));};
+  const half=ROAD_HALF[road.kind];for(const side of [-1,1]){const risky=way.map((s,i)=>{if(i<4||i>way.length-5||/* on the deck stands the railing; a guard rail would follow the river bed below it */road.bridges.some(b=>i>=b.from&&i<=b.to))return false;const at=(d:number)=>land.heightAt(s.p.x+s.sx*side*d,s.p.z+s.sz*side*d);return s.p.y-at(half+7)>2.5||at(half+9)<.6&&s.p.y>1.6||road.bridges.some(b=>i>=b.from-3&&i<=b.to+3);});
+    for(let i=0;i<risky.length;i++)if(!risky[i]){let k=i;while(k<risky.length&&!risky[k])k++;if(i>0&&k<risky.length&&k-i<4)for(let q=i;q<k;q++)if(!road.bridges.some(b=>q>=b.from&&q<=b.to))risky[q]=true;i=k;}
+    for(let i=0;i<risky.length;i++){if(!risky[i])continue;let to=i;while(to+1<risky.length&&risky[to+1])to++;if(to-i>=1&&(to-i>=4||onBridge(road,i,3))){const run=way.slice(i,to+1),d=side*(half+.45);made(beside(run[run.length>>1]!,d,0));/* beside a bridge the bank falls away: the rail stays with the road and joins the railing */const atBridge=(k:number)=>road.bridges.some(b=>i+k===b.from-1||i+k===b.to+1),y=(k:number)=>{const s=run[k]!,p=beside(s,d,0),g=land.heightAt(p.x,p.z);return atBridge(k)?Math.max(g,s.p.y-.02):g;};
+        const beam=(k:number)=>{const s=run[k]!,end=(k===0||k===run.length-1)&&!atBridge(k)?-.28:0,p=beside(s,d,0),base=y(k)+end,o=-side;return [[0,.44],[.05,.50],[.05,.55],[0,.60],[.05,.65],[.05,.70],[0,.76]].map(([x,h])=>new THREE.Vector3(p.x+s.sx*o*x!,base+h!,p.z+s.sz*o*x!));};
         const rings=run.map((_,k)=>beam(k));kit.loft('steel',side>0?[...rings].reverse():rings,false,[.8,.78,.74]);kit.loft('steel',side>0?rings:[...rings].reverse(),false,[.5,.45,.4]);
         run.forEach((s,k)=>{const p=beside(s,d+side*.09,0);kit.box('steel',frame(p.x,y(k)+.32,p.z,s.yaw),[.09,.9,.11],[.55,.52,.5]);if(!k)return;const o=beside(run[k-1]!,d,0),q=beside(s,d,0),yo=y(k-1),yq=y(k),l=Math.hypot(q.x-o.x,q.z-o.z)||1;kit.solid(frame((o.x+q.x)/2,(yo+yq)/2+.4,(o.z+q.z)/2,Math.atan2(q.x-o.x,q.z-o.z),-Math.atan2(yq-yo,l)),[.12,.8,l+.05]);});}
       i=to;}

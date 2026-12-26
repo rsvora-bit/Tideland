@@ -5,7 +5,7 @@ import type {Vec3} from '../../core/types';
 /** Surfaces of `V4SurfaceLibrary` used by roads and railways. */
 export type KitSlot='concrete'|'wood'|'planks'|'steel'|'rust'|'enamel'|'sheet'|'glass'|'glow'|'plastic'|'stone'|'gravel'|'canvas';
 type Tint=readonly [number,number,number];
-interface Part{pos:number[];nor:number[];uv:number[];col:number[];index:number[]}
+interface Part{/** Corners of narrow tops: kerbs, steps, copings. Water does not stand there. */dry:number[];pos:number[];nor:number[];uv:number[];col:number[];index:number[]}
 /** Metres to which small pieces are drawn: something of 0.8 m is seven points high there on a full HD screen. */
 const NEAR=[[.8,110],[1.5,190]] as const;
 const CELL=96,SMALL=32,WHITE:Tint=[1,1,1],a=new THREE.Vector3(),b=new THREE.Vector3(),n=new THREE.Vector3();
@@ -19,14 +19,14 @@ export type UnderLight=readonly [number,number,number,number,number,number];
 export class Kit{
   constructor(private readonly wide=false){}/** Distance to which the piece being made is drawn; 0 always. */private reach=0;private held=false;
   readonly solids:CollisionBox[]=[];/** Light that reaches a point under the ground; kept in the shape because no sun and sky get there. */light:((p:THREE.Vector3,normal:THREE.Vector3,slot:KitSlot)=>UnderLight)|null=null;private readonly parts=new Map<string,Part>();
-  private part(slot:KitSlot,x:number,z:number):Part{const c=this.reach?SMALL:CELL,key=`${slot}|${this.reach}|${Math.floor(x/c)},${Math.floor(z/c)}`;let part=this.parts.get(key);if(!part)this.parts.set(key,part={pos:[],nor:[],uv:[],col:[],index:[]});return part;}
+  private part(slot:KitSlot,x:number,z:number):Part{const c=this.reach?SMALL:CELL,key=`${slot}|${this.reach}|${Math.floor(x/c)},${Math.floor(z/c)}`;let part=this.parts.get(key);if(!part)this.parts.set(key,part={dry:[],pos:[],nor:[],uv:[],col:[],index:[]});return part;}
   private size(metres:number):void{if(this.wide&&!this.held)this.reach=NEAR.find(n=>metres<n[0])?.[1]??0;}
   /** Everything made by `make` is drawn only to this distance. */
   within(metres:number,make:()=>void):void{if(!this.wide)return make();this.held=true;this.reach=metres;try{make();}finally{this.held=false;this.reach=0;}}
   /** Four corners in turn, seen from the front. */
   quad(slot:KitSlot,p:readonly THREE.Vector3[],tint:Tint=WHITE,uv?:readonly (readonly [number,number])[]):void{
     a.subVectors(p[1]!,p[0]!);b.subVectors(p[3]!,p[0]!);const w=a.length(),h=b.length();n.crossVectors(a,b);if(n.lengthSq()<1e-10){a.subVectors(p[2]!,p[1]!);n.crossVectors(b,a).negate();}n.normalize();
-    const part=this.part(slot,p[0]!.x,p[0]!.z),at=part.pos.length/3,off=(p[0]!.x*.37+p[0]!.z*.73+p[0]!.y)%7;p.forEach((v,i)=>{part.pos.push(v.x,v.y,v.z);part.nor.push(n.x,n.y,n.z);part.col.push(...tint);const t=uv?.[i];part.uv.push(t?t[0]:(i===1||i===2?w:0)+off,t?t[1]:(i>1?h:0)+off*.5);});part.index.push(at,at+1,at+2,at,at+2,at+3);
+    const part=this.part(slot,p[0]!.x,p[0]!.z),at=part.pos.length/3,off=(p[0]!.x*.37+p[0]!.z*.73+p[0]!.y)%7;const narrow=n.y>.85&&Math.min(w,h)<.9?1:0;p.forEach((v,i)=>{part.dry[part.pos.length/3]=narrow;part.pos.push(v.x,v.y,v.z);part.nor.push(n.x,n.y,n.z);part.col.push(...tint);const t=uv?.[i];part.uv.push(t?t[0]:(i===1||i===2?w:0)+off,t?t[1]:(i>1?h:0)+off*.5);});part.index.push(at,at+1,at+2,at,at+2,at+3);
   }
   /** A box in the frame of `m`, centred; `skip` leaves out faces: 0 back, 1 front, 2 left, 3 right, 4 top, 5 bottom. */
   box(slot:KitSlot,m:THREE.Matrix4,size:readonly [number,number,number],tint:Tint=WHITE,skip:readonly number[]=[]):void{
@@ -56,7 +56,7 @@ export class Kit{
     const root=new THREE.Group(),pieces=new Map<KitSlot,{g:THREE.BufferGeometry;reach:number}[]>();root.name=name;
     const add=(mesh:THREE.Mesh,slot:string)=>{mesh.name=`${name}__lod0__${slot}`;mesh.castShadow=slot!=='glass'&&slot!=='glow';mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;root.add(mesh);};
     for(const [key,part] of this.parts){const [slot,reach]=key.split('|') as [KitSlot,string],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(part.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(part.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(part.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(part.col,3));g.setIndex(part.index);
-      if(this.light){lightShape(g,part.pos,part.nor,(p,m)=>this.light!(p,m,slot));}
+      if(this.light){lightShape(g,part.pos,part.nor,(p,m)=>this.light!(p,m,slot),part.dry);}
       if(!this.wide){add(new THREE.Mesh(g,new THREE.MeshStandardMaterial()),slot);continue;}const list=pieces.get(slot),piece={g,reach:Number(reach)};if(list)list.push(piece);else pieces.set(slot,[piece]);}
     // One draw for a surface: the squares of the island are pieces of one batch and still leave the picture one by one.
     for(const [slot,list] of pieces){const sum=(f:(g:THREE.BufferGeometry)=>number)=>list.reduce((n,p)=>n+f(p.g),0),mesh=new THREE.BatchedMesh(list.length,sum(g=>g.getAttribute('position').count),sum(g=>g.index!.count),new THREE.MeshStandardMaterial()),cells:KitCell[]=[];
@@ -72,8 +72,8 @@ export function showKit(root:THREE.Group,x:number,z:number,zoom=1):void{
   for(const mesh of root.children)if(mesh instanceof THREE.BatchedMesh)for(const c of mesh.userData.cells as KitCell[]){const near=Math.hypot(Math.max(c.x0-x,0,x-c.x1),Math.max(c.z0-z,0,z-c.z1))<c.reach*zoom;if(mesh.getVisibleAt(c.id)!==near)mesh.setVisibleAt(c.id,near);}
 }
 /** Writes the light below the ground into a shape. */
-export function lightShape(g:THREE.BufferGeometry,pos:readonly number[],nor:readonly number[],light:(p:THREE.Vector3,normal:THREE.Vector3)=>UnderLight):void{
-  const bake=new Float32Array(pos.length),live=new Float32Array(pos.length),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<pos.length;i+=3){const l=light(p.fromArray(pos,i),m.fromArray(nor,i));for(let k=0;k<3;k++){bake[i+k]=l[k]!;live[i+k]=l[k+3]!;}}
+export function lightShape(g:THREE.BufferGeometry,pos:readonly number[],nor:readonly number[],light:(p:THREE.Vector3,normal:THREE.Vector3)=>UnderLight,dry:readonly number[]=[]):void{
+  const bake=new Float32Array(pos.length),live=new Float32Array(pos.length),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<pos.length;i+=3){const l=light(p.fromArray(pos,i),m.fromArray(nor,i));for(let k=0;k<3;k++){bake[i+k]=l[k]!;live[i+k]=l[k+3]!;}/* phases stay below 1, so the whole number is free for this mark */if(dry[i/3])live[i+1]=live[i+1]!+2;}
   g.setAttribute('bake',new THREE.BufferAttribute(bake,3));g.setAttribute('live',new THREE.BufferAttribute(live,3));
 }
 /** Frame of a thing standing at a place: turned by `yaw`, its front along +Z. */

@@ -144,9 +144,11 @@ export function aspects(line:RailLine,signals:readonly number[],state:RailState)
   const taken=state.rakes.flatMap(r=>r.cars.flatMap((c,i)=>c.aside>=0?[]:[-1,1].map(e=>mod(carAt(r,i)+e*STOCK[c.kind].half,line.length)))),inside=(i:number,m:number)=>{const from=signals[order[i]!]!,to=signals[order[(i+1)%k]!]!,long=mod(to-from,line.length)||line.length;return mod(m-from,line.length)<long;},red=order.map((_,i)=>taken.some(m=>inside(i,m)));
   order.forEach((s,i)=>{out[s]=red[i]?'red':red[(i+1)%k]?'amber':'green';});return out;
 }
-/** A level crossing closes when a train comes near and opens behind its last wagon. */
+/** Free metres behind the last wagon before a crossing opens again. */
+const CLEAR=9;
+/** A level crossing closes when a train comes near, from either side, and opens once its last wagon is well past. */
 export function crossingShut(line:RailLine,state:RailState,at:number):boolean{
-  return state.rakes.some(r=>{const ahead=along(line,front(r),at),long=front(r)-rear(r);if(ahead<=2&&ahead>=-long-2)return true;if(Math.abs(r.speed)<.2)return false;const d=r.speed>0?ahead:-long-ahead;return d>0&&d<Math.max(34,Math.abs(r.speed)*9);});
+  return state.rakes.some(r=>{const ahead=along(line,front(r),at),long=front(r)-rear(r);const moving=Math.abs(r.speed)>=.2,forth=r.speed>=0;if(ahead<=2+(moving&&!forth?CLEAR:0)&&ahead>=-long-2-(moving&&forth?CLEAR:0))return true;if(!moving)return false;const d=r.speed>0?ahead:-long-ahead;return d>0&&d<Math.max(34,Math.abs(r.speed)*9);});
 }
 
 // ---------------------------------------------------------------- freight

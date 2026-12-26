@@ -5,7 +5,7 @@
 export interface LakePlan {x:number;z:number;rx:number;rz:number;level:number;/** Metres from the surface to the bed in the middle. */deep:number}
 /** Points of a stream from its spring to the sea; `level` falls from point to point. */
 export type StreamPlan=readonly Readonly<{x:number;z:number;level:number;half:number}>[];
-export interface FreshWaterPlan {lakes:readonly LakePlan[];streams:readonly StreamPlan[];/** Banks of worlds of revision 11 and newer: an even slope over more than two squares of the ground, so its triangles do not show in the waterline. */even?:boolean}
+export interface FreshWaterPlan {lakes:readonly LakePlan[];streams:readonly StreamPlan[];/** Banks of worlds of revision 11 and newer: an even slope over more than two squares of the ground, so its triangles do not show in the waterline. */even?:boolean;/** Rivers reach the open sea: no bank is built up in it. Older worlds without `even` keep the ground they were saved with. */openMouths?:boolean}
 /** Rise of an even bank per metre, and how far it goes on land. */
 const RISE=.25,BANK=3.6;
 const STREAM_DEEP=.85,ease=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
@@ -65,7 +65,7 @@ export function carveFreshWater(plan:FreshWaterPlan,x:number,z:number,ground:num
   }
   for(const s of near.streams){
     const n=streamAt(s.plan,x,z,s.pieces);if(n.edge>9)continue;
-    const target=n.edge<0?n.level-.06-(STREAM_DEEP-.06)*ease(-n.edge/(n.half*.75)):n.level-.06+.72*ease(n.edge/1.35),w=(1-ease((n.edge-1.3)/7.5))*(1-inLake);h+=((n.edge<0?Math.min(h,target):target)-h)*w;
+    const target=n.edge<0?n.level-.06-(STREAM_DEEP-.06)*ease(-n.edge/(n.half*.75)):n.level-.06+.72*ease(n.edge/1.35),w=(1-ease((n.edge-1.3)/7.5))*(1-inLake);h+=((n.edge<0?Math.min(h,target):target)-h)*w*(plan.openMouths&&target>h?Math.max(ease((ground+.1)/1.1),ease((n.level+.05)/.4)):1);
   }
   return h;
 }
@@ -96,7 +96,7 @@ export function freshWaterDistance(plan:FreshWaterPlan,x:number,z:number):number
 /** Ground within this many metres of a bank is bed and shore, not meadow. */
 export const SHORE=2.4;
 /** A spring under the hub, a lake, and the stream that carries it to the sea in the east. */
-export const DEVELOPMENT_FRESH_WATER:FreshWaterPlan={
+export const DEVELOPMENT_FRESH_WATER:FreshWaterPlan={openMouths:true,
   lakes:[{x:35,z:-62,rx:17,rz:14,level:3.4,deep:2.35},{x:368,z:0,rx:14,rz:13,level:4.1,deep:2.6}],
   streams:[
     // The transport land in the east: a brook into its lake, and the river under rails and road to its mouth.
