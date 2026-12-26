@@ -106,7 +106,7 @@ Order by Roman: HF1, HF2, HF3, SN, the rest of the ocean, BM, FI. His screenshot
 | HF2 | zip line: hands on the grip, no jitter; trains go on without a driver and stop safely; points with A and D from the cab; faster engines; wheel sounds by speed, joints, points, bridges and tunnels | done, sounds not yet heard by a person |
 | HF3 | Development Island: paths between all zones; frame time measured before and after with the same cameras | done; menu start over its budget, see below |
 | SN | snowfall that comes and goes slowly, lies on ground, roofs, trees and roads, melts, is saved; sample on the Development Island | done |
-| BM | about seventeen new benchmark scenes with previews from the game | planned |
+| BM | seventeen new benchmark scenes with previews from the game, grand test of 31 scenes, own choice by previews; quick and cinematic unchanged (`src/app/benchmark/BenchmarkTour.ts`, check `benchmark-view-qa.mjs` with mode `grand` or `custom`). Found on the way and fixed: green floors in laboratories since HF1, hard edge of the sea in river mouths, stopped clock of the ocean during a benchmark | done |
 | FI | pictures, README, website, one Full Release QA on the final candidate | planned |
 
 What HF1 found:
@@ -178,9 +178,10 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře · O-H (X14) obrázky, README, web a návod k hraní · pěna v bouři · paprsky slunce pod hladinou |
 | ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro · HF2 lanovka s rukama na hrazdě, vlak jede dál bez řidiče a sám bezpečně zastaví, výhybky klávesami A/D, čtvrtý rychlostní stupeň, nový zvuk kol · HF3 pěšiny, schody a rozcestníky mezi všemi zónami Development Islandu, méně záseků při průletu |
 | ✅ Hotovo (sněžení) | SN postupné sněžení, hromadění, tání a ukládání do savu; vzorek na Development Islandu v zóně W s tlačítky v panelu |
-| 🟡 Právě se dělá | BM · benchmarky s náhledy |
-| ⏳ Zbývá | BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN). Práce na to nečeká. |
+| ✅ Hotovo (benchmarky) | BM sedmnáct nových scén s náhledy ze hry, velký test s 31 scénami a vlastní výběr klepnutím na náhledy; rychlý a filmový test beze změny |
+| 🟡 Právě se dělá | FI · finální integrace |
+| ⏳ Zbývá | FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN); spustit velký benchmark na RTX 5060 (BM). Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

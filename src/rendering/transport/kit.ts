@@ -19,7 +19,7 @@ export type UnderLight=readonly [number,number,number,number,number,number];
  * With `wide` the squares of one surface become one draw and small pieces are left out in the distance; `showKit` chooses them. */
 export class Kit{
   constructor(private readonly wide=false){}/** Distance to which the piece being made is drawn; 0 always. */private reach=0;private held=false;
-  readonly solids:CollisionBox[]=[];/** Light that reaches a point under the ground; kept in the shape because no sun and sky get there. */light:((p:THREE.Vector3,normal:THREE.Vector3,slot:KitSlot)=>UnderLight)|null=null;private readonly parts=new Map<string,Part>();
+  readonly solids:CollisionBox[]=[];/** Light that reaches a point under the ground; kept in the shape because no sun and sky get there. */light:((p:THREE.Vector3,normal:THREE.Vector3,slot:KitSlot)=>UnderLight)|null=null;/** Narrow tops get a mark in that light. Only the material of the metro reads it; for any other it would be bright green light. */marks=false;private readonly parts=new Map<string,Part>();
   private part(slot:KitSlot,x:number,z:number):Part{const c=this.reach?SMALL:CELL,key=`${slot}|${this.reach}|${Math.floor(x/c)},${Math.floor(z/c)}`;let part=this.parts.get(key);if(!part)this.parts.set(key,part={dry:[],pos:[],nor:[],uv:[],col:[],index:[]});return part;}
   private size(metres:number):void{if(this.wide&&!this.held)this.reach=NEAR.find(n=>metres<n[0])?.[1]??0;}
   /** Everything made by `make` is drawn only to this distance. */
@@ -57,7 +57,7 @@ export class Kit{
     const root=new THREE.Group(),pieces=new Map<KitSlot,{g:THREE.BufferGeometry;reach:number}[]>();root.name=name;
     const add=(mesh:THREE.Mesh,slot:string)=>{mesh.name=`${name}__lod0__${slot}`;mesh.castShadow=slot!=='glass'&&slot!=='glow';mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;root.add(mesh);};
     for(const [key,part] of this.parts){const [slot,reach]=key.split('|') as [KitSlot,string],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(part.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(part.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(part.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(part.col,3));g.setIndex(part.index);
-      if(this.light){lightShape(g,part.pos,part.nor,(p,m)=>this.light!(p,m,slot),part.dry);}
+      if(this.light){lightShape(g,part.pos,part.nor,(p,m)=>this.light!(p,m,slot),this.marks?part.dry:[]);}
       if(!this.wide){add(new THREE.Mesh(g,new THREE.MeshStandardMaterial()),slot);continue;}const list=pieces.get(slot),piece={g,reach:Number(reach)};if(list)list.push(piece);else pieces.set(slot,[piece]);}
     // One draw for a surface: the squares of the island are pieces of one batch and still leave the picture one by one.
     for(const [slot,list] of pieces){const sum=(f:(g:THREE.BufferGeometry)=>number)=>list.reduce((n,p)=>n+f(p.g),0),mesh=batched(list.length,sum(g=>g.getAttribute('position').count),sum(g=>g.index!.count),new THREE.MeshStandardMaterial()),cells:KitCell[]=[];

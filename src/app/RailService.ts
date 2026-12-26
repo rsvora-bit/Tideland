@@ -35,7 +35,20 @@ export class RailService{
   /** Is this engine at work: driven, or left with its lever set? */
   private works(id:number):boolean{return id===this.engine||this.running.has(id);}
   get driving():boolean{return this.engine!==null;}
-  get state():RailState{return ensureProgression(this.host.state()).train!;}
+  /** Trains of a benchmark scene: they stand in for those of the world and never enter it. */
+  staged:RailState|null=null;
+  get state():RailState{return this.staged??ensureProgression(this.host.state()).train!;}
+  stage(state:RailState|null):void{
+    if(!state&&!this.staged)return;this.staged=state;this.running.clear();this.powers.clear();this.refit();for(const a of this.arms)a.shut=0;this.time=0;
+    if(state)for(const c of this.cars())if(isEngine(c.kind)){this.running.set(c.id,{alone:0,stop:false});this.powers.set(c.id,.7);}
+    this.draw(1);
+  }
+  /** Puts the staged sets at these metres of the line; `draw` follows once the eye is placed. */
+  show(at:readonly number[],dt:number):void{
+    const {line}=this.host,state=this.staged;if(!state)return;this.time+=dt;
+    state.rakes.forEach((rake,k)=>{const moved=along(line,rake.at,at[k]??rake.at);rake.at=((at[k]??rake.at)%line.length+line.length)%line.length;if(dt>0)rake.speed=THREE.MathUtils.damp(rake.speed,moved/dt,8,dt);rake.cars.forEach((car,i)=>{const u=this.units.get(car.id);if(!u)return;u.now=u.before=carPose(line,rake,i);u.roll+=moved*(car.flip?-1:1)/TRAIN.WHEEL;});});
+    for(const a of this.arms)a.shut=THREE.MathUtils.clamp(a.shut+(crossingShut(line,state,a.at)?1:-1)*dt/2.6,0,1);
+  }
   private plain(color:number):THREE.MeshBasicMaterial{const m=new THREE.MeshBasicMaterial({color});this.own.push(m);return m;}
   async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{try{await this.stock.load(library,wetness);this.stock.sync(this.cars());}catch(error){console.warn('Trains unavailable.',error);}}
   /** Middle of every engine, for the field glasses. */
@@ -167,7 +180,7 @@ export class RailService{
         this.stock.place(car,at,turn,lit);const anchor=this.anchors.get(car.id);if(anchor){anchor.position.copy(at);anchor.rotation.copy(turn);anchor.updateMatrixWorld();}if(car===lead&&live&&(!beam||car.id===this.engine)){beam=u;way=(dir>0)!==car.flip?1:-1;}});}
     this.stock.draw(this.host.camera.position,id=>{const u=this.units.get(id);return u?{bogies:u.now.bogies,roll:u.roll}:null;});
     const lit=beam as Unit|null;if(lit){const a=this.anchors.get(lit.id)!;headlight.at.value.set(0,1.6,way*(lit.spec.half+.1)).applyMatrix4(a.matrixWorld);headlight.way.value.set(0,-.05,way).applyQuaternion(a.quaternion);headlight.on.value=1;}else headlight.on.value=0;
-    cabin.lamp.value=mine?1:0;for(const u of this.units.values()){const cab=this.stock.cab(u.id);if(!cab||Math.hypot(u.now.x-this.host.camera.position.x,u.now.z-this.host.camera.position.z)>14)continue;const rake=findCar(state,u.id)!.rake,speed=Math.abs(rake.speed),far=u===mine?obstacle(line,state,u.id,this.sight(speed)):Infinity;
+    cabin.lamp.value=mine||this.staged?1:0;for(const u of this.units.values()){const cab=this.stock.cab(u.id);if(!cab||Math.hypot(u.now.x-this.host.camera.position.x,u.now.z-this.host.camera.position.z)>14)continue;const rake=findCar(state,u.id)!.rake,speed=Math.abs(rake.speed),far=u===mine?obstacle(line,state,u.id,this.sight(speed)):Infinity;
       cab.update(dt,{speed:speed*3.6,notch:u.car.notch!,fuel:u.car.fuel!/u.spec.engine!.tank,brake:u===mine?this.braking||rake.speed===0&&u.car.notch===0:!this.works(u.id)||!!this.running.get(u.id)?.stop,engine:this.works(u.id)&&u.car.fuel!>0,lights:!!u.car.lights&&this.works(u.id),obstacle:Number.isFinite(far)?far:null,mass:rakeMass(rake),cars:rake.cars.length,stalled:u===mine&&this.stalled,language:this.host.language()},weather.day);}
     const a=aspects(line,this.host.works.rail!.signals.map(s=>s.at),state);this.signalDots.forEach((d,i)=>{for(const k of ['red','amber','green'] as const)d[k].material=a[i]===k?d[k].userData.lit:d[k].userData.dark;});
     // A lamp is a few points across from here; a lit one is seen much further than the black glass of the others.

@@ -25,7 +25,7 @@ export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,cr
   const cells=new Map<string,typeof out.lamps>();for(const l of out.lamps)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const key=`${Math.floor(l.x/16)+i},${Math.floor(l.z/16)+j}`,list=cells.get(key);if(list)list.push(l);else cells.set(key,[l]);}
   const mouths=line.portals.map(m=>at(index(m)).p);
   const doors=halls.map(h=>{const e=h.stop.entrance!,v=new THREE.Vector3(-h.stop.side*1.5,0,-6.2).applyMatrix4(frame(e.x,e.y+1.3,e.z,e.yaw));return v;});
-  under.light=(p,normal,slot)=>{
+  under.marks=true;under.light=(p,normal,slot)=>{
     // A lamp knows only whether it falters; nothing else lights its glass.
     if(slot==='glow'){let best:UnderLamp|null=null,d=1;for(const l of cells.get(`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`)??[]){const far=Math.hypot(l.x-p.x,l.y-p.y,l.z-p.z);if(far<d){d=far;best=l;}}return[0,0,0,best?.flick?1:0,best?.flick??0,0];}
     let r=.013,g=.015,b=.017,flick=0,phase=0,top=0;for(const l of cells.get(`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`)??[]){if(l.kind==='dead')continue;const x=l.x-p.x,y=l.y-p.y,z=l.z-p.z,d=Math.sqrt(x*x+y*y+z*z)+.01,face=Math.max(0,(x*normal.x+y*normal.y+z*normal.z)/d),v=(.30+.70*face)*2.5/(1+d*d*.24)*Math.max(0,1-d/17);

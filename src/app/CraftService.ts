@@ -41,7 +41,14 @@ export class CraftService{
     this.water={level:(x,z,y)=>host.seaAt(x,z,y),bed:(x,z)=>host.heightAt(x,z),blocked:(c,x,y,z,yaw)=>{const s=CRAFT[c.kind];return host.physics.hullBlocked(`craft-${c.id}`,{x,y:y+(s.high-s.draft)/2+.04,z},this.q.setFromAxisAngle(UP,yaw),[s.width*.86,(s.high+s.draft)/2-.09,s.half*.94]);}};
     this.renew();this.refit();const helm=this.memory.helm,u=helm?this.units.get(helm):undefined;/* somebody who saved at the helm wakes up there, with the motor idle */if(u)this.board(u,true);else{delete this.memory.helm;}
   }
-  get memory():CraftMemory{return ensureProgression(this.host.state()).craft!;}
+  /** Boats of a benchmark scene: they stand in for those of the world and never enter it. */
+  private staged:CraftMemory|null=null;
+  get memory():CraftMemory{return this.staged??ensureProgression(this.host.state()).craft!;}
+  stage(list:Craft[]|null):void{if(!list&&!this.staged)return;this.pilot=null;this.staged=list?{...newCraftMemory(),list}:null;this.refit();this.draw(1,0);}
+  /** The staged boat on its way, with its motor running. */
+  show(at:Pose,speed:number,dt:number):void{
+    const u=this.staged&&[...this.units.values()].find(q=>q.craft===this.staged!.list[0]);if(!u)return;const f=ahead(at.yaw);Object.assign(u.craft,{x:at.x,y:at.y,z:at.z,yaw:at.yaw});Object.assign(u.motion,{vx:f.x*speed,vz:f.z*speed,pitch:at.pitch,roll:at.roll,power:.8});u.now=u.before={...at};this.time+=dt;this.pilot=u;this.draw(1,dt);this.pilot=null;this.host.panel.hidden=true;this.host.panel.parentElement?.classList.remove('driving-train');
+  }
   get driving():boolean{return !!this.pilot;}
   get craft():Craft|null{return this.pilot?.craft??null;}
   get speed():number{return this.pilot?craftSpeed(this.pilot.craft,this.pilot.motion):0;}

@@ -53,10 +53,12 @@ export class SeaWorld{
   update(dt:number,eye:THREE.Vector3,under:boolean):void{
     this.elapsed+=dt;this.inside=this.isInside(eye);const looks=under||!!this.inside;this.garden?.update(dt,eye,looks);
     this.works.forEach((w,i)=>{const d=Math.hypot(w.lab.x-eye.x,w.lab.z-eye.z);w.root.visible=d<SEEN&&(looks||eye.y<1);if(this.solid.has(i)&&d>SOLID*1.6){const physics=this.host.physics(),p=this.play?.state().player.position;if(p&&Math.hypot(w.lab.x-p.x,w.lab.z-p.z)<SOLID*1.5)return;physics?.removeStructure(`lab:${i}`);w.gates.forEach((_,k)=>physics?.removeStructure(`lab:${i}:gate${k}`));this.solid.delete(i);}});
-    const near=this.nearest(eye),on=near&&this.play?labMemory(this.play.state(),near.lab.id).power:false;this.power=THREE.MathUtils.damp(this.power,on?1:.10,1.6,dt);this.dry=this.inside?1:THREE.MathUtils.damp(this.dry,0,9,dt);labUniforms.labPower.value=this.power;labUniforms.labInside.value=this.dry;labUniforms.labTime.value=this.elapsed%4096;
+    const near=this.nearest(eye),on=near&&(this.lit||!!this.play&&labMemory(this.play.state(),near.lab.id).power);this.power=THREE.MathUtils.damp(this.power,on?1:.10,1.6,dt);this.dry=this.inside?1:THREE.MathUtils.damp(this.dry,0,9,dt);labUniforms.labPower.value=this.power;labUniforms.labInside.value=this.dry;labUniforms.labTime.value=this.elapsed%4096;
     // Water drips from the pipes of a place nobody has looked after.
     if(this.inside&&this.play&&(this.drip-=dt)<=0){this.drip=1.6+Math.random()*4.5;const a=Math.random()*6.283,r=1.5+Math.random()*3;this.play.sound('weather.drip',{x:eye.x+Math.cos(a)*r,y:eye.y-1,z:eye.z+Math.sin(a)*r},.55);}
   }
+  /** A benchmark looks at a laboratory with its power on. */
+  lit=false;
   private nearest(p:Vec3):LabWorks|null{let best:LabWorks|null=null,d=SEEN;for(const w of this.works){const q=Math.hypot(w.lab.x-p.x,w.lab.z-p.z);if(q<d){d=q;best=w;}}return best;}
   emitters(eye:Vec3):LoopEmitter[]{
     if(!this.inside)return[];const w=this.works.find(q=>q.lab===this.inside)!,on=this.power>.5,out:LoopEmitter[]=[{id:'lab:deep',kind:'deep',position:{x:eye.x+14,y:eye.y+2,z:eye.z-9},gain:.16,max:60,ref:12}];

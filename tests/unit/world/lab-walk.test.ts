@@ -20,6 +20,7 @@ describe('walking through a laboratory',()=>{
         for(const l of lab.loot){const p=labLocal(lab,l);if(Math.abs(p.y-level*LAB.LEVEL)<1)expect(near(p,1.3),`${lab.id} ${l.id}`).toBe(true);}
         for(const m of [works.board!,...works.gates.map(g=>g.reader)]){const w=new THREE.Vector3().setFromMatrixPosition(m),p=labLocal(lab,w);if(p.y>level*LAB.LEVEL&&p.y<level*LAB.LEVEL+LAB.HIGH)expect(near(p,1.5),`${lab.id} board`).toBe(true);}
         if(!level&&stairs)expect(near(turn(2.35,-2.1),.4),`${lab.id} foot of the stairs`).toBe(true);}
+      works.root.traverse(o=>{const live=o instanceof THREE.Mesh?o.geometry.getAttribute('live'):undefined;if(live)for(let i=0;i<live.count;i++)if(live.getY(i)>live.getX(i)+1.5)throw new Error(`${lab.id}: green light in ${o.name}`);});
       expect(works.triangles).toBeLessThan(110000);works.dispose();}
   },60000);
 });

@@ -4,6 +4,7 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Added
 
+- Benchmark: seventeen new scenes with trains, the metro, a zip line, a boat, a dive, a laboratory, snowfall, a supply plane, rivers, roads and the Development Island. They run in a grand test of 31 scenes or in a choice of your own, put together by tapping previews. The quick and the cinematic test stay as they were, so older results remain comparable.
 - Snowfall (islands of v0.19 and later): clouds come first, flakes grow and thin out again, snow gathers on ground, rocks, roads, roofs, trees, stations and buildings and slowly melts. Mountains and the north get snow where the south gets rain, rooms stay dry, and the cover is saved.
 - The menu is ready sooner: hands load beside the island and the shaders of the torch are prepared behind the menu.
 - Sun rays fall through the waves for a diver, by the sun, the depth and the weather.
@@ -55,6 +56,8 @@ Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-S
 
 ### Fixed
 
+- Laboratories: floors, shelves and everything else that faces up is grey again instead of bright green (a fault of this development version).
+- River mouths: the sea no longer ends in the river with a hard straight edge.
 - Road bridges carry the same asphalt as the road, join their banks without a step and have girders below.
 - Level crossings: asphalt up to the rails at the angle of the road, a board with two warning lamps, signs towards the driver, a weighted barrier. It opens once the last wagon is well past. Viaduct railings no longer bar the road.
 - Guard rails end at the bridge instead of running on under it through the water.
