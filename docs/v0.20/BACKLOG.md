@@ -188,7 +188,8 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro · HF2 lanovka s rukama na hrazdě, vlak jede dál bez řidiče a sám bezpečně zastaví, výhybky klávesami A/D, čtvrtý rychlostní stupeň, nový zvuk kol · HF3 pěšiny, schody a rozcestníky mezi všemi zónami Development Islandu, méně záseků při průletu |
 | ✅ Hotovo (sněžení) | SN postupné sněžení, hromadění, tání a ukládání do savu; vzorek na Development Islandu v zóně W s tlačítky v panelu |
 | ✅ Hotovo (benchmarky) | BM sedmnáct nových scén s náhledy ze hry, velký test s 31 scénami a vlastní výběr klepnutím na náhledy; rychlý a filmový test beze změny |
-| 🟡 Právě se dělá | FI · obrázky, README a web hotové, běží závěrečná kontrola |
+| ✅ Hotovo (závěr) | FI obrázky, README, web, návod k hraní a závěrečná kontrola |
+| 🟡 Právě se dělá | nic, čeká se na playtest |
 | ⏳ Zbývá | hotfixy z dalšího playtestu · drobnosti P2: čtyři pozdní shadery, počet trávy v `test:world-art` |
 | 🧪 Testy | Full Release QA prošla na `d47fba40`: [32 z 32 úloh, nic přeskočeno](https://github.com/rsvora-bit/Tideland/actions/runs/51919980499); neověřeno: RTX 5060, zvuky poslechem |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit 16 obrázků v README a na webu a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN); spustit velký benchmark na RTX 5060 (BM). Práce na to nečeká. |
