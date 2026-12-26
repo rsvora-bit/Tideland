@@ -55,7 +55,7 @@ export function fillPoiLoot(station:Station,kind:number,tier:LootTier,rand:()=>n
   const table=kind===19?lighthouse:kind===20?petrol:kind===21?substation:kind===15?garage:kind===16?boatShed:kind===17?clinic:kind===18?sunken:kind===1||kind===9||kind===13?relay:kind===2||kind===10?quarry:kind===3||kind===8||kind===12?camp:kind===4?stormwatch:kind===5?wreck:coast;
   const scale=tier==='lucky'?1.45:tier==='decent'?1.2:1;
   let total=0;
-  for(const [item,min,max,chance] of table){if(rand()>Math.min(.97,chance*scale))continue;const amount=Math.max(1,Math.round((min+Math.floor(rand()*(max-min+1))*scale)));const inserted=insertItem(station.inventory,item,amount);if(inserted>0&&(['scrap','wiring','gears','machineParts','techParts'] as ItemId[]).includes(item))total+=inserted;}
+  for(const [item,min,max,chance] of table){if(rand()>Math.min(.97,chance*scale))continue;const amount=Math.max(1,Math.round((min+Math.floor(rand()*(max-min+1))*scale))),uninserted=insertItem(station.inventory,item,amount),inserted=amount-uninserted;if(inserted>0&&(['scrap','wiring','gears','machineParts','techParts'] as ItemId[]).includes(item))total+=inserted;}
   if(!total)insertItem(station.inventory,kind===1||kind===4?'wiring':'scrap',kind===1||kind===4?2:tier==='lucky'?24:tier==='decent'?12:5);
   if(station.inventory.every(slot=>slot===null))insertItem(station.inventory,'wood',40);
 }

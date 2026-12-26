@@ -15,6 +15,17 @@ describe('power',()=>{
   it('sun follows the day and wind follows the weather',()=>{expect(solarOutput(noon)).toBe(1);expect(solarOutput({...noon,hour:23})).toBe(0);expect(solarOutput({...noon,weather:'storm'})).toBeLessThan(.2);expect(windOutput({...noon,weather:'storm'},2)).toBeGreaterThan(windOutput(noon,2));expect(windOutput(noon,60)).toBeGreaterThan(windOutput(noon,2));for(let e=0;e<900;e+=7)for(const weather of ['clear','fog','rain','storm'] as const){const v=windOutput({hour:3,weather,elapsed:e},80);expect(v).toBeGreaterThanOrEqual(0);expect(v).toBeLessThanOrEqual(1);}});
   it('charges by day, lights lamps through the night and runs empty in the end',()=>{const all=[make('solarPanel',0),make('powerSwitch',3,0,{active:true}),make('batteryBank',5),make('lamp',7),make('wallLamp',8)],battery=all[2]!;
     for(let t=0;t<600;t+=5)tickPower(all,5,noon);expect(battery.level).toBeGreaterThan(.9);expect(poweredLampIds(all).size).toBe(2);let lit=0;for(let t=0;t<900;t+=5){tickPower(all,5,night);if(poweredLampIds(all).size===2)lit+=5;}expect(lit).toBe(900);for(let t=0;t<BATTERY.CAPACITY/9;t+=5)tickPower(all,5,night);expect(battery.level).toBeLessThan(.01);expect(poweredLampIds(all).size).toBe(0);expect(validateStations(all)).toBe(true);});
+  it('redistributes charging away from an almost-full bank without losing surplus',()=>{
+    const wheel=make('waterWheel',-3),sw=make('powerSwitch',0,0,{active:true}),nearlyFull=make('batteryBank',3,0,{level:.9995}),halfFull=make('batteryBank',4,0,{level:.5}),lamp=make('lamp',5);
+    tickPower([wheel,sw,nearlyFull,halfFull,lamp],1,{...noon,flow:()=>1});
+    expect(nearlyFull.level).toBe(1);expect(((halfFull.level??0)-.5)*BATTERY.CAPACITY).toBeCloseTo(46,8);
+    expect(((nearlyFull.level??0)-.9995+(halfFull.level??0)-.5)*BATTERY.CAPACITY).toBeCloseTo(55,8);
+  });
+  it('discharges only stored energy and redistributes a depleted bank share',()=>{
+    const sw=make('powerSwitch',0,0,{active:true}),low=make('batteryBank',4,0,{level:.0021}),half=make('batteryBank',5,0,{level:.5}),lamps=Array.from({length:10},(_,i)=>make('lamp',-5+i));
+    const before=(low.level!+half.level!)*BATTERY.CAPACITY;tickPower([sw,low,half,...lamps],2,night);const after=(low.level!+half.level!)*BATTERY.CAPACITY;
+    expect(low.level).toBe(0);expect(before-after).toBeCloseTo(100,8);expect(half.level).toBeCloseTo(.5-62.2/BATTERY.CAPACITY,8);
+  });
   it('turns everything off when a weak source is overloaded',()=>{const all=[make('solarPanel',0,0,{level:.1}),make('powerSwitch',1,0,{active:true}),make('lamp',2),make('lamp',3)];expect(powerNetworks(all)[0]).toMatchObject({supply:5,load:10,live:false});expect(poweredLampIds(all).size).toBe(0);});
 });
 describe('homestead stations',()=>{

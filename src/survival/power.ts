@@ -42,9 +42,37 @@ export function networkOf(station:Station,stations:readonly Station[]):PowerNetw
 export function poweredIds(stations:readonly Station[],kinds:readonly string[]):Set<string>{
   const out=new Set<string>();if(!stations.some(s=>kinds.includes(s.kind)))return out;for(const net of powerNetworks(stations))if(net.live)for(const s of net.members)if(kinds.includes(s.kind))out.add(s.id);return out;
 }
+function batteryCapacityWatts(battery:Station,charging:boolean,dt:number):number{
+  const level=Math.max(0,Math.min(1,battery.level??0)),capacity=charging?1-level:level;
+  return Math.max(0,Math.min(BATTERY.FLOW,capacity*BATTERY.CAPACITY/dt));
+}
+/** Spreads network flow evenly, redistributing any share a full or empty bank cannot accept. */
+function moveBatteryEnergy(batteries:readonly Station[],netFlow:number,dt:number):void{
+  if(!(dt>0)||!Number.isFinite(dt)||!batteries.length||!Number.isFinite(netFlow)||netFlow===0)return;
+  const charging=netFlow>0,sign=charging?1:-1;
+  let remaining=Math.min(Math.abs(netFlow),batteries.length*BATTERY.FLOW);
+  const allocations=batteries.map(()=>0);
+  let active=batteries.map((_,index)=>index).filter(index=>batteryCapacityWatts(batteries[index]!,charging,dt)>1e-9);
+  while(remaining>1e-9&&active.length){
+    const share=remaining/active.length,next:number[]=[];
+    for(const index of active){
+      const capacity=batteryCapacityWatts(batteries[index]!,charging,dt)-allocations[index]!;
+      const allocated=Math.min(share,Math.max(0,capacity));
+      allocations[index]!+=allocated;remaining-=allocated;
+      if(capacity-allocated>1e-9)next.push(index);
+    }
+    if(next.length===active.length&&remaining>1e-9)break;
+    active=next;
+  }
+  batteries.forEach((battery,index)=>{
+    if(!allocations[index])return;
+    const level=Math.max(0,Math.min(1,battery.level??0));
+    battery.level=Math.max(0,Math.min(1,level+sign*allocations[index]!*dt/BATTERY.CAPACITY));
+  });
+}
 /** Sun, wind and batteries. Charge moves by what the sources of a network leave over or lack. */
 export function tickPower(stations:readonly Station[],dt:number,air:PowerAir):void{
   let battery=false,any=false;for(const s of stations){if(s.kind==='windGenerator'){s.level=windOutput(air,s.position.y);any=true;}else if(s.kind==='solarPanel'){s.level=solarOutput(air);any=true;}else if(s.kind==='waterWheel'){s.level=Math.min(1,(air.flow?.(s.position)??0)*({clear:1,fog:1,snow:1,rain:1.1,storm:1.2}[air.weather]));any=true;}else if(s.kind==='batteryBank')battery=true;}
   if(!battery||!(dt>0)&&!any)return;
-  for(const net of powerNetworks(stations)){if(!net.batteries.length||!net.live)continue;const flow=Math.max(-BATTERY.FLOW,Math.min(BATTERY.FLOW,(net.supply-net.load)/net.batteries.length));for(const b of net.batteries)b.level=Math.max(0,Math.min(1,(b.level??0)+flow*dt/BATTERY.CAPACITY));}
+  for(const net of powerNetworks(stations))if(net.batteries.length&&net.live)moveBatteryEnergy(net.batteries,net.supply-net.load,dt);
 }

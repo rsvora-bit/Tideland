@@ -38,6 +38,24 @@ The short Grand average difference does not establish a performance regression. 
 - Push CI [#502](https://github.com/rsvora-bit/Tideland/actions/runs/51975696870) completed successfully. It was a docs-only change, so the workflow routing skipped the unrelated QA jobs; the honest summary succeeded.
 - PR CI [#503](https://github.com/rsvora-bit/Tideland/actions/runs/51975705441) completed with failure: Tech Tree QA failed in this separate run. Historical Archive Compatibility and Legacy v0.16 Rock Parity were skipped by that PR run, so they are not counted as passed there.
 - Full Release QA [#504](https://github.com/rsvora-bit/Tideland/actions/runs/51975801813) was manually dispatched on exact SHA `a9ded780cd2bd72c4438d1248cd8f7db95944ce8`. Quick CI, production and QA builds, website, production QA-bridge check, Save Lifecycle, World, Development Island, Interface, CP06, Legacy Rock Parity, CP03/CP05, Geometry/Collision, Tree Culling, Tech Tree (49 assertions), historical archive compatibility, and material shards 1, 2, 4, 5 and 6 completed successfully. Material shard 3/6 failed once on a Playwright click of the visible/enabled DAYLIGHT control after click completion, while waiting for a scheduled navigation. A targeted rerun was requested but remained in progress without a result at report finalization. It is not counted as passed. No assertion was weakened and no gameplay change was made.
+
+## Independent audit fixes after the playtest
+
+The audit fixes are prepared on top of `3081262554280903d23cc0ac622f17971d81ffd0` on `dev/v0.20.0-world-survival-overhaul`.
+
+- `src/survival/power.ts`: battery flow is water-filled across banks, capped per bank by the remaining charge/discharge energy for this tick and by the existing 60 W bank flow. Saturated or depleted banks no longer lose a share that another bank can accept. Regression tests cover two banks with different charge levels while charging and discharging.
+- `src/survival/economy.ts`: `insertItem` returns the uninserted remainder. POI salvage accounting now adds `requested - remainder`, so a successfully inserted component does not spuriously trigger a second fallback stack. Tests cover ordinary salvage, a full inventory and the guaranteed fallback.
+- `src/diagnostics/DebugView.ts`: socket markers reuse one geometry/material pair across rebuilds. Debug line attributes are reused when the buffer shape matches, and replaced geometries/materials have explicit disposal. Structure pose changes now invalidate socket markers. Unit tests check reuse, rebuilds and idempotent disposal. The app has no general `GameApp.dispose()` lifecycle entry point, so `DebugView.dispose()` is available for owners that do have a teardown boundary. No shared gameplay material or geometry is disposed here.
+
+Local verification on the current source tree:
+
+- Targeted suites: 3 files, 78 tests passed.
+- Full Vitest: 274 test files passed, 1,899 tests passed and 1 test skipped (1,900 total).
+- `npx.cmd tsc --noEmit`: passed.
+- `npm.cmd run build`: passed. Existing non-blocking warnings remain for the runtime-resolved `coast.webp` URL and the approximately 5.4 MB minified main chunk.
+- `git diff --check`: passed.
+
+CI timeout investigation remains open. The material shard 3 failure came from an in-page DAYLIGHT button. Its handler only sets Development Island simulation time and does not request navigation. The failing run log was unavailable while its job was still in progress, and the long material shard has not been reproduced locally. No Playwright timeout was raised and no assertion was weakened. The wetness failure evidence in #501 shows only 3.8 game seconds advancing during 120 wall seconds in the headless runner (83 rendered frames, empty browser-error list, weather soak 0.029). That indicates the test did not reach its state within the available simulated progression, but does not yet establish whether this is solely runner pacing or a gameplay defect. Neither timeout is counted as a pass. Full Release QA #504 is still on the previous documentation SHA and its shard 3/6 rerun remains in progress. A release QA result for the audited fix candidate is therefore not yet available.
 ## Evidence files
 
 Artifacts are outside Git at `T:\Tideland-qa\v020-final-f15b375-20261226`:
@@ -50,4 +68,4 @@ Artifacts are outside Git at `T:\Tideland-qa\v020-final-f15b375-20261226`:
 
 ## Verdict
 
-**NOT READY for release approval.** Full Release QA #504 passed all listed gates except material shard 3/6, whose first attempt timed out after a Playwright click while waiting for navigation. The targeted rerun remained without a result and is not counted as success. The headless wetness timeout from #501 also remains unexplained. Migration against owner-provided copies of old personal saves is unavailable. The three local benchmark routes and targeted BatteryBank checks passed. This report does not authorize merging, tagging, publishing, or deployment.
+**NOT READY for release approval.** The source fixes pass the complete local unit suite, TypeScript and production build. Full Release QA #504 is still running against the previous documentation SHA, with material shard 3/6 not yet resolved. The wetness timeout from #501 also remains unexplained. Migration against owner-provided copies of old personal saves is unavailable. The three local benchmark routes and targeted BatteryBank checks passed. This report does not authorize merging, tagging, publishing, or deployment.

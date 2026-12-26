@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { boundsLineVertices,DebugView,groundingLineVertices,lodDebugGeometry,shadowCasterLineVertices } from '../../../src/diagnostics/DebugView';
 import type { CollisionBox } from '../../../src/physics/PhysicsWorld';
+import type { Structure } from '../../../src/core/types';
+
+const fakePhysics={} as import('../../../src/physics/PhysicsWorld').PhysicsWorld;
+const structure=(id:string,x:number):Structure=>({id,pieceType:'foundation',position:{x,y:0,z:0},rotation:0,health:1,createdAt:0});
 
 describe('F3 world collision bounds', () => {
   it('builds one 12-edge wireframe cuboid per world proxy', () => {
@@ -77,5 +81,20 @@ describe('F3 world collision bounds', () => {
     debug.shadowCasters=true;debug.update(fakePhysics,[],[],new THREE.Vector3(0,1,0));const lines=scene.getObjectByName('World shadow caster debug') as THREE.LineSegments;
     expect(lines.visible).toBe(true);expect(lines.geometry.getAttribute('position').count).toBe(24);
     debug.shadowCasters=false;debug.update(fakePhysics,[],[],new THREE.Vector3(0,1,0));expect(lines.visible).toBe(false);mesh.geometry.dispose();(mesh.material as THREE.Material).dispose();
+  });
+  it('shares socket marker GPU resources across rebuilds and disposes them once',()=>{
+    const scene=new THREE.Scene(),debug=new DebugView(scene);debug.sockets=true;debug.update(fakePhysics,[structure('a',0)]);
+    const group=scene.getObjectByName('Debug attachment sockets') as THREE.Group,first=group.children[0] as THREE.Mesh,geometry=first.geometry,material=first.material as THREE.Material,geoDisposes=vi.fn(),materialDisposes=vi.fn();
+    geometry.addEventListener('dispose',geoDisposes);material.addEventListener('dispose',materialDisposes);
+    expect(group.children.length).toBeGreaterThan(0);expect(new Set(group.children.map(child=>(child as THREE.Mesh).geometry)).size).toBe(1);expect(new Set(group.children.map(child=>(child as THREE.Mesh).material)).size).toBe(1);
+    for(let i=1;i<=5;i++){debug.update(fakePhysics,[structure(`structure-${i}`,i*4)]);expect(group.children[0]).not.toBe(first);expect((group.children[0] as THREE.Mesh).geometry).toBe(geometry);expect((group.children[0] as THREE.Mesh).material).toBe(material);}
+    expect(geoDisposes).not.toHaveBeenCalled();expect(materialDisposes).not.toHaveBeenCalled();debug.dispose();debug.dispose();
+    expect(scene.getObjectByName('Debug attachment sockets')).toBeUndefined();expect(geoDisposes).toHaveBeenCalledTimes(1);expect(materialDisposes).toHaveBeenCalledTimes(1);
+  });
+  it('reuses same-size debug buffers and disposes replaced geometry when bounds capacity changes',()=>{
+    const scene=new THREE.Scene(),debug=new DebugView(scene),now=vi.spyOn(performance,'now').mockReturnValue(0);debug.worldBounds=true;
+    const one:CollisionBox={position:{x:0,y:0,z:0},halfExtents:{x:1,y:1,z:1}};debug.update(fakePhysics,[],[one]);const line=scene.getObjectByName('World proxy bounds debug') as THREE.LineSegments,firstGeometry=line.geometry,disposed=vi.fn();firstGeometry.addEventListener('dispose',disposed);
+    now.mockReturnValue(501);debug.update(fakePhysics,[],[{...one,position:{x:10,y:0,z:0}}]);expect(line.geometry).toBe(firstGeometry);expect(disposed).not.toHaveBeenCalled();expect(firstGeometry.getAttribute('position').array[0]).toBe(9);
+    now.mockReturnValue(1002);debug.update(fakePhysics,[],[one,{...one,position:{x:5,y:0,z:0}}]);const replacement=line.geometry;expect(replacement).not.toBe(firstGeometry);expect(disposed).toHaveBeenCalledTimes(1);const replacementDisposed=vi.fn();replacement.addEventListener('dispose',replacementDisposed);debug.dispose();expect(replacementDisposed).toHaveBeenCalledTimes(1);now.mockRestore();
   });
 });
