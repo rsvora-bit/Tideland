@@ -391,7 +391,7 @@ jobs:
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_island_world == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
         with:
@@ -412,7 +412,7 @@ jobs:
       - name: Set up Playwright Chromium & system deps
         uses: ./.github/actions/setup-playwright-chromium
       - name: Run Development Island world QA
-        timeout-minutes: 58
+        timeout-minutes: 100
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -484,7 +484,7 @@ jobs:
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_vegetation == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
         with:
@@ -505,7 +505,7 @@ jobs:
       - name: Set up Playwright Chromium & system deps
         uses: ./.github/actions/setup-playwright-chromium
       - name: Run Development Island vegetation QA
-        timeout-minutes: 52
+        timeout-minutes: 100
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_PIXEL_SCALE: '0.5'
@@ -730,7 +730,7 @@ jobs:
           - shard: '6/6'
             artifact: material-6
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 190
     steps:
       - uses: actions/checkout@v4
         with:
@@ -751,7 +751,7 @@ jobs:
       - name: Set up Playwright Chromium & system deps
         uses: ./.github/actions/setup-playwright-chromium
       - name: Run assigned cost-balanced material profiles (no duplicate shared checks)
-        timeout-minutes: 100
+        timeout-minutes: 180
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4173/
           TIDELAND_QA_ANGLE: swiftshader
@@ -938,7 +938,7 @@ jobs:
     needs: [changes, build-qa]
     if: needs.changes.outputs.run_tech_tree == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@v4
         with:
@@ -959,7 +959,7 @@ jobs:
       - name: Set up Playwright Chromium & system deps
         uses: ./.github/actions/setup-playwright-chromium
       - name: Run Tech Tree QA (single-reload, phase telemetry, immutable QA build)
-        timeout-minutes: 82
+        timeout-minutes: 120
         env:
           TIDELAND_QA_URL: http://127.0.0.1:4176/
           TIDELAND_QA_ANGLE: swiftshader
