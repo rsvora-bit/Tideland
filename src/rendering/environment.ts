@@ -191,6 +191,7 @@ export class Environment {
   }
   private seaGround(g:THREE.BufferGeometry,name:string):THREE.Mesh{const ground=new THREE.Mesh(g,this.groundMeshes[0]!.material);ground.name=name;ground.receiveShadow=true;ground.visible=false;this.root.add(ground);this.groundMeshes.push(ground);this.geometries.add(g);return ground;}
   /** The bed of the open sea grows a little in every frame; the first look under water takes the rest at once. */
+  finishSeaForTest():void{this.growSea(Infinity);}
   private growSea(ms:number):void{const until=performance.now()+ms;while(this.seaGrowing){const next=this.seaGrowing.next();if(next.done){this.seaGrowing=null;break;}this.seaFloorMeshes.push(this.seaGround(this.seaTile(next.value),'Sea floor'));if(performance.now()>=until)break;}}
   private readonly groundMeshes:THREE.Mesh[]=[];/** Bed of the open sea. Nobody sees it through the surface, so it is drawn only for an eye under water. */readonly seaFloorMeshes:THREE.Mesh[]=[];
   private landscapeGroundTextures?:GroundTextures;
