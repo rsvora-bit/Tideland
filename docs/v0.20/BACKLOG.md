@@ -191,10 +191,11 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | ✅ Hotovo (závěr) | FI obrázky, README, web, návod k hraní a závěrečná kontrola |
 | ✅ Hotovo (hotfix A a výkon) | A HUD · B díry v metru · C mořské dno · D ryby · E výkon ([měření](reports/PERFORMANCE-HOTFIX.md)) · F kontrola hlavního ostrova ([nálezy](reports/ISLAND-CHECK.md)) · body z kontroly Gemini: demolice, palivo z tuku, katalog a testy, `test:world-art`, pozdní shadery, obaly skal · [návrh v0.21](../v0.21-PROPOSAL.md) |
 | ✅ Hotovo (předměty) | porovnáno všech 123 předmětů s popisy od Romana: 98 sedělo, 25 má nový model a ikonu, lampa a revolver novou ikonu · [40 nových předmětů v návrhu v0.21](../v0.21-ITEMS.md) |
-| 🟡 Právě se dělá | nic, čeká se na playtest |
-| ⏳ Zbývá | hotfixy z dalšího playtestu · Full Release QA na finálním kandidátovi |
-| 🧪 Testy | Full Release QA prošla na `d47fba40`: [32 z 32 úloh, nic přeskočeno](https://github.com/rsvora-bit/Tideland/actions/runs/51919980499), tedy před hotfixem A; po něm jen cílené testy; neověřeno: RTX 5060, zvuky poslechem |
-| ⚠️ Čeká na Romana | schválit [25 předělaných předmětů](GALLERY.md) a rozhodnout body u 40 nových; zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit 16 obrázků v README a na webu a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN); spustit velký benchmark na RTX 5060 (BM). Práce na to nečeká. |
+| ✅ Hotovo (RTX 5060) | 2026-12-26: Quick 128.65 / 64.64, Cinematic 129.66 / 95.31, Grand 129.18 / 85.03 FPS (průměr / 1% low), Ultra/Vibrant, 2560 × 1305, seed 731942, VSync zapnutý; [report a omezení](reports/WINDOWS-RTX-5060-FINAL-QA.md) |
+| 🟡 Právě se dělá | kontrola CI #501 pro přesného kandidáta; je rozpracovaná a World QA timeoutuje při headless testu mokra; příčina není potvrzena jako chyba hry ani jako pouhý problém prostředí |
+| ⏳ Zbývá | Full Release QA pro přesného kandidáta bez přeskočených povinných kontrol · test migrace osobních starých savů z kopií · vyřešit nebo reprodukovat headless wetness timeout · výslovné schválení vydání |
+| 🧪 Testy | Quick CI #500 na `f15b375d` úspěšné; PR CI #501 probíhá, jeden job selhal a archive/rock parity kontroly jsou skipped; lokální produkční build prošel; `stations-v20.test.ts` 11/11 a izolovaný BatteryBank save/load 1/1 passed; úplné výsledky v [Windows QA reportu](reports/WINDOWS-RTX-5060-FINAL-QA.md) |
+| ⚠️ Čeká na Romana | schválit [25 předělaných předmětů](GALLERY.md) a rozhodnout body u 40 nových; zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit 16 obrázků v README a na webu a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN). Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 
@@ -223,7 +224,7 @@ Details in [HANDOFF-ANTIGRAVITY.md](HANDOFF-ANTIGRAVITY.md).
 | Main script of 4.1 MB in one file | W16, P2 |
 | QA-only V4 sets: desert, deadwood, ground details | G7, A04 |
 | Moss as dark ovals on snow in old saves; blocky reeds up close | G7, P2 |
-| Frame times of Windows RTX 5060 not written down | QA plan, first measurement |
+| Frame times of Windows RTX 5060 | measured 2026-12-26; [RAF results and limits](reports/WINDOWS-RTX-5060-FINAL-QA.md) |
 | Tasks from the notes in the places | later version |
 | Salt water, boats, life in the sea | stage 9 below |
 | Farming, illness | later version |
