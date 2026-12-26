@@ -88,7 +88,7 @@ World revision 13, given to every new game since 2026-12-26. Old saves keep thei
 | WP | Content | State |
 | --- | --- | --- |
 | O-A | inventory of water queries, revision 13, baseline | done; frame time of the finished sea is measured in O-G |
-| O-B | deep and wide sea, light under water, plants, rocks, fish | built; coastal wrecks and light shafts not decided |
+| O-B | deep and wide sea, light under water, plants, rocks, fish | done; sun rays under water added 2026-12-26 (one draw, only for an eye under water); the wreck on the shore and the sunken boat cover the coastal wrecks, no more are planned |
 | O-C | underwater laboratories: graph, rooms, moonpool, puzzle, loot, map | built and walked through in the game; waits for Roman's play test; frame time in O-G |
 | O-D | diving: tank, mask, fins, air refill | done and checked in the game (`diving-qa.mjs`); waits for Roman's play test |
 | O-E | kayak, motor boat, fast boat, one-seat submarine | done and checked in the game (`craft-qa.mjs`, 42 checks); waits for Roman's play test |
@@ -175,11 +175,11 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | Stav | Úkoly |
 | --- | --- |
 | ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X12b/X13b průzkum podzemí ve Fly Mode · přepnutí nových her na svět s metrem · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr, stíny, sklo, předměty v trávě a dohled v lese · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
-| ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře · O-H (X14) obrázky, README, web a návod k hraní · pěna v bouři |
+| ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře · O-H (X14) obrázky, README, web a návod k hraní · pěna v bouři · paprsky slunce pod hladinou |
 | ✅ Hotovo (hotfix) | HF1 voda, maják, mosty, přejezdy a metro · HF2 lanovka s rukama na hrazdě, vlak jede dál bez řidiče a sám bezpečně zastaví, výhybky klávesami A/D, čtvrtý rychlostní stupeň, nový zvuk kol · HF3 pěšiny, schody a rozcestníky mezi všemi zónami Development Islandu, méně záseků při průletu |
 | ✅ Hotovo (sněžení) | SN postupné sněžení, hromadění, tání a ukládání do savu; vzorek na Development Islandu v zóně W s tlačítky v panelu |
-| 🟡 Právě se dělá | zbývající body oceánu, potom rychlejší start menu |
-| ⏳ Zbývá | zrychlit start menu (teď nad limitem 5,5 s) · BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
+| 🟡 Právě se dělá | rychlejší start menu |
+| ⏳ Zbývá | BM nové benchmarky s náhledy včetně oceánu · FI obrázky, README, web a jedna Full Release QA na finálním kandidátovi |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN). Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
