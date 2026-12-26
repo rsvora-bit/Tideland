@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {RAIL_STEP,RAIL_TOP,SIDING_GAP,sidingAt,type RailLine,type RailStop} from '../../world/transport';
-import {PORTAL_DEPTH,TUNNEL,portalsOf} from '../../world/underground';
+import {PORTAL_DEPTH,TUNNEL,portalCuts,portalsOf} from '../../world/underground';
 import type {RoadSide} from './roadWorks';
 import {APRON,type CrossingShape} from './crossing';
 import type {DripSpot,UnderLamp} from './undergroundAir';
@@ -79,6 +79,10 @@ export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,cr
     // Behind the front block the ground still climbs, so the same walls go on round the lining, turned with the line.
     {const i0=nearest(way,mouth.x,mouth.z),step=line.bed[((i0+1)%n+n)%n]==='tunnel'?1:-1;for(const [u,long] of [[1.55,4.4],[2.55,3.6]] as const){const k=i0+Math.floor(u)*step,a=at(k),b=at(k+step),t=u%1;if(line.bed[((k+step)%n+n)%n]!=='tunnel')break;const g=frame(a.p.x+(b.p.x-a.p.x)*t,a.p.y+(b.p.y-a.p.y)*t,a.p.z+(b.p.z-a.p.z)*t,Math.atan2(a.p.x-b.p.x,a.p.z-b.p.z));
       for(const side of [-1,1]){open.box('concrete',within(g,side*(T.half+2.24),2.45,0),[3.8,7.4,long],CONCRETE);open.solid(within(g,side*(T.half+2.24),2.45,0),[3.8,7.4,long]);}open.box('concrete',within(g,0,5.5,0),[T.half*2+.9,1.3,long],CONCRETE);open.solid(within(g,0,5.5,0),[T.half*2+.9,1.3,long]);}}
+    // Where the slope beside the way was cut, a low wall closes its edge, or one would look under the island.
+    {const cuts=portalCuts(line,mouth);cuts.forEach(([hx,floor],c)=>{const roof=c?mouth.y+T.top+.85:cuts[1]![1],point=(x:number,z:number)=>new THREE.Vector3(x,0,z).applyMatrix4(f),wall=(a:readonly [number,number],b:readonly [number,number],back:readonly [number,number])=>{const A=point(...a),B=point(...b),ha=Math.min(land.heightAt(A.x,A.z)+.02,roof),hb=Math.min(land.heightAt(B.x,B.z)+.02,roof);if(Math.max(ha,hb)<=floor)return;const low=floor-.7,behind=point(...back);behind.y=low;away(open,'concrete',[A.clone().setY(low),B.clone().setY(low),B.setY(Math.max(hb,low+.01)),A.setY(Math.max(ha,low+.01))],behind,[.40,.39,.38]);};
+      for(const side of [-1,1]){for(let k=0;k<8;k++){const z=.85+k*3.7/8;wall([side*hx,z],[side*hx,z+3.7/8],[side*(hx+3),z]);}}
+      for(let k=0;k<6;k++){const x=-hx+k*hx/3;wall([x,4.55],[x+hx/3,4.55],[x,8]);}});}
     // A worn hazard frame round the opening and a number plate of the line.
     for(let k=0;k<9;k++)for(const side of [-1,1])open.box('enamel',within(f,side*(T.half+.13),.25+k*.33,.93),[.24,.33,.03],k%2?[.55,.42,.06]:[.05,.05,.05],[0]);
     for(const side of [-1,1]){const p=new THREE.Vector3(side*(T.half+.7),3.6,1.05).applyMatrix4(f);open.box('steel',frame(p.x,p.y,p.z,turn),[.3,.22,.3],RUSTY);}}
@@ -86,8 +90,8 @@ export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,cr
   for(const stop of line.stops){if(!stop.under)surfaceStop(open,out,way,stop,index(stop.at));if(stop.lot){const step=at(index(stop.at)+2);carPark(open,out,stop,stop.lot,stop.under?null:beside(step,stop.side*7.4,0));if(!stop.under)platformSteps(open,step,stop.side,4.8,PLATFORM.height);}if(stop.terminal)freightShed(open,out,stop,k=>at(index(stop.at)+k),4.8,PLATFORM.height);}
   for(const c of crossings){const m=c.m,long=c.reach*2+Math.abs(c.slope)*3+.5,plank=(x:number)=>open.box('planks',within(m,x,-.065,0),[.235,.13,long],[.62,.60,.56]);
     for(let k=0;k<5;k++)plank(-.5+k*.25);for(const side of [-1,1]){for(let k=0;k<3;k++)plank(side*(.93+k*.25));
-      /* the bank under the asphalt that climbs to the rails: its top is drawn with the roads */const rim=(d:number,u:number,low=0)=>{const x=side*d,z=c.slope*x+u*(c.reach+.12);return new THREE.Vector3(x,low||c.level(x,z)-.015,z).applyMatrix4(m);},inside=new THREE.Vector3(side*3,-2,c.slope*side*3).applyMatrix4(m);
-      for(let k=0;k+1<APRON.length;k++){const a=APRON[k]!,b=APRON[k+1]!;for(const u of [-1,1])away(open,'concrete',[rim(a,u),rim(b,u),rim(b,u,-1.5),rim(a,u,-1.5)],inside,[.40,.39,.38]);open.hull([-1,1].flatMap(u=>[rim(a,u),rim(b,u),rim(a,u,-1.5),rim(b,u,-1.5)]));}
+      /* the bank under the asphalt that climbs to the rails: its top is drawn with the roads */const rim=(d:number,u:number,low=0,wide=.12)=>{const x=side*d,z=c.slope*x+u*(c.reach+wide);return new THREE.Vector3(x,low||c.level(x,z)-.015,z).applyMatrix4(m);},inside=new THREE.Vector3(side*3,-2,c.slope*side*3).applyMatrix4(m);
+      for(let k=0;k+1<APRON.length;k++){const a=APRON[k]!,b=APRON[k+1]!;for(const u of [-1,1]){away(open,'concrete',[rim(a,u),rim(b,u),rim(b,u,-1.5),rim(a,u,-1.5)],inside,[.40,.39,.38]);/* its top, or the wall would show its back from the track */away(open,'concrete',[rim(a,u),rim(b,u),rim(b,u,0,-.1),rim(a,u,0,-.1)],inside,[.40,.39,.38]);}open.hull([-1,1].flatMap(u=>[rim(a,u),rim(b,u),rim(a,u,-1.5),rim(b,u,-1.5)]));}
       /* post with the warning signs towards the road that comes to it, beside the edge of the asphalt */const px=side*3.5,pz=c.slope*px+side*(c.reach+.85),at=new THREE.Vector3(px,0,pz).applyMatrix4(m),foot=Math.min(land.heightAt(at.x,at.z)-at.y,0),post=within(m,px,foot,pz),lift=Math.max(1.02,1.02-foot-.62);
       open.tube('steel',within(post,0,-.3,0),.055,.055,3.35,8,PALE);for(const tilt of [-.6,.6]){const s=within(post,side*(.075+(tilt>0?.022:0)),2.72,0,side*Math.PI/2).multiply(frame(0,0,0,0,0,tilt));open.box('enamel',s,[1.2,.16,.018],[.72,.70,.64]);open.within(140,()=>{for(const e of [-1,1])open.box('enamel',within(s,e*.53,0,.001),[.14,.162,.02],[.46,.05,.03]);});}
       open.solid(within(post,0,1.4,0),[.16,2.8,.16]);

@@ -175,7 +175,7 @@ What the first Full Release QA of the candidate found ([run on `4d5f6966`](https
 - Expected numbers of the time before the ocean package: world revision 12 (now 13), four places for clothing (now five, the back carries the tank), 20 zones on the panel map (now 24 with road, sea, laboratory and snow).
 - Two checks measured while the game was still preparing things in the background, which takes minutes on the slow machine of the CI: pieces of the sea bed, and textures of trains and laboratories. They now wait until that is done; their limits are unchanged. The second run ([on `406c9df5`](https://github.com/rsvora-bit/Tideland/actions/runs/51905396197), not passed) showed that the wait for the sea bed was too short, so it is now finished at once, and that 30 s are not enough for a state to appear when one frame takes 5 to 12 s; such waits of the island script are now 180 s. Why the island became slow there: its land grew from 512 m to 1024 m for the railway, metro and roads (`c45c5f71`), so a view from its old part holds 29 pieces of ground instead of 10. The software renderer (SwiftShader on the M5, 336 × 189, one view) takes 1,790 ms instead of 627 ms for a frame, all of it in the ground; the Metal renderer takes 34.9 ms instead of 33.3 ms at 3840 × 2160 in the same view. Four job time limits were raised for that reason; no performance budget was changed. The third run, on `d47fba405161554d045119267408f9ab0b6471b0`, passed: [32 of 32 jobs, none skipped](https://github.com/rsvora-bit/Tideland/actions/runs/51919980499).
 - Two checks that the CI does not run (`test:world`, `test:world-art`) still expected one trail for each place; roads are shared since the transport network, and all eight main places lie on one. A saved world of seed 731942 came back identical (spawn, places, roads, every resource), and a generation 4 save loads without an error.
-- Open (P2): `test:world-art` stops at the grass count, 72,480 instances of the expected 75,000 on seed 731942. The cause is not established, so the limit stays as it was and the rest of that script has not run.
+- Closed: `test:world-art` stopped at the grass count, 72,480 of 75,000. Cause: the roads of revision 12 take the places. The check now counts the tufts as if no road were there (83,623), and the whole script passes.
 
 ## Průběžný přehled pro Romana
 
@@ -189,9 +189,10 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | ✅ Hotovo (sněžení) | SN postupné sněžení, hromadění, tání a ukládání do savu; vzorek na Development Islandu v zóně W s tlačítky v panelu |
 | ✅ Hotovo (benchmarky) | BM sedmnáct nových scén s náhledy ze hry, velký test s 31 scénami a vlastní výběr klepnutím na náhledy; rychlý a filmový test beze změny |
 | ✅ Hotovo (závěr) | FI obrázky, README, web, návod k hraní a závěrečná kontrola |
+| ✅ Hotovo (hotfix A a výkon) | A HUD · B díry v metru · C mořské dno · D ryby · E výkon ([měření](reports/PERFORMANCE-HOTFIX.md)) · F kontrola hlavního ostrova ([nálezy](reports/ISLAND-CHECK.md)) · body z kontroly Gemini: demolice, palivo z tuku, katalog a testy, `test:world-art`, pozdní shadery, obaly skal · [návrh v0.21](../v0.21-PROPOSAL.md) |
 | 🟡 Právě se dělá | nic, čeká se na playtest |
-| ⏳ Zbývá | hotfixy z dalšího playtestu · drobnosti P2: čtyři pozdní shadery, počet trávy v `test:world-art` |
-| 🧪 Testy | Full Release QA prošla na `d47fba40`: [32 z 32 úloh, nic přeskočeno](https://github.com/rsvora-bit/Tideland/actions/runs/51919980499); neověřeno: RTX 5060, zvuky poslechem |
+| ⏳ Zbývá | hotfixy z dalšího playtestu · nové ikony a modely, až budou podklady · Full Release QA na finálním kandidátovi |
+| 🧪 Testy | Full Release QA prošla na `d47fba40`: [32 z 32 úloh, nic přeskočeno](https://github.com/rsvora-bit/Tideland/actions/runs/51919980499), tedy před hotfixem A; po něm jen cílené testy; neověřeno: RTX 5060, zvuky poslechem |
 | ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit 16 obrázků v README a na webu a pěnu v bouři; podívat se na opravy HF1; svézt se lanovkou a vlakem a poslechnout zvuk kol (HF2); projít cesty Development Islandu a říct, jak běží na RTX 5060 (HF3); projít si sněžení v zóně W (SN); spustit velký benchmark na RTX 5060 (BM). Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
@@ -244,8 +245,8 @@ Ideas from the pass:
 
 | Priority | Idea |
 | --- | --- |
-| P1 | More reserve for the menu start: 5.21 and 5.36 s of 5.5 s on the M5 (2026-12-26). Done so far: hands load beside the island, shader links start early, torch shaders are made behind the menu, cheaper road and grass tests. Next candidate: hulls of the rocks (130 ms) |
-| P2 | `late-shaders-qa` fails. Straight after the loading 128 shaders are still to come, because they are made behind the menu on purpose; six seconds later four are left: two for enamel and glass of barrels and crates first met away from the start, and two for their shadows |
+| P1 | More reserve for the menu start: 5.21 and 5.36 s of 5.5 s on the M5 (2026-12-26). Done so far: hands load beside the island, shader links start early, torch shaders are made behind the menu, cheaper road and grass tests. Rock hulls: outlines are kept, 13 to 15 ms saved; the rest is Rapier building the hulls |
+| done | `late-shaders-qa`: no shader is linked after the start any more; the start waits for boats, bicycles and the queue |
 | P1 | Frame times on the RTX 5060, v0.19.0 and v0.20 |
 | P2 | Clearer glass when seen from above: built for lying panes only, upright lamp glass unchanged; still to be seen in game |
 | P3 | A sample of the wall lamp on a wall in the gallery |

@@ -226,7 +226,10 @@ export function shapeGround(plan:TransportPlan,land:{halfSize:number;step:number
   if(yards&&plan.rail){const {points,bed,stops}=plan.rail;points.forEach((p,i)=>{if(bed[i]!=='ground')return;const wide=doubled(plan.rail!,i)?5.6:0,r=RAIL_HALF+2.4+wide;for(const id of [...best.keys()]){const x=id%(n+1)*land.step-land.halfSize-p.x,z=Math.floor(id/(n+1))*land.step-land.halfSize-p.z;if(Math.abs(x)<r&&Math.abs(z)<r&&hypot(x,z)<r)best.delete(id);}});}
   if(plan.rail&&!yards){const {points,bed}=plan.rail;for(let i=0;i<points.length;i++){if(bed[i]!=='ground')continue;const a=points[i]!,b=points[(i+1)%points.length]!;const wide=doubled(plan.rail,i)?5.6:0;strip({...a,y:a.y-RAIL_TOP},{...b,y:b.y-RAIL_TOP},RAIL_HALF+1+wide,.6,bed[(i+points.length-1)%points.length]==='tunnel',bed[(i+1)%points.length]==='tunnel');}
     for(const s of plan.rail.stops)if(s.entrance){const e=s.entrance,at={x:e.x,y:e.y-.12,z:e.z};strip(at,{...at,x:at.x+.01},11.5,9);}
-    park();}
+    park();
+    // Where a yard would cut a paved road off by more than a step, the road keeps its bed and the yard ends beside it.
+    const levels=plan.rail.stops.flatMap(s=>[...s.lot?[s.lot]:[],...s.entrance?[{x:s.entrance.x,y:s.entrance.y-.12,z:s.entrance.z}]:[]]);
+    for(const road of plan.roads)if(road.kind!=='track')for(let i=1;i<road.points.length;i++){const a=road.points[i-1]!,b=road.points[i]!;if(road.bridges.some(r=>i>r.from&&i<=r.to)||!levels.some(l=>hypot(l.x-b.x,l.z-b.z)<24&&Math.abs(l.y-b.y)>.6))continue;strip(a,b,ROAD_HALF[road.kind]+1.4,20);}}
   const heights=new Map<number,number>();for(const [id,v] of best){const x=id%(n+1)*land.step-land.halfSize,z=Math.floor(id/(n+1))*land.step-land.halfSize,g=land.heights[id]!;if(land.wet(x,z))continue;const w=1-smooth(Math.max(0,v.edge)/SLOPE);heights.set(id,g+(v.y-g)*w);}
   // No bank stands over the deck of a bridge that begins on it.
   if(!yards)for(const road of plan.roads)for(const b of road.bridges)for(let i=b.from+1;i<=b.to;i++){const p=road.points[i-1]!,q=road.points[i]!,dx=q.x-p.x,dz=q.z-p.z,l2=dx*dx+dz*dz||1,r=ROAD_HALF[road.kind]+.7+land.step*.5;

@@ -9,3 +9,5 @@ One file per hand-over: `<date>-codex.md`, `<date>-antigravity.md`. See the [Cod
 
 - [Second pass: places, rivers, upkeep, hands](SECOND-PASS.md)
 - [Growth of a save](SAVE-GROWTH.md)
+- [Check of the main island](ISLAND-CHECK.md): what was found on four seeds, where, and how it was repaired.
+- [Performance hotfix](PERFORMANCE-HOTFIX.md): long frames, before and after on the M5.

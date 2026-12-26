@@ -14,11 +14,13 @@ export function portalsOf(line:RailLine):{i:number;x:number;y:number;z:number;ou
 }
 /** Height of the rails a little before the mouth. */
 const outside=(line:RailLine,i:number)=>{const n=line.points.length,step=line.bed[(i+1)%n]==='tunnel'?-1:1;return Math.max(line.points[(i+step+n)%n]!.y,line.points[(i+2*step+n)%n]!.y);};
+/** What is cut from the slope in front of a mouth, .85 to 4.55 m before it: half the width and the height above which the ground goes. */
+export const portalCuts=(line:RailLine,p:{i:number;y:number}):[number,number][]=>([[1.6,-.05],[TUNNEL.half+.2,.8]] as const).map(([hx,up])=>[hx,Math.max(p.y,outside(line,p.i))+up]);
 export function groundHoles(line:RailLine):GroundHole[]{
   return[...portalsOf(line).map(p=>{const d=PORTAL_DEPTH/2-.9;return{x:p.x-Math.sin(p.out)*d,z:p.z-Math.cos(p.out)*d,yaw:p.out,hx:TUNNEL.half+.2,hz:PORTAL_DEPTH/2,roof:p.y+TUNNEL.top+.85};}),
     // The slope that covers the tunnel may start a little before the mouth: what hangs there at the height of a head goes, the bed stays.
     // It follows the grade of the line, or the bed itself would be cut where the track climbs away; beside the ballast, where nothing lies below, only what reaches over the knees goes.
-    ...portalsOf(line).flatMap(p=>([[1.6,-.05],[TUNNEL.half+.2,.8]] as const).map(([hx,up])=>({x:p.x+Math.sin(p.out)*2.7,z:p.z+Math.cos(p.out)*2.7,yaw:p.out,hx,hz:1.85,roof:p.y+TUNNEL.top+.85,floor:Math.max(p.y,outside(line,p.i))+up}))),
+    ...portalsOf(line).flatMap(p=>portalCuts(line,p).map(([hx,floor])=>({x:p.x+Math.sin(p.out)*2.7,z:p.z+Math.cos(p.out)*2.7,yaw:p.out,hx,hz:1.85,roof:p.y+TUNNEL.top+.85,floor}))),
     // A slope that has not yet risen over the lining behind the mouth must not cross the tunnel.
     ...portalsOf(line).flatMap(p=>{const n=line.points.length,step=line.bed[(p.i+1)%n]==='tunnel'?1:-1;return[0,1,2].flatMap(k=>{const a=line.points[(p.i+k*step+n)%n]!,b=line.points[(p.i+(k+1)*step+n)%n]!;return line.bed[(p.i+(k+1)*step+n)%n]!=='tunnel'?[]:[{x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:Math.atan2(b.x-a.x,b.z-a.z),hx:TUNNEL.half+.1,hz:Math.hypot(b.x-a.x,b.z-a.z)/2+.05,roof:Math.min(a.y,b.y)+TUNNEL.top+.1}];});}),
     ...line.stops.flatMap(s=>s.entrance?[{x:s.entrance.x,z:s.entrance.z,yaw:s.entrance.yaw,hx:SHAFT.x+.1,hz:SHAFT.z+.1}]:[])];
