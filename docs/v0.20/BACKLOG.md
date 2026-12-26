@@ -68,7 +68,7 @@ Done by Claude Code by Roman's decision of 2026-12-25. Details in [HANDOFF-CODEX
 | X12 | map: surface and underground | done, see `reports/TRANSPORT.md` |
 | X13 | Development Island: transport and water area | done: land in the east with a closed railway, terminal, all engines and wagons, metro station, roads, three bridges, river, lake, powered places, supply plane; zones O to S |
 | X12b, X13b | exploring the underground in Fly Mode (owner, 2026-12-25): fly below the ground and see the real metro, tunnels, stations and railway from below, from the side and from afar; see-through or hidden ground; the line and the names of the stations marked; data of the world and the graph of map M; only in Fly/Development, normal play and its savings unchanged | built and checked on the big island and the Development Island (`underground-flight-qa.mjs`, 11 of 11 each); not played by the owner |
-| X14 | four pictures, README and web | open, after everything else |
+| X14 | four pictures, README and web | done with O-H; waits for Roman's look |
 | X15 | holes in walls and ground along the railway | done in every new world: closed on five islands by scan; not played by the owner |
 | X16 | cab of the train | goes on as X21 and X22 |
 | X17 | stations, car parks, signs | done, see `reports/TRANSPORT.md` |
@@ -94,7 +94,7 @@ World revision 13, given to every new game since 2026-12-26. Old saves keep thei
 | O-E | kayak, motor boat, fast boat, one-seat submarine | done and checked in the game (`craft-qa.mjs`, 42 checks); waits for Roman's play test |
 | O-F | bicycle, salt water, sea area on the Development Island | done and checked in the game (`bike-qa.mjs`, `island-sea-qa.mjs`); waits for Roman's play test |
 | O-G | saves, performance, integration, revision 13 for every new game | done on the M5, numbers in [OCEAN](OCEAN.md); RTX 5060 not measured |
-| O-H | pictures for README and web, hand-over (takes over X14) | open |
+| O-H | pictures for README and web, hand-over (takes over X14) | done: 12 pictures with lossless originals and web sizes, README, development section of the website, [Windows guide](WINDOWS-PLAYTEST.md); Roman's look at the pictures and at the new storm foam is open |
 
 ## Průběžný přehled pro Romana
 
@@ -103,10 +103,10 @@ Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět
 | Stav | Úkoly |
 | --- | --- |
 | ✅ Hotovo | X1 voda · X2, X3 silnice a mosty · X4 železnice a metro · X5 jeskyně · X6 rybaření · X7 sběr · X8 maják, benzinka, rozvodna a letadlo se zásobami · X9 víka beden, páčidlo, dalekohled, výroba z truhel, vodní kolo, ohniště ze sudu, trosky v moři a lanovka · X11 atmosféra metra · X12b/X13b průzkum podzemí ve Fly Mode · přepnutí nových her na svět s metrem · X15 díry ve stěnách a terénu · X20 řeky nad terénem · X21 modely čtyř vlaků a sedmi vagonů · X22 (a X16) výhled z kabiny a pracovní přístroje · X23 spojování, hmotnost a uložení souprav · X24 skutečný náklad a nákladový terminál u silnice · X17 stanice a parkoviště · X18 dvojkolejné úseky · X12 mapa: povrch, podzemí, stanice a vlaky · X10 sníh, rákosí, lampy, vítr, stíny, sklo, předměty v trávě a dohled v lese · X13 Development Island s tratí, metrem, řekou a silnicemi · X25 a X19 motory a houkačky ze skutečných nahrávek, světla na kolejích |
-| ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře |
-| 🟡 Právě se dělá | O-H (X14) obrázky, README a web |
-| ⏳ Zbývá | předání k hraní · jedna Full Release QA na finálním kandidátovi |
-| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře. Práce na to nečeká. |
+| ✅ Hotovo (oceán) | O-B mořské dno a život · O-C laboratoře · O-D potápění · O-E lodě a ponorka · O-F kolo, slaná voda a mořská část Development Islandu · O-G savy, výkon a nové moře v každé nové hře · O-H (X14) obrázky, README, web a návod k hraní · pěna v bouři |
+| 🟡 Právě se dělá | nic velkého, čeká se na hotfixy z playtestu |
+| ⏳ Zbývá | jedna Full Release QA na finálním kandidátovi, až bude rozsah uzavřený |
+| ⚠️ Čeká na Romana | zahrát metro, rybaření, sběr a jízdu v nové kabině; poslechnout zvuky metra, motorů a houkačky; projet se na kole a lodích, potopit se do laboratoře; schválit nové obrázky a pěnu v bouři. Práce na to nečeká. |
 
 Neověřeno: doba snímku na nové trati a poslech zvuků člověkem.
 

@@ -33,7 +33,9 @@ const headed=process.env.TIDELAND_QA_HEADED==='1';
 const requirePointerLock=process.env.TIDELAND_REQUIRE_POINTER_LOCK==='1';
 const browser=await chromium.launch({headless:!headed,executablePath,args:headed?['--enable-webgl']:['--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle',`--use-angle=${process.env.TIDELAND_QA_ANGLE||'swiftshader'}`]});
 const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],materialRequests=[],captureNames=[];let expectTextureFailure=false,observedTextureFailure=false,expectKtxFailure=false,observedKtxFailure=false,deviceInfo=null;const performanceRecords=[],captureStates=[];page.on('request',request=>{if(request.url().includes('/assets/development-island/materials/'))materialRequests.push(new URL(request.url()).pathname);});page.on('requestfailed',request=>{if(expectKtxFailure&&request.url().endsWith('/normal-512-uastc.ktx2'))observedKtxFailure=true;if(expectTextureFailure&&request.url().endsWith('/rock-01/albedo-512.webp'))observedTextureFailure=true;});page.on('response',response=>{if(expectKtxFailure&&response.status()===404&&response.url().endsWith('/normal-512-uastc.ktx2'))observedKtxFailure=true;});
-page.setDefaultTimeout(45000);page.on('requestfailed',request=>{if(request.url().includes('/assets/development-island/materials/')&&!expectTextureFailure&&!expectKtxFailure)console.error('UNEXPECTED MATERIAL REQUEST FAILURE',request.url(),request.failure()?.errorText);});page.on('response',response=>{if(response.url().includes('/assets/development-island/materials/')&&response.status()>=400)console.error('UNEXPECTED MATERIAL HTTP STATUS',response.status(),response.url());});page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='warning'&&message.text().includes('fern_02'))console.warn('FERN BROWSER WARNING',message.text());if(message.type()==='error'){if(expectKtxFailure&&(message.text().includes('ERR_FAILED')||message.text().includes('404')))observedKtxFailure=true;else if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
+// How long a start may take. The software renderer of a shared runner needs minutes for it; this is patience, not a budget of speed.
+const START=600000;
+page.setDefaultTimeout(90000);page.on('requestfailed',request=>{if(request.url().includes('/assets/development-island/materials/')&&!expectTextureFailure&&!expectKtxFailure)console.error('UNEXPECTED MATERIAL REQUEST FAILURE',request.url(),request.failure()?.errorText);});page.on('response',response=>{if(response.url().includes('/assets/development-island/materials/')&&response.status()>=400)console.error('UNEXPECTED MATERIAL HTTP STATUS',response.status(),response.url());});page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='warning'&&message.text().includes('fern_02'))console.warn('FERN BROWSER WARNING',message.text());if(message.type()==='error'){if(expectKtxFailure&&(message.text().includes('ERR_FAILED')||message.text().includes('404')))observedKtxFailure=true;else if(expectTextureFailure&&message.text().includes('ERR_FAILED'))observedTextureFailure=true;else errors.push(message.text());}});
 const pass=(name,value)=>{assert.ok(value,name);console.log('PASS',name);};
 const hasStableAlphaCoverage=state=>state.alphaCutoutMapCount===state.alphaCoverageMapCount;
 const click=async selector=>{const target=page.locator(selector).first();await target.waitFor({state:'visible'});await target.scrollIntoViewIfNeeded();await target.click();};
@@ -158,8 +160,8 @@ const pressF3=async(expected,label)=>{
 };
 try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});
-  await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
+  await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:START});
+  await page.locator('.loading-screen').waitFor({state:'hidden',timeout:START});
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='menu',undefined,{timeout:60000});
   pass('main menu exposes permanent Development Island entry',await page.locator('[data-action="developmentIsland"]').isVisible());await capture('00-main-menu');
   deviceInfo=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo());console.log('WEBGL DEVICE',JSON.stringify(deviceInfo));
@@ -169,7 +171,7 @@ try{
   await page.locator('#world-seed').fill('731942');
   await click('[data-save-action="new"][data-save-slot="1"]');
   if(await page.locator('.new-game-confirm:not([hidden])').count())await click('.new-game-confirm [data-action="confirmNew"]');
-  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:360000});
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing',undefined,{timeout:START});
   pass('ordinary world refuses experimental lighting and shadows',await page.evaluate(()=>window.__TIDELAND.developmentLightingForTest('candidate')===false&&window.__TIDELAND.developmentShadowForTest('candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().shadow.profile==='original'));pass('ordinary world refuses the test-only AgX profile',await page.evaluate(()=>window.__TIDELAND.developmentToneMappingForTest('agx')===false&&window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='aces'));pass('ordinary saved world refuses the temporary water/foam preview',await page.evaluate(()=>window.__TIDELAND.developmentAtmosphereProfileForTest('water','candidate')===false&&!window.__TIDELAND.renderingSnapshotForTest().water.shaderEnabled));pass('ordinary world never loads Development Island vegetation candidates',await page.evaluate(()=>!window.__TIDELAND.developmentVegetationStatsForTest().available&&!window.__TIDELAND.developmentShrub01StatsForTest().available&&!window.__TIDELAND.developmentShrubStatsForTest().available&&!window.__TIDELAND.developmentCelandineStatsForTest().available&&!window.__TIDELAND.developmentSearsiaStatsForTest().available&&!window.__TIDELAND.developmentGrassMediumStatsForTest().available&&!window.__TIDELAND.developmentTreeSmallStatsForTest().available&&!window.__TIDELAND.developmentIslandTreeStatsForTest().available&&!window.__TIDELAND.developmentStaticPropsForTest().assets));
   pass('ordinary saved world does not expose the temporary world material dock',await page.locator('.development-material-dock').isHidden());
   const baseline=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
@@ -220,8 +222,8 @@ try{
   if(worldScope){
     const storedBeforeTestWorld=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort())));
     await click('[data-action="launchTestWorld"]');
-    await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
-    await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&!window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});
+    await page.locator('.loading-screen').waitFor({state:'hidden',timeout:START});
+    await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&!window.__TIDELAND.developmentIsland().active,undefined,{timeout:START});
     await page.keyboard.press('F4');await page.locator('.development-material-dock').waitFor({state:'visible'});
     pass('ordinary Test World exposes the reversible whole-world material dock while keeping island-only tools hidden',await page.locator('.development-material-dock').isVisible()&&await page.locator('.development-island-controls').evaluate(element=>element.hidden));
     const wholeWorldCopy=await page.evaluate(()=>{const dock=document.querySelector('.development-material-dock');return{title:dock?.querySelector('h4')?.textContent??null,context:dock?.querySelector('[data-world-preview-context]')?.textContent??null};});console.log('WHOLE WORLD MATERIAL DOCK LABELS',JSON.stringify(wholeWorldCopy));
@@ -288,8 +290,8 @@ try{
     pass('temporary whole-world preview leaves every save and settings key unchanged',await page.evaluate(before=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===before,storedBeforeTestWorld));
   }
   await click('[data-action="launchDevelopmentIsland"]');
-  await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
-  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:360000});
+  await page.locator('.loading-screen').waitFor({state:'hidden',timeout:START});
+  await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.developmentIsland().environmentFlag,undefined,{timeout:START});
   pass('Development Island launches from a normal mouse click without relocking or triggering gameplay input',await page.evaluate(expected=>{const state=window.__TIDELAND.inputStateForTest();return state.screen==='playing'&&state.diagnosticsVisible&&!state.locked&&!state.pointerLocked&&!state.leftDown&&state.gameplayMouseActions===expected;},launchHitAfter.gameplayMouseActions));
   if(await page.locator('.development-material-dock').isHidden())await page.keyboard.press('F4');
   if(fullEntryScope){
@@ -768,7 +770,7 @@ try{
   await selectLighting('candidate');await selectShadow('candidate');
   await page.route('**/rock-01/*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,1200));await continueIfPending(route);});
   await page.locator('[data-development-material="id"]').selectOption('rock-01');await page.locator('[data-development-material="quality"]').selectOption('512');await page.locator('[data-development-material="mode"]').selectOption('candidate');
-  await click('[data-development-action="reset"]');await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active,undefined,{timeout:360000});await page.waitForTimeout(1600);
+  await click('[data-development-action="reset"]');await page.locator('.loading-screen').waitFor({state:'hidden',timeout:START});await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active,undefined,{timeout:START});await page.waitForTimeout(1600);
   pass('reset during an asynchronous texture load invalidates and releases the late candidate',await page.evaluate(()=>window.__TIDELAND.developmentIsland().active&&!window.__TIDELAND.developmentMaterialStats().candidateLoaded&&window.__TIDELAND.developmentMaterialStats().candidateTextureCount===0));await page.unroute('**/rock-01/*.webp');
   await waitForLifecycleIdle('after reset with stale request');
   pass('reset restores the Original lighting profile and selector',await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().light.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().light.appliedProfile==='original')&&await lightingSelect.inputValue()==='original');
@@ -794,8 +796,8 @@ try{
   if(renderingScope&&!materialScope){await selectLighting('candidate');await selectShadow('candidate');await aoSelect.selectOption('candidate');await colorSelect.selectOption('candidate');await atmosphereSelect.selectOption('candidate');await waterSelect.selectOption('candidate');}
   if(fullEntryScope){
   await click('[data-development-action="reset"]');
-  await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
-  await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.sim().state.structures.filter(item=>item.id.startsWith('development-island-fixture-')).length===6,undefined,{timeout:360000});
+  await page.locator('.loading-screen').waitFor({state:'hidden',timeout:START});
+  await page.waitForFunction(()=>window.__TIDELAND.developmentIsland().active&&window.__TIDELAND.sim().state.structures.filter(item=>item.id.startsWith('development-island-fixture-')).length===6,undefined,{timeout:START});
   pass('reset rebuilds the isolated fixture and its construction pieces',true);
   pass('reset reloads all atlas inspection maps into the replacement environment at its current preset and keeps Periwinkle model use unapproved',await page.evaluate(()=>{const atlases=window.__TIDELAND.developmentLeafAtlasStatsForTest(),expected=Math.min(1024,window.__TIDELAND.developmentIsland().settings.textureQuality),periwinkle=atlases.find(atlas=>atlas.id==='periwinkle_plant');return atlases.map(atlas=>atlas.id).join(',')==='LeafSet005,LeafSet023,periwinkle_plant'&&atlases.every(atlas=>atlas.width===expected&&atlas.normalMap&&atlas.roughnessMap&&atlas.displayOnly)&&periwinkle?.modelApproved===false;}));
   pass('reset restores both Original rendering profiles',await page.evaluate(()=>{const s=window.__TIDELAND.renderingSnapshotForTest();return s.light.profile==='original'&&s.light.appliedProfile==='original'&&s.shadow.profile==='original'&&s.shadow.bias===-.00016&&s.shadow.normalBias===.055;})&&await lightingSelect.inputValue()==='original'&&await shadowSelect.inputValue()==='original');
@@ -804,7 +806,7 @@ try{
   pass('Development Island reset restores ACES and the AgX selector',await page.evaluate(()=>window.__TIDELAND.renderingSnapshotForTest().color.tonemapper==='aces')&&await page.locator('[data-development-tone-mapping]').inputValue()==='aces');
   pass('existing save slot and settings remain unchanged after reset',await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   }
-  await page.reload();await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:360000});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:360000});
+  await page.reload();await page.waitForFunction(()=>window.__TIDELAND,undefined,{timeout:START});await page.locator('.loading-screen').waitFor({state:'hidden',timeout:START});
   pass('safe exit reload returns to menu without writes to the original slot',await page.evaluate(()=>window.__TIDELAND.getScreen()==='menu')&&await page.evaluate(baseline=>JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))===baseline,baseline));
   pass('ordinary menu refuses experimental atmosphere and water',await page.evaluate(()=>window.__TIDELAND.developmentAtmosphereProfileForTest('atmosphere','candidate')===false&&window.__TIDELAND.developmentAtmosphereProfileForTest('water','candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().atmosphere.profile==='original'&&window.__TIDELAND.renderingSnapshotForTest().water.profile==='original'));
   pass('ordinary menu refuses candidate post profiles',await page.evaluate(()=>window.__TIDELAND.developmentPostProfileForTest('ao','candidate')===false&&window.__TIDELAND.developmentPostProfileForTest('color','candidate')===false&&window.__TIDELAND.renderingSnapshotForTest().postFX.aoProfile==='original'&&window.__TIDELAND.renderingSnapshotForTest().postFX.colorProfile==='original'));

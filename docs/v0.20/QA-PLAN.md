@@ -48,3 +48,7 @@ Roman's rule of 2026-12-25: the long Full Release QA does not run after every fi
 ## Approval of looks
 
 `not started → modelled → in game (opt-in) → ready for review → approved` or `rejected`. Only Roman approves. Until then the production build must not hold the file: `npm run verify:world-art-production-assets`.
+
+## Time limits of the island test
+
+Full Release QA run 51857239124 (`d959db4e`) had five failures in `development-island-qa.mjs`, all of them time limits on the software renderer: three starts over 360 s and two clicks over 45 s. The start itself is hardly slower: on the M5 with SwiftShader, one run each, the menu was there after 43.6 s in v0.19.0 and after 45.5 s now. The test now waits 600 s for a start and 90 s for a click. What it checks is unchanged. Whether that is enough on the CI machines will show in the run on the final candidate.

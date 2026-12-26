@@ -362,6 +362,22 @@ On the first island the middle walk in a straight line is 6 to 21 m to a tree, 2
 - **Done when:** no text cut or overlapped at 1280, 1920 and 2560 px in both languages.
 - **Tests and pictures:** `test:interface20`, `test:menu-fps`, `test:menu-settings`.
 
+## Ocean
+
+**State: done, waits for Roman's play test**
+
+**Today.** Every new game has a deep sea around the island (world revision 13); older saves keep theirs. Rules, numbers and checks: [OCEAN](OCEAN.md).
+
+| Change | State |
+| --- | --- |
+| sea bed, plants, fish, light under water | done; coastal wrecks and light shafts not decided |
+| underwater laboratories with a pool as the way in | done |
+| diving tank, mask and fins | done |
+| kayak, motor boat, fast boat, submarine, bicycle | done; sounds not judged by ear |
+| salt water that has to be boiled | done |
+| foam in a storm lies in streaks on the waves | done, look waits for approval |
+| frame time | measured on the M5; RTX 5060 not measured |
+
 ## Development Island
 
 **State: in progress**

@@ -1,0 +1,275 @@
+{
+ "version": "v0.20.0 in development, not released",
+ "commit": "0a4a9c3f5173ae90622b6ab80e5620326b6523a3",
+ "seed": "731942",
+ "preset": "ultra",
+ "interface": "hidden, nothing painted afterwards",
+ "note": "Taken on a QA build of the source of this commit. The lightning is a frame of the running storm. Originals are lossless.",
+ "pictures": [
+  {
+   "name": "sunrise",
+   "caption": "Sunrise over the bay, a fast boat at its landing",
+   "original": "originals/sunrise.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "sunrise.webp",
+   "hour": 6.4,
+   "weather": "clear",
+   "eye": [
+    -660,
+    4.4,
+    -200
+   ],
+   "look": [
+    -682.3236841114307,
+    5.44,
+    -179.95517952953787
+   ]
+  },
+  {
+   "name": "sunset",
+   "caption": "Golden sunset at the mouth of a river",
+   "original": "originals/sunset.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "sunset.webp",
+   "hour": 17.8,
+   "weather": "clear",
+   "eye": [
+    582.75,
+    9.49,
+    96.44
+   ],
+   "look": [
+    647.18,
+    1.9,
+    132.82
+   ]
+  },
+  {
+   "name": "storm",
+   "caption": "Lightning strikes an islet in a thunderstorm",
+   "original": "originals/storm.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "storm.webp",
+   "hour": 16.8,
+   "weather": "storm",
+   "eye": [
+    -660,
+    4.55,
+    -200
+   ],
+   "look": [
+    -686.16,
+    7.55,
+    -185.31
+   ],
+   "lightning": 0.941
+  },
+  {
+   "name": "overview",
+   "caption": "The island with its railway, bridge, lake, river and metro entrance",
+   "original": "originals/overview.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "overview.webp",
+   "hour": 9.4,
+   "weather": "clear",
+   "eye": [
+    79.5,
+    65.19,
+    -602.14
+   ],
+   "look": [
+    105,
+    13.19,
+    -490
+   ]
+  },
+  {
+   "name": "seabed",
+   "caption": "Kelp and sea grass on the bed",
+   "original": "originals/seabed.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "seabed.webp",
+   "hour": 12,
+   "weather": "clear",
+   "eye": [
+    191.780755832505,
+    -8.154858392501533,
+    516.4406565059659
+   ],
+   "look": [
+    201.780755832505,
+    -9.554858392501533,
+    518.4406565059659
+   ]
+  },
+  {
+   "name": "laboratory",
+   "caption": "An underwater laboratory from outside",
+   "original": "originals/laboratory.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "laboratory.webp",
+   "hour": 12,
+   "weather": "clear",
+   "eye": [
+    -159.76640913293377,
+    -15.497394504079377,
+    775.0554819930845
+   ],
+   "look": [
+    -158.91074456347934,
+    -16.637394504079378,
+    758.8575365016161
+   ]
+  },
+  {
+   "name": "moonpool",
+   "caption": "The pool that leads into the laboratory",
+   "original": "originals/moonpool.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "moonpool.webp",
+   "hour": 12,
+   "weather": "clear",
+   "eye": [
+    -162.80053456776332,
+    -16.037394504079376,
+    746.8345082977085
+   ],
+   "look": [
+    -167.18210442817053,
+    -16.637394504079378,
+    744.7454066825707
+   ]
+  },
+  {
+   "name": "research",
+   "caption": "Research room with specimen tanks",
+   "original": "originals/research.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "research.webp",
+   "hour": 12,
+   "weather": "clear",
+   "eye": [
+    -159.89861077911664,
+    -16.037394504079376,
+    757.8607877393373
+   ],
+   "look": [
+    -155.51704091870943,
+    -16.637394504079378,
+    759.949889354475
+   ]
+  },
+  {
+   "name": "submarine",
+   "caption": "One-seat submarine at the surface",
+   "original": "originals/submarine.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "submarine.webp",
+   "hour": 16.6,
+   "weather": "clear",
+   "eye": [
+    131.09471519994455,
+    1.92,
+    732.9699048776833
+   ],
+   "look": [
+    132.36863291025503,
+    0.55,
+    728.8106220467909
+   ]
+  },
+  {
+   "name": "motor-boat",
+   "caption": "Motor boat off a beach",
+   "original": "originals/motor-boat.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "motor-boat.webp",
+   "hour": 16.6,
+   "weather": "clear",
+   "eye": [
+    -250.34808399560504,
+    1.92,
+    500.80544596185126
+   ],
+   "look": [
+    -253.42490239580968,
+    0.55,
+    495.01176073290054
+   ]
+  },
+  {
+   "name": "kayak",
+   "caption": "Kayak in shallow water",
+   "original": "originals/kayak.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "kayak.webp",
+   "hour": 9.5,
+   "weather": "clear",
+   "eye": [
+    -413.5794008649484,
+    1.36,
+    404.01219299406205
+   ],
+   "look": [
+    -414.1746239754337,
+    0.55,
+    400.4657968728223
+   ]
+  },
+  {
+   "name": "fast-boat",
+   "caption": "Fast boat at the coast",
+   "original": "originals/fast-boat.webp",
+   "size": [
+    2560,
+    1440
+   ],
+   "web": "fast-boat.webp",
+   "hour": 9.5,
+   "weather": "clear",
+   "eye": [
+    -179.2493611806551,
+    2.4,
+    -548.5553109315439
+   ],
+   "look": [
+    -185.16847652752975,
+    0.55,
+    -540.2484418757326
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-25 (Europe/Prague), after v0.19.0 was merged and tagged. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-26 (Europe/Prague), after the ocean package of v0.20. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
@@ -29,7 +29,8 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
-- 2026-12-25, **latest state of v0.20:** stages 1 to 6 of brief v2 are built. Every new game gets world revision 12 (approved by Roman): roads, bridges, a railway with four engines and seven wagons, metro, caves, fishing, new places. Older saves keep their island. Fly Mode looks at the underground from outside (K, N). What is done, what waits for Roman's ears and eyes and what is left: [backlog](v0.20/BACKLOG.md); railway, cost and limits: [transport](v0.20/reports/TRANSPORT.md); how to play it: [Windows guide](v0.20/WINDOWS-PLAYTEST.md). Reserve in triangles is thin (2.599 of 2.6 million). Not released; main and tags unchanged.
+- 2026-12-26, **latest state of v0.20:** the ocean package is built (stages O-A to O-H): deep sea in every new game (world revision 13), laboratories, diving, boats, submarine, bicycle. New pictures are in the README and the development section of the website. What is open: [backlog](v0.20/BACKLOG.md). **Next:** hotfixes from Roman's playtest, then one Full Release QA on the final candidate. Not released; main and tags untouched.
+- 2026-12-25: stages 1 to 6 of brief v2 are built. Every new game gets world revision 12 (approved by Roman): roads, bridges, a railway with four engines and seven wagons, metro, caves, fishing, new places. Older saves keep their island. Fly Mode looks at the underground from outside (K, N). What is done, what waits for Roman's ears and eyes and what is left: [backlog](v0.20/BACKLOG.md); railway, cost and limits: [transport](v0.20/reports/TRANSPORT.md); how to play it: [Windows guide](v0.20/WINDOWS-PLAYTEST.md). Reserve in triangles is thin (2.599 of 2.6 million). Not released; main and tags unchanged.
 - 2026-12-25, second pass of v0.20: hand models for 53 items, optional upkeep, world revision 10 with rivers, lakes, garage, boat shed, clinic and sunken boats, saves that stay valid in long games. [Results and what is not done](v0.20/reports/SECOND-PASS.md), [pictures for approval](v0.20/SCHVALENI.md).
 - 2026-12-25, newest: stage 8 of the plan approved (roads, railway, metro, caves, fishing and more; brief v2). Its water batch is done, world revision 11: [report](v0.20/reports/WATER.md). Next: the transport graph.
 - 2026-12-25: the dev server starts like the published game (waking, new hands), and the shader style Ultra Atmosphere by Antigravity is joined and repaired: [report](v0.20/reports/ULTRA-ATMOSPHERE.md). Roman approved the looks of the galleries. **QA from now on:** targeted tests per fix, one Full Release QA on the final candidate ([procedure](v0.20/QA-PLAN.md#stages)); the run below does not cover these commits. **Next:** Roman's brief after the Gemini research of water, roads, railways and metro; Windows playtest with RTX 5060 numbers. Not released, `main` and tags unchanged.

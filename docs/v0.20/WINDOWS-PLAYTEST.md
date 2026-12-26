@@ -61,6 +61,27 @@ Každá nová hra má silnice, železnici s metrem a jeskyně. Na stejném ostro
 7. Benzinka, rozvodna, maják a letadlo se zásobami.
 8. Polož na zem malé věci (bylinky, nůž, konzerva). Tráva kolem nich má lehnout.
 
+### Moře, lodě a laboratoře
+
+Hluboké moře má každá nová hra. Uložené světy si nechávají svůj ostrov i moře. Nejrychlejší cesta ke všemu je Development Island, zóny T, U a V: na pláži zóny U stojí od každé lodi jedna a truhla s výbavou.
+
+| Co | Ovládání |
+| --- | --- |
+| Loď a kolo | E nastoupit a vystoupit, W/S plyn nebo pádlo, A/D řídit |
+| Motorové lodě a ponorka | navíc L světla |
+| Ponorka | navíc mezerník nahoru, Ctrl dolů; pod bazénem laboratoře E zakotví |
+| Zakotvená ponorka | E do laboratoře, Ctrl odplout |
+
+1. Kajak, motorový člun, rychlý člun: nastup, jeď, vystup u břehu. Sedí ovládání? Drží loď na vlnách, i v bouři?
+2. Zvuky: motory, náraz, voda pod hladinou, kolo a zvonek. Posuď sluchem, to za tebe nikdo neudělal.
+3. Lahev, maska a ploutve: nasaď je v inventáři a potop se. Rozumíš ukazateli vzduchu a varováním? Doplnění stojí 1 palivo u pracovního stolu.
+4. Laboratoř: najdi ji, vplav zespodu do bazénu, projdi místnosti, zapni proud, použij kartu, vyber truhly a vrať se ven.
+5. Ponorka: sonar, hloubka, zakotvení v laboratoři a odplutí.
+6. Ulož a načti: v lodi na vodě, v laboratoři a pod vodou. Musíš být na stejném místě, loď i s nákladem taky.
+7. Mořská voda: vak jde naplnit, ale pít se nedá. Převař ji u ohně.
+8. Bouře u pobřeží: pěna má ležet v pruzích na vlnách. Líbí se ti?
+9. Výkon: Quick benchmark v novém světě a potom chvíli rychlým člunem podél pobřeží. Na RTX 5060 to ještě nikdo neměřil.
+
 ## 2b. Průzkum podzemí ve Fly Mode (5 minut)
 
 Shift+F3 → Testing Mode → FLY MODE. V testovacím režimu se hra neukládá.
@@ -84,6 +105,7 @@ Hlavní menu → Development Island. Panel zón otevřeš Shift+F3.
 - **S – Proud a zásilka:** v panelu vezmi díly rozvodny, oprav ji klávesou E, pak zkus benzinku a maják. Letadlo se zásobami přivoláš v panelu.
 - **B – Těžba:** rudy, stromy, byliny a houby.
 - **C – Voda:** ryby pod hladinou.
+- **T, U a V – Silnice, moře a laboratoř:** kola, všechny lodě, výbava na potápění a skutečná malá laboratoř. Při letu tě klávesa J přenese do laboratoře a zpět.
 - **Lokace:** garáž, klinika, loděnice a potopená loď jsou v nabídce Lokace.
 
 ## 4. Co potřebuju rozhodnout
