@@ -372,8 +372,8 @@ export class Environment {
     });
     return{fallingTrees:this.fallingTrees.size,activeFalls};
   }
-  /** Places of the meadow that lie on snow and stay without a tuft. */
-  grassLeftOutOnSnow=0;
+  /** How the places tried for the meadow ended: on a road, too bare for grass, grown. */
+  readonly grassPlaces={road:0,bare:0,grown:0};
   get grassInstanceCount():number{return this.grassChunks.reduce((n,chunk)=>n+chunk.fullCount,0);}
   get grassChunkCount():number{return this.grassChunks.length;}
   get groundDecalStats():{name:string;instances:number;fullCount:number}[]{return this.decalMeshes.map(mesh=>({name:mesh.name,instances:mesh.count,fullCount:this.detailMeshes.find(detail=>detail.mesh===mesh)?.fullCount??mesh.count}));}
@@ -1860,10 +1860,10 @@ export class Environment {
     const total=this.developmentIsland?22000:this.terrain.generation===5?(this.worldRevision>=6?84000:68000):16000;
     for(let attempt=0,count=0;attempt<total*8&&count<total;attempt++){
       const near=count<(this.developmentIsland?1500:this.terrain.generation===5?(this.worldRevision>=6?18000:15000):2800),span=this.terrain.generation===5?this.terrain.size*.94:this.terrain.generation>=4?650:560,x=near?this.spawn.x+(rand()-.5)*82:(rand()-.5)*span,z=near?this.spawn.z+(rand()-.5)*82:(rand()-.5)*span;
-      const h=this.heightAt(x,z);if(h<2||h>48)continue;const slope=this.terrain.slopeAt(x,z);if(slope>.55||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2))||!this.roadClear(x,z,3.1))continue;
-      const n=this.terrain.noise.at(x*.12,z*.12),patch=this.terrain.noise.fbm(x*.035+41,z*.035-17,3),wetlandNoise=this.worldRevision>=6?this.terrain.noise.at(x*.0071+72,z*.0071-31):0,climateSample=this.terrain.generation===5?this.terrain.climateAtSample(x,z,h):null;const climate=climateSample?surfaceClimate(climateSample,h,slope,wetlandNoise):null;const legacyCover=climate?(1-climate.arid*.80)*(1-climate.snow*.94)*(1-climate.marsh*.52):1,cover=climateSample&&revision6?grassSurfaceCover(climateSample,h,slope,wetlandNoise):legacyCover;if(rand()>(smoothstep(.2,.73,n)*smoothstep(.24,.68,patch)*.94+.035)*cover)continue;
+      const h=this.heightAt(x,z);if(h<2||h>48)continue;const slope=this.terrain.slopeAt(x,z);if(slope>.55||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2)))continue;if(!this.roadClear(x,z,3.1)){this.grassPlaces.road++;continue;}
+      const n=this.terrain.noise.at(x*.12,z*.12),patch=this.terrain.noise.fbm(x*.035+41,z*.035-17,3),wetlandNoise=this.worldRevision>=6?this.terrain.noise.at(x*.0071+72,z*.0071-31):0,climateSample=this.terrain.generation===5?this.terrain.climateAtSample(x,z,h):null;const climate=climateSample?surfaceClimate(climateSample,h,slope,wetlandNoise):null;const legacyCover=climate?(1-climate.arid*.80)*(1-climate.snow*.94)*(1-climate.marsh*.52):1,cover=climateSample&&revision6?grassSurfaceCover(climateSample,h,slope,wetlandNoise):legacyCover;if(rand()>(smoothstep(.2,.73,n)*smoothstep(.24,.68,patch)*.94+.035)*cover){this.grassPlaces.bare++;continue;}
       const cx=Math.floor(x/chunkSize),cz=Math.floor(z/chunkSize),type=rand()<Math.max(climate?.arid??0,smoothstep(.44,.7,patch)*.36)?1:0,key=revision6?`${cx},${cz}`:`${cx},${cz},${type}`;let chunk=chunks.get(key);if(!chunk){const variant=revision6?(((cx*73856093)^(cz*19349663)^this.seed)>>>0)%grassVariants.length:0;chunk={positions:[],x:cx*chunkSize+chunkSize/2,z:cz*chunkSize+chunkSize/2,type:revision6?0:type,variant};chunks.set(key,chunk);}
-      const blade={x,y:h-.02,z,s:(.35+Math.pow(rand(),1.55)*.78)*(h<4?.82:1),r:rand()*Math.PI*2,dry:revision6&&type===1};/* No green tufts where the ground is white. */if(!(revision6&&climate&&surfaceClimate(climateSample!,h,0,wetlandNoise).snow>.36))chunk.positions.push(blade);else this.grassLeftOutOnSnow++;count++;
+      const blade={x,y:h-.02,z,s:(.35+Math.pow(rand(),1.55)*.78)*(h<4?.82:1),r:rand()*Math.PI*2,dry:revision6&&type===1};/* No green tufts where the ground is white. */if(!(revision6&&climate&&surfaceClimate(climateSample!,h,0,wetlandNoise).snow>.36))chunk.positions.push(blade);this.grassPlaces.grown++;count++;
     }
     for(const chunk of chunks.values()){if(!chunk.positions.length)continue;
       const mesh=new THREE.InstancedMesh(grassVariants[chunk.variant]!,this.grassMaterials[chunk.type]!,chunk.positions.length);mesh.name='Windblown meadow';mesh.receiveShadow=grassReceivesShadows(this.worldRevision);
