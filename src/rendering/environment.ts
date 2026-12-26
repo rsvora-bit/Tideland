@@ -1,6 +1,7 @@
 import type {SeaTile} from '../world/seaFloor';
 import {branchesGeometry,looseStonesGeometry,mintGeometry,forageMaterial,mushroomClumpGeometry,yarrowGeometry} from '../world/forageVisuals';
 import * as THREE from 'three';
+import {shadowReach,trunkPasses,type TrunkPasses} from './trunkPasses';
 import {createTerrainTiles} from './terrainTiles';
 import {buildVegetationCellIndex,cameraNeedsVegetationRecull,cellIntersectsHorizontalRadius,nearbyShadowKeepRadius,queryVegetationCells,shouldRenderTreeInCull,vegetationCellIntersectsFrustum,treeFallDirection,vegetationLodForDistance,vegetationLodThresholds,worldTreeLodThresholds,type VegetationCell} from './vegetationSpatial';
 import {TreeImpostorLayer,resolveImpostorHysteresis,type TreeImpostorPlacement} from './impostorBillboard';
@@ -71,7 +72,7 @@ import {envArtAssetUrl} from './envArt/envArtAssetPath';
 type InstanceRef={mesh:THREE.InstancedMesh;index:number;matrix:THREE.Matrix4};
 type NaturalCollider={position:Vec3;halfExtents:Vec3;rotation?:number;nodeId?:string;rainSurface?:boolean};
 type TreeRenderInstance={id:string;species:number;x:number;y:number;z:number;scale:number;sourceIndex:number;matrix:THREE.Matrix4;crownMatrix:THREE.Matrix4;active:boolean;visible:boolean;lod:number;renderIndex:number;trunkColor:THREE.Color;crownColor:THREE.Color;collision:NaturalCollider;/** Size of a tree that is growing back; missing for a full one. */growth?:number;full?:{matrix:THREE.Matrix4;crownMatrix:THREE.Matrix4}};
-type TreeLodMeshes={trunks:THREE.InstancedMesh;crowns:THREE.InstancedMesh;masses?:THREE.InstancedMesh};
+type TreeLodMeshes={passes?:TrunkPasses;trunks:THREE.InstancedMesh;crowns:THREE.InstancedMesh;masses?:THREE.InstancedMesh};
 /** Metres a solid rock keeps above the ground at its centre; the character steps over 0.56 m. */
 const SOLID_ROCK_HEIGHT=1.15;
 /** Half the diagonal of a chunk of the meadow. */
@@ -1812,9 +1813,9 @@ export class Environment {
   private updateGeneratedTreeBatch(batch:TreeRenderBatch,candidates:Set<TreeRenderInstance>,cameraPosition:THREE.Vector3,treeDistanceSq:number,nearKeepRadiusSq:number,thresholds:readonly number[],hasCamera:boolean):void {
     const lodMeshes=batch.lodMeshes! as [TreeLodMeshes,TreeLodMeshes,TreeLodMeshes],counts=[0,0,0],crownCounts=[0,0,0],changed=lodMeshes.map(()=>({trunks:false,crowns:false,trunkColors:false,crownColors:false})),nowVisible=new Set<TreeRenderInstance>();
     // Trees out of view stay only for the shadow of their trunk (crowns cast none): they come last, so their crowns are not drawn.
-    const seen:TreeRenderInstance[]=[],unseen:TreeRenderInstance[]=[];
-    for(const tree of [...candidates].sort((a,b)=>a.sourceIndex-b.sourceIndex)){this.vegetationTreeBounds.center.set(tree.x,tree.y+8*tree.scale,tree.z);this.vegetationTreeBounds.radius=18*tree.scale;(!hasCamera||this.fallingTrees.has(tree.id)||this.vegetationFrustum.intersectsSphere(this.vegetationTreeBounds)?seen:unseen).push(tree);}
-    for(const [inView,trees] of [[true,seen],[false,unseen]] as const)for(const tree of trees){
+    const casting:TreeRenderInstance[]=[],seen:TreeRenderInstance[]=[],unseen:TreeRenderInstance[]=[],shadows=shadowReach(this.atmosphere.sun),castCounts=[0,0,0],hiddenCounts=[0,0,0];
+    for(const tree of [...candidates].sort((a,b)=>a.sourceIndex-b.sourceIndex)){this.vegetationTreeBounds.center.set(tree.x,tree.y+8*tree.scale,tree.z);this.vegetationTreeBounds.radius=18*tree.scale;const falling=this.fallingTrees.has(tree.id),inView=!hasCamera||falling||this.vegetationFrustum.intersectsSphere(this.vegetationTreeBounds);/* The eye may walk on before the next list. */this.vegetationTreeBounds.radius+=6;(!inView?unseen:falling||shadows?.intersectsSphere(this.vegetationTreeBounds)?casting:seen).push(tree);}
+    for(const [inView,trees] of [[true,casting],[true,seen],[false,unseen]] as const)for(const tree of trees){
       const dx=tree.x-cameraPosition.x,dz=tree.z-cameraPosition.z,dy=tree.y-cameraPosition.y,wasVisible=tree.visible,previousLod=tree.lod,previousIndex=tree.renderIndex,fall=this.fallingTrees.get(tree.id);
       const visible=shouldRenderTreeInCull(dx*dx+dz*dz,treeDistanceSq,nearKeepRadiusSq,inView,tree.active,fall!==undefined);tree.visible=visible;
       if(!visible){tree.renderIndex=-1;const refs=this.instances.get(tree.id);if(refs)for(const ref of refs)ref.index=-1;continue;}
@@ -1826,10 +1827,10 @@ export class Environment {
         const refs=this.instances.get(tree.id);if(refs){const trunkRef=refs[0],crownRef=refs[1];if(trunkRef){trunkRef.mesh=meshes.trunks;trunkRef.index=index;trunkRef.matrix=tree.matrix;}if(crownRef){crownRef.mesh=meshes.crowns;crownRef.index=index;crownRef.matrix=tree.crownMatrix;}}
         changed[lod]!.trunks=changed[lod]!.crowns=changed[lod]!.trunkColors=changed[lod]!.crownColors=true;
       }
-      tree.lod=lod;tree.renderIndex=index;nowVisible.add(tree);if(inView)crownCounts[lod]!++;
+      tree.lod=lod;tree.renderIndex=index;nowVisible.add(tree);if(inView)crownCounts[lod]!++;else hiddenCounts[lod]!++;if(trees===casting)castCounts[lod]!++;
     }
     batch.visibleInstances=nowVisible;
-    for(let lod=0;lod<lodMeshes.length;lod++){const meshes=lodMeshes[lod]!,flags=changed[lod]!;meshes.trunks.count=counts[lod]!;meshes.crowns.count=crownCounts[lod]!;/* An empty batch would still cost its whole draw setup. */meshes.trunks.visible=counts[lod]!>0;meshes.crowns.visible=crownCounts[lod]!>0;if(flags.trunks)meshes.trunks.instanceMatrix.needsUpdate=true;if(flags.crowns)meshes.crowns.instanceMatrix.needsUpdate=true;if(flags.trunkColors&&meshes.trunks.instanceColor)meshes.trunks.instanceColor.needsUpdate=true;if(flags.crownColors&&meshes.crowns.instanceColor)meshes.crowns.instanceColor.needsUpdate=true;}
+    for(let lod=0;lod<lodMeshes.length;lod++){const meshes=lodMeshes[lod]!,flags=changed[lod]!,passes=meshes.passes??=trunkPasses(meshes.trunks);passes.seen=crownCounts[lod]!;passes.cast=hiddenCounts[lod]?Infinity:castCounts[lod]!;meshes.trunks.count=counts[lod]!;meshes.crowns.count=crownCounts[lod]!;/* An empty batch would still cost its whole draw setup. */meshes.trunks.visible=counts[lod]!>0;meshes.crowns.visible=crownCounts[lod]!>0;if(flags.trunks)meshes.trunks.instanceMatrix.needsUpdate=true;if(flags.crowns)meshes.crowns.instanceMatrix.needsUpdate=true;if(flags.trunkColors&&meshes.trunks.instanceColor)meshes.trunks.instanceColor.needsUpdate=true;if(flags.crownColors&&meshes.crowns.instanceColor)meshes.crowns.instanceColor.needsUpdate=true;}
   }
 
   private populateShore():void {
