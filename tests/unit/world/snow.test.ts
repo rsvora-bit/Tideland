@@ -22,6 +22,11 @@ describe('snowfall',()=>{
     let went=0;run(2000,dt=>{if((cover[middle]??0)>0)went+=dt;stepCover(cover,dt,{falling:0,spell:0,daylight:1});});expect(went).toBeGreaterThan(SNOW_TIME.cover);expect(cover[middle]).toBe(0);expect(cover[0]).toBeGreaterThan(.7);
     expect(coverAt(cover,bandTemperature(0))).toBeCloseTo(cover[0]!,6);
   });
+  it('leaves hills and crowns outside the mountains green in ordinary weather',()=>{
+    // Meadows and woods of the island begin at .30; a crown stands 12 m higher.
+    const green=.30,crown=green-12*.006;expect(coverAt(freshCover(),green)).toBe(0);expect(coverAt(freshCover(),crown+.02)).toBeLessThan(.05);
+    const cover=freshCover().map(()=>1);run(2400,dt=>stepCover(cover,dt,{falling:0,spell:0,daylight:.6}));expect(coverAt(cover,green)).toBeLessThan(.05);expect(cover[0]).toBeGreaterThan(.7);
+  });
   it('leaves the known order of the weather alone and turns only some rain and fog into snow',()=>{
     let cold=0,wet=0;for(let i=0;i<400;i++){const at=240+i*217.3,kind=naturalWeatherKind(731942,at);if(kind==='rain'||kind==='fog'){wet++;if(coldSpell(731942,at,kind))cold++;}else expect(coldSpell(731942,at,kind)).toBe(false);}
     expect(cold/wet).toBeGreaterThan(.3);expect(cold/wet).toBeLessThan(.55);

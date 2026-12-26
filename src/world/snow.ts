@@ -15,8 +15,8 @@ export function placeTemperature(x:number,y:number,z:number,size:number):number{
 /** Share of what falls that comes down as snow. */
 export function frozenShare(temperature:number,spell:number):number{return 1-smoothstep(FREEZING-.02,FREEZING+.07,temperature-spell*SPELL);}
 export const bandTemperature=(band:number)=>band/(SNOW_BANDS-1)*BAND_TOP;
-/** Snow that never quite goes: only where it is cold all year. */
-export function lastingSnow(temperature:number):number{return .8*(1-smoothstep(.27,.36,temperature));}
+/** Snow that never quite goes: only high in the white mountains. Crowns stand some 12 m above the ground and so in a colder place; from .25 up they would be white over green meadows. */
+export function lastingSnow(temperature:number):number{return .8*(1-smoothstep(.16,.25,temperature));}
 export function freshCover():number[]{return Array.from({length:SNOW_BANDS},(_,i)=>lastingSnow(bandTemperature(i)));}
 export function coverAt(cover:readonly number[],temperature:number):number{const at=clamp(temperature/BAND_TOP)*(SNOW_BANDS-1),i=Math.min(SNOW_BANDS-2,Math.floor(at)),f=at-i;return (cover[i]??0)*(1-f)+(cover[i+1]??0)*f;}
 
@@ -34,8 +34,8 @@ export interface SnowSky{/** What falls, 0 to 1. */falling:number;spell:number;d
 export function stepCover(cover:number[],dt:number,sky:SnowSky):void{
   for(let i=0;i<SNOW_BANDS;i++){const t=bandTemperature(i),share=frozenShare(t,sky.spell),now=t-sky.spell*SPELL;let s=cover[i]??0;
     s+=dt*sky.falling*share/SNOW_TIME.cover;
-    // Sun and mild air take it slowly, warm rain faster.
-    const mild=smoothstep(FREEZING,FREEZING+.22,now+.05*sky.daylight*(1-sky.falling));s-=dt*(mild*(.55+.45*sky.daylight)+sky.falling*(1-share)*.9)/SNOW_TIME.melt;
+    // Sun and mild air take it slowly, warm rain faster. On hills below the mountains it stays longest, but not for good.
+    const mild=smoothstep(FREEZING-.14,FREEZING+.22,now+.05*sky.daylight*(1-sky.falling));s-=dt*(mild*(.55+.45*sky.daylight)+sky.falling*(1-share)*.9)/SNOW_TIME.melt;
     const floor=lastingSnow(t);if(s<floor)s=Math.min(floor,Math.max(s,0)+dt/600);cover[i]=clamp(s);}
 }
 

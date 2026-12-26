@@ -234,7 +234,7 @@ Ideas from the pass:
 | Priority | Idea |
 | --- | --- |
 | P1 | More reserve for the menu start: 5.21 and 5.36 s of 5.5 s on the M5 (2026-12-26). Done so far: hands load beside the island, shader links start early, torch shaders are made behind the menu, cheaper road and grass tests. Next candidate: hulls of the rocks (130 ms) |
-| P2 | `late-shaders-qa` fails (four shaders are still made in the first run; the build before HF3 fails too) |
+| P2 | `late-shaders-qa` fails. Straight after the loading 128 shaders are still to come, because they are made behind the menu on purpose; six seconds later four are left: two for enamel and glass of barrels and crates first met away from the start, and two for their shadows |
 | P1 | Frame times on the RTX 5060, v0.19.0 and v0.20 |
 | P2 | Clearer glass when seen from above: built for lying panes only, upright lamp glass unchanged; still to be seen in game |
 | P3 | A sample of the wall lamp on a wall in the gallery |
