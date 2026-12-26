@@ -5,6 +5,8 @@ type ItemModels=()=>Promise<THREE.Object3D>;
 /** Metres at which a lying item changes its level of detail. */
 const ITEM_LODS=[0,6,14] as const;
 
+/** Cartridges in their true size are lost in the grass; lying about they are shown larger. */
+const LYING_SCALE:Readonly<Record<string,number>>={pistolAmmo:2.2,shotgunShells:1.7};
 /** Dropped stacks. Items with an authored model show it; the bag stays for the rest and while the models load. */
 export class WorldItems {
   readonly root=new THREE.Group();readonly objects=new Map<string,THREE.Group>();private mat=new THREE.MeshStandardMaterial({color:'#bbb093',roughness:1});private strapMat=new THREE.MeshStandardMaterial({color:'#625b47',roughness:.92});
@@ -30,7 +32,7 @@ export class WorldItems {
   }
   private fill(g:THREE.Group,id:string){
     const lod=this.itemModel(this.items.get(id)!);
-    if(lod)g.add(lod);
+    if(lod){const scale=LYING_SCALE[this.items.get(id)!]??1;lod.scale.setScalar(scale);lod.position.y*=scale;g.add(lod);}
     else{const bag=new THREE.Mesh(new THREE.DodecahedronGeometry(.18,1),this.mat);bag.scale.set(1,.65,.85);bag.position.y=.12;bag.castShadow=true;bag.userData.ownGeometry=true;g.add(bag);const strap=new THREE.Mesh(new THREE.BoxGeometry(.025,.22,.30),this.strapMat);strap.position.y=.13;strap.userData.ownGeometry=true;g.add(strap);}
     // Small things are hard to point at: aiming close to one is enough.
     const near=new THREE.Vector3(),at=new THREE.Vector3(),sphere=new THREE.Sphere(at,.2);g.raycast=(ray,hits)=>{at.setFromMatrixPosition(g.matrixWorld);at.y+=.1;if(!ray.ray.intersectSphere(sphere,near))return;const distance=near.distanceTo(ray.ray.origin);if(distance>=ray.near&&distance<=ray.far)hits.push({distance,point:near.clone(),object:g});};g.traverse(o=>{o.userData.dropId=id;});
