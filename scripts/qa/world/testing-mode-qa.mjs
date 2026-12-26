@@ -110,7 +110,7 @@ try{
   if(await page.locator('.diagnostics').isVisible())await page.keyboard.press('Shift+F3');
   await page.keyboard.press('Tab');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='inventory',undefined,{timeout:60000});
-  check('isolated inventory retains all backpack, belt and equipment slots',await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.inventory-belt .item-slot').count()===6&&await page.locator('.equipment-slots .equipment-slot').count()===4);
+  check('isolated inventory retains all backpack, belt and equipment slots',await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.inventory-belt .item-slot').count()===6&&await page.locator('.equipment-slots .equipment-slot').count()===5);
   await capture('07-isolated-inventory');
   }
   if(scope!=='world'){
@@ -130,7 +130,7 @@ try{
   check('HUD has six quick slots and four survival stats',await page.locator('.hud-renaissance .hotbar .item-slot').count()===6&&await page.locator('.hud-renaissance .vitals .vital:not([hidden])').count()===4);
   await page.keyboard.press('Tab');
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='inventory',undefined,{timeout:30000});
-  check('Inventory keeps 24 backpack slots, six belt slots and four equipment slots',await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.inventory-belt .item-slot').count()===6&&await page.locator('.equipment-slots .equipment-slot').count()===4);
+  check('Inventory keeps 24 backpack slots, six belt slots and five equipment slots (the back carries the diving tank)',await page.locator('.inventory-backpack .item-slot').count()===24&&await page.locator('.inventory-belt .item-slot').count()===6&&await page.locator('.equipment-slots .equipment-slot').count()===5);
   check('crafting panel retains recipe and queue controls',await page.locator('.recipe-grid [data-recipe]').count()>0&&await page.locator('.inventory-screen .recipe-detail').isVisible()&&await page.locator('.inventory-screen .craft-queue').count()===1);
   await capture('07-inventory-1280');
   await page.keyboard.press('Tab');

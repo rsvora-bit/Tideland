@@ -170,6 +170,13 @@ Limits: snow lies as a white layer without depth, no tracks stay in it; the lowe
 
 Check: `snowfall-qa.mjs` (7 checks), `snow.test.ts`.
 
+What the first Full Release QA of the candidate found ([run on `4d5f6966`](https://github.com/rsvora-bit/Tideland/actions/runs/51901899375), not passed): no fault of the game, but checks that had not followed approved changes.
+
+- Expected numbers of the time before the ocean package: world revision 12 (now 13), four places for clothing (now five, the back carries the tank), 20 zones on the panel map (now 24 with road, sea, laboratory and snow).
+- Two checks measured while the game was still preparing things in the background, which takes minutes on the slow machine of the CI: pieces of the sea bed, and textures of trains and laboratories. They now wait until that is done; their limits are unchanged.
+- Two checks that the CI does not run (`test:world`, `test:world-art`) still expected one trail for each place; roads are shared since the transport network, and all eight main places lie on one. A saved world of seed 731942 came back identical (spawn, places, roads, every resource), and a generation 4 save loads without an error.
+- Open (P2): `test:world-art` stops at the grass count, 72,480 instances of the expected 75,000 on seed 731942. The cause is not established, so the limit stays as it was and the rest of that script has not run.
+
 ## Průběžný přehled pro Romana
 
 Aktualizováno 2026-12-26. Vše níže je jen ve vývojové větvi a nový svět se silnicemi, železnicí, metrem a hlubokým mořem dostane každá nová hra. Staré savy si nechávají svůj ostrov.
