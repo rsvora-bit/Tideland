@@ -5,14 +5,23 @@ import type {CollisionBox} from '../physics/PhysicsWorld';
 export const SOLID_FROM=.17,OBSTACLE_FROM=.56;
 const DIRECTIONS:THREE.Vector3[]=Array.from({length:44},(_,i)=>{const y=1-2*(i+.5)/44,r=Math.sqrt(1-y*y),a=i*2.399963;return new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r);});
 
+const FLAT=Float64Array.from(DIRECTIONS.flatMap(d=>[d.x,d.y,d.z]));
+/** Corners of a model, each place once: a drawn rock repeats most of them for its normals, and the same rock lies on the island many times. */
+const corners=new WeakMap<THREE.BufferAttribute|THREE.InterleavedBufferAttribute,{version:number;points:Float64Array}>();
+function cornersOf(geometry:THREE.BufferGeometry):Float64Array{
+  const position=geometry.getAttribute('position'),version=(position as THREE.BufferAttribute).version??0,known=corners.get(position);if(known?.version===version)return known.points;
+  const seen=new Map<number,Map<number,Set<number>>>(),out:number[]=[];
+  for(let i=0;i<position.count;i++){const x=position.getX(i),y=position.getY(i),z=position.getZ(i);let row=seen.get(x);if(!row)seen.set(x,row=new Map());let set=row.get(y);if(!set)row.set(y,set=new Set());if(!set.has(z)){set.add(z);out.push(x,y,z);}}
+  const points=Float64Array.from(out);corners.set(position,{version,points});return points;
+}
 /** The outline of a drawn shape as one convex piece: its farthest corners in 44 directions, in world space. */
 export function hullOf(geometry:THREE.BufferGeometry,matrix:THREE.Matrix4):Float32Array{
-  const position=geometry.getAttribute('position'),count=position.count,points=new Float32Array(count*3),p=new THREE.Vector3(),best=DIRECTIONS.map(()=>({value:-Infinity,index:0}));
-  for(let i=0;i<count;i++){p.fromBufferAttribute(position,i).applyMatrix4(matrix);p.toArray(points,i*3);}
+  const local=cornersOf(geometry),count=local.length/3,points=new Float32Array(count*3),p=new THREE.Vector3(),n=DIRECTIONS.length,best=new Float64Array(n).fill(-Infinity),at=new Int32Array(n);
+  for(let i=0;i<count;i++){p.fromArray(local,i*3).applyMatrix4(matrix);p.toArray(points,i*3);}
   // Directions are taken around the shape's own size, or a flat rock would keep only its rim.
   const box=new THREE.Box3().setFromArray(points),size=box.getSize(new THREE.Vector3()).clampScalar(.02,1e6);
-  for(let i=0;i<count;i++){const x=points[i*3]!/size.x,y=points[i*3+1]!/size.y,z=points[i*3+2]!/size.z;for(let k=0;k<DIRECTIONS.length;k++){const d=DIRECTIONS[k]!,value=d.x*x+d.y*y+d.z*z;if(value>best[k]!.value){best[k]!.value=value;best[k]!.index=i;}}}
-  const used=[...new Set(best.map(entry=>entry.index))],out=new Float32Array(used.length*3);used.forEach((index,k)=>{out[k*3]=points[index*3]!;out[k*3+1]=points[index*3+1]!;out[k*3+2]=points[index*3+2]!;});return out;
+  for(let i=0;i<count;i++){const x=points[i*3]!/size.x,y=points[i*3+1]!/size.y,z=points[i*3+2]!/size.z;for(let k=0;k<n;k++){const value=FLAT[k*3]!*x+FLAT[k*3+1]!*y+FLAT[k*3+2]!*z;if(value>best[k]!){best[k]=value;at[k]=i;}}}
+  const used=[...new Set(at)],out=new Float32Array(used.length*3);used.forEach((index,k)=>{out[k*3]=points[index*3]!;out[k*3+1]=points[index*3+1]!;out[k*3+2]=points[index*3+2]!;});return out;
 }
 /** Box around a convex piece, for quick overlap tests. */
 export function hullBox(hull:Float32Array):Pick<CollisionBox,'position'|'halfExtents'>{const box=new THREE.Box3().setFromArray(hull),c=box.getCenter(new THREE.Vector3()),h=box.getSize(new THREE.Vector3()).multiplyScalar(.5);return{position:{x:c.x,y:c.y,z:c.z},halfExtents:{x:h.x,y:h.y,z:h.z}};}

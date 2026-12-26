@@ -14,9 +14,9 @@ An original first-person island survival sandbox, playable directly in your brow
 
 <br />
 
-[![Tideland v0.19.0 — the coast of a new world](./docs/screenshots/v0.19/v0.19/coast-day.webp)](https://rsvora-bit.github.io/Tideland/)
+[![Sunrise over a bay with a fast boat at its landing](./docs/screenshots/v0.20/presentation/sunrise.webp)](./docs/screenshots/v0.20/presentation/originals/sunrise.webp)
 
-<sub>Tideland v0.19.0: the coast of a new world, taken in the game at 1920 × 1080 on High graphics settings.</sub>
+<sub>Sunrise in the development version of v0.20, which is not released yet. Taken in the game with Ultra graphics and the interface hidden.</sub>
 
 </div>
 
@@ -38,6 +38,47 @@ The game has its own coastal-industrial visual identity and runs on a custom Typ
 | [**Living World — v0.18.0**](https://rsvora-bit.github.io/Tideland/versions/v0.18.0/) | The previous release, with its own saves. |
 | [**Version archive**](https://rsvora-bit.github.io/Tideland/versions/) | Explore 19 preserved playable releases, from v0.7.7 to v0.19.0. |
 | [**GitHub releases**](https://github.com/rsvora-bit/Tideland/releases) | Release notes and version history. |
+
+## In development — v0.20
+
+**Not released.** These pictures come from the development branch and things may still change. The public game is v0.19.0.
+
+New games get an island with roads, a railway, a metro and caves, and a deep sea around it with laboratories, boats and a submarine. Saved games keep their island. It can snow, first a few flakes and in the end a white land, and the benchmark has a grand test of 31 places with trains, the metro, a dive and a boat.
+
+[![Golden sunset at the mouth of a river](./docs/screenshots/v0.20/presentation/sunset.webp)](./docs/screenshots/v0.20/presentation/originals/sunset.webp)
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/storm.webp"><img src="./docs/screenshots/v0.20/presentation/storm.webp" alt="Lightning strikes an islet in a thunderstorm" /></a><br /><sub><strong>Thunderstorm</strong>: a real strike in a running storm</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/overview.webp"><img src="./docs/screenshots/v0.20/presentation/overview.webp" alt="Island with railway, bridge, lake, river and metro entrance" /></a><br /><sub><strong>One island</strong>: railway, bridge, lake, river and the way down to the metro</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/bridge.webp"><img src="./docs/screenshots/v0.20/presentation/bridge.webp" alt="Blue engine with wagons on a long concrete bridge" /></a><br /><sub><strong>Railway</strong>: real freight on bridges, through tunnels and stations</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/cab.webp"><img src="./docs/screenshots/v0.20/presentation/cab.webp" alt="Tracks ahead seen from the cab of an engine" /></a><br /><sub><strong>In the cab</strong>: levers, gauges and points to set</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/metro.webp"><img src="./docs/screenshots/v0.20/presentation/metro.webp" alt="Red freight wagons at an underground platform" /></a><br /><sub><strong>Metro</strong> below the island</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/snowfall.webp"><img src="./docs/screenshots/v0.20/presentation/snowfall.webp" alt="Heavy snowfall round a radio mast on a white mountain" /></a><br /><sub><strong>Snowfall</strong> that gathers slowly and melts again</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/laboratory.webp"><img src="./docs/screenshots/v0.20/presentation/laboratory.webp" alt="Underwater laboratory on its legs" /></a><br /><sub><strong>Laboratories</strong> on the bed of a deep sea</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/moonpool.webp"><img src="./docs/screenshots/v0.20/presentation/moonpool.webp" alt="Pool with a railing inside the laboratory" /></a><br /><sub><strong>The way in</strong>: up through the pool</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/research.webp"><img src="./docs/screenshots/v0.20/presentation/research.webp" alt="Research room with screens and specimen tanks" /></a><br /><sub><strong>Inside</strong>: research rooms, stores and quarters</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/seabed.webp"><img src="./docs/screenshots/v0.20/presentation/seabed.webp" alt="Kelp and sea grass on sand" /></a><br /><sub><strong>Sea bed</strong> with kelp, grass and fish</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/submarine.webp"><img src="./docs/screenshots/v0.20/presentation/submarine.webp" alt="Yellow one-seat submarine at the surface" /></a><br /><sub><strong>Submarine</strong> for one, with sonar</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/fast-boat.webp"><img src="./docs/screenshots/v0.20/presentation/fast-boat.webp" alt="Fast boat near the coast" /></a><br /><sub><strong>Fast boat</strong>: quick and thirsty</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/motor-boat.webp"><img src="./docs/screenshots/v0.20/presentation/motor-boat.webp" alt="White motor boat off a beach" /></a><br /><sub><strong>Motor boat</strong> for longer trips</sub></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/v0.20/presentation/originals/kayak.webp"><img src="./docs/screenshots/v0.20/presentation/kayak.webp" alt="Kayak in shallow water" /></a><br /><sub><strong>Kayak</strong>: a paddle is all it needs</sub></td>
+  </tr>
+</table>
+
+Click a picture for its lossless original in 2560 × 1440. Camera, hour and commit: [metadata](./docs/screenshots/v0.20/presentation/metadata.json). What is done and what is open: [changelog](./CHANGELOG.md), [work packages](./docs/v0.20/BACKLOG.md).
 
 ## New in v0.19 — Player Experience
 
@@ -261,7 +302,7 @@ All 8 `v0.18.0` scenes (including Main Menu) and historical captures across prev
 | --- | --- | --- |
 | v0.18.0 | Living World | Released |
 | v0.19.0 | Player Experience | Released |
-| v0.20.0 | [World & Survival Overhaul](./docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md): building, survival, economy, living island, graphics | Planned next |
+| v0.20.0 | [World & Survival Overhaul](./docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md): building, survival, economy, living island, graphics | In development, not released |
 | v0.23+ | Multiplayer research and further refinement | Future, subject to validation |
 
 The public game is built from `main`. The next version is developed on its own branch after this release; planned features are not part of the published game.
@@ -279,7 +320,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Run the unit suite and production build with:
+Open the URL printed by Vite. To play or measure the game as it is published, use `npm run build` and `npm run preview` instead (http://localhost:4173). Run the unit suite and production build with:
 
 ```bash
 npm test

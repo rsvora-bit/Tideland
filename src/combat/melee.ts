@@ -1,7 +1,7 @@
 import type {ItemId,Vec3} from '../core/types';
 
 export interface MeleeWeapon {
-  itemId:Extract<ItemId,'rock'|'hatchet'|'pickaxe'|'spear'|'docksideCleaver'|'quarryMaul'>;
+  itemId:Extract<ItemId,'rock'|'hatchet'|'pickaxe'|'spear'|'docksideCleaver'|'quarryMaul'|'steelHatchet'|'steelPickaxe'|'huntingKnife'>;
   damage:number;
   range:number;
   cooldown:number;
@@ -15,6 +15,9 @@ export const MELEE_WEAPONS:Record<MeleeWeapon['itemId'],MeleeWeapon>={
   rock:{itemId:'rock',damage:18,range:1.7,cooldown:.62,staminaCost:5,durabilityCost:0,arcCosine:.55},
   hatchet:{itemId:'hatchet',damage:27,range:2.0,cooldown:.62,staminaCost:7,durabilityCost:1,arcCosine:.45},
   pickaxe:{itemId:'pickaxe',damage:24,range:2.05,cooldown:.68,staminaCost:8,durabilityCost:1,arcCosine:.42},
+  steelHatchet:{itemId:'steelHatchet',damage:36,range:2.0,cooldown:.62,staminaCost:7,durabilityCost:1,arcCosine:.45},
+  steelPickaxe:{itemId:'steelPickaxe',damage:32,range:2.05,cooldown:.68,staminaCost:8,durabilityCost:1,arcCosine:.42},
+  huntingKnife:{itemId:'huntingKnife',damage:31,range:1.75,cooldown:.5,staminaCost:5,durabilityCost:1,arcCosine:.6},
   spear:{itemId:'spear',damage:36,range:2.7,cooldown:.76,staminaCost:9,durabilityCost:1,arcCosine:.72},
   docksideCleaver:{itemId:'docksideCleaver',damage:43,range:2.2,cooldown:.7,staminaCost:14,durabilityCost:1,arcCosine:.62},
   quarryMaul:{itemId:'quarryMaul',damage:58,range:1.95,cooldown:.96,staminaCost:22,durabilityCost:2,arcCosine:.38},

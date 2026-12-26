@@ -2,7 +2,7 @@
 
 ## Current direction approved 2026-12-20
 
-**Update 2026-12-24:** Roman asked for one larger v0.20, *World & Survival Overhaul*, which joins the plans for v0.20 to v0.23 below in seven stages. See the [plan and backlog](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md). Work starts after v0.19.0 is released; co-op stays later.
+**Update 2026-12-24:** Roman asked for one larger v0.20, *World & Survival Overhaul*, which joins the plans for v0.20 to v0.23 below in seven stages. See the [plan and backlog](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md). v0.19.0 was tagged on 2026-12-25; the work is on `dev/v0.20.0-world-survival-overhaul`. Co-op stays later.
 
 Finish and validate v0.19 before release. Roman approved the following planning direction: v0.20 Building 2.0, v0.21 Survival and Economy, v0.22 Living Island systems, v0.23 original Visual Overhaul, and v0.24 Co-op Alpha. Exact scope remains subject to review and owner approval. Stable mechanics and data contracts precede the large visual refresh. See [the shared handover](CHAT-HANDOVER.md) for current status and [the research](https://docs.google.com/document/d/1KJ3XSW-TwsHTaLBNBgyanvFaXLi-eIVYCK83asx1bMo/edit) for proposals. Historical milestone descriptions below remain as context.
 
@@ -84,7 +84,7 @@ Owner-approved combined Player Experience Overhaul ([detailed plan](./V0.19.0-PL
 - [x] **CP05 — Harvesting, Impact Feedback & Interaction:** Synchronized hit feedback, particles, weak-spot clarity, and target affordance polish.
 - [x] **CP06 — Survival Experience & First 30 Minutes:** Starter shore clarity, hazard legibility, and progression pacing.
 - [x] **CP07 — Graphics, Architecture & Technical Debt:** Shared procedural material registry and `GameApp` module extraction (preserving opt-in isolation of `v0.18.0` experimental art profiles).
-- [ ] **CP08 — Final QA & Release (waiting):** the candidate is integrated and tested on Apple M5, see the [final integration log](worklog/2026-12-23/FINAL-INTEGRATION.md). Still needed: Windows RTX 5060 results, Full Release QA in CI, Roman's playtest and Roman's release approval.
+- [x] **CP08 — Final QA & Release:** Roman played it on Windows with an RTX 5060 and approved the release; [Full Release QA](https://github.com/rsvora-bit/Tideland/actions/runs/51702768907) passed 32 of 32 jobs. Frame times on the RTX 5060 were not recorded. See the [release closure](worklog/2026-12-24/RELEASE-CLOSURE.md).
 
 #### Left over from the v0.19 visual audit
 

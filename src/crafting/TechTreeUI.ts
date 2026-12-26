@@ -1,11 +1,12 @@
+import {nearbyStores,stockOf} from './stores';
 import type {GameState,ItemId,Language} from '../core/types';
 import {ITEMS} from '../items/definitions';
 import {itemDescription,itemName} from '../items/localization';
 import {patchMarkup} from '../ui/patchMarkup';
 import {RECIPES} from './recipes';
-import {ensureTech,TECH_NODE_IDS,TECH_NODES,type TechNodeId,type ResearchResult} from './techTree';
+import {ensureTech,TECH_NODE_IDS,techPath,TECH_NODES,type TechNodeId,type ResearchResult} from './techTree';
 import {recipeCategoryName,techNodeName} from './craftingGuidance';
-import {layoutTechTree} from './techTreeLayout';
+import {layoutTechTree,boxTowards,treeBoxes} from './techTreeLayout';
 import type {Station} from '../survival/stations';
 import './tech-tree.css';
 
@@ -16,6 +17,9 @@ const esc=(value:unknown)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 const nodeCs:Record<TechNodeId,{name:string;description:string}>={
   efficiencyTooling:{name:'Zdokonalené nástroje',description:'Vylepšené výrobní postupy pro účinnější těžební nástroje.'},
   fieldEngineering:{name:'Polní inženýrství',description:'Praktický ostrovní postup pro lovecký oštěp s delším dosahem.'},
+  fieldWorkshop:{name:'Polní dílna',description:'Čepele, lovecký nůž, olejová lucerna, mast, palivo z tuku, pláštěnka, kamínka, postel a opravárenský stůl.'},
+  materialRefining:{name:'Zpracování materiálů',description:'Trubky, plech, střelný prach, kované nástroje a velká pec.'},
+  renewablePower:{name:'Obnovitelná energie',description:'Vítr, slunce a baterie: světlo na celou noc bez paliva.'},
   fieldKitchen:{name:'Polní kuchyně',description:'Pořádný kuchyňský stůl na polévky, dušené maso a guláš, které zasytí mnohem víc než syrové nálezy.'},
   workbench2Research:{name:'Výzkum pracovního stolu II',description:'Odemkne další úroveň výzkumu a výroby.'},
   fieldMedicine:{name:'Polní medicína',description:'Obvazy, oděv do chladného počasí a filtrační kukla prodlouží výpravy do nehostinných míst.'},
@@ -27,7 +31,7 @@ const nodeCs:Record<TechNodeId,{name:string;description:string}>={
   advancedMedicine:{name:'Pokročilá polní medicína',description:'Zapečetěné postupy pro traumatickou péči na nebezpečných výpravách.'}
 };
 /** The picture of a group; without an entry it is the first thing it unlocks. */
-const FACE:Partial<Record<TechNodeId,ItemId>>={advancedFabrication:'generator'};
+const FACE:Partial<Record<TechNodeId,ItemId>>={advancedFabrication:'generator',renewablePower:'windGenerator'};
 const ROMAN=['','I','II','III'] as const,LAYOUT=layoutTechTree();
 const plain=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const ZOOM_MIN=.45,ZOOM_MAX=1.7;
@@ -39,7 +43,7 @@ export class TechTreeUI{
   private readonly at={x:0,y:0,zoom:1};private drag:{id:number;x:number;y:number;moved:boolean}|null=null;private swallowClick=false;private noticeTimer=0;
 
   constructor(container:HTMLElement,private readonly actions:TechTreeActions){
-    const root=this.root;root.className='tech-tree-overlay';root.hidden=true;container.append(root);
+    const root=this.root;root.className='tech-tree-overlay';root.hidden=true;root.tabIndex=-1;root.style.outline='none';container.append(root);
     root.addEventListener('click',event=>this.click(event.target as HTMLElement));
     root.addEventListener('input',event=>{const field=event.target as HTMLInputElement;if(!field.matches('.tt-search input'))return;this.query=plain(field.value.trim());this.hash='';this.render();this.showFirstMatch();});
     // Keys typed into the search belong to the search, not to the game.
@@ -60,13 +64,16 @@ export class TechTreeUI{
     this.station=station;this.state=state;this.hash='';this.query='';this.view='tree';const unlocked=ensureTech(state).unlocked;
     // Start on something useful: what can be researched next at this table.
     const next=TECH_NODE_IDS.find(id=>!unlocked.includes(id)&&TECH_NODES[id].requiredWorkbenchLevel<=this.level&&TECH_NODES[id].prerequisites.every(p=>unlocked.includes(p)));this.choice={kind:'research',id:next??TECH_NODE_IDS.find(id=>!unlocked.includes(id))??TECH_NODE_IDS[0]!};
-    this.shell();this.root.hidden=false;this.render();this.fit();
+    this.shell();this.root.hidden=false;this.render();this.fit();this.root.focus({preventScroll:true});
   }
   close(){this.root.hidden=true;this.station=null;this.state=null;this.hash='';this.drag=null;}
   update(state:GameState){if(this.isOpen){this.state=state;this.render();}}
 
   private name(id:TechNodeId){return this.language==='cs'?nodeCs[id].name:TECH_NODES[id].displayName;}
   private about(id:TechNodeId){return this.language==='cs'?nodeCs[id].description:TECH_NODES[id].description;}
+  /** Crafting may use the player's own chests nearby; research may not. */
+  useChests=false;
+  private stores(){return this.useChests?nearbyStores(this.state!.progression?.stations??[],this.state!.player.position):[];}
   private count(id:string){return this.state!.inventory.reduce((n,stack)=>n+(stack?.itemId===id?stack.count:0),0);}
   private status(id:TechNodeId):'unlocked'|'available'|'resources'|'prerequisite'|'workbench'{const node=TECH_NODES[id],have=ensureTech(this.state!).unlocked;return have.includes(id)?'unlocked':this.level<node.requiredWorkbenchLevel?'workbench':!node.prerequisites.every(p=>have.includes(p))?'prerequisite':this.count('scrap')<node.scrapCost?'resources':'available';}
   /** A recipe is known once its research is done; the table it needs may still be missing. */
@@ -86,8 +93,18 @@ export class TechTreeUI{
     if(what==='research'){const result=this.actions.research(action.dataset.techId as TechNodeId);this.hash='';if(result.ok)this.render();else this.flash(this.reason(result));}
     if(what==='craft'){const ok=this.actions.craft(action.dataset.techId!);this.hash='';this.render();if(ok)this.flash(this.t('Added to the crafting queue','Přidáno do výroby'),true);}
   }
+  private nodeOf(choice:Choice){return this.root.querySelector<HTMLElement>(choice.kind==='research'?`.tt-world [data-tech-node="${choice.id}"]`:`.tt-world [data-tech-recipe="${choice.id}"]`);}
+  /** Arrows walk from box to box, Enter chooses one, a second Enter goes to its button and the left arrow leads back. Without a focused box the arrows move the whole tree. */
+  private walk(event:KeyboardEvent):boolean{
+    const on=document.activeElement as HTMLElement|null,enter=event.code==='Enter'||event.code==='NumpadEnter',way=({ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]} as Record<string,[-1|0|1,-1|0|1]>)[event.code],inDetail=!!on?.closest('.tt-detail');if(event.shiftKey)return false;
+    if(enter&&on===this.root){this.nodeOf(this.choice)?.focus();return true;}
+    if(event.code==='ArrowLeft'&&inDetail){this.nodeOf(this.choice)?.focus();return true;}if(!on?.matches('.tt-world .tt-node'))return false;
+    const here:Choice=on.dataset.techNode?{kind:'research',id:on.dataset.techNode as TechNodeId}:{kind:'recipe',id:on.dataset.techRecipe!};
+    if(enter){if(!this.chosen(here.kind,here.id))return false;const button=this.root.querySelector<HTMLElement>('.tt-detail .tt-primary:enabled');button?.focus();return !!button;}
+    const box=way&&this.boxOf(here);if(!box)return false;const next=boxTowards(box,treeBoxes(LAYOUT),way[0],way[1]);if(next)this.nodeOf('id' in next?{kind:'research',id:next.id}:{kind:'recipe',id:next.recipe})?.focus();return true;
+  }
   private key(event:KeyboardEvent){
-    if(this.view!=='tree'||event.ctrlKey||event.metaKey||event.altKey)return;const step=70,by:Record<string,[number,number]>={ArrowLeft:[step,0],ArrowRight:[-step,0],ArrowUp:[0,step],ArrowDown:[0,-step]},move=by[event.code];
+    if(this.view!=='tree'||event.ctrlKey||event.metaKey||event.altKey)return;if(this.walk(event)){event.preventDefault();event.stopPropagation();return;}const step=70,by:Record<string,[number,number]>={ArrowLeft:[step,0],ArrowRight:[-step,0],ArrowUp:[0,step],ArrowDown:[0,-step]},move=by[event.code];
     if(move){this.at.x+=move[0];this.at.y+=move[1];this.place();}else if(event.key==='+'||event.key==='=')this.zoomBy(1.25);else if(event.key==='-')this.zoomBy(.8);else if(event.key==='0')this.fit(true);else return;event.preventDefault();event.stopPropagation();
   }
   private clearSearch(){this.query='';const field=this.root.querySelector<HTMLInputElement>('.tt-search input');if(field){field.value='';field.focus();}this.hash='';this.render();}
@@ -134,7 +151,7 @@ export class TechTreeUI{
   }
   private render(){
     if(!this.state||!this.station)return;const state=this.state,tech=ensureTech(state),queue=state.craftQueue;
-    const hash=JSON.stringify([this.view,this.choice,this.query,this.language,tech.unlocked,state.inventory.map(stack=>stack&&[stack.itemId,stack.count]),queue.length,queue[0]&&Math.ceil(queue[0].remaining)]);if(hash===this.hash)return;this.hash=hash;
+    const hash=JSON.stringify([this.view,this.choice,this.query,this.language,tech.unlocked,state.inventory.map(stack=>stack&&[stack.itemId,stack.count]),queue.length,queue[0]&&Math.ceil(queue[0].remaining),this.stores().map(s=>[s.id,s.inventory.map(stack=>stack&&[stack.itemId,stack.count])])]);if(hash===this.hash)return;this.hash=hash;
     const find=(selector:string)=>this.root.querySelector<HTMLElement>(selector)!,t=(en:string,cs:string)=>this.t(en,cs),hits=this.hits();
     this.root.dataset.view=this.view;this.root.querySelectorAll<HTMLElement>('[data-tech-view]').forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.techView===this.view)));
     patchMarkup(find('.tt-purse'),`${queue.length?`<span class="tt-queue">${t('Crafting','Vyrábí se')}: ${esc(itemName(RECIPES[queue[0]!.recipeId]?.resultItemId??'wood',this.language))} · ${Math.ceil(queue[0]!.remaining)} s${queue.length>1?` · +${queue.length-1}`:''}</span>`:''}<img src="${ITEMS.scrap.icon}" alt=""><b>${this.count('scrap')}</b><span>${t('scrap','šrotu')}</span>`);
@@ -162,17 +179,17 @@ export class TechTreeUI{
   }
   private need(ok:boolean,text:string,icon?:string){return `<li class="${ok?'met':'missing'}">${icon?`<img src="${icon}" alt="">`:'<i aria-hidden="true"></i>'}<span>${text}</span></li>`;}
   private researchDetail(id:TechNodeId){
-    const t=(en:string,cs:string)=>this.t(en,cs),node=TECH_NODES[id],status=this.status(id),unlocked=ensureTech(this.state!).unlocked,scrap=this.count('scrap'),face=FACE[id]??RECIPES[node.unlocksRecipes[0]!]!.resultItemId,done=status==='unlocked';
+    const t=(en:string,cs:string)=>this.t(en,cs),node=TECH_NODES[id],status=this.status(id),unlocked=ensureTech(this.state!).unlocked,scrap=this.count('scrap'),face=FACE[id]??RECIPES[node.unlocksRecipes[0]!]!.resultItemId,done=status==='unlocked',path=techPath(id,unlocked);
     return `<div class="tt-face"><img src="${ITEMS[face].icon}" alt=""></div><p class="tt-kind">${t('Research','Výzkum')} · ${t('workbench','pracovní stůl')} ${ROMAN[node.requiredWorkbenchLevel]}</p><h2>${esc(this.name(id))}</h2><p>${esc(this.about(id))}</p>
 <h4>${t('UNLOCKS','ODEMKNE')}</h4><ul class="tt-gives">${node.unlocksRecipes.map(r=>{const item=RECIPES[r]!.resultItemId;return `<li><button data-tech-recipe="${r}"><img src="${ITEMS[item].icon}" alt=""><span>${esc(itemName(item,this.language))}</span></button></li>`;}).join('')}</ul>
-${done?'':`<h4>${t('CONDITIONS','PODMÍNKY')}</h4><ul class="tt-needs">${this.need(scrap>=node.scrapCost,`${node.scrapCost} ${t('scrap','šrotu')} <small>${t('you have','máš')} ${scrap}</small>`,ITEMS.scrap.icon)}${this.need(this.level>=node.requiredWorkbenchLevel,`${t('Workbench','Pracovní stůl')} ${ROMAN[node.requiredWorkbenchLevel]}`)}${node.prerequisites.map(p=>this.need(unlocked.includes(p),`<button class="tech-node-prereq" data-tech-node="${p}">${esc(techNodeName(this.language,p))}</button>`)).join('')}</ul>`}
+${done?'':`<h4>${t('CONDITIONS','PODMÍNKY')}</h4><ul class="tt-needs">${this.need(scrap>=node.scrapCost,`${node.scrapCost} ${t('scrap','šrotu')} <small>${t('you have','máš')} ${scrap}</small>`,ITEMS.scrap.icon)}${this.need(this.level>=node.requiredWorkbenchLevel,`${t('Workbench','Pracovní stůl')} ${ROMAN[node.requiredWorkbenchLevel]}`)}${node.prerequisites.map(p=>this.need(unlocked.includes(p),`<button class="tech-node-prereq" data-tech-node="${p}">${esc(techNodeName(this.language,p))}</button>`)).join('')}</ul>${path.steps.length>1?`<p class="tt-path">${t('Whole way','Celá cesta')}: ${path.steps.map(step=>esc(techNodeName(this.language,step))).join(' → ')} · <b>${path.cost} ${t('scrap','šrotu')}</b></p>`:''}`}
 <div class="tt-act"><strong class="tech-node-state ${status}">${done?'✓ ':''}${this.statusText(id,status)}</strong>${status==='available'?`<button class="tt-primary" data-tech-action="research" data-tech-id="${id}">${t('RESEARCH','VYZKOUMAT')} · ${node.scrapCost} ${t('SCRAP','ŠROTU')}</button>`:''}</div>`;
   }
   private recipeDetail(id:string){
     const t=(en:string,cs:string)=>this.t(en,cs),recipe=RECIPES[id]!,item=recipe.resultItemId,level=(recipe.requiredWorkbenchLevel??0) as 0|1|2|3,known=this.known(id),status=this.actions.craftStatus(id),tech=recipe.requiredTech;
     const reason=status.reason==='workbench'?t(`WORKBENCH ${ROMAN[level]} IS NEEDED`,`JE POTŘEBA PRACOVNÍ STŮL ${ROMAN[level]}`):status.reason==='resources'?t('MATERIALS MISSING','CHYBÍ SUROVINY'):status.reason==='queue-full'?t('CRAFTING QUEUE IS FULL','FRONTA VÝROBY JE PLNÁ'):status.reason==='inventory-space'?t('NO ROOM IN THE PACK','V BATOHU NENÍ MÍSTO'):status.reason==='locked'?t('NOT RESEARCHED YET','ZATÍM NEVYZKOUMÁNO'):t('CAN BE MADE','LZE VYROBIT');
     return `<div class="tt-face"><img src="${ITEMS[item].icon}" alt=""></div><p class="tt-kind">${esc(recipeCategoryName(this.language,recipe.category))} · ${recipe.craftTime} s</p><h2>${esc(itemName(item,this.language))}${recipe.resultCount>1?` ×${recipe.resultCount}`:''}</h2><p>${esc(itemDescription(item,this.language,ITEMS[item].description))}</p>
-<h4>${t('MATERIALS','SUROVINY')}</h4><ul class="tt-needs">${Object.entries(recipe.ingredients).map(([need,count])=>{const have=this.count(need);return this.need(have>=count!,`${esc(itemName(need as ItemId,this.language))} <small>${have} / ${count}</small>`,ITEMS[need as ItemId].icon);}).join('')}</ul>
+<h4>${t('MATERIALS','SUROVINY')}</h4><ul class="tt-needs">${Object.entries(recipe.ingredients).map(([need,count])=>{const {carried,stored}=stockOf(this.state!.inventory,this.stores(),need as ItemId),have=carried+stored;return this.need(have>=count!,`${esc(itemName(need as ItemId,this.language))} <small>${have} / ${count}${stored?` · ${t(`${stored} in chests`,`v truhlách ${stored}`)}`:''}</small>`,ITEMS[need as ItemId].icon);}).join('')}</ul>
 <h4>${t('CONDITIONS','PODMÍNKY')}</h4><ul class="tt-needs">${level?this.need(this.level>=level,`${t('Workbench','Pracovní stůl')} ${ROMAN[level]}`):this.need(true,t('Can be made anywhere','Vyrobíš kdekoli'))}${tech?this.need(known,`<button data-tech-node="${tech}">${esc(techNodeName(this.language,tech))}</button>`):this.need(true,t('No research needed','Bez výzkumu'))}</ul>
 <div class="tt-act"><strong class="tech-node-state ${status.craftable?'available':'resources'}">${reason}</strong>${known?`<button class="tt-primary" data-tech-action="craft" data-tech-id="${id}" ${status.craftable?'':'disabled'}>${t('CRAFT','VYROBIT')}</button>`:`<button class="tt-primary" data-tech-node="${tech}">${t('SHOW THE RESEARCH','UKÁZAT VÝZKUM')}</button>`}</div>`;
   }

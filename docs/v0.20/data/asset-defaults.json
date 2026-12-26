@@ -1,0 +1,31 @@
+{
+ "states": [
+  "not started",
+  "modelled",
+  "in game (opt-in)",
+  "ready for review",
+  "approved",
+  "rejected"
+ ],
+ "orientation": "metres, glTF +Y up, front +Z; long items along X in the source, grip as in the GripR socket for the hand model",
+ "pivot": {
+  "item": "centre of the footprint, lowest point at Y 0",
+  "placed": "centre of the footprint, floor contact at Y 0"
+ },
+ "lod": {
+  "item": "3 levels at 0, 6 and 14 m: 100 / 35 / 10 % of the triangles",
+  "placed": "3 levels: 100 / 25 / 6 % of the triangles; silhouette kept"
+ },
+ "checks": [
+  "original design, source script or .blend in the repository",
+  "no external picture, logo, text of a real brand, or model",
+  "size within 5 % of the brief",
+  "no hole, flipped face or z-fighting from any side",
+  "only slots of PROP_SLOT, UVs in metres",
+  "three levels of detail without a visible jump at their distances",
+  "icon readable at 48 px and different from its neighbours in grey scale",
+  "item in inventory, hand and on the ground is the same thing",
+  "fallback works when the file is missing",
+  "name and description in Czech and English fit the picture"
+ ]
+}

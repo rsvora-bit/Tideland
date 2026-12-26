@@ -1,0 +1,47 @@
+{
+ "fishingRod": {
+  "triangles": [
+   1884,
+   0,
+   0
+  ],
+  "min": [
+   -0.309,
+   0.0,
+   -0.033
+  ],
+  "max": [
+   2.15,
+   0.155,
+   0.117
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "pryBar": {
+  "triangles": [
+   1248,
+   0,
+   0
+  ],
+  "min": [
+   -0.36,
+   0.0,
+   -0.103
+  ],
+  "max": [
+   0.318,
+   0.036,
+   0.02
+  ],
+  "slots": [
+   "canvas",
+   "steel"
+  ]
+ }
+}

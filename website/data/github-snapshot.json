@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "rsvora-bit/Tideland",
-  "syncedAt": "2026-12-17T17:01:24.336Z",
+  "syncedAt": "2026-12-25T04:02:50.573Z",
   "source": "GitHub REST API, fetched at build time without an access token.",
   "offlineFallback": true,
   "repositoryStats": {
@@ -10,6 +10,12 @@
     "openIssues": 0
   },
   "releases": [
+    {
+      "tag": "v0.19.0",
+      "title": "Tideland v0.19.0 / EA-19.0 — Player Experience",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0",
+      "publishedAt": "2026-12-25T03:36:01Z"
+    },
     {
       "tag": "v0.18.0",
       "title": "Tideland v0.18.0 / EA-18.0 — Living World",
@@ -103,6 +109,10 @@
   ],
   "tags": [
     {
+      "name": "v0.19.0",
+      "commit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
+    },
+    {
       "name": "v0.18.0",
       "commit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124"
     },
@@ -175,6 +185,42 @@
       "commit": "b61ad725b5d25d2dee0ec1dfe4ae3d102001868e"
     },
     {
+      "name": "archive/v019/tideland-v019-unified",
+      "commit": "c1cd6e9dc243595974fd5ae18403568a9a46f54b"
+    },
+    {
+      "name": "archive/v019/codex-v019-final-integration",
+      "commit": "85349a3ea9c814b49b2bb2b3cf8736c0d7bd212b"
+    },
+    {
+      "name": "archive/v019/claude-v019-visual-overhaul",
+      "commit": "06d81307853d5027fc71457dcbbfd66c328db566"
+    },
+    {
+      "name": "archive/v019/claude-v019-industrial-art",
+      "commit": "15aef1e2ec29e0b9530f4bb7ebd0c761b4901204"
+    },
+    {
+      "name": "archive/v019/claude-v019-environment-art",
+      "commit": "773c3df8c3f776840855b306706d33c605db0938"
+    },
+    {
+      "name": "archive/v019/claude-gfx-coast",
+      "commit": "01c5de06c47b27f1c1c08e6143c000b1bd8bc7f7"
+    },
+    {
+      "name": "archive/v019/claude-cp03-weapons",
+      "commit": "06d94c62d99baccbe46975e391d7d0a5e67b9f8a"
+    },
+    {
+      "name": "archive/v019/antigravity-v019-env-pipeline",
+      "commit": "97b31ae6bf3abbcb52317d27c13c011547ee2c71"
+    },
+    {
+      "name": "archive/v019/antigravity-v019-engine",
+      "commit": "ab3adfde1d22bc392bcfde8ee1220f7d7e0304eb"
+    },
+    {
       "name": "archive/branch/release/v0.15.0-publish",
       "commit": "0f8127a7d1b0880895f758b651869ede745bef86"
     },
@@ -228,8 +274,8 @@
     }
   ],
   "latestCommit": {
-    "sha": "0d8e4ba24460e72533a03f70baa7a921adb6ce69",
-    "date": "2026-12-17T16:02:07Z",
-    "url": "https://github.com/rsvora-bit/Tideland/commit/0d8e4ba24460e72533a03f70baa7a921adb6ce69"
+    "sha": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+    "date": "2026-12-25T03:31:45Z",
+    "url": "https://github.com/rsvora-bit/Tideland/commit/7d6708b1d7024736a965039e7e46a17a0a4151e7"
   }
 }

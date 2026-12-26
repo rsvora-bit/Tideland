@@ -1,0 +1,7 @@
+/** Messages in the inventory never lie over a button, a filter or a heading. SIZE=1920x1080 for another window. */
+import {openGame} from '../lib/play.mjs';
+const [width,height]=(process.env.SIZE||'1280x720').split('x').map(Number),game=await openGame({name:`messages-${width}`,width,height}),{api,page}=game;await game.world();
+const say=()=>api(()=>{const u=window.__TIDELAND;for(const t of ['Not enough resources: wood 3','Crafted: stone hatchet'])u.notifyForTest?.(t);});
+await page.keyboard.press('Tab');await game.wait(500);await say();await game.wait(300);await game.shot(`inventory-${width}`);
+const boxes=await api(()=>{const r=e=>{const b=e.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)};};const notes=[...document.querySelectorAll('.notification')].map(r).filter(n=>n.w),at=[];for(const n of notes)for(const e of document.elementsFromPoint(n.x+n.w/2,n.y+n.h/2).slice(0,6))at.push(e.className||e.tagName);return {notes,at,controls:[...document.querySelectorAll('.inventory-screen button,.inventory-screen input,.inventory-screen h2,[data-screen=inventory] button,[data-screen=inventory] input')].filter(e=>e.offsetParent).map(e=>({...r(e),t:(e.textContent||e.placeholder||'').trim().slice(0,20)})).filter(c=>notes.some(n=>c.x<n.x+n.w&&c.x+c.w>n.x&&c.y<n.y+n.h&&c.y+c.h>n.y))};});game.check(boxes.notes.filter(n=>n.w).length>=1&&boxes.controls.length===0,'messages leave every control of the inventory free',JSON.stringify(boxes.controls));
+await game.finish();

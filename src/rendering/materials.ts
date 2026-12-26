@@ -1,3 +1,4 @@
+import {reflectSky} from './skyReflection';
 import * as THREE from 'three';
 import {rockSurfaceMaps} from '../world/materials';
 import {acquireSharedTexture,retainSharedTexture} from './sharedTextureCache';
@@ -12,14 +13,17 @@ export function addInstanceWindResponse(material:THREE.Material,time:{value:numb
     shader.uniforms.tidelandWindTime=time;shader.uniforms.tidelandWindStrength=strength;
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform float tidelandWindTime;uniform float tidelandWindStrength;');
     const sway=`#include <begin_vertex>
-vec3 windOrigin=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;
+mat4 windPlace=modelMatrix;
 #ifdef USE_INSTANCING
-windOrigin=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;
+windPlace=modelMatrix*instanceMatrix;
 #endif
-float windHash=fract(sin(dot(windOrigin.xz,vec2(127.1,311.7)))*43758.5453);float windPhase=dot(windOrigin.xz,vec2(.031,.027))+windHash*6.2831853;float windGust=.78+windHash*.44;float windHeight=clamp(transformed.y*${heightScale.toFixed(3)},0.,1.);float windWave=sin(tidelandWindTime*1.35+windPhase+transformed.y*.17)*tidelandWindStrength*${amplitude.toFixed(3)}*windGust;transformed.x+=windWave*windHeight;transformed.z+=cos(tidelandWindTime*1.07+windPhase*1.31+transformed.y*.11)*windWave*.56*windHeight;float windFront=.5+.5*sin(dot(windOrigin.xz,vec2(.052,.034))-tidelandWindTime*.95)*sin(dot(windOrigin.xz,vec2(-.019,.041))-tidelandWindTime*.31+1.7);float windPush=windFront*windFront*tidelandWindStrength*(.55+tidelandWindStrength*2.6)*${amplitude.toFixed(3)}*windGust*windHeight;transformed.x+=windPush;transformed.z+=windPush*.62;transformed.y-=windPush*.22;`;
+vec3 windOrigin=windPlace[3].xyz;float windSize=max(.05,length(windPlace[1].xyz));
+// The wind blows one way over the island, whichever way a plant is turned. Small plants quiver, big ones sway slowly.
+vec3 windAlong=vec3(dot(normalize(windPlace[0].xyz),vec3(.85,0.,.527)),0.,dot(normalize(windPlace[2].xyz),vec3(.85,0.,.527))),windAside=vec3(dot(normalize(windPlace[0].xyz),vec3(-.527,0.,.85)),0.,dot(normalize(windPlace[2].xyz),vec3(-.527,0.,.85)));float windTempo=clamp(inversesqrt(windSize),.7,1.4);
+float windHash=fract(sin(dot(windOrigin.xz,vec2(127.1,311.7)))*43758.5453);float windPhase=dot(windOrigin.xz,vec2(.031,.027))+windHash*6.2831853;float windGust=.78+windHash*.44;float windHeight=clamp(transformed.y*${heightScale.toFixed(3)},0.,1.);float windWave=sin(tidelandWindTime*1.35*windTempo+windPhase+transformed.y*.17)*tidelandWindStrength*${amplitude.toFixed(3)}*windGust;float windTurn=cos(tidelandWindTime*1.07*windTempo+windPhase*1.31+transformed.y*.11)*.56;transformed+=(windAlong+windAside*windTurn)*windWave*windHeight;float windFront=.5+.5*sin(dot(windOrigin.xz,vec2(.052,.034))-tidelandWindTime*.95)*sin(dot(windOrigin.xz,vec2(-.019,.041))-tidelandWindTime*.31+1.7);float windPush=windFront*windFront*tidelandWindStrength*(.55+tidelandWindStrength*2.6)*${amplitude.toFixed(3)}*windGust*windHeight;transformed+=windAlong*windPush*1.177;transformed.y-=windPush*.22;`;
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',sway);
   };
-  material.customProgramCacheKey=()=>`${previousCacheKey.call(material)}|tideland-instance-wind-v2-${heightScale.toFixed(3)}-${amplitude.toFixed(3)}`;
+  material.customProgramCacheKey=()=>`${previousCacheKey.call(material)}|tideland-instance-wind-v3-${heightScale.toFixed(3)}-${amplitude.toFixed(3)}`;
   material.userData.tidelandWindResponse=true;material.needsUpdate=true;
 }
 /** Shadow-depth material with the same instanced wind deformation and cutout inputs as its visible foliage material. */
@@ -114,7 +118,7 @@ export function metalSurfaceMaps(seed=5823,size=128):MetalSurfaceMaps{
   };
 }
 export function metalMaterial(color:number,roughness:number,metalness:number,seed:number):THREE.MeshStandardMaterial{
-  const maps=metalSurfaceMaps(seed),material=new THREE.MeshStandardMaterial({color,map:maps.color,roughness,metalness,roughnessMap:maps.roughness,normalMap:maps.normal,normalScale:new THREE.Vector2(.085,.085)});material.userData.textures=[maps.color,maps.roughness,maps.normal];return material;
+  const maps=metalSurfaceMaps(seed),material=new THREE.MeshStandardMaterial({color,map:maps.color,roughness,metalness,roughnessMap:maps.roughness,normalMap:maps.normal,normalScale:new THREE.Vector2(.085,.085)});material.userData.textures=[maps.color,maps.roughness,maps.normal];reflectSky(material,'plain-metal','(1.-roughnessFactor)*.8');return material;
 }
 export type AuthoredSurfaceFamily='weathered-wood'|'oxidized-metal'|'painted-metal'|'salvage-metal';
 export function authoredSurfaceFamilyForName(name:string):AuthoredSurfaceFamily|undefined{
@@ -148,6 +152,8 @@ export function materialWithSurfaceFamily(source:THREE.Material,family:THREE.Mes
 export function disposeMaterialTextures(material:THREE.Material):void{
   disposeOwnedMaterial(material);
 }
+/** From this strength on a surface soaks water up. */
+const SOAKING_STRENGTH=.6;
 export function addWeatherSurfaceResponse(material:THREE.Material,wetness:WeatherWetnessUniform,strength=.72,minRoughness=.46){
   if(material.userData.tidelandWeatherResponse)return;
   const previousCompile=material.onBeforeCompile,previousCacheKey=material.customProgramCacheKey;
@@ -157,7 +163,9 @@ export function addWeatherSurfaceResponse(material:THREE.Material,wetness:Weathe
     shader.uniforms.tidelandWeatherWetness=wetness;
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float tidelandWeatherWetness;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nfloat tidelandWet=clamp(tidelandWeatherWetness*${strength.toFixed(3)},0.0,1.0);diffuseColor.rgb*=1.0-tidelandWet*.105;`);
-    if(shader.fragmentShader.includes('#include <roughnessmap_fragment>'))shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,max(${minRoughness.toFixed(3)},roughnessFactor*.76),tidelandWet*.72);`);
+    if(shader.fragmentShader.includes('#include <roughnessmap_fragment>'))shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nfloat tidelandPores=roughnessFactor;roughnessFactor=mix(roughnessFactor,max(${minRoughness.toFixed(3)},roughnessFactor*.76),tidelandWet*.72);`);
+    // Rough wood and stone soak water up and turn darker; bare metal only shines. Leaves and cloth (lower strength) keep their colour.
+    if(strength>=SOAKING_STRENGTH&&shader.fragmentShader.includes('tidelandPores')&&shader.fragmentShader.includes('#include <metalnessmap_fragment>'))shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>\ndiffuseColor.rgb*=1.0-tidelandWet*.42*smoothstep(.35,.9,tidelandPores)*(1.0-metalnessFactor);`);
   };
   material.customProgramCacheKey=()=>`${previousCacheKey.call(material)}|tideland-weather-response-v1-${strength.toFixed(3)}-${minRoughness.toFixed(3)}`;
   material.userData.tidelandWeatherResponse=true;material.userData.tidelandWeatherWetness=wetness;material.needsUpdate=true;

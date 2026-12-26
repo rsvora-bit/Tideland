@@ -8,10 +8,16 @@ export interface EquipmentDefinition {slot:EquipmentSlot; mitigation:Partial<Rec
 export const EQUIPMENT:Partial<Record<ItemId,EquipmentDefinition>>={
   shirt:{slot:'body',mitigation:{melee:.04}},
   warmJacket:{slot:'body',mitigation:{melee:.06,cold:.28,projectile:.03}},
+  leatherCap:{slot:'head',mitigation:{melee:.07,projectile:.03,cold:.08}},
+  clothHeadwrap:{slot:'head',mitigation:{melee:.02,cold:.05}},
+  rainCape:{slot:'body',mitigation:{melee:.02,cold:.20,environmental:.06}},
   pants:{slot:'legs',mitigation:{melee:.04,environmental:.04}},
   boots:{slot:'feet',mitigation:{melee:.03,environmental:.08,cold:.06}},
   protectiveHood:{slot:'head',mitigation:{melee:.04,cold:.12,toxic:.35}},
   salvageVest:{slot:'body',mitigation:{melee:.16,projectile:.24,environmental:.03}},
+  divingTank:{slot:'back',mitigation:{}},
+  divingMask:{slot:'head',mitigation:{melee:.01}},
+  divingFins:{slot:'feet',mitigation:{environmental:.02}},
   yardPlate:{slot:'body',mitigation:{melee:.28,projectile:.38,environmental:.08}},
 };
 

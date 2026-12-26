@@ -38,13 +38,15 @@ export interface DetailRule {
   /** lay the asset on the slope instead of standing upright */ flat?: boolean; sink?: number; /** radius for the seating test; the asset sits on the lowest ground under it */ foot?: number; big?: boolean;
 }
 const land = (c: DetailContext) => c.band === 'inland' || c.band === 'backshore' ? 1 : 0, not = (v: number) => 1 - v;
-const wood = (c: DetailContext) => land(c) * c.forest * not(c.snow), open = (c: DetailContext) => land(c) * not(c.forest) * not(c.snow) * not(c.arid) * not(c.marsh) * not(sst(30, 45, c.height)), high = (c: DetailContext) => land(c) * sst(26, 42, c.height) * not(sst(.45, .8, c.snow));
+/** The ground is painted white where the climate says .24 to .6 (materials.ts): nothing green lies there. */
+const bare = (c: DetailContext) => not(sst(.24, .6, c.snow));
+const wood = (c: DetailContext) => land(c) * c.forest * bare(c), open = (c: DetailContext) => land(c) * not(c.forest) * bare(c) * not(c.arid) * not(c.marsh) * not(sst(30, 45, c.height)), high = (c: DetailContext) => land(c) * sst(26, 42, c.height) * bare(c);
 const band = (...b: ShoreBand[]) => (c: DetailContext) => b.includes(c.band) ? 1 : 0;
 export const DETAIL_RULES: readonly DetailRule[] = [
   // forest floor
   { asset: 'leaf_pile_a', density: 14, where: wood, scale: [.7, 1.3], maxSlope: .45, cluster: [3.5, .45], flat: true }, { asset: 'leaf_pile_b', density: 12, where: wood, scale: [.7, 1.3], maxSlope: .45, cluster: [4, .48], flat: true },
   { asset: 'twigs_a', density: 5, where: wood, scale: [.7, 1.3], maxSlope: .5, flat: true }, { asset: 'twigs_b', density: 5, where: c => wood(c) + .1 * open(c), scale: [.7, 1.3], maxSlope: .5, flat: true }, { asset: 'twigs_c', density: 4, where: wood, scale: [.8, 1.4], maxSlope: .5, flat: true },
-  { asset: 'moss_clump_a', density: 6, where: c => wood(c) + .5 * c.marsh * land(c), scale: [.6, 1.4], maxSlope: .7, cluster: [6, .55], flat: true }, { asset: 'moss_clump_b', density: 5, where: wood, scale: [.6, 1.3], maxSlope: .7, cluster: [6, .55], flat: true },
+  { asset: 'moss_clump_a', density: 6, where: c => wood(c) + .5 * c.marsh * land(c) * bare(c), scale: [.6, 1.4], maxSlope: .7, cluster: [6, .55], flat: true }, { asset: 'moss_clump_b', density: 5, where: wood, scale: [.6, 1.3], maxSlope: .7, cluster: [6, .55], flat: true },
   { asset: 'cones_a', density: 3, where: wood, scale: [.85, 1.2], maxSlope: .35, cluster: [9, .5], flat: true }, { asset: 'mushroom_a', density: 1.1, where: wood, scale: [.8, 1.4], maxSlope: .4, cluster: [11, .6] }, { asset: 'mushroom_b', density: 1.3, where: wood, scale: [.8, 1.3], maxSlope: .4, cluster: [9, .62] },
   // open ground
   { asset: 'flower_daisy', density: 11, where: open, scale: [.8, 1.25], maxSlope: .5, cluster: [9, .56] }, { asset: 'flower_hawkbit', density: 9, where: open, scale: [.8, 1.25], maxSlope: .5, cluster: [12, .58] }, { asset: 'flower_bell', density: 6, where: c => open(c) + .25 * wood(c), scale: [.8, 1.2], maxSlope: .6, cluster: [8, .6] }, { asset: 'flower_poppy', density: 6, where: c => open(c) * not(sst(12, 22, c.height)) + .35 * c.arid * land(c), scale: [.85, 1.25], maxSlope: .4, cluster: [15, .66] },

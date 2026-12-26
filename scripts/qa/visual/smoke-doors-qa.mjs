@@ -1,0 +1,16 @@
+/** Smoke over the fires in calm air, in a storm and at night, and a door caught half way. */
+import {openGame} from '../lib/play.mjs';
+const game=await openGame({name:'smoke-doors'}),{api}=game;await game.world();
+const base=await api(()=>{const a=window.__TIDELAND,s=a.world().spawn;a.sim().state.timeOfDay=11;let best=null;for(let x=-60;x<=60;x+=4)for(let z=-60;z<=60;z+=4){let l=1e9,h=-1e9;for(let i=-3;i<=3;i++)for(let k=-3;k<=3;k++){const v=a.height(s.x+x+i,s.z+z+k);l=Math.min(l,v);h=Math.max(h,v);}if(l>2.5&&(!best||h-l<best.d))best={x:s.x+x,z:s.z+z,d:h-l};}
+  const ids=[];['campfire','furnace','campStove','largeFurnace','generator'].forEach((kind,i)=>{const x=best.x-4+i*2.2,z=best.z-2,st=a.stationPlace(kind,{x,y:a.height(x,z),z});if(st){ids.push([kind,st.id]);}});return {best,ids};});
+console.log(JSON.stringify(base));
+await api(ids=>{const a=window.__TIDELAND;for(const s of a.sim().state.progression.stations)if(ids.some(([,id])=>id===s.id)){s.inventory[0]={itemId:s.kind==='generator'?'fuel':'wood',count:20};s.inventory[1]={itemId:s.kind==='campfire'||s.kind==='campStove'?'rawMeat':'metal',count:20};s.active=true;s.fuel=600;s.fuelSeconds=600;}},base.ids);
+const look=()=>api(b=>{const a=window.__TIDELAND,x=b.x+.3,z=b.z+3.6;a.teleport({x,y:a.height(x,z)+.1,z});a.lookAt({x:b.x,y:a.height(b.x,b.z)+1.7,z:b.z-2});},base.best);
+await look();await game.wait(3000);console.log(JSON.stringify(await api(()=>({smoke:window.__TIDELAND.stationSmokeForTest(),active:window.__TIDELAND.snapshot().progression.stations.filter(s=>s.active).map(s=>s.kind)}))));await game.shot('smoke-calm');
+await api(()=>Object.assign(window.__TIDELAND.sim().state.progression.weather,{kind:'storm',remaining:3600,blend:1,storm:1,rain:1}));await game.wait(9000);await look();await game.shot('smoke-storm');
+await api(()=>Object.assign(window.__TIDELAND.sim().state.progression.weather,{kind:'clear',remaining:3600,blend:1,storm:0,rain:0,mist:0}));await api(()=>{window.__TIDELAND.sim().state.timeOfDay=23;});await game.wait(6000);await look();await game.shot('smoke-night');await api(()=>{window.__TIDELAND.sim().state.timeOfDay=11;});
+await api(b=>{const a=window.__TIDELAND,x=b.x,z=b.z+8,y=a.height(x,z)+.1;const mk=(id,pieceType,extra={})=>({id,pieceType,grade:'wood',position:{x,y,z},rotation:0,health:250,currentHealth:250,maxHealth:250,createdAt:0,...extra});a.sim().state.structures.push(mk('qa-frame','doorway'),mk('qa-door','door',{parentId:'qa-frame',socketId:'qa-frame:door',open:false}));a.damageStructure('qa-frame',1);a.teleport({x:x+.6,y:a.height(x+.6,z+2.2)+.1,z:z+2.2});a.lookAt({x,y:y+1.1,z});},base.best);
+await game.wait(2500);const closed=await api(()=>window.__TIDELAND.leafPartsForTest()['qa-door']);await game.shot('door-closed');
+await game.page.keyboard.press('KeyE');const parts=await api(async()=>{const out=[];for(let i=0;i<60;i++){await new Promise(requestAnimationFrame);out.push(window.__TIDELAND.leafPartsForTest()['qa-door']);}return out;});await game.shot('door-open');
+game.check(closed===0,'the door starts closed');game.check(parts.at(-1)===1,'the door ends open',`${parts.filter(p=>p>0&&p<1).length} frames in between`);game.check(parts.some(p=>p>.2&&p<.8),'the door is seen turning');
+await game.finish();

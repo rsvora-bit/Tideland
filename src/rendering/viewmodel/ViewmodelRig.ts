@@ -177,8 +177,9 @@ export class ViewmodelRig implements ViewmodelOverlay {
       for(const [item,entry] of held.entries()){
         grip.add(entry.object);entry.object.visible=false;
         const actions=new Map<ViewmodelAnyClip,THREE.AnimationAction>();
-        for(const [clip,source] of entry.clips){const action=this.mixer.clipAction(source);action.setLoop(clip==='idle'?THREE.LoopRepeat:THREE.LoopOnce,Infinity);action.clampWhenFinished=true;action.enabled=false;actions.set(clip,action);}
-        this.tools.set(item,{object:entry.object,animator:new ViewmodelAnimator(entry.durations),actions,triangles:entry.triangles});
+        const durations=entry.armSet?toolDurations(entry.armSet as ViewmodelTool):entry.durations,clips=entry.armSet?(durations.hold?[...CLIPS,'hold' as const]:CLIPS).map(clip=>{const source=sources.arms.animations.find(animation=>animation.name===`${entry.armSet}_${clip}`);if(!source)throw new Error(`Viewmodel arms are missing clip ${entry.armSet}_${clip}`);return [clip,source] as const;}):entry.clips;
+        for(const [clip,source] of clips){const action=this.mixer.clipAction(source);action.setLoop(clip==='idle'?THREE.LoopRepeat:THREE.LoopOnce,Infinity);action.clampWhenFinished=true;action.enabled=false;actions.set(clip,action);}
+        this.tools.set(item,{object:entry.object,animator:new ViewmodelAnimator(durations),actions,triangles:entry.triangles});
       }
     }
     this.triangles={arms:armsTriangles,tool:0,tools:Object.fromEntries([...this.tools].map(([tool,slot])=>[tool,slot.triangles]))};
@@ -196,8 +197,10 @@ export class ViewmodelRig implements ViewmodelOverlay {
     finally{for(const [key,slot] of this.tools)slot.object.visible=visible.get(key)??false;this.root.visible=rootVisible;}
   }
 
+  setModels(source:((item:ItemId)=>THREE.Object3D|null)|null){this.held?.setModels(source);this.waiting=true;}
+
   setItem(item:ItemId|null){
-    this.item=item;const key=this.key(item);
+    this.item=item;this.waiting=true;const key=this.key(item);
     for(const [tool,slot] of this.tools){
       const active=tool===key;slot.object.visible=active&&!this.stroke;
       if(active)slot.animator.equip();else{slot.animator.hide();for(const action of slot.actions.values())action.enabled=false;}
@@ -222,6 +225,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
   update(dt:number,pose:ViewmodelProceduralPose){
     if(this.disposed)return;
     const started=performance.now();
+    if(this.waiting)this.waiting=this.held?!this.held.fill(this.item):false;
     const slot=this.slot();
     if(slot)for(const event of slot.animator.update(dt))if(event in this.events)this.events[event as keyof typeof this.events]++;
     const sample=!slot?null:this.frozen?{clip:this.frozen.clip,time:this.frozen.time,from:null,blend:1}:slot.animator.sample();
@@ -292,6 +296,8 @@ export class ViewmodelRig implements ViewmodelOverlay {
     this.root.removeFromParent();this.root.clear();
   }
 
+  /** The held item still waits for its ground model. */
+  private waiting=false;
   private slot():ToolSlot|undefined{const key=this.key(this.item);return key===null?undefined:this.tools.get(key);}
   /** Items without a hand model of their own (raw materials, building kits, nothing) show the bare v4 gloves. */
   private key(item:ItemId|null):ItemId|'empty'|null{return item!==null&&this.tools.has(item)?item:this.tools.has('empty')?'empty':null;}

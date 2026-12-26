@@ -73,6 +73,13 @@ describe('shared built-stone PBR material',()=>{
 });
 
 describe('instanced vegetation wind',()=>{
+  it('bends every plant the same way over the island, however it is turned',()=>{
+    // The same sums as in the shader: the world direction seen from the turned plant, and back.
+    const blow=new THREE.Vector3(.85,0,.527);for(let yaw=0;yaw<6.28;yaw+=.7)for(const size of [.6,1,1.8]){
+      const m=new THREE.Matrix4().compose(new THREE.Vector3(4,0,2),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw),new THREE.Vector3(size,size,size)),x=new THREE.Vector3(),y=new THREE.Vector3(),z=new THREE.Vector3();m.extractBasis(x,y,z);
+      const local=new THREE.Vector3(x.clone().normalize().dot(blow),0,z.clone().normalize().dot(blow)),world=x.multiplyScalar(local.x).add(z.multiplyScalar(local.z)).normalize();expect(world.dot(blow.clone().normalize())).toBeCloseTo(1,5);
+    }
+  });
   it('injects per-instance phase and upper-canopy vertex motion once',()=>{
     const material=new THREE.MeshStandardMaterial(),time={value:2},strength={value:.2};
     addInstanceWindResponse(material,time,strength,.095,.34);
@@ -84,13 +91,13 @@ describe('instanced vegetation wind',()=>{
     expect(shader.vertexShader).toContain('dot(windOrigin.xz,vec2(.031,.027))');
     expect(shader.vertexShader).toContain('float windHash=fract(sin(dot(windOrigin.xz,vec2(127.1,311.7)))*43758.5453)');
     expect(shader.vertexShader).toContain('float windGust=.78+windHash*.44');
-    expect(shader.vertexShader).toContain('transformed.x+=windWave*windHeight');
+    expect(shader.vertexShader).toContain('transformed+=(windAlong+windAside*windTurn)*windWave*windHeight');
     const before=shader.vertexShader;addInstanceWindResponse(material,time,strength,.095,.34);
     expect(material.onBeforeCompile).toBeDefined();expect(shader.vertexShader).toBe(before);material.dispose();
   });
   it('uses the same instanced wind uniforms and alpha cutout in the shadow-depth pass',()=>{
     const source=new THREE.MeshStandardMaterial({alphaTest:.5,side:THREE.DoubleSide}),map=new THREE.Texture(),alphaMap=new THREE.Texture(),time={value:2},strength={value:.2};source.map=map;source.alphaMap=alphaMap;
     const depth=instanceWindDepthMaterial(source,time,strength,.13,.36),shader={uniforms:{} as Record<string,{value:unknown}>,vertexShader:'#include <common>\n#include <begin_vertex>'};depth.onBeforeCompile(shader as never,{} as THREE.WebGLRenderer);
-    expect(depth.map).toBe(map);expect(depth.alphaMap).toBe(alphaMap);expect(depth.alphaTest).toBe(.5);expect(depth.side).toBe(THREE.DoubleSide);expect(depth.depthPacking).toBe(THREE.RGBADepthPacking);expect(depth.userData.tidelandWindDepthFor).toBe(source.uuid);expect(shader.uniforms.tidelandWindTime?.value).toBe(time.value);expect(shader.uniforms.tidelandWindStrength?.value).toBe(strength.value);expect(shader.vertexShader).toContain('#ifdef USE_INSTANCING');expect(shader.vertexShader).toContain('transformed.x+=windWave*windHeight');depth.dispose();source.dispose();map.dispose();alphaMap.dispose();
+    expect(depth.map).toBe(map);expect(depth.alphaMap).toBe(alphaMap);expect(depth.alphaTest).toBe(.5);expect(depth.side).toBe(THREE.DoubleSide);expect(depth.depthPacking).toBe(THREE.RGBADepthPacking);expect(depth.userData.tidelandWindDepthFor).toBe(source.uuid);expect(shader.uniforms.tidelandWindTime?.value).toBe(time.value);expect(shader.uniforms.tidelandWindStrength?.value).toBe(strength.value);expect(shader.vertexShader).toContain('#ifdef USE_INSTANCING');expect(shader.vertexShader).toContain('transformed+=(windAlong+windAside*windTurn)*windWave*windHeight');depth.dispose();source.dispose();map.dispose();alphaMap.dispose();
   });
 });

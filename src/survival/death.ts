@@ -39,6 +39,6 @@ export function activeLostPacks(state:GameState){return lostPacks(state).sort(ag
 
 /** Resolves the selected sleeping roll and clears stale references in-place. */
 export function resolveRespawnBedroll(state:GameState):Station|undefined{
-  const progress=ensureProgression(state),bed=progress.stations.find(station=>station.id===progress.spawnId&&station.kind==='bedroll');
+  const progress=ensureProgression(state),bed=progress.stations.find(station=>station.id===progress.spawnId&&(station.kind==='bedroll'||station.kind==='fieldBed'));
   if(progress.spawnId&&!bed)delete progress.spawnId;return bed;
 }

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import {seesRepeated} from '../../rendering/repeatedProps';
 import {SCENERY_PATHS} from '../../benchmark/scenery';
+import {BenchmarkTour,type TourHost} from './BenchmarkTour';
 import type {Environment} from '../../rendering/environment';
 import type {ImpactFX} from '../../rendering/ImpactFX';
 import type {GatheringFeedback} from '../../rendering/GatheringFeedback';
@@ -7,8 +9,8 @@ import type {Structure,Vec3} from '../../core/types';
 import type {Station,StationKind} from '../../survival/stations';
 
 /** What the stage of a benchmark needs from the running game. */
-export interface StageHost {
-  readonly environment:Environment;readonly impactFx:ImpactFX;readonly marks:GatheringFeedback;readonly camera:THREE.Camera;
+export interface StageHost extends TourHost {
+  readonly impactFx:ImpactFX;readonly marks:GatheringFeedback;readonly camera:THREE.Camera;
   /** Draws `stations` and `structures` beside those of the world. */
   draw():void;
   sound(kind:'tree'|'stone'|'metal'|'fall',at:Vec3):void;
@@ -22,10 +24,12 @@ export const STRIKE_EVERY=.8,TREE_FALLS=[3,8,13,17.5] as const;
  */
 export class BenchmarkStage {
   stations:Station[]=[];structures:Structure[]=[];torch=false;
-  private ores:Environment['nodes']=[];private trees:Environment['nodes']=[];private strikes=0;private falls=0;private touched=new Map<string,number>();private areas:string[]=[];private readonly ray=new THREE.Raycaster();
-  constructor(private readonly host:StageHost){}
+  private ores:Environment['nodes']=[];private trees:Environment['nodes']=[];private strikes=0;private falls=0;private touched=new Map<string,number>();private areas:string[]=[];private readonly ray=seesRepeated(new THREE.Raycaster());
+  /** Trains, boats and the other journeys. */
+  readonly tour:BenchmarkTour;private kept:Station[]|null=null;
+  constructor(private readonly host:StageHost){this.tour=new BenchmarkTour(host);}
   build():void{
-    this.clear();const env=this.host.environment,ground=(x:number,z:number)=>env.heightAt(x,z),camp=SCENERY_PATHS['campfire-clearing']!,home=SCENERY_PATHS['homestead']!,night=SCENERY_PATHS['night-camp']!;
+    this.clear();if(this.host.environment.developmentIsland)return;const env=this.host.environment,ground=(x:number,z:number)=>env.heightAt(x,z),camp=SCENERY_PATHS['campfire-clearing']!,home=SCENERY_PATHS['homestead']!,night=SCENERY_PATHS['night-camp']!;
     const put=(kind:StationKind,x:number,z:number,rotation:number,items:({itemId:string;count:number}|null)[]=[],active=false)=>this.stations.push({id:`benchmark-${kind}-${this.stations.length}`,kind,position:{x,y:ground(x,z)+(kind==='campfire'?0:.01),z},rotation,inventory:items,active,job:kind==='campfire'?{recipe:'cook',remaining:9999}:null} as unknown as Station);
     const around=(place:{x:number;z:number},angle:number,distance:number)=>[place.x+Math.cos(angle)*distance,place.z+Math.sin(angle)*distance] as const,away=camp.direction+camp.bend*4.6;
     put('campfire',camp.x,camp.z,.4,[{itemId:'wood',count:20},{itemId:'rawMeat',count:1},null],true);put('bedroll',...around(camp,away,2.3),-away+.5);put('storage',...around(camp,away+.95,2.5),-away-.7);this.cover('benchmark-camp',camp,3.2,3.2);
@@ -41,7 +45,7 @@ export class BenchmarkStage {
   private cover(id:string,p:{x:number;z:number},width:number,depth:number):void{this.host.environment.coverArea(id,p,width,depth,0);this.areas.push(id);}
   /** A scene begins, or begins again after an interruption. `middle` is the halfway point of its path. */
   enter(scene:string,middle:Vec3,towards:Vec3):void{
-    this.restore();this.torch=scene==='night-camp';this.strikes=this.falls=0;this.ores=[];this.trees=[];if(scene!=='felling-and-mining')return;
+    this.restore();this.tour.enter(scene);this.kept??=this.stations;const own=[...this.kept,...this.tour.stations];if(own.length!==this.stations.length){this.stations=own;this.host.draw();}this.torch=scene==='night-camp';this.strikes=this.falls=0;this.ores=[];this.trees=[];if(scene!=='felling-and-mining')return;
     const dx=towards.x-middle.x,dz=towards.z-middle.z,length=Math.hypot(dx,dz)||1,seen=(node:{position:Vec3},near:number,far:number,cone:number)=>{const x=node.position.x-middle.x,z=node.position.z-middle.z,d=Math.hypot(x,z);return d>near&&d<far&&(x*dx+z*dz)/(d*length||1)>cone;},order=(a:{id:string;position:Vec3},b:{id:string;position:Vec3})=>Math.hypot(a.position.x-middle.x,a.position.z-middle.z)-Math.hypot(b.position.x-middle.x,b.position.z-middle.z)||(a.id<b.id?-1:1);
     const nodes=this.host.environment.nodes;this.ores=nodes.filter(node=>ORES.has(node.kind)&&node.remaining>0&&seen(node,2,22,.2)).sort(order).slice(0,3);this.trees=nodes.filter(node=>node.kind==='tree'&&node.remaining>0&&seen(node,9,30,.72)).sort(order).slice(0,TREE_FALLS.length);
   }
@@ -57,5 +61,5 @@ export class BenchmarkStage {
   }
   /** Every tree stands again and every rock is whole. */
   private restore():void{const env=this.host.environment;if(!this.touched.size)return;for(const [id,left] of this.touched){const node=env.nodes.find(item=>item.id===id);if(!node)continue;if(node.kind==='tree')env.standTree(id);else env.setOreLeft(node,left);}this.touched.clear();this.host.marks.clear();}
-  clear():void{this.restore();this.torch=false;this.ores=[];this.trees=[];if(!this.stations.length&&!this.structures.length)return;this.stations=[];this.structures=[];for(const id of this.areas)this.host.environment.uncoverArea(id);this.areas=[];this.host.draw();}
+  clear():void{this.tour.dispose();this.kept=null;this.restore();this.torch=false;this.ores=[];this.trees=[];if(!this.stations.length&&!this.structures.length)return;this.stations=[];this.structures=[];for(const id of this.areas)this.host.environment.uncoverArea(id);this.areas=[];this.host.draw();}
 }

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import {modelWithoutSnow,withoutSnow} from '../rendering/snowCover';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
+import {shareSkeletons} from '../rendering/shareSkeletons';
 import {wildlifeClip} from '../rendering/envArt/worldArtCatalog';
 import {disposeObject3DResources} from '../rendering/resourceOwnership';
 import type {DamagePacket,DamageResult,Damageable,DamageType} from './damage';
@@ -31,6 +33,8 @@ const SHY:Partial<Record<WildlifeSpecies,{near:number;seconds:number;speed:numbe
 /** Centre and radius of the body for shots and blows; the first species keep the values they always had. */
 const BODY:Partial<Record<WildlifeSpecies,{height:number;radius:number}>>={islandFox:{height:.36,radius:.34},islandHare:{height:.2,radius:.24},mountainGoat:{height:.74,radius:.55},brownBear:{height:.92,radius:.86}};
 export function wildlifeBody(species:WildlifeSpecies,height:number,radius:number):{height:number;radius:number}{return BODY[species]??{height,radius};}
+/** Fat of a killed animal. */
+export const wildlifeFat=(species:WildlifeSpecies):number=>species==='brownBear'?4:species==='islandHare'||species==='islandScavenger'?0:species==='islandFox'?1:2;
 /** Meat and hide of a killed animal. */
 export function wildlifeYield(species:WildlifeSpecies):{rawMeat:number;hide:number}{return species==='islandDeer'?{rawMeat:2,hide:3}:species==='islandFox'?{rawMeat:1,hide:2}:species==='islandHare'?{rawMeat:1,hide:1}:species==='mountainGoat'?{rawMeat:3,hide:3}:species==='brownBear'?{rawMeat:6,hide:5}:{rawMeat:3,hide:2};}
 
@@ -404,18 +408,19 @@ export class WildlifeSystem {
       }
     }
     const geometry=mergeGeometries(parts,false);for(const part of parts)part.dispose();if(!geometry)throw new Error('Could not combine wildlife model geometry');geometry.computeBoundingSphere();this.geometries.set(key,geometry);
-    let material=this.materials.get(key);if(!material){material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94});this.materials.set(key,material);}return geometry;
+    let material=this.materials.get(key);if(!material){material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94});withoutSnow(material);this.materials.set(key,material);}return geometry;
   }
   private createModel(actor:WildlifeActor){const key=this.geometryKey(actor),mesh=new THREE.Mesh(this.geometryFor(actor),this.materials.get(key)!);mesh.scale.setScalar(SPECIES[actor.species].scale);mesh.position.set(actor.position.x,actor.position.y,actor.position.z);mesh.rotation.y=actor.yaw+Math.PI;mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=true;return mesh;}
   /** Visual-only GLB substitution. Actor IDs, transforms, AI and gameplay boxes stay owned by the original system. */
   useAuthoredModels(models:Readonly<Partial<Record<WildlifeSpecies,{scene:THREE.Object3D;animations:readonly THREE.AnimationClip[]}>>>):number{
     if(this.authored.size)throw new Error('Authored wildlife models have already been installed');
     for(const species of new Set(this.actors.map(actor=>actor.species))){const source=models[species];if(!source)throw new Error(`Missing authored wildlife model for ${species}`);const names=new Set(source.animations.map(clip=>clip.name));if(!names.has('idle')&&!names.has('forage'))throw new Error(`Authored wildlife model ${species} is missing idle clips`);}
+    for(const source of Object.values(models))modelWithoutSnow(source.scene);
     const staged:{actor:WildlifeActor;root:THREE.Object3D;mixer:THREE.AnimationMixer;actions:Map<string,THREE.AnimationAction>;lods:THREE.Mesh[][]}[]=[];
     for(const actor of this.actors){
       const source=models[actor.species];if(!source)throw new Error(`Missing authored wildlife model for ${actor.species}`);
       const previous=this.objects.get(actor.id);if(!previous)continue;
-      const root=cloneSkinned(source.scene);root.name=`V4 wildlife ${actor.species} ${actor.id}`;root.scale.setScalar(SPECIES[actor.species].scale);root.position.copy(previous.position);root.rotation.copy(previous.rotation);
+      const root=cloneSkinned(source.scene);shareSkeletons(root);root.name=`V4 wildlife ${actor.species} ${actor.id}`;root.scale.setScalar(SPECIES[actor.species].scale);root.position.copy(previous.position);root.rotation.copy(previous.rotation);
       const lods:THREE.Mesh[][]=[[],[],[]];
       // The file holds every detail level and, for scavengers, the gear of every role: `species__lodN__slot[__role]`.
       root.traverse(object=>{object.userData.wildlifeActorId=actor.id;if(!(object instanceof THREE.Mesh))return;const [,level,,role]=object.name.split('__'),lod=level?Number(level.slice(3)):0;object.receiveShadow=true;object.castShadow=lod===0;
@@ -452,8 +457,10 @@ export class WildlifeSystem {
       if(this.solidAt&&actor.state==='wander'){const radius=SPECIES[actor.species].radius;if(this.solidAt(actor.position.x,actor.position.z,radius)&&!this.solidAt(beforeX,beforeZ,radius)){actor.position.x=beforeX;actor.position.z=beforeZ;actor.position.y=heightAt(beforeX,beforeZ)+.05;actor.wanderX=beforeX;actor.wanderZ=beforeZ;}}
       if(actor.species==='islandScavenger'&&actor.state==='raid'&&!this.raidAlarmSources.has(actor.id)){actor.alerted=true;actor.awareness=Math.max(actor.awareness,.5);shareScavengerAlarm(actor,this.actors,player);this.raidAlarmSources.add(actor.id);}else if(actor.state!=='raid')this.raidAlarmSources.delete(actor.id);actor.hitReaction=Math.max(0,actor.hitReaction-dt*4.2);const gallopPhase=actor.species==='islandDeer'&&actor.state==='flee'?actor.combatMoveTime*15+actor.seed*.0001:0,gallopLift=gallopPhase?.025+Math.abs(Math.sin(gallopPhase))*.075:0;if(object){object.visible=true;object.position.set(actor.position.x,actor.position.y+(actor.state==='attack'?Math.sin(actor.attackCooldown*7)*.018:0)+actor.hitReaction*.055+gallopLift,actor.position.z);object.rotation.y=actor.yaw+Math.PI;object.rotation.x=-actor.hitReaction*.13-(actor.state==='stagger'?.2:0)+(gallopPhase?Math.sin(gallopPhase+1)*.06:0);object.rotation.z=actor.state==='stagger'?((actor.seed&1)?1:-1)*.2:0;this.updateAuthored(actor,dt>0?Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)/dt:0,dt,Math.hypot(actor.position.x-player.x,actor.position.z-player.z));}}
   }
+  /** The menu and the benchmark do not move the animals; those far from the eye are left out as in the game, a little later. */
+  showAround(eye:Vec3):void{for(const actor of this.actors){const object=this.objects.get(actor.id);if(object)object.visible=actor.state!=='dead'&&Math.hypot(eye.x-actor.position.x,eye.y-actor.position.y,eye.z-actor.position.z)<170;}}
   dispose(){
-    // Each cloned actor owns its skeletons, and with them one bone texture per skinned mesh on the graphics card.
+    // Each cloned actor owns its skeleton, and with it a bone texture on the graphics card.
     for(const id of this.authored.keys())this.objects.get(id)?.traverse(object=>{if(object instanceof THREE.SkinnedMesh)object.skeleton.dispose();});
     for(const object of this.objects.values())object.removeFromParent();for(const visual of this.authored.values())visual.mixer.stopAllAction();for(const geometry of this.geometries.values())geometry.dispose();for(const material of this.materials.values())material.dispose();if(this.authoredSources.length)disposeObject3DResources(this.authoredSources);this.authoredSources=[];this.authored.clear();this.materials.clear();this.geometries.clear();this.objects.clear();this.raidAlarmSources.clear();}
 }

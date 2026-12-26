@@ -1,4 +1,6 @@
+import {reflectSky} from './skyReflection';
 import * as THREE from 'three';
+import {pauseSnow} from './snowCover';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rockGeometry} from '../world/models';
 import {flameMaterial} from './Flame';
@@ -37,7 +39,7 @@ function weatheredMetalTexture(){
 function detailedMetal(color:string,roughness:number,metalness:number,seed:number,baseColorMap?:THREE.Texture){
   const maps=metalSurfaceMaps(seed);if(baseColorMap)maps.color.dispose();
   const material=new THREE.MeshStandardMaterial({color,map:baseColorMap??maps.color,roughness,metalness,roughnessMap:maps.roughness,normalMap:maps.normal,normalScale:new THREE.Vector2(.075,.075)});
-  material.userData.textures=[...(baseColorMap?[baseColorMap]:[maps.color]),maps.roughness,maps.normal];return material;
+  material.userData.textures=[...(baseColorMap?[baseColorMap]:[maps.color]),maps.roughness,maps.normal];reflectSky(material,'held-metal','(1.-roughnessFactor)*.8');return material;
 }
 const hiddenItems:ItemId[]=['wood','stone','metal','ore','fiber','scrap','gears','wiring','machineParts','techParts','pistolAmmo','shotgunShells','campfire','storage','furnace','bedroll','workbench1','workbench2','workbench3','generator','powerSwitch','lamp'];
 
@@ -60,6 +62,13 @@ export class HeldItem {
   private lookSway=new THREE.Vector2();
   private lookTarget=new THREE.Vector2();
   private aspectOffset=0;
+  private rod:{mesh:THREE.Mesh;tip:THREE.Vector3}|null=null;
+  /** Where the end of the rod shows on the screen, as normalized coordinates; false while no rod is held. */
+  rodTip(out:THREE.Vector3):boolean{
+    if(!this.rod){let mesh:THREE.Mesh|null=null;this.scene.traverse(o=>{if(o instanceof THREE.Mesh&&o.name.startsWith('fishingRod__wood'))mesh=o;});if(!mesh)return false;
+      const found=mesh as THREE.Mesh,p=found.geometry.getAttribute('position'),box=new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute),v=new THREE.Vector3(),tip=new THREE.Vector3(),origin=new THREE.Vector3();if(box.isEmpty())return false;let far=-1;for(let i=0;i<p.count;i++){const d=v.fromBufferAttribute(p,i).distanceToSquared(origin);if(d>far){far=d;tip.copy(v);}}this.rod={mesh:found,tip};}
+    if(!this.rod.mesh.parent){this.rod=null;return false;}this.rod.mesh.updateWorldMatrix(true,false);this.camera.updateMatrixWorld();out.copy(this.rod.tip).applyMatrix4(this.rod.mesh.matrixWorld).project(this.camera);return Number.isFinite(out.x)&&out.z<1;
+  }
   /** Burning state of the hand torch; the game decides, this only animates. */
   readonly torch=new TorchFlame();
   private flameOuter:THREE.Mesh|null=null;
@@ -77,6 +86,9 @@ export class HeldItem {
   private muzzleFlashTime=0;
   // CP03 prototype hook: inert unless a DEV/QA build attaches an overlay.
   private overlay:ViewmodelOverlay|null=null;
+  private models:((item:ItemId)=>THREE.Object3D|null)|null=null;
+  /** Ground models of the current world, for items without a hand model. */
+  setModels(source:((item:ItemId)=>THREE.Object3D|null)|null){this.models=source;this.overlay?.setModels?.(source);}
   private readonly lastPass={calls:0,triangles:0};
   private readonly overlayPose:ViewmodelProceduralPose={x:0,y:0,z:0,pitch:0,yaw:0,roll:0};
 
@@ -297,7 +309,7 @@ export class HeldItem {
   setOverlay(overlay:ViewmodelOverlay|null){
     if(this.overlay&&this.overlay!==overlay)this.scene.remove(this.overlay.root);
     this.overlay=overlay;
-    if(overlay){this.scene.add(overlay.root);overlay.setItem(this.active);}
+    overlay?.setModels?.(this.models);if(overlay){this.scene.add(overlay.root);overlay.setItem(this.active);}
     if(this.swimming){this.swimming=false;this.setSwimming(true);}else this.hand.visible=!this.overlayActive();
   }
   private overlayActive(){return !!this.overlay&&this.overlay.supports(this.active);}
@@ -325,7 +337,7 @@ export class HeldItem {
   }
 
   /** The swimmer's hands: the tool goes down out of sight, then empty hands come up and stroke. The chosen slot stays as it is. */
-  swim:SwimMotion|null=null;readonly stroke=new SwimStroke();private swimming=false;private swimHands:THREE.Group|null=null;
+  swim:SwimMotion|null=null;/** The hands hold something of the world: no sway of their own. */pinned=false;readonly stroke=new SwimStroke();private swimming=false;private swimHands:THREE.Group|null=null;
   /** Tangent of half the view angle of the hands. */
   get lens(){return Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));}
   get swimState(){return{active:this.swimming,...this.stroke.snapshot()};}
@@ -416,7 +428,7 @@ export class HeldItem {
     if((this.active==='salvageRevolver'||this.active==='fieldShotgun')&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
 
     if(this.swimming){
-      const k=.6,pose={x:this.lookSway.x*k,y:-this.stowBlend*.62+this.lookSway.y*.3,z:0,pitch:this.lookSway.y*k,yaw:-this.lookSway.x*k,roll:this.lookSway.x*.35};
+      const k=this.pinned?0:.6,pose={x:this.lookSway.x*k,y:-this.stowBlend*.62+this.lookSway.y*.5*k,z:0,pitch:this.lookSway.y*k,yaw:-this.lookSway.x*k,roll:this.lookSway.x*.583*k};
       if(this.swimHands)this.moveSimpleHands(pose);else this.overlay?.update(dt,pose);
     }else if(this.overlayActive()){
       // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
@@ -448,7 +460,7 @@ export class HeldItem {
     const autoClear=renderer.autoClear;renderer.autoClear=false;
     // Cost of this pass alone (GameApp accumulates renderer.info across the frame's passes).
     const info=renderer.info?.autoReset===false?renderer.info.render:null,calls=info?.calls??0,triangles=info?.triangles??0;
-    try{renderer.clearDepth();renderer.render(this.scene,this.camera);}finally{renderer.autoClear=autoClear;}
+    try{renderer.clearDepth();pauseSnow(()=>renderer.render(this.scene,this.camera));}finally{renderer.autoClear=autoClear;}
     if(info){this.lastPass.calls=info.calls-calls;this.lastPass.triangles=info.triangles-triangles;}
   }
 }

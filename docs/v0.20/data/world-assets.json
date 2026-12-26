@@ -1,0 +1,268 @@
+[
+ {
+  "id": "foundationTriangle",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "equal sides of the present foundation",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Triangle foundation; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B5"
+  ]
+ },
+ {
+  "id": "floorTriangle",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "same",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Triangle floor and ceiling; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B5"
+  ]
+ },
+ {
+  "id": "wallHalf",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "width of the wall, half height",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Half-height wall; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B6"
+  ]
+ },
+ {
+  "id": "wallLow",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "width of the wall, one third height",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Low wall; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B6"
+  ]
+ },
+ {
+  "id": "wallWindow",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "size of the wall",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Wall with a window opening; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B6"
+  ]
+ },
+ {
+  "id": "windowShutter",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "size of the opening",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Shutter pair with hinges, opens outwards; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B6"
+  ]
+ },
+ {
+  "id": "stairs",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "one foundation by one wall height",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Straight stairs with solid sides; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B7"
+  ]
+ },
+ {
+  "id": "ramp",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "one foundation by half a wall height",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Plank ramp with cleats; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B7"
+  ]
+ },
+ {
+  "id": "pillar",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "wall height",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Corner pillar; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B7"
+  ]
+ },
+ {
+  "id": "hatchLadder",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "size of the floor",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Floor with a hatch and ladder; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B7"
+  ]
+ },
+ {
+  "id": "foundationPile",
+  "kind": "building piece",
+  "stage": 1,
+  "priority": "P1",
+  "size": "size of the foundation, piles to the sea bed",
+  "triangles": "at most 1.5 x the nearest present piece, per grade",
+  "design": "Pile foundation for shallow water; wood, stone and metal variant; same origin and seam rules as building_<grade>.glb",
+  "needs": [
+   "B9"
+  ]
+ },
+ {
+  "id": "barrelRed",
+  "kind": "container",
+  "stage": 3,
+  "priority": "P2",
+  "size": "0.60 x 0.60 x 0.90 m",
+  "triangles": 1800,
+  "design": "Red fuel drum with a hand pump and drip marks; a wide white band keeps it apart from the yellow barrel for colour-blind players",
+  "needs": [
+   "E7"
+  ]
+ },
+ {
+  "id": "supplyCrateLarge",
+  "kind": "container",
+  "stage": 4,
+  "priority": "P1",
+  "size": "1.90 x 1.10 x 1.05 m",
+  "triangles": 4500,
+  "design": "Rope-lashed sea crate with stencilled wave marks, opened with E",
+  "needs": [
+   "L5"
+  ]
+ },
+ {
+  "id": "medicalCase",
+  "kind": "container",
+  "stage": 4,
+  "priority": "P1",
+  "size": "0.60 x 0.40 x 0.25 m",
+  "triangles": 1800,
+  "design": "White-green field case; dressings, herbs, rarely a trauma kit",
+  "needs": [
+   "L5"
+  ]
+ },
+ {
+  "id": "toolChest",
+  "kind": "container",
+  "stage": 4,
+  "priority": "P1",
+  "size": "0.80 x 0.45 x 0.50 m",
+  "triangles": 2400,
+  "design": "Steel drawer chest; springs, sheet metal, gears",
+  "needs": [
+   "L5"
+  ]
+ },
+ {
+  "id": "sunkenChest",
+  "kind": "container",
+  "stage": 4,
+  "priority": "P2",
+  "size": "1.10 x 0.70 x 0.65 m",
+  "triangles": 2600,
+  "design": "Overgrown chest with shells and kelp, only under water",
+  "needs": [
+   "L6"
+  ]
+ },
+ {
+  "id": "wreckPickup",
+  "kind": "vehicle",
+  "stage": 4,
+  "priority": "P1",
+  "size": "4.60 x 1.90 x 1.80 m",
+  "triangles": 14000,
+  "design": "Invented island utility truck, one wheel missing, plants in the bed; place for a tool chest",
+  "needs": [
+   "L5"
+  ]
+ },
+ {
+  "id": "wreckVan",
+  "kind": "vehicle",
+  "stage": 4,
+  "priority": "P1",
+  "size": "5.00 x 2.00 x 2.30 m",
+  "triangles": 15000,
+  "design": "Invented delivery van on its side, open rear doors; place for a supply bag",
+  "needs": [
+   "L5"
+  ]
+ },
+ {
+  "id": "wreckBoat",
+  "kind": "vehicle",
+  "stage": 4,
+  "priority": "P2",
+  "size": "6.20 x 2.20 x 2.40 m",
+  "triangles": 14000,
+  "design": "Small fishing boat aground with a broken cabin",
+  "needs": [
+   "L5",
+   "L6"
+  ]
+ },
+ {
+  "id": "siteBoatShed",
+  "kind": "place",
+  "stage": 4,
+  "priority": "P1",
+  "size": "10 x 7 m",
+  "triangles": 30000,
+  "design": "Boat shed on the shore with a slipway, winch and net store; rope, tarps and glass",
+  "needs": [
+   "L5"
+  ]
+ },
+ {
+  "id": "siteGarage",
+  "kind": "place",
+  "stage": 4,
+  "priority": "P1",
+  "size": "11 x 8 m",
+  "triangles": 34000,
+  "design": "Roadside garage with a pit and shelves; components and fuel",
+  "needs": [
+   "L5",
+   "E7"
+  ]
+ },
+ {
+  "id": "siteFieldClinic",
+  "kind": "place",
+  "stage": 4,
+  "priority": "P2",
+  "size": "9 x 7 m",
+  "triangles": 30000,
+  "design": "Canvas and container field clinic; medicine and herbs",
+  "needs": [
+   "L5"
+  ]
+ }
+]

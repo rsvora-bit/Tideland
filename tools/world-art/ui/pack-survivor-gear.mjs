@@ -1,0 +1,3 @@
+// Layers of render_survivor_gear.py, cut like survivor.webp: node tools/world-art/ui/pack-survivor-gear.mjs <dir of the renders>
+import sharp from 'sharp';const dir=process.argv[2],out='public/assets/world-art/ui-v19',{info}=await sharp(`${dir}/body.png`).trim({threshold:2}).toBuffer({resolveWithObject:true}),base=await sharp(`${out}/survivor.webp`).metadata();
+for(const id of ['divingTank','divingMask','divingFins'])console.log(id,(await sharp(`${dir}/${id}.png`).extract({left:-info.trimOffsetLeft,top:-info.trimOffsetTop,width:base.width,height:base.height}).webp({quality:86,alphaQuality:90}).toFile(`${out}/worn-${id}.webp`)).size);

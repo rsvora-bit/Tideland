@@ -16,23 +16,25 @@ const checks=[],errors=[],pass=(label,detail='')=>{checks.push({label,detail});c
 try{
   const page=await browser.newPage({viewport:{width:1280,height:720}});page.setDefaultTimeout(180000);
   page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
-  await page.addInitScript(()=>{window.__links=0;window.__linked=[];const link=WebGL2RenderingContext.prototype.linkProgram;WebGL2RenderingContext.prototype.linkProgram=function(program){window.__links++;window.__linked.push(this.getAttachedShaders(program).map(shader=>this.getShaderSource(shader).slice(-700)).join('\n---\n'));return link.call(this,program);};});
+  await page.addInitScript(()=>{window.__links=0;window.__late=[];window.__linked=[];const link=WebGL2RenderingContext.prototype.linkProgram;WebGL2RenderingContext.prototype.linkProgram=function(program){window.__links++;const text=this.getAttachedShaders(program).map(shader=>this.getShaderSource(shader).slice(-700)).join('\n---\n');window.__linked.push(text);if(window.__TIDELAND?.getScreen?.()==='playing')window.__late.push(text);return link.call(this,program);};});
   await page.goto(url);
   await page.waitForFunction(()=>window.__TIDELAND?.getScreen()==='menu'&&document.querySelector('.loading-screen')?.hidden,null,{polling:50});
   const frames=n=>page.evaluate(count=>new Promise(resolve=>{let i=0;const step=()=>++i>=count?resolve():requestAnimationFrame(step);requestAnimationFrame(step);}),n);
   const screen=()=>page.evaluate(()=>window.__TIDELAND.inputStateForTest());
   const links=()=>page.evaluate(()=>window.__links);
+  // Trains, laboratories and boats are not in the menu, so their shaders are made while the game loads. From the moment it is played none may follow.
+  const playedLinks=()=>page.evaluate(()=>window.__late.length),playedLate=async()=>(await page.evaluate(()=>window.__late)).join('\n=====\n');
   const late=async()=>(await page.evaluate(from=>window.__linked.slice(from),ready)).join('\n=====\n');
   // The last loading render and the first live frame can share a task, so count from the first menu frame on.
   const ready=await links();
   await frames(10);assert.equal(await links()-ready,0,`the menu must not link shaders after loading\n${await late()}`);
   await page.locator('[data-action="new"]').click();await page.locator('.save-browser:not([hidden])').waitFor({state:'visible'});await page.locator('#world-seed').fill('731942');await page.locator('[data-save-action="new"][data-save-slot="1"]').click();
   await page.waitForFunction(()=>window.__TIDELAND.getScreen()==='playing'&&document.querySelector('.loading-screen')?.hidden,null,{polling:50});await frames(120);
-  assert.equal(await links()-ready,0,`the first 120 gameplay frames must not link shaders\n${await late()}`);
+  assert.equal(await playedLinks(),0,`the first 120 gameplay frames must not link shaders\n${await playedLate()}`);
   const restore=await page.evaluate(()=>window.__TIDELAND.snapshot().inventory);
-  for(const item of ['torch','hatchet','torch','pickaxe','hammer','spear','bow','salvageRevolver','fieldShotgun','docksideCleaver','quarryMaul','berries','bandage','canteen','plan']){await page.evaluate(id=>{const a=window.__TIDELAND;a.sim().state.inventory[1]={itemId:id,count:1};a.selectSlot(0);a.selectSlot(1);},item);await frames(35);assert.equal(await links()-ready,0,`switching to ${item} must not link shaders\n${await late()}`);}
+  for(const item of ['torch','hatchet','torch','pickaxe','hammer','spear','bow','salvageRevolver','fieldShotgun','docksideCleaver','quarryMaul','berries','bandage','canteen','plan']){await page.evaluate(id=>{const a=window.__TIDELAND;a.sim().state.inventory[1]={itemId:id,count:1};a.selectSlot(0);a.selectSlot(1);},item);await frames(35);assert.equal(await playedLinks(),0,`switching to ${item} must not link shaders\n${await playedLate()}`);}
   await page.evaluate(inventory=>{window.__TIDELAND.sim().state.inventory=inventory;window.__TIDELAND.selectSlot(1);},restore);await frames(40);
-  assert.equal(await links()-ready,0,`equipping the torch must not link shaders\n${await late()}`);pass('No shader links after loading',`${ready} programs linked while loading`);
+  assert.equal(await playedLinks(),0,`equipping the torch must not link shaders\n${await playedLate()}`);pass('No shader links after loading',`${ready} programs linked while loading`);
 
   if((await screen()).locked){
     for(const key of ['Tab','KeyM']){

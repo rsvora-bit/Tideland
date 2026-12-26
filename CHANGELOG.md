@@ -1,3 +1,102 @@
+## Unreleased — v0.20.0
+
+Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md).
+
+### Added
+
+- Benchmark: seventeen new scenes with trains, the metro, a zip line, a boat, a dive, a laboratory, snowfall, a supply plane, rivers, roads and the Development Island. They run in a grand test of 31 scenes or in a choice of your own, put together by tapping previews. The quick and the cinematic test stay as they were, so older results remain comparable.
+- Snowfall (islands of v0.19 and later): clouds come first, flakes grow and thin out again, snow gathers on ground, rocks, roads, roofs, trees, stations and buildings and slowly melts. Mountains and the north get snow where the south gets rain, rooms stay dry, and the cover is saved.
+- The menu is ready sooner: hands load beside the island and the shaders of the torch are prepared behind the menu.
+- Sun rays fall through the waves for a diver, by the sun, the depth and the weather.
+- Development Island: zone W shows snowfall in all its stages from the panel.
+- Development Island: paths, timber steps and finger posts join all test areas, the station, the metro, the lighthouse and the other places. Flying across it no longer stops for a moment when something is seen for the first time.
+- Trains run on when the driver lets go of the lever, brake before anything on the track and stop by themselves once nobody is aboard. A and D choose the branch at the next points, and there is a fourth step of power.
+- Zip line: hands hold the bar, the ride is smooth and the body swings with it. Wheels of trains strike the joints of the rails at their real speed.
+- Bicycle: found by the roads or made at workbench II, faster on asphalt than on grass or sand, with a brake, a bell and a place in the pack.
+- Sea water can be filled into a pouch and boiled into drinking water. The sea itself is not for drinking; rivers and lakes still are.
+- The map shows the boats and bicycles you have used.
+- Development Island: a deep sea with a beach, one of every craft, diving gear, a complete laboratory and a bicycle route. In Fly Mode J leads into the nearest laboratory and back, N names its rooms, entrance and joints.
+- Boats on islands with a deep sea: kayak with a paddle, motor boat, fast boat and a one-seat submarine with sonar. They wait at landings round the coast, carry goods, burn fuel, wear and are repaired with a hammer. The submarine moors in the pool of a laboratory. A folding kayak can be made and carried.
+- Diving tank, mask and fins: eight minutes of air, a clearer view and a third more speed. Tanks are filled at a bench for 1 fuel or in a laboratory with power. Worn things can be taken off in the inventory.
+- Deep sea with plants, rocks and fish, and laboratories on its bed: swim up through the pool, bring the power back and open the store with an access card. The map shows the plan of every floor. Every new game has it; saved games keep their island.
+- The map in the Development Island panel shows the land closer and its zone buttons no longer cover each other.
+- Grass gives way round things lying on the ground, so that small items are not lost in it.
+- Fly Mode goes through the ground: the metro, tunnels, stations, trains and caves are seen from below, from the side and from afar. K makes the ground see-through or hides it, N marks the line and names the stations. Testing Mode only.
+- Every new game gets the island with roads, a railway, a metro and caves. Saved games keep their island.
+- Development Island: a new land in the east, reached by road, with a closed railway, a freight terminal, every engine and wagon, a metro station, a river with three bridges, a lake, petrol station, lighthouse, substation and a supply plane on call.
+- Reeds carry slim cattails, moss and grass no longer lie on white snow, and the lamps of stops and of a powered petrol station light the ground at night.
+- Trains (new worlds): three workcarts, a heavy locomotive and seven wagons with their own models, a clear view from the cab, working gauges, display and levers, coupling and releasing, drops on the windows in the rain, real freight that shows and weighs, engines and horns from real recordings (CC0) and lamps on the track.
+- Crafting takes material from your own chests within 8 m and shows how much; Settings can switch it off.
+- Zip line between two posts, water wheel for rivers, barrel fire and pry bar. Lids of chests and crates open, and an emptied crate stays open for a while.
+- Binoculars name what they are aimed at, with its distance.
+- Nailed crates that need the pry bar and cargo drifting on the sea (same test worlds).
+- Lighthouse, petrol station and substation (same test worlds): mend the substation and the pump gives fuel and the lighthouse shines. A supply plane drops a crate by parachute, with smoke and a mark on the map.
+- Island map: levels Surface and Underground (key U) with stations, metro entrances, tunnel mouths, points and moving trains (same test worlds).
+- Stations (same test worlds): car parks joined to the road, furnished metro halls, a freight terminal with a store, and second tracks where trains pass each other.
+- Settings → Graphics → Shader styles: Ultra Atmosphere, with layered clouds, stronger sun shafts, morning mist and more puddles. Original stays the default. Visual research by Antigravity.
+- Settings → Graphics → Vegetation Distance: Low, Medium, High, Ultra. It sets how far grass, herbs and bushes are drawn, belongs to every graphics profile and is saved. Settings saved earlier get the level nearest to their old number.
+- Building: triangles, stairs, ramp, windows with shutters, half and low walls, frame, hatch and a foundation on piles; pieces need support and fall with a warning. Shift+Q goes back through the pieces.
+- Being built, only in test builds with `?world=13`: a deep and wide sea with plants, rocks, fish and light of the waves on the bed.
+- Items, stations and food of the first v0.20 list, with their own models, icons, recipes and sources; wind and sun power with a battery; charcoal, sulfur and high quality metal.
+- Red barrel, large crate, tool chest, medical case and sunken chest on new islands.
+- Shelter from rain and cold, sorting, base overview, a pinned goal. Trees grow back and ore returns out of sight, never near a base.
+- Development Island: yard M with every new item, station and building piece.
+- Every item is seen in the hands: 53 materials, ammunition and building kits show their own model instead of empty gloves.
+- Optional base upkeep, off by default: buildings near a Homestead Beacon use a little material from its chests each day; unpaid pieces wear, but never fall.
+- The window of a switch, source, battery or lamp shows supply, demand and batteries of its network.
+- The needle of a battery shows its charge and the grindstone turns when a repair bench is used.
+- Development Island, yard B: medicinal herbs and mushrooms.
+- New islands have up to three freshwater lakes and rivers that run down to the sea. Drink from them, fill a pouch or jug, swim; the map shows them. Islands of existing saves stay exactly as they are.
+- New islands have a roadside garage, a boat shed, a field clinic and two sunken fishing boats, each with its own loot, collisions and a place on the map.
+- Development Island: the four new places, and yard N with a lake and a stream.
+- Fishing in rivers, lakes and the sea: a rod with bait, a strike at the right moment and a line that breaks when it is only pulled; which fish bites depends on depth, current and the time of day. A fish trap works on its own for bait. Every place has a small stock that runs out and comes back with the time of play. Fish are roasted on a fire or a camp stove. Perch and trout can be seen in lakes and rivers.
+- Picked plants no longer grow back through a floor or a chest; around a house they still do.
+- In new worlds: the metro is dark between its lights, with tired tubes, red emergency lamps, damp walls, puddles and drips, pipes and service doors, boards with the next stations, echo and a far hum. Daylight reaches the entrances by day only, and the light changes gradually on the stairs.
+- In new worlds: a network of roads with bridges, guard rails, signposts, power lines and wrecks; a railway round the island with two metro stations, and a work train to drive; caves and old mines with ore, loot and rock you can walk into (bring a torch); loose stones, fallen branches, ore chips and water mint to pick up.
+
+### Fixed
+
+- Laboratories: floors, shelves and everything else that faces up is grey again instead of bright green (a fault of this development version).
+- River mouths: the sea no longer ends in the river with a hard straight edge.
+- Road bridges carry the same asphalt as the road, join their banks without a step and have girders below.
+- Level crossings: asphalt up to the rails at the angle of the road, a board with two warning lamps, signs towards the driver, a weighted barrier. It opens once the last wagon is well past. Viaduct railings no longer bar the road.
+- Guard rails end at the bridge instead of running on under it through the water.
+- Rivers of the Development Island reach the open sea.
+- The lighthouse roof is closed from inside and its walls are painted.
+- No bright rectangles on walls of the metro stairs, a lamp over the turn of the stairs, and no holes in the ground at tunnel mouths.
+- Foam in a storm lies in torn streaks on the backs of the waves. Whole fields of the sea turned white like ice before.
+- In new worlds: no more views under the map along the railway, at its stops, stairs and tunnel mouths.
+- Rivers and lakes no longer hang in the air where the bank is lower than the water.
+- No rain falls inside caves and tunnels.
+- The sea no longer comes up through the beds of low lakes, and no wedge of sea runs up the rivers. Rivers pass into the sea in level, colour and foam. On new islands the banks are smooth, without triangles along the water.
+- `npm run dev` starts like the published game: waking up on the shore and the new hands no longer need a switch in the address.
+- When the model of the hands fails to load, the game tries again instead of keeping the first hands until the page is reloaded.
+- A long game could no longer be saved once more than 500 things lay on the ground: arrows, spoils and leftovers were not counted. Small piles of the same item now join when the limit is reached.
+- Automatic saving no longer reads and checks all five slots each time; after a simulated game of 200 days a save takes 17.5 ms instead of 56.8 ms on the M5.
+
+### Changed
+
+- New islands load a little faster: seating the rocks takes about a third of the time, with the same result.
+- The crafting list starts with the hatchet, pickaxe, campfire and sleeping roll; what still needs research comes last. A recipe says which bench it waits for instead of only "locked".
+- The research tree can be used without a mouse. Stations close by open from the inventory.
+- Plants bend in one wind direction; before, each one had its own.
+- Shaders of coloured shadows, animals and water are prepared during loading instead of on first sight.
+- Grass, herbs and bushes no longer appear right in front of the player. Every plant grows in by its own distance, detail levels blend into each other, and the ground on the way of a runner is planned ahead. Plants stand where they stood.
+- The old slider "Foliage draw distance" now sets trees only and is called Tree distance.
+- New stations show their range and links while being placed.
+- The ground is drawn in tiles from front to back, equal crates and barrels in one call, and grading shares a pass with the output. On the M5 (High) the graphics card needs about 10.3 ms instead of 11.6 ms; the picture is the same.
+- The menu is ready about 0.8 s sooner on the M5; the islands are the same.
+- Large bases cost far fewer draw calls (400 pieces: 623 before, 20 now), and the first placed wall no longer waits for its shaders.
+- Schools of sprat, mackerel and cod swim around a diver and part when the diver comes near.
+- The sea ends softly on the beach: shallow water shows the wet sand, foam lies on the edge and low waves run in, higher in a storm.
+- Smoke of fires, stoves and generators is soft, follows the wind and glows above a fire at night.
+- Wooden and stone models get wet: a mistake in their surface kept every model with packed textures dry in v0.19. Porous ones turn darker, metal shines.
+- Sheet metal walls show a blurred sky instead of staying almost black.
+- Messages in the inventory stand in its header and no longer cover the filters of the crafting list.
+- A change of weather gathers pace slowly instead of starting at full speed.
+- Doors, shutters and hatches turn when they open; walking through never waits for them.
+- Support posts of upper floors no longer run through the rooms below them; they stand only where nothing carries the floor.
+
 ## v0.19.0 / EA-19.0 — Player Experience (2026-12-25)
 
 Pictures: [v0.18 → v0.19 gallery](docs/V0.19-GALLERY.md). Results and limits: [release notes](docs/releases/v0.19.0.md).
