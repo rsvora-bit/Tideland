@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {FISH_LIMIT,FishLife,type FishKind} from '../world/fishLife';
+import {FISH_LIMIT,FishLife,type FishKind,type FishSpace} from '../world/fishLife';
 import type {FreshWaterPlan} from '../world/freshWater';
 
 /** Colours of back, side and belly, and how deep and wide the body is for its length. */
@@ -50,14 +50,14 @@ export class FishSchools {
   readonly life:FishLife;readonly mesh:THREE.InstancedMesh;private readonly swim:THREE.InstancedBufferAttribute;private readonly paint:readonly THREE.InstancedBufferAttribute[];private readonly dummy=new THREE.Object3D();
   private readonly colors=Object.fromEntries((Object.keys(LOOK) as FishKind[]).map(k=>[k,[LOOK[k].back,LOOK[k].side,LOOK[k].belly].map(c=>new THREE.Color(c))])) as Record<FishKind,THREE.Color[]>;
   lastMs=0;private readonly glow={value:.3};
-  constructor(scene:THREE.Scene,seed:number,heightAt:(x:number,z:number)=>number,plan:FreshWaterPlan|null=null,sea=true,deep=false){
-    this.life=new FishLife(seed,heightAt,plan,sea,deep);const geometry=fishGeometry();this.swim=new THREE.InstancedBufferAttribute(new Float32Array(FISH_LIMIT*4),4).setUsage(THREE.DynamicDrawUsage);this.paint=['fishBack','fishSide','fishBelly'].map(name=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(FISH_LIMIT*3),3).setUsage(THREE.DynamicDrawUsage);geometry.setAttribute(name,a);return a;});geometry.setAttribute('swim',this.swim);
+  constructor(scene:THREE.Scene,seed:number,heightAt:(x:number,z:number)=>number,plan:FreshWaterPlan|null=null,sea=true,deep=false,space?:FishSpace){
+    this.life=new FishLife(seed,heightAt,plan,sea,deep,space);const geometry=fishGeometry();this.swim=new THREE.InstancedBufferAttribute(new Float32Array(FISH_LIMIT*4),4).setUsage(THREE.DynamicDrawUsage);this.paint=['fishBack','fishSide','fishBelly'].map(name=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(FISH_LIMIT*3),3).setUsage(THREE.DynamicDrawUsage);geometry.setAttribute(name,a);return a;});geometry.setAttribute('swim',this.swim);
     this.mesh=new THREE.InstancedMesh(geometry,fishMaterial(this.glow),FISH_LIMIT);this.mesh.name='Schools of fish';this.mesh.frustumCulled=false;this.mesh.visible=false;this.mesh.count=0;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.mesh.raycast=()=>{};scene.add(this.mesh);
   }
-  update(dt:number,eye:THREE.Vector3Like,underWater:boolean,daylight=1):void{
+  update(dt:number,eye:THREE.Vector3Like,underWater:boolean,daylight=1,bubble=1.5):void{
     this.glow.value=.03+.34*daylight;
     const above=!underWater&&!!this.life.risingNear(eye.x,eye.z,46);this.mesh.visible=underWater||above;if(!this.mesh.visible){this.mesh.count=0;return;}
-    const start=performance.now(),d=this.dummy;this.life.update(dt,eye,underWater);d.rotation.order='YXZ';
+    const start=performance.now(),d=this.dummy;this.life.update(dt,eye,underWater,bubble);d.rotation.order='YXZ';
     for(let i=0;i<this.life.count;i++){const f=this.life.frames[i]!,look=LOOK[f.kind],c=this.colors[f.kind];d.position.set(f.x,f.y,f.z);d.rotation.set(f.pitch,f.yaw,0);d.scale.setScalar(f.size);d.updateMatrix();this.mesh.setMatrixAt(i,d.matrix);this.swim.setXYZW(i,f.beat%(Math.PI*2),look.marks,look.deep,look.wide);for(let k=0;k<3;k++){const q=c[k]!;this.paint[k]!.setXYZ(i,q.r*f.shade,q.g*f.shade,q.b*f.shade);}}
     this.mesh.count=this.life.count;this.mesh.instanceMatrix.needsUpdate=true;this.swim.needsUpdate=true;for(const a of this.paint)a.needsUpdate=true;this.lastMs=performance.now()-start;
   }

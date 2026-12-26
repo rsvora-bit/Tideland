@@ -54,7 +54,9 @@ import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundMaterialHandle,type GroundTextures,roadField,transportField,type RoadField} from './envArt/landscape/landscapeGround';
 import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
-import {LAB,planLabs,type Lab} from '../world/labPlan';
+import {LAB,labClear,planLabs,type Lab} from '../world/labPlan';
+import type {FishSpace} from '../world/fishLife';
+import {rockTop} from '../world/seaLife';
 import {planCraft,type CraftSpot} from '../world/craft';
 import {DEVELOPMENT_ALL_PLACES,planDevelopmentTransport} from '../world/developmentTransport';
 import {planTransport,shapeGround,ROAD_HALF,RAIL_STEP,STOP_FLAT,type TransportPlan} from '../world/transport';
@@ -986,6 +988,9 @@ export class Environment {
   private craftList:readonly CraftSpot[]|null=null;
   /** Landings where boats and submarines wait; none on older islands. */
   get craftSpots():readonly CraftSpot[]{if(this.craftList)return this.craftList;const t=this.terrain;if(this.developmentIsland)return this.craftList=developmentCraftSpots();if(!t.sea)return this.craftList=[];return this.craftList=planCraft({seed:t.noise.seed,half:t.halfSize,heightAt:(x,z)=>this.heightAt(x,z),fresh:(x,z)=>!!t.fresh&&freshWaterDistance(t.fresh,x,z)<14,busy:[...this.labs.map(l=>({x:l.x,z:l.z,r:8+Math.max(...l.rooms.map(q=>Math.hypot(q.gx,q.gz)))*LAB.PITCH})),...this.sites.map(s=>({x:s.x,z:s.z,r:s.kind===PIER?12:16}))],landings:this.sites.filter(s=>s.kind===PIER||s.kind===BOAT_SHED||s.kind===COAST_STATION).map(s=>({x:s.x,z:s.z})),start:this.spawn});}
+  /** Where schools of fish find no room: laboratories with their legs and necks, wrecks, piers and rocks of the bed. */
+  readonly fishSpace:FishSpace={blocked:(x,z,reach)=>!labClear(this.labs,x,z,reach-LAB.PITCH/2+LAB.HALF+1.2)||this.sites.some(s=>Math.hypot(s.x-x,s.z-z)<40+reach&&siteCovers(s,x,z,reach)),
+    top:(x,z,reach)=>this.terrain.deep?rockTop({noise:this.terrain.noise,heightAt:(a,b)=>this.heightAt(a,b)},x,z,reach):-Infinity};
   get labs():readonly Lab[]{return this.labList??=this.developmentIsland?[developmentLab()]:this.terrain.sea?planLabs({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),start:this.spawn,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14}))}).labs:[];}
   async loadTransport(library:V4SurfaceLibrary):Promise<number>{
     if(!this.transport||this.transportWorks||this.disposed)return 0;const cells=new Map<string,{x:number;z:number;r:number}[]>(),mark=(x:number,z:number,r:number)=>{for(let i=Math.floor((x-r)/8);i<=Math.floor((x+r)/8);i++)for(let j=Math.floor((z-r)/8);j<=Math.floor((z+r)/8);j++){const key=`${i},${j}`,list=cells.get(key);if(list)list.push({x,z,r});else cells.set(key,[{x,z,r}]);}};
