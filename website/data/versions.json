@@ -2,13 +2,66 @@
   "schema": 2,
   "source": "Generated at build time from CHANGELOG.md, semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.",
   "publicRelease": {
-    "version": "v0.18.0",
-    "name": "Living World",
-    "commit": "fc9b003e4ceab996e33f5c509e1cdb6036b8a124",
-    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.18.0/",
-    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0"
+    "version": "v0.19.0",
+    "name": "Player Experience",
+    "commit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0"
   },
   "versions": [
+    {
+      "version": "v0.19.0",
+      "name": "Player Experience",
+      "summary": "Shader styles in Settings → Graphics: Original (default), Cinematic Coast and Vibrant Survival. They are separate from the quality presets, change at once and are saved. Both new styles bring layered moving clouds with bright edges, a richer night sky, livelier water without a repeating pattern, sea spray, light through leaves, and larger puddles. Light shafts need High or Ultra.",
+      "highlights": [
+        "Shader styles in Settings → Graphics: Original (default), Cinematic Coast and Vibrant Survival. They are separate from the quality presets, change at once and are saved. Both new styles bring layered moving clouds with bright edges, a richer night sky, livelier water without a repeating pattern, sea spray, light through leaves, and larger puddles. Light shafts need High or Ultra.",
+        "Rain with depth, wet ground, standing water and sky reflections. Storms with wind gusts. Soft sun glare on High and Ultra.",
+        "Ultra preset with finer ground, longer shadows and detailed trees farther away. Compressed KTX2 textures with a WebP fallback.",
+        "New worlds: rock arches, sea stacks, crags and hills, denser woods, undergrowth by biome and roads that follow the ground. Existing worlds keep their island."
+      ],
+      "date": "2026-12-25",
+      "commit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0",
+      "published": true,
+      "screenshots": [
+        {
+          "scene": "menu",
+          "file": "assets/screenshots/releases/v0.19.0_7d6708b1d702_menu.jpg",
+          "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
+        },
+        {
+          "scene": "gameplay",
+          "file": "assets/screenshots/releases/v0.19.0_7d6708b1d702_gameplay.jpg",
+          "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
+        },
+        {
+          "scene": "forest",
+          "file": "assets/screenshots/releases/v0.19.0_7d6708b1d702_forest.jpg",
+          "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
+        },
+        {
+          "scene": "coast",
+          "file": "assets/screenshots/releases/v0.19.0_7d6708b1d702_coast.jpg",
+          "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
+        },
+        {
+          "scene": "sunset",
+          "file": "assets/screenshots/releases/v0.19.0_7d6708b1d702_sunset.jpg",
+          "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
+        },
+        {
+          "scene": "weather",
+          "file": "assets/screenshots/releases/v0.19.0_7d6708b1d702_weather.jpg",
+          "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
+        },
+        {
+          "scene": "inventory-crafting",
+          "file": "assets/screenshots/releases/v0.19.0_7d6708b1d702_inventory-crafting.jpg",
+          "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
+        }
+      ]
+    },
     {
       "version": "v0.18.0",
       "name": "Living World",

@@ -7,7 +7,7 @@ const KILLER:Partial<Record<WildlifeSpecies,readonly [string,string]>>={
 };
 const REASON:Readonly<Record<string,readonly [string,string]>>={
   hunger:['You starved','Smrt hladem'],thirst:['You died of thirst','Smrt žízní'],drowning:['You drowned','Smrt utonutím'],fall:['You fell too far','Pád z příliš velké výšky'],
-  'cold exposure':['You froze','Smrt zimou'],'toxic relay contamination':['Poisoned by the toxic relay','Otrava u zamořené vysílačky'],
+  'cold exposure':['You froze','Smrt zimou'],train:['Hit by a train','Srazil tě vlak'],'toxic relay contamination':['Poisoned by the toxic relay','Otrava u zamořené vysílačky'],
 };
 /** One short line for the death screen. Unknown causes, such as those of older saves, say nothing. */
 export function deathCauseText(cause:string|undefined,actors:readonly Pick<WildlifeActor,'id'|'species'>[],language:Language):string{

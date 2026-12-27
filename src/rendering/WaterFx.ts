@@ -38,6 +38,8 @@ export class WaterFx {
     this.points.geometry.attributes.position!.needsUpdate=true;this.points.geometry.attributes.look!.needsUpdate=true;
   }
   get stats(){let drops=0,bubbles=0;for(let i=0;i<DROPS+BUBBLES;i++)if(this.life[i]!>0){if(i<DROPS)drops++;else bubbles++;}return{drops,bubbles,rings:this.rings.filter(r=>r.mesh.visible).length,visible:this.points.visible};}
-  reset():void{this.life.fill(0);this.look.fill(0);this.points.visible=false;for(const r of this.rings)r.mesh.visible=false;}
+  /** Shows the points and one ring, both still clear, so the loading prepares their shaders. `reset` hides them. */
+  warm():void{this.points.visible=true;const ring=this.rings[0]!.mesh;ring.visible=true;ring.frustumCulled=false;}
+  reset():void{this.rings[0]!.mesh.frustumCulled=true;this.life.fill(0);this.look.fill(0);this.points.visible=false;for(const r of this.rings)r.mesh.visible=false;}
   dispose():void{this.scene.remove(this.points);this.points.geometry.dispose();this.points.material.dispose();for(const r of this.rings){this.scene.remove(r.mesh);r.mesh.material.dispose();}this.ringGeometry.dispose();}
 }

@@ -1,6 +1,6 @@
 # v0.19.0 release closure — 2026-12-24
 
-Branch `dev/v0.19.0-player-experience`. Base: `f4924ad2` (last hotfix, Quick CI passed). `main` was `5cc1fd4f` and is unchanged until Roman orders the release.
+Branch `dev/v0.19.0-player-experience`. Base: `f4924ad2` (last hotfix, Quick CI passed). `main` was `5cc1fd4f`. **Released on 2026-12-25**, see [below](#release-2026-12-25).
 
 ## Why Full Release QA failed
 
@@ -76,12 +76,24 @@ Software drawing at half the pixels in each direction, after the fixes for run #
 
 ## GitHub Actions
 
-Full Release QA of the release commit is started after its push. Its number and result are added here when it ends; until then it is **not passed**.
+| What | Commit | Result |
+| --- | --- | --- |
+| [Full Release QA](https://github.com/rsvora-bit/Tideland/actions/runs/51690091770) | `439c980e` | 32 of 32 jobs passed. The pull request check then stopped at trailing spaces in one document. |
+| [Full Release QA](https://github.com/rsvora-bit/Tideland/actions/runs/51702768907) | `8aac1f27`, the released content | **32 of 32 jobs passed, none skipped** (2026-12-25, 01:35 to 03:27 UTC) |
+| [CI on `main`](https://github.com/rsvora-bit/Tideland/actions/runs/51717610403) | `7d6708b1` | passed: 6 jobs ran, 20 long ones are skipped by the routing. The content equals `8aac1f27`. |
+| [Release workflow](https://github.com/rsvora-bit/Tideland/actions/runs/51717606306) | tag `v0.19.0` | passed |
+| [Pages from `main`](https://github.com/rsvora-bit/Tideland/actions/runs/51717610264) | `7d6708b1` | passed, 2026-12-25 03:52 UTC; it started after the tag and the release existed |
+
+## Release, 2026-12-25
+
+- Pull request [26](https://github.com/rsvora-bit/Tideland/pull/26) merged with a merge commit: `7d6708b1d7024736a965039e7e46a17a0a4151e7`. Its files are identical to the verified candidate.
+- Annotated tag `v0.19.0` on that commit; [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0), published 03:36 UTC, marked as latest. Six links to documents in its text were relative and led nowhere; they now point to the files of the tag.
+- Checked in the public build on the M5 in a clean browser: the [game](https://rsvora-bit.github.io/Tideland/) reaches the menu and starts a new world without errors or missing files, says v0.19.0 / EA-19.0 and has no QA bridge; the [archive of v0.19.0](https://rsvora-bit.github.io/Tideland/versions/v0.19.0/) and [v0.18.0](https://rsvora-bit.github.io/Tideland/versions/v0.18.0/) open; a new world saved by the public v0.18.0 continues in v0.19.0 with its seed and items; saves of the archive stay apart from those of the game. That old save was minutes old, not a long game.
+- The [project website](https://rsvora-bit.github.io/Tideland/project/) names v0.19.0 as the current build, but its first picture and gallery still end at v0.18.0. New pictures are ready on the v0.20 branch and wait for Roman's word, because publishing them changes `main`.
 
 ## Not verified
 
 - Frame times on Windows. Roman played it on Windows with an RTX 5060 on 2026-12-24 and reports that everything works. No frame times were recorded.
-- The public game, archive and Pages: possible only after the release.
 
 ## Moved to v0.20
 

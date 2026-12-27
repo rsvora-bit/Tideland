@@ -19,12 +19,12 @@ export class PhysicsWorld {
   private naturalColliders = new Map<string,RAPIER.Collider[]>();
   private readonly excludedRainSurfaces=new Set<number>();
   private readonly rainRay=new RAPIER.Ray({x:0,y:0,z:0},{x:0,y:-1,z:0});
-  constructor(terrain:THREE.BufferGeometry,props:CollisionBox[],spawn:Vec3){
+  constructor(terrain:THREE.BufferGeometry,props:CollisionBox[],spawn:Vec3,/** More solids follow at once; `settle` takes them in together. */more=false){
     this.world = new RAPIER.World({x:0,y:-PLAYER.GRAVITY,z:0});
     this.standingShape=new RAPIER.Capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS,PLAYER.RADIUS);
     const positions = new Float32Array(terrain.getAttribute('position').array);
-    const indices = terrain.index ? new Uint32Array(terrain.index.array) : new Uint32Array(Array.from({length:positions.length/3},(_,i)=>i));
-    this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices).setFriction(0.9));
+    const indices = terrain.index ? solidTriangles(terrain.index.array) : new Uint32Array(Array.from({length:positions.length/3},(_,i)=>i));
+    this.ground=RAPIER.ColliderDesc.trimesh(positions,indices).setFriction(0.9);
     this.addProps(props);
     this.body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(spawn.x,spawn.y+PLAYER.HEIGHT/2,spawn.z));
     this.collider=this.world.createCollider(RAPIER.ColliderDesc.capsule(PLAYER.HEIGHT/2-PLAYER.RADIUS,PLAYER.RADIUS).setCollisionGroups(PLAYER_GROUPS),this.body);
@@ -34,8 +34,14 @@ export class PhysicsWorld {
     this.controller.setMaxSlopeClimbAngle(47*Math.PI/180);
     this.controller.setMinSlopeSlideAngle(51*Math.PI/180);
     this.world.timestep=1/60;
-    this.world.step();
+    if(!more)this.settle();
   }
+  /** The ground touches the box of every solid. Rapier looks through all pairs of the older of two shapes for each new one, so the ground comes last: 5 ms instead of 300. */
+  private ground:RAPIER.ColliderDesc|null=null;private soil=-1;
+  /** Makes every solid added so far answer to rays and shapes. */
+  settle():void{if(this.ground)this.soil=this.world.createCollider(this.ground).handle;this.ground=null;this.world.step();}
+  /** Rock drawn as a skin of triangles: the inside of a cave. */
+  addRock(positions:Float32Array,indices:Uint32Array):void{this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices,RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.9));}
   /** Solid things that stay where they are. Those with a `nodeId` go away with their resource. */
   addProps(props:readonly CollisionBox[]):void{for(const p of props){const made=p.hulls?this.createHulls(p.hulls):[this.createCollider(p)];if(p.nodeId)this.naturalColliders.set(p.nodeId,[...this.naturalColliders.get(p.nodeId)??[],...made]);if(p.rainSurface===false)for(const collider of made)this.excludedRainSurfaces.add(collider.handle);}}
   private createCollider(box:CollisionBox){
@@ -57,14 +63,34 @@ export class PhysicsWorld {
   }
   /** Free way from a point in a level direction, up to `max` metres. */
   clearance(from:Vec3,dx:number,dz:number,max:number):number{const hit=this.world.castRay(new RAPIER.Ray(from,{x:dx,y:0,z:dz}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?hit.timeOfImpact:max;}
+  private readonly movers=new Map<string,RAPIER.RigidBody>();
+  /** How far something that moves carries the player in the next step. Added after the walk, because both are worked out from where things stood. */
+  carry:Vec3|null=null;
+  /** A solid thing that is driven, such as a railway vehicle. */
+  addMover(id:string,boxes:readonly {p:readonly [number,number,number];half:readonly [number,number,number]}[]):void{/* a fixed body that is set in its place: the player's controller sticks to a floor of a kinematic one */const body=this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());for(const b of boxes)this.world.createCollider(RAPIER.ColliderDesc.cuboid(...b.half).setTranslation(...b.p).setFriction(.9),body);this.movers.set(id,body);}
+  removeMover(id:string):void{const body=this.movers.get(id);if(body)this.world.removeRigidBody(body);this.movers.delete(id);}
+  placeMover(id:string,p:Vec3,q:{x:number;y:number;z:number;w:number}):void{const body=this.movers.get(id);if(!body)return;body.setTranslation({x:p.x,y:p.y,z:p.z},false);body.setRotation({x:q.x,y:q.y,z:q.z,w:q.w},false);}
+  /** Does anything but the ground, loose items and the player stand where a hull of a mover would be? */
+  hullBlocked(id:string,center:Vec3,q:{x:number;y:number;z:number;w:number},half:readonly [number,number,number],/** Walls of caves count as well. */rocks=false):boolean{return this.world.intersectionWithShape(center,q,new RAPIER.Cuboid(...half),undefined,WITHOUT_ITEMS,this.collider,this.movers.get(id),c=>rocks?c.handle!==this.soil:c.shape.type!==RAPIER.ShapeType.TriMesh)!==null;}
+  /** First solid below a point, as a height, or null. */
+  floorBelow(from:Vec3,max:number):number|null{const hit=this.world.castRay(new RAPIER.Ray(from,{x:0,y:-1,z:0}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?from.y-hit.timeOfImpact:null;}
+  /** Takes in what was added or moved while the player is carried and does not walk. */
+  refresh():void{this.world.step();this.pendingStructureColliders.clear();}
   move(delta:Vec3){
     this.controller.computeColliderMovement(this.collider,delta,undefined,WITHOUT_ITEMS);
-    const m=this.controller.computedMovement(),p=this.body.translation();
-    this.body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});
+    let m=this.controller.computedMovement();const p=this.body.translation();
+    if(this.standsStill(delta,m))m={x:0,y:Math.abs(m.y)<.004?0:m.y,z:0};
+    const c=this.carry;this.carry=null;this.body.setNextKinematicTranslation({x:p.x+m.x+(c?.x??0),y:p.y+m.y+(c?.y??0),z:p.z+m.z+(c?.z??0)});
     this.world.step();
     this.pendingStructureColliders.clear();
     return this.controller.computedGrounded();
   }
+  /** Without a wish to move, the push into the slope must not turn into a slow slide. A slope too steep to stand on moves the body far more than this. */
+  private standsStill(delta:Vec3,m:Vec3):boolean{
+    const calm=delta.y<=0&&delta.y>-.05&&Math.hypot(delta.x,delta.z)<1e-5&&this.controller.computedGrounded()&&Math.hypot(m.x,m.z)<.001;
+    this.calmSteps=calm?this.calmSteps+1:0;return this.calmSteps>8;
+  }
+  private calmSteps=0;
   get isCrouched(){return this.playerHeight<PLAYER.HEIGHT;}
   canStand():boolean{
     if(!this.isCrouched)return true;
@@ -77,6 +103,8 @@ export class PhysicsWorld {
     }
     return true;
   }
+  /** Would a standing player fit with the feet here? */
+  hasRoom(foot:Vec3):boolean{return this.world.intersectionWithShape({x:foot.x,y:foot.y+PLAYER.HEIGHT/2,z:foot.z},{x:0,y:0,z:0,w:1},this.standingShape,undefined,WITHOUT_ITEMS,this.collider,this.body)===null;}
   setCrouched(crouched:boolean):boolean{
     const height=crouched?PLAYER.CROUCH_HEIGHT:PLAYER.HEIGHT;
     if(height===this.playerHeight)return true;
@@ -103,6 +131,8 @@ export class PhysicsWorld {
   setItemVelocity(id:string,v:Vec3){this.items.get(id)?.setLinvel(v,true);}
   removeItem(id:string){const body=this.items.get(id);if(body){this.world.removeRigidBody(body);this.items.delete(id);}}
   get itemCount(){return this.items.size;}
-  dispose(){this.items.clear();this.world.free();}
+  dispose(){this.items.clear();this.movers.clear();this.world.free();}
 }
+/** Without the triangles that were taken away for a tunnel or a cave. */
+function solidTriangles(all:ArrayLike<number>):Uint32Array{const out=new Uint32Array(all.length);let n=0;for(let i=0;i<all.length;i+=3)if(all[i]!==all[i+1]&&all[i+1]!==all[i+2]){out[n++]=all[i]!;out[n++]=all[i+1]!;out[n++]=all[i+2]!;}return n===all.length?out:out.slice(0,n);}
 export async function initPhysics(){await RAPIER.init();}

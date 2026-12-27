@@ -53,8 +53,8 @@
     {
       "id": "player-overhaul",
       "title": "v0.19.0 — Player Experience Overhaul",
-      "status": "PLANNED",
-      "summary": "Next planned release on dev/v0.19.0-player-experience: movement feel, first-person hands and animations, spatial sound, gathering feedback, early survival pacing, and startup optimization.",
+      "status": "COMPLETED",
+      "summary": "Published: a new look of the island, hands and tools, swimming, storms, a rebuilt interface with a relief map and a drawn research tree, loot by the roads, a field kitchen and spatial audio.",
       "source": "docs/ROADMAP-WEB.md"
     },
     {

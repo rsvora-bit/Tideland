@@ -31,7 +31,7 @@ describe('woods of world revision 9',()=>{
     for(const seed of SEEDS)for(const revision of [1,2,6,7,8] as const){const env=new Environment(new THREE.Scene(),seed,5,false,revision);try{expect(digest(env.nodes),`${seed} revision ${revision}`).toBe(OLD_WORLDS[`${seed}/r${revision}`]);expect(inside(env).undergrowth).toHaveLength(0);expect(inside(env).treeBatches.every(batch=>batch.species<10)).toBe(true);}finally{env.dispose();}}
   },120000);
   it('grows the same woods from the same seed',()=>{
-    expect(LATEST_WORLD_REVISION).toBe(9);const again=new Environment(new THREE.Scene(),SEEDS[0]!,5,false,9);try{expect(digest(again.nodes)).toBe(digest(world(SEEDS[0]!,9).nodes));}finally{again.dispose();}
+    expect(LATEST_WORLD_REVISION).toBeGreaterThanOrEqual(9);const again=new Environment(new THREE.Scene(),SEEDS[0]!,5,false,9);try{expect(digest(again.nodes)).toBe(digest(world(SEEDS[0]!,9).nodes));}finally{again.dispose();}
     expect(digest(world(SEEDS[1]!,9).nodes)).not.toBe(digest(world(SEEDS[0]!,9).nodes));
   },60000);
   for(const seed of SEEDS)it(`${seed}: trunks keep a way between them and stay off roads, sites, water and steep ground`,()=>{

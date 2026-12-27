@@ -67,6 +67,18 @@ describe('economy world bootstrap and loot',()=>{
     expect(camp.some(id=>['berries','fiber','bandage','canteen'].includes(id))).toBe(true);
     expect(relay).not.toEqual(quarry);expect(camp).not.toEqual(quarry);
   });
+  it('counts inserted salvage rather than the uninserted remainder and avoids a duplicate fallback',()=>{
+    const station=createStation('poi-salvage','loot',pos);let call=0;fillPoiLoot(station,1,'common',()=>++call===1?0:call===2?0:.999);
+    expect(count(station.inventory,'scrap')).toBe(8);expect(count(station.inventory,'wiring')).toBe(0);
+  });
+  it('keeps a completely full POI container unchanged when all insertion attempts have no capacity',()=>{
+    const station=createStation('poi-full','loot',pos);station.inventory=Array.from({length:12},()=>({itemId:'scrap' as const,count:1000}));const before=structuredClone(station.inventory);
+    fillPoiLoot(station,1,'lucky',()=>0);expect(station.inventory).toEqual(before);
+  });
+  it('uses the guaranteed scrap fallback when the ordinary loot table yields no salvage',()=>{
+    const station=createStation('poi-fallback','loot',pos);fillPoiLoot(station,0,'common',()=>.999);
+    expect(count(station.inventory,'scrap')).toBe(5);expect(count(station.inventory,'wiring')).toBe(0);
+  });
   it('seeds scarce ammunition in matching new POI caches without changing field loot',()=>{
     const loot=(kind:number)=>{const station=createStation(`ammo-poi-${kind}`,'loot',pos);fillPoiLoot(station,kind,'decent',()=>0);return count(station.inventory,'pistolAmmo')+count(station.inventory,'shotgunShells');};
     expect(loot(1)).toBeGreaterThan(0);expect(loot(2)).toBeGreaterThan(0);expect(loot(4)).toBeGreaterThan(0);expect(loot(0)).toBe(0);expect(loot(3)).toBe(0);

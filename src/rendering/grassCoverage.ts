@@ -26,15 +26,15 @@ export class GrassCoverage {
     for(const chunk of chunks){
       if(!grassChunkMayOverlap(chunk.center,footprint,chunkSize,width,depth,c,s))continue;
       const mesh=chunk.mesh,covered=this.blades.get(mesh)??new Map<number,Entry>(),hits:number[]=[];
-      let changed=false;
+      let changed=false;const at=mesh.instanceMatrix.array;
       for(let i=0;i<chunk.fullCount;i++){
-        const entry=covered.get(i);
-        if(!entry)mesh.getMatrixAt(i,this.scratch);
-        const matrix=entry?.original??this.scratch,e=matrix.elements,dx=e[12]-footprint.x,dz=e[14]-footprint.z;
+        // Only the place is needed to decide; the whole matrix is copied for a hit.
+        const entry=covered.size?covered.get(i):undefined,e=entry?.original.elements;
+        const dx=(e?e[12]:at[i*16+12]!)-footprint.x,dz=(e?e[14]:at[i*16+14]!)-footprint.z;
         if(Math.abs(dx*c-dz*s)>=width/2||Math.abs(dx*s+dz*c)>=depth/2)continue;
         hits.push(i);
         if(entry){entry.owners++;continue;}
-        covered.set(i,{original:matrix.clone(),owners:1});
+        mesh.getMatrixAt(i,this.scratch);covered.set(i,{original:this.scratch.clone(),owners:1});
         mesh.setMatrixAt(i,this.hidden);changed=true;
       }
       if(hits.length){this.blades.set(mesh,covered);indices.set(mesh,hits);}

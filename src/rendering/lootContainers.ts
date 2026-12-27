@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {CollisionBox} from '../physics/PhysicsWorld';
-import {loadModelsV6} from './envArt/modelsV6';
+import {addModelsV6,loadModelsV6} from './envArt/modelsV6';
+import {HINGES,Hinged,type HingedPart} from './hinged';
 import {disposeObject3DResources} from './resourceOwnership';
 
-export const CONTAINER_KINDS=['barrelBlue','barrelYellow','scrapPile','foodCrate','foodBag'] as const;
+export const CONTAINER_KINDS=['barrelBlue','barrelYellow','scrapPile','foodCrate','foodBag','redBarrel','supplyCrate','toolChest','medicalCase','sunkenChest'] as const;
 export type ContainerKind=typeof CONTAINER_KINDS[number];
-export interface ContainerView{id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;shown:boolean}
+export interface ContainerView{id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;shown:boolean;/** Emptied, with its lid up. */open?:boolean;/** Swims on the sea. */float?:boolean}
 export interface ContainerHit{id:string;point:THREE.Vector3;normal:THREE.Vector3;distance:number}
 export interface ContainerSolid{readonly half:readonly [number,number,number];readonly centreY:number;readonly shape:'cylinder'|'box'|'heap'}
 
@@ -14,15 +15,18 @@ export interface ContainerSolid{readonly half:readonly [number,number,number];re
 export const CONTAINER_SOLIDS:Readonly<Record<ContainerKind,ContainerSolid>>={
   barrelBlue:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},barrelYellow:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},
   scrapPile:{half:[1,.42,.86],centreY:.42,shape:'heap'},foodCrate:{half:[.39,.25,.28],centreY:.25,shape:'box'},foodBag:{half:[.30,.27,.20],centreY:.27,shape:'box'},
+  redBarrel:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},supplyCrate:{half:[.65,.44,.42],centreY:.44,shape:'box'},toolChest:{half:[.45,.38,.26],centreY:.38,shape:'box'},medicalCase:{half:[.34,.165,.21],centreY:.165,shape:'box'},sunkenChest:{half:[.50,.36,.34],centreY:.36,shape:'box'},
 };
 /** Metres at which a kind changes to its middle and far model, and at which it is no longer drawn. */
-const RANGE:Readonly<Record<ContainerKind,readonly [number,number,number]>>={barrelBlue:[14,42,190],barrelYellow:[14,42,190],scrapPile:[18,52,260],foodCrate:[11,30,120],foodBag:[9,26,90]};
+const RANGE:Readonly<Record<ContainerKind,readonly [number,number,number]>>={barrelBlue:[14,42,190],barrelYellow:[14,42,190],scrapPile:[18,52,260],foodCrate:[11,30,120],foodBag:[9,26,90],redBarrel:[14,42,190],supplyCrate:[16,46,190],toolChest:[13,36,140],medicalCase:[9,28,100],sunkenChest:[12,30,90]};
 /** Average colour of each surface: the far model is one draw without textures. */
 const FAR:Readonly<Record<string,readonly [number,number,number]>>={wood:[.30,.23,.16],planks:[.36,.25,.15],steel:[.24,.25,.25],enamel:[.62,.62,.60],sheet:[.24,.13,.085],rust:[.24,.11,.06],canvas:[.46,.42,.33],concrete:[.32,.30,.27],leather:[.16,.11,.07],hide:[.40,.32,.24],plastic:[.035,.035,.038],glass:[.35,.42,.40]};
-const FLAT:Readonly<Record<ContainerKind,number>>={barrelBlue:0x31566f,barrelYellow:0xa5792b,scrapPile:0x5e4231,foodCrate:0x7c6040,foodBag:0x65694a};
+const FLAT:Readonly<Record<ContainerKind,number>>={barrelBlue:0x31566f,barrelYellow:0xa5792b,scrapPile:0x5e4231,foodCrate:0x7c6040,foodBag:0x65694a,redBarrel:0x8a2f22,supplyCrate:0x7a5c3a,toolChest:0x7e2a1e,medicalCase:0xb9bcae,sunkenChest:0x4a4a36};
+/** Colours of the pieces of containers that are not plain boards. */
+const FLAT_PIECES:Partial<Record<ContainerKind,readonly [number,number]>>={toolChest:[0x7e2a1e,0x55585a],medicalCase:[0xb9bcae,0x8a8d84],sunkenChest:[0x4a4a36,0x3a3426]};
 const SHAKE=.32,BURST=1.5,FADE=.4,GRAVITY=9.8;
 
-interface Entry extends ContainerView{shake:number;broken:boolean;proxy:THREE.Object3D|null}
+interface Entry extends ContainerView{hinged?:Hinged;shake:number;broken:boolean;proxy:THREE.Object3D|null}
 interface Level{mesh:THREE.InstancedMesh;kind:ContainerKind;lod:number}
 interface Piece{mesh:THREE.Mesh;velocity:THREE.Vector3;spin:THREE.Vector3;rest:number}
 interface Burst{group:THREE.Group;pieces:Piece[];age:number}
@@ -38,7 +42,7 @@ function paint(geometry:THREE.BufferGeometry,r:number,g:number,b:number):THREE.B
 export class LootContainers{
   readonly root=new THREE.Group();private readonly entries=new Map<string,Entry>();private levels:Level[]=[];private readonly materials=new Map<string,THREE.Material>();private readonly bursts:Burst[]=[];
   private readonly fallback=new THREE.MeshStandardMaterial({name:'container far',vertexColors:true,roughness:.88});private readonly pieceMaterial=new THREE.MeshStandardMaterial({name:'container pieces',vertexColors:true,roughness:.8,side:THREE.DoubleSide});
-  private readonly eye=new THREE.Vector3();private readonly drawnFrom=new THREE.Vector3(Infinity,0,0);private dirty=true;private disposed=false;private source:THREE.Object3D|null=null;private modelled=false;
+  private readonly eye=new THREE.Vector3();private readonly drawnFrom=new THREE.Vector3(Infinity,0,0);private dirty=true;private disposed=false;private source:THREE.Object3D|null=null;private modelled=false;private near=new Map<ContainerKind,HingedPart[]>();private clock=0;
   private readonly dummy=new THREE.Object3D();private readonly inverse=new THREE.Matrix4();private readonly local=new THREE.Ray();
   constructor(scene:THREE.Scene){this.root.name='Loot containers';scene.add(this.root);this.useFallback();}
   /** True once the authored models replaced the plain shapes. */
@@ -46,7 +50,7 @@ export class LootContainers{
   /** Loads the pack; `applySurfaces` gives its slots their materials. On failure the plain shapes stay, so nothing solid is ever invisible. */
   async load(applySurfaces:(roots:THREE.Object3D[])=>Promise<unknown>):Promise<void>{
     let source:THREE.Object3D|null=null;
-    try{source=await loadModelsV6('containers_v6');await applySurfaces([source]);if(this.disposed){disposeObject3DResources(source);return;}this.useModels(source);}
+    try{source=await loadModelsV6('containers_v6');await addModelsV6(source,'containers_v9');await applySurfaces([source]);if(this.disposed){disposeObject3DResources(source);return;}this.useModels(source);}
     catch(error){if(source&&source!==this.source)disposeObject3DResources(source);if(!this.disposed)console.warn('Container models unavailable; keeping plain shapes.',error);}
   }
   sync(list:readonly ContainerView[]):void{
@@ -54,7 +58,7 @@ export class LootContainers{
     for(const view of list){seen.add(view.id);const entry=this.entries.get(view.id);
       if(!entry){this.entries.set(view.id,{...view,shake:0,broken:false,proxy:null});this.dirty=true;continue;}
       if(!view.shown)entry.broken=false;
-      if(entry.kind!==view.kind||entry.x!==view.x||entry.y!==view.y||entry.z!==view.z||entry.yaw!==view.yaw||entry.shown!==view.shown){Object.assign(entry,view);if(entry.proxy)this.placeProxy(entry);this.dirty=true;}
+      if(entry.kind!==view.kind||entry.x!==view.x||entry.y!==view.y||entry.z!==view.z||entry.yaw!==view.yaw||entry.shown!==view.shown||!!entry.open!==!!view.open){Object.assign(entry,{open:false},view);if(entry.proxy)this.placeProxy(entry);this.dirty=true;}
     }
     for(const [id,entry] of this.entries)if(!seen.has(id)){entry.proxy?.removeFromParent();this.entries.delete(id);this.dirty=true;}
   }
@@ -77,6 +81,13 @@ export class LootContainers{
   update(dt:number,camera?:THREE.Vector3):void{
     if(camera)this.eye.copy(camera);
     for(const entry of this.entries.values())if(entry.shake>0){entry.shake=Math.max(0,entry.shake-dt);this.dirty=true;}
+    this.clock+=dt;for(const entry of this.entries.values()){
+      if(entry.float&&this.visible(entry)&&Math.hypot(entry.x-this.eye.x,entry.z-this.eye.z)<90)this.dirty=true;
+      const wanted=!!entry.open&&this.visible(entry)&&this.modelled&&this.near.has(entry.kind);
+      if(wanted&&!entry.hinged){entry.hinged=new Hinged(this.near.get(entry.kind)!,HINGES[entry.kind]!);this.root.add(entry.hinged.group);this.dirty=true;}
+      else if(!wanted&&entry.hinged){entry.hinged.dispose();delete entry.hinged;this.dirty=true;}
+      if(entry.hinged){entry.hinged.update(dt);entry.hinged.group.matrixAutoUpdate=false;entry.hinged.group.matrix.copy(this.matrix(entry));}
+    }
     if(this.dirty||this.eye.distanceToSquared(this.drawnFrom)>1)this.arrange();
     for(let i=this.bursts.length-1;i>=0;i--){const burst=this.bursts[i]!;burst.age+=dt;
       if(burst.age>=BURST){this.clearBurst(burst);this.bursts.splice(i,1);continue;}
@@ -86,7 +97,7 @@ export class LootContainers{
   }
   get stats():{shown:number;drawn:number;bursts:number;draws:number}{const drawn=new Map<string,number>();for(const level of this.levels)drawn.set(`${level.kind}${level.lod}`,level.mesh.count);return {shown:[...this.entries.values()].filter(entry=>this.visible(entry)).length,drawn:[...drawn.values()].reduce((sum,n)=>sum+n,0),bursts:this.bursts.length,draws:this.levels.filter(level=>level.mesh.count>0).length};}
   dispose():void{
-    if(this.disposed)return;this.disposed=true;for(const burst of this.bursts)this.clearBurst(burst);this.bursts.length=0;this.clearLevels();
+    if(this.disposed)return;this.disposed=true;for(const burst of this.bursts)this.clearBurst(burst);this.bursts.length=0;for(const entry of this.entries.values())entry.hinged?.dispose();this.clearLevels();
     if(this.source)disposeObject3DResources(this.source);for(const material of this.materials.values())material.dispose();this.materials.clear();this.fallback.dispose();this.pieceMaterial.dispose();this.entries.clear();this.root.clear();this.root.removeFromParent();
   }
 
@@ -104,6 +115,7 @@ export class LootContainers{
       const tint=FAR[slot]??[.3,.3,.3],color=geometry.getAttribute('color'),data=new Float32Array(color.count*4);for(let i=0;i<color.count;i++){for(let c=0;c<3;c++)data[i*4+c]=color.getComponent(i,c)*2*tint[c]!;data[i*4+3]=1;}geometry.setAttribute('color',new THREE.BufferAttribute(data,4));geometry.deleteAttribute('uv');far.set(kind,[...(far.get(kind)??[]),geometry]);
     });
     if(CONTAINER_KINDS.some(kind=>!far.has(kind)||!near.some(part=>part[0]===kind)))throw new Error('Container pack is incomplete');
+    for(const [kind,lod,geometry,material,slot] of near)if(lod===0&&HINGES[kind])this.near.set(kind,[...this.near.get(kind)??[],{geometry,material,slot,shadow:slot!=='glass'}]);
     this.clearLevels();for(const [kind,lod,geometry,material,slot] of near){this.materials.set(slot,material);this.add(kind,lod,geometry,material,slot!=='glass'&&lod===0||slot==='enamel'||slot==='planks'||slot==='sheet'||slot==='canvas');}
     for(const [kind,parts] of far){const merged=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());if(!merged)throw new Error(`Container ${kind} far model is inconsistent`);this.add(kind,2,merged,this.fallback,false);}
     source.traverse(object=>{if(object instanceof THREE.Mesh)(object.geometry as THREE.BufferGeometry).dispose();});this.modelled=true;this.dirty=true;
@@ -116,14 +128,14 @@ export class LootContainers{
   }
   private arrange():void{
     this.dirty=false;this.drawnFrom.copy(this.eye);const buckets=new Map<string,Entry[]>();
-    for(const entry of this.entries.values()){if(!this.visible(entry))continue;const distance=Math.hypot(entry.x-this.eye.x,entry.y-this.eye.y,entry.z-this.eye.z),range=RANGE[entry.kind];if(distance>range[2])continue;const lod=this.modelled?distance<range[0]?0:distance<range[1]?1:2:-1,key=`${entry.kind}${lod}`,bucket=buckets.get(key);if(bucket)bucket.push(entry);else buckets.set(key,[entry]);}
+    for(const entry of this.entries.values()){if(!this.visible(entry)||entry.hinged)continue;const distance=Math.hypot(entry.x-this.eye.x,entry.y-this.eye.y,entry.z-this.eye.z),range=RANGE[entry.kind];if(distance>range[2])continue;const lod=this.modelled?distance<range[0]?0:distance<range[1]?1:2:-1,key=`${entry.kind}${lod}`,bucket=buckets.get(key);if(bucket)bucket.push(entry);else buckets.set(key,[entry]);}
     for(const level of this.levels){const list=buckets.get(`${level.kind}${level.lod}`)??[],{mesh}=level;
       if(list.length>mesh.instanceMatrix.count){mesh.dispose();mesh.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(Math.ceil(list.length*1.5)*16),16);}
       list.forEach((entry,i)=>mesh.setMatrixAt(i,this.matrix(entry)));mesh.count=list.length;mesh.visible=list.length>0;mesh.instanceMatrix.needsUpdate=true;}
   }
   private matrix(entry:Entry):THREE.Matrix4{
     const left=entry.shake/SHAKE,time=SHAKE-entry.shake,sway=entry.kind==='scrapPile'?.012:.055;this.dummy.position.set(entry.x,entry.y,entry.z);
-    this.dummy.rotation.set(Math.sin(time*58)*sway*left*left,entry.yaw,Math.cos(time*47)*sway*left*left*(left>0?1:0),'YXZ');this.dummy.updateMatrix();return this.dummy.matrix;
+    this.dummy.rotation.set(Math.sin(time*58)*sway*left*left,entry.yaw,Math.cos(time*47)*sway*left*left*(left>0?1:0),'YXZ');if(entry.float){const t=this.clock,p=entry.x*.7+entry.z*.3;this.dummy.position.y+=Math.sin(t*.95+p)*.055;this.dummy.rotation.x+=.05+Math.sin(t*.8+p)*.06;this.dummy.rotation.z+=.07+Math.cos(t*.67+p*1.7)*.07;}this.dummy.updateMatrix();return this.dummy.matrix;
   }
   private meet(entry:Entry,ray:THREE.Ray,far:number):ContainerHit|null{
     const solid=CONTAINER_SOLIDS[entry.kind],[w,h,d]=solid.half,reach=far+Math.max(w,d)+h*2;if((entry.x-ray.origin.x)**2+(entry.y-ray.origin.y)**2+(entry.z-ray.origin.z)**2>reach*reach)return null;
@@ -144,12 +156,12 @@ export class LootContainers{
     const group=new THREE.Group(),pieces:Piece[]=[];group.name=`Container pieces ${entry.id}`;group.position.set(entry.x,entry.y,entry.z);group.rotation.y=entry.yaw;let seed=0;for(const char of entry.id)seed=(Math.imul(seed,31)+char.charCodeAt(0))>>>0;
     const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;},color=new THREE.Color();
     const piece=(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number,ry:number,speed:number)=>{color.set(hex);const shade=.75+random()*.45,mesh=new THREE.Mesh(paint(geometry,color.r*shade,color.g*shade,color.b*shade),this.pieceMaterial);mesh.position.set(x,y,z);mesh.rotation.set((random()-.5)*.5,ry,(random()-.5)*.5);mesh.castShadow=true;mesh.receiveShadow=true;mesh.raycast=()=>{};group.add(mesh);const out=Math.atan2(z,x)+(random()-.5)*.7;pieces.push({mesh,velocity:new THREE.Vector3(Math.cos(out)*speed*(.6+random()*.7),1.3+random()*2.1,Math.sin(out)*speed*(.6+random()*.7)),spin:new THREE.Vector3((random()-.5)*13,(random()-.5)*9,(random()-.5)*13),rest:.04});};
-    if(entry.kind==='barrelBlue'||entry.kind==='barrelYellow'){const base=FLAT[entry.kind],rust=0x5a3320;
+    if(entry.kind==='barrelBlue'||entry.kind==='barrelYellow'||entry.kind==='redBarrel'){const base=FLAT[entry.kind],rust=0x5a3320;
       for(let i=0;i<6;i++)for(const y of [.24,.66]){const turn=(i+(y>.5?.5:0))/6*Math.PI*2;piece(new THREE.CylinderGeometry(.29,.29,.36+random()*.08,4,1,true,-.5,.95).translate(0,0,-.29),random()<.22?rust:base,Math.sin(turn)*.29,y,Math.cos(turn)*.29,turn,1.7);}
       piece(new THREE.CylinderGeometry(.27,.27,.014,14),base,.02,.9,0,0,.7);piece(new THREE.TorusGeometry(.29,.013,5,16,3.6),rust,0,.6,.05,0,1.2);for(let i=0;i<5;i++)piece(new THREE.BoxGeometry(.05+random()*.05,.015,.04+random()*.05),rust,(random()-.5)*.4,.3+random()*.5,(random()-.5)*.4,0,2.4);
     }else if(entry.kind==='foodBag'){for(let i=0;i<7;i++)piece(new THREE.PlaneGeometry(.18+random()*.12,.14+random()*.12,2,2),FLAT.foodBag,(random()-.5)*.34,.1+random()*.3,(random()-.5)*.2,random()*6,1.1);for(let i=0;i<4;i++)piece(new THREE.CylinderGeometry(.036,.036,.1,9),[0x8c3526,0xb98a35,0x8f908a,0x486a55][i]!,(random()-.5)*.3,.15+random()*.2,(random()-.5)*.2,0,1.4);
-    }else{const heap=entry.kind==='scrapPile',n=heap?16:14;for(let i=0;i<n;i++){const hex=heap?[0x6e3f28,0x4b4d4c,0x5a3320,0x3f5550][i%4]!:[0x7c6040,0x8d6f4a,0x695038][i%3]!;piece(heap?new THREE.BoxGeometry(.12+random()*.3,.02+random()*.03,.08+random()*.2):new THREE.BoxGeometry(.24+random()*.4,.018,.07+random()*.05),hex,(random()-.5)*(heap?1.4:.6),.1+random()*.4,(random()-.5)*(heap?1.1:.4),random()*6,1.7);}
-      if(!heap)for(let i=0;i<5;i++)piece(new THREE.CylinderGeometry(.036,.036,.1,9),[0x8c3526,0xb98a35,0x8f908a,0x486a55,0x385464][i]!,(random()-.5)*.5,.3,(random()-.5)*.3,0,1.3);}
+    }else{const heap=entry.kind==='scrapPile',n=heap?16:14;for(let i=0;i<n;i++){const hex=heap?[0x6e3f28,0x4b4d4c,0x5a3320,0x3f5550][i%4]!:FLAT_PIECES[entry.kind]?.[i%2]??[0x7c6040,0x8d6f4a,0x695038][i%3]!;piece(heap?new THREE.BoxGeometry(.12+random()*.3,.02+random()*.03,.08+random()*.2):new THREE.BoxGeometry(.24+random()*.4,.018,.07+random()*.05),hex,(random()-.5)*(heap?1.4:.6),.1+random()*.4,(random()-.5)*(heap?1.1:.4),random()*6,1.7);}
+      if(entry.kind==='foodCrate')for(let i=0;i<5;i++)piece(new THREE.CylinderGeometry(.036,.036,.1,9),[0x8c3526,0xb98a35,0x8f908a,0x486a55,0x385464][i]!,(random()-.5)*.5,.3,(random()-.5)*.3,0,1.3);}
     this.root.add(group);this.bursts.push({group,pieces,age:0});
   }
   private clearBurst(burst:Burst):void{for(const {mesh} of burst.pieces)mesh.geometry.dispose();burst.group.removeFromParent();}

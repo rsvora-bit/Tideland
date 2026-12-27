@@ -45,6 +45,3 @@ export function natureMaterials(textures:NatureTextures,host:NatureHost):Record<
   const bark=surfaceMaterial('nature bark',textures.bark,{gain:2.4,normal:1.3,wet:host.wetness});
   return{foliage,plain:matte(plain,.3),moss:matte(moss,.15),rock:matte(rock,.5),sandstone:matte(sandstone,.5),bark:matte(bark,.4)};
 }
-export function shrinkWithDistance(material:THREE.Material,eye:{value:THREE.Vector2},reach:{value:number}):void{
-  wrap(material,'nature-shrink',shader=>{shader.uniforms.natureEye=eye;shader.uniforms.natureReach=reach;shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 natureEye;uniform float natureReach;').replace('#include <project_vertex>','#ifdef USE_INSTANCING\ntransformed*=1.-smoothstep(natureReach*.62,natureReach,distance(instanceMatrix[3].xz,natureEye));\n#endif\n#include <project_vertex>');});
-}

@@ -14,13 +14,13 @@ export class DepthAO extends ShaderPass {
   constructor(private readonly camera:THREE.PerspectiveCamera){
     super({
       name:'TidelandDepthAO',
-      uniforms:{tDiffuse:{value:null},tDepth:{value:null},inverseProjection:{value:new THREE.Matrix4()},resolution:{value:new THREE.Vector2(1,1)},projectionScale:{value:1},strength:{value:.65},candidateProfile:{value:0},sampleRadius:{value:.65},maxRadiusPixels:{value:24},maxDarkening:{value:.18},air:{value:new THREE.Vector4(0,.05,0,0)},airColor:{value:new THREE.Color()},airSun:{value:new THREE.Color()},airSunDir:{value:new THREE.Vector3(0,1,0)},airEye:{value:new THREE.Vector3()},airClock:{value:0},viewToWorld:{value:new THREE.Matrix4()}},
+      uniforms:{tDiffuse:{value:null},tDepth:{value:null},inverseProjection:{value:new THREE.Matrix4()},resolution:{value:new THREE.Vector2(1,1)},projectionScale:{value:1},strength:{value:.65},candidateProfile:{value:0},sampleRadius:{value:.65},maxRadiusPixels:{value:24},maxDarkening:{value:.18},murk:{value:0},air:{value:new THREE.Vector4(0,.05,0,0)},airColor:{value:new THREE.Color()},airSun:{value:new THREE.Color()},airSunDir:{value:new THREE.Vector3(0,1,0)},airEye:{value:new THREE.Vector3()},airClock:{value:0},viewToWorld:{value:new THREE.Matrix4()}},
       vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:`
         uniform sampler2D tDiffuse,tDepth;
         uniform mat4 inverseProjection;
         uniform vec2 resolution;
-        uniform float projectionScale,strength,candidateProfile,sampleRadius,maxRadiusPixels,maxDarkening;
+        uniform float projectionScale,strength,candidateProfile,sampleRadius,maxRadiusPixels,maxDarkening,murk;
         uniform vec4 air;uniform vec3 airColor,airSun,airSunDir,airEye;uniform float airClock;uniform mat4 viewToWorld;
         varying vec2 vUv;
         float airHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -67,6 +67,8 @@ export class DepthAO extends ShaderPass {
             occlusion+=horizon*attenuation*step(sampleDepth,.999998);
           }
           float amount=min(maxDarkening,occlusion*strength/8.)*(1.-smoothstep(45.,100.,-p.z))*edgeWeight;
+          // Water hides a far thing and its contact shadows alike; else only a dark outline of it would be left.
+          if(murk>0.){float haze=murk*length(p);amount*=exp(-haze*haze);}
           gl_FragColor=vec4(withAir(color.rgb*(1.-amount),p,depth),color.a);
         }`
     });

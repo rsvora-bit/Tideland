@@ -40,6 +40,8 @@ export interface ViewmodelOverlay {
   setFlame?(level:number):void;
   /** Both hands swim without a tool; null gives them back to the held item. False when the arms cannot do it. */
   setSwim?(stroke:SwimStroke|null):boolean;
+  /** Models of items on the ground, for everything that has no hand model of its own. */
+  setModels?(source:((item:ItemId)=>THREE.Object3D|null)|null):void;
   update(dt:number,pose:ViewmodelProceduralPose):void;
   diagnostics():Record<string,unknown>;
   dispose():void;

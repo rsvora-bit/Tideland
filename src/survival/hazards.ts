@@ -14,9 +14,9 @@ export function toxicExposureAt(position:Vec3,pois:readonly HazardLandmark[],gen
 }
 
 /** Cold exposure is derived from Gen5 climate, darkness and saved weather; it adds no world/save layout. */
-export function coldExposureAt(climate:ColdClimate,hour:number,weather:'clear'|'rain'|'fog'|'storm',generation:WorldGeneration,revision:number):number{
+export function coldExposureAt(climate:ColdClimate,hour:number,weather:'clear'|'rain'|'fog'|'storm'|'snow',generation:WorldGeneration,revision:number):number{
   if(generation!==5||revision<3||!Number.isFinite(climate.temperature)||!Number.isFinite(hour))return 0;
   const time=((hour%24)+24)%24,daylight=Math.max(0,Math.min(1,(time-6)/2,(20-time)/2)),darkness=1-daylight;
-  const weatherCold=weather==='storm'?.14:weather==='rain'?.06:weather==='fog'?.025:0;
+  const weatherCold=weather==='storm'?.14:weather==='snow'?.08:weather==='rain'?.06:weather==='fog'?.025:0;
   return Math.max(0,Math.min(1,(.42-climate.temperature)*2.7+darkness*.10+weatherCold));
 }

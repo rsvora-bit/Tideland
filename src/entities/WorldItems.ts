@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import {modelItem} from '../items/definitions';
 import type {DroppedItem} from '../core/types';
 
 type ItemModels=()=>Promise<THREE.Object3D>;
 /** Metres at which a lying item changes its level of detail. */
 const ITEM_LODS=[0,6,14] as const;
 
+/** Cartridges in their true size are lost in the grass; lying about they are shown larger. */
+const LYING_SCALE:Readonly<Record<string,number>>={pistolAmmo:2.2,shotgunShells:1.7};
 /** Dropped stacks. Items with an authored model show it; the bag stays for the rest and while the models load. */
 export class WorldItems {
   readonly root=new THREE.Group();readonly objects=new Map<string,THREE.Group>();private mat=new THREE.MeshStandardMaterial({color:'#bbb093',roughness:1});private strapMat=new THREE.MeshStandardMaterial({color:'#625b47',roughness:.92});
@@ -16,6 +17,8 @@ export class WorldItems {
     for(const d of drops){if(this.objects.has(d.id))continue;const g=new THREE.Group();g.position.set(d.position.x,d.position.y,d.position.z);g.rotation.y=this.yaw(d.id);this.items.set(d.id,d.stack.itemId);this.fill(g,d.id);this.root.add(g);this.objects.set(d.id,g);}
     if(drops.length)this.request();
   }
+  /** Where the items lie now. */
+  *places():Iterable<THREE.Vector3>{for(const g of this.objects.values())yield g.position;}
   /** Heading an item was given when it was dropped; its body starts with the same one. */
   yaw(id:string):number{return [...id].reduce((hash,char)=>(hash*31+char.charCodeAt(0))%628,7)/100;}
   /** Moves an item with its body. The model stands on the origin of its group. */
@@ -29,7 +32,7 @@ export class WorldItems {
   }
   private fill(g:THREE.Group,id:string){
     const lod=this.itemModel(this.items.get(id)!);
-    if(lod)g.add(lod);
+    if(lod){const scale=LYING_SCALE[this.items.get(id)!]??1;lod.scale.setScalar(scale);lod.position.y*=scale;g.add(lod);}
     else{const bag=new THREE.Mesh(new THREE.DodecahedronGeometry(.18,1),this.mat);bag.scale.set(1,.65,.85);bag.position.y=.12;bag.castShadow=true;bag.userData.ownGeometry=true;g.add(bag);const strap=new THREE.Mesh(new THREE.BoxGeometry(.025,.22,.30),this.strapMat);strap.position.y=.13;strap.userData.ownGeometry=true;g.add(strap);}
     // Small things are hard to point at: aiming close to one is enough.
     const near=new THREE.Vector3(),at=new THREE.Vector3(),sphere=new THREE.Sphere(at,.2);g.raycast=(ray,hits)=>{at.setFromMatrixPosition(g.matrixWorld);at.y+=.1;if(!ray.ray.intersectSphere(sphere,near))return;const distance=near.distanceTo(ray.ray.origin);if(distance>=ray.near&&distance<=ray.far)hits.push({distance,point:near.clone(),object:g});};g.traverse(o=>{o.userData.dropId=id;});
@@ -37,7 +40,7 @@ export class WorldItems {
   private itemModel(itemId:string):THREE.LOD|null{
     if(!this.models)return null;const lod=new THREE.LOD(),bounds=new THREE.Box3();
     for(const [index,distance] of ITEM_LODS.entries()){
-      const level=new THREE.Group(),prefix=`${modelItem(itemId)}__lod${index}__`;
+      const level=new THREE.Group(),prefix=`${itemId}__lod${index}__`;
       this.models.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.name.startsWith(prefix))return;const mesh=new THREE.Mesh(object.geometry,object.material);mesh.name=object.name;object.matrixWorld.decompose(mesh.position,mesh.quaternion,mesh.scale);mesh.castShadow=index===0;mesh.receiveShadow=true;level.add(mesh);if(index===0)bounds.expandByObject(mesh);});
       if(!level.children.length)return null;lod.addLevel(level,distance);
     }

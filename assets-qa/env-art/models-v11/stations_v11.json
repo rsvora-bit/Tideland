@@ -1,0 +1,109 @@
+{
+ "fishTrap": {
+  "triangles": [
+   5776,
+   2160,
+   410
+  ],
+  "min": [
+   -0.326,
+   0.0,
+   -0.541
+  ],
+  "max": [
+   0.326,
+   0.959,
+   0.486
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "stone",
+   "wood"
+  ]
+ },
+ "barrelFire": {
+  "triangles": [
+   4336,
+   1040,
+   188
+  ],
+  "min": [
+   -0.322,
+   0.0,
+   -0.295
+  ],
+  "max": [
+   0.357,
+   0.887,
+   0.372
+  ],
+  "slots": [
+   "bark",
+   "concrete",
+   "enamel",
+   "glow",
+   "hide",
+   "steel"
+  ]
+ },
+ "waterWheel": {
+  "triangles": [
+   6176,
+   2116,
+   580
+  ],
+  "min": [
+   -0.653,
+   0.0,
+   -0.904
+  ],
+  "max": [
+   0.97,
+   2.014,
+   0.904
+  ],
+  "slots": [
+   "bark",
+   "canvas",
+   "glow",
+   "leather",
+   "paint",
+   "steel",
+   "stone",
+   "wood"
+  ],
+  "pivots": {
+   "rotor": [
+    0,
+    1.12,
+    0
+   ]
+  }
+ },
+ "zipPost": {
+  "triangles": [
+   2750,
+   944,
+   160
+  ],
+  "min": [
+   -0.71,
+   0.0,
+   -0.438
+  ],
+  "max": [
+   0.726,
+   3.066,
+   0.805
+  ],
+  "slots": [
+   "bark",
+   "canvas",
+   "enamel",
+   "steel",
+   "stone",
+   "wood"
+  ]
+ }
+}

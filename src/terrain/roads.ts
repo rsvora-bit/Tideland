@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {Vec3} from '../core/types';
 import type {IslandTerrain} from './island';
+import {freshWaterDistance,lakeEdge} from '../world/freshWater';
 
 /** A bounded 12m grid is built once, then shared by the four POI routes. */
 export class TerrainRoadRouter {
@@ -11,7 +12,9 @@ export class TerrainRoadRouter {
   constructor(private readonly terrain:IslandTerrain){
     this.n=Math.floor(terrain.size/this.step)+1;this.heights=new Float32Array(this.n*this.n);this.cost=new Float32Array(this.heights.length);
     for(let i=0;i<this.heights.length;i++){const p=this.point(i);this.heights[i]=terrain.heightAt(p.x,p.z);}
-    for(let i=0;i<this.cost.length;i++){const p=this.point(i),h=this.heights[i]!,s=terrain.slopeAt(p.x,p.z);this.cost[i]=h<1.4||s>1.2?Infinity:1+s*s*45+Math.pow(Math.max(0,h-18)/24,2)*3+(terrain.revision>=7?Math.max(0,1-(h-1.4)/4)*7:0);}
+    for(let i=0;i<this.cost.length;i++){const p=this.point(i),h=this.heights[i]!,s=terrain.slopeAt(p.x,p.z);this.cost[i]=h<1.4||s>1.2?Infinity:1+s*s*45+Math.pow(Math.max(0,h-18)/24,2)*3+(terrain.revision>=7?Math.max(0,1-(h-1.4)/4)*7:0);
+      // Roads go round lakes and cross a river where the way is short.
+      if(terrain.revision>=10&&terrain.fresh){if(terrain.fresh.lakes.some(l=>lakeEdge(l,p.x,p.z)<9))this.cost[i]=Infinity;else if(freshWaterDistance(terrain.fresh,p.x,p.z)<9)this.cost[i]!+=7;}}
   }
   private point(i:number):Vec3{return {x:(i%this.n)*this.step-this.terrain.halfSize,y:0,z:Math.floor(i/this.n)*this.step-this.terrain.halfSize};}
   private cell(p:Vec3):number{

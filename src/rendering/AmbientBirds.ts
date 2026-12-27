@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {withoutSnow} from './snowCover';
 import {BIRD_LIMIT,BirdLife,type BirdCall,type BirdFrame,type BirdKind,type BirdWorld} from '../world/birdLife';
 export {placeFlocks,type BirdFlock} from '../world/birdLife';
 
@@ -50,7 +51,7 @@ function farGeometry():THREE.BufferGeometry{
 const DETAIL=52,SEEN=330;
 
 function birdMaterial(vertexColors:boolean,glow:{value:number}):THREE.MeshLambertMaterial{
-  const material=new THREE.MeshLambertMaterial({vertexColors,side:THREE.DoubleSide});material.name='Bird feathers';
+  const material=new THREE.MeshLambertMaterial({vertexColors,side:THREE.DoubleSide});withoutSnow(material);material.name='Bird feathers';
   material.onBeforeCompile=shader=>{
     // Light from the ground and the sky keeps pale birds pale when they are seen from below.
     shader.uniforms.birdGlow=glow;shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float birdGlow;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*birdGlow;');

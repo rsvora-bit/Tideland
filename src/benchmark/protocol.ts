@@ -3,9 +3,12 @@ export const CINEMATIC_ROUTE_VERSION='6.0.0';
 export const SEVERE_FRAME_GAP_MS=1000;
 export const isSevereFrameGap=(intervalMs:number,thresholdMs=SEVERE_FRAME_GAP_MS):boolean=>!Number.isFinite(intervalMs)||intervalMs>thresholdMs;
 
-export type BenchmarkMode='quick'|'cinematic';
+export type BenchmarkMode='quick'|'cinematic'|'grand'|'custom';
 export type BenchmarkPhase='transition'|'warmup'|'measure';
-export type BenchmarkWeather='clear'|'rain'|'fog'|'storm';
+export type BenchmarkWeather='clear'|'rain'|'fog'|'storm'|'snow';
+export type BenchmarkGroup='day'|'transport'|'water'|'events';
+/** A calm look at something that may move, a walk of the camera, or a ride with the vehicle. */
+export type BenchmarkMotion='still'|'walk'|'ride';
 export interface BenchmarkSceneDefinition {
   id:string;
   name:string;
@@ -14,6 +17,11 @@ export interface BenchmarkSceneDefinition {
   quick?:boolean;
   /** Water in the soil and standing on it when the scene begins, 0 to 1. */
   ground?:readonly [number,number];
+  /** Missing: the day on the island, on foot. */
+  group?:BenchmarkGroup;
+  motion?:BenchmarkMotion;
+  /** The scene needs the Development Island instead of the fixed island. */
+  world?:'development';
   anchor:'coast'|'forest'|'settlement'|'highland';
   timeOfDay:number;
   weather:BenchmarkWeather;
@@ -32,6 +40,8 @@ export interface BenchmarkModeDefinition {
 export const BENCHMARK_MODES:Record<BenchmarkMode,BenchmarkModeDefinition>={
   quick:{id:'quick',protocol:'tideland-quick',protocolVersion:5,measurementSeconds:5,warmupSeconds:.5,transitionSeconds:1.35},
   cinematic:{id:'cinematic',protocol:'tideland-cinematic',protocolVersion:6,measurementSeconds:20,warmupSeconds:1.5,transitionSeconds:4},
+  grand:{id:'grand',protocol:'tideland-grand',protocolVersion:1,measurementSeconds:12,warmupSeconds:1.5,transitionSeconds:2.5},
+  custom:{id:'custom',protocol:'tideland-custom',protocolVersion:1,measurementSeconds:12,warmupSeconds:1.5,transitionSeconds:2.5},
 };
 
 /**
@@ -55,9 +65,70 @@ export const CINEMATIC_SCENES:readonly BenchmarkSceneDefinition[]=[
   {id:'sunset-shore',name:'Sunset over the Sea',nameCs:'Západ slunce nad mořem',anchor:'coast',timeOfDay:17.7,weather:'clear',...LOW},
   {id:'night-camp',name:'Fire and Torch at Night',nameCs:'Oheň a pochodeň v noci',anchor:'settlement',timeOfDay:21.5,weather:'clear',...LOW},
 ];
+/**
+ * Added in v0.20: the railway, the sea, snow and the other journeys. They live in the large run and in an own choice, so results of the quick and the cinematic run stay
+ * comparable with older ones. `BenchmarkTour.ts` holds their ways; the offsets are only the way out on an island without the place.
+ */
+export const JOURNEY_SCENES:readonly BenchmarkSceneDefinition[]=[
+  {id:'coastal-railway',group:'transport',motion:'still',name:'Coastal Railway',nameCs:'Pobřežní trať',anchor:'coast',timeOfDay:8.2,weather:'clear',...LOW},
+  {id:'train-cab',group:'transport',motion:'ride',name:'Train Cab',nameCs:'Kabina vlaku',anchor:'coast',timeOfDay:9.6,weather:'clear',...LOW},
+  {id:'railway-bridge',group:'transport',motion:'still',name:'Railway Bridge',nameCs:'Železniční most',anchor:'coast',timeOfDay:10.3,weather:'clear',...LOW},
+  {id:'double-track-junction',group:'transport',motion:'still',name:'Double Track Junction',nameCs:'Dvojkolejka s výhybkou',anchor:'highland',timeOfDay:12.4,weather:'clear',...LOW},
+  {id:'road-junction',group:'transport',motion:'walk',name:'Road Junction',nameCs:'Křižovatka silnic',anchor:'settlement',timeOfDay:15.2,weather:'clear',...LOW},
+  {id:'underground-metro',group:'transport',motion:'still',name:'Underground Metro',nameCs:'Podzemní metro',anchor:'settlement',timeOfDay:13,weather:'clear',...LOW},
+  {id:'night-metro',group:'transport',motion:'ride',name:'Night Metro',nameCs:'Noční metro',anchor:'settlement',timeOfDay:22.4,weather:'clear',...LOW},
+  {id:'forest-zipline',group:'transport',motion:'ride',name:'Forest Zipline',nameCs:'Lanovka lesem',anchor:'forest',timeOfDay:14.1,weather:'clear',...LOW},
+  {id:'river-estuary',group:'water',motion:'walk',name:'River Estuary',nameCs:'Ústí řeky',anchor:'coast',timeOfDay:7.2,weather:'clear',...LOW},
+  {id:'river-rapids',group:'water',motion:'walk',name:'River Rapids',nameCs:'Říční peřeje',anchor:'coast',timeOfDay:11.3,weather:'clear',...LOW},
+  {id:'lighthouse-coast',group:'water',motion:'walk',name:'Lighthouse Coast',nameCs:'Pobřeží s majákem',anchor:'coast',timeOfDay:17.6,weather:'clear',...LOW},
+  {id:'boat-journey',group:'water',motion:'ride',name:'Boat Journey',nameCs:'Plavba člunem',anchor:'coast',timeOfDay:16.4,weather:'clear',...LOW},
+  {id:'ocean-dive',group:'water',motion:'ride',name:'Ocean Dive',nameCs:'Ponor do oceánu',anchor:'coast',timeOfDay:11.8,weather:'clear',...LOW},
+  {id:'underwater-lab',group:'water',motion:'walk',name:'Underwater Lab',nameCs:'Podmořská laboratoř',anchor:'coast',timeOfDay:12.6,weather:'clear',...LOW},
+  {id:'mountain-snowfall',group:'events',motion:'walk',name:'Mountain Snowfall',nameCs:'Sněžení v horách',anchor:'highland',timeOfDay:13.4,weather:'snow',...LOW},
+  {id:'supply-drop',group:'events',motion:'still',name:'Supply Drop',nameCs:'Shoz zásob',anchor:'settlement',timeOfDay:10.6,weather:'clear',...LOW},
+  {id:'development-island',group:'events',motion:'walk',name:'Development Island',nameCs:'Vývojový ostrov',anchor:'settlement',timeOfDay:14.6,weather:'clear',world:'development',...LOW},
+];
+/** Every scene there is; the one that needs another world comes last, so the island changes once. */
+export const GRAND_SCENES:readonly BenchmarkSceneDefinition[]=[...CINEMATIC_SCENES,...JOURNEY_SCENES];
+/** One line about every place, for the choice before a run. */
+export const SCENE_NOTES:Readonly<Record<string,{en:string;cs:string}>>={
+  'sunrise-shore':{en:'Low sun and long shadows',cs:'Nízké slunce a dlouhé stíny'},
+  'coastal-awakening':{en:'Morning walk along the sand',cs:'Ranní cesta po písku'},
+  'coast-from-above':{en:'The widest view of the island',cs:'Nejširší výhled na ostrov'},
+  'into-the-wilderness':{en:'Dense forest at eye level',cs:'Hustý les v úrovni očí'},
+  'felling-and-mining':{en:'Falling trees, chips and broken rock',cs:'Padající stromy, třísky a rozbitá skála'},
+  'old-outpost':{en:'Abandoned buildings and wreckage',cs:'Opuštěné budovy a vraky'},
+  'wetland-rain':{en:'Rain, puddles and reeds',cs:'Déšť, louže a rákos'},
+  'after-the-rain':{en:'Wet forest in the sun',cs:'Mokrý les na slunci'},
+  'against-the-storm':{en:'Wind, high waves and heavy rain',cs:'Vítr, vysoké vlny a silný déšť'},
+  'homestead':{en:'A house with its workshops',cs:'Dům s dílnami'},
+  'mountain-horizon':{en:'The farthest view on the island',cs:'Nejdelší výhled na ostrově'},
+  'campfire-clearing':{en:'Fire and smoke under the trees',cs:'Oheň a kouř pod stromy'},
+  'sunset-shore':{en:'Sun in the water, reflections',cs:'Slunce ve vodě, odlesky'},
+  'night-camp':{en:'Light of a fire and a torch in the dark',cs:'Světlo ohně a pochodně ve tmě'},
+  'coastal-railway':{en:'A train passes above the sea',cs:'Vlak projíždí nad mořem'},
+  'train-cab':{en:'Ride in the cab of a heavy engine',cs:'Jízda v kabině těžké lokomotivy'},
+  'railway-bridge':{en:'A long freight train on the bridge',cs:'Dlouhý nákladní vlak na mostě'},
+  'double-track-junction':{en:'Two trains meet beside the points',cs:'Dva vlaky se míjejí u výhybky'},
+  'road-junction':{en:'Asphalt roads meet in the woods',cs:'Asfaltové silnice se potkávají v lese'},
+  'underground-metro':{en:'A train arrives at the platform',cs:'Vlak přijíždí k nástupišti'},
+  'night-metro':{en:'From the dark tunnel into the night',cs:'Z temného tunelu do noci'},
+  'forest-zipline':{en:'Fast ride between the tree tops',cs:'Rychlá jízda mezi korunami'},
+  'river-estuary':{en:'Fresh water meets the sea',cs:'Sladká voda se potkává s mořem'},
+  'river-rapids':{en:'The steepest stream on the island',cs:'Nejprudší potok na ostrově'},
+  'lighthouse-coast':{en:'The lighthouse in the evening light',cs:'Maják ve večerním světle'},
+  'boat-journey':{en:'Fast boat along the coast',cs:'Rychlý člun podél pobřeží'},
+  'ocean-dive':{en:'Down along the slope to the laboratory',cs:'Po svahu dolů k laboratoři'},
+  'underwater-lab':{en:'Dry rooms on the sea floor',cs:'Suché místnosti na mořském dně'},
+  'mountain-snowfall':{en:'Thick snow and white slopes',cs:'Husté sněžení a bílé svahy'},
+  'supply-drop':{en:'Plane, parachute and smoke',cs:'Letadlo, padák a kouř'},
+  'development-island':{en:'Terminal and yards of the test island',cs:'Terminál a dvory zkušebního ostrova'},
+};
 export const QUICK_SCENES:readonly BenchmarkSceneDefinition[]=CINEMATIC_SCENES.filter(scene=>scene.quick);
 /** The places a mode walks through, in order. */
-export const benchmarkScenes=(mode:BenchmarkMode):readonly BenchmarkSceneDefinition[]=>mode==='quick'?QUICK_SCENES:CINEMATIC_SCENES;
+export const benchmarkScenes=(mode:BenchmarkMode,chosen:readonly string[]=[]):readonly BenchmarkSceneDefinition[]=>mode==='quick'?QUICK_SCENES:mode==='cinematic'?CINEMATIC_SCENES:mode==='grand'?GRAND_SCENES:GRAND_SCENES.filter(scene=>chosen.includes(scene.id));
+/** Seconds a run takes, without the loading of a world. */
+export const benchmarkSeconds=(mode:BenchmarkMode,scenes:number):number=>{const m=BENCHMARK_MODES[mode];return scenes*(m.measurementSeconds+m.warmupSeconds+m.transitionSeconds);};
 
 /** Frames drawn without focus are never measured: their scene starts over. These limits decide when a run is INVALID instead. */
 export const BENCHMARK_MAX_INTERRUPTIONS=3;

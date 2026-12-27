@@ -3,7 +3,9 @@ import {CUES,LEGACY_PLAY_CUES,type CueSpec} from './cues';
 import {clamp01,edgeFade,hashString,occlusionFilter,pickVariation,seededRandom,terrainOcclusion,type HeightSampler,type ShoreProbe,type SpatialSoundEvent,type Vec3Like} from './spatial';
 import {thunderVoice} from '../survival/storm';
 import {computeOceanFilterHz,computeRainFilterHz} from '../rendering/worldVisualEngine';
-import {type LoopKind} from './synth';
+import type {SynthLoop} from './synth';
+import {RECORDED,isRecorded,recordingUrl,type RecordedLoop} from './recordings';
+export type LoopKind=SynthLoop|RecordedLoop;
 import {runSynthRequest,type SynthRequest,type SynthResult} from './synthJobs';
 
 export type FootstepSurface='sand'|'grass'|'forest'|'rock'|'wood'|'mud'|'water'|'snow'|'stone'|'metal';
@@ -16,7 +18,7 @@ export function ambientLayerLevels(biome:string):{ocean:number;foliage:number;wi
 }
 
 /** A looping world emitter (campfire, furnace, generator…) supplied each frame by the world bridge. */
-export interface LoopEmitter {id:string;kind:LoopKind;position:Vec3Like;gain:number;max:number;ref?:number}
+export interface LoopEmitter {id:string;kind:LoopKind;position:Vec3Like;gain:number;max:number;ref?:number;/** Speed of the sound, 1 as recorded. */rate?:number}
 
 export type AudioState='idle'|'running'|'suspended'|'unavailable';
 
@@ -47,12 +49,15 @@ function setPannerPosition(p:PannerNode,pos:Vec3Like,t:number,tau=0){
  * method keeps its signature and gains an optional world position. Buses:
  * master(limiter) ← sfx | ui | ambience(beds + world emitters) | music.
  */
+interface RoofSound {hz:number;q:number;gain:number}
+/** Boards knock low, stone swallows most of it, sheet metal rattles bright. */
+const ROOF_SOUND:Record<'wood'|'stone'|'metal',RoofSound>={wood:{hz:520,q:.8,gain:.85},stone:{hz:210,q:.7,gain:.4},metal:{hz:2700,q:1.5,gain:.95}};
 export class AudioMixer {
   private ctx:AudioContext|null=null;
   private master:GainNode|null=null;private limiter:DynamicsCompressorNode|null=null;private meter:AnalyserNode|null=null;
   private sfx:GainNode|null=null;private ui:GainNode|null=null;private ambience:GainNode|null=null;private music:GainNode|null=null;private nature:GainNode|null=null;private animals:GainNode|null=null;
   private beds:GainNode|null=null;private emitterBus:GainNode|null=null;
-  private wind:{gain:GainNode;filter:BiquadFilterNode}|null=null;private foliage:GainNode|null=null;private rain:{gain:GainNode;filter:BiquadFilterNode}|null=null;private oceanBed:{gain:GainNode;filter:BiquadFilterNode}|null=null;
+  private wind:{gain:GainNode;filter:BiquadFilterNode}|null=null;private foliage:GainNode|null=null;private rain:{gain:GainNode;filter:BiquadFilterNode}|null=null;private oceanBed:{gain:GainNode;filter:BiquadFilterNode}|null=null;private roof:{gain:GainNode;filter:BiquadFilterNode}|null=null;
   private bedSources:AudioBufferSourceNode[]=[];private pools=new Map<string,AudioBuffer[]>();private loopBuffers=new Map<LoopKind,AudioBuffer>();private lastVariation=new Map<string,number>();private renderedVariations=new Map<string,Set<number>>();
   private worker:Worker|null=null;private nextJob=1;private jobs=new Map<number,(data:Float32Array<ArrayBuffer>)=>void>();private pendingLoops=new Set<LoopKind>();private pendingCues=new Set<string>();
   private voices:Voice[]=[];private loops=new Map<string,LoopVoice>();
@@ -93,11 +98,13 @@ export class AudioMixer {
     this.worker=createSynthWorker();this.stats.synthesis=this.worker?'worker':'main';
     if(this.worker)this.worker.onmessage=(event:MessageEvent<SynthResult>)=>this.onSynthResult(event.data);
     // Bed sources start as soon as their buffer exists (immediately on the fallback path).
-    const bed=(kind:LoopKind,filter?:BiquadFilterNode)=>{const gain=ctx.createGain();gain.gain.value=0;if(filter)filter.connect(gain);gain.connect(this.beds!);this.withLoopBuffer(kind,buffer=>{if(this.ctx!==ctx)return;const now=ctx.currentTime,entry=ctx.createGain();entry.gain.setValueAtTime(0,now);entry.gain.setTargetAtTime(1,now,.08);const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(entry);entry.connect(filter??gain);source.start(now,this.random()*buffer.duration);this.bedSources.push(source);});return gain;};
+    const bed=(kind:LoopKind,filter?:BiquadFilterNode,also?:BiquadFilterNode)=>{const gain=ctx.createGain();gain.gain.value=0;if(filter)filter.connect(gain);gain.connect(this.beds!);this.withLoopBuffer(kind,buffer=>{if(this.ctx!==ctx)return;const now=ctx.currentTime,entry=ctx.createGain();entry.gain.setValueAtTime(0,now);entry.gain.setTargetAtTime(1,now,.08);const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(entry);entry.connect(filter??gain);if(also)entry.connect(also);source.start(now,this.random()*buffer.duration);this.bedSources.push(source);});return gain;};
     const windFilter=ctx.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=700;windFilter.Q.value=.4;
     const rainFilter=ctx.createBiquadFilter();rainFilter.type='lowpass';rainFilter.frequency.value=1400;rainFilter.Q.value=.35;
+    // The roof hears the same rain through a filter of its own.
+    const roofFilter=ctx.createBiquadFilter(),roofGain=ctx.createGain();roofFilter.type='bandpass';roofFilter.frequency.value=520;roofFilter.Q.value=.8;roofGain.gain.value=0;roofFilter.connect(roofGain);roofGain.connect(this.beds);this.roof={gain:roofGain,filter:roofFilter};
     const oceanFilter=ctx.createBiquadFilter();oceanFilter.type='lowpass';oceanFilter.frequency.value=750;oceanFilter.Q.value=.35;
-    this.wind={gain:bed('wind',windFilter),filter:windFilter};this.foliage=bed('foliage');this.rain={gain:bed('rain',rainFilter),filter:rainFilter};this.oceanBed={gain:bed('surf',oceanFilter),filter:oceanFilter};
+    this.wind={gain:bed('wind',windFilter),filter:windFilter};this.foliage=bed('foliage');this.rain={gain:bed('rain',rainFilter,roofFilter),filter:rainFilter};this.oceanBed={gain:bed('surf',oceanFilter),filter:oceanFilter};
     // Unchanged music pad.
     const pad=ctx.createGain();pad.gain.value=.24;pad.connect(this.music);const low=ctx.createOscillator(),high=ctx.createOscillator(),padFilter=ctx.createBiquadFilter();padFilter.type='lowpass';padFilter.frequency.value=260;low.type='sine';high.type='sine';low.frequency.value=82.4;high.frequency.value=123.5;low.connect(padFilter);high.connect(padFilter);padFilter.connect(pad);low.start();high.start();
     // The browser loads its directional hearing data with the first HRTF panner and drops it with the last one; until then a near sound has no direction.
@@ -129,6 +136,19 @@ export class AudioMixer {
     const next=clamp01(rain),w=wind===undefined?this.wind01:clamp01(wind),st=storm===undefined?this.storm:clamp01(storm);
     if(Math.abs(next-this.lastRain)<.015&&Math.abs(w-this.wind01)<.02&&Math.abs(st-this.storm)<.02)return;
     this.lastRain=next;this.wind01=w;this.storm=st;this.updateBeds();
+  }
+  private cover:RoofSound|null=null;private closed=0;
+  /** Rain on a roof: walls take the open rain away, the roof drums in the voice of what it is made of. */
+  setShelter(shelter:{roof:boolean;closed:number;cover:'wood'|'stone'|'metal'|null}){const cover=shelter.roof?ROOF_SOUND[shelter.cover??'wood']:null;if(cover===this.cover&&Math.abs(shelter.closed-this.closed)<.05)return;this.cover=cover;this.closed=shelter.roof?shelter.closed:0;this.updateBeds();}
+  private hall:{send:GainNode;wet:GainNode;room:ConvolverNode}|null=null;private echo=0;
+  /** Bare walls round the player, 0 outside to 1 deep in a tunnel: steps and engines come back from them and the weather stays outside. */
+  setEcho(amount:number){
+    const next=Math.max(0,Math.min(1,amount));if(!this.ctx||Math.abs(next-this.echo)<.02&&(next>0)===(this.echo>0))return;this.echo=next;const ctx=this.ctx;
+    if(!this.hall&&next>0&&typeof ctx.createConvolver==='function'){
+      const seconds=1.7,n=Math.round(ctx.sampleRate*seconds),tail=ctx.createBuffer(2,n,ctx.sampleRate),random=seededRandom(0x3e7a1);for(let c=0;c<2;c++){const d=tail.getChannelData(c);let low=0;for(let i=0;i<n;i++){const t=i/ctx.sampleRate;low+=((random()*2-1)-low)*(.55*Math.exp(-t*1.8)+.05);d[i]=i<ctx.sampleRate*.018?0:low*Math.exp(-t*3.6);}}
+      const room=ctx.createConvolver(),send=ctx.createGain(),wet=ctx.createGain();room.buffer=tail;wet.gain.value=0;send.gain.value=1;send.connect(room);room.connect(wet);wet.connect(this.master!);this.sfx!.connect(send);this.emitterBus!.connect(send);this.hall={send,wet,room};
+    }
+    setParam(this.hall?.wet.gain,.85*next,ctx.currentTime,.35);setParam(this.beds?.gain,1-.93*next,ctx.currentTime,.4);
   }
   private water:BiquadFilterNode|null=null;private underWater=0;
   /** With the head under water everything above it turns dull and the sea itself comes close. */
@@ -168,8 +188,10 @@ export class AudioMixer {
     setParam(this.wind.gain.gain,(.058+wind*.18+storm*.13)*layers.wind*(1+altitude*(.36+.34*wind)),t,.85);
     setParam(this.wind.filter.frequency,400+wind*1050+storm*480,t,.85);
     setParam(this.foliage?.gain,layers.foliage*(.38+wind*.75)*(this.worldActive?1:.6),t,1.4);
-    setParam(this.rain?.gain.gain,Math.pow(rain,1.15)*(.52+storm*.40),t,.70);
-    setParam(this.rain?.filter.frequency,computeRainFilterHz(rain,storm),t,.70);
+    setParam(this.rain?.gain.gain,Math.pow(rain,1.15)*(.52+storm*.40)*(this.cover?.72-.5*this.closed:1),t,.70);
+    setParam(this.rain?.filter.frequency,computeRainFilterHz(rain,storm)*(this.cover?.7-.4*this.closed:1),t,.70);
+    setParam(this.roof?.gain.gain,this.cover?Math.pow(rain,1.1)*(.8+storm*.35)*this.cover.gain:0,t,.45);
+    if(this.cover){setParam(this.roof?.filter.frequency,this.cover.hz,t,.2);setParam(this.roof?.filter.Q,this.cover.q,t,.2);}
     // Distant non-directional ocean bed crossfades smoothly into the directional surf emitter near shore.
     const near=this.worldActive?this.smoothedShore.proximity:0;
     setParam(this.oceanBed?.gain.gain,this.underWater>0?.34+.2*this.underWater:(layers.ocean*.15+.012)*(1-near*.60)*(1+storm*.25),t,this.underWater>0?.2:1.15);
@@ -223,6 +245,7 @@ export class AudioMixer {
       voice.emitter=e;voice.dyingUntil=null;
       const tau=e.id===SHORE_EMITTER?.38:.16;
       setParam(voice.gain.gain,e.gain*edgeFade(d,e.max)*filter.gain,t,tau);
+      if(e.rate)setParam(voice.source.playbackRate,e.rate,t,.12);
       setParam(voice.filter.frequency,filter.cutoff,t,e.id===SHORE_EMITTER?.42:.2);
       if(voice.panner)setPannerPosition(voice.panner,e.position,t,e.id===SHORE_EMITTER?.32:.08);
     }
@@ -259,6 +282,7 @@ export class AudioMixer {
   /** Calls back with a loop buffer: at once when cached or on the fallback path, else when the worker delivers. */
   private withLoopBuffer(kind:LoopKind,done:(buffer:AudioBuffer)=>void){
     const cached=this.loopBuffers.get(kind);if(cached){done(cached);return;}
+    if(isRecorded(kind)){this.recorded(kind,done);return;}
     const store=(data:Float32Array<ArrayBuffer>)=>{if(!this.ctx)return;let buffer=this.loopBuffers.get(kind);if(!buffer){const started=performance.now();buffer=this.toBuffer(data);this.noteMainThread(performance.now()-started);this.loopBuffers.set(kind,buffer);this.stats.renderedBuffers++;}this.pendingLoops.delete(kind);done(buffer);};
     if(this.worker){
       // One request per kind; later callers wait for the same buffer.
@@ -269,6 +293,12 @@ export class AudioMixer {
     }
     const started=performance.now(),result=runSynthRequest({id:0,type:'loop',kind,sampleRate:this.ctx!.sampleRate});
     this.stats.renderMs+=performance.now()-started;store(result.data!);
+  }
+  private recordings=new Map<RecordedLoop,Promise<AudioBuffer|null>>();
+  /** The first engine that runs fetches the whole set, so the horn answers at once. A missing file leaves silence and is asked for again later. */
+  private recorded(kind:RecordedLoop,done:(buffer:AudioBuffer)=>void):void{
+    const ctx=this.ctx!;for(const k of RECORDED)if(!this.recordings.has(k))this.recordings.set(k,fetch(recordingUrl(k)).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.arrayBuffer();}).then(data=>ctx.decodeAudioData(data)).then(buffer=>{if(this.ctx===ctx){this.loopBuffers.set(k,buffer);this.stats.renderedBuffers++;}return buffer;}).catch(error=>{console.warn('Train sound',k,error);this.recordings.delete(k);return null;}));
+    void this.recordings.get(kind)!.then(buffer=>{if(buffer&&this.ctx===ctx)done(buffer);});
   }
   private loopWaiters:{kind:LoopKind;done:(buffer:AudioBuffer)=>void}[]=[];
 
@@ -441,7 +471,7 @@ export class AudioMixer {
       sampleRate:this.ctx?.sampleRate??0,baseLatency:this.ctx?.baseLatency??0,
       activeVoices:this.voices.length,activeLoops:this.loops.size,loops:[...this.loops.values()].map(v=>({id:v.id,kind:v.kind,gain:+v.gain.gain.value.toFixed(3),cutoff:Math.round(v.filter.frequency.value),dying:v.dyingUntil!==null})),
       pools:this.pools.size,loopBuffers:this.loopBuffers.size,
-      beds:{wind:+(this.wind?.gain.gain.value??0).toFixed(3),windCutoff:Math.round(this.wind?.filter.frequency.value??0),foliage:+(this.foliage?.gain.value??0).toFixed(3),rain:+(this.rain?.gain.gain.value??0).toFixed(3),oceanBed:+(this.oceanBed?.gain.gain.value??0).toFixed(3)},
+      beds:{wind:+(this.wind?.gain.gain.value??0).toFixed(3),windCutoff:Math.round(this.wind?.filter.frequency.value??0),foliage:+(this.foliage?.gain.value??0).toFixed(3),rain:+(this.rain?.gain.gain.value??0).toFixed(3),roof:+(this.roof?.gain.gain.value??0).toFixed(3),roofHz:Math.round(this.roof?.filter.frequency.value??0),oceanBed:+(this.oceanBed?.gain.gain.value??0).toFixed(3)},
       buses:{master:+(this.master?.gain.value??0).toFixed(3),sfx:+(this.sfx?.gain.value??0).toFixed(3),ui:+(this.ui?.gain.value??0).toFixed(3),ambience:+(this.ambience?.gain.value??0).toFixed(3),nature:+(this.nature?.gain.value??0).toFixed(3),animals:+(this.animals?.gain.value??0).toFixed(3),music:+(this.music?.gain.value??0).toFixed(3)},
       shore:{...this.shore},weather:{rain:this.lastRain,wind:this.wind01,storm:this.storm},biome:this.biome,worldActive:this.worldActive,
       meter:{rmsDb:db(rms),peakDb:db(peak),limiterReductionDb:+(this.limiter?.reduction??0).toFixed(2)},
@@ -464,7 +494,7 @@ export class AudioMixer {
   async dispose(){
     for(const voice of [...this.voices])this.releaseVoice(voice);
     for(const voice of [...this.loops.values()])this.releaseLoop(voice);
-    const ctx=this.ctx;this.ctx=null;this.state='idle';this.ears=null;this.worker?.terminate();this.worker=null;this.jobs.clear();this.loopWaiters=[];this.pendingLoops.clear();this.pendingCues.clear();for(const source of this.bedSources){try{source.stop();}catch{/* never started */}source.disconnect();}this.bedSources=[];this.pools.clear();this.renderedVariations.clear();this.loopBuffers.clear();
+    const ctx=this.ctx;this.hall=null;this.echo=0;this.ctx=null;this.state='idle';this.ears=null;this.worker?.terminate();this.worker=null;this.jobs.clear();this.loopWaiters=[];this.pendingLoops.clear();this.pendingCues.clear();for(const source of this.bedSources){try{source.stop();}catch{/* never started */}source.disconnect();}this.bedSources=[];this.pools.clear();this.renderedVariations.clear();this.loopBuffers.clear();
     if(ctx&&ctx.state!=='closed')await ctx.close();
   }
 }

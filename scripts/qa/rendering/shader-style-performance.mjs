@@ -1,15 +1,15 @@
-// GPU time and frame pacing of the three styles on the same run: sprint and turn through a new world.
+// GPU time and frame pacing of the four styles on the same run: sprint and turn through a new world.
 //   node scripts/qa/rendering/shader-style-performance.mjs [preset=high] [vsync=on|off] [repeats=2]
 // The order of the styles rotates, so warming up or throttling does not favour one of them. Close other programs first.
 import {chromium} from 'playwright-core';import fs from 'node:fs';import {productionLook} from '../visual/settle.mjs';
-const [,,preset='high',vsync='on',repeats='2']=process.argv,out=process.env.TIDELAND_QA_DIR||'test-results/shader-style-performance',STYLES=['original','cinematic','vibrant'],size={width:1920,height:1080};fs.mkdirSync(out,{recursive:true});
+const [,,preset='high',vsync='on',repeats='2']=process.argv,out=process.env.TIDELAND_QA_DIR||'test-results/shader-style-performance',STYLES=['original','cinematic','vibrant','ultra'],size={width:1920,height:1080};fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:[`--use-angle=${process.env.TIDELAND_QA_ANGLE||'metal'}`]}),page=await browser.newPage({viewport:size});page.setDefaultTimeout(90000);
 await page.addInitScript(v=>{localStorage.setItem('tideland:settings:v1',JSON.stringify({settingsVersion:3,quality:'high',vsync:v}));},vsync==='on');
 await page.goto(productionLook(process.env.TIDELAND_QA_URL||'http://127.0.0.1:5071/'));const at=s=>page.waitForFunction(s=>window.__TIDELAND?.getScreen()===s&&(document.querySelector('.loading-screen')?.hidden??true),s);await at('menu');
 await page.evaluate(()=>document.querySelector('.menu-screen [data-action="new"]').click());await page.locator('#world-seed').fill('731942');await page.locator('[data-save-action="new"][data-save-slot="1"]').click();await at('playing');
 await page.evaluate(q=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');if(q!=='high')a.graphicsPresetForTest(q);a.setGpuSamplingIntervalForTest(1);},preset);await page.mouse.click(960,540);await page.waitForTimeout(1200);
 const PLACES=[{name:'forest at sunrise',x:-208,z:208,time:6.75},{name:'coast in the evening',x:-598,z:364,time:16.7},{name:'storm on the coast',x:-598,z:364,time:15,kind:'storm'}],runs=[];
-for(const [n,p] of PLACES.entries())for(let r=0;r<+repeats;r++)for(let i=0;i<3;i++){const style=STYLES[(i+r+n)%3];
+for(const [n,p] of PLACES.entries())for(let r=0;r<+repeats;r++)for(let i=0;i<4;i++){const style=STYLES[(i+r+n)%4];
   await page.evaluate(({p,style})=>{const a=window.__TIDELAND,s=a.sim().state;a.shaderStyleForTest(style);s.timeOfDay=p.time;Object.assign(s.progression.weather,{kind:p.kind??'clear',blend:p.kind?1:0,rain:p.kind?1:0,storm:p.kind==='storm'?1:0,mist:0,remaining:9000});a.teleport({x:p.x,y:a.height(p.x,p.z)+.1,z:p.z});a.lookAt({x:p.x-30,y:a.height(p.x,p.z)+3,z:p.z+17});},{p,style});await page.waitForTimeout(900);
   await page.evaluate(()=>{window.__TIDELAND.resetGpuMeasurementWindowForTest();const f=window.__f=[];let last=0,go=window.__run=(window.__run??0)+1;const step=t=>{if(window.__run!==go)return;if(last)f.push(t-last);last=t;requestAnimationFrame(step);};requestAnimationFrame(step);});
   await page.keyboard.down('w');await page.keyboard.down('Shift');for(let k=0;k<28;k++){await page.evaluate(k=>document.dispatchEvent(new MouseEvent('mousemove',{movementX:k<14?34:-34})),k);await page.waitForTimeout(125);}await page.keyboard.up('w');await page.keyboard.up('Shift');

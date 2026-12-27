@@ -3,7 +3,7 @@ import {openGame} from '../lib/play.mjs';
 const g=await openGame({name:'critters'}),{api,wait,shot}=g,only=process.env.TIDELAND_QA_ONLY?.split(','),check=(label,value,detail='')=>{g.check(value,label,detail);return true;};
 await g.world();await g.page.addStyleTag({content:'.game-screen,.game-screen *,.notifications,.notifications *{visibility:hidden!important}'});
 // Portraits are taken where plants are thin, or grass would hide half of them.
-const plants=thin=>api(t=>window.__TIDELAND.settingsForTest({foliageDensity:t?.25:1,foliageDistance:t?.5:1}),thin);
+const plants=thin=>api(t=>window.__TIDELAND.settingsForTest({foliageDensity:t?.25:1,foliageDistance:t?.5:1,vegetationDistance:t?'low':'high'}),thin);
 const state=()=>api(()=>window.__TIDELAND.crittersForTest()),at=(x,z,yaw=0,pitch=-.05)=>api(a=>window.__TIDELAND.standForTest(...a),[x,z,yaw,pitch]);
 const setup=(weather,hour)=>api(([w,h])=>{window.__TIDELAND.setWeatherForTest(w);window.__TIDELAND.setHourForTest(h);},[weather,hour]);
 const wish=kind=>api(k=>window.__TIDELAND.critterWishForTest(k),kind),photo=(id,distance,side)=>api(a=>window.__TIDELAND.critterPhotoForTest(...a),[id,distance,side]);

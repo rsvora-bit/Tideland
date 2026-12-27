@@ -5,6 +5,7 @@ import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { Input } from '../input/Input';
 import type {GameState,Settings,Vec3} from '../core/types';
 import {Swimming,WATER,edgeCurrent,wadeFactor} from './swimming';
+import {FINS} from '../survival/diving';
 import type {WakePose} from './wakeUp';
 
 export class PlayerController {
@@ -45,7 +46,9 @@ export class PlayerController {
   private blocked=false;
   readonly swim=new Swimming();
   /** Height of the drawn sea at a point; without it the world is dry. */
-  seaAt:((x:number,z:number)=>number)|null=null;
+  seaAt:((x:number,z:number,y?:number)=>number)|null=null;
+  /** Height of the top of a ladder within reach, or null. */
+  ladderTop:((p:{x:number;y:number;z:number},towards:{x:number;z:number})=>number|null)|null=null;
   halfSize=Infinity;
   /** Depth of the feet below the surface, metres. */
   depth=0;
@@ -81,6 +84,16 @@ export class PlayerController {
     this.camera.rotation.set(this.pitch,this.cameraYaw,this.settings.cameraShake?this.swayRoll:0);
   }
 
+  /** Turned by the ground under the feet, such as the floor of a train in a curve. */
+  turn(angle:number){if(!angle)return;this.yaw+=angle;this.cameraYaw+=angle;this.camera.rotation.order='YXZ';this.camera.rotation.y=this.cameraYaw;const c=Math.cos(angle),s=Math.sin(angle),{x,y}=this.velocity;this.velocity.set(x*c+y*s,-x*s+y*c);}
+  face(yaw:number,pitch:number){this.yaw=this.cameraYaw=yaw;this.pitch=pitch;}
+  /** Steps to a place without a fall or a slide. */
+  stand(p:{x:number;y:number;z:number}){this.velocity.set(0,0);this.physics.teleport(p);}
+  /** Hangs from something that carries the body; the view follows smoothly. */
+  glide(p:Vec3,first=false){this.glidedEye.copy(this.currentEye);this.teleport(p,false);if(!first)this.previousEye.copy(this.glidedEye);}
+  private readonly glidedEye=new THREE.Vector3();
+  /** Falls on from where it hangs, with this speed over the ground. */
+  letGo(x:number,z:number){this.velocity.set(x,z);this.suppressLanding=false;}
   jump(){this.jumpBufferRemaining=PLAYER.JUMP_BUFFER_TIME;this.suppressLanding=false;}
   toggleAutoRun(){this.autoRun=!this.autoRun;return this.autoRun;}
   setSettings(s:Settings){this.settings=s;this.headBob=s.headBob;}
@@ -91,7 +104,7 @@ export class PlayerController {
     const side=active?Number(this.input.down(keys.right))-Number(this.input.down(keys.left)):0;
     if(active&&this.input.down(keys.backward))this.autoRun=false;
     const forward=active?(this.autoRun&&manualForward>=0?Math.max(1,manualForward):manualForward):0;
-    const start=this.physics.position(),sea=this.seaAt?.(start.x,start.z)??-Infinity,inWater=this.swim.swimming;this.depth=Math.max(0,sea-start.y);
+    const start=this.physics.position(),sea=this.seaAt?.(start.x,start.z,start.y)??-Infinity,inWater=this.swim.swimming;this.depth=Math.max(0,sea-start.y);
     // Nobody crouches with the head under water.
     const crouchWanted=active&&this.input.down(keys.crouch)&&!inWater&&this.depth<.8;
     const wasGrounded=this.grounded;
@@ -113,8 +126,9 @@ export class PlayerController {
     if(this.sprintRecoveryLocked&&state.player.stats.stamina>=PLAYER.SPRINT_RESUME_STAMINA)this.sprintRecoveryLocked=false;
     this.sprinting=Boolean(sprintHeld&&sprintDirection&&sprintPosture&&sprintGroundState&&!this.sprintRecoveryLocked&&!this.blocked&&state.player.stats.stamina>3);
 
+    const fins=state.player.equipment?.feet==='divingFins';
     const postureSpeed=THREE.MathUtils.lerp(PLAYER.WALK_SPEED,PLAYER.CROUCH_SPEED,this.crouchBlend);
-    const moveSpeed=(this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed)*(inWater?1:wadeFactor(this.depth));
+    const moveSpeed=(this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed)*(inWater?1:wadeFactor(this.depth)*(fins?FINS.LAND:1));
 
     // Ground movement follows the body heading, while free-look can rotate the camera independently.
     this.camera.rotation.order='YXZ';
@@ -123,7 +137,7 @@ export class PlayerController {
     const hasWish=this.wish.lengthSq()>.0001;
     this.targetVelocity.set(hasWish?this.wish.x*moveSpeed:0,hasWish?this.wish.z*moveSpeed:0);
 
-    const water=this.swim.step(dt,this.vertical,{depth:this.depth,grounded:this.grounded,forward,moving:hasWish,pitch:this.pitch,up:active&&this.input.down(keys.jump),down:active&&this.input.down(keys.crouch),sprint:sprintHeld,stamina:state.player.stats.stamina,stuck:this.stuck});
+    const water=this.swim.step(dt,this.vertical,{depth:this.depth,grounded:this.grounded,forward,moving:hasWish,pitch:this.pitch,up:active&&this.input.down(keys.jump),down:active&&this.input.down(keys.crouch),sprint:sprintHeld,stamina:state.player.stats.stamina,stuck:this.stuck,push:fins?FINS.SWIM:1});
     if(water.swimming!==inWater&&water.swimming){this.onWater('enter',Math.min(1,Math.max(.25,-this.vertical/9)));this.jumpBufferRemaining=0;}
     if(water.swimming){
       this.sprinting=water.sprinting;const pace=water.speed*water.flat;this.targetVelocity.set(this.wish.x*pace,this.wish.z*pace);
@@ -163,6 +177,9 @@ export class PlayerController {
     else if(this.grounded&&this.vertical<0)this.vertical=-1.2;
     else{this.vertical-=PLAYER.GRAVITY*dt;if(this.depth>.4&&this.vertical<-3)this.vertical*=Math.exp(-5*dt);}
     this.vertical=Math.max(this.vertical,-32);
+    // On a ladder: towards it climbs up, or down while looking down; away from it or a jump lets go.
+    const ladder=!water.swimming&&active?this.ladderTop?.(start,{x:this.wish.x,z:this.wish.z})??null:null;
+    if(ladder!==null&&this.jumpCooldown<=0){const down=this.pitch<-.75&&!this.grounded;this.vertical=hasWish?(down?-2.1:start.y>ladder-.12?1.5:2.3):0;if(!hasWish)this.velocity.set(0,0);else if(start.y<ladder-.12)this.velocity.multiplyScalar(.35);}
 
     const impactVelocity=this.vertical,before=this.physics.position();
     this.grounded=this.physics.move({x:this.velocity.x*dt,y:this.vertical*dt,z:this.velocity.y*dt});

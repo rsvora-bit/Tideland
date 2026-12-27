@@ -170,9 +170,9 @@ export function wildlifeClip(species: WildlifeSpecies, state: WildlifeState, met
 // ---------- stations, buildings, items ----------
 /** stations.glb node prefix equals the StationKind; front faces glTF +Z like the current StationRenderer. */
 export const stationAsset = (kind: StationKind): string => kind;
-export const STATION_PARTS: Partial<Record<StationKind, readonly string[]>> = { recycler: ['drum', 'drum2'], generator: ['fan'], powerSwitch: ['toggle'], lamp: ['bulb'], homesteadCore: ['beacon'], campfire: ['fire'], furnace: ['fire'], secureCache: ['latch'] };
+export const STATION_PARTS: Partial<Record<StationKind, readonly string[]>> = { recycler: ['drum', 'drum2'], generator: ['fan'], powerSwitch: ['toggle'], lamp: ['bulb'], homesteadCore: ['beacon'], campfire: ['fire'], furnace: ['fire'], secureCache: ['latch'], dryingRack: ['hides', 'meat'], largeFurnace: ['fire'], campStove: ['fire'], barrelFire: ['ember'], rainCollector: ['water'], windGenerator: ['rotor', 'meter'], waterWheel: ['rotor', 'meter'], solarPanel: ['meter'], batteryBank: ['needle', 'meter'], repairBench: ['wheel'], wallLamp: ['bulb'] };
 /** Rotation pivots copied from the verified stations.json source manifest, in station-local metres. */
-export const STATION_PIVOTS: Partial<Record<StationKind,Readonly<Record<string,readonly [number,number,number]>>>> = { recycler:{drum:[-.44,.9,.13],drum2:[-.44,.9,-.13]},generator:{fan:[-.355,.29,-.01]},powerSwitch:{toggle:[0,.47,.09]},homesteadCore:{beacon:[0,1.6,0]},furnace:{door:[-.17,.55,.52]}, ...{cookingBench:{fire:[.52,.36,.04]}} };
+export const STATION_PIVOTS: Partial<Record<StationKind,Readonly<Record<string,readonly [number,number,number]>>>> = { recycler:{drum:[-.44,.9,.13],drum2:[-.44,.9,-.13]},generator:{fan:[-.355,.29,-.01]},powerSwitch:{toggle:[0,.47,.09]},homesteadCore:{beacon:[0,1.6,0]},furnace:{door:[-.17,.55,.52]}, ...{cookingBench:{fire:[.52,.36,.04]}}, rainCollector:{water:[0,.5,0]}, windGenerator:{rotor:[0,4.98,.36]}, waterWheel:{rotor:[0,1.12,0]}, batteryBank:{needle:[-.045,.545,.125]}, repairBench:{wheel:[.42,1.086,-.02]} };
 /** building_<grade>.glb; same origin and size as StructureRenderer. */
 export const structureAsset = (piece: PieceType, grade: StructureGrade): { file: string; asset: string } => ({ file: `building_${grade}.glb`, asset: `${piece}_${grade}` });
 /** items.glb node prefix equals the ItemId; kits of placeable stations reuse the station model at reduced scale. */
@@ -183,7 +183,7 @@ export const itemAsset = (item: ItemId): string => item;
 export const PROP_SLOT: Readonly<Record<string, { family: string; tile: number; metal?: number }>> = {
   wood: { family: 'textures-v3/old-wood', tile: 1.2 }, planks: { family: 'textures-v3/building-wood', tile: 1.6 }, bark: { family: 'textures-v2/bark', tile: 1 }, steel: { family: 'textures-v4/metal-worn', tile: 1, metal: .12 },
   paint: { family: 'textures-v3/painted-metal', tile: 1, metal: .05 }, sheet: { family: 'textures-ind/steel-sheet-rust', tile: 1.5, metal: .08 }, rust: { family: 'textures-v3/rust-metal', tile: 1, metal: .05 }, canvas: { family: 'textures-v4/canvas', tile: .3 },
-  leather: { family: 'textures-v4/leather', tile: .45 }, concrete: { family: 'textures-ind/concrete-old', tile: 2 }, stone: { family: 'textures-v4/granite', tile: 1.2 }, oreiron: { family: 'textures-v4/ore-iron', tile: .5 }, oresulfur: { family: 'textures-v4/ore-sulfur', tile: .5 },
+  leather: { family: 'textures-v4/leather', tile: .45 }, concrete: { family: 'textures-ind/concrete-old', tile: 2 }, stone: { family: 'textures-v4/granite', tile: 1.2 }, gravel: { family: 'textures-v4/granite', tile: .5 }, oreiron: { family: 'textures-v4/ore-iron', tile: .5 }, oresulfur: { family: 'textures-v4/ore-sulfur', tile: .5 },
   orehq: { family: 'textures-v4/ore-hq', tile: .5 }, fur: { family: 'textures-v4/fur', tile: .36 }, plastic: { family: 'textures-ind/plastic-dark', tile: 1 }, hide: { family: 'textures-v4/hide', tile: .5 }, poly: { family: 'textures-v4/suede', tile: .12 },
 };
 /** Skinned slots: the tile is baked into the UVs. `eye` uses vertex colour only. */

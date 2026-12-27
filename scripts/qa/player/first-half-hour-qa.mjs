@@ -16,14 +16,20 @@ const bad=async text=>{const s=await state();trouble.push(`${stamp(s)} ${text}`)
 const aim=p=>api(p=>window.__TIDELAND.lookAt(p),p),flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),over=async()=>{const s=await state();await sample(s);return s.t>=minutes*60;};
 const alive=async()=>{const s=await state();if(s.screen!=='dead')return true;await bad(`died: ${await page.locator(".death-cause").innerText({timeout:900}).catch(()=>"cause not shown")} (${JSON.stringify(s.stats)})`);await page.screenshot({path:`${g.out}/death.jpg`,type:'jpeg'});await page.locator('[data-action="respawn"]').first().click();await g.ready('playing').catch(()=>{});await g.lock();return false;};
 /** Walks to a point with W, turning past whatever stops it. */
+let home=null;
+/** A point beside the own house when it stands in the way; walking straight would lead in through the open door and end at the back wall. */
+const aroundHome=(from,to)=>{if(!home||flat(from,home)<3||flat(to,home)<3)return null;const dx=to.x-from.x,dz=to.z-from.z,long=Math.hypot(dx,dz)||1,t=Math.max(0,Math.min(1,((home.x-from.x)*dx+(home.z-from.z)*dz)/long**2)),side=((home.x-from.x)*dz-(home.z-from.z)*dx)/long;
+  if(Math.hypot(from.x+dx*t-home.x,from.z+dz*t-home.z)>3.2)return null;const turn=side>0?-1:1;return{x:home.x+dz/long*5*turn,z:home.z-dx/long*5*turn};};
 async function walk(target,near=2,seconds=70){
-  await bag(false);const start=Date.now();let last=(await state()).p,still=0,side=1;await page.keyboard.down('KeyW');let run=false;
+  const beside=aroundHome((await state()).p,target);if(beside)await walk(beside,1.2,20);
+  await bag(false);const start=Date.now();const from=(await state()).p;let last=from,still=0,side=1;await page.keyboard.down('KeyW');let run=false;
   try{while(Date.now()-start<seconds*1000){
     const s=await state();if(s.screen!=='playing'){if(!await alive())return false;}const d=flat(s.p,target);if(d<=near)return true;
     if(s.stats.stamina>45&&!run&&d>9){await page.keyboard.down('ShiftLeft');run=true;}if((s.stats.stamina<14||d<6)&&run){await page.keyboard.up('ShiftLeft');run=false;}
     if(flat(s.p,last)<.25)still++;else still=0;last=s.p;
     if(still>=2){const turn=side*(still>5?1.9:1.1);side=still%4===3?-side:side;const a=Math.atan2(target.x-s.p.x,target.z-s.p.z)+turn;await aim({x:s.p.x+Math.sin(a)*8,y:s.p.y+1.4,z:s.p.z+Math.cos(a)*8});await page.keyboard.press('Space');await g.wait(850);}
     else await aim({x:target.x,y:s.p.y+1.5,z:target.z});await g.wait(230);}
+    const s=await state(),at=v=>`${v.x.toFixed(1)},${v.y.toFixed(1)},${v.z.toFixed(1)}`;say(`${stamp(s)} WALK from ${at(from)} to ${at(target)} ended at ${at(s.p)}, ${s.structures} pieces, holds ${s.slots[s.active]??'nothing'}`);await page.screenshot({path:`${g.out}/stuck-${Math.round(s.t)}.jpg`,type:'jpeg',quality:70});
     return false;}finally{await page.keyboard.up('KeyW');if(run)await page.keyboard.up('ShiftLeft');}
 }
 /** Opens or closes the inventory with its key and makes sure that it happened. */
@@ -42,7 +48,7 @@ async function aimTrunk(p){const from=(await state()).p,a=Math.atan2(p.x-from.x,
 async function strike(kind,item,want,tool){if(!await hold(tool)){await bad(`no ${tool} to hold`);return false;}
   for(let n=0;n<10&&!await over();n++){const s=await state();if((s.items[item]??0)>=want)return true;if(!s.slots.includes(tool)){await bad(`${tool} broke`);return false;}const node=await nearest(kind);if(!node){await bad(`no ${kind} within 260 m`);return false;}
     const near=kind==='tree'?1.9:2.3;if(!await walk(node.p,near+.3)){skip.set(node.id,1);if(flat((await state()).p,node.p)>4){await bad(`${kind} at ${node.d.toFixed(0)} m could not be reached`);continue;}}
-    await hold(tool);let same=0,before=await left(node.id);for(let k=0;k<60&&await left(node.id)>0;k++){const now=await state();if(now.screen!=='playing')break;if((now.items[item]??0)>=want)return true;if(kind==='tree')await aimTrunk(node.p);else await aim({x:node.p.x,y:node.p.y+.35+.12*(k%3),z:node.p.z});await page.mouse.down();await g.wait(150);await page.mouse.up();await g.wait(520);const after=await left(node.id);if(after===before&&same===3){await page.keyboard.down('KeyW');await g.wait(350);await page.keyboard.up('KeyW');}if(after===before&&++same>7){skip.set(node.id,1);await bad(`blows with ${tool} did not reach ${kind}`);break;}if(after!==before)same=0;before=after;}
+    await hold(tool);let same=0,before=await left(node.id);for(let k=0;k<60&&await left(node.id)>0;k++){const now=await state();if(now.screen!=='playing')break;if(!now.slots.includes(tool))break;if((now.items[item]??0)>=want)return true;if(kind==='tree')await aimTrunk(node.p);else await aim({x:node.p.x,y:node.p.y+.35+.12*(k%3),z:node.p.z});await page.mouse.down();await g.wait(150);await page.mouse.up();await g.wait(520);const after=await left(node.id);if(after===before&&same===3){await page.keyboard.down('KeyW');await g.wait(350);await page.keyboard.up('KeyW');}if(after===before&&++same>7){skip.set(node.id,1);await bad(`blows with ${tool} did not reach ${kind}`);break;}if(after!==before)same=0;before=after;}
     if(!await alive())return false;}
   return false;}
 async function craft(id,item,count=1){const before=(await state()).items[item]??0;await bag(true);let made=false;try{const card=page.locator(`[data-recipe="${id}"]:visible`).first();await card.scrollIntoViewIfNeeded({timeout:3000});await card.click({timeout:4000});await g.wait(200);const button=page.locator('.craft-button:visible').first();if(!await button.isEnabled())await bad(`craft ${id}: button is off · ${(await page.locator('.recipe-detail:visible').first().innerText()).replace(/\s+/g,' ').slice(0,220)}`);else{for(let i=0;i<count;i++)await button.click();made=true;}}catch(error){await bad(`craft ${id}: ${String(error).slice(0,160)}`);}
@@ -57,7 +63,8 @@ async function eat(){let s=await state();if(s.stats.hunger<72&&(s.items.cookedMe
 /** Builds one piece as a player does: B opens the plan, Q chooses the piece, the mouse aims and places it. Tries the given aims until one is accepted. */
 async function build(piece,aims){const count=async()=>(await state()).structures,panel=page.locator('.piece-selector:visible').first();const before=await count();
   if(!await panel.isVisible().catch(()=>false)){await page.keyboard.press('KeyB');await g.wait(300);}
-  for(let i=0;i<7&&!await page.locator(`[data-piece="${piece}"].active`).first().isVisible().catch(()=>false);i++){await page.keyboard.press('KeyQ');await g.wait(180);}
+  // Turns the wheel the shorter way round, as a player would: the plan has many more pieces than it once had.
+  for(let i=0;i<20;i++){const way=await page.locator('.piece-selector:visible').first().evaluate((el,piece)=>{const all=[...el.querySelectorAll('[data-piece]')],n=all.length,now=all.findIndex(x=>x.classList.contains('active')),to=all.findIndex(x=>x.dataset.piece===piece),d=((to-now)%n+n)%n;return d===0?0:d<=n/2?1:-1;},piece);if(!way)break;await page.mouse.wheel(0,way*100);await g.wait(180);}
   let reason='';for(const p of aims){await aim(p);await g.wait(260);if(!await page.locator('.build-reason.valid').first().isVisible().catch(()=>false)){reason=await page.locator('.build-reason').first().innerText().catch(()=>'');continue;}await page.mouse.down();await g.wait(70);await page.mouse.up();await g.wait(300);if(await count()>before)return true;}
   await bad(`${piece} could not be built · ${reason.replace(/\s+/g,' ')}`);return false;}
 const house=()=>api(()=>window.__TIDELAND.snapshot().structures.map(s=>({id:s.id,type:s.pieceType,p:s.position,open:s.open})));
@@ -73,7 +80,9 @@ async function shelter(){for(let i=0;i<6&&(await state()).items.wood<420&&!await
   const gate=(await house()).find(x=>x.type==='doorway');await build('door',[1,1.4,.6,1.8].map(y=>({...gate.p,y:gate.p.y+y})));await build('roof',[...ring(1.4,3.1,8),...ring(.6,4,8),...ring(1.5,2.6,8)]);
   if(await page.locator('.piece-selector:visible').first().isVisible().catch(()=>false))await page.keyboard.press('KeyB');await g.wait(300);
   const door=(await house()).find(x=>x.type==='door');if(door){const was=door.open;for(let i=0;i<4&&(await house()).find(x=>x.id===door.id).open===was;i++){await aim({x:door.p.x,y:door.p.y+.7+.3*i,z:door.p.z});await g.wait(350);await page.keyboard.press('KeyE');await g.wait(500);}if((await house()).find(x=>x.id===door.id).open===was)await bad('the door did not open with E');}
-  const types=(await house()).map(x=>x.type);if(['foundation','wall','doorway','door','roof'].every(x=>types.includes(x))){await reach('small house with a door',types.join());return true;}return false;}
+  const types=(await house()).map(x=>x.type);if(['foundation','wall','doorway','door','roof'].every(x=>types.includes(x))){await reach('small house with a door',types.join());
+    // The script walks straight at its goals, so it leaves through the open door first; this also shows that the door lets a player out.
+    const out=Math.hypot(gate.p.x-base.p.x,gate.p.z-base.p.z)||1;if(await walk({x:base.p.x+(gate.p.x-base.p.x)/out*5,z:base.p.z+(gate.p.z-base.p.z)/out*5},1.2,15)){home=base.p;await reach('out through the door');}else await bad('the open door did not let the player out');return true;}return false;}
 try{
   await g.world(seed);await g.wait(9000);await reach('awake on the beach');
   await pick('fiber','fiber',60)&&await reach('60 fiber');await pick('wood','wood',60)&&await reach('driftwood picked');await pick('berries','berries',8)&&await reach('berries');

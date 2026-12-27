@@ -99,8 +99,9 @@ try {
   assert.match(diagnostics, /CULL\s+[\d.]+ms/i);
   await page.keyboard.press('Shift+F3');
 
-  assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 9, 'new test world must use revision 9');
-  assert.equal(initial.trees.length, 3795, 'revision 9 must retain its expected deterministic tree set');
+  assert.equal(await page.evaluate(() => window.__TIDELAND.snapshot().worldRevision), 13, 'new test world must use revision 13');
+  // 3762 before revision 12: roads, railway, stations and caves take the room of 305 trees.
+  assert.equal(initial.trees.length, 3457, 'revision 12 must retain its expected deterministic tree set');
   assert.ok(initial.generatedTreeModels.trees > 0, 'original Blender tree geometry should replace procedural silhouettes in runtime instanced batches');
   assert.ok(initial.generatedTreeModels.batches > 0, 'authored Blender tree variants should be active');
   const WOODS = { 10: 'alder', 11: 'alder_bushy', 12: 'willow', 13: 'willow_low', 14: 'dune_pine', 15: 'wind_pine', 16: 'aspen', 17: 'rowan', 18: 'tall_oak', 19: 'full_spruce' };

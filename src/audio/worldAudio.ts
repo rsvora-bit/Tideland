@@ -13,6 +13,11 @@ export const STATION_LOOPS:Partial<Record<Station['kind'],{kind:LoopEmitter['kin
   campfire:{kind:'fire',gain:.55,max:24,ref:2.5,running:s=>s.active&&stationStatus(s)!=='BLOCKED_NO_FUEL'},
   cookingBench:{kind:'fire',gain:.4,max:18,ref:2,running:s=>s.active&&stationStatus(s)==='PROCESSING'},
   furnace:{kind:'furnace',gain:.6,max:28,ref:3,running:s=>s.active&&(stationStatus(s)==='ON'||stationStatus(s)==='PROCESSING')},
+  largeFurnace:{kind:'furnace',gain:.75,max:34,ref:3.5,running:s=>s.active&&(stationStatus(s)==='ON'||stationStatus(s)==='PROCESSING')},
+  campStove:{kind:'fire',gain:.4,max:16,ref:2,running:s=>s.active&&stationStatus(s)!=='BLOCKED_NO_FUEL'},
+  barrelFire:{kind:'fire',gain:.45,max:20,ref:2.2,running:s=>s.active&&stationStatus(s)!=='BLOCKED_NO_FUEL'},
+  waterWheel:{kind:'machine',gain:.12,max:18,ref:3,running:s=>(s.level??0)>.05},
+  windGenerator:{kind:'machine',gain:.16,max:20,ref:4,running:s=>(s.level??0)>.12},
   generator:{kind:'machine',gain:.45,max:30,ref:3,running:s=>s.active&&stationStatus(s)==='ON'},
   recycler:{kind:'recycler',gain:.5,max:24,ref:3,running:s=>s.active&&stationStatus(s)==='PROCESSING'},
 };
@@ -74,6 +79,10 @@ export interface WorldAudioFrame {
   heightAt:HeightSampler;
   torchLit:boolean;
   torchPosition?:Vec3Like;
+  /** Sounds of moving things, such as the train. */
+  more?:readonly LoopEmitter[];
+  /** Nearest points of running fresh water. */
+  streams?:readonly (Vec3Like&{loud:number})[];
   moment?:NatureMoment;
 }
 
@@ -97,6 +106,8 @@ export class WorldAudio {
     if(this.shoreTimer<=0){this.shoreTimer=SHORE_INTERVAL;this.shore=probeShore(frame.heightAt,l.x,l.z);this.mixer.setShore(this.shore);}
     const emitters=stationEmitters(frame.stations);
     if(frame.torchLit&&frame.torchPosition)emitters.push({id:'held:torch',kind:'torch',position:frame.torchPosition,gain:.22,max:10,ref:1});
+    frame.streams?.forEach((s,i)=>emitters.push({id:`stream:${i}`,kind:'stream',position:{x:s.x,y:s.y,z:s.z},gain:.34*s.loud,max:26,ref:2.5}));
+    if(frame.more)emitters.push(...frame.more);
     this.mixer.setEmitters(emitters);
     this.hush-=frame.dt;const night=moment?Math.max(0,1-moment.daylight/.3):0,dusk=moment?Math.max(0,1-Math.abs(moment.daylight-.35)/.35):0,rain=moment?.rain??0,storm=moment?.storm??0;
     for(const actor of frame.actors){

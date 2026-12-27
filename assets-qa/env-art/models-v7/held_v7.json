@@ -1,0 +1,654 @@
+{
+ "steelHatchet": {
+  "triangles": [
+   1966,
+   0,
+   0
+  ],
+  "min": [
+   -0.272,
+   0.0,
+   -0.079
+  ],
+  "max": [
+   0.262,
+   0.051,
+   0.138
+  ],
+  "slots": [
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "steelPickaxe": {
+  "triangles": [
+   1982,
+   0,
+   0
+  ],
+  "min": [
+   -0.362,
+   0.0,
+   -0.247
+  ],
+  "max": [
+   0.331,
+   0.062,
+   0.232
+  ],
+  "slots": [
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "huntingKnife": {
+  "triangles": [
+   2080,
+   0,
+   0
+  ],
+  "min": [
+   -0.149,
+   0.0,
+   -0.021
+  ],
+  "max": [
+   0.156,
+   0.031,
+   0.049
+  ],
+  "slots": [
+   "canvas",
+   "steel",
+   "wood"
+  ]
+ },
+ "waterJug": {
+  "triangles": [
+   2154,
+   0,
+   0
+  ],
+  "min": [
+   -0.114,
+   0.0,
+   -0.114
+  ],
+  "max": [
+   0.114,
+   0.383,
+   0.118
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "steel",
+   "wood"
+  ],
+  "pivots": {
+   "handle": [
+    0,
+    0.24,
+    0
+   ]
+  }
+ },
+ "mushroom": {
+  "triangles": [
+   1572,
+   0,
+   0
+  ],
+  "min": [
+   -0.072,
+   0.0,
+   -0.062
+  ],
+  "max": [
+   0.072,
+   0.101,
+   0.095
+  ],
+  "slots": [
+   "enamel",
+   "stone"
+  ]
+ },
+ "oilLantern": {
+  "triangles": [
+   3534,
+   0,
+   0
+  ],
+  "min": [
+   -0.079,
+   0.0,
+   -0.075
+  ],
+  "max": [
+   0.079,
+   0.305,
+   0.075
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "fire",
+   "glass",
+   "plastic",
+   "steel",
+   "wood"
+  ],
+  "pivots": {
+   "handle": [
+    0,
+    0.19,
+    0
+   ]
+  }
+ },
+ "mushroomSoup": {
+  "triangles": [
+   1852,
+   0,
+   0
+  ],
+  "min": [
+   -0.059,
+   0.0,
+   -0.059
+  ],
+  "max": [
+   0.097,
+   0.084,
+   0.059
+  ],
+  "slots": [
+   "enamel",
+   "steel"
+  ]
+ },
+ "herbTea": {
+  "triangles": [
+   1748,
+   0,
+   0
+  ],
+  "min": [
+   -0.046,
+   0.0,
+   -0.056
+  ],
+  "max": [
+   0.076,
+   0.078,
+   0.046
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "hide",
+   "steel"
+  ]
+ },
+ "driedMeat": {
+  "triangles": [
+   2608,
+   0,
+   0
+  ],
+  "min": [
+   -0.128,
+   0.0,
+   -0.055
+  ],
+  "max": [
+   0.131,
+   0.038,
+   0.08
+  ],
+  "slots": [
+   "canvas",
+   "enamel"
+  ]
+ },
+ "cannedFruit": {
+  "triangles": [
+   2188,
+   0,
+   0
+  ],
+  "min": [
+   -0.051,
+   0.0,
+   -0.051
+  ],
+  "max": [
+   0.051,
+   0.102,
+   0.052
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "glass"
+  ]
+ },
+ "herbalSalve": {
+  "triangles": [
+   1392,
+   0,
+   0
+  ],
+  "min": [
+   -0.057,
+   0.0,
+   -0.055
+  ],
+  "max": [
+   0.099,
+   0.09,
+   0.071
+  ],
+  "slots": [
+   "enamel",
+   "steel"
+  ]
+ },
+ "cannedFish": {
+  "triangles": [
+   2804,
+   0,
+   0
+  ],
+  "min": [
+   -0.07,
+   0.0,
+   -0.046
+  ],
+  "max": [
+   0.07,
+   0.055,
+   0.092
+  ],
+  "slots": [
+   "enamel",
+   "steel"
+  ]
+ },
+ "berries": {
+  "triangles": [
+   4338,
+   0,
+   0
+  ],
+  "min": [
+   -0.122,
+   0.0,
+   -0.079
+  ],
+  "max": [
+   0.14,
+   0.052,
+   0.057
+  ],
+  "slots": [
+   "bark",
+   "enamel"
+  ]
+ },
+ "cookedMeat": {
+  "triangles": [
+   2930,
+   0,
+   0
+  ],
+  "min": [
+   -0.104,
+   0.0,
+   -0.076
+  ],
+  "max": [
+   0.155,
+   0.04,
+   0.065
+  ],
+  "slots": [
+   "enamel"
+  ]
+ },
+ "relayAccessCard": {
+  "triangles": [
+   686,
+   0,
+   0
+  ],
+  "min": [
+   -0.066,
+   0.0,
+   -0.065
+  ],
+  "max": [
+   0.047,
+   0.004,
+   0.034
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "plastic",
+   "steel"
+  ]
+ },
+ "sulfurOre": {
+  "triangles": [
+   10760,
+   0,
+   0
+  ],
+  "min": [
+   -0.121,
+   0.0,
+   -0.093
+  ],
+  "max": [
+   0.127,
+   0.166,
+   0.096
+  ],
+  "slots": [
+   "enamel",
+   "oresulfur",
+   "stone"
+  ]
+ },
+ "hqMetalOre": {
+  "triangles": [
+   10320,
+   0,
+   0
+  ],
+  "min": [
+   -0.102,
+   0.0,
+   -0.114
+  ],
+  "max": [
+   0.121,
+   0.159,
+   0.094
+  ],
+  "slots": [
+   "steel",
+   "stone"
+  ]
+ },
+ "binoculars": {
+  "triangles": [
+   3408,
+   0,
+   0
+  ],
+  "min": [
+   -0.117,
+   0.0,
+   -0.079
+  ],
+  "max": [
+   0.116,
+   0.081,
+   0.119
+  ],
+  "slots": [
+   "enamel",
+   "leather",
+   "plastic",
+   "steel"
+  ]
+ },
+ "fuel": {
+  "triangles": [
+   1040,
+   0,
+   0
+  ],
+  "min": [
+   -0.164,
+   0.0,
+   -0.072
+  ],
+  "max": [
+   0.192,
+   0.368,
+   0.072
+  ],
+  "slots": [
+   "enamel",
+   "leather",
+   "rust",
+   "steel"
+  ]
+ },
+ "leatherCap": {
+  "triangles": [
+   3136,
+   0,
+   0
+  ],
+  "min": [
+   -0.127,
+   0.0,
+   -0.143
+  ],
+  "max": [
+   0.126,
+   0.229,
+   0.132
+  ],
+  "slots": [
+   "fur",
+   "leather"
+  ]
+ },
+ "clothHeadwrap": {
+  "triangles": [
+   5468,
+   0,
+   0
+  ],
+  "min": [
+   -0.12,
+   0.0,
+   -0.137
+  ],
+  "max": [
+   0.138,
+   0.213,
+   0.14
+  ],
+  "slots": [
+   "canvas"
+  ]
+ },
+ "rainCape": {
+  "triangles": [
+   4966,
+   0,
+   0
+  ],
+  "min": [
+   -0.264,
+   0.0,
+   -0.264
+  ],
+  "max": [
+   0.264,
+   0.057,
+   0.226
+  ],
+  "slots": [
+   "canvas",
+   "steel"
+  ]
+ },
+ "protectiveHood": {
+  "triangles": [
+   8086,
+   0,
+   0
+  ],
+  "min": [
+   -0.16,
+   0.0,
+   -0.163
+  ],
+  "max": [
+   0.16,
+   0.293,
+   0.18
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "leather",
+   "plastic",
+   "steel"
+  ]
+ },
+ "hide": {
+  "triangles": [
+   2172,
+   0,
+   0
+  ],
+  "min": [
+   -0.237,
+   0.0,
+   -0.208
+  ],
+  "max": [
+   0.239,
+   0.04,
+   0.26
+  ],
+  "slots": [
+   "fur",
+   "leather"
+  ]
+ },
+ "shirt": {
+  "triangles": [
+   2748,
+   0,
+   0
+  ],
+  "min": [
+   -0.258,
+   0.0,
+   -0.226
+  ],
+  "max": [
+   0.258,
+   0.045,
+   0.192
+  ],
+  "slots": [
+   "canvas",
+   "wood"
+  ]
+ },
+ "pants": {
+  "triangles": [
+   1868,
+   0,
+   0
+  ],
+  "min": [
+   -0.135,
+   0.0,
+   -0.209
+  ],
+  "max": [
+   0.135,
+   0.048,
+   0.233
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel"
+  ]
+ },
+ "warmJacket": {
+  "triangles": [
+   8160,
+   0,
+   0
+  ],
+  "min": [
+   -0.267,
+   0.0,
+   -0.254
+  ],
+  "max": [
+   0.267,
+   0.096,
+   0.207
+  ],
+  "slots": [
+   "canvas",
+   "fur",
+   "leather",
+   "steel"
+  ]
+ },
+ "salvageVest": {
+  "triangles": [
+   3536,
+   0,
+   0
+  ],
+  "min": [
+   -0.161,
+   0.0,
+   -0.123
+  ],
+  "max": [
+   0.161,
+   0.45,
+   0.131
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "leather",
+   "sheet",
+   "steel"
+  ]
+ },
+ "yardPlate": {
+  "triangles": [
+   6060,
+   0,
+   0
+  ],
+  "min": [
+   -0.195,
+   0.0,
+   -0.14
+  ],
+  "max": [
+   0.196,
+   0.45,
+   0.152
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "leather",
+   "steel"
+  ]
+ }
+}

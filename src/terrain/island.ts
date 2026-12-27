@@ -1,11 +1,22 @@
+import {SeaFloor,drawSeaGround,seaBed} from '../world/seaFloor';
 import * as THREE from 'three';
 import {WORLD,WORLD_GENERATION_5,WORLD_REVISION_6} from '../config/balance';
 import type {WorldGeneration,WorldRevision} from '../core/types';
+import {gridHeight} from './heightGrid';
 import {Noise,randomSource,smoothstep} from '../world/noise';
 import {climateWarp,coastBreaks,landRelief,relief} from './relief';
 import {surfaceClimate} from '../world/climate';
-import {DEVELOPMENT_ISLAND,developmentTerrainHeight} from '../world/developmentIsland';
+import {DEVELOPMENT_ISLAND,developmentTerrainHeight,inDevelopmentSea} from '../world/developmentIsland';
+import {DEVELOPMENT_FRESH_WATER,SHORE,carveFreshWater,tideAt,freshCells,freshWaterDistance,type FreshWaterPlan} from '../world/freshWater';
+import {planFreshWater} from '../world/freshPlan';
 
+/** `computeVertexNormals` of Three.js on plain arrays: the same numbers in a fraction of the time. */
+export function groundNormals(geometry:THREE.BufferGeometry):void{
+  const p=geometry.getAttribute('position').array as Float32Array,q=geometry.getAttribute('normal').array as Float32Array,index=geometry.index!.array;q.fill(0);
+  for(let i=0;i<index.length;i+=3){const a=index[i]!*3,b=index[i+1]!*3,c=index[i+2]!*3,bx=p[b]!,by=p[b+1]!,bz=p[b+2]!,ux=p[c]!-bx,uy=p[c+1]!-by,uz=p[c+2]!-bz,vx=p[a]!-bx,vy=p[a+1]!-by,vz=p[a+2]!-bz,x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+    q[a]!+=x;q[a+1]!+=y;q[a+2]!+=z;q[b]!+=x;q[b+1]!+=y;q[b+2]!+=z;q[c]!+=x;q[c+1]!+=y;q[c+2]!+=z;}
+  for(let i=0;i<q.length;i+=3){const x=q[i]!,y=q[i+1]!,z=q[i+2]!,f=1/(Math.sqrt(x*x+y*y+z*z)||1);q[i]=x*f;q[i+1]=y*f;q[i+2]=z*f;}
+}
 export type TerrainBiome='COAST'|'TEMPERATE FOREST'|'TEMPERATE GRASSLAND'|'WETLAND / MARSH'|'ARID'|'SNOW / ALPINE'|'ROCKY MOUNTAIN';
 export interface ClimateSample{temperature:number;moisture:number;continentalness:number}
 export interface SatelliteIsland{x:number;z:number;radiusX:number;radiusZ:number;height:number}
@@ -23,7 +34,13 @@ export class IslandTerrain {
   readonly heightTexture:THREE.DataTexture;
   readonly spawn:{x:number;y:number;z:number};
   readonly size:number;readonly halfSize:number;readonly resolution:number;readonly bounds:{minX:number;maxX:number;minZ:number;maxZ:number};readonly satellites:SatelliteIsland[]=[];
-  private readonly step:number;
+  readonly step:number;
+  /** Coarse bed round the fine ground of worlds with a deep sea, or null. */
+  readonly sea:SeaFloor|null;
+  /** Lakes and rivers cut into this ground, or null: older islands have only the sea. */
+  readonly fresh:FreshWaterPlan|null;
+  /** Vertices near fresh water; the others need not ask how far it is. */
+  private nearFresh:Uint8Array|null=null;
   constructor(seed:number,readonly generation:WorldGeneration=5,readonly revision:WorldRevision=5,readonly developmentIsland=false){
     this.noise=new Noise(seed);
     const expanded=generation===5&&revision>=6,scale=expanded?WORLD_REVISION_6.HORIZONTAL_SCALE:1;
@@ -37,30 +54,54 @@ export class IslandTerrain {
     this.geometry=new THREE.PlaneGeometry(this.size,this.size,n,n);this.geometry.rotateX(-Math.PI/2);
     const p=this.geometry.getAttribute('position');this.heights=new Float32Array((n+1)*(n+1));
     const texData=new Uint8Array(p.count*4);
-    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=this.rawHeight(x,z);p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);texData.set([v,v,v,255],i*4);}
-    this.geometry.computeVertexNormals();
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=this.rawHeight(x,z);p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);/* Red is the height, green how far the sea reaches. */texData.set([v,255,v,255],i*4);}
+    this.sea=generation===5&&revision>=13&&!developmentIsland?new SeaFloor(this.halfSize,this.step,this.noise,(x,z)=>this.rawHeight(x,z)):null;
+    if(this.sea){this.sea.hem(this.heights,n);for(let i=0;i<p.count;i++)if(i<=n||i>=n*(n+1)||i%(n+1)===0||i%(n+1)===n)p.setY(i,this.heights[i]!);}
+    this.fresh=developmentIsland?DEVELOPMENT_FRESH_WATER:generation===5&&revision>=10?this.cutFreshWater(seed,texData):null;
+    if(developmentIsland)for(let i=0;i<p.count;i++)texData[i*4+1]=Math.round(tideAt(DEVELOPMENT_FRESH_WATER,p.getX(i),p.getZ(i))*255);
+    groundNormals(this.geometry);
     this.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(p.count*3),3));this.geometry.setAttribute('surfaceWeights',new THREE.BufferAttribute(new Float32Array(p.count*3),3));this.geometry.setAttribute('surfaceClimate',new THREE.BufferAttribute(new Float32Array(p.count*4),4));
     for(let i=0;i<p.count;i++)this.describeSurface(i);
     this.heightTexture=new THREE.DataTexture(texData,n+1,n+1,THREE.RGBAFormat);this.heightTexture.minFilter=THREE.LinearFilter;this.heightTexture.magFilter=THREE.LinearFilter;this.heightTexture.needsUpdate=true;
     this.spawn.y=this.heightAt(this.spawn.x,this.spawn.z)+2;
   }
+  private cutFreshWater(seed:number,texture:Uint8Array):FreshWaterPlan{
+    const plan=planFreshWater({halfSize:this.halfSize,spawn:this.spawn,heightAt:(x,z)=>this.heightAt(x,z)},seed,this.revision>=11),n=this.resolution,p=this.geometry.getAttribute('position'),near=this.nearFresh=new Uint8Array(p.count);
+    for(const cell of freshCells(plan)){const x0=Math.max(0,Math.ceil((cell.x+this.halfSize)/this.step)),x1=Math.min(n,Math.ceil((cell.x+cell.side+this.halfSize)/this.step)-1),z0=Math.max(0,Math.ceil((cell.z+this.halfSize)/this.step)),z1=Math.min(n,Math.ceil((cell.z+cell.side+this.halfSize)/this.step)-1);
+      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const i=j*(n+1)+k,h=carveFreshWater(plan,p.getX(i),p.getZ(i),this.heights[i]!);near[i]=1;p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);texture.set([v,Math.round(tideAt(plan,p.getX(i),p.getZ(i))*255),v,255],i*4);}}
+    return plan;
+  }
   /** Vertex colour, surface weights and climate of one terrain vertex, from its height and normal. */
   private describeSurface(i:number):void{
-      const p=this.geometry.getAttribute('position'),normals=this.geometry.getAttribute('normal'),colors=this.geometry.getAttribute('color').array as Float32Array,weights=this.geometry.getAttribute('surfaceWeights').array as Float32Array,climateWeights=this.geometry.getAttribute('surfaceClimate').array as Float32Array;
-      const x=p.getX(i),z=p.getZ(i),h=p.getY(i),slope=1-normals.getY(i),n1=this.noise.fbm(x*.09,z*.09,3);
+      const p=this.geometry.attributes.position!.array as Float32Array,{normals,colors,weights,climateWeights}=this.picture??={normals:this.geometry.attributes.normal!.array as Float32Array,colors:this.geometry.attributes.color!.array as Float32Array,weights:this.geometry.attributes.surfaceWeights!.array as Float32Array,climateWeights:this.geometry.attributes.surfaceClimate!.array as Float32Array};
+      const x=p[i*3]!,z=p[i*3+2]!,h=p[i*3+1]!,slope=1-normals[i*3+1]!,n1=this.noise.fbm(x*.09,z*.09,3);
       const rock=terrainRockWeight(slope,h,this.generation);
-      const sand=(1-smoothstep(1.6,4.8,h))*(1-rock);
-      weights.set([sand,rock,1-sand-rock],i*3);
-      const variation=.87+n1*.24;let tr=1,tg=1,tb=1,arid=0,snow=0,forest=0,marsh=0;if(this.generation===5){const c=this.climateAtRaw(x,z,h),wetlandNoise=this.revision>=6?this.noise.at(x*.0071+72,z*.0071-31):0;({snow,arid,forest,marsh}=surfaceClimate(c,h,slope,wetlandNoise));tr=.95+(.78-.95)*forest;tg=1+(.94-1)*forest;tb=.86+(.72-.86)*forest;tr+=(1.08-tr)*arid;tg+=(.93-tg)*arid;tb+=(.70-tb)*arid;tr+=(1.28-tr)*snow;tg+=(1.30-tg)*snow;tb+=(1.34-tb)*snow;tr+=(.91-tr)*rock;tg+=(.94-tg)*rock;tb+=(.96-tb)*rock;tr+=(1.03-tr)*marsh;tg+=(.99-tg)*marsh;tb+=(.87-tb)*marsh;}colors.set([variation*tr,variation*tg,variation*tb],i*3);
-      climateWeights.set([arid,snow,forest,marsh],i*4);
+      let sand=(1-smoothstep(1.6,4.8,h))*(1-rock);
+      // The bed and the edge of a river are gravel and mud, not grass.
+      if(this.fresh&&this.nearFresh?.[i])sand=Math.max(sand,(1-smoothstep(.4,SHORE+1.6,freshWaterDistance(this.fresh,x,z)))*.86*(1-rock));
+      if((this.sea||this.developmentIsland&&inDevelopmentSea(x,z))&&h<-2.4){drawSeaGround(this.noise,x,z,h,slope,rock,i,weights,climateWeights,colors);return;}
+      weights[i*3]=sand;weights[i*3+1]=rock;weights[i*3+2]=1-sand-rock;
+      const variation=.87+n1*.24;let tr=1,tg=1,tb=1,arid=0,snow=0,forest=0,marsh=0;if(this.generation===5){const c=this.climateAtRaw(x,z,h),wetlandNoise=this.revision>=6?this.noise.at(x*.0071+72,z*.0071-31):0;({snow,arid,forest,marsh}=surfaceClimate(c,h,slope,wetlandNoise));tr=.95+(.78-.95)*forest;tg=1+(.94-1)*forest;tb=.86+(.72-.86)*forest;tr+=(1.08-tr)*arid;tg+=(.93-tg)*arid;tb+=(.70-tb)*arid;tr+=(1.28-tr)*snow;tg+=(1.30-tg)*snow;tb+=(1.34-tb)*snow;tr+=(.91-tr)*rock;tg+=(.94-tg)*rock;tb+=(.96-tb)*rock;tr+=(1.03-tr)*marsh;tg+=(.99-tg)*marsh;tb+=(.87-tb)*marsh;}/* Wet ground beside fresh water. */if(this.fresh?.even&&this.nearFresh?.[i]){const dry=.66+.34*smoothstep(0,3,freshWaterDistance(this.fresh,x,z));tr*=dry;tg*=dry;tb*=dry;}colors[i*3]=variation*tr;colors[i*3+1]=variation*tg;colors[i*3+2]=variation*tb;
+      climateWeights[i*4]=arid;climateWeights[i*4+1]=snow;climateWeights[i*4+2]=forest;climateWeights[i*4+3]=marsh;
   }
   /** Levels the yards of landmark sites into terraces that blend into the slope around them. Heights, normals and surface weights follow. */
   levelSites(yards:readonly {x:number;z:number;y:number;inner:number;outer:number}[]):void{
-    const n=this.resolution,p=this.geometry.getAttribute('position') as THREE.BufferAttribute,touched=new Set<number>(),texture=this.heightTexture.image.data as Uint8Array;
+    const n=this.resolution,p=this.geometry.getAttribute('position') as THREE.BufferAttribute,touched=new Set<number>();
     for(const yard of yards){const x0=Math.max(0,Math.floor((yard.x-yard.outer+this.halfSize)/this.step)),x1=Math.min(n,Math.ceil((yard.x+yard.outer+this.halfSize)/this.step)),z0=Math.max(0,Math.floor((yard.z-yard.outer+this.halfSize)/this.step)),z1=Math.min(n,Math.ceil((yard.z+yard.outer+this.halfSize)/this.step));
       for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const i=j*(n+1)+k,d=Math.hypot(p.getX(i)-yard.x,p.getZ(i)-yard.z);if(d>=yard.outer)continue;const h=this.heights[i]!,w=1-smoothstep(yard.inner,yard.outer,d);this.heights[i]=h+(yard.y-h)*w;touched.add(i);}}
-    if(!touched.size)return;for(const i of touched){p.setY(i,this.heights[i]!);const v=Math.round(Math.max(0,Math.min(1,(this.heights[i]!+20)/100))*255);texture.set([v,v,v,255],i*4);}
-    this.geometry.computeVertexNormals();for(const i of touched)this.describeSurface(i);p.needsUpdate=true;this.heightTexture.needsUpdate=true;for(const name of ['color','surfaceWeights','surfaceClimate','normal'])this.geometry.getAttribute(name).needsUpdate=true;
+    this.settle(touched);
+  }
+  /** Gives single corners of the ground a new height: the beds of roads and railways. */
+  shape(heights:ReadonlyMap<number,number>):void{for(const [i,h] of heights)this.heights[i]=h;this.settle(new Set(heights.keys()));}
+  private picture:{normals:Float32Array;colors:Float32Array;weights:Float32Array;climateWeights:Float32Array}|null=null;private later:Set<number>|null=null;
+  /** Between `hold` and `release` lie several works on the ground, after which its picture is brought up to date once. Heights are right all the time. */
+  hold():void{this.later??=new Set();}
+  release():void{const touched=this.later;this.later=null;if(touched)this.settle(touched);}
+  private settle(touched:ReadonlySet<number>):void{
+    if(this.later){for(const i of touched)this.later.add(i);return;}
+    const p=this.geometry.getAttribute('position') as THREE.BufferAttribute,texture=this.heightTexture.image.data as Uint8Array;
+    if(!touched.size)return;for(const i of touched){p.setY(i,this.heights[i]!);texture[i*4]=texture[i*4+2]=Math.round(Math.max(0,Math.min(1,(this.heights[i]!+20)/100))*255);}
+    groundNormals(this.geometry);for(const i of touched)this.describeSurface(i);p.needsUpdate=true;this.heightTexture.needsUpdate=true;for(const name of ['color','surfaceWeights','surfaceClimate','normal'])this.geometry.getAttribute(name).needsUpdate=true;
   }
   private rawHeight(x:number,z:number):number {
     if(this.developmentIsland)return developmentTerrainHeight(DEVELOPMENT_ISLAND.seed,x,z);
@@ -141,7 +182,9 @@ export class IslandTerrain {
     if(this.revision>=7){edge+=coastBreaks(n,x,z);for(const island of this.satellites){const s=WORLD_REVISION_6.HORIZONTAL_SCALE,reach=Math.max(island.radiusX,island.radiusZ)/s+42;edge-=230*Math.exp(-Math.pow(Math.hypot(x-island.x/s,z-island.z/s)/reach,4));}}
     let satelliteHeight=-20;
     const worldScale=this.revision>=6?WORLD_REVISION_6.HORIZONTAL_SCALE:1;
-    for(const island of this.satellites){const ix=island.x/worldScale,iz=island.z/worldScale,rx=island.radiusX/worldScale,rz=island.radiusZ/worldScale,dx=(x-ix)/rx,dz=(z-iz)/rz,d=Math.hypot(dx,dz)*(this.revision>=7?1.12-relief(n,x,z,46,10)*.62:1),islandEdge=(1-d)*Math.min(rx,rz);edge=Math.max(edge,islandEdge);satelliteHeight=Math.max(satelliteHeight,-8+smoothstep(-8,18,islandEdge)*(island.height+3)+(n.fbm(x*.025,z*.025,3)-.5)*2.8);}
+    // The same for every small island, so it is worked out once.
+    const ragged=this.revision>=7&&this.satellites.length?1.12-relief(n,x,z,46,10)*.62:1,mottle=this.satellites.length?(n.fbm(x*.025,z*.025,3)-.5)*2.8:0;
+    for(const island of this.satellites){const ix=island.x/worldScale,iz=island.z/worldScale,rx=island.radiusX/worldScale,rz=island.radiusZ/worldScale,dx=(x-ix)/rx,dz=(z-iz)/rz,d=Math.hypot(dx,dz)*ragged,islandEdge=(1-d)*Math.min(rx,rz);edge=Math.max(edge,islandEdge);satelliteHeight=Math.max(satelliteHeight,-8+smoothstep(-8,18,islandEdge)*(island.height+3)+mottle);}
     const land=smoothstep(12,96,edge);let h=-13+15.2*smoothstep(-42,24,edge)+4.1*smoothstep(12,110,edge);
     const ridge=(cx:number,cz:number,sx:number,sz:number,rotation:number)=>{const c=Math.cos(rotation),s=Math.sin(rotation),dx=wx-cx,dz=wz-cz,u=(dx*c-dz*s)/sx,v=(dx*s+dz*c)/sz;return Math.exp(-(u*u+v*v));};
     const massifNorth=ridge(-70,-245,215,52,-.28),massifCentral=ridge(55,-35,245,60,.64),massifEast=ridge(285,105,150,50,-.75),massifSouth=ridge(-180,245,130,58,.35);
@@ -150,17 +193,16 @@ export class IslandTerrain {
     h+=(fold-.47)*12*land+(detail-.5)*4.2*smoothstep(5,85,edge);
     if(this.revision>=7)h+=landRelief(n,x,z,edge,h);
     if(satelliteHeight>-19)h=Math.max(h,satelliteHeight);
+    if(this.revision>=13&&h<-5)h=seaBed(n,x*worldScale,z*worldScale,-edge*worldScale,h);
     const scale=this.revision>=6?WORLD_REVISION_6.HORIZONTAL_SCALE:1,starter=1-smoothstep(18,48,Math.hypot(x-this.spawn.x/scale,z-this.spawn.z/scale));return h*(1-starter)+4.6*starter;
   }
 
   /** Triangle interpolation is identical to the indexed Rapier ground mesh. */
-  heightAt(x:number,z:number):number {
-    const n=this.resolution,u=(x+this.halfSize)/this.step,v=(z+this.halfSize)/this.step;
-    if(u<0||v<0||u>=n||v>=n)return -10;
-    const ix=Math.floor(u),iz=Math.floor(v),fx=u-ix,fz=v-iz,i=iz*(n+1)+ix;
-    const a=this.heights[i]!,b=this.heights[i+1]!,c=this.heights[i+n+1]!,d=this.heights[i+n+2]!;
-    return fx+fz<=1?a+(b-a)*fx+(c-a)*fz:d+(c-d)*(1-fx)+(b-d)*(1-fz);
-  }
+  heightAt(x:number,z:number):number {return this.sea&&(x<-this.halfSize||z<-this.halfSize||x>=this.halfSize||z>=this.halfSize)?this.sea.heightAt(x,z):gridHeight(this,x,z);}
+  /** Is there a deep sea with its laboratories, boats and life? */
+  get deep():boolean{return !!this.sea||this.developmentIsland;}
+  /** Half the edge of the world with its sea. */
+  get seaHalf():number{return this.sea?.half??this.halfSize;}
   slopeAt(x:number,z:number):number{return Math.hypot(this.heightAt(x+2,z)-this.heightAt(x-2,z),this.heightAt(x,z+2)-this.heightAt(x,z-2))/4;}
   private climateAtRaw(x:number,z:number,h:number):ClimateSample{const px=x,pz=z;if(this.revision>=7&&!this.developmentIsland){const [ox,oz]=climateWarp(this.noise,x,z);x+=ox;z+=oz;}const macro=this.noise.fbm(x*.0021+70,z*.0021-33,4),wet=this.noise.fbm(x*.0027-12,z*.0027+57,4);return {temperature:Math.max(0,Math.min(1,.62+pz/this.size*.42-h*.006+(macro-.5)*.18)),moisture:Math.max(0,Math.min(1,.54-px/this.size*.20+(wet-.5)*.38)),continentalness:Math.max(0,Math.min(1,(h+5)/45))};}
   climateAtSample(x:number,z:number,h:number):ClimateSample{if(this.generation<5)return {temperature:Math.max(0,Math.min(1,.58-h*.004)),moisture:this.forestAtSample(x,z,h),continentalness:Math.max(0,Math.min(1,(h+4)/30))};return this.climateAtRaw(x,z,h);}

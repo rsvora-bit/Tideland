@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { asset } from '../environmentArtOverhaul';
+import { FARTHEST, SKY_ORDER } from '../../skyOrder';
 import { compressedSource } from '../compressedTextures';
 import { hash2 } from './landscapeCatalog';
 
@@ -33,7 +34,7 @@ export async function createHorizon(seed: number, lod: 0 | 1 | 2 = 1, atlasSize:
     }
     // seen from the centre the depth order never changes, so faces are sorted once and depth writes stay off
     tris.sort((a, b) => b.d - a.d); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setAttribute('hzT', new THREE.Float32BufferAttribute(T, 3)); g.setIndex(tris.flatMap(t => t.v)); triangles += tris.length;
-    const m = new THREE.ShaderMaterial({ name: `landscape horizon ${layer}`, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, hzLayer: { value: layer } }, vertexShader: 'attribute vec3 hzT;varying vec2 vUv;varying vec3 vP;varying vec3 vT;void main(){vUv=uv;vP=position;vT=hzT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    const m = new THREE.ShaderMaterial({ name: `landscape horizon ${layer}`, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, hzLayer: { value: layer } }, vertexShader: 'attribute vec3 hzT;varying vec2 vUv;varying vec3 vP;varying vec3 vT;void main(){vUv=uv;vP=position;vT=hzT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);' + FARTHEST + '}',
       fragmentShader: `uniform sampler2D hzA;uniform vec3 hzFog,hzSun,hzSunC,hzSky;uniform float hzDay,hzHaze,hzLayer;varying vec2 vUv;varying vec3 vP;varying vec3 vT;
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}float f2(vec2 p){return n2(p)*.5+n2(p*2.1+9.)*.3+n2(p*4.3-5.)*.2;}
 void main(){vec4 t=texture2D(hzA,vUv);vec2 l=t.xy*2.-1.;vec3 n=vec3(l.x*vT.y*vT.z,sqrt(max(.02,1.-dot(l,l))),-l.y*vT.z);n=normalize(vec3(n.x*cos(vT.x)+n.z*sin(vT.x),n.y,-n.x*sin(vT.x)+n.z*cos(vT.x)));
@@ -46,7 +47,7 @@ float dist=.07+hzLayer*.12,hz=1.-(1.-dist)*(1.-hzHaze*.75);hz=mix(hz,1.,(1.-smoo
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
-    const mesh = new THREE.Mesh(g, m); mesh.name = `Landscape massif layer ${layer}`; mesh.renderOrder = -5; mesh.frustumCulled = false; group.add(mesh); mats.push(m); geos.push(g);
+    const mesh = new THREE.Mesh(g, m); mesh.name = `Landscape massif layer ${layer}`; mesh.renderOrder = SKY_ORDER + 1; mesh.frustumCulled = false; group.add(mesh); mats.push(m); geos.push(g);
   }
   for (const g of src.values()) g.dispose();
   return { group, triangles, bytes: Math.round(atlasSize * atlasSize * 4 * 4 / 3), update(fog, sun, sunColor, sky, daylight, haze) { U.hzFog.value.copy(fog); U.hzSun.value.copy(sun); U.hzSunC.value.copy(sunColor); U.hzSky.value.copy(sky); U.hzDay.value = daylight; U.hzHaze.value = haze; }, dispose() { group.removeFromParent(); mats.forEach(m => m.dispose()); geos.forEach(g => g.dispose()); atlas.dispose(); } };

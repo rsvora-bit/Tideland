@@ -251,7 +251,7 @@ function isWorldGeometryPath(p) {
 }
 
 function isUiPath(p) {
-  return p.startsWith('src/ui/') || p === 'src/rendering/HeldItem.ts' || p.startsWith('public/assets/items/') || p.startsWith('public/assets/world-art/icons-v4/');
+  return p.startsWith('src/ui/') || p === 'src/rendering/HeldItem.ts' || p.startsWith('public/assets/items/') || /^public\/assets\/world-art\/icons-v[47]\//.test(p);
 }
 
 function isGameplaySaveOrWorldPath(p) {

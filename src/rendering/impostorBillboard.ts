@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {snowUniforms,SNOW_LYING_GLSL} from './snowCover';
 
 export const TREE_IMPOSTOR_SPEC = {
   atlasWidth: 1024,
@@ -136,6 +137,8 @@ export class TreeImpostorLayer {
         uFogColor: { value: new THREE.Color(0xb1c6cf) },
         uFogDensity: { value: 0.00145 },
         uWetness: { value: 0 },
+        tideSnow: snowUniforms.tideSnow,
+        tideSnowBands: snowUniforms.tideSnowBands,
       },
       vertexShader: `
         attribute float aViewIndex;
@@ -145,12 +148,15 @@ export class TreeImpostorLayer {
         varying vec3 vRight;
         varying vec3 vForward;
         varying float vFogDepth;
+        varying float vSnow;
+        ${SNOW_LYING_GLSL}
         void main() {
           vUv = uv;
           vViewIndex = aViewIndex;
           vec3 instanceOrigin = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
           float sx = length((modelMatrix * instanceMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
           float sy = length((modelMatrix * instanceMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+          vSnow = tideSnow.x > .004 ? tideLying(instanceOrigin) : 0.;
           vec2 toCam = uCameraPos.xz - instanceOrigin.xz;
           float len = length(toCam);
           vec3 forward = len > 0.0001 ? vec3(toCam.x / len, 0.0, toCam.y / len) : vec3(0.0, 0.0, 1.0);
@@ -181,6 +187,7 @@ export class TreeImpostorLayer {
         varying vec3 vRight;
         varying vec3 vForward;
         varying float vFogDepth;
+        varying float vSnow;
         void main() {
           float idx = floor(vViewIndex + 0.5);
           float col = mod(idx, 4.0);
@@ -201,6 +208,8 @@ export class TreeImpostorLayer {
           vec3 ambient = mix(uGroundColor, uFillColor, hemi) * (0.28 + uFillIntensity * 0.22);
           vec3 direct = uSunColor * (uSunIntensity * (ndotl * 0.32 + wrapped * 0.14));
           vec3 baseRgb = albedo.rgb * mix(1.0, 0.72, uWetness);
+          /* Snow lies on the upper side of the leaves, as on the trees near by. */
+          baseRgb = mix(baseRgb, vec3(.66, .70, .745), smoothstep(mix(.95, .05, vSnow), mix(1.1, .5, vSnow), worldN.y + (albedo.g - .25) * .4) * .9 * step(.01, vSnow));
           vec3 lit = baseRgb * (ambient + direct);
           float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);
           lit = mix(lit, uFogColor, clamp(fogFactor, 0.0, 1.0));

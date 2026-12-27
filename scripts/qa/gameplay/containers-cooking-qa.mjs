@@ -7,7 +7,7 @@ const face=spot=>api(s=>{const a=window.__TIDELAND,low={foodBag:.25,foodCrate:.2
 const reach=async kinds=>{for(const spot of (await field()).spots.filter(s=>kinds.includes(s.kind))){if(!await face(spot))continue;await g.wait(350);if(await api(()=>window.__TIDELAND.targetForTest())===spot.id)return spot;}throw new Error(`no reachable ${kinds}`);};
 await g.world();await api(()=>{const a=window.__TIDELAND;a.setWeatherForTest('clear');a.setHourForTest(11);});await g.lock();
 await g.until(()=>window.__TIDELAND.containersForTest().authored);
-const all=await field(),kinds=all.spots.reduce((n,s)=>({...n,[s.kind]:(n[s.kind]??0)+1}),{});g.check(Object.keys(kinds).length===5&&all.shown.length===all.spots.length,'every kind of container stands in the world',JSON.stringify(kinds));
+const all=await field(),kinds=all.spots.reduce((n,s)=>({...n,[s.kind]:(n[s.kind]??0)+1}),{});g.check(Object.keys(kinds).length===10&&all.shown.length===all.spots.length,'every kind of container stands in the world',JSON.stringify(kinds));
 {
   const barrel=await reach(['barrelBlue']);await g.shot('barrel');
   const from=(await state()).player.position;await page.keyboard.down('w');await g.wait(900);await page.keyboard.up('w');const at=(await state()).player.position,gap=Math.hypot(at.x-barrel.x,at.z-barrel.z);g.check(gap>.5&&gap<Math.hypot(from.x-barrel.x,from.z-barrel.z),'the barrel stops the player',`${gap.toFixed(2)} m from its middle`);

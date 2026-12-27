@@ -1,0 +1,398 @@
+[
+ {
+  "id": "huntingRifle",
+  "en": "Hunting rifle",
+  "cs": "Lovecká puška",
+  "reason": "v0.20 is about base and economy; a new weapon needs its own balance and animations"
+ },
+ {
+  "id": "rifleAmmo",
+  "en": "Rifle cartridges",
+  "cs": "Puškové náboje",
+  "reason": "Follows the rifle"
+ },
+ {
+  "id": "crossbow",
+  "en": "Crossbow",
+  "cs": "Kuše",
+  "reason": "Same role as the bow today"
+ },
+ {
+  "id": "electricTorch",
+  "en": "Electric torch",
+  "cs": "Svítilna",
+  "reason": "The lantern covers a hand light; batteries as items would be a second system"
+ },
+ {
+  "id": "fieldPack",
+  "en": "Field pack",
+  "cs": "Batoh",
+  "reason": "Changes the number of slots in every save; wants its own migration"
+ },
+ {
+  "id": "workGloves",
+  "en": "Work gloves",
+  "cs": "Pracovní rukavice",
+  "reason": "Needs a new equipment slot"
+ },
+ {
+  "id": "fingerSplint",
+  "en": "Splint",
+  "cs": "Dlaha",
+  "reason": "The game has no broken bones"
+ },
+ {
+  "id": "flareGun",
+  "en": "Flare gun",
+  "cs": "Signální pistole",
+  "reason": "Useful mainly with other players"
+ },
+ {
+  "id": "snareTrap",
+  "en": "Snare trap",
+  "cs": "Oko na zvěř",
+  "reason": "Needs animal behaviour around traps"
+ },
+ {
+  "id": "seeds",
+  "en": "Seeds",
+  "cs": "Semena",
+  "reason": "Farming is a system of its own"
+ },
+ {
+  "id": "planterBox",
+  "en": "Planter box",
+  "cs": "Pěstební truhlík",
+  "reason": "Farming"
+ },
+ {
+  "id": "flour",
+  "en": "Flour",
+  "cs": "Mouka",
+  "reason": "Farming"
+ },
+ {
+  "id": "bread",
+  "en": "Bread",
+  "cs": "Chléb",
+  "reason": "Farming"
+ },
+ {
+  "id": "waterPurifier",
+  "en": "Water purifier",
+  "cs": "Čistička vody",
+  "reason": "All water in the game is drinkable from its containers; needs dirty water first"
+ },
+ {
+  "id": "fieldTent",
+  "en": "Field tent",
+  "cs": "Stan",
+  "reason": "Bedroll, field bed and shelter cover the role"
+ },
+ {
+  "id": "floodlight",
+  "en": "Floodlight",
+  "cs": "Reflektor",
+  "reason": "Over the light budget until E3 is measured"
+ },
+ {
+  "id": "wallShelf",
+  "en": "Wall shelf",
+  "cs": "Nástěnná police",
+  "reason": "Decoration"
+ },
+ {
+  "id": "weaponRack",
+  "en": "Weapon rack",
+  "cs": "Stojan na zbraně",
+  "reason": "Decoration; needs items shown on furniture"
+ },
+ {
+  "id": "woodenChair",
+  "en": "Wooden chair",
+  "cs": "Dřevěná židle",
+  "reason": "Decoration without use"
+ },
+ {
+  "id": "woodenTable",
+  "en": "Wooden table",
+  "cs": "Dřevěný stůl",
+  "reason": "Decoration without use"
+ },
+ {
+  "id": "sewingTable",
+  "en": "Sewing table",
+  "cs": "Krejčovský stůl",
+  "reason": "Clothing can be made at the present benches"
+ },
+ {
+  "id": "boneFragments",
+  "en": "Bone fragments",
+  "cs": "Úlomky kostí",
+  "reason": "Only a bone knife and trophies would use them"
+ },
+ {
+  "id": "crudeOil",
+  "en": "Crude oil",
+  "cs": "Surová ropa",
+  "reason": "Needs the refinery; red barrels give ready fuel"
+ },
+ {
+  "id": "oilRefinery",
+  "en": "Fuel refinery",
+  "cs": "Rafinerie paliva",
+  "reason": "Needs crude oil and a second fuel chain"
+ },
+ {
+  "id": "sewingKit",
+  "en": "Sewing kit",
+  "cs": "Šicí sada",
+  "reason": "Cloth and leather already carry the clothing chain"
+ },
+ {
+  "id": "roadSigns",
+  "en": "Road signs",
+  "cs": "Dopravní značky",
+  "reason": "Sheet metal has the same role"
+ },
+ {
+  "id": "electricFuse",
+  "en": "Electric fuse",
+  "cs": "Elektrická pojistka",
+  "reason": "Needs locked rooms with power puzzles"
+ },
+ {
+  "id": "blueAccessCard",
+  "en": "Blue access card",
+  "cs": "Modrá přístupová karta",
+  "reason": "Needs second-level sealed rooms"
+ },
+ {
+  "id": "redAccessCard",
+  "en": "Red access card",
+  "cs": "Červená přístupová karta",
+  "reason": "Needs third-level sealed rooms"
+ },
+ {
+  "id": "semiAutoBody",
+  "en": "Pistol frame",
+  "cs": "Tělo pistole",
+  "reason": "Follows the new firearms"
+ },
+ {
+  "id": "smgBody",
+  "en": "Submachine gun frame",
+  "cs": "Tělo samopalu",
+  "reason": "Follows the new firearms"
+ },
+ {
+  "id": "rifleBody",
+  "en": "Rifle frame",
+  "cs": "Tělo pušky",
+  "reason": "Follows the new firearms"
+ },
+ {
+  "id": "wireTool",
+  "en": "Wire tool",
+  "cs": "Kabelové kleště",
+  "reason": "Power works by distance; there are no wires to lay yet"
+ },
+ {
+  "id": "salvagedAxe",
+  "en": "Salvage axe",
+  "cs": "Šrotová sekera",
+  "reason": "The steel hatchet is the top tool of v0.20"
+ },
+ {
+  "id": "salvagedIcepick",
+  "en": "Salvage ice pick",
+  "cs": "Šrotový cepín",
+  "reason": "The steel pickaxe is the top tool of v0.20"
+ },
+ {
+  "id": "chainsaw",
+  "en": "Chainsaw",
+  "cs": "Motorová pila",
+  "reason": "Needs fuel in a tool and new motions"
+ },
+ {
+  "id": "jackhammer",
+  "en": "Jackhammer",
+  "cs": "Sbíječka",
+  "reason": "Needs fuel in a tool and new motions"
+ },
+ {
+  "id": "machete",
+  "en": "Machete",
+  "cs": "Mačeta",
+  "reason": "Same role as the dockside cleaver"
+ },
+ {
+  "id": "pipeShotgun",
+  "en": "Pipe shotgun",
+  "cs": "Trubková brokovnice",
+  "reason": "New weapons need their own balance and motions"
+ },
+ {
+  "id": "salvagedSword",
+  "en": "Salvage sword",
+  "cs": "Šrotový meč",
+  "reason": "New weapons need their own balance and motions"
+ },
+ {
+  "id": "semiAutoPistol",
+  "en": "Repeating pistol",
+  "cs": "Samonabíjecí pistole",
+  "reason": "New weapons need their own balance and motions"
+ },
+ {
+  "id": "pumpShotgun",
+  "en": "Pump shotgun",
+  "cs": "Pumpovací brokovnice",
+  "reason": "New weapons need their own balance and motions"
+ },
+ {
+  "id": "thompsonSmg",
+  "en": "Field submachine gun",
+  "cs": "Polní samopal",
+  "reason": "New weapons need their own balance and motions"
+ },
+ {
+  "id": "semiAutoRifle",
+  "en": "Repeating rifle",
+  "cs": "Samonabíjecí puška",
+  "reason": "New weapons need their own balance and motions"
+ },
+ {
+  "id": "assaultRifle",
+  "en": "Salvage assault rifle",
+  "cs": "Útočná puška",
+  "reason": "New weapons need their own balance and motions"
+ },
+ {
+  "id": "holosight",
+  "en": "Reflex sight",
+  "cs": "Kolimátor",
+  "reason": "Weapon parts need their own system"
+ },
+ {
+  "id": "silencer",
+  "en": "Silencer",
+  "cs": "Tlumič",
+  "reason": "Weapon parts need their own system"
+ },
+ {
+  "id": "explosives",
+  "en": "Explosives",
+  "cs": "Výbušnina",
+  "reason": "Nothing to raid in single player"
+ },
+ {
+  "id": "tinCanGrenade",
+  "en": "Tin can grenade",
+  "cs": "Plechovkový granát",
+  "reason": "Nothing to raid in single player"
+ },
+ {
+  "id": "satchelCharge",
+  "en": "Satchel charge",
+  "cs": "Trhavý vak",
+  "reason": "Nothing to raid in single player"
+ },
+ {
+  "id": "timedCharge",
+  "en": "Timed charge",
+  "cs": "Časovaná nálož",
+  "reason": "Nothing to raid in single player"
+ },
+ {
+  "id": "wolfHeaddress",
+  "en": "Animal headdress",
+  "cs": "Zvířecí čelenka",
+  "reason": "Belongs to a set of trophies made from hunted animals; v0.20 has no such set. The island has wolves, so nothing else stands in its way"
+ },
+ {
+  "id": "hazmatSuit",
+  "en": "Protective suit",
+  "cs": "Ochranný oblek",
+  "reason": "The filter hood covers the present hazards"
+ },
+ {
+  "id": "coffeeCanHelmet",
+  "en": "Tin helmet",
+  "cs": "Plechová přilba",
+  "reason": "Armour round with new enemies"
+ },
+ {
+  "id": "roadsignKilt",
+  "en": "Plate kilt",
+  "cs": "Plátová suknice",
+  "reason": "Armour round with new enemies"
+ },
+ {
+  "id": "metalFacemask",
+  "en": "Metal face mask",
+  "cs": "Kovová maska",
+  "reason": "Armour round with new enemies"
+ },
+ {
+  "id": "medicalSyringe",
+  "en": "Field injection",
+  "cs": "Polní injekce",
+  "reason": "Trauma kit and salve cover fast and slow healing"
+ },
+ {
+  "id": "detoxPills",
+  "en": "Detox pills",
+  "cs": "Detoxikační tablety",
+  "reason": "The game has no poisoning or radiation"
+ },
+ {
+  "id": "researchTable",
+  "en": "Research table",
+  "cs": "Výzkumný stůl",
+  "reason": "Research is done at the workbenches"
+ },
+ {
+  "id": "mixingTable",
+  "en": "Mixing table",
+  "cs": "Míchací stůl",
+  "reason": "Workbench II and the kitchen cover powder and tea"
+ },
+ {
+  "id": "electricFurnace",
+  "en": "Electric furnace",
+  "cs": "Elektrická pec",
+  "reason": "After the power network (E1) is measured in play"
+ },
+ {
+  "id": "fieldFridge",
+  "en": "Fridge",
+  "cs": "Lednice",
+  "reason": "Food does not spoil"
+ },
+ {
+  "id": "gearLocker",
+  "en": "Gear locker",
+  "cs": "Skříňka na výstroj",
+  "reason": "Decoration until there are more clothing sets"
+ },
+ {
+  "id": "woodBarricade",
+  "en": "Timber barricade",
+  "cs": "Dřevěná barikáda",
+  "reason": "Needs attacks on bases"
+ },
+ {
+  "id": "shotgunTrap",
+  "en": "Shotgun trap",
+  "cs": "Broková past",
+  "reason": "Needs attacks on bases"
+ },
+ {
+  "id": "chestLock",
+  "en": "Chest lock",
+  "cs": "Zámek na bednu",
+  "reason": "Nobody but the player opens a chest, so a lock would do nothing; first with raiders that take from chests. Icon and model are ready"
+ }
+]

@@ -1,0 +1,36 @@
+[
+ {
+  "id": "fieldWorkshop",
+  "en": "Field Workshop",
+  "cs": "Polní dílna",
+  "tier": 1,
+  "scrapCost": 60,
+  "workbench": 1,
+  "prerequisites": [
+   "fieldEngineering"
+  ]
+ },
+ {
+  "id": "materialRefining",
+  "en": "Material Refining",
+  "cs": "Zpracování surovin",
+  "tier": 2,
+  "scrapCost": 100,
+  "workbench": 2,
+  "prerequisites": [
+   "workbench2Research"
+  ]
+ },
+ {
+  "id": "renewablePower",
+  "en": "Renewable Power",
+  "cs": "Obnovitelná energie",
+  "tier": 3,
+  "scrapCost": 150,
+  "workbench": 3,
+  "prerequisites": [
+   "advancedFabrication",
+   "workbench3Research"
+  ]
+ }
+]

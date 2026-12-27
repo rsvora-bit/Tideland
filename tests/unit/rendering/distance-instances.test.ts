@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {describe,expect,it} from 'vitest';
+import {plantView} from '../../../src/rendering/vegetationDistance';
 import {DistanceInstances} from '../../../src/rendering/distanceInstances';
 
 const build=(distances:number[])=>{const parent=new THREE.Group(),mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial(),distances.length);distances.forEach((x,i)=>{mesh.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,0,0));mesh.setColorAt(i,new THREE.Color(i/10,0,0));});mesh.castShadow=true;parent.add(mesh);return {parent,mesh};};
@@ -16,5 +17,9 @@ describe('distance instances',()=>{
   it('follows the count, geometry and visibility chosen by quality settings, and shrinks scatter before dropping it',()=>{
     const {mesh}:{mesh:THREE.InstancedMesh}=build([10,130,300]),view=new DistanceInstances(mesh,{near:140,fade:true});view.update(new THREE.Vector3());expect(xs(view.near)).toEqual([10,130]);expect(view.near.instanceMatrix.array[0]).toBe(1);expect(view.near.instanceMatrix.array[16]).toBeLessThan(1);
     mesh.count=1;mesh.visible=false;mesh.geometry=new THREE.SphereGeometry();view.update(new THREE.Vector3());expect(view.near.count).toBe(1);expect(view.near.visible).toBe(false);expect(view.near.geometry).toBe(mesh.geometry);
+  });
+  it('rests when everything is behind the back, but keeps what casts shadows',()=>{
+    const {mesh}=build([10,130]),view=new DistanceInstances(mesh,{near:140}),camera=new THREE.PerspectiveCamera(75,1.6,.1,500),at=new THREE.Vector3(),look=(x:number)=>{camera.lookAt(x,0,0);camera.updateMatrixWorld();view.update(at,plantView(camera,{quarters:[]}));return view.near.visible;};
+    view.near.castShadow=false;expect(look(5)).toBe(true);expect(look(-5)).toBe(false);expect(look(5)).toBe(true);view.near.castShadow=true;expect(look(-5)).toBe(true);
   });
 });

@@ -1,18 +1,24 @@
-export const GAME_VERSION='0.19.0';
-export const GAME_BUILD='EA-19.0';
-export const GAME_RELEASE_DATE='2026-12-25';
+export const GAME_VERSION='0.20.0';
+export const GAME_BUILD='EA-20.0';
+export const GAME_RELEASE_DATE='2026-12-27';
 
 /**
  * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
- * (`scripts/verify-release-metadata.mjs` checks that they agree), so an unreleased candidate never passes for the published v0.18.0.
+ * (`scripts/verify-release-metadata.mjs` checks that they agree), so an unreleased candidate never passes for the published v0.19.0.
  */
-export const NEXT_VERSION='0.19.0';
+export const NEXT_VERSION='0.20.0';
 const RELEASED=GAME_VERSION===(NEXT_VERSION as string);
 export const DISPLAY_VERSION=NEXT_VERSION;
-export const DISPLAY_BUILD=`EA-19.0${RELEASED?'':` · candidate ${typeof __TIDELAND_COMMIT__==='string'?__TIDELAND_COMMIT__.replace(/^([0-9a-f]{8})[0-9a-f]*/,'$1'):'local'}`}`;
+export const DISPLAY_BUILD=`EA-20.0${RELEASED?'':` · candidate ${typeof __TIDELAND_COMMIT__==='string'?__TIDELAND_COMMIT__.replace(/^([0-9a-f]{8})[0-9a-f]*/,'$1'):'local'}`}`;
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
+  {version:'0.20.0',date:'2026-12-27',title:'World & Survival Overhaul',changes:[
+    'New islands have roads, railways, metro stations, caves, rivers and lakes. Existing saves keep their islands.',
+    'Explore the deep sea with boats, a submarine and diving gear. Restore power to underwater laboratories and fish in fresh or salt water.',
+    'Drive trains, ride a bicycle and use zip lines. Snow gathers and melts across the world.',
+    'Expanded building, crafting, power, survival and the Development Island, with new benchmarks and rendering improvements.'
+  ]},
   {version:'0.19.0',date:'2026-12-25',title:'Player Experience',changes:[
     'New look of the whole island: terrain, trees, rocks, plants, animals, buildings, stations, items, hands and tools. New worlds have arches, sea stacks and denser woods with ten more kinds of trees; older worlds keep their island.',
     'Swimming and diving, waking up ashore and getting up with both hands, storms with lightning, birds with their own voices, small animals, and plants and animals that come back.',
@@ -288,4 +294,10 @@ export const CHANGELOG:ChangeEntry[]=[
   ]}
 ];
 /** Shown first in the in-game history while a version is a candidate; null once it is released. */
-export const UPCOMING:ChangeEntry|null=null;
+export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in development',title:'World & Survival Overhaul',changes:[
+  'New items, stations, meals and clothes with their own models, icons, recipes and sources; wind and sun power with a battery.',
+  'Building: triangles, stairs, ramp, windows, half and low walls, hatch and a foundation on piles. Pieces need support.',
+  'New containers from the roadside barrel to a sunken chest; trees and ore come back out of sight, never near a base.',
+  'Shelter from rain and cold, sorting, a base overview and a pinned goal.',
+  'Vegetation Distance in the graphics settings; plants grow in gradually instead of appearing in front of you.'
+]};

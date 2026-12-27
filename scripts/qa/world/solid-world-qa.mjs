@@ -22,7 +22,7 @@ try{
   // Undercut and grouped forms (arches, ledges, boulder groups) have open space under their middle by design. A windthrown spruce lies knee-low; its height here is that of the root plate at one end (solid-audit-qa compares its trunk with the drawn one).
   const bad=Object.entries(report).filter(([kind,r])=>r.bad.length&&!/arch|ledge|shelf|reef|cliff_face|tide_boulders|crag|ridge|hoodoo|windthrow/.test(kind));g.check(!bad.length,'nobody walks through a solid thing',`${passed} objects from 8 sides; ${bad.map(([k,r])=>`${k} ${r.bad.length}`).join(', ')}`);
   const groups={};for(const o of world.overlaps)groups[`${o.a} × ${o.b}`]=(groups[`${o.a} × ${o.b}`]??0)+1;console.log('overlaps',JSON.stringify(groups));
-  g.check(!world.overlaps.some(o=>o.a==='berries'||o.a==='fiber'),'no berry bush or flax grows through a rock or a log',JSON.stringify(groups));
+  g.check(!world.overlaps.some(o=>['berries','fiber','herbs','mushroom'].includes(o.a)),'no berry bush, flax, herb or mushroom grows through a rock or a log',JSON.stringify(groups));
   const seating=await g.api(()=>window.__TIDELAND.rockSeatingForTest().filter(r=>r.y>.2&&!/landform|loose/.test(r.kind)).map(r=>({...r,solid:null}))),floating=seating.filter(r=>r.gap>.08);g.check(!floating.length,'no rock floats over the slope',`${seating.length} rocks, steepest ${Math.max(...seating.map(r=>r.slope)).toFixed(2)}; ${JSON.stringify(floating.slice(0,3))}`);
   await g.finish({report,overlaps:world.overlaps,groups});
 }catch(error){await g.shot('failure').catch(()=>{});console.error(String(error).slice(0,900));process.exitCode=1;}finally{await g.browser.close();}

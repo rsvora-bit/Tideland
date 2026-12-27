@@ -19,6 +19,13 @@ export class FirstPersonProjection {
   private impactRemaining=0;
   private impactStrength=0;
   private impactOffset=0;
+  /** 0 is the plain view, 1 the full magnification of the field glasses. */
+  private zoom=0;zooming=false;
+  static readonly MAGNIFICATION=5;
+  get zoomAmount(){return this.zoom;}
+  /** How much slower the view turns while magnified. */
+  get magnification(){return 1+(FirstPersonProjection.MAGNIFICATION-1)*this.zoom;}
+  private view(){const fov=normalizeFov(this.base+this.sprintOffset+this.impactOffset);return this.zoom?MathUtils.radToDeg(2*Math.atan(Math.tan(MathUtils.degToRad(fov)/2)/this.magnification)):fov;}
   constructor(readonly camera:PerspectiveCamera){this.apply();}
   setBaseFov(value:number){this.base=normalizeFov(value);this.sprintOffset=0;this.impactRemaining=0;this.impactStrength=0;this.impactOffset=0;this.apply();}
   resize(aspect:number){this.camera.aspect=Math.max(.1,aspect);this.apply();}
@@ -33,8 +40,9 @@ export class FirstPersonProjection {
     this.impactOffset=0;
     if(!cameraShakeEnabled||reducedMotion){this.impactRemaining=0;this.impactStrength=0;}
     else if(this.impactRemaining>0){this.impactRemaining=Math.max(0,this.impactRemaining-Math.max(0,dt));const phase=1-this.impactRemaining/.16;this.impactOffset=Math.sin(Math.PI*phase)*.5*this.impactStrength;if(this.impactRemaining===0)this.impactStrength=0;}
-    const fov=normalizeFov(this.base+this.sprintOffset+this.impactOffset);
+    this.zoom=reducedMotion?Number(this.zooming):MathUtils.damp(this.zoom,Number(this.zooming),11,dt);if(Math.abs(this.zoom-Number(this.zooming))<.004)this.zoom=Number(this.zooming);
+    const fov=this.view();
     if(Math.abs(this.camera.fov-fov)>.00001)this.apply();
   }
-  private apply(){this.camera.fov=normalizeFov(this.base+this.sprintOffset+this.impactOffset);this.camera.updateProjectionMatrix();}
+  private apply(){this.camera.fov=this.view();this.camera.updateProjectionMatrix();}
 }

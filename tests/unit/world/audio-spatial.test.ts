@@ -1,6 +1,6 @@
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {distanceGain,edgeFade,occlusionFilter,pickVariation,probeShore,seededRandom,terrainOcclusion} from '../../../src/audio/spatial';
-import {LOOP_SECONDS,renderLoop,renderOneShot,type LoopKind} from '../../../src/audio/synth';
+import {LOOP_SECONDS,renderLoop,renderOneShot,type SynthLoop} from '../../../src/audio/synth';
 import {CUES,LEGACY_PLAY_CUES} from '../../../src/audio/cues';
 import {AudioMixer,MAX_LOOPS,MAX_VOICES} from '../../../src/audio/AudioMixer';
 import {stationEmitters,wildlifeVocal,WorldAudio} from '../../../src/audio/worldAudio';
@@ -63,7 +63,7 @@ describe('procedural synthesis',()=>{
   });
 
   it('renders seamless loops of the documented length',()=>{
-    for(const kind of Object.keys(LOOP_SECONDS) as LoopKind[]){
+    for(const kind of Object.keys(LOOP_SECONDS) as SynthLoop[]){
       const data=renderLoop(kind,8000,3);
       expect(data.length,kind).toBe(Math.round(LOOP_SECONDS[kind]*8000));
       let peak=0,rms=0;for(const v of data){peak=Math.max(peak,Math.abs(v));rms+=v*v;}rms=Math.sqrt(rms/data.length);

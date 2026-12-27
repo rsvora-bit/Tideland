@@ -1,0 +1,3 @@
+# Icons of build_items_v16.py: like render_icons_v14.py. Wide things are seen from above, the headwrap and the cans from the front. Same arguments.
+src16 = open('tools/world-art/render_icons_v7.py').read().replace("FLAT={", "FLAT={'plan','cookedFish','rawMeat','glassPane','metalPipe','techParts','emptyCanteen',").replace("'spear','arrow','bow'}", "'spear','arrow','bow','hatchet','pickaxe','hammer','torch','docksideCleaver','salvageRevolver'}").replace("thin = thin or i in TOOLS;", "thin = (thin or i in TOOLS) and i not in {'lamp','metalPipe','cookedFish'};")
+exec(compile(src16, 'icons16', 'exec'))

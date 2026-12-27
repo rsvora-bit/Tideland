@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {withoutSnow} from './snowCover';
 import {CRITTER_KINDS,CRITTER_LIMIT,CritterLife,type Critter,type CritterCall,type CritterFrame,type CritterKind,type CritterWorld} from '../world/critterLife';
 
 type P=readonly [number,number,number];type Paint=(t:number,angle:number,at:THREE.Vector3)=>THREE.Color;
@@ -168,7 +169,7 @@ const TINTS:Readonly<Record<CritterKind,readonly string[]>>={
 };
 
 function critterMaterial(glow:{value:number},clear:boolean):THREE.MeshLambertMaterial{
-  const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:clear});material.name=clear?'Critter wings':'Critters';
+  const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:clear});withoutSnow(material);material.name=clear?'Critter wings':'Critters';
   material.onBeforeCompile=shader=>{
     shader.uniforms.critterGlow=glow;shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float critterGlow;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*critterGlow;');
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 poseA,poseB,poseC,normalA,normalB;attribute vec3 pose;')

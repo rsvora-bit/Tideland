@@ -23,7 +23,7 @@ async function normal(){
   // The arrow in flight is the authored one.
   await w.page.evaluate(()=>{const a=window.__TIDELAND;a.sim().state.inventory[5]={itemId:'arrow',count:5};a.sim().state.inventory[1]={itemId:'bow',count:1};a.selectSlot(0);a.selectSlot(1);});await w.page.waitForTimeout(900);
   await w.page.mouse.move(480,150);await w.page.mouse.down();await w.page.waitForTimeout(1300);await w.page.mouse.up();await w.page.waitForTimeout(40);
-  report.arrow=await w.page.evaluate(()=>window.__TIDELAND.sceneInventoryForTest().world.filter(r=>/^arrow__/.test(r.name)).map(r=>r.name));assert(report.arrow.length>0,'the flying arrow is the authored model');report.normalPlacements=placements(s);assert.deepEqual(w.errors,[]);await w.close();
+  report.arrow=await w.page.evaluate(()=>window.__TIDELAND.sceneInventoryForTest().world.filter(r=>/^arrowShaft__/.test(r.name)).map(r=>r.name));assert(report.arrow.length>0,'the flying arrow is the authored model');report.normalPlacements=placements(s);assert.deepEqual(w.errors,[]);await w.close();
 }
 async function missing(name,block,warning,check){const w=await world(block),s=await w.scene();report[name]={warnings:w.warnings.filter(t=>warning.test(t)).map(t=>t.slice(0,120)),placements:placements(s)};assert(report[name].warnings.length,`${name}: the game reports the missing file`);assert.deepEqual(w.errors,[]);await check(w,s);await w.close();}
 try{

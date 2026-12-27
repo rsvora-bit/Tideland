@@ -5,6 +5,7 @@ import type {GameState} from '../../../src/core/types';
 import type {Input} from '../../../src/input/Input';
 import {PhysicsWorld,initPhysics,type CollisionBox} from '../../../src/physics/PhysicsWorld';
 import {PlayerController} from '../../../src/player/PlayerController';
+import {slopeCorners} from '../../../src/building/shapes';
 
 beforeAll(async()=>{await initPhysics();});
 
@@ -36,5 +37,11 @@ describe('movement against real collision',()=>{
     const flat=rig();flat.keys.add('KeyW');flat.step(60);flat.step(60,()=>expect(flat.player.speed).toBeGreaterThan(3.8));
     const hill=rig([],(_x,z)=>-z*Math.tan(30*Math.PI/180));hill.keys.add('KeyW');hill.keys.add('ShiftLeft');hill.step(60);
     let sprintFrames=0;hill.step(60,()=>{if(hill.player.sprinting)sprintFrames++;});expect(sprintFrames).toBe(60);
+  });
+  it('walks up and down built stairs without a jump',()=>{
+    const stairs:CollisionBox={position:{x:0,y:1.48,z:-4},halfExtents:{x:1.38,y:1.48,z:1.5},hulls:[new Float32Array(slopeCorners('stairs')!.flatMap(([x,y,z])=>[x,y,z-4]))]},upper:CollisionBox={position:{x:0,y:2.88,z:-9.5},halfExtents:{x:1.5,y:.08,z:4}};
+    const {player,state,keys,step}=rig([stairs,upper]);keys.add('KeyW');let peak=0;step(170,()=>{peak=Math.max(peak,state.player.position.y);});keys.delete('KeyW');step(20);
+    expect(peak).toBeGreaterThan(2.9);expect(player.grounded).toBe(true);expect(state.player.position.y).toBeCloseTo(2.96,1);
+    player.yaw=Math.PI;keys.add('KeyW');step(190);expect(state.player.position.y).toBeLessThan(.1);
   });
 });

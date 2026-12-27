@@ -1,6 +1,8 @@
 # Sound of Tideland
 
-Every sound is synthesised by the game itself from the recipes in `src/audio/cues.ts` and `src/audio/synth.ts`. **There are no recordings and no third-party audio files**, so no outside licence applies; the sounds carry the licence of this repository. Nothing was sampled, traced or converted from another source.
+Every sound except the train engines and horns is synthesised by the game itself from the recipes in `src/audio/cues.ts` and `src/audio/synth.ts`; those sounds carry the licence of this repository.
+
+**Train engines and horns are real recordings**, all released under CC0 by their authors: seven loops in `public/assets/audio/trains/`, cut by `tools/audio/build-train-sounds.mjs`. Authors, addresses, licences and checksums are in [train-sounds.md](../public/assets/licenses/train-sounds.md). The synthetic versions were rejected by the owner and removed.
 
 ## Audit for v0.19
 
@@ -68,6 +70,7 @@ Loudness is the loudest tenth of a second at the reference distance of the sound
 | `foley.drop.wood` | sfx | 6 | 0.26 s | -35 dB | 36 m |
 | `foley.drop.metal` | sfx | 6 | 0.42 s | -34 dB | 40 m |
 | `foley.drop.soft` | sfx | 5 | 0.20 s | -38 dB | 22 m |
+| `foley.barrel.break` | sfx | 5 | 0.95 s | -27 dB | 60 m |
 | `foley.water.enter` | sfx | 4 | 1.05 s | -29 dB | 46 m |
 | `foley.water.dive` | sfx | 4 | 1.10 s | -33 dB | 20 m |
 | `foley.water.surface` | sfx | 4 | 1.15 s | -32 dB | 20 m |
@@ -107,6 +110,14 @@ Loudness is the loudest tenth of a second at the reference distance of the sound
 | `foley.item.move` | ui | 6 | 0.12 s | -43 dB | – |
 | `foley.equip` | ui | 5 | 0.24 s | -41 dB | – |
 | `foley.bag` | ui | 4 | 0.34 s | -40 dB | – |
+| `foley.reel` | sfx | 4 | 0.20 s | -42 dB | 14 m |
+| `foley.fish.bite` | sfx | 4 | 0.42 s | -34 dB | 40 m |
+| `foley.line.snap` | sfx | 3 | 0.30 s | -34 dB | 42 m |
+| `train.bell` | sfx | 2 | 0.70 s | -30 dB | 90 m |
+| `train.lever` | sfx | 4 | 0.20 s | -36 dB | 18 m |
+| `train.points` | sfx | 4 | 0.80 s | -30 dB | 46 m |
+| `train.stop` | sfx | 4 | 1.30 s | -29 dB | 60 m |
+| `foley.pour` | sfx | 4 | 1.40 s | -35 dB | 18 m |
 | `foley.crate` | sfx | 4 | 0.60 s | -35 dB | 26 m |
 | `bird.gull.call` | nature | 8 | 1.05 s | -27 dB | 150 m |
 | `bird.tit.song` | nature | 6 | 1.40 s | -32 dB | 70 m |
@@ -118,6 +129,11 @@ Loudness is the loudest tenth of a second at the reference distance of the sound
 | `bird.owl.call` | nature | 4 | 3.34 s | -28 dB | 150 m |
 | `bird.flush` | nature | 5 | 0.75 s | -36 dB | 34 m |
 | `nature.crickets` | nature | 5 | 3.60 s | -39 dB | 40 m |
+| `critter.squirrel.chatter` | nature | 5 | 1.50 s | -35 dB | 42 m |
+| `critter.crab.scuttle` | nature | 6 | 0.85 s | -42 dB | 16 m |
+| `critter.crab.dig` | nature | 4 | 1.10 s | -41 dB | 16 m |
+| `critter.frog.croak` | nature | 6 | 0.80 s | -35 dB | 42 m |
+| `critter.frog.plop` | nature | 5 | 0.45 s | -38 dB | 24 m |
 | `nature.frog` | nature | 5 | 1.30 s | -34 dB | 46 m |
 | `nature.creak` | nature | 5 | 1.35 s | -35 dB | 44 m |
 | `nature.rustle` | nature | 5 | 1.40 s | -39 dB | 40 m |
@@ -148,4 +164,9 @@ Loudness is the loudest tenth of a second at the reference distance of the sound
 | `machine` | 2 s | -31 dB |
 | `recycler` | 4 s | -33 dB |
 | `torch` | 3 s | -27 dB |
+| `stream` | 6 s | -28 dB |
+| `rolling` | 4 s | -23 dB |
+| `squeal` | 3 s | -23 dB |
+| `buzz` | 2 s | -31 dB |
+| `deep` | 9 s | -27 dB |
 <!-- catalog:end -->

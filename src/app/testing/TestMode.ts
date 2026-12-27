@@ -1,5 +1,5 @@
 import {WorldSurvival} from '../../survival/WorldSurvival';
-import {Weather,WEATHER} from '../../survival/Weather';
+import {ALL_WEATHER,Weather} from '../../survival/Weather';
 import {STATION_KINDS,type StationKind} from '../../survival/stations';
 import {ensureProgression} from '../../survival/progression';
 import {DevTerminal} from '../../survival/DevTerminal';
@@ -112,6 +112,7 @@ export class TestMode {
     const onOff=(value:string|undefined,current:boolean)=>{if(value===undefined)return !current;if(value!=='on'&&value!=='off')throw Error('Use on or off');return value==='on';},switches=()=>['on','off'];
     t.register('testmode','on | off | status · flight, god mode, endless stamina, time, weather, teleport',args=>this.testMode(args[0]??'status'),{suggest:(_args,index)=>index===0?['on','off','status']:[]});
     t.register('fly','on | off · fly with WASD, Space up, Crouch down, Shift fast',args=>{const on=onOff(args[0],this.host.flyMode);if(on!==this.host.flyMode)this.host.dev('fly');return on?'Flight on':'Flight off';},{...test,suggest:switches});
+    t.register('underground','ground | line · while flying: see-through or hidden ground, metro line with names',args=>{if(args[0]!=='ground'&&args[0]!=='line')throw Error('Use ground or line');this.host.dev(args[0]==='ground'?'undergroundGround':'undergroundMarks');},{...test,suggest:(_args,index)=>index===0?['ground','line']:[]});
     t.register('stamina','on | off · endless stamina',args=>{this.endlessStamina=onOff(args[0],this.endlessStamina);return this.endlessStamina?'Endless stamina on':'Endless stamina off';},{...test,suggest:switches});
     t.register('time','0–24 | dawn | day | noon | evening | sunset | night',args=>{const hours:Record<string,number>={dawn:6.4,day:10,noon:12,evening:17.5,sunset:17.7,night:0},value=args[0]??'',hour=Object.hasOwn(hours,value)?hours[value]!:value===''?NaN:Number(value.replace(':30','.5').replace(':00',''));if(!Number.isFinite(hour)||hour<0||hour>24)throw Error('Use 0–24, dawn, day, noon, evening, sunset or night');this.host.simulation.state.timeOfDay=hour%24;},{...fixture,suggest:(_args,index)=>index===0?['dawn','day','noon','evening','sunset','night']:[]});
     t.register('timespeed','0–200 · 1 is normal, 0 stops the day',args=>{const value=Number(args[0]);if(args[0]===undefined||!Number.isFinite(value)||value<0||value>200)throw Error('Use 0–200');this.host.timeMultiplier=value;return `Day runs ${value}×`;},{...test,suggest:(_args,index)=>index===0?['0','1','20','100']:[]});
@@ -129,7 +130,7 @@ export class TestMode {
     t.register('teleport','spawn | <biome> | <landmark> · names: places',teleport,{...fixture,suggest:places});
     t.register('tp','spawn | <biome> | <landmark> · short for teleport',teleport,{...test,suggest:places});
     t.register('places','Landmarks and biomes you can teleport to',()=>{const here=this.host.simulation.state.player.position,rows=this.host.worldSurvival.pois.map(poi=>({poi,far:Math.hypot(poi.position.x-here.x,poi.position.z-here.z)})).sort((a,b)=>a.far-b.far).map(({poi,far})=>`${poi.id}  ${poi.name} · ${far.toFixed(0)} m`);return ['spawn',`biomes: ${Object.keys(TEST_BIOMES).join(', ')}`,...rows].join('\n');},test);
-    t.register('weather','clear | rain | fog | storm',args=>{if(!WEATHER.includes(args[0] as typeof WEATHER[number]))throw Error('Unknown weather');const w=ensureProgression(this.host.simulation.state).weather;w.kind=args[0] as typeof w.kind;w.remaining=300;},{...fixture,suggest:(_args,index)=>index===0?WEATHER:[]});
+    t.register('weather','clear | rain | fog | storm | snow',args=>{if(!ALL_WEATHER.includes(args[0] as typeof ALL_WEATHER[number]))throw Error('Unknown weather');const w=ensureProgression(this.host.simulation.state).weather;w.kind=args[0] as typeof w.kind;w.chill=1;w.remaining=300;},{...fixture,suggest:(_args,index)=>index===0?ALL_WEATHER:[]});
     t.register('heal','Restore all vitals',()=>this.host.dev('heal'),test);
     t.register('god','on | off · no damage, hunger or thirst',args=>{const on=onOff(args[0],this.host.godMode);if(on!==this.host.godMode)this.host.dev('god');return on?'God mode on':'God mode off';},{...test,suggest:switches});
     t.register('noclip','Toggle flight mode',()=>this.host.dev('fly'),test);

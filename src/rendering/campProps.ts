@@ -51,7 +51,7 @@ export function barrelWaterMaterial(time:{value:number},wetness:{value:number}):
   const material=new THREE.MeshStandardMaterial({name:'Rain collector water',color:0x24352f,roughness:.06,metalness:0,transparent:true,opacity:.9});
   material.onBeforeCompile=shader=>{
     shader.uniforms.bwTime=time;shader.uniforms.bwWet=wetness;
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBarrel;varying float vBarrelSeed;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBarrel=position;vBarrelSeed=modelMatrix[3].x*.37+modelMatrix[3].z*.71;');
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBarrel;varying float vBarrelSeed;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBarrel=position;\n#ifdef USE_INSTANCING\nvec4 bwAt=modelMatrix*instanceMatrix[3];\n#else\nvec4 bwAt=modelMatrix[3];\n#endif\nvBarrelSeed=bwAt.x*.37+bwAt.z*.71;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vBarrel;varying float vBarrelSeed;uniform float bwTime;uniform float bwWet;
 vec2 bwRing(float k){float c=bwTime*(.32+.05*k)+k*.37+vBarrelSeed,n=floor(c),f=fract(c);vec2 o=(fract(sin(vec2(n*12.98+k*7.3,n*78.23+k*3.1))*43758.5)-.5)*.5;vec2 d=vBarrel.xz-o;float r=length(d),w=(r-f*.42)*70.;return d/max(r,.001)*cos(w)*exp(-w*w*.045)*(1.-f)*.16*mix(k<1.?.35:0.,1.,bwWet);}`)

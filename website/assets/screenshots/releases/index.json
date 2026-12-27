@@ -381,6 +381,111 @@
       },
       "bytes": 146258,
       "browser": "159.0.8154.59"
+    },
+    {
+      "tag": "v0.19.0",
+      "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+      "scene": "menu",
+      "url": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+      "screenshot": "v0.19.0_7d6708b1d702_menu.jpg",
+      "capturedAt": "2026-12-25T04:01:25.392Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "deviceScaleFactor": 1
+      },
+      "bytes": 228443,
+      "browser": "153.0.8010.12"
+    },
+    {
+      "tag": "v0.19.0",
+      "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+      "scene": "gameplay",
+      "url": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+      "screenshot": "v0.19.0_7d6708b1d702_gameplay.jpg",
+      "capturedAt": "2026-12-25T04:01:50.473Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "deviceScaleFactor": 1
+      },
+      "bytes": 470269,
+      "browser": "153.0.8010.12"
+    },
+    {
+      "tag": "v0.19.0",
+      "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+      "scene": "forest",
+      "url": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+      "screenshot": "v0.19.0_7d6708b1d702_forest.jpg",
+      "capturedAt": "2026-12-25T04:02:00.672Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "deviceScaleFactor": 1
+      },
+      "bytes": 520580,
+      "browser": "153.0.8010.12"
+    },
+    {
+      "tag": "v0.19.0",
+      "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+      "scene": "coast",
+      "url": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+      "screenshot": "v0.19.0_7d6708b1d702_coast.jpg",
+      "capturedAt": "2026-12-25T04:02:10.847Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "deviceScaleFactor": 1
+      },
+      "bytes": 366932,
+      "browser": "153.0.8010.12"
+    },
+    {
+      "tag": "v0.19.0",
+      "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+      "scene": "sunset",
+      "url": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+      "screenshot": "v0.19.0_7d6708b1d702_sunset.jpg",
+      "capturedAt": "2026-12-25T04:02:21.011Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "deviceScaleFactor": 1
+      },
+      "bytes": 360439,
+      "browser": "153.0.8010.12"
+    },
+    {
+      "tag": "v0.19.0",
+      "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+      "scene": "weather",
+      "url": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+      "screenshot": "v0.19.0_7d6708b1d702_weather.jpg",
+      "capturedAt": "2026-12-25T04:02:31.571Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "deviceScaleFactor": 1
+      },
+      "bytes": 310881,
+      "browser": "153.0.8010.12"
+    },
+    {
+      "tag": "v0.19.0",
+      "sourceCommit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
+      "scene": "inventory-crafting",
+      "url": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
+      "screenshot": "v0.19.0_7d6708b1d702_inventory-crafting.jpg",
+      "capturedAt": "2026-12-25T04:02:32.834Z",
+      "viewport": {
+        "width": 1920,
+        "height": 1080,
+        "deviceScaleFactor": 1
+      },
+      "bytes": 140276,
+      "browser": "153.0.8010.12"
     }
   ],
   "failures": []

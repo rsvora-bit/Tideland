@@ -11,7 +11,7 @@ export interface TreeLayout {width:number;height:number;columns:TreeColumn[];sta
 
 const CARD_W=15.2,CARD_H=5.4,TILE=4.6,GAP=.7,PER_ROW=3,COLUMN_GAP=8,HEAD=4.2,PAD=1.4,BLOCK_GAP=2.2;
 /** Order from top to bottom that keeps the lines from crossing. Nodes missing here follow at the end. */
-const ORDER:readonly TechNodeId[]=['efficiencyTooling','workbench2Research','fieldKitchen','fieldEngineering','fieldMedicine','workbench3Research','advancedFabrication','advancedMedicine','workshopLighting','industrialArmor','armoryEngineering'];
+const ORDER:readonly TechNodeId[]=['efficiencyTooling','workbench2Research','fieldKitchen','fieldEngineering','fieldWorkshop','fieldMedicine','workbench3Research','materialRefining','advancedFabrication','advancedMedicine','workshopLighting','renewablePower','industrialArmor','armoryEngineering'];
 const rank=(id:TechNodeId)=>{const at=ORDER.indexOf(id);return at<0?ORDER.length+TECH_NODE_IDS.indexOf(id):at;};
 /** Recipes nobody has to research, whatever table they need. */
 export const startRecipes=():string[]=>Object.values(RECIPES).filter(recipe=>!recipe.requiredTech).map(recipe=>recipe.id);
@@ -28,3 +28,14 @@ export function layoutTechTree():TreeLayout{
   const total=HEAD+PAD+inner+4;
   return{width:columnX(3)+CARD_W+PAD,height:total,columns:([0,1,2,3] as const).map(tier=>({tier,x:columnX(tier)-PAD,y:0,w:CARD_W+PAD*2,h:total})),start:tiles(start,columnX(0),HEAD+PAD),research,edges};
 }
+
+/** The next box in a direction, as the eye would choose it: near, and rather straight ahead than aside. */
+export function boxTowards<T extends TreeBox>(from:TreeBox,boxes:readonly T[],dx:-1|0|1,dy:-1|0|1):T|null{
+  const cx=from.x+from.w/2,cy=from.y+from.h/2;let best:T|null=null,least=Infinity;
+  for(const box of boxes){const x=box.x+box.w/2-cx,y=box.y+box.h/2-cy,ahead=x*dx+y*dy;if(ahead<.5)continue;
+    // Boxes that overlap the way straight ahead count as straight.
+    const aside=dx?Math.max(0,Math.abs(y)-(from.h+box.h)/2+.2):Math.max(0,Math.abs(x)-(from.w+box.w)/2+.2),cost=ahead+aside*3+(dx?Math.abs(y):Math.abs(x))*.05;if(cost<least){least=cost;best=box;}}
+  return best;
+}
+/** Every box that can be chosen in the tree. */
+export const treeBoxes=(layout:TreeLayout):(TreeResearch|TreeItem)[]=>[...layout.start,...layout.research.flatMap(node=>[node,...node.items])];

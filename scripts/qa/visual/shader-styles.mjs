@@ -1,8 +1,8 @@
-// The three shader styles from the same camera, hour and weather, with everything needed to take the pictures again.
+// The four shader styles from the same camera, hour and weather, with everything needed to take the pictures again.
 //   TIDELAND_QA_URL=<QA build> TIDELAND_QA_SHA=<commit> node scripts/qa/visual/shader-styles.mjs [id,...]
 //   TIDELAND_STYLE_SIZE=1280x720 for quick looks. Output: <out>/<id>-<style>.jpg and <out>/styles.json.
 import {chromium} from 'playwright-core';import assert from 'node:assert/strict';import fs from 'node:fs';import {productionLook,settle} from './settle.mjs';
-const out=process.env.TIDELAND_QA_DIR||'test-results/styles',url=productionLook(process.env.TIDELAND_QA_URL||'http://127.0.0.1:5071/'),only=process.argv[2]?.split(','),[width,height]=(process.env.TIDELAND_STYLE_SIZE||'2560x1440').split('x').map(Number),STYLES=['original','cinematic','vibrant'];
+const out=process.env.TIDELAND_QA_DIR||'test-results/styles',url=productionLook(process.env.TIDELAND_QA_URL||'http://127.0.0.1:5071/'),only=process.argv[2]?.split(','),[width,height]=(process.env.TIDELAND_STYLE_SIZE||'2560x1440').split('x').map(Number),STYLES=(process.env.TIDELAND_STYLES||'original,cinematic,vibrant,ultra').split(',');
 const RISE=2.63,SET=.514,at=(x,z,yaw,up=1.65,rise=1.5)=>({eye:[x,z,up],yaw,rise});
 export const VIEWS=[
   {id:'forest-sunrise',title:'Forest at sunrise',time:6.75,...at(-208,208,2.5)},{id:'forest-day',title:'Forest by day',time:10.5,...at(-208,208,2.36)},{id:'forest-mist',title:'Forest in the morning',time:7.6,...at(-624,312,3.6)},
@@ -10,6 +10,7 @@ export const VIEWS=[
   {id:'forest-sunset',title:'Forest at sunset',time:17.3,...at(-208,208,.4)},{id:'meadow-day',title:'Meadow by day',time:14,...at(494,104,3.93)},{id:'marsh-morning',title:'Wetland in the morning',time:7,...at(-572,-26,2.36)},{id:'air',title:'The island from above',time:9,...at(-600,-200,.3,90,-22)},
   {id:'rain',title:'Rain over the meadow',time:13,weather:'rain',...at(494,104,3.93)},{id:'storm',title:'Storm on the coast',time:15,weather:'storm',...at(-598,364,0)},{id:'night-coast',title:'Night on the coast',time:22.5,...at(-598,364,0)},{id:'night-forest',title:'Night in the forest',time:23.5,...at(-208,208,2.36)},
   {id:'night-sky',title:'Stars and the Milky Way',time:23.8,...at(-598,364,-1.04,1.65,19)},{id:'sea-air',title:'The sea from above',time:13,...at(-650,420,.514,45,-9)},{id:'puddles',title:'Puddles on a trail',time:13,weather:'rain',...at(494,104,3.93,1.65,-4)},{id:'storm-sea',title:'Storm at sea',time:15,weather:'storm',shore:SET},
+  {id:'river',title:'River by day',time:10.5,fresh:'river'},{id:'river-rain',title:'River in the rain',time:13,weather:'rain',fresh:'river'},{id:'lake',title:'Lake in the evening',time:16.7,fresh:'lake'},{id:'lake-rain',title:'Lake in the rain',time:13,weather:'rain',fresh:'lake'},
 ];
 if(import.meta.url===`file://${process.argv[1]}`||process.argv[1]?.endsWith('shader-styles.mjs')){
 fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:[`--use-angle=${process.env.TIDELAND_QA_ANGLE||'metal'}`]}),errors=[],list=[];
@@ -23,6 +24,9 @@ await page.addStyleTag({content:'.game-screen,.game-screen *,.inventory-screen,.
 const sky=(time,kind='clear')=>page.evaluate(({time,kind})=>{const s=window.__TIDELAND.sim().state,wet=kind==='rain'||kind==='storm';s.timeOfDay=time;Object.assign(s.progression.weather,{kind,remaining:9000,blend:kind==='clear'?0:1,rain:wet?1:0,storm:kind==='storm'?1:0,mist:kind==='fog'?1:0});},{time,kind});
 for(const v of VIEWS){if(only&&!only.includes(v.id))continue;
   const eye=await page.evaluate(v=>{const a=window.__TIDELAND;let e=v.eye,yaw=v.yaw;
+    // A dry bank beside the water, looking across the lake or down the river.
+    if(v.fresh){const plan=a.freshWaterForTest().plan;let to,from=[];if(v.fresh==='lake'){const l=[...plan.lakes].sort((p,q)=>q.rx*q.rz-p.rx*p.rz)[0];to=l;for(let k=1;k<1.7;k+=.04)for(let t=0;t<6.28;t+=.4)from.push([l.x+Math.cos(t)*l.rx*k,l.z+Math.sin(t)*l.rz*k,l.level]);}else{const s=[...plan.streams].sort((p,q)=>q.length-p.length)[0],i=Math.floor(s.length*.6),p=s[i];to=s[Math.min(s.length-1,i+3)];const l=Math.hypot(to.x-p.x,to.z-p.z);for(let d=p.half+.5;d<p.half+6;d+=.4)for(const side of[1,-1])from.push([p.x-(to.z-p.z)/l*d*side,p.z+(to.x-p.x)/l*d*side,p.level]);}
+      const clear=(x,z)=>!a.nodes().some(n=>n.kind==='tree'&&Math.hypot(n.position.x-x,n.position.z-z)<5),at=from.find(([x,z,y])=>a.height(x,z)>y+.25&&clear(x,z))??from.find(([x,z,y])=>a.height(x,z)>y+.25);e=[at[0],at[1],1.65];yaw=Math.atan2(to.z-at[1],to.x-at[0]);v.rise=-4;}
     if(v.shore!==undefined){yaw=v.shore;const cx=Math.cos(yaw),cz=Math.sin(yaw);let best=null;for(let x=-800;x<=800;x+=20)for(let z=-800;z<=800;z+=20){const h=a.height(x,z);if(h<.7||h>2.4||[[8,0],[-8,0],[0,8],[0,-8]].some(([i,j])=>Math.abs(a.height(x+i,z+j)-h)>1.6))continue;let sea=0,i=0;for(const turn of[-.3,-.12,0,.12,.3]){const tx=Math.cos(yaw+turn),tz=Math.sin(yaw+turn);for(let d=10;d<=420;d+=20,i++)if(a.height(x+tx*d,z+tz*d)<-.5)sea+=1;}const trees=a.nodes().filter(n=>n.kind==='tree'&&Math.hypot(n.position.x-x,n.position.z-z)<9).length,s=sea/i-trees*.1-Math.abs(h-1.4)*.05;if(!best||s>best.s)best={s,x,z};}e=[best.x,best.z,1.65];}
     a.setCapturePaused(true);a.teleport({x:e[0],y:0,z:e[1]});const lift=a.cameraState().world.position[1],y=Math.max(a.height(e[0],e[1]),e[2]>10?0:-1)+e[2];a.teleport({x:e[0],y:y-lift,z:e[1]});a.lookAt({x:e[0]+Math.cos(yaw)*30,y:y+(v.rise??1.5),z:e[1]+Math.sin(yaw)*30});return[e[0],y,e[1]];},v);
   await sky(v.time,v.weather);await page.waitForTimeout(v.weather?2500:600);

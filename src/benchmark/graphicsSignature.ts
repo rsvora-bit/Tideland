@@ -5,7 +5,7 @@ export function graphicsSignature(settings:Settings){
   return {
     quality:settings.quality,shaderStyle:settings.shaderStyle,renderScale:settings.renderScale,vsync:settings.vsync,fpsLimit:settings.fpsLimit,
     shadows:settings.shadows,shadowQuality:settings.shadowQuality,shadowDistance:settings.shadowDistance,
-    foliageDensity:settings.foliageDensity,foliageDistance:settings.foliageDistance,
+    foliageDensity:settings.foliageDensity,foliageDistance:settings.foliageDistance,vegetationDistance:settings.vegetationDistance,
     waterQuality:settings.waterQuality,weatherEffectsQuality:settings.weatherEffectsQuality,
     postProcessing:settings.postProcessing,ambientOcclusion:settings.ambientOcclusion,bloom:settings.bloom,
     textureQuality:settings.textureQuality,textureFiltering:settings.textureFiltering,modelQuality:settings.modelQuality,

@@ -10,7 +10,11 @@ export interface CookRecipe {id:string;inputs:readonly (readonly [CookInput,numb
 export const COOK_RECIPES:readonly CookRecipe[]=[
   {id:'islandGoulash',inputs:[['cannedFood',1],['rawMeat',2],['water',1]],fuel:4,seconds:36,output:'islandGoulash',amount:2},
   {id:'hunterStew',inputs:[['rawMeat',2],['berries',4],['water',1]],fuel:3,seconds:28,output:'hunterStew',amount:2},
+  {id:'mushroomSoup',inputs:[['mushroom',4],['water',1]],fuel:2,seconds:20,output:'mushroomSoup',amount:2},
   {id:'berrySoup',inputs:[['berries',6],['water',1]],fuel:2,seconds:18,output:'berrySoup',amount:2},
+  {id:'herbTea',inputs:[['herbs',2],['water',1]],fuel:1,seconds:12,output:'herbTea',amount:2},
+  {id:'boiledSea',inputs:[['seaWater',2]],fuel:3,seconds:32,output:'canteen',amount:2},
+  {id:'panFish',inputs:[['rawFish',1]],fuel:1,seconds:7,output:'cookedFish',amount:1},
   {id:'panMeat',inputs:[['rawMeat',1]],fuel:1,seconds:8,output:'cookedMeat',amount:1},
 ];
 export const cookRecipe=(id:string|undefined)=>COOK_RECIPES.find(recipe=>recipe.id===id);

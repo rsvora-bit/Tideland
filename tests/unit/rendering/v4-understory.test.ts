@@ -13,10 +13,11 @@ beforeAll(async()=>{
 });
 describe('V4 ground cover',()=>{
   it('builds every plant used in the ordinary game from the shipped file',()=>{
-    for(const choice of Object.values(UNDERSTORY_BATCHES)){
-      const geometry=understoryGeometry(model,choice.variant,choice.lod,choice.scale);
+    // Since v0.20 every batch is drawn in all three detail levels.
+    for(const choice of Object.values(UNDERSTORY_BATCHES))for(const lod of [0,1,2] as const){
+      const geometry=understoryGeometry(model,choice.variant,lod,choice.scale);
       expect(geometry.getAttribute('color').itemSize).toBe(3); // sway in COLOR_0.a must never act as opacity
-      expect(geometry.boundingBox!.min.y).toBeGreaterThan(-.15);expect(geometry.boundingBox!.max.y).toBeGreaterThan(.3);
+      expect(geometry.boundingBox!.min.y).toBeGreaterThan(lod?-.3:-.15);expect(geometry.boundingBox!.max.y).toBeGreaterThan(.3);
     }
   });
   it('keeps meadow tufts within 18 triangles',()=>{

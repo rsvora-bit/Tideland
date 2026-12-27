@@ -1,5 +1,6 @@
 import { LoadingVeil } from './LoadingVeil';
 import type { GameState, HUDData, ItemId, SaveSlotSummary, Screen, Settings, UIActions, Vec3 } from '../../core/types';
+import { worldArtIcon } from '../../items/iconSet';
 import { ITEMS } from '../../items/definitions';
 import { activeLostPacks } from '../../survival/death';
 import { keyLabel } from '../i18n';
@@ -32,7 +33,7 @@ export class UiV19 {
     const r = host.root; document.documentElement.classList.add('v19'); r.parentElement!.classList.add('v19');
     for (const s of ['.menu-screen', '.game-screen', '.inventory-screen', '.pause-screen', '.dead-screen', '.loading-screen', '.save-browser', '.new-game-confirm', '.delete-slot-confirm', '.notifications', '.history-panel', '.help-panel']) this.q(s).classList.add('v9');
     r.parentElement!.querySelector('.station-ui')?.classList.add('v9');
-    for (const id of Object.keys(ITEMS) as ItemId[]) (ITEMS[id] as { icon: string }).icon = `${base}icons-v4/${id}.webp`;
+    for (const id of Object.keys(ITEMS) as ItemId[]) (ITEMS[id] as { icon: string }).icon = `${base}${worldArtIcon(id)}`;
     r.style.setProperty('--art-coast', `url("${new URL(`${base}ui-v19/coast.webp`, location.href)}")`); r.style.setProperty('--art-forest', `url("${new URL(`${base}ui-v19/forest.webp`, location.href)}")`); r.style.setProperty('--art-survivor', `url("${new URL(`${base}ui-v19/survivor.webp`, location.href)}")`);
     this.menu(); this.veil = new LoadingVeil(r, file => new URL(`${base}ui-v19/${file}`, location.href).toString(), () => matchMedia('(prefers-reduced-motion: reduce)').matches || !host.settings().menuMotion); this.pause(); this.inventory(); this.loadingScreen();
     this.q('.help-panel').innerHTML = '<div class="section-heading"><h2 data-t="controls"></h2><button class="close-button" data-action="help" data-l="close">×</button></div><dl data-o="controls"></dl><div class="field-guide-tip" data-t="controlsTip"></div>'; this.q('.history-panel .close-button').dataset.l = 'close';
@@ -73,10 +74,10 @@ export class UiV19 {
   }
   private inventory(): void {
     const s = this.q('.inventory-screen'), eq = this.q('.equipment-readout'), fig = this.q('.survivor-figure'), vit = this.q('.survivor-vitals');
-    const bp = this.q('.inventory-backpack'), belt = this.q('.inventory-belt'), det = this.q('.item-detail'), tabs = this.q('.craft-tabs'), grid = this.q('.recipe-grid'), rd = this.q('.recipe-detail'), cq = this.q('.craft-queue'), use = this.q('.slot-usage'), info = this.q('.inventory-world-info');
+    const bp = this.q('.inventory-backpack'), belt = this.q('.inventory-belt'), det = this.q('.item-detail'), tabs = this.q('.craft-tabs'), grid = this.q('.recipe-grid'), near = this.q('.station-switch'), rd = this.q('.recipe-detail'), cq = this.q('.craft-queue'), use = this.q('.slot-usage'), info = this.q('.inventory-world-info');
     s.innerHTML = `<header class="hd">${mark}<nav class="tabs"><button class="on" aria-current="page"><span data-t="inventory"></span><kbd data-key="inventory"></kbd></button><button data-v9="openMap"><span data-t="map"></span><kbd data-key="map"></kbd></button></nav><button class="close" data-action="resume"><span data-t="close"></span><kbd>Esc</kbd><i aria-hidden="true">×</i></button></header>
       <div class="cols"><section class="pn p-eq"><header><h2 data-t="equipment"></h2></header></section><section class="pn p-bp"><header><h2 data-t="backpack"></h2></header></section><section class="pn p-cr"><header><h2 data-t="crafting"></h2></header></section></div>`;
-    const [a, b, c] = [...s.querySelectorAll<HTMLElement>('.pn')] as [HTMLElement, HTMLElement, HTMLElement]; const figure = document.createElement('div'); figure.className = 'figure'; figure.append(fig, eq); a.append(figure, vit); b.prepend(det); b.querySelector('header')!.append(use); b.append(bp); const h = document.createElement('header'); h.className = 'belt-head'; h.innerHTML = '<h2 data-t="belt"></h2><span data-t="beltKeys"></span>'; const hint = document.createElement('p'); hint.className = 'hint'; hint.innerHTML = '<span data-t="hintDrag"></span><span data-t="hintShift"></span><span data-t="hintRight"></span>'; info.hidden = true; b.append(h, belt, hint, info); c.append(tabs, grid, rd, cq);
+    const [a, b, c] = [...s.querySelectorAll<HTMLElement>('.pn')] as [HTMLElement, HTMLElement, HTMLElement]; const figure = document.createElement('div'); figure.className = 'figure'; figure.append(fig, eq); a.append(figure, vit); b.prepend(det); b.querySelector('header')!.append(use); b.append(bp); const h = document.createElement('header'); h.className = 'belt-head'; h.innerHTML = '<h2 data-t="belt"></h2><span data-t="beltKeys"></span>'; const hint = document.createElement('p'); hint.className = 'hint'; hint.innerHTML = '<span data-t="hintDrag"></span><span data-t="hintShift"></span><span data-t="hintRight"></span>'; info.hidden = true; b.append(h, belt, hint, info); c.append(tabs, near, grid, rd, cq);
   }
   private loadingScreen(): void {
     const s = this.q('.loading-screen'), v = s.querySelector('.loading-top small')?.textContent ?? ''; const tip = TIPS[Math.floor(Math.random() * TIPS.length)]!;

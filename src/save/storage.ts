@@ -1,4 +1,14 @@
+import {OCEAN_HALF} from '../world/seaFloor';
+import {validAirDrop} from '../survival/airDrop';
+import {validPlacePower} from '../survival/placePower';
+import {validLabs} from '../survival/labs';
+import {isShaderStyle} from '../rendering/shaderStyle';
+import {validTrain} from '../world/train';
+import {validCraft} from '../world/craft';
+import {validBikes} from '../world/bicycle';
+import {validFishing} from '../survival/fishing';
 import {validContainerMemories} from '../survival/containers';
+import {VEGETATION_DISTANCES,vegetationDistanceFrom} from '../config/vegetationDistance';
 import {cleanMarkers} from '../survival/mapMarkers';
 import {validateStations} from '../survival/stations';
 import {normalizeFov} from '../camera/FirstPersonProjection';
@@ -26,7 +36,7 @@ const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
   if(!record(player.equipmentCondition))return false;
   const equipment=record(player.equipment)?player.equipment:{};
   return Object.entries(player.equipmentCondition).every(([rawSlot,condition])=>{
-    if(!['head','body','legs','feet'].includes(rawSlot))return false;
+    if(!['head','body','legs','feet','back'].includes(rawSlot))return false;
     const itemId=equipment[rawSlot as EquipmentSlot];if(typeof itemId!=='string'||!isItemId(itemId))return false;
     const max=maxDurability(itemId);return max>0&&finite(condition,0,max);
   });
@@ -34,18 +44,19 @@ const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
 
 /** Reject the whole snapshot, rather than silently discarding the player's saved items. */
 /** Half the edge of a saved world in metres, by its generation and revision. */
-function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9?832:640):360;}
+function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===13?OCEAN_HALF:value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9||value.worldRevision===10||value.worldRevision===11||value.worldRevision===12?832:640):360;}
 export function validateGameState(value: unknown): value is GameState {
   // The menu accepts ten digit seeds. Keep the complete safe-integer range
   // here so a valid custom island can be saved and continued later.
   if (!record(value) || value.version !== 1 || !integer(value.seed, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER) || !finite(value.elapsed, 0, 1e10) || !finite(value.timeOfDay, 0, 24) || !integer(value.nextId, 1)) return false;
   if (value.worldGeneration !== undefined && value.worldGeneration !== 1 && value.worldGeneration !== 2 && value.worldGeneration !== 3 && value.worldGeneration !== 4 && value.worldGeneration !== 5) return false;
-  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9) return false;
-  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9) && value.worldGeneration !== 5) return false;
+  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9 && value.worldRevision !== 10 && value.worldRevision !== 11 && value.worldRevision !== 12 && value.worldRevision !== 13) return false;
+  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9 || value.worldRevision === 10 || value.worldRevision === 11 || value.worldRevision === 12 || value.worldRevision === 13) && value.worldGeneration !== 5) return false;
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
   if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
+  if(value.player.salve!==undefined&&!finite(value.player.salve,0,600)||value.player.warmth!==undefined&&!finite(value.player.warmth,0,3600))return false;
   if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
-  if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
+  if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet','back'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
   if(!equipmentConditionValid(value.player))return false;
   if (!Array.isArray(value.inventory) || value.inventory.length !== INVENTORY.SLOTS || !value.inventory.every(item => item === null || stack(item)) || !integer(value.activeSlot, 0, INVENTORY.HOTBAR_SLOTS - 1)) return false;
   if (!Array.isArray(value.structures) || value.structures.length > BUILDING_RULES.MAX_STRUCTURES || !Array.isArray(value.drops) || value.drops.length > SAVE.MAX_DROPS) return false;
@@ -77,15 +88,20 @@ export function validateGameState(value: unknown): value is GameState {
   for (const job of value.craftQueue) {
     if (!record(job) || typeof job.recipeId !== 'string' || !Object.hasOwn(RECIPES, job.recipeId) || !finite(job.total, 0, 3600) || !finite(job.remaining, 0, job.total) || job.total !== RECIPES[job.recipeId].craftTime) return false;
   }
-  if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
+  if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm','snow'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
+    if(p.lootEdition!==undefined&&!integer(p.lootEdition,1,2))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)))return false;
-    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
+    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(weather.cover!==undefined&&(!Array.isArray(weather.cover)||weather.cover.length!==16||weather.cover.some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool','flakes','force','spell','chill'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;
-    if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&s.kind==='bedroll')))return false;
+    if(p.train!==undefined&&!validTrain(p.train))return false;
+    if(p.fishing!==undefined&&!validFishing(p.fishing,value.elapsed as number))return false;
+    if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&(s.kind==='bedroll'||s.kind==='fieldBed'))))return false;
     const worldHalf=savedWorldHalf(value);
     if(p.waypoint!==undefined&&(!record(p.waypoint)||!finite(p.waypoint.x,-worldHalf,worldHalf)||!finite(p.waypoint.z,-worldHalf,worldHalf)))return false;
+    if(p.bikes!==undefined&&!validBikes(p.bikes))return false;
+    if(p.craft!==undefined&&!validCraft(p.craft,id=>id in ITEMS))return false;
     if(p.landing!==undefined&&(!position(p.landing)||!finite(p.landing.x,-worldHalf,worldHalf)||!finite(p.landing.z,-worldHalf,worldHalf)))return false;
     if(p.death!==undefined){const death=p.death;if(!record(death)||!integer(death.sequence,1)||!['dead','respawned'].includes(death.phase as string)||!position(death.position)||!finite(death.occurredAt,0,value.elapsed as number)||death.cause!==undefined&&(typeof death.cause!=='string'||death.cause.length>80)||death.packId!==undefined&&(typeof death.packId!=='string'||!p.stations.some(s=>s.id===death.packId&&s.kind==='deathbag')))return false;}
     if(p.washedAshore!==undefined){const event=p.washedAshore;if(!record(event)||typeof event.stormSeen!=='boolean'||typeof event.resolved!=='boolean'||event.sequence!==undefined&&!integer(event.sequence,0,1_000_000)||event.position!==undefined&&(!position(event.position)||!finite(event.position.x,-worldHalf,worldHalf)||!finite(event.position.z,-worldHalf,worldHalf))||event.appearedAt!==undefined&&!finite(event.appearedAt,0,value.elapsed as number)||((event.position===undefined)!==(event.appearedAt===undefined))||event.position!==undefined&&(value.worldGeneration!==5||!event.resolved&&!event.stormSeen)||event.resolved&&event.position===undefined||event.nextSpawnAt!==undefined&&(!event.resolved||event.position===undefined||!finite(event.nextSpawnAt,0,1e10+3600)))return false;}
@@ -93,14 +109,17 @@ export function validateGameState(value: unknown): value is GameState {
     for(const s of p.stations){if(ids.has(s.id))return false;ids.add(s.id);const generated=/^(?:station|deathbag)-(\d+)$/.exec(s.id);if(generated&&Number(generated[1])>=value.nextId)return false;}
     const washedAshore=p.washedAshore;if(record(washedAshore)&&washedAshore.position!==undefined){const id=washedAshore.sequence===undefined?'event-washed-ashore':`event-washed-ashore-${washedAshore.sequence}`,cache=p.stations.some(s=>s.id===id&&s.kind==='loot');if(cache===washedAshore.resolved)return false;}
     const radioSignal=p.radioSignal,radioCache=p.stations.some(s=>s.id==='event-radio-signal'&&s.kind==='loot');if(record(radioSignal)?radioCache===radioSignal.resolved:radioCache)return false;
+    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validLabs(p.labs))return false;
   }
   return true;
 }
 
 interface SaveEnvelope {savedAt:number; state:GameState}
 const slotKey=(slot:number):string=>`${SAVE.GAME_KEY}:slot:${Math.max(1,Math.min(SAVE.SLOT_COUNT,Math.trunc(slot)))}`;
-function migrateState(state:GameState):GameState {const migrated=structuredClone(state);migrated.player.equipment??={};for(const structure of migrated.structures)migrateStructure(structure);ensureTech(migrated);cleanMapMarkers(migrated);return migrated;}
+function migrateState(state:GameState):GameState {const migrated=structuredClone(state);migrated.player.equipment??={};for(const structure of migrated.structures)migrateStructure(structure);ensureTech(migrated);cleanMapMarkers(migrated);cleanGoal(migrated);return migrated;}
 /** Own map markers are a convenience: unreadable ones are left out and never refuse the save. */
+/** A goal whose recipe no longer exists is dropped; it must never cost the player a save. */
+function cleanGoal(state:GameState):void{const p=state.progression;if(p?.goal!==undefined&&!Object.hasOwn(RECIPES,String(p.goal)))delete p.goal;}
 function cleanMapMarkers(state:GameState):void{const p=state.progression;if(!p||p.mapMarkers===undefined)return;const half=savedWorldHalf(state),list=cleanMarkers(p.mapMarkers,half);if(list.length)p.mapMarkers=list;else delete p.mapMarkers;}
 function decodeSave(raw:string|null):SaveEnvelope|null {
   if(!raw||raw.length>12_000_000)return null;
@@ -120,12 +139,17 @@ function migrateLegacySave():void {
     localStorage.removeItem(SAVE.GAME_KEY);
   } catch { /* Storage can be unavailable in private sessions. */ }
 }
+/** What the list shows of a save, kept with the exact text it was read from: the list is made after every automatic save and must not read five long games again. */
+const summaries=new Map<number,{raw:string;summary:SaveSlotSummary}>();
+const summarize=(slot:number,savedAt:number,state:GameState):SaveSlotSummary=>({slot,exists:true,seed:state.seed,savedAt,elapsed:state.elapsed,timeOfDay:state.timeOfDay,structures:state.structures.length,worldGeneration:state.worldGeneration});
 export function saveGame(state: GameState, slot=1): boolean {
   try {
     if (!validateGameState(state)) return false;
     migrateLegacySave();
     const canonical=migrateState(state);
-    localStorage.setItem(slotKey(slot), JSON.stringify({savedAt:Date.now(),state:canonical} satisfies SaveEnvelope));
+    const savedAt=Date.now(),raw=JSON.stringify({savedAt,state:canonical} satisfies SaveEnvelope);
+    localStorage.setItem(slotKey(slot), raw);
+    if(Number.isInteger(slot)&&slot>=1&&slot<=SAVE.SLOT_COUNT)summaries.set(slot,{raw,summary:summarize(slot,savedAt,canonical)});
     return true;
   } catch { return false; }
 }
@@ -138,10 +162,10 @@ export function listSaveSlots():SaveSlotSummary[] {
   try {
     migrateLegacySave();
     return Array.from({length:SAVE.SLOT_COUNT},(_,index)=>{
-      const slot=index+1,decoded=decodeSave(localStorage.getItem(slotKey(slot)));
-      if(!decoded)return {slot,exists:false};
-      const state=decoded.state;
-      return {slot,exists:true,seed:state.seed,savedAt:decoded.savedAt,elapsed:state.elapsed,timeOfDay:state.timeOfDay,structures:state.structures.length,worldGeneration:state.worldGeneration};
+      const slot=index+1,raw=localStorage.getItem(slotKey(slot)),known=summaries.get(slot);if(raw!==null&&known?.raw===raw)return {...known.summary};
+      const decoded=decodeSave(raw);
+      if(!decoded||raw===null){summaries.delete(slot);return {slot,exists:false};}
+      const summary=summarize(slot,decoded.savedAt,decoded.state);summaries.set(slot,{raw,summary});return {...summary};
     });
   } catch { return Array.from({length:SAVE.SLOT_COUNT},(_,index)=>({slot:index+1,exists:false})); }
 }
@@ -175,7 +199,7 @@ function normalizeSettings(value: unknown): Settings {
   }
   return {
     language:value.language==='cs'?'cs':'en',
-    shaderStyle:value.shaderStyle==='cinematic'||value.shaderStyle==='vibrant'?value.shaderStyle:DEFAULT_SETTINGS.shaderStyle,
+    shaderStyle:isShaderStyle(value.shaderStyle)?value.shaderStyle:DEFAULT_SETTINGS.shaderStyle,
     menuBackdrop:value.menuBackdrop==='forest'||value.menuBackdrop==='highlands'||value.menuBackdrop==='wreck'?value.menuBackdrop:'coast',
     menuMotion:typeof value.menuMotion==='boolean'?value.menuMotion:DEFAULT_SETTINGS.menuMotion,
     sensitivityX:finite(value.sensitivityX,0.05,3)?value.sensitivityX:legacySensitivity,
@@ -192,6 +216,8 @@ function normalizeSettings(value: unknown): Settings {
     ambientVolume: finite(value.ambientVolume, 0, 1) ? value.ambientVolume : DEFAULT_SETTINGS.ambientVolume,
     natureVolume: finite(value.natureVolume, 0, 1) ? value.natureVolume : DEFAULT_SETTINGS.natureVolume,
     animalVolume: finite(value.animalVolume, 0, 1) ? value.animalVolume : DEFAULT_SETTINGS.animalVolume,
+    craftFromChests: typeof value.craftFromChests === 'boolean' ? value.craftFromChests : DEFAULT_SETTINGS.craftFromChests,
+    upkeep: typeof value.upkeep === 'boolean' ? value.upkeep : DEFAULT_SETTINGS.upkeep,
     wakeUp: typeof value.wakeUp === 'boolean' ? value.wakeUp : DEFAULT_SETTINGS.wakeUp,
     reduceFlashes: typeof value.reduceFlashes === 'boolean' ? value.reduceFlashes : DEFAULT_SETTINGS.reduceFlashes,
     quality: graphicsQuality,
@@ -206,6 +232,8 @@ function normalizeSettings(value: unknown): Settings {
     shadowDistance: finite(value.shadowDistance, 35, 120) ? value.shadowDistance : DEFAULT_SETTINGS.shadowDistance,
     foliageDensity: finite(value.foliageDensity, 0.25, 1) ? value.foliageDensity : DEFAULT_SETTINGS.foliageDensity,
     foliageDistance: finite(value.foliageDistance, 0.5, 1.5) ? value.foliageDistance : presetFoliageDistance,
+    // Older settings know one number for grass and trees; it leads to the nearest level.
+    vegetationDistance: VEGETATION_DISTANCES.includes(value.vegetationDistance as Settings['vegetationDistance']) ? value.vegetationDistance as Settings['vegetationDistance'] : finite(value.foliageDistance, 0.5, 1.5) ? vegetationDistanceFrom(value.foliageDistance) : graphicsQuality,
     waterQuality: value.waterQuality === 'low' || value.waterQuality === 'medium' || value.waterQuality === 'high' ? value.waterQuality : presetEffectQuality,
     weatherEffectsQuality: value.weatherEffectsQuality === 'low' || value.weatherEffectsQuality === 'medium' || value.weatherEffectsQuality === 'high' ? value.weatherEffectsQuality : presetEffectQuality,
     postProcessing: typeof value.postProcessing === 'boolean' ? value.postProcessing : DEFAULT_SETTINGS.postProcessing,

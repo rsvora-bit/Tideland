@@ -1,0 +1,253 @@
+{
+ "triFoundation_stone": {
+  "triangles": [
+   148,
+   52,
+   52
+  ],
+  "min": [
+   -1.493,
+   0.0,
+   -0.866
+  ],
+  "max": [
+   1.493,
+   0.48,
+   1.724
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "pileFoundation_stone": {
+  "triangles": [
+   968,
+   264,
+   60
+  ],
+  "min": [
+   -1.5,
+   0.22,
+   -1.5
+  ],
+  "max": [
+   1.5,
+   0.48,
+   1.5
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "triFloor_stone": {
+  "triangles": [
+   228,
+   68,
+   44
+  ],
+  "min": [
+   -1.493,
+   -0.03,
+   -0.866
+  ],
+  "max": [
+   1.493,
+   0.16,
+   1.724
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "window_stone": {
+  "triangles": [
+   1896,
+   552,
+   144
+  ],
+  "min": [
+   -1.5,
+   0.0,
+   -0.135
+  ],
+  "max": [
+   1.5,
+   2.8,
+   0.135
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "shutter_stone": {
+  "triangles": [
+   528,
+   156,
+   24
+  ],
+  "min": [
+   0.01,
+   0.97,
+   -0.034
+  ],
+  "max": [
+   1.183,
+   1.981,
+   0.07
+  ],
+  "slots": [
+   "planks",
+   "steel"
+  ]
+ },
+ "halfWall_stone": {
+  "triangles": [
+   1156,
+   324,
+   60
+  ],
+  "min": [
+   -1.5,
+   0.0,
+   -0.09
+  ],
+  "max": [
+   1.5,
+   1.4,
+   0.09
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "lowWall_stone": {
+  "triangles": [
+   848,
+   240,
+   48
+  ],
+  "min": [
+   -1.5,
+   0.0,
+   -0.11
+  ],
+  "max": [
+   1.5,
+   0.95,
+   0.11
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "frame_stone": {
+  "triangles": [
+   300,
+   60,
+   36
+  ],
+  "min": [
+   -1.5,
+   0.0,
+   -0.09
+  ],
+  "max": [
+   1.5,
+   2.8,
+   0.098
+  ],
+  "slots": [
+   "concrete",
+   "steel"
+  ]
+ },
+ "hatchFloor_stone": {
+  "triangles": [
+   792,
+   216,
+   120
+  ],
+  "min": [
+   -1.5,
+   -0.03,
+   -1.5
+  ],
+  "max": [
+   1.5,
+   0.16,
+   1.5
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ },
+ "hatch_stone": {
+  "triangles": [
+   524,
+   168,
+   24
+  ],
+  "min": [
+   -0.534,
+   -0.047,
+   -0.0
+  ],
+  "max": [
+   0.534,
+   0.072,
+   1.086
+  ],
+  "slots": [
+   "planks",
+   "steel"
+  ]
+ },
+ "stairs_stone": {
+  "triangles": [
+   528,
+   144,
+   144
+  ],
+  "min": [
+   -1.37,
+   0.0,
+   -1.51
+  ],
+  "max": [
+   1.37,
+   2.96,
+   1.51
+  ],
+  "slots": [
+   "stone"
+  ]
+ },
+ "ramp_stone": {
+  "triangles": [
+   704,
+   192,
+   72
+  ],
+  "min": [
+   -1.39,
+   -0.416,
+   -1.524
+  ],
+  "max": [
+   1.39,
+   0.497,
+   1.524
+  ],
+  "slots": [
+   "concrete",
+   "stone"
+  ]
+ }
+}
