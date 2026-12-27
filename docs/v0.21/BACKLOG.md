@@ -71,5 +71,14 @@ Checked by `tests/unit/world/rig-plan.test.ts` (the whole way walked with the bo
 - [ ] One Full Release QA on the final candidate: the owner starts it
 - [ ] RTX 5060: only the owner can measure it
 
+## Extended queue K to P (assigned by the owner on 2026-12-27)
+Moves combat, armour, defence and the Large Oil Rig from v0.22 into v0.21. Each stage: typecheck, unit tests, its QA scripts, commit, push.
+- [x] K: living map (hour, snow, lamps, power lines, clouds, surf, real outlines, trees and rocks), one card for stations, laboratories and rigs: `scripts/qa/ui/map-live-qa.mjs`, `tests/unit/ui/map-live.test.ts`; the look waits for the owner
+- [ ] L: moving cloud shadows, underwater rays and caustics, stone chips, heat of furnaces, foam at piles and shores; no new lights
+- [ ] M: crouch on `C`, waypoint with the field glasses, reach rings, `combatlog`, `kill`, `perf`, `clear.drops`, debts of v0.20
+- [ ] N: weapons, attachments and armour of [I5 to I9](../v0.21-ITEMS.md)
+- [ ] O: armoured grade, traps and turret, raids, [Large Oil Rig](../v0.22-LARGE-OIL-RIG.md)
+- [ ] P: splitting of the bundle, measurements, saves of v0.19 and v0.20, release timeline with verified results only
+
 ## Rejected or later
-Workbench IV (rejected). Frozen sea and switches, weight of snow on roofs, frostbite, holes in ice, spoiling food (not in v0.21). Combat, armour, research table, Large Oil Rig, `combatlog`, `kill` (v0.22). Splitting of the bundle (own technical update).
+Workbench IV (rejected). Frozen sea and switches, weight of snow on roofs, frostbite, holes in ice, spoiling food, research table (not in v0.21).

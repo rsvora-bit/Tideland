@@ -1,6 +1,6 @@
 import { LAB, LAB_DIRS, labHalf, labWorld, type Lab, type LabRoom, type LabRoomKind } from '../../world/labPlan';
 import type { Pen } from './mapRailway';
-import { RIG_DECKS, RIG_ROOMS, RIG_STAIRS, rigWorld, type Rig } from '../../world/rigPlan';
+import { RIG, RIG_CRANE, RIG_DECKS, RIG_GOODS, RIG_ROOMS, RIG_STAIRS, RIG_TANKS, RIG_TOWER, rigWorld, type Rig } from '../../world/rigPlan';
 
 /** Laboratories on the sea bed on the map: a sign from afar, the rooms from near, and a card with the plan of every floor. All of it comes from the plan the laboratory was built from. */
 const TINT: Readonly<Record<LabRoomKind, string>> = { pool: '#2f9fb4', corridor: '#51615f', research: '#5f8f83', technical: '#8b6a45', store: '#8d4334', living: '#8a8157', service: '#5a7383', stairs: '#6d7470', landing: '#6d7470' };
@@ -42,7 +42,14 @@ export const rigTitle = (cs: boolean): string => cs ? 'Ropná plošina' : 'Oil r
 /** The rig on the map: a tower on a deck from afar, the outline of the deck from near. */
 export function drawRig({ c, X, Y, u, ink }: Pen, rig: Rig, scale: number, chosen: boolean): void {
   const x = X(rig.x), y = Y(rig.z), s = u * .68, rim = chosen ? '#d98f62' : '#f0b429';
-  if (scale * 13 > u * .8) { const d = RIG_DECKS[1]!; c.beginPath(); ([[d.x0, d.z0], [d.x1, d.z0], [d.x1, d.z1], [d.x0, d.z1]] as const).forEach(([a, b], i) => { const p = rigWorld(rig, a, 0, b); if (i) c.lineTo(X(p.x), Y(p.z)); else c.moveTo(X(p.x), Y(p.z)); }); c.closePath(); c.fillStyle = '#51615f'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = ink; c.stroke(); }
+  if (scale * 13 > u * .8) {
+    const pad = (x0: number, z0: number, x1: number, z1: number, fill: string) => { c.beginPath(); ([[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as const).forEach(([a, b], i) => { const p = rigWorld(rig, a, 0, b); if (i) c.lineTo(X(p.x), Y(p.z)); else c.moveTo(X(p.x), Y(p.z)); }); c.closePath(); c.fillStyle = fill; c.fill(); c.stroke(); };
+    const spot = (lx: number, lz: number, r: number, fill: string) => { const p = rigWorld(rig, lx, 0, lz); c.beginPath(); c.arc(X(p.x), Y(p.z), r * scale, 0, 7); c.fillStyle = fill; c.fill(); c.stroke(); };
+    c.lineWidth = 1.2; c.strokeStyle = ink; const goods = (level: number) => { for (const o of RIG_GOODS) if (o.level === level) pad(o.x - o.w / 2, o.z - o.d / 2, o.x + o.w / 2, o.z + o.d / 2, o.what === 'container' ? '#a05a3c' : '#8a8266'); };
+    // From the landing up, each deck over the one below, the way it is seen from the air.
+    for (const d of RIG_DECKS) { pad(d.x0, d.z0, d.x1, d.z1, ['#3d4b49', '#51615f', '#62726e', '#74847f'][d.level] ?? '#74847f'); for (const r of RIG_ROOMS) if (r.level === d.level) pad(r.x0, r.z0, r.x1, r.z1, r.id === 'control' ? '#8d4334' : '#8b6a45'); for (const w of RIG_STAIRS) if (Math.abs(w.y0 - d.y) < .1) { const a = rigWorld(rig, w.x0, 0, w.z0), b = rigWorld(rig, w.x1, 0, w.z1); c.beginPath(); c.moveTo(X(a.x), Y(a.z)); c.lineTo(X(b.x), Y(b.z)); c.lineWidth = RIG.STAIR * scale; c.strokeStyle = '#9aa7a0'; c.stroke(); c.lineWidth = 1.2; c.strokeStyle = ink; } goods(d.level); if (d.level === 1) for (const t of RIG_TANKS) spot(t.x, t.z, t.r, '#b9b29c'); if (d.level === RIG_CRANE.level) spot(RIG_CRANE.x, RIG_CRANE.z, RIG_CRANE.r, '#d9a441'); if (d.level === RIG_TOWER.level) pad(RIG_TOWER.x - RIG_TOWER.half, RIG_TOWER.z - RIG_TOWER.half, RIG_TOWER.x + RIG_TOWER.half, RIG_TOWER.z + RIG_TOWER.half, '#b5563a'); }
+    if (scale * 13 > u * 4 && !chosen) return;
+  }
   c.beginPath(); c.arc(x, y, s, 0, 7); c.fillStyle = ink; c.fill(); c.lineWidth = chosen ? 3 : 2.2; c.strokeStyle = rim; c.stroke();
   c.beginPath(); c.moveTo(x - s * .55, y + s * .22); c.lineTo(x + s * .55, y + s * .22); c.moveTo(x - s * .4, y + s * .22); c.lineTo(x - s * .4, y + s * .6); c.moveTo(x + s * .4, y + s * .22); c.lineTo(x + s * .4, y + s * .6); c.moveTo(x - s * .24, y + s * .22); c.lineTo(x, y - s * .66); c.lineTo(x + s * .24, y + s * .22); c.moveTo(x - s * .14, y - s * .16); c.lineTo(x + s * .14, y - s * .16); c.lineWidth = 1.8; c.strokeStyle = rim; c.stroke();
 }

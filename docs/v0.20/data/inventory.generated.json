@@ -748,7 +748,7 @@
     "triangles": 1744
    },
    "unitTests": 7,
-   "browserTests": 8,
+   "browserTests": 9,
    "grade": "B",
    "visual": "",
    "work": "Producer in the power network; accepts liquid fuel, wood keeps working",
@@ -804,7 +804,7 @@
     "triangles": 492
    },
    "unitTests": 6,
-   "browserTests": 8,
+   "browserTests": 9,
    "grade": "B",
    "visual": "",
    "work": "Shows the watts of its network",
@@ -858,7 +858,7 @@
     "triangles": 696
    },
    "unitTests": 5,
-   "browserTests": 5,
+   "browserTests": 6,
    "grade": "B",
    "visual": "Icon only: larger lantern head, shortened pole",
    "work": "Consumer in the power network, limit of lights near the player",
@@ -1001,7 +1001,7 @@
     "lods": 3
    },
    "unitTests": 42,
-   "browserTests": 45,
+   "browserTests": 46,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1039,7 +1039,7 @@
     "lods": 3
    },
    "unitTests": 34,
-   "browserTests": 36,
+   "browserTests": 37,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
    "work": "",
@@ -1084,7 +1084,7 @@
     "lods": 3
    },
    "unitTests": 31,
-   "browserTests": 63,
+   "browserTests": 64,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -3524,7 +3524,7 @@
     "lods": 3
    },
    "unitTests": 8,
-   "browserTests": 12,
+   "browserTests": 13,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -6683,7 +6683,7 @@
     "triangles": 4392
    },
    "unitTests": 10,
-   "browserTests": 14,
+   "browserTests": 15,
    "grade": "A",
    "visual": "",
    "work": "",

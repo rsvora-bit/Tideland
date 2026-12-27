@@ -9,7 +9,7 @@ export interface MapRailway {
   /** Points: the k-th siding, its start (0) or end (1), and a spot on each of the two ways. */
   switches: readonly (P & { siding: number; end: 0 | 1; under: boolean; main: P; aside: P })[]; portals: readonly P[]; stops: readonly MapStop[];
 }
-export interface MapTrain extends P { yaw: number; under: boolean; engine: boolean; cars: number; name: Name; mine: boolean }
+export interface MapTrain extends P { yaw: number; under: boolean; engine: boolean; /** Way of the lit head lamp along `yaw`, 0 when it is dark. */ beam?: 1 | -1 | 0; cars: number; name: Name; mine: boolean }
 /** What moves: trains and points. */
 export interface RailFrame { trains: readonly MapTrain[]; points: readonly (readonly [boolean, boolean])[] }
 export interface Pen { c: CanvasRenderingContext2D; X: (x: number) => number; Y: (z: number) => number; /** Pixels of the interface text. */ u: number; wide: number; ink: string }

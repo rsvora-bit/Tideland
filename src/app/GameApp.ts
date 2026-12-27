@@ -41,7 +41,7 @@ import {CraftService} from './CraftService';
 import {BikeService} from './BikeService';
 import {planBikes,type BikeSurface} from '../world/bicycle';
 import {CRAFT,CRAFT_NAME} from '../world/craft';
-import {SUNKEN_BOAT,WRECK} from '../world/landmarkSites';
+import {LIGHTHOUSE,PETROL_STATION,SUBSTATION,SUNKEN_BOAT,WRECK} from '../world/landmarkSites';
 import {STOCK} from '../world/rollingStock';
 import {BREATH,breathe,swimStamina} from '../player/swimming';
 import {WakeUp} from '../player/wakeUp';
@@ -58,7 +58,7 @@ import {segmentWildlifeHit} from '../combat/projectile';
 import {createTerrainRaycastMesh} from '../terrain/raycast';
 import {WorldSurvival,IslandMap,metricPlanarUv} from '../survival/WorldSurvival';
 import {ALL_WEATHER,Weather} from '../survival/Weather';
-import {accepts,countPlayerStations,createStation,homesteadOwner,isPlaceableStationKind,MAX_PLAYER_STATIONS,STATIONS,STATION_KINDS,transfer,takeAll,sendAcross,WORKBENCH_CRAFT_RANGE,poweredHomesteadIds,type Station,type StationKind} from '../survival/stations';
+import {stationStatus,accepts,countPlayerStations,createStation,homesteadOwner,isPlaceableStationKind,MAX_PLAYER_STATIONS,STATIONS,STATION_KINDS,transfer,takeAll,sendAcross,WORKBENCH_CRAFT_RANGE,poweredHomesteadIds,type Station,type StationKind} from '../survival/stations';
 import {deathCauseText} from '../survival/deathCause';
 import {updateRenewal} from '../survival/renewal';
 import {homesteadIntrusions} from '../survival/security';
@@ -162,7 +162,8 @@ import {WildlifeSystem,wildlifeBody,wildlifeFat,wildlifeYield,scavengerRaidDamag
 import {alertScavengersToNoise} from '../combat/noise';
 import {CARRIED_BACK,coldLeft,ladderAt,signText,SIGN_LENGTH,SLEEP,sleepHours} from '../survival/comfort';
 import {coldExposureAt,toxicExposureAt} from '../survival/hazards';
-import {isElectric,wiredTo} from '../survival/power';
+import {isElectric,poweredIds,powerNetworks,wiredTo} from '../survival/power';
+import {packPlants,type MapLight} from '../ui/v19/mapLive';
 import {SeaWorld} from './SeaWorld';
 import {newWorldRevision} from '../core/types';
 import {BIRD_KINDS,type BirdKind} from '../world/birdLife';
@@ -206,6 +207,8 @@ function createSandRockPreviewLod(source:THREE.Object3D):THREE.LOD{
 const ROD_TIP=new THREE.Vector3(.34,.62,-1.9);
 const OPEN_SKY:ReadonlySet<string>=new Set(['rainCollector','solarPanel','windGenerator','zipPost']);
 const PLAY_MODE=playMode(location.search,{dev:import.meta.env.DEV,qa:import.meta.env.VITE_TIDELAND_QA==='1'});
+/** Stations that shine on the night map when they have power, and those that burn. */
+const MAP_LAMPS=['lamp','wallLamp','homesteadCore','electricFurnace'] as const,MAP_FIRES:ReadonlySet<string>=new Set(['campfire','barrelFire','campStove','cookingBench','furnace','largeFurnace','electricFurnace']);
 export class GameApp {
   readonly scene=new THREE.Scene();readonly camera=new THREE.PerspectiveCamera(60,1,.075,1700);private readonly projection=new FirstPersonProjection(this.camera);readonly renderer:THREE.WebGLRenderer;
   private readonly reducedMotionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -798,6 +801,7 @@ export class GameApp {
     const bike=this.bike=new BikeService({scene:this.scene,camera:this.camera,physics:this.physics,player:this.player,interactions:this.interactions,panel,spots,state:()=>this.simulation.state,language:()=>this.settings.language,interactKey:()=>keyLabel(this.settings.keybinds.interact),down:code=>this.input.down(code),keys:()=>this.settings.keybinds,able:()=>!this.flyMode&&!this.wake.active&&!this.craft?.driving&&!this.rail?.driving&&!this.zip?.riding,
       heightAt:(x,z)=>e.heightAt(x,z),surfaceAt:(x,z):BikeSurface=>{if(this.below>0||road(x,z,-.4))return 'road';if(road(x,z,1.2))return 'track';const b=e.biomeAt(x,z).toLowerCase();return b.includes('snow')?'snow':b.includes('coast')||b.includes('beach')||b.includes('arid')||e.heightAt(x,z)<1.4?'sand':'grass';},waterAt:(x,z,y)=>this.waterAt(x,z,y),active:()=>this.activeItem()??null,take:(item,n)=>{this.simulation.removeItem(item,n);this.syncHeld();},give:(item,n)=>{this.simulation.giveOrDrop(item,n);this.syncHeld();},notify:(a,b)=>this.ui.notify(cs()?a:b),
       sound:(cueId,position,volume)=>void this.audio.emit({cueId,position,...(volume===undefined?{}:{volume})}),hurt:amount=>{this.damagePlayer(amount,'fall');this.audio.play('error');},moved:p=>{this.simulation.state.player.position={...p};},save:()=>this.save(false,false)});
+    this.islandMap.live=()=>this.mapLive();this.islandMap.plants=()=>packPlants(e.nodes.filter(n=>n.kind==='tree'),e.outcropInstances,this.simulation.state.nodeChanges);
     this.islandMap.craft=()=>{const all=e.developmentIsland;return[...(this.craft?.report()??[]).filter(c=>all||c.used).map(c=>({x:c.x,z:c.z,yaw:c.yaw,kind:c.kind})),...bike.report().filter(b=>all||b.used).map(b=>({x:b.x,z:b.z,yaw:b.yaw,kind:'bicycle' as const}))];};
     this.dressed[1]=bike.dress(this.surfaceLibrary(),{value:0}).then(()=>{if(this.bike===bike)this.compileFor(bike.view.root);});
   }
@@ -1188,6 +1192,14 @@ export class GameApp {
   }
   private syncStations(){const stations=ensureProgression(this.simulation.state).stations,ids=new Set(stations.map(s=>s.id));for(const id of [...this.stationIds])if(!ids.has(id)){this.stationIds.delete(id);this.environment.uncoverArea('station:'+id);this.interactions.remove(id);this.physics?.removeStructure(id);}this.stationRenderer.sync(this.benchmarkStage.stations.length?[...stations,...this.benchmarkStage.stations]:stations);for(const s of stations)if(!this.stationIds.has(s.id)){this.stationIds.add(s.id);const size=STATIONS[s.kind].size;this.environment.coverArea('station:'+s.id,s.position,size[0]+.25,size[2]+.25,s.rotation);this.physics.setStructure(s.id,this.stationRenderer.boxes(s));this.interactions.register({id:s.id,kind:'station',object:this.stationRenderer.objects.get(s.id)!,position:()=>s.position,enabled:()=>true,info:()=>s.kind==='zipPost'&&this.zip?this.zip.info(s,keyLabel(this.settings.keybinds.interact),keyLabel(this.settings.keybinds.sprint)):this.stationPromptInfo(s),interact:()=>{if(s.kind==='zipPost'&&this.zip&&!this.input.down(this.settings.keybinds.sprint)){this.zip.start(s);return;}if(s.kind==='secureCache'&&s.locked){if(this.simulation.testingMode)s.locked=false;else{if(!this.simulation.removeItem('relayAccessCard',1)){this.ui.notify('Sealed case · recover a relay access card from a scavenger');return;}s.locked=false;this.ui.notify('Relay case unlocked');this.save(false,false);}}if(s.kind==='rainCollector'&&(s.level??0)>=DRINK){this.drawWater(s.position,()=>s.level??0,amount=>{if((s.level??0)+1e-6<amount)return false;s.level=Math.max(0,(s.level??0)-amount);return true;});return;}this.openStation=s.id;this.setScreen('station');this.showStation(s);}});}}
   /** What the electric thing in the hand or under the crosshair joins, and how far its switch reaches. */
+  /** What the open map shows of this moment: the sky, what burns or shines, and the wires of the player. */
+  private mapLive():ReturnType<NonNullable<IslandMap['live']>>{
+    const e=this.environment,state=this.simulation.state,progress=ensureProgression(state),w=progress.weather,powered=poweredIds(progress.stations,MAP_LAMPS),lights:MapLight[]=[];
+    for(const s of progress.stations){const {x,z}=s.position;if(powered.has(s.id)&&s.kind!=='electricFurnace')lights.push({x,z,kind:'lamp'});else if(MAP_FIRES.has(s.kind)&&/^(ON|PROCESSING)$/.test(stationStatus(s,s.kind!=='electricFurnace'||powered.has(s.id))))lights.push({x,z,kind:'fire'});}
+    if(progress.placePower?.on)for(const s of e.sites){if(s.kind===PETROL_STATION||s.kind===SUBSTATION)lights.push({x:s.x,z:s.z,kind:'place'});else if(s.kind===LIGHTHOUSE&&lighthouseLit(state))lights.push({x:s.x,z:s.z,kind:'lighthouse'});}
+    const lines=powerNetworks(progress.stations).filter(n=>n.live).flatMap(n=>{const members=new Set(n.members);return progress.stations.filter(s=>s.kind==='powerSwitch'&&s.active).flatMap(s=>wiredTo('powerSwitch',s.position,progress.stations).filter(m=>members.has(m)).map(m=>({a:s.position,b:m.position})));});
+    return{sky:{daylight:e.atmosphere.daylightAmount,timeOfDay:state.timeOfDay,rain:w.kind==='snow'?0:w.rain??0,storm:w.storm??0,snow:w.flakes??0,blend:w.blend,wind:e.windNow,...(w.cover&&e.worldRevision>=6?{snowCover:w.cover}:{})},lights,lines,structures:state.structures,still:this.menuStill};
+  }
   private updatePowerLinks():void{
     const place=this.stationPlacement,aimed=!place&&this.interactions.current?.kind==='station'?this.station(this.interactions.current.id):undefined,kind=place?.kind??aimed?.kind,at=place?.position??aimed?.position;
     if(!kind||!at||!isElectric(kind)){this.stationRenderer.showLinks(null);return;}

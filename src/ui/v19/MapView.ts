@@ -1,5 +1,5 @@
 import type { CraftKind } from '../../world/craft';
-import type { Vec3 } from '../../core/types';
+import type { Structure, Vec3 } from '../../core/types';
 import { poiName } from '../../crafting/craftingGuidance';
 import { MARKER_ICONS, MARKER_LIMIT, MARKER_NAME, addMarker, markerName, type MapMarker, type MarkerIcon } from '../../survival/mapMarkers';
 import { HOMESTEAD_RADIUS } from '../../survival/stations';
@@ -10,21 +10,22 @@ import { drawEntrance, drawLinks, drawPortal, drawRails, drawStop, drawSwitch, d
 import { drawCraft, drawLab, drawRig, labCard, labTitle, rigCard, rigTitle } from './mapLabs';
 import type { Rig } from '../../world/rigPlan';
 import type { Lab } from '../../world/labPlan';
+import { CLOUD_TILE, cloudDrift, drawClouds, drawLights, drawOutlines, drawPlants, drawPower, drawStructures, drawWash, drawWaves, lampShare, snowWord, type MapLight, type MapLine, type MapOutline, type MapSky } from './mapLive';
 import { OPEN_SEA, contourInterval, type MapTerrain } from './mapRaster';
 
 type P = { x: number; z: number };
-export interface MapSource { root: HTMLElement; /** The oil rig off the coast. */ rig?: Rig; /** Copies the terrain for the painter; asked once per world. */ terrain: () => MapTerrain; size: number; /** Half the edge of the sea where it goes on beyond the drawn island. */ reach?: number; pois: readonly { name: string; position: Vec3; kind: number }[]; trails: readonly Vec3[][]; /** Entrances of caves and old mines. */ caves?: readonly { x: number; z: number; mine: boolean }[]; /** Class of every trail on an island with real roads. */ roads?: readonly ('main' | 'side' | 'track')[]; /** Bridges of the roads. */ bridges?: readonly (readonly P[])[]; rail?: MapRailway; /** Laboratories on the sea bed. */ labs?: readonly Lab[]; recyclers: readonly Vec3[]; zones?: readonly { name: { en: string; cs: string }; position: Vec3 }[]; exhibits?: readonly { name: { en: string; cs: string }; x: number; z: number; radiusMeters: number }[]; setWaypoint: (p: P | null) => void; close: () => void }
-export interface MapFrame { player: Vec3; yaw: number; waypoint?: P; packs: readonly Vec3[]; event?: Vec3; signal?: Vec3; /** Supplies of the plane. */ drop?: Vec3 | undefined; /** Homestead beacons with the names the player gave them. */ bases?: readonly { x: number; z: number; name: string }[]; /** Trains, points, and whether the player is in the tunnels. */ rail?: (RailFrame & { below: boolean }) | undefined; /** Boats, submarines and bicycles the player has used. */ craft?: readonly { x: number; z: number; yaw: number; kind: CraftKind | 'bicycle' }[] }
+export interface MapSource { root: HTMLElement; /** Oil rigs off the coast. */ rigs?: readonly Rig[]; /** Outlines of the places, asked once. */ buildings?: () => readonly { x: number; z: number; outlines: readonly MapOutline[] }[]; /** Standing trees and rocks, see packPlants; asked at every opening. */ plants?: () => Float32Array; /** Copies the terrain for the painter; asked once per world. */ terrain: () => MapTerrain; size: number; /** Half the edge of the sea where it goes on beyond the drawn island. */ reach?: number; pois: readonly { name: string; position: Vec3; kind: number }[]; trails: readonly Vec3[][]; /** Entrances of caves and old mines. */ caves?: readonly { x: number; z: number; mine: boolean }[]; /** Class of every trail on an island with real roads. */ roads?: readonly ('main' | 'side' | 'track')[]; /** Bridges of the roads. */ bridges?: readonly (readonly P[])[]; rail?: MapRailway; /** Laboratories on the sea bed. */ labs?: readonly Lab[]; recyclers: readonly Vec3[]; zones?: readonly { name: { en: string; cs: string }; position: Vec3 }[]; exhibits?: readonly { name: { en: string; cs: string }; x: number; z: number; radiusMeters: number }[]; setWaypoint: (p: P | null) => void; close: () => void }
+export interface MapFrame { player: Vec3; yaw: number; waypoint?: P; packs: readonly Vec3[]; event?: Vec3; signal?: Vec3; /** Supplies of the plane. */ drop?: Vec3 | undefined; /** Homestead beacons with the names the player gave them. */ bases?: readonly { x: number; z: number; name: string }[]; /** Trains, points, and whether the player is in the tunnels. */ rail?: (RailFrame & { below: boolean }) | undefined; /** Boats, submarines and bicycles the player has used. */ craft?: readonly { x: number; z: number; yaw: number; kind: CraftKind | 'bicycle' }[]; /** The sky, lamps, power lines and buildings of this moment. `still` stops clouds and waves. */ live?: { sky: MapSky; lights: readonly MapLight[]; lines: readonly MapLine[]; structures: readonly Structure[]; still: boolean } }
 /** The player's own markers; the interface keeps them in the saved progression. */
 export interface MarkerStore { read: () => readonly MapMarker[]; write: (list: MapMarker[]) => void }
 const COLOR = { ink: '#0a1311', text: '#ebeadd', sea: '#83b9b2', copper: '#d98f62', danger: '#e27f72', recycler: '#b6d77f', own: '#f2d48a' };
 const SEA = `rgb(${OPEN_SEA.join(' ')})`;
-export const MIN_ZOOM = .85, MAX_ZOOM = 6;
+export const MIN_ZOOM = .85, MAX_ZOOM = 12;
 
-export const LAYERS = ['relief', 'contours', 'biomes', 'trails', 'places', 'markers', 'grid', 'rail', 'metro', 'labs'] as const;
+export const LAYERS = ['relief', 'contours', 'biomes', 'trails', 'places', 'markers', 'grid', 'rail', 'metro', 'labs', 'sky'] as const;
 export type Layer = typeof LAYERS[number];
 export type Layers = Record<Layer, boolean>;
-const LAYER_KEY = 'tideland:map-layers', LAYER_COPY: Record<Layer, CopyKey> = { relief: 'layerRelief', contours: 'layerContours', biomes: 'layerBiomes', trails: 'layerTrails', places: 'layerPlaces', markers: 'layerMarkers', grid: 'layerGrid', rail: 'layerRail', metro: 'layerMetro', labs: 'layerLabs' };
+const LAYER_KEY = 'tideland:map-layers', LAYER_COPY: Record<Layer, CopyKey> = { relief: 'layerRelief', contours: 'layerContours', biomes: 'layerBiomes', trails: 'layerTrails', places: 'layerPlaces', markers: 'layerMarkers', grid: 'layerGrid', rail: 'layerRail', metro: 'layerMetro', labs: 'layerLabs', sky: 'layerSky' };
 /** Every layer is on until the player hides it; anything unreadable counts as on. */
 export function readLayers(text: string | null): Layers {
   let saved: Partial<Record<string, unknown>> = {}; try { const v: unknown = JSON.parse(text ?? '{}'); if (v && typeof v === 'object') saved = v as typeof saved; } catch { /* keep the defaults */ }
@@ -40,7 +41,7 @@ const ICON: Record<MarkerIcon, string> = {
   water: 'M12 2.500c4 5 6.500 8.300 6.500 12a6.500 6.500 0 0 1-13 0c0-3.700 2.500-7 6.500-12z', chest: 'M4 5h16v6H4zM4 12.500h6V15h4v-2.500h6V20H4z', danger: 'M12 2 1.500 21h21zM11 9h2v6h-2zM11 16.500h2v2h-2z', star: 'm12 2 3 6.600 7.200.9-5.300 4.900 1.400 7.100L12 18l-6.300 3.500 1.400-7.100-5.300-4.900L9 8.600z',
 };
 const svg = (icon: MarkerIcon) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${ICON[icon]}"/></svg>`;
-const SWATCH: Record<Layer, string> = { relief: 's-relief', contours: 's-contours', biomes: 's-biomes', trails: 'm-trail', places: 'm-poi', markers: 'm-own', grid: 's-grid', rail: 's-rail', metro: 's-metro', labs: 'm-lab' };
+const SWATCH: Record<Layer, string> = { relief: 's-relief', contours: 's-contours', biomes: 's-biomes', trails: 'm-trail', places: 'm-poi', markers: 'm-own', grid: 's-grid', rail: 's-rail', metro: 's-metro', labs: 'm-lab', sky: 's-sky' };
 
 /** Full-screen map. MapPainter paints the terrain in the background; signs and texts are drawn here, so they stay sharp at every zoom. */
 export class MapView {
@@ -48,14 +49,17 @@ export class MapView {
   private layers: Layers; private painter: MapPainter; private chosen = 0; private cross = false; private pointer: P | null = null; private drawn = ''; private wish = ''; private wishAt = 0; private listKey = ''; private unit = 16; private house?: Path2D; private paths = new Map<MarkerIcon, Path2D>();
   /** Above or below the ground. The map changes it by itself only when the player went down or up since it was last open. */
   private side: MapSide = 'surface'; private wasBelow = false; private arrive = true; private station = ''; private stationKey = '';
+  private plants: Float32Array | null = null; private houses: readonly { x: number; z: number; outlines: readonly MapOutline[] }[] | null = null;
+  /** Milliseconds of the last drawing, for the tests. */
+  readonly cost = { draw: 0, plants: 0, shown: 0 };
   constructor(private source: MapSource, private icon: string, private home: () => Vec3 | undefined, private store: MarkerStore) {
     let saved: string | null = null; try { saved = localStorage.getItem(LAYER_KEY); } catch { /* private session */ } this.layers = readLayers(saved);
     source.root.className = 'v9 map-v19'; source.root.setAttribute('role', 'dialog');
-    source.root.innerHTML = `<canvas tabindex="0"></canvas><div class="map-veil"></div>${source.rail ? '<div class="side" role="group" data-l="sideLabel"><button data-side="surface"><span data-t="sideSurface"></span></button><button data-side="under"><span data-t="sideUnder"></span></button><kbd>U</kbd></div><aside class="card stn" aria-live="polite" hidden></aside>' : ''}
+    source.root.innerHTML = `<canvas tabindex="0"></canvas><div class="map-veil"></div>${source.rail ? '<div class="side" role="group" data-l="sideLabel"><button data-side="surface"><span data-t="sideSurface"></span></button><button data-side="under"><span data-t="sideUnder"></span></button><kbd>U</kbd></div>' : ''}<aside class="card stn" aria-live="polite" hidden></aside>
       <header class="hd">${icon}<nav class="tabs"><button data-v9="openInventory"><span data-t="inventory"></span><kbd data-key="inventory"></kbd></button><button class="on" aria-current="page"><span data-t="map"></span><kbd data-key="map"></kbd></button></nav><button class="close" data-map="close"><span data-t="close"></span><kbd>Esc</kbd><i aria-hidden="true">×</i></button></header>
       <div class="zm"><button data-map="in" data-l="zoomIn">+</button><button data-map="out" data-l="zoomOut">−</button><button data-map="me" data-l="centre"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button><button data-map="fit" data-l="whole"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
-      <details class="card key" open><summary data-t="legend"></summary><h2 data-t="layers"></h2><ul class="lay">${LAYERS.filter(l => source.rail || l !== 'rail' && l !== 'metro').filter(l => source.labs?.length || l !== 'labs').map((l, i) => `<li><button data-layer="${l}" aria-keyshortcuts="${(i + 1) % 10}"><i class="${SWATCH[l]}"></i><span data-t="${LAYER_COPY[l]}"></span></button></li>`).join('')}</ul>
-      <ul class="leg"><li><i class="m-you"></i><span data-t="you"></span></li><li><i class="m-target"></i><span data-t="target"></span></li><li><i class="m-home"></i><span data-t="home"></span></li><li><i class="m-base"></i><span data-t="base"></span></li><li><i class="m-pack"></i><span data-t="pack"></span></li><li><i class="m-recycler"></i><span data-t="recycler"></span></li><li><i class="m-event"></i><span data-t="event"></span></li><li><i class="m-craft"></i><span data-t="craft"></span></li>${source.rail ? '<li><i class="m-stop"></i><span data-t="stop"></span></li><li><i class="m-metro">M</i><span data-t="entrance"></span></li><li><i class="m-portal"></i><span data-t="portal"></span></li><li><i class="m-train"></i><span data-t="train"></span></li><li><i class="m-switch"></i><span data-t="railSwitch"></span></li>' : ''}${source.labs?.length ? '<li><i class="m-lab"></i><span data-t="lab"></span></li>' : ''}</ul>${source.rail ? '<h2 data-t="stations"></h2><ul class="own stops"></ul>' : ''}
+      <details class="card key" open><summary data-t="legend"></summary><h2 data-t="layers"></h2><ul class="lay">${LAYERS.filter(l => source.rail || l !== 'rail' && l !== 'metro').filter(l => source.labs?.length || source.rigs?.length || l !== 'labs').map((l, i) => `<li><button data-layer="${l}" ${i < 10 && l !== 'sky' ? `aria-keyshortcuts="${(LAYERS.indexOf(l) + 1) % 10}"` : ''}><i class="${SWATCH[l]}"></i><span data-t="${LAYER_COPY[l]}"></span></button></li>`).join('')}</ul>
+      <ul class="leg"><li><i class="m-you"></i><span data-t="you"></span></li><li><i class="m-target"></i><span data-t="target"></span></li><li><i class="m-home"></i><span data-t="home"></span></li><li><i class="m-base"></i><span data-t="base"></span></li><li><i class="m-pack"></i><span data-t="pack"></span></li><li><i class="m-recycler"></i><span data-t="recycler"></span></li><li><i class="m-event"></i><span data-t="event"></span></li><li><i class="m-craft"></i><span data-t="craft"></span></li>${source.rail ? '<li><i class="m-stop"></i><span data-t="stop"></span></li><li><i class="m-metro">M</i><span data-t="entrance"></span></li><li><i class="m-portal"></i><span data-t="portal"></span></li><li><i class="m-train"></i><span data-t="train"></span></li><li><i class="m-switch"></i><span data-t="railSwitch"></span></li>' : ''}${source.labs?.length ? '<li><i class="m-lab"></i><span data-t="lab"></span></li>' : ''}</ul>${source.rail || source.labs?.length || source.rigs?.length ? '<h2 data-t="stations"></h2><ul class="own stops"></ul>' : ''}
       <h2><span data-t="ownMarkers"></span> <small class="own-count"></small></h2><ul class="own"></ul><button class="btn" data-map="add" data-t="markHere"></button></details>
       <aside class="card tgt" aria-live="polite"></aside><div class="scale"><i></i><span></span><small class="at"></small></div>
       <form class="card edit" hidden><label><span data-t="markerName"></span><input maxlength="${MARKER_NAME}" autocomplete="off" spellcheck="false"></label><div class="icons" role="group" data-l="markerIcon">${MARKER_ICONS.map(i => `<button type="button" data-icon="${i}" data-l="icon${i[0]!.toUpperCase()}${i.slice(1)}">${svg(i)}</button>`).join('')}</div><div class="row"><button type="submit" class="btn" data-t="done"></button><button type="button" class="btn" data-map="aim" data-t="setTarget"></button><button type="button" class="btn del" data-map="remove" data-t="deleteMarker"></button></div></form>`;
@@ -73,7 +77,7 @@ export class MapView {
       const s = 60 / this.scale, m: Record<string, [number, number]> = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }, d = m[e.key], layer = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
       if (d) { e.preventDefault(); this.cross = true; this.centre = { x: this.centre.x + d[0], z: this.centre.z + d[1] }; this.clamp(); this.pointer = { ...this.centre }; }
       else if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') this.zoomBy(1.4); else if (e.key === '-' || e.code === 'NumpadSubtract') this.zoomBy(1 / 1.4);
-      else if (layer && !e.repeat && (layer[1] === '0' ? source.labs?.length : source.rail || Number(layer[1]) < 8)) this.toggle(LAYERS[(Number(layer[1]) + 9) % 10]!);
+      else if (layer && !e.repeat && (layer[1] === '0' ? source.labs?.length || source.rigs?.length : source.rail || Number(layer[1]) < 8)) this.toggle(LAYERS[(Number(layer[1]) + 9) % 10]!);
       else if (e.key === 'Enter' && this.cross) { e.preventDefault(); this.aim(this.centre); } else if (e.code === 'KeyU' && !e.repeat) this.show(this.side === 'under' ? 'surface' : 'under'); else if (e.code === 'KeyN' && !e.repeat) { e.preventDefault(); this.add(this.cross || !this.last ? this.centre : this.last.player); }
     };
     this.painter = new MapPainter(source.terrain); this.paintWhole(); this.showLayers(); this.show('surface');
@@ -89,7 +93,7 @@ export class MapView {
   private t(k: CopyKey): string { return COPY[k][this.cs ? 1 : 0]; }
   setLanguage(cs: boolean): void { this.cs = cs; this.card = this.listKey = this.drawn = this.stationKey = ''; const r = this.source.root; r.setAttribute('aria-label', this.t('mapLabel')); this.canvas.setAttribute('aria-label', this.t('mapLabel')); r.querySelectorAll<HTMLElement>('[data-t]').forEach(e => { e.textContent = this.t(e.dataset.t as CopyKey); }); r.querySelectorAll<HTMLElement>('[data-l]').forEach(e => { const l = this.t(e.dataset.l as CopyKey); e.title = l; e.setAttribute('aria-label', l); }); this.stations(); }
   /** Keeps the view the player chose. */
-  opened(): void { this.drawn = ''; this.arrive = true; this.canvas.focus({ preventScroll: true }); }
+  opened(): void { this.drawn = ''; this.plants = null; this.arrive = true; this.canvas.focus({ preventScroll: true }); }
   closed(): void { this.closeEditor(); this.drag = null; this.pointer = null; this.cross = false; }
 
   private click = (event: MouseEvent): void => {
@@ -115,22 +119,23 @@ export class MapView {
   private stopAt(px: number, py: number): MapStop | undefined {
     const r = this.canvas.getBoundingClientRect(); let best: MapStop | undefined, near = this.unit * 1.05; for (const s of this.source.rail?.stops ?? []) { if (!this.seen(s)) continue; const p = toScreen(this.spot(s), this.centre, this.scale, r.width, r.height), d = Math.hypot(p.x + r.left - px, p.y + r.top - py); if (d < near) { near = d; best = s; } } return best;
   }
-  private chosenRig(): Rig | undefined { return this.source.rig?.id === this.station ? this.source.rig : undefined; }
-  private rigAt(px: number, py: number): Rig | undefined { const l = this.source.rig; if (!l || !this.layers.labs) return; const r = this.canvas.getBoundingClientRect(), p = toScreen(l, this.centre, this.scale, r.width, r.height); return Math.hypot(p.x + r.left - px, p.y + r.top - py) < Math.max(this.unit * .9, this.scale * 13) ? l : undefined; }
+  private chosenRig(): Rig | undefined { return this.source.rigs?.find(r => r.id === this.station); }
+  private rigAt(px: number, py: number): Rig | undefined { if (!this.layers.labs) return; const r = this.canvas.getBoundingClientRect(); return this.source.rigs?.find(l => { const p = toScreen(l, this.centre, this.scale, r.width, r.height); return Math.hypot(p.x + r.left - px, p.y + r.top - py) < Math.max(this.unit * .9, this.scale * 13); }); }
   private labAt(px: number, py: number): Lab | undefined { if (!this.layers.labs) return; const r = this.canvas.getBoundingClientRect(); return this.source.labs?.find(l => { const p = toScreen(l, this.centre, this.scale, r.width, r.height); return Math.hypot(p.x + r.left - px, p.y + r.top - py) < Math.max(this.unit * .9, this.scale * 9); }); }
   private select(id: string, go = false): void {
     this.station = id; const s = this.chosenStop(), layer = s?.under ? 'metro' : 'rail'; if (s && !this.layers[layer]) this.toggle(layer); if (s && go) { const p = this.spot(s); this.centre = { x: p.x, z: p.z }; this.zoom = Math.max(this.zoom, 2.2); this.clamp(); } const lab = this.chosenLab() ?? this.chosenRig(); if (lab && !this.layers.labs) this.toggle('labs'); if (lab && go) { this.centre = { x: lab.x, z: lab.z }; this.zoom = Math.max(this.zoom, 6); this.clamp(); }
   }
-  private stations(): void { const ul = this.source.root.querySelector<HTMLElement>('.stops'); ul?.replaceChildren(...(this.source.rail?.stops ?? []).map(s => { const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), name = document.createElement('span'); b.dataset.stop = s.id; i.className = s.under ? 'm-metro' : 'm-stop'; if (s.under) i.textContent = 'M'; name.textContent = this.cs ? s.name.cs : s.name.en; b.append(i, name); li.append(b); return li; }), ...(this.source.labs ?? []).map(l => { const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), name = document.createElement('span'); b.dataset.stop = l.id; i.className = 'm-lab'; name.textContent = labTitle(l, this.cs); b.append(i, name); li.append(b); return li; }), ...(this.source.rig ? [this.source.rig] : []).map(l => { const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), name = document.createElement('span'); b.dataset.stop = l.id; i.className = 'm-rig'; name.textContent = rigTitle(this.cs); b.append(i, name); li.append(b); return li; })); }
+  private stations(): void { const ul = this.source.root.querySelector<HTMLElement>('.stops'); ul?.replaceChildren(...(this.source.rail?.stops ?? []).map(s => { const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), name = document.createElement('span'); b.dataset.stop = s.id; i.className = s.under ? 'm-metro' : 'm-stop'; if (s.under) i.textContent = 'M'; name.textContent = this.cs ? s.name.cs : s.name.en; b.append(i, name); li.append(b); return li; }), ...(this.source.labs ?? []).map(l => { const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), name = document.createElement('span'); b.dataset.stop = l.id; i.className = 'm-lab'; name.textContent = labTitle(l, this.cs); b.append(i, name); li.append(b); return li; }), ...(this.source.rigs ?? []).map(l => { const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), name = document.createElement('span'); b.dataset.stop = l.id; i.className = 'm-rig'; name.textContent = rigTitle(this.cs); b.append(i, name); li.append(b); return li; })); }
   private stationInfo(): void {
-    const el = this.source.root.querySelector<HTMLElement>('.stn'), rail = this.source.rail; if (!el || !rail) return; const s = this.chosenStop(), lab = this.chosenLab() ?? this.chosenRig(), key = `${this.station}|${this.side}|${this.cs}`; if (key === this.stationKey) return; this.stationKey = key; el.hidden = !s && !lab; el.classList.toggle('lab', !!lab); if (lab) { const cell = (p: P) => gridCell(p, this.source.size), rig = this.chosenRig(), info = rig ? rigCard(rig, this.cs, cell) : labCard(lab as Lab, this.cs, cell); el.innerHTML = `<button class="shut" data-map="stop-close" aria-label="${this.t('close')}">×</button><h3>${info.title}</h3>${info.body}<div class="row"><button class="btn" data-map="stop-aim">${this.t('setTarget')}</button></div>`; } if (!s) return;
+    const el = this.source.root.querySelector<HTMLElement>('.stn'), rail = this.source.rail; if (!el) return; const s = this.chosenStop(), lab = this.chosenLab() ?? this.chosenRig(), key = `${this.station}|${this.side}|${this.cs}`; if (key === this.stationKey) return; this.stationKey = key; el.hidden = !s && !lab; el.classList.toggle('lab', !!lab); if (lab) { const cell = (p: P) => gridCell(p, this.source.size), rig = this.chosenRig(), info = rig ? rigCard(rig, this.cs, cell) : labCard(lab as Lab, this.cs, cell); el.innerHTML = `<button class="shut" data-map="stop-close" aria-label="${this.t('close')}">×</button><h3>${info.title}</h3>${info.body}<div class="row"><button class="btn" data-map="stop-aim">${this.t('setTarget')}</button></div>`; } if (!s || !rail) return;
     const card = stationCard(rail, s, this.cs, p => gridCell(p, this.source.size)); el.innerHTML = `<button class="shut" data-map="stop-close" aria-label="${this.t('close')}">×</button><span>${card.kind}</span><h3>${card.title}</h3><dl>${card.rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><span>${this.t('nextStops')}</span><div class="next">${card.links.map(l => `<button data-stop="${l.id}">${l.text}</button>`).join('')}</div><div class="row"><button class="btn" data-map="stop-aim">${this.t('setTarget')}</button><button class="btn" data-map="stop-side">${this.t(this.side === 'under' ? 'sideSurface' : 'sideUnder')}</button></div>`;
   }
 
   // ---- layers ----
   private toggle(layer: Layer): void { this.layers[layer] = !this.layers[layer]; try { localStorage.setItem(LAYER_KEY, JSON.stringify(this.layers)); } catch { /* the choice lasts for this session */ } if (layer === 'markers' && !this.layers.markers) this.closeEditor(); this.paintWhole(); this.showLayers(); }
   private showLayers(): void { this.source.root.querySelectorAll<HTMLElement>('[data-layer]').forEach(e => e.setAttribute('aria-pressed', String(this.layers[e.dataset.layer as Layer]))); }
-  private paintWhole(): void { const S = this.source.size, side = 1536, { relief, contours, biomes } = this.layers; this.painter.want('whole', { x: -S / 2, z: -S / 2, scale: side / S, width: side, height: side, density: 1.3, relief, contours, biomes }); }
+  private get snow(): string { return this.layers.biomes ? snowWord(this.last?.live?.sky.snowCover) : ''; }
+  private paintWhole(): void { const S = this.source.size, side = 1536, { relief, contours, biomes } = this.layers; this.painter.want('whole', { x: -S / 2, z: -S / 2, scale: side / S, width: side, height: side, density: 1.3, relief, contours, biomes, snow: this.snow }); }
 
   // ---- own markers ----
   private current(): MapMarker | undefined { return this.store.read().find(m => m.id === this.chosen); }
@@ -161,16 +166,18 @@ export class MapView {
 
   update(f: MapFrame): void {
     this.last = f; const cv = this.canvas, w = cv.clientWidth, h = cv.clientHeight, r = window.devicePixelRatio || 1; if (!w || !h) return; if (this.arrive) { this.arrive = false; const below = !!f.rail?.below; if (below !== this.wasBelow) { this.wasBelow = below; this.show(below ? 'under' : 'surface'); } } const own = this.store.read(), home = this.home(), k = this.scale; this.list(own); this.target(f); this.stationInfo();
-    // Nothing moved: keep the picture that is already there.
-    const at = (p?: P) => p && [p.x.toFixed(1), p.z.toFixed(1)], key = JSON.stringify([w, h, r, this.centre, this.zoom, this.painter.version, at(f.player), f.yaw.toFixed(2), at(f.waypoint), f.packs.map(at), at(f.event), at(f.signal), at(f.drop), at(home), f.bases, own, this.layers, this.cs, this.chosen, this.cross, document.fonts?.status, this.side, this.station, f.rail?.points, f.rail?.trains.map(t => [at(t), t.yaw.toFixed(1), t.mine]), f.craft?.map(v => [at(v), v.yaw.toFixed(1)])]);
-    this.paintClose(w, h, r); this.readout(); if (key === this.drawn) return; this.drawn = key; this.draw(f, own, home, w, h, r, k); if (!this.editor.hidden) this.place();
+    if (this.snow !== (this.painter.whole?.view.snow ?? '')) this.paintWhole();
+    // Nothing moved: keep the picture that is already there. Clouds, waves and a lighthouse need fifteen pictures a second, not sixty.
+    const live = f.live, sky = live?.sky, beat = live && !live.still && this.side === 'surface' && (this.layers.sky || lampShare(live.sky.daylight) > .02) ? Math.floor(performance.now() / 66) : 0, hour = sky ? [sky.daylight, sky.rain, sky.storm, sky.blend].map(v => v.toFixed(2)).join() : '';
+    const at = (p?: P) => p && [p.x.toFixed(1), p.z.toFixed(1)], key = JSON.stringify([w, h, r, this.centre, this.zoom, this.painter.version, at(f.player), f.yaw.toFixed(2), at(f.waypoint), f.packs.map(at), at(f.event), at(f.signal), at(f.drop), at(home), f.bases, own, this.layers, this.cs, this.chosen, this.cross, document.fonts?.status, this.side, this.station, f.rail?.points, f.rail?.trains.map(t => [at(t), t.yaw.toFixed(1), t.mine]), f.craft?.map(v => [at(v), v.yaw.toFixed(1)]), beat, hour, live?.lights.length, live?.lines.length, live?.structures.length]);
+    this.paintClose(w, h, r); this.readout(); if (key === this.drawn) return; this.drawn = key; const began = performance.now(); this.draw(f, own, home, w, h, r, k); this.cost.draw = performance.now() - began; if (!this.editor.hidden) this.place();
   }
   /** Orders the part on screen in exact screen pixels once the view rests; meanwhile the last pictures are stretched. */
   private paintClose(w: number, h: number, r: number): void {
-    const wish = [w, h, r, this.centre.x, this.centre.z, this.zoom, this.layers.relief, this.layers.contours, this.layers.biomes].join(), now = performance.now(); if (wish !== this.wish) { this.wish = wish; this.wishAt = now; } if (now - this.wishAt < 90 && this.painter.close) return;
+    const wish = [w, h, r, this.centre.x, this.centre.z, this.zoom, this.layers.relief, this.layers.contours, this.layers.biomes, this.snow].join(), now = performance.now(); if (wish !== this.wish) { this.wish = wish; this.wishAt = now; } if (now - this.wishAt < 90 && this.painter.close) return;
     // About five million pixels are enough; a 4K screen gets a slightly softer terrain instead of a long wait.
     const k = this.scale, f = Math.min(1, Math.sqrt(5.2e6 / (w * h * r * r))), { relief, contours, biomes } = this.layers;
-    this.painter.want('close', { x: this.centre.x - w / 2 / k, z: this.centre.z - h / 2 / k, scale: k * r * f, width: Math.round(w * r * f), height: Math.round(h * r * f), density: r * f * this.unit / 16, relief, contours, biomes });
+    this.painter.want('close', { x: this.centre.x - w / 2 / k, z: this.centre.z - h / 2 / k, scale: k * r * f, width: Math.round(w * r * f), height: Math.round(h * r * f), density: r * f * this.unit / 16, relief, contours, biomes, snow: this.snow });
   }
   private readout(): void { const p = this.pointer ?? (this.cross ? this.centre : null), e = this.source.root.querySelector<HTMLElement>('.at')!, text = p && this.inside(p) ? `${gridCell(p, this.source.size)} · X ${Math.round(p.x)} · Z ${Math.round(p.z)}` : ''; if (e.textContent !== text) e.textContent = text; }
 
@@ -181,6 +188,7 @@ export class MapView {
     // The close picture covers the island while the view rests; the island picture fills in only during a movement.
     const { whole, close } = this.painter, covers = !!close && X(close.view.x) <= .5 && Y(close.view.z) <= .5 && X(close.view.x + close.view.width / close.view.scale) >= w - 1 && Y(close.view.z + close.view.height / close.view.scale) >= h - 1;
     for (const p of [covers ? null : whole, close]) if (p) c.drawImage(p.image, X(p.view.x), Y(p.view.z), p.view.width / p.view.scale * k, p.view.height / p.view.scale * k);
+    const land: Pen = { c, X, Y, u, wide: 1, ink: COLOR.ink }; if (this.side === 'surface') this.drawLand(land, f, k, w, h);
     // Below the ground the island is only a dim shape to find one's way by.
     const rail = this.source.rail, under = !!rail && this.side === 'under', above = on.places && !under; if (under) { c.fillStyle = 'rgb(9 17 23 / 76%)'; c.fillRect(0, 0, w, h); }
     if (on.grid) {
@@ -212,7 +220,7 @@ export class MapView {
     if (rail && on.metro) for (const p of rail.portals) drawPortal(pen, X(p.x), Y(p.z), u * .42);
     if (rail && k * 16 / u > 1.1) for (const s of rail.switches) if (s.under === under && (s.under ? on.metro : on.rail)) drawSwitch(pen, s, !!f.rail?.points[s.siding]?.[s.end]);
     if (on.labs) for (const lab of this.source.labs ?? []) drawLab(pen, lab, k, lab.id === this.station);
-    if (on.labs && this.source.rig) drawRig(pen, this.source.rig, k, this.source.rig.id === this.station);
+    if (on.labs) for (const rig of this.source.rigs ?? []) drawRig(pen, rig, k, rig.id === this.station);
     if (above) for (const v of f.craft ?? []) drawCraft(pen, X(v.x), Y(v.z), u * .62, v.yaw, v.kind);
     for (const t of trains) { c.globalAlpha = t.under === under || t.mine ? 1 : .55; drawTrain(pen, X(t.x), Y(t.z), u * .55, t); c.globalAlpha = 1; }
     for (const s of stops) { const chosen = s.id === this.station; if (s.entrance && on.metro) drawEntrance(pen, X(s.entrance.x), Y(s.entrance.z), under ? u * .42 : u * .6); if (under || !s.entrance) drawStop(pen, X(s.x), Y(s.z), q * (under && s.under ? 1 : .8), s.under, chosen); else if (chosen) { c.beginPath(); c.arc(X(s.entrance.x), Y(s.entrance.z), u, 0, 7); c.strokeStyle = COLOR.copper; c.lineWidth = 2.6; c.stroke(); } }
@@ -224,10 +232,25 @@ export class MapView {
     for (const p of [f.event, f.signal, f.drop]) if (p) diamond(X(p.x), Y(p.z), q, '#e8c25a', COLOR.ink);
     if (f.waypoint) diamond(X(f.waypoint.x), Y(f.waypoint.z), q * 1.15, COLOR.copper, '#fff');
     for (const text of texts) text();
-    c.save(); c.translate(px, py); c.rotate(-f.yaw); c.shadowColor = '#000'; c.shadowBlur = 5; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, -u * .85); c.lineTo(u * .6, u * .65); c.lineTo(0, u * .3); c.lineTo(-u * .6, u * .65); c.closePath(); c.fill(); c.restore();
+    c.save(); c.translate(px, py); c.rotate(-f.yaw); c.shadowColor = '#000'; c.shadowBlur = 5; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, -u * .85); c.lineTo(u * .6, u * .65); c.lineTo(0, u * .3); c.lineTo(-u * .6, u * .65); c.closePath(); c.fill(); c.shadowBlur = 0; c.lineJoin = 'round'; c.lineWidth = 1.6; c.strokeStyle = COLOR.ink; c.stroke(); c.restore();
     if (this.cross) { c.lineWidth = 2; for (const [style, o] of [['rgb(8 16 14 / 70%)', 1], ['#fff', 0]] as const) { c.strokeStyle = style; c.beginPath(); c.moveTo(w / 2 - u + o, h / 2 + o); c.lineTo(w / 2 + u + o, h / 2 + o); c.moveTo(w / 2 + o, h / 2 - u + o); c.lineTo(w / 2 + o, h / 2 + u + o); c.stroke(); } }
     // Scale bar
     const max = u * 12; let step = 20; for (const m of [20, 50, 100, 200, 500, 1000]) if (m * k <= max) step = m; const sc = this.source.root.querySelector<HTMLElement>('.scale')!; sc.querySelector('i')!.style.width = `${step * k}px`; sc.querySelector('span')!.textContent = `${step} m`;
+  }
+  /** Lit platforms and the head lamps of engines, only what stands above the ground. */
+  private railLights(f: MapFrame): MapLight[] {
+    if (!this.layers.rail) return [];
+    return [...(this.source.rail?.stops ?? []).filter(s => !s.under || s.entrance).map(s => ({ ...(s.under ? { x: s.entrance!.x, z: s.entrance!.z } : { x: s.x, z: s.z }), kind: 'station' as const })), ...(f.rail?.trains ?? []).filter(t => t.beam && !t.under).map(t => ({ x: t.x, z: t.z, yaw: t.yaw + (t.beam === -1 ? Math.PI : 0), kind: 'beam' as const }))];
+  }
+  /** The land itself under all signs: surf, trees, buildings, the light of the hour, lamps and clouds. */
+  private drawLand(pen: Pen, f: MapFrame, k: number, w: number, h: number): void {
+    const { c, X, Y, u } = pen, near = k * 16 / u, live = f.live, sky = live?.sky, still = !live || live.still, time = still ? 0 : performance.now() / 1000, view = { x0: this.centre.x - w / 2 / k, x1: this.centre.x + w / 2 / k, z0: this.centre.z - h / 2 / k, z1: this.centre.z + h / 2 / k };
+    if (this.layers.sky && sky) drawWaves(pen, this.painter.waves, view, near, time, sky.daylight);
+    const began = performance.now(); this.cost.shown = 0; if (near > 2.6 && this.layers.biomes && this.source.plants) this.cost.shown = drawPlants(pen, this.plants ??= this.source.plants(), view, k); this.cost.plants = performance.now() - began;
+    if (near > 1.8 && this.layers.places) for (const b of this.houses ??= this.source.buildings?.() ?? []) if (X(b.x) > -40 * k && Y(b.z) > -40 * k && X(b.x) < w + 40 * k && Y(b.z) < h + 40 * k) drawOutlines(pen, b.outlines);
+    if (near > 1.2 && live) drawStructures(pen, live.structures, view);
+    if (!sky) return; drawWash(c, sky, w, h); if (this.layers.sky) drawClouds(pen, sky, still ? { x: CLOUD_TILE * .3, z: 0 } : cloudDrift(time, sky.wind), near, w, h);
+    const share = lampShare(sky.daylight); drawLights(pen, [...live!.lights, ...this.railLights(f)], k, share, time, w, h); if (near > 1.8) drawPower(pen, live!.lines, share);
   }
   /** Height numbers lie along the strong contour lines where nothing else is written. */
   private heights(c: CanvasRenderingContext2D, w: number, h: number, k: number, X: (x: number) => number, Y: (z: number) => number, free: (a: number, b: number, w: number, h: number) => boolean): void {

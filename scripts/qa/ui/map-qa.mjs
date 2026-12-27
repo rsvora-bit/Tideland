@@ -39,7 +39,7 @@ g.check(stalls['first opening'].longestTaskMs<=Math.max(50,stalls['playing, map 
 
 // Coordinates: click a known place at several zooms, read the target back.
 const waypoint=()=>page.evaluate(()=>window.__TIDELAND.snapshot().progression.waypoint??null),clear=async()=>{await page.locator('.map-v19 [data-map="clear"]').click();await g.until(()=>!window.__TIDELAND.snapshot().progression.waypoint);};
-for(const zoom of [.85,1.7,6]){
+for(const zoom of [.85,1.7,6,12]){
   const aim={x:-93.5,z:141.25};await page.evaluate(([aim,zoom])=>{const m=window.__TIDELAND_UI.map;m.centre={x:aim.x+30,z:aim.z-20};m.zoom=zoom;},[aim,zoom]);
   const at=await page.evaluate(aim=>{const m=window.__TIDELAND_UI.map,r=document.querySelector('.map-v19 canvas').getBoundingClientRect();return {x:r.left+r.width/2+(aim.x-m.centre.x)*m.scale,y:r.top+r.height/2+(aim.z-m.centre.z)*m.scale,scale:m.scale};},aim);
   await page.mouse.click(at.x,at.y);await g.until(()=>!!window.__TIDELAND.snapshot().progression.waypoint);const p=await waypoint(),off=Math.hypot(p.x-aim.x,p.z-aim.z);g.check(off<=1/at.scale,`A click at zoom ${zoom} sets the target at the clicked place`,`${off.toFixed(2)} m off, one pixel is ${(1/at.scale).toFixed(2)} m`);await clear();
@@ -47,12 +47,15 @@ for(const zoom of [.85,1.7,6]){
 await page.locator('[data-map="fit"]').click();await page.mouse.move(700,400);const spotAt=()=>page.evaluate(()=>window.__TIDELAND_UI.map.world(700,400)),a=await spotAt();await zoomTo(700,400,6);const b=await spotAt();g.check(Math.hypot(a.x-b.x,a.z-b.z)<.01,'The wheel zooms at the pointer');
 const from=await view();await page.mouse.down();await page.mouse.move(800,460,{steps:4});await page.mouse.up();const to=await view();g.check(Math.abs((from.centre.x-to.centre.x)*to.scale-100)<1&&Math.abs((from.centre.z-to.centre.z)*to.scale-60)<1&&!(await waypoint()),'Dragging moves the map with the pointer and sets no target');
 
-// Layers
+// Layers. Two pictures can only be compared when clouds and waves stand still and the hour keeps its light.
+if(!before){await page.emulateMedia({reducedMotion:'reduce'});await g.api(()=>{const a=window.__TIDELAND;a.setWeatherForTest('clear');a.setHourForTest(12);const w=a.sim().state.progression.weather;w.blend=0;w.rain=0;w.storm=0;});await g.wait(500);}
 await page.locator('[data-map="fit"]').click();await settled();
 const pixels=()=>page.evaluate(()=>{const c=document.querySelector('.map-v19 canvas'),d=c.getContext('2d').getImageData(c.width*.3|0,c.height*.2|0,c.width*.4|0,c.height*.6|0).data;let h=0;for(let i=0;i<d.length;i+=4)h=(h*31+d[i]*3+d[i+1]*5+d[i+2]*7)|0;return h;});
 // The browser moves a canvas that is read back to another rasteriser after a few reads; let that happen before comparing.
 for(let i=0;i<4;i++){await pixels();await page.evaluate(()=>{window.__TIDELAND_UI.map.drawn='';});await g.wait(80);}
-for(const layer of ['relief','contours','biomes','trails','places','grid']){const was=await pixels(),button=page.locator(`[data-layer="${layer}"]`);await button.click();await settled();const off=await pixels(),pressed=await button.getAttribute('aria-pressed');if(['relief','biomes'].includes(layer)){await page.mouse.move(640,20);await picture(`layer-without-${layer}`);}await button.click();await settled();g.check(off!==was&&pressed==='false'&&await pixels()===was,`Layer ${layer} can be hidden and shown again`,`${was} → ${off} → ${await pixels()}`);}
+// The two rasterisers differ by up to 17 of 255 at the edges of the signs, so a change is a value that is off by more than 24.
+const hold=()=>page.evaluate(()=>{const c=document.querySelector('.map-v19 canvas');window.__held=c.getContext('2d').getImageData(c.width*.3|0,c.height*.2|0,c.width*.4|0,c.height*.6|0).data;}),changed=()=>page.evaluate(()=>{const c=document.querySelector('.map-v19 canvas'),d=c.getContext('2d').getImageData(c.width*.3|0,c.height*.2|0,c.width*.4|0,c.height*.6|0).data;let n=0;for(let i=0;i<d.length;i++)if(Math.abs(d[i]-window.__held[i])>24)n++;return n;});
+for(const layer of ['relief','contours','biomes','trails','places','grid']){await hold();const button=page.locator(`[data-layer="${layer}"]`);await button.click();await settled();const off=await changed(),pressed=await button.getAttribute('aria-pressed');if(['relief','biomes'].includes(layer)){await page.mouse.move(640,20);await picture(`layer-without-${layer}`);}await button.click();await settled();const back=await changed();g.check(off>200&&pressed==='false'&&back===0,`Layer ${layer} can be hidden and shown again`,`${off} values change, ${back} stay changed`);}
 await page.locator('[data-layer="biomes"]').click();await page.locator(canvas).focus();await page.keyboard.press('Digit7');g.check(!(await view()).layers.grid,'Number keys switch layers');
 
 // Own markers
@@ -77,7 +80,7 @@ for(const [w,h] of [[1280,720],[1920,1080],[2560,1440],[900,700]]){
   await size(w,h);if(w===900)await page.evaluate(()=>{document.querySelector('.map-v19 .key').open=false;});await page.locator('[data-map="fit"]').click();await page.mouse.move(w/2,10);await settled();await picture(`size-${w}x${h}`);
   const fault=await page.evaluate(()=>{const list=[...document.querySelectorAll('.map-v19 :is(.key,.tgt,.zm,.scale,.hd)')].map(e=>({n:e.className,r:e.getBoundingClientRect()})),out=[];for(const a of list){if(a.r.left<-1||a.r.top<-1||a.r.right>innerWidth+1||a.r.bottom>innerHeight+1)out.push(`${a.n} leaves the screen`);for(const b of list)if(a.n<b.n&&a.r.left<b.r.right-1&&a.r.right>b.r.left+1&&a.r.top<b.r.bottom-1&&a.r.bottom>b.r.top+1)out.push(`${a.n} covers ${b.n}`);}const c=document.querySelector('.map-v19 canvas');if(c.width!==innerWidth||c.height!==innerHeight)out.push('canvas is not sharp');return out;});g.check(!fault.length,`The map fits ${w} × ${h}`,fault.join('; '));
 }
-await size(2560,1440);await page.evaluate(()=>{window.__TIDELAND_UI.map.zoom=6;});await settled();g.check((await view()).sharp,'The terrain is painted in screen pixels at the highest zoom',`${(await view()).stats.closeMs.toFixed(0)} ms`);await size(1920,1080);
+await size(2560,1440);await page.evaluate(()=>{window.__TIDELAND_UI.map.zoom=12;});await settled();g.check((await view()).sharp,'The terrain is painted in screen pixels at the highest zoom',`${(await view()).stats.closeMs.toFixed(0)} ms`);await size(1920,1080);
 
 // Czech
 await page.evaluate(()=>window.__TIDELAND_UI.map.setLanguage(true));g.check((await page.locator('.map-v19 .lay').textContent()).includes('Vrstevnice')&&(await page.locator('[data-map="add"]').textContent()).toLowerCase()==='označit moji polohu','The map speaks Czech');await page.locator('[data-map="fit"]').click();await page.mouse.move(640,20);await settled();await picture('czech');await closeMap();
