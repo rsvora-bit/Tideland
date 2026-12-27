@@ -3,6 +3,7 @@ import type {CollisionBox} from '../../physics/PhysicsWorld';
 import {stopName,type RailStop,type TransportPlan} from '../../world/transport';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import {poiName} from '../../crafting/craftingGuidance';
+import {snowHold} from '../snowCover';
 import {Kit,showKit} from './kit';
 import {buildRailWorks,type RailWorks} from './railWorks';
 import {gravelMaterial,underMaterial} from './underMaterial';
@@ -22,7 +23,7 @@ export class IslandTransport{
     const decks=roadDecks(plan,bridgeRise,crossings);if(decks){const m=new THREE.MeshStandardMaterial({color:0x3a3a3b});this.decks=new THREE.Mesh(decks,m);this.decks.name='Road decks';this.decks.receiveShadow=true;this.decks.matrixAutoUpdate=false;this.root.add(this.decks);this.own.push(decks);}
     if(this.works.wires.length){const g=new THREE.BufferGeometry(),m=new THREE.LineBasicMaterial({color:0x15171a,name:'Overhead wires'});g.setAttribute('position',new THREE.Float32BufferAttribute(this.works.wires,3));const lines=new THREE.LineSegments(g,m);lines.name='Overhead wires';this.root.add(lines);this.own.push(g,m);}
   }
-  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply([this.built],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='gravel')gravelMaterial(m);}if(this.decks){(this.decks.material as THREE.Material).dispose();const m=deckMaterial(wetness);this.decks.material=m;this.own.push(m);}if(this.rail){const dark=await library.apply([this.tunnels],'prop',{value:0});for(const [slot,m] of dark){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot);}this.tunnels.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=false;this.own.push(o.geometry as THREE.BufferGeometry);}});}this.built.traverse(o=>{if(o instanceof THREE.BatchedMesh)this.own.push(o);else if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});}
+  async dress(library:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{const made=await library.apply([this.built],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='gravel')gravelMaterial(m);/* rails and railings are thin and smooth, a tin roof lets it slide */if(slot==='steel'||slot==='rust')snowHold(m,.42);else if(slot==='sheet')snowHold(m,.8);}if(this.decks){(this.decks.material as THREE.Material).dispose();const m=deckMaterial(wetness);this.decks.material=m;this.own.push(m);}if(this.rail){const dark=await library.apply([this.tunnels],'prop',{value:0});for(const [slot,m] of dark){this.own.push(m);if(slot==='gravel')gravelMaterial(m);underMaterial(m,slot);}this.tunnels.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=false;this.own.push(o.geometry as THREE.BufferGeometry);}});}this.built.traverse(o=>{if(o instanceof THREE.BatchedMesh)this.own.push(o);else if(o instanceof THREE.Mesh)this.own.push(o.geometry as THREE.BufferGeometry);});}
   /** Small things beside the roads are drawn only near the eye. */
   show(eye:{x:number;z:number},zoom:number):void{showKit(this.built,eye.x,eye.z,zoom);}
   /** Paints the boards at the forks; again only when the language changes. */

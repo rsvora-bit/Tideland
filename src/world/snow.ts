@@ -21,14 +21,16 @@ export function freshCover():number[]{return Array.from({length:SNOW_BANDS},(_,i
 export function coverAt(cover:readonly number[],temperature:number):number{const at=clamp(temperature/BAND_TOP)*(SNOW_BANDS-1),i=Math.min(SNOW_BANDS-2,Math.floor(at)),f=at-i;return (cover[i]??0)*(1-f)+(cover[i+1]??0)*f;}
 
 /** Stages a tester can jump to; the weather goes on from there by its own rules. */
-export const SNOW_STAGES=['begin','light','heavy','covered','melting','normal'] as const;
-export interface SnowWeather{kind:string;blend:number;remaining:number;flakes?:number;force?:number;spell?:number;chill?:number;cover?:number[]}
+export const SNOW_STAGES=['begin','light','heavy','covered','frozen','melting','normal'] as const;
+export interface SnowWeather{kind:string;blend:number;remaining:number;flakes?:number;force?:number;spell?:number;chill?:number;cover?:number[];ice?:number[]}
 export function snowStage(weather:SnowWeather,stage:string):void{
-  const fill=(v:number)=>freshCover().map(low=>Math.max(low,v)),set=(kind:string,blend:number,flakes:number,force:number,spell:number,cover:number[],remaining=900)=>Object.assign(weather,{kind,blend,flakes,force,spell,chill:1,cover,remaining});
+  const fill=(v:number)=>freshCover().map(low=>Math.max(low,v)),set=(kind:string,blend:number,flakes:number,force:number,spell:number,cover:number[],remaining=900,ice=0)=>Object.assign(weather,{kind,blend,flakes,force,spell,chill:1,cover,remaining,ice:cover.map(()=>ice)});
   if(stage==='begin')set('snow',0,0,.8,0,freshCover());else if(stage==='light')set('snow',1,.3,.35,1,fill(.12));else if(stage==='heavy')set('snow',1,1,1,1,fill(.45));
-  else if(stage==='covered')set('clear',.25,0,0,1,fill(1));else if(stage==='melting')set('clear',0,0,0,0,fill(.55));else set('clear',weather.blend,0,0,0,freshCover());
+  else if(stage==='covered')set('clear',.25,0,0,1,fill(1),900,.5);else if(stage==='frozen')set('clear',.25,0,0,1,fill(.8),900,1);else if(stage==='melting')set('clear',0,0,0,0,fill(.55),900,.7);else set('clear',weather.blend,0,0,0,freshCover());
 }
 
+/** Water that lying snow gives to the ground at a place, 0 to 1. */
+export function thawing(cover:readonly number[],temperature:number,spell:number,daylight:number):number{return Math.min(1,coverAt(cover,temperature)*3)*smoothstep(FREEZING-.05,FREEZING+.2,temperature-spell*SPELL)*(.55+.45*daylight);}
 export interface SnowSky{/** What falls, 0 to 1. */falling:number;spell:number;daylight:number}
 /** Lets snow gather and melt in every band. */
 export function stepCover(cover:number[],dt:number,sky:SnowSky):void{

@@ -100,7 +100,7 @@ export function validateGameState(value: unknown): value is GameState {
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)||!validLearnt(p.tech.recipes)))return false;
     if(!validAccess(p.access))return false;
-    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(weather.cover!==undefined&&(!Array.isArray(weather.cover)||weather.cover.length!==16||weather.cover.some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool','flakes','force','spell','chill'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
+    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;for(const bands of [weather.cover,weather.ice])if(bands!==undefined&&(!Array.isArray(bands)||bands.length!==16||bands.some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool','flakes','force','spell','chill'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;
     if(p.train!==undefined&&!validTrain(p.train))return false;

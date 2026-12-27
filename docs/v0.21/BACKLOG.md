@@ -48,8 +48,12 @@ Checked by `tests/unit/world/rig-plan.test.ts` (the whole way walked with the bo
 - [ ] The looks wait for the owner
 
 ## H: winter
-- [ ] A: gradual snowfall in mild biomes, cover by surface, shelter
-- [ ] A: ice on lakes, melting, wet ground, saved; G: walking on ice, warm ring around fires
+- [x] A: cold spells are cold enough for snow in the mild biomes (clouds, first flakes, gradual start and end and dry rooms exist since v0.20)
+- [x] A: cover by surface: verges first, ruts of the road last, rails and railings stay dark
+- [x] A: ice on lakes, ponds first; calm rivers only along the banks; rapids and the sea stay open; melting snow wets the ground; saved, old saves start without ice
+- [x] G: thick ice carries, cracks as a warning, gives way; nobody is shut in under it; no fishing, trapping or drinking through closed ice; snow melts round fires
+- [ ] G, later: snow blown off moving vehicles
+- [ ] Sounds of ice and melting come with I. The looks wait for the owner
 
 ## I: sound and music
 - [ ] A: engines, rails, metro, devices, rig, winter, music; G: ducking, muffled cabs
