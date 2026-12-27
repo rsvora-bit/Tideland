@@ -296,6 +296,23 @@ All 8 `v0.18.0` scenes (including Main Menu) and historical captures across prev
 
 </details>
 
+## Development timeline
+
+Recent releases, based on GitHub release dates, tag comparisons and merged PRs.
+Commit days count distinct UTC author dates between consecutive tags. They are
+a proxy for activity, not hours or days personally worked. Line changes are
+the GitHub PR diff, not the sum of all edits made during development.
+
+| Release | Published (UTC) | Commits | Active commit days | PR changes |
+| --- | --- | ---: | ---: | ---: |
+| [v0.20.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0) | 2026-12-27 | 89 | 3 | [PR #27](https://github.com/rsvora-bit/Tideland/pull/27) +36302 / −1332 |
+| [v0.19.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0) | 2026-12-25 | 266 | 9 | [PR #26](https://github.com/rsvora-bit/Tideland/pull/26) +120875 / −5925 |
+| [v0.18.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0) | 2026-12-17 | 105 | 4 | [PR #25](https://github.com/rsvora-bit/Tideland/pull/25) +12880 / −1311 |
+| [v0.17.0](https://github.com/rsvora-bit/Tideland/releases/tag/v0.17.0) | 2026-12-14 | 173 | 7 | [PR #24](https://github.com/rsvora-bit/Tideland/pull/24) +61410 / −353 |
+
+Explore the expandable [website timeline](https://rsvora-bit.github.io/Tideland/project/#release-timeline).
+The source snapshot and its methodology live in [release-timeline.json](./website/data/release-timeline.json).
+
 ## Development roadmap
 
 | Version | Focus | Status |
