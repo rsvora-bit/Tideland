@@ -101,6 +101,9 @@ export class UI {
     if(dock)dock.hidden=!this.lookDevVisible;
     const compact=this.root.querySelector<HTMLElement>('.compact-performance');if(compact){compact.hidden=!(this.compactRequested&&this.screen==='playing'&&!this.diagnosticVisible);this.root.classList.toggle('compact-on',!compact.hidden);}
   }
+  /** 0 nothing, 1 frames a second, 2 the whole small panel, 3 the developer telemetry. */
+  setPerformance(level:0|1|2|3):void{this.fpsOnly=level===1;this.setDiagnostics(level===3);if(this.compactRequested!==(level===1||level===2))this.toggleCompactDiagnostics();else if(this.hud)this.renderCompactPerformance(this.hud);}
+  private fpsOnly=false;
   toggleCompactDiagnostics():void{this.compactRequested=!this.compactRequested;this.syncMaterialDockVisibility();if(this.hud)this.renderCompactPerformance(this.hud);}
   toggleLookDev():boolean{if(!this.lookDevAvailable){this.lookDevRequested=false;this.syncMaterialDockVisibility();return false;}this.lookDevRequested=!this.lookDevRequested;this.syncMaterialDockVisibility();return this.lookDevVisible;}
   private formatGpuStatus(gpu:NonNullable<HUDData['performance']>['gpu'],compact=false):string{
@@ -130,6 +133,7 @@ export class UI {
     const sample=hud.performance,number=(value:number|undefined,digits=0)=>value!==undefined&&Number.isFinite(value)&&value>0?value.toFixed(digits):'—';
     const cs=this.settings.language==='cs',gpuMs=sample?.gpu?.state==='valid'?sample.gpu.recentMs??0:0,busy=Math.max(sample?.cpuMs??0,gpuMs),load=sample&&sample.budgetMs>0?Math.round(busy/sample.budgetMs*100):0;
     const values=[['FPS',number(hud.fps)],[cs?'PRŮMĚR 10 s':'AVG 10 s',number(sample?.averageFps,1)],['1% LOW 10 s',number(sample?.onePercentLow,1)],[cs?'SNÍMEK / MAX':'FRAME / MAX',sample?`${number(sample.frameMs,1)} / ${number(sample.worstMs,1)} ms`:'—'],['CPU',sample?`${number(sample.cpuMs,1)} ms`:'—'],['GPU',this.formatGpuStatus(sample?.gpu,true)],[cs?'ZÁTĚŽ':'LOAD',load?`${load} %`:'—']];
+    if(this.fpsOnly){panel.innerHTML=`<div><span>FPS</span><b>${values[0]![1]}</b></div>`;return;}
     if(sample&&!sample.vsync)values.push([cs?'NA OBRAZOVCE NEJVÝŠ':'ON SCREEN AT MOST',number(sample.screenFps)]);
     // What the numbers mean depends on the mode; without this line a steady 60 with VSync looks like a broken counter.
     const note=!sample?'':!sample.vsync?(cs?'VSync vypnutý: část nakreslených snímků obrazovka neukáže':'VSync off: the screen does not show every drawn frame'):load<92?(cs?'VSync drží FPS na obrazovce, práci ukazují CPU a GPU':'VSync holds FPS at the display rate; CPU and GPU show the work'):(cs?'Na hraně: snímek trvá skoro celý interval obrazovky':'At the limit: a frame takes nearly the whole refresh');

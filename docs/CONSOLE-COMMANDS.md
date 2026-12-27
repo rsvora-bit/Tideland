@@ -27,10 +27,11 @@ Nothing is saved between `on` and `off`; everything done in that time is discard
 | `give` | `<item> [1–1000]`, `resources`, `buildkit` |
 | `spawn` | `<station>` |
 | `heal`, `day`, `night`, `noclip` | No values |
+| `clear.drops` | Removes everything lying on the ground |
 | `worldart` | `sites`, `enable`, `disable`, `stats`, `go <site>`; only in the temporary test world |
 
 `fly`, `god` and `stamina` without a value switch to the opposite state. `mountain` lands on the nearest ledge, because the rock faces themselves are too steep to stand on.
 
 ## Always available
 
-`help`, `clear`, `history`, `testmode`, `status`, `camdebug on|off`, `fov 60–100`, `join island|test`, `save`, `load`.
+`combatlog [1–60]` (last hits given and taken), `kill` (ends the life, the pack stays), `hud on|off|1|0`, `seed`, `perf 0–3` (nothing, FPS, small panel, telemetry), `help`, `clear`, `history`, `testmode`, `status`, `camdebug on|off`, `fov 60–100`, `join island|test`, `save`, `load`.

@@ -1,3 +1,4 @@
+import {roundsFit} from '../combat/rounds';
 import type {ItemId,ItemStack,Vec3} from '../core/types';
 import {ITEMS,isItemId} from '../items/definitions';
 import {copyInventory,insertItem,moveStack} from '../inventory/inventory';
@@ -161,7 +162,7 @@ export function validateStations(value:unknown):value is Station[]{
   const ids=new Set();return stations.every(s=>{
     if(!s||typeof s.id!=='string'||s.id.length>100||ids.has(s.id)||!STATION_KINDS.includes(s.kind)||!s.position||![s.position.x,s.position.y,s.position.z,s.rotation].every(Number.isFinite)||!Array.isArray(s.inventory)||!(s.kind==='campfire'&&s.inventory.length===1||s.kind==='deathbag'&&s.inventory.length===INVENTORY.SLOTS||s.inventory.length===STATIONS[s.kind].slots)||typeof s.active!=='boolean'||s.createdAt!==undefined&&(!Number.isFinite(s.createdAt)||s.createdAt<0))return false;
     ids.add(s.id);if(s.level!==undefined&&(!LEVEL_KINDS.includes(s.kind)||!Number.isFinite(s.level)||s.level<0||s.level>1)||s.text!==undefined&&(!NAMED_KINDS.includes(s.kind)||typeof s.text!=='string'||s.text.length>SIGN_LENGTH))return false;if(s.link!==undefined&&(s.kind!=='zipPost'||typeof s.link!=='string'||s.link.length>100))return false;if(s.locked!==undefined&&(s.kind!=='secureCache'||typeof s.locked!=='boolean'))return false;if(s.kind==='deathbag'&&(s.active||s.job!==null||s.createdAt===undefined))return false;
-    if(!s.inventory.every(x=>x===null||(x&&isItemId(x.itemId)&&Number.isSafeInteger(x.count)&&x.count>0&&x.count<=ITEMS[x.itemId].maxStack&&(x.condition===undefined||(maxDurability(x.itemId)>0&&Number.isFinite(x.condition)&&x.condition>=1&&x.condition<=maxDurability(x.itemId))))))return false;
+    if(!s.inventory.every(x=>x===null||(x&&isItemId(x.itemId)&&Number.isSafeInteger(x.count)&&x.count>0&&x.count<=ITEMS[x.itemId].maxStack&&(x.condition===undefined||(maxDurability(x.itemId)>0&&Number.isFinite(x.condition)&&x.condition>=1&&x.condition<=maxDurability(x.itemId)))&&roundsFit(x))))return false;
     const layout=PROCESS_LAYOUTS[s.kind];if(layout&&!s.inventory.every((x,i)=>!x||(layout.outputs.includes(i)?isProcessOutput(layout,x.itemId):processAccepts(layout,i,x.itemId))))return false;
     if(s.kind==='gearLocker'&&!s.inventory.every((x,i)=>!x||lockerAccepts(i,x)))return false;
     if(isFire(s)&&!s.inventory.every((x,i)=>!x||(i===0?x.itemId==='wood':i===1?roast(x.itemId)!==null:DISHES.some(d=>PROCESSING[d].output===x.itemId))))return false;

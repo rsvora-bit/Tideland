@@ -155,13 +155,13 @@ export class StationRenderer {
  preview(kind:Station['kind']|null,p?:T.Vector3,rotation=0,valid=true){this.ghost.visible=!!kind&&!!p;if(kind&&p){const [w,h,d]=STATIONS[kind].size;this.ghost.scale.set(w,h,d);this.ghost.position.copy(p);this.ghost.position.y+=h/2;this.ghost.rotation.y=rotation;this.ghost.material.color.set(valid?0x8cb397:0xcd685a);}}
  private disposeObject(o:T.Object3D){this.release(o as T.Group);disposeInstancedMeshes(o);o.traverse(x=>{if(x instanceof T.Mesh)x.geometry.dispose();});o.removeFromParent();}
  private readonly links=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({color:0xffb860,transparent:true,opacity:.9,depthWrite:false,side:T.DoubleSide,toneMapped:false}));private linkKey='';
- /** Range of the switch as a ring on the ground, and a line to everything it joins. Null hides both. */
- showLinks(from:{x:number;y:number;z:number}|null,to:readonly Station[]=[],heightAt?:(x:number,z:number)=>number):void{
-  const key=from?`${from.x.toFixed(2)},${from.y.toFixed(2)},${from.z.toFixed(2)}|${to.map(s=>s.id).join()}`:'';if(key===this.linkKey)return;this.linkKey=key;this.links.visible=!!from;if(!from||!heightAt)return;
-  const points:number[]=[],n=96,a=new T.Vector3(),b=new T.Vector3(),side=new T.Vector3(),over=new T.Vector3();
+ /** Range of the switch or of the homestead as a ring on the ground, and a line to everything it joins. Null hides both. */
+ showLinks(from:{x:number;y:number;z:number}|null,to:readonly Station[]=[],heightAt?:(x:number,z:number)=>number,radius:number=POWER_RANGE):void{
+  const key=from?`${from.x.toFixed(2)},${from.y.toFixed(2)},${from.z.toFixed(2)}|${radius}|${to.map(s=>s.id).join()}`:'';if(key===this.linkKey)return;this.linkKey=key;this.links.visible=!!from;if(!from||!heightAt)return;
+  const points:number[]=[],n=Math.max(96,Math.round(radius*6)&~1),a=new T.Vector3(),b=new T.Vector3(),side=new T.Vector3(),over=new T.Vector3();
   /** Two crossed strips, so that the line has a width from every side. */
   const strip=(half:number)=>{over.subVectors(b,a);side.set(-over.z,0,over.x).normalize().multiplyScalar(half);over.cross(side).normalize().multiplyScalar(half);for(const w of [side,over])for(const [p,k] of [[a,1],[b,1],[b,-1],[a,1],[b,-1],[a,-1]] as const)points.push(p.x+w.x*k,p.y+w.y*k,p.z+w.z*k);};
-  const rim=(v:T.Vector3,k:number)=>{const t=k/n*Math.PI*2,x=from.x+Math.cos(t)*POWER_RANGE,z=from.z+Math.sin(t)*POWER_RANGE;v.set(x,Math.max(heightAt(x,z),0)+.22,z);};for(let i=0;i<n;i+=2){rim(a,i);rim(b,i+1);strip(.045);}
+  const rim=(v:T.Vector3,k:number)=>{const t=k/n*Math.PI*2,x=from.x+Math.cos(t)*radius,z=from.z+Math.sin(t)*radius;v.set(x,Math.max(heightAt(x,z),0)+.22,z);};for(let i=0;i<n;i+=2){rim(a,i);rim(b,i+1);strip(radius>20?.07:.045);}
   const middle=(kind:Station['kind'])=>Math.min(1.1,STATIONS[kind].size[1]*.6);for(const s of to){a.set(from.x,from.y+.6,from.z);b.set(s.position.x,s.position.y+middle(s.kind),s.position.z);if(a.distanceToSquared(b)>.01)strip(.02);}
   this.links.geometry.dispose();this.links.geometry=new T.BufferGeometry();this.links.geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));this.links.frustumCulled=false;if(!this.links.parent){this.links.name='Power links';this.group.parent?.add(this.links);}
  }

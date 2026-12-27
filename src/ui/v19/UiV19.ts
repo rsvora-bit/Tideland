@@ -5,6 +5,7 @@ import { ITEMS } from '../../items/definitions';
 import { activeLostPacks } from '../../survival/death';
 import { keyLabel } from '../i18n';
 import { drawCompass, type CompassMark } from './compass';
+import { SECOND_CROUCH, secondCrouch } from '../../input/Input';
 import { biomeText, CONTROLS, COPY, TIPS, type CopyKey } from './copy';
 import { bearing, follow, wrap360 } from './heading';
 import { MapView, type MapFrame, type MapSource } from './MapView';
@@ -103,7 +104,7 @@ export class UiV19 {
     r.querySelectorAll<HTMLElement>('[data-t]').forEach(e => { e.textContent = this.t(e.dataset.t as CopyKey); }); r.querySelectorAll<HTMLElement>('[data-l]').forEach(e => e.setAttribute('aria-label', this.t(e.dataset.l as CopyKey))); r.querySelectorAll<HTMLElement>('[data-tip]').forEach(e => { e.textContent = TIPS[Number(e.dataset.tip)]![cs ? 1 : 0]; });
     r.parentElement!.querySelectorAll<HTMLElement>('[data-key]').forEach(e => { e.textContent = keyLabel(s.keybinds[e.dataset.key as keyof Settings['keybinds']]); });
     this.q('.menu-screen').dataset.backdrop = s.menuBackdrop; this.q('.menu-screen').classList.toggle('no-saves', !last);
-    out('controls', CONTROLS.map(([k, en, czech]) => `<dt>${k.split(' ').map(x => `<kbd>${x.startsWith('{') ? keyLabel(s.keybinds[x.slice(1, -1) as keyof Settings['keybinds']]) : x}</kbd>`).join(' ')}</dt><dd>${cs ? czech : en}</dd>`).join(''));
+    out('controls', CONTROLS.map(([k, en, czech]) => `<dt>${k.split(' ').concat(k === '{crouch}' && secondCrouch(s.keybinds) ? keyLabel(SECOND_CROUCH) : []).map(x => `<kbd>${x.startsWith('{') ? keyLabel(s.keybinds[x.slice(1, -1) as keyof Settings['keybinds']]) : x}</kbd>`).join(' ')}</dt><dd>${cs ? czech : en}</dd>`).join(''));
     out('slots', cs ? `${used.length} z 5 pozic` : `${used.length} of 5 slots`); out('continue', last ? `${cs ? 'Svět' : 'World'} ${last.slot}, ${cs ? 'uloženo' : 'saved'} ${this.when(last.savedAt)}` : '');
     const min = Math.floor((last?.elapsed ?? 0) / 60), world = this.q('.menu-screen .world'); world.hidden = !last; out('world', last ? `<h3>${cs ? 'Svět' : 'World'} ${last.slot}</h3><p>${cs ? 'Odehráno' : 'Played'} ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`}<br>${cs ? 'Stavební díly' : 'Building parts'}: ${last.structures ?? 0}<br>Seed ${last.seed}</p>` : '');
     this.map?.setLanguage(cs); this.side(); this.panels.sync(); this.picture();

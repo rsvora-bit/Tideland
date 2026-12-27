@@ -257,6 +257,10 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
 /* The desk of a cab lies where the bars are, so they move up out of its way. */
 /* In a narrow window the compass and the driving panel reach there too; then they go under both. */
 #ui.v19.in-cab .vitals.vitals{bottom:auto;top:clamp(2rem,(99rem - 100vw / var(--hud-scale,1))*1000,17rem);width:min(12rem,24vw / var(--hud-scale,1))}
-.rail-cargo-list li>span{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rail-cargo-list li>span button{padding:6px 10px}.rail-cargo-list li>span button:disabled{opacity:.35;cursor:default}
 .rail-cargo .station-title-block{margin-bottom:14px}
-.rail-cargo-list li.rail-dock{grid-template-columns:1fr auto}
+#ui .rail-cargo.station-ui .station-grid.freight-grid{grid-template-columns:repeat(6,minmax(0,1fr));align-items:start}
+#ui .rail-cargo .freight-slot{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-width:0}#ui .rail-cargo .freight-slot .station-slot{width:100%}
+#ui .rail-cargo .freight-slot .station-slot small{right:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#ui .rail-cargo.station-ui.station-ui .freight-all.freight-all{width:100%;justify-content:center;text-align:center;min-width:0;min-height:0;height:1.7rem;padding:0;font:600 .95rem/1 var(--v-head);letter-spacing:.06em;border-color:rgb(202 219 202/12%);border-top:0;background:rgb(0 0 0/30%);color:var(--v-soft)}
+#ui .rail-cargo button:disabled{opacity:.42;cursor:default}#ui .rail-cargo .freight-empty.freight-empty{display:block;min-width:0;min-height:0;box-sizing:border-box;opacity:.45;pointer-events:none}
+#ui .rail-cargo .freight-note{margin:0;color:var(--v-soft)}#ui .rail-cargo .freight-fill{height:.35rem;margin:0 0 .8rem;background:rgb(0 0 0/40%)}#ui .rail-cargo .freight-fill i{display:block;height:100%;background:var(--v-copper)}

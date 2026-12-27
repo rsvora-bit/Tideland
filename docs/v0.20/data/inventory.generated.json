@@ -425,7 +425,7 @@
     "pack": "models-v4/stations.glb",
     "triangles": 2000
    },
-   "unitTests": 18,
+   "unitTests": 19,
    "browserTests": 16,
    "grade": "B",
    "visual": "",
@@ -803,8 +803,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 492
    },
-   "unitTests": 6,
-   "browserTests": 9,
+   "unitTests": 7,
+   "browserTests": 10,
    "grade": "B",
    "visual": "",
    "work": "Shows the watts of its network",
@@ -857,7 +857,7 @@
     "pack": "models-v4/stations.glb",
     "triangles": 696
    },
-   "unitTests": 5,
+   "unitTests": 6,
    "browserTests": 6,
    "grade": "B",
    "visual": "Icon only: larger lantern head, shortened pole",
@@ -1000,7 +1000,7 @@
     "triangles": 13908,
     "lods": 3
    },
-   "unitTests": 42,
+   "unitTests": 43,
    "browserTests": 47,
    "grade": "A",
    "visual": "",
@@ -1038,7 +1038,7 @@
     "triangles": 3600,
     "lods": 3
    },
-   "unitTests": 35,
+   "unitTests": 36,
    "browserTests": 38,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
@@ -2214,7 +2214,7 @@
     "triangles": 1560,
     "lods": 3
    },
-   "unitTests": 8,
+   "unitTests": 9,
    "browserTests": 6,
    "grade": "A",
    "visual": "",
@@ -2488,7 +2488,7 @@
     "triangles": 888
    },
    "unitTests": 8,
-   "browserTests": 7,
+   "browserTests": 8,
    "grade": "B",
    "visual": "",
    "work": "Name, overview of the base, clear owner of overlapping claims",
@@ -2704,7 +2704,7 @@
     "triangles": 1708,
     "lods": 3
    },
-   "unitTests": 6,
+   "unitTests": 7,
    "browserTests": 7,
    "grade": "B",
    "visual": "",
@@ -3848,7 +3848,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4852,7 +4852,7 @@
     "pack": "models-v7/stations_v7.glb",
     "triangles": 4124
    },
-   "unitTests": 2,
+   "unitTests": 3,
    "browserTests": 1,
    "grade": "N",
    "visual": "",

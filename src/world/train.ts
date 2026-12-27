@@ -1,6 +1,7 @@
 import {RAIL_STEP,sidingAt,type RailLine} from './transport';
 import {COUPLER,LOAD_MASS,STOCK,VEHICLES,type VehicleKind} from './rollingStock';
 import type {ItemId,Vec3} from '../core/types';
+import {isItemId} from '../items/definitions';
 
 export type Cargo=Partial<Record<ItemId,number>>;
 /** One vehicle. `flip`: it looks against the way the line runs. `aside`: the passing track it stands on, -1 for the main line. */
@@ -44,13 +45,17 @@ export function newRailway(line:RailLine):RailState{
 }
 const num=(v:unknown,a:number,b:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b,pair=(v:unknown):boolean=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='boolean');
 const validFirst=(t:FirstTrain):boolean=>num(t.at,0,1e5)&&num(t.speed,-30,30)&&num(t.notch,-3,5)&&num(t.fuel,0,10)&&pair(t.points)&&pair(t.aside);
+/** Pieces the racks of the freight terminal hold. */
+export const STORE_ROOM=2400;
+/** Pieces of a saved load, or Infinity when it names something that is not an item or counts it wrongly. */
+const goods=(v:unknown):number=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([item,n])=>isItemId(item)&&Number.isInteger(n)&&num(n,1,1e4))?Object.values(v as Record<string,number>).reduce((a,b)=>a+b,0):Infinity;
 export function validTrain(value:unknown):value is RailState{
   if(!value||typeof value!=='object')return false;if((value as {version:unknown}).version===1)return validFirst(value as unknown as FirstTrain);const s=value as RailState;
-  if(s.version!==2||!num(s.next,1,1e6)||!Array.isArray(s.rakes)||s.rakes.length>40||!Array.isArray(s.points)||s.points.length>12||!s.points.every(pair)||s.store!==undefined&&!(s.store&&typeof s.store==='object'&&Object.values(s.store).every(v=>Number.isInteger(v)&&num(v,1,1e4))))return false;const seen=new Set<number>();
+  if(s.version!==2||!num(s.next,1,1e6)||!Array.isArray(s.rakes)||s.rakes.length>40||!Array.isArray(s.points)||s.points.length>12||!s.points.every(pair)||s.store!==undefined&&!(s.store&&goods(s.store)<=STORE_ROOM))return false;const seen=new Set<number>();
   return s.rakes.every(r=>!!r&&num(r.at,0,1e5)&&num(r.speed,-30,30)&&Array.isArray(r.cars)&&r.cars.length>0&&r.cars.length<=40&&r.cars.every(c=>{
     if(!c||!num(c.id,1,s.next-1)||seen.has(c.id)||!VEHICLES.includes(c.kind)||typeof c.flip!=='boolean'||!Number.isInteger(c.aside)||c.aside< -1||c.aside>=s.points.length)return false;seen.add(c.id);const spec=STOCK[c.kind];
     if(spec.engine&&!(num(c.fuel,0,spec.engine.tank)&&num(c.notch,-TRAIN.STEPS,TRAIN.FAST)&&Number.isInteger(c.notch)&&typeof c.lights==='boolean'&&(c.doors===undefined||Number.isInteger(c.doors)&&num(c.doors,0,3))))return false;
-    return !spec.cargo||!!c.cargo&&typeof c.cargo==='object'&&Object.values(c.cargo).every(v=>Number.isInteger(v)&&num(v,1,1e4))&&loadOf(c)<=spec.cargo.room;}));
+    return !spec.cargo||goods(c.cargo)<=spec.cargo.room;}));
 }
 /** A loaded railway stands: nobody holds a lever. Vehicles that would stand in each other are moved apart, never lost. */
 export function restTrain(saved:RailState,line:RailLine):RailState{

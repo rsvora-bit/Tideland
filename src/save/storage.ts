@@ -6,7 +6,6 @@ import {validAccess} from '../survival/access';
 import {validBoost} from '../survival/boosts';
 import {PACK_SLOTS} from '../survival/fieldPack';
 import {validLearnt} from '../crafting/blueprints';
-import {POWER_TOOLS} from '../config/gameplay';
 import {isShaderStyle} from '../rendering/shaderStyle';
 import {validTrain} from '../world/train';
 import {validCraft} from '../world/craft';
@@ -27,7 +26,7 @@ import {migrateStructure} from '../building/grades';
 import {ensureTech,validTechNode} from '../crafting/techTree';
 import {EQUIPMENT} from '../combat/equipment';
 import {maxDurability} from '../combat/durability';
-import {FIREARMS} from '../combat/firearms';
+import {roundsFit} from '../combat/rounds';
 
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const finite = (value: unknown, min = -1e6, max = 1e6): value is number => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
@@ -35,7 +34,7 @@ const integer = (value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value 
 const identifier = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 128 && value !== '__proto__' && value !== 'constructor' && value !== 'prototype';
 const position = (value: unknown): value is Vec3 => record(value) && finite(value.x) && finite(value.y) && finite(value.z);
 const stats = (value: unknown): value is PlayerStats => record(value) && ['health', 'hunger', 'thirst', 'stamina'].every(key => finite(value[key], 0, 100));
-const stack = (value: unknown): value is ItemStack => record(value) && isItemId(value.itemId) && integer(value.count, 1, ITEMS[value.itemId].maxStack) && (value.condition===undefined||(maxDurability(value.itemId)>0&&finite(value.condition,1,maxDurability(value.itemId)))) && (value.loadedAmmo===undefined||value.count===1&&integer(value.loadedAmmo,0,Object.hasOwn(FIREARMS,value.itemId)?FIREARMS[value.itemId as keyof typeof FIREARMS]!.magazineSize:POWER_TOOLS[value.itemId]?.tank??-1));
+const stack = (value: unknown): value is ItemStack => record(value) && isItemId(value.itemId) && integer(value.count, 1, ITEMS[value.itemId].maxStack) && (value.condition===undefined||(maxDurability(value.itemId)>0&&finite(value.condition,1,maxDurability(value.itemId)))) && roundsFit(value as unknown as ItemStack);
 const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
   if(player.equipmentCondition===undefined)return true;
   if(!record(player.equipmentCondition))return false;

@@ -75,7 +75,8 @@ Checked by `tests/unit/world/rig-plan.test.ts` (the whole way walked with the bo
 Moves combat, armour, defence and the Large Oil Rig from v0.22 into v0.21. Each stage: typecheck, unit tests, its QA scripts, commit, push.
 - [x] K: living map (hour, snow, lamps, power lines, clouds, surf, real outlines, trees and rocks), one card for stations, laboratories and rigs: `scripts/qa/ui/map-live-qa.mjs`, `tests/unit/ui/map-live.test.ts`; the look waits for the owner
 - [x] L: shadows of clouds drift over land and sea with wind and weather (mask in the sunlight, no pass), nets of light on hulls, legs, walls and sunken boats, chips of stone at every strike, hot air over burning furnaces, foam round rig legs and pile foundations; no new lights. High on the M5: GPU p95 11.8 ms. The looks wait for the owner
-- [ ] M: crouch on `C`, waypoint with the field glasses, reach rings, `combatlog`, `kill`, `perf`, `clear.drops`, debts of v0.20
+- [x] M: `C` crouches beside Ctrl, a click through the field glasses marks places, the rig, locomotives and supplies, rings of 11 m (switch) and 42 m (homestead), console `combatlog`, `kill`, `perf`, `hud 0|1`, `clear.drops`; saved goods, store room and loaded rounds are checked, sea water sheet released, freight window in the look of the inventory. Batteries and counted loot were right already and have tests now: `tests/unit/gameplay/v21-debts.test.ts`, `scripts/qa/gameplay/comfort-qa.mjs`
+- [ ] `train-qa terminal` stops at the ramp of the freight terminal, the same in v0.20
 - [ ] N: weapons, attachments and armour of [I5 to I9](../v0.21-ITEMS.md)
 - [ ] O: armoured grade, traps and turret, raids, [Large Oil Rig](../v0.22-LARGE-OIL-RIG.md)
 - [ ] P: splitting of the bundle, measurements, saves of v0.19 and v0.20, release timeline with verified results only

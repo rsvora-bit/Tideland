@@ -1,3 +1,4 @@
+import {noteHit} from '../combat/combatLog';
 import type {EquipmentSlot,ItemStack} from '../core/types';
 import {TEAS,boostLoot,drinkTea,gatherBoost,tickBoost} from '../survival/boosts';
 import {movePack,packHolds,packStation,sendPack,PACK_SLOTS} from '../survival/fieldPack';
@@ -451,6 +452,7 @@ export class GameSimulation implements Damageable {
 
   takeDamage(packet:DamagePacket,mitigation=0):DamageResult{
     const result=resolveDamage(this.state.player.stats.health,SURVIVAL.STARTING_STATS.health,packet,Math.min(.85,mitigation+equipmentMitigation(this.state.player.equipment,packet.type,this.state.player.equipmentCondition)));
+    noteHit('you',result);
     if(result.ok){this.state.player.stats.health=result.healthAfter;if(result.applied>0)this.wearEquipment(packet);}
     return result;
   }
