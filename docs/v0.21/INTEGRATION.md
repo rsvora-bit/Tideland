@@ -114,6 +114,31 @@ Budget scene: **passes**, no limit was changed (GPU p50 11.1 ms, p95 12.2 ms, 45
 
 In the game: `late-shaders` 5/5, `large-rig` walk 22/22 and shaft 10/10, `rig` walk 16/16, `lab` lab-0, `old-save` from v0.20.0 9/9, `sea-saves` 7/7. Pictures before and after were compared from the same 24 places. Not measured: RTX 5060.
 
+## Stage S playtest fixes (M5, High, 2026-12-27)
+Assigned by the owner after the playtest. No save format and no world revision changed: `progression.darkStations` is a new optional field.
+
+| Point | Before | Now | Checked by |
+| --- | --- | --- | --- |
+| Open cab door | the guide rail of the door crossed the doorway | clear doorway in all four engines | `cab-qa` 49/49, pictures |
+| Curves | straight pieces of 4 m | the rails follow a smooth curve, the cab and the view turn between steps | `railCurve.test.ts`, `train-qa ride` 13/13 |
+| Tunnel mouths | gaps beside the opening, ground over the rails | slab, side walls, collar and lintel | `portal-holes-qa` on seeds 731942 and 12345: no hole, no ground over the rails |
+| Water in the metro | some stairs counted as sea | stairs, passages, rooms and niches are inside | `metro-rooms.test.ts` on four islands; a walk over 82 places down to y −6.1, all dry |
+| Doors of the metro | decoration | technical room, store, room under the stairs, niches in the tunnels | `playtest-s-look` PART=metro |
+| View from below in flight | the whole island from below; 350 ms for the first see-through picture | only what lies below the ground; longest picture 17 ms at each change | `playtest-s-look` PART=below, `underground-flight-qa` 11/11 |
+| Laboratories in the water | drawn to 95 m, lost in the haze before that | hull to 170 m, position lights to 260 m | `playtest-s-look` PART=sea |
+
+The lag of 2 to 5 s that the owner saw did not appear on the M5 before the change either (350 ms at most); the cause, new shaders for the ground, is gone. Whether it is gone on Windows has to be seen there.
+
+Budget scene: **passes**, no limit was changed (GPU p50 10.8 ms, p95 12.8 ms, 453 draw calls, 2.38 M triangles, textures 27.0 MiB, menu 553 ms, world entry 104 ms). Not measured: RTX 5060.
+
+`lab-qa` for the large laboratory expects the relay card of revision 13 and passes there; from revision 14 on its store takes the red card, so that part of the script fails on new islands. It did so before this stage.
+
+In the game also: `cab` 49/49, `train` ride 13/13, `old-save` from v0.20.0 9/9, `sea-saves` 7/7, `late-shaders` 5/5, `stairs-holes` 3/3 on both seeds, `transport` 2/2, `development-ways` 1/1 (it found a bollard of the new entrance in the middle of a path; moved). Unit tests: 1,009 and 1,093 passed.
+
+`solid-audit-qa` **fails** and did so on the build before this stage with the same three findings: two levels of the red barrel (378 of 992 and 71 of 148 points) and the wild yarrow. Not corrected here.
+
+CI of stage Q (`a2547a81`, run 52175038732) **failed**: one audio test ran over its 5 s limit on the runner. It passes here in 1.5 s and neither it nor the audio code was touched by that stage. The test was not changed.
+
 ## Stage O2 on the M5, High
 One run of the budget scene after the large rig (QA build, 2026-12-27): GPU p50 10.9 ms, p95 12.0 ms, 453 draw calls, 2.37 M triangles, menu 5,428 ms: within the limits. **World entry 566 ms is over its limit of 350** (O1 had 503, one run each). The scene is the spawn; the rig itself has 68 thousand triangles before the crates of its middle decks and its frame rate was not measured without the limit of the screen.
 

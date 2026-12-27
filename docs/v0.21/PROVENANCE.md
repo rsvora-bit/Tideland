@@ -57,3 +57,14 @@ Original work by script, no downloads.
 | `models-v21/stations_defence_v21`: barricade, trap, turret with a turning head | `tools/world-art/build_defence_v21.py` |
 | Three icons in `icons-v21` and `public/assets/items` | `tools/world-art/render_icons_v21.py`, `pack-icons.mjs` |
 | Click of the turret that found somebody | synthesised in `src/audio/cues.ts` (`defence.lock`) |
+
+## Fixes from the playtest (stage S)
+
+Original work by script, no downloads.
+
+| Part | Source |
+| --- | --- |
+| `models-v21/trains_v21`: shorter guide rails of the doors | `tools/world-art/build_trains_v21.py` |
+| Rooms, doors, benches and entrance houses of the metro, collars of the tunnels | geometry in `src/rendering/transport/` on the surfaces of the game, no model file |
+| Position lights of the laboratories, sparks | shaders and geometry in `src/rendering/sea/labBeacons.ts` and `src/rendering/transport/brakeSparks.ts` |
+| Click of the light switch | synthesised in `src/audio/cues.ts` (`device.breaker`) |

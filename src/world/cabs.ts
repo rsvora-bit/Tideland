@@ -17,7 +17,7 @@ export const CABS:Readonly<Record<EngineKind,CabPlan>>={
   heavy:{parts:{power:[.74,.98,.32],brake:[-.74,.98,.32],horn:[.90,1,.34],light:[-.28,.87,.46],fan:[-.14,.87,.46],stop:[.12,.864,.46],rotor:[1,1.72,.20]},turn:{axis:'x',brakeAxis:'x',step:.15,brake:[.4,-.45]},horn:{turn:-.5},dials:[{u:.1115,v:0,r:.106,read:'speed'},{u:-.1115,v:0,r:.106,read:'pressure'}],shake:.55,beat:8},
 };
 /** Metres a half door slides along the wall, and seconds it takes. */
-export const DOOR_SLIDE=.70,DOOR_TIME=.55,DOOR_HIGH=1.08;
+export const DOOR_SLIDE=.72,DOOR_TIME=.55,DOOR_HIGH=1.08;
 /** Seconds of the start: the needles sweep, the lamps are tested. */
 export const START_TIME=1.6;
 /** Needles during the start: up to the end of the scale and back. */

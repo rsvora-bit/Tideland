@@ -8,6 +8,7 @@ import type {LoopEmitter} from '../audio/AudioMixer';
 import type {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import {SeaGarden} from '../rendering/sea/SeaGarden';
 import {LabWorks} from '../rendering/sea/LabWorks';
+import {BEACON_SEEN} from '../rendering/sea/labBeacons';
 import {labUniforms} from '../rendering/sea/labMaterial';
 import {labClear,labRoomAt,labWater,type Lab} from '../world/labPlan';
 import {LAB_NEEDS,labMemory,openLab,powerLab} from '../survival/labs';
@@ -20,8 +21,8 @@ import {RIG_REVISION} from '../core/types';
 export interface SeaHost{scene:THREE.Scene;environment:Environment;physics():PhysicsWorld|null}
 /** What the player can do in a laboratory; there from the moment the world is played. */
 export interface SeaPlay{interactions:InteractionSystem;state():GameState;cs():boolean;key():string;count(item:ItemId):number;take(item:ItemId,n:number):void;itemName(item:ItemId):string;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;save():void;/** A tank of the player wants air; `fillTank` fills it from the pumps. */wantsAir():boolean;fillTank():void;/** Hands back what is left of a fuse. */giveFuse(seconds:number):void;/** The pack changed. */changed():void;/** Somebody comes into the world and leaves it. */enter(actor:WildlifeActor):void;leave(actor:WildlifeActor):void}
-/** Metres at which a laboratory is drawn and is solid. */
-const SEEN=95,SOLID=62;
+/** Metres at which a laboratory is drawn whole, at which its hull and position lights are drawn in the water, and at which it is solid. */
+const SEEN=95,HULL_SEEN=170,SOLID=62;
 /** The deep sea of worlds of revision 13: life on the bed and the laboratories. */
 export class SeaWorld{
   /** Life on the bed; planted together with the laboratories. */garden:SeaGarden|null=null;works:LabWorks[]=[];/** Laboratories are built. Behind the menu this waits until the menu is there. */ready=false;private readonly solid=new Set<number>();private play:SeaPlay|null=null;private readonly ids:string[]=[];private drip=2;private power=0;private dry=0;
@@ -63,9 +64,9 @@ export class SeaWorld{
   changed(change:{shut:readonly string[];dark:readonly string[];ready?:readonly string[]}):void{for(const r of this.rigs)r.changed(change);this.works.forEach((w,i)=>{if(!change.shut.includes(`${w.lab.id}-store`))return;this.gate(i);w.openGates(this.isOpen(w));if(this.inside===w.lab)this.play?.notify('Sklad se zavřel · zevnitř ho otevře tlačítko','The store shut · the button opens it from inside');});}
   private readonly targets:THREE.Mesh[]=[];
   /** `under` while the eye is in the water or looks out of a laboratory. */
-  update(dt:number,eye:THREE.Vector3,under:boolean,daylight=1):void{
-    this.elapsed+=dt;const lead=this.nearestRig(eye);for(const r of this.rigs)r.update(dt,eye,daylight,r===lead);this.inside=this.isInside(eye);const looks=under||!!this.inside;this.garden?.update(dt,eye,looks);
-    this.works.forEach((w,i)=>{const d=Math.hypot(w.lab.x-eye.x,w.lab.z-eye.z);w.root.visible=d<SEEN&&(looks||eye.y<1);if(w.root.visible)w.props.show(eye);if(this.solid.has(i)&&d>SOLID*1.6){const physics=this.host.physics(),p=this.play?.state().player.position;if(p&&Math.hypot(w.lab.x-p.x,w.lab.z-p.z)<SOLID*1.5)return;physics?.removeStructure(`lab:${i}`);w.gates.forEach((_,k)=>physics?.removeStructure(`lab:${i}:gate${k}`));this.solid.delete(i);}});
+  update(dt:number,eye:THREE.Vector3,under:boolean,daylight=1,/** Somebody flies and looks below the ground. */flight:{buried:boolean}|null=null):void{
+    this.elapsed+=dt;const lead=this.nearestRig(eye);for(const r of this.rigs)r.update(dt,eye,daylight,r===lead);this.inside=this.isInside(eye);const looks=under||!!this.inside;/* plants without the ground they stand on would only hang there */this.garden?.update(dt,eye,looks&&!flight?.buried);
+    this.works.forEach((w,i)=>{const d=Math.hypot(w.lab.x-eye.x,w.lab.z-eye.z);const whole=d<SEEN&&(looks||eye.y<1);w.root.visible=whole||looks&&d<BEACON_SEEN||!!flight&&d<600;if(w.root.visible)w.showAt(whole,whole||d<HULL_SEEN||!!flight,looks);if(whole)w.props.show(eye);if(this.solid.has(i)&&d>SOLID*1.6){const physics=this.host.physics(),p=this.play?.state().player.position;if(p&&Math.hypot(w.lab.x-p.x,w.lab.z-p.z)<SOLID*1.5)return;physics?.removeStructure(`lab:${i}`);w.gates.forEach((_,k)=>physics?.removeStructure(`lab:${i}:gate${k}`));this.solid.delete(i);}});
     const near=this.nearest(eye),on=near&&(this.lit||!!this.play&&labMemory(this.play.state(),near.lab.id).power);this.power=THREE.MathUtils.damp(this.power,on?1:.10,1.6,dt);this.dry=this.inside?1:THREE.MathUtils.damp(this.dry,0,9,dt);labUniforms.labPower.value=this.power;labUniforms.labInside.value=this.dry;labUniforms.labTime.value=this.elapsed%4096;
     // Water drips from the pipes of a place nobody has looked after.
     if(this.inside&&this.play&&(this.drip-=dt)<=0){this.drip=1.6+Math.random()*4.5;const a=Math.random()*6.283,r=1.5+Math.random()*3;this.play.sound('weather.drip',{x:eye.x+Math.cos(a)*r,y:eye.y-1,z:eye.z+Math.sin(a)*r},.55);}
@@ -82,7 +83,7 @@ export class SeaWorld{
     if(!this.inside)return this.nearestRig(eye)?.emitters(eye)??[];const w=this.works.find(q=>q.lab===this.inside)!,on=this.power>.5,out:LoopEmitter[]=[{id:'lab:deep',kind:'deep',position:{x:eye.x+14,y:eye.y+2,z:eye.z-9},gain:.16,max:60,ref:12}];
     w.hums.map((h,i)=>({h,i,d:Math.hypot(h.x-eye.x,h.y-eye.y,h.z-eye.z)})).filter(v=>v.d<20).sort((a,b)=>a.d-b.d).slice(0,3).forEach(({h,i})=>{if(h.kind==='pump'){if(on)out.push({id:`lab:pump${i}`,kind:'machine',position:h,gain:.22,max:20,ref:2.4,rate:.8});}else if(h.kind==='buzz')out.push({id:`lab:buzz${i}`,kind:'buzz',position:h,gain:on?.07:.02,max:9,ref:1.3});else out.push({id:`lab:pool${i}`,kind:'stream',position:h,gain:.05,max:14,ref:2,rate:.6});});return out;
   }
-  warm(at:THREE.Vector3):void{this.garden?.warm(at);for(const w of this.works)w.root.visible=true;}
+  warm(at:THREE.Vector3):void{this.garden?.warm(at);for(const w of this.works){w.root.visible=true;w.showAt(true,true,true);}}
   warmed():void{if(this.garden)this.garden.root.visible=false;for(const w of this.works)w.root.visible=false;}
   dispose():void{for(const r of this.rigs)r.dispose();this.garden?.dispose();for(const id of this.ids)this.play?.interactions.remove(id);for(const o of this.targets){o.removeFromParent();o.geometry.dispose();(o.material as THREE.Material).dispose();}const physics=this.host.physics();for(const i of this.solid){physics?.removeStructure(`lab:${i}`);this.works[i]!.gates.forEach((_,k)=>physics?.removeStructure(`lab:${i}:gate${k}`));}this.solid.clear();for(const w of this.works)w.dispose();}
 }

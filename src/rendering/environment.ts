@@ -53,6 +53,7 @@ import {minedGeometry,ORE_STAGES,oreLevels,oreMaterial,oreStage,visibleBounds,ty
 import {createAlphaCoverageDataTexture} from './alphaCoverageMipmaps';
 import {beginSpan,endSpan,measureSync} from '../benchmark/startupTrace';
 import {landscapeGroundMaterial,loadGroundTextures,type GroundMaterialHandle,type GroundTextures,roadField,transportField,type RoadField} from './envArt/landscape/landscapeGround';
+import {roomBox} from './transport/metroRooms';
 import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
 import {LAB,labClear,planLabs,type Lab} from '../world/labPlan';
@@ -1008,7 +1009,7 @@ export class Environment {
     for(const node of this.nodes)mark(node.position.x,node.position.z,node.kind==='tree'?1.1*node.scale:.9*node.scale);for(const box of this.colliders)mark(box.position.x,box.position.z,Math.min(20,Math.hypot(box.halfExtents.x,box.halfExtents.z)));
     const free=(x:number,z:number,room:number)=>{const h=this.heightAt(x,z);if(h<.9||h>74||Math.hypot(x-this.spawn.x,z-this.spawn.z)<22||this.wet(x,z,room+.4)||!this.besideRoads(x,z,room*.75)||this.sites.some(site=>siteCovers(site,x,z,room+1)))return false;for(let i=Math.floor((x-room)/8);i<=Math.floor((x+room)/8);i++)for(let j=Math.floor((z-room)/8);j<=Math.floor((z+room)/8);j++)if(cells.get(`${i},${j}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room))return false;return true;};
     const works=new IslandTransport(this.transport,new Map((this.layout?.pois??DEVELOPMENT_ALL_PLACES).map(p=>[p.id,p.kind])),{heightAt:(x,z)=>this.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),free,water:(x,z)=>this.terrain.fresh?freshLevelAt(this.terrain.fresh,x,z):null},this.seed);
-    await works.dress(library,this.surfaceWetness);if(this.disposed){works.dispose();return 0;}this.transportWorks=works;this.root.add(works.root);this.colliders.push(...works.solids);
+    await works.dress(library,this.surfaceWetness);if(this.disposed){works.dispose();return 0;}this.transportWorks=works;if(this.underground)this.underground.rooms=works.rail?.rooms.map(roomBox)??[];this.root.add(works.root);this.colliders.push(...works.solids);
     if(this.caves.length){const skins=await this.caveRock!();if(this.disposed)return 0;const caves=new IslandCaves(this.caves,skins);await caves.dress(library,this.surfaceWetness);if(this.disposed){caves.dispose();return 0;}this.caveWorks=caves;this.root.add(caves.root);this.colliders.push(...caves.solids);}
     return works.solids.length;
   }

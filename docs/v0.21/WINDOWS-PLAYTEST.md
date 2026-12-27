@@ -44,7 +44,9 @@ Rychlá cesta k místům: Shift+F3 a Testing Mode. V něm se neukládá.
 6. **Velká plošina:** přijeď lodí nebo ponorkou, vezmi pojistku a červenou kartu. Po spuštění bedny vydrž 3 minuty. Jsou strážci moc silní, nebo slabí? Je alarm příjemně hlasitý?
    Vyzkoušej i ventilační šachty na palubách L2 a L4: mřížku otevřeš `E`, dovnitř se dostaneš v dřepu (`C`). Zkontroluj, jestli rošty v dálce neblikají a jestli FPS na palubě neklesá.
 7. **Smrt na plošině:** batoh má zůstat na palubě, kde jsi zemřel.
-8. **Starý svět z dřívějšího testu:** krajina, stavby a věci se nesmí změnit.
+8. **Metro a vlak:** otevři dveře na nástupišti a pod schody, zhasni stanici vypínačem, projeď portály a oblouky. U moře zkontroluj, že na schodech není podvodní mlha.
+9. **Let pod mapou:** Fly Mode, proleť zemí a zkus `K` a `N`. Neseká se první přepnutí? Pod hladinou hledej světla laboratoří.
+10. **Starý svět z dřívějšího testu:** krajina, stavby a věci se nesmí změnit.
 
 Chybu popiš takto: co jsi dělal, co se stalo, snímek obrazovky se zapnutým F3, seed světa.
 

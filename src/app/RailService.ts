@@ -1,3 +1,4 @@
+import {BrakeSparks,SPARKS} from '../rendering/transport/brakeSparks';
 import type {RailFrame} from '../ui/v19/mapRailway';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -38,7 +39,7 @@ export class RailService{
   private hold=0;private held=0;private braking=false;private stalled=false;private warned=0;private bell=0;private lastSpeed=0;private squeal=0;private panelText='';private hit=-9;private time=0;private cabTime=0;/** The horn sounds until then. */private honk=0;private honked=-1;private started=-99;/** Engine whose emergency brake is pulled, or -1. */private emergency=-1;/** The last joint, fading, and how fast the train loses speed, smoothed. */private jolt=0;private slowing=0;private wasSpeed=0;
   private readonly signalDots:{red:THREE.Mesh;amber:THREE.Mesh;green:THREE.Mesh}[]=[];private readonly arms:{arm:THREE.Group;lamps:THREE.Mesh[];at:number;shut:number}[]=[];private readonly handles:{mesh:THREE.Object3D;siding:number;end:0|1}[]=[];
   constructor(private readonly host:RailHost){
-    const p=ensureProgression(host.state()),line=host.line;p.train=validTrain(p.train)?restTrain(p.train,line):newRailway(line);this.root.name='Railway service';this.root.add(this.stock.root);host.scene.add(this.root);this.fittings();this.refit();this.draw(1);
+    const p=ensureProgression(host.state()),line=host.line;p.train=validTrain(p.train)?restTrain(p.train,line):newRailway(line);this.root.name='Railway service';this.root.add(this.stock.root,this.sparks.mesh);host.scene.add(this.root);this.fittings();this.refit();this.draw(1);
   }
   /** Engines that run on by themselves: seconds since their driver left the train, and whether the guard is stopping them. */
   private readonly running=new Map<number,{alone:number;stop:boolean}>();private readonly powers=new Map<number,number>();private next:PointsAhead|null=null;private jointCar:{id:number;at:number}[]=[];/** The driver moves to the desk in a few steps instead of a jump. */private settle:{t:number;from:Vec3;yaw:number;pitch:number}|null=null;
@@ -207,6 +208,16 @@ export class RailService{
   }
   /** Sound of a step on the vehicle underfoot. */
   footing():'wood'|'metal'|null{const u=this.units.get(this.aboard);return u?u.spec.engine&&u.car.kind!=='open'&&u.car.kind!=='covered'||u.car.kind==='fuelTank'?'metal':'wood':null;}
+  private readonly sparks=new BrakeSparks();/** Pictures that wait for their shaders although nothing is seen of them yet. */get effects():THREE.Object3D[]{return[this.sparks.mesh];}
+  /** A firm brake at speed strikes sparks from the wheels of the engine and the cars behind it. */
+  private sparked=0;private sparkle(dt:number):void{
+    const wheels:Vec3[]=[],motion={x:0,y:0,z:0},eye=this.host.camera.position;let hard=0;
+    for(const rake of this.state.rakes){if(Math.abs(rake.speed)<=SPARKS.FROM)continue;const pulled=rake.cars.some(c=>c.id===this.emergency),held=rake.cars.some(c=>c.id===this.engine)&&this.braking,force=pulled?1:held?.55:0;if(force<=hard)continue;
+      wheels.length=0;for(const car of rake.cars){const u=this.units.get(car.id);if(!u||Math.hypot(u.now.x-eye.x,u.now.y-eye.y,u.now.z-eye.z)>SPARKS.SEEN)continue;const s=Math.sin(u.now.yaw),c=Math.cos(u.now.yaw),v=Math.hypot(u.now.x-u.before.x,u.now.z-u.before.z)||1;motion.x=(u.now.x-u.before.x)/v*Math.abs(rake.speed);motion.z=(u.now.z-u.before.z)/v*Math.abs(rake.speed);
+        for(const b of [-u.spec.bogie-.9,-u.spec.bogie+.9,u.spec.bogie-.9,u.spec.bogie+.9])for(const x of [-.72,.72])wheels.push({x:u.now.x+c*x+s*b,y:u.now.y+.02,z:u.now.z-s*x+c*b});}
+      if(wheels.length)hard=force;}
+    /* nothing is struck while the train itself waits, as in a flight of the tester */const ran=this.time-this.sparked;this.sparked=this.time;this.sparks.update(dt,hard?wheels:[],motion,dt>0?hard*Math.min(1,ran/dt):0);
+  }
   /** Pictures between two physics steps, so the train and the eyes of its passenger move together. */
   draw(alpha:number):void{
     const state=this.state,line=this.host.line,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-this.cabTime));this.cabTime=now;const mine=this.units.get(this.engine??-1),weather=this.host.weather();cabin.rain.value=weather.rain;cabin.day.value=weather.day;cabin.time.value=this.time;
@@ -218,6 +229,7 @@ export class RailService{
         // Ends as the vehicle looks: a turned one has its front towards the rear of the set.
         const first=i===0,last=i===rake.cars.length-1,end=(forward:boolean):number=>{if(!live)return 0;const outer=forward?first:last,ahead=forward===(dir>0);return ahead?(outer||car===lead?1:0):outer?-1:0;},lit:[number,number]=car.flip?[end(false),end(true)]:[end(true),end(false)];
         this.stock.place(car,at,turn,lit);const anchor=this.anchors.get(car.id);if(anchor){anchor.position.copy(at);anchor.rotation.copy(turn);anchor.updateMatrixWorld();}if(car===lead&&live&&(!beam||car.id===this.engine)){beam=u;way=(dir>0)!==car.flip?1:-1;}});}
+    this.sparkle(dt);
     this.stock.draw(this.host.camera.position,id=>{const u=this.units.get(id);return u?{bogies:u.now.bogies,roll:u.roll}:null;});
     const lit=beam as Unit|null;if(lit){const a=this.anchors.get(lit.id)!;headlight.at.value.set(0,1.6,way*(lit.spec.half+.1)).applyMatrix4(a.matrixWorld);headlight.way.value.set(0,-.05,way).applyQuaternion(a.quaternion);headlight.on.value=1;}else headlight.on.value=0;
     cabin.lamp.value=mine||this.staged?1:0;for(const u of this.units.values()){const cab=this.stock.cab(u.id);if(!cab||Math.hypot(u.now.x-this.host.camera.position.x,u.now.z-this.host.camera.position.z)>14)continue;const rake=findCar(state,u.id)!.rake,speed=Math.abs(rake.speed),far=u===mine?obstacle(line,state,u.id,this.sight(speed)):Infinity;
@@ -258,5 +270,5 @@ export class RailService{
   mapFrame():RailFrame&{below:boolean}{
     const {line}=this.host,me=this.host.state().player.position,under=(p:{x:number;y:number;z:number})=>line.points.some((q,i)=>line.bed[i]==='tunnel'&&Math.hypot(q.x-p.x,q.z-p.z)<14&&Math.abs(q.y-p.y)<9);
     return{points:this.state.points,below:under(me),trains:this.state.rakes.flatMap(r=>{const lead=r.cars.find(c=>isEngine(c.kind))??r.cars[0],p=lead&&this.units.get(lead.id)?.now;return lead&&p?[{x:p.x,z:p.z,yaw:p.yaw,under:under(p),engine:isEngine(lead.kind),beam:isEngine(lead.kind)&&lead.lights&&(lead.fuel??0)>0?(lead.notch??0)<0?-1:1:0,cars:r.cars.length,name:{cs:VEHICLE_NAME[lead.kind][0],en:VEHICLE_NAME[lead.kind][1]},mine:r.cars.some(c=>c.id===this.engine||c.id===this.aboard)}]:[];})};}
-  dispose():void{this.root.removeFromParent();this.stock.dispose();for(const t of [...this.own,this.ghost])t.dispose();for(const u of this.units.values())u.spots.forEach(id=>this.host.interactions.remove(id));for(const h of this.handles)this.host.interactions.remove(`points-${h.siding}-${h.end}`);this.host.panel.parentElement?.classList.remove('driving-train','in-cab');this.host.panel.remove();headlight.on.value=0;cabin.lamp.value=0;}
+  dispose():void{this.sparks.dispose();this.root.removeFromParent();this.stock.dispose();for(const t of [...this.own,this.ghost])t.dispose();for(const u of this.units.values())u.spots.forEach(id=>this.host.interactions.remove(id));for(const h of this.handles)this.host.interactions.remove(`points-${h.siding}-${h.end}`);this.host.panel.parentElement?.classList.remove('driving-train','in-cab');this.host.panel.remove();headlight.on.value=0;cabin.lamp.value=0;}
 }

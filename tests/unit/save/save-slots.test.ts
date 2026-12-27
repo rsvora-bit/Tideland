@@ -1,5 +1,6 @@
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {GameSimulation} from '../../../src/simulation/GameSimulation';
+import {ensureProgression} from '../../../src/survival/progression';
 import {deleteSave,latestSaveSlot,listSaveSlots,loadGame,resetSave,saveGame} from '../../../src/save/storage';
 
 class MemoryStorage {
@@ -12,6 +13,10 @@ class MemoryStorage {
 
 describe('multi-slot local saves',()=>{
   beforeEach(()=>{vi.stubGlobal('localStorage',new MemoryStorage());resetSave();});
+  it('remembers stations whose light is off, and reads saves that know nothing of them',()=>{
+    const a=new GameSimulation(101,{x:0,y:2,z:0}),progress=ensureProgression(a.state);expect(saveGame(a.state,1)).toBe(true);expect(loadGame(1)?.progression?.darkStations).toBeUndefined();
+    progress.darkStations=['stop-2'];expect(saveGame(a.state,1)).toBe(true);expect(loadGame(1)?.progression?.darkStations).toEqual(['stop-2']);
+  });
   it('keeps independent worlds and deletes only the selected slot',()=>{
     const a=new GameSimulation(101,{x:0,y:2,z:0}),b=new GameSimulation(202,{x:0,y:2,z:0});
     expect(saveGame(a.state,1)).toBe(true);expect(saveGame(b.state,2)).toBe(true);

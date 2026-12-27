@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import {beaconMesh,type Beacon} from './labBeacons';
+import {seaUniforms} from './seaLight';
 import {randomSource} from '../../world/noise';
 import {LAB,LAB_DIRS,labHalf,labWayOut,type Lab,type LabDir,type LabRoom,type LabRoomKind} from '../../world/labPlan';
 import type {CollisionBox} from '../../physics/PhysicsWorld';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import {Kit,frame,within,type KitSlot,type UnderLight} from '../transport/kit';
-import {hullMaterial,labGlass,labMaterial,poolSurface,portGlass,type LabPlace} from './labMaterial';
+import {hullMaterial,labGlass,labMaterial,poolSurface,portGlass,type LabPlace,labUniforms} from './labMaterial';
 import {SeaProps,type PropSpot} from './seaProps';
 
 type Tint=readonly [number,number,number];
@@ -35,9 +37,13 @@ export class LabWorks{
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.panes,3));const n=this.panes.length/12,index:number[]=[];for(let i=0;i<n;i++)index.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);g.setIndex(index);g.computeVertexNormals();const gm=labGlass();this.glass=new THREE.Mesh(g,gm);this.glass.name='Portholes';this.glass.renderOrder=6;this.root.add(this.glass);this.own.push(g,gm);
     this.portsOf();this.props=new SeaProps('Laboratory fittings',this.spots);this.root.add(this.props.root);const inverse=this.at.clone().invert();this.place={labInverse:{value:inverse},labPools:{value:[0,1].map(i=>{const p=this.pools[i];return p?new THREE.Vector3(p.x,p.y+LAB.WATER,p.z).applyMatrix4(inverse):new THREE.Vector3(0,-999,0);})}};
     const pm=poolSurface();this.own.push(pm);for(const p of this.pools){const pg=new THREE.PlaneGeometry(LAB.POOL_X*2,LAB.POOL_Z*2,14,16).rotateX(-Math.PI/2).applyMatrix4(frame(0,0,0,lab.yaw));const m=new THREE.Mesh(pg,pm);m.position.set(p.x,p.y,p.z);m.name='Moon pool';m.renderOrder=5;this.water.push(m);this.root.add(m);this.own.push(pg);}
+    this.lights=beaconMesh(this.beacons,labUniforms.labTime,seaUniforms.seaView);this.root.add(this.lights);this.own.push(this.lights.geometry,this.lights.material as THREE.Material);
     // Doors of the locked rooms: two leaves with a stripe, drawn with the materials of the rooms.
     for(const gate of this.gates){const k=new Kit();k.light=kit.light;const m=gate.m;k.box('enamel',within(m,0,1.12,0),[1.5,2.24,.10],TEAL);for(const y of [.35,1.12,1.9])k.box('steel',within(m,0,y,0),[1.44,.07,.15],STEEL);for(let i=0;i<5;i++)for(const s of [1,-1])k.box('enamel',within(m,-.56+i*.28,1.52,s*.056,0,0,.6),[.09,.34,.012],i%2?DARK:YELLOW);const leaf=k.build('lab');this.leaves.push(leaf);this.root.add(leaf);}
   }
+  private readonly beacons:Beacon[]=[];private readonly lights:THREE.Mesh;
+  /** From afar only the hull and the position lights are drawn, and further off the lights alone; those burn only in the water. */
+  showAt(whole:boolean,hull:boolean,water:boolean):void{for(const o of this.root.children)o.visible=o===this.lights?water:o===this.outer?hull:whole;}
   /** Panes of the round ports in one draw. */
   private portsOf():void{
     if(!this.ports.length)return;const pos:number[]=[],nor:number[]=[],mid:number[]=[],index:number[]=[],n=24,v=new THREE.Vector3();for(const m of this.ports){const from=pos.length/3,c=new THREE.Vector3(0,0,.034).applyMatrix4(m),z=new THREE.Vector3(0,0,1).transformDirection(m);for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,k=i===n?0:.335;v.set(Math.cos(a)*k,Math.sin(a)*k,.034).applyMatrix4(m);pos.push(v.x,v.y,v.z);nor.push(z.x,z.y,z.z);mid.push(c.x,c.y,c.z);if(i<n)index.push(from+n,from+i,from+(i+1)%n);}}
@@ -149,12 +155,18 @@ export class LabWorks{
     const x=(rand()<.5?-1:1)*Math.min(h-.7,2);if(h>2){kit.box('steel',within(wall,x,2.5,.03),[.7,.36,.06],STEEL);for(let i=0;i<5;i++)kit.box('plastic',within(wall,x,2.38+i*.06,.065),[.6,.025,.02],DARK);}
   }
   private poolOf(kit:Kit,hull:Kit,base:THREE.Matrix4,X:number,Z:number):void{
-    const px=LAB.POOL_X,pz=LAB.POOL_Z,d=LAB.SKIRT,p=new THREE.Vector3(0,-LAB.WATER,0).applyMatrix4(base);this.pools.push({x:p.x,y:p.y,z:p.z});this.hums.push({x:p.x,y:p.y+.4,z:p.z,kind:'air'});void X;void Z;
+    const px=LAB.POOL_X,pz=LAB.POOL_Z,d=LAB.SKIRT,p=new THREE.Vector3(0,-LAB.WATER,0).applyMatrix4(base);this.pools.push({x:p.x,y:p.y,z:p.z});this.hums.push({x:p.x,y:p.y+.4,z:p.z,kind:'air'});
     // Shaft walls, seen from the water, and the steps out of it.
     for(const [x,z,w,l,yaw] of [[px,0,pz*2,.14,-Math.PI/2],[-px,0,pz*2,.14,Math.PI/2],[0,pz,px*2,.14,Math.PI],[0,-pz,px*2,.14,0]] as const){const side=within(base,x,0,z,yaw);for(let i=0;i<4;i++)for(let j=0;j<3;j++){const u=-w/2+w*i/4,v=-w/2+w*(i+1)/4,s=-d+d*j/3,t=-d+d*(j+1)/3;kit.quad('enamel',[[u,s],[v,s],[v,t],[u,t]].map(([a,b])=>new THREE.Vector3(a,b,0).applyMatrix4(side)),[.30,.52,.54]);}kit.solid(within(side,0,-d/2,-l/2),[w+.2,d,l]);hull.box('sheet',within(side,0,-d/2-.35,-.12),[w+.28,d-.7,.05],HULL_LOW,[1]);
       kit.box('steel',within(side,0,-d,-.05),[w+.24,.1,.22],STEEL);kit.box('glow',within(side,0,-d+.18,.012),[w*.8,.05,.02],[.22,.85,1]);
       kit.box('steel',within(side,0,.02,-.1),[w+.36,.06,.2],STEEL);for(let k=0;k<Math.floor(w/.28);k++)kit.box('enamel',within(side,-w/2+.14+k*.28,.056,-.1),[.14,.006,.19],k%2?DARK:YELLOW);}
     for(let k=0;k<5;k++){const y=-.3*(k+1),z=-pz+.15+k*.3;kit.box('steel',within(base,0,y-.05,z),[px*2-.02,.1,.3],[.40,.43,.43]);kit.solid(within(base,0,y-.2,z),[px*2-.02,.4,.3]);kit.box('enamel',within(base,0,y+.004,z+.13),[px*2-.04,.012,.04],YELLOW);}
+    // Position lights: white-green round the way in, a line of lamps that hangs down under it, and an amber flash on a mast over the roof.
+    const light=(x:number,y:number,z:number,color:Tint,size:number,flash=0)=>{const q=new THREE.Vector3(x,y,z).applyMatrix4(base);this.beacons.push({at:{x:q.x,y:q.y,z:q.z},color,size,flash});};
+    for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const){const lx=x*(px+.34),lz=z*(pz+.34);hull.tube('steel',within(base,lx,-d-.16,lz),.09,.09,.18,8,DARK);hull.tube('glow',within(base,lx,-d-.24,lz),.075,.075,.08,8,[.55,1,.92],true);light(lx,-d-.22,lz,[.55,1.25,1.15],1.15);
+      const fx=x*(LAB.HALF+.1),fz=z*(LAB.HALF+.1);hull.box('steel',within(base,fx,-.2,fz),[.2,.2,.2],DARK);hull.tube('glow',within(base,fx,-.38,fz),.07,.07,.08,8,[.3,.95,1],true);light(fx,-.36,fz,[.25,.9,1.05],.95);}
+    for(let k=0;k<3;k++){const y=-d-.75-k*.62;hull.tube('steel',within(base,0,y,pz+.34),.012,.012,.62,5,DARK);hull.tube('glow',within(base,0,y-.05,pz+.34),.05,.05,.09,7,[.75,1,.8],true);light(0,y,pz+.34,[.7,1.2,.95],.7,.02+(2-k)*.09);}
+    const top=(this.lab.rooms.some(r=>r.level===1&&r.gx*P===X&&r.gz*P===Z)?LAB.LEVEL:0)+H+.2;hull.tube('steel',within(base,px+.6,top,pz+.6),.05,.035,1.5,8,STEEL);hull.tube('glow',within(base,px+.6,top+1.5,pz+.6),.10,.10,.16,9,[1,.62,.18],true);light(px+.6,top+1.6,pz+.6,[2.1,1.05,.28],1.7,.5);
     // Hand rails beside the steps, a hoist over the water.
     for(const s of [-1,1]){const x=s*(px+.12);for(const z of [-pz-.05,-.2,pz])kit.tube('steel',within(base,x,0,z),.025,.025,1.05,7,YELLOW);kit.box('steel',within(base,x,1.05,0),[.05,.05,pz*2+.1],YELLOW);kit.box('steel',within(base,x,.55,0),[.035,.035,pz*2+.1],YELLOW);kit.solid(within(base,x,.55,.02),[.08,1.1,pz*2]);}
     kit.box('steel',within(base,0,H-.3,.6),[.18,.2,LAB.HALF*2-.4],YELLOW,[4]);kit.box('rust',within(base,0,H-.5,.6),[.36,.26,.5],RUST);kit.tube('steel',within(base,0,H-1.25,.6),.012,.012,.65,5,DARK);kit.box('steel',within(base,0,H-1.3,.6),[.1,.16,.06],YELLOW);

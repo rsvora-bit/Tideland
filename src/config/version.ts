@@ -300,5 +300,6 @@ export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in developmen
   'Eight weapons with parts and new ammunition, armour and a protective suit; armoured walls, a turret, a trap and barricades against raids on your base.',
   'A clearer inventory, crafting and research tree; electric furnace, mixing table, teas, syringe, field pack and rare blueprints.',
   'A living map with the hour, clouds, snow and real outlines; cabs for all engines, ice on lakes, new music and sounds.',
+  'Metro stations with rooms behind their doors, light switches and new entrances; closed tunnel mouths and smoother rails.',
   'The menu is there at once and the island is prepared behind it.'
 ]};

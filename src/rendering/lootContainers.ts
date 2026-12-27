@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {CollisionBox} from '../physics/PhysicsWorld';
 import {addModelsV6,loadModelsV6} from './envArt/modelsV6';
+import {tubeLit} from './transport/underMaterial';
 import {HINGES,Hinged,type HingedPart} from './hinged';
 import {disposeObject3DResources} from './resourceOwnership';
 
@@ -45,7 +46,7 @@ export class LootContainers{
   private readonly fallback=new THREE.MeshStandardMaterial({name:'container far',vertexColors:true,roughness:.88});private readonly pieceMaterial=new THREE.MeshStandardMaterial({name:'container pieces',vertexColors:true,roughness:.8,side:THREE.DoubleSide});
   private readonly eye=new THREE.Vector3();private readonly drawnFrom=new THREE.Vector3(Infinity,0,0);private dirty=true;private disposed=false;private source:THREE.Object3D|null=null;private modelled=false;private near=new Map<ContainerKind,HingedPart[]>();private clock=0;
   private readonly dummy=new THREE.Object3D();private readonly inverse=new THREE.Matrix4();private readonly local=new THREE.Ray();
-  constructor(scene:THREE.Scene,/** Height of the drawn sea, for whatever swims on it. */private readonly seaAt?:(x:number,z:number)=>number){this.root.name='Loot containers';scene.add(this.root);this.useFallback();}
+  constructor(scene:THREE.Scene,/** Height of the drawn sea, for whatever swims on it. */private readonly seaAt?:(x:number,z:number)=>number){this.root.name='Loot containers';tubeLit(this.fallback);scene.add(this.root);this.useFallback();}
   /** True once the authored models replaced the plain shapes. */
   get authored():boolean{return this.modelled;}
   /** Loads the pack; `applySurfaces` gives its slots their materials. On failure the plain shapes stay, so nothing solid is ever invisible. */
@@ -124,7 +125,7 @@ export class LootContainers{
     });
     if(CONTAINER_KINDS.some(kind=>!far.has(kind)||!near.some(part=>part[0]===kind)))throw new Error('Container pack is incomplete');
     for(const [kind,lod,geometry,material,slot] of near)if(lod===0&&HINGES[kind])this.near.set(kind,[...this.near.get(kind)??[],{geometry,material,slot,shadow:slot!=='glass'}]);
-    this.clearLevels();for(const [kind,lod,geometry,material,slot] of near){this.materials.set(slot,material);this.add(kind,lod,geometry,material,slot!=='glass'&&lod===0||slot==='enamel'||slot==='planks'||slot==='sheet'||slot==='canvas');}
+    this.clearLevels();for(const [kind,lod,geometry,material,slot] of near){this.materials.set(slot,material);tubeLit(material);this.add(kind,lod,geometry,material,slot!=='glass'&&lod===0||slot==='enamel'||slot==='planks'||slot==='sheet'||slot==='canvas');}
     for(const [kind,parts] of far){const merged=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());if(!merged)throw new Error(`Container ${kind} far model is inconsistent`);this.add(kind,2,merged,this.fallback,false);}
     source.traverse(object=>{if(object instanceof THREE.Mesh)(object.geometry as THREE.BufferGeometry).dispose();});this.modelled=true;this.dirty=true;
   }

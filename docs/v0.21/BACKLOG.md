@@ -88,3 +88,12 @@ Moves combat, armour, defence and the Large Oil Rig from v0.22 into v0.21. Each 
 
 ## Rejected or later
 Workbench IV (rejected). Frozen sea and switches, weight of snow on roofs, frostbite, holes in ice, spoiling food, research table (not in v0.21).
+
+## S: fixes from the playtest
+- [x] A: clear cab doorways, smooth curves, smooth turn of the view
+- [x] A: closed tunnel mouths, no ground through the track
+- [x] A: the whole metro is dry; rooms behind its doors, slimmer benches, new entrance houses, light switch at each station
+- [x] A: flight below the ground shows only what lies there and compiles nothing
+- [x] A: the sea stays sea in flight; laboratories with position lights
+- [x] A: sparks of a hard brake
+- [ ] The looks wait for the owner; the lag has to be confirmed on Windows

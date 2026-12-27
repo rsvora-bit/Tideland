@@ -1,3 +1,4 @@
+import {railPoint,railWay} from './railCurve';
 import {RAIL_STEP,sidingAt,type RailLine} from './transport';
 import {COUPLER,LOAD_MASS,STOCK,VEHICLES,type VehicleKind} from './rollingStock';
 import type {ItemId,Vec3} from '../core/types';
@@ -69,9 +70,8 @@ export function restTrain(saved:RailState,line:RailLine):RailState{
 /** Metres a track lies beside the main line, signed. */
 export const trackOffset=(line:RailLine,metres:number,aside:number):number=>aside<0?0:sidingAt(line,mod(metres,line.length),aside);
 export function pointAt(line:RailLine,metres:number,aside=-1):Vec3{
-  const n=line.points.length,v=mod(metres,line.length)/RAIL_STEP,i=Math.floor(v)%n,t=v-Math.floor(v),a=line.points[i]!,b=line.points[(i+1)%n]!,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t};
-  if(aside<0)return p;const side=(k:number)=>{const q=line.points[mod(k-1,n)]!,r=line.points[mod(k+1,n)]!,l=Math.hypot(r.x-q.x,r.z-q.z)||1;return[-(r.z-q.z)/l,(r.x-q.x)/l];},s=side(i),u=side(i+1),da=sidingAt(line,i*RAIL_STEP,aside),db=sidingAt(line,mod((i+1)*RAIL_STEP,line.length),aside);
-  p.x+=s[0]!*da*(1-t)+u[0]!*db*t;p.z+=s[1]!*da*(1-t)+u[1]!*db*t;return p;
+  const v=mod(metres,line.length)/RAIL_STEP,p=railPoint(line.points,v);
+  if(aside<0)return p;const w=railWay(line.points,v),l=Math.hypot(w.x,w.z)||1,d=sidingAt(line,mod(metres,line.length),aside);p.x-=w.z/l*d;p.z+=w.x/l*d;return p;
 }
 export interface CarPose{x:number;y:number;z:number;yaw:number;pitch:number;/** Turn of the rear and the front bogie against the frame, as the vehicle looks. */bogies:[number,number]}
 const turn=(v:number)=>Math.atan2(Math.sin(v),Math.cos(v));

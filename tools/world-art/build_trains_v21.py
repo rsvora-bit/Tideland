@@ -30,7 +30,7 @@ def inside(a, z0, z1, F, W, top, sill, head, d0, d1, body):
         x, zm, w = s * (W - .100), (d0 + d1) / 2, d1 - d0 - .02; a.piv[name] = P(x, F, zm)
         B(a, 'enamel', x + s * .006, F + .54, zm, .012, 1.02, w, body, part=name); B(a, 'enamel', x - s * .006, F + .54, zm, .012, 1.02, w, LOOK['low'], part=name, k=1)
         B(a, 'steel', x, F + 1.055, zm, .034, .03, w, IRON, part=name); B(a, 'steel', x, F + .04, zm, .034, .03, w, IRON, part=name, k=1); [B(a, 'steel', x, F + .55, zm + q * (w / 2 - .012), .034, 1.0, .024, IRON, part=name, k=1) for q in (-1, 1)]
-        T(a, 'steel', [(x - s * .03, F + .78, zm - .25), (x - s * .03, F + .92, zm - .25)], .010, 1, 7, GREY, part=name); B(a, 'steel', s * (W - .115), F + 1.085, (d0 + d1) / 2 + .35, .02, .025, (d1 - d0) * 2, DARK, k=1)
+        T(a, 'steel', [(x - s * .03, F + .78, zm - .25), (x - s * .03, F + .92, zm - .25)], .010, 1, 7, GREY, part=name); B(a, 'steel', s * (W - .115), F + 1.085, d1 + (d1 - d0) / 2 + .01, .02, .025, d1 - d0, DARK, k=1)  # the rail of the door ends at the post: nothing crosses the open way
     # wipers: arm and blade about a pivot below the glass
     for name, s in (('wiperL', 1), ('wiperR', -1)):
         x = s * .42; a.piv[name] = P(x, sill - .03, z1 + .015); C(a, 'steel', .018, .03, x, sill - .03, z1 + .012, 'Z', k=1, seg=10, tint=DARK)

@@ -12,15 +12,12 @@ const facing=(line:RailLine,i:number)=>{const n=line.points.length,a=line.points
 export function portalsOf(line:RailLine):{i:number;x:number;y:number;z:number;out:number}[]{
   const n=line.points.length;return line.portals.map(m=>{const k=Math.floor(m/RAIL_STEP)%n,i=line.bed[k]==='tunnel'?k:(k+1)%n,p=line.points[i]!,yaw=facing(line,i);return{i,x:p.x,y:p.y,z:p.z,out:line.bed[(i+1)%n]==='tunnel'?yaw+Math.PI:yaw};});
 }
-/** Height of the rails a little before the mouth. */
-const outside=(line:RailLine,i:number)=>{const n=line.points.length,step=line.bed[(i+1)%n]==='tunnel'?-1:1;return Math.max(line.points[(i+step+n)%n]!.y,line.points[(i+2*step+n)%n]!.y);};
-/** What is cut from the slope in front of a mouth, .85 to 4.55 m before it: half the width and the height above which the ground goes. */
-export const portalCuts=(line:RailLine,p:{i:number;y:number}):[number,number][]=>([[1.6,-.05],[TUNNEL.half+.2,.8]] as const).map(([hx,up])=>[hx,Math.max(p.y,outside(line,p.i))+up]);
+/** The bed in front of a mouth: from the block of the portal so many metres out, half its width, and how deep below the rails its slab lies. No ground is left there: it would come up through the ballast. */
+export const APRON_BED={from:.85,to:4.55,half:TUNNEL.half+.2,low:-.6} as const;
 export function groundHoles(line:RailLine):GroundHole[]{
   return[...portalsOf(line).map(p=>{const d=PORTAL_DEPTH/2-.9;return{x:p.x-Math.sin(p.out)*d,z:p.z-Math.cos(p.out)*d,yaw:p.out,hx:TUNNEL.half+.2,hz:PORTAL_DEPTH/2,roof:p.y+TUNNEL.top+.85};}),
-    // The slope that covers the tunnel may start a little before the mouth: what hangs there at the height of a head goes, the bed stays.
-    // It follows the grade of the line, or the bed itself would be cut where the track climbs away; beside the ballast, where nothing lies below, only what reaches over the knees goes.
-    ...portalsOf(line).flatMap(p=>portalCuts(line,p).map(([hx,floor])=>({x:p.x+Math.sin(p.out)*2.7,z:p.z+Math.cos(p.out)*2.7,yaw:p.out,hx,hz:1.85,roof:p.y+TUNNEL.top+.85,floor}))),
+    // The slope that covers the tunnel may start a little before the mouth. All of it goes between the two side walls; a slab of the portal lies there instead.
+    ...portalsOf(line).map(p=>{const d=(APRON_BED.from+APRON_BED.to)/2;return{x:p.x+Math.sin(p.out)*d,z:p.z+Math.cos(p.out)*d,yaw:p.out,hx:APRON_BED.half,hz:(APRON_BED.to-APRON_BED.from)/2,roof:p.y+TUNNEL.top+.85};}),
     // A slope that has not yet risen over the lining behind the mouth must not cross the tunnel.
     ...portalsOf(line).flatMap(p=>{const n=line.points.length,step=line.bed[(p.i+1)%n]==='tunnel'?1:-1;return[0,1,2].flatMap(k=>{const a=line.points[(p.i+k*step+n)%n]!,b=line.points[(p.i+(k+1)*step+n)%n]!;return line.bed[(p.i+(k+1)*step+n)%n]!=='tunnel'?[]:[{x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:Math.atan2(b.x-a.x,b.z-a.z),hx:TUNNEL.half+.1,hz:Math.hypot(b.x-a.x,b.z-a.z)/2+.05,roof:Math.min(a.y,b.y)+TUNNEL.top+.1}];});}),
     ...line.stops.flatMap(s=>s.entrance?[{x:s.entrance.x,z:s.entrance.z,yaw:s.entrance.yaw,hx:SHAFT.x+.1,hz:SHAFT.z+.1}]:[])];
@@ -51,8 +48,16 @@ function touches(p:readonly (readonly [number,number])[],hx:number,hz:number):bo
   for(let k=0;k<3;k++){const a=p[k]!,b=p[(k+1)%3]!,c=p[(k+2)%3]!,nx=b[1]-a[1],nz=a[0]-b[0],d=nx*a[0]+nz*a[1],side=Math.sign(nx*c[0]+nz*c[1]-d),reach=Math.abs(nx)*hx+Math.abs(nz)*hz;if(side*-d+reach<=1e-9)return false;}
   return true;
 }
+/** The way from the shaft to the platform along the axis of the stairs, metres from their middle, with room for the bend of the hall. */
+export const PASSAGE={from:-9.6,to:-2.6} as const;
+/** A room behind a door: a turned box, `z1` on the side of the door. */
+export interface RoomVolume{x:number;y:number;z:number;yaw:number;x0:number;x1:number;z0:number;z1:number;high:number}
+export function insideRoom(r:RoomVolume,p:Vec3):boolean{
+  const dx=p.x-r.x,dz=p.z-r.z;if(Math.abs(dx)>9||Math.abs(dz)>9||p.y<r.y-.6||p.y>r.y+r.high+.4)return false;const c=Math.cos(r.yaw),s=Math.sin(r.yaw),u=dx*c-dz*s,w=dx*s+dz*c;return u>r.x0-.3&&u<r.x1+.3&&w>r.z0-.3&&w<r.z1+.2;
+}
 /** Knows which places lie below the ground of the island. */
 export class Underground{
+  /** Rooms behind the doors of the metro; known once it is built. */rooms:readonly RoomVolume[]=[];
   private readonly cells=new Map<string,number[]>();private readonly yaw:number[];private readonly reach:number[];private readonly halls:{i:number;side:number}[];
   private readonly line:RailLine;
   constructor(rail:RailLine|null,private readonly caves:readonly Cave[]=[]){
@@ -65,9 +70,12 @@ export class Underground{
   /** Metres from the open air along the way out; -1 above the ground. */
   depthAt(p:Vec3):number{
     const cave=caveDepth(this.caves,p);if(cave>=0)return cave*1.6;
-    for(const s of this.line.stops){const e=s.entrance;if(!e)continue;const c=Math.cos(e.yaw),n=Math.sin(e.yaw),x=(p.x-e.x)*c-(p.z-e.z)*n,z=(p.x-e.x)*n+(p.z-e.z)*c;if(Math.abs(x)<SHAFT.x+.15&&Math.abs(z)<SHAFT.z+.15&&p.y<e.y-.6)return Math.max(1,(e.y-p.y)*3.2);
-      // The passage between the shaft and the platform.
-      if(Math.abs(x)<ENTRANCE_SIDE-HALL_FAR+.5&&Math.abs(z)<SHAFT.z+.15&&p.y<e.y-5)return 42;}
+    for(const r of this.rooms)if(insideRoom(r,p))return 45;
+    for(const s of this.line.stops){const e=s.entrance;if(!e)continue;const c=Math.cos(e.yaw),n=Math.sin(e.yaw),x=(p.x-e.x)*c-(p.z-e.z)*n,z=(p.x-e.x)*n+(p.z-e.z)*c,line=this.line.points[Math.round(s.at/RAIL_STEP)%this.line.points.length]!;
+      // The whole shaft from the floor of the house down. A house may stand lower than the waves outside: no step of its stairs is ever the sea.
+      if(Math.abs(x)<SHAFT.x+.45&&Math.abs(z)<SHAFT.z+.45&&p.y<e.y-.6)return Math.max(1,(e.y-p.y)*3.2);if(Math.abs(x)<SHAFT.x+.45&&Math.abs(z)<SHAFT.z+.45&&p.y<Math.max(.9,e.y-.05)&&p.y>e.y-.7)return .4;
+      // The passage between the shaft and the platform; it reaches past the end of the shaft, as the hall bends and the stairs do not.
+      if(x*-s.side<0&&Math.abs(x)<ENTRANCE_SIDE-HALL_FAR+.7&&z>PASSAGE.from&&z<PASSAGE.to&&p.y>line.y-.6&&p.y<line.y+4.4)return 42;if(Math.abs(x)<ENTRANCE_SIDE-HALL_FAR+.5&&Math.abs(z)<SHAFT.z+.15&&p.y<e.y-5)return 42;}
     const n=this.line.points.length,cx=Math.floor(p.x/16),cz=Math.floor(p.z/16);let best=-1,near=Infinity;
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const k of this.cells.get(`${cx+i},${cz+j}`)??[]){const q=this.line.points[k]!,d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<near){near=d;best=k;}}
     if(best<0)return -1;const q=this.line.points[best]!,yaw=this.yaw[best]!,x=-(p.x-q.x)*Math.cos(yaw)+(p.z-q.z)*Math.sin(yaw),along=(p.x-q.x)*Math.sin(yaw)+(p.z-q.z)*Math.cos(yaw),up=p.y-q.y;

@@ -2710,7 +2710,7 @@
     "triangles": 1708,
     "lods": 3
    },
-   "unitTests": 7,
+   "unitTests": 8,
    "browserTests": 7,
    "grade": "B",
    "visual": "",
@@ -3530,7 +3530,7 @@
     "lods": 3
    },
    "unitTests": 8,
-   "browserTests": 14,
+   "browserTests": 15,
    "grade": "N",
    "visual": "",
    "work": "",

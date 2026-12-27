@@ -33,8 +33,8 @@ export function lineMarks(line:RailLine):{points:Vec3[];under:boolean[]}{
  */
 export class UndergroundView{
   ground:GroundLook='solid';marks=false;
-  /** The view is on: draw everything below the ground, however far. */open=false;/** The eye is in the soil, outside every tunnel. */buried=false;/** Sky, sea and far mountains give way to a dark backdrop, as on the map of the metro. */get plain():boolean{return this.open&&(this.buried||this.look!=='solid');}private wasPlain=false;private background:THREE.Scene['background']=null;
-  private look:GroundLook='solid';private twoSided=false;private readonly shells:THREE.Mesh[]=[];private shellMaterial:THREE.MeshBasicMaterial|null=null;private hidden=new Set<THREE.Object3D>();private again=0;
+  /** The view is on: draw everything below the ground, however far. */open=false;/** The eye is in the soil, outside every tunnel. */buried=false;/** Sky, sea and far mountains give way to a dark backdrop, as on the map of the metro. */get plain():boolean{return this.open&&!this.wet&&(this.buried||this.look!=='solid');}/** The eye is below the sea, in the water or in the soil under its bed: the water stays round it. */wet=false;private wasPlain=false;private background:THREE.Scene['background']=null;
+  private look:GroundLook='solid';private readonly shells:THREE.Mesh[]=[];private shellMaterial:THREE.MeshBasicMaterial|null=null;private hidden=new Set<THREE.Object3D>();private again=0;
   private signs:THREE.Group|null=null;private language='';private readonly own:{dispose():unknown}[]=[];private readonly lineMaterials:LineMaterial[]=[];private far=0;
   constructor(private readonly host:UndergroundHost){}
   /** Things of the surface that are out of the picture now. */
@@ -42,22 +42,29 @@ export class UndergroundView{
   cycle():GroundLook{return this.ground=GROUND_LOOKS[(GROUND_LOOKS.indexOf(this.ground)+1)%GROUND_LOOKS.length]!;}
   /** Before the picture is drawn. `deep` is the depth inside a tunnel or cave, −1 outside. */
   update(flying:boolean,deep:number,dt:number,trains:readonly Vec3[]):void{
-    const {camera}=this.host,eye=camera.position;this.buried=flying&&deep<0&&this.host.heightAt(eye.x,eye.z)-eye.y>.3;const look=flying?this.ground:'solid',open=flying&&(look!=='solid'||this.marks||this.buried);
-    if(open!==this.open){this.open=open;if(open){this.far=camera.far;camera.far=3200;}else camera.far=this.far;camera.updateProjectionMatrix();if(open&&!this.shellMaterial)this.buildShells();for(const s of this.shells)s.visible=open;}
+    const {camera}=this.host,eye=camera.position;const land=flying?this.host.heightAt(eye.x,eye.z):0;this.buried=flying&&deep<0&&land-eye.y>.3;this.wet=flying&&deep<0&&land<-.5&&eye.y<-.3;const look=flying?this.ground:'solid',open=flying&&(look!=='solid'||this.marks||this.buried);
+    if(open!==this.open){this.open=open;if(open){this.far=camera.far;camera.far=3200;}else camera.far=this.far;camera.updateProjectionMatrix();if(open&&!this.built)this.buildShells();for(const s of this.shells)s.visible=open;}
     // Light of its own only for an eye outside; inside, a tunnel is as dark as in the game.
-    below.look.value=open&&deep<0?1:0;if(look!==this.look||open!==this.twoSided)this.drawGround(look,open);
-    if(look!=='solid'&&(this.again-=dt)<=0){this.again=2;this.clearSurface();}else if(look==='solid'&&this.hidden.size){for(const o of this.hidden)o.layers.enable(0);this.hidden.clear();}
+    below.look.value=open&&deep<0?1:0;const drawn:GroundLook=look==='glass'||!this.buried?look:'hidden';if(drawn!==this.drawn)this.drawGround(drawn);this.look=look;
+    if(drawn!=='solid'&&(this.again-=dt)<=0){this.again=2;this.clearSurface();}else if(drawn==='solid'&&this.hidden.size){for(const o of this.hidden)o.layers.enable(0);this.hidden.clear();}
     if(this.plain!==this.wasPlain){this.wasPlain=this.plain;const {scene}=this.host;if(this.plain){this.background=scene.background;scene.background=BACKDROP;}else scene.background=this.background;for(const o of this.host.sky())o.traverse(p=>this.plain?p.layers.disable(0):p.layers.enable(0));}
     const marks=flying&&this.marks;if(marks)this.drawMarks(trains);if(this.signs)this.signs.visible=marks;
   }
-  private drawGround(look:GroundLook,open:boolean):void{
-    this.look=look;this.twoSided=open;this.again=0;const seen=new Set<THREE.Material>();
-    for(const mesh of this.host.ground){if(look==='hidden')mesh.layers.disable(0);else mesh.layers.enable(0);const m=mesh.material as THREE.Material;if(seen.has(m))continue;seen.add(m);const glass=look==='glass';m.side=open?THREE.DoubleSide:THREE.FrontSide;m.transparent=glass;m.opacity=glass?.2:1;m.depthWrite=!glass;m.needsUpdate=true;}
+  private drawn:GroundLook='solid';private readonly solid=new Map<THREE.Mesh,THREE.Material|THREE.Material[]>();private glassMaterial:THREE.MeshLambertMaterial|null=null;
+  /** From below the island is not drawn at all, and the see-through ground has a plain material of its own: the shader of the ground never changes, so nothing is compiled in flight. */
+  private drawGround(look:GroundLook):void{
+    this.drawn=look;this.again=0;for(const mesh of this.host.ground){if(look==='hidden')mesh.layers.disable(0);else mesh.layers.enable(0);
+      if(look==='glass'){if(!this.solid.has(mesh))this.solid.set(mesh,mesh.material);mesh.material=this.glass();}else{const own=this.solid.get(mesh);if(own){/* pictures of the ground may have come meanwhile */if(mesh.material===this.glassMaterial)mesh.material=own;this.solid.delete(mesh);}}}
   }
+  private glass():THREE.MeshLambertMaterial{if(!this.glassMaterial)this.own.push(this.glassMaterial=new THREE.MeshLambertMaterial({name:'Ground seen through',color:0x6d7a55,side:THREE.DoubleSide,transparent:true,opacity:.2,depthWrite:false}));return this.glassMaterial;}
+  private shellLook():THREE.MeshBasicMaterial{if(!this.shellMaterial)this.own.push(this.shellMaterial=new THREE.MeshBasicMaterial({name:'Tunnel seen from outside',color:0x7fa9b8,side:THREE.BackSide,transparent:true,opacity:.34,depthWrite:false}));return this.shellMaterial;}
+  /** One small thing with each material of this view, so that its shaders are ready before somebody flies below the ground. */
+  prepare(parent:THREE.Object3D):THREE.Object3D{const g=new THREE.Group(),shape=new THREE.PlaneGeometry(.01,.01);this.own.push(shape);g.name='Materials of the view below the ground';g.visible=false;for(const m of [this.glass(),this.shellLook()])g.add(new THREE.Mesh(shape,m));parent.add(this.ahead=g);return g;}
+  private ahead:THREE.Object3D|null=null;private built=false;
   /** By layers, so that the own rules of trees and grass about what is near stay as they are. */
   private clearSurface():void{const keep=new Set<THREE.Object3D>([...this.host.ground,...this.host.keep()]),walk=(o:THREE.Object3D)=>{if(keep.has(o))return;if(o.layers.isEnabled(0)&&!(o instanceof THREE.Light)){o.layers.disable(0);this.hidden.add(o);}o.children.forEach(walk);};for(const o of this.host.surface())o.children.forEach(walk);}
   private buildShells():void{
-    const m=this.shellMaterial=new THREE.MeshBasicMaterial({name:'Tunnel seen from outside',color:0x7fa9b8,side:THREE.BackSide,transparent:true,opacity:.34,depthWrite:false});this.own.push(m);
+    const m=this.shellLook();this.built=true;
     const walls:THREE.Mesh[]=[];for(const space of this.host.spaces())space.traverse(o=>{if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&/concrete|stone|enamel/.test(((o.material as THREE.Material).name+o.name).toLowerCase()))walls.push(o);});
     for(const wall of walls){const shell=new THREE.Mesh(wall.geometry as THREE.BufferGeometry,m);shell.name='Tunnel shell';shell.renderOrder=2;shell.visible=false;this.shells.push(shell);wall.add(shell);}
   }
@@ -89,5 +96,5 @@ export class UndergroundView{
     const W=512,H=note?128:84,texture=this.paint(W,H,c=>{const font=(size:number)=>`600 ${size}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;let size=54;do c.font=font(size);while(c.measureText(name).width>W-40&&--size>20);const wide=Math.max(c.measureText(name).width,note?190:0)+36;c.fillStyle=under?'#1d4256':'#d9d3bd';c.beginPath();c.roundRect((W-wide)/2,3,wide,H-6,12);c.fill();c.lineWidth=4;c.strokeStyle='#10202a';c.stroke();c.textAlign='center';c.textBaseline='middle';c.fillStyle=under?'#f2ecd9':'#23221e';c.fillText(name,W/2,note?46:H/2+2);if(note){c.font=font(32);c.fillStyle=under?'#d8b04a':'#8c3b26';c.fillText(note,W/2,96);}});
     const s=new THREE.Sprite(this.sprite(texture));s.name=`Name · ${name}`;s.position.set(x,y,z);s.center.set(.5,0);s.renderOrder=910;s.userData.high=.072*(H/128)*scale;s.userData.wide=W/H;s.userData.close=!note;return s;
   }
-  dispose():void{if(this.wasPlain){this.host.scene.background=this.background;for(const o of this.host.sky())o.traverse(p=>p.layers.enable(0));}for(const o of this.hidden)o.layers.enable(0);this.hidden.clear();below.look.value=0;if(this.open)this.host.camera.far=this.far;this.signs?.removeFromParent();for(const s of this.shells)s.removeFromParent();for(const o of this.own)o.dispose();}
+  dispose():void{if(this.drawn!=='solid')this.drawGround('solid');this.ahead?.removeFromParent();if(this.wasPlain){this.host.scene.background=this.background;for(const o of this.host.sky())o.traverse(p=>p.layers.enable(0));}for(const o of this.hidden)o.layers.enable(0);this.hidden.clear();below.look.value=0;if(this.open)this.host.camera.far=this.far;this.signs?.removeFromParent();for(const s of this.shells)s.removeFromParent();for(const o of this.own)o.dispose();}
 }

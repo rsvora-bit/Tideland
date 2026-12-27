@@ -10,6 +10,7 @@ import type {WakePose} from './wakeUp';
 
 export class PlayerController {
   yaw=0;
+  /** Turned by a vehicle: in this step so far, and in the last whole step. The picture shows the share between two steps, as it does for the vehicle. */private turning=0;private turned=0;
   private cameraYaw=0;
   pitch=0;
   grounded=false;
@@ -87,7 +88,7 @@ export class PlayerController {
   }
 
   /** Turned by the ground under the feet, such as the floor of a train in a curve. */
-  turn(angle:number){if(!angle)return;this.yaw+=angle;this.cameraYaw+=angle;this.camera.rotation.order='YXZ';this.camera.rotation.y=this.cameraYaw;const c=Math.cos(angle),s=Math.sin(angle),{x,y}=this.velocity;this.velocity.set(x*c+y*s,-x*s+y*c);}
+  turn(angle:number){if(!angle)return;this.turning+=angle;this.yaw+=angle;this.cameraYaw+=angle;this.camera.rotation.order='YXZ';this.camera.rotation.y=this.cameraYaw;const c=Math.cos(angle),s=Math.sin(angle),{x,y}=this.velocity;this.velocity.set(x*c+y*s,-x*s+y*c);}
   face(yaw:number,pitch:number){this.yaw=this.cameraYaw=yaw;this.pitch=pitch;}
   /** Steps to a place without a fall or a slide. */
   stand(p:{x:number;y:number;z:number}){this.velocity.set(0,0);this.physics.teleport(p);}
@@ -247,6 +248,7 @@ export class PlayerController {
     }else this.landingKick=0;
 
     const p=state.player.position;
+    this.turned=this.turning;this.turning=0;
     this.previousEye.copy(this.currentEye);
     this.currentEye.set(p.x,p.y+PLAYER.EYE_HEIGHT-this.crouchBlend*PLAYER.CROUCH_EYE_DROP+bob+this.swayY+landingOffset,p.z);
     this.renderCamera(1);
@@ -261,7 +263,7 @@ export class PlayerController {
       this.camera.position.addScaledVector(this.right,this.swayX);
     }
     this.camera.rotation.order='YXZ';
-    this.camera.rotation.set(this.pitch,this.cameraYaw,this.settings.cameraShake?this.swayRoll:0);
+    this.camera.rotation.set(this.pitch,this.cameraYaw-this.turned*(1-THREE.MathUtils.clamp(alpha,0,1)),this.settings.cameraShake?this.swayRoll:0);
     if(this.wake){
       const w=this.wake,drop=PLAYER.EYE_HEIGHT-w.height;this.camera.position.y-=drop;this.camera.position.x-=Math.sin(this.yaw)*w.forward;this.camera.position.z-=Math.cos(this.yaw)*w.forward;
       this.camera.rotation.set(this.pitch+w.pitch,this.cameraYaw,this.settings.cameraShake?w.roll:0);

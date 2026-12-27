@@ -14,7 +14,7 @@ const BOX=new THREE.Box3();
 const CORNERS=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] as const,FACES=[[1,0,3,2],[4,5,6,7],[0,4,7,3],[5,1,2,6],[3,7,6,2],[0,1,5,4]] as const;
 
 /** Steady light as red, green and blue, then what changes: light of a faltering tube, its phase, share of daylight. */
-export type UnderLight=readonly [number,number,number,number,number,number];
+export type UnderLight=readonly [number,number,number,number,number,number,/** Station whose switch this light obeys, and as the fraction how much of it. */number?];
 /** Collects simple shapes into few meshes: one for every surface in every square of the island. Texture coordinates are metres.
  * With `wide` the squares of one surface become one draw and small pieces are left out in the distance; `showKit` chooses them. */
 export class Kit{
@@ -74,8 +74,8 @@ export function showKit(root:THREE.Group,x:number,z:number,zoom=1):void{
 }
 /** Writes the light below the ground into a shape. */
 export function lightShape(g:THREE.BufferGeometry,pos:readonly number[],nor:readonly number[],light:(p:THREE.Vector3,normal:THREE.Vector3)=>UnderLight,dry:readonly number[]=[]):void{
-  const bake=new Float32Array(pos.length),live=new Float32Array(pos.length),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<pos.length;i+=3){const l=light(p.fromArray(pos,i),m.fromArray(nor,i));for(let k=0;k<3;k++){bake[i+k]=l[k]!;live[i+k]=l[k+3]!;}/* phases stay below 1, so the whole number is free for this mark */if(dry[i/3])live[i+1]=live[i+1]!+2*dry[i/3]!;}
-  g.setAttribute('bake',new THREE.BufferAttribute(bake,3));g.setAttribute('live',new THREE.BufferAttribute(live,3));
+  const bake=new Float32Array(pos.length),live=new Float32Array(pos.length),zone=new Float32Array(pos.length/3),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<pos.length;i+=3){const l=light(p.fromArray(pos,i),m.fromArray(nor,i));for(let k=0;k<3;k++){bake[i+k]=l[k]!;live[i+k]=l[k+3] as number;}zone[i/3]=l[6]??0;/* phases stay below 1, so the whole number is free for this mark */if(dry[i/3])live[i+1]=live[i+1]!+2*dry[i/3]!;}
+  g.setAttribute('bake',new THREE.BufferAttribute(bake,3));g.setAttribute('live',new THREE.BufferAttribute(live,3));g.setAttribute('zone',new THREE.BufferAttribute(zone,1));
 }
 /** Frame of a thing standing at a place: turned by `yaw`, its front along +Z. */
 export function frame(x:number,y:number,z:number,yaw=0,pitch=0,roll=0):THREE.Matrix4{return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch,yaw,roll,'YXZ')).setPosition(x,y,z);}
