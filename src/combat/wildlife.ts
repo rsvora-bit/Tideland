@@ -50,9 +50,9 @@ const HABITAT:Record<VariedSpecies,{groups:number;size:number;from:number;suits:
   brownBear:{groups:2,size:1,from:190,suits:(biome,height,slope)=>slope<.36&&height>3&&(biome.includes('FOREST')||biome.includes('MARSH'))},
 };
 
-/** Higher construction grades slow a raid, keeping structure upgrades defensively meaningful. */
 /** Which of the two heads somebody has; the same person keeps it. */
 export const personLook=(id:string):'1'|'2'=>{let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>13)%2?'1':'2';};
+/** Higher construction grades slow a raid, keeping structure upgrades defensively meaningful. */
 export function scavengerRaidDamage(grade:StructureGrade='wood'):number{return grade==='armored'?1:grade==='metal'?4:grade==='stone'?8:14;}
 
 export function wildlifeSpeciesForBiome(biome:string,temperature:number):WildlifeSpecies|null {

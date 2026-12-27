@@ -47,10 +47,11 @@ s=s/14.*step(0.,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));float a=s*dark*(1.-smooths
       this.body.add(gltf.scene);
     }catch(error){console.warn('The shadow of the player is unavailable.',error);}
   }
+  /** Tests compare the picture with and without the shadow. */hidden=false;
   /** What the tests see. */
   get state(){return{ready:!!this.caster,sun:this.body.visible&&!!this.caster?.castShadow,lamp:this.patch.visible?this.lamp?.id??null:null,dark:this.patch.material.uniforms.dark!.value as number,gait:this.gait,reach:this.reach,from:this.lamp?[this.lamp.x,this.lamp.y,this.lamp.z]:null};}
   update(seconds:number,pose:ShadowPose):void{
-    const dt=Math.min(.1,seconds);if(!this.caster||!this.mixer||!pose.standing){this.body.visible=false;this.patch.visible=false;this.strength=0;return;}
+    const dt=Math.min(.1,seconds);if(!this.caster||!this.mixer||!pose.standing||this.hidden){this.body.visible=false;this.patch.visible=false;this.strength=0;return;}
     const f=pose.feet;this.body.position.set(f.x,f.y,f.z);this.smoothYaw+=Math.atan2(Math.sin(pose.yaw-this.smoothYaw),Math.cos(pose.yaw-this.smoothYaw))*Math.min(1,dt*18);this.body.rotation.y=this.smoothYaw;
     this.gait=gaitOf(pose.speed,pose.crouching);for(const [name,action] of this.actions){action.setEffectiveWeight(THREE.MathUtils.damp(action.getEffectiveWeight(),name===this.gait?1:0,10,dt));const own=GAITS[name];action.timeScale=own?Math.min(2.2,pose.speed/own):1;}
     if((this.since+=dt)>.15){this.since=0;this.look(f,pose.lamps);}
