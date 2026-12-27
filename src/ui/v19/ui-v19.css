@@ -255,7 +255,8 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
 /* The instruments of a cab lie where the belt is drawn. */
 #ui.v19.driving-train .hotbar-wrap.hotbar-wrap{display:none}
 /* The desk of a cab lies where the bars are, so they move up out of its way. */
-#ui.v19.in-cab .vitals.vitals{bottom:auto;top:2rem;width:min(12rem,24vw / var(--hud-scale,1))}
+/* In a narrow window the compass and the driving panel reach there too; then they go under both. */
+#ui.v19.in-cab .vitals.vitals{bottom:auto;top:clamp(2rem,(99rem - 100vw / var(--hud-scale,1))*1000,17rem);width:min(12rem,24vw / var(--hud-scale,1))}
 .rail-cargo-list li>span{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.rail-cargo-list li>span button{padding:6px 10px}.rail-cargo-list li>span button:disabled{opacity:.35;cursor:default}
 .rail-cargo .station-title-block{margin-bottom:14px}
 .rail-cargo-list li.rail-dock{grid-template-columns:1fr auto}

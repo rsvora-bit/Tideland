@@ -122,7 +122,7 @@ export class UI {
   /** One line where it fits beside the compass, then a tighter line, otherwise a block. */
   private shapeFps():void{
     const fps=this.root.querySelector<HTMLElement>('.fps-counter');if(!fps)return;fps.classList.remove('snug');fps.classList.toggle('tall',this.settings.fpsScale*this.settings.hudScale>1.2);if(fps.hidden||fps.classList.contains('tall'))return;
-    const compass=this.root.querySelector<HTMLElement>('.compass-wrap')?.getBoundingClientRect(),over=()=>!!compass?.width&&fps.getBoundingClientRect().right>compass.left-4;this.fpsWindow=window.innerWidth;if(over())fps.classList.add('snug');if(over()){fps.classList.remove('snug');fps.classList.add('tall');}
+    const compass=this.root.querySelector<HTMLElement>('.compass-wrap')?.getBoundingClientRect(),over=()=>!!compass?.width&&fps.getBoundingClientRect().right>compass.left-18;this.fpsWindow=window.innerWidth;if(over())fps.classList.add('snug');if(over()){fps.classList.remove('snug');fps.classList.add('tall');}
   }
   private fpsWindow=0;
   private renderCompactPerformance(hud:HUDData):void{

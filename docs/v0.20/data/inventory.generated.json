@@ -14,9 +14,7 @@
   "handModels": 141,
   "bareHands": 0,
   "placeable": 33,
-  "withoutUnitTest": [
-   "oreTea"
-  ],
+  "withoutUnitTest": [],
   "recipes": 96,
   "researchNodes": 15,
   "plannedResearchNodes": 3,
@@ -243,7 +241,7 @@
     "lods": 3
    },
    "unitTests": 9,
-   "browserTests": 3,
+   "browserTests": 4,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -428,7 +426,7 @@
     "triangles": 2000
    },
    "unitTests": 18,
-   "browserTests": 15,
+   "browserTests": 16,
    "grade": "B",
    "visual": "",
    "work": "Name, quick stack, sort",
@@ -1003,7 +1001,7 @@
     "lods": 3
    },
    "unitTests": 42,
-   "browserTests": 43,
+   "browserTests": 45,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1041,7 +1039,7 @@
     "lods": 3
    },
    "unitTests": 34,
-   "browserTests": 35,
+   "browserTests": 36,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
    "work": "",
@@ -1086,7 +1084,7 @@
     "lods": 3
    },
    "unitTests": 31,
-   "browserTests": 62,
+   "browserTests": 63,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2608,7 +2606,7 @@
     "triangles": 4200,
     "lods": 3
    },
-   "unitTests": 13,
+   "unitTests": 14,
    "browserTests": 6,
    "grade": "A",
    "visual": "",
@@ -2706,7 +2704,7 @@
     "triangles": 1708,
     "lods": 3
    },
-   "unitTests": 5,
+   "unitTests": 6,
    "browserTests": 7,
    "grade": "B",
    "visual": "",
@@ -3526,7 +3524,7 @@
     "lods": 3
    },
    "unitTests": 8,
-   "browserTests": 10,
+   "browserTests": 12,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -5243,7 +5241,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -5296,7 +5294,7 @@
     "triangles": 5776
    },
    "unitTests": 1,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -5789,7 +5787,7 @@
     "triangles": 6176
    },
    "unitTests": 2,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -6125,7 +6123,7 @@
     "triangles": 2664,
     "lods": 3
    },
-   "unitTests": 0,
+   "unitTests": 1,
    "browserTests": 1,
    "grade": "A",
    "visual": "",
@@ -6685,7 +6683,7 @@
     "triangles": 4392
    },
    "unitTests": 10,
-   "browserTests": 13,
+   "browserTests": 14,
    "grade": "A",
    "visual": "",
    "work": "",

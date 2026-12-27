@@ -12,3 +12,4 @@ await page.locator('[data-tech-view="craft"]').click();const made=await page.loc
 g.check(made>0&&locked===counted&&locked>20,'the overview lists what is locked',`${made} here, ${locked} locked`);await g.shot('locked');
 await page.locator('.tt-craft h3 [data-tech-node]').first().click();await g.wait(300);g.check(await page.locator('.tt-node.tech-node.chosen').isVisible(),'and leads to the research that opens it');
 await g.finish();
+await g.browser.close();

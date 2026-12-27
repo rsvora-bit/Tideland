@@ -65,7 +65,10 @@ Checked by `tests/unit/world/rig-plan.test.ts` (the whole way walked with the bo
 - [ ] The sound waits for the owner's ears: nobody has listened to it yet, only levels and events are measured
 
 ## J: integration
-- [ ] Old saves, benchmarks on the M5, late shaders, one Full Release QA, documentation
+- [x] Old saves, regression, benchmarks on the M5, late shaders, documentation: [results](INTEGRATION.md)
+- [ ] Loading over the budget, the same in v0.20: menu 6.2 to 7.3 s (limit 5.5), world entry 0.45 to 0.59 s (limit 0.35)
+- [ ] `map-rail-qa` and `living-nature-qa` stop at a check that also fails in v0.20
+- [ ] One Full Release QA on the final candidate: the owner starts it
 - [ ] RTX 5060: only the owner can measure it
 
 ## Rejected or later

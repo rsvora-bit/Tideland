@@ -39,6 +39,10 @@ describe('mixing table and teas',()=>{
     expect(sim.loot([{itemId:'scrap',count:10},{itemId:'gears',count:2}])).toEqual([{itemId:'scrap',count:13},{itemId:'gears',count:2}]);
     expect(saved(state)).toBe(true);for(let i=0;i<1300;i++)sim.tick(1,false);expect(state.player.boost).toBeUndefined();
   });
+  it('the miner tea gives a third more ore and leaves the trees alone',()=>{
+    const {sim,state}=world();hold(sim,'pickaxe');const ore=sim.gather(node('metal')).amount;hold(sim,'hatchet');const wood=sim.gather(node('tree')).amount;state.inventory[5]={itemId:'oreTea',count:1};expect(sim.consume(5)).toBe(true);
+    expect(sim.gather(node('tree')).amount).toBe(wood);hold(sim,'pickaxe');expect(sim.gather(node('metal')).amount/ore).toBeCloseTo(1.35,1);
+  });
 });
 
 describe('medicine',()=>{
