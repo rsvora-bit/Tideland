@@ -1,0 +1,55 @@
+# Playtest a benchmark v0.21 na Windows (RTX 5060)
+
+Kandidát, není vydaný. Potřebuješ Node.js 22 a Chrome se zapnutou hardwarovou akcelerací. Testuj v nové složce, vydané v0.20 se to nedotkne.
+
+## Spuštění
+
+```
+git clone --single-branch --branch dev/v0.21.0-survival-2 https://github.com/rsvora-bit/Tideland.git tideland-v021-test
+cd tideland-v021-test
+npm ci
+npm run build
+npm run preview
+```
+
+Otevři `http://localhost:4173`. V menu dole má být **v0.21.0** a slovo candidate s prvními osmi znaky commitu; porovnej ho s `git rev-parse HEAD`. Uložené hry patří k adrese, světy z veřejné hry tu neuvidíš.
+
+## 1. Benchmark (15 minut, jako první)
+
+Na RTX 5060 to ještě nikdo neměřil, žádné číslo z Macu ho nenahradí.
+
+1. V `chrome://gpu` ověř, že se používá RTX 5060. Zavři ostatní náročné programy.
+2. Profil High, VSync vypnutý, běžné rozlišení monitoru. Zapiš rozlišení a obnovovací frekvenci.
+3. Rychlý benchmark třikrát, potom Velký jednou. Každý výsledek exportuj.
+4. Totéž na veřejné hře v0.20.0, ve stejném okně a rozlišení. Verze střídej (0.21, 0.20, 0.21, 0.20), ať výsledek neurčí zahřátí karty.
+5. Stopky: jak dlouho trvá od otevření stránky do menu a do chvíle, kdy zmizí ukazatel přípravy.
+
+Zajímá nás průměr FPS, 1% low, p95, p99 a každé viditelné trhnutí. Pošli exportované soubory.
+
+## 2. Menu a start (5 minut)
+
+1. Otevři stránku. Menu s pobřežím má být hned, vpravo dole běží příprava ostrova.
+2. Než doběhne: otevři nastavení, změň jazyk, podívej se na novou hru. Svět otevřít nejde a hra řekne proč.
+3. Až ukazatel zmizí, založ hru. Má se otevřít bez další načítací obrazovky.
+
+## 3. Hraní (45 minut)
+
+Rychlá cesta k místům: Shift+F3 a Testing Mode. V něm se neukládá.
+
+1. **Začátek:** inventář, výroba, výzkum. Víš vždy, co ti chybí?
+2. **Mapa:** denní doba, mraky, sníh, karta stanice, laboratoře a plošiny.
+3. **Zbraně a brnění:** míření pravým tlačítkem, doplňky, zvuky, síla protivníků.
+4. **Základna:** pancéřová stěna, barikáda, past, věž. Nájezd přijde nejdřív pátý den večer, když jsi doma.
+5. **Malá plošina:** pojistka a modrá karta.
+6. **Velká plošina:** přijeď lodí nebo ponorkou, vezmi pojistku a červenou kartu. Po spuštění bedny vydrž 3 minuty. Jsou strážci moc silní, nebo slabí? Je alarm příjemně hlasitý?
+7. **Smrt na plošině:** batoh má zůstat na palubě, kde jsi zemřel.
+8. **Starý svět z dřívějšího testu:** krajina, stavby a věci se nesmí změnit.
+
+Chybu popiš takto: co jsi dělal, co se stalo, snímek obrazovky se zapnutým F3, seed světa.
+
+## 4. Co čeká na tvoje rozhodnutí
+
+- vzhled: předměty, plošiny, kabiny, zbraně, brnění, obrana základny, mapa
+- zvuky a hudba
+- síla strážců a nájezdů
+- Full Release QA spouštíš ty, až budou opravy z playtestu hotové

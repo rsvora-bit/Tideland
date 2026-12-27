@@ -1,3 +1,25 @@
+## Unreleased — v0.21.0
+
+Survival 2.0, in development and not released: [plan](docs/V0.21.0-SURVIVAL-2-PLAN.md) · [what is done and open](docs/v0.21/BACKLOG.md).
+
+### Added
+
+- Inventory, crafting and research with search, favourites and clear reasons; seventeen survival items, blueprints, fuses and access cards.
+- Small Oil Rig and Large Oil Rig (new islands; worlds of earlier revisions stay as they are). The large rig was planned for v0.22.
+- Weapons with parts, rifle cartridges, armour, protective suit; armoured grade, barricade, trap, turret and raids. Planned for v0.22 as well.
+- Living map, cabs of four engines, ice, new music and sounds, crouch on C, console commands.
+
+### Changed
+
+- The menu can be used at once; the island is prepared behind it with its progress shown, and a world opens when it is ready. Settings chosen meanwhile are kept.
+- A new game on the prepared island opens without waiting for laboratories, vehicles and their shaders: they are finished before.
+- Three.js and the physics engine are files of their own.
+
+### Fixed
+
+- A pack lost on a rig or in a laboratory stays there instead of moving to the coast.
+- Steps on armoured floors sound like metal.
+
 ## v0.20.0 / EA-20.0 — World & Survival Overhaul (2026-12-27)
 
 [Release notes](docs/releases/v0.20.0.md) · [Development plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md).

@@ -4,12 +4,12 @@ export const GAME_RELEASE_DATE='2026-12-27';
 
 /**
  * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
- * (`scripts/verify-release-metadata.mjs` checks that they agree), so an unreleased candidate never passes for the published v0.19.0.
+ * (`scripts/verify-release-metadata.mjs` checks that they agree), so an unreleased candidate never passes for the published version.
  */
-export const NEXT_VERSION='0.20.0';
+export const NEXT_VERSION='0.21.0';
 const RELEASED=GAME_VERSION===(NEXT_VERSION as string);
 export const DISPLAY_VERSION=NEXT_VERSION;
-export const DISPLAY_BUILD=`EA-20.0${RELEASED?'':` · candidate ${typeof __TIDELAND_COMMIT__==='string'?__TIDELAND_COMMIT__.replace(/^([0-9a-f]{8})[0-9a-f]*/,'$1'):'local'}`}`;
+export const DISPLAY_BUILD=`EA-21.0${RELEASED?'':` · candidate ${typeof __TIDELAND_COMMIT__==='string'?__TIDELAND_COMMIT__.replace(/^([0-9a-f]{8})[0-9a-f]*/,'$1'):'local'}`}`;
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
@@ -294,10 +294,10 @@ export const CHANGELOG:ChangeEntry[]=[
   ]}
 ];
 /** Shown first in the in-game history while a version is a candidate; null once it is released. */
-export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in development',title:'World & Survival Overhaul',changes:[
-  'New items, stations, meals and clothes with their own models, icons, recipes and sources; wind and sun power with a battery.',
-  'Building: triangles, stairs, ramp, windows, half and low walls, hatch and a foundation on piles. Pieces need support.',
-  'New containers from the roadside barrel to a sunken chest; trees and ore come back out of sight, never near a base.',
-  'Shelter from rain and cold, sorting, a base overview and a pinned goal.',
-  'Vegetation Distance in the graphics settings; plants grow in gradually instead of appearing in front of you.'
+export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in development',title:'Survival 2.0',changes:[
+  'Two oil rigs in the deep sea. The large one has nine rooms, a pool for the submarine and a vault that takes a fuse, a red card and three minutes under alarm.',
+  'Eight weapons with parts and new ammunition, armour and a protective suit; armoured walls, a turret, a trap and barricades against raids on your base.',
+  'A clearer inventory, crafting and research tree; electric furnace, mixing table, teas, syringe, field pack and rare blueprints.',
+  'A living map with the hour, clouds, snow and real outlines; cabs for all engines, ice on lakes, new music and sounds.',
+  'The menu is there at once and the island is prepared behind it.'
 ]};

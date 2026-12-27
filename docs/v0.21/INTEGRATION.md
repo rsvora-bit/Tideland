@@ -45,6 +45,28 @@ A slow turn at 1600×900 (`release-cost.mjs`, one run of each build, two rounds)
 
 The road is somewhat slower (98 against 102 to 114 FPS). Heap 514 MB against 459 MB, read once each. Menu and a new world, four runs each: menu 6.6 s against 6.5 s, new world 7.5 s against 6.8 s.
 
+## Candidate: menu before the island and world entry (M5, 2026-12-27)
+
+The owner approved a menu that does not wait for the island. The menu shows its picture as soon as the interface is there; the island is made behind it, its progress stands in the corner, and nothing that opens a world works before it is whole (`early-menu-qa.mjs`, 10/10). Settings chosen meanwhile are saved at once and reach the world when it is ready.
+
+**Production build, first visit,** 20 Mbit and 40 ms (`cold-start-qa.mjs`, one visit each):
+
+| | Stage P | Now |
+| --- | --- | --- |
+| Menu can be used | 35.8 s | **1.2 s** |
+| World can be entered | 35.9 s | 37.7 s |
+| After an update: menu / world | 4.7 / 4.7 s | 1.5 / 5.1 s |
+
+The world is ready about two seconds later on a slow line, because the files of the laboratories and vehicles (8 MB) now come before it is offered and not after.
+
+**World entry.** 300 of its 500 ms were a wait for laboratories and vehicles that were begun only when the menu was there, 180 ms were shaders and shadows left over. Both are now finished behind the menu, a little in a frame. If settings change the shaders in between, the start finishes them again. Picture quality and limits are unchanged.
+
+**Budget scene, High,** five runs of two builds: menu 566 to 652 ms (limit 5,500), world entry **100 to 137 ms** (limit 350), GPU p50 10.7 to 11.3 ms, p95 12.2 to 12.8 ms, 1% low 123 to 132. **All checks pass for the first time.** What the numbers mean has changed with the design: the menu used to be measured together with the island. The time until the world can be entered is kept as `worldReadyMs`: 5.7 to 6.6 s. Before, menu and entry together took 5.9 to 6.5 s, so a player who clicks at once waits about as long as before.
+
+While the island is made, the page stands still at times: the longest pause in `early-menu-qa` was 0.8 to 1.4 s (the shape of the island is worked out in one piece). The moving picture runs on its own thread and goes on.
+
+**Points of the audit:** a pack lost on a rig stays on its deck, also after saving (`large-rig-qa.mjs`, part `death`, 7/7), the same in a laboratory; armoured floors sound like metal; shadows are prepared behind the menu.
+
 ## Stage P: files, loading, old saves and measurements (M5, 2026-12-27)
 
 **Files.** Three.js (616 kB) and Rapier (2,235 kB) are files of their own beside the game (2,801 kB; it was one file of 5,654 kB). The interface with the map, the hands and the showcases had files of their own before. Only libraries are named in `vite.config.ts`, so the modules of the game run in the order they did.
@@ -89,4 +111,4 @@ One run of the budget scene after the weapons (QA build, 2026-12-27): GPU p50 8.
 - Full Release QA once on the final candidate: `tideland-ci.yml`, tier `full-release`, started by the owner.
 - RTX 5060: the owner.
 - The looks of stages B to H and the sound of stage I wait for the owner.
-- Loading: menu and world entry over the budget since v0.20.
+- Pauses of up to about a second in the menu while the island is made.

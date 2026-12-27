@@ -87,11 +87,12 @@ export class UiV19 {
   }
   /** The same picture from the first paint until the live world shows through. */
   setLoading(loading: boolean): void { this.busy = loading; this.picture(); }
+  private get beside(): boolean { return this.host.root.classList.contains('preparing'); }
   private busy = false;
   /** Loading always has a picture; the menu has one unless the player chose a view of the live island. */
   private picture(): void {
     const s = this.host.settings(), kind = s.menuBackdrop === 'forest' ? 'forest' as const : 'coast' as const, menu = this.host.screen() === 'menu' || (this.host.screen() === 'settings' && !this.game.active());
-    this.veil.show(this.busy ? kind : menu && !this.game.live() && !this.host.root.classList.contains('benchmark-running') && (s.menuBackdrop === 'coast' || s.menuBackdrop === 'forest') ? kind : null, this.busy);
+    this.veil.show(this.busy ? kind : menu && !this.game.live() && !this.host.root.classList.contains('benchmark-running') && (s.menuBackdrop === 'coast' || s.menuBackdrop === 'forest') ? kind : null, this.busy && !this.beside);
   }
   get menuPicture(): boolean { return this.veil.opaque; }
   refreshPicture(): void { this.picture(); }

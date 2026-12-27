@@ -130,6 +130,7 @@ Extend snapping and support rules, triangle foundations, stairs and half walls i
 Make the first 30 minutes meaningful: starter shore, useful loot, workbench research, recycler and risk/reward at POIs. Tune food, water and resource pacing with playtests.
 
 ### v0.22 — Combat 2.0
+*Weapons, armour, base defence and the Large Oil Rig were moved to v0.21 by the owner on 2026-12-27 ([scope](V0.21.0-SURVIVAL-2-PLAN.md#scope-taken-over-from-v022)).*
 Improve wildlife and scavenger behavior, animations, damage feedback, base defense and progression; keep combat data-driven.
 
 ### v0.23–0.25 — Multiplayer and Renaissance
