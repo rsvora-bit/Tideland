@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {seaMaterial} from '../sea/seaLight';
 
 /**
  * Traces of the water on the outside of a hull: green growth under the waterline, a pale rim of salt and a wet band above it. The models lie with
@@ -6,7 +7,7 @@ import * as THREE from 'three';
  * the middle and stays as it is.
  */
 export function hullLine(material:THREE.Material):void{
-  if(!(material instanceof THREE.MeshStandardMaterial))return;const before=material.onBeforeCompile,key=material.customProgramCacheKey;
+  if(!(material instanceof THREE.MeshStandardMaterial))return;seaMaterial(material,'hull-sea',true);const before=material.onBeforeCompile,key=material.customProgramCacheKey;
   material.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);
     s.vertexShader=s.vertexShader.replace('void main() {','varying vec3 vHull;varying float vHullOut;\nvoid main() {vHull=position;vHullOut=max(dot(normalize(position.xz+1e-4),normal.xz),-normal.y);');
     s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 vHull;varying float vHullOut;

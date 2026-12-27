@@ -63,7 +63,7 @@
     "lods": 3
    },
    "unitTests": 13,
-   "browserTests": 10,
+   "browserTests": 11,
    "grade": "B",
    "visual": "Iron ore: grey host rock with rust-brown veins; today the whole lump is orange",
    "work": "",
@@ -481,7 +481,7 @@
     "triangles": 4984
    },
    "unitTests": 13,
-   "browserTests": 12,
+   "browserTests": 13,
    "grade": "B",
    "visual": "",
    "work": "Refines sulfur and high quality metal and leaves charcoal; same slots, old jobs go on",
@@ -896,7 +896,7 @@
     "lods": 3
    },
    "unitTests": 28,
-   "browserTests": 14,
+   "browserTests": 15,
    "grade": "B",
    "visual": "Clearer hand-held stone: one worn grip side and one chipped edge, so it differs from the raw stone",
    "work": "",
@@ -1001,7 +1001,7 @@
     "lods": 3
    },
    "unitTests": 42,
-   "browserTests": 46,
+   "browserTests": 47,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1038,8 +1038,8 @@
     "triangles": 3600,
     "lods": 3
    },
-   "unitTests": 34,
-   "browserTests": 37,
+   "unitTests": 35,
+   "browserTests": 38,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
    "work": "",
@@ -1083,7 +1083,7 @@
     "triangles": 932,
     "lods": 3
    },
-   "unitTests": 31,
+   "unitTests": 32,
    "browserTests": 64,
    "grade": "A",
    "visual": "",
@@ -4530,7 +4530,7 @@
     "triangles": 15986
    },
    "unitTests": 1,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "N",
    "visual": "",
    "work": "",

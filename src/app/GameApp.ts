@@ -6,7 +6,9 @@ import {lighthouseLit} from '../survival/placePower';
 import {layDrop} from '../simulation/drops';
 import {FreshWaterSurface} from '../rendering/FreshWaterSurface';
 import {labLanding} from '../world/labPlan';
-import {rigLanding,rigPosts} from '../world/rigPlan';
+import {RIG,rigLanding,rigPosts,rigWorld} from '../world/rigPlan';
+import {setPiles} from '../world/atmosphere';
+import {HEATS,HEAT_REACH} from '../rendering/heatHaze';
 import {freshWaterDistance,type FreshWaterPlan} from '../world/freshWater';
 import {hangingWater,leakScan,type LeakEye} from '../qa/leakScan';
 import {groundHoles,portalsOf,type GroundHole} from '../world/underground';
@@ -119,6 +121,7 @@ import {DebugView} from '../diagnostics/DebugView';
 import {leaveOutTheSmall} from '../rendering/tooSmall';
 import {thriftyMatrices} from '../rendering/sceneMatrices';
 import {OutlinesAhead} from '../rendering/outlinesAhead';
+import {installClouds,moveClouds} from '../rendering/cloudShade';
 import {FIRES,installSnow,setFires,setSnow,snowLies,SnowRoofs} from '../rendering/snowCover';
 import {coverAt,placeTemperature,snowStage} from '../world/snow';
 import {ICE} from '../world/ice';
@@ -163,7 +166,7 @@ import {alertScavengersToNoise} from '../combat/noise';
 import {CARRIED_BACK,coldLeft,ladderAt,signText,SIGN_LENGTH,SLEEP,sleepHours} from '../survival/comfort';
 import {coldExposureAt,toxicExposureAt} from '../survival/hazards';
 import {isElectric,poweredIds,powerNetworks,wiredTo} from '../survival/power';
-import {packPlants,type MapLight} from '../ui/v19/mapLive';
+import {packPlants,pieceCorners,type MapLight} from '../ui/v19/mapLive';
 import {SeaWorld} from './SeaWorld';
 import {newWorldRevision} from '../core/types';
 import {BIRD_KINDS,type BirdKind} from '../world/birdLife';
@@ -207,6 +210,8 @@ function createSandRockPreviewLod(source:THREE.Object3D):THREE.LOD{
 const ROD_TIP=new THREE.Vector3(.34,.62,-1.9);
 const OPEN_SKY:ReadonlySet<string>=new Set(['rainCollector','solarPanel','windGenerator','zipPost']);
 const PLAY_MODE=playMode(location.search,{dev:import.meta.env.DEV,qa:import.meta.env.VITE_TIDELAND_QA==='1'});
+/** Metres of hot air above what burns. */
+const HEAT_WIDE:Readonly<Record<string,number>>={furnace:.5,largeFurnace:.8,electricFurnace:.55};
 /** Stations that shine on the night map when they have power, and those that burn. */
 const MAP_LAMPS=['lamp','wallLamp','homesteadCore','electricFurnace'] as const,MAP_FIRES:ReadonlySet<string>=new Set(['campfire','barrelFire','campStove','cookingBench','furnace','largeFurnace','electricFurnace']);
 export class GameApp {
@@ -274,10 +279,10 @@ export class GameApp {
     this.uiContainer=uiRoot;
     this.canvas.tabIndex=0;
     const sWebgl=beginSpan('boot.webglAndPostFX','boot');
-    installSnow();thriftyMatrices(this.scene);leaveOutTheSmall(this.scene);this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});/* Asking each new shader for its messages makes the picture wait; the checks still do. */this.renderer.debug.checkShaderErrors=import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1'&&!new URLSearchParams(location.search).has('quiet-shaders');this.initGpuTimer();this.developmentTextureCache=new MaterialVariantCache(this.renderer);this.frameLoop=new FrameLoop({setAnimationLoop:callback=>this.renderer.setAnimationLoop(callback),now:()=>performance.now(),createChannel:()=>new MessageChannel(),busy:()=>this.gpuBusy(),idle:()=>this.loading||this.screen!=='playing'&&!this.benchmark.running,throughput:()=>this.benchmark.running,retry:callback=>{setTimeout(callback,0);}},timestamp=>this.frame(timestamp),timestamp=>{this.last=timestamp;this.accumulator=0;this.performanceMonitor.breakSequence();});this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.postFX=new WorldPostFX(this.renderer,this.scene,this.camera);
+    installSnow();installClouds();thriftyMatrices(this.scene);leaveOutTheSmall(this.scene);this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});/* Asking each new shader for its messages makes the picture wait; the checks still do. */this.renderer.debug.checkShaderErrors=import.meta.env.DEV||import.meta.env.VITE_TIDELAND_QA==='1'&&!new URLSearchParams(location.search).has('quiet-shaders');this.initGpuTimer();this.developmentTextureCache=new MaterialVariantCache(this.renderer);this.frameLoop=new FrameLoop({setAnimationLoop:callback=>this.renderer.setAnimationLoop(callback),now:()=>performance.now(),createChannel:()=>new MessageChannel(),busy:()=>this.gpuBusy(),idle:()=>this.loading||this.screen!=='playing'&&!this.benchmark.running,throughput:()=>this.benchmark.running,retry:callback=>{setTimeout(callback,0);}},timestamp=>this.frame(timestamp),timestamp=>{this.last=timestamp;this.accumulator=0;this.performanceMonitor.breakSequence();});this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.postFX=new WorldPostFX(this.renderer,this.scene,this.camera);
     endSpan(sWebgl);
     const sAudio=beginSpan('boot.audioAndFx','boot');
-    this.input=new Input(canvas,()=>this.screen==='playing');this.audio=new AudioMixer(this.settings);this.worldAudio=new WorldAudio(this.audio);this.impactFx=new ImpactFX(this.scene);this.gatheringFeedback=new GatheringFeedback(this.scene);this.scene.add(this.torchLight);this.debug=new DebugView(this.scene);
+    this.input=new Input(canvas,()=>this.screen==='playing');this.audio=new AudioMixer(this.settings);this.worldAudio=new WorldAudio(this.audio);this.impactFx=new ImpactFX(this.scene,(x,z,top)=>this.physics?.floorBelow({x,y:top+.25,z},6)??this.terrainHeightAt(x,z));this.gatheringFeedback=new GatheringFeedback(this.scene);this.scene.add(this.torchLight);this.debug=new DebugView(this.scene);
     endSpan(sAudio);
     const sUi=beginSpan('boot.ui','boot');
     this.ui=new UI(uiRoot,{
@@ -924,7 +929,7 @@ export class GameApp {
     const result=this.simulation.gather(node,actual.weakSpot);if(result.amount<=0)return;if(['tree','stone','metal','sulfur','hqmetal'].includes(node.kind))this.projection.triggerImpact(actual.weakSpot?1.15:.8);this.syncHeld();
     this.cooldown=active&&POWER_TOOLS[active]?POWER_TOOLS[active]!.every:PICKED_KINDS.includes(node.kind)?.22:.62;if(animate)this.held.hit();if(!(active&&POWER_TOOLS[active])&&['tree','stone','metal','sulfur','hqmetal','wood'].includes(node.kind))this.held.impact();
     const kind=node.kind==='tree'||node.kind==='wood'||node.kind==='sticks'?'wood':node.kind==='stone'||node.kind==='pebbles'?'stone':node.kind==='metal'||node.kind==='orebits'||node.kind==='sulfur'||node.kind==='hqmetal'?'metal':node.kind==='berries'?'berries':'fiber';
-    this.impactFx.burst(actual.point,kind,actual.weakSpot?1.55:1);this.ui.resourceHit(node.kind,result.amount,result.depleted,actual.weakSpot);
+    this.impactFx.burst(actual.point,kind,actual.weakSpot?1.55:1);if(['stone','metal','sulfur','hqmetal'].includes(node.kind)){const eye=this.camera.position;this.impactFx.chips.strike(actual.point,kind==='metal'?'metal':'stone',{x:eye.x-actual.point.x,z:eye.z-actual.point.z},actual.weakSpot);}this.ui.resourceHit(node.kind,result.amount,result.depleted,actual.weakSpot);
     if(['tree','stone','metal','sulfur','hqmetal'].includes(node.kind))this.audio.gather(gatherTool(active),(node.kind==='sulfur'||node.kind==='hqmetal'?'metal':node.kind) as 'tree'|'stone'|'metal',actual.weakSpot,{x:node.position.x,y:node.position.y+1,z:node.position.z});else{this.audio.play('pickup');const loose=node.kind==='sticks'||node.kind==='wood'?'wood':node.kind==='pebbles'||node.kind==='orebits'?'stone':null;if(loose)this.audio.emit({cueId:`foley.${loose}`,position:{...node.position},volume:.45});}
     if(result.depleted&&node.kind==='tree'){this.impactFx.burst(node.position,'dust',1.5);this.environment.fallTree(node.id,this.simulation.state.player.position);this.audio.treeFall({x:node.position.x,y:node.position.y+2,z:node.position.z});}else if(!result.depleted)this.environment.hitNode(node.id,actual.weakSpot?1.45:1);
     this.environment.syncNodes(this.simulation.state.nodeChanges);if(result.depleted)this.physics.removeNodeCollider(node.id);
@@ -1192,6 +1197,18 @@ export class GameApp {
   }
   private syncStations(){const stations=ensureProgression(this.simulation.state).stations,ids=new Set(stations.map(s=>s.id));for(const id of [...this.stationIds])if(!ids.has(id)){this.stationIds.delete(id);this.environment.uncoverArea('station:'+id);this.interactions.remove(id);this.physics?.removeStructure(id);}this.stationRenderer.sync(this.benchmarkStage.stations.length?[...stations,...this.benchmarkStage.stations]:stations);for(const s of stations)if(!this.stationIds.has(s.id)){this.stationIds.add(s.id);const size=STATIONS[s.kind].size;this.environment.coverArea('station:'+s.id,s.position,size[0]+.25,size[2]+.25,s.rotation);this.physics.setStructure(s.id,this.stationRenderer.boxes(s));this.interactions.register({id:s.id,kind:'station',object:this.stationRenderer.objects.get(s.id)!,position:()=>s.position,enabled:()=>true,info:()=>s.kind==='zipPost'&&this.zip?this.zip.info(s,keyLabel(this.settings.keybinds.interact),keyLabel(this.settings.keybinds.sprint)):this.stationPromptInfo(s),interact:()=>{if(s.kind==='zipPost'&&this.zip&&!this.input.down(this.settings.keybinds.sprint)){this.zip.start(s);return;}if(s.kind==='secureCache'&&s.locked){if(this.simulation.testingMode)s.locked=false;else{if(!this.simulation.removeItem('relayAccessCard',1)){this.ui.notify('Sealed case · recover a relay access card from a scavenger');return;}s.locked=false;this.ui.notify('Relay case unlocked');this.save(false,false);}}if(s.kind==='rainCollector'&&(s.level??0)>=DRINK){this.drawWater(s.position,()=>s.level??0,amount=>{if((s.level??0)+1e-6<amount)return false;s.level=Math.max(0,(s.level??0)-amount);return true;});return;}this.openStation=s.id;this.setScreen('station');this.showStation(s);}});}}
   /** What the electric thing in the hand or under the crosshair joins, and how far its switch reaches. */
+  private surroundClock=0;private readonly heatSeen:{x:number;y:number;z:number;wide:number}[]=[];
+  /** Four times a second: piles in the sea that the waves break round, and hot air above burning furnaces that nothing hides. */
+  private updateSurroundings(dt:number):void{
+    this.surroundClock-=dt;if(this.surroundClock<=0){this.surroundClock=.25;const eye=this.camera.position,near=<T extends {x:number;z:number}>(list:T[],reach:number)=>list.map(p=>({p,d:Math.hypot(p.x-eye.x,p.z-eye.z)})).filter(o=>o.d<reach).sort((a,b)=>a.d-b.d).map(o=>o.p);
+      const piles:{x:number;z:number;r:number}[]=[],rig=this.environment.rig;if(rig)for(const x of [-1,1])for(const z of [-1,1]){const p=rigWorld(rig,x*RIG.LEG_AT,0,z*RIG.LEG_AT);piles.push({x:p.x,z:p.z,r:RIG.LEG});}
+      for(const s of this.simulation.state.structures)if(s.pieceType==='pileFoundation'&&Math.hypot(s.position.x-eye.x,s.position.z-eye.z)<60)for(const q of pieceCorners(s)){const p={x:s.position.x+(q.x-s.position.x)*.92,z:s.position.z+(q.z-s.position.z)*.92};if(this.terrainHeightAt(p.x,p.z)<-.05)piles.push({...p,r:.13});}
+      setPiles(near(piles,240));
+      this.heatSeen.length=0;if(!this.menuStill)for(const s of near(ensureProgression(this.simulation.state).stations.filter(s=>HEAT_WIDE[s.kind]).map(s=>({...s.position,s})),HEAT_REACH).map(o=>o.s)){if(this.heatSeen.length===HEATS)break;if(stationStatus(s,s.kind!=='electricFurnace'||this.furnacePower().has(s.id))!=='PROCESSING')continue;const at={x:s.position.x,y:s.position.y+STATIONS[s.kind].size[1]+.12,z:s.position.z};if(this.physics.wallBetween(eye,at)===Infinity)this.heatSeen.push({...at,wide:HEAT_WIDE[s.kind]!});}
+    }
+    this.postFX.setHeat(this.heatSeen,this.elapsed);
+  }
+  private furnacePower():Set<string>{return poweredIds(ensureProgression(this.simulation.state).stations,['electricFurnace']);}
   /** What the open map shows of this moment: the sky, what burns or shines, and the wires of the player. */
   private mapLive():ReturnType<NonNullable<IslandMap['live']>>{
     const e=this.environment,state=this.simulation.state,progress=ensureProgression(state),w=progress.weather,powered=poweredIds(progress.stations,MAP_LAMPS),lights:MapLight[]=[];
@@ -1430,7 +1447,7 @@ export class GameApp {
     this.gpuTimer?.poll();
     const gpuMeasuring=this.gpuTimer?.begin()??false;
     const renderStart=performance.now();
-    try{this.postFX.update(hour,weather.blend,weather.storm);this.postFX.setSun(this.environment.atmosphere.sunDirection,this.environment.atmosphere.sunTint,this.environment.atmosphere.sunGlare());{const sky=this.environment.atmosphere;if(this.settings.shaderStyle!=='original')this.postFX.setAir(sky.styleAir,sky.fog.color,sky.sunTint,sky.clock);}this.postFX.render();this.camera.position.set(px,py,pz);this.camera.rotation.set(rx,ry,rz,'YXZ');if(playing){this.held.render(this.renderer);markFirstPlayingFrame(performance.now()-renderStart,this.renderer.info.render.calls,this.renderer.info.render.triangles);}}finally{if(gpuMeasuring)this.gpuTimer?.end();}
+    try{moveClouds(dt,this.environment.windNow,weather.blend,weather.storm,this.environment.worldRevision>=6?this.environment.atmosphere.sunDirection.y:0);this.updateSurroundings(dt);this.postFX.update(hour,weather.blend,weather.storm);this.postFX.setSun(this.environment.atmosphere.sunDirection,this.environment.atmosphere.sunTint,this.environment.atmosphere.sunGlare());{const sky=this.environment.atmosphere;if(this.settings.shaderStyle!=='original')this.postFX.setAir(sky.styleAir,sky.fog.color,sky.sunTint,sky.clock);}this.postFX.render();this.camera.position.set(px,py,pz);this.camera.rotation.set(rx,ry,rz,'YXZ');if(playing){this.held.render(this.renderer);markFirstPlayingFrame(performance.now()-renderStart,this.renderer.info.render.calls,this.renderer.info.render.triangles);}}finally{if(gpuMeasuring)this.gpuTimer?.end();}
     this.fenceFrame();
     this.uiTimer+=dt;if(this.uiTimer>=.1){this.uiTimer=0;this.updateHudSnapshot(hour);}
     if(this.benchmark.running)this.benchmark.advance(timestamp,dt,this.renderer.info.render);

@@ -4,7 +4,8 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
-import {siteMatrix,siteSolids,type LandmarkSite} from '../world/landmarkSites';
+import {siteMatrix,siteSolids,SUNKEN_BOAT,type LandmarkSite} from '../world/landmarkSites';
+import {seaMaterial} from './sea/seaLight';
 
 /** Metres at which a site drops to its middle and to its far model. */
 export const SITE_LOD:Readonly<Record<'low'|'medium'|'high'|'ultra',readonly [number,number]>>={low:[22,58],medium:[34,85],high:[50,125],ultra:[80,190]};
@@ -39,12 +40,14 @@ export class LandmarkModels{
       sites.forEach((site,index)=>{const scene=loaded[index]!.scene;scene.updateMatrixWorld(true);const groups=[new THREE.Group(),new THREE.Group()],far:THREE.BufferGeometry[]=[];
         for(const object of [...scene.children])object.traverse(mesh=>{if(!(mesh instanceof THREE.Mesh))return;const [,lod,slot]=mesh.name.split('__'),geometry=plain(mesh.geometry as THREE.BufferGeometry).applyMatrix4(mesh.matrixWorld);(mesh.geometry as THREE.BufferGeometry).dispose();
           if(lod==='lod2'){const tint=FAR[slot??'']??[.2,.2,.2],color=geometry.getAttribute('color'),rgb=new Float32Array(color.count*3);for(let i=0;i<color.count;i++)for(let c=0;c<3;c++)rgb[i*3+c]=color.getComponent(i,c)*2*tint[c]!;geometry.setAttribute('color',new THREE.BufferAttribute(rgb,3));geometry.deleteAttribute('uv');far.push(geometry);return;}
-          const part=new THREE.Mesh(geometry,mesh.material as THREE.Material);const gain=GAIN[slot??''];if(gain){const color=geometry.getAttribute('color').array as Float32Array;for(let i=0;i<color.length;i++)if(i%4!==3)color[i]!*=gain;}part.name=`Landmark ${site.kind} ${slot}`;part.castShadow=slot!=='glass'&&slot!=='glow';part.receiveShadow=true;groups[lod==='lod0'?0:1]!.add(part);});
+          const part=new THREE.Mesh(geometry,site.kind===SUNKEN_BOAT?models.sunk(mesh.material as THREE.Material):mesh.material as THREE.Material);const gain=GAIN[slot??''];if(gain){const color=geometry.getAttribute('color').array as Float32Array;for(let i=0;i<color.length;i++)if(i%4!==3)color[i]!*=gain;}part.name=`Landmark ${site.kind} ${slot}`;part.castShadow=slot!=='glass'&&slot!=='glow';part.receiveShadow=true;groups[lod==='lod0'?0:1]!.add(part);});
         const merged=mergeGeometries(far,false);far.forEach(part=>part.dispose());if(!merged)throw new Error(`Landmark ${site.kind} far model is inconsistent`);const distant=new THREE.Mesh(merged,models.far);distant.name=`Landmark ${site.kind} far`;distant.castShadow=true;distant.receiveShadow=true;
         const lod=new THREE.LOD();lod.name=site.id;siteMatrix(site,lod.matrix);lod.matrix.decompose(lod.position,lod.quaternion,lod.scale);[groups[0]!,groups[1]!,distant].forEach(level=>lod.addLevel(level,0,.04));models.lods.push(lod);models.root.add(lod);});
       models.setQuality(quality);models.root.updateMatrixWorld(true);models.root.traverse(object=>{object.matrixAutoUpdate=false;});return models;
     }catch(error){models.dispose();throw error;}
   }
+  /** Hulls on the bed carry the nets of light of the sea; the same surface on land knows nothing about it. */
+  private sunk(m:THREE.Material):THREE.Material{const key=`sunk ${m.uuid}`;let own=this.materials.get(key);if(!own){own=m.clone();own.onBeforeCompile=m.onBeforeCompile;own.customProgramCacheKey=m.customProgramCacheKey;seaMaterial(own,'sunk',true);this.materials.set(key,own);}return own;}
   setQuality(quality:keyof typeof SITE_LOD):void{const [near,middle]=SITE_LOD[quality];for(const lod of this.lods){lod.levels[1]!.distance=near;lod.levels[2]!.distance=middle;}}
   get levels():Record<string,number>{return Object.fromEntries(this.lods.map(lod=>[lod.name,lod.getCurrentLevel()]));}
   dispose():void{this.root.removeFromParent();this.root.traverse(object=>{if(object instanceof THREE.Mesh)(object.geometry as THREE.BufferGeometry).dispose();});for(const material of this.materials.values())material.dispose();this.far.dispose();}

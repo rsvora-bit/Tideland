@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {Vec3} from '../core/types';
+import {StoneChips} from './StoneChips';
 
 type Particle={life:number;max:number;x:number;y:number;z:number;vx:number;vy:number;vz:number;gravity:number;drag:number;size:number;color:THREE.Color};
 
@@ -17,7 +18,9 @@ export class ImpactFX {
   private readonly colorAttribute:THREE.BufferAttribute;
   private readonly sizeAttribute:THREE.BufferAttribute;
 
-  constructor(scene:THREE.Scene){
+  readonly chips:StoneChips;
+  constructor(scene:THREE.Scene,groundAt:(x:number,z:number,top:number)=>number=(_x,_z,top)=>top-1){
+    this.chips=new StoneChips(scene,groundAt);
     const geometry=new THREE.BufferGeometry();
     this.positionAttribute=new THREE.BufferAttribute(this.positions,3);this.colorAttribute=new THREE.BufferAttribute(this.colors,3);this.sizeAttribute=new THREE.BufferAttribute(this.sizes,1);
     geometry.setAttribute('position',this.positionAttribute);geometry.setAttribute('color',this.colorAttribute);geometry.setAttribute('particleSize',this.sizeAttribute);
@@ -43,6 +46,7 @@ export class ImpactFX {
   }
 
   update(dt:number){
+    this.chips.update(dt);
     let dirty=false;
     for(let i=0;i<this.particles.length;i++){
       const p=this.particles[i]!;if(p.life<=0)continue;p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.gravity*dt;p.vx*=Math.max(0,1-dt*p.drag);p.vz*=Math.max(0,1-dt*p.drag);this.write(i,p);dirty=true;
@@ -54,5 +58,5 @@ export class ImpactFX {
     const i=index*3,alive=p.life>0;this.positions[i]=alive?p.x:0;this.positions[i+1]=alive?p.y:-1000;this.positions[i+2]=alive?p.z:0;this.colors[i]=p.color.r;this.colors[i+1]=p.color.g;this.colors[i+2]=p.color.b;this.sizes[index]=alive?p.size*(.55+.45*Math.min(1,p.life/.14)):0;
   }
 
-  dispose(){this.points.geometry.dispose();(this.points.material as THREE.Material).dispose();this.points.removeFromParent();}
+  dispose(){this.chips.dispose();this.points.geometry.dispose();(this.points.material as THREE.Material).dispose();this.points.removeFromParent();}
 }

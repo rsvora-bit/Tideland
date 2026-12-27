@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import {seaMaterial} from './seaLight';
 
 /** Night outside 0 to 1, and power of the locked room 0 to 1. */
 export const rigUniforms={rigNight:{value:0},rigPower:{value:0},rigTime:{value:0}};
 /** Light of the lamps is written into the shape: `bake` burns from dusk on the rig's own generator, `live.x` waits for a fuse, `live.y` is the share of the sky that gets there. Sun, shadows and snow stay as on land. */
 export function rigMaterial(material:THREE.Material,slot:string):void{
-  if(!(material instanceof THREE.MeshStandardMaterial))return;const before=material.onBeforeCompile,key=material.customProgramCacheKey,glow=slot==='glow';
+  if(!(material instanceof THREE.MeshStandardMaterial))return;seaMaterial(material,'rig-sea',true);const before=material.onBeforeCompile,key=material.customProgramCacheKey,glow=slot==='glow';
   material.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);Object.assign(s.uniforms,rigUniforms);
     s.vertexShader=s.vertexShader.replace('void main() {','attribute vec3 bake,live;uniform float rigNight,rigPower;varying vec4 vRig;\nvoid main() {vRig=vec4(bake*mix(.62,1.,rigNight)+vec3(.80,.94,1.)*live.x*rigPower,live.y);');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vRig;uniform float rigNight;').replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vRig.w;reflectedLight.indirectSpecular*=vRig.w;reflectedLight.indirectDiffuse+=diffuseColor.rgb*vRig.rgb;reflectedLight.indirectSpecular+=vRig.rgb*.05*(1.-.6*material.roughness);');

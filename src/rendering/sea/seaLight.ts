@@ -9,14 +9,14 @@ float seaCaustics(vec3 p,vec3 n){float deep=max(0.,-p.y),fade=exp(-deep*.085)*sm
 vec3 seaLoss(vec3 c,float far){return mix(c,c*exp(-far*vec3(.060,.010,.008)),seaView);}`;
 const FOG='#ifdef USE_FOG\ngl_FragColor.rgb=seaLoss(gl_FragColor.rgb,vFogDepth);\n#endif\n#include <fog_fragment>';
 /** Adds both to a shader. `at` and `normal` are GLSL for the place and direction of the surface in the world. */
-export function lightUnderSea(s:THREE.WebGLProgramParametersWithUniforms,at:string,normal:string):void{
+export function lightUnderSea(s:THREE.WebGLProgramParametersWithUniforms,at:string,normal:string,/** Hulls, legs and walls: light thrown back by the bed plays on their sides and from below. */sides=false):void{
   Object.assign(s.uniforms,seaUniforms);s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\n${SEA_GLSL}`)
-    .replace('#include <aomap_fragment>',`#include <aomap_fragment>\nif(seaView>.01)reflectedLight.directDiffuse*=1.+seaView*seaCaustics(${at},${normal});`).replace('#include <fog_fragment>',FOG);
+    .replace('#include <aomap_fragment>',`#include <aomap_fragment>\nif(seaView>.01)reflectedLight.directDiffuse*=1.+seaView*seaCaustics(${at},${normal});${sides?`\nif(seaView>.01&&${normal}.y<.8)reflectedLight.indirectDiffuse*=1.+seaView*1.15*max(0.,seaCaustics(vec3(${at}.x+${at}.y*.6,${at}.y,${at}.z+${at}.y*.4),vec3(0.,.8-.8*max(0.,${normal}.y),0.)));`:''}`).replace('#include <fog_fragment>',FOG);
 }
 /** The same for a standard material that knows nothing about the world yet. */
-export function seaMaterial(m:THREE.Material,key='sea'):void{
+export function seaMaterial(m:THREE.Material,key='sea',sides=false):void{
   if(!(m instanceof THREE.MeshStandardMaterial))return;const before=m.onBeforeCompile,name=m.customProgramCacheKey;
   m.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaAt,vSeaN;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 sp=vec4(transformed,1.);vec3 sn=objectNormal;\n#ifdef USE_INSTANCING\nsp=instanceMatrix*sp;sn=mat3(instanceMatrix)*sn;\n#endif\nvSeaAt=(modelMatrix*sp).xyz;vSeaN=normalize(mat3(modelMatrix)*sn);}');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaAt,vSeaN;');lightUnderSea(s,'vSeaAt','vSeaN');};
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaAt,vSeaN;');lightUnderSea(s,'vSeaAt','vSeaN',sides);};
   m.customProgramCacheKey=function(){return `${name.call(this)}|${key}`;};m.needsUpdate=true;
 }
