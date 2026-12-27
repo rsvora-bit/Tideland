@@ -201,7 +201,7 @@
     "lods": 3
    },
    "unitTests": 9,
-   "browserTests": 10,
+   "browserTests": 11,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1245,7 +1245,7 @@
     "lods": 3
    },
    "unitTests": 6,
-   "browserTests": 5,
+   "browserTests": 6,
    "grade": "B",
    "visual": "Seared steak with grill marks in the surface instead of dark bars lying on it",
    "work": "",

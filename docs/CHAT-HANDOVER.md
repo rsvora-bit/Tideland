@@ -29,6 +29,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- 2026-12-27, **v0.21, stages K to P are built:** living map, details of the world, comfort, weapons and armour, defence of bases, Large Oil Rig, libraries in files of their own. State of each: [backlog](v0.21/BACKLOG.md), measurements: [INTEGRATION.md](v0.21/INTEGRATION.md). Menu and world entry are over their budget. Open: Roman's playtest, looks and sounds, RTX 5060, one Full Release QA which Roman starts. Not released.
 - 2026-12-27, **v0.21, stage J, integration:** old saves, regression and M5 measurements are in [INTEGRATION.md](v0.21/INTEGRATION.md). Loading is over its budget in v0.20 and v0.21 alike. Open: one Full Release QA (Roman starts it), RTX 5060 and the approval of looks and sound (Roman).
 - 2026-12-27, **v0.21, stage I is built:** new loops and cues are the game's own synthesis (no new files, no new licences); `src/audio/music.ts` composes the pieces, `AudioMixer.updateMusic` plays them, `setCabin` muffles what is outside a closed cab. `tools/audio/preview-music.mjs` writes the pieces as WAV files. Next is J, integration.
 - 2026-12-27, **v0.21, stage H is built:** ice in `weather.ice` (sixteen bands like the snow, `src/world/ice.ts`), `IceService` for walking on it. The value of `SPELL` stays .34; cold spells are at least .62 strong instead, which reaches the mild biomes too. Testers use the console command `winter frozen`. Next is I, sound and music.

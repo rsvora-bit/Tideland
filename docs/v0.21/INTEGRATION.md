@@ -45,6 +45,37 @@ A slow turn at 1600×900 (`release-cost.mjs`, one run of each build, two rounds)
 
 The road is somewhat slower (98 against 102 to 114 FPS). Heap 514 MB against 459 MB, read once each. Menu and a new world, four runs each: menu 6.6 s against 6.5 s, new world 7.5 s against 6.8 s.
 
+## Stage P: files, loading, old saves and measurements (M5, 2026-12-27)
+
+**Files.** Three.js (616 kB) and Rapier (2,235 kB) are files of their own beside the game (2,801 kB; it was one file of 5,654 kB). The interface with the map, the hands and the showcases had files of their own before. Only libraries are named in `vite.config.ts`, so the modules of the game run in the order they did.
+
+**Cold start** of the production build, `scripts/qa/rendering/cold-start-qa.mjs`, a line of 20 Mbit and 40 ms, three visits of each build:
+
+| | One file | Split |
+| --- | --- | --- |
+| First visit to the menu | 35.7, 35.8, 35.7 s | 35.7, 35.7, 35.7 s |
+| Visit after an update of the game | 4.9, 5.0, 4.9 s | 4.6, 4.6, 4.4 s |
+| Fetched after an update | 1.9 MB | 0.9 MB |
+
+**The split does not make the first visit faster.** The code is 2 MB of 73 MB; the rest are models and textures of the island behind the menu, and they fill the line. A faster first visit needs a menu that does not wait for the island, or fewer files before it: a decision about the look of the menu, for the owner. The server of the test lets a browser keep files for good; a real host may not. `coast.webp` answers 200 and is used, nothing answers 404, a new world opens in the production build.
+
+**Old saves.** Worlds made and saved by QA builds of the tags v0.19.0 and v0.20.0 open in this build with the same seed, inventory, structures, stations, train, place and health, and save again (`old-save-qa.mjs`, seed 731942, 9/9 each). The owner's own old save was not tried.
+
+**Budget scene, High,** two runs: GPU p50 10.8 / 11.1 ms, p95 12.5 / 12.3 ms, 453 draw calls, 2.37 M triangles, scene textures 25.7 MiB (an estimate, video memory cannot be read in a browser), 187 / 184 FPS, 1% low 128 / 125. Menu 5,312 / **5,857 ms** (limit 5,500), world entry **591 / 600 ms** (limit 350). **The budget as a whole does not pass**; the limits stay.
+
+**On the move,** Development Island, High, `route-performance-qa.mjs`, run in the order v0.20, v0.21, v0.21, v0.20 (FPS / 1% low / p95 / p99 of a frame in ms):
+
+| Scene | v0.20 | v0.21 |
+| --- | --- | --- |
+| Calm | 161, 124 / 114, 73 / 7.6, 11.0 / 8.4, 13.2 | 127, 123 / 81, 75 / 10.2, 10.8 / 11.6, 12.4 |
+| Terminal | 168, 135 / 115, 84 / 7.5, 9.7 / 8.3, 11.2 | 140, 132 / 89, 81 / 9.2, 10.0 / 10.8, 11.6 |
+| Train | 182, 165 / 119, 106 / 7.0, 7.8 / 8.1, 9.0 | 157, 154 / 101, 97 / 8.1, 8.6 / 9.3, 9.8 |
+| Flight | 158, 148 / 76, 71 / 9.1, 10.4 / 10.8, 12.3 | 139, 141 / 62, 65 / 11.1, 10.7 / 13.2, 13.4 |
+
+The first run had a cool computer, so the two runs of v0.20 differ more than the versions do. The train and the flight are slower in v0.21 than in either run of v0.20: about 5 to 16% fewer frames a second. No frame took more than 33 ms.
+
+`late-shaders-qa` 5/5. Release timeline: its entry of v0.20.0 agrees with git (89 commits, +36,302 / −1,332); v0.21 is not released and has no entry.
+
 ## Stage O2 on the M5, High
 One run of the budget scene after the large rig (QA build, 2026-12-27): GPU p50 10.9 ms, p95 12.0 ms, 453 draw calls, 2.37 M triangles, menu 5,428 ms: within the limits. **World entry 566 ms is over its limit of 350** (O1 had 503, one run each). The scene is the spawn; the rig itself has 68 thousand triangles before the crates of its middle decks and its frame rate was not measured without the limit of the screen.
 
