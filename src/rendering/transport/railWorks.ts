@@ -12,7 +12,18 @@ const HALL_TOP=5.3,LAMP_EVERY=6;
 export interface RailBoard{stop:RailStop;m:THREE.Matrix4;width:number;metro:boolean}
 export interface RailWorks{boards:RailBoard[];lamps:UnderLamp[];/** Where water comes through the ceiling. */drips:DripSpot[];/** Boards with the next stations; `m` faces the reader. */ways:{stop:RailStop;m:THREE.Matrix4;/** Direction of the line to the left of the reader. */left:1|-1}[];/** Places for chests and cases below. */loot:{id:string;x:number;y:number;z:number;yaw:number}[];/** Racks of the freight terminal. */store:{stop:string;m:THREE.Matrix4;x:number;z:number}|null;levers:{m:THREE.Matrix4;at:'from'|'to';siding:number}[];signals:{at:number;m:THREE.Matrix4}[];barriers:{at:number;m:THREE.Matrix4;length:number;/** Height of the warning lamps over the axle. */lamps:number}[]}
 type Tint=readonly [number,number,number];
-const CONCRETE:Tint=[.62,.61,.58],PALE:Tint=[.85,.84,.79],RUSTY:Tint=[.36,.38,.40],TILE:Tint=[.62,.61,.52],BLUE:Tint=[.075,.15,.19];
+const CONCRETE:Tint=[.62,.61,.58],PALE:Tint=[.85,.84,.79],RUSTY:Tint=[.36,.38,.40];
+/** Tactile tiles along the edge of a platform. */
+const EDGE:Tint=[.55,.44,.10];
+/** What tells the stations apart: pattern in `underMaterial`, colours of the walls and of their foot, floor. */
+interface Motif{pattern:1|2|3|4;tile:Tint;low:Tint;floor:Tint;line:Tint}
+export const MOTIFS:readonly Motif[]=[
+  /* tiles of a works: cream over green */{pattern:1,tile:[.60,.63,.53],low:[.045,.17,.115],floor:[.55,.54,.51],line:[.03,.05,.04]},
+  /* mine: sprayed concrete behind timber */{pattern:2,tile:[.86,.80,.71],low:[.60,.52,.44],floor:[.50,.46,.41],line:[.60,.28,.05]},
+  /* the middle of the island: slabs of stone and brass */{pattern:3,tile:[.66,.62,.54],low:[.20,.19,.185],floor:[.66,.64,.60],line:[.95,.66,.26]},
+  /* old line: small ochre tiles, many of them gone */{pattern:4,tile:[.68,.46,.16],low:[.30,.085,.045],floor:[.56,.52,.46],line:[.62,.60,.50]}];
+/** The same island keeps the same stations; two neighbours never look alike. */
+export const motifOf=(line:RailLine,hall:number):Motif=>MOTIFS[(Math.round(line.length/RAIL_STEP)+hall)%MOTIFS.length]!;
 
 export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,crossings:readonly CrossingShape[]=[]):RailWorks{
   const out:RailWorks={boards:[],lamps:[],drips:[],ways:[],loot:[],store:null,levers:[],signals:[],barriers:[]},way=stations(line.points,true),n=way.length,at=(i:number)=>way[(i%n+n)%n]!,index=(m:number)=>Math.round(m/RAIL_STEP);
@@ -52,7 +63,7 @@ export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,cr
   const T=TUNNEL,tube:[number,number][]=[[-T.half,T.floor],[-T.half,T.wall],[-1.55,T.top],[1.55,T.top],[T.half,T.wall],[T.half,T.floor]];
   const slabOf=(a:Station,b:Station,ea:(x:number)=>number,eb:(x:number)=>number,x:number,x2:number,y0:number,y1:number)=>under.hull([[a,ea],[b,eb]].flatMap(([s,e])=>[x,x2].flatMap(v=>[y0,y1].map(y=>beside(s as Station,(e as (x:number)=>number)(v),y)))));
   for(let i=0;i<n;i++){/* the lining ends at the last point below; what lies before it is the block of the mouth */if(line.bed[i]!=='tunnel'||line.bed[(i+1)%n]!=='tunnel')continue;const a=at(i),b=at(i+1),hall=hallAt(i)&&hallAt(i+1);if(hall)continue;const ea=(x:number)=>shift(i,x),eb=(x:number)=>shift(i+1,x),ring=(s:Station,e=ea)=>tube.map(([x,y])=>beside(s,e(x),y)),soot=.75+((i*37)%7)*.04;
-    under.loft('concrete',[ring(b,eb),ring(a)],false,(_,e)=>e===0||e===4?[.60*soot,.58*soot,.54*soot]:[.5*soot,.49*soot,.46*soot]);under.quad('concrete',[beside(a,ea(-T.half),T.floor),beside(a,ea(T.half),T.floor),beside(b,eb(T.half),T.floor),beside(b,eb(-T.half),T.floor)],[.35,.34,.32]);
+    under.loft('concrete',[ring(b,eb),ring(a)],false,(_,e)=>e===0||e===4?[.60*soot,.58*soot,.54*soot]:[.5*soot,.49*soot,.46*soot],1,true,[(i+1)*RAIL_STEP,i*RAIL_STEP]);under.quad('concrete',[beside(a,ea(-T.half),T.floor),beside(a,ea(T.half),T.floor),beside(b,eb(T.half),T.floor),beside(b,eb(-T.half),T.floor)],[.35,.34,.32]);
     if(i%3===0&&line.bed[(i-1+n)%n]==='tunnel'&&!hallAt(i))under.loft('concrete',[ring(a).map((p,k)=>p.lerp(beside(a,0,2),.03+k*0)),ring({...a,p:{x:a.p.x-a.dx*.35,y:a.p.y,z:a.p.z-a.dz*.35}}).map(p=>p.lerp(beside(a,0,2),.03))],false,[.45,.44,.41]);
     const pipe=(slot:'plastic'|'rust'|'steel',x:number,y:number,r:number,sides:number,tint:Tint)=>{const c=(s:Station,e:(x:number)=>number)=>Array.from({length:sides},(_,k)=>beside(s,e(x)+Math.cos(k/sides*6.283)*r,y+Math.sin(k/sides*6.283)*r));under.loft(slot,[c(b,eb),c(a,ea)],true,tint);};
     // Cables lie on a tray to the right, two mains run along the left wall on brackets.
@@ -67,7 +78,7 @@ export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,cr
   // ── Lamps in the tunnels.
   for(const l of out.lamps){const i=((nearest(way,l.x,l.z)%n)+n)%n,s=l.yaw===undefined?at(i):{...at(i),yaw:l.yaw,sx:-Math.cos(l.yaw),sz:Math.sin(l.yaw)};if(l.kind==='emergency'){under.box('steel',frame(l.x,l.y+.02,l.z,s.yaw),[.16,.2,.3],RUSTY);under.box('glow',frame(l.x-s.sx*.07,l.y-.02,l.z-s.sz*.07,s.yaw),[.08,.12,.2],[1,.22,.05]);continue;}
     under.box('steel',frame(l.x,l.y+.10,l.z,s.yaw),[.24,.07,1.25],[.30,.31,.30]);for(const u of [-.05,.05])if(l.kind==='dead')under.box('plastic',frame(l.x+s.sx*u,l.y+.02,l.z+s.sz*u,s.yaw),[.045,.05,1.12],[.42,.43,.41]);else under.box('glow',frame(l.x+s.sx*u,l.y+.02,l.z+s.sz*u,s.yaw),[.045,.05,1.12],[.92,1,.84]);}
-  for(const h of halls)hallAround(under,out,wide,way,h.stop,h.i,open);
+  halls.forEach((h,k)=>hallAround(under,out,wide,way,h.stop,h.i,open,motifOf(line,k)));
   // ── Mouths of the tunnels.
   for(const mouth of portalsOf(line)){const turn=mouth.out,f=frame(mouth.x,mouth.y,mouth.z,turn),deep=PORTAL_DEPTH;
     // Front of the block at +Z; the hill begins behind it. The line bends, the block does not: a last piece of lining joins the two.
@@ -108,22 +119,24 @@ function away(kit:Kit,slot:Parameters<Kit['quad']>[0],corners:readonly THREE.Vec
 }
 export function nearest(way:readonly Station[],x:number,z:number):number{let best=0,d=Infinity;way.forEach((s,i)=>{const v=(s.p.x-x)**2+(s.p.z-z)**2;if(v<d){d=v;best=i;}});return best;}
 
-function hallAround(kit:Kit,out:RailWorks,wide:(i:number)=>{l:number;r:number},way:readonly Station[],stop:RailStop,i:number,open:Kit):void{
+function hallAround(kit:Kit,out:RailWorks,wide:(i:number)=>{l:number;r:number},way:readonly Station[],stop:RailStop,i:number,open:Kit,look:Motif):void{
+  const {tile:TILE,low:BLUE}=look;for(const tint of [look.tile,look.low,look.floor])kit.looks.set(tint,look.pattern);kit.looks.set(EDGE,1);
   const n=way.length,at=(k:number)=>way[((i+k)%n+n)%n]!,P=PLATFORM,side=stop.side,far=P.far,extra=(k:number)=>side>0?wide(i+k).l:wide(i+k).r,near=(k:number)=>-side*(TUNNEL.half+extra(k)),half=P.points,x=(v:number)=>side*v,flip=<T,>(list:T[])=>side>0?list.reverse():list;
   // The door to the stairs is cut into the platform wall between these points.
-  const c=at(0),e=stop.entrance!,Y=c.p.y,frameHall=frame(c.p.x,Y,c.p.z,c.yaw),door=[-1.5,-.5];void door;
-  for(let k=-half;k<half;k++){const a=at(k),b=at(k+1),q=(pts:(near:number)=>[number,number][],slot:'concrete'|'stone'|'enamel',tint:Tint)=>{const ring=(s:Station,m:number)=>pts(near(m)).map(([u,v])=>beside(s,u,v));kit.loft(slot,flip([ring(a,k),ring(b,k+1)]),false,tint,1,slot==='enamel');};
+  const c=at(0),e=stop.entrance!,Y=c.p.y,frameHall=frame(c.p.x,Y,c.p.z,c.yaw),door=[-1.5,-.5],walls=look.pattern===2?'concrete' as const:'enamel' as const;void door;
+  for(let k=-half;k<half;k++){const a=at(k),b=at(k+1),q=(pts:(near:number)=>[number,number][],slot:'concrete'|'stone'|'enamel'|'steel',tint:Tint)=>{const ring=(s:Station,m:number)=>pts(near(m)).map(([u,v])=>beside(s,u,v));kit.loft(slot==='enamel'&&(tint===TILE||tint===BLUE)?walls:slot,flip([ring(a,k),ring(b,k+1)]),false,tint,1,slot==='enamel',side>0?[(k+1)*RAIL_STEP,k*RAIL_STEP]:[k*RAIL_STEP,(k+1)*RAIL_STEP]);};
     q(N=>[[N,TUNNEL.floor],[N,1.1]],'enamel',BLUE);q(N=>[[N,1.1],[N,HALL_TOP-.6]],'enamel',TILE);q(N=>[[N,HALL_TOP-.6],[N+side*.85,HALL_TOP],[x(far-.9),HALL_TOP],[x(far),HALL_TOP-.6]],'concrete',PALE);
     const opening=k===-2;if(!opening){q(N=>[[x(far),HALL_TOP-.6],[x(far),P.height+1.1]],'enamel',TILE);q(N=>[[x(far),P.height+1.1],[x(far),P.height]],'enamel',BLUE);}else q(N=>[[x(far),HALL_TOP-.6],[x(far),P.height+2.6]],'enamel',TILE);
-    q(N=>[[x(far),P.height],[x(P.near+.42),P.height]],'concrete',[.55,.54,.51]);q(N=>[[x(P.near+.42),P.height],[x(P.near),P.height]],'enamel',[.55,.44,.10]);q(N=>[[x(P.near),P.height],[x(P.near),TUNNEL.floor]],'concrete',[.42,.41,.39]);q(N=>[[x(P.near),TUNNEL.floor],[N,TUNNEL.floor]],'concrete',[.33,.32,.30]);
+    q(N=>[[x(far),P.height],[x(P.near+.42),P.height]],'concrete',look.floor);q(N=>[[x(P.near+.42),P.height],[x(P.near),P.height]],'enamel',EDGE);q(N=>[[x(P.near),P.height],[x(P.near),TUNNEL.floor]],'concrete',[.42,.41,.39]);q(N=>[[x(P.near),TUNNEL.floor],[N,TUNNEL.floor]],'concrete',[.33,.32,.30]);
     const solid=(u0:number|((m:number)=>number),u1:number|((m:number)=>number),v0:number,v1:number)=>kit.hull([k,k+1].flatMap(m=>[u0,u1].flatMap(u=>[v0,v1].map(v=>beside(at(m),typeof u==='number'?u:u(m),v)))));
     solid(x(P.near),x(far+.5),-.6,P.height);solid(near,m=>near(m)-side*.5,-.7,HALL_TOP);solid(near,x(P.near),-1.3,TUNNEL.floor);solid(-1.4,1.4,-.6,-.17);solid(near,x(far),HALL_TOP,HALL_TOP+.4);if(opening)solid(x(far),x(far+.5),P.height+2.6,HALL_TOP);else solid(x(far),x(far+.5),P.height,HALL_TOP);
-    if(k%2===0&&k>-half&&extra(k)>4.48){const c=beside(a,-side*2.3,0),tall=HALL_TOP-TUNNEL.floor,m=frame(c.x,a.p.y+TUNNEL.floor+tall/2,c.z,a.yaw);kit.box('concrete',m,[.36,tall,.5],PALE);kit.box('enamel',within(m,0,-tall/2+1.1,0),[.39,1.2,.53],BLUE);kit.solid(m,[.36,tall,.5]);}
-    if(k%4===0&&k>-half){const p=beside(a,x(4.9),0);kit.box('concrete',frame(p.x,Y+(P.height+HALL_TOP)/2,p.z,a.yaw),[.5,HALL_TOP-P.height,.5],PALE);kit.box('concrete',frame(p.x,Y+P.height+.5,p.z,a.yaw),[.53,1,.53],BLUE);kit.solid(frame(p.x,Y+(P.height+HALL_TOP)/2,p.z,a.yaw),[.5,HALL_TOP-P.height,.5]);}}
+    if(k%2===0&&k>-half&&extra(k)>4.48){const c=beside(a,-side*2.3,0),tall=HALL_TOP-TUNNEL.floor,m=frame(c.x,a.p.y+TUNNEL.floor+tall/2,c.z,a.yaw);kit.box('concrete',m,[.36,tall,.5],PALE);kit.box(walls,within(m,0,-tall/2+1.1,0),[.39,1.2,.53],BLUE);kit.solid(m,[.36,tall,.5]);}
+    if(k%4===0&&k>-half){const p=beside(a,x(4.9),0);kit.box('concrete',frame(p.x,Y+(P.height+HALL_TOP)/2,p.z,a.yaw),[.5,HALL_TOP-P.height,.5],PALE);kit.box('concrete',frame(p.x,Y+P.height+.5,p.z,a.yaw),[.53,1,.53],BLUE);kit.solid(frame(p.x,Y+(P.height+HALL_TOP)/2,p.z,a.yaw),[.5,HALL_TOP-P.height,.5]);}
+    dressing(kit,look,a,b,k,side,near,x(far),opening,q);}
   // End walls close the hall round the tunnel.
-  for(const end of [-half,half]){const s=at(end),turn=end<0?1:-1,wall=(u0:number,u1:number,v0:number,v1:number)=>{const pts=[beside(s,u0,v0),beside(s,u1,v0),beside(s,u1,v1),beside(s,u0,v1)];kit.quad('concrete',(u1-u0)*turn<0?pts:pts.reverse(),TILE);kit.solid(frame(s.p.x+s.sx*(u0+u1)/2-s.dx*turn*.2,s.p.y+(v0+v1)/2,s.p.z+s.sz*(u0+u1)/2-s.dz*turn*.2,s.yaw),[Math.abs(u1-u0),v1-v0,.4]);};
+  for(const end of [-half,half]){const s=at(end),turn=end<0?1:-1,wall=(u0:number,u1:number,v0:number,v1:number)=>{const pts=[beside(s,u0,v0),beside(s,u1,v0),beside(s,u1,v1),beside(s,u0,v1)];kit.quad('concrete',(u1-u0)*turn<0?pts:pts.reverse(),look.pattern===2?TILE:[.62,.61,.56]);kit.solid(frame(s.p.x+s.sx*(u0+u1)/2-s.dx*turn*.2,s.p.y+(v0+v1)/2,s.p.z+s.sz*(u0+u1)/2-s.dz*turn*.2,s.yaw),[Math.abs(u1-u0),v1-v0,.4]);};
     away(kit,'concrete',[beside(s,x(P.near),TUNNEL.floor),beside(s,x(TUNNEL.half),TUNNEL.floor),beside(s,x(TUNNEL.half),P.height),beside(s,x(P.near),P.height)],beside(at(end+turn),x(2),0),[.42,.41,.39]);
-    const r=TUNNEL.half;wall(side>0?r:-far,side>0?far:-r,TUNNEL.floor,HALL_TOP);{const e=near(end);wall(Math.min(e,side*r),Math.max(e,side*r),TUNNEL.top,HALL_TOP);}for(const u of [-1,1])away(kit,'concrete',[beside(s,u*r+(u===side?0:u*extra(end)),TUNNEL.wall),beside(s,u*r+(u===side?0:u*extra(end)),TUNNEL.top),beside(s,u*1.55+(u===side?0:u*extra(end)),TUNNEL.top)],beside(at(end-turn),0,2),TILE);}
+    const r=TUNNEL.half;wall(side>0?r:-far,side>0?far:-r,TUNNEL.floor,HALL_TOP);{const e=near(end);wall(Math.min(e,side*r),Math.max(e,side*r),TUNNEL.top,HALL_TOP);}for(const u of [-1,1])away(kit,'concrete',[beside(s,u*r+(u===side?0:u*extra(end)),TUNNEL.wall),beside(s,u*r+(u===side?0:u*extra(end)),TUNNEL.top),beside(s,u*1.55+(u===side?0:u*extra(end)),TUNNEL.top)],beside(at(end-turn),0,2),[.62,.61,.56]);}
   /* Walls are flat between two points of the line, so boards hang there and never cut into a curve. */const mid=(k:number):Station=>{const a=at(k),b=at(k+1),dx=b.p.x-a.p.x,dz=b.p.z-a.p.z,l=Math.hypot(dx,dz)||1;return{...a,p:{x:(a.p.x+b.p.x)/2,y:(a.p.y+b.p.y)/2,z:(a.p.z+b.p.z)/2},dx:dx/l,dz:dz/l,sx:-dz/l,sz:dx/l};},wallAt=(k:number,u:number|((m:number)=>number),y:number)=>{const v=(m:number)=>typeof u==='number'?u:u(m),p=beside(at(k),v(k),y),q=beside(at(k+1),v(k+1),y);return p.add(q).multiplyScalar(.5);};
   // Benches, name boards, a bin and a fallen trolley.
   for(const k of [-6,4]){const s=at(k),p=beside(s,x(far-.45),P.height),m=frame(p.x,p.y,p.z,s.yaw+(side>0?-Math.PI/2:Math.PI/2)+Math.PI*0);for(let j=0;j<3;j++)kit.box('planks',within(m,0,.45,-.16+j*.16),[1.9,.05,.13]);kit.box('planks',within(m,0,.78,-.27),[1.9,.22,.04]);for(const u of [-.8,.8])kit.box('rust',within(m,u,.22,0),[.07,.44,.42],RUSTY);kit.solid(within(m,0,.25,0),[1.9,.5,.5]);}
@@ -134,11 +147,20 @@ function hallAround(kit:Kit,out:RailWorks,wide:(i:number)=>{l:number;r:number},w
   {const s=at(5),p=beside(s,x(far-1),P.height);out.loot.push({id:`${stop.id}-chest`,x:p.x,y:p.y,z:p.z,yaw:Math.atan2(-s.sx*side,-s.sz*side)});const u=at(1),w=beside(u,x(far-.7),P.height);out.loot.push({id:`${stop.id}-crate`,x:w.x,y:w.y,z:w.z,yaw:Math.atan2(-u.sx*side,-u.sz*side)+.2});const q=at(-7),v=beside(q,x(far-.8),P.height);out.loot.push({id:`${stop.id}-case`,x:v.x,y:v.y,z:v.z,yaw:Math.atan2(-q.sx*side,-q.sz*side)});}
   for(const [k,u,tilt] of [[1,5.3,.4],[3,5.4,0],[-4,3.1,1.45]] as const){const s=at(k),p=beside(s,x(u),P.height),m=frame(p.x,p.y+(tilt>1?.3:.32),p.z,s.yaw+k,tilt>1?tilt:0);kit.box('rust',m,[.6,.62,.6],RUSTY);kit.box('sheet',within(m,0,.32,0,.2),[.66,.03,.66]);kit.solid(m,[.6,.62,.6]);}
   hallFittings(kit,at,near,x(far),side,half,P.height,HALL_TOP);
-  stairs(kit,open,out,stop,e,frameHall,Y,side,/* y: how much the platform lies above or below the middle of the station there */[-2,-1].map(k=>{const p=beside(at(k),x(far),0);return p.setY(p.y-Y);}));
+  stairs(kit,open,out,stop,e,frameHall,Y,side,/* y: how much the platform lies above or below the middle of the station there */[-2,-1].map(k=>{const p=beside(at(k),x(far),0);return p.setY(p.y-Y);}),look);
+}
+/** Things on the walls that belong to the motif: a painted line, timber, pilasters. They stand out a few centimetres and stop nobody. */
+function dressing(kit:Kit,look:Motif,a:Station,b:Station,k:number,side:number,near:(k:number)=>number,far:number,opening:boolean,strip:(pts:(near:number)=>[number,number][],slot:'steel'|'enamel',tint:Tint)=>void):void{
+  void b;const slot=look.pattern===3?'steel' as const:'enamel' as const,line=(from:number,to:number,only=false)=>{strip(N=>[[N+side*.012,from],[N+side*.012,to]],slot,look.line);if(!only&&!opening)strip(()=>[[far-side*.012,to+PLATFORM.height],[far-side*.012,from+PLATFORM.height]],slot,look.line);};
+  if(look.pattern===4)line(2.42,2.54);else if(look.pattern!==2)line(1.08,1.15);
+  const post=(kind:'wood'|'enamel',w:number,d:number,tint:Tint,every:(k:number)=>boolean)=>{if(!every(k))return;for(const [u,from] of [[near(k)+side*d/2,TUNNEL.floor],[far-side*d/2,PLATFORM.height]] as const){const h=HALL_TOP-.62-from,p=beside(a,u,from+h/2);kit.box(kind,frame(p.x,p.y,p.z,a.yaw),[d,h,w],tint);}};
+  if(look.pattern===2){post('wood',.24,.20,[.62,.52,.42],q=>q%2!==0);if(!opening)for(const y of [.32,.78])strip(()=>[[far-side*.02,PLATFORM.height+y+.2],[far-side*.02,PLATFORM.height+y]],'enamel',[.30,.21,.13]);}
+  if(look.pattern===3)post('enamel',.42,.10,look.low,q=>q%2===0);
 }
 /** Two flights beside the platform and the house above them. In the frame of the shaft X points away from the line and Z along it. */
-function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailStop['entrance']>,hall:THREE.Matrix4,Y:number,side:number,opening:readonly THREE.Vector3[]):void{
-  const low=Y+PLATFORM.height,G=e.y,H=G-low,m=frame(e.x,0,e.z,e.yaw),mirror=-side,X=(v:number)=>mirror*v,box=(slot:Parameters<Kit['box']>[0],x:number,y:number,z:number,size:[number,number,number],tint:Tint,skip:number[]=[],k=kit)=>k.box(slot,within(m,X(x),y,z),size,tint,skip),solid=(x:number,y:number,z:number,size:[number,number,number])=>kit.solid(within(m,X(x),y,z),size);void hall;
+function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailStop['entrance']>,hall:THREE.Matrix4,Y:number,side:number,opening:readonly THREE.Vector3[],look:Motif):void{
+  const {tile:TILE,low:BLUE}=look,walls=(slot:Parameters<Kit['box']>[0],tint:Tint)=>look.pattern===2&&slot==='enamel'&&(tint===TILE||tint===BLUE)?'concrete' as const:slot;
+  const low=Y+PLATFORM.height,G=e.y,H=G-low,m=frame(e.x,0,e.z,e.yaw),mirror=-side,X=(v:number)=>mirror*v,box=(slot:Parameters<Kit['box']>[0],x:number,y:number,z:number,size:[number,number,number],tint:Tint,skip:number[]=[],k=kit)=>k.box(walls(slot,tint),within(m,X(x),y,z),size,tint,skip),solid=(x:number,y:number,z:number,size:[number,number,number])=>kit.solid(within(m,X(x),y,z),size);void hall;
   // Shaft: X −3…3, Z −6…6. The first flight (X −2.8…−.15) climbs to +Z, the second (X .15…2.8) back to −Z.
   const W=3,L=6,run=8,steps=Math.round(H/2/.19),flight=(x:number,y0:number,dir:1|-1)=>{for(let k=0;k<steps;k++){const z=dir*(-4+(k+.5)*run/steps),y=y0+(k+1)*H/2/steps;box('concrete',x,y-.35,z,[2.9,.7,run/steps+.01],k===0||k===steps-1?[.62,.52,.2]:[.56,.55,.52]);}
     kit.hull([[-4,y0],[-4,y0-.7],[4,y0+H/2],[4,y0+H/2-.9]].flatMap(([z,y])=>[-1.45,1.45].map(u=>new THREE.Vector3(X(x+u),y!,dir*z!).applyMatrix4(m))));};
@@ -154,7 +176,7 @@ function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailS
   // Passage from the platform: the house stands a little way from the hall wall.
   /* The hall may bend, the stairs do not: the passage is drawn from the real corners of the opening. */{const world=(x:number,z:number)=>new THREE.Vector3(X(x),0,z).applyMatrix4(m),near=[world(-W-.4,-8.2),world(-W-.4,-4)],far=opening,inside=[...near,...far].reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(.25),up=(p:THREE.Vector3,y:number)=>p.clone().setY(y+p.y),middle=inside.clone().setY(low+1.3);
     // Seen from inside: `away` gets a point behind each piece.
-    const piece=(slot:'concrete'|'enamel',pts:THREE.Vector3[],tint:Tint)=>{const c=pts.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1/pts.length),behind=c.clone().multiplyScalar(2).sub(middle);away(kit,slot,pts,behind,tint);const n=pts[1]!.clone().sub(pts[0]!).cross(pts[2]!.clone().sub(pts[0]!)).normalize();if(n.dot(c.clone().sub(middle))<0)n.negate();kit.hull([...pts,...pts.map(p=>p.clone().addScaledVector(n,.35))]);};
+    const piece=(slot:'concrete'|'enamel',pts:THREE.Vector3[],tint:Tint)=>{const c=pts.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1/pts.length),behind=c.clone().multiplyScalar(2).sub(middle);away(kit,walls(slot,tint) as 'concrete'|'enamel',pts,behind,tint);const n=pts[1]!.clone().sub(pts[0]!).cross(pts[2]!.clone().sub(pts[0]!)).normalize();if(n.dot(c.clone().sub(middle))<0)n.negate();kit.hull([...pts,...pts.map(p=>p.clone().addScaledVector(n,.35))]);};
     piece('concrete',[near[0]!,near[1]!,far[1]!,far[0]!].map(p=>up(p,low)),[.5,.49,.46]);piece('concrete',[near[0]!,near[1]!,far[1]!,far[0]!].map(p=>up(p,low+2.6)),PALE);
     for(const k of [0,1])for(const [y0,y1,tint] of [[low,low+1.1,BLUE],[low+1.1,low+2.6,TILE]] as const)piece('enamel',[up(near[k]!,y0),up(far[k]!,y0),up(far[k]!,y1),up(near[k]!,y1)],tint);
     box('enamel',-W-.2,low+1.3,-7.25,[.4,2.7,2.1],TILE);solid(-W-.2,low+1.3,-7.25,[.4,2.7,2.1]);box('concrete',-W-.2,low-.15,-5.1,[.42,.3,2.3],[.5,.49,.46]);solid(-W-.2,low-.15,-5.1,[.42,.3,2.3]);}

@@ -29,6 +29,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- 2026-12-27, **v0.21, stage G is built:** materials of the metro, roads, bridges, laboratories and boats; all procedural, no new texture. Next is H, snow and ice. The look waits for Roman.
 - 2026-12-27, **v0.21, stages A to F are built:** inventory, crafting, tree, new items, cabs of the engines, Small Oil Rig (world revision 14; older islands stay as they are). Next is G, the materials. The looks of B to F wait for Roman.
 - 2026-12-27, **v0.21 has begun:** v0.20.0 is released and stays as it is. [Plan with the decisions](V0.21.0-SURVIVAL-2-PLAN.md), [backlog](v0.21/BACKLOG.md). Work goes stage by stage from A to J; no release, no change of main or tags without Roman.
 - 2026-12-26, **items after Roman's descriptions:** all 123 items compared; 25 have a new model and icon (`models-v16`, `icons-v16`), two more only an icon; pictures in the [gallery](v0.20/GALLERY.md), not approved yet. Forty new items are written up in [v0.21-ITEMS](v0.21-ITEMS.md), none is built. Only targeted tests ran. **Next:** Roman's look and playtest, then one Full Release QA on the final candidate.

@@ -40,8 +40,12 @@ Checked by `tests/unit/world/rig-plan.test.ts` (the whole way walked with the bo
 - [ ] The looks of the cabs wait for the owner
 
 ## G: materials
-- [ ] A: four motifs of metro stations, tunnels, roads, bridges, laboratories, sea bed, coast, caves
-- [ ] G: water line of boats
+- [x] A: four motifs of metro stations (works, mine, stone, old tiles); concrete of halls and tunnels without repeated streaks or seams
+- [x] A: repairs in the asphalt of roads and bridges are irregular patches instead of squares; wet wheel ruts
+- [x] A: hull of the laboratories varied. Found on the way: its paint and growth had never been drawn, since the surface library replaces the line of the shader they were tied to
+- [x] A: sea bed, coast and caves looked at, no fault found and nothing changed
+- [x] G: water line of boats. Found on the way: the bed of the sea showed beside a hull in the trough of a wave; boats stood still in Fly Mode
+- [ ] The looks wait for the owner
 
 ## H: winter
 - [ ] A: gradual snowfall in mild biomes, cover by surface, shelter

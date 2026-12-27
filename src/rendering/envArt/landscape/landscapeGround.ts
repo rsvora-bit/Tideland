@@ -2,6 +2,7 @@ import { lightUnderSea } from '../../sea/seaLight';
 import { styleUniforms } from '../../shaderStyle';
 import * as THREE from 'three';
 import { snowExpression } from '../../snowCover';
+import { asphaltPatchGLSL } from '../../asphalt';
 import { ROAD_HALF, type TransportPlan } from '../../../world/transport';
 import { asset } from '../environmentArtOverhaul';
 import { envArtAssetUrl } from '../envArtAssetPath';
@@ -35,6 +36,7 @@ float lsH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract
 float lsN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lsH(i),lsH(i+vec2(1,0)),f.x),mix(lsH(i+vec2(0,1)),lsH(i+1.),f.x),f.y);}
 float lsF(vec2 p){return lsN(p)*.55+lsN(p*2.13+7.1)*.28+lsN(p*4.31-3.7)*.17;}
 float lsCrack(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=g+vec2(lsH(i+g),lsH(i+g+17.3))-f;float d=dot(o,o);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+${asphaltPatchGLSL('lsMend','lsH')}
 const mat2 lsR=mat2(.7986,.6018,-.6018,.7986);
 void lsTop(int i,vec2 p,vec2 dx,vec2 dy,float pick,out vec4 a,out vec4 s){float t=1./lsTile[i],l=float(i);vec2 q=lsR*p*t*.713+vec2(.37,.61),qx=lsR*dx*t*.713,qy=lsR*dy*t*.713;vec4 a0=textureGrad(lsA,vec3(p*t,l),dx*t,dy*t),a1=textureGrad(lsA,vec3(q,l),qx,qy);float m=smoothstep(.42,.58,pick+(a1.a-a0.a)*.22);a=mix(a0,a1,m);vec4 s0=textureGrad(lsS,vec3(p*t,l),dx*t,dy*t),s1=textureGrad(lsS,vec3(q,l),qx,qy);vec2 n0=(s0.xy*2.-1.)*vec2(1,-1),n1=((s1.xy*2.-1.)*vec2(1,-1))*lsR;s=vec4(mix(n0,n1,m),mix(s0.zw,s1.zw,m));}`;
 const BODY = /* glsl */`
@@ -61,7 +63,7 @@ if(cw>.01&&steep>.06){vec3 tb=pow(abs(gN),vec3(5.));tb.y*=.35;tb/=tb.x+tb.y+tb.z
 float asphalt=0.;if(lsPaved>0.){vec4 rf=texture2D(lsRoad,gp.xz/lsRoadSize+.5);float inside=rf.g*7.-3.;if(rf.g>.02&&inside>-.9){
 float ragged=(n3-.5)*1.1+(n2-.5)*.9;asphalt=smoothstep(-.12,.10,inside+ragged*.55);float hole=smoothstep(.70,.76,n3*.52+n2*.48)*step(.5,inside);asphalt*=1.-hole*.85;
 if(asphalt>.003){float far=smoothstep(14.,60.,viewD),fine=mix(lsN(gp.xz*31.),.5,far),grit=mix(lsN(gp.xz*83.+4.),.5,smoothstep(5.,18.,viewD));vec2 cp=gp.xz+vec2(n3-.5,n2-.5)*1.3+vec2(fine-.5,grit-.5)*.10;float c1=lsCrack(cp*.42),c2=lsCrack(cp*1.9+7.),net=smoothstep(.54,.68,lsN(gp.xz*.17+5.)*.6+n2*.4),crack=(1.-smoothstep(.004,.016,c1))*.85+(1.-smoothstep(.012,.05,c2))*net*.9;crack=min(1.,crack)*(1.-far*.6);
-float across=(rf.b-.5)*12.,patchy=step(.60,lsN(floor(gp.xz*.21)+3.))*step(.5,lsH(floor(gp.xz*.42)));vec3 tar=mix(vec3(.066,.067,.069),vec3(.112,.109,.102),n2*.6+n1*.4)*(.80+fine*.26+grit*.22);tar*=1.-patchy*.24;tar=mix(tar,tar*1.13,exp(-pow((abs(across)-1.55)/.55,2.)));tar=mix(tar,vec3(.050,.047,.042),crack*.75);tar=mix(tar,vec3(.20,.165,.115),smoothstep(.55,-.1,inside)*.55*(.5+n3));
+float across=(rf.b-.5)*12.,patchy=0.;vec3 mend=lsMend(gp.xz,n3,.012+length(fwidth(gp.xz))*.7);patchy=mend.x;vec3 tar=mix(vec3(.066,.067,.069),vec3(.112,.109,.102),n2*.6+n1*.4)*(.80+fine*.26+grit*.22);tar*=mix(1.,mix(.66,.94,mend.z),patchy)*(1.-mend.y*.42);/* wheels polish the ruts and rain stays in them */tar*=mix(1.,mix(1.13,.84,lsWet),exp(-pow((abs(across)-1.55)/.55,2.)));crack*=1.-patchy*.85;tar=mix(tar,vec3(.050,.047,.042),crack*.75);tar=mix(tar,vec3(.20,.165,.115),smoothstep(.55,-.1,inside)*.55*(.5+n3));
 float px=max(.012,fwidth(across)*.75),main=smoothstep(.22,.30,rf.a),wear=smoothstep(.30,.56,n3*.55+fine*.45),centre=(1.-smoothstep(.07,.07+px,abs(across)))*smoothstep(.60,.70,rf.a),side=1.-smoothstep(.055,.055+px,abs(inside-.42)),paint=max(centre,side*.9)*main*wear*(1.-crack*.8);tar=mix(tar,vec3(.50,.49,.44),paint*.78);
 col=mix(col,tar,asphalt);for(int i=0;i<12;i++)W[i]*=1.-asphalt;relief=mix(relief,.45+fine*.1-crack*.35,asphalt);pert=mix(pert,vec3((fine-.5)*.35,0.,(grit-.5)*.35),asphalt);sf.zw=mix(sf.zw,vec2(mix(.86,.72,patchy),1.-crack*.5),asphalt);}}}
 // snow settles into the hollows first, then covers; it slides off steep faces
