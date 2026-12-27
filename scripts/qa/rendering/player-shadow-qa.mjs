@@ -2,7 +2,7 @@
  *   TIDELAND_QA_URL=<QA build> node scripts/qa/rendering/player-shadow-qa.mjs */
 import sharp from 'sharp';
 import {openGame} from '../lib/play.mjs';
-const g=await openGame({name:'player-shadow',query:'?console=1'});await g.world('731942');const api=g.api,state=()=>api(()=>window.__TIDELAND.shadowForTest());
+const g=await openGame({name:'player-shadow',query:'?console=1'});await g.world('731942');const api=g.api;await api(()=>window.__TIDELAND.dev('testing'));const state=()=>api(()=>window.__TIDELAND.shadowForTest());
 await api(()=>window.__TIDELAND.dev('god'));await g.until(()=>window.__TIDELAND.shadowForTest()?.ready);
 const feet=()=>api(()=>({...window.__TIDELAND.sim().state.player.position}));
 const bright=[];
