@@ -86,9 +86,9 @@ try{
   assert.equal(await tierNav.locator('[data-tech-tier-jump]').count(),3);
   assert.equal(await page.locator('.tech-tier').count(),3);
   assert.ok(await page.locator('.tech-node-prereq').count()>0);
-  // Wide windows show the three tiers side by side; the jump bar belongs to the single-column layout.
-  const tiers=await page.locator('.tech-tier').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{x:r.x,top:r.top,right:r.right};}));
-  assert.ok(tiers.every((tier,i)=>tier.top<720&&tier.right<=1280&&(!i||tier.x>=tiers[i-1].right)),`All tiers must be visible side by side: ${JSON.stringify(tiers)}`);
+  // Since v0.21 the levels lie one below another and fill the width of the tree.
+  const tiers=await page.locator('.tech-tier').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{x:r.x,top:r.top,right:r.right,bottom:r.bottom};}));
+  assert.ok(tiers.every((tier,i)=>tier.x>=0&&tier.right<=1280&&(!i||tier.top>=tiers[i-1].bottom)),`Tiers must fill the width one below another: ${JSON.stringify(tiers)}`);
   await page.setViewportSize({width:900,height:720});await tierNav.waitFor({state:'visible'});
   await page.locator('[data-tech-tier-jump="3"]').click();
   assert.equal(await page.locator('[data-tech-tier-jump="3"]').getAttribute('aria-current'),'location');

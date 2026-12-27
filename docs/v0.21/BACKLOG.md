@@ -11,8 +11,10 @@
 Checked in the game at 1920 × 1080 and 1280 × 720 (`scripts/qa/ui/inventory-desk-qa.mjs`). Open: the look has not been approved by the owner; the place for the field pack comes with the pack itself (D).
 
 ## C: workbench and tree
-- [ ] A: overview of locked and unlocked recipes, clear levels of the bench
-- [ ] G: vertical tree with tabs I to III
+- [x] A: overview of locked and unlocked recipes, clear levels of the bench
+- [x] G: vertical tree with tabs I to III
+
+Checked by `scripts/qa/tech-tree/` (overview at both window sizes, keyboard, the long run with reloads) and `cp06-progression-qa.mjs`. Open: the look has not been approved by the owner.
 
 ## D: items, power, access
 - [ ] A: electric furnace, mixing table, teas, syringe, pills
