@@ -23,4 +23,9 @@ describe('models and icons of v0.21',()=>{
     for(const id of ICONS_V21){expect(id in ITEMS,id).toBe(true);expect(worldArtIcon(id)).toBe(`icons-v21/${id}.webp`);expect(existsSync(`${DIR}${worldArtIcon(id)}`),id).toBe(true);}
     expect(['items_v21','stations_v21','stations_defence_v21','held_v21'].reduce((sum,file)=>sum+statSync(`${DIR}models-v21/${file}.glb`).size,0)).toBeLessThan(3*1024*1024);
   });
+  it('fit out rigs and laboratories in three levels on known surfaces and stay small',()=>{
+    for(const [file,count] of [['rig_props_v21',14],['lab_props_v21',10]] as const){const nodes=gltf(file),names=[...new Set(nodes.map(n=>n.name.split('__')[0]))];expect(names.length,file).toBe(count);expect(nodes.map(n=>n.name.split('__')[2]).filter(slot=>!KNOWN(slot))).toEqual([]);
+      for(const id of names){const at=[0,1,2].map(lod=>nodes.filter(n=>n.name.startsWith(`${id}__lod${lod}__`)).reduce((t,n)=>t+n.triangles,0));expect(at[0],id).toBeGreaterThan(at[1]);expect(at[1],id).toBeGreaterThan(at[2]);expect(at[2],id).toBeGreaterThan(0);expect(at[0],id).toBeLessThan(10000);}
+      expect(statSync(`${DIR}models-v21/${file}.glb`).size).toBeLessThan(1.2*1024*1024);}
+  });
 });

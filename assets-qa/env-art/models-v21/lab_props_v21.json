@@ -1,0 +1,229 @@
+{
+ "labDesk": {
+  "triangles": [
+   2708,
+   732,
+   168
+  ],
+  "min": [
+   -1.55,
+   0.01,
+   0.005
+  ],
+  "max": [
+   1.55,
+   1.24,
+   0.78
+  ],
+  "slots": [
+   "enamel",
+   "plastic",
+   "steel"
+  ]
+ },
+ "monitor": {
+  "triangles": [
+   544,
+   332,
+   64
+  ],
+  "min": [
+   -0.28,
+   0.0,
+   -0.289
+  ],
+  "max": [
+   0.28,
+   0.564,
+   0.162
+  ],
+  "slots": [
+   "enamel",
+   "glow",
+   "plastic"
+  ]
+ },
+ "instrument": {
+  "triangles": [
+   2072,
+   716,
+   80
+  ],
+  "min": [
+   -0.31,
+   -0.0,
+   -0.18
+  ],
+  "max": [
+   0.31,
+   0.315,
+   0.29
+  ],
+  "slots": [
+   "enamel",
+   "glow",
+   "hide",
+   "plastic",
+   "steel"
+  ]
+ },
+ "microscope": {
+  "triangles": [
+   1056,
+   416,
+   92
+  ],
+  "min": [
+   -0.085,
+   0.0,
+   -0.111
+  ],
+  "max": [
+   0.085,
+   0.433,
+   0.14
+  ],
+  "slots": [
+   "enamel",
+   "glass",
+   "glow",
+   "plastic",
+   "steel"
+  ]
+ },
+ "gasBottles": {
+  "triangles": [
+   9972,
+   3612,
+   276
+  ],
+  "min": [
+   -0.46,
+   0.0,
+   -0.001
+  ],
+  "max": [
+   0.46,
+   1.464,
+   0.33
+  ],
+  "slots": [
+   "enamel",
+   "hide",
+   "plastic",
+   "steel"
+  ]
+ },
+ "tubeLight": {
+  "triangles": [
+   996,
+   488,
+   68
+  ],
+  "min": [
+   -0.16,
+   -0.135,
+   -0.78
+  ],
+  "max": [
+   0.16,
+   -0.002,
+   0.78
+  ],
+  "slots": [
+   "enamel",
+   "glow",
+   "plastic",
+   "steel"
+  ]
+ },
+ "pressureFrame": {
+  "triangles": [
+   1832,
+   444,
+   184
+  ],
+  "min": [
+   -0.945,
+   -0.0,
+   -0.02
+  ],
+  "max": [
+   0.945,
+   2.437,
+   0.195
+  ],
+  "slots": [
+   "enamel",
+   "plastic",
+   "steel"
+  ]
+ },
+ "porthole": {
+  "triangles": [
+   1034,
+   458,
+   88
+  ],
+  "min": [
+   -0.45,
+   -0.722,
+   -0.0
+  ],
+  "max": [
+   0.54,
+   0.45,
+   0.1
+  ],
+  "slots": [
+   "plastic",
+   "rust",
+   "steel"
+  ]
+ },
+ "wallValve": {
+  "triangles": [
+   1718,
+   658,
+   132
+  ],
+  "min": [
+   -0.26,
+   -0.49,
+   -0.0
+  ],
+  "max": [
+   0.26,
+   0.49,
+   0.25
+  ],
+  "slots": [
+   "enamel",
+   "hide",
+   "steel"
+  ]
+ },
+ "wallBox": {
+  "triangles": [
+   316,
+   108,
+   24
+  ],
+  "min": [
+   -0.21,
+   -0.27,
+   0.003
+  ],
+  "max": [
+   0.21,
+   1.26,
+   0.182
+  ],
+  "slots": [
+   "enamel",
+   "glow",
+   "plastic",
+   "steel"
+  ]
+ }
+}

@@ -38,6 +38,15 @@ Original models by script, no brand and no real weapon traced; no downloads.
 
 Grip in the idle pose, deepest point of the glove inside the model (`check_grips.py`, reference `fieldShotgun` 14.4 mm): crossbow 11.3, pipe 10.5, pump 11.5, repeating rifle 14.9, submachine gun 8.3, hunting rifle 9.4, assault rifle 11.0, pistol 4.7 mm.
 
+## Rigs and laboratories (stage Q)
+
+Original work by script, no downloads. The owner named web pages about another game as a reference for the mood; they were not opened and nothing was copied.
+
+| Part | Source |
+| --- | --- |
+| `models-v21/rig_props_v21` (14 models) and `models-v21/lab_props_v21` (10 models), 3 LODs each | `tools/world-art/build_ocean_v21.py` |
+| Patina, rust, gratings, puddles, glass of the ports, steam, glow of the beacons | shaders in `src/rendering/sea/`, no new texture file |
+
 ## Armour and defence of the base (stage O1)
 
 Original work by script, no downloads.

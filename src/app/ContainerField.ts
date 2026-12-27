@@ -42,10 +42,10 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
 /** Containers of one running world: pictures, collision, blows, contents and renewal. */
 export class ContainerField {
   readonly view:LootContainers;readonly spots:ContainerSpot[];private readonly solid=new Set<string>();private readonly byId:Map<string,ContainerSpot>;
-  constructor(private readonly host:ContainerHost){this.view=new LootContainers(host.scene);this.spots=containerSpots(host.environment,host.state().seed,host.state().progression?.lootEdition??1);this.byId=new Map(this.spots.map(spot=>[spot.id,spot]));this.sync();for(const spot of this.spots)this.register(spot);}
+  constructor(private readonly host:ContainerHost){this.view=new LootContainers(host.scene,(x,z)=>host.environment.atmosphere.seaHeightAt(x,z));this.spots=containerSpots(host.environment,host.state().seed,host.state().progression?.lootEdition??1);this.byId=new Map(this.spots.map(spot=>[spot.id,spot]));this.sync();for(const spot of this.spots)this.register(spot);}
   private register(spot:ContainerSpot):void{
     const object=this.view.objectFor(spot.id);if(!object)return;const rule=CONTAINERS[spot.kind];
-    this.host.interactions.register({id:spot.id,kind:rule.hp?'barrel':'container',object,position:()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const emptied=!containerPresent(this.host.state(),spot.id),cs=this.host.language()==='cs',title=spot.lock?cs?'Hlavní bedna trezoru':'Main chest of the vault':CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot),lock=!emptied&&spot.lock?this.host.lock.prompt(spot.lock):null;
+    this.host.interactions.register({id:spot.id,kind:rule.hp?'barrel':'container',object,position:spot.float?()=>({x:spot.x,y:spot.y+this.view.riseOf(spot.id),z:spot.z}):()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const emptied=!containerPresent(this.host.state(),spot.id),cs=this.host.language()==='cs',title=spot.lock?cs?'Hlavní bedna trezoru':'Main chest of the vault':CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot),lock=!emptied&&spot.lock?this.host.lock.prompt(spot.lock):null;
       return rule.hp?{title,action:cs?'ROZBÍT':'BREAK',key:'LMB',health:{current:left,max:rule.hp},progress:left/rule.hp}:emptied?{title,action:cs?'VYBRÁNO':'EMPTY',key:''}:lock?{title,...lock,key:this.host.interactKey()}:spot.nailed?{title,action:this.host.canPry()?(cs?'VYPÁČIT':'PRY OPEN'):cs?'ZATLUČENO':'NAILED SHUT',key:this.host.interactKey(),detail:this.host.canPry()?(cs?'Páčidlem · vzácnější obsah':'With the pry bar · rarer contents'):cs?'Potřebuješ páčidlo':'Needs a pry bar'}:{title,action:cs?'PROHLEDAT':'SEARCH',key:this.host.interactKey()};},interact:()=>{if(!rule.hp)this.open(spot);}});
   }
   private left(spot:ContainerSpot):number{return containerHealth(this.host.state(),spot);}
@@ -70,10 +70,15 @@ export class ContainerField {
     const state=this.host.state();if(state.drops.length+CONTAINERS[spot.kind].loot.length>SAVE.MAX_DROPS){this.host.blocked();return;}
     if(!containerPresent(state,spot.id)||spot.lock&&!this.host.lock.use(spot.lock)||spot.nailed&&!this.host.pry(PRY_WEAR))return;
     const found=emptyContainer(state,state.seed,spot);if(!found)return;const loot=this.host.enrich(found);const over:ItemStack[]=[];for(const stack of loot){const rest=this.host.give(stack.itemId,stack.count);if(rest>0)over.push({itemId:stack.itemId,count:rest});}
-    if(!LIDDED.has(spot.kind))this.view.break(spot.id);this.spill(spot,over,.2);this.sync();this.host.dropsChanged();this.host.opened(spot.kind,{x:spot.x,y:spot.y+.3,z:spot.z},loot,over.length);
+    if(!LIDDED.has(spot.kind))this.view.break(spot.id);this.spill(spot,over,.2);this.sync();this.host.dropsChanged();this.host.opened(spot.kind,{x:spot.x,y:spot.y+this.view.riseOf(spot.id)+.3,z:spot.z},loot,over.length);
   }
-  private spill(spot:ContainerSpot,loot:readonly ItemStack[],radius:number):void{const state=this.host.state();loot.forEach((stack,i)=>{const a=spot.yaw+i/Math.max(1,loot.length)*Math.PI*2,x=spot.x+Math.cos(a)*radius,z=spot.z+Math.sin(a)*radius;state.drops.push({id:`drop-${state.nextId++}`,stack:{...stack},position:{x,y:spot.floor?spot.y:Math.max(spot.y,this.host.environment.heightAt(x,z))+.35+i*.06,z}});});}
-  update(dt:number,camera:THREE.Vector3):void{this.view.update(dt,camera);}
+  private spill(spot:ContainerSpot,loot:readonly ItemStack[],radius:number):void{const state=this.host.state();loot.forEach((stack,i)=>{const a=spot.yaw+i/Math.max(1,loot.length)*Math.PI*2,x=spot.x+Math.cos(a)*radius,z=spot.z+Math.sin(a)*radius;state.drops.push({id:`drop-${state.nextId++}`,stack:{...stack},position:{x,y:spot.floor?spot.y+this.view.riseOf(spot.id):Math.max(spot.y,this.host.environment.heightAt(x,z))+.35+i*.06,z}});});}
+  update(dt:number,camera:THREE.Vector3):void{
+    this.view.update(dt,camera);
+    // What is solid of a crate on the sea goes up and down with it, for whoever is near enough to touch it.
+    for(const spot of this.spots){if(!spot.float||!this.solid.has(spot.id)||Math.hypot(spot.x-camera.x,spot.z-camera.z)>14)continue;const rise=this.view.riseOf(spot.id);if(Math.abs(rise-(this.risen.get(spot.id)??0))<.05)continue;const box=this.view.box(spot.id);if(box){this.risen.set(spot.id,rise);this.host.physics.setStructure(`container:${spot.id}`,[box]);}}
+  }
+  private readonly risen=new Map<string,number>();
   renew(yaw:number):number{const p=this.host.state().player.position,back=renewContainers(this.host.state(),this.spots,{x:p.x,z:p.z,fx:-Math.sin(yaw),fz:-Math.cos(yaw)});if(back.length||this.spots.some(spot=>LIDDED.has(spot.kind)&&!containerPresent(this.host.state(),spot.id)&&this.solid.has(spot.id)!==standsOpen(this.host.state(),spot,Math.hypot(spot.x-p.x,spot.z-p.z))))this.sync();return back.length;}
   dispose():void{for(const spot of this.spots)this.host.interactions.remove(spot.id);for(const id of this.solid)this.host.physics.removeStructure(`container:${id}`);this.solid.clear();this.view.dispose();}
 }

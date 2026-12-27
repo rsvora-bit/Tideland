@@ -4,7 +4,7 @@ import type {CollisionBox} from '../../physics/PhysicsWorld';
 import type {Vec3} from '../../core/types';
 
 /** Surfaces of `V4SurfaceLibrary` used by roads and railways. */
-export type KitSlot='concrete'|'wood'|'planks'|'steel'|'rust'|'enamel'|'sheet'|'glass'|'glow'|'plastic'|'stone'|'gravel'|'canvas';
+export type KitSlot='concrete'|'wood'|'planks'|'steel'|'rust'|'enamel'|'sheet'|'glass'|'glow'|'plastic'|'stone'|'gravel'|'canvas'|/** Open steel floor: seen through between its bars. Only the oil rigs have a material for it. */'grating';
 type Tint=readonly [number,number,number];
 interface Part{/** Corners of narrow tops (1: kerbs, steps, copings, water does not stand there) and twice the pattern of a station. */dry:number[];pos:number[];nor:number[];uv:number[];col:number[];index:number[]}
 /** Metres to which small pieces are drawn: something of 0.8 m is seven points high there on a full HD screen. */

@@ -5,11 +5,16 @@ import {RIG_POOL} from '../../world/largeRigPlan';
 import type {CollisionBox} from '../../physics/PhysicsWorld';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import {Kit,frame,showKit,within,type KitSlot,type UnderLight} from '../transport/kit';
-import {flameMaterial,rigMaterial} from './rigMaterial';
+import {DUCT,RIG_ALARMS,ductFloor,rigDeckLabel,rigDucts,rigFittings,rigSteam,type RigDuct} from '../../world/rigFittings';
+import {AlarmGlow,Steam} from './rigEffects';
+import {SeaProps,type PropSpot} from './seaProps';
+import {flameMaterial,gratingShadow,rigMaterial} from './rigMaterial';
 
 type Tint=readonly [number,number,number];type V=readonly [number,number,number];
-const ORANGE:Tint=[.74,.24,.07],WHITE:Tint=[.70,.71,.67],DECK:Tint=[.30,.33,.32],DARK:Tint=[.13,.15,.15],STEEL:Tint=[.48,.50,.49],YELLOW:Tint=[.72,.50,.08],RED:Tint=[.50,.08,.05],BLUE:Tint=[.10,.24,.40],TEAL:Tint=[.13,.27,.27],PALE:Tint=[.50,.55,.51],WOOD:Tint=[.55,.42,.28];
+const ORANGE:Tint=[.74,.24,.07],WHITE:Tint=[.70,.71,.67],DECK:Tint=[.30,.33,.32],DARK:Tint=[.13,.15,.15],STEEL:Tint=[.48,.50,.49],YELLOW:Tint=[.72,.50,.08],RED:Tint=[.50,.08,.05],BLUE:Tint=[.10,.24,.40],TEAL:Tint=[.13,.27,.27],PALE:Tint=[.50,.55,.51],WOOD:Tint=[.55,.42,.28],NAVY:Tint=[.13,.21,.27],RUSTRED:Tint=[.40,.11,.06];
 const UP=new THREE.Vector3(0,1,0);
+/** A grate of a ventilation shaft: where it hangs, which deck it is on and which one lies at the other end. */
+export interface RigHatch{id:string;m:THREE.Matrix4;/** Middle of the opening. */at:THREE.Vector3;deck:number;to:number;open:number;wanted:boolean}
 interface Lamp{x:number;y:number;z:number;room:string|null;level:number;power:number;color:Tint;/** Waits for a fuse. */fused:boolean;fit?:RigLamp['fit']}
 /** Metres to which the furniture of a room is drawn on the large rig. */
 const INSIDE=75;
@@ -22,20 +27,21 @@ export class RigWorks{
   fuseBox!:THREE.Matrix4;reader!:THREE.Matrix4;button!:THREE.Matrix4;/** Middle of the locked doorway on the floor. */gate!:THREE.Matrix4;
   readonly hums:{x:number;y:number;z:number;kind:'generator'|'buzz'|'flare'}[]=[];
   private readonly at:THREE.Matrix4;private readonly body:THREE.Group;private readonly leaf:THREE.Group;private readonly lamps:Lamp[]=[];private readonly own:{dispose():unknown}[]=[];private readonly material:THREE.Material[]=[];
-  private readonly flames:THREE.Mesh;private readonly lights:{fuse:THREE.MeshBasicMaterial;door:THREE.MeshBasicMaterial};private signs:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;private readonly boards:{m:THREE.Matrix4;text:Sign;width:number}[]=[];
+  private readonly flames:THREE.Mesh;private readonly lights:{fuse:THREE.MeshBasicMaterial;door:THREE.MeshBasicMaterial};private signs:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;private readonly boards:{m:THREE.Matrix4;text:Sign|Level;width:number}[]=[];
   private readonly inv:THREE.Matrix4;private readonly q=new THREE.Vector3();
   private readonly L:RigLayout;private readonly large:boolean;/** Moves the furniture of a room of the small rig into one of the same size elsewhere. */private sx=0;private sz=0;
-  /** Red lamps that turn while the vault is being opened. */private readonly beacons:THREE.MeshBasicMaterial|null=null;
+  /** Red lamps that turn while the vault is being opened. */private readonly beacons:THREE.MeshBasicMaterial|null=null;private readonly glow:AlarmGlow|null=null;private readonly steam:Steam;
+  /** Pipes, cabinets, tanks and other fittings out of the model pack. */readonly props:SeaProps;readonly hatches:RigHatch[]=[];private readonly grilles:number[]=[];private readonly fit:ReturnType<typeof rigFittings>;private readonly ducts:readonly RigDuct[];
   constructor(readonly rig:Rig,private readonly bedAt:(x:number,z:number)=>number){
-    this.L=rigLayout(rig);this.large=rig.size==='large';const L=this.L;
+    this.L=rigLayout(rig);this.large=rig.size==='large';this.fit=rigFittings(rig);this.ducts=rigDucts(rig);const L=this.L;
     this.at=frame(rig.x,0,rig.z,rig.yaw);this.inv=this.at.clone().invert();this.root.name=`Oil rig ${rig.id}`;this.lampPlan();
     const kit=new Kit(true),light=(p:THREE.Vector3,n:THREE.Vector3,slot:KitSlot)=>this.lightAt(p,n,slot);kit.light=light;
-    this.legs(kit);L.decks.forEach((_,i)=>this.deck(kit,i));for(const s of L.stairs)this.stair(kit,s);for(const p of L.pads)this.pad(kit,p);for(const r of L.rooms)this.room(kit,r);this.goods(kit);this.tower(kit);this.crane(kit);this.flare(kit);this.fittings(kit);if(this.large)this.dock(kit);
-    this.triangles=kit.triangles;this.solids=[...kit.solids];this.body=kit.build('rig');this.root.add(this.body);
+    this.legs(kit);L.decks.forEach((_,i)=>this.deck(kit,i));for(const s of L.stairs)this.stair(kit,s);for(const p of L.pads)this.pad(kit,p);for(const r of L.rooms)this.room(kit,r);this.goods(kit);this.tower(kit);this.crane(kit);this.flare(kit);this.fittings(kit);if(this.large)this.dock(kit);this.markings(kit);const spots=this.equip(kit);for(const d of this.ducts)this.duct(kit,d,spots);
+    this.triangles=kit.triangles;this.solids=[...kit.solids];this.body=kit.build('rig');this.root.add(this.body);this.props=new SeaProps('Rig fittings',spots);this.root.add(this.props.root);this.steam=new Steam(rigSteam(rig).map(p=>({at:this.w(p.x,p.y,p.z),way:p.yaw+rig.yaw})));this.root.add(this.steam.mesh);
     const k=new Kit();k.light=light;this.door(k);this.leaf=k.build('rig');this.root.add(this.leaf);
     const fg=new THREE.PlaneGeometry(2.6,5.2).translate(0,2.6,0),fm=flameMaterial();this.flames=new THREE.Mesh(fg,fm);const second=new THREE.Mesh(fg,fm);second.rotation.y=Math.PI/2;this.flames.add(second);const tip=this.w(...L.flare.to);this.flames.position.copy(tip).y+=.5;this.flames.rotation.z=.12;this.flames.name=second.name='Rig flare';this.flames.renderOrder=second.renderOrder=7;this.root.add(this.flames);this.own.push(fg,fm);this.hums.push({x:tip.x,y:tip.y,z:tip.z,kind:'flare'});
     const lamp=(m:THREE.Matrix4,r:number)=>{const g=new THREE.SphereGeometry(r,10,8),mat=new THREE.MeshBasicMaterial({color:0x3a0805}),o=new THREE.Mesh(g,mat);o.name='Rig signal';o.applyMatrix4(m);this.root.add(o);this.own.push(g,mat);return mat;};this.lights={fuse:lamp(within(this.fuseBox,.14,.3,.0),.035),door:lamp(within(this.reader,0,.2,0),.03)};
-    if(this.large){const g=new THREE.SphereGeometry(.16,12,8),mat=this.beacons=new THREE.MeshBasicMaterial({color:0x2a0503});this.own.push(g,mat);for(const [x,level,z] of ALARMS){const o=new THREE.Mesh(g,mat);o.name='Rig alarm';o.position.copy(this.w(x,this.floor(level)+3.55,z));this.root.add(o);}}
+    if(this.large){const g=new THREE.SphereGeometry(.135,14,10),mat=this.beacons=new THREE.MeshBasicMaterial({color:0x2a0503});this.own.push(g,mat);for(const [x,level,z] of RIG_ALARMS){const o=new THREE.Mesh(g,mat);o.name='Rig alarm';o.position.copy(this.w(x,this.floor(level)+3.55,z));this.root.add(o);}this.glow=new AlarmGlow(RIG_ALARMS.map(([x,level,z])=>this.w(x,this.floor(level)+3.55,z)));this.root.add(this.glow.mesh);}
   }
   private floor(level:number):number{return this.L.decks[level]!.y;}
   private m(x:number,y:number,z:number,yaw=0,pitch=0,roll=0):THREE.Matrix4{return within(this.at,x+this.sx,y,z+this.sz,yaw,pitch,roll);}
@@ -47,16 +53,18 @@ export class RigWorks{
   private lampPlan():void{
     const warm:Tint=[1,.80,.54],cold:Tint=[.86,.95,1],put=(x:number,y:number,z:number,level:number,room:Lamp['room'],power:number,color:Tint,fused=false)=>this.lamps.push({x,y,z,level,room,power,color,fused});
     for(const r of this.L.rooms){const y=this.floor(r.level)+r.h-.3,cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,locked=r.id===this.L.room;for(const s of [-1.8,1.8])put(cx+s,y,cz,r.level,r.id,locked?4.6:4.2,r.kind==='cabin'?warm:cold,locked);if(locked)put(r.x0+.6,y,r.z1-.5,r.level,r.id,.9,[1,.16,.08]);}
-    for(const l of this.L.lamps)this.lamps.push({...l,room:null,fused:false});
+    for(const l of this.L.lamps)this.lamps.push({...l,room:null,fused:false});this.ducts.forEach((d,i)=>{const x=(d.x0+d.x1)/2;put(x,ductFloor(this.L,d,x)+DUCT.high-.12,-this.L.half-DUCT.back-DUCT.wide/2,d.low,`duct${i}`,2.6,[1,.66,.36]);});
   }
   private roomAt(x:number,y:number,z:number):RigRoom|null{for(const r of this.L.rooms){const f=this.floor(r.level);if(x>r.x0-.02&&x<r.x1+.02&&z>r.z0-.02&&z<r.z1+.02&&y>f-.05&&y<f+r.h+.02)return r;}return null;}
+  /** Name of the shaft in which a point lies. */
+  private ductAt(x:number,y:number,z:number):string|null{const e=this.L.half+DUCT.back;if(z>-e+.01||z<-e-DUCT.wide-.01)return null;const i=this.ducts.findIndex(d=>{if(x<d.x0-DUCT.half-.01||x>d.x1+DUCT.half+.01)return false;const f=ductFloor(this.L,d,x);return y>f-.02&&y<f+DUCT.high+.02;});return i<0?null:`duct${i}`;}
   private lightAt(p:THREE.Vector3,n:THREE.Vector3,slot:KitSlot):UnderLight{
-    if(slot==='glow')return[0,0,0,0,1,0];const q=this.q.copy(p).applyMatrix4(this.inv),x=q.x,y=q.y,z=q.z,c=Math.cos(this.rig.yaw),s=Math.sin(this.rig.yaw),nx=n.x*c-n.z*s,nz=n.x*s+n.z*c,/* a little in front of the face, so that both sides of a wall know their room */room=this.roomAt(x+nx*.05,y+n.y*.05,z+nz*.05),out=[0,0,0];let live=0;
+    if(slot==='glow')return[0,0,0,0,1,0];const q=this.q.copy(p).applyMatrix4(this.inv),x=q.x,y=q.y,z=q.z,c=Math.cos(this.rig.yaw),s=Math.sin(this.rig.yaw),nx=n.x*c-n.z*s,nz=n.x*s+n.z*c,/* a little in front of the face, so that both sides of a wall know their room */room=this.roomAt(x+nx*.05,y+n.y*.05,z+nz*.05),duct=room?null:this.ductAt(x+nx*.05,y+n.y*.05,z+nz*.05),here=room?.id??duct,out=[0,0,0];let live=0;
     if(y<-2)return[0,0,0,0,1,0];
-    for(const l of this.lamps){if((l.room??null)!==(room?.id??null))continue;const dx=l.x-x,dy=l.y-y,dz=l.z-z,d2=dx*dx+dy*dy+dz*dz;if(d2>150)continue;/* decks keep the light of the floor above and below away */if(!room&&(y>l.y+.7&&l.level<this.L.decks.length-1||l.level>0&&y<this.floor(l.level)-.3&&!(l.level===1&&y<2)))continue;const d=Math.sqrt(d2)||1,face=Math.max(0,(dx*nx+dy*n.y+dz*nz)/d),w=l.power*(.14+.86*face)/(1.5+d2)*.62;if(l.fused)live+=w;else for(let i=0;i<3;i++)out[i]!+=l.color[i]!*w;}
+    for(const l of this.lamps){if((l.room??null)!==here)continue;const dx=l.x-x,dy=l.y-y,dz=l.z-z,d2=dx*dx+dy*dy+dz*dz;if(d2>150)continue;/* decks keep the light of the floor above and below away */if(!here&&(y>l.y+.7&&l.level<this.L.decks.length-1||l.level>0&&y<this.floor(l.level)-.3&&!(l.level===1&&y<2)))continue;const d=Math.sqrt(d2)||1,face=Math.max(0,(dx*nx+dy*n.y+dz*nz)/d),w=l.power*(.14+.86*face)/(1.5+d2)*.62;if(l.fused)live+=w;else for(let i=0;i<3;i++)out[i]!+=l.color[i]!*w;}
     // Little sky comes into a room or below a deck; more of it near the edge.
-    let sky=1;if(room)sky=.5;else for(const d of this.L.decks)if(d.level>1&&y<d.y-.05&&y>this.floor(d.level-1)-.4&&x>d.x0&&x<d.x1&&z>d.z0&&z<d.z1){const edge=Math.min(x-d.x0,d.x1-x,z-d.z0,d.z1-z);sky=Math.min(sky,.88-.34*Math.min(1,edge/6));}if(y<this.floor(1)-.3&&y>1&&Math.abs(x)<this.L.half&&Math.abs(z)<this.L.half)sky=.6;
-    if(room)for(let i=0;i<3;i++)out[i]!+=.012;return[out[0]!,out[1]!,out[2]!,live,sky,0];
+    let sky=1;if(room)sky=.5;else if(duct)sky=.36;else for(const d of this.L.decks)if(d.level>1&&y<d.y-.05&&y>this.floor(d.level-1)-.4&&x>d.x0&&x<d.x1&&z>d.z0&&z<d.z1){const edge=Math.min(x-d.x0,d.x1-x,z-d.z0,d.z1-z);sky=Math.min(sky,.88-.34*Math.min(1,edge/6));}if(y<this.floor(1)-.3&&y>1&&Math.abs(x)<this.L.half&&Math.abs(z)<this.L.half)sky=.6;
+    if(here)for(let i=0;i<3;i++)out[i]!+=.012;return[out[0]!,out[1]!,out[2]!,live,sky,0];
   }
 
   private legs(kit:Kit):void{
@@ -73,7 +81,10 @@ export class RigWorks{
   }
   private deck(kit:Kit,i:number):void{
     const d=this.L.decks[i]!,roof=i===this.L.decks.length-1,T=.22,nx=Math.round((d.x1-d.x0)/1.3),nz=Math.round((d.z1-d.z0)/1.3),dx=(d.x1-d.x0)/nx,dz=(d.z1-d.z0)/nz;
-    for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){const x=d.x0+a*dx,z=d.z0+b*dz,quad=(y:number,up:boolean)=>kit.quad('steel',(up?[[x,z+dz],[x+dx,z+dz],[x+dx,z],[x,z]]:[[x,z],[x+dx,z],[x+dx,z+dz],[x,z+dz]]).map(([u,v])=>this.w(u!,y,v!)),up?roof?[.22,.27,.25]:DECK:DARK);quad(d.y,true);quad(d.y-T,false);}
+    // Plates where things stand, open gratings along the edges and across the bays, so the sea and the decks below show through.
+    const open=Array.from({length:nx},(_,a)=>Array.from({length:nz},(_,b)=>this.grated(i,a,b,nx,nz,d.x0+(a+.5)*dx,d.z0+(b+.5)*dz)));
+    for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){const x=d.x0+a*dx,z=d.z0+b*dz,quad=(y:number,up:boolean,grate=false)=>kit.quad(grate?'grating':'steel',(up?[[x,z+dz],[x+dx,z+dz],[x+dx,z],[x,z]]:[[x,z],[x+dx,z],[x+dx,z+dz],[x,z+dz]]).map(([u,v])=>this.w(u!,y,v!)),up?roof&&!grate?[.22,.27,.25]:grate?STEEL:DECK:[.20,.22,.22],grate?[[0,0],[1.32,0],[1.32,1.32],[0,1.32]]:undefined);
+      if(open[a]![b]){quad(d.y,true,true);/* a frame round the open bay */for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]] as const)if(open[a+u]?.[b+v]===false)this.box(kit,'steel',x+dx/2+u*(dx/2-.015),d.y-T/2-.004,z+dz/2+v*(dz/2-.015),[u?.03:dx,T,u?dz:.03],DARK);continue;}quad(d.y,true);quad(d.y-T,false);}
     kit.solid(this.m((d.x0+d.x1)/2,d.y-T/2,(d.z0+d.z1)/2),[d.x1-d.x0,T,d.z1-d.z0]);
     // Seams of the plates, the fascia and girders below.
     for(let a=2;a<nx;a+=2)this.box(kit,'steel',d.x0+a*dx,d.y+.004,(d.z0+d.z1)/2,[.03,.008,d.z1-d.z0],DARK);
@@ -84,16 +95,24 @@ export class RigWorks{
     // Railings run round the edge and leave out the ways to the flights. The landing is open to the boats.
     const gaps:Record<RigSide,(readonly [number,number])[]>={north:[],south:[],east:[],west:[]};
     if(i===0)for(const side of ['north','south','east','west'] as const)gaps[side].push(...this.L.landingGaps[side]??[]);
-    else{for(const p of this.L.pads){if(p.y!==d.y)continue;if(p.x0===d.x1)gaps.east.push([p.z0+.05,p.z1-.05]);else if(p.x1===d.x0)gaps.west.push([p.z0+.05,p.z1-.05]);else if(p.z0===d.z1)gaps.south.push([p.x0+.05,p.x1-.05]);}for(const list of Object.values(gaps))list.sort((a,b)=>a[0]-b[0]);}
+    else{for(const p of this.L.pads){if(p.y!==d.y)continue;if(p.x0===d.x1)gaps.east.push([p.z0+.05,p.z1-.05]);else if(p.x1===d.x0)gaps.west.push([p.z0+.05,p.z1-.05]);else if(p.z0===d.z1)gaps.south.push([p.x0+.05,p.x1-.05]);}/* the grates of the shafts stand in the railing */for(const o of this.ducts)for(const [on,x] of [[o.low,o.x0],[o.high,o.x1]] as const)if(on===i)gaps.north.push([x-DUCT.half,x+DUCT.half]);for(const list of Object.values(gaps))list.sort((a,b)=>a[0]-b[0]);}
     for(const side of ['north','south','east','west'] as const){const flat=side==='north'||side==='south',from=flat?d.x0:d.z0,to=flat?d.x1:d.z1,line=side==='north'?d.z0:side==='south'?d.z1:side==='east'?d.x1:d.x0;let at=from;for(const [a,b] of [...gaps[side],[to,to]] as const){if(a-at>.3)flat?this.rail(kit,at,line,a,line,d.y):this.rail(kit,line,at,line,a,d.y);at=b;}}
+  }
+  /** Whether a tile of a deck is a grating: walkways along the edges and every other bay in the middle; never below a room, the tower, the crane, tanks or the helipad. */
+  private grated(level:number,a:number,b:number,nx:number,nz:number,x:number,z:number):boolean{
+    const L=this.L,edge=Math.min(a,b,nx-1-a,nz-1-b);if(!level)return edge>0;const far=(px:number,pz:number,r:number)=>Math.hypot(px-x,pz-z)>r+.95,{heliport:h,tower:t,crane:c}=L;
+    if(L.rooms.some(r=>r.level===level&&x>r.x0-.7&&x<r.x1+.7&&z>r.z0-.7&&z<r.z1+.7)||level===t.level&&Math.max(Math.abs(t.x-x),Math.abs(t.z-z))<t.half+.8||level===c.level&&!far(c.x,c.z,c.r)||level===1&&L.tanks.some(o=>!far(o.x,o.z,o.r)))return false;
+    if(level===L.decks.length-1)return edge<2&&far(h.x,h.z,h.r+.2);return edge<2||Math.floor(a/5)%2===1&&Math.floor(b/4)%2===(level&1);
   }
   private rail(kit:Kit,x0:number,z0:number,x1:number,z1:number,y:number):void{
     const l=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(l/1.7)),cx=(x0+x1)/2,cz=(z0+z1)/2,flat=Math.abs(x1-x0)>Math.abs(z1-z0),size=(h:number,t:number):V=>flat?[l,h,t]:[t,h,l];for(let i=0;i<=n;i++)this.box(kit,'enamel',x0+(x1-x0)*i/n,y+RIG.RAIL/2,z0+(z1-z0)*i/n,[.05,RIG.RAIL,.05],YELLOW);
-    for(const h of [.55,RIG.RAIL])this.box(kit,'enamel',cx,y+h,cz,size(.05,.05),YELLOW);this.box(kit,'enamel',cx,y+.08,cz,size(.15,.02),YELLOW);kit.solid(this.m(cx,y+RIG.RAIL/2,cz),size(RIG.RAIL,.1));
+    for(const h of [.55,RIG.RAIL])this.box(kit,'enamel',cx,y+h,cz,size(.05,.05),YELLOW);this.box(kit,'enamel',cx,y+.08,cz,size(.15,.02),YELLOW);
+    // Painted sheets close some bays of the longer railings against the wind.
+    if(n>4)for(let i=0;i<n;i++){const c=PANELS[(i+Math.round(y*3+Math.abs(x0+z0)))%PANELS.length];if(!c)continue;const f=(i+.5)/n,w=l/n-.12;this.box(kit,'enamel',x0+(x1-x0)*f,y+.60,z0+(z1-z0)*f,flat?[w,.84,.03]:[.03,.84,w],c);for(const k of [-.25,.25])this.box(kit,'enamel',x0+(x1-x0)*(f+k/n),y+.60,z0+(z1-z0)*(f+k/n),flat?[.05,.84,.06]:[.06,.84,.05],c);}kit.solid(this.m(cx,y+RIG.RAIL/2,cz),size(RIG.RAIL,.1));
   }
   private stair(kit:Kit,s:RigStair):void{
     const run=Math.hypot(s.x1-s.x0,s.z1-s.z0),rise=s.y1-s.y0,n=Math.round(rise/.2),dx=(s.x1-s.x0)/run,dz=(s.z1-s.z0)/run,yaw=Math.atan2(dx,dz),base=this.m(s.x0,s.y0,s.z0,yaw),W=RIG.STAIR,deep=run/n,h=rise/n,pitch=-Math.atan2(rise,run),long=Math.hypot(run,rise);
-    for(let i=0;i<n;i++){const y=h*(i+1),z=(i+.5)*deep;kit.box('steel',within(base,0,y-.02,z),[W-.06,.04,deep+.02],STEEL);kit.box('enamel',within(base,0,y+.003,z-deep/2+.03),[W-.06,.012,.05],YELLOW);}
+    for(let i=0;i<n;i++){const y=h*(i+1),z=(i+.5)*deep;{const t=within(base,0,y,z),w=(W-.06)/2,e=(deep+.02)/2;kit.within(190,()=>kit.quad('grating',([[-w,-e],[-w,e],[w,e],[w,-e]] as const).map(([u,v])=>new THREE.Vector3(u,0,v).applyMatrix4(t)),STEEL,[[0,0],[.30,0],[.30,1.32],[0,1.32]]));for(const s of [-1,1])kit.box('steel',within(t,0,-.02,s*(e-.012)),[W-.06,.045,.024],STEEL);}kit.box('enamel',within(base,0,y+.003,z-deep/2+.03),[W-.06,.012,.05],YELLOW);}
     for(const side of [-1,1]){const x=side*(W/2-.02);kit.box('enamel',within(base,x,rise/2-.02,run/2,0,pitch),[.06,.28,long],ORANGE);for(const up of [.55,RIG.RAIL])kit.box('enamel',within(base,x,rise/2+up,run/2,0,pitch),[.05,.05,long],YELLOW);for(let i=0;i<=5;i++)kit.box('enamel',within(base,x,rise*i/5+.5,run*i/5),[.05,1.1,.05],YELLOW);
       // Railings of the flight are as steep as it is.
       const e=.05,c:THREE.Vector3[]=[];for(const u of [x-e,x+e])for(const [z,y] of [[0,-.1],[run,rise-.1],[0,RIG.RAIL],[run,rise+RIG.RAIL]] as const)c.push(new THREE.Vector3(u,y,z).applyMatrix4(base));kit.hull(c);}
@@ -101,7 +120,9 @@ export class RigWorks{
     const c:THREE.Vector3[]=[];for(const u of [-W/2,W/2])for(const [z,y] of [[-.12,-.09],[run,rise],[run,rise-.3],[.3,-.09]] as const)c.push(new THREE.Vector3(u,y,z).applyMatrix4(base));kit.hull(c);
     if(s.y0>1)for(const k of [.35,.8])this.beam(kit,'steel',[s.x0+dx*run*k,s.y0+rise*k-.2,s.z0+dz*run*k],[s.x0+dx*run*k-(Math.abs(dz)>.5?Math.sign(s.x0)*1.1:0),s.y0+rise*k-1.4,s.z0+dz*run*k-(Math.abs(dx)>.5?1.2:0)],.05,TEAL);
   }
-  private pad(kit:Kit,p:RigPad):void{const cx=(p.x0+p.x1)/2,cz=(p.z0+p.z1)/2;this.box(kit,'steel',cx,p.y-.06,cz,[p.x1-p.x0,.12,p.z1-p.z0],DECK,true);this.box(kit,'enamel',cx,p.y-.2,cz,[p.x1-p.x0-.1,.16,p.z1-p.z0-.1],ORANGE);for(const side of ['north','south','east','west'] as const){if(p.open.includes(side))continue;const [sx,sz]=SIDE[side];sx?this.rail(kit,sx>0?p.x1-.04:p.x0+.04,p.z0,sx>0?p.x1-.04:p.x0+.04,p.z1,p.y):this.rail(kit,p.x0,sz>0?p.z1-.04:p.z0+.04,p.x1,sz>0?p.z1-.04:p.z0+.04,p.y);}
+  /** A level piece of open floor. */
+  private plank(kit:Kit,x:number,y:number,z:number,w:number,d:number):void{const u=Math.max(1,Math.round(w/.06))*.06,v=Math.max(1,Math.round(d/.12))*.12;kit.quad('grating',([[-1,1],[1,1],[1,-1],[-1,-1]] as const).map(([a,b])=>this.w(x+a*w/2,y,z+b*d/2)),STEEL,[[0,0],[u,0],[u,v],[0,v]]);}
+  private pad(kit:Kit,p:RigPad):void{const cx=(p.x0+p.x1)/2,cz=(p.z0+p.z1)/2,W=p.x1-p.x0,D=p.z1-p.z0;kit.solid(this.m(cx,p.y-.06,cz),[W,.12,D]);this.plank(kit,cx,p.y,cz,W,D);for(const s of [-1,1]){this.box(kit,'enamel',cx,p.y-.14,cz+s*(D/2-.05),[W,.26,.1],ORANGE);this.box(kit,'enamel',cx+s*(W/2-.05),p.y-.14,cz,[.1,.26,D],ORANGE);}this.box(kit,'steel',cx,p.y-.12,cz,[.08,.16,D-.1],TEAL);for(const side of ['north','south','east','west'] as const){if(p.open.includes(side))continue;const [sx,sz]=SIDE[side];sx?this.rail(kit,sx>0?p.x1-.04:p.x0+.04,p.z0,sx>0?p.x1-.04:p.x0+.04,p.z1,p.y):this.rail(kit,p.x0,sz>0?p.z1-.04:p.z0+.04,p.x1,sz>0?p.z1-.04:p.z0+.04,p.y);}
     const joined=this.L.decks.find(d=>d.y===p.y&&(p.x0===d.x1||p.x1===d.x0));if(joined){const edge=p.x0===joined.x1?joined.x1-.2:joined.x0+.2;this.beam(kit,'steel',[cx,p.y-.2,p.z0+.2],[edge,p.y-1.7,p.z0+.2],.06,TEAL);this.beam(kit,'steel',[cx,p.y-.2,p.z1-.2],[edge,p.y-1.7,p.z1-.2],.06,TEAL);}}
 
   /** Walls of sheet outside and paint inside, with the openings of the plan. */
@@ -187,8 +208,10 @@ export class RigWorks{
   private flare(kit:Kit):void{const a=this.L.flare.from,b=this.L.flare.to,n=8,p=(f:number,s:number,h:number):V=>[a[0]+(b[0]-a[0])*f+s*.7071,a[1]+(b[1]-a[1])*f+h,a[2]+(b[2]-a[2])*f+s*.7071];for(const [s,h] of [[-.5,0],[.5,0],[0,.8]] as const)this.beam(kit,'enamel',p(0,s,h),p(1,s*.4,h*.4),.07,ORANGE);for(let i=0;i<n;i++){const k=1-.6*i/n,l=1-.6*(i+1)/n;this.beam(kit,'enamel',p(i/n,-.5*k,0),p((i+1)/n,.5*l,0),.035,WHITE);this.beam(kit,'enamel',p(i/n,-.5*k,0),p((i+1)/n,0,.8*l),.035,WHITE);this.beam(kit,'enamel',p(i/n,.5*k,0),p((i+1)/n,0,.8*l),.035,WHITE);}this.beam(kit,'rust',p(0,0,.3),[b[0],b[1]+.5,b[2]],.09,[.42,.36,.31],9);kit.tube('steel',this.m(b[0],b[1],b[2]),.16,.26,.55,12,DARK);}
   private fittings(kit:Kit):void{
     const roof=this.L.decks.at(-1)!,top=roof.y,{x:hx,z:hz,r:hr}=this.L.heliport,k=hr/5.6,n=this.large?12:8;// The landing circle with its letter, lamps round it and a wind sock.
-    for(let i=0;i<48;i++){const a=i/48*Math.PI*2,b=(i+1)/48*Math.PI*2,q=(r:number,t:number)=>this.w(hx+Math.cos(t)*r,top+.012,hz+Math.sin(t)*r);kit.quad('enamel',[q(hr,b),q(hr,a),q(hr-.5,a),q(hr-.5,b)],YELLOW);}for(const [x,z,w,d] of [[-1.1,0,.5,3.4],[1.1,0,.5,3.4],[0,0,1.8,.5]] as const)this.box(kit,'enamel',hx+x*k,top+.01,hz+z*k,[w*k,.012,d*k],WHITE);
-    for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2,x=hx+Math.cos(a)*(hr+.5),z=hz+Math.sin(a)*(hr+.5);kit.tube('steel',this.m(x,top,z),.1,.08,.06,10,DARK);kit.tube('glow',this.m(x,top+.06,z),.06,.05,.05,10,[.2,1,.35]);}
+    {const ring=(r1:number,r0:number,y:number,tint:Tint,m=48)=>{for(let i=0;i<m;i++){const a=i/m*Math.PI*2,b=(i+1)/m*Math.PI*2,q=(r:number,t:number)=>this.w(hx+Math.cos(t)*r,top+y,hz+Math.sin(t)*r);kit.quad('enamel',[q(r1,b),q(r1,a),q(r0,a),q(r0,b)],tint);}};
+      for(let i=0;i<4;i++)ring(hr*(4-i)/4,hr*(3-i)/4,.012,[.075,.115,.125]);ring(hr,hr-.85*k,.026,[.82,.56,.05],64);ring(hr+.16,hr,.020,WHITE,64);
+      const bar=(x:number,z:number,w:number,d:number,y:number,tint:Tint)=>this.box(kit,'enamel',hx+x*k,top+y,hz+z*k,[w*k,.010,d*k],tint);for(const s of [-1,1]){bar(s*1.25,0,1.02,4.5,.030,[.82,.56,.05]);}bar(0,0,1.6,1.02,.030,[.82,.56,.05]);for(const s of [-1,1])bar(s*1.25,0,.80,4.28,.040,[.86,.87,.82]);bar(0,0,1.8,.80,.040,[.86,.87,.82]);}
+    for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2,x=hx+Math.cos(a)*(hr+.5),z=hz+Math.sin(a)*(hr+.5);kit.tube('enamel',this.m(x,top,z),.15,.12,.07,12,YELLOW);kit.tube('glow',this.m(x,top+.07,z),.085,.06,.09,12,i%3?[.15,1,.32]:[1,.72,.18]);}
     {const x=roof.x0+.4,z=roof.z1-.4;this.beam(kit,'steel',[x,top,z],[x,top+3.6,z],.04,STEEL);kit.tube('canvas',this.m(x,top+3.4,z,.7,1.35),.24,.1,1.4,12,[.8,.28,.06],false);}
     for(const l of this.lamps){if(!l.fit)continue;if(l.fit==='pole'){this.beam(kit,'steel',[l.x,top,l.z],[l.x,l.y+.2,l.z],.06,STEEL);this.box(kit,'steel',l.x,l.y+.16,l.z,[.5,.3,.3],DARK);this.box(kit,'glow',l.x,l.y,l.z,[.42,.03,.22],l.color);}else if(l.fit!=='ceiling'){this.box(kit,'steel',l.x,l.y+.12,l.z,[.4,.2,.26],DARK);this.box(kit,'glow',l.x,l.y,l.z,[.32,.04,.2],l.color);if(l.fit==='landing')this.beam(kit,'steel',[l.x,l.y+.2,l.z],[l.x,this.floor(1)-.4,l.z-.5],.04,STEEL);else this.beam(kit,'steel',[l.x,this.floor(l.level),l.z],[l.x,l.y+.1,l.z],.06,STEEL);}else{this.box(kit,'steel',l.x,l.y+.12,l.z,[.3,.12,.3],DARK);kit.tube('glow',this.m(l.x,l.y-.06,l.z),.08,.11,.14,10,l.color);}}
     // The landing goes down into the water: a boat comes to its side and never under it. Wooden fenders on the outside.
@@ -198,7 +221,7 @@ export class RigWorks{
     {const x=roof.x1-.5,z=roof.z0+.5;this.beam(kit,'steel',[x,top,z],[x,top+7,z],.05,STEEL);for(const h of [3,4.4,5.8])this.beam(kit,'steel',[x-.6,top+h,z],[x+.6,top+h,z],.02,STEEL);kit.tube('enamel',this.m(x,top+2.2,z+.2,0,1.1),.5,.05,.22,16,WHITE);}
     const f=(level:number)=>this.floor(level),E=Math.PI/2,large=this.large;
     for(const [x,y,z,yaw] of large?[[-7,f(1)+.6,18.9,0],[18.9,f(2)+.6,-4,E],[-18.9,f(3)+.6,-8,-E],[-6,f(4)+.6,6.9,0],[4.9,f(5)+.6,-9,E]] as const:[[-3,f(1)+.6,12.9,0],[12.9,f(2)+.6,3.4,E],[-7.4,2,13.28,0]] as const)for(let i=0;i<14;i++){const a=i/14*Math.PI*2;kit.box('enamel',within(this.m(x,y,z,yaw),Math.cos(a)*.3,Math.sin(a)*.3,.08,0,0,a),[.1,.15,.1],i%4<2?ORANGE:WHITE);}
-    {const d=this.L.decks[0]!;for(let x=d.x0+.6;x<d.x1;x+=1.7){kit.tube('plastic',this.m(x,.35,d.z1+.14),.17,.17,.9,10,[.06,.06,.06]);}for(const x of [d.x0+2.6,d.x1-2.4]){kit.tube('steel',this.m(x,1.4,d.z1-.4),.09,.09,.34,10,DARK);this.box(kit,'steel',x,1.72,d.z1-.4,[.42,.07,.12],DARK);}}
+    {const d=this.L.decks[0]!;void d;}
     for(const [x,y,z] of large?[[-15,f(1),-9.82],[11.2,f(1),-9.32],[-14,f(2),-10.32],[-13.4,f(3),-10.82],[-1.4,f(3),-10.82],[-9.3,f(4),-10.32],[-12.4,f(5),-8.32]] as const:[[-8.6,f(1),-3.82],[2.9,f(1),-4.82],[-3.5,f(2),-4.3]] as const){kit.tube('enamel',this.m(x,y+.7,z),.08,.08,.45,12,RED);this.box(kit,'steel',x,y+1.2,z,[.05,.12,.05],DARK);}
     if(!large)this.boards.push({m:this.m(-7.5,f(1)+2.55,-3.925),text:'generator',width:1.9},{m:this.m(4,f(1)+2.55,-4.925),text:'cabin',width:1.6},{m:this.m(-4.6,f(2)+2.6,-4.425),text:'control',width:1.9},{m:this.m(5.925,f(2)+2.6,-8.2,-E),text:'workshop',width:1.7},{m:this.m(-6,f(1)+.25-.52,13.09),text:'name',width:4.4},{m:this.m(13.09,f(2)-.27,2,E),text:'name',width:4.4},{m:this.m(-13.09,f(1)-.27,-3,-E),text:'name',width:4.4},{m:within(this.fuseBox,0,.62,.03),text:'fuse',width:.9});
     else{
@@ -236,29 +259,67 @@ export class RigWorks{
     for(const y of [-5.4,-2.2])for(const s of [-1,1])for(const v of [-2.6,0,2.6]){this.box(kit,'plastic',x+s*(w/2-.28),y,z+v,[.26,.5,1.1],DARK);this.box(kit,'steel',x+s*(w/2-.1),y,z+v,[.14,.12,.5],STEEL);}
     for(const y of [-depth+.7,-4.4,-1.6])for(const u of [x0+.16,x1-.16])for(const v of [z0+.2,z1-.2])this.box(kit,'glow',u,y,v,[.14,.3,.14],[.55,1,.95]);
     // A gangway from the landing along the pool, held by the first deck.
-    const d=this.L.decks[0]!,y=d.y;this.box(kit,'steel',x,y-.06,z0-.5,[w+.2,.12,.9],DECK,true);this.rail(kit,x0-.1,z0-.9,x0-.1,z0-.1,y);this.box(kit,'steel',(x1+d.x0)/2,y-.06,21.7,[d.x0-x1+.1,.12,3],DECK,true);
+    const d=this.L.decks[0]!,y=d.y;kit.solid(this.m(x,y-.06,z0-.5),[w+.2,.12,.9]);this.plank(kit,x,y,z0-.5,w+.2,.9);for(const s of [-1,1])this.box(kit,'enamel',x,y-.08,z0-.5+s*.42,[w+.2,.16,.06],YELLOW);this.rail(kit,x0-.1,z0-.9,x0-.1,z0-.1,y);kit.solid(this.m((x1+d.x0)/2,y-.06,21.7),[d.x0-x1+.1,.12,3]);this.plank(kit,(x1+d.x0)/2,y,21.7,d.x0-x1+.1,3);
     for(const u of [x0+.3,x1-.3])this.beam(kit,'steel',[u,y-.1,z0-.5],[u,this.floor(1)-.3,this.L.half-.3],.07,STEEL);for(const s of [-1,1])this.beam(kit,'steel',[x+s*1.36,3.3,z0+.05],[x+s*1.36,y,z0-.2],.05,STEEL);this.box(kit,'steel',x,3.02,z0+.02,[2.8,.44,.06],DARK);
   }
 
-  async dress(library:V4SurfaceLibrary):Promise<void>{const made=await library.apply([this.body,this.leaf],'prop',{value:0});for(const [slot,m] of made){rigMaterial(m,slot);this.material.push(m);}}
+  /** Numbers of the decks on plates over the railing at both ends of every flight, seen by whoever comes up and from the sea. */
+  private markings(kit:Kit):void{
+    const plate=(x:number,y:number,z:number,yaw:number,label:number)=>{const m=this.m(x,y,z,yaw);kit.box('enamel',m,[1.44,1.10,.05],[.10,.13,.14]);for(const s of [-1,1]){kit.box('steel',within(m,s*.60,-.62,-.0),[.06,.62,.06],STEEL);this.boards.push({m:within(m,0,0,s*.030,s>0?0:Math.PI),text:`L${label}` as Level,width:1.36});}};
+    for(const p of this.L.pads){const level=this.L.decks.findIndex(d=>d.y===p.y),joined:RigSide=p.x0===this.L.decks[level]!.x1?'west':p.x1===this.L.decks[level]!.x0?'east':'north',flight=p.open.find(s=>s!==joined)!,[fx,fz]=SIDE[flight],x=fx?(fx>0?p.x0+.05:p.x1-.05):(p.x0+p.x1)/2,z=fz?(fz>0?p.z0+.05:p.z1-.05):(p.z0+p.z1)/2;plate(x,p.y+RIG.RAIL+.62,z,Math.atan2(fx,fz),rigDeckLabel(this.rig,level));}
+    if(!this.large){const d=this.L.decks[0]!;plate(1.2,d.y+1.85,d.z0+.14,0,1);for(const s of [-1,1])this.box(kit,'steel',1.2+s*.6,d.y+.8,d.z0+.14,[.06,1.6,.06],STEEL);}
+  }
+  /** Pipes and the places of the fittings with the light that reaches them. */
+  private equip(kit:Kit):PropSpot[]{
+    const tint={navy:NAVY,red:RUSTRED,steel:STEEL} as const;for(const p of this.fit.pipes)this.beam(kit,'enamel',p.a,p.b,p.r,tint[p.color],12);
+    return this.fit.props.map(p=>{if(p.solid)kit.solid(this.m(p.x,p.y+p.solid[1]/2,p.z,p.yaw),p.solid);const m=this.m(p.x,p.y,p.z,p.yaw,p.pitch,p.roll);if(p.scale)m.scale(new THREE.Vector3(p.scale,p.scale,p.scale));return this.spot(p.name,m,p.solid);});
+  }
+  private spot(name:string,m:THREE.Matrix4,solid?:V):PropSpot{
+    const p=new THREE.Vector3(0,.4,.35).applyMatrix4(m),up=this.lightAt(p,new THREE.Vector3(0,1,0),'enamel'),front=this.lightAt(p,new THREE.Vector3(0,0,1).transformDirection(m),'enamel'),mix=(i:number)=>(up[i]!+front[i]!)*.5;return{name,m,light:[mix(0),mix(1),mix(2),up[4]],...(solid?{solid}:{})};
+  }
+  /** A shaft of sheet steel outside the north railing: a chamber behind each grate and a slope between them. Too low to stand in. */
+  private duct(kit:Kit,d:RigDuct,spots:PropSpot[]):void{
+    const e=this.L.half+DUCT.back,zi=-e,zo=-e-DUCT.wide,H=DUCT.high,h=DUCT.half,at:[number,number][]=[d.x0-h,d.x0+h,d.x1-h,d.x1+h].map(x=>[x,ductFloor(this.L,d,x)]),OUT:Tint=[.27,.33,.35],IN:Tint=[.40,.42,.41],v=(x:number,y:number,z:number)=>this.w(x,y,z);
+    const quad=(slot:KitSlot,p:[number,number,number][],tint:Tint)=>kit.quad(slot,p.map(q=>v(...q)),tint),slab=(x0:number,x1:number,y0:number,y1:number,lo:number,hi:number,z0:number,z1:number)=>{const c:THREE.Vector3[]=[];for(const [x,y] of [[x0,y0],[x1,y1]] as const)for(const k of [lo,hi])for(const z of [z0,z1])c.push(v(x,y+k,z));kit.hull(c);};
+    for(let i=0;i<3;i++){const [xa,ya]=at[i]!,[xb,yb]=at[i+1]!,n=i===1?6:1,o=.05;
+      for(let k=0;k<n;k++){const x0=xa+(xb-xa)*k/n,x1=xa+(xb-xa)*(k+1)/n,y0=ya+(yb-ya)*k/n,y1=ya+(yb-ya)*(k+1)/n;
+        quad('steel',[[x0,y0,zi],[x1,y1,zi],[x1,y1,zo],[x0,y0,zo]],DECK);quad('enamel',[[x0,y0-.1,zo-o],[x1,y1-.1,zo-o],[x1,y1-.1,zi],[x0,y0-.1,zi]],OUT);quad('enamel',[[x0,y0+H,zo],[x1,y1+H,zo],[x1,y1+H,zi],[x0,y0+H,zi]],IN);quad('enamel',[[x0,y0+H+o,zi],[x1,y1+H+o,zi],[x1,y1+H+o,zo-o],[x0,y0+H+o,zo-o]],OUT);
+        quad('enamel',[[x0,y0,zo],[x1,y1,zo],[x1,y1+H,zo],[x0,y0+H,zo]],IN);quad('enamel',[[x1,y1-.1,zo-o],[x0,y0-.1,zo-o],[x0,y0+H+o,zo-o],[x1,y1+H+o,zo-o]],OUT);
+        if(i===1){const w=zi-.02;/* clear of the edge beam of the deck */quad('enamel',[[x1,y1,w],[x0,y0,w],[x0,y0+H,w],[x1,y1+H,w]],IN);quad('enamel',[[x0,y0-.1,zi+.02],[x1,y1-.1,zi+.02],[x1,y1+H+o,zi+.02],[x0,y0+H+o,zi+.02]],OUT);}
+        // Ribs hold the sheets; treads give a crawling body something to push against.
+        if(i===1){kit.box('steel',this.m(x0,y0+H/2-.03,zo-o-.03),[.07,H+.24,.06],STEEL);if(k)kit.box('steel',this.m(x0,y0+.012,(zi+zo)/2),[.04,.03,DUCT.wide-.1],STEEL);}}
+      slab(xa,xb,ya,yb,-.16,0,zo-.1,zi+.04);slab(xa,xb,ya,yb,H,H+.14,zo-.1,zi+.04);slab(xa,xb,ya,yb,-.1,H+.1,zo-.14,zo);if(i===1)slab(xa,xb,ya,yb,-.1,H+.1,zi,zi+.06);}
+    for(const [k,x] of [[0,d.x0],[1,d.x1]] as const){const y=at[k*3]![1],s=k?1:-1,end=x+s*h,level=k?d.high:d.low;
+      quad('enamel',s>0?[[end,y,zo],[end,y,zi],[end,y+H,zi],[end,y+H,zo]]:[[end,y,zi],[end,y,zo],[end,y+H,zo],[end,y+H,zi]],IN);this.box(kit,'enamel',end+s*.04,y+H/2-.025,(zi+zo)/2-.02,[.06,H+.15,DUCT.wide+.06],OUT);kit.solid(this.m(end+s*.06,y+H/2,(zi+zo)/2),[.12,H+.2,DUCT.wide+.2]);
+      for(const u of [-1,1]){this.box(kit,'enamel',x+u*(h-.04),y+H/2,zi+.03,[.08,H,.05],OUT);kit.solid(this.m(x+u*(DUCT.door/2+.10),y+H/2,zi+.06),[.18,H,.16]);this.beam(kit,'steel',[x+u*.4,y-.1,zo+.1],[x+u*.4,y-1.1,-this.L.half],.045,TEAL);}this.box(kit,'enamel',x,y+(DUCT.clear+H)/2,zi+.03,[h*2,H-DUCT.clear,.05],OUT);kit.solid(this.m(x,y+(DUCT.clear+H)/2+.02,zi+.06),[h*2,H-DUCT.clear,.16]);this.box(kit,'steel',x,y-.006,zi+.02,[DUCT.door+.1,.012,.2],DECK);
+      const m=this.m(x,y,-this.L.half);spots.push(this.spot('ductHatch',m));this.grilles.push(spots.length);spots.push(this.spot('ductGrille',within(m,0,DUCT.clear,.04)));this.hatches.push({id:`${this.rig.id}-shaft${d.low}${k?'b':'a'}`,m,at:new THREE.Vector3(0,.75,0).applyMatrix4(m),deck:level,to:k?d.low:d.high,open:0,wanted:false});}
+    const x=(d.x0+d.x1)/2;this.box(kit,'steel',x,ductFloor(this.L,d,x)+H-.05,zo+.12,[.36,.07,.14],DARK);this.box(kit,'glow',x,ductFloor(this.L,d,x)+H-.09,zo+.12,[.28,.03,.09],[1,.55,.22]);
+  }
+  /** What closes a grate that is shut; it stands in the line of the railing. */
+  hatchSolid(i:number):CollisionBox[]{const k=new Kit();k.solid(within(this.hatches[i]!.m,0,DUCT.clear/2,0),[DUCT.half*2,DUCT.clear,.1]);return k.solids;}
+
+  async dress(library:V4SurfaceLibrary):Promise<void>{const made=await library.apply([this.body,this.leaf],'prop',{value:0});for(const [slot,m] of made){rigMaterial(m,slot);this.material.push(m);}for(const o of this.body.children)if(o.name.endsWith('grating')){const shade=gratingShadow();(o as THREE.Mesh).customDepthMaterial=shade;this.own.push(shade);}await this.props.dress('rig_props_v21',library,(m,slot)=>rigMaterial(m,slot,true),true);}
   setLanguage(cs:boolean):void{
-    const kinds=[...new Set(this.boards.map(b=>b.text))],W=512,R=64;if(!this.signs){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=R*kinds.length;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;this.signs={canvas,texture};
-      const pos:number[]=[],uv:number[]=[],nor:number[]=[],index:number[]=[];for(const b of this.boards){const row=kinds.indexOf(b.text),n=pos.length/3,h=b.width*R/W/2,f=new THREE.Vector3(0,0,1).transformDirection(b.m);for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const){const p=new THREE.Vector3(x*b.width/2,y*h,0).applyMatrix4(b.m);pos.push(p.x,p.y,p.z);nor.push(f.x,f.y,f.z);uv.push((x+1)/2,1-(row+(1-y)/2)/kinds.length);}index.push(n,n+1,n+2,n,n+2,n+3);}
+    const kinds=[...new Set(this.boards.map(b=>b.text))].filter((k):k is Sign=>k in SIGNS),W=512,R=64,/* numbers of the decks: three in a row below the signs */top=R*kinds.length,full=top+256;if(!this.signs){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=full;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;this.signs={canvas,texture};
+      const pos:number[]=[],uv:number[]=[],nor:number[]=[],index:number[]=[];for(const b of this.boards){const row=kinds.indexOf(b.text as Sign),deck=row<0?Number(b.text.slice(1))-1:0,n=pos.length/3,h=row<0?b.width*.375:b.width*R/W/2,f=new THREE.Vector3(0,0,1).transformDirection(b.m);for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const){const p=new THREE.Vector3(x*b.width/2,y*h,0).applyMatrix4(b.m);pos.push(p.x,p.y,p.z);nor.push(f.x,f.y,f.z);row<0?uv.push((deck%3+(x+1)/2)/3,1-(top+(Math.floor(deck/3)+(1-y)/2)*128)/full):uv.push((x+1)/2,1-(row+(1-y)/2)*R/full);}index.push(n,n+1,n+2,n,n+2,n+3);}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);const m=new THREE.MeshStandardMaterial({map:texture,name:'Rig signs',roughness:.6,emissive:0xffffff,emissiveMap:texture,emissiveIntensity:.12}),mesh=new THREE.Mesh(g,m);mesh.name='Rig signs';mesh.receiveShadow=true;this.root.add(mesh);this.own.push(g,m,texture);}
-    const c=this.signs.canvas.getContext('2d')!;kinds.forEach((k,i)=>{const name=k==='name'||k==='title';c.fillStyle=name?'#c4551c':k==='vault'?'#7a1a12':k==='control'?'#173f6b':k==='fuse'||k==='vaultFuse'?'#8a6410':'#1c3a3a';c.fillRect(0,i*R,W,R);if(!name){c.strokeStyle='#d6dacd';c.lineWidth=3;c.strokeRect(5,i*R+5,W-10,R-10);}c.fillStyle='#f0f0e4';c.font="700 38px 'Barlow Condensed',sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText(SIGNS[k][cs?1:0],W/2,i*R+R/2+2,W-36);});this.signs.texture.needsUpdate=true;
+    const c=this.signs.canvas.getContext('2d')!;kinds.forEach((k,i)=>{const name=k==='name'||k==='title';c.fillStyle=name?'#c4551c':k==='vault'?'#7a1a12':k==='control'?'#173f6b':k==='fuse'||k==='vaultFuse'?'#8a6410':'#1c3a3a';c.fillRect(0,i*R,W,R);if(!name){c.strokeStyle='#d6dacd';c.lineWidth=3;c.strokeRect(5,i*R+5,W-10,R-10);}c.fillStyle='#f0f0e4';c.font="700 38px 'Barlow Condensed',sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText(SIGNS[k][cs?1:0],W/2,i*R+R/2+2,W-36);});
+    for(let i=0;i<6;i++){const w=W/3,x=i%3*w,y=top+Math.floor(i/3)*128;c.fillStyle='#d99a12';c.fillRect(x,y,w,128);c.fillStyle='#14191a';c.fillRect(x+6,y+6,w-12,116);c.save();c.beginPath();c.rect(x+6,y+102,w-12,20);c.clip();c.fillStyle='#d99a12';for(let k=-1;k<9;k++){c.beginPath();c.moveTo(x+k*24,y+124);c.lineTo(x+k*24+12,y+124);c.lineTo(x+k*24+32,y+100);c.lineTo(x+k*24+20,y+100);c.fill();}c.restore();c.fillStyle='#f3f1e2';c.font="700 98px 'Barlow Condensed',sans-serif";c.fillText(`L${i+1}`,x+w/2,y+57,w-24);}this.signs.texture.needsUpdate=true;
   }
   openGate(open:boolean):void{this.leaf.visible=!open;}
   gateSolid():CollisionBox[]{const k=new Kit();k.solid(within(this.gate,0,1.1,0),[RIG.DOOR,2.2,.16]);return k.solids;}
   /** Lamps beside the fuse and the reader. */
   signal(fuse:boolean,door:'shut'|'ready'|'open'):void{this.lights.fuse.color.setHex(fuse?0x2cff5a:0x5a0c06);this.lights.door.color.setHex(door==='open'?0x2cff5a:door==='ready'?0x3a9cff:0x5a0c06);}
   /** The alarm: `phase` 0 to 1 is the brightness of its lamps now. */
-  alarm(phase:number):void{this.beacons?.color.setRGB(.10+phase*3.2,.012+phase*.10,.008+phase*.05);}
-  show(eye:THREE.Vector3,zoom=1):void{showKit(this.body,eye.x,eye.z,zoom);this.flames.rotation.y=Math.atan2(eye.x-this.flames.position.x,eye.z-this.flames.position.z)+.4;}
-  dispose():void{this.root.removeFromParent();this.root.traverse(o=>{if(o instanceof THREE.BatchedMesh)o.dispose();else if(o instanceof THREE.Mesh)(o.geometry as THREE.BufferGeometry).dispose();});for(const m of [...this.material,...this.own])m.dispose();}
+  alarm(phase:number):void{this.beacons?.color.setRGB(.10+phase*3.2,.012+phase*.10,.008+phase*.05);this.glow?.set(phase);}
+  show(eye:THREE.Vector3,zoom=1):void{showKit(this.body,eye.x,eye.z,zoom);this.props.show(eye,zoom);this.steam.mesh.visible=Math.hypot(eye.x-this.rig.x,eye.z-this.rig.z)<130;this.flames.rotation.y=Math.atan2(eye.x-this.flames.position.x,eye.z-this.flames.position.z)+.4;}
+  /** Moves the grates towards what somebody asked for. */
+  update(dt:number):void{this.hatches.forEach((o,i)=>{const to=o.wanted?1:0;if(o.open===to)return;o.open=THREE.MathUtils.clamp(o.open+(to-o.open>0?1:-1)*dt/.45,0,1);const k=o.open*o.open*(3-2*o.open);this.props.move(this.grilles[i]!,/* right up, flat against the plate above: nobody has it before their eyes */within(o.m,0,DUCT.clear,.04+.12*k,0,-3.04*k));});}
+  dispose():void{this.props.dispose();this.steam.dispose();this.glow?.dispose();this.root.removeFromParent();this.root.traverse(o=>{if(o instanceof THREE.BatchedMesh)o.dispose();else if(o instanceof THREE.Mesh)(o.geometry as THREE.BufferGeometry).dispose();});for(const m of [...this.material,...this.own])m.dispose();}
 }
+/** Colours of the sheets in the railings, in turn: navy, rusty red and safety yellow with open bays between. */
+const PANELS:readonly (Tint|null)[]=[NAVY,NAVY,null,null,RUSTRED,null,null,NAVY,null,[.66,.44,.05],null,null];
 const SIGNS={name:['TIDELAND OFFSHORE · SKERRY 2','TIDELAND OFFSHORE · SKERRY 2'],generator:['GENERATOR','GENERÁTOR'],cabin:['CREW CABIN','KAJUTA POSÁDKY'],control:['CONTROL ROOM','VELÍN'],workshop:['WORKSHOP','DÍLNA'],fuse:['CONTROL ROOM FUSE','POJISTKA VELÍNU'],title:['TIDELAND OFFSHORE · DEEPWATER 7','TIDELAND OFFSHORE · DEEPWATER 7'],pumps:['PUMP ROOM','ČERPADLA'],store:['STORE','SKLAD'],sickbay:['SICKBAY','OŠETŘOVNA'],laboratory:['LABORATORY','LABORATOŘ'],vault:['VAULT · RED CARD','TREZOR · ČERVENÁ KARTA'],vaultFuse:['VAULT FUSE','POJISTKA TREZORU'],dock:['SUBMARINE DOCK','DOK PRO PONORKU']} as const;
-type Sign=keyof typeof SIGNS;
+type Sign=keyof typeof SIGNS;type Level=`L${number}`;
 /** Corner of the room of the small rig in which a kind of furniture was laid out. */
 const HOME:Partial<Record<RigRoom['kind'],readonly [number,number]>>={generator:[-11,-11],cabin:[2,-11],control:[-11,-11],workshop:[6,-11.5]};
-/** Lamps of the alarm: along the deck of the vault and at the heads of the flights. */
-const ALARMS=[[-14.6,5,-8.2],[-6.4,5,-8.2],[3.4,5,3.4],[-17.4,4,5.6],[7.4,4,-.6],[-17.4,3,8.6],[17.4,2,-1]] as const;

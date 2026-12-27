@@ -296,6 +296,7 @@ export const CHANGELOG:ChangeEntry[]=[
 /** Shown first in the in-game history while a version is a candidate; null once it is released. */
 export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in development',title:'Survival 2.0',changes:[
   'Two oil rigs in the deep sea. The large one has nine rooms, a pool for the submarine and a vault that takes a fuse, a red card and three minutes under alarm.',
+  'A new look for rigs and laboratories: gratings, rust, steam, ports and section colours; two ventilation shafts lead past the guards.',
   'Eight weapons with parts and new ammunition, armour and a protective suit; armoured walls, a turret, a trap and barricades against raids on your base.',
   'A clearer inventory, crafting and research tree; electric furnace, mixing table, teas, syringe, field pack and rare blueprints.',
   'A living map with the hour, clouds, snow and real outlines; cabs for all engines, ice on lakes, new music and sounds.',

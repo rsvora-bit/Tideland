@@ -77,7 +77,7 @@ export function rigWorld(r:Place,lx:number,y:number,lz:number):{x:number;y:numbe
 export function rigLocal(r:Place,p:{x:number;y:number;z:number}):{x:number;y:number;z:number}{const dx=p.x-r.x,dz=p.z-r.z,c=Math.cos(r.yaw),s=Math.sin(r.yaw);return{x:dx*c-dz*s,y:p.y,z:dx*s+dz*c};}
 export function rigRoomAt(r:Rig,p:{x:number;y:number;z:number}):RigRoom|null{const q=rigLocal(r,p),l=rigLayout(r);return l.rooms.find(o=>{const f=l.decks[o.level]!.y;return q.x>o.x0&&q.x<o.x1&&q.z>o.z0&&q.z<o.z1&&q.y>f-.2&&q.y<f+o.h;})??null;}
 /** Somebody stands on the rig or its flights. */
-export function onRig(r:Rig,p:{x:number;y:number;z:number}):boolean{const q=rigLocal(r,p),l=rigLayout(r),side=l.half+2;return q.y>1.1&&q.y<l.decks.at(-1)!.y+3.8&&q.x>-side&&q.x<side&&q.z>-l.half-.3&&q.z<l.decks[0]!.z1+.3;}
+export function onRig(r:Rig,p:{x:number;y:number;z:number}):boolean{const q=rigLocal(r,p),l=rigLayout(r),side=l.half+2;return q.y>1.1&&q.y<l.decks.at(-1)!.y+3.8&&q.x>-side&&q.x<side&&q.z>-l.half-(/* shafts hang on its north side */r.size==='large'?1.4:.3)&&q.z<l.decks[0]!.z1+.3;}
 
 export interface RigGround{seed:number;half:number;heightAt(x:number,z:number):number;/** Laboratories; nothing else may lie so near. */labs:readonly {x:number;z:number}[];/** Bridges, wrecks and moorings. */busy:readonly {x:number;z:number;r:number}[];start:{x:number;z:number}}
 export const RIG_SITE={SHORE:[210,400],BEST:300,DEPTH:[12,27],LABS:160,STEEP:4.5,EDGE:70} as const;

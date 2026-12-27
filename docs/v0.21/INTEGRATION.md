@@ -98,6 +98,22 @@ The first run had a cool computer, so the two runs of v0.20 differ more than the
 
 `late-shaders-qa` 5/5. Release timeline: its entry of v0.20.0 agrees with git (89 commits, +36,302 / −1,332); v0.21 is not released and has no entry.
 
+## Stage Q: ocean overhaul (M5, High, 2026-12-27)
+1280 × 720 without the limit of the screen, `ocean-overhaul-look.mjs` PART=cost, the build before stage Q and the one after it straight after each other on a warm computer; one pair of runs:
+
+| View | Draw calls | Triangles | GPU p50 ms | GPU p95 ms | Frame p95 ms |
+| --- | --- | --- | --- | --- | --- |
+| Small rig from a boat | 77 → 88 | 334 → 368 k | 5.1 → 5.8 | 7.4 → 8.8 | 6.6 → 7.1 |
+| Large rig from a boat | 74 → 83 | 383 → 442 k | 5.1 → 6.1 | 7.3 → 9.6 | 6.8 → 7.4 |
+| Large rig, first deck | 176 → 188 | 607 → 714 k | 6.1 → 8.7 | 8.5 → 11.2 | 8.1 → 10.1 |
+| Laboratory, pool | 163 → 171 | 614 → 657 k | 5.7 → 6.6 | 8.2 → 9.2 | 6.7 → 8.9 |
+
+The new look costs graphics time, most of all on the decks of the large rig. The timer moves with the heat of the computer: five runs after the change gave GPU p95 of 9.2 to 12.2 ms on that deck. Material textures 24.7 → 26.0 MiB, in the laboratory 27.0 → 28.3; geometry 189.8 → 206.2 MB. These are estimates of what the game holds, video memory cannot be read in a browser. No dynamic light was added: tubes, beacons and ports are emissive, the lamps of the rooms stay baked.
+
+Budget scene: **passes**, no limit was changed (GPU p50 11.1 ms, p95 12.2 ms, 452 draw calls, 2.37 M triangles, menu 645 ms, world entry 138 ms).
+
+In the game: `late-shaders` 5/5, `large-rig` walk 22/22 and shaft 10/10, `rig` walk 16/16, `lab` lab-0, `old-save` from v0.20.0 9/9, `sea-saves` 7/7. Pictures before and after were compared from the same 24 places. Not measured: RTX 5060.
+
 ## Stage O2 on the M5, High
 One run of the budget scene after the large rig (QA build, 2026-12-27): GPU p50 10.9 ms, p95 12.0 ms, 453 draw calls, 2.37 M triangles, menu 5,428 ms: within the limits. **World entry 566 ms is over its limit of 350** (O1 had 503, one run each). The scene is the spawn; the rig itself has 68 thousand triangles before the crates of its middle decks and its frame rate was not measured without the limit of the screen.
 

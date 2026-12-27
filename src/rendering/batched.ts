@@ -27,3 +27,7 @@ class SteadyBatch extends THREE.BatchedMesh{
 export function batched(count:number,vertices:number,indices:number,material:THREE.Material):THREE.BatchedMesh{
   const mesh=new SteadyBatch(count,vertices,indices,material);(mesh as THREE.BatchedMesh as THREE.BatchedMesh&{colorTexture:null}).colorTexture=null;return mesh;
 }
+/** A batch whose pieces carry four numbers of their own, here the light at their place. They travel in the colour texture of three.js; `pieceLight` in rigMaterial.ts reads them. Call `lightPiece` for every piece. */
+export function batchedLit(count:number,vertices:number,indices:number,material:THREE.Material):THREE.BatchedMesh{return new SteadyBatch(count,vertices,indices,material);}
+const WHITE=new THREE.Color(1,1,1);
+export function lightPiece(mesh:THREE.BatchedMesh,id:number,light:readonly [number,number,number,number]):void{mesh.setColorAt(id,WHITE);const data=(mesh as unknown as {_colorsTexture:THREE.DataTexture})._colorsTexture.image.data as Float32Array;data.set(light,id*4);}

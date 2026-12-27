@@ -7,12 +7,15 @@ Survival 2.0, in development and not released: [plan](docs/V0.21.0-SURVIVAL-2-PL
 - Inventory, crafting and research with search, favourites and clear reasons; seventeen survival items, blueprints, fuses and access cards.
 - Small Oil Rig and Large Oil Rig (new islands; worlds of earlier revisions stay as they are). The large rig was planned for v0.22.
 - Weapons with parts, rifle cartridges, armour, protective suit; armoured grade, barricade, trap, turret and raids. Planned for v0.22 as well.
+- Two ventilation shafts on the Large Oil Rig: open the grate with E and crawl to the next deck past the guards.
 - Living map, cabs of four engines, ice, new music and sounds, crouch on C, console commands.
 
 ### Changed
 
 - The menu can be used at once; the island is prepared behind it with its progress shown, and a world opens when it is ready. Settings chosen meanwhile are kept.
 - A new game on the prepared island opens without waiting for laboratories, vehicles and their shaders: they are finished before.
+- Rigs and laboratories have a new look: wet and rusty legs, gratings you see through, deck numbers, a yellow helipad, pipes, tanks, steam and alarm beacons; ports into the deep, colours for each section, puddles and instruments.
+- More foam on the deep sea; floating crates ride the waves.
 - Three.js and the physics engine are files of their own.
 
 ### Fixed

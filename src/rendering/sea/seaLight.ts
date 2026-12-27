@@ -16,7 +16,7 @@ export function lightUnderSea(s:THREE.WebGLProgramParametersWithUniforms,at:stri
 /** The same for a standard material that knows nothing about the world yet. */
 export function seaMaterial(m:THREE.Material,key='sea',sides=false):void{
   if(!(m instanceof THREE.MeshStandardMaterial))return;const before=m.onBeforeCompile,name=m.customProgramCacheKey;
-  m.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaAt,vSeaN;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 sp=vec4(transformed,1.);vec3 sn=objectNormal;\n#ifdef USE_INSTANCING\nsp=instanceMatrix*sp;sn=mat3(instanceMatrix)*sn;\n#endif\nvSeaAt=(modelMatrix*sp).xyz;vSeaN=normalize(mat3(modelMatrix)*sn);}');
+  m.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaAt,vSeaN;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 sp=vec4(transformed,1.);vec3 sn=objectNormal;\n#ifdef USE_INSTANCING\nsp=instanceMatrix*sp;sn=mat3(instanceMatrix)*sn;\n#endif\n#ifdef USE_BATCHING\nsp=batchingMatrix*sp;sn=mat3(batchingMatrix)*sn;\n#endif\nvSeaAt=(modelMatrix*sp).xyz;vSeaN=normalize(mat3(modelMatrix)*sn);}');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSeaAt,vSeaN;');lightUnderSea(s,'vSeaAt','vSeaN',sides);};
   m.customProgramCacheKey=function(){return `${name.call(this)}|${key}`;};m.needsUpdate=true;
 }

@@ -848,6 +848,18 @@
      "normalRoughness": "ktx2/textures-v4/small/metal-worn/nr-256.ktx2"
     }
    },
+   "prop:grating": {
+    "family": "textures-v4/metal-worn",
+    "projection": "uv",
+    "metresPerTile": 1,
+    "metalness": 0.12,
+    "albedo": "textures-v4/metal-worn/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/metal-worn/nr-256.webp",
+    "ktx2": {
+     "albedo": "ktx2/textures-v4/metal-worn/albedo-512.ktx2",
+     "normalRoughness": "ktx2/textures-v4/small/metal-worn/nr-256.ktx2"
+    }
+   },
    "prop:paint": {
     "family": "textures-v3/painted-metal",
     "projection": "uv",
