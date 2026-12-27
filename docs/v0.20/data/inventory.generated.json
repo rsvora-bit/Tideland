@@ -1,30 +1,32 @@
 {
  "summary": {
-  "existing": 123,
-  "implemented": 123,
-  "gradeA": 29,
+  "existing": 141,
+  "implemented": 138,
+  "gradeA": 47,
   "gradeB": 32,
   "plannedC": 0,
-  "laterD": 66,
-  "v020Total": 123,
-  "withRecipe": 81,
-  "inLoot": 39,
-  "icons": 123,
-  "groundModels": 123,
-  "handModels": 123,
+  "laterD": 52,
+  "v020Total": 141,
+  "withRecipe": 90,
+  "inLoot": 42,
+  "icons": 141,
+  "groundModels": 141,
+  "handModels": 141,
   "bareHands": 0,
-  "placeable": 30,
-  "withoutUnitTest": [],
-  "recipes": 87,
-  "researchNodes": 14,
+  "placeable": 33,
+  "withoutUnitTest": [
+   "oreTea"
+  ],
+  "recipes": 96,
+  "researchNodes": 15,
   "plannedResearchNodes": 3,
   "meals": 8,
   "containers": 10,
   "gemini": {
    "lines": 150,
-   "inTheGame": 96,
+   "inTheGame": 110,
    "v020": 0,
-   "later": 54
+   "later": 40
   },
   "modelJobs": 22,
   "reworkModelJobs": 22,
@@ -62,8 +64,8 @@
     "triangles": 10360,
     "lods": 3
    },
-   "unitTests": 11,
-   "browserTests": 9,
+   "unitTests": 13,
+   "browserTests": 10,
    "grade": "B",
    "visual": "Iron ore: grey host rock with rust-brown veins; today the whole lump is orange",
    "work": "",
@@ -195,8 +197,8 @@
     "triangles": 8716,
     "lods": 3
    },
-   "unitTests": 8,
-   "browserTests": 9,
+   "unitTests": 9,
+   "browserTests": 10,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -229,7 +231,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "15 recipes",
+    "18 recipes",
     "recycled"
    ],
    "icon": true,
@@ -240,7 +242,7 @@
     "triangles": 3376,
     "lods": 3
    },
-   "unitTests": 8,
+   "unitTests": 9,
    "browserTests": 3,
    "grade": "A",
    "visual": "",
@@ -274,7 +276,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "9 recipes",
+    "10 recipes",
     "recycled"
    ],
    "icon": true,
@@ -319,7 +321,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "8 recipes",
+    "11 recipes",
     "recycled"
    ],
    "icon": true,
@@ -359,7 +361,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "5 recipes",
+    "8 recipes",
     "recycled"
    ],
    "icon": true,
@@ -423,8 +425,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 2000
    },
-   "unitTests": 17,
-   "browserTests": 14,
+   "unitTests": 18,
+   "browserTests": 15,
    "grade": "B",
    "visual": "",
    "work": "Name, quick stack, sort",
@@ -478,8 +480,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 4984
    },
-   "unitTests": 11,
-   "browserTests": 11,
+   "unitTests": 13,
+   "browserTests": 12,
    "grade": "B",
    "visual": "",
    "work": "Refines sulfur and high quality metal and leaves charcoal; same slots, old jobs go on",
@@ -534,8 +536,8 @@
     "pack": "models-v6/stations_v6.glb",
     "triangles": 6900
    },
-   "unitTests": 9,
-   "browserTests": 13,
+   "unitTests": 10,
+   "browserTests": 14,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -586,7 +588,7 @@
     "pack": "models-v6/stations_v6.glb",
     "triangles": 7780
    },
-   "unitTests": 6,
+   "unitTests": 7,
    "browserTests": 8,
    "grade": "A",
    "visual": "",
@@ -638,7 +640,7 @@
     "pack": "models-v6/stations_v6.glb",
     "triangles": 5272
    },
-   "unitTests": 4,
+   "unitTests": 5,
    "browserTests": 7,
    "grade": "A",
    "visual": "",
@@ -744,8 +746,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 1744
    },
-   "unitTests": 6,
-   "browserTests": 7,
+   "unitTests": 7,
+   "browserTests": 8,
    "grade": "B",
    "visual": "",
    "work": "Producer in the power network; accepts liquid fuel, wood keeps working",
@@ -800,8 +802,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 492
    },
-   "unitTests": 5,
-   "browserTests": 7,
+   "unitTests": 6,
+   "browserTests": 8,
    "grade": "B",
    "visual": "",
    "work": "Shows the watts of its network",
@@ -985,7 +987,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "38 recipes",
+    "39 recipes",
     "processed",
     "fuel"
    ],
@@ -997,8 +999,8 @@
     "triangles": 13908,
     "lods": 3
    },
-   "unitTests": 40,
-   "browserTests": 40,
+   "unitTests": 42,
+   "browserTests": 43,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1035,8 +1037,8 @@
     "triangles": 3600,
     "lods": 3
    },
-   "unitTests": 32,
-   "browserTests": 33,
+   "unitTests": 34,
+   "browserTests": 35,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
    "work": "",
@@ -1059,6 +1061,7 @@
     "process:metal",
     "process:furnace",
     "process:largeFurnace",
+    "process:electricFurnace",
     "recycle"
    ],
    "loot": [
@@ -1069,7 +1072,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "37 recipes"
+    "40 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -1079,8 +1082,8 @@
     "triangles": 932,
     "lods": 3
    },
-   "unitTests": 30,
-   "browserTests": 61,
+   "unitTests": 31,
+   "browserTests": 62,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1117,8 +1120,8 @@
     "triangles": 6782,
     "lods": 3
    },
-   "unitTests": 10,
-   "browserTests": 14,
+   "unitTests": 12,
+   "browserTests": 15,
    "grade": "B",
    "visual": "Loose flax bundle with fine stems and a twisted tie; the stems are too thick today",
    "work": "",
@@ -1149,7 +1152,8 @@
    "uses": [
     "consumed",
     "1 recipe",
-    "2 meals"
+    "2 meals",
+    "processed"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -1159,8 +1163,8 @@
     "triangles": 4338,
     "lods": 3
    },
-   "unitTests": 7,
-   "browserTests": 12,
+   "unitTests": 8,
+   "browserTests": 13,
    "grade": "B",
    "visual": "Smooth round berries on a twig with real leaf shapes instead of green blocks",
    "work": "",
@@ -1607,7 +1611,7 @@
     "triangles": 2748,
     "lods": 3
    },
-   "unitTests": 2,
+   "unitTests": 3,
    "browserTests": 1,
    "grade": "B",
    "visual": "Laid out with sleeves and collar visible; the five folded stacks look the same at 48 px",
@@ -1703,8 +1707,8 @@
     "triangles": 1056,
     "lods": 3
    },
-   "unitTests": 2,
-   "browserTests": 0,
+   "unitTests": 4,
+   "browserTests": 1,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1753,7 +1757,7 @@
     "lods": 3
    },
    "unitTests": 3,
-   "browserTests": 3,
+   "browserTests": 4,
    "grade": "B",
    "visual": "Quilted jacket with a fur collar, laid out open",
    "work": "Warmth joins the new shelter and dryness rules",
@@ -1803,7 +1807,7 @@
     "triangles": 8086,
     "lods": 3
    },
-   "unitTests": 3,
+   "unitTests": 4,
    "browserTests": 2,
    "grade": "B",
    "visual": "Hood with a clear face opening, two side filters and a cloth neck; today it reads as a ball",
@@ -2535,8 +2539,8 @@
     "triangles": 4392,
     "lods": 3
    },
-   "unitTests": 24,
-   "browserTests": 12,
+   "unitTests": 26,
+   "browserTests": 13,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2600,7 +2604,7 @@
     "triangles": 4200,
     "lods": 3
    },
-   "unitTests": 12,
+   "unitTests": 13,
    "browserTests": 6,
    "grade": "A",
    "visual": "",
@@ -2770,8 +2774,8 @@
     "triangles": 104,
     "lods": 3
    },
-   "unitTests": 6,
-   "browserTests": 4,
+   "unitTests": 7,
+   "browserTests": 5,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -2939,6 +2943,7 @@
    "loot": [],
    "uses": [
     "2 recipes",
+    "processed",
     "fuel"
    ],
    "icon": true,
@@ -2971,11 +2976,13 @@
    "recipes": [],
    "sources": [
     "process:furnace",
-    "process:largeFurnace"
+    "process:largeFurnace",
+    "process:electricFurnace"
    ],
    "loot": [],
    "uses": [
-    "2 recipes"
+    "2 recipes",
+    "processed"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3019,7 +3026,8 @@
     }
    ],
    "sources": [
-    "craft:gunpowder"
+    "craft:gunpowder",
+    "process:mixingTable"
    ],
    "loot": [],
    "uses": [
@@ -3055,13 +3063,14 @@
    "recipes": [],
    "sources": [
     "process:furnace",
-    "process:largeFurnace"
+    "process:largeFurnace",
+    "process:electricFurnace"
    ],
    "loot": [
     "supplyCrate"
    ],
    "uses": [
-    "4 recipes"
+    "9 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3111,7 +3120,8 @@
     "landmark-cache"
    ],
    "uses": [
-    "9 recipes"
+    "11 recipes",
+    "processed"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3161,7 +3171,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "11 recipes"
+    "12 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3196,7 +3206,7 @@
    ],
    "loot": [],
    "uses": [
-    "9 recipes"
+    "12 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3284,7 +3294,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "8 recipes"
+    "11 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3321,7 +3331,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "2 recipes"
+    "5 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3372,7 +3382,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "4 recipes"
+    "7 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3410,7 +3420,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "5 recipes"
+    "7 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3447,7 +3457,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "5 recipes"
+    "6 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3491,7 +3501,8 @@
     }
    ],
    "sources": [
-    "craft:fuel_from_fat"
+    "craft:fuel_from_fat",
+    "process:mixingTable"
    ],
    "loot": [
     "barrelYellow",
@@ -3509,8 +3520,8 @@
     "triangles": 1040,
     "lods": 3
    },
-   "unitTests": 7,
-   "browserTests": 8,
+   "unitTests": 8,
+   "browserTests": 9,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3539,7 +3550,8 @@
    ],
    "uses": [
     "1 recipe",
-    "1 meal"
+    "1 meal",
+    "processed"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3575,7 +3587,8 @@
    "loot": [],
    "uses": [
     "consumed",
-    "1 meal"
+    "1 meal",
+    "processed"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3586,7 +3599,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3634,7 +3647,7 @@
     "triangles": 1966,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3683,7 +3696,7 @@
     "triangles": 1982,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 0,
    "grade": "N",
    "visual": "",
@@ -3891,7 +3904,8 @@
    ],
    "loot": [],
    "uses": [
-    "consumed"
+    "consumed",
+    "processed"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3902,7 +3916,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3963,7 +3977,8 @@
     "landmark-cache"
    ],
    "uses": [
-    "consumed"
+    "consumed",
+    "processed"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -4050,6 +4065,7 @@
    ],
    "loot": [],
    "uses": [
+    "1 recipe",
     "consumed"
    ],
    "icon": true,
@@ -4158,7 +4174,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4456,7 +4472,7 @@
     "pack": "models-v7/stations_v7.glb",
     "triangles": 4604
    },
-   "unitTests": 2,
+   "unitTests": 3,
    "browserTests": 2,
    "grade": "N",
    "visual": "",
@@ -5326,7 +5342,7 @@
     "triangles": 4748,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "N",
    "visual": "",
@@ -5767,7 +5783,7 @@
     "pack": "models-v11/stations_v11.glb",
     "triangles": 6176
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "N",
    "visual": "",
@@ -5828,6 +5844,782 @@
    "work": "",
    "progress": "",
    "stage": 8,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "electricFurnace",
+   "en": "Electric furnace",
+   "cs": "Elektrická pec",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "electric_furnace",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "sheetMetal": 4,
+      "wiring": 8,
+      "techParts": 1,
+      "hqMetal": 6
+     },
+     "workbench": 3,
+     "research": "renewablePower",
+     "researchCost": 150
+    }
+   ],
+   "sources": [
+    "craft:electric_furnace"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/stations_v21.glb",
+    "triangles": 11080,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v21/stations_v21.glb",
+    "triangles": 11080
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Smelts on electricity",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "mixingTable",
+   "en": "Mixing table",
+   "cs": "Míchací stůl",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "mixing_table",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "wood": 160,
+      "metal": 50,
+      "glassPane": 2,
+      "cloth": 2
+     },
+     "workbench": 1,
+     "research": "fieldKitchen",
+     "researchCost": 40
+    }
+   ],
+   "sources": [
+    "craft:mixing_table"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/stations_v21.glb",
+    "triangles": 12814,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v21/stations_v21.glb",
+    "triangles": 12814
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Brews teas and medicine",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "gearLocker",
+   "en": "Gear locker",
+   "cs": "Šatní skříň",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "gear_locker",
+     "count": 1,
+     "seconds": 7,
+     "ingredients": {
+      "sheetMetal": 4,
+      "metal": 60,
+      "gears": 1
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:gear_locker"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/stations_v21.glb",
+    "triangles": 6310,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v21/stations_v21.glb",
+    "triangles": 6310
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Keeps three outfits and swaps them",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "medicalSyringe",
+   "en": "Medical syringe",
+   "cs": "Lékařská injekce",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 4,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "medical_syringe",
+     "count": 2,
+     "seconds": 5,
+     "ingredients": {
+      "herbalSalve": 1,
+      "glassPane": 1,
+      "metal": 12,
+      "cloth": 1
+     },
+     "workbench": 2,
+     "research": "fieldMedicine",
+     "researchCost": 65
+    }
+   ],
+   "sources": [
+    "craft:medical_syringe"
+   ],
+   "loot": [
+    "medicalCase"
+   ],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 2936,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Heals over time, short boost",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "detoxPills",
+   "en": "Detox pills",
+   "cs": "Detoxikační pilulky",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 10,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:mixingTable"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 1336,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "Lowers radiation and poison",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "oreTea",
+   "en": "Miner tea",
+   "cs": "Hornický čaj",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:mixingTable"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 2664,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "More ore for 20 minutes",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "woodTea",
+   "en": "Woodcutter tea",
+   "cs": "Dřevorubecký čaj",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:mixingTable"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 2280,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "More wood for 20 minutes",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "scrapTea",
+   "en": "Scavenger tea",
+   "cs": "Sběračský čaj",
+   "descriptionCs": true,
+   "category": "food",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [
+    "process:mixingTable"
+   ],
+   "loot": [],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 2904,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "More scrap for 20 minutes",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "electricFuse",
+   "en": "Electric fuse",
+   "cs": "Elektrická pojistka",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 240,
+   "recipes": [],
+   "sources": [],
+   "loot": [],
+   "uses": [],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 2300,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Feeds a locked door for four minutes",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "missing source"
+  },
+  {
+   "id": "blueAccessCard",
+   "en": "Blue access card",
+   "cs": "Modrá přístupová karta",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 4,
+   "recipes": [],
+   "sources": [],
+   "loot": [],
+   "uses": [],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 414,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Opens doors of the second level",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "missing source"
+  },
+  {
+   "id": "redAccessCard",
+   "en": "Red access card",
+   "cs": "Červená přístupová karta",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 4,
+   "recipes": [],
+   "sources": [],
+   "loot": [],
+   "uses": [],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 414,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "Opens doors of the third level",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "missing source"
+  },
+  {
+   "id": "sewingKit",
+   "en": "Sewing kit",
+   "cs": "Šicí souprava",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "foodBag",
+    "supplyCrate",
+    "medicalCase",
+    "sunkenChest"
+   ],
+   "uses": [
+    "1 recipe",
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 3100,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "Repairs worn clothing",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "salvagedAxe",
+   "en": "Salvaged axe",
+   "cs": "Sekera ze šrotu",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 240,
+   "recipes": [
+    {
+     "id": "salvaged_axe",
+     "count": 1,
+     "seconds": 8,
+     "ingredients": {
+      "metalPipe": 1,
+      "sheetMetal": 2,
+      "gears": 1,
+      "hqMetal": 6,
+      "leather": 1
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:salvaged_axe"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_v21.glb (6214 tris)",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 6214,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Felling tool of the second bench",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "salvagedIcepick",
+   "en": "Salvaged icepick",
+   "cs": "Cepín ze šrotu",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 240,
+   "recipes": [
+    {
+     "id": "salvaged_icepick",
+     "count": 1,
+     "seconds": 8,
+     "ingredients": {
+      "metalPipe": 1,
+      "machineParts": 1,
+      "spring": 1,
+      "hqMetal": 7,
+      "leather": 1
+     },
+     "workbench": 2,
+     "research": "materialRefining",
+     "researchCost": 100
+    }
+   ],
+   "sources": [
+    "craft:salvaged_icepick"
+   ],
+   "loot": [],
+   "uses": [
+    "melee"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_v21.glb (4218 tris)",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 4218,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Mining tool of the second bench",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "chainsaw",
+   "en": "Chainsaw",
+   "cs": "Motorová pila",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 1200,
+   "recipes": [
+    {
+     "id": "chainsaw",
+     "count": 1,
+     "seconds": 12,
+     "ingredients": {
+      "machineParts": 5,
+      "gears": 3,
+      "spring": 2,
+      "hqMetal": 10,
+      "techParts": 1
+     },
+     "workbench": 3,
+     "research": "powerTools",
+     "researchCost": 170
+    }
+   ],
+   "sources": [
+    "craft:chainsaw"
+   ],
+   "loot": [],
+   "uses": [
+    "powered tool"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_v21.glb (3750 tris)",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 3750,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Powered felling, burns fuel",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "jackhammer",
+   "en": "Jackhammer",
+   "cs": "Sbíjecí kladivo",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 900,
+   "recipes": [
+    {
+     "id": "jackhammer",
+     "count": 1,
+     "seconds": 12,
+     "ingredients": {
+      "machineParts": 4,
+      "metalPipe": 3,
+      "spring": 3,
+      "hqMetal": 12,
+      "techParts": 1
+     },
+     "workbench": 3,
+     "research": "powerTools",
+     "researchCost": 170
+    }
+   ],
+   "sources": [
+    "craft:jackhammer"
+   ],
+   "loot": [],
+   "uses": [
+    "powered tool"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_v21.glb (6244 tris)",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 6244,
+    "lods": 3
+   },
+   "unitTests": 2,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Powered mining",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "fieldPack",
+   "en": "Field pack",
+   "cs": "Polní batoh",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 140,
+   "recipes": [
+    {
+     "id": "field_pack",
+     "count": 1,
+     "seconds": 9,
+     "ingredients": {
+      "sewingKit": 1,
+      "tarp": 2,
+      "leather": 4,
+      "rope": 2
+     },
+     "workbench": 2,
+     "research": "fieldMedicine",
+     "researchCost": 65
+    }
+   ],
+   "sources": [
+    "craft:field_pack"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:back"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 6916,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Twelve more slots, saved with the player",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "blueprint",
+   "en": "Workshop drawing",
+   "cs": "Dílenský výkres",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 10,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "supplyCrate",
+    "toolChest",
+    "sunkenChest"
+   ],
+   "uses": [
+    "consumed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/items_v21.glb",
+    "triangles": 4144,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Teaches one recipe without research",
+   "progress": "new in v0.21",
+   "stage": 21,
    "priority": "P1",
    "needs": [],
    "state": "implemented"

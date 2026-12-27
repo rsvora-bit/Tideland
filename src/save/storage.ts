@@ -2,6 +2,11 @@ import {OCEAN_HALF} from '../world/seaFloor';
 import {validAirDrop} from '../survival/airDrop';
 import {validPlacePower} from '../survival/placePower';
 import {validLabs} from '../survival/labs';
+import {validAccess} from '../survival/access';
+import {validBoost} from '../survival/boosts';
+import {PACK_SLOTS} from '../survival/fieldPack';
+import {validLearnt} from '../crafting/blueprints';
+import {POWER_TOOLS} from '../config/gameplay';
 import {isShaderStyle} from '../rendering/shaderStyle';
 import {validTrain} from '../world/train';
 import {validCraft} from '../world/craft';
@@ -30,7 +35,7 @@ const integer = (value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value 
 const identifier = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 128 && value !== '__proto__' && value !== 'constructor' && value !== 'prototype';
 const position = (value: unknown): value is Vec3 => record(value) && finite(value.x) && finite(value.y) && finite(value.z);
 const stats = (value: unknown): value is PlayerStats => record(value) && ['health', 'hunger', 'thirst', 'stamina'].every(key => finite(value[key], 0, 100));
-const stack = (value: unknown): value is ItemStack => record(value) && isItemId(value.itemId) && integer(value.count, 1, ITEMS[value.itemId].maxStack) && (value.condition===undefined||(maxDurability(value.itemId)>0&&finite(value.condition,1,maxDurability(value.itemId)))) && (value.loadedAmmo===undefined||(Object.hasOwn(FIREARMS,value.itemId)&&value.count===1&&integer(value.loadedAmmo,0,FIREARMS[value.itemId as keyof typeof FIREARMS]!.magazineSize)));
+const stack = (value: unknown): value is ItemStack => record(value) && isItemId(value.itemId) && integer(value.count, 1, ITEMS[value.itemId].maxStack) && (value.condition===undefined||(maxDurability(value.itemId)>0&&finite(value.condition,1,maxDurability(value.itemId)))) && (value.loadedAmmo===undefined||value.count===1&&integer(value.loadedAmmo,0,Object.hasOwn(FIREARMS,value.itemId)?FIREARMS[value.itemId as keyof typeof FIREARMS]!.magazineSize:POWER_TOOLS[value.itemId]?.tank??-1));
 const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
   if(player.equipmentCondition===undefined)return true;
   if(!record(player.equipmentCondition))return false;
@@ -55,6 +60,8 @@ export function validateGameState(value: unknown): value is GameState {
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
   if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
   if(value.player.salve!==undefined&&!finite(value.player.salve,0,600)||value.player.warmth!==undefined&&!finite(value.player.warmth,0,3600))return false;
+  if(['rush','detox'].some(k=>(value.player as Record<string,unknown>)[k]!==undefined&&!finite((value.player as Record<string,unknown>)[k],0,600))||!validBoost(value.player.boost))return false;
+  const pack=value.player.pack;if(pack!==undefined&&(!Array.isArray(pack)||pack.length!==PACK_SLOTS||!pack.every(item=>item===null||stack(item))||pack.some(Boolean)&&(!record(value.player.equipment)||value.player.equipment.back!=='fieldPack')))return false;
   if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
   if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet','back'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
   if(!equipmentConditionValid(value.player))return false;
@@ -91,7 +98,8 @@ export function validateGameState(value: unknown): value is GameState {
   if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm','snow'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
     if(p.lootEdition!==undefined&&!integer(p.lootEdition,1,2))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
-    if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)))return false;
+    if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)||!validLearnt(p.tech.recipes)))return false;
+    if(!validAccess(p.access))return false;
     const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(weather.cover!==undefined&&(!Array.isArray(weather.cover)||weather.cover.length!==16||weather.cover.some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool','flakes','force','spell','chill'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;

@@ -1,0 +1,81 @@
+{
+ "electricFurnace": {
+  "triangles": [
+   11080,
+   6832,
+   438
+  ],
+  "min": [
+   -0.54,
+   0.0,
+   -0.455
+  ],
+  "max": [
+   0.54,
+   1.314,
+   0.555
+  ],
+  "slots": [
+   "concrete",
+   "enamel",
+   "glow",
+   "hide",
+   "plastic",
+   "steel"
+  ]
+ },
+ "mixingTable": {
+  "triangles": [
+   12814,
+   4062,
+   600
+  ],
+  "min": [
+   -0.801,
+   0.0,
+   -0.349
+  ],
+  "max": [
+   0.8,
+   1.501,
+   0.383
+  ],
+  "slots": [
+   "canvas",
+   "concrete",
+   "enamel",
+   "glass",
+   "glow",
+   "hide",
+   "steel",
+   "stone",
+   "wood"
+  ]
+ },
+ "gearLocker": {
+  "triangles": [
+   6310,
+   1812,
+   232
+  ],
+  "min": [
+   -0.72,
+   0.0,
+   -0.27
+  ],
+  "max": [
+   0.72,
+   2.062,
+   0.697
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "hide",
+   "leather",
+   "plastic",
+   "steel",
+   "wood"
+  ]
+ }
+}

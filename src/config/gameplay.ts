@@ -15,7 +15,9 @@ export const SURVIVAL = {
 
 export type GatherTool='rock'|'hatchet'|'pickaxe';
 /** Forged tools gather like their stone counterparts, only more with every blow. */
-const GATHER_TOOLS:Partial<Record<ItemId,{like:GatherTool;yield:number}>>={rock:{like:'rock',yield:1},hatchet:{like:'hatchet',yield:1},pickaxe:{like:'pickaxe',yield:1},steelHatchet:{like:'hatchet',yield:1.55},steelPickaxe:{like:'pickaxe',yield:1.55}};
+const GATHER_TOOLS:Partial<Record<ItemId,{like:GatherTool;yield:number}>>={rock:{like:'rock',yield:1},hatchet:{like:'hatchet',yield:1},pickaxe:{like:'pickaxe',yield:1},steelHatchet:{like:'hatchet',yield:1.55},steelPickaxe:{like:'pickaxe',yield:1.55},salvagedAxe:{like:'hatchet',yield:1.9},salvagedIcepick:{like:'pickaxe',yield:1.9},chainsaw:{like:'hatchet',yield:.6},jackhammer:{like:'pickaxe',yield:.85}};
+/** Tools that work for as long as the button is held. They find no weak spots; `tank` counts bites of one can of fuel. */
+export const POWER_TOOLS:Partial<Record<ItemId,{every:number;tank?:number;repair:Partial<Record<ItemId,number>>}>>={chainsaw:{every:.17,tank:300,repair:{metal:30,machineParts:1}},jackhammer:{every:.2,repair:{metal:30}}};
 export const gatherTool=(item:ItemId|null|undefined):GatherTool|null=>item?GATHER_TOOLS[item]?.like??null:null;
 export const gatherYield=(item:ItemId|null|undefined):number=>item?GATHER_TOOLS[item]?.yield??1:1;
 /** Plants and driftwood picked up with E. */
@@ -57,9 +59,13 @@ export const CONSUMABLES: Partial<Record<ItemId, Partial<PlayerStats>>> = {
   cannedFruit: { hunger: 18, thirst: 20 },
   cannedFish: { hunger: 26 },
   waterJug: { thirst: 35 },
+  oreTea: { thirst: 25 },
+  woodTea: { thirst: 25 },
+  scrapTea: { thirst: 25 },
+  detoxPills: { health: 5, thirst: -10 },
 };
 /** Slow healing of a salve and the warmth of a hot drink. */
-export const LASTING={SALVE_SECONDS:30,SALVE_HEALTH:36,TEA_SECONDS:240,TEA_COLD:.45} as const;
+export const LASTING={SALVE_SECONDS:30,SALVE_HEALTH:36,TEA_SECONDS:240,TEA_COLD:.45,SYRINGE_NOW:15,SYRINGE_HEALTH:20,SYRINGE_SECONDS:10,DETOX_SECONDS:120,DETOX_TOXIC:.3,/** Share of the full condition one sewing kit gives back. */SEWING:.6} as const;
 export const JUG_DRINKS=4;
 
 export const BUILDING_RULES = {

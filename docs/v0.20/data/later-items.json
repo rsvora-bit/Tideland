@@ -24,12 +24,6 @@
   "reason": "The lantern covers a hand light; batteries as items would be a second system"
  },
  {
-  "id": "fieldPack",
-  "en": "Field pack",
-  "cs": "Batoh",
-  "reason": "Changes the number of slots in every save; wants its own migration"
- },
- {
   "id": "workGloves",
   "en": "Work gloves",
   "cs": "Pracovní rukavice",
@@ -144,34 +138,10 @@
   "reason": "Needs crude oil and a second fuel chain"
  },
  {
-  "id": "sewingKit",
-  "en": "Sewing kit",
-  "cs": "Šicí sada",
-  "reason": "Cloth and leather already carry the clothing chain"
- },
- {
   "id": "roadSigns",
   "en": "Road signs",
   "cs": "Dopravní značky",
   "reason": "Sheet metal has the same role"
- },
- {
-  "id": "electricFuse",
-  "en": "Electric fuse",
-  "cs": "Elektrická pojistka",
-  "reason": "Needs locked rooms with power puzzles"
- },
- {
-  "id": "blueAccessCard",
-  "en": "Blue access card",
-  "cs": "Modrá přístupová karta",
-  "reason": "Needs second-level sealed rooms"
- },
- {
-  "id": "redAccessCard",
-  "en": "Red access card",
-  "cs": "Červená přístupová karta",
-  "reason": "Needs third-level sealed rooms"
  },
  {
   "id": "semiAutoBody",
@@ -196,30 +166,6 @@
   "en": "Wire tool",
   "cs": "Kabelové kleště",
   "reason": "Power works by distance; there are no wires to lay yet"
- },
- {
-  "id": "salvagedAxe",
-  "en": "Salvage axe",
-  "cs": "Šrotová sekera",
-  "reason": "The steel hatchet is the top tool of v0.20"
- },
- {
-  "id": "salvagedIcepick",
-  "en": "Salvage ice pick",
-  "cs": "Šrotový cepín",
-  "reason": "The steel pickaxe is the top tool of v0.20"
- },
- {
-  "id": "chainsaw",
-  "en": "Chainsaw",
-  "cs": "Motorová pila",
-  "reason": "Needs fuel in a tool and new motions"
- },
- {
-  "id": "jackhammer",
-  "en": "Jackhammer",
-  "cs": "Sbíječka",
-  "reason": "Needs fuel in a tool and new motions"
  },
  {
   "id": "machete",
@@ -336,46 +282,16 @@
   "reason": "Armour round with new enemies"
  },
  {
-  "id": "medicalSyringe",
-  "en": "Field injection",
-  "cs": "Polní injekce",
-  "reason": "Trauma kit and salve cover fast and slow healing"
- },
- {
-  "id": "detoxPills",
-  "en": "Detox pills",
-  "cs": "Detoxikační tablety",
-  "reason": "The game has no poisoning or radiation"
- },
- {
   "id": "researchTable",
   "en": "Research table",
   "cs": "Výzkumný stůl",
   "reason": "Research is done at the workbenches"
  },
  {
-  "id": "mixingTable",
-  "en": "Mixing table",
-  "cs": "Míchací stůl",
-  "reason": "Workbench II and the kitchen cover powder and tea"
- },
- {
-  "id": "electricFurnace",
-  "en": "Electric furnace",
-  "cs": "Elektrická pec",
-  "reason": "After the power network (E1) is measured in play"
- },
- {
   "id": "fieldFridge",
   "en": "Fridge",
   "cs": "Lednice",
   "reason": "Food does not spoil"
- },
- {
-  "id": "gearLocker",
-  "en": "Gear locker",
-  "cs": "Skříňka na výstroj",
-  "reason": "Decoration until there are more clothing sets"
  },
  {
   "id": "woodBarricade",

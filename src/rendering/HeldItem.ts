@@ -69,6 +69,8 @@ export class HeldItem {
       const found=mesh as THREE.Mesh,p=found.geometry.getAttribute('position'),box=new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute),v=new THREE.Vector3(),tip=new THREE.Vector3(),origin=new THREE.Vector3();if(box.isEmpty())return false;let far=-1;for(let i=0;i<p.count;i++){const d=v.fromBufferAttribute(p,i).distanceToSquared(origin);if(d>far){far=d;tip.copy(v);}}this.rod={mesh:found,tip};}
     if(!this.rod.mesh.parent){this.rod=null;return false;}this.rod.mesh.updateWorldMatrix(true,false);this.camera.updateMatrixWorld();out.copy(this.rod.tip).applyMatrix4(this.rod.mesh.matrixWorld).project(this.camera);return Number.isFinite(out.x)&&out.z<1;
   }
+  /** A machine in the hands: 0 off, about .25 ticking over, 1 at work. The game sets it, the hands only shake with it. */
+  engine=0;private engineBlend=0;
   /** Burning state of the hand torch; the game decides, this only animates. */
   readonly torch=new TorchFlame();
   private flameOuter:THREE.Mesh|null=null;
@@ -364,7 +366,7 @@ export class HeldItem {
   /** Hands go down and the tool out of sight, while waking up. */
   stowed=false;private stowBlend=0;
   update(dt:number,speed:number,sprinting=false,crouching=false,bowDraw=0,reloadProgress=0){
-    this.t+=dt;this.torch.update(dt);const strike=this.active==='torch'?this.torch.gesture:0;
+    this.t+=dt;this.torch.update(dt);this.engineBlend=THREE.MathUtils.damp(this.engineBlend,this.engine,this.engine>this.engineBlend?16:7,dt);const run=this.engineBlend>.01?this.engineBlend:0,blows=this.active==='jackhammer',beat=blows?Math.abs(Math.sin(this.t*31.4)):Math.sin(this.t*91),shakeX=run*(blows?.0012:.0016)*Math.sin(this.t*77),shakeY=run*(blows?beat*.0085:beat*.0017),press=THREE.MathUtils.smoothstep(run,.35,1);const strike=this.active==='torch'?this.torch.gesture:0;
     if(this.unequip>0){this.unequip=Math.max(0,this.unequip-dt*5.8);if(this.unequip===0&&this.pending!==undefined)this.build(this.pending);}
     this.equip=Math.max(0,this.equip-dt*5.2);
     const swingRate=this.active==='quarryMaul'?2.25:this.active==='pickaxe'?2.65:this.active==='hammer'?3.35:this.active==='hatchet'?3.15:this.active==='docksideCleaver'?3.65:this.active==='rock'?3.55:4.1;
@@ -434,7 +436,7 @@ export class HeldItem {
       // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
       // crouch), without the procedural swing/recoil that the overlay authors itself.
       const pose=this.overlayPose;
-      pose.x=this.aspectOffset+walkX+throwX+sipX+strain+this.lookSway.x*.7;pose.y=walkY-this.stowBlend*.62+throwY+sipY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025;
+      pose.x=this.aspectOffset+shakeX-press*.03+walkX+throwX+sipX+strain+this.lookSway.x*.7;pose.y=walkY+shakeY+press*.02-this.stowBlend*.62+throwY+sipY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=-press*.085+throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025;
       pose.pitch=throwPitch*.42+sipPitch*.6-strike*.2+this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
       // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
       this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'||this.active==='fieldShotgun'?THREE.MathUtils.clamp(reloadProgress,0,1):0);

@@ -24,12 +24,17 @@ export const CONTAINERS:Readonly<Record<ContainerKind,ContainerRule>>={
   sunkenChest:{hp:0,renew:3600,least:2,loot:[{item:'cannedFish',min:1,max:3,chance:.7},{item:'scrap',min:6,max:14,chance:.9},{item:'glassPane',min:1,max:2,chance:.4},{item:'gears',min:1,max:2,chance:.35},{item:'techParts',min:1,max:1,chance:.16},{item:'divingMask',min:1,max:1,chance:.2},{item:'divingFins',min:1,max:1,chance:.18},{item:'divingTank',min:1,max:1,chance:.1}]},
 };
 /** Hit points one blow takes. Everything else, also an empty hand, is worth half a rock. */
-const DAMAGE:Partial<Record<ItemId,number>>={rock:8,hatchet:14,pickaxe:14,hammer:8,spear:9,docksideCleaver:14,quarryMaul:25,steelHatchet:18,steelPickaxe:18,huntingKnife:8,pryBar:20};
+const DAMAGE:Partial<Record<ItemId,number>>={rock:8,hatchet:14,pickaxe:14,hammer:8,spear:9,docksideCleaver:14,quarryMaul:25,steelHatchet:18,steelPickaxe:18,huntingKnife:8,pryBar:20,salvagedAxe:20,salvagedIcepick:22,chainsaw:9,jackhammer:12};
 export const blowDamage=(item:ItemId|null|undefined)=>item?DAMAGE[item]??4:4;
 
 const hash=(text:string)=>{let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);return h>>>0;};
 /** What nailed crates hold on top of the usual. */
 const NAILED:readonly {item:ItemId;min:number;max:number}[]=[{item:'hqMetal',min:3,max:7},{item:'techParts',min:1,max:2},{item:'scrap',min:12,max:24},{item:'spring',min:1,max:2}];
+/** Finds of v0.21, rolled apart from the rest so that everything older stays as it was. */
+export const RARE:Partial<Record<ContainerKind,readonly {item:ItemId;chance:number}[]>>={
+  supplyCrate:[{item:'blueprint',chance:.22},{item:'sewingKit',chance:.18}],toolChest:[{item:'blueprint',chance:.14}],medicalCase:[{item:'sewingKit',chance:.22},{item:'medicalSyringe',chance:.14}],sunkenChest:[{item:'blueprint',chance:.12},{item:'sewingKit',chance:.1}],foodBag:[{item:'sewingKit',chance:.04}],
+};
+export function rareLoot(seed:number,id:string,kind:ContainerKind,cycle:number):ItemStack[]{const rand=randomSource((seed^hash(`${id}:${cycle}:v21`))|0);return (RARE[kind]??[]).filter(e=>rand()<e.chance).map(e=>({itemId:e.item,count:1}));}
 /** Two of three large crates are nailed shut, always the same ones. */
 export const isNailed=(id:string,kind:ContainerKind)=>kind==='supplyCrate'&&hash(`${id}:nails`)%3!==0;
 export const PRY_WEAR=6;
@@ -54,7 +59,7 @@ const memories=(state:GameState):ContainerMemories=>ensureProgression(state).con
 export const containerPresent=(state:GameState,id:string)=>state.progression?.containers?.[id]?.emptied===undefined;
 /** Empties a container and hands out its contents once; null when it is already empty. */
 export function emptyContainer(state:GameState,seed:number,spot:ContainerSpot):ItemStack[]|null{
-  if(!containerPresent(state,spot.id))return null;const all=memories(state),cycle=all[spot.id]?.cycle??0;all[spot.id]={cycle,emptied:state.elapsed};return [...containerLoot(seed,spot.id,spot.kind,cycle),...(spot.nailed?nailedLoot(seed,spot.id,cycle):[])];
+  if(!containerPresent(state,spot.id))return null;const all=memories(state),cycle=all[spot.id]?.cycle??0;all[spot.id]={cycle,emptied:state.elapsed};return [...containerLoot(seed,spot.id,spot.kind,cycle),...(spot.nailed?nailedLoot(seed,spot.id,cycle):[]),...rareLoot(seed,spot.id,spot.kind,cycle)];
 }
 /** Hit points left, read from the saved state. */
 export function containerHealth(state:GameState,spot:ContainerSpot):number{const max=CONTAINERS[spot.kind].hp;return containerPresent(state,spot.id)?Math.max(0,max-(state.progression?.containers?.[spot.id]?.damage??0)):0;}

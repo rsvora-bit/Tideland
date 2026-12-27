@@ -16,11 +16,12 @@ export const HELD_SETS: Partial<Readonly<Record<ItemId, string>>> = {
   steelHatchet: 'hatchet', steelPickaxe: 'pickaxe', huntingKnife: 'cleaver', waterJug: 'canteen',
   mushroom: 'hold', oilLantern: 'hold', mushroomSoup: 'hold', herbTea: 'hold', driedMeat: 'hold', cannedFruit: 'hold', cannedFish: 'hold', herbalSalve: 'hold',
   fishingRod: 'cleaver', pryBar: 'cleaver',
+  salvagedAxe: 'hatchet', salvagedIcepick: 'pickaxe', chainsaw: 'shotgun', jackhammer: 'shotgun',
   binoculars: 'carry', fuel: 'carry', leatherCap: 'carry', clothHeadwrap: 'carry', rainCape: 'carry',
   ...{ cannedFood: 'hold', berrySoup: 'hold', hunterStew: 'hold', islandGoulash: 'hold', waterBottle: 'canteen' },
 };
 /** Models of the newer pack: without the file these items are held as bare gloves. */
-const FOOD_V6: ReadonlySet<string> = new Set(['cannedFood', 'berrySoup', 'hunterStew', 'islandGoulash', 'waterBottle']);
+const FOOD_V6: ReadonlySet<string> = new Set(['cannedFood', 'berrySoup', 'hunterStew', 'islandGoulash', 'waterBottle', 'salvagedAxe', 'salvagedIcepick', 'chainsaw', 'jackhammer']);
 /** Items without a hand model of their own: they show their ground model, see `heldGround.ts`. Until it is loaded the hands are empty. */
 export const BARE_ITEMS = Object.keys(GROUND_POSES) as ItemId[];
 /** Forged tools swing exactly like the stone ones. */
@@ -50,11 +51,12 @@ export class HeldItemsV4 {
   private source: ((item: ItemId) => THREE.Object3D | null) | null = null;
 
   static async load(loader: GLTFLoader, cache: TextureCache, base: string): Promise<HeldItemsV4> {
-    const [grips, held, newer, latest, fishing, reviewed, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v7/held_v7.glb`).catch(error => { console.warn('Newer hand models unavailable; keeping the older ones.', error); return null; }), loader.loadAsync(`${base}models-v11/held_v11.glb`).catch(error => { console.warn('Fishing models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v16/held_v16.glb`).catch(error => { console.warn('Reviewed hand models unavailable; keeping the older ones.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
+    const [grips, held, newer, latest, fishing, reviewed, machines, info] = await Promise.all([loader.loadAsync(`${base}models-v4/fp_grips_v4.glb`), loader.loadAsync(`${base}models-v4/held_v4.glb`), loader.loadAsync(`${base}models-v6/held_v6.glb`).catch(error => { console.warn('Held food models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v7/held_v7.glb`).catch(error => { console.warn('Newer hand models unavailable; keeping the older ones.', error); return null; }), loader.loadAsync(`${base}models-v11/held_v11.glb`).catch(error => { console.warn('Fishing models unavailable; the gloves stay empty.', error); return null; }), loader.loadAsync(`${base}models-v16/held_v16.glb`).catch(error => { console.warn('Reviewed hand models unavailable; keeping the older ones.', error); return null; }), loader.loadAsync(`${base}models-v21/held_v21.glb`).catch(error => { console.warn('Salvaged tools unavailable; the gloves stay empty.', error); return null; }), fetch(`${base}models-v4/fp_grips_v4-manifest.json`).then(r => { if (!r.ok) throw new Error(`fp_grips_v4-manifest.json: ${r.status}`); return r.json() as Promise<{ shotgun: ShotgunInfo }>; })]);
     if (newer) held.scene.add(newer.scene);
     if (latest) replaceModels(held.scene, latest.scene);
     if (fishing) held.scene.add(fishing.scene);
     if (reviewed) replaceModels(held.scene, reviewed.scene);
+    if (machines) held.scene.add(machines.scene);
     const slots = new Set<string>(); held.scene.traverse(o => { if (o instanceof THREE.Mesh) slots.add(o.name.split('__')[1]!); });
     const dry = { value: 0 }, materials = new Map(await Promise.all([...slots].map(async s => { const family = PROP_SLOT[s === 'enamel' ? 'paint' : s]?.family, pair = family ? await loadPair(cache, family) : null; return [s, s === 'enamel' ? enamelMaterial(pair!, dry) : propMaterial(s, pair, dry)] as const; })));
     return new HeldItemsV4(grips, held, materials, info.shotgun);

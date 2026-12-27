@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {disposeObject3DResources} from '../resourceOwnership';
 
-export type ModelPackV6='stations_v6'|'containers_v6'|'items_v6'|'held_v6'|'stations_v7'|'items_v7'|'containers_v9'|'items_v11'|'items_v14'|'items_v16'|'stations_v11'|'trains_v12'|'air_v13'|'craft_v15'|'bike_v15';
+export type ModelPackV6='stations_v6'|'containers_v6'|'items_v6'|'held_v6'|'stations_v7'|'items_v7'|'containers_v9'|'items_v11'|'items_v14'|'items_v16'|'items_v21'|'stations_v21'|'stations_v11'|'trains_v12'|'air_v13'|'craft_v15'|'bike_v15';
 /** One pack of tools/world-art/build_stations_v6.py, build_items_v7.py or build_containers_v9.py. Its meshes carry no materials: `V4SurfaceLibrary.apply` gives every slot its surface. */
 export async function loadModelsV6(pack:ModelPackV6):Promise<THREE.Group>{
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
@@ -25,7 +25,7 @@ export function replaceModels(base:THREE.Object3D,newer:THREE.Object3D):void{
 const KIT_SIZE=.62;
 /** The stations of v0.20 lie on the ground as small copies of themselves, so they need no second set of models. */
 export async function addStationKits(base:THREE.Object3D):Promise<void>{
-  for(const pack of ['stations_v7','stations_v11'] as const)try{base.add(stationKits(await loadModelsV6(pack)));}catch(error){console.warn(`Station kits of ${pack} unavailable; they lie on the ground as bags.`,error);}
+  for(const pack of ['stations_v7','stations_v11','stations_v21'] as const)try{base.add(stationKits(await loadModelsV6(pack)));}catch(error){console.warn(`Station kits of ${pack} unavailable; they lie on the ground as bags.`,error);}
 }
 export function stationKits(stations:THREE.Object3D):THREE.Group{
   const kits=new THREE.Group(),assets=new Map<string,THREE.Mesh[]>();stations.updateMatrixWorld(true);stations.traverse(object=>{if(object instanceof THREE.Mesh&&object.name.includes('__')){const id=object.name.slice(0,object.name.indexOf('__'));assets.set(id,[...assets.get(id)??[],object]);}});

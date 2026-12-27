@@ -489,5 +489,185 @@
   ],
   "hand": false,
   "state": "function done"
+ },
+ "medicalSyringe": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Heals over time, short boost",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "detoxPills": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Lowers radiation and poison",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "oreTea": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "More ore for 20 minutes",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "woodTea": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "More wood for 20 minutes",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "scrapTea": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "More scrap for 20 minutes",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "electricFuse": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Feeds a locked door for four minutes",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "blueAccessCard": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Opens doors of the second level",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "redAccessCard": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Opens doors of the third level",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "sewingKit": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Repairs worn clothing",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "blueprint": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Teaches one recipe without research",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "salvagedAxe": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Felling tool of the second bench",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "salvagedIcepick": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Mining tool of the second bench",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "chainsaw": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Powered felling, burns fuel",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "jackhammer": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Powered mining",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "fieldPack": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Twelve more slots, saved with the player",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "electricFurnace": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Smelts on electricity",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "mixingTable": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Brews teas and medicine",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "gearLocker": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Keeps three outfits and swaps them",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
  }
 }

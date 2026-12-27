@@ -1,4 +1,11 @@
-import type {EquipmentSlot} from '../core/types';
+import type {EquipmentSlot,ItemStack} from '../core/types';
+import {TEAS,boostLoot,drinkTea,gatherBoost,tickBoost} from '../survival/boosts';
+import {movePack,packHolds,packStation,sendPack,PACK_SLOTS} from '../survival/fieldPack';
+import {swapOutfit} from '../survival/gearLocker';
+import {tickAccess} from '../survival/access';
+import {knowsRecipe,learnBlueprint} from '../crafting/blueprints';
+import {poweredFurnaceIds,type SlotRef} from '../survival/stations';
+import {POWER_TOOLS} from '../config/gameplay';
 import {TANK,fillTank} from '../survival/diving';
 import {layDrop} from './drops';
 import {ensureProgression} from '../survival/progression';
@@ -30,6 +37,9 @@ import {itemCondition,maxDurability} from '../combat/durability';
 
 const clamp = (value: number): number => Math.max(0, Math.min(100, value));
 const validSlot = (slot: number): boolean => Number.isInteger(slot) && slot >= 0 && slot < INVENTORY.SLOTS;
+
+/** Spent, not worn: a bench cannot put the use back. */
+const NOT_REPAIRED:ReadonlySet<ItemId>=new Set<ItemId>(['electricFuse','blueAccessCard','redAccessCard']);
 
 export class GameSimulation implements Damageable {
   state: GameState;
@@ -66,7 +76,7 @@ export class GameSimulation implements Damageable {
   /** `staminaRate` replaces the rules of dry land while the player swims. */
   tick(dt: number, sprinting: boolean, staminaRate?: number): void {
     if (!Number.isFinite(dt) || dt <= 0 || this.state.player.stats.health <= 0) return;
-    const progress=ensureProgression(this.state);for(const station of progress.stations)if(station.kind==='fishTrap')this.tickTrap(station,dt);else tickStation(station,station.kind==='dryingRack'?dt*(progress.weather.kind==='rain'||progress.weather.kind==='storm'?.4:1):dt);this.tickRemedies(dt);this.tickAir(dt);
+    const progress=ensureProgression(this.state);for(const station of progress.stations)if(station.kind==='fishTrap')this.tickTrap(station,dt);else if(station.kind!=='electricFurnace'||this.poweredFurnaces.has(station.id))tickStation(station,station.kind==='dryingRack'?dt*(progress.weather.kind==='rain'||progress.weather.kind==='storm'?.4:1):dt);this.tickRemedies(dt);this.tickAir(dt);
     this.benchTimer-=dt;if(this.benchTimer<=0){this.benchTimer=.25;this.workbenchLevel=nearbyWorkbench(progress.stations,this.state.player.position);}
     const stats = this.state.player.stats;
     this.state.elapsed += dt;
@@ -119,9 +129,12 @@ export class GameSimulation implements Damageable {
       this.onNotify('Equip a rock, hatchet or pickaxe');
       return { amount: 0, depleted: false };
     }
+    const power=active?POWER_TOOLS[active]:undefined;
+    if(power?.tank&&!(this.state.inventory[this.state.activeSlot]!.loadedAmmo))return { amount: 0, depleted: false };
+    if(power)weakSpot=false;
     const toolYield=rule.toolYield?.[gatherTool(active) ?? 'rock'];
     const slot=this.state.inventory[this.state.activeSlot],conditionFactor=slot&&maxDurability(slot.itemId)? .55+.45*itemCondition(slot)/maxDurability(slot.itemId):1;
-    const base=(toolYield ?? rule.amount * (gatherTool(active) === rule.preferredTool ? rule.toolMultiplier : 1))*(toolYield?gatherYield(active):1)*conditionFactor;
+    const base=(toolYield ?? rule.amount * (gatherTool(active) === rule.preferredTool ? rule.toolMultiplier : 1))*(toolYield?gatherYield(active):1)*conditionFactor*gatherBoost(this.state,node.kind);
     const bonus=weakSpot ? (rule.weakSpotMultiplier ?? 1) : 1;
     // Rounding must not swallow the bonus: a precise strike always brings at least one piece more than a plain one.
     const plain=Math.max(1,Math.round(base)),requested = Math.min(remaining, bonus>1?Math.max(plain+1,Math.round(base*bonus)):plain);
@@ -131,12 +144,26 @@ export class GameSimulation implements Damageable {
       return { amount: 0, depleted: false };
     }
     if(['tree','stone','metal','sulfur','hqmetal'].includes(node.kind)&&active&&maxDurability(active))this.wearItem(this.state.activeSlot,active==='rock'?1:2);
+    if(power?.tank){const saw=this.state.inventory[this.state.activeSlot];if(saw&&saw.itemId===active)saw.loadedAmmo=Math.max(0,(saw.loadedAmmo??0)-1);}
     node.remaining = remaining - amount;
     this.state.nodeChanges[node.id] = node.remaining;
     if (node.remaining === 0) node.depletedAt = this.state.elapsed;
     this.onNotify(`+ ${amount} ${ITEMS[rule.itemId].displayName}`);
     return { amount, depleted: node.remaining === 0 };
   }
+
+  /** Pours one can of fuel into the tool in the hand. */
+  fillTool(slot=this.state.activeSlot):'ok'|'full'|'fuel'|'none'{
+    const tool=validSlot(slot)?this.state.inventory[slot]:null,tank=tool&&POWER_TOOLS[tool.itemId]?.tank;if(!tool||!tank)return 'none';
+    // A nearly full tank would waste the can.
+    if((tool.loadedAmmo??0)>tank*.6)return 'full';if(!this.testingMode&&!this.removeItem('fuel',1))return 'fuel';tool.loadedAmmo=tank;return 'ok';
+  }
+  movePack(from:SlotRef,to:SlotRef,split=false):boolean{return movePack(this.state,from,to,split,p=>this.fitsQueue(p));}
+  sendPack(from:SlotRef,half=false):boolean{return sendPack(this.state,from,half,p=>this.fitsQueue(p));}
+  swapOutfit(station:Station,outfit:number):boolean{const result=swapOutfit(this.state,station.inventory,outfit);if(result==='pack')this.onNotify('Empty the field pack first');return result==='ok';}
+  /** Loot as the tea of the player changes it. */
+  loot(stacks:readonly ItemStack[]):ItemStack[]{return boostLoot(this.state,stacks);}
+  onAccess?:(change:{shut:string[];dark:string[]})=>void;
 
   /** Outputs in the craft queue reserve capacity, so gathering cannot lose a crafted item. */
   addItem(itemId: ItemId, count: number,condition?:number,loadedAmmo?:number): number {
@@ -161,15 +188,15 @@ export class GameSimulation implements Damageable {
     if(stack.condition<=0){this.state.inventory[slot]=null;this.onNotify(`${ITEMS[stack.itemId].displayName} broke`);return true;}return false;
   }
   repairTool(slot:number):{ok:boolean;reason:'ok'|'invalid'|'full'|'workbench'|'resources'}{
-    if(!validSlot(slot))return {ok:false,reason:'invalid'};const stack=this.state.inventory[slot];if(!stack||maxDurability(stack.itemId)===0)return {ok:false,reason:'invalid'};
+    if(!validSlot(slot))return {ok:false,reason:'invalid'};const stack=this.state.inventory[slot];if(!stack||maxDurability(stack.itemId)===0||NOT_REPAIRED.has(stack.itemId))return {ok:false,reason:'invalid'};
     if(stack.itemId===TANK.ITEM)return this.fillTank('bench',slot);
     const max=maxDurability(stack.itemId),current=itemCondition(stack);if(current>=max)return {ok:false,reason:'full'};
     const p=this.state.player.position,bench=ensureProgression(this.state).stations.some(s=>s.kind==='repairBench'&&Math.hypot(p.x-s.position.x,p.y-s.position.y,p.z-s.position.z)<=WORKBENCH_CRAFT_RANGE);
     if(!bench&&nearbyWorkbench(ensureProgression(this.state).stations,p)<1)return {ok:false,reason:'workbench'};
-    const clothing=canEquip(stack.itemId),cost:Partial<Record<ItemId,number>>=stack.itemId==='warmJacket'?{fiber:12,hide:8}:stack.itemId==='protectiveHood'?{fiber:6,hide:3,metal:2}:stack.itemId==='salvageVest'?{metal:14,machineParts:1,fiber:8,hide:4}:stack.itemId==='yardPlate'?{metal:24,machineParts:2,techParts:1}:['shirt','pants','boots'].includes(stack.itemId)?{fiber:8,hide:4}:stack.itemId==='bow'?{wood:12,fiber:8}:stack.itemId==='salvageRevolver'?{metal:16,machineParts:1}:stack.itemId==='fieldShotgun'?{metal:24,machineParts:2}:stack.itemId==='docksideCleaver'?{metal:14,machineParts:1}:stack.itemId==='quarryMaul'?{metal:24,machineParts:2,hqMetalOre:3}:stack.itemId==='hammer'?{metal:10,wood:8}:stack.itemId==='rock'?{stone:8}:{stone:12,wood:6};
+    const clothing=canEquip(stack.itemId),cost:Partial<Record<ItemId,number>>=stack.itemId==='warmJacket'?{fiber:12,hide:8}:stack.itemId==='protectiveHood'?{fiber:6,hide:3,metal:2}:stack.itemId==='salvageVest'?{metal:14,machineParts:1,fiber:8,hide:4}:stack.itemId==='yardPlate'?{metal:24,machineParts:2,techParts:1}:['shirt','pants','boots'].includes(stack.itemId)?{fiber:8,hide:4}:stack.itemId==='bow'?{wood:12,fiber:8}:stack.itemId==='salvageRevolver'?{metal:16,machineParts:1}:stack.itemId==='fieldShotgun'?{metal:24,machineParts:2}:stack.itemId==='docksideCleaver'?{metal:14,machineParts:1}:stack.itemId==='quarryMaul'?{metal:24,machineParts:2,hqMetalOre:3}:POWER_TOOLS[stack.itemId]?{...POWER_TOOLS[stack.itemId]!.repair}:stack.itemId==='salvagedAxe'||stack.itemId==='salvagedIcepick'?{sheetMetal:1,hqMetal:3}:stack.itemId==='fieldPack'?{cloth:2,leather:1}:stack.itemId==='hammer'?{metal:10,wood:8}:stack.itemId==='rock'?{stone:8}:{stone:12,wood:6};
     // The proper bench wastes nothing: a full repair for half of the parts.
     if(bench)for(const id of Object.keys(cost) as ItemId[])cost[id]=Math.ceil(cost[id]!/2);
-    if(!deductCosts(this.state.inventory,cost))return {ok:false,reason:'resources'};stack.condition=bench?max:Math.min(max,current+45);this.onNotify(`${ITEMS[stack.itemId].displayName} ${clothing?'patched':'repaired'}`);return {ok:true,reason:'ok'};
+    if(!deductCosts(this.state.inventory,cost))return {ok:false,reason:'resources'};stack.condition=bench?max:Math.min(max,current+(POWER_TOOLS[stack.itemId]?max*.5:45));this.onNotify(`${ITEMS[stack.itemId].displayName} ${clothing?'patched':'repaired'}`);return {ok:true,reason:'ok'};
   }
 
   moveItem(from: number, to: number, split = false): void {
@@ -235,14 +262,16 @@ export class GameSimulation implements Damageable {
     if (!validSlot(slot)) return false;
     const stack = this.state.inventory[slot];
     if (!stack) return false;
+    if (stack.itemId === 'sewingKit' || stack.itemId === 'medicalSyringe' || stack.itemId === 'blueprint') return this.applyKit(slot, stack.itemId);
     if (stack.itemId === 'herbalSalve' || stack.itemId === 'airFilter') return this.applyRemedy(slot, stack.itemId);
     const jug = stack.itemId === 'waterJug'; if (jug && itemCondition(stack) <= 1) { this.onNotify('The jug is empty · fill it at a rain collector'); return false; }
     const effects = CONSUMABLES[stack.itemId];
     if (!effects) return false;
     const stats = this.state.player.stats;
-    if (!Object.entries(effects).some(([key]) => stats[key as keyof typeof stats] < 100)) { this.onNotify('You do not need that right now'); return false; }
+    if (!Object.entries(effects).some(([key]) => stats[key as keyof typeof stats] < 100) && !TEAS[stack.itemId] && stack.itemId !== 'detoxPills') { this.onNotify('You do not need that right now'); return false; }
     for (const [key, amount] of Object.entries(effects)) stats[key as keyof typeof stats] = clamp(stats[key as keyof typeof stats] + (amount ?? 0));
     this.onNotify(`Used ${ITEMS[stack.itemId].displayName}`);
+    drinkTea(this.state, stack.itemId); if (stack.itemId === 'detoxPills') this.state.player.detox = LASTING.DETOX_SECONDS;
     if (stack.itemId === 'herbTea') this.state.player.warmth = LASTING.TEA_SECONDS;
     // Condition 1 is an empty jug, so it never breaks.
     if (jug) { stack.condition = itemCondition(stack) - 1; return true; }
@@ -252,6 +281,16 @@ export class GameSimulation implements Damageable {
     return true;
   }
 
+  private applyKit(slot: number, item: 'sewingKit' | 'medicalSyringe' | 'blueprint'): boolean {
+    const player = this.state.player, stack = this.state.inventory[slot]!; let told = `Used ${ITEMS[item].displayName}`;
+    if (item === 'medicalSyringe') { if (player.stats.health >= 100 || (player.rush ?? 0) > 0) { this.onNotify('You do not need that right now'); return false; } player.stats.health = clamp(player.stats.health + LASTING.SYRINGE_NOW); player.rush = LASTING.SYRINGE_SECONDS; }
+    else if (item === 'sewingKit') {
+      const worn = Object.entries(player.equipment ?? {}) as [EquipmentSlot, ItemId][], conditions = player.equipmentCondition ??= {}, sewn = worn.filter(([, id]) => id !== TANK.ITEM && maxDurability(id)), torn = sewn.filter(([part, id]) => (conditions[part] ?? maxDurability(id)) < maxDurability(id));
+      if (!torn.length) { this.onNotify('Nothing you wear needs mending'); return false; }
+      for (const [part, id] of torn) conditions[part] = Math.min(maxDurability(id), conditions[part]! + maxDurability(id) * LASTING.SEWING);
+    } else { const recipe = learnBlueprint(this.state); if (!recipe) { this.onNotify('You already know everything this drawing could teach'); return false; } told = `Learned: ${ITEMS[RECIPES[recipe]!.resultItemId].displayName}`; }
+    if (--stack.count === 0) this.state.inventory[slot] = null; this.onNotify(told); return true;
+  }
   private applyRemedy(slot: number, item: 'herbalSalve' | 'airFilter'): boolean {
     const player = this.state.player, stack = this.state.inventory[slot]!;
     if (item === 'herbalSalve') { if (player.stats.health >= 100 || (player.salve ?? 0) > 0) { this.onNotify('You do not need that right now'); return false; } player.salve = LASTING.SALVE_SECONDS; }
@@ -261,12 +300,13 @@ export class GameSimulation implements Damageable {
     }
     if (--stack.count === 0) this.state.inventory[slot] = null; this.onNotify(`Used ${ITEMS[item].displayName}`); return true;
   }
-  private powerWait=0;
+  /** Electric furnaces with power, counted twice a second. */
+  private poweredFurnaces=new Set<string>();private powerWait=0;
   /** Rain in the collectors; sun, wind and batteries twice a second. */
   private tickAir(dt:number):void{
     const progress=ensureProgression(this.state),weather=progress.weather.kind,wet=weather==='storm'?1.5:weather==='rain'?1:0;
     if(wet)for(const station of progress.stations)if(station.kind==='rainCollector')station.level=Math.min(1,(station.level??0)+dt*wet/FILL_SECONDS);
-    this.powerWait+=dt;if(this.powerWait<.5)return;tickPower(progress.stations,this.powerWait,{hour:this.state.timeOfDay,weather,elapsed:this.state.elapsed,flow:this.flowAt});this.powerWait=0;
+    this.powerWait+=dt;if(this.powerWait<.5)return;tickPower(progress.stations,this.powerWait,{hour:this.state.timeOfDay,weather,elapsed:this.state.elapsed,flow:this.flowAt});this.poweredFurnaces=poweredFurnaceIds(progress.stations);this.powerWait=0;
   }
   /** Night passes in bed: the world goes on, the sleeper gets hungry at half the rate and wakes up healthier. */
   sleep():number{
@@ -280,6 +320,10 @@ export class GameSimulation implements Damageable {
   /** Salve heals and the warmth of tea fades as time passes. */
   private tickRemedies(dt: number): void {
     const player = this.state.player; if (player.salve) { const used = Math.min(dt, player.salve); player.stats.health = clamp(player.stats.health + used * LASTING.SALVE_HEALTH / LASTING.SALVE_SECONDS); if ((player.salve -= used) <= 0 || player.stats.health >= 100) delete player.salve; }
+    if (player.rush) { const used = Math.min(dt, player.rush); player.stats.health = clamp(player.stats.health + used * LASTING.SYRINGE_HEALTH / LASTING.SYRINGE_SECONDS); if ((player.rush -= used) <= 0) delete player.rush; }
+    if (player.detox && (player.detox -= Math.min(dt, player.detox)) <= 0) delete player.detox;
+    const ended = tickBoost(this.state, dt); if (ended) this.onNotify('The tea has worn off');
+    const doors = tickAccess(this.state, dt); if (doors.shut.length || doors.dark.length) this.onAccess?.(doors);
     if (player.warmth && (player.warmth -= Math.min(dt, player.warmth)) <= 0) delete player.warmth;
   }
   /** Fills a jug that is not full. Every drink costs the collector as much as one from the hand. */
@@ -309,10 +353,10 @@ export class GameSimulation implements Damageable {
   fillTank(source:'bench'|'lab',slot?:number):{ok:boolean;reason:'ok'|'full'|'workbench'|'resources'}{const reason=fillTank(this.state,source,slot,this.testingMode);if(reason==='ok')this.onNotify('Diving tank filled');return{ok:reason==='ok',reason};}
   /** Puts a worn thing back into the pack; without a free place it stays on. */
   takeOff(slot:EquipmentSlot):boolean{
-    const {equipment,equipmentCondition}=this.state.player,itemId=equipment?.[slot];if(!itemId)return false;const inventory=copyInventory(this.state.inventory),max=maxDurability(itemId),condition=equipmentCondition?.[slot]??max;
+    const {equipment,equipmentCondition}=this.state.player,itemId=equipment?.[slot];if(!itemId)return false;if(itemId==='fieldPack'&&packHolds(this.state)){this.onNotify('Empty the field pack first');return false;}const inventory=copyInventory(this.state.inventory),max=maxDurability(itemId),condition=equipmentCondition?.[slot]??max;
     const at=inventory.findIndex((stack,i)=>!stack&&i>=INVENTORY.HOTBAR_SLOTS),free=at>=0?at:inventory.findIndex(stack=>!stack);if(free>=0)inventory[free]={itemId,count:1,...(condition<max?{condition:Math.max(1,condition)}:{})};
     if(free<0||!this.fitsQueue(inventory)){this.onNotify('No free place in the pack');return false;}
-    this.state.inventory=inventory;delete equipment![slot];if(equipmentCondition)delete equipmentCondition[slot];return true;
+    this.state.inventory=inventory;delete equipment![slot];if(itemId==='fieldPack')delete this.state.player.pack;if(equipmentCondition)delete equipmentCondition[slot];return true;
   }
 
   equip(slot:number):boolean {
@@ -320,6 +364,7 @@ export class GameSimulation implements Damageable {
     const stack=this.state.inventory[slot];if(!stack||stack.count!==1||!canEquip(stack.itemId))return false;
     const equipment=this.state.player.equipment??(this.state.player.equipment={}),conditions=this.state.player.equipmentCondition??(this.state.player.equipmentCondition={});
     const definition=EQUIPMENT[stack.itemId]!,gearSlot=definition.slot,previous=equipment[gearSlot],previousCondition=previous?(conditions[gearSlot]??maxDurability(previous)):0;
+    if(previous==='fieldPack'&&packHolds(this.state)){this.onNotify('Empty the field pack first');return false;}if(definition.slot==='back'){if(stack.itemId==='fieldPack')this.state.player.pack=Array(PACK_SLOTS).fill(null);else delete this.state.player.pack;}
     this.state.inventory[slot]=previous?{itemId:previous,count:1,...(previousCondition<maxDurability(previous)?{condition:previousCondition}:{})}:null;
     equipment[definition.slot]=stack.itemId;
     conditions[gearSlot]=itemCondition(stack);
@@ -328,14 +373,15 @@ export class GameSimulation implements Damageable {
 
   craftStatus(recipeId: string):{craftable:boolean;reason:'ok'|'unknown'|'locked'|'workbench'|'resources'|'inventory-space'|'queue-full';requiredTech?:TechNodeId;requiredWorkbench?:number}{
     const recipe=Object.hasOwn(RECIPES,recipeId)?RECIPES[recipeId]:undefined;if(!recipe)return {craftable:false,reason:'unknown'};
-    const tech=ensureTech(this.state);if(!this.testingMode&&recipe.requiredTech&&!tech.unlocked.includes(recipe.requiredTech))return {craftable:false,reason:'locked',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    if(!this.testingMode&&recipe.requiredTech&&!knowsRecipe(this.state,recipeId))return {craftable:false,reason:'locked',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     const level=nearbyWorkbench(ensureProgression(this.state).stations,this.state.player.position);if(!this.testingMode&&(recipe.requiredWorkbenchLevel??0)>level)return {craftable:false,reason:'workbench',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     if(this.state.craftQueue.length>=INVENTORY.MAX_CRAFT_QUEUE)return {craftable:false,reason:'queue-full',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     if(!this.testingMode&&!canPay(this.state.inventory,this.stores(),recipe.ingredients))return {craftable:false,reason:'resources',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     const inventory=this.testingMode?copyInventory(this.state.inventory):packAfter(this.state.inventory,recipe.ingredients);if(!this.fitsQueue(inventory,[...this.state.craftQueue,{recipeId,remaining:recipe.craftTime,total:recipe.craftTime}]))return {craftable:false,reason:'inventory-space',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     return {craftable:true,reason:'ok',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
   }
-  private stores(){return this.useChests?nearbyStores(ensureProgression(this.state).stations,this.state.player.position):[];}
+  /** The bag on the back always counts, chests nearby only when the player wants it. */
+  private stores(){const bag=packStation(this.state);return [...bag?[bag]:[],...this.useChests?nearbyStores(ensureProgression(this.state).stations,this.state.player.position):[]];}
   testCraftingEnabled():boolean{return this.testingMode;}
   canCraft(recipeId: string): boolean { return this.craftStatus(recipeId).craftable; }
 

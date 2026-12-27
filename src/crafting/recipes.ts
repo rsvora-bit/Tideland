@@ -83,6 +83,16 @@ export const RECIPES: Record<string, RecipeDefinition> = {
   powder_cartridges:{id:'powder_cartridges',resultItemId:'pistolAmmo',resultCount:12,ingredients:{metal:18,gunpowder:6},requiredWorkbenchLevel:2,requiredTech:'materialRefining',category:'Ammunition',craftTime:4},
   powder_shells:{id:'powder_shells',resultItemId:'shotgunShells',resultCount:9,ingredients:{metal:16,gunpowder:8},requiredWorkbenchLevel:3,requiredTech:'armoryEngineering',category:'Ammunition',craftTime:5},
 
+  mixing_table:{id:'mixing_table',resultItemId:'mixingTable',resultCount:1,ingredients:{wood:160,metal:50,glassPane:2,cloth:2},requiredWorkbenchLevel:1,requiredTech:'fieldKitchen',category:'Building',craftTime:6},
+  medical_syringe:{id:'medical_syringe',resultItemId:'medicalSyringe',resultCount:2,ingredients:{herbalSalve:1,glassPane:1,metal:12,cloth:1},requiredWorkbenchLevel:2,requiredTech:'fieldMedicine',category:'Survival',craftTime:5},
+  salvaged_axe:{id:'salvaged_axe',resultItemId:'salvagedAxe',resultCount:1,ingredients:{metalPipe:1,sheetMetal:2,gears:1,hqMetal:6,leather:1},requiredWorkbenchLevel:2,requiredTech:'materialRefining',category:'Tools',craftTime:8},
+  salvaged_icepick:{id:'salvaged_icepick',resultItemId:'salvagedIcepick',resultCount:1,ingredients:{metalPipe:1,machineParts:1,spring:1,hqMetal:7,leather:1},requiredWorkbenchLevel:2,requiredTech:'materialRefining',category:'Tools',craftTime:8},
+  field_pack:{id:'field_pack',resultItemId:'fieldPack',resultCount:1,ingredients:{sewingKit:1,tarp:2,leather:4,rope:2},requiredWorkbenchLevel:2,requiredTech:'fieldMedicine',category:'Equipment',craftTime:9},
+  gear_locker:{id:'gear_locker',resultItemId:'gearLocker',resultCount:1,ingredients:{sheetMetal:4,metal:60,gears:1},requiredWorkbenchLevel:2,requiredTech:'advancedFabrication',category:'Building',craftTime:7},
+  electric_furnace:{id:'electric_furnace',resultItemId:'electricFurnace',resultCount:1,ingredients:{sheetMetal:4,wiring:8,techParts:1,hqMetal:6},requiredWorkbenchLevel:3,requiredTech:'renewablePower',category:'Utilities',craftTime:10},
+  chainsaw:{id:'chainsaw',resultItemId:'chainsaw',resultCount:1,ingredients:{machineParts:5,gears:3,spring:2,hqMetal:10,techParts:1},requiredWorkbenchLevel:3,requiredTech:'powerTools',category:'Tools',craftTime:12},
+  jackhammer:{id:'jackhammer',resultItemId:'jackhammer',resultCount:1,ingredients:{machineParts:4,metalPipe:3,spring:3,hqMetal:12,techParts:1},requiredWorkbenchLevel:3,requiredTech:'powerTools',category:'Tools',craftTime:12},
+
   hatchet: { id: 'hatchet', resultItemId: 'hatchet', resultCount: 1, ingredients: { wood: 90, stone: 60, fiber: 10 }, category: 'Tools', craftTime: 3 },
   pickaxe: { id: 'pickaxe', resultItemId: 'pickaxe', resultCount: 1, ingredients: { wood: 90, stone: 90, fiber: 10 }, category: 'Tools', craftTime: 3 },
   hammer: { id: 'hammer', resultItemId: 'hammer', resultCount: 1, ingredients: { wood: 50, metal: 12 }, category: 'Tools', craftTime: 2.5 },

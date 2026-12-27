@@ -1,4 +1,5 @@
 import {nearbyStores,stockOf} from './stores';
+import {packStation} from '../survival/fieldPack';
 import type {GameState,ItemId,Language} from '../core/types';
 import {ITEMS} from '../items/definitions';
 import {itemDescription,itemName} from '../items/localization';
@@ -20,7 +21,7 @@ const nodeCs:Record<TechNodeId,{name:string;description:string}>={
   fieldWorkshop:{name:'Polní dílna',description:'Čepele, lovecký nůž, olejová lucerna, mast, palivo z tuku, pláštěnka, kamínka, postel a opravárenský stůl.'},
   materialRefining:{name:'Zpracování materiálů',description:'Trubky, plech, střelný prach, kované nástroje a velká pec.'},
   renewablePower:{name:'Obnovitelná energie',description:'Vítr, slunce a baterie: světlo na celou noc bez paliva.'},
-  fieldKitchen:{name:'Polní kuchyně',description:'Pořádný kuchyňský stůl na polévky, dušené maso a guláš, které zasytí mnohem víc než syrové nálezy.'},
+  fieldKitchen:{name:'Polní kuchyně',description:'Pořádný kuchyňský stůl na polévky a guláš a míchací stůl na čaje a pilulky.'},
   workbench2Research:{name:'Výzkum pracovního stolu II',description:'Odemkne další úroveň výzkumu a výroby.'},
   fieldMedicine:{name:'Polní medicína',description:'Obvazy, oděv do chladného počasí a filtrační kukla prodlouží výpravy do nehostinných míst.'},
   advancedFabrication:{name:'Pokročilá výroba',description:'Průmyslové postupy ze šrotu umožní pevné vybavení, elektřinu, zbraně i munici.'},
@@ -28,6 +29,7 @@ const nodeCs:Record<TechNodeId,{name:string;description:string}>={
   workshopLighting:{name:'Osvětlení dílny',description:'Kompaktní a odolná pracovní světla zpřehlední pokročilé úkryty po setmění.'},
   armoryEngineering:{name:'Zbrojní inženýrství',description:'Odemkne brokovnici na krátkou vzdálenost, těžké kladivo a jejich munici.'},
   industrialArmor:{name:'Průmyslová zbroj',description:'Lomový plátový komplet chrání před projektily a nárazy, ale nehřeje.'},
+  powerTools:{name:'Motorové nářadí',description:'Motorová pila a sbíjecí kladivo pracují, dokud je držíš.'},
   advancedMedicine:{name:'Pokročilá polní medicína',description:'Zapečetěné postupy pro traumatickou péči na nebezpečných výpravách.'}
 };
 /** The picture of a group; without an entry it is the first thing it unlocks. */
@@ -73,7 +75,7 @@ export class TechTreeUI{
   private about(id:TechNodeId){return this.language==='cs'?nodeCs[id].description:TECH_NODES[id].description;}
   /** Crafting may use the player's own chests nearby; research may not. */
   useChests=false;
-  private stores(){return this.useChests?nearbyStores(this.state!.progression?.stations??[],this.state!.player.position):[];}
+  private stores(){const bag=packStation(this.state!);return [...bag?[bag]:[],...this.useChests?nearbyStores(this.state!.progression?.stations??[],this.state!.player.position):[]];}
   private count(id:string){return this.state!.inventory.reduce((n,stack)=>n+(stack?.itemId===id?stack.count:0),0);}
   private status(id:TechNodeId):'unlocked'|'available'|'resources'|'prerequisite'|'workbench'{const node=TECH_NODES[id],have=ensureTech(this.state!).unlocked;return have.includes(id)?'unlocked':this.level<node.requiredWorkbenchLevel?'workbench':!node.prerequisites.every(p=>have.includes(p))?'prerequisite':this.count('scrap')<node.scrapCost?'resources':'available';}
   /** A recipe is known once its research is done; the table it needs may still be missing. */

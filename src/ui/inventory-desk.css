@@ -35,3 +35,18 @@
   button:hover, button:focus-visible { background: rgb(131 185 178 / 22%); outline: none; } button.bad { color: var(--v-bad); }
   kbd { font: 600 .85rem/1 var(--v-head); padding: .2rem .4rem; border: 1px solid var(--v-line-2); color: var(--v-soft); }
 }
+
+/* Field pack on the back: twelve places of their own under the inventory. */
+#ui.v19 .v9.inventory-screen .field-pack { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--v-line);
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .45rem; } header h2 { font: 600 1.15rem/1 var(--v-head); } header span { color: var(--v-soft); font-size: 1rem; }
+}
+#ui.v19 .v9.inventory-screen .field-pack[hidden] { display: none; }
+#ui.v19 .v9 .field-pack-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .3rem; }
+#ui.v19 .v9 .slot-fuel { position: absolute; right: 0; top: 0; bottom: 0; width: .24rem; background: linear-gradient(0deg, #d98f62 var(--fuel), rgb(0 0 0 / 45%) var(--fuel)); }
+#ui.v19 .v9 .survival-status .effects { display: inline-flex; gap: .35rem; } #ui.v19 .v9 .status-pill.effect { align-items: center; } #ui.v19 .v9 .status-pill.effect img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+
+/* A low window has no room for the pack, the inventory and the belt in square slots. */
+@media (max-height: 860px) {
+  #ui.v19 .v9.inventory-screen .p-bp:has(.field-pack:not([hidden])) :is(.inventory-backpack, .inventory-belt) .item-slot { aspect-ratio: 1.38; }
+  #ui.v19 .v9.inventory-screen .field-pack { margin-top: .4rem; padding-top: .4rem; }
+}

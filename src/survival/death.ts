@@ -13,12 +13,12 @@ const ageOrder=(a:Station,b:Station)=>(a.createdAt??0)-(b.createdAt??0)||(Number
 export function handlePlayerDeath(state:GameState,position:Vec3,cause?:string):DeathResult{
   const progress=ensureProgression(state),previous=progress.death;
   if(previous?.phase==='dead')return {processed:false,packId:previous.packId,removedPackIds:[],lostItemCount:0};
-  const snapshot=state.inventory.map(stack=>stack?{...stack}:null),lostItemCount=snapshot.reduce((sum,stack)=>sum+(stack?.count??0),0);
+  const snapshot=[...state.inventory,...state.player.pack??[]].map(stack=>stack?{...stack}:null),lostItemCount=snapshot.reduce((sum,stack)=>sum+(stack?.count??0),0);
   const removedPackIds:string[]=[];
   while(lostItemCount>0&&lostPacks(state).length>=DEATH.MAX_LOST_PACKS){const oldest=lostPacks(state).sort(ageOrder)[0]!;progress.stations.splice(progress.stations.indexOf(oldest),1);removedPackIds.push(oldest.id);}
   let packId:string|undefined;
-  if(lostItemCount>0){const pack=createStation(`deathbag-${state.nextId++}`,'deathbag',position);pack.inventory=snapshot;pack.createdAt=state.elapsed;progress.stations.push(pack);packId=pack.id;}
-  state.inventory=Array(INVENTORY.SLOTS).fill(null);state.activeSlot=0;state.player.stats.health=0;
+  if(lostItemCount>0){const pack=createStation(`deathbag-${state.nextId++}`,'deathbag',position);pack.inventory=pack.inventory.map((_,i)=>snapshot[i]??null);pack.createdAt=state.elapsed;progress.stations.push(pack);packId=pack.id;}
+  state.inventory=Array(INVENTORY.SLOTS).fill(null);if(state.player.pack)state.player.pack=state.player.pack.map(()=>null);state.activeSlot=0;state.player.stats.health=0;
   progress.death={sequence:(previous?.sequence??0)+1,phase:'dead',position:{...position},occurredAt:state.elapsed,...(cause?{cause:cause.slice(0,80)}:{}),...(packId?{packId}:{})};
   return {processed:true,packId,removedPackIds,lostItemCount};
 }

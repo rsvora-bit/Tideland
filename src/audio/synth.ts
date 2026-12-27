@@ -160,9 +160,9 @@ export function limitPeak<T extends Float32Array>(data:T,ceiling=.9):T{
 }
 
 /** Loops the game makes itself. */
-export type SynthLoop='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'rollingBridge'|'rollingTunnel'|'tyres'|'squeal'|'buzz'|'deep';
+export type SynthLoop='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'rollingBridge'|'rollingTunnel'|'tyres'|'squeal'|'buzz'|'deep'|'sawIdle'|'sawCut'|'hammering'|'arc';
 
-export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,rollingBridge:4,rollingTunnel:4,tyres:4,squeal:3,buzz:2,deep:9};
+export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,rollingBridge:4,rollingTunnel:4,tyres:4,squeal:3,buzz:2,deep:9,sawIdle:2,sawCut:2,hammering:2,arc:3};
 
 /** Renders a seamless loop: the tail is cross-faded into the head over 0.25 s. */
 export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32Array<ArrayBuffer>{
@@ -210,6 +210,13 @@ export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32
     case 'squeal':hum(1870,'sine',.09,t=>.6+.4*Math.sin(2*Math.PI*t/period(9)));hum(2433,'sine',.05,t=>.6+.4*Math.sin(2*Math.PI*t/period(13)));add('pink','bandpass',2100,2.2,.35);break;
     case 'torch':add('brown','lowpass',900,.5,.8);crackle(6,3200,.18);break;
     case 'machine':hum(55,'saw',.05);hum(110,'sine',.08);add('pink','bandpass',1200,.8,.05);break;
+    // Chainsaw: a small two-stroke, first ticking over, then under load with the chain in the wood.
+    case 'sawIdle':{const beat=(t:number)=>Math.exp(-((t*31)%1)*4.2);add('brown','lowpass',420,.8,2.3,beat);hum(62,'saw',.10,beat);hum(124,'triangle',.05);add('pink','bandpass',1700,1.1,.10,beat);break;}
+    case 'sawCut':{const beat=(t:number)=>.55+.45*Math.exp(-((t*104)%1)*3);hum(104,'saw',.17,beat);hum(208,'saw',.09);hum(311,'triangle',.05);add('pink','bandpass',2600,.8,.42,beat);add('white','bandpass',5200,1.4,.08);add('brown','lowpass',300,.7,1.1);break;}
+    // Jackhammer: ten dull blows a second and the ring of the chisel after each.
+    case 'hammering':{const blow=(t:number)=>Math.exp(-((t*10)%1)*9),ring=(t:number)=>Math.exp(-((t*10)%1)*5);add('brown','lowpass',240,.9,3.4,blow);add('white','bandpass',1500,1,.34,blow);hum(1180,'sine',.03,ring);hum(1930,'sine',.016,ring);add('pink','bandpass',620,.8,.12);break;}
+    // Electric furnace: the hum of the coils and a dry hiss of hot ore.
+    case 'arc':hum(50,'triangle',.09);hum(100,'saw',.05);hum(150,'sine',.03);add('pink','bandpass',2300,.7,.05,t=>.7+.3*Math.sin(2*Math.PI*t/period(2)));crackle(3,3800,.05);break;
     case 'recycler':hum(80,'triangle',.06,t=>.7+.3*Math.sin(2*Math.PI*t/period(8)));add('brown','bandpass',1500,1.2,1.1,t=>.5+.5*Math.sin(2*Math.PI*t/period(12))**4);break;
   }
   const out=new Float32Array(length);

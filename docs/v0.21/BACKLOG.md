@@ -8,7 +8,7 @@
 - [x] A: dragging onto the figure and back; layout by window size
 - [x] G: quick move by Shift in the pack and at stations; cancelling the queue with the materials returned
 
-Checked in the game at 1920 × 1080 and 1280 × 720 (`scripts/qa/ui/inventory-desk-qa.mjs`). Open: the look has not been approved by the owner; the place for the field pack comes with the pack itself (D).
+Checked in the game at 1920 × 1080 and 1280 × 720 (`scripts/qa/ui/inventory-desk-qa.mjs`). Open: the look has not been approved by the owner.
 
 ## C: workbench and tree
 - [x] A: overview of locked and unlocked recipes, clear levels of the bench
@@ -17,11 +17,13 @@ Checked in the game at 1920 × 1080 and 1280 × 720 (`scripts/qa/ui/inventory-de
 Checked by `scripts/qa/tech-tree/` (overview at both window sizes, keyboard, the long run with reloads) and `cp06-progression-qa.mjs`. Open: the look has not been approved by the owner.
 
 ## D: items, power, access
-- [ ] A: electric furnace, mixing table, teas, syringe, pills
-- [ ] A: fuse, blue and red card, sealed rooms; G: exit button inside, time left on the fuse
-- [ ] A: salvaged axe and icepick, chainsaw, jackhammer
-- [ ] A: field pack (12 places), gear locker; G: lost pack with 42 places
-- [ ] G: blueprints
+- [x] A: electric furnace, mixing table, three teas, syringe, pills
+- [x] A: salvaged axe and icepick, chainsaw, jackhammer
+- [x] A: field pack (12 places, saved), gear locker; G: lost pack with 42 places
+- [x] G: blueprints (workshop drawings) as rare finds
+- [ ] A: fuse, blue and red card, sealed rooms; G: exit button inside, time left on the fuse. The items, models and the rules (`src/survival/access.ts`) exist and are tested; nothing in the world gives or uses them until the rig and the laboratories get their doors (E)
+
+Checked in the game at 1280 × 720 by `scripts/qa/gameplay/survival-v21-qa.mjs` (tools 7/7, home 11/11) and by `tests/unit/gameplay/survival-v21.test.ts`. Open: the look has not been approved by the owner; the balance is a first setting. `item-catalog.mjs --check` still reports the fuse and both cards as items without a source, on purpose, until E.
 
 ## E: Small Oil Rig
 - [ ] A: model, floors, collisions, place on several seeds, reachable by boat, loot

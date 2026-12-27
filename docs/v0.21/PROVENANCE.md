@@ -1,0 +1,16 @@
+# Provenance of the v0.21 models, icons and sounds
+
+Original work made by scripts for Tideland (Claude Code, December 2026, Blender on macOS). No external models, pictures, textures or recordings were downloaded or traced.
+
+| Pack | Script |
+| --- | --- |
+| `models-v21/items_v21`: 15 items (salvaged axe and icepick, chainsaw, jackhammer, field pack, syringe, pills, three teas, fuse, blue and red card, sewing kit, workshop drawing) | `tools/world-art/build_items_v21.py` |
+| `models-v21/stations_v21`: electric furnace, mixing table, gear locker | the same script |
+| `models-v21/held_v21`: the four tools in the hand, on the approved grips of the hatchet, the pickaxe and the shotgun | the same script; both machines are turned past the grip so that the bar and the chisel are seen |
+| `icons-v21` and their copies in `public/assets/items` | `tools/world-art/render_icons_v21.py`, `pack-icons.mjs`, `lift-dark-icons.mjs` |
+| Sounds of the saw, the hammer, the arc of the furnace and the locker | synthesised in `src/audio/synth.ts` |
+
+    blender -b --factory-startup -P tools/world-art/build_items_v21.py -- <rawDir> items_v21,stations_v21,held_v21
+    node tools/world-art/pack-glb.mjs <outDir> <rawDir>/*.glb      then copy to assets-qa/env-art/models-v21 and public/assets/world-art/models-v21
+
+Everything else a player holds shows its ground model (`src/rendering/envArt/heldGround.ts`).

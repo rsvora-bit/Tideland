@@ -10,7 +10,7 @@ import {siteCovers} from '../world/landmarkSites';
 import {CONTAINERS,CONTAINER_REVISION,LIDDED,PRY_WEAR,isNailed,planDrift,standsOpen,containerHealth,containerPresent,emptyContainer,planContainers,renewContainers,strikeContainer,type ContainerSpot} from '../survival/containers';
 
 export const CONTAINER_NAMES:Readonly<Record<ContainerKind,readonly [string,string]>>={barrelBlue:['Blue barrel','Modrý barel'],barrelYellow:['Yellow barrel','Žlutý barel'],scrapPile:['Junk heap','Hromada šrotu'],foodCrate:['Food crate','Bedna s jídlem'],foodBag:['Supply bag','Vak se zásobami'],redBarrel:['Fuel barrel','Barel s palivem'],supplyCrate:['Large supply crate','Velká zásobní bedna'],toolChest:['Tool chest','Dílenská skříň'],medicalCase:['Medical case','Zdravotnický kufr'],sunkenChest:['Sunken chest','Potopená truhla']};
-export interface ContainerHost {
+export interface ContainerHost {/** What the tea of the player adds to a find. */enrich(loot:readonly ItemStack[]):ItemStack[];
   scene:THREE.Scene;environment:Environment;physics:PhysicsWorld;interactions:InteractionSystem;state:()=>GameState;language:()=>Language;interactKey:()=>string;
   /** Puts items into the pack and returns how many did not fit. */
   give:(item:ItemId,count:number)=>number;opened:(kind:ContainerKind,at:Vec3,taken:ItemStack[],left:number)=>void;dropsChanged:()=>void;blocked:()=>void;/** Wears the pry bar the player carries; false without one. */pry:(wear:number)=>boolean;canPry:()=>boolean;
@@ -62,12 +62,12 @@ export class ContainerField {
     const spot=this.byId.get(id),rule=spot&&CONTAINERS[spot.kind];if(!spot||!rule?.hp||!this.solid.has(id))return null;const state=this.host.state();
     if(state.drops.length+rule.loot.length>SAVE.MAX_DROPS){this.host.blocked();return null;}
     const blow=strikeContainer(state,state.seed,spot,tool);if(!blow)return null;if(!blow.loot){this.view.hit(id);return 'hit';}
-    const loot=blow.loot;this.view.break(id);this.spill(spot,loot,.35);this.sync();this.host.dropsChanged();return 'broken';
+    const loot=this.host.enrich(blow.loot);this.view.break(id);this.spill(spot,loot,.35);this.sync();this.host.dropsChanged();return 'broken';
   }
   private open(spot:ContainerSpot):void{
     const state=this.host.state();if(state.drops.length+CONTAINERS[spot.kind].loot.length>SAVE.MAX_DROPS){this.host.blocked();return;}
     if(!containerPresent(state,spot.id)||spot.nailed&&!this.host.pry(PRY_WEAR))return;
-    const loot=emptyContainer(state,state.seed,spot);if(!loot)return;const over:ItemStack[]=[];for(const stack of loot){const rest=this.host.give(stack.itemId,stack.count);if(rest>0)over.push({itemId:stack.itemId,count:rest});}
+    const found=emptyContainer(state,state.seed,spot);if(!found)return;const loot=this.host.enrich(found);const over:ItemStack[]=[];for(const stack of loot){const rest=this.host.give(stack.itemId,stack.count);if(rest>0)over.push({itemId:stack.itemId,count:rest});}
     if(!LIDDED.has(spot.kind))this.view.break(spot.id);this.spill(spot,over,.2);this.sync();this.host.dropsChanged();this.host.opened(spot.kind,{x:spot.x,y:spot.y+.3,z:spot.z},loot,over.length);
   }
   private spill(spot:ContainerSpot,loot:readonly ItemStack[],radius:number):void{const state=this.host.state();loot.forEach((stack,i)=>{const a=spot.yaw+i/Math.max(1,loot.length)*Math.PI*2,x=spot.x+Math.cos(a)*radius,z=spot.z+Math.sin(a)*radius;state.drops.push({id:`drop-${state.nextId++}`,stack:{...stack},position:{x,y:spot.floor?spot.y:Math.max(spot.y,this.host.environment.heightAt(x,z))+.35+i*.06,z}});});}

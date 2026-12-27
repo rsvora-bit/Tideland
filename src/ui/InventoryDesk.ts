@@ -3,7 +3,7 @@ import {ITEMS} from '../items/definitions';
 import {itemDescription,itemName} from '../items/localization';
 import {itemCondition,maxDurability} from '../combat/durability';
 import {canEquip,EQUIPMENT} from '../combat/equipment';
-import {INVENTORY} from '../config/gameplay';
+import {INVENTORY,POWER_TOOLS} from '../config/gameplay';
 import {recipeFor} from '../crafting/chains';
 import {RECIPES} from '../crafting/recipes';
 import './inventory-desk.css';
@@ -19,11 +19,12 @@ const esc=(value:unknown)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 type Entry=[action:string,en:string,cs:string,key?:string];
 
 /** Actions of one place of the pack, the usual one first. */
-export function slotActions(state:Pick<GameState,'inventory'>,slot:number):Entry[]{
+export function slotActions(state:Pick<GameState,'inventory'>&{player?:GameState['player']},slot:number):Entry[]{
   const stack=state.inventory[slot];if(!stack)return [];const item=ITEMS[stack.itemId],max=maxDurability(stack.itemId),list:Entry[]=[];
   if(item.consumable)list.push(['consume','Use','Použít']);
   if(canEquip(stack.itemId))list.push(['wear','Wear','Obléct']);else if(slot<INVENTORY.HOTBAR_SLOTS)list.push(['equip','Take in hand','Vzít do ruky']);
   list.push(slot<INVENTORY.HOTBAR_SLOTS?['quickMove','To the pack','Do batohu','Shift']:['quickMove','To the belt','Na opasek','Shift']);
+  if(state.player?.equipment?.back==='fieldPack')list.push(['stow','To the field pack','Do polního batohu']);
   if(stack.count>1)list.push(['split','Split in half','Rozdělit napůl']);
   if(max&&itemCondition(stack)<max)list.push(['repairTool',stack.itemId==='divingTank'?'Fill with air':'Repair',stack.itemId==='divingTank'?'Naplnit vzduchem':'Opravit']);
   if(recipeFor(stack.itemId))list.push(['showRecipe','How it is made','Jak se vyrábí']);
@@ -69,7 +70,7 @@ export class InventoryDesk {
     const state=this.host.state();if(!state)return '';if(target.dataset.category)return `<h4>${esc(target.getAttribute('aria-label')??'')}</h4>`;
     const slot=target.dataset.slot,stack=slot!==undefined&&!Number.isNaN(Number(slot))?state.inventory[Number(slot)]:null,recipe=target.dataset.recipe?RECIPES[target.dataset.recipe]:undefined,id=(stack?.itemId??recipe?.resultItemId??target.dataset.item) as ItemId|undefined;if(!id||!ITEMS[id])return '';
     const language=this.host.language(),max=stack?maxDurability(id):0,rows:string[]=[],row=(name:string,value:string)=>rows.push(`<dt>${name}</dt><dd>${value}</dd>`);
-    if(stack){if(ITEMS[id].maxStack>1)row(this.t('Amount','Množství'),`${stack.count} / ${ITEMS[id].maxStack}`);if(max)row(this.t('Condition','Stav'),`${Math.ceil(itemCondition(stack))} / ${max}`);if(stack.loadedAmmo)row(this.t('Loaded','Nabito'),String(stack.loadedAmmo));}
+    if(stack){if(ITEMS[id].maxStack>1)row(this.t('Amount','Množství'),`${stack.count} / ${ITEMS[id].maxStack}`);if(max)row(this.t('Condition','Stav'),`${Math.ceil(itemCondition(stack))} / ${max}`);if(stack.loadedAmmo)row(...(POWER_TOOLS[id]?[this.t('Fuel','Palivo'),`${Math.round(stack.loadedAmmo/(POWER_TOOLS[id]!.tank??1)*100)} %`] as const:[this.t('Loaded','Nabito'),String(stack.loadedAmmo)] as const));}
     const wear=EQUIPMENT[id]?.mitigation;if(wear)for(const [kind,value] of Object.entries(wear))if(typeof value==='number'&&value>0)row(DAMAGE[kind]?.[language==='cs'?1:0]??kind,`−${Math.round(value*100)} %`);
     if(recipe){row(this.t('Time','Doba'),`${recipe.craftTime} s`);for(const [need,count] of Object.entries(recipe.ingredients))row(esc(itemName(need as ItemId,language)),String(count));}
     const keys=stack?this.t('Shift + click moves · 1–6 to the belt · right click for more','Shift + klik přesune · 1–6 na opasek · pravé tlačítko další možnosti'):recipe?this.host.isFavourite(recipe.id)?this.t('Right click removes it from favourites','Pravé tlačítko odebere z oblíbených'):this.t('Right click adds it to favourites','Pravé tlačítko přidá do oblíbených'):'';
