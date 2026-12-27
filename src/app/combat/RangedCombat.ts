@@ -11,13 +11,14 @@ import {ImpactFX} from '../../rendering/ImpactFX';
 import {StructureRenderer} from '../../building/StructureRenderer';
 import {structureGrade} from '../../building/grades';
 import {ITEMS} from '../../items/definitions';
+import {aimOf,hasAttachment,shotNoise,shotWear} from '../../combat/attachments';
 import {FIREARMS,consumeLoadedRound,firearmDoorDamage,firearmShotDirection,firearmSpreadScale,isFirearm,loadedRounds,roundsToLoad} from '../../combat/firearms';
 import {itemCondition,maxDurability} from '../../combat/durability';
 import {advanceArrow,arrowLaunchVelocity,bowStrength,segmentWildlifeHit,type ArrowFlight} from '../../combat/projectile';
 import {WildlifeSystem,wildlifeBody,wildlifeDefinition,type WildlifeActor} from '../../combat/wildlife';
 import type {ItemId,Screen,Settings,Vec3} from '../../core/types';
 
-interface LiveArrow {flight:ArrowFlight;mesh:THREE.Group;strength:number}
+interface LiveArrow {flight:ArrowFlight;mesh:THREE.Group;strength:number;/** A bolt of a crossbow; an arrow of a bow counts from its draw. */damage?:number}
 /** What RangedCombat needs from the running game. */
 export interface RangedCombatHost {
   readonly simulation:GameSimulation;
@@ -40,6 +41,8 @@ export interface RangedCombatHost {
   syncHeld(immediate?:boolean):void;
   emitCombatNoise(radius:number,memorySeconds:number):unknown;
   save(notify?:boolean,allowCreate?:boolean):boolean;
+  /** How far the weapon is raised to the eye, 0-1. */
+  aiming():number;
   activeItem():ItemId|null;
   syncWorldItems():void;
   /** Authored arrow along +X, or null while it is still loading. */
@@ -57,22 +60,28 @@ export class RangedCombat {
   get drawing():boolean{return this.bowDrawStarted!==null;}
   get drawAmount():number{return this.bowDrawStarted===null?0:Math.min(1,(performance.now()-this.bowDrawStarted)/1150);}
   get reloading():boolean{return this.reloadRemaining>0;}
+  /** An automatic weapon goes on for as long as the button is held; an empty one clicks only once. */
+  holdTrigger(){const stack=this.host.simulation.state.inventory[this.host.simulation.state.activeSlot];if(stack&&isFirearm(stack.itemId)&&FIREARMS[stack.itemId].auto&&loadedRounds(stack,FIREARMS[stack.itemId])>0)this.fireFirearm();}
+  /** Seconds until the action is worked after a shot, and until rapid fire is saved. */
+  private cycleIn=0;private saveIn=0;
+  private stopReload(){this.reloadRemaining=0;this.reloadSlot=-1;}
   reloadProgress(item:ItemId|null):number{return this.reloadRemaining>0?1-this.reloadRemaining/(FIREARMS[item as keyof typeof FIREARMS]?.reloadSeconds??1):0;}
   /** An already drawn bow keeps its draw. */
   drawBow(startedAt=performance.now()){if(this.bowDrawStarted===null)this.host.arrowModel?.();this.bowDrawStarted??=startedAt;}
   /** Leaves no arrow behind when the world changes. */
-  reset(){this.bowDrawStarted=null;for(const arrow of this.arrows)arrow.mesh.removeFromParent();this.arrows=[];}
+  reset(){this.bowDrawStarted=null;this.cycleIn=this.saveIn=0;this.stopReload();for(const arrow of this.arrows)arrow.mesh.removeFromParent();this.arrows=[];}
   beginReload(){
     const slot=this.host.simulation.state.activeSlot,stack=this.host.simulation.state.inventory[slot],item=stack?.itemId;if(!stack||!isFirearm(item))return;
     const weapon=FIREARMS[item],missing=weapon.magazineSize-loadedRounds(stack,weapon),available=this.host.simulation.count(weapon.ammoItemId);
     if(this.reloadRemaining>0)return;if(missing<=0){this.host.ui.notify('Magazine is already full');return;}if(available<=0){this.host.ui.notify(`No ${ITEMS[weapon.ammoItemId].displayName.toLowerCase()} in reserve`);this.host.audio.play('error');return;}
-    this.reloadSlot=slot;this.reloadRemaining=weapon.reloadSeconds;this.host.audio.combat('reload');this.host.ui.notify('Reloading salvage revolver · press Escape to pause');
+    this.reloadSlot=slot;this.reloadRemaining=weapon.reloadSeconds;if(item==='salvageRevolver'||item==='fieldShotgun'||item==='pipeShotgun')this.host.audio.combat('reload');else this.host.audio.emit({cueId:weapon.single?'combat.shell':weapon.boltSpeed?'combat.crank':'combat.magazine'});this.host.ui.notify(`Reloading · ${ITEMS[item].displayName}`);
   }
   fireFirearm(){
-    if(this.host.cooldown>0||this.reloadRemaining>0)return;const slot=this.host.simulation.state.activeSlot,stack=this.host.simulation.state.inventory[slot];if(!stack||!isFirearm(stack.itemId))return;
-    const weapon=FIREARMS[stack.itemId];if(!consumeLoadedRound(stack,weapon)){this.host.ui.notify('Empty magazine · press R to reload');this.host.audio.play('error');this.host.cooldown=.2;return;}
-    const maxCondition=maxDurability(stack.itemId),spreadScale=firearmSpreadScale(itemCondition(stack),maxCondition),origin={x:this.host.camera.position.x,y:this.host.camera.position.y,z:this.host.camera.position.z};this.host.camera.getWorldDirection(this.direction);const forward={x:this.direction.x,y:this.direction.y,z:this.direction.z},obstructionObjects=[this.host.groundMesh,...this.host.structures.objects.values(),...this.host.environment.nodeObjects.values()],hits=new Map<WildlifeActor,{damage:number;point:Vec3;headshot:boolean}>(),doorHits=new Map<string,number>();let obstaclePoint:Vec3|null=null;
-    for(let pellet=0;pellet<weapon.pellets;pellet++){
+    if(this.host.cooldown>0)return;const slot=this.host.simulation.state.activeSlot,stack=this.host.simulation.state.inventory[slot];if(!stack||!isFirearm(stack.itemId))return;
+    const weapon=FIREARMS[stack.itemId];if(this.reloadRemaining>0){/* a tube can be fired half full */if(!weapon.single||loadedRounds(stack,weapon)<=0)return;this.stopReload();}if(!consumeLoadedRound(stack,weapon)){this.host.ui.notify('Empty magazine · press R to reload');this.host.audio.play('error');this.host.cooldown=.2;return;}
+    const maxCondition=maxDurability(stack.itemId),aim=aimOf(stack)!,raised=this.host.aiming(),spreadScale=firearmSpreadScale(itemCondition(stack),maxCondition)*(1+(aim.spread-1)*raised),origin={x:this.host.camera.position.x,y:this.host.camera.position.y,z:this.host.camera.position.z};this.host.camera.getWorldDirection(this.direction);const forward={x:this.direction.x,y:this.direction.y,z:this.direction.z},obstructionObjects=[this.host.groundMesh,...this.host.structures.objects.values(),...this.host.environment.nodeObjects.values()],hits=new Map<WildlifeActor,{damage:number;point:Vec3;headshot:boolean}>(),doorHits=new Map<string,number>();let obstaclePoint:Vec3|null=null;
+    if(weapon.boltSpeed){const direction=firearmShotDirection(forward,this.firearmShotSequence++,weapon,spreadScale);this.launch(direction,{x:direction.x*weapon.boltSpeed,y:direction.y*weapon.boltSpeed,z:direction.z*weapon.boltSpeed},1,weapon.damage*(maxCondition?.7+.3*itemCondition(stack)/maxCondition:1));}
+    else for(let pellet=0;pellet<weapon.pellets;pellet++){
       const direction=firearmShotDirection(forward,this.firearmShotSequence++,weapon,spreadScale),to={x:origin.x+direction.x*weapon.range,y:origin.y+direction.y*weapon.range,z:origin.z+direction.z*weapon.range};this.ray.set(this.host.camera.position,new THREE.Vector3(direction.x,direction.y,direction.z));this.ray.far=weapon.range;const blocker=this.ray.intersectObjects(obstructionObjects,true)[0];
       let target:{actor:WildlifeActor;fraction:number;point:Vec3;headshot:boolean;damageMultiplier:number}|null=null;for(const actor of this.host.wildlife.actors){if(actor.state==='dead')continue;const hit=segmentWildlifeHit(origin,to,actor.position,actor.species==='islandScavenger'?.95:wildlifeBody(actor.species,.68,.55).height,actor.species==='islandScavenger'?.62:wildlifeBody(actor.species,.68,.55).radius,actor.species==='islandScavenger');if(hit.hit&&(!target||hit.fraction<target.fraction))target={actor,fraction:hit.fraction,point:hit.point,headshot:hit.zone==='head',damageMultiplier:hit.damageMultiplier};}
       if(target&&(!blocker||target.fraction*weapon.range<blocker.distance)){const distance=target.fraction*weapon.range,falloff=Math.max(.5,1-distance/weapon.range*.5),entry=hits.get(target.actor);if(entry){entry.damage+=weapon.damage*falloff*target.damageMultiplier;entry.headshot||=target.headshot;}else hits.set(target.actor,{damage:weapon.damage*falloff*target.damageMultiplier,point:target.point,headshot:target.headshot});}
@@ -81,7 +90,10 @@ export class RangedCombat {
     for(const [actor,hit] of hits){const result=actor.takeDamage({amount:Math.round(hit.damage),type:'projectile',sourceId:`player-${weapon.itemId}`});this.host.simulation.state.nodeChanges[actor.id]=result.healthAfter;this.host.impactFx.burst(hit.point,result.absorbed>0?'metal':'stone',result.absorbed>0?1.6:hit.headshot?1.48:1.05);if(hit.headshot)this.host.ui.notify(this.host.settings.language==='cs'?'Zásah do hlavy':'Headshot');if(result.killed)this.host.defeatWildlife(actor);}
     for(const [id,damage] of doorHits){const result=this.host.damageStructure(id,Math.max(1,Math.round(damage)));if(result.ok&&result.removedIds?.includes(id))this.host.ui.notify('Door breached · passage open');}
     if(!hits.size&&!doorHits.size&&obstaclePoint)this.host.impactFx.burst(obstaclePoint,'stone',.7);
-    const broken=this.host.simulation.wearItem(slot,weapon.durabilityPerShot);if(broken)this.host.syncHeld();this.host.held.firearmShot();this.host.held.hit();this.host.held.impact();this.host.player.pitch=Math.min(1.45,this.host.player.pitch+weapon.recoil);this.host.audio.firearm(weapon.itemId==='fieldShotgun'?1.42:1);this.host.emitCombatNoise(weapon.itemId==='fieldShotgun'?48:36,5);this.host.cooldown=weapon.fireInterval;this.host.save(false,false);
+    const quiet=hasAttachment(stack,'silencer'),noise=shotNoise(stack),broken=this.host.simulation.wearItem(slot,shotWear(stack));if(broken)this.host.syncHeld();this.host.held.firearmShot();this.host.held.hit();this.host.held.impact();this.host.player.pitch=Math.min(1.45,this.host.player.pitch+weapon.recoil*(1-.3*raised));this.host.audio.emit({cueId:quiet?'weapon.silenced':weapon.sound});this.host.emitCombatNoise(noise,5);this.host.cooldown=weapon.fireInterval;
+    if(broken){this.stopReload();this.cycleIn=0;}else if(weapon.itemId==='pumpShotgun'||weapon.itemId==='huntingRifle')this.cycleIn=.3;
+    // Writing the world for each shot of rapid fire would cost frames; the last one is enough.
+    if(weapon.auto&&!broken)this.saveIn=.6;else{this.saveIn=0;this.host.save(false,false);}
   }
   releaseBow(){
     if(this.bowDrawStarted===null)return;const started=this.bowDrawStarted;this.bowDrawStarted=null;
@@ -89,11 +101,15 @@ export class RangedCombat {
     const bow=this.host.simulation.state.inventory[this.host.simulation.state.activeSlot],maxCondition=bow?maxDurability(bow.itemId):0,conditionScale=bow&&maxCondition>0?.55+.45*itemCondition(bow)/maxCondition:1;
     if(!this.host.simulation.removeItem('arrow',1)){this.host.ui.notify('No arrows left');this.host.audio.play('error');return;}
     const strength=bowStrength((performance.now()-started)/1000);this.host.camera.getWorldDirection(this.direction);
-    const origin={x:this.host.camera.position.x+this.direction.x*.42,y:this.host.camera.position.y+this.direction.y*.42,z:this.host.camera.position.z+this.direction.z*.42};
-    const velocity=arrowLaunchVelocity({x:this.direction.x,y:this.direction.y,z:this.direction.z},strength),mesh=new THREE.Group();
+    this.launch(this.direction,arrowLaunchVelocity({x:this.direction.x,y:this.direction.y,z:this.direction.z},strength),strength*conditionScale);
+    const bowBroken=this.host.simulation.wearItem(this.host.simulation.state.activeSlot,1);if(bowBroken)this.host.syncHeld();this.host.held.hit();this.host.audio.combat('bow',strength);this.host.emitCombatNoise(10+strength*7,2.8);this.host.cooldown=.25;this.host.syncHeld();
+  }
+  /** An arrow or a bolt leaves the weapon. */
+  private launch(forward:Vec3,velocity:Vec3,strength:number,damage?:number){
+    const eye=this.host.camera.position,origin={x:eye.x+forward.x*.42,y:eye.y+forward.y*.42,z:eye.z+forward.z*.42},mesh=new THREE.Group();
     const model=this.host.arrowModel?.();if(model){model.rotation.z=Math.PI/2;mesh.add(model);}
     else{const shaft=new THREE.Mesh(this.arrowShaftGeometry,this.arrowShaftMaterial),head=new THREE.Mesh(this.arrowHeadGeometry,this.arrowHeadMaterial);head.position.y=.39;mesh.add(shaft,head);}mesh.position.set(origin.x,origin.y,origin.z);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(velocity.x,velocity.y,velocity.z).normalize());this.host.scene.add(mesh);
-    this.arrows.push({flight:{position:origin,velocity,age:0},mesh,strength:strength*conditionScale});const bowBroken=this.host.simulation.wearItem(this.host.simulation.state.activeSlot,1);if(bowBroken)this.host.syncHeld();this.host.held.hit();this.host.audio.combat('bow',strength);this.host.emitCombatNoise(10+strength*7,2.8);this.host.cooldown=.25;this.host.syncHeld();
+    this.arrows.push({flight:{position:origin,velocity,age:0},mesh,strength,...(damage===undefined?{}:{damage})});
   }
   private dropArrow(position:Vec3){layDrop(this.host.simulation.state,{itemId:'arrow',count:1},{x:position.x,y:Math.max(this.host.environment.heightAt(position.x,position.z),position.y),z:position.z});this.host.syncWorldItems();this.host.save(false,false);}
   updateArrows(dt:number){
@@ -101,13 +117,24 @@ export class RangedCombat {
       let actorHit:{actor:WildlifeActor;fraction:number;point:Vec3;headshot:boolean;damageMultiplier:number}|null=null;
       for(const actor of this.host.wildlife.actors){if(actor.state==='dead')continue;const hit=segmentWildlifeHit(segment.from,segment.to,actor.position,wildlifeBody(actor.species,.62,0).height,wildlifeBody(actor.species,0,wildlifeDefinition(actor.species).radius*.88).radius,actor.species==='islandScavenger');if(hit.hit&&(!actorHit||hit.fraction<actorHit.fraction))actorHit={actor,fraction:hit.fraction,point:hit.point,headshot:hit.zone==='head',damageMultiplier:hit.damageMultiplier};}
       const blocker=length>1e-6?this.ray.intersectObjects([this.host.groundMesh,...this.host.structures.objects.values()],true)[0]:undefined;
-      if(actorHit&&(!blocker||actorHit.fraction*length<blocker.distance)){const {actor,point,headshot,damageMultiplier}=actorHit,damage=actor.takeDamage({amount:Math.round((28+44*arrow.strength)*damageMultiplier),type:'projectile',sourceId:'player-arrow'});this.host.simulation.state.nodeChanges[actor.id]=damage.healthAfter;this.host.impactFx.burst(point,damage.absorbed>0?'metal':'fiber',damage.absorbed>0?1.6:headshot?1.3:.9);this.host.audio.combat('flesh',arrow.strength*(headshot?1.18:1),point);if(headshot)this.host.ui.notify(this.host.settings.language==='cs'?'Zásah do hlavy':'Headshot');if(damage.killed)this.host.defeatWildlife(actor);else this.host.save(false,false);arrow.flight.position=point;this.dropArrow(point);this.removeArrow(i);continue;}
+      if(actorHit&&(!blocker||actorHit.fraction*length<blocker.distance)){const {actor,point,headshot,damageMultiplier}=actorHit,damage=actor.takeDamage({amount:Math.round((arrow.damage??28+44*arrow.strength)*damageMultiplier),type:'projectile',sourceId:'player-arrow'});this.host.simulation.state.nodeChanges[actor.id]=damage.healthAfter;this.host.impactFx.burst(point,damage.absorbed>0?'metal':'fiber',damage.absorbed>0?1.6:headshot?1.3:.9);this.host.audio.combat('flesh',arrow.strength*(headshot?1.18:1),point);if(headshot)this.host.ui.notify(this.host.settings.language==='cs'?'Zásah do hlavy':'Headshot');if(damage.killed)this.host.defeatWildlife(actor);else this.host.save(false,false);arrow.flight.position=point;this.dropArrow(point);this.removeArrow(i);continue;}
       if(blocker||arrow.flight.age>7||to.y<=this.host.environment.heightAt(to.x,to.z)){const point=blocker?{x:blocker.point.x,y:blocker.point.y,z:blocker.point.z}:segment.to;this.host.impactFx.burst(point,'fiber',.45);this.dropArrow(point);this.removeArrow(i);}
     }
   }
   private removeArrow(index:number){this.arrows[index]!.mesh.removeFromParent();this.arrows.splice(index,1);}
   /** Finishes a reload when its time is up; changing the item in hand stops it. */
   updateReload(dt:number){
-    if(this.reloadRemaining<=0)return;const slot=this.reloadSlot,stack=this.host.simulation.state.inventory[slot];if(slot!==this.host.simulation.state.activeSlot||!stack||!isFirearm(stack.itemId)){this.reloadRemaining=0;this.reloadSlot=-1;}else{this.reloadRemaining=Math.max(0,this.reloadRemaining-dt);if(this.reloadRemaining===0){const weapon=FIREARMS[stack.itemId],amount=roundsToLoad(stack,this.host.simulation.count(weapon.ammoItemId),weapon);if(amount>0&&this.host.simulation.removeItem(weapon.ammoItemId,amount)){stack.loadedAmmo=loadedRounds(stack,weapon)+amount;this.host.ui.notify(`Reloaded · ${loadedRounds(stack,weapon)} / ${weapon.magazineSize}`);this.host.save(false,false);}else this.host.ui.notify('Reload interrupted · no reserve ammunition');this.reloadSlot=-1;}}
+    if(this.cycleIn>0&&(this.cycleIn-=dt)<=0)this.host.audio.emit({cueId:'combat.cycle'});
+    if(this.saveIn>0&&(this.saveIn-=dt)<=0)this.host.save(false,false);
+    if(this.reloadRemaining<=0)return;const {simulation,ui,audio}=this.host,slot=this.reloadSlot,stack=simulation.state.inventory[slot];
+    if(slot!==simulation.state.activeSlot||!stack||!isFirearm(stack.itemId)){this.stopReload();return;}
+    this.reloadRemaining=Math.max(0,this.reloadRemaining-dt);if(this.reloadRemaining>0)return;
+    const weapon=FIREARMS[stack.itemId],room=roundsToLoad(stack,simulation.count(weapon.ammoItemId),weapon),amount=weapon.single?Math.min(1,room):room;this.reloadSlot=-1;
+    if(!(amount>0&&simulation.removeItem(weapon.ammoItemId,amount))){ui.notify('Reload interrupted · no reserve ammunition');return;}
+    stack.loadedAmmo=loadedRounds(stack,weapon)+amount;
+    // Shells go in one after another until the tube is full or the pocket empty.
+    if(weapon.single&&roundsToLoad(stack,simulation.count(weapon.ammoItemId),weapon)>0){this.reloadSlot=slot;this.reloadRemaining=weapon.reloadSeconds;audio.emit({cueId:'combat.shell'});return;}
+    if(stack.itemId!=='salvageRevolver'&&stack.itemId!=='fieldShotgun'&&stack.itemId!=='pipeShotgun')audio.emit({cueId:'combat.cycle'});
+    ui.notify(`Reloaded · ${loadedRounds(stack,weapon)} / ${weapon.magazineSize}`);this.host.save(false,false);
   }
 }

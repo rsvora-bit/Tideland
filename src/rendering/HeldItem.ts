@@ -6,6 +6,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rockGeometry} from '../world/models';
 import {flameMaterial} from './Flame';
 import {TorchFlame} from './torchFlame';
+import {isFirearm} from '../combat/firearms';
+import type {WeaponLook} from './viewmodel/types';
 import type {ItemId} from '../core/types';
 import {metalSurfaceMaps,woodMaterial,stoneMaterial} from './materials';
 import {SwimStroke,type SwimMotion} from './viewmodel/swimStroke';
@@ -42,7 +44,7 @@ function detailedMetal(color:string,roughness:number,metalness:number,seed:numbe
   const material=new THREE.MeshStandardMaterial({color,map:baseColorMap??maps.color,roughness,metalness,roughnessMap:maps.roughness,normalMap:maps.normal,normalScale:new THREE.Vector2(.075,.075)});
   material.userData.textures=[...(baseColorMap?[baseColorMap]:[maps.color]),maps.roughness,maps.normal];reflectSky(material,'held-metal','(1.-roughnessFactor)*.8');return material;
 }
-const hiddenItems:ItemId[]=['wood','stone','metal','ore','fiber','scrap','gears','wiring','machineParts','techParts','pistolAmmo','shotgunShells','campfire','storage','furnace','bedroll','workbench1','workbench2','workbench3','generator','powerSwitch','lamp'];
+const hiddenItems:ItemId[]=['wood','stone','metal','ore','fiber','scrap','gears','wiring','machineParts','techParts','pistolAmmo','shotgunShells','rifleAmmo','campfire','storage','furnace','bedroll','workbench1','workbench2','workbench3','generator','powerSwitch','lamp'];
 
 const WARMUP_ITEMS:readonly ItemId[]=['rock','torch','hatchet','pickaxe','hammer','spear','bow','plan','salvageRevolver','fieldShotgun','docksideCleaver','quarryMaul','berries','bandage','canteen'];
 
@@ -366,6 +368,8 @@ export class HeldItem {
   }
   /** Hands go down and the tool out of sight, while waking up. */
   stowed=false;private stowBlend=0;
+  /** Fitted parts, rounds and aiming of the weapon in hand. */
+  weapon:WeaponLook={parts:[],loaded:0,aim:0};
   update(dt:number,speed:number,sprinting=false,crouching=false,bowDraw=0,reloadProgress=0){
     this.t+=dt;this.torch.update(dt);this.engineBlend=THREE.MathUtils.damp(this.engineBlend,this.engine,this.engine>this.engineBlend?16:7,dt);const run=this.engineBlend>.01?this.engineBlend:0,blows=this.active==='jackhammer',beat=blows?Math.abs(Math.sin(this.t*31.4)):Math.sin(this.t*91),shakeX=run*(blows?.0012:.0016)*Math.sin(this.t*77),shakeY=run*(blows?beat*.0085:beat*.0017),press=THREE.MathUtils.smoothstep(run,.35,1);const strike=this.active==='torch'?this.torch.gesture:0;
     if(this.unequip>0){this.unequip=Math.max(0,this.unequip-dt*5.8);if(this.unequip===0&&this.pending!==undefined)this.build(this.pending);}
@@ -428,7 +432,7 @@ export class HeldItem {
     );
     if(this.bowString){this.bowString.position.x=.05-this.bowDraw*.21;this.bowString.scale.y=1-this.bowDraw*.12;}
     if(this.bowArrow){this.bowArrow.visible=this.bowDraw>.08;this.bowArrow.position.x=.14-this.bowDraw*.18;}
-    if((this.active==='salvageRevolver'||this.active==='fieldShotgun')&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
+    if(isFirearm(this.active)&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
 
     if(this.swimming){
       const k=this.pinned?0:.6,pose={x:this.lookSway.x*k,y:-this.stowBlend*.62+this.lookSway.y*.5*k,z:0,pitch:this.lookSway.y*k,yaw:-this.lookSway.x*k,roll:this.lookSway.x*.583*k};
@@ -440,7 +444,8 @@ export class HeldItem {
       pose.x=this.aspectOffset+shakeX-press*.03+walkX+throwX+sipX+strain+this.lookSway.x*.7;pose.y=walkY+shakeY+press*.02-this.stowBlend*.62+throwY+sipY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=-press*.085+throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025;
       pose.pitch=throwPitch*.42+sipPitch*.6-strike*.2+this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
       // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
-      this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'||this.active==='fieldShotgun'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
+      this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):isFirearm(this.active)?THREE.MathUtils.clamp(reloadProgress,0,1):0);
+      this.overlay!.setWeapon?.(this.weapon);
       this.overlay!.setFlame?.(this.torch.level);
       this.overlay!.update(dt,pose);
     }

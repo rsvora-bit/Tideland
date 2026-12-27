@@ -1,30 +1,35 @@
 {
  "summary": {
-  "existing": 141,
-  "implemented": 141,
-  "gradeA": 47,
+  "existing": 160,
+  "implemented": 160,
+  "gradeA": 66,
   "gradeB": 32,
   "plannedC": 0,
-  "laterD": 52,
-  "v020Total": 141,
-  "withRecipe": 90,
-  "inLoot": 42,
-  "icons": 141,
-  "groundModels": 141,
-  "handModels": 141,
+  "laterD": 34,
+  "v020Total": 160,
+  "withRecipe": 106,
+  "inLoot": 45,
+  "icons": 160,
+  "groundModels": 160,
+  "handModels": 160,
   "bareHands": 0,
   "placeable": 33,
-  "withoutUnitTest": [],
-  "recipes": 96,
-  "researchNodes": 15,
+  "withoutUnitTest": [
+   "semiAutoBody",
+   "smgBody",
+   "rifleBody",
+   "coffeeCanHelmet"
+  ],
+  "recipes": 112,
+  "researchNodes": 16,
   "plannedResearchNodes": 3,
   "meals": 8,
   "containers": 10,
   "gemini": {
    "lines": 150,
-   "inTheGame": 110,
+   "inTheGame": 128,
    "v020": 0,
-   "later": 40
+   "later": 22
   },
   "modelJobs": 22,
   "reworkModelJobs": 22,
@@ -229,7 +234,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "18 recipes",
+    "20 recipes",
     "recycled"
    ],
    "icon": true,
@@ -274,7 +279,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "10 recipes",
+    "11 recipes",
     "recycled"
    ],
    "icon": true,
@@ -361,7 +366,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "8 recipes",
+    "10 recipes",
     "recycled"
    ],
    "icon": true,
@@ -425,7 +430,7 @@
     "pack": "models-v4/stations.glb",
     "triangles": 2000
    },
-   "unitTests": 19,
+   "unitTests": 20,
    "browserTests": 16,
    "grade": "B",
    "visual": "",
@@ -988,7 +993,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "39 recipes",
+    "45 recipes",
     "processed",
     "fuel"
    ],
@@ -1000,7 +1005,7 @@
     "triangles": 13908,
     "lods": 3
    },
-   "unitTests": 43,
+   "unitTests": 44,
    "browserTests": 47,
    "grade": "A",
    "visual": "",
@@ -1073,7 +1078,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "40 recipes"
+    "46 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -1660,7 +1665,7 @@
     "triangles": 1868,
     "lods": 3
    },
-   "unitTests": 2,
+   "unitTests": 3,
    "browserTests": 0,
    "grade": "B",
    "visual": "Laid out with two legs, belt loops and knee patches",
@@ -1708,8 +1713,8 @@
     "triangles": 1056,
     "lods": 3
    },
-   "unitTests": 4,
-   "browserTests": 1,
+   "unitTests": 5,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1757,7 +1762,7 @@
     "triangles": 8160,
     "lods": 3
    },
-   "unitTests": 3,
+   "unitTests": 4,
    "browserTests": 4,
    "grade": "B",
    "visual": "Quilted jacket with a fur collar, laid out open",
@@ -1913,7 +1918,7 @@
     "triangles": 6060,
     "lods": 3
    },
-   "unitTests": 2,
+   "unitTests": 3,
    "browserTests": 3,
    "grade": "B",
    "visual": "Standing plate rig, heavier than the vest, with painted warning stripes",
@@ -2165,7 +2170,7 @@
     "lods": 3
    },
    "unitTests": 4,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "B",
    "visual": "Icon only: a bundle of three arrows",
    "work": "",
@@ -2214,7 +2219,7 @@
     "triangles": 1560,
     "lods": 3
    },
-   "unitTests": 9,
+   "unitTests": 10,
    "browserTests": 6,
    "grade": "A",
    "visual": "",
@@ -2318,7 +2323,8 @@
     "landmark-cache"
    ],
    "uses": [
-    "firearm or ammunition"
+    "firearm or ammunition",
+    "1 recipe"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -2329,7 +2335,7 @@
     "lods": 3
    },
    "unitTests": 4,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "B",
    "visual": "",
    "work": "Second recipe from gunpowder; the old recipe stays valid for saved queues",
@@ -2395,7 +2401,7 @@
     "lods": 3
    },
    "unitTests": 6,
-   "browserTests": 4,
+   "browserTests": 5,
    "grade": "B",
    "visual": "",
    "work": "Second recipe from gunpowder; the old recipe stays valid for saved queues",
@@ -2541,7 +2547,7 @@
     "triangles": 4392,
     "lods": 3
    },
-   "unitTests": 26,
+   "unitTests": 27,
    "browserTests": 13,
    "grade": "A",
    "visual": "",
@@ -3073,7 +3079,7 @@
     "supplyCrate"
    ],
    "uses": [
-    "9 recipes"
+    "19 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3123,7 +3129,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "11 recipes",
+    "13 recipes",
     "processed"
    ],
    "icon": true,
@@ -3174,7 +3180,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "12 recipes"
+    "14 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3209,7 +3215,7 @@
    ],
    "loot": [],
    "uses": [
-    "12 recipes"
+    "16 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3297,7 +3303,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "11 recipes"
+    "20 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3334,7 +3340,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "5 recipes"
+    "10 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3385,7 +3391,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "7 recipes"
+    "9 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3423,7 +3429,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "7 recipes"
+    "10 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3460,7 +3466,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "6 recipes"
+    "7 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -4118,6 +4124,7 @@
    ],
    "loot": [],
    "uses": [
+    "1 recipe",
     "consumed"
    ],
    "icon": true,
@@ -4176,7 +4183,7 @@
     "triangles": 3136,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "N",
    "visual": "",
@@ -6326,7 +6333,7 @@
     "sunkenChest"
    ],
    "uses": [
-    "1 recipe",
+    "2 recipes",
     "consumed"
    ],
    "icon": true,
@@ -6635,6 +6642,916 @@
    "grade": "A",
    "visual": "",
    "work": "Teaches one recipe without research",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "crossbow",
+   "en": "Crossbow",
+   "cs": "Kuše",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 130,
+   "recipes": [
+    {
+     "id": "crossbow",
+     "count": 1,
+     "seconds": 8,
+     "ingredients": {
+      "wood": 80,
+      "spring": 2,
+      "rope": 2,
+      "gears": 1,
+      "metal": 20
+     },
+     "workbench": 1,
+     "research": "fieldEngineering",
+     "researchCost": 50
+    }
+   ],
+   "sources": [
+    "craft:crossbow"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_weapons_v21.glb (7278 tris)",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 7150,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Quiet ranged weapon",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "pipeShotgun",
+   "en": "Pipe shotgun",
+   "cs": "Trubková brokovnice",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 70,
+   "recipes": [
+    {
+     "id": "pipe_shotgun",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "metalPipe": 2,
+      "wood": 60,
+      "metal": 15,
+      "leather": 1
+     },
+     "workbench": 1,
+     "research": "fieldEngineering",
+     "researchCost": 50
+    }
+   ],
+   "sources": [
+    "craft:pipe_shotgun"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_weapons_v21.glb (3904 tris)",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 3904,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Firearm",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "pumpShotgun",
+   "en": "Pump shotgun",
+   "cs": "Pumpovací brokovnice",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 170,
+   "recipes": [
+    {
+     "id": "pump_shotgun",
+     "count": 1,
+     "seconds": 12,
+     "ingredients": {
+      "metalPipe": 2,
+      "hqMetal": 8,
+      "spring": 2,
+      "gears": 2,
+      "wood": 50
+     },
+     "workbench": 3,
+     "research": "armoryEngineering",
+     "researchCost": 180
+    }
+   ],
+   "sources": [
+    "craft:pump_shotgun"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_weapons_v21.glb (2592 tris)",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 2592,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Firearm",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "semiAutoPistol",
+   "en": "Repeating pistol",
+   "cs": "Samonabíjecí pistole",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 170,
+   "recipes": [
+    {
+     "id": "repeating_pistol",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "semiAutoBody": 1,
+      "metalPipe": 1,
+      "hqMetal": 4
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:repeating_pistol"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_weapons_v21.glb (1588 tris)",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 1588,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Firearm",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "fieldSmg",
+   "en": "Field submachine gun",
+   "cs": "Polní samopal",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 220,
+   "recipes": [
+    {
+     "id": "field_smg",
+     "count": 1,
+     "seconds": 13,
+     "ingredients": {
+      "smgBody": 1,
+      "metalPipe": 1,
+      "hqMetal": 8,
+      "spring": 1
+     },
+     "workbench": 3,
+     "research": "gunsmithing",
+     "researchCost": 220
+    }
+   ],
+   "sources": [
+    "craft:field_smg"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_weapons_v21.glb (4118 tris)",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 4118,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Firearm",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "semiAutoRifle",
+   "en": "Repeating rifle",
+   "cs": "Samonabíjecí puška",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 210,
+   "recipes": [
+    {
+     "id": "repeating_rifle",
+     "count": 1,
+     "seconds": 13,
+     "ingredients": {
+      "rifleBody": 1,
+      "metalPipe": 1,
+      "hqMetal": 10,
+      "spring": 1,
+      "wood": 40
+     },
+     "workbench": 3,
+     "research": "gunsmithing",
+     "researchCost": 220
+    }
+   ],
+   "sources": [
+    "craft:repeating_rifle"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_weapons_v21.glb (3148 tris)",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 3148,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Firearm",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "huntingRifle",
+   "en": "Hunting rifle",
+   "cs": "Lovecká puška",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 160,
+   "recipes": [
+    {
+     "id": "hunting_rifle",
+     "count": 1,
+     "seconds": 14,
+     "ingredients": {
+      "rifleBody": 1,
+      "metalPipe": 2,
+      "hqMetal": 12,
+      "glassPane": 2,
+      "wood": 60
+     },
+     "workbench": 3,
+     "research": "gunsmithing",
+     "researchCost": 220
+    }
+   ],
+   "sources": [
+    "craft:hunting_rifle"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_weapons_v21.glb (4384 tris)",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 4384,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Firearm",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "assaultRifle",
+   "en": "Salvage assault rifle",
+   "cs": "Útočná puška",
+   "descriptionCs": true,
+   "category": "tool",
+   "stack": 1,
+   "durability": 260,
+   "recipes": [
+    {
+     "id": "assault_rifle",
+     "count": 1,
+     "seconds": 18,
+     "ingredients": {
+      "rifleBody": 1,
+      "metalPipe": 2,
+      "hqMetal": 30,
+      "spring": 4,
+      "techParts": 2,
+      "wood": 40
+     },
+     "workbench": 3,
+     "research": "gunsmithing",
+     "researchCost": 220
+    }
+   ],
+   "sources": [
+    "craft:assault_rifle"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "models-v21/held_weapons_v21.glb (3636 tris)",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 3636,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Firearm",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "rifleAmmo",
+   "en": "Rifle cartridges",
+   "cs": "Puškové náboje",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 64,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "rifle_cartridges",
+     "count": 8,
+     "seconds": 5,
+     "ingredients": {
+      "pistolAmmo": 10,
+      "metal": 20,
+      "hqMetal": 1
+     },
+     "workbench": 3,
+     "research": "gunsmithing",
+     "researchCost": 220
+    }
+   ],
+   "sources": [
+    "craft:rifle_cartridges"
+   ],
+   "loot": [],
+   "uses": [
+    "firearm or ammunition"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 2932,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Cartridges of the rifles",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "holosight",
+   "en": "Reflex sight",
+   "cs": "Kolimátor",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "reflex_sight",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "hqMetal": 3,
+      "glassPane": 1,
+      "techParts": 1
+     },
+     "workbench": 3,
+     "research": "gunsmithing",
+     "researchCost": 220
+    }
+   ],
+   "sources": [
+    "craft:reflex_sight"
+   ],
+   "loot": [],
+   "uses": [
+    "put on a weapon"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 336,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Weapon part: sight",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "silencer",
+   "en": "Silencer",
+   "cs": "Tlumič",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "silencer",
+     "count": 1,
+     "seconds": 6,
+     "ingredients": {
+      "metalPipe": 1,
+      "hqMetal": 4,
+      "cloth": 2
+     },
+     "workbench": 3,
+     "research": "gunsmithing",
+     "researchCost": 220
+    }
+   ],
+   "sources": [
+    "craft:silencer"
+   ],
+   "loot": [],
+   "uses": [
+    "put on a weapon"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 1346,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Weapon part: noise",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "weaponFlashlight",
+   "en": "Weapon flashlight",
+   "cs": "Svítilna na zbraň",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "weapon_flashlight",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "metalPipe": 1,
+      "glassPane": 1,
+      "wiring": 2,
+      "metal": 10
+     },
+     "workbench": 3,
+     "research": "gunsmithing",
+     "researchCost": 220
+    }
+   ],
+   "sources": [
+    "craft:weapon_flashlight"
+   ],
+   "loot": [],
+   "uses": [
+    "put on a weapon"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 1104,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Weapon part: light",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "semiAutoBody",
+   "en": "Pistol frame",
+   "cs": "Tělo pistole",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 4,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "supplyCrate",
+    "toolChest"
+   ],
+   "uses": [
+    "1 recipe",
+    "recycled"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 1856,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "Found frame of the pistol",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "smgBody",
+   "en": "Submachine gun frame",
+   "cs": "Tělo samopalu",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 4,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "supplyCrate",
+    "sunkenChest"
+   ],
+   "uses": [
+    "1 recipe",
+    "recycled"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 1912,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "Found frame of the submachine gun",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "rifleBody",
+   "en": "Rifle frame",
+   "cs": "Tělo pušky",
+   "descriptionCs": true,
+   "category": "resource",
+   "stack": 4,
+   "durability": 0,
+   "recipes": [],
+   "sources": [],
+   "loot": [
+    "supplyCrate",
+    "sunkenChest"
+   ],
+   "uses": [
+    "3 recipes",
+    "recycled"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 1888,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 0,
+   "grade": "A",
+   "visual": "",
+   "work": "Found frame of the rifles",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "coffeeCanHelmet",
+   "en": "Tin helmet",
+   "cs": "Plechová přilba",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 130,
+   "recipes": [
+    {
+     "id": "tin_helmet",
+     "count": 1,
+     "seconds": 7,
+     "ingredients": {
+      "sheetMetal": 2,
+      "metal": 20,
+      "leather": 2
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:tin_helmet"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:head"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 3852,
+    "lods": 3
+   },
+   "unitTests": 0,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Head armour",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "roadsignKilt",
+   "en": "Plate kilt",
+   "cs": "Plátová suknice",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 150,
+   "recipes": [
+    {
+     "id": "plate_kilt",
+     "count": 1,
+     "seconds": 7,
+     "ingredients": {
+      "sheetMetal": 3,
+      "leather": 3,
+      "rope": 1
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:plate_kilt"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:legs"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 4888,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Leg armour",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "metalFacemask",
+   "en": "Metal face mask",
+   "cs": "Kovová maska",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 190,
+   "recipes": [
+    {
+     "id": "metal_face_mask",
+     "count": 1,
+     "seconds": 10,
+     "ingredients": {
+      "hqMetal": 14,
+      "metal": 30,
+      "leather": 3
+     },
+     "workbench": 3,
+     "research": "industrialArmor",
+     "researchCost": 160
+    }
+   ],
+   "sources": [
+    "craft:metal_face_mask"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:head"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 3276,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Best head armour",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "hazmatSuit",
+   "en": "Protective suit",
+   "cs": "Ochranný oblek",
+   "descriptionCs": true,
+   "category": "utility",
+   "stack": 1,
+   "durability": 200,
+   "recipes": [
+    {
+     "id": "protective_suit",
+     "count": 1,
+     "seconds": 12,
+     "ingredients": {
+      "tarp": 4,
+      "cloth": 10,
+      "airFilter": 2,
+      "sewingKit": 1
+     },
+     "workbench": 3,
+     "research": "advancedMedicine",
+     "researchCost": 140
+    }
+   ],
+   "sources": [
+    "craft:protective_suit"
+   ],
+   "loot": [],
+   "uses": [
+    "worn:body"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/weapons_v21.glb",
+    "triangles": 4924,
+    "lods": 3
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Sealed suit for four places",
    "progress": "new in v0.21",
    "stage": 21,
    "priority": "P1",

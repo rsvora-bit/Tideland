@@ -12,7 +12,7 @@ export interface TreeLayout {width:number;height:number;bands:TreeBand[];start:T
 
 const CARD_H=5.4,TILE=4.6,GAP=.7,HEAD=4.6,PAD=1.6,GROUP_PAD=.7,GROUP_GAP=1.6,LANE=1.1;
 /** Order from left to right that keeps the lines from crossing. Nodes missing here follow at the end. */
-const ORDER:readonly TechNodeId[]=['efficiencyTooling','fieldKitchen','workbench2Research','fieldEngineering','fieldWorkshop','fieldMedicine','workbench3Research','materialRefining','advancedFabrication','advancedMedicine','workshopLighting','renewablePower','industrialArmor','armoryEngineering'];
+const ORDER:readonly TechNodeId[]=['efficiencyTooling','fieldKitchen','workbench2Research','fieldEngineering','fieldWorkshop','fieldMedicine','workbench3Research','materialRefining','advancedFabrication','advancedMedicine','workshopLighting','renewablePower','industrialArmor','armoryEngineering','gunsmithing'];
 const rank=(id:TechNodeId)=>{const at=ORDER.indexOf(id);return at<0?ORDER.length+TECH_NODE_IDS.indexOf(id):at;};
 /** Recipes nobody has to research, whatever table they need. */
 export const startRecipes=():string[]=>Object.values(RECIPES).filter(recipe=>!recipe.requiredTech).map(recipe=>recipe.id);
@@ -25,7 +25,7 @@ const elbow=(x0:number,y0:number,x1:number,y1:number,lane:number)=>{const side=M
 export function layoutTechTree():TreeLayout{
   const start=startRecipes(),byTier=([1,2,3] as const).map(tier=>TECH_NODE_IDS.filter(id=>TECH_NODES[id].tier===tier).sort((a,b)=>rank(a)-rank(b)));
   const wide=(ids:readonly TechNodeId[])=>ids.reduce((sum,id)=>sum+cardW(id)+GROUP_PAD*2+GROUP_GAP,-GROUP_GAP),inner=Math.max(...byTier.map(wide)),width=inner+PAD*2;
-  const across=Math.floor((inner+GAP)/(TILE+GAP)),startX=PAD+(inner-span(across))/2,bands:TreeBand[]=[{tier:0,x:0,y:0,w:width,h:HEAD+span(Math.ceil(start.length/across))+PAD}],research:TreeResearch[]=[],lanes=new Map<TechNodeId,number>();
+  const across=Math.floor((inner+GAP)/(TILE+GAP)),startX=PAD+Math.min(GROUP_PAD,(inner-span(across))/2),bands:TreeBand[]=[{tier:0,x:0,y:0,w:width,h:HEAD+span(Math.ceil(start.length/across))+PAD}],research:TreeResearch[]=[],lanes=new Map<TechNodeId,number>();
   byTier.forEach((ids,i)=>{
     // Every research of the level above that leads here has its own lane, so lines never lie on each other.
     const from=(byTier[i-1]??[]).filter(id=>ids.some(to=>TECH_NODES[to].prerequisites.includes(id))),last=bands[bands.length-1]!,top=last.y+last.h+1.2,y=top+HEAD+from.length*LANE;

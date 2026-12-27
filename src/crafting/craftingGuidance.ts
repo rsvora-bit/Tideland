@@ -55,6 +55,7 @@ const techNames:Record<TechNodeId,[string,string]>={
   industrialArmor:['Industrial Armor','Průmyslová zbroj'],
   advancedMedicine:['Advanced Field Medicine','Pokročilá polní medicína'],
   powerTools:['Power Tools','Motorové nářadí'],
+  gunsmithing:['Gunsmithing','Puškařství'],
 };
 
 export function techNodeName(language:Language,id:TechNodeId):string{return techNames[id][language==='cs'?1:0];}

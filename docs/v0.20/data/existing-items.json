@@ -669,5 +669,204 @@
   "needs": [],
   "hand": false,
   "state": "new in v0.21"
+ },
+ "crossbow": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Quiet ranged weapon",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "pipeShotgun": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "pumpShotgun": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "semiAutoPistol": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "fieldSmg": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "semiAutoRifle": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "huntingRifle": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "assaultRifle": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "rifleAmmo": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Cartridges of the rifles",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "holosight": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Weapon part: sight",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21",
+  "uses": [
+   "put on a weapon"
+  ]
+ },
+ "silencer": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Weapon part: noise",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21",
+  "uses": [
+   "put on a weapon"
+  ]
+ },
+ "weaponFlashlight": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Weapon part: light",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21",
+  "uses": [
+   "put on a weapon"
+  ]
+ },
+ "semiAutoBody": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Found frame of the pistol",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "smgBody": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Found frame of the submachine gun",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "rifleBody": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Found frame of the rifles",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "coffeeCanHelmet": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Head armour",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "roadsignKilt": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Leg armour",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "metalFacemask": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Best head armour",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "hazmatSuit": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Sealed suit for four places",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
  }
 }

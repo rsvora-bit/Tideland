@@ -7,6 +7,9 @@ import type {SwimStroke} from './swimStroke';
  * crouch offsets). An overlay applies it on top of its authored clips so the
  * existing camera feel is preserved. Values are in viewmodel-camera space.
  */
+/** What the held weapon looks like besides its model: fitted parts, rounds in it and how far it is raised to the eye (0-1). */
+export interface WeaponLook {parts:readonly ItemId[];loaded:number;aim:number}
+
 export interface ViewmodelProceduralPose {x:number;y:number;z:number;pitch:number;yaw:number;roll:number}
 
 /**
@@ -36,6 +39,8 @@ export interface ViewmodelOverlay {
   setHold?(value:number):void;
   /** Optional firearm discharge cue (muzzle flash, cylinder advance); purely visual. */
   fire?():void;
+  /** Fitted parts, load and aiming of a held weapon. */
+  setWeapon?(look:WeaponLook):void;
   /** Optional size of the hand torch flame: 0 is out, 1 burns steadily. */
   setFlame?(level:number):void;
   /** Both hands swim without a tool; null gives them back to the held item. False when the arms cannot do it. */

@@ -33,7 +33,9 @@ import {createStarterInventory} from '../inventory/starter';
 import {sortStacks} from '../inventory/sorting';
 import {ensureTech,researchTech,type ResearchResult,TECH_NODES,type TechNodeId} from '../crafting/techTree';
 import {damageTypeForCause,resolveDamage,type Damageable,type DamagePacket,type DamageResult} from '../combat/damage';
-import {canEquip,EQUIPMENT,equipmentMitigation,equipmentWear} from '../combat/equipment';
+import {canEquip,EQUIPMENT,equipmentMitigation,equipmentWear,slotsOf,wornItems} from '../combat/equipment';
+import {acceptsAttachment,weaponFor} from '../combat/attachments';
+import {FIREARMS,isFirearm} from '../combat/firearms';
 import {itemCondition,maxDurability} from '../combat/durability';
 
 const clamp = (value: number): number => Math.max(0, Math.min(100, value));
@@ -161,13 +163,13 @@ export class GameSimulation implements Damageable {
   }
   movePack(from:SlotRef,to:SlotRef,split=false):boolean{return movePack(this.state,from,to,split,p=>this.fitsQueue(p));}
   sendPack(from:SlotRef,half=false):boolean{return sendPack(this.state,from,half,p=>this.fitsQueue(p));}
-  swapOutfit(station:Station,outfit:number):boolean{const result=swapOutfit(this.state,station.inventory,outfit);if(result==='pack')this.onNotify('Empty the field pack first');return result==='ok';}
+  swapOutfit(station:Station,outfit:number):boolean{const result=swapOutfit(this.state,station.inventory,outfit);if(result==='pack')this.onNotify('Empty the field pack first');else if(result==='clash')this.onNotify('This outfit has two things for one place');return result==='ok';}
   /** Loot as the tea of the player changes it. */
   loot(stacks:readonly ItemStack[]):ItemStack[]{return boostLoot(this.state,stacks);}
   onAccess?:(change:{shut:string[];dark:string[]})=>void;
 
   /** Outputs in the craft queue reserve capacity, so gathering cannot lose a crafted item. */
-  addItem(itemId: ItemId, count: number,condition?:number,loadedAmmo?:number): number {
+  addItem(itemId: ItemId, count: number,condition?:number,loadedAmmo?:number,attachments?:ItemStack['attachments']): number {
     if (!isItemId(itemId) || !Number.isSafeInteger(count) || count <= 0) return Math.max(0, count);
     const preview = copyInventory(this.state.inventory);
     for (const job of this.state.craftQueue) {
@@ -175,7 +177,7 @@ export class GameSimulation implements Damageable {
       if (insertItem(preview, recipe.resultItemId, recipe.resultCount) !== 0) return count;
     }
     const leftover = insertItem(preview, itemId, count);
-    insertItem(this.state.inventory, itemId, count - leftover,condition,loadedAmmo);
+    insertItem(this.state.inventory, itemId, count - leftover,condition,loadedAmmo,attachments);
     return leftover;
   }
 
@@ -186,7 +188,7 @@ export class GameSimulation implements Damageable {
     stack.condition=itemCondition(stack)-amount;
     // The starting rock only gets blunt: it cannot be made, and without any tool the player could not get a new one.
     if(stack.itemId==='rock'&&stack.condition<1){stack.condition=1;return false;}
-    if(stack.condition<=0){this.state.inventory[slot]=null;this.onNotify(`${ITEMS[stack.itemId].displayName} broke`);return true;}return false;
+    /* less than 1 cannot be saved */if(stack.condition<1){this.state.inventory[slot]=null;this.onNotify(`${ITEMS[stack.itemId].displayName} broke`);return true;}return false;
   }
   repairTool(slot:number):{ok:boolean;reason:'ok'|'invalid'|'full'|'workbench'|'resources'}{
     if(!validSlot(slot))return {ok:false,reason:'invalid'};const stack=this.state.inventory[slot];if(!stack||maxDurability(stack.itemId)===0||NOT_REPAIRED.has(stack.itemId))return {ok:false,reason:'invalid'};
@@ -194,17 +196,30 @@ export class GameSimulation implements Damageable {
     const max=maxDurability(stack.itemId),current=itemCondition(stack);if(current>=max)return {ok:false,reason:'full'};
     const p=this.state.player.position,bench=ensureProgression(this.state).stations.some(s=>s.kind==='repairBench'&&Math.hypot(p.x-s.position.x,p.y-s.position.y,p.z-s.position.z)<=WORKBENCH_CRAFT_RANGE);
     if(!bench&&nearbyWorkbench(ensureProgression(this.state).stations,p)<1)return {ok:false,reason:'workbench'};
-    const clothing=canEquip(stack.itemId),cost:Partial<Record<ItemId,number>>=stack.itemId==='warmJacket'?{fiber:12,hide:8}:stack.itemId==='protectiveHood'?{fiber:6,hide:3,metal:2}:stack.itemId==='salvageVest'?{metal:14,machineParts:1,fiber:8,hide:4}:stack.itemId==='yardPlate'?{metal:24,machineParts:2,techParts:1}:['shirt','pants','boots'].includes(stack.itemId)?{fiber:8,hide:4}:stack.itemId==='bow'?{wood:12,fiber:8}:stack.itemId==='salvageRevolver'?{metal:16,machineParts:1}:stack.itemId==='fieldShotgun'?{metal:24,machineParts:2}:stack.itemId==='docksideCleaver'?{metal:14,machineParts:1}:stack.itemId==='quarryMaul'?{metal:24,machineParts:2,hqMetalOre:3}:POWER_TOOLS[stack.itemId]?{...POWER_TOOLS[stack.itemId]!.repair}:stack.itemId==='salvagedAxe'||stack.itemId==='salvagedIcepick'?{sheetMetal:1,hqMetal:3}:stack.itemId==='fieldPack'?{cloth:2,leather:1}:stack.itemId==='hammer'?{metal:10,wood:8}:stack.itemId==='rock'?{stone:8}:{stone:12,wood:6};
+    const clothing=canEquip(stack.itemId),cost:Partial<Record<ItemId,number>>=stack.itemId==='warmJacket'?{fiber:12,hide:8}:stack.itemId==='protectiveHood'?{fiber:6,hide:3,metal:2}:stack.itemId==='salvageVest'?{metal:14,machineParts:1,fiber:8,hide:4}:stack.itemId==='yardPlate'?{metal:24,machineParts:2,techParts:1}:['shirt','pants','boots'].includes(stack.itemId)?{fiber:8,hide:4}:stack.itemId==='bow'?{wood:12,fiber:8}:isFirearm(stack.itemId)?{...FIREARMS[stack.itemId].repair}:stack.itemId==='coffeeCanHelmet'?{metal:12,leather:1}:stack.itemId==='roadsignKilt'?{sheetMetal:1,leather:1}:stack.itemId==='metalFacemask'?{hqMetal:3,leather:1}:stack.itemId==='hazmatSuit'?{tarp:1,cloth:3}:stack.itemId==='docksideCleaver'?{metal:14,machineParts:1}:stack.itemId==='quarryMaul'?{metal:24,machineParts:2,hqMetalOre:3}:POWER_TOOLS[stack.itemId]?{...POWER_TOOLS[stack.itemId]!.repair}:stack.itemId==='salvagedAxe'||stack.itemId==='salvagedIcepick'?{sheetMetal:1,hqMetal:3}:stack.itemId==='fieldPack'?{cloth:2,leather:1}:stack.itemId==='hammer'?{metal:10,wood:8}:stack.itemId==='rock'?{stone:8}:{stone:12,wood:6};
     // The proper bench wastes nothing: a full repair for half of the parts.
     if(bench)for(const id of Object.keys(cost) as ItemId[])cost[id]=Math.ceil(cost[id]!/2);
     if(!deductCosts(this.state.inventory,cost))return {ok:false,reason:'resources'};stack.condition=bench?max:Math.min(max,current+(POWER_TOOLS[stack.itemId]?max*.5:45));this.onNotify(`${ITEMS[stack.itemId].displayName} ${clothing?'patched':'repaired'}`);return {ok:true,reason:'ok'};
   }
 
   moveItem(from: number, to: number, split = false): void {
+    if (from !== to && acceptsAttachment(this.state.inventory[to], this.state.inventory[from]?.itemId)) { this.fitPart(from, to); return; }
     const preview = copyInventory(this.state.inventory);
     if (!moveStack(preview, from, to, split)) return;
     if (!this.fitsQueue(preview)) { this.onNotify('Space reserved for crafting'); return; }
     this.state.inventory = preview;
+  }
+
+  /** Puts a part on a weapon: on the given one, else on the first that has a place for it. */
+  fitPart(from:number,to=weaponFor(this.state.inventory,this.state.inventory[from]?.itemId,this.state.activeSlot)):boolean{
+    const part=this.state.inventory[from],weapon=this.state.inventory[to];if(!part||!weapon||!acceptsAttachment(weapon,part.itemId)){this.onNotify('No weapon you carry has a place for it');return false;}
+    weapon.attachments=[...weapon.attachments??[],part.itemId];if(--part.count<=0)this.state.inventory[from]=null;this.onNotify(`${ITEMS[part.itemId].displayName} fitted`);return true;
+  }
+  /** Takes every part off a weapon and puts it into the pack, or nothing when there is no room. */
+  stripParts(slot:number):boolean{
+    const weapon=this.state.inventory[slot],parts=weapon?.attachments;if(!weapon||!parts?.length)return false;const preview=copyInventory(this.state.inventory);
+    if(parts.some(part=>insertItem(preview,part,1)!==0)||!this.fitsQueue(preview)){this.onNotify('No free place in the pack');return false;}
+    delete preview[slot]!.attachments;this.state.inventory=preview;return true;
   }
 
   /** Between the pack and the belt, wherever there is room. */
@@ -250,7 +265,7 @@ export class GameSimulation implements Damageable {
   pickup(dropId: string): boolean {
     const drop = this.state.drops.find(item => item.id === dropId);
     if (!drop) return false;
-    const leftover = this.addItem(drop.stack.itemId, drop.stack.count,drop.stack.condition,drop.stack.loadedAmmo);
+    const leftover = this.addItem(drop.stack.itemId, drop.stack.count,drop.stack.condition,drop.stack.loadedAmmo,drop.stack.attachments);
     const pickedUp = drop.stack.count - leftover;
     if (!pickedUp) { this.onNotify('Inventory full'); return false; }
     this.onNotify(`+ ${pickedUp} ${ITEMS[drop.stack.itemId].displayName}`);
@@ -286,7 +301,7 @@ export class GameSimulation implements Damageable {
     const player = this.state.player, stack = this.state.inventory[slot]!; let told = `Used ${ITEMS[item].displayName}`;
     if (item === 'medicalSyringe') { if (player.stats.health >= 100 || (player.rush ?? 0) > 0) { this.onNotify('You do not need that right now'); return false; } player.stats.health = clamp(player.stats.health + LASTING.SYRINGE_NOW); player.rush = LASTING.SYRINGE_SECONDS; }
     else if (item === 'sewingKit') {
-      const worn = Object.entries(player.equipment ?? {}) as [EquipmentSlot, ItemId][], conditions = player.equipmentCondition ??= {}, sewn = worn.filter(([, id]) => id !== TANK.ITEM && maxDurability(id)), torn = sewn.filter(([part, id]) => (conditions[part] ?? maxDurability(id)) < maxDurability(id));
+      const worn = wornItems(player.equipment), conditions = player.equipmentCondition ??= {}, sewn = worn.filter(([, id]) => id !== TANK.ITEM && maxDurability(id)), torn = sewn.filter(([part, id]) => (conditions[part] ?? maxDurability(id)) < maxDurability(id));
       if (!torn.length) { this.onNotify('Nothing you wear needs mending'); return false; }
       for (const [part, id] of torn) conditions[part] = Math.min(maxDurability(id), conditions[part]! + maxDurability(id) * LASTING.SEWING);
     } else { const recipe = learnBlueprint(this.state); if (!recipe) { this.onNotify('You already know everything this drawing could teach'); return false; } told = `Learned: ${ITEMS[RECIPES[recipe]!.resultItemId].displayName}`; }
@@ -354,21 +369,30 @@ export class GameSimulation implements Damageable {
   fillTank(source:'bench'|'lab',slot?:number):{ok:boolean;reason:'ok'|'full'|'workbench'|'resources'}{const reason=fillTank(this.state,source,slot,this.testingMode);if(reason==='ok')this.onNotify('Diving tank filled');return{ok:reason==='ok',reason};}
   /** Puts a worn thing back into the pack; without a free place it stays on. */
   takeOff(slot:EquipmentSlot):boolean{
-    const {equipment,equipmentCondition}=this.state.player,itemId=equipment?.[slot];if(!itemId)return false;if(itemId==='fieldPack'&&packHolds(this.state)){this.onNotify('Empty the field pack first');return false;}const inventory=copyInventory(this.state.inventory),max=maxDurability(itemId),condition=equipmentCondition?.[slot]??max;
-    const at=inventory.findIndex((stack,i)=>!stack&&i>=INVENTORY.HOTBAR_SLOTS),free=at>=0?at:inventory.findIndex(stack=>!stack);if(free>=0)inventory[free]={itemId,count:1,...(condition<max?{condition:Math.max(1,condition)}:{})};
-    if(free<0||!this.fitsQueue(inventory)){this.onNotify('No free place in the pack');return false;}
-    this.state.inventory=inventory;delete equipment![slot];if(itemId==='fieldPack')delete this.state.player.pack;if(equipmentCondition)delete equipmentCondition[slot];return true;
+    const itemId=this.state.player.equipment?.[slot];if(!itemId)return false;if(itemId==='fieldPack'&&packHolds(this.state)){this.onNotify('Empty the field pack first');return false;}
+    const inventory=copyInventory(this.state.inventory);if(!this.putBack(inventory,[itemId]))return false;
+    this.state.inventory=inventory;this.undress([itemId]);if(itemId==='fieldPack')delete this.state.player.pack;return true;
   }
+  /** Worn things as they lie in the pack, with the wear they have. */
+  private wornStack(itemId:ItemId):ItemStack{const max=maxDurability(itemId),condition=this.state.player.equipmentCondition?.[EQUIPMENT[itemId]!.slot]??max;return {itemId,count:1,...(condition<max?{condition:Math.max(1,condition)}:{})};}
+  private putBack(inventory:(ItemStack|null)[],items:readonly ItemId[]):boolean{
+    for(const itemId of items){const at=inventory.findIndex((stack,i)=>!stack&&i>=INVENTORY.HOTBAR_SLOTS),free=at>=0?at:inventory.findIndex(stack=>!stack);if(free<0){this.onNotify('No free place in the pack');return false;}inventory[free]=this.wornStack(itemId);}
+    if(items.length&&!this.fitsQueue(inventory)){this.onNotify('No free place in the pack');return false;}return true;
+  }
+  private undress(items:readonly ItemId[]):void{const {equipment,equipmentCondition}=this.state.player;for(const itemId of items)for(const place of slotsOf(itemId)){delete equipment?.[place];delete equipmentCondition?.[place];}}
 
   equip(slot:number):boolean {
     if(!validSlot(slot))return false;
     const stack=this.state.inventory[slot];if(!stack||stack.count!==1||!canEquip(stack.itemId))return false;
-    const equipment=this.state.player.equipment??(this.state.player.equipment={}),conditions=this.state.player.equipmentCondition??(this.state.player.equipmentCondition={});
-    const definition=EQUIPMENT[stack.itemId]!,gearSlot=definition.slot,previous=equipment[gearSlot],previousCondition=previous?(conditions[gearSlot]??maxDurability(previous)):0;
-    if(previous==='fieldPack'&&packHolds(this.state)){this.onNotify('Empty the field pack first');return false;}if(definition.slot==='back'){if(stack.itemId==='fieldPack')this.state.player.pack=Array(PACK_SLOTS).fill(null);else delete this.state.player.pack;}
-    this.state.inventory[slot]=previous?{itemId:previous,count:1,...(previousCondition<maxDurability(previous)?{condition:previousCondition}:{})}:null;
-    equipment[definition.slot]=stack.itemId;
-    conditions[gearSlot]=itemCondition(stack);
+    const equipment=this.state.player.equipment??(this.state.player.equipment={}),definition=EQUIPMENT[stack.itemId]!,places=slotsOf(stack.itemId);
+    // A suit takes several places, and a boot can push a whole suit off.
+    const off=[...new Set(places.flatMap(place=>equipment[place]?[equipment[place]!]:[]))];
+    if(off.includes('fieldPack')&&packHolds(this.state)){this.onNotify('Empty the field pack first');return false;}
+    // Whatever was worn first takes the place of the new thing, the rest needs room of its own.
+    const inventory=copyInventory(this.state.inventory),[first,...rest]=off;inventory[slot]=first?this.wornStack(first):null;if(!this.putBack(inventory,rest))return false;
+    this.state.inventory=inventory;this.undress(off);
+    if(definition.slot==='back'){if(stack.itemId==='fieldPack')this.state.player.pack=Array(PACK_SLOTS).fill(null);else delete this.state.player.pack;}
+    for(const place of places)equipment[place]=stack.itemId;(this.state.player.equipmentCondition??={})[definition.slot]=itemCondition(stack);
     this.onNotify(`Equipped ${ITEMS[stack.itemId].displayName}`);return true;
   }
 
@@ -443,10 +467,9 @@ export class GameSimulation implements Damageable {
   damageStructure(id:string,amount:number){return applyStructureDamage(this.state,id,amount);}
 
   private wearEquipment(packet:DamagePacket){
-    const equipment=this.state.player.equipment??{},definitions=Object.entries(equipment) as [keyof typeof equipment,ItemId][];
-    for(const [slot,itemId] of definitions){if(!(EQUIPMENT[itemId]?.mitigation[packet.type]??0))continue;const maximum=maxDurability(itemId);if(!maximum)continue;
+    for(const [slot,itemId] of wornItems(this.state.player.equipment)){if(!(EQUIPMENT[itemId]?.mitigation[packet.type]??0))continue;const maximum=maxDurability(itemId);if(!maximum)continue;
       const conditions=this.state.player.equipmentCondition??(this.state.player.equipmentCondition={}),before=Math.max(0,Math.min(maximum,conditions[slot]??maximum));if(before<=0)continue;
-      const after=Math.max(0,before-equipmentWear(packet.amount,packet.type));if(after===0){delete equipment[slot];delete conditions[slot];this.onNotify(`${ITEMS[itemId].displayName} wore through`);}else conditions[slot]=after;
+      const after=Math.max(0,before-equipmentWear(packet.amount,packet.type));if(after===0){this.undress([itemId]);this.onNotify(`${ITEMS[itemId].displayName} wore through`);}else conditions[slot]=after;
     }
   }
 

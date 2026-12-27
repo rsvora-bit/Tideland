@@ -24,7 +24,8 @@ import { RECIPES } from '../crafting/recipes';
 import { PIECES, validateStructurePlacement } from '../building/rules';
 import {migrateStructure} from '../building/grades';
 import {ensureTech,validTechNode} from '../crafting/techTree';
-import {EQUIPMENT} from '../combat/equipment';
+import {outfitFits} from '../combat/equipment';
+import {attachmentsFit} from '../combat/attachments';
 import {maxDurability} from '../combat/durability';
 import {roundsFit} from '../combat/rounds';
 
@@ -34,7 +35,7 @@ const integer = (value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value 
 const identifier = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 128 && value !== '__proto__' && value !== 'constructor' && value !== 'prototype';
 const position = (value: unknown): value is Vec3 => record(value) && finite(value.x) && finite(value.y) && finite(value.z);
 const stats = (value: unknown): value is PlayerStats => record(value) && ['health', 'hunger', 'thirst', 'stamina'].every(key => finite(value[key], 0, 100));
-const stack = (value: unknown): value is ItemStack => record(value) && isItemId(value.itemId) && integer(value.count, 1, ITEMS[value.itemId].maxStack) && (value.condition===undefined||(maxDurability(value.itemId)>0&&finite(value.condition,1,maxDurability(value.itemId)))) && roundsFit(value as unknown as ItemStack);
+const stack = (value: unknown): value is ItemStack => record(value) && isItemId(value.itemId) && integer(value.count, 1, ITEMS[value.itemId].maxStack) && (value.condition===undefined||(maxDurability(value.itemId)>0&&finite(value.condition,1,maxDurability(value.itemId)))) && roundsFit(value as unknown as ItemStack) && attachmentsFit(value as unknown as ItemStack);
 const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
   if(player.equipmentCondition===undefined)return true;
   if(!record(player.equipmentCondition))return false;
@@ -62,7 +63,7 @@ export function validateGameState(value: unknown): value is GameState {
   if(['rush','detox'].some(k=>(value.player as Record<string,unknown>)[k]!==undefined&&!finite((value.player as Record<string,unknown>)[k],0,600))||!validBoost(value.player.boost))return false;
   const pack=value.player.pack;if(pack!==undefined&&(!Array.isArray(pack)||pack.length!==PACK_SLOTS||!pack.every(item=>item===null||stack(item))||pack.some(Boolean)&&(!record(value.player.equipment)||value.player.equipment.back!=='fieldPack')))return false;
   if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
-  if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet','back'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
+  if(value.player.equipment!==undefined&&(!record(value.player.equipment)||!outfitFits(value.player.equipment)))return false;
   if(!equipmentConditionValid(value.player))return false;
   if (!Array.isArray(value.inventory) || value.inventory.length !== INVENTORY.SLOTS || !value.inventory.every(item => item === null || stack(item)) || !integer(value.activeSlot, 0, INVENTORY.HOTBAR_SLOTS - 1)) return false;
   if (!Array.isArray(value.structures) || value.structures.length > BUILDING_RULES.MAX_STRUCTURES || !Array.isArray(value.drops) || value.drops.length > SAVE.MAX_DROPS) return false;

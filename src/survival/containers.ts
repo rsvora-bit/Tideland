@@ -32,7 +32,7 @@ const hash=(text:string)=>{let h=2166136261;for(let i=0;i<text.length;i++)h=Math
 const NAILED:readonly {item:ItemId;min:number;max:number}[]=[{item:'hqMetal',min:3,max:7},{item:'techParts',min:1,max:2},{item:'scrap',min:12,max:24},{item:'spring',min:1,max:2}];
 /** Finds of v0.21, rolled apart from the rest so that everything older stays as it was. */
 export const RARE:Partial<Record<ContainerKind,readonly {item:ItemId;chance:number}[]>>={
-  supplyCrate:[{item:'blueprint',chance:.22},{item:'sewingKit',chance:.18}],toolChest:[{item:'blueprint',chance:.14}],medicalCase:[{item:'sewingKit',chance:.22},{item:'medicalSyringe',chance:.14}],sunkenChest:[{item:'blueprint',chance:.12},{item:'sewingKit',chance:.1}],foodBag:[{item:'sewingKit',chance:.04}],
+  supplyCrate:[{item:'blueprint',chance:.22},{item:'sewingKit',chance:.18},{item:'semiAutoBody',chance:.02},{item:'smgBody',chance:.012},{item:'rifleBody',chance:.012}],toolChest:[{item:'blueprint',chance:.14},{item:'semiAutoBody',chance:.06}],medicalCase:[{item:'sewingKit',chance:.22},{item:'medicalSyringe',chance:.14}],sunkenChest:[{item:'blueprint',chance:.12},{item:'sewingKit',chance:.1},{item:'smgBody',chance:.07},{item:'rifleBody',chance:.06}],foodBag:[{item:'sewingKit',chance:.04}],
 };
 export function rareLoot(seed:number,id:string,kind:ContainerKind,cycle:number):ItemStack[]{const rand=randomSource((seed^hash(`${id}:${cycle}:v21`))|0);return (RARE[kind]??[]).filter(e=>rand()<e.chance).map(e=>({itemId:e.item,count:1}));}
 /** Two of three large crates are nailed shut, always the same ones. */

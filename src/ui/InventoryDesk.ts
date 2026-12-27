@@ -3,6 +3,7 @@ import {ITEMS} from '../items/definitions';
 import {itemDescription,itemName} from '../items/localization';
 import {itemCondition,maxDurability} from '../combat/durability';
 import {canEquip,EQUIPMENT} from '../combat/equipment';
+import {isAttachment} from '../combat/attachments';
 import {INVENTORY,POWER_TOOLS} from '../config/gameplay';
 import {recipeFor} from '../crafting/chains';
 import {RECIPES} from '../crafting/recipes';
@@ -22,9 +23,11 @@ type Entry=[action:string,en:string,cs:string,key?:string];
 export function slotActions(state:Pick<GameState,'inventory'>&{player?:GameState['player']},slot:number):Entry[]{
   const stack=state.inventory[slot];if(!stack)return [];const item=ITEMS[stack.itemId],max=maxDurability(stack.itemId),list:Entry[]=[];
   if(item.consumable)list.push(['consume','Use','Použít']);
+  if(isAttachment(stack.itemId))list.push(['fitPart','Put on a weapon','Nasadit na zbraň']);
   if(canEquip(stack.itemId))list.push(['wear','Wear','Obléct']);else if(slot<INVENTORY.HOTBAR_SLOTS)list.push(['equip','Take in hand','Vzít do ruky']);
   list.push(slot<INVENTORY.HOTBAR_SLOTS?['quickMove','To the pack','Do batohu','Shift']:['quickMove','To the belt','Na opasek','Shift']);
   if(state.player?.equipment?.back==='fieldPack')list.push(['stow','To the field pack','Do polního batohu']);
+  if(stack.attachments?.length)list.push(['stripParts','Take the parts off','Sundat doplňky']);
   if(stack.count>1)list.push(['split','Split in half','Rozdělit napůl']);
   if(max&&itemCondition(stack)<max)list.push(['repairTool',stack.itemId==='divingTank'?'Fill with air':'Repair',stack.itemId==='divingTank'?'Naplnit vzduchem':'Opravit']);
   if(recipeFor(stack.itemId))list.push(['showRecipe','How it is made','Jak se vyrábí']);
@@ -41,7 +44,8 @@ export class InventoryDesk {
     root.addEventListener('contextmenu',event=>{if(!host.open())return;const target=event.target as HTMLElement,recipe=target.closest<HTMLElement>('.recipe-item')?.dataset.recipe,slot=target.closest<HTMLElement>('.inventory-grid [data-slot]');if(recipe){event.preventDefault();host.favourite(recipe);return;}if(slot){event.preventDefault();this.openMenu(slot,event.clientX,event.clientY);}});
     // Before the ordinary click, which only selects.
     root.addEventListener('click',event=>{if(!host.open())return;const target=event.target as HTMLElement;if(!this.menu.hidden&&!this.menu.contains(target))this.close();const slot=target.closest<HTMLElement>('.inventory-grid [data-slot]');if(slot&&event.shiftKey){event.preventDefault();event.stopImmediatePropagation();host.quickMove(Number(slot.dataset.slot));}},{capture:true});
-    root.addEventListener('dblclick',event=>{const slot=(event.target as HTMLElement).closest<HTMLElement>('.inventory-grid [data-slot]');if(!slot||!host.open()||event.shiftKey)return;const at=Number(slot.dataset.slot),first=host.state()&&slotActions(host.state()!,at)[0];if(first)host.act(first[0],at);});
+// The pack is drawn anew after the first click, so the browser never sees a double click on one element.
+    let last=-1,when=0;root.addEventListener('click',event=>{const slot=(event.target as HTMLElement).closest<HTMLElement>('.inventory-grid [data-slot]');if(!slot||!host.open()||event.shiftKey||event.detail===0){last=-1;return;}const at=Number(slot.dataset.slot),twice=at===last&&event.timeStamp-when<420;last=twice?-1:at;when=event.timeStamp;if(!twice)return;const first=host.state()&&slotActions(host.state()!,at)[0];if(first){event.preventDefault();event.stopImmediatePropagation();host.act(first[0],at);}},{capture:true});
     this.menu.addEventListener('click',event=>{event.stopPropagation();const entry=(event.target as HTMLElement).closest<HTMLElement>('[data-desk]');if(entry)this.run(entry.dataset.desk!);});
     this.menu.addEventListener('keydown',event=>{const items=[...this.menu.querySelectorAll<HTMLElement>('[data-desk]')],at=items.indexOf(document.activeElement as HTMLElement),step=event.code==='ArrowDown'?1:event.code==='ArrowUp'?-1:0;if(step)items[(at+step+items.length)%items.length]?.focus();else if(event.code==='Escape'||event.code==='Tab'){this.close();this.opener?.isConnected&&this.opener.focus();}else return;event.preventDefault();event.stopPropagation();});
     window.addEventListener('keydown',event=>this.key(event),{capture:true});window.addEventListener('blur',()=>{this.leave();this.close();});
@@ -71,6 +75,7 @@ export class InventoryDesk {
     const slot=target.dataset.slot,stack=slot!==undefined&&!Number.isNaN(Number(slot))?state.inventory[Number(slot)]:null,recipe=target.dataset.recipe?RECIPES[target.dataset.recipe]:undefined,id=(stack?.itemId??recipe?.resultItemId??target.dataset.item) as ItemId|undefined;if(!id||!ITEMS[id])return '';
     const language=this.host.language(),max=stack?maxDurability(id):0,rows:string[]=[],row=(name:string,value:string)=>rows.push(`<dt>${name}</dt><dd>${value}</dd>`);
     if(stack){if(ITEMS[id].maxStack>1)row(this.t('Amount','Množství'),`${stack.count} / ${ITEMS[id].maxStack}`);if(max)row(this.t('Condition','Stav'),`${Math.ceil(itemCondition(stack))} / ${max}`);if(stack.loadedAmmo)row(...(POWER_TOOLS[id]?[this.t('Fuel','Palivo'),`${Math.round(stack.loadedAmmo/(POWER_TOOLS[id]!.tank??1)*100)} %`] as const:[this.t('Loaded','Nabito'),String(stack.loadedAmmo)] as const));}
+    if(stack?.attachments?.length)row(this.t('Parts','Doplňky'),esc(stack.attachments.map(part=>itemName(part,language)).join(', ')));
     const wear=EQUIPMENT[id]?.mitigation;if(wear)for(const [kind,value] of Object.entries(wear))if(typeof value==='number'&&value>0)row(DAMAGE[kind]?.[language==='cs'?1:0]??kind,`−${Math.round(value*100)} %`);
     if(recipe){row(this.t('Time','Doba'),`${recipe.craftTime} s`);for(const [need,count] of Object.entries(recipe.ingredients))row(esc(itemName(need as ItemId,language)),String(count));}
     const keys=stack?this.t('Shift + click moves · 1–6 to the belt · right click for more','Shift + klik přesune · 1–6 na opasek · pravé tlačítko další možnosti'):recipe?this.host.isFavourite(recipe.id)?this.t('Right click removes it from favourites','Pravé tlačítko odebere z oblíbených'):this.t('Right click adds it to favourites','Pravé tlačítko přidá do oblíbených'):'';
@@ -91,4 +96,4 @@ export class InventoryDesk {
     event.preventDefault();event.stopPropagation();
   }
 }
-const DAMAGE:Record<string,[string,string]>={projectile:['Shots','Střely'],melee:['Blows','Údery'],bite:['Bites','Kousnutí'],cold:['Cold','Chlad'],toxic:['Poison','Jedy'],fall:['Falls','Pády'],explosion:['Blasts','Výbuchy'],wet:['Rain','Déšť']};
+const DAMAGE:Record<string,[string,string]>={projectile:['Shots','Střely'],melee:['Blows','Údery'],bite:['Bites','Kousnutí'],cold:['Cold','Chlad'],toxic:['Poison','Jedy'],fall:['Falls','Pády'],explosion:['Blasts','Výbuchy'],wet:['Rain','Déšť'],environmental:['Surroundings','Okolí']};

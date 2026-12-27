@@ -6,7 +6,7 @@ type ItemModels=()=>Promise<THREE.Object3D>;
 const ITEM_LODS=[0,6,14] as const;
 
 /** Cartridges in their true size are lost in the grass; lying about they are shown larger. */
-const LYING_SCALE:Readonly<Record<string,number>>={pistolAmmo:2.2,shotgunShells:1.7};
+const LYING_SCALE:Readonly<Record<string,number>>={pistolAmmo:2.2,shotgunShells:1.7,rifleAmmo:1.7};
 /** Dropped stacks. Items with an authored model show it; the bag stays for the rest and while the models load. */
 export class WorldItems {
   readonly root=new THREE.Group();readonly objects=new Map<string,THREE.Group>();private mat=new THREE.MeshStandardMaterial({color:'#bbb093',roughness:1});private strapMat=new THREE.MeshStandardMaterial({color:'#625b47',roughness:.92});

@@ -24,3 +24,16 @@ The small oil rig has no model file: `src/rendering/sea/RigWorks.ts` builds it f
 ## Sound and music
 
 Everything added in v0.21 is synthesised in `src/audio/synth.ts` and `src/audio/cues.ts`; the music is composed by `src/audio/music.ts`. No file was added and nothing was downloaded. The recordings of the engines and horns are those of v0.20 (`public/assets/licenses/train-sounds.md`).
+
+## Weapons, parts and armour (stage N)
+
+Original models by script, no brand and no real weapon traced; no downloads.
+
+| Pack | Script |
+| --- | --- |
+| `models-v21/weapons_v21`: 19 items for the ground and the icons | `tools/world-art/build_weapons_v21.py` |
+| `models-v21/held_weapons_v21`: eight weapons in the hand with moving parts, three parts to mount | the same script, on the approved grips of the shotgun and the revolver |
+| 19 icons in `icons-v21` and `public/assets/items` | `tools/world-art/render_icons_weapons_v21.py`, `pack-icons.mjs` |
+| Shots, magazine, shell, cycling, crank | synthesised in `src/audio/cues.ts` |
+
+Grip in the idle pose, deepest point of the glove inside the model (`check_grips.py`, reference `fieldShotgun` 14.4 mm): crossbow 11.3, pipe 10.5, pump 11.5, repeating rifle 14.9, submachine gun 8.3, hunting rifle 9.4, assault rifle 11.0, pistol 4.7 mm.

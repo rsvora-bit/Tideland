@@ -1,0 +1,257 @@
+{
+ "crossbow": {
+  "triangles": [
+   7278,
+   0,
+   0
+  ],
+  "min": [
+   -0.294,
+   -0.138,
+   -0.286
+  ],
+  "max": [
+   0.413,
+   0.037,
+   0.286
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "plastic",
+   "steel",
+   "wood"
+  ]
+ },
+ "pipeShotgun": {
+  "triangles": [
+   3904,
+   0,
+   0
+  ],
+  "min": [
+   -0.3,
+   -0.138,
+   -0.028
+  ],
+  "max": [
+   0.458,
+   0.041,
+   0.028
+  ],
+  "slots": [
+   "canvas",
+   "plastic",
+   "rust",
+   "steel",
+   "wood"
+  ]
+ },
+ "pumpShotgun": {
+  "triangles": [
+   2592,
+   0,
+   0
+  ],
+  "min": [
+   -0.322,
+   -0.138,
+   -0.023
+  ],
+  "max": [
+   0.561,
+   0.049,
+   0.032
+  ],
+  "slots": [
+   "enamel",
+   "leather",
+   "plastic",
+   "steel",
+   "wood"
+  ]
+ },
+ "semiAutoPistol": {
+  "triangles": [
+   1588,
+   0,
+   0
+  ],
+  "min": [
+   -0.067,
+   -0.145,
+   -0.018
+  ],
+  "max": [
+   0.161,
+   0.049,
+   0.018
+  ],
+  "slots": [
+   "enamel",
+   "plastic",
+   "steel"
+  ]
+ },
+ "semiAutoRifle": {
+  "triangles": [
+   3148,
+   0,
+   0
+  ],
+  "min": [
+   -0.312,
+   -0.138,
+   -0.022
+  ],
+  "max": [
+   0.584,
+   0.061,
+   0.039
+  ],
+  "slots": [
+   "enamel",
+   "leather",
+   "plastic",
+   "steel",
+   "wood"
+  ]
+ },
+ "fieldSmg": {
+  "triangles": [
+   4118,
+   0,
+   0
+  ],
+  "min": [
+   -0.291,
+   -0.176,
+   -0.024
+  ],
+  "max": [
+   0.386,
+   0.052,
+   0.041
+  ],
+  "slots": [
+   "leather",
+   "plastic",
+   "steel",
+   "wood"
+  ]
+ },
+ "huntingRifle": {
+  "triangles": [
+   4384,
+   0,
+   0
+  ],
+  "min": [
+   -0.332,
+   -0.138,
+   -0.024
+  ],
+  "max": [
+   0.641,
+   0.082,
+   0.057
+  ],
+  "slots": [
+   "canvas",
+   "glass",
+   "plastic",
+   "steel",
+   "wood"
+  ]
+ },
+ "assaultRifle": {
+  "triangles": [
+   3636,
+   0,
+   0
+  ],
+  "min": [
+   -0.322,
+   -0.185,
+   -0.03
+  ],
+  "max": [
+   0.572,
+   0.067,
+   0.041
+  ],
+  "slots": [
+   "enamel",
+   "plastic",
+   "rust",
+   "steel",
+   "wood"
+  ]
+ },
+ "holosight": {
+  "triangles": [
+   336,
+   0,
+   0
+  ],
+  "min": [
+   -0.031,
+   0.001,
+   -0.017
+  ],
+  "max": [
+   0.031,
+   0.051,
+   0.018
+  ],
+  "slots": [
+   "enamel",
+   "glass",
+   "steel"
+  ]
+ },
+ "silencer": {
+  "triangles": [
+   1346,
+   0,
+   0
+  ],
+  "min": [
+   -0.012,
+   -0.023,
+   -0.023
+  ],
+  "max": [
+   0.15,
+   0.023,
+   0.022
+  ],
+  "slots": [
+   "canvas",
+   "plastic",
+   "steel"
+  ]
+ },
+ "weaponFlashlight": {
+  "triangles": [
+   1104,
+   0,
+   0
+  ],
+  "min": [
+   -0.05,
+   -0.036,
+   -0.017
+  ],
+  "max": [
+   0.048,
+   0.002,
+   0.017
+  ],
+  "slots": [
+   "enamel",
+   "glass",
+   "steel"
+  ]
+ }
+}

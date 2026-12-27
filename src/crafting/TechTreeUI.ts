@@ -17,7 +17,7 @@ type Choice={kind:'research';id:TechNodeId}|{kind:'recipe';id:string};
 const esc=(value:unknown)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const nodeCs:Record<TechNodeId,{name:string;description:string}>={
   efficiencyTooling:{name:'Zdokonalené nástroje',description:'Vylepšené výrobní postupy pro účinnější těžební nástroje.'},
-  fieldEngineering:{name:'Polní inženýrství',description:'Praktický ostrovní postup pro lovecký oštěp s delším dosahem.'},
+  fieldEngineering:{name:'Polní inženýrství',description:'Praktické ostrovní zbraně: delší oštěp, tichá kuše a brokovnice z trubky.'},
   fieldWorkshop:{name:'Polní dílna',description:'Čepele, lovecký nůž, olejová lucerna, mast, palivo z tuku, pláštěnka, kamínka, postel a opravárenský stůl.'},
   materialRefining:{name:'Zpracování materiálů',description:'Trubky, plech, střelný prach, kované nástroje a velká pec.'},
   renewablePower:{name:'Obnovitelná energie',description:'Vítr, slunce a baterie: světlo na celou noc bez paliva.'},
@@ -27,10 +27,11 @@ const nodeCs:Record<TechNodeId,{name:string;description:string}>={
   advancedFabrication:{name:'Pokročilá výroba',description:'Průmyslové postupy ze šrotu umožní pevné vybavení, elektřinu, zbraně i munici.'},
   workbench3Research:{name:'Výzkum pracovního stolu III',description:'Otevře závěrečnou úroveň dílenského výzkumu.'},
   workshopLighting:{name:'Osvětlení dílny',description:'Kompaktní a odolná pracovní světla zpřehlední pokročilé úkryty po setmění.'},
-  armoryEngineering:{name:'Zbrojní inženýrství',description:'Odemkne brokovnici na krátkou vzdálenost, těžké kladivo a jejich munici.'},
+  armoryEngineering:{name:'Zbrojní inženýrství',description:'Odemkne brokovnice na krátkou vzdálenost, těžké kladivo a jejich munici.'},
   industrialArmor:{name:'Průmyslová zbroj',description:'Lomový plátový komplet chrání před projektily a nárazy, ale nehřeje.'},
   powerTools:{name:'Motorové nářadí',description:'Motorová pila a sbíjecí kladivo pracují, dokud je držíš.'},
-  advancedMedicine:{name:'Pokročilá polní medicína',description:'Zapečetěné postupy pro traumatickou péči na nebezpečných výpravách.'}
+  gunsmithing:{name:'Puškařství',description:'Pušky, samopal, náboje do nich a doplňky, které na ně patří. Těla zbraní musíš najít.'},
+  advancedMedicine:{name:'Pokročilá polní medicína',description:'Zapečetěné postupy pro traumatickou péči a ochranný oblek proti jedům.'}
 };
 /** The picture of a group; without an entry it is the first thing it unlocks. */
 const FACE:Partial<Record<TechNodeId,ItemId>>={advancedFabrication:'generator',renewablePower:'windGenerator'};

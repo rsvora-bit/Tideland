@@ -13,7 +13,7 @@ export function itemCount(inventory: InventorySlots, itemId: ItemId): number {
 }
 
 /** Merge into existing stacks before occupying an empty slot. Returns uninserted units. */
-export function insertItem(inventory: InventorySlots, itemId: ItemId, count: number,condition?:number,loadedAmmo?:number): number {
+export function insertItem(inventory: InventorySlots, itemId: ItemId, count: number,condition?:number,loadedAmmo?:number,attachments?:ItemStack['attachments']): number {
   if (!Number.isSafeInteger(count) || count <= 0) return Math.max(0, count);
   const max = ITEMS[itemId].maxStack;
   let remaining = count;
@@ -27,7 +27,7 @@ export function insertItem(inventory: InventorySlots, itemId: ItemId, count: num
   for (let i = 0; i < inventory.length && remaining; i++) {
     if (inventory[i]) continue;
     const inserted = Math.min(max, remaining);
-    inventory[i] = { itemId, count: inserted,...(condition!==undefined&&max===1?{condition}:{}),...(loadedAmmo&&max===1?{loadedAmmo}:{}) };
+    inventory[i] = { itemId, count: inserted,...(condition!==undefined&&max===1?{condition}:{}),...(loadedAmmo&&max===1?{loadedAmmo}:{}),...(attachments?.length&&max===1?{attachments}:{}) };
     remaining -= inserted;
   }
   return remaining;
