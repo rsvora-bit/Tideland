@@ -45,6 +45,9 @@ A slow turn at 1600×900 (`release-cost.mjs`, one run of each build, two rounds)
 
 The road is somewhat slower (98 against 102 to 114 FPS). Heap 514 MB against 459 MB, read once each. Menu and a new world, four runs each: menu 6.6 s against 6.5 s, new world 7.5 s against 6.8 s.
 
+## Stage O2 on the M5, High
+One run of the budget scene after the large rig (QA build, 2026-12-27): GPU p50 10.9 ms, p95 12.0 ms, 453 draw calls, 2.37 M triangles, menu 5,428 ms: within the limits. **World entry 566 ms is over its limit of 350** (O1 had 503, one run each). The scene is the spawn; the rig itself has 68 thousand triangles before the crates of its middle decks and its frame rate was not measured without the limit of the screen.
+
 ## Stage O1 on the M5, High
 One run of the budget scene after the armour and the defence (QA build, 2026-12-27): GPU p50 10.9 ms, p95 12.3 ms, 453 draw calls, 2.37 M triangles, menu 5,284 ms: within the limits. **World entry 503 ms is over its limit of 350.** The scene holds no raid. Unit tests: 1,972 passed.
 

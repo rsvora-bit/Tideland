@@ -753,7 +753,7 @@
     "triangles": 1744
    },
    "unitTests": 8,
-   "browserTests": 10,
+   "browserTests": 11,
    "grade": "B",
    "visual": "",
    "work": "Producer in the power network; accepts liquid fuel, wood keeps working",
@@ -3090,7 +3090,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3530,7 +3530,7 @@
     "lods": 3
    },
    "unitTests": 8,
-   "browserTests": 13,
+   "browserTests": 14,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -6204,7 +6204,8 @@
     }
    ],
    "sources": [
-    "craft:medical_syringe"
+    "craft:medical_syringe",
+    "world:labs and rig"
    ],
    "loot": [
     "medicalCase"
@@ -6395,8 +6396,8 @@
     "triangles": 2300,
     "lods": 3
    },
-   "unitTests": 2,
-   "browserTests": 2,
+   "unitTests": 3,
+   "browserTests": 3,
    "grade": "A",
    "visual": "",
    "work": "Feeds a locked door for four minutes",
@@ -6466,7 +6467,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "A",
    "visual": "",
    "work": "Opens doors of the third level",
@@ -7237,7 +7238,8 @@
     }
    ],
    "sources": [
-    "craft:rifle_cartridges"
+    "craft:rifle_cartridges",
+    "world:labs and rig"
    ],
    "loot": [],
    "uses": [
@@ -7493,7 +7495,9 @@
    "stack": 4,
    "durability": 0,
    "recipes": [],
-   "sources": [],
+   "sources": [
+    "world:labs and rig"
+   ],
    "loot": [
     "supplyCrate",
     "sunkenChest"

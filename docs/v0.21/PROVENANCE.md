@@ -15,7 +15,7 @@ Original work made by scripts for Tideland (Claude Code, December 2026, Blender 
 
 Everything else a player holds shows its ground model (`src/rendering/envArt/heldGround.ts`).
 
-The small oil rig has no model file: `src/rendering/sea/RigWorks.ts` builds it from the plan in `src/world/rigPlan.ts`, on the game's own surface library. Its name, signs and layout are original. Its hum is synthesised like the other sounds.
+The small oil rig has no model file: `src/rendering/sea/RigWorks.ts` builds it from the plan in `src/world/rigPlan.ts`, on the game's own surface library. Its name, signs and layout are original. Its hum is synthesised like the other sounds. The large rig is made the same way from `src/world/largeRigPlan.ts`; its alarm (`rig.alarm`) is synthesised in `src/audio/cues.ts`.
 
 ## Cabs of the engines
 

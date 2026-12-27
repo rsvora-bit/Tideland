@@ -166,7 +166,7 @@ export class GameSimulation implements Damageable {
   swapOutfit(station:Station,outfit:number):boolean{const result=swapOutfit(this.state,station.inventory,outfit);if(result==='pack')this.onNotify('Empty the field pack first');else if(result==='clash')this.onNotify('This outfit has two things for one place');return result==='ok';}
   /** Loot as the tea of the player changes it. */
   loot(stacks:readonly ItemStack[]):ItemStack[]{return boostLoot(this.state,stacks);}
-  onAccess?:(change:{shut:string[];dark:string[]})=>void;
+  onAccess?:(change:{shut:string[];dark:string[];ready?:string[]})=>void;
 
   /** Outputs in the craft queue reserve capacity, so gathering cannot lose a crafted item. */
   addItem(itemId: ItemId, count: number,condition?:number,loadedAmmo?:number,attachments?:ItemStack['attachments']): number {
@@ -339,7 +339,7 @@ export class GameSimulation implements Damageable {
     if (player.rush) { const used = Math.min(dt, player.rush); player.stats.health = clamp(player.stats.health + used * LASTING.SYRINGE_HEALTH / LASTING.SYRINGE_SECONDS); if ((player.rush -= used) <= 0) delete player.rush; }
     if (player.detox && (player.detox -= Math.min(dt, player.detox)) <= 0) delete player.detox;
     const ended = tickBoost(this.state, dt); if (ended) this.onNotify('The tea has worn off');
-    const doors = tickAccess(this.state, dt); if (doors.shut.length || doors.dark.length) this.onAccess?.(doors);
+    const doors = tickAccess(this.state, dt); if (doors.shut.length || doors.dark.length || doors.ready) this.onAccess?.(doors);
     if (player.warmth && (player.warmth -= Math.min(dt, player.warmth)) <= 0) delete player.warmth;
   }
   /** Fills a jug that is not full. Every drink costs the collector as much as one from the hand. */

@@ -12,7 +12,7 @@ import {dryHulls} from '../world/atmosphere';
 import {ahead,bumpWear,cargoShare,CRAFT,CRAFT_NAME,craftSpeed,HULL_FULL,IDLE,newCraftMemory,renewCraft,REST,spawnCraft,stepCraft,still,validCraft,type Craft,type CraftInput,type CraftKind,type CraftMemory,type CraftMotion,type CraftSpot,type CraftWater} from '../world/craft';
 import {LAB,labWorld,type Lab} from '../world/labPlan';
 
-export interface CraftHost{scene:THREE.Scene;camera:THREE.Camera;physics:PhysicsWorld;player:PlayerController;interactions:InteractionSystem;panel:HTMLElement;spots:readonly CraftSpot[];labs:readonly Lab[];/** Sunken boats and other large things on the bed. */wrecks:readonly {x:number;z:number}[];
+export interface CraftHost{scene:THREE.Scene;camera:THREE.Camera;physics:PhysicsWorld;player:PlayerController;interactions:InteractionSystem;panel:HTMLElement;spots:readonly CraftSpot[];labs:readonly Lab[];/** Pools of the rigs: moored under the open sky, with a landing beside them. */docks:readonly {id:string;x:number;y:number;z:number;yaw:number;exit:Vec3}[];/** Sunken boats and other large things on the bed. */wrecks:readonly {x:number;z:number}[];
   state():GameState;language():Language;interactKey():string;down(code:string):boolean;keys():{forward:string;backward:string;left:string;right:string;jump:string;crouch:string};/** False while the player flies or sleeps. */able():boolean;
   heightAt(x:number,z:number):number;seaAt(x:number,z:number,y?:number):number;isItem(id:string):boolean;active():ItemId|null;count(item:ItemId):number;take(item:ItemId,n:number):void;give(item:ItemId,n:number):void;
   notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;splash(at:Vec3,strength:number):void;ring(at:Vec3,size:number):void;hurt(amount:number):void;cargo(craft:Craft):void;moved(p:Vec3):void;save():void;/** Under water 0 to 1, and daylight. */view():{under:number;day:number}}
@@ -37,7 +37,7 @@ export class CraftService{
   private readonly water:CraftWater;
   constructor(private readonly host:CraftHost){
     const p=ensureProgression(host.state());p.craft=validCraft(p.craft,host.isItem)?p.craft:newCraftMemory();host.scene.add(this.view.root,this.wake.mesh);
-    this.pools=host.labs.flatMap(lab=>lab.rooms.filter(r=>r.kind==='pool').map(r=>({id:`${lab.id}-${r.id}`,lab,gx:r.gx*LAB.PITCH,gz:r.gz*LAB.PITCH,...labWorld(lab,r.gx*LAB.PITCH,-LAB.WATER,r.gz*LAB.PITCH)})));
+    this.pools=[...host.labs.flatMap(lab=>lab.rooms.filter(r=>r.kind==='pool').map((r):Pool=>{const gx=r.gx*LAB.PITCH,gz=r.gz*LAB.PITCH;return{id:`${lab.id}-${r.id}`,yaw:lab.yaw,rig:false,exits:([[2.15,0],[-2.15,0],[0,2.4],[0,-2.4],[2.15,1.4],[-2.15,-1.4]] as const).map(([x,z])=>labWorld(lab,gx+x,.06,gz+z)),...labWorld(lab,gx,-LAB.WATER,gz)};})),...host.docks.map((d):Pool=>({...d,rig:true,exits:[d.exit]}))];
     this.water={level:(x,z,y)=>host.seaAt(x,z,y),bed:(x,z)=>host.heightAt(x,z),blocked:(c,x,y,z,yaw)=>{const s=CRAFT[c.kind];return host.physics.hullBlocked(`craft-${c.id}`,{x,y:y+(s.high-s.draft)/2+.04,z},this.q.setFromAxisAngle(UP,yaw),[s.width*.86,(s.high+s.draft)/2-.09,s.half*.94]);}};
     this.renew();this.refit();const helm=this.memory.helm,u=helm?this.units.get(helm):undefined;/* somebody who saved at the helm wakes up there, with the motor idle */if(u)this.board(u,true);else{delete this.memory.helm;}
   }
@@ -98,7 +98,7 @@ export class CraftService{
   /** Gets out: onto a jetty or the shore when there is one within reach, into the laboratory from its pool, else into the water beside the hull. */
   leave(force=false):boolean{
     const u=this.pilot;if(!u)return false;if(this.docking&&!force)return false;const c=u.craft,s=CRAFT[c.kind],{physics}=this.host;let spot:Vec3|null=null;
-    if(c.dock){const pool=this.pools.find(q=>q.id===c.dock);if(pool)for(const [x,z] of [[2.15,0],[-2.15,0],[0,2.4],[0,-2.4],[2.15,1.4],[-2.15,-1.4]] as const){const at=labWorld(pool.lab,pool.gx+x,.06,pool.gz+z);if(physics.hasRoom({x:at.x,y:at.y+.03,z:at.z})){spot=at;break;}}}
+    if(c.dock){const pool=this.pools.find(q=>q.id===c.dock);if(pool)for(const at of pool.exits){if(physics.hasRoom({x:at.x,y:at.y+.03,z:at.z})){spot=at;break;}}}
     else if(c.kind==='submarine'&&!force&&c.y<this.host.seaAt(c.x,c.z,c.y)-.6){this.host.notify('Nejdřív se vynoř nebo zakotvi v laboratoři','Surface first, or moor in a laboratory');return false;}
     if(!spot){const level=this.host.seaAt(c.x,c.z,c.y);let best=Infinity;
       for(let ring=0;ring<4;ring++)for(let i=0;i<20;i++){const a=i/20*Math.PI*2,f=ahead(c.yaw),long=s.half+.55+ring*.5,wide=s.width+.55+ring*.5,/* along the outline of the hull, corners included */reach=Math.min(long/Math.max(1e-6,Math.abs(Math.cos(a))),wide/Math.max(1e-6,Math.abs(Math.sin(a)))),along=Math.cos(a)*reach,across=Math.sin(a)*reach,x=c.x+f.x*along-f.z*across,z=c.z+f.z*along+f.x*across,ground=this.host.heightAt(x,z),deck=physics.floorBelow({x,y:c.y+1.9,z},3.2),dry=deck!==null&&deck>=ground-.05&&deck>level-.45&&deck<c.y+1.5,y=dry?deck!+.05:Math.max(ground+.05,level-1.2),at={x,y,z};
@@ -109,15 +109,15 @@ export class CraftService{
   lights():boolean{const c=this.pilot?.craft;if(!c||c.kind==='kayak')return false;c.lights=!c.lights;this.host.sound('train.lever',{x:c.x,y:c.y+.5,z:c.z},.4);return true;}
   /** The key of use at the helm: moor or cast off at a pool, otherwise get out. */
   act():void{
-    const u=this.pilot;if(!u||this.docking)return;const c=u.craft;if(c.kind==='submarine'&&!c.dock){const pool=this.near(c);if(pool){this.docking={unit:u,pool,out:false,stage:0};this.host.notify('Automat vede ponorku do bazénu','The guide takes the submarine into the pool');return;}}this.leave();
+    const u=this.pilot;if(!u||this.docking)return;const c=u.craft;if(c.kind==='submarine'&&!c.dock){const pool=this.near(c);if(pool){this.docking={unit:u,pool,out:false,stage:0};pool.rig?this.host.notify('Automat vede ponorku do doku','The guide takes the submarine into the dock'):this.host.notify('Automat vede ponorku do bazénu','The guide takes the submarine into the pool');return;}}this.leave();
   }
   private near(c:Craft):Pool|null{return this.pools.find(p=>Math.hypot(p.x-c.x,p.z-c.z)<6.5&&c.y<p.y-1.2&&c.y>p.y-9)??null;}
   private guide(dt:number):void{
-    const d=this.docking!,c=d.unit.craft,m=d.unit.motion,low=d.pool.y-3.1,to=d.out||d.stage===0?low:d.pool.y+CRADLE,yaw=d.pool.lab.yaw,near=(a:number,b:number,v:number)=>a+Math.max(-v,Math.min(v,b-a));Object.assign(m,still());m.power=.35;
+    const d=this.docking!,c=d.unit.craft,m=d.unit.motion,low=d.pool.y-3.1,to=d.out||d.stage===0?low:d.pool.y+CRADLE,yaw=d.pool.yaw,near=(a:number,b:number,v:number)=>a+Math.max(-v,Math.min(v,b-a));Object.assign(m,still());m.power=.35;
     const bend=Math.atan2(Math.sin(yaw-c.yaw),Math.cos(yaw-c.yaw)),half=Math.abs(bend)>Math.PI/2?bend-Math.sign(bend)*Math.PI:bend;c.yaw+=Math.max(-.5*dt,Math.min(.5*dt,half));const x=c.x,z=c.z;
     if(d.out){c.y=near(c.y,to,.9*dt);if(Math.abs(c.y-to)<.01){this.docking=null;delete c.dock;}return;}
     if(d.stage===0){c.y=near(c.y,to,.9*dt);const k=Math.hypot(d.pool.x-x,d.pool.z-z),step=Math.min(k,1.1*dt);if(k>1e-6){c.x+=(d.pool.x-x)/k*step;c.z+=(d.pool.z-z)/k*step;}if(k<.01&&Math.abs(c.y-to)<.01&&Math.abs(half)<.02)d.stage=1;return;}
-    c.y=near(c.y,to,.7*dt);if(Math.abs(c.y-to)<.01){this.docking=null;c.dock=d.pool.id;this.host.splash({x:c.x,y:d.pool.y,z:c.z},.3);this.host.sound('foley.splash',{x:c.x,y:d.pool.y,z:c.z},.6);this.host.notify('Zakotveno v bazénu laboratoře','Moored in the pool of the laboratory');}
+    c.y=near(c.y,to,.7*dt);if(Math.abs(c.y-to)<.01){this.docking=null;c.dock=d.pool.id;this.host.splash({x:c.x,y:d.pool.y,z:c.z},.3);this.host.sound('foley.splash',{x:c.x,y:d.pool.y,z:c.z},.6);d.pool.rig?this.host.notify('Zakotveno v doku plošiny','Moored in the dock of the rig'):this.host.notify('Zakotveno v bazénu laboratoře','Moored in the pool of the laboratory');}
   }
   /** One step of 1/60 s. True while the player sits in a craft and does not walk. */
   tick(dt:number,playing:boolean):boolean{
@@ -163,7 +163,7 @@ export class CraftService{
       const seen:{right:number;ahead:number;kind:'lab'|'wreck'|'craft'}[]=[];if(c.kind==='submarine'){const see=(x:number,z:number,kind:'lab'|'wreck'|'craft')=>{const dx=x-c.x,dz=z-c.z;if(Math.hypot(dx,dz)<SONAR*(kind==='lab'?4:1))seen.push({right:-dx*f.z+dz*f.x,ahead:dx*f.x+dz*f.z,kind});};for(const p of this.pools)see(p.x,p.z,'lab');for(const w of this.host.wrecks)see(w.x,w.z,'wreck');for(const o of this.units.values())if(o!==u)see(o.craft.x,o.craft.z,'craft');}
       this.view.read(c.kind,{speed:Math.abs(this.speed)*3.6,fuel:s.tank?c.fuel/s.tank:1,hull:c.hull,depth,under:Math.max(0,bed),heading,lights:!!c.lights,language:this.host.language(),contacts:seen,echo:this.echo},this.time*.35%1);}
     const gauges=[`${Math.round(Math.abs(this.speed)*3.6)} km/h`,...(s.tank?[`${c.kind==='submarine'?(cs?'energie':'power'):cs?'palivo':'fuel'} ${Math.round(c.fuel/s.tank*100)} %`]:[]),...(c.kind==='submarine'?[`${cs?'hloubka':'depth'} ${depth.toFixed(1)} m`]:[]),`${cs?'trup':'hull'} ${Math.round(c.hull)} %`].join(' · '),pool=c.kind==='submarine'&&!c.dock?this.near(c):null,
-      how=c.dock?`${name(keys.crouch)} ${cs?'odplout':'cast off'} · ${this.host.interactKey()} ${cs?'do laboratoře':'into the laboratory'}`:`${name(keys.forward)}/${name(keys.backward)} ${c.kind==='kayak'?(cs?'pádlovat':'paddle'):cs?'plyn':'throttle'} · ${name(keys.left)}/${name(keys.right)} ${cs?'řídit':'steer'}${c.kind==='submarine'?` · ${name(keys.jump)}/${name(keys.crouch)} ${cs?'nahoru/dolů':'up/down'}`:''}${c.kind==='kayak'?'':` · L ${cs?'světla':'lights'}`} · ${this.host.interactKey()} ${pool?(cs?'ZAKOTVIT V LABORATOŘI':'MOOR IN THE LABORATORY'):cs?'vystoupit':'get out'}`,text=`${gauges}\n${how}`;
+      how=c.dock?`${name(keys.crouch)} ${cs?'odplout':'cast off'} · ${this.host.interactKey()} ${this.pools.find(q=>q.id===c.dock)?.rig?cs?'na plošinu':'onto the rig':cs?'do laboratoře':'into the laboratory'}`:`${name(keys.forward)}/${name(keys.backward)} ${c.kind==='kayak'?(cs?'pádlovat':'paddle'):cs?'plyn':'throttle'} · ${name(keys.left)}/${name(keys.right)} ${cs?'řídit':'steer'}${c.kind==='submarine'?` · ${name(keys.jump)}/${name(keys.crouch)} ${cs?'nahoru/dolů':'up/down'}`:''}${c.kind==='kayak'?'':` · L ${cs?'světla':'lights'}`} · ${this.host.interactKey()} ${pool?pool.rig?(cs?'ZAKOTVIT V DOKU PLOŠINY':'MOOR IN THE DOCK OF THE RIG'):(cs?'ZAKOTVIT V LABORATOŘI':'MOOR IN THE LABORATORY'):cs?'vystoupit':'get out'}`,text=`${gauges}\n${how}`;
     if(text!==this.panelText){this.panelText=text;panel.textContent=text;}
   }
   emitters():LoopEmitter[]{
@@ -180,5 +180,5 @@ export class CraftService{
   boardById(id:string):boolean{const u=this.units.get(id);if(!u)return false;this.board(u);return true;}
   dispose():void{for(const u of this.units.values())this.drop(u);this.units.clear();this.view.dispose();this.wake.dispose();this.ghost.dispose();this.host.panel.remove();for(const at of dryHulls.at.value)at.set(0,0,0,0);}
 }
-interface Pool{id:string;lab:Lab;gx:number;gz:number;/** Middle of the pool at the height of its water. */x:number;y:number;z:number}
+interface Pool{id:string;yaw:number;/** Under the open sky. */rig:boolean;/** Where the crew steps out, best first. */exits:readonly Vec3[];/** Middle of the pool at the height of its water. */x:number;y:number;z:number}
 const UP=new THREE.Vector3(0,1,0);
