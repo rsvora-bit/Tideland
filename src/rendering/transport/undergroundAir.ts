@@ -28,6 +28,11 @@ export class UndergroundAir{
       this.m.makeTranslation(s.x,y,s.z);this.mesh.setMatrixAt(n++,this.m);}
     this.mesh.count=n;if(n)this.mesh.instanceMatrix.needsUpdate=true;
   }
+  /** Every seventh lamp hangs beside a shaft of the ventilation; the nearest one is heard. */
+  ventilation():LoopEmitter[]{
+    if(this.deep<3)return[];const e=this.at;let at:Vec3|null=null,far=46;this.lamps.forEach((l,i)=>{if(!l.under||i%7)return;const d=Math.hypot(l.x-e.x,l.y-e.y,l.z-e.z);if(d<far){far=d;at={x:l.x,y:l.y+.8,z:l.z};}});
+    return at?[{id:'under:vent',kind:'vent',position:at,gain:.30,max:46,ref:4}]:[];
+  }
   emitters():LoopEmitter[]{
     if(this.deep<3)return[];const e=this.at,inside=Math.min(1,(this.deep-3)/18),out:LoopEmitter[]=[{id:'under:deep',kind:'deep',position:{x:e.x+19,y:e.y-1,z:e.z+11},gain:.34*inside,max:60,ref:12}];
     // The two nearest tubes buzz; a tired one falters with its light.

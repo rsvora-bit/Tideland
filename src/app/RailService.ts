@@ -24,6 +24,13 @@ interface Unit{id:number;car:Car;spec:VehicleSpec;now:CarPose;before:CarPose;/**
 export const CONTROL='train-ctl-';
 /** The driver stands this far behind the front wall of the cab. */
 const STAND=.98;
+/** Four engines with a voice each: the tunnel cart whines in its gears, the open cart rattles quickly, the covered one is slower and deeper, the heavy one has a charger. */
+export const ENGINE_VOICE={
+  metro:{turn:1.22,idle:.38,work:.48,gear:.34,turbo:0,horn:1.18},
+  open:{turn:1.10,idle:.55,work:.70,gear:.12,turbo:0,horn:1.06},
+  covered:{turn:.90,idle:.58,work:.72,gear:.08,turbo:0,horn:.94},
+  heavy:{turn:1,idle:.72,work:.85,gear:0,turbo:.20,horn:1},
+} as const;
 /** The running railway: all sets, passengers, points, signals and crossings. */
 export class RailService{
   readonly root=new THREE.Group();readonly stock=new TrainStock();/** Number of the engine somebody drives. */engine:number|null=null;/** Number of the vehicle the player stands on, or -1. */aboard=-1;
@@ -72,7 +79,7 @@ export class RailService{
   /** Slides a half door of a cab; nobody is caught in it. */
   door(id:number,k:0|1):boolean{
     const u=this.units.get(id),d=u?.spec.doors[k];if(!u?.spec.engine||!d)return false;const l=this.local(u.now,this.host.state().player.position);if(!this.shut(u,k)&&l.z>d.from-.3&&l.z<d.to+.3&&l.x*d.side>u.spec.width-.42&&l.x*d.side<u.spec.width+.35&&l.y>u.spec.floor-.4){this.host.notify('Stojíš ve dveřích','You stand in the door');return false;}
-    u.car.doors=(u.car.doors??0)^(k+1);this.reload(u.id);this.host.sound('train.lever',this.world(u.now,d.side*u.spec.width,u.spec.floor+.6,(d.from+d.to)/2),.8);return true;
+    u.car.doors=(u.car.doors??0)^(k+1);this.reload(u.id);this.host.sound('train.door',this.world(u.now,d.side*u.spec.width,u.spec.floor+.6,(d.from+d.to)/2));return true;
   }
   /** Racks of the freight terminal for a wagon that stands beside them. */
   storeFor(car:Car):Car|null{const s=this.host.works.rail!.store,u=this.units.get(car.id),f=findCar(this.state,car.id);return s&&u&&f&&Math.abs(f.rake.speed)<.6&&Math.hypot(u.now.x-s.x,u.now.z-s.z)<34?storeOf(this.state):null;}
@@ -133,12 +140,12 @@ export class RailService{
   }
   /** Horn and lamps, while driving. */
   horn():boolean{const u=this.units.get(this.engine??-1);if(!u)return false;this.stock.cab(u.id)?.press();this.honk=Math.max(this.honk,this.time+.55);return true;}
-  lights():boolean{const u=this.units.get(this.engine??-1);if(!u)return false;u.car.lights=!u.car.lights;this.host.sound('train.lever',this.deskAt(u),.5);return true;}
+  lights():boolean{const u=this.units.get(this.engine??-1);if(!u)return false;u.car.lights=!u.car.lights;this.host.sound('train.switch',this.deskAt(u));return true;}
   /** A hand on the desk: works for the driver and for somebody who only stands in the cab. */
   control(what:CabControl,id=this.engine??-1):boolean{
     const u=this.units.get(id);if(!u?.spec.engine)return false;const cs=this.host.language()==='cs';if(what==='horn'){this.stock.cab(id)?.press();this.honk=Math.max(this.honk,this.time+.9);this.honked=id;return true;}
     if(what==='light')u.car.lights=!u.car.lights;else if(what==='fan')u.fan=!u.fan;else{const rake=findCar(this.state,id)!.rake;u.car.notch=0;if(Math.abs(rake.speed)>.05){this.emergency=id;if(id!==this.engine){this.running.set(id,{alone:0,stop:true});}this.host.notify(cs?'Nouzová brzda':'Emergency brake','Emergency brake');}this.host.sound('train.stop',this.deskAt(u),.5);return true;}
-    this.host.sound('train.lever',this.deskAt(u),.5);return true;
+    this.host.sound('train.switch',this.deskAt(u));return true;
   }
   /** Uses what the driver looks at, if it is a part of the cab. */
   touch():boolean{const at=this.host.interactions.current;if(!at?.id.startsWith(CONTROL))return false;at.interact();return true;}
@@ -174,9 +181,12 @@ export class RailService{
     let ring:number|null=null;for(const a of this.arms){const shut=crossingShut(line,state,a.at);a.shut=THREE.MathUtils.clamp(a.shut+(shut?1:-1)*dt/2.6,0,1);if(shut&&a.shut<1)ring=a.at;}
     this.bell-=dt;if(ring!==null&&this.bell<=0){this.bell=.62;const i=this.arms.findIndex(a=>a.at===ring);this.host.sound('train.bell',this.arms[i]!.arm.getWorldPosition(new THREE.Vector3()));}
   }
+  private readonly braked=new Set<number>();private readonly ran=new Set<number>();
+  /** How closed the cab round the player is, 0 to 1. */
+  cabin():number{const u=this.units.get(this.aboard);if(!u||!this.inCab(u)||u.car.kind==='open')return 0;return 1-.32*(u.open[0]+u.open[1]);}
   /** Air, doors and the feeling of the ride. */
   private cabs(dt:number):void{
-    for(const u of this.units.values()){if(!u.spec.engine)continue;const run=this.works(u.id)&&u.car.fuel!>0,brake=u.id===this.engine?this.braking:!!this.running.get(u.id)?.stop;u.air=brakePipe(u.air,brake,run,dt);for(const k of [0,1] as const)u.open[k]=THREE.MathUtils.clamp(u.open[k]+(this.shut(u,k)?-1:1)*dt/DOOR_TIME,0,1);}
+    for(const u of this.units.values()){if(!u.spec.engine)continue;const run=this.works(u.id)&&u.car.fuel!>0,brake=u.id===this.engine?this.braking:!!this.running.get(u.id)?.stop;{const near=Math.hypot(u.now.x-this.host.camera.position.x,u.now.z-this.host.camera.position.z)<90;/* air leaves when the brake is laid on and once more when it lets go; an engine that stops says so */if(near&&brake!==this.braked.has(u.id))this.host.sound('train.air',this.world(u.now,0,.8,0),brake?.7:1);if(brake)this.braked.add(u.id);else this.braked.delete(u.id);if(near&&!run&&this.ran.has(u.id))this.host.sound('train.engine.stop',this.world(u.now,0,1.8,-1));if(run)this.ran.add(u.id);else this.ran.delete(u.id);}u.air=brakePipe(u.air,brake,run,dt);for(const k of [0,1] as const)u.open[k]=THREE.MathUtils.clamp(u.open[k]+(this.shut(u,k)?-1:1)*dt/DOOR_TIME,0,1);}
     const v=findCar(this.state,this.aboard)?.rake.speed??0;this.slowing=THREE.MathUtils.damp(this.slowing,this.aboard>=0?THREE.MathUtils.clamp((this.wasSpeed-v)/dt,-2,2):0,3,dt);this.wasSpeed=v;this.jolt=THREE.MathUtils.damp(this.jolt,0,13,dt);
   }
   /** Strokes of the axles over the joints of the rails: one every rail length, as far apart in time as the train really is fast. */
@@ -227,11 +237,13 @@ export class RailService{
   }
   emitters():LoopEmitter[]{
     const out:LoopEmitter[]=[],me=this.host.camera.position;
-    for(const mine of this.units.values()){if(!mine.spec.engine||!this.works(mine.id)&&!(mine.id===this.honked&&this.time<this.honk))continue;const driven=mine.id===this.engine,tag=driven?'':`:${mine.id}`,power=Math.min(1,this.powers.get(mine.id)??0),speed=Math.abs(findCar(this.state,mine.id)?.rake.speed??0),heavy=mine.car.kind==='heavy',position=this.world(mine.now,0,1.8,heavy?-1.4:-1),share=Math.min(1.4,speed/mine.spec.engine.top),turns=heavy?.94+power*.15+share*.08:.93+power*.18+share*.10,max=heavy?150:110,ref=heavy?7:5,ready=!driven||this.time-this.started>1.8;
+    for(const mine of this.units.values()){if(!mine.spec.engine||!this.works(mine.id)&&!(mine.id===this.honked&&this.time<this.honk))continue;const driven=mine.id===this.engine,tag=driven?'':`:${mine.id}`,power=Math.min(1,this.powers.get(mine.id)??0),speed=Math.abs(findCar(this.state,mine.id)?.rake.speed??0),heavy=mine.car.kind==='heavy',position=this.world(mine.now,0,1.8,heavy?-1.4:-1),share=Math.min(1.4,speed/mine.spec.engine.top),voice=ENGINE_VOICE[mine.car.kind as keyof typeof ENGINE_VOICE],turns=heavy?.94+power*.15+share*.08:(.93+power*.18+share*.10)*voice.turn,max=heavy?150:110,ref=heavy?7:5,ready=!driven||this.time-this.started>1.8;
       // Idle and full load are two recordings; the lever fades one into the other.
-      if(driven&&mine.car.fuel!>0&&this.time-this.started<3.6)out.push({id:'train:start',kind:'engineStart',position,gain:heavy?.7:.5,max,ref,rate:heavy?.78:1});
-      if(mine.car.fuel!>0&&ready&&this.works(mine.id)){out.push({id:`train:idle${tag}`,kind:heavy?'heavyIdle':'diesel',position,gain:(heavy?.72:.55)*(1-.7*power),max,ref,rate:turns});if(power>.03)out.push({id:`train:work${tag}`,kind:heavy?'heavyWork':'dieselWork',position,gain:(heavy?.85:.68)*power,max,ref,rate:turns});}
-      if((driven||mine.id===this.honked)&&this.time<this.honk)out.push({id:'train:horn',kind:heavy?'hornLow':'hornHigh',position:this.world(mine.now,0,heavy?4:3.4,1.5),gain:heavy?.95:.75,max:heavy?420:300,ref:heavy?16:12});}
+      if(driven&&mine.car.fuel!>0&&this.time-this.started<3.6)out.push({id:'train:start',kind:'engineStart',position,gain:heavy?.7:.5,max,ref,rate:heavy?.78:voice.turn});
+      if(mine.car.fuel!>0&&ready&&this.works(mine.id)){out.push({id:`train:idle${tag}`,kind:heavy?'heavyIdle':'diesel',position,gain:voice.idle*(1-.7*power),max,ref,rate:turns});if(power>.03)out.push({id:`train:work${tag}`,kind:heavy?'heavyWork':'dieselWork',position,gain:voice.work*power,max,ref,rate:turns});
+        // Gears sing with the wheels, the charger with the load, and the pump fills the brake pipe.
+        if(voice.gear&&speed>.4)out.push({id:`train:gear${tag}`,kind:'gear',position,gain:voice.gear*Math.min(1,.25+share),max:60,ref:3.5,rate:.45+1.25*share});if(voice.turbo&&power>.12)out.push({id:`train:turbo${tag}`,kind:'turbo',position,gain:voice.turbo*power,max:90,ref:6,rate:.62+.5*power});if(mine.air<.97)out.push({id:`train:pump${tag}`,kind:'compressor',position,gain:.24,max:38,ref:2.8,rate:heavy?.85:1.1});}
+      if((driven||mine.id===this.honked)&&this.time<this.honk)out.push({id:'train:horn',kind:heavy?'hornLow':'hornHigh',rate:voice.horn,position:this.world(mine.now,0,heavy?4:3.4,1.5),gain:heavy?.95:.75,max:heavy?420:300,ref:heavy?16:12});}
     let best:{u:Unit;v:number}|null=null,near=Infinity;for(const rake of this.state.rakes){const v=Math.abs(rake.speed);if(v<.25)continue;for(const c of rake.cars){const u=this.units.get(c.id)!,d=Math.hypot(u.now.x-me.x,u.now.z-me.z);if(d<near){near=d;best={u,v};}}}
     if(best){const {u,v}=best,position=this.world(u.now,0,.4,0);const {line}=this.host,f=findCar(this.state,u.id)!,at=f.rake.at-this.behind(f.rake,f.i),bed=line.bed[((Math.floor(at/RAIL_STEP)%line.points.length)+line.points.length)%line.points.length],kind=bed==='tunnel'?'rollingTunnel':bed==='bridge'?'rollingBridge':'rolling';/* faster means louder and brighter, never a quicker rattle */out.push({id:`train:roll:${kind}`,kind,position,gain:Math.min(.75,.10+v*.042),max:90,ref:5,rate:.72+Math.min(20,v)*.026});if(this.squeal>.08)out.push({id:'train:brake',kind:'squeal',position,gain:.16*this.squeal,max:70,ref:4});}return out;
   }

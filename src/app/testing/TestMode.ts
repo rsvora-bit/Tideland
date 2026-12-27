@@ -1,4 +1,6 @@
 import {WorldSurvival} from '../../survival/WorldSurvival';
+import type {AudioMixer} from '../../audio/AudioMixer';
+import {MOOD_NAMES,type Mood} from '../../audio/music';
 import {SNOW_STAGES,snowStage} from '../../world/snow';
 import {ALL_WEATHER,Weather} from '../../survival/Weather';
 import {STATION_KINDS,type StationKind} from '../../survival/stations';
@@ -25,6 +27,7 @@ export interface TestModeHost {
   readonly loading:boolean;
   readonly activeSaveSlot:number|null;
   readonly ui:UI;
+  readonly audio:AudioMixer;
   godMode:boolean;
   flyMode:boolean;
   timeMultiplier:number;
@@ -131,6 +134,9 @@ export class TestMode {
     t.register('teleport','spawn | <biome> | <landmark> · names: places',teleport,{...fixture,suggest:places});
     t.register('tp','spawn | <biome> | <landmark> · short for teleport',teleport,{...test,suggest:places});
     t.register('places','Landmarks and biomes you can teleport to',()=>{const here=this.host.simulation.state.player.position,rows=this.host.worldSurvival.pois.map(poi=>({poi,far:Math.hypot(poi.position.x-here.x,poi.position.z-here.z)})).sort((a,b)=>a.far-b.far).map(({poi,far})=>`${poi.id}  ${poi.name} · ${far.toFixed(0)} m`);return ['spawn',`biomes: ${Object.keys(TEST_BIOMES).join(', ')}`,...rows].join('\n');},test);
+    t.register('music',`${MOOD_NAMES.join(' | ')} | off`,args=>{const mood=args[0]??'';if(mood==='off'){this.host.audio.director.stop();return 'Music off until the next piece';}if(!(MOOD_NAMES as readonly string[]).includes(mood))throw Error('Unknown mood');this.host.audio.director.play(mood as Mood,true);return `Music: ${mood}`;},{suggest:(_args,index)=>index===0?[...MOOD_NAMES,'off']:[]});
+    t.register('hud','on | off · hides everything drawn over the world',args=>{const root=document.documentElement,on=onOff(args[0],!root.classList.contains('hud-off'));root.classList.toggle('hud-off',!on);return on?'HUD on':'HUD off';},{suggest:switches});
+    t.register('seed','Seed of this world',()=>`Seed ${this.host.environment?.seed??'—'} · world ${this.host.environment?.worldRevision??'—'}`);
     t.register('winter',SNOW_STAGES.join(' | '),args=>{const stage=args[0]??'';if(!(SNOW_STAGES as readonly string[]).includes(stage))throw Error('Unknown stage');snowStage(ensureProgression(this.host.simulation.state).weather,stage);return `Winter: ${stage}`;});
     t.register('weather','clear | rain | fog | storm | snow',args=>{if(!ALL_WEATHER.includes(args[0] as typeof ALL_WEATHER[number]))throw Error('Unknown weather');const w=ensureProgression(this.host.simulation.state).weather;w.kind=args[0] as typeof w.kind;w.chill=1;w.remaining=300;},{...fixture,suggest:(_args,index)=>index===0?ALL_WEATHER:[]});
     t.register('heal','Restore all vitals',()=>this.host.dev('heal'),test);

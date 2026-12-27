@@ -662,3 +662,6 @@
   .tide-ui .inventory-renaissance .item-actions { margin-top:8px; }
   .tide-ui .inventory-renaissance .item-actions button { min-height:34px; }
 }
+
+/* Console command `hud off`: a clean view of the world. */
+.hud-off .hud-renaissance>*{visibility:hidden}

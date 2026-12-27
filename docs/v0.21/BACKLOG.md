@@ -56,7 +56,13 @@ Checked by `tests/unit/world/rig-plan.test.ts` (the whole way walked with the bo
 - [ ] Sounds of ice and melting come with I. The looks wait for the owner
 
 ## I: sound and music
-- [ ] A: engines, rails, metro, devices, rig, winter, music; G: ducking, muffled cabs
+- [x] A: four engines with a voice each (gears, charger, air pump), brake air, engine stop, cab doors and switches
+- [x] A: ventilation of the metro; the weather stays outside a tunnel (the beds came back on every update before)
+- [x] A: devices: fuse, card reader, gate, button, mixing table, water wheel, wind generator; the rig has a generator, swell, groaning steel and chains
+- [x] A: winter: cracking and singing ice, snow falling off branches, gusts, drops in a thaw, quieter leaves
+- [x] A: music in six moods, composed by the game, with minutes of silence between the pieces; G: ducking by 6 dB, muffled closed cabs
+- [x] G: console `hud`, `seed`; testers also have `music` and `winter`
+- [ ] The sound waits for the owner's ears: nobody has listened to it yet, only levels and events are measured
 
 ## J: integration
 - [ ] Old saves, benchmarks on the M5, late shaders, one Full Release QA, documentation

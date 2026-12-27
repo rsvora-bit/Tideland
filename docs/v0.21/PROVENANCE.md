@@ -20,3 +20,7 @@ The small oil rig has no model file: `src/rendering/sea/RigWorks.ts` builds it f
 ## Cabs of the engines
 
 `models-v21/trains_v21.glb` (four engines) is made by `tools/world-art/build_trains_v21.py`, `models-v21/wagons_v21.glb` (wagons, bogie, goods) by the unchanged `tools/world-art/build_trains_v12.py`. Both are procedural and original; no outside sources. The outside of the engines is that of v0.20. `models-v12/trains_v12.glb` stays in `assets-qa` as the approved earlier version and is no longer shipped.
+
+## Sound and music
+
+Everything added in v0.21 is synthesised in `src/audio/synth.ts` and `src/audio/cues.ts`; the music is composed by `src/audio/music.ts`. No file was added and nothing was downloaded. The recordings of the engines and horns are those of v0.20 (`public/assets/licenses/train-sounds.md`).

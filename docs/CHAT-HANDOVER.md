@@ -29,6 +29,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- 2026-12-27, **v0.21, stage I is built:** new loops and cues are the game's own synthesis (no new files, no new licences); `src/audio/music.ts` composes the pieces, `AudioMixer.updateMusic` plays them, `setCabin` muffles what is outside a closed cab. `tools/audio/preview-music.mjs` writes the pieces as WAV files. Next is J, integration.
 - 2026-12-27, **v0.21, stage H is built:** ice in `weather.ice` (sixteen bands like the snow, `src/world/ice.ts`), `IceService` for walking on it. The value of `SPELL` stays .34; cold spells are at least .62 strong instead, which reaches the mild biomes too. Testers use the console command `winter frozen`. Next is I, sound and music.
 - 2026-12-27, **v0.21, stage G is built:** materials of the metro, roads, bridges, laboratories and boats; all procedural, no new texture. Next is H, snow and ice. The look waits for Roman.
 - 2026-12-27, **v0.21, stages A to F are built:** inventory, crafting, tree, new items, cabs of the engines, Small Oil Rig (world revision 14; older islands stay as they are). Next is G, the materials. The looks of B to F wait for Roman.
