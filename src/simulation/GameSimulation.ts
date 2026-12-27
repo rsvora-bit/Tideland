@@ -1,3 +1,4 @@
+import {RIG_EDITION} from '../world/rigPlan';
 import {noteHit} from '../combat/combatLog';
 import type {EquipmentSlot,ItemStack} from '../core/types';
 import {TEAS,boostLoot,drinkTea,gatherBoost,tickBoost} from '../survival/boosts';
@@ -64,7 +65,7 @@ export class GameSimulation implements Damageable {
     };
     for(const structure of this.state.structures)migrateStructure(structure);
     this.state.player.equipment??={};
-    const progress=ensureProgression(this.state);if(!saved)progress.lootEdition=LOOT_EDITION;migrateStationInventories(this.state.progression!.stations);ensureTech(this.state);
+    const progress=ensureProgression(this.state);if(!saved){progress.lootEdition=LOOT_EDITION;progress.rigEdition=RIG_EDITION;}migrateStationInventories(this.state.progression!.stations);ensureTech(this.state);
   }
 
   /** The water at a place; the island says so. */

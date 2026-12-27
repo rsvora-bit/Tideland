@@ -8,7 +8,8 @@ import {Kit,frame,showKit,within,type KitSlot,type UnderLight} from '../transpor
 import {DUCT,RIG_ALARMS,ductFloor,rigDeckLabel,rigDucts,rigFittings,rigSteam,type RigDuct} from '../../world/rigFittings';
 import {AlarmGlow,Steam} from './rigEffects';
 import {SeaProps,type PropSpot} from './seaProps';
-import {flameMaterial,gratingShadow,rigMaterial} from './rigMaterial';
+import {flameMaterial,gratingShadow,rigMaterial,RIG_ZONES} from './rigMaterial';
+import {switchBox} from '../transport/metroRooms';
 
 type Tint=readonly [number,number,number];type V=readonly [number,number,number];
 const ORANGE:Tint=[.74,.24,.07],WHITE:Tint=[.70,.71,.67],DECK:Tint=[.30,.33,.32],DARK:Tint=[.13,.15,.15],STEEL:Tint=[.48,.50,.49],YELLOW:Tint=[.72,.50,.08],RED:Tint=[.50,.08,.05],BLUE:Tint=[.10,.24,.40],TEAL:Tint=[.13,.27,.27],PALE:Tint=[.50,.55,.51],WOOD:Tint=[.55,.42,.28],NAVY:Tint=[.13,.21,.27],RUSTRED:Tint=[.40,.11,.06];
@@ -26,6 +27,7 @@ export class RigWorks{
   /** Where the hand reaches: the fuse box, the reader outside and the button inside. They look along +Z. */
   fuseBox!:THREE.Matrix4;reader!:THREE.Matrix4;button!:THREE.Matrix4;/** Middle of the locked doorway on the floor. */gate!:THREE.Matrix4;
   readonly hums:{x:number;y:number;z:number;kind:'generator'|'buzz'|'flare'}[]=[];
+  /** One light switch for each deck and each room; `lit` is how bright the lamps of every zone burn. */readonly switches:{zone:number;name:string;deck:number;room:RigRoom|null;m:THREE.Matrix4}[]=[];readonly lit={value:new Float32Array(RIG_ZONES.ALL).fill(1)};
   private readonly at:THREE.Matrix4;private readonly body:THREE.Group;private readonly leaf:THREE.Group;private readonly lamps:Lamp[]=[];private readonly own:{dispose():unknown}[]=[];private readonly material:THREE.Material[]=[];
   private readonly flames:THREE.Mesh;private readonly lights:{fuse:THREE.MeshBasicMaterial;door:THREE.MeshBasicMaterial};private signs:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;private readonly boards:{m:THREE.Matrix4;text:Sign|Level;width:number}[]=[];
   private readonly inv:THREE.Matrix4;private readonly q=new THREE.Vector3();
@@ -36,7 +38,7 @@ export class RigWorks{
     this.L=rigLayout(rig);this.large=rig.size==='large';this.fit=rigFittings(rig);this.ducts=rigDucts(rig);const L=this.L;
     this.at=frame(rig.x,0,rig.z,rig.yaw);this.inv=this.at.clone().invert();this.root.name=`Oil rig ${rig.id}`;this.lampPlan();
     const kit=new Kit(true),light=(p:THREE.Vector3,n:THREE.Vector3,slot:KitSlot)=>this.lightAt(p,n,slot);kit.light=light;
-    this.legs(kit);L.decks.forEach((_,i)=>this.deck(kit,i));for(const s of L.stairs)this.stair(kit,s);for(const p of L.pads)this.pad(kit,p);for(const r of L.rooms)this.room(kit,r);this.goods(kit);this.tower(kit);this.crane(kit);this.flare(kit);this.fittings(kit);if(this.large)this.dock(kit);this.markings(kit);const spots=this.equip(kit);for(const d of this.ducts)this.duct(kit,d,spots);
+    this.legs(kit);L.decks.forEach((_,i)=>this.deck(kit,i));for(const s of L.stairs)this.stair(kit,s);for(const p of L.pads)this.pad(kit,p);for(const r of L.rooms)this.room(kit,r);this.goods(kit);this.tower(kit);this.crane(kit);this.flare(kit);this.fittings(kit);if(this.large)this.dock(kit);this.markings(kit);const spots=this.equip(kit);for(const d of this.ducts)this.duct(kit,d,spots);for(const p of L.switchPosts)this.switchPost(kit,p);
     this.triangles=kit.triangles;this.solids=[...kit.solids];this.body=kit.build('rig');this.root.add(this.body);this.props=new SeaProps('Rig fittings',spots);this.root.add(this.props.root);this.steam=new Steam(rigSteam(rig).map(p=>({at:this.w(p.x,p.y,p.z),way:p.yaw+rig.yaw})));this.root.add(this.steam.mesh);
     const k=new Kit();k.light=light;this.door(k);this.leaf=k.build('rig');this.root.add(this.leaf);
     const fg=new THREE.PlaneGeometry(2.6,5.2).translate(0,2.6,0),fm=flameMaterial();this.flames=new THREE.Mesh(fg,fm);const second=new THREE.Mesh(fg,fm);second.rotation.y=Math.PI/2;this.flames.add(second);const tip=this.w(...L.flare.to);this.flames.position.copy(tip).y+=.5;this.flames.rotation.z=.12;this.flames.name=second.name='Rig flare';this.flames.renderOrder=second.renderOrder=7;this.root.add(this.flames);this.own.push(fg,fm);this.hums.push({x:tip.x,y:tip.y,z:tip.z,kind:'flare'});
@@ -50,6 +52,16 @@ export class RigWorks{
   private beam(kit:Kit,slot:KitSlot,a:V,b:V,r:number,tint:Tint,sides=6):void{const p=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(p),l=d.length(),m=new THREE.Matrix4().compose(p,new THREE.Quaternion().setFromUnitVectors(UP,d.divideScalar(l)),new THREE.Vector3(1,1,1)).premultiply(this.at);kit.tube(slot,m,r,r,l,sides,tint,false);}
   private box(kit:Kit,slot:KitSlot,x:number,y:number,z:number,size:V,tint:Tint,solid=false,yaw=0):void{const m=this.m(x,y,z,yaw);kit.box(slot,m,size,tint);if(solid)kit.solid(m,size);}
 
+  private deckSwitch(kit:Kit,level:number,m:THREE.Matrix4):void{switchBox(kit,m);this.switches.push({zone:RIG_ZONES.DECK+level,name:`${this.rig.id}-deck${level}`,deck:level,room:null,m});}
+  /** A deck without a room has its switch on a short post. */
+  private switchPost(kit:Kit,p:RigLayout['switchPosts'][number]):void{const y=this.floor(p.level);kit.box('steel',this.m(p.x,y+.78,p.z,p.yaw),[.10,1.56,.10],DARK);kit.box('steel',this.m(p.x,y+.02,p.z,p.yaw),[.30,.04,.30],STEEL);kit.solid(this.m(p.x,y+.78,p.z,p.yaw),[.2,1.56,.2]);this.deckSwitch(kit,p.level,within(this.m(p.x,y,p.z,p.yaw),0,1.3,.05));}
+  /** Whose switch a lamp obeys; the shafts have none. */
+  /** Lamps that burn within some metres of a place in the world: those of its room, or those of the decks. */
+  lampsNear(at:{x:number;y:number;z:number},reach:number):{id:string;x:number;y:number;z:number;strength:number}[]{
+    const q=new THREE.Vector3(at.x,at.y+1,at.z).applyMatrix4(this.inv),here=this.L.rooms.find(r=>q.x>r.x0&&q.x<r.x1&&q.z>r.z0&&q.z<r.z1&&q.y>this.floor(r.level)-.1&&q.y<this.floor(r.level)+r.h)?.id??null,out:{id:string;x:number;y:number;z:number;strength:number}[]=[];
+    this.lamps.forEach((l,i)=>{if((l.room??null)!==here||l.power<=0)return;const lit=this.lit.value[this.zoneOf(l)]??1;if(lit<.1||l.fused)return;const p=new THREE.Vector3(l.x,l.y,l.z);if(p.distanceTo(q)>reach)return;p.applyMatrix4(this.at);out.push({id:`${this.rig.id}-${i}`,x:p.x,y:p.y,z:p.z,strength:lit});});return out;
+  }
+  private zoneOf(l:Lamp):number{if(l.room===null)return RIG_ZONES.DECK+l.level;const i=this.L.rooms.findIndex(r=>r.id===l.room);return i<0?0:RIG_ZONES.ROOM+i;}
   private lampPlan():void{
     const warm:Tint=[1,.80,.54],cold:Tint=[.86,.95,1],put=(x:number,y:number,z:number,level:number,room:Lamp['room'],power:number,color:Tint,fused=false)=>this.lamps.push({x,y,z,level,room,power,color,fused});
     for(const r of this.L.rooms){const y=this.floor(r.level)+r.h-.3,cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,locked=r.id===this.L.room;for(const s of [-1.8,1.8])put(cx+s,y,cz,r.level,r.id,locked?4.6:4.2,r.kind==='cabin'?warm:cold,locked);if(locked)put(r.x0+.6,y,r.z1-.5,r.level,r.id,.9,[1,.16,.08]);}
@@ -59,12 +71,12 @@ export class RigWorks{
   /** Name of the shaft in which a point lies. */
   private ductAt(x:number,y:number,z:number):string|null{const e=this.L.half+DUCT.back;if(z>-e+.01||z<-e-DUCT.wide-.01)return null;const i=this.ducts.findIndex(d=>{if(x<d.x0-DUCT.half-.01||x>d.x1+DUCT.half+.01)return false;const f=ductFloor(this.L,d,x);return y>f-.02&&y<f+DUCT.high+.02;});return i<0?null:`duct${i}`;}
   private lightAt(p:THREE.Vector3,n:THREE.Vector3,slot:KitSlot):UnderLight{
-    if(slot==='glow')return[0,0,0,0,1,0];const q=this.q.copy(p).applyMatrix4(this.inv),x=q.x,y=q.y,z=q.z,c=Math.cos(this.rig.yaw),s=Math.sin(this.rig.yaw),nx=n.x*c-n.z*s,nz=n.x*s+n.z*c,/* a little in front of the face, so that both sides of a wall know their room */room=this.roomAt(x+nx*.05,y+n.y*.05,z+nz*.05),duct=room?null:this.ductAt(x+nx*.05,y+n.y*.05,z+nz*.05),here=room?.id??duct,out=[0,0,0];let live=0;
+    const q=this.q.copy(p).applyMatrix4(this.inv),x=q.x,y=q.y,z=q.z;if(slot==='glow'){const l=this.lamps.find(o=>Math.abs(o.x-x)<(o.room?.75:.3)&&Math.abs(o.z-z)<.3&&Math.abs(o.y-y)<.45);return[0,0,0,0,1,0,l?this.zoneOf(l):0];}const c=Math.cos(this.rig.yaw),s=Math.sin(this.rig.yaw),nx=n.x*c-n.z*s,nz=n.x*s+n.z*c,/* a little in front of the face, so that both sides of a wall know their room */room=this.roomAt(x+nx*.05,y+n.y*.05,z+nz*.05),duct=room?null:this.ductAt(x+nx*.05,y+n.y*.05,z+nz*.05),here=room?.id??duct,out=[0,0,0];let live=0,zone=0,most=0;
     if(y<-2)return[0,0,0,0,1,0];
-    for(const l of this.lamps){if((l.room??null)!==here)continue;const dx=l.x-x,dy=l.y-y,dz=l.z-z,d2=dx*dx+dy*dy+dz*dz;if(d2>150)continue;/* decks keep the light of the floor above and below away */if(!here&&(y>l.y+.7&&l.level<this.L.decks.length-1||l.level>0&&y<this.floor(l.level)-.3&&!(l.level===1&&y<2)))continue;const d=Math.sqrt(d2)||1,face=Math.max(0,(dx*nx+dy*n.y+dz*nz)/d),w=l.power*(.14+.86*face)/(1.5+d2)*.62;if(l.fused)live+=w;else for(let i=0;i<3;i++)out[i]!+=l.color[i]!*w;}
+    for(const l of this.lamps){if((l.room??null)!==here)continue;const dx=l.x-x,dy=l.y-y,dz=l.z-z,d2=dx*dx+dy*dy+dz*dz;if(d2>150)continue;/* decks keep the light of the floor above and below away */if(!here&&(y>l.y+.7&&l.level<this.L.decks.length-1||l.level>0&&y<this.floor(l.level)-.3&&!(l.level===1&&y<2)))continue;const d=Math.sqrt(d2)||1,face=Math.max(0,(dx*nx+dy*n.y+dz*nz)/d),w=l.power*(.14+.86*face)/(1.5+d2)*.62;if(w>most){most=w;zone=this.zoneOf(l);}if(l.fused)live+=w;else for(let i=0;i<3;i++)out[i]!+=l.color[i]!*w;}
     // Little sky comes into a room or below a deck; more of it near the edge.
     let sky=1;if(room)sky=.5;else if(duct)sky=.36;else for(const d of this.L.decks)if(d.level>1&&y<d.y-.05&&y>this.floor(d.level-1)-.4&&x>d.x0&&x<d.x1&&z>d.z0&&z<d.z1){const edge=Math.min(x-d.x0,d.x1-x,z-d.z0,d.z1-z);sky=Math.min(sky,.88-.34*Math.min(1,edge/6));}if(y<this.floor(1)-.3&&y>1&&Math.abs(x)<this.L.half&&Math.abs(z)<this.L.half)sky=.6;
-    if(here)for(let i=0;i<3;i++)out[i]!+=.012;return[out[0]!,out[1]!,out[2]!,live,sky,0];
+    if(here)for(let i=0;i<3;i++)out[i]!+=.012;return[out[0]!,out[1]!,out[2]!,live,sky,0,zone];
   }
 
   private legs(kit:Kit):void{
@@ -132,7 +144,7 @@ export class RigWorks{
       const [sx,sz]=SIDE[side],flat=sz!==0,len=flat?W:D,mid=flat?cx:cz,wall=this.m(flat?cx:sx>0?r.x1:r.x0,y,flat?sz>0?r.z1:r.z0:cz,/* +Z looks out */Math.atan2(sx,sz)),dir=flat?(sz>0?1:-1):sx>0?-1:1,holes=r.openings.filter(o=>o.side===side).map(o=>({...o,u:(o.at-mid)*dir})).sort((a,b)=>a.u-b.u);
       const piece=(u0:number,u1:number,v0:number,v1:number)=>{if(u1-u0<.02||v1-v0<.02)return;const m=within(wall,(u0+u1)/2,(v0+v1)/2,-T/2),size:V=[u1-u0,v1-v0,T];kit.box('enamel',m,size,outer,[0]);kit.solid(m,size);for(let u=Math.ceil((u0+.06)/.36)*.36;u<u1-.06;u+=.36)kit.box('enamel',within(wall,u,(v0+v1)/2,.02),[.13,v1-v0,.045],outer,[0,4,5]);
         const nu=Math.max(1,Math.round((u1-u0)/.9)),split=Math.max(v0,Math.min(v1,1));for(const [a,b,tint] of [[v0,split,lower],[split,v1,PALE]] as const){if(b-a<.02)continue;const nv=Math.max(1,Math.round((b-a)/.9));for(let i=0;i<nu;i++)for(let k=0;k<nv;k++){const p=u0+(u1-u0)*i/nu,q=u0+(u1-u0)*(i+1)/nu,s=a+(b-a)*k/nv,t=a+(b-a)*(k+1)/nv;kit.quad('enamel',[[q,s],[p,s],[p,t],[q,t]].map(([u,v])=>new THREE.Vector3(u,v,-T).applyMatrix4(wall)),tint);}}};
-      let at=-len/2;for(const o of holes){piece(at,o.u-o.w/2,0,r.h);piece(o.u-o.w/2,o.u+o.w/2,0,o.y0);piece(o.u-o.w/2,o.u+o.w/2,o.y1,r.h);this.opening(kit,within(wall,o.u,0,-T/2),o);at=o.u+o.w/2;}piece(at,len/2,0,r.h);
+      let at=-len/2;for(const o of holes){piece(at,o.u-o.w/2,0,r.h);piece(o.u-o.w/2,o.u+o.w/2,0,o.y0);piece(o.u-o.w/2,o.u+o.w/2,o.y1,r.h);{const m=within(wall,o.u,0,-T/2);this.opening(kit,m,o);if(o.door&&!this.switches.some(q=>q.room===r)){/* inside beside the door; outside of the first open room of a deck hangs the switch of the deck */const inside=within(m,(o.locked?-1:1)*(o.w/2+.42),1.3,-.075,Math.PI);switchBox(kit,inside);this.switches.push({zone:RIG_ZONES.ROOM+this.L.rooms.indexOf(r),name:`${this.rig.id}-${r.id}`,deck:r.level,room:r,m:inside});if(!o.locked&&!this.switches.some(q=>!q.room&&q.deck===r.level))this.deckSwitch(kit,r.level,within(m,o.w/2+.42,1.3,.115));}}at=o.u+o.w/2;}piece(at,len/2,0,r.h);
       kit.box('enamel',within(wall,0,r.h-.05,.03),[len+.1,.16,.1],WHITE);for(const s of [-1,1])kit.box('enamel',within(wall,s*(len/2-.04),r.h/2,.03),[.12,r.h,.1],WHITE);}
     // Ceiling, roof and lamps.
     const nx=Math.round(W/1.2),nz=Math.round(D/1.2);for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const x0=r.x0+W*i/nx,x1=r.x0+W*(i+1)/nx,z0=r.z0+D*k/nz,z1=r.z0+D*(k+1)/nz;kit.quad('enamel',[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([u,v])=>this.w(u!,y+r.h-.02,v!)),PALE);}
@@ -275,7 +287,7 @@ export class RigWorks{
     return this.fit.props.map(p=>{if(p.solid)kit.solid(this.m(p.x,p.y+p.solid[1]/2,p.z,p.yaw),p.solid);const m=this.m(p.x,p.y,p.z,p.yaw,p.pitch,p.roll);if(p.scale)m.scale(new THREE.Vector3(p.scale,p.scale,p.scale));return this.spot(p.name,m,p.solid);});
   }
   private spot(name:string,m:THREE.Matrix4,solid?:V):PropSpot{
-    const p=new THREE.Vector3(0,.4,.35).applyMatrix4(m),up=this.lightAt(p,new THREE.Vector3(0,1,0),'enamel'),front=this.lightAt(p,new THREE.Vector3(0,0,1).transformDirection(m),'enamel'),mix=(i:number)=>(up[i]!+front[i]!)*.5;return{name,m,light:[mix(0),mix(1),mix(2),up[4]],...(solid?{solid}:{})};
+    const p=new THREE.Vector3(0,.4,.35).applyMatrix4(m),up=this.lightAt(p,new THREE.Vector3(0,1,0),'enamel'),front=this.lightAt(p,new THREE.Vector3(0,0,1).transformDirection(m),'enamel'),mix=(i:number)=>(up[i]!+front[i]!)*.5;return{name,m,light:[mix(0),mix(1),mix(2),up[4]+2*(up[6]??0)],...(solid?{solid}:{})};
   }
   /** A shaft of sheet steel outside the north railing: a chamber behind each grate and a slope between them. Too low to stand in. */
   private duct(kit:Kit,d:RigDuct,spots:PropSpot[]):void{
@@ -298,7 +310,7 @@ export class RigWorks{
   /** What closes a grate that is shut; it stands in the line of the railing. */
   hatchSolid(i:number):CollisionBox[]{const k=new Kit();k.solid(within(this.hatches[i]!.m,0,DUCT.clear/2,0),[DUCT.half*2,DUCT.clear,.1]);return k.solids;}
 
-  async dress(library:V4SurfaceLibrary):Promise<void>{const made=await library.apply([this.body,this.leaf],'prop',{value:0});for(const [slot,m] of made){rigMaterial(m,slot);this.material.push(m);}for(const o of this.body.children)if(o.name.endsWith('grating')){const shade=gratingShadow();(o as THREE.Mesh).customDepthMaterial=shade;this.own.push(shade);}await this.props.dress('rig_props_v21',library,(m,slot)=>rigMaterial(m,slot,true),true);}
+  async dress(library:V4SurfaceLibrary):Promise<void>{const made=await library.apply([this.body,this.leaf],'prop',{value:0});for(const [slot,m] of made){rigMaterial(m,slot,false,this.lit);this.material.push(m);}for(const o of this.body.children)if(o.name.endsWith('grating')){const shade=gratingShadow();(o as THREE.Mesh).customDepthMaterial=shade;this.own.push(shade);}await this.props.dress('rig_props_v21',library,(m,slot)=>rigMaterial(m,slot,true,this.lit),true);}
   setLanguage(cs:boolean):void{
     const kinds=[...new Set(this.boards.map(b=>b.text))].filter((k):k is Sign=>k in SIGNS),W=512,R=64,/* numbers of the decks: three in a row below the signs */top=R*kinds.length,full=top+256;if(!this.signs){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=full;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;this.signs={canvas,texture};
       const pos:number[]=[],uv:number[]=[],nor:number[]=[],index:number[]=[];for(const b of this.boards){const row=kinds.indexOf(b.text as Sign),deck=row<0?Number(b.text.slice(1))-1:0,n=pos.length/3,h=row<0?b.width*.375:b.width*R/W/2,f=new THREE.Vector3(0,0,1).transformDirection(b.m);for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const){const p=new THREE.Vector3(x*b.width/2,y*h,0).applyMatrix4(b.m);pos.push(p.x,p.y,p.z);nor.push(f.x,f.y,f.z);row<0?uv.push((deck%3+(x+1)/2)/3,1-(top+(Math.floor(deck/3)+(1-y)/2)*128)/full):uv.push((x+1)/2,1-(row+(1-y)/2)*R/full);}index.push(n,n+1,n+2,n,n+2,n+3);}

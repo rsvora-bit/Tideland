@@ -1,5 +1,6 @@
 import {inDevelopmentSea} from '../world/developmentIsland';
 import * as THREE from 'three';
+import type {LightSwitches} from './LightSwitches';
 import type {Environment} from '../rendering/environment';
 import type {PhysicsWorld} from '../physics/PhysicsWorld';
 import type {GameState,ItemId,Vec3} from '../core/types';
@@ -10,6 +11,7 @@ import {SeaGarden} from '../rendering/sea/SeaGarden';
 import {LabWorks} from '../rendering/sea/LabWorks';
 import {BEACON_SEEN} from '../rendering/sea/labBeacons';
 import {labUniforms} from '../rendering/sea/labMaterial';
+import {onRig} from '../world/rigPlan';
 import {labClear,labRoomAt,labWater,type Lab} from '../world/labPlan';
 import {LAB_NEEDS,labMemory,openLab,powerLab} from '../survival/labs';
 
@@ -20,7 +22,7 @@ import {RIG_REVISION} from '../core/types';
 
 export interface SeaHost{scene:THREE.Scene;environment:Environment;physics():PhysicsWorld|null}
 /** What the player can do in a laboratory; there from the moment the world is played. */
-export interface SeaPlay{interactions:InteractionSystem;state():GameState;cs():boolean;key():string;count(item:ItemId):number;take(item:ItemId,n:number):void;itemName(item:ItemId):string;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;save():void;/** A tank of the player wants air; `fillTank` fills it from the pumps. */wantsAir():boolean;fillTank():void;/** Hands back what is left of a fuse. */giveFuse(seconds:number):void;/** The pack changed. */changed():void;/** Somebody comes into the world and leaves it. */enter(actor:WildlifeActor):void;leave(actor:WildlifeActor):void}
+export interface SeaPlay{interactions:InteractionSystem;/** Breakers for the light of decks and rooms. */lights:LightSwitches;state():GameState;cs():boolean;key():string;count(item:ItemId):number;take(item:ItemId,n:number):void;itemName(item:ItemId):string;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;save():void;/** A tank of the player wants air; `fillTank` fills it from the pumps. */wantsAir():boolean;fillTank():void;/** Hands back what is left of a fuse. */giveFuse(seconds:number):void;/** The pack changed. */changed():void;/** Somebody comes into the world and leaves it. */enter(actor:WildlifeActor):void;leave(actor:WildlifeActor):void}
 /** Metres at which a laboratory is drawn whole, at which its hull and position lights are drawn in the water, and at which it is solid. */
 const SEEN=95,HULL_SEEN=170,SOLID=62;
 /** The deep sea of worlds of revision 13: life on the bed and the laboratories. */
@@ -40,6 +42,8 @@ export class SeaWorld{
   /** What waits for its shaders while nobody is near. */
   get roots():THREE.Object3D[]{return[...this.garden?[this.garden.root]:[],...this.works.map(w=>w.root),...this.rigs.flatMap(r=>r.works?[r.works.root]:[])];}
   private async dress(library:V4SurfaceLibrary,cs:boolean):Promise<void>{for(const w of this.works){await w.dress(library);w.setLanguage(cs);}}
+  /** Lamps that burn round a place on a rig or in a laboratory. */
+  lampsNear(at:Vec3,reach:number):{id:string;x:number;y:number;z:number;strength:number}[]{return[...this.rigs.flatMap(r=>r.works&&onRig(r.rig,at)?r.works.lampsNear(at,reach):[]),...at.y<-1?this.works.flatMap(w=>Math.hypot(w.lab.x-at.x,w.lab.z-at.z)<SOLID?w.lampsNear(at,reach):[]):[]];}
   setLanguage(cs:boolean):void{for(const r of this.rigs)r.setLanguage(cs);for(const w of this.works)w.setLanguage(cs);}
   /** Level of the pool for somebody in a laboratory, null outside. Also makes sure that its floor is there before anybody stands on it. */
   waterAt(x:number,y:number,z:number):number|null{if(y>-1)return null;const p={x,y,z};for(const [i,w] of this.works.entries()){if(Math.hypot(w.lab.x-x,w.lab.z-z)>SOLID)continue;this.harden(i);const level=labWater(w.lab,p);if(level!==null)return level;}return null;}

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {labRoomAt} from '../../world/labPlan';
 import {beaconMesh,type Beacon} from './labBeacons';
 import {seaUniforms} from './seaLight';
 import {randomSource} from '../../world/noise';
@@ -64,6 +65,11 @@ export class LabWorks{
     // What little light the deep sea sends through the panes.
     if(r.kind!=='technical'&&r.kind!=='store')for(const d of [0,1,2,3] as LabDir[]){if(r.doors.some(o=>o.dir===d)||r.stair===d)continue;const [dx,dz]=LAB_DIRS[d]!,k=labHalf(r.kind)-.5,big=r.kind==='pool'||r.kind==='research'||r.kind==='living';if(big||r.kind==='corridor')put(dx*k,1.65,dz*k,[.07,.62,.70],big?1.5:.7,true);}
     put(labHalf(r.kind)*.55,H-.35,-labHalf(r.kind)*.55,[1,.16,.08],1.15,true);
+  }
+  /** Lamps of the room somebody stands in that burn now. */
+  lampsNear(at:{x:number;y:number;z:number},reach:number):{id:string;x:number;y:number;z:number;strength:number}[]{
+    const room=labRoomAt(this.lab,{x:at.x,y:at.y+1,z:at.z});if(room===null)return[];const lit=labUniforms.labPower.value,index=room.room;
+    return this.lamps.flatMap((l,i)=>l.room===index&&(l.always||lit>.1)&&Math.hypot(l.x-at.x,l.y-at.y,l.z-at.z)<reach?[{id:`${this.lab.id}-${i}`,x:l.x,y:l.y,z:l.z,strength:l.always?.5:lit}]:[]);
   }
   /** Light at a point of a room: lamps that always burn, and those that wait for the power. A lamp hardly reaches the next room. */
   private lightAt(p:THREE.Vector3,n:THREE.Vector3,slot:KitSlot):UnderLight{

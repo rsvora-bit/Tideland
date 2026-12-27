@@ -23,7 +23,7 @@ export function carPark(kit:Kit,out:RailWorks,stop:RailStop,lot:Lot,/** Foot of 
   // A board with P on a post, a lamp, a bin.
   const back=metro?edge+.2:-D-1.5,post=(x:number,h:number)=>{kit.tube('steel',within(L,x,-.2,back),.05,.05,h,8,[.6,.6,.58]);kit.solid(within(L,x,h/2,back),[.14,h,.14]);};
   post(W-.6,3);for(const face of [1,-1]){const m=within(L,W-.6,2.45,back+face*.07,face>0?0:Math.PI);kit.box('enamel',m,[.7,.7,.03],[.05,.13,.27]);for(const [x,y,w,h] of [[-.13,0,.1,.5],[0,.2,.3,.1],[0,-.01,.3,.1],[.13,.095,.1,.28]] as const)kit.box('enamel',within(m,x,y,.022),[w,h,.012],[.82,.81,.76]);}
-  post(-W+.6,5);box('steel',-W+.6,4.78,back+.5,[.2,.1,1.1],[.5,.5,.5]);{const p=new THREE.Vector3(-W+.6,4.68,back+.95).applyMatrix4(L);out.lamps.push({x:p.x,y:p.y,z:p.z,under:false});}
+  post(-W+.6,5);box('steel',-W+.6,4.78,back+.5,[.2,.1,1.1],[.5,.5,.5]);{const p=new THREE.Vector3(-W+.6,4.68,back+.95).applyMatrix4(L);out.lamps.push({x:p.x,y:p.y,z:p.z,under:false,stop:stop.id});}
   kit.tube('rust',within(L,1.9,metro?.04:.16,back+.1),.24,.27,.78,12,RUSTY);kit.solid(within(L,1.9,.5,back+.1),[.5,.8,.5]);
   if(metro){// A tall sign that is seen from the road.
     for(const x of [-7.6,-4.6]){kit.tube('steel',within(L,x,-.3,back),.09,.08,5.6,10,GREY);kit.solid(within(L,x,2.6,back),[.2,5.2,.2]);}box('enamel',-6.1,4.62,back,[3.5,.78,.12],BLUE);box('steel',-6.1,5.06,back,[3.7,.1,.2],GREY);box('steel',-6.1,4.18,back,[3.7,.1,.2],GREY);
@@ -52,7 +52,7 @@ export function freightShed(kit:Kit,out:RailWorks,stop:RailStop,at:(k:number)=>S
   for(const X of [-3.7,0,3.7])for(const z of [-1.55,1.6]){box('rust',X,1.6,z,[.16,3.2,.16],RUSTY);kit.solid(within(m,X,1.6,z),[.18,3.2,.18]);}
   for(let k=0;k<9;k++)box('sheet',-3.3+k*.83,1.45,1.68,[.82,2.7,.04],k%4===2?[.6,.55,.5]:[.85,.82,.78]);kit.solid(within(m,0,1.45,1.68),[7.5,2.9,.12]);
   kit.box('sheet',within(m,0,3.32,.05,0,.10),[8.4,.05,4.2],[.8,.78,.74]);kit.solid(within(m,0,3.32,.05,0,.10),[8.4,.1,4.2]);for(const z of [-1.55,1.6])box('rust',0,3.12,z,[7.6,.14,.12],RUSTY);
-  box('steel',0,3.02,-.2,[1.2,.07,.16],GREY);{const p=new THREE.Vector3(0,2.95,-.2).applyMatrix4(m);out.lamps.push({x:p.x,y:p.y,z:p.z,under:false});}
+  box('steel',0,3.02,-.2,[1.2,.07,.16],GREY);{const p=new THREE.Vector3(0,2.95,-.2).applyMatrix4(m);out.lamps.push({x:p.x,y:p.y,z:p.z,under:false,stop:stop.id});}
   // The store: racks with crates along the back wall. A scale and a hand cart stand before them.
   for(const X of [-2.3,.2]){for(const y of [.12,.95,1.78])box('planks',X,y,1.15,[2.2,.06,.8],[.8,.78,.72]);for(const u of [-1.08,1.08])for(const z of [.78,1.52])box('steel',X+u,1.1,z,[.06,2.2,.06],[.2,.29,.31]);}
   for(const [X,y,w,h,tint] of [[-2.9,.15,.8,.6,[.42,.40,.30]],[-1.9,.15,.7,.5,[.30,.33,.24]],[-2.6,.98,.9,.55,[.38,.34,.26]],[-.4,.15,.75,.62,[.36,.33,.25]],[.7,.98,.7,.5,[.42,.40,.30]],[-.3,1.81,.8,.42,[.30,.33,.24]]] as const)box('wood',X,y+h/2,1.14,[w,h,.62],tint);kit.solid(within(m,-1.05,1.1,1.15),[4.8,2.2,.84]);

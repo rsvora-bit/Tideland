@@ -4,7 +4,7 @@ import type {Vec3} from '../../core/types';
 import {below,flicker,zoneLit} from './underMaterial';
 
 /** `flick` 0 burns steadily; other values are the phase of a tube that is about to give up. */
-export interface UnderLamp{x:number;y:number;z:number;under:boolean;kind?:'tube'|'emergency'|'dead';flick?:number;/** Turn of the tube; along the track without it. */yaw?:number;/** Station whose switch puts it out, from 1; 0 or none burns always. */zone?:number;/** Name of the room it hangs in; its light stays there. */room?:string}
+export interface UnderLamp{x:number;y:number;z:number;under:boolean;kind?:'tube'|'emergency'|'dead';flick?:number;/** Turn of the tube; along the track without it. */yaw?:number;/** Station whose switch puts it out, from 1; 0 or none burns always. */zone?:number;/** Name of the room it hangs in; its light stays there. */room?:string;/** Station above the ground whose switch it obeys. */stop?:string}
 export interface DripSpot{x:number;z:number;top:number;floor:number}
 export interface AirHost{sound(cue:string,at:Vec3,volume:number):void;ring(at:Vec3,size:number):void}
 const lit=(l:UnderLamp)=>zoneLit(l.zone??0);

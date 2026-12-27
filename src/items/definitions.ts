@@ -161,9 +161,9 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   semiAutoBody: item('semiAutoBody','Pistol frame','The heart of a repeating pistol. Nobody on the island can make one, only find it.','resource',4,['component','salvage']),
   smgBody: item('smgBody','Submachine gun frame','The heart of a submachine gun. It can only be found.','resource',4,['component','salvage']),
   rifleBody: item('rifleBody','Rifle frame','The heart of every better rifle. It can only be found.','resource',4,['component','salvage']),
-  coffeeCanHelmet: item('coffeeCanHelmet','Tin helmet','A coffee tin with eye slits. Stops about a third of a shot and does not warm.','utility',1,['equipment','armor']),
-  roadsignKilt: item('roadsignKilt','Plate kilt','Road signs on a belt. Takes a fifth off every shot.','utility',1,['equipment','armor']),
-  metalFacemask: item('metalFacemask','Metal face mask','Forged from quality metal. The best protection for a head, and a cold one.','utility',1,['equipment','armor']),
+  coffeeCanHelmet: item('coffeeCanHelmet','Dockhand helmet','A pressed steel dome with a wire grille and a leather curtain. Stops about a third of a shot and does not warm.','utility',1,['equipment','armor']),
+  roadsignKilt: item('roadsignKilt','Plate apron','Three rows of overlapping steel plates on a belt. Takes a fifth off every shot.','utility',1,['equipment','armor']),
+  metalFacemask: item('metalFacemask','Louvred face guard','One bowed plate of quality metal with a wired window. The best protection for a head, and a cold one.','utility',1,['equipment','armor']),
   hazmatSuit: item('hazmatSuit','Protective suit','Sealed from head to toe: poison hardly gets in. Takes the place of a hat, a top, trousers and boots.','utility',1,['equipment','hazard']),
   campfire: item('campfire', 'Campfire kit', 'A bundle of fuel and stones prepared for a sheltered fire.', 'utility', 1, ['camp'], { placeable: true }),
 };

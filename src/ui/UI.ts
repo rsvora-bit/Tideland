@@ -587,6 +587,8 @@ export class UI {
     return `<button class="item-slot ${selected?'selected':''} ${stack?'occupied':''} ${durable?'tool-slot':''}" data-slot="${index}" aria-pressed="${selected}" ${hotbar?'data-hotbar="true"':''} draggable="${Boolean(stack)}" title="${item?esc(`${itemName(stack!.itemId,this.settings.language)} · ${stack!.count}${durable?` · ${condition}/${max} condition`:''}`):esc(this.tx('emptySlot'))}" aria-label="${item?esc(`${itemName(stack!.itemId,this.settings.language)}, ${stack!.count}${durable?`, ${this.tx('condition')} ${condition}/${max}`:''}`):'Empty slot'}${index < 6?` · quick slot ${index+1}`:''}">${index<6?`<span class="slot-key">${index+1}</span>`:''}${stack?`${icon(stack.itemId,'',this.settings.language)}<span class="stack-count">${stack.count > 1 ? `×${stack.count}` : ''}</span>${durable?`<i class="slot-condition" style="--condition:${conditionPercent(condition,max)}%" title="Condition ${condition} / ${max}"></i>`:''}${POWER_TOOLS[stack.itemId]?.tank?`<i class="slot-fuel" style="--fuel:${Math.round((stack.loadedAmmo??0)/POWER_TOOLS[stack.itemId]!.tank!*100)}%"></i>`:''}`:''}</button>`;
   }
 
+  /** The living figure takes the place of the picture. */
+  showFigure(view:HTMLCanvasElement):void{const place=this.root.querySelector<HTMLElement>('.inventory-screen .figure')??this.find('.survivor-figure');view.setAttribute('aria-label',this.settings.language==='cs'?'Tvoje postava. Tažením myši ji otočíš.':'Your character. Drag to turn.');place.prepend(view);}
   private renderInventory(state: GameState): void {
     const focus=this.focusKey();
     const figure=this.find(".survivor-figure");figure.innerHTML=this.character(state.player.equipment);

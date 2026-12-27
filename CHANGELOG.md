@@ -8,6 +8,11 @@ Survival 2.0, in development and not released: [plan](docs/V0.21.0-SURVIVAL-2-PL
 - Small Oil Rig and Large Oil Rig (new islands; worlds of earlier revisions stay as they are). The large rig was planned for v0.22.
 - Weapons with parts, rifle cartridges, armour, protective suit; armoured grade, barricade, trap, turret and raids. Planned for v0.22 as well.
 - Two ventilation shafts on the Large Oil Rig: open the grate with E and crawl to the next deck past the guards.
+- The inventory shows your character in 3D: drag to turn it, and what you wear is seen at once.
+- Your own shadow on the ground, from the sun and from the nearest lamp or fire at night.
+- The two oil rigs of a new island stand on opposite sides of it. Islands from before keep theirs.
+- Light switches at stops, on the petrol station and in the rooms and on the decks of both oil rigs.
+- New models of the scavengers, lookouts and guards, each with two faces. The tin helmet, the plate kilt and the metal face mask became the dockhand helmet, the plate apron and the louvred face guard.
 - Metro: doors open to technical rooms, stores and niches; each station has a light switch that the save remembers.
 - Sparks from the wheels when a train brakes hard.
 - Living map, cabs of four engines, ice, new music and sounds, crouch on C, console commands.

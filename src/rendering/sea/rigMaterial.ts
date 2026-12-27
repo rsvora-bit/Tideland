@@ -24,20 +24,22 @@ bvec2 hit=greaterThan(floor(hi),floor(lo)),top=greaterThan(floor(g+half_),floor(
 `;
 /** Light of the lamps is written into the shape: `bake` burns from dusk on the rig's own generator, `live.x` waits for a fuse, `live.y` is the share of the sky that gets there. Sun, shadows and snow stay as on land.
  * `fitting`: pieces out of a model pack, whose light comes with each piece instead: colour, and the share of the sky. */
-export function rigMaterial(material:THREE.Material,slot:string,fitting=false):void{
+/** Places with a light switch of their own on one rig: 0 is always lit, then the decks, then the rooms. */
+export const RIG_ZONES={DECK:1,ROOM:8,ALL:17} as const;
+export function rigMaterial(material:THREE.Material,slot:string,fitting=false,lit:{value:Float32Array}={value:new Float32Array(RIG_ZONES.ALL).fill(1)}):void{
   if(!(material instanceof THREE.MeshStandardMaterial))return;seaMaterial(material,'rig-sea',true);const before=material.onBeforeCompile,key=material.customProgramCacheKey,glow=slot==='glow',plain=glow||slot==='glass';if(slot==='grating')material.side=THREE.DoubleSide;
-  material.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);Object.assign(s.uniforms,rigUniforms);
-    s.vertexShader=fitting?s.vertexShader.replace('void main() {','uniform float rigNight;varying vec4 vRig;\nvoid main() {').replace('#include <color_vertex>','vColor=color;{vec4 own=pieceLight();vRig=vec4(own.rgb*mix(.62,1.,rigNight),own.a);}').replace('#include <batching_pars_vertex>',PIECE_LIGHT)
-      :s.vertexShader.replace('void main() {','attribute vec3 bake,live;uniform float rigNight,rigPower;varying vec4 vRig;\nvoid main() {vRig=vec4(bake*mix(.62,1.,rigNight)+vec3(.80,.94,1.)*live.x*rigPower,live.y);');
+  material.onBeforeCompile=function(s,r){Reflect.apply(before,this,[s,r]);Object.assign(s.uniforms,rigUniforms,{rigLit:lit});
+    s.vertexShader=fitting?s.vertexShader.replace('void main() {',`uniform float rigNight,rigLit[${RIG_ZONES.ALL}];varying vec4 vRig;\nvoid main() {`).replace('#include <color_vertex>','vColor=color;{vec4 own=pieceLight();/* the whole number says whose switch it obeys */float zone=floor(own.a*.5+.001);vRig=vec4(own.rgb*mix(.62,1.,rigNight)*rigLit[int(zone+.5)],own.a-2.*zone);}').replace('#include <batching_pars_vertex>',PIECE_LIGHT)
+      :s.vertexShader.replace('void main() {',`attribute vec3 bake,live;attribute float zone;uniform float rigNight,rigPower,rigLit[${RIG_ZONES.ALL}];varying vec4 vRig;${glow?'varying float vLit;':''}\nvoid main() {float lit=rigLit[int(zone+.5)];${glow?'vLit=lit;':''}vRig=vec4((bake*mix(.62,1.,rigNight)+vec3(.80,.94,1.)*live.x*rigPower)*lit,live.y);`);
     if(fitting)s.vertexShader=s.vertexShader.replace('normalize(mat3(modelMatrix)*sn);}','normalize(mat3(modelMatrix)*sn);vRig.rgb*=.62+.52*vSeaN.y+.14*vSeaN.y*vSeaN.y;}');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec4 vRig;uniform float rigNight;${plain?'':NOISE}`).replace('#include <aomap_fragment>',`#include <aomap_fragment>\n${slot==='grating'?'reflectedLight.directDiffuse*=barTop;reflectedLight.indirectDiffuse*=barTop;reflectedLight.indirectSpecular*=barTop;':''}reflectedLight.indirectDiffuse*=vRig.w;reflectedLight.indirectSpecular*=vRig.w;reflectedLight.indirectDiffuse+=diffuseColor.rgb*vRig.rgb;reflectedLight.indirectSpecular+=vRig.rgb*.05*(1.-.6*material.roughness);`);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec4 vRig;${glow&&!fitting?'varying float vLit;':''}uniform float rigNight;${plain?'':NOISE}`).replace('#include <aomap_fragment>',`#include <aomap_fragment>\n${slot==='grating'?'reflectedLight.directDiffuse*=barTop;reflectedLight.indirectDiffuse*=barTop;reflectedLight.indirectSpecular*=barTop;':''}reflectedLight.indirectDiffuse*=vRig.w;reflectedLight.indirectSpecular*=vRig.w;reflectedLight.indirectDiffuse+=diffuseColor.rgb*vRig.rgb;reflectedLight.indirectSpecular+=vRig.rgb*.05*(1.-.6*material.roughness);`);
     if(slot==='grating')s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`${GRATING}#include <map_fragment>`);
     // The paint of the picture stays calm: the chips come from the patina above.
     if(slot==='enamel')s.fragmentShader=s.fragmentShader.replace('clamp(enamelWear*5.5,.42,1.18)','clamp(.76+enamelWear*1.3,.80,1.05)');
     // Worn plates do not mirror the sky.
     if(!plain)s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>\n${slot==='steel'||slot==='grating'?'roughnessFactor=max(roughnessFactor,.66);metalnessFactor*=.55;':''}${PATINA(slot)}`);
-    if(glow)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=vColor*mix(.55,1.9,rigNight);diffuseColor.rgb*=.12;');};
-  material.customProgramCacheKey=function(){return `${key.call(this)}|rig2|${fitting?'f':''}${slot==='enamel'||slot==='steel'||slot==='grating'||plain?slot:''}`;};material.needsUpdate=true;
+    if(glow)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\ntotalEmissiveRadiance=vColor*mix(.55,1.9,rigNight)${fitting?'':'*(.02+.98*vLit)'};diffuseColor.rgb*=.12;`);};
+  material.customProgramCacheKey=function(){return `${key.call(this)}|rig3|${fitting?'f':''}${slot==='enamel'||slot==='steel'||slot==='grating'||plain?slot:''}`;};material.needsUpdate=true;
 }
 /** Reads the four numbers of a piece made by `batchedLit`. */
 export const PIECE_LIGHT=`#include <batching_pars_vertex>

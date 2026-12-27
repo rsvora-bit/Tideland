@@ -69,7 +69,7 @@ export interface RigLayout{
   decks:readonly RigDeck[];rooms:readonly RigRoom[];stairs:readonly RigStair[];pads:readonly RigPad[];landingGaps:Gaps;pillars:Readonly<Record<number,readonly (readonly [number,number])[]>>;
   walk:Readonly<Record<number,{x0:number;x1:number;z0:number;z1:number}>>;goods:readonly {level:number;x:number;z:number;w:number;h:number;d:number;what:'crate'|'container'|'pipes'|'mud'}[];tanks:readonly {x:number;z:number;r:number;h:number}[];
   tower:{x:number;z:number;half:number;level:number;top:number};crane:{x:number;z:number;level:number;r:number};flare:{from:readonly [number,number,number];to:readonly [number,number,number]};heliport:{x:number;z:number;r:number};
-  lamps:readonly RigLamp[];loot:readonly (readonly [string,ContainerKind,number,number,number,number])[];posts:readonly RigPost[];/** The locked room. */room:string;/** The chest that opens by a clock. */vaultChest?:string;fenders:boolean;
+  /** Light switches of decks without a room. */switchPosts:readonly {level:number;x:number;z:number;yaw:number}[];lamps:readonly RigLamp[];loot:readonly (readonly [string,ContainerKind,number,number,number,number])[];posts:readonly RigPost[];/** The locked room. */room:string;/** The chest that opens by a clock. */vaultChest?:string;fenders:boolean;
 }
 type Place=Pick<Rig,'x'|'z'|'yaw'>;
 const turned=(r:Place,lx:number,lz:number)=>({x:r.x+lx*Math.cos(r.yaw)+lz*Math.sin(r.yaw),z:r.z-lx*Math.sin(r.yaw)+lz*Math.cos(r.yaw)});
@@ -107,21 +107,24 @@ export const RIG_POSTS:readonly RigPost[]=[
 ];
 const COLD=[.86,.95,1] as const,WARM=[1,.80,.54] as const;
 export const SMALL_RIG:RigLayout={half:13,legAt:RIG.LEG_AT,legR:RIG.LEG,card:'blueAccessCard',reach:18.5,decks:RIG_DECKS,rooms:RIG_ROOMS,stairs:RIG_STAIRS,pads:RIG_PADS,landingGaps:{south:[[-8,3]],east:[[15.2,16.8]]},
-  pillars:{2:[[-12.4,-12.4],[12.4,-12.4],[-12.4,6.4],[12.4,6.4],[0,6.4]],3:[[-12.4,-12.4],[4.4,-12.4],[-12.4,4.4],[4.4,4.4],[-4,4.4]]},walk:RIG_WALK,goods:RIG_GOODS,tanks:RIG_TANKS,tower:RIG_TOWER,crane:RIG_CRANE,flare:RIG_FLARE,heliport:{x:-4.2,z:-4.2,r:5.6},
+  pillars:{2:[[-12.4,-12.4],[12.4,-12.4],[-12.4,6.4],[12.4,6.4],[0,6.4]],3:[[-12.4,-12.4],[4.4,-12.4],[-12.4,4.4],[4.4,4.4],[-4,4.4]]},walk:RIG_WALK,goods:RIG_GOODS,tanks:RIG_TANKS,tower:RIG_TOWER,crane:RIG_CRANE,flare:RIG_FLARE,heliport:{x:-4.2,z:-4.2,r:5.6},switchPosts:[{level:0,x:2.6,z:13.6,yaw:0},{level:3,x:-12.5,z:-1.2,yaw:Math.PI/2}],
   lamps:[...([[-11,5.2],[0,5.2],[11.4,3],[-1.2,-11.6]] as const).map(([x,z]):RigLamp=>({x,y:rigFloor(2)-.55,z,level:1,power:5.5,color:WARM,fit:'ceiling'})),...([[-7,-3.9],[0,1.5],[-11,4],[3,-11]] as const).map(([x,z]):RigLamp=>({x,y:rigFloor(3)-.55,z,level:2,power:5.5,color:WARM,fit:'ceiling'})),
     ...([[-12.4,-12.4],[4.4,-12.4],[-12.4,4.4],[4.4,4.4]] as const).map(([x,z]):RigLamp=>({x,y:rigFloor(3)+3.4,z,level:3,power:7,color:COLD,fit:'pole'})),{x:-2.4,y:4.6,z:13.6,level:0,power:6,color:WARM,fit:'landing'},{x:12.2,y:rigFloor(2)+4.2,z:6.4,level:2,power:7,color:COLD,fit:'stand'}],
   loot:LOOT,posts:RIG_POSTS,room:'control',fenders:false};
 export const rigLayout=(r:Pick<Rig,'size'>):RigLayout=>r.size==='large'?LARGE_RIG:SMALL_RIG;
 /** Where the large rig may stand: the open sea outside of the fine ground of the island. */
-export const LARGE_SITE={SHORE:[450,650],BEST:520,DEPTH:[24,42],LABS:200,RIG:350,STEEP:6,EDGE:90} as const;
+export const LARGE_SITE={SHORE:[450,650],BEST:520,DEPTH:[24,42],LABS:200,RIG:900,STEEP:6,EDGE:90} as const;
+/** How the large rig is placed: 1 near the start as in the first islands of revision 14, 2 across the island from the small one. A save without the number keeps 1. */
+export type RigEdition=1|2;export const RIG_EDITION:RigEdition=2;const FIRST_APART=350;
 /** Finds the place for the large rig; always the same one for a seed. `half` is the edge of the whole sea. */
-export function planLargeRig(g:RigGround,small:Rig|null):Rig|null{
+export function planLargeRig(g:RigGround,small:Rig|null,edition:RigEdition=RIG_EDITION):Rig|null{
   const rand=randomSource((g.seed*31+918273)|0),land:{x:number;z:number}[]=[];for(let x=-840;x<=840;x+=24)for(let z=-840;z<=840;z+=24)if(g.heightAt(x,z)>.5)land.push({x,z});if(!land.length)return null;const spots=Array.from({length:2600},()=>({x:(rand()*2-1)*(g.half-LARGE_SITE.EDGE),z:(rand()*2-1)*(g.half-LARGE_SITE.EDGE)}));
-  for(const steep of [1,1.6,2.6]){let best:{rig:Rig;score:number}|null=null;
-    for(const {x,z} of spots){const mid=-g.heightAt(x,z);if(mid<LARGE_SITE.DEPTH[0]||mid>LARGE_SITE.DEPTH[1]||small&&Math.hypot(small.x-x,small.z-z)<LARGE_SITE.RIG||g.labs.some(l=>Math.hypot(l.x-x,l.z-z)<LARGE_SITE.LABS)||g.busy.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+60))continue;
+  /* On an island where nothing fits so far away it stands nearer rather than not at all. */const tries=edition===1?[1,1.6,2.6].map(steep=>[steep,FIRST_APART] as const):[LARGE_SITE.RIG,650,FIRST_APART].flatMap(apart=>[1,1.6,2.6].map(steep=>[steep,apart] as const)),out=small&&edition>1?Math.hypot(small.x,small.z)||1:0;
+  for(const [steep,apart] of tries){let best:{rig:Rig;score:number}|null=null;
+    for(const {x,z} of spots){const mid=-g.heightAt(x,z);if(mid<LARGE_SITE.DEPTH[0]||mid>LARGE_SITE.DEPTH[1]||small&&Math.hypot(small.x-x,small.z-z)<apart||g.labs.some(l=>Math.hypot(l.x-x,l.z-z)<LARGE_SITE.LABS)||g.busy.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+60))continue;
       let d=Infinity,near=land[0]!;for(const l of land){const q=Math.hypot(l.x-x,l.z-z);if(q<d){d=q;near=l;}}if(d<LARGE_SITE.SHORE[0]||d>LARGE_SITE.SHORE[1])continue;
       const yaw=Math.atan2(near.x-x,near.z-z);let low=Infinity,high=-Infinity;for(const [lx,lz] of [[-1,-1],[1,-1],[-1,1],[1,1]] as const){const p=turned({x,z,yaw},lx*LARGE_RIG.legAt,lz*LARGE_RIG.legAt),h=g.heightAt(p.x,p.z);low=Math.min(low,h);high=Math.max(high,h);}
-      if(high-low>LARGE_SITE.STEEP*steep||high>-LARGE_SITE.DEPTH[0]*.85)continue;const score=-Math.abs(d-LARGE_SITE.BEST)/60-Math.hypot(x-g.start.x,z-g.start.z)/500;if(!best||score>best.score)best={rig:{id:'rig-1',x,z,yaw,bed:[low,high],size:'large'},score};}
+      if(high-low>LARGE_SITE.STEEP*steep||high>-LARGE_SITE.DEPTH[0]*.85)continue;/* the second edition looks for the bearing opposite to the small rig, seen from the middle of the island */const score=-Math.abs(d-LARGE_SITE.BEST)/60-(out?4*(x*small!.x+z*small!.z)/(out*Math.hypot(x,z)):Math.hypot(x-g.start.x,z-g.start.z)/500);if(!best||score>best.score)best={rig:{id:'rig-1',x,z,yaw,bed:[low,high],size:'large'},score};}
     if(best)return best.rig;}
   return null;
 }

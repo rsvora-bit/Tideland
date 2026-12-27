@@ -863,7 +863,7 @@
     "triangles": 696
    },
    "unitTests": 6,
-   "browserTests": 6,
+   "browserTests": 7,
    "grade": "B",
    "visual": "Icon only: larger lantern head, shortened pole",
    "work": "Consumer in the power network, limit of lights near the player",
@@ -1245,7 +1245,7 @@
     "lods": 3
    },
    "unitTests": 6,
-   "browserTests": 6,
+   "browserTests": 7,
    "grade": "B",
    "visual": "Seared steak with grill marks in the surface instead of dark bars lying on it",
    "work": "",
@@ -1618,7 +1618,7 @@
     "lods": 3
    },
    "unitTests": 3,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "B",
    "visual": "Laid out with sleeves and collar visible; the five folded stacks look the same at 48 px",
    "work": "",
@@ -1665,8 +1665,8 @@
     "triangles": 1868,
     "lods": 3
    },
-   "unitTests": 3,
-   "browserTests": 0,
+   "unitTests": 4,
+   "browserTests": 1,
    "grade": "B",
    "visual": "Laid out with two legs, belt loops and knee patches",
    "work": "",
@@ -1714,7 +1714,7 @@
     "lods": 3
    },
    "unitTests": 5,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1762,8 +1762,8 @@
     "triangles": 8160,
     "lods": 3
    },
-   "unitTests": 4,
-   "browserTests": 4,
+   "unitTests": 5,
+   "browserTests": 5,
    "grade": "B",
    "visual": "Quilted jacket with a fur collar, laid out open",
    "work": "Warmth joins the new shelter and dryness rules",
@@ -1814,7 +1814,7 @@
     "lods": 3
    },
    "unitTests": 4,
-   "browserTests": 2,
+   "browserTests": 3,
    "grade": "B",
    "visual": "Hood with a clear face opening, two side filters and a cloth neck; today it reads as a ball",
    "work": "Filter wear when airFilter exists",
@@ -1867,7 +1867,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "B",
    "visual": "Standing torso rig with plates and side straps",
    "work": "",
@@ -1919,7 +1919,7 @@
     "lods": 3
    },
    "unitTests": 3,
-   "browserTests": 3,
+   "browserTests": 4,
    "grade": "B",
    "visual": "Standing plate rig, heavier than the vest, with painted warning stripes",
    "work": "",
@@ -4183,8 +4183,8 @@
     "triangles": 3136,
     "lods": 3
    },
-   "unitTests": 2,
-   "browserTests": 1,
+   "unitTests": 3,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4231,7 +4231,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -4279,7 +4279,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 0,
+   "browserTests": 1,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -5353,7 +5353,7 @@
     "lods": 3
    },
    "unitTests": 2,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -5404,7 +5404,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -5455,7 +5455,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -6759,8 +6759,8 @@
     "triangles": 6916,
     "lods": 3
    },
-   "unitTests": 1,
-   "browserTests": 1,
+   "unitTests": 2,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Twelve more slots, saved with the player",
@@ -7527,8 +7527,8 @@
   },
   {
    "id": "coffeeCanHelmet",
-   "en": "Tin helmet",
-   "cs": "Plechová přilba",
+   "en": "Dockhand helmet",
+   "cs": "Přístavní helma",
    "descriptionCs": true,
    "category": "utility",
    "stack": 1,
@@ -7564,7 +7564,7 @@
     "lods": 3
    },
    "unitTests": 0,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Head armour",
@@ -7576,8 +7576,8 @@
   },
   {
    "id": "roadsignKilt",
-   "en": "Plate kilt",
-   "cs": "Plátová suknice",
+   "en": "Plate apron",
+   "cs": "Plátová zástěra",
    "descriptionCs": true,
    "category": "utility",
    "stack": 1,
@@ -7613,7 +7613,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Leg armour",
@@ -7625,8 +7625,8 @@
   },
   {
    "id": "metalFacemask",
-   "en": "Metal face mask",
-   "cs": "Kovová maska",
+   "en": "Louvred face guard",
+   "cs": "Žaluziový obličejový štít",
    "descriptionCs": true,
    "category": "utility",
    "stack": 1,
@@ -7662,7 +7662,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Best head armour",
@@ -7711,8 +7711,8 @@
     "triangles": 4924,
     "lods": 3
    },
-   "unitTests": 1,
-   "browserTests": 1,
+   "unitTests": 2,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Sealed suit for four places",
@@ -7764,7 +7764,7 @@
     "triangles": 4392
    },
    "unitTests": 10,
-   "browserTests": 15,
+   "browserTests": 16,
    "grade": "A",
    "visual": "",
    "work": "",

@@ -1,0 +1,25 @@
+{
+ "triangles": {
+  "coffeeCanHelmet__lod0__leather": 2599,
+  "coffeeCanHelmet__lod0__steel": 1640,
+  "coffeeCanHelmet__lod1__leather": 832,
+  "coffeeCanHelmet__lod1__steel": 1640,
+  "coffeeCanHelmet__lod2__leather": 232,
+  "coffeeCanHelmet__lod2__steel": 507,
+  "metalFacemask__lod0__leather": 296,
+  "metalFacemask__lod0__steel": 3566,
+  "metalFacemask__lod1__leather": 296,
+  "metalFacemask__lod1__steel": 1664,
+  "metalFacemask__lod2__leather": 296,
+  "metalFacemask__lod2__steel": 468,
+  "roadsignKilt__lod0__canvas": 2399,
+  "roadsignKilt__lod0__leather": 2599,
+  "roadsignKilt__lod0__steel": 5004,
+  "roadsignKilt__lod1__canvas": 768,
+  "roadsignKilt__lod1__leather": 832,
+  "roadsignKilt__lod1__steel": 2881,
+  "roadsignKilt__lod2__canvas": 215,
+  "roadsignKilt__lod2__leather": 234,
+  "roadsignKilt__lod2__steel": 2881
+ }
+}

@@ -68,3 +68,17 @@ Original work by script, no downloads.
 | Rooms, doors, benches and entrance houses of the metro, collars of the tunnels | geometry in `src/rendering/transport/` on the surfaces of the game, no model file |
 | Position lights of the laboratories, sparks | shaders and geometry in `src/rendering/sea/labBeacons.ts` and `src/rendering/transport/brakeSparks.ts` |
 | Click of the light switch | synthesised in `src/audio/cues.ts` (`device.breaker`) |
+
+## Rigs, switches, shadow and figure (stage R)
+
+Original work by script, no downloads, no reference pictures of other games. The helmet, the face guard and the plate apron are own designs that replace earlier ones; their item ids stay.
+
+| Part | Source |
+| --- | --- |
+| `models-v21/survivor`, `survivor_shadow`, `islandScavenger` | `tools/world-art/build_survivor_v21.py` (`survivor`, `shadow`, `people`), on the skeleton of `scavenger.py` |
+| `models-v21/gear_v21` (three things on the ground) and their icons | the same script (`gear`), `render_icons_weapons_v21.py`, `pack-icons.mjs` |
+| Earlier icons of the three things | kept in `assets-qa/env-art/icons-v21-superseded` |
+| Earlier people | kept in `models-v4/islandScavenger.glb` |
+| Lamps of the stops | geometry in `src/rendering/transport/stopLamps.ts` |
+
+`pack-glb.mjs` now keeps joints, weights, inverse bind matrices and animations.

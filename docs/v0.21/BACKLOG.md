@@ -97,3 +97,11 @@ Workbench IV (rejected). Frozen sea and switches, weight of snow on roofs, frost
 - [x] A: the sea stays sea in flight; laboratories with position lights
 - [x] A: sparks of a hard brake
 - [ ] The looks wait for the owner; the lag has to be confirmed on Windows
+
+## R: rigs, switches, shadow and figure
+- [x] A: both oil rigs on opposite sides of new islands; islands from before keep theirs
+- [x] A: light switches at surface stops, the petrol station, decks and rooms of both rigs (metro since S)
+- [x] A: shadow of the player from the sun and from the nearest lamp, without a new light or shadow map
+- [x] A: living figure in the inventory with every piece of clothing
+- [x] A: new people of the island: three roles, two heads each
+- [ ] The looks wait for the owner; not seen on Windows

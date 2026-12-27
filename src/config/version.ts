@@ -301,5 +301,6 @@ export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in developmen
   'A clearer inventory, crafting and research tree; electric furnace, mixing table, teas, syringe, field pack and rare blueprints.',
   'A living map with the hour, clouds, snow and real outlines; cabs for all engines, ice on lakes, new music and sounds.',
   'Metro stations with rooms behind their doors, light switches and new entrances; closed tunnel mouths and smoother rails.',
+  'Your character in 3D in the inventory with everything you wear, your own shadow, light switches on the oil rigs, and new people of the island.',
   'The menu is there at once and the island is prepared behind it.'
 ]};

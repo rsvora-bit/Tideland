@@ -7,11 +7,14 @@ import {rigUniforms} from '../rendering/sea/rigMaterial';
 import {within} from '../rendering/transport/kit';
 import {accessMemory,doorOpen,EXIT_SECONDS,insertFuse,pressExit,removeFuse,swipeCard} from '../survival/access';
 import {onRig,rigLayout,rigLoot,type Rig} from '../world/rigPlan';
+import {rigDeckLabel} from '../world/rigFittings';
 import {VaultEvent} from './VaultEvent';
+import {follow} from './LightSwitches';
 import type {SeaHost,SeaPlay} from './SeaWorld';
 
 /** Metres at which the rig is solid. It is drawn as far as the eye sees. */
 const SOLID=110;
+const ROOM_NAMES:Readonly<Record<string,readonly [string,string]>>={generator:['strojovna','generator room'],cabin:['ubikace','cabin'],control:['velín','control room'],workshop:['dílna','workshop'],pumps:['čerpadla','pump room'],store:['sklad','store'],vault:['trezor','vault']};
 const clock=(s:number)=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 /** One oil rig of a running world: its picture, its solids, the fuse, the card reader and the locked room. */
 export class RigWorld{
@@ -41,6 +44,7 @@ export class RigWorld{
     put(`${room}-exit`,w.button,.5,()=>({title:cs()?'Tlačítko dveří':'Door button',action:cs()?'OTEVŘÍT':'OPEN',detail:cs()?`Pustí tě ven i bez proudu, na ${EXIT_SECONDS} sekund`:`Lets you out without power, for ${EXIT_SECONDS} seconds`}),()=>{pressExit(play.state(),room);this.gate();play.sound('device.button',inside);play.sound('device.gate',inside);});
     // Grates of the shafts: whoever crouches goes from deck to deck behind the backs of the guards. They are shut again in a new game; nothing of it is saved.
     w.hatches.forEach((h,i)=>put(h.id,within(h.m,0,.75,0),.95,()=>({title:cs()?`Větrací šachta · L${h.deck} → L${h.to}`:`Ventilation shaft · L${h.deck} → L${h.to}`,action:h.wanted?(cs()?'ZAVŘÍT MŘÍŽKU':'SHUT THE GRATE'):cs()?'OTEVŘÍT MŘÍŽKU':'OPEN THE GRATE',detail:cs()?`V dřepu se proplížíš na palubu L${h.to}`:`Crouch to crawl to deck L${h.to}`}),()=>{const p=play.state().player.position;if(h.wanted&&Math.hypot(p.x-h.at.x,p.z-h.at.z)<.62&&Math.abs(p.y+.7-h.at.y)<1.4){play.notify('Stojíš v průlezu','You stand in the way');return;}h.wanted=!h.wanted;this.shaft(i);play.sound('rig.chain',h.at,.32);play.sound('device.button',h.at,.7);}));
+    play.lights.add(w.root,w.switches.map(s=>({id:s.name,name:s.name,m:s.m,title:s.room?[`Vypínač světel · ${ROOM_NAMES[s.room.kind]![0]}`,`Light switch · ${ROOM_NAMES[s.room.kind]![1]}`]:s.deck?[`Vypínač světel · paluba L${rigDeckLabel(w.rig,s.deck)}`,`Light switch · deck L${rigDeckLabel(w.rig,s.deck)}`]:['Vypínač světel · přístaviště','Light switch · landing']})));for(const s of w.switches)w.lit.value[s.zone]=play.lights.lit(s.name)?1:0;
     this.gate();
   }
   /** A shut grate is as solid as the railing beside it. */
@@ -49,7 +53,7 @@ export class RigWorld{
   changed(change:{shut:readonly string[];dark:readonly string[];ready?:readonly string[]}):void{if(this.vault&&change.ready?.includes(this.vault.id))this.vault.done();if(!change.shut.includes(this.room)&&!change.dark.includes(this.room))return;this.gate();const w=this.works,p=this.play?.state().player.position;if(!w||!this.play||!p||Math.hypot(p.x-this.rig.x,p.z-this.rig.z)>40)return;const at=new THREE.Vector3().setFromMatrixPosition(w.gate);this.play.sound('device.gate',at,.9);if(change.shut.includes(this.room))this.play.notify(`${this.large?'Trezor':'Velín'} se zavřel · zevnitř otevírá tlačítko u dveří`,`The ${this.large?'vault':'control room'} shut · the button by the door opens it from inside`);}
   /** `lead`: the lamps of all rigs share one state, and the nearest rig gives it. */
   update(dt:number,eye:THREE.Vector3,daylight:number,lead=true):void{
-    const w=this.works,player=this.play?.state().player.position;if(this.vault&&player){this.vault.update(dt,player);w?.alarm(this.vault.glow);}if(!w)return;this.elapsed+=dt;w.update(dt);const on=this.play?(accessMemory(this.play.state(),this.room).fuse??0)>0:false;this.power=THREE.MathUtils.damp(this.power,on?1:0,3,dt);if(lead){rigUniforms.rigPower.value=this.power*(on&&this.power<.9?.7+.3*Math.sin(this.elapsed*47):1);rigUniforms.rigNight.value=1-THREE.MathUtils.smoothstep(daylight,.12,.55);rigUniforms.rigTime.value=this.elapsed%4096;}
+    const w=this.works,player=this.play?.state().player.position;if(this.vault&&player){this.vault.update(dt,player);w?.alarm(this.vault.glow);}if(!w)return;this.elapsed+=dt;w.update(dt);if(this.play)for(const s of w.switches)w.lit.value[s.zone]=follow(w.lit.value[s.zone]!,this.play.lights.lit(s.name),dt);const on=this.play?(accessMemory(this.play.state(),this.room).fuse??0)>0:false;this.power=THREE.MathUtils.damp(this.power,on?1:0,3,dt);if(lead){rigUniforms.rigPower.value=this.power*(on&&this.power<.9?.7+.3*Math.sin(this.elapsed*47):1);rigUniforms.rigNight.value=1-THREE.MathUtils.smoothstep(daylight,.12,.55);rigUniforms.rigTime.value=this.elapsed%4096;}
     w.root.visible=Math.hypot(eye.x-this.rig.x,eye.z-this.rig.z)<1500;if(w.root.visible&&this.drawnAt.distanceToSquared(eye)>4){this.drawnAt.copy(eye);w.show(eye);}
     const p=this.play?.state().player.position;if(p)this.settle(p);this.voices(dt,eye);
   }

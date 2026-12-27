@@ -97,7 +97,8 @@ export function validateGameState(value: unknown): value is GameState {
     if (!record(job) || typeof job.recipeId !== 'string' || !Object.hasOwn(RECIPES, job.recipeId) || !finite(job.total, 0, 3600) || !finite(job.remaining, 0, job.total) || job.total !== RECIPES[job.recipeId].craftTime) return false;
   }
   if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm','snow'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
-    if(p.darkStations!==undefined&&(!Array.isArray(p.darkStations)||p.darkStations.length>16||!p.darkStations.every(identifier)))return false;
+    if(p.rigEdition!==undefined&&p.rigEdition!==1&&p.rigEdition!==2)return false;
+    if(p.darkStations!==undefined&&(!Array.isArray(p.darkStations)||p.darkStations.length>64||!p.darkStations.every(identifier)))return false;
     if(p.lootEdition!==undefined&&!integer(p.lootEdition,1,2))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)||!validLearnt(p.tech.recipes)))return false;

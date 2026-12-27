@@ -51,6 +51,8 @@ const HABITAT:Record<VariedSpecies,{groups:number;size:number;from:number;suits:
 };
 
 /** Higher construction grades slow a raid, keeping structure upgrades defensively meaningful. */
+/** Which of the two heads somebody has; the same person keeps it. */
+export const personLook=(id:string):'1'|'2'=>{let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>13)%2?'1':'2';};
 export function scavengerRaidDamage(grade:StructureGrade='wood'):number{return grade==='armored'?1:grade==='metal'?4:grade==='stone'?8:14;}
 
 export function wildlifeSpeciesForBiome(biome:string,temperature:number):WildlifeSpecies|null {
@@ -431,8 +433,8 @@ export class WildlifeSystem {
     const root=cloneSkinned(source.scene);shareSkeletons(root);root.name=`V4 wildlife ${actor.species} ${actor.id}`;root.scale.setScalar(SPECIES[actor.species].scale);root.position.set(actor.position.x,actor.position.y,actor.position.z);root.rotation.y=actor.yaw+Math.PI;
     const lods:THREE.Mesh[][]=[[],[],[]];
     // The file holds every detail level and, for scavengers, the gear of every role: `species__lodN__slot[__role]`.
-    root.traverse(object=>{object.userData.wildlifeActorId=actor.id;if(!(object instanceof THREE.Mesh))return;const [,level,,role]=object.name.split('__'),lod=level?Number(level.slice(3)):0;object.receiveShadow=true;object.castShadow=lod===0;
-      if(role&&role!==(actor.archetype??'scavenger')){object.visible=false;return;}object.visible=lod===0;lods[lod]?.push(object);});
+    root.traverse(object=>{object.userData.wildlifeActorId=actor.id;if(!(object instanceof THREE.Mesh))return;const [,level,,role,look]=object.name.split('__'),lod=level?Number(level.slice(3)):0;object.receiveShadow=true;object.castShadow=lod===0;
+      if(role&&role!==(actor.archetype??'scavenger')||look&&look!==personLook(actor.id)){object.visible=false;return;}object.visible=lod===0;lods[lod]?.push(object);});
     const mixer=new THREE.AnimationMixer(root),actions=new Map<string,THREE.AnimationAction>();
     for(const clip of source.animations)actions.set(clip.name,mixer.clipAction(clip));
     return{root,mixer,actions,lods};

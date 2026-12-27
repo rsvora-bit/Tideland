@@ -57,7 +57,7 @@ import {roomBox} from './transport/metroRooms';
 import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
 import {LAB,labClear,planLabs,type Lab} from '../world/labPlan';
-import {planLargeRig,planRig,type Rig} from '../world/rigPlan';
+import {planLargeRig,planRig,RIG_EDITION,type Rig,type RigEdition} from '../world/rigPlan';
 import {RIG_REVISION} from '../core/types';
 import type {FishSpace} from '../world/fishLife';
 import {rockTop} from '../world/seaLife';
@@ -998,9 +998,10 @@ export class Environment {
   readonly fishSpace:FishSpace={blocked:(x,z,reach)=>!labClear(this.labs,x,z,reach-LAB.PITCH/2+LAB.HALF+1.2)||this.sites.some(s=>Math.hypot(s.x-x,s.z-z)<40+reach&&siteCovers(s,x,z,reach)),
     top:(x,z,reach)=>this.terrain.deep?rockTop({noise:this.terrain.noise,heightAt:(a,b)=>this.heightAt(a,b)},x,z,reach):-Infinity};
   get labs():readonly Lab[]{return this.labList??=this.developmentIsland?[developmentLab()]:this.terrain.sea?planLabs({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),start:this.spawn,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14}))}).labs:[];}
+  /** Set before anything asks for the rigs: a save says how its island placed them. */rigEdition:RigEdition=RIG_EDITION;
   private rigPlan:Rig|null|undefined;private largePlan:Rig|null|undefined;
   /** The large rig in the open sea beyond the fine ground; it belongs to the same worlds as the small one. */
-  get largeRig():Rig|null{const small=this.rig;return this.largePlan!==undefined?this.largePlan:this.largePlan=!small?null:planLargeRig({seed:this.terrain.noise.seed,half:this.terrain.seaHalf,heightAt:(x,z)=>this.heightAt(x,z),labs:this.labs,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14})),start:this.spawn},small);}
+  get largeRig():Rig|null{const small=this.rig;return this.largePlan!==undefined?this.largePlan:this.largePlan=!small?null:planLargeRig({seed:this.terrain.noise.seed,half:this.terrain.seaHalf,heightAt:(x,z)=>this.heightAt(x,z),labs:this.labs,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14})),start:this.spawn},small,this.rigEdition);}
   get rigs():readonly Rig[]{return [this.rig,this.largeRig].filter(r=>!!r);}
   /** The oil rig off the coast; none in worlds before revision 14. */
   get rig():Rig|null{return this.rigPlan!==undefined?this.rigPlan:this.rigPlan=this.developmentIsland||!this.terrain.sea||this.worldRevision<RIG_REVISION?null:planRig({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),labs:this.labs,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14})),start:this.spawn});}

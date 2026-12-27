@@ -1,0 +1,63 @@
+{
+ "triangles": [
+  173145
+ ],
+ "bones": 23,
+ "clips": {
+  "idle": {
+   "seconds": 5.0,
+   "loop": true
+  }
+ },
+ "nodes": {
+  "survivor__lod0__canvas__boots": 712,
+  "survivor__lod0__canvas__clothHeadwrap": 6868,
+  "survivor__lod0__canvas__fieldPack": 7000,
+  "survivor__lod0__canvas__hair": 3500,
+  "survivor__lod0__canvas__hazmatSuit": 6999,
+  "survivor__lod0__canvas__leatherCap": 236,
+  "survivor__lod0__canvas__pants": 6999,
+  "survivor__lod0__canvas__protectiveHood": 7000,
+  "survivor__lod0__canvas__rainCape": 7000,
+  "survivor__lod0__canvas__roadsignKilt": 7000,
+  "survivor__lod0__canvas__salvageVest": 6999,
+  "survivor__lod0__canvas__shirt": 7000,
+  "survivor__lod0__canvas__shorts": 6998,
+  "survivor__lod0__canvas__tank": 7000,
+  "survivor__lod0__canvas__warmJacket": 7000,
+  "survivor__lod0__canvas__wraps": 480,
+  "survivor__lod0__canvas__yardPlate": 6999,
+  "survivor__lod0__eye__divingMask": 224,
+  "survivor__lod0__eye__hazmatSuit": 224,
+  "survivor__lod0__eye__head": 704,
+  "survivor__lod0__eye__protectiveHood": 224,
+  "survivor__lod0__leather__boots": 4500,
+  "survivor__lod0__leather__coffeeCanHelmet": 3692,
+  "survivor__lod0__leather__divingFins": 4500,
+  "survivor__lod0__leather__divingMask": 1384,
+  "survivor__lod0__leather__divingTank": 3896,
+  "survivor__lod0__leather__fieldPack": 240,
+  "survivor__lod0__leather__hazmatSuit": 4499,
+  "survivor__lod0__leather__leatherCap": 4500,
+  "survivor__lod0__leather__metalFacemask": 296,
+  "survivor__lod0__leather__pants": 3464,
+  "survivor__lod0__leather__protectiveHood": 524,
+  "survivor__lod0__leather__roadsignKilt": 4106,
+  "survivor__lod0__leather__salvageVest": 3280,
+  "survivor__lod0__leather__yardPlate": 216,
+  "survivor__lod0__skin__body": 9000,
+  "survivor__lod0__skin__hands": 3000,
+  "survivor__lod0__skin__head": 6500,
+  "survivor__lod0__steel__coffeeCanHelmet": 1640,
+  "survivor__lod0__steel__divingTank": 764,
+  "survivor__lod0__steel__fieldPack": 216,
+  "survivor__lod0__steel__hazmatSuit": 1568,
+  "survivor__lod0__steel__metalFacemask": 3566,
+  "survivor__lod0__steel__pants": 108,
+  "survivor__lod0__steel__protectiveHood": 272,
+  "survivor__lod0__steel__roadsignKilt": 5004,
+  "survivor__lod0__steel__salvageVest": 1676,
+  "survivor__lod0__steel__shirt": 400,
+  "survivor__lod0__steel__yardPlate": 3168
+ }
+}

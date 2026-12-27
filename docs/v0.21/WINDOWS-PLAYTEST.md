@@ -46,7 +46,9 @@ Rychlá cesta k místům: Shift+F3 a Testing Mode. V něm se neukládá.
 7. **Smrt na plošině:** batoh má zůstat na palubě, kde jsi zemřel.
 8. **Metro a vlak:** otevři dveře na nástupišti a pod schody, zhasni stanici vypínačem, projeď portály a oblouky. U moře zkontroluj, že na schodech není podvodní mlha.
 9. **Let pod mapou:** Fly Mode, proleť zemí a zkus `K` a `N`. Neseká se první přepnutí? Pod hladinou hledej světla laboratoří.
-10. **Starý svět z dřívějšího testu:** krajina, stavby a věci se nesmí změnit.
+10. **Postava a stín:** otevři inventář, otoč postavu myší a obleč se. V noci se postav k ohni nebo pod lampu, ve dne na slunce, a zkontroluj stín.
+11. **Ropné plošiny:** v novém světě mají být na opačných stranách ostrova. Zhasni a rozsviť světla vypínačem v místnosti i na palubě.
+12. **Starý svět z dřívějšího testu:** krajina, stavby a věci se nesmí změnit.
 
 Chybu popiš takto: co jsi dělal, co se stalo, snímek obrazovky se zapnutým F3, seed světa.
 

@@ -153,3 +153,23 @@ One run of the budget scene after the weapons (QA build, 2026-12-27): GPU p50 8.
 - RTX 5060: the owner.
 - The looks of stages B to H and the sound of stage I wait for the owner.
 - Pauses of up to about a second in the menu while the island is made.
+
+## Stage R rigs, switches, shadow and figure (M5, High, 2026-12-28)
+Assigned by the owner. The world revision stays 14. New optional field `progression.rigEdition`: only islands started from now on have it; without it the large rig stays where it was.
+
+| Point | Now | Checked by |
+| --- | --- | --- |
+| Oil rigs | 171 to 180 degrees and 1,889 to 2,239 m apart on ten seeds (before 8 to 54 degrees, mostly about 400 m) | `rig-spread.test.ts` |
+| Light switches | 32 on the test island; one switch, one zone, kept in `progression.darkStations` | `switches-qa` 2/2: each seen, reached, works both ways |
+| Shadow of the player | the sun sees a body of 1,100 triangles; a lamp throws one soft patch from a picture of 128 points; no light and no shadow map added | `player-shadow-qa` 5/5 |
+| Figure | loaded with the first opening of the inventory (150 ms there), nothing drawn while it is shut, turned with the mouse | `survivor-figure-qa` 7/7 |
+| People | scavenger, lookout and guard with two heads each, three levels of detail | `survivor-figure.test.ts`, `guards-look`, `weapons-qa` 18/18 |
+
+Laboratories have no switch: their light depends on their own fuse. The lighthouse had a switch before.
+
+Budget scene: **passes**, no limit was changed (GPU p50 10.5 ms, p95 13.8 ms, 456 draw calls, 2.38 M triangles, textures 24.3 MiB, menu 719 ms, world entry 175 ms). Shadow of a lamp, same room on the large rig, switch on and off twice in turn: GPU p50 7.06 and 7.24 ms with it, 7.10 and 7.56 ms without; p95 9.2 and 10.4 against 9.5 and 10.7. The difference is smaller than the noise. The small picture itself is drawn outside the timed part. Not measured: RTX 5060.
+
+In the game also: `late-shaders` 5/5, `transport` 2/2, `rig` 16/16, `large-rig` 4/4, `old-save` from v0.20.0 9/9, `inventory-desk` 15/15.
+Unit tests: 1,035 and 1,101 passed. An earlier run beside other work had four over the 5 s limit; one was a new test, now split by island, the other three passed unchanged.
+
+The WebGL warning about a texture format while a world is prepared (66 times) is older: v0.20 writes it 55 times.
