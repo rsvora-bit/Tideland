@@ -16,3 +16,7 @@ Original work made by scripts for Tideland (Claude Code, December 2026, Blender 
 Everything else a player holds shows its ground model (`src/rendering/envArt/heldGround.ts`).
 
 The small oil rig has no model file: `src/rendering/sea/RigWorks.ts` builds it from the plan in `src/world/rigPlan.ts`, on the game's own surface library. Its name, signs and layout are original. Its hum is synthesised like the other sounds.
+
+## Cabs of the engines
+
+`models-v21/trains_v21.glb` (four engines) is made by `tools/world-art/build_trains_v21.py`, `models-v21/wagons_v21.glb` (wagons, bogie, goods) by the unchanged `tools/world-art/build_trains_v12.py`. Both are procedural and original; no outside sources. The outside of the engines is that of v0.20. `models-v12/trains_v12.glb` stays in `assets-qa` as the approved earlier version and is no longer shipped.

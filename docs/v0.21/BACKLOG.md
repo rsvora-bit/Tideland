@@ -34,8 +34,10 @@ Checked in the game at 1280 × 720 by `scripts/qa/gameplay/survival-v21-qa.mjs` 
 Checked by `tests/unit/world/rig-plan.test.ts` (the whole way walked with the body of the game) and in the game by `scripts/qa/world/rig-qa.mjs` on seed 731942: walk 16/16, boat 7/7, guards 4/4, map 2/2, red store 6/6. An island saved by v0.20 opened unchanged on two seeds (`same-world.mjs --saved`). Open: the look and the strength of the guards have not been approved by the owner; the game itself was tried on one seed; the frame rate was seen only at the 60 fps limit of the M5.
 
 ## F: trains
-- [ ] A: own cab of each of four engines, moving levers and needles, start, coupling
-- [ ] A: controls that can be clicked while looking around; vibration by speed that follows the setting for camera shake
+- [x] A: own cab of each of four engines, moving levers and needles, start, coupling
+- [x] A: controls that can be used while looking around (horn, lights, fan, emergency brake, half doors); vibration by speed that follows the setting for camera shake
+- [x] Found on the way: the doorways of the tunnel workcart were too low to walk through (since v0.20); aim lagged one picture behind in a fast train
+- [ ] The looks of the cabs wait for the owner
 
 ## G: materials
 - [ ] A: four motifs of metro stations, tunnels, roads, bridges, laboratories, sea bed, coast, caves

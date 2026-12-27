@@ -11,6 +11,7 @@ export class InteractionSystem {
   remove(id:string){this.entries.delete(id);if(this.current?.id===id)this.current=null;}
   clear(){this.entries.clear();this.current=null;this.hits.length=0;this.blocking.length=0;}
   update(camera:THREE.PerspectiveCamera,maxDistance:number,occluders:THREE.Object3D[]=[]){
+    /* The camera has moved since the last picture; in a fast train by more than the size of a switch. */camera.updateMatrixWorld();
     this.ray.setFromCamera(this.center,camera);this.ray.far=maxDistance;let best=maxDistance,water:Interactable|null=null,waterAt=maxDistance;this.current=null;
     const candidateDistanceSq=(maxDistance+3)**2;
     for(const entry of this.entries.values()){
