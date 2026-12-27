@@ -8,15 +8,15 @@ Explore. Gather. Craft. Build. Survive.
 
 An original first-person island survival sandbox, playable directly in your browser.
 
-**Early Access · v0.19.0 — Player Experience**
+**Early Access · v0.20.0 — World & Survival Overhaul**
 
-[**PLAY TIDELAND**](https://rsvora-bit.github.io/Tideland/) · [**PROJECT WEBSITE**](https://rsvora-bit.github.io/Tideland/project/) · [Version Archive](https://rsvora-bit.github.io/Tideland/versions/) · [Latest Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0)
+[**PLAY TIDELAND**](https://rsvora-bit.github.io/Tideland/) · [**PROJECT WEBSITE**](https://rsvora-bit.github.io/Tideland/project/) · [Version Archive](https://rsvora-bit.github.io/Tideland/versions/) · [Latest Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0)
 
 <br />
 
 [![Sunrise over a bay with a fast boat at its landing](./docs/screenshots/v0.20/presentation/sunrise.webp)](./docs/screenshots/v0.20/presentation/originals/sunrise.webp)
 
-<sub>Sunrise in the development version of v0.20, which is not released yet. Taken in the game with Ultra graphics and the interface hidden.</sub>
+<sub>Sunrise in v0.20.0. Taken in the game with Ultra graphics and the interface hidden.</sub>
 
 </div>
 
@@ -39,9 +39,9 @@ The game has its own coastal-industrial visual identity and runs on a custom Typ
 | [**Version archive**](https://rsvora-bit.github.io/Tideland/versions/) | Explore 19 preserved playable releases, from v0.7.7 to v0.19.0. |
 | [**GitHub releases**](https://github.com/rsvora-bit/Tideland/releases) | Release notes and version history. |
 
-## In development — v0.20
+## Latest release — v0.20
 
-**Not released.** These pictures come from the development branch and things may still change. The public game is v0.19.0.
+**World & Survival Overhaul.** [Release notes](./docs/releases/v0.20.0.md) · [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0).
 
 New games get an island with roads, a railway, a metro and caves, and a deep sea around it with laboratories, boats and a submarine. Saved games keep their island. It can snow, first a few flakes and in the end a white land, and the benchmark has a grand test of 31 places with trains, the metro, a dive and a boat.
 
@@ -222,7 +222,7 @@ Settings → Graphics offers three looks, apart from the quality presets: **Orig
 - **Keep your world:** local persistent save slots and compatibility with historical world layouts.
 - **Customize:** graphics and input settings, English/Czech localization and developer testing tools.
 
-## Latest release — Player Experience
+## Previous release — Player Experience
 
 **v0.19.0 / EA-19.0**
 
@@ -302,12 +302,12 @@ All 8 `v0.18.0` scenes (including Main Menu) and historical captures across prev
 | --- | --- | --- |
 | v0.18.0 | Living World | Released |
 | v0.19.0 | Player Experience | Released |
-| v0.20.0 | [World & Survival Overhaul](./docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md): building, survival, economy, living island, graphics | In development, not released |
+| v0.20.0 | [World & Survival Overhaul](./docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md): building, survival, economy, living island, graphics | Released |
 | v0.23+ | Multiplayer research and further refinement | Future, subject to validation |
 
 The public game is built from `main`. The next version is developed on its own branch after this release; planned features are not part of the published game.
 
-**Source version:** v0.19.0 / EA-19.0
+**Source version:** v0.20.0 / EA-20.0
 
 ## Run locally
 

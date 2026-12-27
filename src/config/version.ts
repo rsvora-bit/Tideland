@@ -1,6 +1,6 @@
-export const GAME_VERSION='0.19.0';
-export const GAME_BUILD='EA-19.0';
-export const GAME_RELEASE_DATE='2026-12-25';
+export const GAME_VERSION='0.20.0';
+export const GAME_BUILD='EA-20.0';
+export const GAME_RELEASE_DATE='2026-12-27';
 
 /**
  * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
@@ -13,6 +13,12 @@ export const DISPLAY_BUILD=`EA-20.0${RELEASED?'':` · candidate ${typeof __TIDEL
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
+  {version:'0.20.0',date:'2026-12-27',title:'World & Survival Overhaul',changes:[
+    'New islands have roads, railways, metro stations, caves, rivers and lakes. Existing saves keep their islands.',
+    'Explore the deep sea with boats, a submarine and diving gear. Restore power to underwater laboratories and fish in fresh or salt water.',
+    'Drive trains, ride a bicycle and use zip lines. Snow gathers and melts across the world.',
+    'Expanded building, crafting, power, survival and the Development Island, with new benchmarks and rendering improvements.'
+  ]},
   {version:'0.19.0',date:'2026-12-25',title:'Player Experience',changes:[
     'New look of the whole island: terrain, trees, rocks, plants, animals, buildings, stations, items, hands and tools. New worlds have arches, sea stacks and denser woods with ten more kinds of trees; older worlds keep their island.',
     'Swimming and diving, waking up ashore and getting up with both hands, storms with lightning, birds with their own voices, small animals, and plants and animals that come back.',

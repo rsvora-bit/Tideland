@@ -1,6 +1,6 @@
-## Unreleased — v0.20.0
+## v0.20.0 / EA-20.0 — World & Survival Overhaul (2026-12-27)
 
-Not released. What is done, in progress and planned: [plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md).
+[Release notes](docs/releases/v0.20.0.md) · [Development plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md).
 
 ### Added
 
