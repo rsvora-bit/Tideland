@@ -55,6 +55,18 @@ export function deductCosts(inventory: InventorySlots, costs: ItemCosts): boolea
 }
 
 /** Split moves half a stack (rounded up), never swaps incompatible items. */
+/** Moves a whole stack between the pack and the belt: first onto stacks of the same thing, then into a free place. */
+export function quickMove(inventory: InventorySlots, from: number, belt: number): boolean {
+  const stack = inventory[from]; if (!stack) return false;
+  const [start, end] = from < belt ? [belt, inventory.length] : [0, belt], max = ITEMS[stack.itemId].maxStack; let moved = false;
+  if (max > 1) for (let i = start; i < end && stack.count; i++) {
+    const into = inventory[i]; if (into?.itemId !== stack.itemId || into.count >= max) continue;
+    const n = Math.min(max - into.count, stack.count); into.count += n; stack.count -= n; moved = true;
+  }
+  if (!stack.count) { inventory[from] = null; return true; }
+  for (let i = start; i < end; i++) if (!inventory[i]) { inventory[i] = stack; inventory[from] = null; return true; }
+  return moved;
+}
 export function moveStack(inventory: InventorySlots, from: number, to: number, split = false): boolean {
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= inventory.length || to >= inventory.length || from === to) return false;
   const source = inventory[from];

@@ -5,7 +5,7 @@ Last reviewed: 2026-12-26 (Europe/Prague), after the playtest hotfixes, snowfall
 ## Start here
 
 - Repository: https://github.com/rsvora-bit/Tideland
-- Canonical development branch: `dev/v0.20.0-world-survival-overhaul`. Read this file on that branch, not the default branch.
+- Canonical development branch: `dev/v0.21.0-survival-2`. Read this file on that branch, not the default branch.
 - Read [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [roadmap](ROADMAP-WEB.md), [v0.20 plan](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md) and its [areas](v0.20/AREAS.md), and [workflow rules](WORKFLOW-RULES.md). Historical rules and worklogs may refer to older branches.
 - Check the current HEAD and latest commits. Inspect relevant diffs, worklogs and CI jobs on the exact SHA. State what you could actually read. If you cannot access GitHub or the full files, say so and request only the missing files.
 - Keep main, published tags, releases and Pages untouched unless Roman explicitly requests a release. Coordinate a single writer to the development branch. Verify HEAD immediately before writes and preserve other agents' work. Never force-push.
@@ -29,6 +29,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- 2026-12-27, **v0.21 has begun:** v0.20.0 is released and stays as it is. [Plan with the decisions](V0.21.0-SURVIVAL-2-PLAN.md), [backlog](v0.21/BACKLOG.md). Work goes stage by stage from A to J; no release, no change of main or tags without Roman.
 - 2026-12-26, **items after Roman's descriptions:** all 123 items compared; 25 have a new model and icon (`models-v16`, `icons-v16`), two more only an icon; pictures in the [gallery](v0.20/GALLERY.md), not approved yet. Forty new items are written up in [v0.21-ITEMS](v0.21-ITEMS.md), none is built. Only targeted tests ran. **Next:** Roman's look and playtest, then one Full Release QA on the final candidate.
 - 2026-12-26, the state before that: the package after Roman's second playtest is done: HUD, holes in the metro, sea bed, fish, [long frames](v0.20/reports/PERFORMANCE-HOTFIX.md), [check of the main island](v0.20/reports/ISLAND-CHECK.md), the points of Gemini's review and the [proposal for v0.21](v0.21-PROPOSAL.md). Only targeted tests ran on it; the Full Release QA below is older. **Next:** Roman's playtest and the RTX 5060 benchmark, new icons and models when they arrive, then one Full Release QA on the final candidate. Not released; main and tags untouched.
 - 2026-12-26, before that: Full Release QA of v0.20 passed on `d47fba405161554d045119267408f9ab0b6471b0` ([32 of 32 jobs, none skipped](https://github.com/rsvora-bit/Tideland/actions/runs/51919980499)). Two runs before it failed on checks that had not followed approved changes or did not wait long enough on the slow CI; details in the [backlog](v0.20/BACKLOG.md). Not released: Roman's playtest and the RTX 5060 benchmark come first.

@@ -17,11 +17,12 @@ import { BUILD, PLAYER } from '../config/balance';
 import { BUILDING_RULES, CONSUMABLES, GATHERING, gatherTool, gatherYield, INVENTORY, LASTING, SAVE, SURVIVAL } from '../config/gameplay';
 import { ITEMS, isItemId } from '../items/definitions';
 import { RECIPES } from '../crafting/recipes';
-import { copyInventory, deductCosts, hasCosts, insertItem, itemCount, moveStack, type InventorySlots } from '../inventory/inventory';
+import { copyInventory, deductCosts, hasCosts, insertItem, itemCount, moveStack, quickMove, type InventorySlots } from '../inventory/inventory';
 import { PIECES, validateStructurePlacement } from '../building/rules';
 import { opens } from '../building/shapes';
 import {damageStructure as applyStructureDamage,demolishStructure,demolitionReturn,migrateStructure,repairStructure,rotateStructure,structureCurrentHealth,structureMaxHealth,upgradeStructure} from '../building/grades';
 import {createStarterInventory} from '../inventory/starter';
+import {sortStacks} from '../inventory/sorting';
 import {ensureTech,researchTech,type ResearchResult,TECH_NODES,type TechNodeId} from '../crafting/techTree';
 import {damageTypeForCause,resolveDamage,type Damageable,type DamagePacket,type DamageResult} from '../combat/damage';
 import {canEquip,EQUIPMENT,equipmentMitigation,equipmentWear} from '../combat/equipment';
@@ -178,6 +179,26 @@ export class GameSimulation implements Damageable {
     this.state.inventory = preview;
   }
 
+  /** Between the pack and the belt, wherever there is room. */
+  quickMove(slot: number): boolean {
+    const preview = copyInventory(this.state.inventory);
+    if (!quickMove(preview, slot, INVENTORY.HOTBAR_SLOTS)) return false;
+    if (!this.fitsQueue(preview)) { this.onNotify('Space reserved for crafting'); return false; }
+    this.state.inventory = preview; return true;
+  }
+  /** Puts the pack in order; the belt stays as the player set it. */
+  sortPack(): void {
+    const belt = INVENTORY.HOTBAR_SLOTS, sorted = [...this.state.inventory.slice(0, belt), ...sortStacks(this.state.inventory.slice(belt))];
+    if (this.fitsQueue(sorted)) this.state.inventory = sorted;
+  }
+  /** Takes a job out of the queue and returns its materials; what does not fit lies at the player's feet. */
+  cancelCraft(index: number): boolean {
+    const job = this.state.craftQueue[index]; if (!job || job.remaining <= 0) return false;
+    this.state.craftQueue.splice(index, 1); this.queueBlocked = false;
+    if (!job.free) for (const [id, count] of Object.entries(RECIPES[job.recipeId]!.ingredients)) this.giveOrDrop(id as ItemId, count);
+    return true;
+  }
+
   dropItem(slot: number, position: Vec3): DroppedItem | null {
     if (!validSlot(slot) || !this.state.inventory[slot] || ![position.x, position.y, position.z].every(Number.isFinite)) return null;
     if (this.state.drops.length >= SAVE.MAX_DROPS) { this.onNotify('Too many items on the ground'); return null; }
@@ -326,7 +347,7 @@ export class GameSimulation implements Damageable {
       return false;
     }
     if(!this.testingMode&&!payFrom(this.state.inventory,this.stores(),recipe.ingredients))return false;
-    this.state.craftQueue.push({ recipeId, remaining: recipe.craftTime, total: recipe.craftTime });
+    this.state.craftQueue.push({ recipeId, remaining: recipe.craftTime, total: recipe.craftTime, ...(this.testingMode ? { free: true } : {}) });
     this.onNotify(`Crafting ${ITEMS[recipe.resultItemId].displayName}`);
     return true;
   }

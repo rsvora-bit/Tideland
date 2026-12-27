@@ -1,7 +1,7 @@
 import type {ItemId,ItemStack,Vec3} from '../core/types';
 import {ITEMS,isItemId} from '../items/definitions';
 import {copyInventory,insertItem,moveStack} from '../inventory/inventory';
-import {DEATH} from '../config/gameplay';
+import {DEATH,INVENTORY} from '../config/gameplay';
 import {isSalvageComponent,RECYCLE_RECIPES,type RecycleRecipe} from './economy';
 import {maxDurability} from '../combat/durability';
 import {finishProcess,isProcessOutput,nextProcess,PROCESS_LAYOUTS,processAccepts,processRecipe,startProcess} from './processing';
@@ -66,6 +66,17 @@ export function transfer(player:(ItemStack|null)[],s:Station,from:SlotRef,to:Slo
     if(!reduced)return false;
   }
   const p=joined.slice(0,offset);if(!fits(p))return false;player.splice(0,player.length,...p);s.inventory=next;return true;
+}
+/** Sends a stack (or half of it) across without choosing the place: onto the same things first, then where it is accepted. */
+export function sendAcross(player:(ItemStack|null)[],s:Station,from:SlotRef,half:boolean,fits:(p:(ItemStack|null)[])=>boolean):boolean{
+  const source=()=>(from.container==='player'?player:s.inventory)[from.slot]??null,first=source();if(!first)return false;
+  const to=from.container==='player'?'station' as const:'player' as const,target=()=>to==='player'?player:s.inventory;
+  // Into the pack behind the belt first, so that loot does not push itself into the hand.
+  const order=[...target().keys()];if(to==='player')order.push(...order.splice(0,INVENTORY.HOTBAR_SLOTS));
+  if(half&&first.count>1){const free=order.find(i=>{const stack=target()[i];return stack?stack.itemId===first.itemId&&stack.count+Math.ceil(first.count/2)<=ITEMS[first.itemId].maxStack:to==='player'||!isStationOutputSlot(s,i)&&accepts(s,i,first);});return free!==undefined&&transfer(player,s,from,{container:to,slot:free},true,fits);}
+  let moved=false;
+  for(const joining of [true,false])for(const slot of order){const stack=source();if(!stack)return moved;const into=target()[slot];if(joining?into?.itemId!==stack.itemId||into.count>=ITEMS[stack.itemId].maxStack:Boolean(into))continue;if(to==='station'&&(isStationOutputSlot(s,slot)||!accepts(s,slot,stack)))continue;moved=transfer(player,s,from,{container:to,slot},false,fits)||moved;}
+  return moved;
 }
 export function takeAll(player:(ItemStack|null)[],s:Station,fits:(p:(ItemStack|null)[])=>boolean){let moved=0;for(let i=0;i<s.inventory.length;i++){const item=s.inventory[i];if(!item)continue;const p=copyInventory(player),remaining=insertItem(p,item.itemId,item.count,item.condition,item.loadedAmmo);if(!fits(p))continue;moved+=item.count-remaining;player.splice(0,player.length,...p);s.inventory[i]=remaining?{...item,count:remaining}:null;}return moved;}
 
