@@ -37,3 +37,14 @@ Original models by script, no brand and no real weapon traced; no downloads.
 | Shots, magazine, shell, cycling, crank | synthesised in `src/audio/cues.ts` |
 
 Grip in the idle pose, deepest point of the glove inside the model (`check_grips.py`, reference `fieldShotgun` 14.4 mm): crossbow 11.3, pipe 10.5, pump 11.5, repeating rifle 14.9, submachine gun 8.3, hunting rifle 9.4, assault rifle 11.0, pistol 4.7 mm.
+
+## Armour and defence of the base (stage O1)
+
+Original work by script, no downloads.
+
+| Part | Source |
+| --- | --- |
+| Armoured building pieces | geometry in `src/building/armorPlates.ts` on the surfaces of the game, no model file |
+| `models-v21/stations_defence_v21`: barricade, trap, turret with a turning head | `tools/world-art/build_defence_v21.py` |
+| Three icons in `icons-v21` and `public/assets/items` | `tools/world-art/render_icons_v21.py`, `pack-icons.mjs` |
+| Click of the turret that found somebody | synthesised in `src/audio/cues.ts` (`defence.lock`) |

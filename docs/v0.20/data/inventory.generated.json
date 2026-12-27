@@ -1,35 +1,35 @@
 {
  "summary": {
-  "existing": 160,
-  "implemented": 160,
-  "gradeA": 66,
+  "existing": 163,
+  "implemented": 163,
+  "gradeA": 69,
   "gradeB": 32,
   "plannedC": 0,
-  "laterD": 34,
-  "v020Total": 160,
-  "withRecipe": 106,
+  "laterD": 32,
+  "v020Total": 163,
+  "withRecipe": 109,
   "inLoot": 45,
-  "icons": 160,
-  "groundModels": 160,
-  "handModels": 160,
+  "icons": 163,
+  "groundModels": 163,
+  "handModels": 163,
   "bareHands": 0,
-  "placeable": 33,
+  "placeable": 36,
   "withoutUnitTest": [
    "semiAutoBody",
    "smgBody",
    "rifleBody",
    "coffeeCanHelmet"
   ],
-  "recipes": 112,
+  "recipes": 115,
   "researchNodes": 16,
   "plannedResearchNodes": 3,
   "meals": 8,
   "containers": 10,
   "gemini": {
    "lines": 150,
-   "inTheGame": 128,
+   "inTheGame": 130,
    "v020": 0,
-   "later": 22
+   "later": 20
   },
   "modelJobs": 22,
   "reworkModelJobs": 22,
@@ -234,7 +234,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "20 recipes",
+    "21 recipes",
     "recycled"
    ],
    "icon": true,
@@ -279,7 +279,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "11 recipes",
+    "12 recipes",
     "recycled"
    ],
    "icon": true,
@@ -324,7 +324,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "11 recipes",
+    "12 recipes",
     "recycled"
    ],
    "icon": true,
@@ -366,7 +366,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "10 recipes",
+    "11 recipes",
     "recycled"
    ],
    "icon": true,
@@ -752,8 +752,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 1744
    },
-   "unitTests": 7,
-   "browserTests": 9,
+   "unitTests": 8,
+   "browserTests": 10,
    "grade": "B",
    "visual": "",
    "work": "Producer in the power network; accepts liquid fuel, wood keeps working",
@@ -808,8 +808,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 492
    },
-   "unitTests": 7,
-   "browserTests": 10,
+   "unitTests": 8,
+   "browserTests": 11,
    "grade": "B",
    "visual": "",
    "work": "Shows the watts of its network",
@@ -993,7 +993,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "45 recipes",
+    "46 recipes",
     "processed",
     "fuel"
    ],
@@ -1005,8 +1005,8 @@
     "triangles": 13908,
     "lods": 3
    },
-   "unitTests": 44,
-   "browserTests": 47,
+   "unitTests": 45,
+   "browserTests": 48,
    "grade": "A",
    "visual": "",
    "work": "",
@@ -1044,7 +1044,7 @@
     "lods": 3
    },
    "unitTests": 36,
-   "browserTests": 38,
+   "browserTests": 39,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
    "work": "",
@@ -1078,7 +1078,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "46 recipes"
+    "47 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -2169,7 +2169,7 @@
     "triangles": 1532,
     "lods": 3
    },
-   "unitTests": 4,
+   "unitTests": 5,
    "browserTests": 3,
    "grade": "B",
    "visual": "Icon only: a bundle of three arrows",
@@ -2334,8 +2334,8 @@
     "triangles": 2940,
     "lods": 3
    },
-   "unitTests": 4,
-   "browserTests": 3,
+   "unitTests": 5,
+   "browserTests": 4,
    "grade": "B",
    "visual": "",
    "work": "Second recipe from gunpowder; the old recipe stays valid for saved queues",
@@ -2400,8 +2400,8 @@
     "triangles": 3660,
     "lods": 3
    },
-   "unitTests": 6,
-   "browserTests": 5,
+   "unitTests": 7,
+   "browserTests": 6,
    "grade": "B",
    "visual": "",
    "work": "Second recipe from gunpowder; the old recipe stays valid for saved queues",
@@ -2493,8 +2493,8 @@
     "pack": "models-v4/stations.glb",
     "triangles": 888
    },
-   "unitTests": 8,
-   "browserTests": 8,
+   "unitTests": 9,
+   "browserTests": 9,
    "grade": "B",
    "visual": "",
    "work": "Name, overview of the base, clear owner of overlapping claims",
@@ -3079,7 +3079,7 @@
     "supplyCrate"
    ],
    "uses": [
-    "19 recipes"
+    "20 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3089,8 +3089,8 @@
     "triangles": 1020,
     "lods": 3
    },
-   "unitTests": 1,
-   "browserTests": 1,
+   "unitTests": 2,
+   "browserTests": 2,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -3180,7 +3180,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "14 recipes"
+    "15 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3303,7 +3303,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "20 recipes"
+    "21 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -3340,7 +3340,7 @@
     "landmark-cache"
    ],
    "uses": [
-    "10 recipes"
+    "11 recipes"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -5967,6 +5967,166 @@
    "state": "implemented"
   },
   {
+   "id": "woodBarricade",
+   "en": "Timber barricade",
+   "cs": "Dřevěná barikáda",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 5,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "wood_barricade",
+     "count": 1,
+     "seconds": 5,
+     "ingredients": {
+      "wood": 150,
+      "rope": 2
+     },
+     "workbench": 1,
+     "research": "fieldEngineering",
+     "researchCost": 50
+    }
+   ],
+   "sources": [
+    "craft:wood_barricade"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/stations_defence_v21.glb",
+    "triangles": 10562,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v21/stations_defence_v21.glb",
+    "triangles": 10562
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Hurts and slows whoever touches it; raiders hack through",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "shotgunTrap",
+   "en": "Shotgun trap",
+   "cs": "Broková past",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "shotgun_trap",
+     "count": 1,
+     "seconds": 8,
+     "ingredients": {
+      "metal": 60,
+      "metalPipe": 2,
+      "spring": 2,
+      "gears": 2
+     },
+     "workbench": 2,
+     "research": "advancedFabrication",
+     "researchCost": 90
+    }
+   ],
+   "sources": [
+    "craft:shotgun_trap"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/stations_defence_v21.glb",
+    "triangles": 4802,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v21/stations_defence_v21.glb",
+    "triangles": 4802
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Fires shells at raiders within 5 m",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
+   "id": "autoTurret",
+   "en": "Automatic turret",
+   "cs": "Automatická věž",
+   "descriptionCs": true,
+   "category": "building",
+   "stack": 1,
+   "durability": 0,
+   "recipes": [
+    {
+     "id": "auto_turret",
+     "count": 1,
+     "seconds": 15,
+     "ingredients": {
+      "hqMetal": 20,
+      "machineParts": 4,
+      "techParts": 3,
+      "wiring": 8
+     },
+     "workbench": 3,
+     "research": "armoryEngineering",
+     "researchCost": 180
+    }
+   ],
+   "sources": [
+    "craft:auto_turret"
+   ],
+   "loot": [],
+   "uses": [
+    "placed"
+   ],
+   "icon": true,
+   "fallbackIcon": true,
+   "hand": "its ground model",
+   "ground": {
+    "pack": "models-v21/stations_defence_v21.glb",
+    "triangles": 3772,
+    "lods": 3
+   },
+   "placed": {
+    "pack": "models-v21/stations_defence_v21.glb",
+    "triangles": 3772
+   },
+   "unitTests": 1,
+   "browserTests": 1,
+   "grade": "A",
+   "visual": "",
+   "work": "Takes a gun, its rounds and 10 W; watches 25 m",
+   "progress": "new in v0.21",
+   "stage": 21,
+   "priority": "P1",
+   "needs": [],
+   "state": "implemented"
+  },
+  {
    "id": "gearLocker",
    "en": "Gear locker",
    "cs": "Šatní skříň",
@@ -6688,7 +6848,7 @@
     "triangles": 7150,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "A",
    "visual": "",
@@ -6838,7 +6998,7 @@
     "triangles": 1588,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "A",
    "visual": "",
@@ -6889,7 +7049,7 @@
     "lods": 3
    },
    "unitTests": 1,
-   "browserTests": 1,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Firearm",
@@ -7042,7 +7202,7 @@
     "triangles": 3636,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "A",
    "visual": "",
@@ -7091,7 +7251,7 @@
     "triangles": 2932,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "A",
    "visual": "",

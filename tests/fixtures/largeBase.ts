@@ -12,7 +12,7 @@ export function largeBase(origin:Vec3,wanted=400):Structure[]{
   const add=(pieceType:PieceType,position:Vec3,rotation:number,parentId?:string,socketId?:string):Structure|null=>{
     if(list.length>=wanted||socketId&&used.has(socketId))return null;
     const piece={pieceType,position:{...position},rotation,...parentId?{parentId,socketId}:{}},problem=validateStructurePlacement({...piece,valid:true,reason:'',snapped:!!parentId},list);if(problem||supportOf(piece,list)<.12)return null;
-    const grade=grades[Math.floor(list.length/12)%3]!,health={wood:250,stone:600,metal:1000}[grade],made:Structure={id:`base-${list.length}`,...piece,health,currentHealth:health,maxHealth:health,grade,createdAt:0};
+    const grade=grades[Math.floor(list.length/12)%3]!,health={wood:250,stone:600,metal:1000,armored:2000}[grade],made:Structure={id:`base-${list.length}`,...piece,health,currentHealth:health,maxHealth:health,grade,createdAt:0};
     if(socketId)used.add(socketId);list.push(made);return made;
   };
   const on=(owner:Structure,type:PieceType,name:RegExp)=>{for(const socket of getSockets(owner))if(socket.accepts.includes(type)&&name.test(socket.id)){const made=add(type,socket.position,socket.rotation,socket.parentId,socket.id);if(made)return made;}return null;};

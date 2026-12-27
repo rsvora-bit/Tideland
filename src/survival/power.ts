@@ -5,13 +5,13 @@ import {nextProcess,PROCESS_LAYOUTS} from './processing';
 /** Metres a switch reaches; everything inside the reach of one switch shares its power. */
 export const POWER_RANGE=11;
 /** Watts. One fuelled generator is far more than a homestead needs, so bases built before renewable power keep working. */
-export const WATTS={generator:600,windGenerator:45,solarPanel:50,waterWheel:60,lamp:5,wallLamp:4,homesteadCore:10,electricFurnace:30} as const;
+export const WATTS={generator:600,windGenerator:45,solarPanel:50,waterWheel:60,lamp:5,wallLamp:4,homesteadCore:10,electricFurnace:30,autoTurret:10} as const;
 /** Watt-seconds of a full battery bank and the most it takes in or gives out: a small house for one night. */
 export const BATTERY={CAPACITY:18000,FLOW:60} as const;
 export interface PowerAir {/** Share of full power the river gives a wheel standing here. */flow?:(p:Vec3)=>number;hour:number;weather:'clear'|'rain'|'fog'|'storm'|'snow';elapsed:number}
-const SOURCES=['generator','windGenerator','solarPanel','waterWheel'],LOADS=['lamp','wallLamp','homesteadCore','electricFurnace'];
-/** A furnace that is off or has nothing to melt takes nothing. */
-const demand=(s:Station)=>s.kind==='electricFurnace'?(s.active&&(s.job||'recipe' in nextProcess(PROCESS_LAYOUTS.electricFurnace!,s.inventory))?WATTS.electricFurnace:0):WATTS[s.kind as 'lamp'];
+const SOURCES=['generator','windGenerator','solarPanel','waterWheel'],LOADS=['lamp','wallLamp','homesteadCore','electricFurnace','autoTurret'];
+/** A furnace that is off or has nothing to melt takes nothing, nor does a turret that is off. */
+const demand=(s:Station)=>s.kind==='electricFurnace'?(s.active&&(s.job||'recipe' in nextProcess(PROCESS_LAYOUTS.electricFurnace!,s.inventory))?WATTS.electricFurnace:0):s.kind==='autoTurret'&&!s.active?0:WATTS[s.kind as 'lamp'];
 export const LEVEL_KINDS:readonly string[]=['windGenerator','solarPanel','waterWheel','batteryBank','rainCollector'];
 
 export function solarOutput(air:PowerAir):number{const h=((air.hour%24)+24)%24;return Math.max(0,Math.min(1,(h-6)/2.5,(18.5-h)/2.5))*{clear:1,fog:.5,snow:.35,rain:.3,storm:.15}[air.weather];}

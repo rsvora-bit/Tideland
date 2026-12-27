@@ -1,5 +1,6 @@
 import {OCEAN_HALF} from '../world/seaFloor';
 import {validAirDrop} from '../survival/airDrop';
+import {validRaids} from '../survival/raids';
 import {validPlacePower} from '../survival/placePower';
 import {validLabs} from '../survival/labs';
 import {validAccess} from '../survival/access';
@@ -16,7 +17,7 @@ import {VEGETATION_DISTANCES,vegetationDistanceFrom} from '../config/vegetationD
 import {cleanMarkers} from '../survival/mapMarkers';
 import {validateStations} from '../survival/stations';
 import {normalizeFov} from '../camera/FirstPersonProjection';
-import type { EquipmentSlot, GameState, ItemId, ItemStack, PlayerStats, SaveSlotSummary, Settings, Structure, Vec3 } from '../core/types';
+import type { EquipmentSlot, GameState, ItemId, ItemStack, PlayerStats, SaveSlotSummary, Settings, Structure,StructureGrade, Vec3 } from '../core/types';
 import { DEFAULT_KEYBINDS, DEFAULT_SETTINGS } from '../config/balance';
 import { BUILDING_RULES, INVENTORY, SAVE } from '../config/gameplay';
 import { ITEMS, isItemId } from '../items/definitions';
@@ -73,9 +74,9 @@ export function validateGameState(value: unknown): value is GameState {
     if (!record(entry) || !identifier(entry.id) || ids.has(entry.id) || typeof entry.pieceType !== 'string' || !Object.hasOwn(PIECES, entry.pieceType) || !position(entry.position) || !finite(entry.rotation) || !finite(entry.createdAt, 0, value.elapsed)) return false;
     if ((entry.parentId !== undefined && !identifier(entry.parentId)) || (entry.socketId !== undefined && !identifier(entry.socketId)) || (entry.open !== undefined && typeof entry.open !== 'boolean') || (entry.locked !== undefined && (entry.pieceType!=='door'||typeof entry.locked!=='boolean'))) return false;
     if ((entry.parentId === undefined) !== (entry.socketId === undefined)) return false;
-    if(entry.grade!==undefined&&!['wood','stone','metal'].includes(entry.grade as string))return false;
+    if(entry.grade!==undefined&&!['wood','stone','metal','armored'].includes(entry.grade as string))return false;
     if(entry.flipped!==undefined&&(entry.pieceType!=='door'||typeof entry.flipped!=='boolean'))return false;
-    const expectedMax=({wood:250,stone:600,metal:1000}[(entry.grade??'wood') as 'wood'|'stone'|'metal']);
+    const expectedMax=({wood:250,stone:600,metal:1000,armored:2000}[(entry.grade??'wood') as StructureGrade]);
     if(entry.maxHealth!==undefined&&entry.maxHealth!==expectedMax)return false;
     const health=entry.currentHealth??entry.health??expectedMax;
     if(!finite(health,0,expectedMax)||entry.health!==undefined&&!finite(entry.health,0,expectedMax)||entry.currentHealth!==undefined&&!finite(entry.currentHealth,0,expectedMax))return false;
@@ -117,7 +118,7 @@ export function validateGameState(value: unknown): value is GameState {
     for(const s of p.stations){if(ids.has(s.id))return false;ids.add(s.id);const generated=/^(?:station|deathbag)-(\d+)$/.exec(s.id);if(generated&&Number(generated[1])>=value.nextId)return false;}
     const washedAshore=p.washedAshore;if(record(washedAshore)&&washedAshore.position!==undefined){const id=washedAshore.sequence===undefined?'event-washed-ashore':`event-washed-ashore-${washedAshore.sequence}`,cache=p.stations.some(s=>s.id===id&&s.kind==='loot');if(cache===washedAshore.resolved)return false;}
     const radioSignal=p.radioSignal,radioCache=p.stations.some(s=>s.id==='event-radio-signal'&&s.kind==='loot');if(record(radioSignal)?radioCache===radioSignal.resolved:radioCache)return false;
-    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validLabs(p.labs))return false;
+    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validRaids(p.raids)||!validLabs(p.labs))return false;
   }
   return true;
 }

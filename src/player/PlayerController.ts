@@ -60,6 +60,8 @@ export class PlayerController {
   onWater:(kind:'enter'|'dive'|'surface'|'stroke'|'under'|'hoist',strength:number)=>void=()=>{};
 
   onStep:(speed:number)=>void=()=>{};
+  /** Something holds the legs: sharpened stakes. */
+  caught=false;
   onLand:(impactSpeed:number)=>void=()=>{};
   onJump:()=>void=()=>{};
 
@@ -128,7 +130,7 @@ export class PlayerController {
 
     const fins=state.player.equipment?.feet==='divingFins';
     const postureSpeed=THREE.MathUtils.lerp(PLAYER.WALK_SPEED,PLAYER.CROUCH_SPEED,this.crouchBlend);
-    const moveSpeed=(this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed)*(inWater?1:wadeFactor(this.depth)*(fins?FINS.LAND:1));
+    const moveSpeed=(this.sprinting?PLAYER.SPRINT_SPEED:postureSpeed)*(this.caught?.4:1)*(inWater?1:wadeFactor(this.depth)*(fins?FINS.LAND:1));
 
     // Ground movement follows the body heading, while free-look can rotate the camera independently.
     this.camera.rotation.order='YXZ';

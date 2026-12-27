@@ -4,7 +4,7 @@ export type FirearmId='salvageRevolver'|'fieldShotgun'|'crossbow'|'pipeShotgun'|
 export interface FirearmDefinition {itemId:FirearmId;ammoItemId:'pistolAmmo'|'shotgunShells'|'rifleAmmo'|'arrow';magazineSize:number;damage:number;fireInterval:number;/** Whole magazine, or one round with `single`. */reloadSeconds:number;range:number;spreadRadians:number;recoil:number;durabilityPerShot:number;pellets:number;
   /** Metres at which a scavenger hears the shot. */noise:number;/** Fires for as long as the button is held. */auto?:boolean;/** Rounds go in one by one; a shot ends the loading. */single?:boolean;/** Shoots a bolt that flies, metres per second. */boltSpeed?:number;/** How much the view closes in while aiming. */zoom?:number;/** Aims through its own scope. */scope?:boolean;
   sound:'weapon.revolver'|'weapon.shotgun'|'weapon.pistol'|'weapon.smg'|'weapon.rifle'|'weapon.hunting'|'weapon.crossbow';/** Parts of one repair at a workbench. */repair:Partial<Record<ItemId,number>>}
-export type StructuralGrade='wood'|'stone'|'metal';
+export type StructuralGrade='wood'|'stone'|'metal'|'armored';
 export const FIREARMS:Record<FirearmId,FirearmDefinition>={
   salvageRevolver:{itemId:'salvageRevolver',ammoItemId:'pistolAmmo',magazineSize:6,damage:34,fireInterval:.42,reloadSeconds:1.55,range:58,spreadRadians:.006,recoil:.012,durabilityPerShot:1,pellets:1,noise:36,sound:'weapon.revolver',repair:{metal:16,machineParts:1}},
   fieldShotgun:{itemId:'fieldShotgun',ammoItemId:'shotgunShells',magazineSize:4,damage:9,fireInterval:.92,reloadSeconds:2.35,range:32,spreadRadians:.075,recoil:.038,durabilityPerShot:2,pellets:8,noise:48,sound:'weapon.shotgun',repair:{metal:24,machineParts:2}},
@@ -23,7 +23,7 @@ export const AIM_ZOOM=1.3;
 export const AIM_SPREAD=.55;
 /** Firearms can breach doors, with higher building grades resisting the impact. */
 export function firearmDoorDamage(weapon:FirearmDefinition,distance:number,grade:StructuralGrade):number{
-  const resistance:Record<StructuralGrade,number>={wood:1,stone:.42,metal:.18};
+  const resistance:Record<StructuralGrade,number>={wood:1,stone:.42,metal:.18,armored:.06};
   const falloff=Math.max(.5,1-Math.max(0,distance)/weapon.range*.5);
   return weapon.damage*falloff*resistance[grade];
 }

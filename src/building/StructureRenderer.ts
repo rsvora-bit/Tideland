@@ -39,20 +39,20 @@ export class StructureRenderer {
     }else if(piece==='wall'){
       if(grade==='stone')for(let row=0;row<5;row++)this.box(g,S-(row%2?.08:0),H/5-.025,T+(row%2?.025:0),0,(row+.5)*H/5,0,surface);else for(let panel=0;panel<3;panel++)this.box(g,S/3-.035,H-.12,T,panel*S/3-S/3,H/2,0,surface);
       for(const x of [-S/2+.06,S/2-.06])this.box(g,.13,H,T+.09,x,H/2,0,trim);for(const y of [.08,H-.08])this.box(g,S,.13,T+.08,0,y,0,trim);
-      if(grade==='metal')for(const x of [-S/6,S/6])this.box(g,.035,H-.18,T+.035,x,H/2,0,trim);
+      if(grade!=='stone')for(const x of [-S/6,S/6])this.box(g,.035,H-.18,T+.035,x,H/2,0,trim);
     }else if(piece==='doorway'){
       const side=(S-DW)/2;this.box(g,side,H,T,-(DW+side)/2,H/2,0,surface);this.box(g,side,H,T,(DW+side)/2,H/2,0,surface);this.box(g,DW,H-DH,T,0,DH+(H-DH)/2,0,surface);
       for(const x of [-DW/2-.07,DW/2+.07])this.box(g,.14,H,T+.09,x,H/2,0,trim);this.box(g,DW+.28,.16,T+.09,0,DH+.08,0,trim);
     }else if(piece==='door'){
       g.position.x=-DW/2;for(let panel=0;panel<3;panel++)this.box(g,DW/3-.025,DH-.06,.10,(panel+.5)*DW/3,DH/2,0,surface);for(const y of [.13,DH-.13])this.box(g,DW-.04,.13,.15,DW/2,y,0,trim);for(const x of [.07,DW-.07])this.box(g,.11,DH-.08,.15,x,DH/2,0,trim);this.box(g,.065,.18,.18,DW-.16,DH*.48,.06,trim);
     }else{
-      this.box(g,S-.04,T,S-.04,0,T/2,0,surface);for(const z of [-S/2+.06,S/2-.06])this.box(g,S,.12,.12,0,T+.015,z,trim);for(const x of [-S/2+.06,S/2-.06])this.box(g,.12,.12,S,x,T+.015,0,trim);if(piece==='roof'&&grade==='metal')for(const x of [-S/4,S/4])this.box(g,.035,.04,S-.18,x,T+.085,0,trim);
+      this.box(g,S-.04,T,S-.04,0,T/2,0,surface);for(const z of [-S/2+.06,S/2-.06])this.box(g,S,.12,.12,0,T+.015,z,trim);for(const x of [-S/2+.06,S/2-.06])this.box(g,.12,.12,S,x,T+.015,0,trim);if(piece==='roof'&&grade!=='stone')for(const x of [-S/4,S/4])this.box(g,.035,.04,S-.18,x,T+.085,0,trim);
     }
     this.batch(g);if(piece==='door'){const hit=new THREE.Mesh(new THREE.BoxGeometry(DW-.035,DH-.03,.105),this.interactionMaterial);hit.position.set(DW/2,DH/2,0);g.add(hit);}return g;
   }
   /** Solid stand-in for the pieces that came with v0.20: preview, aiming volume and what is seen without the model files. */
   private makeSimple(piece:PieceType,ghost:boolean,grade:StructureGrade){
-    const g=new THREE.Group(),material=grade==='stone'?this.stone:grade==='metal'?this.metal:this.wood;
+    const g=new THREE.Group(),material=grade==='stone'?this.stone:grade==='wood'?this.wood:this.metal;
     if(piece==='shutter')this.box(g,WINDOW.WIDTH-.03,WINDOW.HEIGHT-.04,.05,WINDOW.WIDTH/2,WINDOW.SILL+WINDOW.HEIGHT/2,0,material);
     else if(piece==='hatch')this.box(g,HATCH-.03,.05,HATCH-.03,0,.005,HATCH/2,material);
     else if(isTriangle(piece)){
@@ -111,7 +111,7 @@ export class StructureRenderer {
   /** Hair-thin pieces of every building material, so that the first wall placed in the game does not wait for its shaders. */
   warm(position:THREE.Vector3):{dispose():void}{
     const group=new THREE.Group();group.name='Building warm-up';const batches=new PieceBatches(group),matrix=new THREE.Matrix4().compose(position,new THREE.Quaternion(),new THREE.Vector3(1e-5,1e-5,1e-5)),seen=new Set<THREE.Material>();
-    for(const grade of ['wood','stone','metal'] as const)for(const piece of ['wall','foundation','floor','window','door','shutter'] as const){const parts=(this.parts(piece,grade)??[]).filter(part=>!Array.isArray(part.material)&&!seen.has(part.material));for(const part of parts)seen.add(part.material as THREE.Material);if(parts.length)batches.put(`${piece}_${grade}`,'warm',parts,matrix);}
+    for(const grade of ['wood','stone','metal','armored'] as const)for(const piece of ['wall','foundation','floor','window','door','shutter'] as const){const parts=(this.parts(piece,grade)??[]).filter(part=>!Array.isArray(part.material)&&!seen.has(part.material));for(const part of parts)seen.add(part.material as THREE.Material);if(parts.length)batches.put(`${piece}_${grade}`,'warm',parts,matrix);}
     this.group.add(group);return{dispose:()=>{batches.dispose();group.removeFromParent();}};
   }
   private readonly placed=new Map<string,string>();

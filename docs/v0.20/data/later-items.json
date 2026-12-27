@@ -186,18 +186,6 @@
   "reason": "Food does not spoil"
  },
  {
-  "id": "woodBarricade",
-  "en": "Timber barricade",
-  "cs": "Dřevěná barikáda",
-  "reason": "Needs attacks on bases"
- },
- {
-  "id": "shotgunTrap",
-  "en": "Shotgun trap",
-  "cs": "Broková past",
-  "reason": "Needs attacks on bases"
- },
- {
   "id": "chestLock",
   "en": "Chest lock",
   "cs": "Zámek na bednu",

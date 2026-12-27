@@ -1,3 +1,4 @@
+import type {StructureGrade} from '../core/types';
 import type {Settings} from '../core/types';
 import {CUES,LEGACY_PLAY_CUES,type CueSpec} from './cues';
 import {clamp01,edgeFade,hashString,occlusionFilter,pickVariation,seededRandom,terrainOcclusion,type HeightSampler,type ShoreProbe,type SpatialSoundEvent,type Vec3Like} from './spatial';
@@ -52,7 +53,7 @@ function setPannerPosition(p:PannerNode,pos:Vec3Like,t:number,tau=0){
  */
 interface RoofSound {hz:number;q:number;gain:number}
 /** Boards knock low, stone swallows most of it, sheet metal rattles bright. */
-const ROOF_SOUND:Record<'wood'|'stone'|'metal',RoofSound>={wood:{hz:520,q:.8,gain:.85},stone:{hz:210,q:.7,gain:.4},metal:{hz:2700,q:1.5,gain:.95}};
+const ROOF_SOUND:Record<StructureGrade,RoofSound>={wood:{hz:520,q:.8,gain:.85},stone:{hz:210,q:.7,gain:.4},metal:{hz:2700,q:1.5,gain:.95},armored:{hz:1500,q:1.2,gain:.6}};
 export class AudioMixer {
   private ctx:AudioContext|null=null;
   private master:GainNode|null=null;private limiter:DynamicsCompressorNode|null=null;private meter:AnalyserNode|null=null;
@@ -171,7 +172,7 @@ export class AudioMixer {
 
   private cover:RoofSound|null=null;private closed=0;
   /** Rain on a roof: walls take the open rain away, the roof drums in the voice of what it is made of. */
-  setShelter(shelter:{roof:boolean;closed:number;cover:'wood'|'stone'|'metal'|null}){const cover=shelter.roof?ROOF_SOUND[shelter.cover??'wood']:null;if(cover===this.cover&&Math.abs(shelter.closed-this.closed)<.05)return;this.cover=cover;this.closed=shelter.roof?shelter.closed:0;this.updateBeds();}
+  setShelter(shelter:{roof:boolean;closed:number;cover:StructureGrade|null}){const cover=shelter.roof?ROOF_SOUND[shelter.cover??'wood']:null;if(cover===this.cover&&Math.abs(shelter.closed-this.closed)<.05)return;this.cover=cover;this.closed=shelter.roof?shelter.closed:0;this.updateBeds();}
   private hall:{send:GainNode;wet:GainNode;room:ConvolverNode}|null=null;private echo=0;
   /** Bare walls round the player, 0 outside to 1 deep in a tunnel: steps and engines come back from them and the weather stays outside. */
   setEcho(amount:number){

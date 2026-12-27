@@ -45,6 +45,9 @@ A slow turn at 1600×900 (`release-cost.mjs`, one run of each build, two rounds)
 
 The road is somewhat slower (98 against 102 to 114 FPS). Heap 514 MB against 459 MB, read once each. Menu and a new world, four runs each: menu 6.6 s against 6.5 s, new world 7.5 s against 6.8 s.
 
+## Stage O1 on the M5, High
+One run of the budget scene after the armour and the defence (QA build, 2026-12-27): GPU p50 10.9 ms, p95 12.3 ms, 453 draw calls, 2.37 M triangles, menu 5,284 ms: within the limits. **World entry 503 ms is over its limit of 350.** The scene holds no raid. Unit tests: 1,972 passed.
+
 ## Stage N on the M5, High
 One run of the budget scene after the weapons (QA build, 2026-12-27): GPU p50 8.4 ms, p95 12.0 ms, 452 draw calls, 2.37 M triangles, scene textures 23.7 MiB: within the limits. **Menu 5,745 ms (limit 5,500) and world entry 533 ms (limit 350) are over them.** Stage L had 5,363 and 508 ms. Unit tests: 1,948 passed.
 

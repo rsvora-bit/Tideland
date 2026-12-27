@@ -8,7 +8,7 @@ export const PANEL_COPY = {
   now: ['Now', 'Teď'], standard: ['Default', 'Výchozí'], restore: ['Restore default', 'Vrátit výchozí'], on: ['On', 'Zapnuto'], off: ['Off', 'Vypnuto'],
 } as const satisfies Record<string, readonly [string, string]>;
 export type PanelKey = keyof typeof PANEL_COPY;
-const G: Record<string, string> = { WOOD: 'DŘEVO', STONE: 'KÁMEN', METAL: 'KOV', TWIG: 'VĚTVE' }, P: Record<string, string> = { FOUNDATION: 'ZÁKLAD', WALL: 'STĚNA', DOORWAY: 'DVEŘNÍ RÁM', DOOR: 'DVEŘE', FLOOR: 'PODLAHA', ROOF: 'STŘECHA' };
+const G: Record<string, string> = { WOOD: 'DŘEVO', STONE: 'KÁMEN', METAL: 'KOV', ARMORED: 'PANCÍŘ', TWIG: 'VĚTVE' }, P: Record<string, string> = { FOUNDATION: 'ZÁKLAD', WALL: 'STĚNA', DOORWAY: 'DVEŘNÍ RÁM', DOOR: 'DVEŘE', FLOOR: 'PODLAHA', ROOF: 'STŘECHA' };
 /** Ordered replacements for the maintenance panel. */
 export const HAMMER_CS: readonly (readonly [RegExp, string | ((m: string, ...g: string[]) => string)])[] = [
   [/^(FOUNDATION|WALL|DOORWAY|DOOR|FLOOR|ROOF)$/, m => P[m]!], [/^UPGRADE TO (\w+)$/, (_, g) => `VYLEPŠIT: ${G[g] ?? g}`], [/^MAX GRADE$/, 'NEJVYŠŠÍ STUPEŇ'], [/^NO HIGHER TIER$/, 'Vyšší stupeň není'], [/^REPAIR \+(\d+) HP$/, 'OPRAVIT +$1'], [/^FULL HEALTH$/, 'Bez poškození'],

@@ -137,6 +137,7 @@ export const CUES:Record<string,CueSpec>={
   ]},{variations:3,ref:6,max:90,maxVoices:2}),
 
   'weapon.revolver':spec({duration:.2,layers:[noise('bandpass',1250,.34,.16,{freqEnd:260,q:.72}),tone('triangle',118,48,.16,.13,{sweep:.11})]},{ref:5,max:140,maxVoices:3,variations:3}),
+  'defence.lock':spec({duration:.34,layers:[tone('square',1180,1180,.05,.05,{delay:0}),tone('square',1480,1480,.05,.06,{delay:.09}),noise('bandpass',2100,.05,.16,{delay:.13,q:5})]},{ref:3,max:45,maxVoices:2}),
   'weapon.shotgun':spec({duration:.24,layers:[noise('bandpass',880,.42,.19,{freqEnd:183,q:.72}),tone('triangle',83,34,.2,.15,{sweep:.11})]},{ref:5,max:160,maxVoices:3,variations:3}),
   'weapon.pistol':spec({duration:.2,layers:[noise('bandpass',1500,.33,.12,{freqEnd:340,q:.7}),tone('triangle',138,56,.14,.10,{sweep:.09}),noise('highpass',3200,.07,.03,{color:'white'})]},{ref:5,max:140,maxVoices:3,variations:3}),
   'weapon.smg':spec({duration:.17,layers:[noise('bandpass',1350,.32,.095,{freqEnd:320,q:.7}),tone('triangle',126,54,.14,.08,{sweep:.07}),noise('bandpass',2900,.05,.025,{delay:.045,color:'white',q:2})]},{ref:5,max:140,maxVoices:5,variations:5}),
@@ -271,7 +272,7 @@ const LEVELS:Readonly<Record<string,number>>={
   'weapon.revolver':-21,'weapon.shotgun':-18,'weapon.pistol':-21,'weapon.smg':-22,'weapon.rifle':-19,'weapon.hunting':-17,'weapon.silenced':-34,'weapon.crossbow':-33,'combat.magazine':-37,'combat.shell':-38,'combat.cycle':-35,'combat.crank':-38,'combat.swing':-42,'combat.flesh':-34,'combat.wood':-33,'combat.stone':-33,'combat.reload':-37,'combat.bow':-34,
   'foley.pickup':-35,'foley.build':-31,'foley.door':-34,'foley.torch.light':-34,'foley.torch.out':-38,'foley.eat':-38,'foley.drink':-35,'foley.fill':-35,'foley.wood':-38,'foley.stone':-38,
   'foley.repair':-31,'foley.demolish':-27,'foley.upgrade':-31,'foley.craft':-37,'foley.item.move':-43,'foley.equip':-41,'foley.bag':-40,'foley.crate':-35,'foley.locker':-34,'foley.pour':-35,'foley.reel':-42,'foley.fish.bite':-34,'foley.line.snap':-34,'train.bell':-30,'bike.bell':-31,'train.lever':-36,'train.joint':-34,'train.frog':-31,'train.joint.bridge':-32,'train.points':-30,'train.stop':-29,'train.switch':-40,'train.air':-32,'train.engine.stop':-27,'train.door':-33,'device.fuse':-34,'device.reader':-37,'device.gate':-29,'device.button':-39,'rig.groan':-31,'rig.slap':-30,'rig.chain':-36,'ice.crack':-29,'ice.break':-24,'nature.ice.sing':-31,'nature.snow.slip':-36,'nature.snow.gust':-32,
-  'music':-33,'music.bow':-36,'music.low':-35,'music.glass':-35,'music.drum':-31,'ui.click':-37,'ui.error':-37,'ui.alarm':-29,
+  'music':-33,'music.bow':-36,'music.low':-35,'music.glass':-35,'music.drum':-31,'ui.click':-37,'ui.error':-37,'ui.alarm':-29,'defence.lock':-35,
   'weather.thunder.near':-18,'weather.thunder.mid':-22,'weather.thunder.far':-27,'weather.drip':-41,
   'bird.gull':-27,'bird.tit':-32,'bird.robin':-31,'bird.finch':-32,'bird.chirp':-36,'bird.raven':-27,'bird.buzzard':-28,'bird.owl':-28,'bird.flush':-36,
   'critter.squirrel':-35,'critter.crab.scuttle':-42,'critter.crab.dig':-41,'critter.frog.croak':-35,'critter.frog.plop':-38,

@@ -11,7 +11,7 @@ export const ICONS_V16:ReadonlySet<string>=new Set<ItemId>([
 ]);
 /** New things of v0.21 (`build_items_v21.py`). */
 export const ICONS_V21:ReadonlySet<string>=new Set<ItemId>([
-  'medicalSyringe','detoxPills','oreTea','woodTea','scrapTea','electricFuse','blueAccessCard','redAccessCard','sewingKit','blueprint','salvagedAxe','salvagedIcepick','chainsaw','jackhammer','fieldPack','electricFurnace','mixingTable','gearLocker',
+  'medicalSyringe','detoxPills','oreTea','woodTea','scrapTea','electricFuse','blueAccessCard','redAccessCard','sewingKit','blueprint','salvagedAxe','salvagedIcepick','chainsaw','jackhammer','fieldPack','electricFurnace','mixingTable','gearLocker','woodBarricade','shotgunTrap','autoTurret',
 ]);
 /** Weapons, their parts and armour (`build_weapons_v21.py`); their pictures lie beside the ones above. */
 export const ICONS_WEAPONS_V21:ReadonlySet<string>=new Set<ItemId>([

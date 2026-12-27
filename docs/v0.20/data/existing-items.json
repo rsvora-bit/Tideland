@@ -868,5 +868,35 @@
   "needs": [],
   "hand": false,
   "state": "new in v0.21"
+ },
+ "woodBarricade": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Hurts and slows whoever touches it; raiders hack through",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "shotgunTrap": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Fires shells at raiders within 5 m",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "autoTurret": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Takes a gun, its rounds and 10 W; watches 25 m",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
  }
 }

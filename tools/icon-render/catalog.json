@@ -158,5 +158,8 @@
   "hazmatSuit",
   "semiAutoBody",
   "smgBody",
-  "rifleBody"
+  "rifleBody",
+  "autoTurret",
+  "shotgunTrap",
+  "woodBarricade"
 ]
