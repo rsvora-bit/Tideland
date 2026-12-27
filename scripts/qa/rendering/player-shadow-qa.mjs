@@ -20,5 +20,5 @@ await g.wait(1800);s=await state();g.check(s.lamp===JSON.parse(fire).id&&s.dark>
 const spots=await api(()=>window.__TIDELAND.switchesForTest().map(s=>({id:s.id,at:s.at,out:s.out})));
 for(const key of ['metro','under','station','rig-1','rig-large']){const s0=spots.find(s=>s.id.includes(key));if(!s0)continue;
   await api(([s])=>{const a=window.__TIDELAND;a.teleport({x:s.at[0]+s.out[0]*2.2,y:s.at[1]-1.2,z:s.at[2]+s.out[2]*2.2});},[s0]);await g.wait(2200);const n=await state();g.check(!!n.lamp&&n.dark>.2,`a lamp throws it at ${s0.id}`,`dark ${n.dark.toFixed(2)}`);if(n.from){await away(n.from);await g.wait(500);}await g.shot(`lamp-${s0.id}`);}
-await g.page.keyboard.press('Tab');await g.wait(300);await g.page.keyboard.press('Tab');
+await api(()=>window.__TIDELAND.dev('fly'));await g.wait(500);const up=await state();g.check(!up.sun&&!up.lamp,'nobody who flies has a shadow');await api(()=>window.__TIDELAND.dev('fly'));await g.wait(900);g.check(!!(await state()).lamp,'it is back after the flight');
 await g.finish();await g.browser.close();

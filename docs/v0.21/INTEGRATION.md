@@ -161,7 +161,7 @@ Assigned by the owner. The world revision stays 14. New optional field `progress
 | --- | --- | --- |
 | Oil rigs | 171 to 180 degrees and 1,889 to 2,239 m apart on ten seeds (before 8 to 54 degrees, mostly about 400 m) | `rig-spread.test.ts` |
 | Light switches | 32 on the test island; one switch, one zone, kept in `progression.darkStations` | `switches-qa` 2/2: each seen, reached, works both ways |
-| Shadow of the player | the sun sees a body of 1,100 triangles; a lamp throws one soft patch from a picture of 128 points; no light and no shadow map added | `player-shadow-qa` 6/6; it compares pictures with and without the shadow |
+| Shadow of the player | the sun sees a body of 1,100 triangles; a lamp throws one soft patch from a picture of 128 points; no light and no shadow map added | `player-shadow-qa` 8/8; it compares pictures with and without the shadow |
 | Figure | loaded with the first opening of the inventory (150 ms there), nothing drawn while it is shut, turned with the mouse | `survivor-figure-qa` 7/7 |
 | People | scavenger, lookout and guard with two heads each, three levels of detail | `survivor-figure.test.ts`, `guards-look`, `weapons-qa` 18/18 |
 
