@@ -11,7 +11,7 @@ const WHITE:Tint=[.66,.70,.68],PALE:Tint=[.52,.58,.56],TEAL:Tint=[.10,.25,.26],F
 const H=LAB.HIGH,P=LAB.PITCH,T=.2;
 interface Lamp{x:number;y:number;z:number;room:number;/** Emergency light burns without power. */always:boolean;color:Tint;power:number}
 export interface LabBoard{room:number;m:THREE.Matrix4;kind:LabRoomKind|'exit';width:number}
-export interface LabGate{room:number;/** Place of the leaf and the card reader. */m:THREE.Matrix4;reader:THREE.Matrix4}
+export interface LabGate{room:number;/** Place of the leaf and the card reader. */m:THREE.Matrix4;reader:THREE.Matrix4;/** Button inside the store, for a door that shuts by itself. */exit:THREE.Matrix4}
 export const LAB_ROOM_NAMES:Readonly<Record<LabRoomKind,readonly [string,string]>>={pool:['Moon pool','Vstupní bazén'],corridor:['Corridor','Chodba'],research:['Research','Výzkum'],technical:['Pump room','Strojovna'],store:['Secure store','Zajištěný sklad'],living:['Quarters','Ubikace'],service:['Service','Servis'],stairs:['Upper deck','Horní patro'],landing:['Lower deck','Dolní patro']};
 
 /** Builds one laboratory from its plan: rooms seen from inside, the hull seen from the sea, and everything that is solid. Local coordinates; the group stands at the place of the laboratory. */
@@ -73,7 +73,7 @@ export class LabWorks{
           const c=within(wall,(x0+x1)/2,(y0+y1)/2,-T/2);kit.solid(c,[x1-x0,y1-y0,T]);const o=within(wall,(x0+x1)/2,(y0+y1)/2,-T);hull.box('sheet',o,[x1-x0,y1-y0,.05],HULL,[1]);};
       if(door){face(-h-T,-LAB.DOOR,0,H);face(LAB.DOOR,h+T,0,H);face(-LAB.DOOR,LAB.DOOR,LAB.LINTEL,H);this.neck(kit,hull,wall,h,door.locked&&r.kind==='store');
         this.boards.push({room:r.id,m:within(wall,0,2.52,.09),kind:this.lab.rooms[door.to]!.kind,width:1.3});if(way[r.id]===dir)this.boards.push({room:r.id,m:within(wall,1.32,1.75,.03),kind:'exit',width:.8});
-        if(door.locked&&r.kind!=='store'){const gate=within(wall,0,0,-(4-h));this.gates.push({room:door.to,m:gate,reader:within(wall,1.05,1.3,.06)});kit.box('steel',within(wall,1.05,1.3,.05),[.24,.34,.09],DARK);kit.box('glow',within(wall,1.05,1.4,.1),[.14,.06,.02],[1,.18,.08]);kit.box('enamel',within(wall,1.05,1.24,.1),[.16,.05,.02],YELLOW);}}
+        if(door.locked&&r.kind!=='store'){const gate=within(wall,0,0,-(4-h));this.gates.push({room:door.to,m:gate,reader:within(wall,1.05,1.3,.06),exit:within(gate,1.05,1.3,-(4-LAB.HALF)-.06,Math.PI)});{const b=this.gates.at(-1)!.exit;kit.box('steel',within(b,0,0,-.01),[.2,.28,.08],DARK);kit.box('enamel',within(b,0,0,.04),[.11,.11,.03],[.12,.42,.20]);}kit.box('steel',within(wall,1.05,1.3,.05),[.24,.34,.09],DARK);kit.box('glow',within(wall,1.05,1.4,.1),[.14,.06,.02],[1,.18,.08]);kit.box('enamel',within(wall,1.05,1.24,.1),[.16,.05,.02],YELLOW);}}
       else{
         const window=!narrow&&r.kind!=='store'&&r.kind!=='technical'&&r.stair!==dir&&(pool||r.kind==='research'||r.kind==='living'?true:rand()<.6);
         if(window){const w=1.05,y0=1.12,y1=2.12;face(-h-T,-w,0,H);face(w,h+T,0,H);face(-w,w,0,y0);face(-w,w,y1,H);

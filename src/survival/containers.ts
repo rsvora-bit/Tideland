@@ -9,7 +9,7 @@ import {HOMESTEAD_RADIUS,isPlayerPlaceableStationKind} from './stations';
 export const CONTAINER_REVISION=9;
 /** Which kinds a new island gets; written into its save. */
 export const LOOT_EDITION=2;
-export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;/** Stands on a built floor below the ground. */floor?:boolean;/** Nailed shut: needs a pry bar and holds more. */nailed?:boolean;/** Swims on the sea. */float?:boolean}
+export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;/** Stands on a built floor below the ground. */floor?:boolean;/** Nailed shut: needs a pry bar and holds more. */nailed?:boolean;/** Swims on the sea. */float?:boolean;/** What lies in it for certain, on top of the rest. */prize?:readonly ItemStack[]}
 export interface ContainerRule {/** Hit points of a whole one; 0 means it is opened by hand. */hp:number;/** Seconds of play until it is back. */renew:number;/** Things it holds at least. */least:number;loot:readonly {item:ItemId;min:number;max:number;chance:number}[]}
 export const CONTAINERS:Readonly<Record<ContainerKind,ContainerRule>>={
   barrelBlue:{hp:50,renew:1500,least:1,loot:[{item:'scrap',min:2,max:5,chance:1},{item:'metal',min:6,max:14,chance:.3},{item:'wiring',min:1,max:1,chance:.2},{item:'gears',min:1,max:1,chance:.14},{item:'rope',min:1,max:1,chance:0.1},{item:'tarp',min:1,max:1,chance:0.06}]},
@@ -59,7 +59,7 @@ const memories=(state:GameState):ContainerMemories=>ensureProgression(state).con
 export const containerPresent=(state:GameState,id:string)=>state.progression?.containers?.[id]?.emptied===undefined;
 /** Empties a container and hands out its contents once; null when it is already empty. */
 export function emptyContainer(state:GameState,seed:number,spot:ContainerSpot):ItemStack[]|null{
-  if(!containerPresent(state,spot.id))return null;const all=memories(state),cycle=all[spot.id]?.cycle??0;all[spot.id]={cycle,emptied:state.elapsed};return [...containerLoot(seed,spot.id,spot.kind,cycle),...(spot.nailed?nailedLoot(seed,spot.id,cycle):[]),...rareLoot(seed,spot.id,spot.kind,cycle)];
+  if(!containerPresent(state,spot.id))return null;const all=memories(state),cycle=all[spot.id]?.cycle??0;all[spot.id]={cycle,emptied:state.elapsed};return [...containerLoot(seed,spot.id,spot.kind,cycle),...(spot.nailed?nailedLoot(seed,spot.id,cycle):[]),...rareLoot(seed,spot.id,spot.kind,cycle),...(spot.prize??[]).map(stack=>({...stack}))];
 }
 /** Hit points left, read from the saved state. */
 export function containerHealth(state:GameState,spot:ContainerSpot):number{const max=CONTAINERS[spot.kind].hp;return containerPresent(state,spot.id)?Math.max(0,max-(state.progression?.containers?.[spot.id]?.damage??0)):0;}

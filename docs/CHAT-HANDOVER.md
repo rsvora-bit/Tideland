@@ -29,6 +29,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- 2026-12-27, **v0.21, stages A to E are built:** inventory, crafting, tree, new items, Small Oil Rig (world revision 14; older islands stay as they are). Next is F, the trains. The looks of B to E wait for Roman.
 - 2026-12-27, **v0.21 has begun:** v0.20.0 is released and stays as it is. [Plan with the decisions](V0.21.0-SURVIVAL-2-PLAN.md), [backlog](v0.21/BACKLOG.md). Work goes stage by stage from A to J; no release, no change of main or tags without Roman.
 - 2026-12-26, **items after Roman's descriptions:** all 123 items compared; 25 have a new model and icon (`models-v16`, `icons-v16`), two more only an icon; pictures in the [gallery](v0.20/GALLERY.md), not approved yet. Forty new items are written up in [v0.21-ITEMS](v0.21-ITEMS.md), none is built. Only targeted tests ran. **Next:** Roman's look and playtest, then one Full Release QA on the final candidate.
 - 2026-12-26, the state before that: the package after Roman's second playtest is done: HUD, holes in the metro, sea bed, fish, [long frames](v0.20/reports/PERFORMANCE-HOTFIX.md), [check of the main island](v0.20/reports/ISLAND-CHECK.md), the points of Gemini's review and the [proposal for v0.21](v0.21-PROPOSAL.md). Only targeted tests ran on it; the Full Release QA below is older. **Next:** Roman's playtest and the RTX 5060 benchmark, new icons and models when they arrive, then one Full Release QA on the final candidate. Not released; main and tags untouched.

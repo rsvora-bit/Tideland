@@ -3,16 +3,18 @@ import type {Station} from '../survival/stations';
 import type {TechNodeId,TechState} from '../crafting/techTree';
 export type Vec3 = {x:number; y:number; z:number};
 export type WorldGeneration=1|2|3|4|5;
-export type WorldRevision=1|2|3|4|5|6|7|8|9|10|11|12|13;
+export type WorldRevision=1|2|3|4|5|6|7|8|9|10|11|12|13|14;
 /** Island shape of a new world. Saved worlds keep the revision they were created with. */
-export const LATEST_WORLD_REVISION:WorldRevision=13;
+export const LATEST_WORLD_REVISION:WorldRevision=14;
 /** The last island without roads, railway and metro. A development or QA build still makes one for comparison, with `?world=11`. */
 export const BEFORE_TRANSPORT:WorldRevision=11;
 /** The last island before the deep sea; `?world=12` in a development or QA build. */
 export const BEFORE_OCEAN:WorldRevision=12;
 /** The deep sea with its laboratories. */
 export const OCEAN_REVISION=13 as const;
-export function newWorldRevision(search:string,testBuild:boolean):WorldRevision{const asked=testBuild?new URLSearchParams(search).get('world'):null;return asked==='11'?BEFORE_TRANSPORT:asked==='12'?BEFORE_OCEAN:LATEST_WORLD_REVISION;}
+/** The oil rig, fuses and coloured access cards; `?world=13` in a development or QA build makes the island before it. */
+export const RIG_REVISION=14 as const;
+export function newWorldRevision(search:string,testBuild:boolean):WorldRevision{const asked=testBuild?new URLSearchParams(search).get('world'):null;return asked==='11'?BEFORE_TRANSPORT:asked==='12'?BEFORE_OCEAN:asked==='13'?OCEAN_REVISION:LATEST_WORLD_REVISION;}
 /** Items added in v0.21. */
 export type ItemIdV21='electricFurnace'|'mixingTable'|'gearLocker'|'medicalSyringe'|'detoxPills'|'oreTea'|'woodTea'|'scrapTea'|'electricFuse'|'blueAccessCard'|'redAccessCard'|'sewingKit'|'salvagedAxe'|'salvagedIcepick'|'chainsaw'|'jackhammer'|'fieldPack'|'blueprint';
 /** Items added in v0.20. */

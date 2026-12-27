@@ -1,5 +1,6 @@
 import { LAB, LAB_DIRS, labHalf, labWorld, type Lab, type LabRoom, type LabRoomKind } from '../../world/labPlan';
 import type { Pen } from './mapRailway';
+import { RIG_DECKS, RIG_ROOMS, RIG_STAIRS, rigWorld, type Rig } from '../../world/rigPlan';
 
 /** Laboratories on the sea bed on the map: a sign from afar, the rooms from near, and a card with the plan of every floor. All of it comes from the plan the laboratory was built from. */
 const TINT: Readonly<Record<LabRoomKind, string>> = { pool: '#2f9fb4', corridor: '#51615f', research: '#5f8f83', technical: '#8b6a45', store: '#8d4334', living: '#8a8157', service: '#5a7383', stairs: '#6d7470', landing: '#6d7470' };
@@ -35,4 +36,19 @@ export function drawCraft({ c, ink }: Pen, x: number, y: number, s: number, yaw:
   if (kind === 'bicycle') { c.beginPath(); c.arc(0, 0, s, 0, 7); c.fillStyle = ink; c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#f2e3b8'; for (const k of [-.46, .46]) { c.beginPath(); c.arc(k * s, s * .22, s * .30, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-.46 * s, s * .22); c.lineTo(-.14 * s, -.30 * s); c.lineTo(.34 * s, -.30 * s); c.lineTo(.46 * s, s * .22); c.moveTo(.34 * s, -.30 * s); c.lineTo(.26 * s, -.52 * s); c.stroke(); }
   else { c.rotate(-yaw); c.beginPath(); c.moveTo(0, -s * 1.15); c.quadraticCurveTo(s * .62, -s * .35, s * .46, s * .85); c.lineTo(-s * .46, s * .85); c.quadraticCurveTo(-s * .62, -s * .35, 0, -s * 1.15); c.closePath(); c.fill(); c.stroke(); }
   c.restore();
+}
+
+export const rigTitle = (cs: boolean): string => cs ? 'Ropná plošina' : 'Oil rig';
+/** The rig on the map: a tower on a deck from afar, the outline of the deck from near. */
+export function drawRig({ c, X, Y, u, ink }: Pen, rig: Rig, scale: number, chosen: boolean): void {
+  const x = X(rig.x), y = Y(rig.z), s = u * .68, rim = chosen ? '#d98f62' : '#f0b429';
+  if (scale * 13 > u * .8) { const d = RIG_DECKS[1]!; c.beginPath(); ([[d.x0, d.z0], [d.x1, d.z0], [d.x1, d.z1], [d.x0, d.z1]] as const).forEach(([a, b], i) => { const p = rigWorld(rig, a, 0, b); if (i) c.lineTo(X(p.x), Y(p.z)); else c.moveTo(X(p.x), Y(p.z)); }); c.closePath(); c.fillStyle = '#51615f'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = ink; c.stroke(); }
+  c.beginPath(); c.arc(x, y, s, 0, 7); c.fillStyle = ink; c.fill(); c.lineWidth = chosen ? 3 : 2.2; c.strokeStyle = rim; c.stroke();
+  c.beginPath(); c.moveTo(x - s * .55, y + s * .22); c.lineTo(x + s * .55, y + s * .22); c.moveTo(x - s * .4, y + s * .22); c.lineTo(x - s * .4, y + s * .6); c.moveTo(x + s * .4, y + s * .22); c.lineTo(x + s * .4, y + s * .6); c.moveTo(x - s * .24, y + s * .22); c.lineTo(x, y - s * .66); c.lineTo(x + s * .24, y + s * .22); c.moveTo(x - s * .14, y - s * .16); c.lineTo(x + s * .14, y - s * .16); c.lineWidth = 1.8; c.strokeStyle = rim; c.stroke();
+}
+const RIG_NAMES = { generator: ['Generator', 'Generátor'], cabin: ['Crew cabin', 'Kajuta posádky'], control: ['Control room', 'Velín'], workshop: ['Workshop', 'Dílna'] } as const;
+export function rigCard(rig: Rig, cs: boolean, grid: (p: { x: number; z: number }) => string): { title: string; body: string } {
+  const row = (k: string, v: string) => `<dt>${k}</dt><dd>${v}</dd>`, floors = RIG_DECKS.map(d => { const rooms = RIG_ROOMS.filter(r => r.level === d.level), ways = RIG_STAIRS.filter(s => Math.abs(s.y0 - d.y) < .1 || Math.abs(s.y1 - d.y) < .1);
+    return `<figure><svg viewBox="-16 -14 32 33" role="img" aria-label="${cs ? 'Plán patra' : 'Floor plan'} ${d.level + 1}"><rect x="${d.x0}" y="${d.z0}" width="${d.x1 - d.x0}" height="${d.z1 - d.z0}" fill="#51615f" stroke="#0a1210" stroke-width=".35"/>${rooms.map(r => `<rect x="${r.x0}" y="${r.z0}" width="${r.x1 - r.x0}" height="${r.z1 - r.z0}" fill="${r.id === 'control' ? '#8d4334' : '#8b6a45'}" stroke="#0a1210" stroke-width=".35"/><text x="${(r.x0 + r.x1) / 2}" y="${(r.z0 + r.z1) / 2 + 1.1}" text-anchor="middle" font-size="3" font-weight="700" fill="#eef2e6">${RIG_ROOMS.indexOf(r) + 1}</text>`).join('')}${ways.map(s => `<path d="M${s.x0} ${s.z0}L${s.x1} ${s.z1}" stroke="#9fe3e6" stroke-width="1.3"/>`).join('')}</svg><figcaption>${d.level ? `${cs ? 'Paluba' : 'Deck'} ${d.level}` : cs ? 'Přístaviště' : 'Landing'}</figcaption></figure>`; }).join('');
+  return { title: rigTitle(cs), body: `<dl>${row(cs ? 'Čtverec' : 'Square', grid(rig))}${row(cs ? 'Vstup' : 'Entrance', cs ? 'přístaviště pro lodě' : 'landing for boats')}${row(cs ? 'Zamčeno' : 'Locked', cs ? 'velín · pojistka a modrá karta' : 'control room · fuse and blue card')}</dl><div class="plans">${floors}</div><p class="rooms">${RIG_ROOMS.map((r, i) => `${i + 1} ${RIG_NAMES[r.id][cs ? 1 : 0]}`).join(' · ')}</p>` };
 }

@@ -14,3 +14,5 @@ Original work made by scripts for Tideland (Claude Code, December 2026, Blender 
     node tools/world-art/pack-glb.mjs <outDir> <rawDir>/*.glb      then copy to assets-qa/env-art/models-v21 and public/assets/world-art/models-v21
 
 Everything else a player holds shows its ground model (`src/rendering/envArt/heldGround.ts`).
+
+The small oil rig has no model file: `src/rendering/sea/RigWorks.ts` builds it from the plan in `src/world/rigPlan.ts`, on the game's own surface library. Its name, signs and layout are original. Its hum is synthesised like the other sounds.

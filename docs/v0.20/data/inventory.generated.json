@@ -1,7 +1,7 @@
 {
  "summary": {
   "existing": 141,
-  "implemented": 138,
+  "implemented": 141,
   "gradeA": 47,
   "gradeB": 32,
   "plannedC": 0,
@@ -352,7 +352,9 @@
    "stack": 50,
    "durability": 0,
    "recipes": [],
-   "sources": [],
+   "sources": [
+    "world:labs and rig"
+   ],
    "loot": [
     "barrelYellow",
     "supplyCrate",
@@ -732,7 +734,8 @@
    ],
    "loot": [],
    "uses": [
-    "placed"
+    "placed",
+    "opens a locked room"
    ],
    "icon": true,
    "fallbackIcon": true,
@@ -2421,6 +2424,7 @@
    ],
    "loot": [],
    "uses": [
+    "opens a locked room",
     "opens a sealed case"
    ],
    "icon": true,
@@ -2702,7 +2706,7 @@
     "triangles": 1708,
     "lods": 3
    },
-   "unitTests": 4,
+   "unitTests": 5,
    "browserTests": 7,
    "grade": "B",
    "visual": "",
@@ -3064,7 +3068,8 @@
    "sources": [
     "process:furnace",
     "process:largeFurnace",
-    "process:electricFurnace"
+    "process:electricFurnace",
+    "world:labs and rig"
    ],
    "loot": [
     "supplyCrate"
@@ -3521,7 +3526,7 @@
     "lods": 3
    },
    "unitTests": 8,
-   "browserTests": 9,
+   "browserTests": 10,
    "grade": "N",
    "visual": "",
    "work": "",
@@ -6210,9 +6215,13 @@
    "stack": 1,
    "durability": 240,
    "recipes": [],
-   "sources": [],
+   "sources": [
+    "world:labs and rig"
+   ],
    "loot": [],
-   "uses": [],
+   "uses": [
+    "opens a locked room"
+   ],
    "icon": true,
    "fallbackIcon": true,
    "hand": "its ground model",
@@ -6221,8 +6230,8 @@
     "triangles": 2300,
     "lods": 3
    },
-   "unitTests": 1,
-   "browserTests": 1,
+   "unitTests": 2,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Feeds a locked door for four minutes",
@@ -6230,7 +6239,7 @@
    "stage": 21,
    "priority": "P1",
    "needs": [],
-   "state": "missing source"
+   "state": "implemented"
   },
   {
    "id": "blueAccessCard",
@@ -6241,9 +6250,13 @@
    "stack": 1,
    "durability": 4,
    "recipes": [],
-   "sources": [],
+   "sources": [
+    "world:labs and rig"
+   ],
    "loot": [],
-   "uses": [],
+   "uses": [
+    "opens a locked room"
+   ],
    "icon": true,
    "fallbackIcon": true,
    "hand": "its ground model",
@@ -6252,8 +6265,8 @@
     "triangles": 414,
     "lods": 3
    },
-   "unitTests": 1,
-   "browserTests": 1,
+   "unitTests": 2,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Opens doors of the second level",
@@ -6261,7 +6274,7 @@
    "stage": 21,
    "priority": "P1",
    "needs": [],
-   "state": "missing source"
+   "state": "implemented"
   },
   {
    "id": "redAccessCard",
@@ -6272,9 +6285,13 @@
    "stack": 1,
    "durability": 4,
    "recipes": [],
-   "sources": [],
+   "sources": [
+    "world:labs and rig"
+   ],
    "loot": [],
-   "uses": [],
+   "uses": [
+    "opens a locked room"
+   ],
    "icon": true,
    "fallbackIcon": true,
    "hand": "its ground model",
@@ -6283,8 +6300,8 @@
     "triangles": 414,
     "lods": 3
    },
-   "unitTests": 1,
-   "browserTests": 0,
+   "unitTests": 2,
+   "browserTests": 2,
    "grade": "A",
    "visual": "",
    "work": "Opens doors of the third level",
@@ -6292,7 +6309,7 @@
    "stage": 21,
    "priority": "P1",
    "needs": [],
-   "state": "missing source"
+   "state": "implemented"
   },
   {
    "id": "sewingKit",
@@ -6596,7 +6613,9 @@
    "stack": 10,
    "durability": 0,
    "recipes": [],
-   "sources": [],
+   "sources": [
+    "world:labs and rig"
+   ],
    "loot": [
     "supplyCrate",
     "toolChest",
@@ -6613,7 +6632,7 @@
     "triangles": 4144,
     "lods": 3
    },
-   "unitTests": 1,
+   "unitTests": 2,
    "browserTests": 1,
    "grade": "A",
    "visual": "",

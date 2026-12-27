@@ -21,14 +21,17 @@ Checked by `scripts/qa/tech-tree/` (overview at both window sizes, keyboard, the
 - [x] A: salvaged axe and icepick, chainsaw, jackhammer
 - [x] A: field pack (12 places, saved), gear locker; G: lost pack with 42 places
 - [x] G: blueprints (workshop drawings) as rare finds
-- [ ] A: fuse, blue and red card, sealed rooms; G: exit button inside, time left on the fuse. The items, models and the rules (`src/survival/access.ts`) exist and are tested; nothing in the world gives or uses them until the rig and the laboratories get their doors (E)
+- [x] A: fuse, blue and red card, sealed rooms; G: exit button inside, time left on the fuse. The small laboratories give a fuse and the blue card, the rig the red one, the store of the large laboratory reads it
 
-Checked in the game at 1280 × 720 by `scripts/qa/gameplay/survival-v21-qa.mjs` (tools 7/7, home 11/11) and by `tests/unit/gameplay/survival-v21.test.ts`. Open: the look has not been approved by the owner; the balance is a first setting. `item-catalog.mjs --check` still reports the fuse and both cards as items without a source, on purpose, until E.
+Checked in the game at 1280 × 720 by `scripts/qa/gameplay/survival-v21-qa.mjs` (tools 7/7, home 11/11) and by `tests/unit/gameplay/survival-v21.test.ts`. Open: the look has not been approved by the owner; the balance is a first setting. `item-catalog.mjs --check` passes.
 
 ## E: Small Oil Rig
-- [ ] A: model, floors, collisions, place on several seeds, reachable by boat, loot
-- [ ] G: world revision 14, guards on floors
-- [ ] A: design of the Large Oil Rig for v0.22, text only
+- [x] A: own model with four floors, four rooms, stairs, railings, crane, tower and flare; lights by day and night; loot; map card with floor plans
+- [x] A: place in deep water on eight tested seeds, reached by boat or by swimming; collisions
+- [x] G: world revision 14, five guards that keep to their floors
+- [x] A: design of the Large Oil Rig for v0.22, [text only](../v0.22-LARGE-OIL-RIG.md)
+
+Checked by `tests/unit/world/rig-plan.test.ts` (the whole way walked with the body of the game) and in the game by `scripts/qa/world/rig-qa.mjs` on seed 731942: walk 16/16, boat 7/7, guards 4/4, map 2/2, red store 6/6. An island saved by v0.20 opened unchanged on two seeds (`same-world.mjs --saved`). Open: the look and the strength of the guards have not been approved by the owner; the game itself was tried on one seed; the frame rate was seen only at the 60 fps limit of the M5.
 
 ## F: trains
 - [ ] A: own cab of each of four engines, moving levers and needles, start, coupling

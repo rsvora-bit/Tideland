@@ -73,6 +73,8 @@ export class PhysicsWorld {
   /** Does anything but the ground, loose items and the player stand where a hull of a mover would be? */
   hullBlocked(id:string,center:Vec3,q:{x:number;y:number;z:number;w:number},half:readonly [number,number,number],/** Walls of caves count as well. */rocks=false):boolean{return this.world.intersectionWithShape(center,q,new RAPIER.Cuboid(...half),undefined,WITHOUT_ITEMS,this.collider,this.movers.get(id),c=>rocks?c.handle!==this.soil:c.shape.type!==RAPIER.ShapeType.TriMesh)!==null;}
   /** First solid below a point, as a height, or null. */
+  /** Metres from one point to the first solid on the way to another; infinity when nothing is between. */
+  wallBetween(from:Vec3,to:Vec3):number{const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,l=Math.hypot(dx,dy,dz)||1,hit=this.world.castRay(new RAPIER.Ray(from,{x:dx/l,y:dy/l,z:dz/l}),l,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?hit.timeOfImpact:Infinity;}
   floorBelow(from:Vec3,max:number):number|null{const hit=this.world.castRay(new RAPIER.Ray(from,{x:0,y:-1,z:0}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?from.y-hit.timeOfImpact:null;}
   /** Takes in what was added or moved while the player is carried and does not walk. */
   refresh():void{this.world.step();this.pendingStructureColliders.clear();}

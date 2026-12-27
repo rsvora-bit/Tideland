@@ -1,3 +1,4 @@
+import {placePrizes,rigLoot} from '../world/rigPlan';
 import {ROAD_HALF} from '../world/transport';
 import * as THREE from 'three';
 import type {GameState,ItemId,ItemStack,Language,Vec3} from '../core/types';
@@ -34,6 +35,7 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
   // What was left in the rooms of the metro. It stands on a floor, not on the ground.
   for(const p of [...environment.transportWorks?.rail?.loot??[],...environment.caveWorks?.loot??[]])plan.push({id:p.id,kind:p.id.endsWith('-barrel')?'barrelBlue':p.id.endsWith('-chest')?'toolChest':p.id.endsWith('-case')?'medicalCase':'foodCrate',x:p.x,y:p.y,z:p.z,yaw:p.yaw,floor:true});
   for(const lab of environment.labs)for(const l of lab.loot)plan.push({...l,floor:true});
+  if(environment.rig){for(const l of rigLoot(environment.rig))plan.push({...l,floor:true});placePrizes(plan,environment.labs,environment.rig.id);}
   if(environment.worldRevision>=12){plan.push(...planDrift(seed,environment.terrain.size/2,(x,z)=>environment.heightAt(x,z),plan));for(const spot of plan)if(!spot.float&&isNailed(spot.id,spot.kind))spot.nailed=true;}
   return plan;
 }
