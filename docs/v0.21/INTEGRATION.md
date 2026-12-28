@@ -131,7 +131,7 @@ The lag of 2 to 5 s that the owner saw did not appear on the M5 before the chang
 
 Budget scene: **passes**, no limit was changed (GPU p50 10.8 ms, p95 12.8 ms, 453 draw calls, 2.38 M triangles, textures 27.0 MiB, menu 553 ms, world entry 104 ms). Not measured: RTX 5060.
 
-`lab-qa` for the large laboratory expects the relay card of revision 13 and passes there; from revision 14 on its store takes the red card, so that part of the script fails on new islands. It did so before this stage.
+`lab-qa` for the large laboratory expects the relay card of revision 13 and passes there; from revision 14 on its store takes the red card, so that part of the script failed on new islands. Corrected since: on 2026-12-28 the script brings the red card from revision 14 on and passes for both laboratories.
 
 In the game also: `cab` 49/49, `train` ride 13/13, `old-save` from v0.20.0 9/9, `sea-saves` 7/7, `late-shaders` 5/5, `stairs-holes` 3/3 on both seeds, `transport` 2/2, `development-ways` 1/1 (it found a bollard of the new entrance in the middle of a path; moved). Unit tests: 1,009 and 1,093 passed.
 

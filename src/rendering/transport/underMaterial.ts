@@ -47,7 +47,8 @@ export function gravelMaterial(material:THREE.Material):void{
 export const below={/** 1 while somebody flies outside the tunnels and looks in: light to see them by. */look:{value:0},time:{value:0},day:{value:new THREE.Color(1,1,1)},lamps:{value:Array.from({length:4},()=>new THREE.Vector4(0,-999,0,0))}};
 /** Share of the light of each station that is on, 0 to 1; the first four stations have a switch. */
 export const underZones={value:new THREE.Vector4(1,1,1,1)};
-export const zoneLit=(zone:number):boolean=>!zone||underZones.value.getComponent(zone-1)>.5;
+/** Places without a switch, zone 0 and any station after the fourth, always burn. */
+export const zoneLit=(zone:number):boolean=>!(zone>=1&&zone<=4)||underZones.value.getComponent(zone-1)>.5;
 /** Printed boards of the stations, lit by the tubes above them; `zone` in the shape names the station whose switch turns them dark. */
 export function boardMaterial(map:THREE.Texture,name:string):THREE.MeshBasicMaterial{
   const m=new THREE.MeshBasicMaterial({map,color:0x9d9a90,fog:false,name});m.onBeforeCompile=s=>{s.uniforms.underZone=underZones;s.uniforms.underLook=below.look;s.vertexShader=s.vertexShader.replace('void main() {','attribute float zone;uniform vec4 underZone;uniform float underLook;varying float vLit;\nvoid main() {vLit=zone<.5?1.:zone<1.5?underZone.x:zone<2.5?underZone.y:zone<3.5?underZone.z:underZone.w;vLit=max(vLit,underLook);');s.fragmentShader=s.fragmentShader.replace('void main() {','varying float vLit;\nvoid main() {').replace('#include <opaque_fragment>','outgoingLight*=.05+.95*vLit;\n#include <opaque_fragment>');};

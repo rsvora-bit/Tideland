@@ -17,10 +17,11 @@ float line=up+(run-.5)*1.5+(fine-.5)*.5,wet=(1.-smoothstep(1.6,2.7,line))*smooth
 diffuseColor.rgb*=1.-.62*wet;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.022,.036,.014),vec3(.060,.082,.022),fine),weed*.88);roughnessFactor=mix(roughnessFactor,.24+.35*weed,wet);
 float salt=smoothstep(1.9,2.6,line)*(1.-smoothstep(2.8,4.4,line))*smoothstep(.44,.66,fine*.55+run*.45)*(1.-flat_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.51,.47),salt*.50);}
 `;
-/** Bars on edge every 6 cm and rods every 12 cm. A bar has a depth, so the floor closes for an eye that looks along it; far away, where a mesh is smaller than a point, it is a plain plate and does not flicker. */
-const GRATING=`float barTop=1.;{vec2 cell=vec2(.06,.12),g=vMapUv/cell,px=fwidth(g);vec3 e=normalize(cameraPosition-vSeaAt),ax=dFdx(vSeaAt),ay=dFdy(vSeaAt);vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);float det=ux.x*uy.y-ux.y*uy.x;vec3 T=(ax*uy.y-ay*ux.y)/det,B=(ay*ux.x-ax*uy.x)/det;
+/** Bars on edge every 6 cm and rods every 12 cm. A bar has a depth, so the floor closes for an eye that looks along it; far away, where a mesh is smaller than a point, it is a plain plate and does not flicker. The same where the coordinates of the picture have no area: nothing may be divided by zero there. */
+const GRATING=`float barTop=1.;{vec2 cell=vec2(.06,.12),g=vMapUv/cell,px=fwidth(g);vec3 e=normalize(cameraPosition-vSeaAt),ax=dFdx(vSeaAt),ay=dFdy(vSeaAt);vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);float det=ux.x*uy.y-ux.y*uy.x;
+if(max(px.x,px.y)<.48&&abs(det)>1e-8){vec3 T=(ax*uy.y-ay*ux.y)/det,B=(ay*ux.x-ax*uy.x)/det;
 vec2 lean=vec2(dot(e,T),dot(e,B))/max(.05,abs(dot(e,normalize(vSeaN))))*vec2(.034,.010)/cell*(vSeaN.y*e.y>0.?-1.:1.),half_=vec2(.065,.038)+px*.55,lo=min(g,g+lean)-half_,hi=max(g,g+lean)+half_;
-bvec2 hit=greaterThan(floor(hi),floor(lo)),top=greaterThan(floor(g+half_),floor(g-half_));if(!hit.x&&!hit.y)discard;barTop=top.x||top.y?1.:.42;}
+bvec2 hit=greaterThan(floor(hi),floor(lo)),top=greaterThan(floor(g+half_),floor(g-half_));if(!hit.x&&!hit.y)discard;barTop=top.x||top.y?1.:.42;}}
 `;
 /** Light of the lamps is written into the shape: `bake` burns from dusk on the rig's own generator, `live.x` waits for a fuse, `live.y` is the share of the sky that gets there. Sun, shadows and snow stay as on land.
  * `fitting`: pieces out of a model pack, whose light comes with each piece instead: colour, and the share of the sky. */

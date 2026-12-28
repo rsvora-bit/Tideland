@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {LightSwitches} from '../../../src/app/LightSwitches';
 import type {Interactable} from '../../../src/entities/InteractionSystem';
 import {RIG_ZONES} from '../../../src/rendering/sea/rigMaterial';
+import {underZones,zoneLit} from '../../../src/rendering/transport/underMaterial';
 import {validateGameState} from '../../../src/save/storage';
 import {GameSimulation} from '../../../src/simulation/GameSimulation';
 import {LARGE_RIG} from '../../../src/world/largeRigPlan';
@@ -16,5 +17,6 @@ describe('light switches',()=>{
     b.dispose();expect(things.size).toBe(0);expect(parent.children).toHaveLength(0);
   });
   it('have a zone of light for every deck and room of both rigs',()=>{for(const rig of [SMALL_RIG,LARGE_RIG]){expect(RIG_ZONES.DECK+rig.decks.length).toBeLessThanOrEqual(RIG_ZONES.ROOM);expect(RIG_ZONES.ROOM+rig.rooms.length).toBeLessThanOrEqual(RIG_ZONES.ALL);for(const post of rig.switchPosts)expect(rig.decks[post.level]).toBeDefined();}});
+  it('leave a fifth station lit instead of failing',()=>{underZones.value.set(1,0,1,0);expect([0,1,2,3,4,5,9,-1].map(zoneLit)).toEqual([true,true,false,true,false,true,true,true]);underZones.value.set(1,1,1,1);});
   it('are remembered by a save, and saves from before need nothing',()=>{const s=new GameSimulation(5,{x:0,y:4,z:0}).state;expect(validateGameState(s)).toBe(true);s.progression!.darkStations=Array.from({length:40},(_,i)=>`place-${i}`);expect(validateGameState(s)).toBe(true);delete s.progression!.darkStations;expect(validateGameState(s)).toBe(true);});
 });

@@ -31,7 +31,7 @@ export function covered(r:MetroRoom,heightAt:(x:number,z:number)=>number):boolea
 /** The tubes of a room; they light nothing outside of it. */
 export function roomLamps(r:MetroRoom):UnderLamp[]{
   const at=(x:number,z:number,kind:UnderLamp['kind'],flick=0):UnderLamp=>{const p=new THREE.Vector3(x,r.high-.16,z).applyMatrix4(r.m),e=r.m.elements;return{x:p.x,y:p.y,z:p.z,under:true,kind,flick,yaw:Math.atan2(e[8]!,e[10]!)+Math.PI/2,zone:r.zone,room:r.id};},mid=(r.right-r.left)/2,z=-DOORWAY.wall-r.deep/2;
-  return r.kind==='niche'?[at(mid,z,'emergency')]:r.kind==='stairs'?[at(mid,-DOORWAY.wall-1.5,'tube',.43)]:[at(mid-1.2,z,'tube'),at(mid+1.2,z,r.kind==='store'?'tube':'tube',r.kind==='store'?.31:0)];
+  return r.kind==='niche'?[at(mid,z,'emergency')]:r.kind==='stairs'?[at(mid,-DOORWAY.wall-1.5,'tube',.43)]:[at(mid-1.2,z,'tube'),at(mid+1.2,z,'tube',r.kind==='store'?.31:0)];
 }
 /** Frame and leaf of a door. The leaf is a thing of its own, painted with the light that falls on it when shut. */
 export function hangDoor(kit:Kit,r:MetroRoom,number:number):MetroDoor{
