@@ -14,7 +14,7 @@ Date 2026-12-27, Apple M5 (Metal), on the code of the commit that adds this page
 Passed: interface20, inventory-desk, hud-layout, station-switch, recipe-list, tech-tree, tech-tree-overview, survival, survival-v21, containers-cooking, power-network, death-respawn, weather-water, whole-chain (96 recipes, 15 researches), camp-extras, fishing, drinking-water, cab, rig, craft, lab, transport, bike, caves, stairs-holes, road-joints, sea-saves, save-growth, testing-mode, snowfall, critters, air-drop, startup-flow, late-shaders (5/5). On the ordinary production build: arrival (10/10) and no QA bridge. Unit tests: 1,889 passed.
 
 Not passed, the same in v0.20:
-- `map-rail-qa`: "the key lists every station" (10 checks before it pass).
+- `map-rail-qa`: "the key lists every station" (10 checks before it pass). Corrected on 2026-12-28: it passes, 17 of 17.
 - `living-nature-qa`: no robin perches within the wait of the test. Robins are in the wood (8 counted).
 
 Scripts brought up to date, no limit was changed: `testing-mode` counts 15 researches (the electric furnace came with v0.21); `lab` takes away the card of the laboratory before, because cards wear out now and stay; `rig` waits until the player stands still; `whole-chain` does not put a fish trap and a water wheel on dry land (camp-extras builds the wheel in a river); `survival` clicks on a free part of the map. `lab` and some unit tests fail by time when other work runs beside them.
@@ -63,7 +63,7 @@ The world is ready about two seconds later on a slow line, because the files of 
 
 **Budget scene, High,** five runs of two builds: menu 566 to 652 ms (limit 5,500), world entry **100 to 137 ms** (limit 350), GPU p50 10.7 to 11.3 ms, p95 12.2 to 12.8 ms, 1% low 123 to 132. **All checks pass for the first time.** What the numbers mean has changed with the design: the menu used to be measured together with the island. The time until the world can be entered is kept as `worldReadyMs`: 5.7 to 6.6 s. Before, menu and entry together took 5.9 to 6.5 s, so a player who clicks at once waits about as long as before.
 
-While the island is made, the page stands still at times: the longest pause in `early-menu-qa` was 0.8 to 1.4 s (the shape of the island is worked out in one piece). The moving picture runs on its own thread and goes on.
+While the island is made, the page stands still at times: the longest pause in `early-menu-qa` was 0.8 to 1.4 s (the shape of the island is worked out in one piece). The moving picture runs on its own thread and goes on. Since the final polish the longest pause is 0.27 to 0.36 s, see the end of this file.
 
 **Points of the audit:** a pack lost on a rig stays on its deck, also after saving (`large-rig-qa.mjs`, part `death`, 7/7), the same in a laboratory; armoured floors sound like metal; shadows are prepared behind the menu.
 
@@ -135,9 +135,9 @@ Budget scene: **passes**, no limit was changed (GPU p50 10.8 ms, p95 12.8 ms, 45
 
 In the game also: `cab` 49/49, `train` ride 13/13, `old-save` from v0.20.0 9/9, `sea-saves` 7/7, `late-shaders` 5/5, `stairs-holes` 3/3 on both seeds, `transport` 2/2, `development-ways` 1/1 (it found a bollard of the new entrance in the middle of a path; moved). Unit tests: 1,009 and 1,093 passed.
 
-`solid-audit-qa` **fails** and did so on the build before this stage with the same three findings: two levels of the red barrel (378 of 992 and 71 of 148 points) and the wild yarrow. Not corrected here.
+`solid-audit-qa` **fails** and did so on the build before this stage with the same three findings: two levels of the red barrel (378 of 992 and 71 of 148 points) and the wild yarrow. Corrected in the final polish.
 
-CI of stage Q (`a2547a81`, run 52175038732) **failed**: one audio test ran over its 5 s limit on the runner. It passes here in 1.5 s and neither it nor the audio code was touched by that stage. The test was not changed.
+CI of stage Q (`a2547a81`, run 52175038732) **failed**: one audio test ran over its 5 s limit on the runner. It passes here in 1.5 s and neither it nor the audio code was touched by that stage. The test was not changed then; in the final polish it was split into eight parts with the same checks.
 
 ## Stage O2 on the M5, High
 One run of the budget scene after the large rig (QA build, 2026-12-27): GPU p50 10.9 ms, p95 12.0 ms, 453 draw calls, 2.37 M triangles, menu 5,428 ms: within the limits. **World entry 566 ms is over its limit of 350** (O1 had 503, one run each). The scene is the spawn; the rig itself has 68 thousand triangles before the crates of its middle decks and its frame rate was not measured without the limit of the screen.
@@ -174,4 +174,18 @@ Budget scene: **passes**, no limit was changed (GPU p50 10.5 ms, p95 13.8 ms, 45
 In the game also: `late-shaders` 5/5, `transport` 2/2, `rig` 16/16, `large-rig` 4/4, `old-save` from v0.20.0 9/9, `inventory-desk` 15/15.
 Unit tests: 1,035 and 1,101 passed. An earlier run beside other work had four over the 5 s limit; one was a new test, now split by island, the other three passed unchanged.
 
-The WebGL warning about a texture format while a world is prepared (66 times) is older: v0.20 writes it 55 times.
+The WebGL warning about a texture format while a world is prepared (66 times) is older: v0.20 writes it 55 times. Solved in the final polish: 0 times.
+
+## Final polish (2026-12-28, `f70aa776`)
+
+No save field was added. Measured on the Apple M5, QA build.
+
+- **Save files:** export and import as `.json`; before the first write over a save made by an older version an exact copy of it is kept in the browser and can be exported too. If the copy cannot be made, nothing is written. `save-files-qa` 8 of 8.
+- **WebGL warnings at start: 78 before, 0 after** (one menu start each). Batches with one piece never uploaded their index texture, so those pieces were also not drawn.
+- **Longest pause while the island is made: 0.27 s** in two runs alone, 0.36 s in one with another game running beside it (0.8 to 1.4 s before). `IslandTerrain`, the transport plan and `Environment` work in steps (`src/core/steps.ts`); a unit test compares the ground and the railway bit by bit with those made in one go.
+- **Traces:** `StepMarks.ts`, one `InstancedMesh` with 96 prints and 6 puffs of breath, prints last 30 s. Rings in puddles are drawn by the ground's shader. `step-marks-qa` 5 of 5; prints, breath, rings and frost on the cab window were looked at in pictures.
+- **Budget scene, High, two runs: passes,** no limit was changed: GPU p50 11.0 / 11.1 ms, p95 12.4 / 13.2 ms, 455 draw calls, 2.38 M triangles, menu 605 / 649 ms, world entry 118 / 108 ms.
+- Rig patina: fine noise fades out with distance. The gain was **not** measured on its own; the budget scene does not show a rig.
+- Unit tests 1,066 + 1,098. Passed: `large-rig-qa`, `rig-qa`, `train-qa`, `snowfall-qa`, `solid-audit-qa`, `early-menu-qa`, `lab-qa` (all three laboratories). Production build: no test hooks.
+- CI on `f70aa776` (run 52311378222): success; its long browser jobs are skipped on this branch and do not count as passed.
+- Not measured: RTX 5060, Windows. Full Release QA was not run.

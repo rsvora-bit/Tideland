@@ -58,3 +58,10 @@ Chybu popiš takto: co jsi dělal, co se stalo, snímek obrazovky se zapnutým F
 - zvuky a hudba
 - síla strážců a nájezdů
 - Full Release QA spouštíš ty, až budou opravy z playtestu hotové
+
+## Vlastní uložená hra a novinky závěrečné dávky
+
+1. Veřejná v0.20 ještě nemá tlačítko pro export. Ve hře v0.20 otevřete konzoli prohlížeče (F12) a zadejte `copy(localStorage.getItem('tideland:save:v1:slot:1'))`. Obsah schránky uložte jako soubor `.json`. U jiné pozice změňte číslo na konci.
+2. Ve v0.21 otevřete seznam uložených her a zvolte import ze souboru. Hra se uloží do první prázdné pozice, ostatní zůstanou beze změny.
+3. Po prvním uložení starší hry se u ní objeví tlačítko pro stažení původní kopie.
+4. Podívejte se na stopy ve sněhu a v blátě, vlnky v kalužích, páru od dechu v mrazu a námrazu na oknech vlaku při sněžení.

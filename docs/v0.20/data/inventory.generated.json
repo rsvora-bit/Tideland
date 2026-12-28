@@ -862,7 +862,7 @@
     "pack": "models-v4/stations.glb",
     "triangles": 696
    },
-   "unitTests": 6,
+   "unitTests": 7,
    "browserTests": 7,
    "grade": "B",
    "visual": "Icon only: larger lantern head, shortened pole",
