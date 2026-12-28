@@ -50,7 +50,7 @@ export class VaultEvent{
   private wave(n:number):void{
     const seed=this.host.state().seed;for(let i=0;i<VAULT.EACH;i++){
       const [flight,wait]=FLIGHTS[i]!,stand=STANDS[(i+n)%STANDS.length]!,way=[...rigMarch(this.rig,flight,LEVEL),rigWorld(this.rig,stand[0],this.chest.y,stand[1])],from=way[0]!,actor=createRaider(`${RAIDER}${this.rig.id}-${seed}-${n}-${i}`,'guard',from,this.rig.yaw,(seed^Math.imul(n*4+i+1,0x9e3779b1))>>>0);
-      actor.health=actor.maxHealth=VAULT.HEALTH;const m:Marcher={actor,way,wait,leg:0};actor.floor=p=>this.floor(m,p);this.party.push(m);this.at.set(m,{...from});this.host.enter(actor);}
+      actor.health=actor.maxHealth=VAULT.HEALTH;const m:Marcher={actor,way,wait,leg:0};actor.floor=p=>this.floor(m,p);actor.busy=true;this.party.push(m);this.at.set(m,{...from});this.host.enter(actor);}
     this.host.notify(n?'Druhá skupina strážců':'Těžcí strážci jsou na schodech',n?'A second group of guards':'Heavy guards are on the stairs');
   }
   private readonly at=new Map<Marcher,{x:number;y:number;z:number}>();
@@ -58,7 +58,7 @@ export class VaultEvent{
   private floor(m:Marcher,p:Vec3):number{const at=this.at.get(m);if(!at)return keepOnDeck(this.rig,LEVEL,p);p.x=at.x;p.z=at.z;return at.y;}
   private march(m:Marcher,dt:number):void{
     const at=this.at.get(m);if(!at)return;if(m.wait>0){m.wait-=dt;return;}let step=(m.actor.staggerSeconds>0?0:PACE)*dt;
-    while(step>0){const to=m.way[m.leg+1];if(!to){this.at.delete(m);return;}const dx=to.x-at.x,dy=to.y-at.y,dz=to.z-at.z,d=Math.hypot(dx,dy,dz);if(d<=step){Object.assign(at,to);m.leg++;step-=d;}else{const k=step/d;at.x+=dx*k;at.y+=dy*k;at.z+=dz*k;step=0;if(!m.actor.canSeePlayer)m.actor.yaw=Math.atan2(dx,dz);}}
+    while(step>0){const to=m.way[m.leg+1];if(!to){this.at.delete(m);m.actor.busy=false;return;}const dx=to.x-at.x,dy=to.y-at.y,dz=to.z-at.z,d=Math.hypot(dx,dy,dz);if(d<=step){Object.assign(at,to);m.leg++;step-=d;}else{const k=step/d;at.x+=dx*k;at.y+=dy*k;at.z+=dz*k;step=0;if(!m.actor.canSeePlayer)m.actor.yaw=Math.atan2(dx,dz);}}
   }
   dismiss():void{for(const m of this.party)this.host.leave(m.actor);this.party.length=0;this.at.clear();}
 }

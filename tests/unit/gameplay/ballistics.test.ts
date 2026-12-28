@@ -1,3 +1,4 @@
+import {hiddenLevel} from '../../../src/app/combat/RangedCombat';
 import {beforeAll,describe,expect,it,vi} from 'vitest';
 import * as THREE from 'three';
 import {Ballistics,CASES,missPoint,passBy,surfaceOf,surfaceOfNames,type BallisticsHost} from '../../../src/app/combat/Ballistics';
@@ -31,6 +32,7 @@ describe('what a shot meets',()=>{
   it('turns the arc of a hit with the player',()=>{
     const p={x:0,z:0};expect(hitAngle(p,0,{x:0,z:-5})).toBeCloseTo(0);expect(hitAngle(p,0,{x:5,z:0})).toBeCloseTo(Math.PI/2);expect(hitAngle(p,-Math.PI/2,{x:5,z:0})).toBeCloseTo(0);expect(Math.abs(hitAngle(p,0,{x:0,z:5}))).toBeCloseTo(Math.PI);
   });
+  it('lets nothing unseen of a landmark stop a shot',()=>{const all=new THREE.Group(),near=new THREE.Group(),far=new THREE.Group(),a=new THREE.Mesh(),b=new THREE.Mesh(),proxy=new THREE.Mesh();near.add(a);far.add(b);all.add(near,far);far.visible=proxy.visible=false;expect([a,b,proxy].map(o=>hiddenLevel(o,all))).toEqual([false,true,false]);});
   it('names real firearms in the list of cases',()=>{for(const id of Object.keys(CASES))expect(FIREARMS).toHaveProperty(id);});
 });
 

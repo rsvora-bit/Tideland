@@ -34,7 +34,7 @@ export function missPoint(from:Vec3,eye:Vec3,roll:number,range=70):Vec3{const dx
 export class Ballistics {
   private readonly waiting:{at:number;amount:number;type:DamageType;sourceId:string;aimed:Vec3}[]=[];private now=0;private ringAt=0;
   /** Set by a shot, read by the damage that follows it in the same breath. */
-  private last:{id:string;outcome:'hits'|'stopped'|'flies';seconds:number}|null=null;
+  /** Shots of people so far, for the checks. */readonly tally={shots:0,aimed:0,stopped:0};private last:{id:string;outcome:'hits'|'stopped'|'flies';seconds:number}|null=null;
   constructor(private readonly host:BallisticsHost){}
   /** The first solid that the picture ray of the player's own shot does not know: rigs, laboratories, chests, vehicles and bare rock. */
   solid(from:Vec3,to:Vec3):Struck&{distance:number}|null{const hit=this.host.physics?.shotHit(from,to);if(!hit||hit.soil||hit.id==='landmarks'||hit.id&&(this.host.gradeOf(hit.id)||this.host.nodeKind(hit.id)))return null;return{...this.struck(hit),distance:hit.distance};}
@@ -55,11 +55,12 @@ export class Ballistics {
   casingRang(at:Vec3):void{if(this.now-this.ringAt<.05)return;this.ringAt=this.now;this.host.audio.emit({cueId:'combat.casing',position:at});}
   /** Somebody shot at the player. `hit` is what the dice said; a solid thing on the way stops it all the same. */
   npc(actor:WildlifeActor,hit:boolean,roll:number):void{
-    const {fx,physics,audio,camera}=this.host,bow=actor.archetype==='lookout',s=Math.sin(actor.yaw),c=Math.cos(actor.yaw),reach=bow?.45:.86,from={x:actor.position.x+s*reach-c*.10,y:actor.position.y+(bow?1.36:1.33),z:actor.position.z+c*reach+s*.10},eye=camera.position,chest={x:eye.x,y:eye.y-.32,z:eye.z};
+    const {fx,physics,audio,camera}=this.host,bow=actor.archetype==='lookout',s=Math.sin(actor.yaw),c=Math.cos(actor.yaw),reach=bow?.45:.86,from={x:actor.position.x+s*reach-c*.10,y:actor.position.y+(bow?1.36:1.33),z:actor.position.z+c*reach+s*.10},eye=camera.position,free=(p:Vec3)=>{const w=physics?.shotHit(from,p);return !w||w.id==='landmarks';};let chest={x:eye.x,y:eye.y-.32,z:eye.z};
     // Nothing is shot through a wall that the muzzle already touches.
     const near=physics?.shotHit({x:actor.position.x,y:from.y,z:actor.position.z},from);if(near&&!near.soil&&near.id!=='landmarks'){from.x=near.point.x-s*.05;from.z=near.point.z-c*.05;}
+    /* behind something low only the head can be seen, so that is what he aims at */if(hit&&!free(chest)){const head={x:eye.x,y:eye.y-.04,z:eye.z};if(free(head))chest=head;}
     const aimed=hit?chest:missPoint(from,eye,roll),wall=physics?.shotHit(from,aimed)??null,blocked=!!wall&&!(hit&&wall.id==='landmarks'),to=blocked?wall!.point:aimed;
-    const seconds=bow?(fx?.shoot(from,to,blocked)??0):0;this.last={id:actor.id,outcome:blocked&&hit?'stopped':bow&&hit?'flies':'hits',seconds};
+    const seconds=bow?(fx?.shoot(from,to,blocked)??0):0;this.tally.shots++;if(hit)this.tally.aimed++;if(hit&&blocked)this.tally.stopped++;this.last={id:actor.id,outcome:blocked&&hit?'stopped':bow&&hit?'flies':'hits',seconds};
     if(!bow){fx?.flash(from,.36);fx?.tracer(from,to,1,.007);}audio.emit({cueId:bow?'combat.bow':'weapon.rifle',position:from,...(bow?{}:{volume:.8})});
     if(blocked){const struck=this.struck(wall!);if(bow)this.host.impactFx.spray(struck.point,struck.normal,struck.surface,.5);else this.strike(struck);}
     if(!hit||blocked){const pass=passBy(from,to,eye);if(pass.distance<3.2&&pass.share>.2)audio.emit({cueId:'combat.whiz',position:pass.at,volume:Math.max(.35,1-pass.distance*.22)});}

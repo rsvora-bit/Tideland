@@ -189,3 +189,27 @@ No save field was added. Measured on the Apple M5, QA build.
 - Unit tests 1,066 + 1,098. Passed: `large-rig-qa`, `rig-qa`, `train-qa`, `snowfall-qa`, `solid-audit-qa`, `early-menu-qa`, `lab-qa` (all three laboratories). Production build: no test hooks.
 - CI on `f70aa776` (run 52311378222): success; its long browser jobs are skipped on this branch and do not count as passed.
 - Not measured: RTX 5060, Windows. Full Release QA was not run.
+
+## Stage T: ballistics and people who fight with their heads (2026-12-28, `d3edd3f5` and the commit of this text)
+
+Assigned by the owner. No save field, no new light, world revision 14.
+
+**T1.** Tracers of the player and of others, also of misses; muzzle flash as a flat picture that respects `reduceFlashes`; holes, spent cases and tracers in instanced pools; whistle of a near miss, arc on the HUD, faint edge at low health. The player's shots now stop at landmarks and solids.
+
+**T2** in `src/combat/ai/` (`steering`, `cover`, `flanking`, `tactics`); `wildlife.ts` only calls it.
+
+- Rays from both shoulders find the way round things; people do not stand in one another.
+- Between bursts of two or three shots, or below 55 % of health, they look for cover the player cannot see behind, and lean out of it. Once in a fight they bandage 25 to 35 health in 2.6 s; a hit stops it.
+- One holds the angle, others go round to the last known place of the player; on a deck only over its floor.
+- 0.6 s of aim, seen and heard, before each shot. Damage and the pace of the weapons are as before.
+- Behind something low they aim at the head; with something in the way they step aside for at most 2.4 s.
+
+Found and fixed on the way: a shot could stop at a level of detail that was not drawn; people of the island saw through the walls of landmarks; three of 30 looked at on six islands had been put inside or shut in by a landmark (they now stand beside it); the noise of the player's shots blinded guards who saw the player, so they ran up to the player without shooting.
+
+**Checked** (Chromium 153 from Playwright, Apple M5): `weapons-qa` 18, `rig-qa` walk 16 and guards 4, `large-rig-qa` walk 22, `base-defence-qa` 14, `wildlife-los-qa` 4, `ranged-qa` 8 on five islands, `firearm-qa` 11, `scavenger-qa` 24 on ten fixed islands. Unit tests 1,090 + 1,110. Fights on both rigs: 311 and 326 samples, nobody left the floor.
+
+**M5, High.** Spawn, the budget scene, last three runs: GPU p95 12.9, 12.9 and 11.2 ms, menu 594 to 914 ms, world entry 136 to 191 ms; one earlier run gave 14.65 ms, over the limit, right after other tests, and was repeated alone. Deck of the large rig with seven guards near and 96 own shots, 1280 x 720: GPU p95 14.0, 11.5 and 10.7 ms. WebGL warnings: 0; one message of a library about its initialization stays.
+
+**The tests were changed** in their setup, not in what they assert: `scavenger-qa`, `firearm-qa` and `ranged-qa` start on a random island and stood at a fixed place, sometimes behind a beam. They now choose a clear lane, and the partners of the watched person keep out. `ranged-qa` stands 2.5 m away instead of 4 m, because at 4 m he can step out of the arrow's way. One `firearm-qa` run failed at the headshot after this change and was not explained; 24 repeats of that step passed.
+
+**Limits.** The vault deck has little to hide behind, so there they mostly spread out. RTX 5060 and Windows were not measured. Full Release QA was not run. The installed Chrome 159 closed itself after about 30 s under the tests, hence the other browser; numbers from before were taken with Chrome.

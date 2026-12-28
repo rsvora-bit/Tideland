@@ -105,3 +105,8 @@ Workbench IV (rejected). Frozen sea and switches, weight of snow on roofs, frost
 - [x] A: living figure in the inventory with every piece of clothing
 - [x] A: new people of the island: three roles, two heads each
 - [ ] The looks wait for the owner; not seen on Windows
+
+## T: ballistics and combat
+- [x] A: tracers, flashes, holes, cases, near misses, direction of a hit
+- [x] A: people go round obstacles, take cover, bandage once, flank and aim before they shoot
+- [ ] The feel of the fight and its difficulty wait for the owner; not seen on Windows

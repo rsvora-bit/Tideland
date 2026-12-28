@@ -1,4 +1,5 @@
 import {noteHit} from './combatLog';
+import type {Tactics} from './ai/tactics';
 import * as THREE from 'three';
 import {modelWithoutSnow,withoutSnow} from '../rendering/snowCover';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -16,7 +17,7 @@ export type WildlifeSpecies='islandWolf'|'coastalBoar'|'islandScavenger'|'island
 export type WildlifeState='wander'|'investigate'|'chase'|'reposition'|'stagger'|'return'|'raid'|'attack'|'flee'|'dead';
 export type ScavengerArchetype='scavenger'|'lookout'|'guard';
 export interface WildlifeRaidTarget {id:string;position:Vec3}
-export interface WildlifeActor extends Damageable {/** Set for a guard of a raised floor. */floor?:(p:Vec3)=>number;id:string;species:WildlifeSpecies;archetype?:ScavengerArchetype;state:WildlifeState;position:Vec3;health:number;maxHealth:number;yaw:number;angered:boolean;alerted:boolean;attackCooldown:number;shotSequence?:number;combatMoveTime:number;combatMoveDirection:number;wanderTime:number;wanderCycle:number;wanderPause:number;wanderX:number;wanderZ:number;hitReaction:number;staggerSeconds:number;perceptionCooldown:number;canSeePlayer:boolean;awareness:number;memorySeconds:number;lastKnownPlayer:Vec3;blockedRaidDoor?:WildlifeRaidTarget;/** Came for a base and goes away again: what it attacks now, or the way out. */raid?:{goal:WildlifeRaidTarget|null;leave?:Vec3;gone?:boolean};/** Seconds for which something holds its legs. */slowed?:number;readonly home:Vec3;readonly seed:number}
+export interface WildlifeActor extends Damageable {/** Set for a guard of a raised floor. */floor?:(p:Vec3)=>number;id:string;species:WildlifeSpecies;archetype?:ScavengerArchetype;state:WildlifeState;position:Vec3;health:number;maxHealth:number;yaw:number;angered:boolean;alerted:boolean;attackCooldown:number;shotSequence?:number;combatMoveTime:number;combatMoveDirection:number;wanderTime:number;wanderCycle:number;wanderPause:number;wanderX:number;wanderZ:number;hitReaction:number;staggerSeconds:number;perceptionCooldown:number;canSeePlayer:boolean;awareness:number;memorySeconds:number;lastKnownPlayer:Vec3;blockedRaidDoor?:WildlifeRaidTarget;/** Came for a base and goes away again: what it attacks now, or the way out. */raid?:{goal:WildlifeRaidTarget|null;leave?:Vec3;gone?:boolean};/** Seconds for which something holds its legs. */slowed?:number;/** Is led along a way and cannot choose where to go. */busy?:boolean;/** Has no room to step back, so he shoots from near as well. */cornered?:boolean;readonly home:Vec3;readonly seed:number}
 /** A guard of a raised floor: `floor` keeps him on its free part and tells its height. */
 export interface WildlifePost{id:string;archetype:ScavengerArchetype;position:Vec3;yaw:number;floor(p:Vec3):number}
 export interface WildlifeSpawnContext {/** Guards that stand on something built. */posts?:readonly WildlifePost[];seed:number;generation:WorldGeneration;spawn:Vec3;halfSize:number;/** Adds hares, foxes, goats and bears. Bears come only to islands that were made with them. */fauna?:'varied'|'varied-with-bears';heightAt:(x:number,z:number)=>number;biomeAt:(x:number,z:number)=>string;temperatureAt?:(x:number,z:number)=>number;moistureAt?:(x:number,z:number)=>number;slopeAt?:(x:number,z:number)=>number;scavengerSites?:readonly Vec3[];nodeChanges?:Record<string,number>;/** Defeated animals join the list as dead, so that they can return later and nobody else's place shifts. */keepDefeated?:boolean;/** Rock that never goes away, `margin` metres around it included. Given only for islands whose animals keep out of it. */solidAt?:(x:number,z:number,margin:number)=>boolean}
@@ -114,19 +115,20 @@ export function createWildlifePopulation(context:WildlifeSpawnContext):WildlifeA
     }
   }
   if(context.generation===5&&context.fauna)addVariedFauna(context,actors);
-  if(context.solidAt)for(const actor of actors)leaveRock(actor,context,context.solidAt);
+  if(context.solidAt)for(const actor of actors){const margin=SPECIES[actor.species].radius+.3,solid=context.solidAt;leaveSolid(actor,context.heightAt,(x,z)=>solid(x,z,margin));}
   for(const [i,post] of (context.posts??[]).entries()){const id=`scavenger-${context.seed}-${post.id}`,seed=(context.seed^Math.imul(i+11,0x45d9f3b))>>>0,actor=createScavenger(id,post.archetype,post.position,post.yaw,seed,seed%80/100,context.nodeChanges?.[id],context.keepDefeated);if(actor){actor.floor=post.floor;actors.push(actor);}}
   if(context.keepDefeated)for(const actor of actors)if(context.nodeChanges?.[actor.id]===0){actor.health=0;actor.state='dead';}
   return actors;
 }
 
-/** Moves a home that landed inside a rock to the nearest free ground. Everything else about the animal stays. */
-function leaveRock(actor:WildlifeActor,context:WildlifeSpawnContext,solidAt:NonNullable<WildlifeSpawnContext['solidAt']>):void{
-  const {x,z}=actor.home,margin=SPECIES[actor.species].radius+.3;if(!solidAt(x,z,margin))return;
+/** Moves a home that landed inside something solid to the nearest free ground. Everything else about the actor stays. */
+export function leaveSolid(actor:WildlifeActor,heightAt:(x:number,z:number)=>number,solidAt:(x:number,z:number,y:number)=>boolean):boolean{
+  const {x,z}=actor.home;if(!solidAt(x,z,actor.home.y))return false;
   for(let ring=1;ring<=24;ring++)for(let step=0;step<16;step++){
-    const angle=step/16*Math.PI*2+actor.seed%7,px=x+Math.cos(angle)*ring*.75,pz=z+Math.sin(angle)*ring*.75,y=context.heightAt(px,pz);if(!Number.isFinite(y)||y<1.2||solidAt(px,pz,margin))continue;
-    Object.assign(actor.home,{x:px,y,z:pz});actor.position={x:px,y,z:pz};actor.wanderX=px;actor.wanderZ=pz;actor.lastKnownPlayer={x:px,y,z:pz};return;
+    const angle=step/16*Math.PI*2+actor.seed%7,px=x+Math.cos(angle)*ring*.75,pz=z+Math.sin(angle)*ring*.75,y=heightAt(px,pz);if(!Number.isFinite(y)||y<1.2||solidAt(px,pz,y))continue;
+    Object.assign(actor.home,{x:px,y,z:pz});actor.position={x:px,y,z:pz};actor.wanderX=px;actor.wanderZ=pz;actor.lastKnownPlayer={x:px,y,z:pz};return true;
   }
+  return false;
 }
 
 /** Hares, foxes, goats and bears use their own random stream and ids, so everything placed before them stays where it was. */
@@ -220,14 +222,14 @@ export function tickWildlife(actor:WildlifeActor,dt:number,player:Vec3,heightAt:
   }
   if(actor.species==='islandScavenger'&&actor.archetype==='guard'&&hostile&&distance<34&&canSeePlayer){
     actor.yaw=Math.atan2(dx,dz);
-    if(distance<10){actor.state='reposition';const step=Math.min(11-distance,spec.speed*.75*dt),inverseDistance=distance>.001?1/distance:0;actor.position.x-=dx*inverseDistance*step;actor.position.z-=dz*inverseDistance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
+    if(distance<10&&!actor.cornered){actor.state='reposition';const step=Math.min(11-distance,spec.speed*.75*dt),inverseDistance=distance>.001?1/distance:0;actor.position.x-=dx*inverseDistance*step;actor.position.z-=dz*inverseDistance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
     if(distance>25){actor.state='chase';const step=Math.min(distance-22,spec.speed*.65*dt);actor.position.x+=dx/distance*step;actor.position.z+=dz/distance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
     actor.state='attack';strafeRangedScavenger(actor,dt,player,heightAt);if(actor.attackCooldown<=0){const sequence=actor.shotSequence??0;actor.shotSequence=sequence+1;const roll=deterministicShotRoll(actor),hit=roll<guardHitChance(actor,distance);onShot?.(hit,roll);if(hit)onAttack(14,actor.id,'projectile');actor.attackCooldown=2.55+(actor.seed%76)/100;}
     return;
   }
   if(actor.species==='islandScavenger'&&actor.archetype==='lookout'&&hostile&&distance<38&&canSeePlayer){
     actor.yaw=Math.atan2(dx,dz);
-    if(distance<9){actor.state='reposition';const step=Math.min(10-distance,spec.speed*.8*dt),inverseDistance=distance>.001?1/distance:0;actor.position.x-=dx*inverseDistance*step;actor.position.z-=dz*inverseDistance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
+    if(distance<9&&!actor.cornered){actor.state='reposition';const step=Math.min(10-distance,spec.speed*.8*dt),inverseDistance=distance>.001?1/distance:0;actor.position.x-=dx*inverseDistance*step;actor.position.z-=dz*inverseDistance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
     if(distance>21){actor.state='chase';const step=Math.min(distance-16,spec.speed*.8*dt);actor.position.x+=dx/distance*step;actor.position.z+=dz/distance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
     actor.state='attack';strafeRangedScavenger(actor,dt,player,heightAt);if(actor.attackCooldown<=0){const sequence=actor.shotSequence??0;actor.shotSequence=sequence+1;const roll=deterministicShotRoll(actor),hit=roll<lookoutHitChance(actor,distance);onShot?.(hit,roll);if(hit)onAttack(9,actor.id,'projectile');actor.attackCooldown=2.15+(actor.seed%46)/100;}
     return;
@@ -257,6 +259,8 @@ export class WildlifeSystem {
   private readonly authored=new Map<string,{mixer:THREE.AnimationMixer;actions:Map<string,THREE.AnimationAction>;current:string|null;lods:THREE.Mesh[][];lod:number}>();
   private authoredSources:THREE.Object3D[]=[];private scavengerModel:{scene:THREE.Object3D;animations:readonly THREE.AnimationClip[]}|null=null;
   private readonly raidAlarmSources=new Set<string>();
+  /** How people fight together; set by the running game. */
+  tactics:Tactics|null=null;
   private readonly solidAt:WildlifeSpawnContext['solidAt'];
   constructor(private scene:THREE.Scene,context:WildlifeSpawnContext){
     this.solidAt=context.solidAt;
@@ -478,7 +482,7 @@ export class WildlifeSystem {
     const weapon=actor.species==='islandScavenger'?(actor.archetype==='guard'?'rifle':actor.archetype==='lookout'?'bow':'melee'):'melee';
     const intent=wildlifeClip(actor.species,actor.state,speed,weapon),clip=visual.actions.has(intent.clip)?intent.clip:visual.actions.has('idle')?'idle':'forage';
     if(visual.current!==clip){visual.actions.get(visual.current??'')?.fadeOut(.16);const action=visual.actions.get(clip);if(action){action.reset();action.enabled=true;action.setLoop(intent.loop?THREE.LoopRepeat:THREE.LoopOnce,intent.loop?Infinity:1);action.clampWhenFinished=!intent.loop;action.fadeIn(.16).play();visual.current=clip;}}
-    const active=visual.actions.get(visual.current??'');if(active)active.timeScale=intent.timeScale;
+    const active=visual.actions.get(visual.current??'');if(active){active.timeScale=intent.timeScale;/* aiming holds the first picture of the shot; the shot then runs from there */if(this.tactics?.aiming(actor.id)&&(clip==='fire_rifle'||clip==='fire_bow')){active.paused=false;active.enabled=true;active.time=0;active.timeScale=0;if(!active.isRunning())active.play();}}
     visual.mixer.update(dt);
   }
   /** First authored mesh for ray/interaction registration. Use root() for visibility or transforms. */
@@ -486,14 +490,17 @@ export class WildlifeSystem {
   root(id:string):THREE.Object3D|null{return this.objects.get(id)??null;}
   actorIdForObject(object:THREE.Object3D):string|null{for(const actor of this.actors){const root=this.objects.get(actor.id);if(root===object)return actor.id;let contains=false;root?.traverse(child=>{if(child===object)contains=true;});if(contains)return actor.id;}return null;}
   update(dt:number,player:Vec3,heightAt:(x:number,z:number)=>number,onAttack:(damage:number,sourceId:string,type?:DamageType)=>void,lineOfSight?:(actor:WildlifeActor,player:Vec3)=>boolean,raidTarget?:(actor:WildlifeActor,player:Vec3)=>WildlifeRaidTarget|null,onRaid?:(targetId:string,damage:number,actor:WildlifeActor)=>void,onShot?:(actor:WildlifeActor,hit:boolean,roll:number)=>void){
-    for(const actor of this.actors){const object=this.objects.get(actor.id);if(actor.state==='dead'){if(object)object.visible=false;this.raidAlarmSources.delete(actor.id);continue;}const distance=Math.hypot(player.x-actor.position.x,player.z-actor.position.z);if(distance>100&&!actor.raid){if(object)object.visible=false;continue;}let canSeePlayer=true;if(actor.species==='islandScavenger'){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){const dx=player.x-actor.position.x,dz=player.z-actor.position.z,forwardX=Math.sin(actor.yaw),forwardZ=Math.cos(actor.yaw),inView=distance<.01||(dx*forwardX+dz*forwardZ)/distance>=.5;actor.canSeePlayer=distance<SPECIES.islandScavenger.aggro+5&&inView&&(lineOfSight?.(actor,player)??true);actor.blockedRaidDoor=!actor.canSeePlayer&&(actor.alerted||actor.angered)?raidTarget?.(actor,player)??undefined:undefined;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;if(canSeePlayer){actor.awareness=Math.min(1,actor.awareness+dt*(distance<8?.85:.42));if(actor.awareness>=1&&!actor.alerted){actor.alerted=true;shareScavengerAlarm(actor,this.actors,player);}actor.lastKnownPlayer.x=player.x;actor.lastKnownPlayer.y=player.y;actor.lastKnownPlayer.z=player.z;actor.memorySeconds=3.25;}else{actor.awareness=Math.max(0,actor.awareness-dt*.16);actor.memorySeconds=Math.max(0,actor.memorySeconds-dt);}}
+    this.tactics?.plan(dt,this.actors,player);
+    for(const actor of this.actors){const object=this.objects.get(actor.id);if(actor.state==='dead'){if(object)object.visible=false;this.raidAlarmSources.delete(actor.id);this.tactics?.forget(actor.id);continue;}const distance=Math.hypot(player.x-actor.position.x,player.z-actor.position.z);if(distance>100&&!actor.raid){if(object)object.visible=false;continue;}let canSeePlayer=true;if(actor.species==='islandScavenger'){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){const dx=player.x-actor.position.x,dz=player.z-actor.position.z,forwardX=Math.sin(actor.yaw),forwardZ=Math.cos(actor.yaw),inView=distance<.01||(dx*forwardX+dz*forwardZ)/distance>=.5;actor.canSeePlayer=distance<SPECIES.islandScavenger.aggro+5&&inView&&(lineOfSight?.(actor,player)??true);actor.blockedRaidDoor=!actor.canSeePlayer&&(actor.alerted||actor.angered)?raidTarget?.(actor,player)??undefined:undefined;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;if(canSeePlayer){actor.awareness=Math.min(1,actor.awareness+dt*(distance<8?.85:.42));if(actor.awareness>=1&&!actor.alerted){actor.alerted=true;shareScavengerAlarm(actor,this.actors,player);}actor.lastKnownPlayer.x=player.x;actor.lastKnownPlayer.y=player.y;actor.lastKnownPlayer.z=player.z;actor.memorySeconds=3.25;}else{actor.awareness=Math.max(0,actor.awareness-dt*.16);actor.memorySeconds=Math.max(0,actor.memorySeconds-dt);}}
       else if(distance<38&&(actor.angered||distance<SPECIES[actor.species].aggro)){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){actor.canSeePlayer=lineOfSight?.(actor,player)??true;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;}
-      const beforeX=actor.position.x,beforeZ=actor.position.z,floor=actor.floor;tickWildlife(actor,dt,player,floor?()=>floor(actor.position):heightAt,onAttack,canSeePlayer,(id,damage)=>onRaid?.(id,damage,actor),(hit,roll)=>onShot?.(actor,hit,roll));
+      const beforeX=actor.position.x,beforeZ=actor.position.z,floor=actor.floor,/* whoever breaks into a base goes straight at it */tactics=actor.species==='islandScavenger'&&!actor.busy&&!actor.raid?.goal&&!actor.raid?.leave&&actor.state!=='raid'?this.tactics:null,moment=tactics&&{dt,player,eyes:{x:player.x,y:player.y+1.6,z:player.z},floor:floor??((p:Vec3)=>heightAt(p.x,p.z)),speed:SPECIES.islandScavenger.speed,radius:.4};
+      if(!moment||!tactics?.act(actor,moment))tickWildlife(actor,dt,player,floor?()=>floor(actor.position):heightAt,onAttack,canSeePlayer,(id,damage)=>onRaid?.(id,damage,actor),(hit,roll)=>onShot?.(actor,hit,roll));
+      if(moment&&tactics){tactics.correct(actor,{x:beforeX,y:actor.position.y,z:beforeZ},this.actors,moment);actor.position.y=moment.floor(actor.position)+.05;}
       if(actor.slowed){actor.slowed=Math.max(0,actor.slowed-dt);actor.position.x=beforeX+(actor.position.x-beforeX)*.35;actor.position.z=beforeZ+(actor.position.z-beforeZ)*.35;if(!floor)actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;}
       if(floor)actor.position.y=floor(actor.position)+.05;
       // A stroll ends at the rock and goes elsewhere next time.
       if(!floor&&this.solidAt&&actor.state==='wander'){const radius=SPECIES[actor.species].radius;if(this.solidAt(actor.position.x,actor.position.z,radius)&&!this.solidAt(beforeX,beforeZ,radius)){actor.position.x=beforeX;actor.position.z=beforeZ;actor.position.y=heightAt(beforeX,beforeZ)+.05;actor.wanderX=beforeX;actor.wanderZ=beforeZ;}}
-      if(actor.species==='islandScavenger'&&actor.state==='raid'&&!this.raidAlarmSources.has(actor.id)){actor.alerted=true;actor.awareness=Math.max(actor.awareness,.5);shareScavengerAlarm(actor,this.actors,player);this.raidAlarmSources.add(actor.id);}else if(actor.state!=='raid')this.raidAlarmSources.delete(actor.id);actor.hitReaction=Math.max(0,actor.hitReaction-dt*4.2);const gallopPhase=actor.species==='islandDeer'&&actor.state==='flee'?actor.combatMoveTime*15+actor.seed*.0001:0,gallopLift=gallopPhase?.025+Math.abs(Math.sin(gallopPhase))*.075:0;if(object){object.visible=distance<=100;object.position.set(actor.position.x,actor.position.y+(actor.state==='attack'?Math.sin(actor.attackCooldown*7)*.018:0)+actor.hitReaction*.055+gallopLift,actor.position.z);object.rotation.y=actor.yaw+Math.PI;object.rotation.x=-actor.hitReaction*.13-(actor.state==='stagger'?.2:0)+(gallopPhase?Math.sin(gallopPhase+1)*.06:0);object.rotation.z=actor.state==='stagger'?((actor.seed&1)?1:-1)*.2:0;this.updateAuthored(actor,dt>0?Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)/dt:0,dt,Math.hypot(actor.position.x-player.x,actor.position.z-player.z));}}
+      if(actor.species==='islandScavenger'&&actor.state==='raid'&&!this.raidAlarmSources.has(actor.id)){actor.alerted=true;actor.awareness=Math.max(actor.awareness,.5);shareScavengerAlarm(actor,this.actors,player);this.raidAlarmSources.add(actor.id);}else if(actor.state!=='raid')this.raidAlarmSources.delete(actor.id);actor.hitReaction=Math.max(0,actor.hitReaction-dt*4.2);const gallopPhase=actor.species==='islandDeer'&&actor.state==='flee'?actor.combatMoveTime*15+actor.seed*.0001:0,gallopLift=gallopPhase?.025+Math.abs(Math.sin(gallopPhase))*.075:0;if(object){object.visible=distance<=100;object.position.set(actor.position.x,actor.position.y+(actor.state==='attack'?Math.sin(actor.attackCooldown*7)*.018:0)+actor.hitReaction*.055+gallopLift,actor.position.z);object.rotation.y=actor.yaw+Math.PI;object.rotation.x=-actor.hitReaction*.13-(actor.state==='stagger'?.2:0)+(this.tactics?.mode(actor.id)==='heal'?.24:0)+(gallopPhase?Math.sin(gallopPhase+1)*.06:0);object.rotation.z=actor.state==='stagger'?((actor.seed&1)?1:-1)*.2:0;this.updateAuthored(actor,dt>0?Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)/dt:0,dt,Math.hypot(actor.position.x-player.x,actor.position.z-player.z));}}
   }
   /** The menu and the benchmark do not move the animals; those far from the eye are left out as in the game, a little later. */
   showAround(eye:Vec3):void{for(const actor of this.actors){const object=this.objects.get(actor.id);if(object)object.visible=actor.state!=='dead'&&Math.hypot(eye.x-actor.position.x,eye.y-actor.position.y,eye.z-actor.position.z)<170;}}

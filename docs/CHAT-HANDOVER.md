@@ -144,3 +144,7 @@ Branch `transfer/claude-v019-world-art` (from dev `c1cd6e9`, not merged) holds t
 ## Final v0.19 integration (2026-12-22)
 
 Branch `transfer/claude-v019-final-integration` (base `eab9e6ca`, not merged) is the current v0.19 candidate. It puts the V4 art into production, fixes floating rocks, startup, benchmarks, aiming through planks and Czech prompts. Results, limits and open items: [final integration](worklog/2026-12-22/V0.19.0-FINAL-INTEGRATION.md) and [visual coverage audit](worklog/2026-12-22/V0.19.0-VISUAL-COVERAGE-AUDIT.md). Waiting for: owner approval, an RTX run and CI. Gemini's audit is [compared here](worklog/2026-12-22/GEMINI-AUDIT-COMPARISON.md). Next: Roman tests on Windows with [this checklist](worklog/2026-12-22/WINDOWS-TEST-HANDOVER.md).
+
+## v0.21 stage T (2026-12-28)
+
+Ballistics (`d3edd3f5`) and the fighting of people (`src/combat/ai/`) are on `dev/v0.21.0-survival-2`. Results, limits and changed test setups: [integration notes](v0.21/INTEGRATION.md). v0.21 is not released; the owner's playtest on Windows and the Full Release QA are open.

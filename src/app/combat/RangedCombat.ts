@@ -21,6 +21,8 @@ import type {ItemId,Screen,Settings,Vec3} from '../../core/types';
 
 interface LiveArrow {flight:ArrowFlight;mesh:THREE.Group;strength:number;/** A bolt of a crossbow; an arrow of a bow counts from its draw. */damage?:number}
 /** What RangedCombat needs from the running game. */
+/** Is this a level of detail of a landmark that is not drawn now? A ray finds it all the same, and nothing unseen may stop a shot. */
+export function hiddenLevel(object:THREE.Object3D,landmarks:THREE.Object3D|undefined):boolean{let hidden=false;for(let o:THREE.Object3D|null=object;o;o=o.parent){if(o===landmarks)return hidden;hidden||=!o.visible;}return false;}
 export interface RangedCombatHost {
   readonly simulation:GameSimulation;
   readonly ui:UI;
@@ -86,7 +88,7 @@ export class RangedCombat {
     const maxCondition=maxDurability(stack.itemId),aim=aimOf(stack)!,raised=this.host.aiming(),spreadScale=firearmSpreadScale(itemCondition(stack),maxCondition)*(1+(aim.spread-1)*raised),origin={x:this.host.camera.position.x,y:this.host.camera.position.y,z:this.host.camera.position.z};this.host.camera.getWorldDirection(this.direction);const forward={x:this.direction.x,y:this.direction.y,z:this.direction.z},obstructionObjects=[this.host.groundMesh,...this.host.structures.objects.values(),...this.host.environment.nodeObjects.values(),...(this.host.landmarks?[this.host.landmarks]:[])],hits=new Map<WildlifeActor,{damage:number;point:Vec3;headshot:boolean}>(),doorHits=new Map<string,number>();const ways:Vec3[]=[],struck:Struck[]=[];
     if(weapon.boltSpeed){const direction=firearmShotDirection(forward,this.firearmShotSequence++,weapon,spreadScale);this.launch(direction,{x:direction.x*weapon.boltSpeed,y:direction.y*weapon.boltSpeed,z:direction.z*weapon.boltSpeed},1,weapon.damage*(maxCondition?.7+.3*itemCondition(stack)/maxCondition:1));}
     else for(let pellet=0;pellet<weapon.pellets;pellet++){
-      const direction=firearmShotDirection(forward,this.firearmShotSequence++,weapon,spreadScale),to={x:origin.x+direction.x*weapon.range,y:origin.y+direction.y*weapon.range,z:origin.z+direction.z*weapon.range};this.ray.set(this.host.camera.position,new THREE.Vector3(direction.x,direction.y,direction.z));this.ray.far=weapon.range;let blocker:THREE.Intersection|undefined=this.ray.intersectObjects(obstructionObjects,true)[0];const solid=this.host.ballistics?.solid(origin,to)??null;let end=to;/* what the shot meets first: a drawn thing or a solid */const solidFirst=!!solid&&(!blocker||solid.distance<blocker.distance),stop=solidFirst?solid.distance:blocker?.distance??Infinity;if(solidFirst)blocker=undefined;
+      const direction=firearmShotDirection(forward,this.firearmShotSequence++,weapon,spreadScale),to={x:origin.x+direction.x*weapon.range,y:origin.y+direction.y*weapon.range,z:origin.z+direction.z*weapon.range};this.ray.set(this.host.camera.position,new THREE.Vector3(direction.x,direction.y,direction.z));this.ray.far=weapon.range;let blocker:THREE.Intersection|undefined=this.ray.intersectObjects(obstructionObjects,true).find(entry=>!hiddenLevel(entry.object,this.host.landmarks));const solid=this.host.ballistics?.solid(origin,to)??null;let end=to;/* what the shot meets first: a drawn thing or a solid */const solidFirst=!!solid&&(!blocker||solid.distance<blocker.distance),stop=solidFirst?solid.distance:blocker?.distance??Infinity;if(solidFirst)blocker=undefined;
       let target:{actor:WildlifeActor;fraction:number;point:Vec3;headshot:boolean;damageMultiplier:number}|null=null;for(const actor of this.host.wildlife.actors){if(actor.state==='dead')continue;const hit=segmentWildlifeHit(origin,to,actor.position,actor.species==='islandScavenger'?.95:wildlifeBody(actor.species,.68,.55).height,actor.species==='islandScavenger'?.62:wildlifeBody(actor.species,.68,.55).radius,actor.species==='islandScavenger');if(hit.hit&&(!target||hit.fraction<target.fraction))target={actor,fraction:hit.fraction,point:hit.point,headshot:hit.zone==='head',damageMultiplier:hit.damageMultiplier};}
       if(target&&target.fraction*weapon.range<stop){end=target.point;const distance=target.fraction*weapon.range,falloff=Math.max(.5,1-distance/weapon.range*.5),entry=hits.get(target.actor);if(entry){entry.damage+=weapon.damage*falloff*target.damageMultiplier;entry.headshot||=target.headshot;}else hits.set(target.actor,{damage:weapon.damage*falloff*target.damageMultiplier,point:target.point,headshot:target.headshot});}
       else if(solidFirst){end=solid.point;struck.push(solid);}
@@ -99,6 +101,12 @@ export class RangedCombat {
     if(broken){this.stopReload();this.cycleIn=0;}else if(weapon.itemId==='pumpShotgun'||weapon.itemId==='huntingRifle')this.cycleIn=.3;
     // Writing the world for each shot of rapid fire would cost frames; the last one is enough.
     if(weapon.auto&&!broken)this.saveIn=.6;else{this.saveIn=0;this.host.save(false,false);}
+  }
+  /** Would a shot from the eye reach this point? */
+  lane(to:Vec3):boolean{
+    const eye=this.host.camera.position,way=new THREE.Vector3(to.x-eye.x,to.y-eye.y,to.z-eye.z),far=way.length();this.ray.set(eye,way.normalize());this.ray.far=far;
+    const drawn=[this.host.groundMesh,...this.host.structures.objects.values(),...this.host.environment.nodeObjects.values(),...(this.host.landmarks?[this.host.landmarks]:[])];
+    return !this.host.ballistics?.solid({x:eye.x,y:eye.y,z:eye.z},to)&&!this.ray.intersectObjects(drawn,true).some(hit=>!hiddenLevel(hit.object,this.host.landmarks));
   }
   /** What a picture ray struck: its face, its material and what it belongs to. */
   private drawn(hit:THREE.Intersection,way:Vec3):Struck{

@@ -69,6 +69,8 @@ export class PhysicsWorld {
   }
   /** Free way from a point in a level direction, up to `max` metres. */
   clearance(from:Vec3,dx:number,dz:number,max:number):number{const hit=this.world.castRay(new RAPIER.Ray(from,{x:dx,y:0,z:dz}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?hit.timeOfImpact:max;}
+  /** The same for the legs of somebody else: the ground and its slopes do not count. */
+  legroom(from:Vec3,dx:number,dz:number,max:number):number{const hit=this.world.castRay(new RAPIER.Ray(from,{x:dx,y:0,z:dz}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body,c=>c.handle!==this.soil);return hit?hit.timeOfImpact:max;}
   private readonly movers=new Map<string,RAPIER.RigidBody>();
   /** How far something that moves carries the player in the next step. Added after the walk, because both are worked out from where things stood. */
   carry:Vec3|null=null;

@@ -65,3 +65,11 @@ Chybu popiš takto: co jsi dělal, co se stalo, snímek obrazovky se zapnutým F
 2. Ve v0.21 otevřete seznam uložených her a zvolte import ze souboru. Hra se uloží do první prázdné pozice, ostatní zůstanou beze změny.
 3. Po prvním uložení starší hry se u ní objeví tlačítko pro stažení původní kopie.
 4. Podívejte se na stopy ve sněhu a v blátě, vlnky v kalužích, páru od dechu v mrazu a námrazu na oknech vlaku při sněžení.
+
+## Boj (etapa T)
+
+1. Vystřelte do betonu, oceli, dřeva a kamene. Má být vidět stopa střely, průstřel a prach, jiskry nebo třísky.
+2. Nechte na sebe střílet strážce na plošině. Před výstřelem krátce míří a ozve se zvuk; oblouk na obrazovce ukazuje, odkud rána přišla.
+3. Schovejte se za zeď. Strážci nesmí vidět ani střílet skrz ni a mají vás zkusit obejít.
+4. Zraňte strážce pod polovinu zdraví. Má se schovat a jednou se ošetřit; zásah ošetření přeruší.
+5. Napište, jestli je boj příliš těžký, nebo příliš lehký, a jestli se někdo zasekl. Přiložte číslo ostrova.
