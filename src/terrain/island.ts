@@ -1,3 +1,4 @@
+import {runAll,type Steps} from '../core/steps';
 import {SeaFloor,drawSeaGround,seaBed} from '../world/seaFloor';
 import * as THREE from 'three';
 import {WORLD,WORLD_GENERATION_5,WORLD_REVISION_6} from '../config/balance';
@@ -29,19 +30,20 @@ export function terrainRockWeight(slope:number,elevation:number,generation:World
 
 export class IslandTerrain {
   readonly noise:Noise;
-  readonly geometry:THREE.PlaneGeometry;
-  readonly heights:Float32Array;
-  readonly heightTexture:THREE.DataTexture;
+  readonly geometry!:THREE.PlaneGeometry;
+  readonly heights!:Float32Array;
+  readonly heightTexture!:THREE.DataTexture;
   readonly spawn:{x:number;y:number;z:number};
   readonly size:number;readonly halfSize:number;readonly resolution:number;readonly bounds:{minX:number;maxX:number;minZ:number;maxZ:number};readonly satellites:SatelliteIsland[]=[];
   readonly step:number;
   /** Coarse bed round the fine ground of worlds with a deep sea, or null. */
-  readonly sea:SeaFloor|null;
+  readonly sea!:SeaFloor|null;
   /** Lakes and rivers cut into this ground, or null: older islands have only the sea. */
-  readonly fresh:FreshWaterPlan|null;
+  readonly fresh!:FreshWaterPlan|null;
   /** Vertices near fresh water; the others need not ask how far it is. */
   private nearFresh:Uint8Array|null=null;
-  constructor(seed:number,readonly generation:WorldGeneration=5,readonly revision:WorldRevision=5,readonly developmentIsland=false){
+  readonly steps:Steps;
+  constructor(seed:number,readonly generation:WorldGeneration=5,readonly revision:WorldRevision=5,readonly developmentIsland=false,/** The caller runs `steps` itself; until then there is no ground. */later=false){
     this.noise=new Noise(seed);
     const expanded=generation===5&&revision>=6,scale=expanded?WORLD_REVISION_6.HORIZONTAL_SCALE:1;
     this.size=developmentIsland?DEVELOPMENT_ISLAND.sizeMeters:expanded?WORLD_REVISION_6.SIZE:generation===5?WORLD_GENERATION_5.SIZE:WORLD.SIZE;this.resolution=developmentIsland?DEVELOPMENT_ISLAND.terrainResolution:expanded?WORLD_REVISION_6.RESOLUTION:generation===5?WORLD_GENERATION_5.RESOLUTION:WORLD.RESOLUTION;this.halfSize=this.size/2;this.step=this.size/this.resolution;this.bounds={minX:-this.halfSize,maxX:this.halfSize,minZ:-this.halfSize,maxZ:this.halfSize};
@@ -50,19 +52,22 @@ export class IslandTerrain {
     else if(generation===5){const count=3+Math.floor(rand()*5);for(let i=0;i<count;i++){const a=i/count*Math.PI*2+(rand()-.5)*.32,r=(525+rand()*62)*scale,base=(34+rand()*34)*scale;this.satellites.push({x:Math.cos(a)*r,z:Math.sin(a)*r,radiusX:base*(.78+rand()*.48),radiusZ:base*(.72+rand()*.5),height:7+rand()*10});}const angle=2.25+rand()*.34,radius=(414+rand()*18)*scale;this.spawn={x:Math.cos(angle)*radius,y:6.1,z:Math.sin(angle)*radius};}
     else if(generation>=3){const angle=rand()*Math.PI*2,radius=generation>=4?238+rand()*28:174+rand()*34;this.spawn={x:Math.cos(angle)*radius,y:6.1,z:Math.sin(angle)*radius};}
     else this.spawn={x:28,y:6.1,z:212};
-    const n=this.resolution;
-    this.geometry=new THREE.PlaneGeometry(this.size,this.size,n,n);this.geometry.rotateX(-Math.PI/2);
-    const p=this.geometry.getAttribute('position');this.heights=new Float32Array((n+1)*(n+1));
+    this.steps=this.shapeSteps(seed);if(!later)runAll(this.steps);
+  }
+  private*shapeSteps(seed:number):Steps{
+    const own=this as {-readonly [K in 'geometry'|'heights'|'sea'|'fresh'|'heightTexture']:IslandTerrain[K]},{generation,revision,developmentIsland,resolution:n}=this;
+    own.geometry=new THREE.PlaneGeometry(this.size,this.size,n,n);this.geometry.rotateX(-Math.PI/2);
+    const p=this.geometry.getAttribute('position');own.heights=new Float32Array((n+1)*(n+1));
     const texData=new Uint8Array(p.count*4);
-    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=this.rawHeight(x,z);p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);/* Red is the height, green how far the sea reaches. */texData.set([v,255,v,255],i*4);}
-    this.sea=generation===5&&revision>=13&&!developmentIsland?new SeaFloor(this.halfSize,this.step,this.noise,(x,z)=>this.rawHeight(x,z)):null;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=this.rawHeight(x,z);p.setY(i,h);this.heights[i]=h;const v=Math.round(Math.max(0,Math.min(1,(h+20)/100))*255);/* Red is the height, green how far the sea reaches. */texData.set([v,255,v,255],i*4);if(i%4096===4095)yield;}
+    own.sea=generation===5&&revision>=13&&!developmentIsland?new SeaFloor(this.halfSize,this.step,this.noise,(x,z)=>this.rawHeight(x,z)):null;
     if(this.sea){this.sea.hem(this.heights,n);for(let i=0;i<p.count;i++)if(i<=n||i>=n*(n+1)||i%(n+1)===0||i%(n+1)===n)p.setY(i,this.heights[i]!);}
-    this.fresh=developmentIsland?DEVELOPMENT_FRESH_WATER:generation===5&&revision>=10?this.cutFreshWater(seed,texData):null;
+    yield;own.fresh=developmentIsland?DEVELOPMENT_FRESH_WATER:generation===5&&revision>=10?this.cutFreshWater(seed,texData):null;
     if(developmentIsland)for(let i=0;i<p.count;i++)texData[i*4+1]=Math.round(tideAt(DEVELOPMENT_FRESH_WATER,p.getX(i),p.getZ(i))*255);
-    groundNormals(this.geometry);
+    yield;groundNormals(this.geometry);yield;
     this.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(p.count*3),3));this.geometry.setAttribute('surfaceWeights',new THREE.BufferAttribute(new Float32Array(p.count*3),3));this.geometry.setAttribute('surfaceClimate',new THREE.BufferAttribute(new Float32Array(p.count*4),4));
-    for(let i=0;i<p.count;i++)this.describeSurface(i);
-    this.heightTexture=new THREE.DataTexture(texData,n+1,n+1,THREE.RGBAFormat);this.heightTexture.minFilter=THREE.LinearFilter;this.heightTexture.magFilter=THREE.LinearFilter;this.heightTexture.needsUpdate=true;
+    for(let i=0;i<p.count;i++){this.describeSurface(i);if(i%4096===4095)yield;}
+    own.heightTexture=new THREE.DataTexture(texData,n+1,n+1,THREE.RGBAFormat);this.heightTexture.minFilter=THREE.LinearFilter;this.heightTexture.magFilter=THREE.LinearFilter;this.heightTexture.needsUpdate=true;
     this.spawn.y=this.heightAt(this.spawn.x,this.spawn.z)+2;
   }
   private cutFreshWater(seed:number,texture:Uint8Array):FreshWaterPlan{

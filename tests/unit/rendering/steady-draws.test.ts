@@ -22,6 +22,11 @@ describe('what is sent to the graphics card in every frame',()=>{
     const version=own._indirectTexture.version;camera.rotation.y=Math.PI;camera.updateMatrixWorld();expect(draw()).toEqual([0,36]);expect(own._indirectTexture.version).toBe(version);
     mesh.setVisibleAt(1,false);expect(draw()).toEqual([]);
   });
+  it('a batch of one piece sends its texture once as well',()=>{
+    const material=new THREE.MeshBasicMaterial(),mesh=batched(1,24,36,material);mesh.setMatrixAt(mesh.addInstance(mesh.addGeometry(new THREE.BoxGeometry())),new THREE.Matrix4().makeTranslation(0,0,-5));
+    const camera=new THREE.PerspectiveCamera(60,1,.1,50),texture=(mesh as unknown as {_indirectTexture:THREE.DataTexture})._indirectTexture,draw=()=>mesh.onBeforeRender(none,none,camera,mesh.geometry,material,none);camera.updateMatrixWorld();
+    draw();expect(texture.version).toBe(1);draw();expect(texture.version).toBe(1);
+  });
   it('trunks: the picture takes those in view, the shadow map those it reaches, and the count comes back',()=>{
     const mesh=new THREE.InstancedMesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial(),10),passes=trunkPasses(mesh);mesh.count=8;passes.seen=6;passes.cast=2;
     mesh.onBeforeRender(none,none,none,none,none,none);expect(mesh.count).toBe(6);mesh.onAfterRender(none,none,none,none,none,none);expect(mesh.count).toBe(8);

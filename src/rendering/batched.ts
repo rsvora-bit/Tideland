@@ -17,7 +17,7 @@ class SteadyBatch extends THREE.BatchedMesh{
       this.getMatrixAt(i,place);if(!frustum.intersectsSphere(this.getBoundingSphereAt(piece.geometryIndex,ball)!.applyMatrix4(place)))continue;
       const shape=own._geometryInfo[piece.geometryIndex]!;own._multiDrawStarts[i]=shape.start*bytes;own._multiDrawCounts[i]=shape.count;last=i+1;
     }
-    if(moved)own._indirectTexture.needsUpdate=true;own._multiDrawCount=last;own._visibilityChanged=false;
+    /* a batch of one piece is right from the start, but the graphics card has not seen it yet */if(moved||own._indirectTexture.version===0)own._indirectTexture.needsUpdate=true;own._multiDrawCount=last;own._visibilityChanged=false;
   }
 }
 /**

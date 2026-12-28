@@ -9,7 +9,7 @@ const under=(level:number,spots:readonly (readonly [number,number])[]):RigLamp[]
 export const RIG_POOL={x:-11.3,z:21.7,w:4.4,l:9,depth:7.5} as const;
 export const LARGE_RIG:RigLayout={
   half:19,legAt:17.6,legR:1.15,card:'redAccessCard',reach:25,
-  switchPosts:[{level:0,x:3.4,z:19.6,yaw:0},{level:6,x:4.5,z:-4.6,yaw:-Math.PI/2}],
+  switchPosts:[{level:0,x:3.4,z:19.6,yaw:0},{level:5,x:-18.3,z:-4.9,yaw:Math.PI/2},{level:6,x:4.5,z:-4.6,yaw:-Math.PI/2}],
   decks:[
     {level:0,y:Y[0],x0:-9,x1:4,z0:19.2,z1:24.4},
     {level:1,y:Y[1],x0:-19,x1:19,z0:-19,z1:19},

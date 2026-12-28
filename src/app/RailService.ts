@@ -19,7 +19,7 @@ import {ensureProgression} from '../survival/progression';
 import type {LoopEmitter} from '../audio/AudioMixer';
 
 export interface RailHost{scene:THREE.Scene;camera:THREE.Camera;line:RailLine;works:IslandTransport;physics:PhysicsWorld;player:PlayerController;interactions:InteractionSystem;panel:HTMLElement;state():GameState;language():Language;interactKey():string;down(code:string):boolean;keys():{forward:string;backward:string;left:string;right:string;jump:string};
-  /** Rain on the windows and daylight outside, 0 to 1. */weather():{rain:number;day:number};fuelInHand():boolean;useFuel():boolean;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;hurt(amount:number):void;/** Opens the window of a wagon. */cargo(car:Car):void}
+  /** Rain on the windows and daylight outside, 0 to 1. */weather():{rain:number;day:number;/** Snow falling in frost. */frost:number};fuelInHand():boolean;useFuel():boolean;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;hurt(amount:number):void;/** Opens the window of a wagon. */cargo(car:Car):void}
 interface Unit{id:number;car:Car;spec:VehicleSpec;now:CarPose;before:CarPose;/** Turn of the wheels. */roll:number;spots:string[];/** Goods with a body of their own, as one word. */goods:string;/** Air in the brake pipe, how far both half doors stand open, the fan. */air:number;open:[number,number];fan:boolean}
 /** Places a hand can use in a cab; they answer to the key even while driving. */
 export const CONTROL='train-ctl-';
@@ -220,7 +220,7 @@ export class RailService{
   }
   /** Pictures between two physics steps, so the train and the eyes of its passenger move together. */
   draw(alpha:number):void{
-    const state=this.state,line=this.host.line,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-this.cabTime));this.cabTime=now;const mine=this.units.get(this.engine??-1),weather=this.host.weather();cabin.rain.value=weather.rain;cabin.day.value=weather.day;cabin.time.value=this.time;
+    const state=this.state,line=this.host.line,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-this.cabTime));this.cabTime=now;const mine=this.units.get(this.engine??-1),weather=this.host.weather();cabin.rain.value=weather.rain;cabin.day.value=weather.day;/* ice grows and melts slowly */cabin.frost.value+=(weather.frost-cabin.frost.value)*(1-Math.exp(-dt/(weather.frost>cabin.frost.value?14:22)));cabin.time.value=this.time;
     /* With the switch of a station its light goes from the vehicles in it too. */trainHalls.value.forEach((v,i)=>{if(v.y>-900)v.w=underZones.value.getComponent(i);});
     const at=new THREE.Vector3(),turn=new THREE.Euler(0,0,0,'YXZ');let beam:Unit|null=null,way:1|-1=1;
     for(const rake of state.rakes){
@@ -271,5 +271,5 @@ export class RailService{
   mapFrame():RailFrame&{below:boolean}{
     const {line}=this.host,me=this.host.state().player.position,under=(p:{x:number;y:number;z:number})=>line.points.some((q,i)=>line.bed[i]==='tunnel'&&Math.hypot(q.x-p.x,q.z-p.z)<14&&Math.abs(q.y-p.y)<9);
     return{points:this.state.points,below:under(me),trains:this.state.rakes.flatMap(r=>{const lead=r.cars.find(c=>isEngine(c.kind))??r.cars[0],p=lead&&this.units.get(lead.id)?.now;return lead&&p?[{x:p.x,z:p.z,yaw:p.yaw,under:under(p),engine:isEngine(lead.kind),beam:isEngine(lead.kind)&&lead.lights&&(lead.fuel??0)>0?(lead.notch??0)<0?-1:1:0,cars:r.cars.length,name:{cs:VEHICLE_NAME[lead.kind][0],en:VEHICLE_NAME[lead.kind][1]},mine:r.cars.some(c=>c.id===this.engine||c.id===this.aboard)}]:[];})};}
-  dispose():void{this.sparks.dispose();this.root.removeFromParent();this.stock.dispose();for(const t of [...this.own,this.ghost])t.dispose();for(const u of this.units.values())u.spots.forEach(id=>this.host.interactions.remove(id));for(const h of this.handles)this.host.interactions.remove(`points-${h.siding}-${h.end}`);this.host.panel.parentElement?.classList.remove('driving-train','in-cab');this.host.panel.remove();headlight.on.value=0;cabin.lamp.value=0;}
+  dispose():void{this.sparks.dispose();this.root.removeFromParent();this.stock.dispose();for(const t of [...this.own,this.ghost])t.dispose();for(const u of this.units.values())u.spots.forEach(id=>this.host.interactions.remove(id));for(const h of this.handles)this.host.interactions.remove(`points-${h.siding}-${h.end}`);this.host.panel.parentElement?.classList.remove('driving-train','in-cab');this.host.panel.remove();headlight.on.value=0;cabin.lamp.value=0;cabin.frost.value=0;}
 }

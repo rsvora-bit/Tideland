@@ -141,6 +141,36 @@ function decodeSave(raw:string|null):SaveEnvelope|null {
   } catch { /* Invalid or partial browser storage entry. */ }
   return null;
 }
+/** One copy of what every slot held before this version wrote into it. `KEPT` lists the slots that are settled; a `b` marks those with a copy. */
+const KEPT='tideland:backup:v0.21:slots',backupKey=(slot:number):string=>`tideland:backup:v0.21:slot:${slot}`;
+const kept=():Map<number,boolean>=>new Map((localStorage.getItem(KEPT)??'').split(',').filter(Boolean).map(part=>[parseInt(part,10),part.endsWith('b')]));
+const setKept=(all:ReadonlyMap<number,boolean>):void=>localStorage.setItem(KEPT,[...all].map(([slot,copy])=>`${slot}${copy?'b':''}`).join(','));
+/** False when there is no room for the copy: then the older save must not be touched. */
+function keepOlder(slot:number):boolean{
+  const all=kept();if(all.has(slot))return true;const raw=localStorage.getItem(slotKey(slot));
+  try{if(raw!==null)localStorage.setItem(backupKey(slot),raw);all.set(slot,raw!==null);setKept(all);return true;}catch{try{localStorage.removeItem(backupKey(slot));}catch{/* Nothing was written. */}return false;}
+}
+/** True when a save waits because its older version could not be copied; a file made by `exportSave` settles it. */
+export function backupMissing(slot:number):boolean{try{return !kept().has(slot)&&localStorage.getItem(slotKey(slot))!==null;}catch{return false;}}
+/** The exact text of a slot, or of the copy of its older version, for a file. */
+export function exportSave(slot:number,older=false):{name:string;text:string}|null{
+  try{
+    const text=localStorage.getItem(older?backupKey(slot):slotKey(slot)),save=decodeSave(text);if(text===null||!save)return null;
+    if(!older&&!kept().has(slot))keepOlder(slot);
+    return{name:`tideland-slot${slot}-seed${save.state.seed}${older?'-v0.20':''}-${new Date(save.savedAt||Date.now()).toISOString().slice(0,16).replace(/[:T]/g,'-')}.json`,text};
+  }catch{return null;}
+}
+/** After the player has the file, saving goes on even without a copy in the browser. */
+export function settleBackup(slot:number):void{try{const all=kept();if(!all.has(slot)){all.set(slot,false);setKept(all);}}catch{/* Storage can be unavailable. */}}
+/** Puts a save from a file into the first empty slot; nothing that is there is replaced. */
+export function importSave(text:string):{slot:number}|{error:'invalid'|'full'|'storage'}{
+  const save=decodeSave(text);if(!save)return{error:'invalid'};const slot=listSaveSlots().find(s=>!s.exists)?.slot;if(!slot)return{error:'full'};
+  try{
+    if(localStorage.getItem(slotKey(slot))!==null)return{error:'full'};
+    localStorage.setItem(slotKey(slot),save.savedAt?text:JSON.stringify({savedAt:Date.now(),state:JSON.parse(text) as GameState} satisfies SaveEnvelope));
+    /* the save in the file may be an old one, so it is copied before the first write too */const all=kept();if(all.get(slot)===false){all.delete(slot);setKept(all);}return{slot};
+  }catch{return{error:'storage'};}
+}
 function migrateLegacySave():void {
   try {
     const legacy=localStorage.getItem(SAVE.GAME_KEY);if(!legacy)return;
@@ -156,7 +186,7 @@ const summarize=(slot:number,savedAt:number,state:GameState):SaveSlotSummary=>({
 export function saveGame(state: GameState, slot=1): boolean {
   try {
     if (!validateGameState(state)) return false;
-    migrateLegacySave();
+    migrateLegacySave();if(!keepOlder(slot))return false;
     const canonical=migrateState(state);
     const savedAt=Date.now(),raw=JSON.stringify({savedAt,state:canonical} satisfies SaveEnvelope);
     localStorage.setItem(slotKey(slot), raw);
@@ -171,12 +201,12 @@ export function loadGame(slot=1): GameState | null {
 
 export function listSaveSlots():SaveSlotSummary[] {
   try {
-    migrateLegacySave();
+    migrateLegacySave();const copies=kept(),copy=(slot:number)=>copies.get(slot)?{backup:true}:{};
     return Array.from({length:SAVE.SLOT_COUNT},(_,index)=>{
-      const slot=index+1,raw=localStorage.getItem(slotKey(slot)),known=summaries.get(slot);if(raw!==null&&known?.raw===raw)return {...known.summary};
+      const slot=index+1,raw=localStorage.getItem(slotKey(slot)),known=summaries.get(slot);if(raw!==null&&known?.raw===raw)return {...known.summary,...copy(slot)};
       const decoded=decodeSave(raw);
-      if(!decoded||raw===null){summaries.delete(slot);return {slot,exists:false};}
-      const summary=summarize(slot,decoded.savedAt,decoded.state);summaries.set(slot,{raw,summary});return {...summary};
+      if(!decoded||raw===null){summaries.delete(slot);return {slot,exists:false,...copy(slot)};}
+      const summary=summarize(slot,decoded.savedAt,decoded.state);summaries.set(slot,{raw,summary});return {...summary,...copy(slot)};
     });
   } catch { return Array.from({length:SAVE.SLOT_COUNT},(_,index)=>({slot:index+1,exists:false})); }
 }
@@ -188,7 +218,7 @@ export function latestSaveSlot():number|null {
 }
 export function hasSave(slot?:number): boolean {return slot===undefined?listSaveSlots().some(save=>save.exists):loadGame(slot)!==null;}
 export function deleteSave(slot:number):void {try{migrateLegacySave();localStorage.removeItem(slotKey(slot));if(slot===1)localStorage.removeItem(SAVE.GAME_KEY);}catch{/* Storage can be unavailable. */}}
-export function resetSave(): void {try{localStorage.removeItem(SAVE.GAME_KEY);for(let slot=1;slot<=SAVE.SLOT_COUNT;slot++)localStorage.removeItem(slotKey(slot));}catch{/* Storage can be unavailable. */}}
+export function resetSave(): void {try{localStorage.removeItem(SAVE.GAME_KEY);for(let slot=1;slot<=SAVE.SLOT_COUNT;slot++){localStorage.removeItem(slotKey(slot));localStorage.removeItem(backupKey(slot));}localStorage.removeItem(KEPT);}catch{/* Storage can be unavailable. */}}
 
 export const FPS_LIMITS:readonly number[]=[0,30,60,75,90,120,144,165,240];
 /** Version 3 switched motion blur off once for everyone: the old Ultra preset had turned it on unasked. A later choice is kept. */

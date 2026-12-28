@@ -8,7 +8,7 @@ const SUN='getDirectionalLightInfo( directionalLight, directLight );';
 /** The lamp of the train, the only moving light the tunnels know. */
 export const headlight={at:{value:new THREE.Vector3()},way:{value:new THREE.Vector3(0,0,1)},on:{value:0}};
 /** Weather on the windows and light in the cabs: rain 0 to 1, seconds, daylight outside 0 to 1, ceiling lamp 0 to 1. */
-export const cabin={rain:{value:0},time:{value:0},day:{value:1},lamp:{value:0}};
+export const cabin={rain:{value:0},time:{value:0},day:{value:1},lamp:{value:0},/** Frost on the panes, 0 to 1. */frost:{value:0}};
 /** Middles of the lit halls: a vehicle that stands there is lit by their tubes. The fourth number is the share of the light that is on, 0 for no hall. */
 export const trainHalls={value:[new THREE.Vector4(0,-999,0,0),new THREE.Vector4(0,-999,0,0)]};
 /** Trains stay readable in a tunnel, where neither sun nor sky lights them; the lamp in the ceiling reaches only what `cabin` marks as inside. */
@@ -22,9 +22,9 @@ export function trainMaterial(material:THREE.Material,slot=''):void{
 /** Window of a cab: clear glass with a little dirt and fine drops in the rain. It never writes depth, so nothing behind it is lost. */
 export function cabGlass():THREE.MeshBasicMaterial{
   const m=new THREE.MeshBasicMaterial({name:'Cab glass',transparent:true,depthWrite:false,color:0xffffff,opacity:1});
-  m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,{glassRain:cabin.rain,glassTime:cabin.time,glassDay:cabin.day});
+  m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,{glassRain:cabin.rain,glassTime:cabin.time,glassDay:cabin.day,glassFrost:cabin.frost});
     shader.vertexShader=shader.vertexShader.replace('void main() {','varying vec3 vPane;\nvoid main() {vPane=position;');
-    shader.fragmentShader=shader.fragmentShader.replace('void main() {',`varying vec3 vPane;uniform float glassRain,glassTime,glassDay;
+    shader.fragmentShader=shader.fragmentShader.replace('void main() {',`varying vec3 vPane;uniform float glassRain,glassTime,glassDay,glassFrost;
 float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}
 // Drops sit in cells: each is born small, stays, runs down a little and dries.
@@ -32,6 +32,7 @@ vec2 drops(vec2 p,float size,float keep){vec2 c=p/size,i=floor(c);float seed=gh(
 void main() {`).replace('#include <opaque_fragment>',`vec2 q=abs(dFdx(vPane.x))+abs(dFdy(vPane.x))>abs(dFdx(vPane.z))+abs(dFdy(vPane.z))?vPane.xy:vPane.zy;
 float dirt=smoothstep(.45,.95,gn(q*2.3)*.6+gn(q*7.)*.4),dust=gn(q*60.)*.5+.5;float a=.012+.035*dirt*dust;vec3 tint=mix(vec3(.02),vec3(.46,.47,.44),glassDay);
 if(glassRain>.01){vec2 b=drops(q,.055,glassRain*.42),s=drops(q+3.1,.026,glassRain*.42);vec2 w=b.x>s.x?b:s;tint=mix(tint,mix(vec3(.03),vec3(.72,.76,.80),glassDay)*(.55+.7*w.y),w.x);a=mix(a+.02*glassRain,.22,w.x);}
+/* a thin veil of ice in patches; the way ahead stays clear to read */if(glassFrost>.01){float big=gn(q*1.7+4.)*.6+gn(q*4.3)*.4,fern=1.-abs(gn(q*21.+gn(q*9.)*2.6)*2.-1.),ice=smoothstep(.80-.34*glassFrost,1.02-.24*glassFrost,big+.16*fern);tint=mix(tint,mix(vec3(.045,.055,.07),vec3(.74,.80,.86),glassDay),ice);a=mix(a,.10+.24*fern*fern,ice*glassFrost);}
 outgoingLight=tint;diffuseColor.a=a;
 #include <opaque_fragment>`);};
   m.customProgramCacheKey=()=>'cab-glass';return m;

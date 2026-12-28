@@ -78,7 +78,7 @@ export class UndergroundView{
   /** The line, the ways down, the names of the stops and a dot for each engine, over everything. */
   private drawMarks(trains:readonly Vec3[]):void{
     const {plan,camera}=this.host,line=plan?.rail,labs=this.host.labs??[];if(!line&&!labs.length)return;const language=this.host.language();
-    if(!this.signs||this.language!==language){this.signs?.removeFromParent();this.dots.length=0;const g=this.signs=new THREE.Group();g.name='Underground marks';this.language=language;
+    if(!this.signs||this.language!==language){this.dropSigns();const g=this.signs=new THREE.Group();g.name='Underground marks';this.language=language;
       for(const lab of labs)this.markLab(g,lab,language);
       if(line&&plan){const rail=transportLayers(plan,this.host.places(),(x,z)=>this.host.heightAt(x,z)).rail!,{points,under}=lineMarks(line),pieces=(test:(i:number)=>boolean)=>points.flatMap((p,i)=>test(i>>1)?[p.x,p.y,p.z]:[]);
       const links=rail.stops.flatMap(s=>{const stop=line.stops.find(q=>q.id===s.id),e=stop?.entrance;if(!e)return[];const p=line.points[Math.round(s.at/(line.length/line.points.length))%line.points.length]!;return[p.x,p.y+1.2,p.z,e.x,p.y+1.2,e.z,e.x,p.y+1.2,e.z,e.x,e.y+3,e.z];});
@@ -89,6 +89,11 @@ export class UndergroundView{
     const w=typeof innerWidth==='number'?innerWidth:1280,h=typeof innerHeight==='number'?innerHeight:720;for(const m of this.lineMaterials)m.resolution.set(w,h);
     while(this.dots.length<trains.length){this.dotTexture??=this.paint(64,64,c=>{c.beginPath();c.arc(32,32,24,0,7);c.fillStyle='#e0713c';c.fill();c.lineWidth=6;c.strokeStyle='#10202a';c.stroke();});const dot=new THREE.Sprite(this.sprite(this.dotTexture));dot.renderOrder=905;dot.name='Engine';this.dots.push(dot);this.signs.add(dot);}
     const size=Math.tan(camera.fov*Math.PI/360)*2;this.dots.forEach((dot,i)=>{const t=trains[i];dot.visible=!!t;if(t){dot.position.set(t.x,t.y+2,t.z);dot.scale.setScalar(size*.024);}});for(const o of this.signs.children)if(o.userData.high){o.visible=!o.userData.close||o.position.distanceTo(camera.position)<(o.userData.near??220);o.scale.set(size*o.userData.high*o.userData.wide,size*o.userData.high,1);}
+  }
+  /** The names of the other language go with everything only they used; the picture of the engine stays. */
+  private dropSigns():void{
+    if(!this.signs)return;const gone=new Set<{dispose():unknown}>();for(const o of this.signs.children)if(o instanceof THREE.Sprite){gone.add(o.material);if(o.material.map&&o.material.map!==this.dotTexture)gone.add(o.material.map);}else if(o instanceof THREE.Mesh){gone.add(o.geometry as THREE.BufferGeometry);gone.add(o.material as THREE.Material);}
+    for(const o of gone){o.dispose();const at=this.own.indexOf(o);if(at>=0)this.own.splice(at,1);}this.signs.removeFromParent();this.signs=null;this.dots.length=0;this.lineMaterials.length=0;
   }
   private sprite(map:THREE.Texture):THREE.SpriteMaterial{const m=new THREE.SpriteMaterial({map,depthTest:false,transparent:true,sizeAttenuation:false,fog:false});this.own.push(m);return m;}
   private paint(w:number,h:number,draw:(c:CanvasRenderingContext2D)=>void):THREE.Texture{const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;draw(canvas.getContext('2d')!);const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;this.own.push(t);return t;}

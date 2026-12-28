@@ -1,3 +1,4 @@
+import {runAll,type Steps} from '../core/steps';
 import type {VehicleKind} from './rollingStock';
 import type {Cargo} from './train';
 import type {MapRailway} from '../ui/v19/mapRailway';
@@ -80,11 +81,11 @@ function profile(wish:readonly number[],step:number,grade:number,closed:boolean,
 export const PLACE_CLEAR=24;
 /** Lowest rail in the open, metres above the sea. */
 export const OPEN_LOW=2.2;
-function planRail(land:TransportLand,places:readonly TransportPlace[]):RailLine|null{
+function*planRail(land:TransportLand,places:readonly TransportPlace[]):Steps<RailLine|null>{
   const router=new Router(land,16),{h}=router,fresh=land.fresh,middle={x:0,z:0};
   const lake=(x:number,z:number)=>fresh?Math.min(...fresh.lakes.map(l=>lakeEdge(l,x,z))):Infinity,near=(x:number,z:number,skip?:string)=>places.some(p=>p.id!==skip&&hypot(p.x-x,p.z-z)<34);
   // Every place that has level ground some way off is a possible stop.
-  const spots=places.filter(p=>p.kind<18&&p.kind!==5&&p.kind!==6&&p.kind!==11&&p.kind!==16).flatMap(place=>{let best:{x:number;z:number;h:number;rough:number}|null=null;for(let a=0;a<24;a++)for(const d of [44,54]){const x=place.x+Math.cos(a*Math.PI/12)*d,z=place.z+Math.sin(a*Math.PI/12)*d;if(hypot(x-land.spawn.x,z-land.spawn.z)<60||near(x,z)||fresh&&freshWaterDistance(fresh,x,z)<24)continue;let low=Infinity,high=-Infinity;for(let i=0;i<8;i++)for(const r of [8,18]){const g=land.heightAt(x+Math.cos(i*Math.PI/4)*r,z+Math.sin(i*Math.PI/4)*r);low=Math.min(low,g);high=Math.max(high,g);}if(low<4||high>48)continue;const rough=high-low;if(!best||rough<best.rough)best={x,z,h:(low+high)/2,rough};}return best&&best.rough<9?[{...best,place:place.id,angle:Math.atan2(best.z-middle.z,best.x-middle.x)}]:[];});
+  yield;const spots=places.filter(p=>p.kind<18&&p.kind!==5&&p.kind!==6&&p.kind!==11&&p.kind!==16).flatMap(place=>{let best:{x:number;z:number;h:number;rough:number}|null=null;for(let a=0;a<24;a++)for(const d of [44,54]){const x=place.x+Math.cos(a*Math.PI/12)*d,z=place.z+Math.sin(a*Math.PI/12)*d;if(hypot(x-land.spawn.x,z-land.spawn.z)<60||near(x,z)||fresh&&freshWaterDistance(fresh,x,z)<24)continue;let low=Infinity,high=-Infinity;for(let i=0;i<8;i++)for(const r of [8,18]){const g=land.heightAt(x+Math.cos(i*Math.PI/4)*r,z+Math.sin(i*Math.PI/4)*r);low=Math.min(low,g);high=Math.max(high,g);}if(low<4||high>48)continue;const rough=high-low;if(!best||rough<best.rough)best={x,z,h:(low+high)/2,rough};}return best&&best.rough<9?[{...best,place:place.id,angle:Math.atan2(best.z-middle.z,best.x-middle.x)}]:[];});
   if(spots.length<4)return null;
   const blocked=(i:number)=>{const p=router.at(i);return h[i]!<2.6||lake(p.x,p.z)<14||hypot(p.x-land.spawn.x,p.z-land.spawn.z)<46||near(p.x,p.z);},open=new Uint8Array(h.length);for(let i=0;i<open.length;i++)open[i]=blocked(i)?0:1;
   const deep=new Uint8Array(h.length);for(let i=0;i<deep.length;i++){const p=router.at(i);deep[i]=h[i]!>=3.2&&lake(p.x,p.z)>10?1:0;}
@@ -92,10 +93,10 @@ function planRail(land:TransportLand,places:readonly TransportPlace[]):RailLine|
   // Four stops in the order of their direction from the middle; the best set is level, far apart and fits together.
   const sets:{set:typeof spots;v:number}[]=[],ring=[...spots].sort((a,b)=>a.angle-b.angle);
   for(let a=0;a<ring.length;a++)for(let b=a+1;b<ring.length;b++)for(let c=b+1;c<ring.length;c++)for(let d=c+1;d<ring.length;d++)for(let turn=0;turn<4;turn++){const four=[ring[a]!,ring[b]!,ring[c]!,ring[d]!],set=[0,1,2,3].map(i=>four[(i+turn)%4]!);let v=0,total=0;for(let i=0;i<4;i++){const p=set[i]!,q=set[(i+1)%4]!,l=hypot(p.x-q.x,p.z-q.z);if(l<230)v-=60;total+=l;v-=p.rough*(i<2?2.2:.8);const o=set[(i+3)%4]!,turn=Math.acos(Math.max(-1,Math.min(1,((p.x-o.x)*(q.x-p.x)+(p.z-o.z)*(q.z-p.z))/((hypot(p.x-o.x,p.z-o.z)*l)||1))));v-=Math.max(0,turn-1.7)*70;}v-=Math.abs(total-2100)*.03+Math.abs(set[0]!.h-set[1]!.h)*.6+Math.max(0,set[0]!.h-30)*.8+Math.max(0,set[1]!.h-30)*.8;sets.push({set,v});}
-  sets.sort((a,b)=>b.v-a.v);
+  yield;sets.sort((a,b)=>b.v-a.v);
   // The best looking sets are laid out for real; the one with the fewest faults stays.
   let best:RailLine|null=null,least=Infinity;const tried=new Set<string>();let laid=0;
-  for(const {set} of sets){if(laid>=(least<40?22:60)||tried.size>=240)break;const name=set.map(s=>s.place).join();if(tried.has(name))continue;tried.add(name);const made=lay(set);if(made)laid++;if(made&&made.faults<least){least=made.faults;best=made.line;}if(least<6)break;}
+  for(const {set} of sets){if(laid>=(least<40?22:60)||tried.size>=240)break;const name=set.map(s=>s.place).join();if(tried.has(name))continue;tried.add(name);yield;const made=lay(set);if(made)laid++;if(made&&made.faults<least){least=made.faults;best=made.line;}if(least<6)break;}
   return best;
   function lay(choice:typeof spots):{line:RailLine;faults:number}|null{
   const cells=choice.map(s=>router.id(s.x,s.z)),legs:number[][]=[];
@@ -278,4 +279,6 @@ function planSidings(land:TransportLand,line:RailLine,roads:readonly Road[]):voi
   if(best)line.sidings.push(best);
 }
 /** `laid` is a line drawn by hand, as on the Development Island; everything else follows from it in the same way. */
-export function planTransport(land:TransportLand,places:readonly TransportPlace[],laid?:RailLine):TransportPlan{const rail=laid??planRail(land,places);if(rail)planLots(land,places,rail);const {roads,junctions}=planRoads(land,places,rail);if(rail)planSidings(land,rail,roads);return{roads,junctions,rail};}
+export function planTransport(land:TransportLand,places:readonly TransportPlace[],laid?:RailLine):TransportPlan{return runAll(transportSteps(land,places,laid));}
+/** The same plan in small pieces, for a page that has to stay awake. */
+export function*transportSteps(land:TransportLand,places:readonly TransportPlace[],laid?:RailLine):Steps<TransportPlan>{const rail=laid??(yield*planRail(land,places));yield;if(rail)planLots(land,places,rail);yield;const {roads,junctions}=planRoads(land,places,rail);if(rail)planSidings(land,rail,roads);return{roads,junctions,rail};}

@@ -7,7 +7,7 @@ export const rigUniforms={rigNight:{value:0},rigPower:{value:0},rigTime:{value:0
 const NOISE=`vec4 rigH(vec4 x,vec4 y,float c){vec4 z=vec4(c),d=x*(y+33.33)+y*(z+33.33)+z*(x+33.33);return fract((x+y+2.*d)*(z+d));}
 float rigN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec3 a=fract(i*.1031),b=fract((i+1.)*.1031);vec4 x=vec4(a.x,b.x,a.x,b.x),y=vec4(a.y,a.y,b.y,b.y),v=mix(rigH(x,y,a.z),rigH(x,y,b.z),f.z);vec2 w=mix(v.xy,v.zw,f.y);return mix(w.x,w.y,f.x);}`;
 /** Years at sea, in the coordinates of the world, so no two plates look alike. From the water up: a dark wet belt with weed and a fringe of salt to 2.5 m, then paint that peels off rusty steel, less of it higher up. Rooms are looked after. */
-const PATINA=(slot:string)=>`{vec3 q=vSeaAt;float up=q.y,room=1.-step(.51,vRig.w),big=rigN(q*.23)*.62+rigN(q*.91+11.)*.38,fine=rigN(q*5.3),run=rigN(vec3(q.x*2.3,q.y*.27,q.z*2.3)),grit=.5+(rigN(q*19.)-.5)*(1.-smoothstep(22.,45.,length(vViewPosition))),flat_=smoothstep(.7,.9,vSeaN.y);
+const PATINA=(slot:string)=>`{vec3 q=vSeaAt;float up=q.y,room=1.-step(.51,vRig.w),big=rigN(q*.23)*.62+rigN(q*.91+11.)*.38,seen=length(vViewPosition),/* far off, the small grain is finer than a point of the picture */fine=seen<120.?mix(rigN(q*5.3),.5,smoothstep(85.,120.,seen)):.5,run=rigN(vec3(q.x*2.3,q.y*.27,q.z*2.3)),grit=seen<45.?.5+(rigN(q*19.)-.5)*(1.-smoothstep(22.,45.,seen)):.5,flat_=smoothstep(.7,.9,vSeaN.y);
 vec3 rusty=vec3(.200,.074,.027)*(.35+.75*fine+.75*grit)*(.7+.6*run);diffuseColor.rgb*=.78+.44*big;
 ${slot==='enamel'?`float edge=mix(mix(.53,.625,smoothstep(2.6,9.,up)),.80,room)+.075*flat_,m=big*.30+fine*.26+run*.22+grit*.22,peel=smoothstep(edge,edge+.018,m),primer=smoothstep(edge-.022,edge-.006,m)*(1.-peel);
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.275,.23),primer*.6);diffuseColor.rgb=mix(diffuseColor.rgb,rusty,peel*.92);diffuseColor.rgb=mix(diffuseColor.rgb,rusty*1.15,(1.-room)*.38*smoothstep(.56,.76,run)*(1.-flat_));roughnessFactor=mix(roughnessFactor,.93,peel);`:''}
@@ -40,7 +40,7 @@ export function rigMaterial(material:THREE.Material,slot:string,fitting=false,li
     // Worn plates do not mirror the sky.
     if(!plain)s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>\n${slot==='steel'||slot==='grating'?'roughnessFactor=max(roughnessFactor,.66);metalnessFactor*=.55;':''}${PATINA(slot)}`);
     if(glow)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\ntotalEmissiveRadiance=vColor*mix(.55,1.9,rigNight)${fitting?'':'*(.02+.98*vLit)'};diffuseColor.rgb*=.12;`);};
-  material.customProgramCacheKey=function(){return `${key.call(this)}|rig3|${fitting?'f':''}${slot==='enamel'||slot==='steel'||slot==='grating'||plain?slot:''}`;};material.needsUpdate=true;
+  material.customProgramCacheKey=function(){return `${key.call(this)}|rig4|${fitting?'f':''}${slot==='enamel'||slot==='steel'||slot==='grating'||plain?slot:''}`;};material.needsUpdate=true;
 }
 /** Reads the four numbers of a piece made by `batchedLit`. */
 export const PIECE_LIGHT=`#include <batching_pars_vertex>

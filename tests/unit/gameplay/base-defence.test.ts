@@ -47,3 +47,8 @@ describe('raids on a claimed base',()=>{
   it('walks to the goal from far away and strikes it without seeing the player, then leaves when told',()=>{const a=raider(0,70),hits:string[]=[],tick=(s:number)=>{for(let t=0;t<s;t+=.05)tickWildlife(a,.05,at(0,-40),()=>0,()=>{},false,id=>hits.push(id));};a.raid!.goal={id:'w',position:at(0,0)};tick(40);expect(Math.hypot(a.position.x,a.position.z)).toBeLessThan(1.5);expect(hits.length).toBeGreaterThan(2);a.raid={goal:null,leave:at(0,20)};tick(20);expect(a.raid.gone).toBe(true);});
   it('keeps its date in a save; a broken one is refused, a missing one is fine',()=>{const {state}=new GameSimulation(731942,{x:0,y:5,z:0});ensureProgression(state);expect(saveGame(state,1)).toBe(true);expect(loadGame(1)?.progression?.raids).toBeUndefined();state.progression!.raids={next:9000,count:2};expect(saveGame(state,1)).toBe(true);expect(loadGame(1)?.progression?.raids).toEqual({next:9000,count:2});expect(validateGameState({...state,progression:{...state.progression,raids:{next:-1,count:0}}})).toBe(false);expect(validRaids(undefined)).toBe(true);expect(validRaids({next:-1,count:0})).toBe(false);expect(validRaids({next:5,count:.5})).toBe(false);});
 });
+
+describe('an attacker with nothing to break',()=>{
+  const run=(memory:number)=>{const a=createRaider('raid-x','guard',{x:0,y:0,z:0},0,7);a.lastKnownPlayer={x:20,y:0,z:0};a.memorySeconds=memory;for(let i=0;i<20;i++)tickWildlife(a,.05,{x:40,y:0,z:0},()=>0,()=>{},false);return a;};
+  it('goes where it last saw the player, and strolls only when it saw nobody',()=>{const a=run(5);expect(a.state).toBe('investigate');expect(a.position.x).toBeGreaterThan(1);expect(run(0).state).toBe('wander');});
+});

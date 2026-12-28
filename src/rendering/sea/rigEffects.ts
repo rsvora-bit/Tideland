@@ -22,7 +22,7 @@ export class AlarmGlow{
   constructor(lamps:readonly THREE.Vector3[]){
     const g=card(lamps.length);g.setAttribute('at',new THREE.InstancedBufferAttribute(new Float32Array(lamps.flatMap(p=>[p.x,p.y,p.z])),3));const box=new THREE.Box3().setFromPoints(lamps as THREE.Vector3[]).expandByScalar(3);g.boundingBox=box;g.boundingSphere=box.getBoundingSphere(new THREE.Sphere());
     this.mesh=new THREE.Mesh(g,new THREE.ShaderMaterial({name:'Rig alarm glow',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{phase:this.phase,time:rigUniforms.rigTime},
-      vertexShader:'attribute vec3 at;varying vec2 vUv;varying float vTurn;uniform float time;void main(){vec4 v=viewMatrix*vec4(at,1.);v.xyz+=normalize(-v.xyz)*.25;v.xy+=position.xy*1.7;vUv=position.xy;vTurn=time*5.2+at.x;gl_Position=projectionMatrix*v;}',
+      vertexShader:'attribute vec3 at;varying vec2 vUv;varying float vTurn;uniform float time;void main(){vec4 v=viewMatrix*vec4(at,1.);float len=length(v.xyz);if(len>1e-4)v.xyz-=v.xyz/len*.25;v.xy+=position.xy*1.7;vUv=position.xy;vTurn=time*5.2+at.x;gl_Position=projectionMatrix*v;}',
       fragmentShader:'varying vec2 vUv;varying float vTurn;uniform float phase;void main(){float r=length(vUv),sweep=pow(abs(cos(vTurn)),6.),halo=exp(-r*r*9.)*.9+exp(-r*3.2)*.25,ray=exp(-abs(vUv.y)*16.)*exp(-abs(vUv.x)*2.1)*sweep;float a=max(0.,(halo+ray*1.3)*(1.-smoothstep(.7,1.,r))*phase);gl_FragColor=vec4(vec3(1.,.09,.035)*a*1.5,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
     this.mesh.name='Rig alarm glow';this.mesh.renderOrder=9;this.mesh.raycast=()=>{};this.mesh.visible=false;
   }

@@ -1,9 +1,9 @@
 /** Compares what is drawn with what the player can bump into, over the whole island, then runs into logs and boughs with real keys. TIDELAND_QA_ISLAND=development tests the test island. */
 import {openGame} from '../lib/play.mjs';
 const dev=process.env.TIDELAND_QA_ISLAND==='development',g=await openGame({name:`solid-audit${dev?'-development':''}`}),{page,api}=g;
-// Things a body pushes aside: needles, berry twigs and the thin boughs between the needles of conifers, which are part of the trunk mesh (the trunk itself is walked into by solid-world-qa).
+// Things a body pushes aside: herbs, needles, berry twigs and the thin boughs between the needles of conifers, which are part of the trunk mesh (the trunk itself is walked into by solid-world-qa).
 // The hammer, spear and other small tools on show in the test yard are not obstacles either. The hit mesh of a tree is never drawn, and a stone below step height is walked over.
-const SOFT=/needle|bough|berr|Pine trunks|spear|hatchet|hammer|MeshBasicMaterial|Held|held|viewmodel|pebble|cobble|shingle/i;
+const SOFT=/yarrow|needle|bough|berr|Pine trunks|spear|hatchet|hammer|MeshBasicMaterial|Held|held|viewmodel|pebble|cobble|shingle/i;
 if(dev){await g.menu();await page.keyboard.press('Shift+F3');await page.locator('[data-action="launchDevelopmentIsland"]').first().click();await g.ready('playing');}else await g.world();
 const places=await api(dev=>{const a=window.__TIDELAND,out=[];if(dev){for(let x=-160;x<=160;x+=40)for(let z=-160;z<=160;z+=40)if(a.height(x,z)>.3)out.push([x,z]);return out;}
   for(const s of a.sitesForTest())out.push([s.x??s.position.x,s.z??s.position.z]);const forms=a.landformsForTest();for(let i=0;i<forms.length;i+=Math.ceil(forms.length/12))out.push([forms[i].x,forms[i].z]);

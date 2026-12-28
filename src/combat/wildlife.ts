@@ -183,11 +183,11 @@ export function tickWildlife(actor:WildlifeActor,dt:number,player:Vec3,heightAt:
   if(actor.staggerSeconds>0){actor.staggerSeconds=Math.max(0,actor.staggerSeconds-dt);if(actor.staggerSeconds>0){actor.state='stagger';return;}}
   const raid=actor.raid;
   if(raid&&(raid.leave||!canSeePlayer||distance>16)){
-    const to=raid.leave??raid.goal?.position;if(!to){actor.state='wander';return;}
-    const gx=to.x-actor.position.x,gz=to.z-actor.position.z,far=Math.hypot(gx,gz),reach=raid.leave?1:1.35;actor.yaw=Math.atan2(gx,gz);
+    const to=raid.leave??raid.goal?.position;/* a guard with nothing to break looks where he saw the player last */if(!to&&!canSeePlayer&&!(actor.memorySeconds>0)){actor.state='wander';return;}
+    if(to){const gx=to.x-actor.position.x,gz=to.z-actor.position.z,far=Math.hypot(gx,gz),reach=raid.leave?1:1.35;actor.yaw=Math.atan2(gx,gz);
     if(far>reach){actor.state=raid.leave?'return':'chase';const step=Math.min(far-reach+.02,spec.speed*.92*dt);actor.position.x+=gx/far*step;actor.position.z+=gz/far*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
     if(raid.leave){raid.gone=true;return;}
-    actor.state='raid';if(actor.attackCooldown<=0){onRaid?.(raid.goal!.id,14);actor.attackCooldown=1.8+(actor.seed%41)/100;}return;
+    actor.state='raid';if(actor.attackCooldown<=0){onRaid?.(raid.goal!.id,14);actor.attackCooldown=1.8+(actor.seed%41)/100;}return;}
   }
   const shy=SHY[actor.species];
   if(shy){

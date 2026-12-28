@@ -32,8 +32,8 @@ export const slotsOf=(itemId:ItemId):readonly EquipmentSlot[]=>{const worn=EQUIP
 export const wornItems=(equipment:PlayerEquipment|undefined):[EquipmentSlot,ItemId][]=>(Object.entries(equipment??{}) as [EquipmentSlot,ItemId][]).filter(([slot,itemId])=>EQUIPMENT[itemId]?.slot===slot);
 /** What a saved outfit can look like: everything at its place, and a thing with several places in all of them. */
 export const outfitFits=(equipment:Readonly<Record<string,unknown>>):boolean=>Object.entries(equipment).every(([slot,item])=>typeof item==='string'&&Object.hasOwn(EQUIPMENT,item)&&(slotsOf(item as ItemId) as readonly string[]).includes(slot)&&slotsOf(item as ItemId).every(place=>equipment[place]===item));
-/** Armour adds up to a limit, so nobody walks through bullets; a sealed suit may go further against poison. */
-const MOST:Partial<Record<DamageType,number>>={toxic:.9,projectile:.7};
+/** Armour adds up to a limit, so nobody walks through bullets; a sealed suit may go further against poison, as far as `resolveDamage` lets anything. */
+const MOST:Partial<Record<DamageType,number>>={toxic:.85,projectile:.7};
 
 export function equipmentMitigation(equipment:PlayerEquipment|undefined,type:DamageType,condition?:EquipmentCondition):number {
   const total=wornItems(equipment).reduce((sum,[slot,itemId])=>{

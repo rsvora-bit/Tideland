@@ -1,0 +1,18 @@
+/** Prints in snow and mud, rings in puddles and breath in the frost, made by really walking.
+ *   TIDELAND_QA_URL=<QA build> node scripts/qa/world/step-marks-qa.mjs */
+import {openGame} from '../lib/play.mjs';
+const g=await openGame({name:'step-marks'}),{page,api}=g;await g.world('731942');await g.lock();
+/** Turns round to the way that was walked, with the last print two metres off. */
+const back=()=>api(()=>{const a=window.__TIDELAND,[x,y,z]=a.marksForTest().last,p=a.sim().state.player.position,dx=window.__from.x-x,dz=window.__from.z-z,l=Math.hypot(dx,dz)||1;a.teleport({x:x-dx/l*1.6,y:p.y+.05,z:z-dz/l*1.6});a.lookAt({x:x+dx/l*.3,y,z:z+dz/l*.3});});
+const stats=()=>api(()=>window.__TIDELAND.marksForTest()),walk=async ms=>{await api(()=>{window.__from={...window.__TIDELAND.sim().state.player.position};});await page.keyboard.down('KeyW');await g.wait(ms);await page.keyboard.up('KeyW');await g.wait(250);},time=h=>api(h=>window.__TIDELAND.setHourForTest(h),h);await api(()=>{window.__TIDELAND.dev('testing');window.__TIDELAND.dev('god');});
+/** Level open ground away from the shore and from trees; `biome` as the game names it. */
+const field=biome=>api(b=>{const a=window.__TIDELAND,e={heightAt:a.height,biomeAt:a.biome,nodes:a.nodes()};for(let r=60;r<640;r+=14)for(let k=0;k<40;k++){const x=Math.cos(k/40*6.283)*r,z=Math.sin(k/40*6.283)*r,h=e.heightAt(x,z);if(h<3||!new RegExp(b).test(e.biomeAt(x,z)))continue;let flat=true;for(const [dx,dz] of [[4,0],[-4,0],[0,4],[0,-8],[0,-4]])if(Math.abs(e.heightAt(x+dx,z+dz)-h)>.5)flat=false;if(flat&&!e.nodes.some(n=>Math.hypot(n.position.x-x,n.position.z-z)<9))return{x,y:h+.1,z};}return null;},biome);
+await time(11);const dry=await field('GRASSLAND');g.check(!!dry,'a meadow was found',JSON.stringify(dry));
+await api(()=>{window.__TIDELAND.winterForTest('normal');window.__TIDELAND.setWeatherForTest('clear');window.__TIDELAND.setGroundWaterForTest(0,0);});await api(p=>window.__TIDELAND.teleport(p),dry);await g.wait(700);await walk(1500);const none=await stats();g.check(none.prints===0&&none.puffs===0&&none.rings===0&&!none.visible,'dry grass in the warm shows nothing and draws nothing',JSON.stringify(none));
+await api(()=>window.__TIDELAND.winterForTest('frozen'));await api(p=>window.__TIDELAND.teleport(p),dry);await g.wait(900);await walk(2600);const snow=await stats();g.check(snow.prints>=5,'steps leave prints in the snow',JSON.stringify(snow));
+await back();await g.wait(400);await g.shot('snow');
+await api(()=>{const a=window.__TIDELAND,p=a.sim().state.player;a.lookAt({x:p.position.x+20,y:p.position.y+1.8,z:p.position.z});});let puffs=0;for(let i=0;i<50&&!puffs;i++){puffs=(await stats()).puffs;await g.wait(100);}g.check(puffs>0,'breath shows in the frost',`${puffs}`);await time(20.2);await g.wait(400);for(let i=0;i<60&&!(await stats()).puffs;i++)await g.wait(60);await g.wait(300);await g.shot('breath');await time(11);
+const marsh=await field('WETLAND')??dry;await api(()=>{window.__TIDELAND.winterForTest('normal');window.__TIDELAND.setWeatherForTest('rain');window.__TIDELAND.setGroundWaterForTest(1,1);});await api(p=>window.__TIDELAND.teleport(p),marsh);await g.wait(1500);const was=(await stats()).prints;await walk(2600);const mud=await stats();g.check(mud.prints>=5&&mud.rings>0,'soaked ground takes prints and puddles ring',`${was} → ${JSON.stringify(mud)}`);
+await api(()=>window.__TIDELAND.setWeatherForTest('clear'));await back();await g.wait(300);await g.shot('mud');
+await page.keyboard.down('KeyS');await g.wait(900);await g.shot('rings');await page.keyboard.up('KeyS');
+await time(23);await g.wait(500);await g.shot('mud-night');await g.finish();await g.browser.close();

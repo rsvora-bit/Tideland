@@ -1,5 +1,6 @@
 import {DEATH,INVENTORY,SURVIVAL} from '../config/gameplay';
-import type {GameState,Vec3} from '../core/types';
+import type {GameState,PieceType,Vec3} from '../core/types';
+import type {CollisionBox} from '../physics/PhysicsWorld';
 import {createStarterInventory} from '../inventory/starter';
 import {ensureProgression} from './progression';
 import {createStation,isDisposableContainer,type Station} from './stations';
@@ -36,6 +37,17 @@ export function consumeEmptyContainer(state:GameState,id:string):Station|null{
 }
 
 export function activeLostPacks(state:GameState){return lostPacks(state).sort(ageOrder);}
+
+/** Pieces somebody can stand on. */
+export const FLOOR_PIECES:ReadonlySet<PieceType>=new Set<PieceType>(['foundation','triFoundation','pileFoundation','floor','triFloor','hatchFloor']);
+/** Top of the built floor right under a place, or null. It has to lie above the sea and reach a little beyond the feet, so nobody wakes on an edge. */
+export function builtFloor(at:Vec3,floors:readonly CollisionBox[]):number|null{
+  let best:number|null=null;for(const box of floors){
+    const top=box.position.y+box.halfExtents.y;if(top<.3||top>at.y+.3||top<at.y-1||best!==null&&top<=best)continue;
+    const c=Math.cos(box.rotation??0),s=Math.sin(box.rotation??0),dx=at.x-box.position.x,dz=at.z-box.position.z;
+    if(Math.abs(dx*c-dz*s)<=box.halfExtents.x-.2&&Math.abs(dx*s+dz*c)<=box.halfExtents.z-.2)best=top;
+  }return best;
+}
 
 /** Resolves the selected sleeping roll and clears stale references in-place. */
 export function resolveRespawnBedroll(state:GameState):Station|undefined{

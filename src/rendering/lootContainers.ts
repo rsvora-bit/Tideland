@@ -11,13 +11,13 @@ export const CONTAINER_KINDS=['barrelBlue','barrelYellow','scrapPile','foodCrate
 export type ContainerKind=typeof CONTAINER_KINDS[number];
 export interface ContainerView{id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;shown:boolean;/** Emptied, with its lid up. */open?:boolean;/** Swims on the sea. */float?:boolean}
 export interface ContainerHit{id:string;point:THREE.Vector3;normal:THREE.Vector3;distance:number}
-export interface ContainerSolid{readonly half:readonly [number,number,number];readonly centreY:number;readonly shape:'cylinder'|'box'|'heap'}
+export interface ContainerSolid{readonly half:readonly [number,number,number];readonly centreY:number;readonly shape:'cylinder'|'box'|'heap';/** Height of what cannot be walked through, when more than the body stands there. */readonly tall?:number}
 
 /** Solid size of each kind, in metres, standing on y = 0. */
 export const CONTAINER_SOLIDS:Readonly<Record<ContainerKind,ContainerSolid>>={
   barrelBlue:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},barrelYellow:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},
   scrapPile:{half:[1,.42,.86],centreY:.42,shape:'heap'},foodCrate:{half:[.39,.25,.28],centreY:.25,shape:'box'},foodBag:{half:[.30,.27,.20],centreY:.27,shape:'box'},
-  redBarrel:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},supplyCrate:{half:[.65,.44,.42],centreY:.44,shape:'box'},toolChest:{half:[.45,.38,.26],centreY:.38,shape:'box'},medicalCase:{half:[.34,.165,.21],centreY:.165,shape:'box'},sunkenChest:{half:[.50,.36,.34],centreY:.36,shape:'box'},
+  redBarrel:{half:[.3,.45,.3],centreY:.45,shape:'cylinder',tall:1.2},supplyCrate:{half:[.65,.44,.42],centreY:.44,shape:'box'},toolChest:{half:[.45,.38,.26],centreY:.38,shape:'box'},medicalCase:{half:[.34,.165,.21],centreY:.165,shape:'box'},sunkenChest:{half:[.50,.36,.34],centreY:.36,shape:'box'},
 };
 /** Metres at which a kind changes to its middle and far model, and at which it is no longer drawn. */
 const RANGE:Readonly<Record<ContainerKind,readonly [number,number,number]>>={barrelBlue:[14,42,190],barrelYellow:[14,42,190],scrapPile:[18,52,260],foodCrate:[11,30,120],foodBag:[9,26,90],redBarrel:[14,42,190],supplyCrate:[16,46,190],toolChest:[13,36,140],medicalCase:[9,28,100],sunkenChest:[12,30,90]};
@@ -182,7 +182,7 @@ function slab(o:THREE.Vector3,v:THREE.Vector3,min:readonly [number,number,number
 }
 /** Collision of one container: a box for quick tests and an exact convex piece for physics. */
 export function containerBox(view:Pick<ContainerView,'kind'|'x'|'y'|'z'|'yaw'>):CollisionBox{
-  const solid=CONTAINER_SOLIDS[view.kind],[w,h,d]=solid.half,cos=Math.cos(view.yaw),sin=Math.sin(view.yaw),box:CollisionBox={position:{x:view.x,y:view.y+solid.centreY,z:view.z},halfExtents:{x:w,y:h,z:d},rotation:view.yaw};
+  const solid=CONTAINER_SOLIDS[view.kind],[w,,d]=solid.half,h=solid.tall?solid.tall/2:solid.half[1],cos=Math.cos(view.yaw),sin=Math.sin(view.yaw),box:CollisionBox={position:{x:view.x,y:view.y+(solid.tall?h:solid.centreY),z:view.z},halfExtents:{x:w,y:h,z:d},rotation:view.yaw};
   if(solid.shape==='box')return box;
   const points:number[]=[],n=solid.shape==='cylinder'?12:9,rings:readonly (readonly [number,number])[]=solid.shape==='cylinder'?[[1,0],[1,1]]:[[1,0],[.84,.5],[.34,1]];
   for(const [r,t] of rings)for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.cos(a)*w*r,z=Math.sin(a)*d*r;points.push(view.x+x*cos+z*sin,view.y+h*2*t,view.z-x*sin+z*cos);}

@@ -62,3 +62,14 @@ export function rigCard(rig: Rig, cs: boolean, grid: (p: { x: number; z: number 
     return `<figure><svg viewBox="${-edge} ${-l.half - 1} ${edge * 2} ${l.half * 2 + (large ? 9 : 7)}" role="img" aria-label="${cs ? 'Plán patra' : 'Floor plan'} ${d.level + 1}"><rect x="${d.x0}" y="${d.z0}" width="${d.x1 - d.x0}" height="${d.z1 - d.z0}" fill="#51615f" stroke="#0a1210" stroke-width=".35"/>${rooms.map(r => `<rect x="${r.x0}" y="${r.z0}" width="${r.x1 - r.x0}" height="${r.z1 - r.z0}" fill="${ROOM_TINT(rig, r.id)}" stroke="#0a1210" stroke-width=".35"/><text x="${(r.x0 + r.x1) / 2}" y="${(r.z0 + r.z1) / 2 + 1.1}" text-anchor="middle" font-size="3" font-weight="700" fill="#eef2e6">${l.rooms.indexOf(r) + 1}</text>`).join('')}${ways.map(s => `<path d="M${s.x0} ${s.z0}L${s.x1} ${s.z1}" stroke="#9fe3e6" stroke-width="1.3"/>`).join('')}</svg><figcaption>${d.level ? `${cs ? 'Paluba' : 'Deck'} ${d.level}` : cs ? 'Přístaviště' : 'Landing'}</figcaption></figure>`; }).join('');
   return { title: rigTitle(rig, cs), body: `<dl>${row(cs ? 'Čtverec' : 'Square', grid(rig))}${row(cs ? 'Vstup' : 'Entrance', large ? cs ? 'přístaviště · dok pro ponorku' : 'landing · submarine dock' : cs ? 'přístaviště pro lodě' : 'landing for boats')}${row(cs ? 'Zamčeno' : 'Locked', large ? cs ? 'trezor · pojistka a červená karta' : 'vault · fuse and red card' : cs ? 'velín · pojistka a modrá karta' : 'control room · fuse and blue card')}</dl><div class="plans${large ? ' many' : ''}">${floors}</div><p class="rooms">${l.rooms.map((r, i) => `${i + 1} ${RIG_NAMES[r.id as keyof typeof RIG_NAMES][cs ? 1 : 0]}`).join(' · ')}</p>` };
 }
+
+/** Name of the rig or laboratory at a place of the map, or nothing. */
+export function nameAtSea(at: { x: number; z: number }, sea: { rigs?: readonly Rig[]; labs?: readonly Lab[] }, cs: boolean): string {
+  const near = <T extends { x: number; z: number }>(all: readonly T[] | undefined, reach: number): T | undefined => all?.find(l => Math.hypot(l.x - at.x, l.z - at.z) < reach), rig = near(sea.rigs, 45); if (rig) return rigTitle(rig, cs);
+  const lab = near(sea.labs, 35); return lab ? labTitle(lab, cs) : '';
+}
+/** Short number for lights or lines: another one as soon as any of them is moved or replaced. */
+export function liveSign(items: readonly object[]): string {
+  let n = 5381; const add = (v: unknown): void => { if (typeof v === 'number') n = Math.imul(n, 33) ^ Math.round(v * 10); else if (typeof v === 'string') for (let i = 0; i < v.length; i++) n = Math.imul(n, 33) ^ v.charCodeAt(i); else if (v && typeof v === 'object') Object.values(v).forEach(add); };
+  items.forEach(add); return `${items.length}:${n >>> 0}`;
+}

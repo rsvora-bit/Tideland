@@ -1,3 +1,4 @@
+import { stepRings } from '../../StepMarks';
 import { lightUnderSea } from '../../sea/seaLight';
 import { styleUniforms } from '../../shaderStyle';
 import * as THREE from 'three';
@@ -30,7 +31,7 @@ export async function loadGroundTextures(anisotropy: number, colour: 512 | 1024 
 }
 const L = Object.fromEntries(GROUND_LAYERS.map((n, i) => [n, i])) as Record<typeof GROUND_LAYERS[number], number>;
 const HEAD = /* glsl */`
-uniform sampler2DArray lsA;uniform sampler2DArray lsS;uniform float lsWet,lsPool;uniform float shaderStyle;uniform float lsDebug;uniform sampler2D lsRoad;uniform float lsRoadSize;uniform float lsPaved;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;
+uniform sampler2DArray lsA;uniform sampler2DArray lsS;uniform float lsWet,lsPool;uniform vec4 lsSteps[4];uniform float shaderStyle;uniform float lsDebug;uniform sampler2D lsRoad;uniform float lsRoadSize;uniform float lsPaved;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;
 const float lsTile[12]=float[12](${GROUND_LAYERS.map(n => GROUND_TILE[n].toFixed(2)).join(',')});
 float lsH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float lsN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lsH(i),lsH(i+vec2(1,0)),f.x),mix(lsH(i+vec2(0,1)),lsH(i+1.),f.x),f.y);}
@@ -79,7 +80,7 @@ float porous=1.-clamp(W[${L.cliff}]*.6+snowW*.7,0.,1.),shore=(1.-smoothstep(.35,
 float sunk=seaView*smoothstep(-.1,-.7,gp.y);shore*=1.-sunk;float damp=max(max(wetL*(.85+rut*.15),shore),cl.w*.55*W[${L.mud}])*(1.-sunk);col*=mix(vec3(1.),mix(vec3(.72,.74,.76),vec3(.46,.50,.52),porous),damp);float film=damp*smoothstep(.55,.15,relief-rut*wetL*.30+(1.-wetL)*(1.-shore)*.4)*(1.-smoothstep(.05,.14,steep))*(1.-snowW);// Standing water: ruts and hollows of flat ground fill first and spread as the rain goes on. Sand, gravel and snow let it through.
 // The shader styles let it collect a little sooner and on slightly less even ground; Ultra Atmosphere sooner still, with stronger grain.
 float styled=step(.5,shaderStyle),ultra=step(2.5,shaderStyle),hold=(1.-smoothstep(.012,mix(.045,.060,styled),steep))*(1.-snowW)*(1.-clamp(W[${L.sand}]*1.3+W[${L.shingle}]*.8*(1.-road)+W[${L.scree}]+W[${L.cliff}],0.,1.))*(1.-shore),basin=lsF(gp.xz*.21+61.)*.62+lsF(gp.xz*.83-23.)*.25+(1.-relief)*.13+rut*.17+road*.03+cl.w*.06;
-float pool=poolL>.02?smoothstep(0.,.035,basin-mix(.80,mix(mix(.615,.575,styled),.545,ultra),smoothstep(.02,.95,poolL)))*hold:0.;pool*=1.-sunk;film*=1.-sunk;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));
+float pool=poolL>.02?smoothstep(0.,.035,basin-mix(.80,mix(mix(.615,.575,styled),.545,ultra),smoothstep(.02,.95,poolL)))*hold:0.;pool*=1.-sunk;film*=1.-sunk;vec2 rings=vec2(0.);if(pool>.01&&skRain>.02&&viewD<34.)rings=rainRings(gp.xz)*(1.-smoothstep(16.,34.,viewD));if(pool>.01&&viewD<12.)for(int i=0;i<4;i++){vec4 st=lsSteps[i];float t=st.z/1.1;if(t<1.){vec2 v=gp.xz-st.xy;float d=length(v);rings+=v/max(d,.001)*sin(clamp((d-t*.62)*38.,-6.28,6.28))*(1.-t)*(1.-t)*st.w*2.2;}}
 col=mix(col,col*vec3(.50,.50,.47),pool*.85);film=max(film,pool);
 float ao=mix(1.,sf.w,.85);
 diffuseColor.rgb=col*mix(1.,ao,.35);if(lsDebug>.5){vec3 dc=vec3(0.);for(int i=0;i<12;i++){float a=float(i)*2.399;dc+=W[i]*(.5+.5*cos(vec3(a,a+2.09,a+4.19)));}diffuseColor.rgb=mix(dc,vec3(1.),snowW);}`;
@@ -111,7 +112,7 @@ export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: n
   const m = new THREE.MeshStandardMaterial({ name: 'landscape ground', roughness: 1, metalness: 0 }), debug = { value: 0 }, albedo = { value: tex.albedo }, surface = { value: tex.surface };
   m.userData.surfaceWetness = wetness;
   m.onBeforeCompile = s => {
-    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsPool: pool, lsDebug: debug, shaderStyle: styleUniforms.shaderStyle, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 }, lsPaved: { value: road?.paved ? 1 : 0 } });
+    bindSkyReflection(s); Object.assign(s.uniforms, { lsA: albedo, lsS: surface, lsWet: wetness, lsPool: pool, lsSteps: stepRings, lsDebug: debug, shaderStyle: styleUniforms.shaderStyle, lsRoad: { value: road?.texture ?? null }, lsRoadSize: { value: road?.size ?? 0 }, lsPaved: { value: road?.paved ? 1 : 0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 surfaceWeights;attribute vec4 surfaceClimate;varying vec3 vLP;varying vec3 vLN;varying vec3 vLW;varying vec4 vLC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP=position;vLN=normal;vLW=surfaceWeights;vLC=surfaceClimate;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SKY_REFLECTION_GLSL}\n${HEAD}`).replace('#include <map_fragment>', BODY)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sf.z,.05,1.);roughnessFactor=mix(roughnessFactor,.42,damp*.6);roughnessFactor=mix(roughnessFactor,.10,film*.85);roughnessFactor=mix(roughnessFactor,.04,pool);')
@@ -123,5 +124,5 @@ export function landscapeGroundMaterial(tex: GroundTextures, wetness: { value: n
   };
   // Trodden ways and asphalt turn white last and thaw first, so they can be followed.
   snowExpression(m, '1.-max(.47*max(road,asphalt),min(.8,lsKeep))');
-  m.customProgramCacheKey = () => 'landscape-ground-v7'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
+  m.customProgramCacheKey = () => 'landscape-ground-v8'; return { material: m, debug, use(next) { albedo.value = next.albedo; surface.value = next.surface; } };
 }
