@@ -50,8 +50,11 @@ export class Kit{
     this.size(Infinity);
   }
   /** Solid piece with the corners of a box. */
-  solid(m:THREE.Matrix4,size:readonly [number,number,number]):void{this.hull(CORNERS.map(c=>new THREE.Vector3(c[0]*size[0]/2,c[1]*size[1]/2,c[2]*size[2]/2).applyMatrix4(m)));}
-  hull(points:readonly THREE.Vector3[]):void{const box=new THREE.Box3().setFromPoints(points as THREE.Vector3[]),c=box.getCenter(a),s=box.getSize(b);this.solids.push({position:{x:c.x,y:c.y,z:c.z},halfExtents:{x:s.x/2,y:s.y/2,z:s.z/2},hulls:[new Float32Array(points.flatMap(p=>[p.x,p.y,p.z]))]});}
+  solid(m:THREE.Matrix4,size:readonly [number,number,number],open=false):void{this.hull(CORNERS.map(c=>new THREE.Vector3(c[0]*size[0]/2,c[1]*size[1]/2,c[2]*size[2]/2).applyMatrix4(m)),open);}
+  /** Solids added now are of timber: a shot throws splinters, not sparks. */
+  timber=false;
+  /** `open`: bars that shots fly through. */
+  hull(points:readonly THREE.Vector3[],open=false):void{const box=new THREE.Box3().setFromPoints(points as THREE.Vector3[]),c=box.getCenter(a),s=box.getSize(b);this.solids.push({position:{x:c.x,y:c.y,z:c.z},halfExtents:{x:s.x/2,y:s.y/2,z:s.z/2},hulls:[new Float32Array(points.flatMap(p=>[p.x,p.y,p.z]))],...(open?{open}:{}),...(this.timber?{timber:true}:{})});}
   /** Meshes named for `V4SurfaceLibrary.apply`. */
   build(name:string):THREE.Group{
     const root=new THREE.Group(),pieces=new Map<KitSlot,{g:THREE.BufferGeometry;reach:number}[]>();root.name=name;

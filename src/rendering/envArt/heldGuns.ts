@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ItemId } from '../../core/types';
 import type { WeaponLook } from '../viewmodel/types';
+import { flashes, flashMesh } from '../combat/muzzleFlash';
 
 /** Frame of the held weapons in the socket of the right hand, `held_weapons_v21-frame.json`: x runs along the bore, z up. */
 const ORIGIN = new THREE.Vector3(0, .074, -.022), BORE = new THREE.Vector3(0, .31022, .95067).normalize(), UP = new THREE.Vector3(0, .95067, -.31022).normalize();
@@ -30,14 +31,12 @@ interface Gun { spec: GunSpec; group: THREE.Group; parts: Map<string, Moving[]> 
 export class HeldGuns {
   private readonly guns = new Map<ItemId, Gun>();
   private readonly mounts = new Map<ItemId, THREE.Group>();
-  private readonly flash: THREE.Mesh<THREE.ConeGeometry, THREE.MeshBasicMaterial>;
+  private readonly flash: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly dot: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
   private flashTime = 0; private since = 9; private look: WeaponLook = { parts: [], loaded: 0, aim: 0 }; private shown = '';
 
   constructor(groups: ReadonlyMap<string, THREE.Group>) {
-    const cone = new THREE.ConeGeometry(.042, .17, 9, 1, true); cone.rotateX(Math.PI); cone.translate(0, .085, 0);
-    this.flash = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: 0xffb35c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-    this.flash.name = 'v21 muzzle flash'; this.flash.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), BORE); this.flash.renderOrder = 104; this.flash.frustumCulled = false; this.flash.visible = false;
+    this.flash = flashMesh('v21 muzzle flash', .085, .17); this.flash.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), BORE);
     this.dot = new THREE.Mesh(new THREE.CircleGeometry(.00085, 12), new THREE.MeshBasicMaterial({ color: 0xff3a22, transparent: true, opacity: .95, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }));
     this.dot.name = 'v21 sight dot'; this.dot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), BORE); this.dot.position.addScaledVector(UP, .031).addScaledVector(BORE, .015); this.dot.renderOrder = 105; this.dot.frustumCulled = false; this.dot.visible = false;
     for (const [id, spec] of Object.entries(GUNS) as [ItemId, GunSpec][]) {
@@ -58,12 +57,14 @@ export class HeldGuns {
   /** What a shot looks like: a silencer keeps most of the flame in. */
   fire(item: ItemId) {
     const gun = this.guns.get(item); if (!gun) return; this.since = 0; const quiet = this.look.parts.includes('silencer') && gun.spec.mounts?.silencer, size = (gun.spec.flash ?? 1) * (quiet ? .3 : 1); if (size <= 0) return;
-    gun.group.add(this.flash); at(quiet ? [quiet[0] + SILENCER, quiet[1]] : gun.spec.muzzle, this.flash.position); this.flash.scale.setScalar(size); this.flashTime = FLASH;
+    gun.group.add(this.flash); at(quiet ? [quiet[0] + SILENCER, quiet[1]] : gun.spec.muzzle, this.flash.position); this.flash.scale.setScalar(size * (.6 + .4 * flashes.gain)); this.flash.rotateY(1.9); this.flashTime = FLASH;
   }
+  /** The flash of the last shot while it is seen. */
+  get lit(): THREE.Object3D | null { return this.flashTime > 0 ? this.flash : null; }
   /** @param hold how far a reload has come, 0-1 */
   update(dt: number, item: ItemId, hold: number) {
     const gun = this.guns.get(item); if (!gun) return; this.since += dt; this.flashTime = Math.max(0, this.flashTime - dt);
-    this.flash.visible = this.flashTime > 0; this.flash.material.opacity = Math.min(.9, this.flashTime / FLASH * 1.3);
+    this.flash.visible = this.flashTime > 0; this.flash.material.opacity = Math.min(1, this.flashTime / FLASH * 1.3) * flashes.gain;
     const key = `${item}|${this.look.parts.join()}`; if (key !== this.shown) { this.shown = key; this.fit(gun); }
     this.dot.visible = this.look.aim > .35;
     const { spec, parts } = gun, t = this.since, back = !spec.travel ? 0 : spec.byHand ? step(HAND[0], .42, t) * (1 - step(.52, HAND[1], t)) : t < SNAP ? Math.sin(t / SNAP * Math.PI) : 0;

@@ -45,6 +45,17 @@ export class ImpactFX {
     this.positionAttribute.needsUpdate=true;this.colorAttribute.needsUpdate=true;this.sizeAttribute.needsUpdate=true;
   }
 
+  /** Where a bullet struck: sparks of steel, splinters of wood or dust of stone and soil fly off the face. */
+  spray(at:Vec3,normal:Vec3,kind:'metal'|'wood'|'stone'|'dust',strength=1){
+    const colors=kind==='metal'?[0xffd27a,0xffa53c,0xfff0c0]:kind==='wood'?[0xc7955d,0x9c6234,0xe0b77a]:kind==='stone'?[0xb9b4a6,0x8f8b82,0xd6d1c4]:[0x8c7c62,0x6f614c,0xa8977a],amount=Math.round((kind==='metal'?11:9)*strength),pace=kind==='metal'?4.6:kind==='wood'?2.6:1.7;
+    for(let i=0;i<amount;i++){
+      const index=this.next++%this.maxParticles,p=this.particles[index]!,cloud=kind!=='metal'&&i%3===0,out=(cloud?.5:.55+this.random()*.9)*pace,side=(cloud?.35:.75)*pace,s=()=>(this.random()-.5)*side;
+      p.life=p.max=cloud?.5+this.random()*.3:.16+this.random()*(kind==='metal'?.22:.3);p.x=at.x+normal.x*.03;p.y=at.y+normal.y*.03;p.z=at.z+normal.z*.03;p.vx=normal.x*out+s();p.vy=normal.y*out+s()+(cloud?.25:.5);p.vz=normal.z*out+s();
+      p.gravity=cloud?.4:6.5;p.drag=cloud?4:1.8;p.size=cloud?.13+this.random()*.09:kind==='metal'?.022+this.random()*.018:.028+this.random()*.03;p.color.set(colors[Math.floor(this.random()*colors.length)]!);if(kind==='metal')p.color.multiplyScalar(2.2);this.write(index,p);
+    }
+    this.positionAttribute.needsUpdate=true;this.colorAttribute.needsUpdate=true;this.sizeAttribute.needsUpdate=true;
+  }
+
   update(dt:number){
     this.chips.update(dt);
     let dirty=false;

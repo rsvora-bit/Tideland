@@ -65,6 +65,10 @@ const startRank=(item:ItemId)=>{const at=FIRST_NEEDS.indexOf(item);return at<0?F
 const clock=(seconds:number)=>{const s=Math.max(0,Math.ceil(seconds));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
 /** What opens a world or starts a measurement; it waits until the island behind the menu is ready. */
 const ENTRIES='[data-action="play"],[data-action="continue"],[data-action="developmentIsland"],[data-action="benchmark"],[data-action="testWorld"],[data-save-action="new"],[data-save-action="load"]';
+/** Seconds an arc of a hit is seen. */
+const HIT_ARC=1.5;
+/** Turn of the arc in radians, clockwise from straight ahead. The player looks along -z at yaw 0. */
+export const hitAngle=(p:{x:number;z:number},yaw:number,from:{x:number;z:number}):number=>{const a=Math.atan2(from.x-p.x,-(from.z-p.z))+yaw;return Math.atan2(Math.sin(a),Math.cos(a));};
 export class UI {
   screen: Screen = 'menu';
   get diagnosticsVisible():boolean{return this.diagnosticVisible;}
@@ -185,7 +189,7 @@ export class UI {
 
       <section class="screen game-screen hud-renaissance" data-view="playing" aria-label="Gameplay interface">
         <div class="compass-wrap"><div class="compass-value">N</div><div class="compass-line"></div><div class="compass-needle"></div><div class="biome-label">WESTERN SHORE</div></div><div class="fps-counter" aria-hidden="true" hidden><b data-f="fps">–</b><span>FPS</span><dl><div><dt>AVG</dt><dd data-f="avg">–</dd></div><div><dt>1% LOW</dt><dd data-f="low">–</dd></div><div><dt>FRAME</dt><dd data-f="ms">–</dd></div><div><dt>CPU</dt><dd data-f="cpu">–</dd></div><div data-f="gpuRow" hidden><dt>GPU</dt><dd data-f="gpu">–</dd></div></dl></div>
-        <div class="crosshair"><i></i></div><div class="interaction-prompt"></div><div class="resource-feedback" aria-live="polite"></div><div class="damage-vignette" aria-hidden="true"></div><div class="water-veil" aria-hidden="true"></div><div class="wake" hidden><i></i><i></i><p class="wake-prompt" role="status"></p></div><div class="binocular-view" hidden></div><div class="scope-view" hidden><i></i><i></i></div><p class="binocular-name" role="status" hidden></p><div class="drink-glint" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="crosshair"><i></i></div><div class="interaction-prompt"></div><div class="resource-feedback" aria-live="polite"></div><div class="damage-vignette" aria-hidden="true"></div><div class="hit-from" aria-hidden="true"><i></i><i></i><i></i></div><div class="water-veil" aria-hidden="true"></div><div class="wake" hidden><i></i><i></i><p class="wake-prompt" role="status"></p></div><div class="binocular-view" hidden></div><div class="scope-view" hidden><i></i><i></i></div><p class="binocular-name" role="status" hidden></p><div class="drink-glint" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="pinned-goal" role="status" hidden></div><div class="onboarding"><span class="hint-rule"></span><span class="tutorial-copy" role="status" aria-live="polite" aria-atomic="true"></span><button class="help-shortcut" data-action="help" title="View controls">?</button></div>
         <div class="build-panel"></div>
         <div class="hotbar-wrap"><div class="active-item-name"></div><div class="hotbar"></div><div class="hotbar-caption"><span><kbd>TAB</kbd> INVENTORY</span><span><kbd>ESC</kbd> MENU</span></div></div><div class="hud-craft-queue" hidden></div>
@@ -493,6 +497,13 @@ export class UI {
     panel.classList.toggle('telemetry-empty',!Object.values(visible).some(Boolean));
   }
 
+  private readonly hits:({x:number;z:number;left:number;strength:number}|null)[]=[null,null,null];private nextHit=0;
+  /** Somebody at `at` hurt the player: an arc on that side of the crosshair for a moment. */
+  hitFrom(at:{x:number;z:number},strength:number):void{let i=this.hits.findIndex(h=>h&&Math.hypot(h.x-at.x,h.z-at.z)<2.5);if(i<0){i=this.nextHit;this.nextHit=(i+1)%this.hits.length;}this.hits[i]={x:at.x,z:at.z,left:HIT_ARC,strength};}
+  /** The arcs stay with the place the shot came from while the player turns. */
+  turnHits(p:{x:number;z:number},yaw:number,dt:number):void{
+    this.hits.forEach((h,i)=>{if(!h)return;const arc=this.find<HTMLElement>(`.hit-from i:nth-child(${i+1})`);h.left-=dt;if(h.left<=0){this.hits[i]=null;arc.style.opacity='0';return;}arc.style.transform=`rotate(${hitAngle(p,yaw,h).toFixed(3)}rad)`;arc.style.opacity=(h.strength*Math.min(1,h.left/(HIT_ARC*.55))).toFixed(2);});
+  }
   private updateStats(hud: HUDData): void {
     const health=Math.max(0,Math.min(100,hud.stats.health));
     if(this.lastHealth!==null && health < this.lastHealth-.05) {

@@ -176,7 +176,7 @@ export function shareScavengerAlarm(source:WildlifeActor,actors:readonly Wildlif
   }
 }
 
-export function tickWildlife(actor:WildlifeActor,dt:number,player:Vec3,heightAt:(x:number,z:number)=>number,onAttack:(damage:number,sourceId:string,type?:DamageType)=>void,canSeePlayer=true,onRaid?:(targetId:string,damage:number)=>void):void {
+export function tickWildlife(actor:WildlifeActor,dt:number,player:Vec3,heightAt:(x:number,z:number)=>number,onAttack:(damage:number,sourceId:string,type?:DamageType)=>void,canSeePlayer=true,onRaid?:(targetId:string,damage:number)=>void,/** Every shot, before its damage: `hit` is the outcome of the dice, `roll` the throw. */onShot?:(hit:boolean,roll:number)=>void):void {
   if(actor.state==='dead')return;
   const spec=SPECIES[actor.species],dx=player.x-actor.position.x,dz=player.z-actor.position.z,distance=Math.hypot(dx,dz);
   actor.attackCooldown=Math.max(0,actor.attackCooldown-dt);
@@ -222,14 +222,14 @@ export function tickWildlife(actor:WildlifeActor,dt:number,player:Vec3,heightAt:
     actor.yaw=Math.atan2(dx,dz);
     if(distance<10){actor.state='reposition';const step=Math.min(11-distance,spec.speed*.75*dt),inverseDistance=distance>.001?1/distance:0;actor.position.x-=dx*inverseDistance*step;actor.position.z-=dz*inverseDistance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
     if(distance>25){actor.state='chase';const step=Math.min(distance-22,spec.speed*.65*dt);actor.position.x+=dx/distance*step;actor.position.z+=dz/distance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
-    actor.state='attack';strafeRangedScavenger(actor,dt,player,heightAt);if(actor.attackCooldown<=0){const sequence=actor.shotSequence??0;actor.shotSequence=sequence+1;if(deterministicShotRoll(actor)<guardHitChance(actor,distance))onAttack(14,actor.id,'projectile');actor.attackCooldown=2.55+(actor.seed%76)/100;}
+    actor.state='attack';strafeRangedScavenger(actor,dt,player,heightAt);if(actor.attackCooldown<=0){const sequence=actor.shotSequence??0;actor.shotSequence=sequence+1;const roll=deterministicShotRoll(actor),hit=roll<guardHitChance(actor,distance);onShot?.(hit,roll);if(hit)onAttack(14,actor.id,'projectile');actor.attackCooldown=2.55+(actor.seed%76)/100;}
     return;
   }
   if(actor.species==='islandScavenger'&&actor.archetype==='lookout'&&hostile&&distance<38&&canSeePlayer){
     actor.yaw=Math.atan2(dx,dz);
     if(distance<9){actor.state='reposition';const step=Math.min(10-distance,spec.speed*.8*dt),inverseDistance=distance>.001?1/distance:0;actor.position.x-=dx*inverseDistance*step;actor.position.z-=dz*inverseDistance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
     if(distance>21){actor.state='chase';const step=Math.min(distance-16,spec.speed*.8*dt);actor.position.x+=dx/distance*step;actor.position.z+=dz/distance*step;actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;return;}
-    actor.state='attack';strafeRangedScavenger(actor,dt,player,heightAt);if(actor.attackCooldown<=0){const sequence=actor.shotSequence??0;actor.shotSequence=sequence+1;if(deterministicShotRoll(actor)<lookoutHitChance(actor,distance))onAttack(9,actor.id,'projectile');actor.attackCooldown=2.15+(actor.seed%46)/100;}
+    actor.state='attack';strafeRangedScavenger(actor,dt,player,heightAt);if(actor.attackCooldown<=0){const sequence=actor.shotSequence??0;actor.shotSequence=sequence+1;const roll=deterministicShotRoll(actor),hit=roll<lookoutHitChance(actor,distance);onShot?.(hit,roll);if(hit)onAttack(9,actor.id,'projectile');actor.attackCooldown=2.15+(actor.seed%46)/100;}
     return;
   }
   if(hostile&&distance<38&&canSeePlayer){
@@ -485,10 +485,10 @@ export class WildlifeSystem {
   object(id:string):THREE.Mesh|null{const root=this.objects.get(id);if(!root)return null;if(root instanceof THREE.Mesh)return root;let mesh:THREE.Mesh|null=null;root.traverse(child=>{if(!mesh&&child instanceof THREE.Mesh)mesh=child;});return mesh;}
   root(id:string):THREE.Object3D|null{return this.objects.get(id)??null;}
   actorIdForObject(object:THREE.Object3D):string|null{for(const actor of this.actors){const root=this.objects.get(actor.id);if(root===object)return actor.id;let contains=false;root?.traverse(child=>{if(child===object)contains=true;});if(contains)return actor.id;}return null;}
-  update(dt:number,player:Vec3,heightAt:(x:number,z:number)=>number,onAttack:(damage:number,sourceId:string,type?:DamageType)=>void,lineOfSight?:(actor:WildlifeActor,player:Vec3)=>boolean,raidTarget?:(actor:WildlifeActor,player:Vec3)=>WildlifeRaidTarget|null,onRaid?:(targetId:string,damage:number,actor:WildlifeActor)=>void){
+  update(dt:number,player:Vec3,heightAt:(x:number,z:number)=>number,onAttack:(damage:number,sourceId:string,type?:DamageType)=>void,lineOfSight?:(actor:WildlifeActor,player:Vec3)=>boolean,raidTarget?:(actor:WildlifeActor,player:Vec3)=>WildlifeRaidTarget|null,onRaid?:(targetId:string,damage:number,actor:WildlifeActor)=>void,onShot?:(actor:WildlifeActor,hit:boolean,roll:number)=>void){
     for(const actor of this.actors){const object=this.objects.get(actor.id);if(actor.state==='dead'){if(object)object.visible=false;this.raidAlarmSources.delete(actor.id);continue;}const distance=Math.hypot(player.x-actor.position.x,player.z-actor.position.z);if(distance>100&&!actor.raid){if(object)object.visible=false;continue;}let canSeePlayer=true;if(actor.species==='islandScavenger'){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){const dx=player.x-actor.position.x,dz=player.z-actor.position.z,forwardX=Math.sin(actor.yaw),forwardZ=Math.cos(actor.yaw),inView=distance<.01||(dx*forwardX+dz*forwardZ)/distance>=.5;actor.canSeePlayer=distance<SPECIES.islandScavenger.aggro+5&&inView&&(lineOfSight?.(actor,player)??true);actor.blockedRaidDoor=!actor.canSeePlayer&&(actor.alerted||actor.angered)?raidTarget?.(actor,player)??undefined:undefined;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;if(canSeePlayer){actor.awareness=Math.min(1,actor.awareness+dt*(distance<8?.85:.42));if(actor.awareness>=1&&!actor.alerted){actor.alerted=true;shareScavengerAlarm(actor,this.actors,player);}actor.lastKnownPlayer.x=player.x;actor.lastKnownPlayer.y=player.y;actor.lastKnownPlayer.z=player.z;actor.memorySeconds=3.25;}else{actor.awareness=Math.max(0,actor.awareness-dt*.16);actor.memorySeconds=Math.max(0,actor.memorySeconds-dt);}}
       else if(distance<38&&(actor.angered||distance<SPECIES[actor.species].aggro)){actor.perceptionCooldown-=dt;if(actor.perceptionCooldown<=0){actor.canSeePlayer=lineOfSight?.(actor,player)??true;actor.perceptionCooldown=.20+(actor.seed%51)/1000;}canSeePlayer=actor.canSeePlayer;}
-      const beforeX=actor.position.x,beforeZ=actor.position.z,floor=actor.floor;tickWildlife(actor,dt,player,floor?()=>floor(actor.position):heightAt,onAttack,canSeePlayer,(id,damage)=>onRaid?.(id,damage,actor));
+      const beforeX=actor.position.x,beforeZ=actor.position.z,floor=actor.floor;tickWildlife(actor,dt,player,floor?()=>floor(actor.position):heightAt,onAttack,canSeePlayer,(id,damage)=>onRaid?.(id,damage,actor),(hit,roll)=>onShot?.(actor,hit,roll));
       if(actor.slowed){actor.slowed=Math.max(0,actor.slowed-dt);actor.position.x=beforeX+(actor.position.x-beforeX)*.35;actor.position.z=beforeZ+(actor.position.z-beforeZ)*.35;if(!floor)actor.position.y=heightAt(actor.position.x,actor.position.z)+.05;}
       if(floor)actor.position.y=floor(actor.position)+.05;
       // A stroll ends at the rock and goes elsewhere next time.

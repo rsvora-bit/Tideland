@@ -1,3 +1,4 @@
+import {flashes,flashMesh} from './combat/muzzleFlash';
 import {reflectSky} from './skyReflection';
 import * as THREE from 'three';
 import {pauseSnow} from './snowCover';
@@ -81,7 +82,7 @@ export class HeldItem {
   // Kept for the session: disposing the only user of a program relinks it on every equip.
   private readonly paper=new THREE.MeshStandardMaterial({color:'#638b97',roughness:1,side:THREE.DoubleSide});
   private readonly planLine=new THREE.MeshBasicMaterial({color:'#c6d5ca'});
-  private readonly muzzleFlashes={shotgun:HeldItem.flash(0xffa94c),revolver:HeldItem.flash(0xffd17a)};
+  private readonly muzzleFlashes={shotgun:HeldItem.flash(),revolver:HeldItem.flash()};
   private readonly flameMaterials=[flameMaterial(),flameMaterial()] as const;
   private bowString:THREE.Mesh|null=null;
   private bowArrow:THREE.Group|null=null;
@@ -128,7 +129,7 @@ export class HeldItem {
     const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.frustumCulled=false;o.renderOrder=100;parent.add(o);return o;
   }
 
-  private static flash(color:number){return new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});}
+  private static flash(){return flashMesh('Muzzle flash',.15,.24).material;}
 
   private clearHand(){
     const shared=[this.skin,this.sleeve,this.glove,this.gloveWear,this.wood,this.stone,this.pickaxeStone,this.metal,this.shellCasing,this.brass,this.cylinderBore,this.wrap,this.rust,this.cleaverBlade,this.quarrySteel,this.paper,this.planLine,this.muzzleFlashes.shotgun,this.muzzleFlashes.revolver,...this.flameMaterials] as THREE.Material[];
@@ -261,7 +262,7 @@ export class HeldItem {
         const barrel=this.mesh(new THREE.CylinderGeometry(.033,.037,.31,12),this.metal,.27,.07,-.96,weapon);barrel.rotation.x=Math.PI/2;const muzzle=this.mesh(new THREE.CylinderGeometry(.038,.038,.035,10),this.wrap,.27,.07,-1.12,weapon);muzzle.rotation.x=Math.PI/2;const cylinder=this.mesh(new THREE.CylinderGeometry(.066,.066,.14,12),this.metal,.27,.035,-.55,weapon);cylinder.rotation.x=Math.PI/2;cylinder.name='Revolver cylinder';
         const chamberParts:THREE.BufferGeometry[]=[];for(let i=0;i<6;i++){const angle=i*Math.PI/3,disc=new THREE.CircleGeometry(.012,8);disc.translate(Math.cos(angle)*.044,Math.sin(angle)*.044,.071);chamberParts.push(disc);}const chamberGeometry=mergeGeometries(chamberParts,false);chamberParts.forEach(part=>part.dispose());if(!chamberGeometry)throw new Error('Could not assemble revolver cylinder chambers');const chamberFace=this.mesh(chamberGeometry,this.cylinderBore,.27,.035,-.55,weapon);chamberFace.name='Revolver six chamber face';
         const hammer=this.mesh(new THREE.BoxGeometry(.065,.085,.075),this.metal,.27,.15,-.59,weapon);hammer.rotation.x=-.25;const sight=this.mesh(new THREE.BoxGeometry(.035,.035,.045),this.rust,.27,.135,-1.08,weapon);const trigger=this.mesh(new THREE.TorusGeometry(.046,.007,6,14,Math.PI),this.wrap,.27,-.01,-.72,weapon);trigger.rotation.x=Math.PI/2;this.addArm(-1,-.13,-.13,-.59,.18,true);}
-      const flashMaterial=shotgun?this.muzzleFlashes.shotgun:this.muzzleFlashes.revolver;flashMaterial.opacity=0;this.muzzleFlash=this.mesh(new THREE.ConeGeometry(.075,.24,7),flashMaterial,shotgun?.27:.27,.08,shotgun?-1.34:-1.18,weapon);this.muzzleFlash.rotation.x=-Math.PI/2;this.muzzleFlash.renderOrder=104;this.muzzleFlash.visible=false;
+      const flashMaterial=shotgun?this.muzzleFlashes.shotgun:this.muzzleFlashes.revolver;flashMaterial.opacity=0;this.muzzleFlash=this.mesh(flashMesh('Muzzle flash',.15,.24).geometry,flashMaterial,.27,.08,shotgun?-1.22:-1.06,weapon);this.muzzleFlash.rotation.x=-Math.PI/2;this.muzzleFlash.renderOrder=104;this.muzzleFlash.visible=false;
     }else if(item==='bow'){
       const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.05,-.30,0),new THREE.Vector3(.37,.02,-.05),new THREE.Vector3(.05,.34,0));
       this.mesh(new THREE.TubeGeometry(curve,18,.018,8,false),this.wood,.20,.04,-.68);
@@ -334,7 +335,9 @@ export class HeldItem {
   private throwTarget=0;private throwDraw=0;private throwSwing=0;
   /** Contact recoil is separate from the pre-contact swing so hits feel physical. */
   impact(){this.recoil=1;if(this.overlayActive())this.overlay!.impact();}
-  firearmShot(){if(this.unequip>0)return;if(this.overlayActive())this.overlay!.fire?.();if(!this.muzzleFlash)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92;}
+  firearmShot(){if(this.unequip>0)return;if(this.overlayActive())this.overlay!.fire?.();if(!this.muzzleFlash)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;this.muzzleFlash.rotateY(1.9);(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92*flashes.gain;}
+  /** Where the flash of the last shot is seen, in screen coordinates of -1 to 1. */
+  muzzleOnScreen():THREE.Vector3|null{const flash=this.overlayActive()?this.overlay!.lit:this.muzzleFlash;if(!flash)return null;flash.updateWorldMatrix(true,false);const p=new THREE.Vector3().setFromMatrixPosition(flash.matrixWorld).project(this.camera);return Math.abs(p.x)<1&&Math.abs(p.y)<1?p:null;}
   inspect(){if(this.hand.children.length&&this.unequip<=0){this.inspectTime=1.35;this.swing=0;}}
   look(dx:number,dy:number){
     this.lookTarget.x=THREE.MathUtils.clamp(this.lookTarget.x-dx*.000075,-.045,.045);
@@ -377,7 +380,7 @@ export class HeldItem {
     const swingRate=this.active==='quarryMaul'?2.25:this.active==='pickaxe'?2.65:this.active==='hammer'?3.35:this.active==='hatchet'?3.15:this.active==='docksideCleaver'?3.65:this.active==='rock'?3.55:4.1;
     this.swing=Math.max(0,this.swing-dt*swingRate);
     this.recoil=Math.max(0,this.recoil-dt*7.8);
-    this.muzzleFlashTime=Math.max(0,this.muzzleFlashTime-dt);if(this.muzzleFlash){this.muzzleFlash.visible=this.muzzleFlashTime>0;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=Math.min(.92,this.muzzleFlashTime*14);}
+    this.muzzleFlashTime=Math.max(0,this.muzzleFlashTime-dt);if(this.muzzleFlash){this.muzzleFlash.visible=this.muzzleFlashTime>0;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=Math.min(.92,this.muzzleFlashTime*14)*flashes.gain;}
     this.inspectTime=Math.max(0,this.inspectTime-dt);
     this.sprintBlend=THREE.MathUtils.damp(this.sprintBlend,sprinting?1:0,9,dt);
     this.crouchBlend=THREE.MathUtils.damp(this.crouchBlend,crouching?1:0,8,dt);

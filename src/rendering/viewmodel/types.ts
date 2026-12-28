@@ -39,6 +39,8 @@ export interface ViewmodelOverlay {
   setHold?(value:number):void;
   /** Optional firearm discharge cue (muzzle flash, cylinder advance); purely visual. */
   fire?():void;
+  /** The muzzle flash while it is seen. */
+  readonly lit?:THREE.Object3D|null;
   /** Fitted parts, load and aiming of a held weapon. */
   setWeapon?(look:WeaponLook):void;
   /** Optional size of the hand torch flame: 0 is out, 1 burns steadily. */

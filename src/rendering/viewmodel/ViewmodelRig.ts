@@ -1,3 +1,4 @@
+import {flashes,flashMesh} from '../combat/muzzleFlash';
 import * as THREE from 'three';
 import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -215,12 +216,14 @@ export class ViewmodelRig implements ViewmodelOverlay {
   swing(){this.slot()?.animator.swing();}
   impact(){this.slot()?.animator.impact();}
   private look:WeaponLook={parts:[],loaded:0,aim:0};
+  /** The flash of the last shot while it is seen. */
+  get lit():THREE.Object3D|null{return this.item==='salvageRevolver'&&this.revolver&&this.revolver.flashTime>0?this.revolver.flash:this.held?.guns.lit??null;}
   setWeapon(look:WeaponLook){this.look=look;this.held?.guns.set(look);}
   setHold(value:number){this.slot()?.animator.setHold(value);}
   fire(){
     this.held?.shot(this.item);
     if(this.item!=='salvageRevolver'||!this.revolver)return;
-    this.fired++;this.revolver.flashTime=FLASH_SECONDS;this.revolver.target+=CHAMBER_STEP;
+    this.fired++;this.revolver.flashTime=FLASH_SECONDS;this.revolver.flash.rotateY(1.9);this.revolver.target+=CHAMBER_STEP;
   }
 
   /** QA: hold a clip at a time (seconds) for deterministic screenshots; null resumes. */
@@ -396,10 +399,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
   private attachRevolverParts(revolver:THREE.Object3D){
     const cylinder=revolver.getObjectByName('RevolverCylinder'),body=revolver.getObjectByName('SalvageRevolver');
     if(!cylinder||!body)throw new Error('Viewmodel revolver is missing its SalvageRevolver / RevolverCylinder nodes');
-    const geometry=new THREE.ConeGeometry(.032,.13,7,1,true);geometry.rotateX(Math.PI);geometry.translate(0,.065,0);
-    const flash=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:0xffd17a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
-    flash.name='CP03 revolver muzzle flash';flash.position.copy(MUZZLE);flash.quaternion.setFromUnitVectors(UP,BORE);
-    flash.renderOrder=104;flash.frustumCulled=false;flash.castShadow=flash.receiveShadow=false;flash.visible=false;
+    const flash=flashMesh('CP03 revolver muzzle flash',.066,.13);flash.position.copy(MUZZLE);flash.quaternion.setFromUnitVectors(UP,BORE);
     body.add(flash);
     this.revolver={cylinder,base:cylinder.quaternion.clone(),flash,angle:0,target:0,spin:0,flashTime:0};
   }
@@ -408,7 +408,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
     const revolver=this.revolver!;
     revolver.flashTime=Math.max(0,revolver.flashTime-dt);
     revolver.flash.visible=revolver.flashTime>0&&this.root.visible;
-    (revolver.flash.material as THREE.MeshBasicMaterial).opacity=Math.min(.9,revolver.flashTime/FLASH_SECONDS*1.4);
+    (revolver.flash.material as THREE.MeshBasicMaterial).opacity=Math.min(1,revolver.flashTime/FLASH_SECONDS*1.4)*flashes.gain;
     revolver.flash.scale.set(1,.75+.5*revolver.flashTime/FLASH_SECONDS,1);
     revolver.angle+=(revolver.target-revolver.angle)*(1-Math.exp(-28*dt));
     // Reload: two full turns while the left hand works the cylinder (whole turns, so no snap on exit).

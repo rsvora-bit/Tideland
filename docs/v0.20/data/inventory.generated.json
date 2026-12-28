@@ -1005,7 +1005,7 @@
     "triangles": 13908,
     "lods": 3
    },
-   "unitTests": 45,
+   "unitTests": 46,
    "browserTests": 49,
    "grade": "A",
    "visual": "",
@@ -1043,7 +1043,7 @@
     "triangles": 3600,
     "lods": 3
    },
-   "unitTests": 36,
+   "unitTests": 37,
    "browserTests": 39,
    "grade": "B",
    "visual": "Broken granite with flat fracture faces and two grain tones instead of three equal lumps",
@@ -1088,7 +1088,7 @@
     "triangles": 932,
     "lods": 3
    },
-   "unitTests": 32,
+   "unitTests": 33,
    "browserTests": 64,
    "grade": "A",
    "visual": "",
