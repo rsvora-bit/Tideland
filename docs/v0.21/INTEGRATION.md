@@ -165,6 +165,8 @@ Assigned by the owner. The world revision stays 14. New optional field `progress
 | Figure | loaded with the first opening of the inventory (150 ms there), nothing drawn while it is shut, turned with the mouse | `survivor-figure-qa` 7/7 |
 | People | scavenger, lookout and guard with two heads each, three levels of detail | `survivor-figure.test.ts`, `guards-look`, `weapons-qa` 18/18 |
 
+**After the Windows playtest (2026-12-28):** the crosshair asked every triangle of a person with bones in each frame, all levels of detail and hidden parts included. It asks a plain box now. The light of a station also leaves the vehicles in it when its switch is off.
+
 Laboratories have no switch: their light depends on their own fuse. The lighthouse had a switch before.
 
 Budget scene: **passes**, no limit was changed (GPU p50 10.5 ms, p95 13.8 ms, 456 draw calls, 2.38 M triangles, textures 24.3 MiB, menu 719 ms, world entry 175 ms). Shadow of a lamp, same room on the large rig, switch on and off twice in turn: GPU p50 7.06 and 7.24 ms with it, 7.10 and 7.56 ms without; p95 9.2 and 10.4 against 9.5 and 10.7. The difference is smaller than the noise. The small picture itself is drawn outside the timed part. Not measured: RTX 5060.

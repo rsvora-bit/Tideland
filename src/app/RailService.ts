@@ -9,7 +9,7 @@ import type {PlayerController} from '../player/PlayerController';
 import type {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import type {IslandTransport} from '../rendering/transport/IslandTransport';
 import {cabPivots,TrainStock} from '../rendering/transport/trainStock';
-import {cabin,headlight,trainHalls} from '../rendering/transport/underMaterial';
+import {cabin,headlight,trainHalls,underZones} from '../rendering/transport/underMaterial';
 import {brakePipe,CABS,cabSway,DOOR_HIGH,DOOR_SLIDE,DOOR_TIME,START_TIME,type CabControl,type Sway} from '../world/cabs';
 import {cargoSolids,STORE_ROOM,storeOf} from '../world/freight';
 import {COUPLER,isEngine,STOCK,VEHICLE_NAME,type Solid,type VehicleSpec} from '../world/rollingStock';
@@ -221,6 +221,7 @@ export class RailService{
   /** Pictures between two physics steps, so the train and the eyes of its passenger move together. */
   draw(alpha:number):void{
     const state=this.state,line=this.host.line,now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-this.cabTime));this.cabTime=now;const mine=this.units.get(this.engine??-1),weather=this.host.weather();cabin.rain.value=weather.rain;cabin.day.value=weather.day;cabin.time.value=this.time;
+    /* With the switch of a station its light goes from the vehicles in it too. */trainHalls.value.forEach((v,i)=>{if(v.y>-900)v.w=underZones.value.getComponent(i);});
     const at=new THREE.Vector3(),turn=new THREE.Euler(0,0,0,'YXZ');let beam:Unit|null=null,way:1|-1=1;
     for(const rake of state.rakes){
       // White lamps where the set is going, red ones at its tail; both only while an engine of it runs.

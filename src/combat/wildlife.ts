@@ -36,6 +36,10 @@ const SHY:Partial<Record<WildlifeSpecies,{near:number;seconds:number;speed:numbe
 /** Centre and radius of the body for shots and blows; the first species keep the values they always had. */
 const BODY:Partial<Record<WildlifeSpecies,{height:number;radius:number}>>={islandFox:{height:.36,radius:.34},islandHare:{height:.2,radius:.24},mountainGoat:{height:.74,radius:.55},brownBear:{height:.92,radius:.86}};
 export function wildlifeBody(species:WildlifeSpecies,height:number,radius:number):{height:number;radius:number}{return BODY[species]??{height,radius};}
+/** Half width, height, front and back of the drawn body before its scale; the models look towards -z. */
+const OUTLINE:Record<WildlifeSpecies,readonly [number,number,number,number]>={islandWolf:[.2,1.12,-.89,.76],coastalBoar:[.25,1.08,-1.04,.62],islandScavenger:[.36,1.82,-.28,.24],islandDeer:[.29,2.11,-.94,.66],islandFox:[.15,1,-.86,.98],islandHare:[.23,.96,-.61,.54],mountainGoat:[.23,1.37,-.88,.61],brownBear:[.29,.95,-.89,.59]};
+/** What the crosshair can rest on, in the space of `WildlifeSystem.root()`. */
+export const wildlifeShape=(species:WildlifeSpecies):THREE.Box3=>{const [half,top,front,back]=OUTLINE[species];return new THREE.Box3(new THREE.Vector3(-half,0,front),new THREE.Vector3(half,top,back));};
 /** Fat of a killed animal. */
 export const wildlifeFat=(species:WildlifeSpecies):number=>species==='brownBear'?4:species==='islandHare'||species==='islandScavenger'?0:species==='islandFox'?1:2;
 /** Meat and hide of a killed animal. */

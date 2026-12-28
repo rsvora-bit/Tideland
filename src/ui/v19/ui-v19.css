@@ -45,10 +45,12 @@ html.v19 { font-size: max(13px, min(calc(100vw / 120), calc(100vh / 67.5))); }
 
   /* --- loading --- */
   .v19-veil { position: fixed; inset: 0; z-index: 0; &.front { z-index: 59; } background: #0a1311 center / cover; pointer-events: none; &.leaving { opacity: 0; transition: opacity .65s ease; } &[hidden] { display: none; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s linear; &.on { opacity: 1; } } }
-  /* The island is made while the menu is already there: only the progress, in the corner beside the menu. */
-  .v9.loading-screen.beside.beside { inset: auto 3rem 2.4rem auto; width: 17rem; height: auto; z-index: 58; pointer-events: none; padding: 1rem 1.2rem 1.1rem; background: var(--v-glass); border: 1px solid var(--v-line);
+  /* The island is made while the menu is already there: only the progress, in the corner under the menu, in place of its last line. */
+  .tide-ui.preparing .menu-screen .ft { visibility: hidden; }
+  .v9.loading-screen.beside.beside { inset: auto auto 2.4rem 5.5rem; width: 17rem; height: auto; z-index: 58; pointer-events: none; padding: 1rem 1.2rem 1.1rem; background: var(--v-glass); border: 1px solid var(--v-line);
     .shade, .top, .tip, .loading-detail, [data-load-phase] { display: none; } .low { position: static; column-gap: 1.2rem; min-height: 4.2rem; } .loading-status { font: 600 1.15rem/1.2 var(--v-body); letter-spacing: 0; text-transform: none; } .pct { font-size: 1.9rem; line-height: 1; }
     .loading-bar { margin-top: .7rem; height: .28rem; display: block; background: rgb(255 255 255 / 17%); } .loading-bar-fill { display: block; height: 100%; background: var(--v-copper); } }
+  @media (max-height: 760px) { .v9.loading-screen.beside.beside { bottom: .4rem; padding: .4rem 1rem .5rem; .low { min-height: 0; } .loading-status { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pct { font-size: 1.2rem; } .loading-bar { margin-top: .35rem; } } }
   .tide-ui.preparing [aria-disabled='true'] { cursor: progress; opacity: .5; }
   .v9.loading-screen { position: fixed; inset: 0; z-index: 60; background: none; pointer-events: auto;
     .shade { background: linear-gradient(0deg, rgb(6 12 11 / 95%), rgb(6 12 11 / 45%) 36%, transparent 64%), linear-gradient(180deg, rgb(6 12 11 / 60%), transparent 18%); }
