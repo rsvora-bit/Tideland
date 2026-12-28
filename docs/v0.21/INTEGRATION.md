@@ -148,7 +148,7 @@ One run of the budget scene after the armour and the defence (QA build, 2026-12-
 ## Stage N on the M5, High
 One run of the budget scene after the weapons (QA build, 2026-12-27): GPU p50 8.4 ms, p95 12.0 ms, 452 draw calls, 2.37 M triangles, scene textures 23.7 MiB: within the limits. **Menu 5,745 ms (limit 5,500) and world entry 533 ms (limit 350) are over them.** Stage L had 5,363 and 508 ms. Unit tests: 1,948 passed.
 
-## Open
+## Open (earlier stages)
 - Full Release QA once on the final candidate: `tideland-ci.yml`, tier `full-release`, started by the owner.
 - RTX 5060: the owner.
 - The looks of stages B to H and the sound of stage I wait for the owner.
@@ -213,3 +213,9 @@ Found and fixed on the way: a shot could stop at a level of detail that was not 
 **The tests were changed** in their setup, not in what they assert: `scavenger-qa`, `firearm-qa` and `ranged-qa` start on a random island and stood at a fixed place, sometimes behind a beam. They now choose a clear lane, and the partners of the watched person keep out. `ranged-qa` stands 2.5 m away instead of 4 m, because at 4 m he can step out of the arrow's way. One `firearm-qa` run failed at the headshot after this change and was not explained; 24 repeats of that step passed.
 
 **Limits.** The vault deck has little to hide behind, so there they mostly spread out. RTX 5060 and Windows were not measured. Full Release QA was not run. The installed Chrome 159 closed itself after about 30 s under the tests, hence the other browser; numbers from before were taken with Chrome.
+
+## Release preparation
+
+The candidate remains unreleased. The latest documentation commit `9b9f3ba1` had a failing Quick CI release-metadata check because the README source-version line was missing. The release preparation restores the v0.20.0 source-version line. Confirm the new CI result before release.
+
+Windows RTX 5060, D3D11 grate visibility, train outside the metro, the owner's own old save and Full Release QA remain pending. See the [release checklist](RELEASE-CHECKLIST.md).

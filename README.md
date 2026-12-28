@@ -276,6 +276,8 @@ npm run preview
 - Full change history & unreleased candidate notes: [`CHANGELOG.md`](./CHANGELOG.md)
 - Planning & stage measurements: [`docs/V0.21.0-SURVIVAL-2-PLAN.md`](./docs/V0.21.0-SURVIVAL-2-PLAN.md) · [`docs/v0.21/INTEGRATION.md`](./docs/v0.21/INTEGRATION.md)
 
+**Source version:** v0.20.0 / EA-20.0
+
 ## Release timeline & links
 
 | Release | Date (UTC) | Highlights | Links |
@@ -285,7 +287,7 @@ npm run preview
 | **v0.19.0** | 2026-12-25 | Player Experience — reworked island visual overhaul, map & drawn research tree | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0) · [Notes](./docs/releases/v0.19.0.md) |
 | **v0.18.0** | 2026-12-17 | Living World — fauna, dynamic weather, coastal scavenging & salvage | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0) · [Notes](./docs/releases/v0.18.0.md) |
 | **v0.17.0** | 2026-12-14 | World Overhaul — Development Island, world survival foundations & materials | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.17.0) |
-| **v0.16.0** | — | Interface & Benchmark 2.0 — reworked menus, save slots & benchmarks | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) |
+| **v0.16.0** | 2026-12-06 | Interface & Benchmark 2.0 — reworked menus, save slots & benchmarks | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) |
 
 ---
 

@@ -32,6 +32,14 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Package production dist and checksum
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          zip -qr dist.zip dist -x '*/node_modules/*' '*/test-results/*' '*/tests/*' '*.map'
+          sha256sum dist.zip > dist.zip.sha256
+          sha256sum --check dist.zip.sha256
+
       - name: Generate release notes
         env:
           RELEASE_NOTES_FILE: release-notes.md
@@ -46,3 +54,4 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" --title "$(cat release-title.txt)" --notes-file release-notes.md --latest
           fi
+          gh release upload "$GITHUB_REF_NAME" dist.zip dist.zip.sha256 --clobber

@@ -17,6 +17,12 @@ Survival 2.0, in development and not released: [plan](docs/V0.21.0-SURVIVAL-2-PL
 - Sparks from the wheels when a train brakes hard.
 - Living map, cabs of four engines, ice, new music and sounds, crouch on C, console commands.
 
+### Final polish and Stage T
+
+- Save export/import as JSON, with an exact copy of older saves before the first overwrite.
+- Snow and mud footprints, puddle ripples, cold breath and frost on train windows.
+- Stage T adds visible ballistics and impacts, cover selection, flanking and tactical coordination. NPC aim and healing have visible interruptions.
+
 ### Changed
 
 - The menu can be used at once; the island is prepared behind it with its progress shown, and a world opens when it is ready. Settings chosen meanwhile are kept.
@@ -28,6 +34,9 @@ Survival 2.0, in development and not released: [plan](docs/V0.21.0-SURVIVAL-2-PL
 - Three.js and the physics engine are files of their own.
 
 ### Fixed
+
+- FPS crosshair raycasts use a simple character box instead of every animated triangle and detail level.
+- SteadyBatch uploads index textures for single-piece batches; terrain and transport preparation use incremental steps.
 
 - A pack lost on a rig or in a laboratory stays there instead of moving to the coast.
 - No water effects on the stairs of a metro station below the level of the sea.

@@ -73,3 +73,7 @@ Chybu popiš takto: co jsi dělal, co se stalo, snímek obrazovky se zapnutým F
 3. Schovejte se za zeď. Strážci nesmí vidět ani střílet skrz ni a mají vás zkusit obejít.
 4. Zraňte strážce pod polovinu zdraví. Má se schovat a jednou se ošetřit; zásah ošetření přeruší.
 5. Napište, jestli je boj příliš těžký, nebo příliš lehký, a jestli se někdo zasekl. Přiložte číslo ostrova.
+
+## Release gate
+
+Record the actual RTX 5060 results and check grates on D3D11, a train outside the metro and your own old save. Full Release QA remains pending. See the [release checklist](RELEASE-CHECKLIST.md).
