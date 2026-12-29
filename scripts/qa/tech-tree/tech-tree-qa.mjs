@@ -328,8 +328,16 @@ try {
   if (captureScreenshots) await page.screenshot({ path: `${out}/02-tier1-unlocked.png` });
   pass('Completed research cannot be purchased twice', await page.locator('[data-tech-action="research"][data-tech-id="efficiencyTooling"]').count() === 0 && await page.evaluate(() => window.__TIDELAND.sim().count('scrap') === 0));
   await page.locator('[data-tech-action="close"]').click();
-  await page.waitForFunction(() => window.__TIDELAND.getScreen() === 'playing' && document.activeElement === document.querySelector('#game-canvas') && document.pointerLockElement === null, undefined, { timeout: 5000, polling: 50 });
-  pass('Closing the workbench returns to focused gameplay without pausing or relocking', await page.evaluate(() => window.__TIDELAND.getScreen() === 'playing' && document.activeElement === document.querySelector('#game-canvas') && document.pointerLockElement === null));
+  const focusReady = await page.waitForFunction(() => {
+    const ready = window.__TIDELAND.getScreen() === 'playing' && document.activeElement === document.querySelector('#game-canvas') && document.pointerLockElement === null;
+    if (!ready) { window.__qaFocusSince = null; return false; }
+    window.__qaFocusSince ??= performance.now();
+    return performance.now() - window.__qaFocusSince >= 250;
+  }, undefined, { timeout: 10000, polling: 50 }).catch(async error => {
+    const state = await page.evaluate(() => ({ screen: window.__TIDELAND.getScreen(), active: document.activeElement?.outerHTML.slice(0, 160), pointerLock: document.pointerLockElement?.id ?? null }));
+    throw new Error(`Workbench focus did not stabilize: ${JSON.stringify(state)}; ${error.message}`);
+  });
+  pass('Closing the workbench returns to focused gameplay without pausing or relocking', await focusReady.jsonValue());
   await page.evaluate(() => { const a = window.__TIDELAND, g = a.sim(); g.addItem('wood', 40); g.addItem('metal', 15); g.state.player.position = { x: 0, y: 5, z: 0 }; });
   await page.keyboard.press('Tab');
   await page.locator('[data-recipe="workshop_pickaxe"]').click();
