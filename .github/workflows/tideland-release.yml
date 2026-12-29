@@ -45,13 +45,12 @@ jobs:
           RELEASE_NOTES_FILE: release-notes.md
         run: node scripts/release-notes.mjs "$GITHUB_REF_NAME"
 
-      - name: Create GitHub Release when missing
+      - name: Create a draft release with verified assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "Release $GITHUB_REF_NAME already exists; leaving it unchanged."
-          else
-            gh release create "$GITHUB_REF_NAME" --title "$(cat release-title.txt)" --notes-file release-notes.md --latest
+            echo "Release $GITHUB_REF_NAME already exists; refusing to alter it."
+            exit 1
           fi
-          gh release upload "$GITHUB_REF_NAME" dist.zip dist.zip.sha256 --clobber
+          gh release create "$GITHUB_REF_NAME" dist.zip dist.zip.sha256 --draft --title "$(cat release-title.txt)" --notes-file release-notes.md

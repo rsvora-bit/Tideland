@@ -691,7 +691,8 @@ export function needsQaBuildFor(subsystems) {
     subsystems.materialShards ||
     subsystems.geometry ||
     subsystems.parity ||
-    subsystems.techTree
+    subsystems.techTree ||
+    subsystems.archive
   );
 }
 
