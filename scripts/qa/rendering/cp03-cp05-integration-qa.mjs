@@ -207,7 +207,7 @@ try {
 
     let verificationMode;
     if (gpuSupportsCompressedKtx2) {
-      assert.equal(ktxRes.encoding, 'ktx2', `${id} must use KTX2 on GPU with compressed texture support (${compressionCaps.supportedFormats.join(', ')})`);
+      assert.equal(ktxRes.encoding, 'ktx2', `${id} must use KTX2 on GPU with compressed texture support (${compressionCaps.supportedFormats.join(', ')}); fallback: ${ktxRes.fallbackReason}`);
       assert.equal(ktxRes.fallbackReason, null, `${id} should transcode cleanly without fallback`);
       assert.ok(
         ktxRes.candidateUploads.every(u => u.gpuCompressed && u.gpuFormat > 0 && u.mipCount === 11),
