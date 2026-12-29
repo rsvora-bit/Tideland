@@ -28,7 +28,7 @@ An original first-person island survival sandbox built with TypeScript, Three.js
 
 | Edice | Systém | Soubor |
 | --- | --- | --- |
-| **Windows `v0.5.2`** | Windows 10/11 (x64) | [`-setup.exe` nebo `.msi`](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2) |
+| **Windows `v0.5.2`** | Windows 10/11 (x64) | [`-setup.exe`](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2) |
 | **macOS `v0.6.0` (vývojová verze)** | macOS 11 a novější (Apple Silicon i Intel) | [Univerzální `.dmg` – vydání launcheru](https://github.com/rsvora-bit/Tideland-Launcher/releases/latest) (v0.6.0 zatím nevydáno) |
 
 1. Stáhni balíček pro svůj systém. Kontrolní součet je v souboru `.sha256` vedle něj.
