@@ -29,10 +29,10 @@ An original first-person island survival sandbox built with TypeScript, Three.js
 | Edice | Systém | Soubor |
 | --- | --- | --- |
 | **Windows `v0.5.2`** | Windows 10/11 (x64) | [`-setup.exe` nebo `.msi`](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2) |
-| **macOS `v1.0`** | macOS 11 a novější (Apple Silicon i Intel) | `.dmg` se připravuje, objeví se na [stránce vydání](https://github.com/rsvora-bit/Tideland-Launcher/releases) |
+| **macOS `v0.6.0` (vývojová verze)** | macOS 11 a novější (Apple Silicon i Intel) | Univerzální `.dmg` zatím není vydáno. Viz [vydání launcheru](https://github.com/rsvora-bit/Tideland-Launcher/releases) |
 
 1. Stáhni balíček pro svůj systém. Kontrolní součet je v souboru `.sha256` vedle něj.
-2. Na Windows spusť instalátor. Na macOS otevři `.dmg` a přetáhni aplikaci do složky **Aplikace**.
+2. Na Windows spusť instalátor. Po vydání macOS balíčku otevři `.dmg` a přetáhni aplikaci do složky **Aplikace**.
 3. Balíčky nemají komerční podpis. Na Windows se proto může ozvat SmartScreen, na macOS aplikaci povolíš v **Nastavení systému → Soukromí a zabezpečení**.
 4. Projdi průvodce prvním spuštěním: podmínky použití, složka pro data a režim.
 5. Nainstaluj `Main` (stabilní verze) nebo `Dev` (vývojová verze) a klikni na **Hrát**.
@@ -83,14 +83,14 @@ Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git
   </tr>
 </table>
 
-### What the launcher supports (Stage 1: Windows 10/11 — `v0.2.0`)
+### Launcher availability and features
 
-- **Local dev workflow:** Detects an existing local Tideland checkout read-only, shows git branch/commit/build state, and runs streaming `npm run build` on demand without ever altering git state inside your game repo.
-- **Multi-branch `git-cache` builds:** Checks `main` and `dev/*` branches for new commits in an isolated app-data cache, fetches CI status badges, and builds standalone playable snapshots side by side (`Pin` / cleanup included).
-- **Local `.zip` builds & GitHub Releases:** Imports zipped `dist/` archives (with zip-slip path validation) and lists Tideland GitHub Releases & notes.
-- **Save & profile safety:** Switches cleanly between system Chrome and an isolated browser profile, supports per-channel ports (`4173` stable / `4174` dev) to prevent save collisions, manages `.json` backups, and includes a simplified **Friend Mode** plus sanitized diagnostics export.
-- **Benchmark flags (experimental):** Optional `--disable-frame-rate-limit`, `--disable-gpu-vsync` and fixed `--window-size` launch arguments.
-- **Planned (Stage 2 / future):** macOS build support (`arm64` / Intel, see launcher `docs/ROADMAP.md`) and attaching downloadable `dist.zip` release assets on `rsvora-bit/Tideland` GitHub Releases (until attached, release tags are listed with notes without an automatic bundle download).
+The latest published launcher is [Windows v0.5.2](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2), with `.exe`, `.msi` and SHA-256 files. The [launcher source](https://github.com/rsvora-bit/Tideland-Launcher) is preparing Windows and universal macOS v0.6.0. macOS packages have not been published yet. Check [Releases](https://github.com/rsvora-bit/Tideland-Launcher/releases) for availability.
+
+- The launcher manages isolated local builds of `main` and `dev/*`, version slots, pinning and save backups.
+- It imports local ZIP archives and lists GitHub Releases. Published game ZIP assets can be installed from releases when available.
+- Developer builds require Git and Node.js. The browser runs the game locally on loopback.
+- The [launcher repository](https://github.com/rsvora-bit/Tideland-Launcher) documents platform-specific installation and the current development status.
 
 ---
 
