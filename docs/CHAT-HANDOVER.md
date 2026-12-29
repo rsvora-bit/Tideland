@@ -1,11 +1,11 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-26 (Europe/Prague), after the playtest hotfixes, snowfall and benchmarks of v0.20. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-29 (Europe/Prague), after the v0.21.0 release. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
 - Repository: https://github.com/rsvora-bit/Tideland
-- Canonical development branch: `dev/v0.21.0-survival-2`. Read this file on that branch, not the default branch.
+- Canonical development branch: `dev/v0.22.0-outpost-fauna-2`. Read this file on that branch, not the default branch.
 - Read [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [roadmap](ROADMAP-WEB.md), [v0.20 plan](V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md) and its [areas](v0.20/AREAS.md), and [workflow rules](WORKFLOW-RULES.md). Historical rules and worklogs may refer to older branches.
 - Check the current HEAD and latest commits. Inspect relevant diffs, worklogs and CI jobs on the exact SHA. State what you could actually read. If you cannot access GitHub or the full files, say so and request only the missing files.
 - Keep main, published tags, releases and Pages untouched unless Roman explicitly requests a release. Coordinate a single writer to the development branch. Verify HEAD immediately before writes and preserve other agents' work. Never force-push.
@@ -28,6 +28,8 @@ Roman approved the following direction on 2026-12-20. The roadmap is a plan, not
 These boundaries may change with owner approval. Do not copy Rust assets or code. Treat the [Gemini research](https://docs.google.com/document/d/1KJ3XSW-TwsHTaLBNBgyanvFaXLi-eIVYCK83asx1bMo/edit) as a dated audit and suggestions, not implementation instructions. Verify claims against current code; the research saw an older SHA and could not run the game.
 
 ## Snapshot at handover
+
+- 2026-12-29: [v0.21.0 — Survival 2](https://github.com/rsvora-bit/Tideland/releases/tag/v0.21.0) published at `c13f0e8602f88e35811252696eac8f22bf45db3c`. Release build and checksum passed; [Pages](https://github.com/rsvora-bit/Tideland/actions/runs/52601929703) deployed latest and archive. Full Release QA was not a passing gate; Roman approved shortened verification. Next work is the [v0.22 proposal](v0.22-PROPOSAL.md) on `dev/v0.22.0-outpost-fauna-2`.
 
 - 2026-12-28, **v0.21, final polish, is built** (assigned by Roman): save export and import with a copy of older saves, traces in snow and mud, breath, frost on train windows, no WebGL warnings at start, island made in steps. Results: end of [INTEGRATION.md](v0.21/INTEGRATION.md). Next: Roman's playtest on Windows and RTX 5060, then one Full Release QA which Roman starts. Not released.
 - 2026-12-28, **v0.21, stage R is built** (assigned by Roman): rigs on opposite sides (`progression.rigEdition`), `LightSwitches.ts`, `playerShadow.ts`, `survivorFigure.ts`, new people and gear from `build_survivor_v21.py`. Results: [INTEGRATION.md](v0.21/INTEGRATION.md). The [proposal for v0.22](v0.22-PROPOSAL.md) is written, text only, and waits for the owner. Not released.

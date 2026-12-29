@@ -19,6 +19,8 @@ Each version includes its source commit and tag, publication/commit date where a
 
 - [v0.20.0 — World & Survival Overhaul](v0.20.0.md): release notes and validation evidence.
 
+- [v0.21.0 — Survival 2](v0.21.0.md): published 2026-12-29. See the [release record](../v0.21/RELEASE-CHECKLIST.md).
+
 ## Screenshot provenance
 
 The repeatable capture command is `node scripts/capture-historical-screenshots.mjs`. It verifies each deployed archive-manifest commit against the local immutable tag before opening the historical build in Playwright. Captures use isolated browser contexts and a 1920×1080 viewport. See `website/assets/screenshots/releases/index.json` for each captured scene, URL, source commit, browser and file size. The current set has a menu capture for every version and additional gameplay and inventory/crafting captures for v0.15.0.
