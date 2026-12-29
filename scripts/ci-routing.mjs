@@ -280,6 +280,7 @@ function isGameplaySaveOrWorldPath(p) {
 
 function isArchivePath(p) {
   return (
+    p === '.github/workflows/tideland-release.yml' ||
     p === 'scripts/build-version-archive.mjs' ||
     p === 'scripts/verify-version-archive.mjs' ||
     p === 'scripts/verify-version-archive.test.mjs' ||

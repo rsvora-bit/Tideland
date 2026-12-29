@@ -124,7 +124,7 @@ describe('three-tier CI routing', () => {
     const plan = classifyCiPlan({
       eventName: 'push',
       ref: 'refs/heads/dev/v0.21.0-survival-2',
-      changedPaths: ['scripts/build-version-archive.mjs'],
+      changedPaths: ['.github/workflows/tideland-release.yml', 'scripts/build-version-archive.mjs'],
     });
     expect(plan.subsystems.archive).toBe(true);
     expect(plan.needsProdBuild).toBe(true);
