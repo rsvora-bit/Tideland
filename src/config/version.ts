@@ -1,6 +1,6 @@
-export const GAME_VERSION='0.20.0';
-export const GAME_BUILD='EA-20.0';
-export const GAME_RELEASE_DATE='2026-12-27';
+export const GAME_VERSION='0.21.0';
+export const GAME_BUILD='EA-21.0';
+export const GAME_RELEASE_DATE='2026-12-29';
 
 /**
  * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
@@ -13,6 +13,12 @@ export const DISPLAY_BUILD=`EA-21.0${RELEASED?'':` · candidate ${typeof __TIDEL
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
+  {version:'0.21.0',date:'2026-12-29',title:'Survival 2',changes:[
+    'Explore Small and Large Oil Rigs, open ventilation grates and use station light switches.',
+    'View your dressed survivor in 3D. Follow footprints, rain ripples, cold breath and frost.',
+    'Export and import saves as JSON, with a copy retained before overwriting an older save.',
+    'Stage T adds visible impacts, cover and coordinated tactics. Crosshair raycasts and rendering batches are optimized.'
+  ]},
   {version:'0.20.0',date:'2026-12-27',title:'World & Survival Overhaul',changes:[
     'New islands have roads, railways, metro stations, caves, rivers and lakes. Existing saves keep their islands.',
     'Explore the deep sea with boats, a submarine and diving gear. Restore power to underwater laboratories and fish in fresh or salt water.',

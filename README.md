@@ -8,15 +8,15 @@ Explore. Gather. Craft. Build. Survive.
 
 An original first-person island survival sandbox built with TypeScript, Three.js and Rapier 3D — playable directly in the browser.
 
-**Public Release · [v0.20.0 — World & Survival Overhaul](https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0)** · **Development Candidate (this branch) · `v0.21.0 — Survival 2`**
+**Release · v0.21.0 — Survival 2**
 
-[**PLAY TIDELAND (v0.20.0)**](https://rsvora-bit.github.io/Tideland/) · [**PROJECT WEBSITE**](https://rsvora-bit.github.io/Tideland/project/) · [**VERSION ARCHIVE**](https://rsvora-bit.github.io/Tideland/versions/) · [**TIDELAND LAUNCHER**](https://github.com/rsvora-bit/Tideland-Launcher) · [**WINDOWS PLAYTEST GUIDE**](./docs/v0.21/WINDOWS-PLAYTEST.md)
+[**PLAY TIDELAND**](https://rsvora-bit.github.io/Tideland/) · [**PROJECT WEBSITE**](https://rsvora-bit.github.io/Tideland/project/) · [**VERSION ARCHIVE**](https://rsvora-bit.github.io/Tideland/versions/) · [**TIDELAND LAUNCHER**](https://github.com/rsvora-bit/Tideland-Launcher) · [**WINDOWS PLAYTEST GUIDE**](./docs/v0.21/WINDOWS-PLAYTEST.md)
 
 <br />
 
 [![Large Oil Rig silhouetted against snowy coastal peaks in v0.21.0 candidate](./docs/media/v0.21/large-rig-ext.webp)](./docs/media/v0.21/large-rig-ext.webp)
 
-<sub>Large Oil Rig in the unreleased <code>v0.21.0 — Survival 2</code> candidate (seed <code>731942</code>, High quality, 1280×720).</sub>
+<sub>Large Oil Rig in <code>v0.21.0 — Survival 2</code> (seed <code>731942</code>, High quality, 1280×720).</sub>
 
 </div>
 
@@ -276,7 +276,7 @@ npm run preview
 - Full change history & unreleased candidate notes: [`CHANGELOG.md`](./CHANGELOG.md)
 - Planning & stage measurements: [`docs/V0.21.0-SURVIVAL-2-PLAN.md`](./docs/V0.21.0-SURVIVAL-2-PLAN.md) · [`docs/v0.21/INTEGRATION.md`](./docs/v0.21/INTEGRATION.md)
 
-**Source version:** v0.20.0 / EA-20.0
+**Source version:** v0.21.0 / EA-21.0
 
 ## Release timeline & links
 

@@ -1,6 +1,6 @@
-## Unreleased — v0.21.0
+## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)
 
-Survival 2.0, in development and not released: [plan](docs/V0.21.0-SURVIVAL-2-PLAN.md) · [what is done and open](docs/v0.21/BACKLOG.md).
+Survival 2.0: [plan](docs/V0.21.0-SURVIVAL-2-PLAN.md) · [what is done and open](docs/v0.21/BACKLOG.md).
 
 ### Added
 
