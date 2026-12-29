@@ -26,18 +26,18 @@ An original first-person island survival sandbox built with TypeScript, Three.js
 
 [**Tideland Launcher**](https://github.com/rsvora-bit/Tideland-Launcher) nainstaluje, aktualizuje a spustí stabilní i vývojovou verzi hry.
 
-| Edice | Systém | Soubor |
+| Edice | Systém | Stažení |
 | --- | --- | --- |
-| **Windows `v0.5.2`** | Windows 10/11 (x64) | [`-setup.exe`](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2) |
-| **macOS `v0.6.0` (vývojová verze)** | macOS 11 a novější (Apple Silicon i Intel) | [Univerzální `.dmg` – vydání launcheru](https://github.com/rsvora-bit/Tideland-Launcher/releases/latest) (v0.6.0 zatím nevydáno) |
+| **Windows v0.6.0** | Windows 10/11 (x64) | [Stáhnout EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.0/Tideland.Launcher_0.6.0_x64-setup.exe) |
+| **macOS v0.6.0** | macOS 11 a novější (Apple Silicon i Intel) | [Stáhnout DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.0/Tideland.Launcher_0.6.0_universal.dmg) |
 
-1. Stáhni balíček pro svůj systém. Kontrolní součet je v souboru `.sha256` vedle něj.
-2. Na Windows spusť instalátor. Po vydání macOS balíčku otevři `.dmg` a přetáhni aplikaci do složky **Aplikace**.
-3. Balíčky nemají komerční podpis. Na Windows se proto může ozvat SmartScreen, na macOS aplikaci povolíš v **Nastavení systému → Soukromí a zabezpečení**.
-4. Projdi průvodce prvním spuštěním: podmínky použití, složka pro data a režim.
-5. Nainstaluj `Main` (stabilní verze) nebo `Dev` (vývojová verze) a klikni na **Hrát**.
+1. Stáhni instalátor pro svůj systém. Další soubory ve vydání slouží aktualizacím a kontrole integrity.
+2. Na Windows spusť EXE. Na macOS otevři DMG a přetáhni aplikaci do složky **Aplikace**.
+3. Na Windows se může ozvat SmartScreen. Na macOS může být potřeba aplikaci povolit v **Nastavení systému → Soukromí a zabezpečení**.
+4. Projdi průvodce prvním spuštěním. Stabilní vydání hry s dostupným ZIP můžeš stáhnout přímo v launcheru.
+5. Vyber nainstalovanou verzi a klikni na **Hrát**.
 
-Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git](https://git-scm.com/) (na macOS stačí `xcode-select --install`) a [Node.js 20+](https://nodejs.org/). `Dev` je dostupný v režimu **Vývojář**, který si zvolíš v průvodci. Bez instalace se dá hrát [přímo v prohlížeči](https://rsvora-bit.github.io/Tideland/).
+Pro sestavování větví `Main` a `Dev` potřebuješ [Git](https://git-scm.com/) (na macOS `xcode-select --install`) a [Node.js 20+](https://nodejs.org/). Vývojové větve jsou dostupné v režimu **Vývojář**. Bez instalace se dá hrát [přímo v prohlížeči](https://rsvora-bit.github.io/Tideland/).
 
 <table>
   <tr>
@@ -85,7 +85,7 @@ Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git
 
 ### Launcher availability and features
 
-The latest published launcher is [Windows v0.5.2](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2), with `.exe`, `.msi` and SHA-256 files. The [launcher source](https://github.com/rsvora-bit/Tideland-Launcher) is preparing Windows and universal macOS v0.6.0. macOS packages have not been published yet. Check [Releases](https://github.com/rsvora-bit/Tideland-Launcher/releases) for availability.
+The latest published launcher is [v0.6.0](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.6.0). Download [Windows EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.0/Tideland.Launcher_0.6.0_x64-setup.exe) or [universal macOS DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.0/Tideland.Launcher_0.6.0_universal.dmg). Additional release assets support signed updates and integrity checks.
 
 - The launcher manages isolated local builds of `main` and `dev/*`, version slots, pinning and save backups.
 - It imports local ZIP archives and lists GitHub Releases. Published game ZIP assets can be installed from releases when available.
