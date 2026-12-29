@@ -196,7 +196,7 @@ All comparison frames below were captured at `1280 × 720` (High graphics preset
   </tr>
 </table>
 
-#### `v0.21.0` candidate (rev 14)
+#### `v0.21.0` (rev 14)
 <table>
   <tr>
     <td width="25%" align="center"><a href="./docs/media/history/v0.21.0/menu.webp"><img src="./docs/media/history/v0.21.0/menu.webp" alt="v0.21.0 menu" /></a><br /><sub>Menu</sub></td>

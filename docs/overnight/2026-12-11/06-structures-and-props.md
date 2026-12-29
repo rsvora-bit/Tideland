@@ -31,7 +31,7 @@ The 15 model IDs listed in `docs/asset-selection-v0.17.json` are separate possib
 
 ## Changes and evidence
 
-No production model, collision, gameplay, save or external asset changed. This report only records the current checked-in inventory and its constraints. Related exact source identifiers and approval scope remain in [the asset selection register](../../../../ASSET-SELECTION.md) and [the v0.17 catalog](../../../../ASSET-CATALOG.md).
+No production model, collision, gameplay, save or external asset changed. This report only records the current checked-in inventory and its constraints. Related exact source identifiers and approval scope remain in [the asset selection register](../../ASSET-SELECTION.md) and [the v0.17 catalog](../../ASSET-CATALOG.md).
 
 ## Next step
 

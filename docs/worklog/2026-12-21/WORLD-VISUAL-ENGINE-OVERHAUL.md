@@ -6,17 +6,17 @@
 - **Worktree:** `T:\tideland-v019-world-visuals`
 
 ## 1. Implementované změny podle oblastí
-1. **Voda, pěna, vlny a dešťové kruhy ([`src/world/atmosphere.ts`](../../src/world/atmosphere.ts), [`src/rendering/worldVisualEngine.ts`](../../src/rendering/worldVisualEngine.ts)):**
+1. **Voda, pěna, vlny a dešťové kruhy ([`src/world/atmosphere.ts`](../../../src/world/atmosphere.ts), [`src/rendering/worldVisualEngine.ts`](../../../src/rendering/worldVisualEngine.ts)):**
    - Utlumení přesycené tyrkysové v mělkých vodách (`shallows`, `shelfTint`).
    - Zapojení Schlick Fresnel odrazů oblohy, hloubkové absorpce (`exp(-waterDepth * vec3(.42,.14,.11))`), organicky rotované pěny (`mat2(.8,-.6,.6,.8)`), pobřežního `swash` příboje a výraznějších dešťových kruhů (`rainRing`) přímo v běžném světě (`revision6 > .5`).
-2. **Obloha, vývoj mraků & horizont ([`src/world/atmosphere.ts`](../../src/world/atmosphere.ts)):**
+2. **Obloha, vývoj mraků & horizont ([`src/world/atmosphere.ts`](../../../src/world/atmosphere.ts)):**
    - Druhá nezávislá rychlost pohybu mraků (`drift2`) pro přirozený vývoj oblačnosti v čase.
    - Aktivace výškově zónovaného detailu strží, vegetačního pásu a spodního oparu na vzdálených horách (`buildHorizon()` pro `worldRevision >= 6` s `hzStr = 0.65` v běžné hře a `1.0` při `horizonShowcase > 0.5`).
-3. **LOD & mizení textur při pohybu ([`src/rendering/environment.ts`](../../src/rendering/environment.ts), [`src/rendering/textureFiltering.ts`](../../src/rendering/textureFiltering.ts)):**
+3. **LOD & mizení textur při pohybu ([`src/rendering/environment.ts`](../../../src/rendering/environment.ts), [`src/rendering/textureFiltering.ts`](../../../src/rendering/textureFiltering.ts)):**
    - Oprava mizení `LOD1`/`LOD2` stromů v běžném světě: na `treeBatches` (`trunks`, `crowns`, `masses` i všech `lodMeshes`) nastaveno `frustumCulled = false`, protože vlastní cell-based frustum culling probíhá v `updateGeneratedTreeBatch(...)` a předchozí `computeBoundingSphere()` při `count = 0` generovalo nulovou kouli kolem `(0,0,0)`.
    - Přidáno `shadowSide = THREE.FrontSide` na `generatedTreeBarkMaterial`.
    - Rozšíření `applyAnisotropicFiltering(...)` i na `THREE.ShaderMaterial.uniforms` (terén, skály, voda).
-4. **Počasí a prostorové audio ([`src/audio/AudioMixer.ts`](../../src/audio/AudioMixer.ts), [`src/audio/synth.ts`](../../src/audio/synth.ts)):**
+4. **Počasí a prostorové audio ([`src/audio/AudioMixer.ts`](../../../src/audio/AudioMixer.ts), [`src/audio/synth.ts`](../../../src/audio/synth.ts)):**
    - Dynamické `lowpass` BiquadFiltry pro déšť (`rainFilter`, `900–3800 Hz`) a příboj (`oceanFilter`, `650–2150 Hz`) podle deště, bouře a vzdálenosti od pobřeží (`shore.proximity`).
    - Vylepšená syntéza v `synth.ts`: dvouvrstvá modulace poryvů větru (`wind`), hlubší spodní pásmo vlny + sykot pěny (`surf`), teplejší spodní šum kapek + hustší crakle (`rain`).
 
