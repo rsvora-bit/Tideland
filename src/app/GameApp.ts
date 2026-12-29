@@ -1304,7 +1304,13 @@ export class GameApp {
   /** Window for the goods of wagons and boats. */
   private cargoPanel():RailCargo{return this.railCargo??=new RailCargo(this.uiContainer,{pack:()=>this.simulation.state.inventory,language:()=>this.settings.language,close:()=>this.closeCargo(),store:c=>this.rail?.storeFor(c)??null,shift:(from,to)=>{if(!moveFreight(from,to)){this.ui.notify(this.settings.language==='cs'?'Nic z toho se tam nevejde':'None of it fits there');return;}this.audio.emit({cueId:'foley.crate'});this.rail?.reload(from.id);this.rail?.reload(to.id);},move:(c,item,count,load)=>{const pack=this.simulation.state.inventory,n=load?loadCargo(pack,c,item,count):unloadCargo(pack,c,item,count,p=>this.simulation.fitsQueue(p));if(!n){this.ui.notify(this.settings.language==='cs'?(load?'Vůz je plný':'V batohu není místo'):(load?'The wagon is full':'No room in the pack'));return;}this.audio.emit({cueId:'foley.item.move'});this.rail?.reload(c.id);this.syncHeld();}});}
   private closeCargo():void{this.railCargo?.close();this.setScreen('playing',false);}
-  private closeTechTree(){this.techTreeUI.close();this.openStation=null;this.setScreen('playing',false);setTimeout(()=>{if(this.screen==='playing'&&document.pointerLockElement!==this.canvas)this.canvas.focus({preventScroll:true});},0);}
+  private closeTechTree(){this.techTreeUI.close();this.openStation=null;
+    // A pointer-lock request from entering play can complete after the workbench opens.
+    // Closing the tree must leave the cursor free until the player explicitly clicks.
+    if(this.input.locked||document.pointerLockElement===this.canvas){this.screenTransitionUnlock.expectNext();this.input.release();}
+    this.setScreen('playing',false);
+    setTimeout(()=>{if(this.screen==='playing'&&document.pointerLockElement!==this.canvas)this.canvas.focus({preventScroll:true});},0);
+  }
   private sleepIn(id:string):void{
     const state=this.simulation.state,bed=this.station(id),p=state.player.position;if(bed?.kind!=='fieldBed')return;
     if(this.wildlife.actors.some(actor=>actor.state!=='dead'&&['chase','attack','raid','investigate'].includes(actor.state)&&Math.hypot(actor.position.x-p.x,actor.position.z-p.z)<SLEEP.DANGER)){this.ui.notify('You cannot sleep now · something is after you');return;}
