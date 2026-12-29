@@ -43,7 +43,7 @@ describe('subsystem reusable workflow contracts', () => {
       expect(jobs.get(aggregateId)).toContain(`name: ${name}`);
       expect(jobs.get(aggregateId)).toContain(`needs: [changes, ${runId}]`);
     }
-    expect(rootWorkflow).toContain('group: tideland-ci-${{ github.ref }}-');
+    expect(rootWorkflow).toContain('group: tideland-ci-${{ github.event.pull_request.head.sha || github.sha }}-');
     expect(rootWorkflow).toContain('cancel-in-progress:');
     expect(rootWorkflow).toContain('EXP_WEBSITE:');
     expect(rootWorkflow).toContain('EXP_ARCHIVE:');

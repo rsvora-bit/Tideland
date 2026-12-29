@@ -83,7 +83,7 @@ describe('subsystem browser QA script layout', () => {
         changedPaths: [path],
       });
       expect(plan.unknownPaths, path).toEqual([]);
-      expect(plan.needsQaBuild, path).toBe(!path.includes('/archive/') && !path.includes('/website/'));
+      expect(plan.needsQaBuild, path).toBe(path.includes('archive-browser-qa.mjs') || (!path.includes('/archive/') && !path.includes('/website/')));
       for (const subsystem of Object.keys(plan.subsystems)) {
         expect(plan.subsystems[subsystem], `${path} routes ${subsystem}`).toBe(enabledSubsystems.includes(subsystem));
       }
