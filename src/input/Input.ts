@@ -36,6 +36,8 @@ export function secondCrouch(keybinds:Readonly<Record<string,string>>):{of:strin
 export class Input {
   readonly keys = new Set<string>();
   locked = false;
+  private lockWanted=false;
+  private discardedLock=false;
   lastLockError:string|null=null;
   onLook: (x:number,y:number)=>void = ()=>{};
   onKey: (code:string,shift:boolean)=>void = ()=>{};
@@ -68,6 +70,9 @@ export class Input {
     }) as EventListener);
     bind(document,'pointerlockchange',()=>{
       this.locked=document.pointerLockElement===canvas;this.resetLook();
+      // A request can complete after an overlay has already released the cursor.
+      if(this.locked&&!this.lockWanted){this.discardedLock=true;document.exitPointerLock();return;}
+      if(!this.locked&&this.discardedLock){this.discardedLock=false;this.keys.clear();return;}
       // Keys pressed while the lock was being granted are still held; only losing it invalidates them.
       if(!this.locked)this.keys.clear();
       if(this.locked)this.ignoreLookUntil=performance.now()+80;
@@ -89,7 +94,7 @@ export class Input {
   /** A second key for one action, for as long as the player has not given that key other work. */
   second:{of:string;also:string}|null=null;
   down(...keys:string[]) {const s=this.second;return keys.some(k=>this.keys.has(k)||!!s&&k===s.of&&this.keys.has(s.also));}
-  async lock() {try {await this.canvas.requestPointerLock();this.lastLockError=null;}catch(error) {this.lastLockError=error instanceof Error?`${error.name}: ${error.message}`:String(error);console.warn('[Tideland] Pointer Lock request failed',this.lastLockError);}}
-  release(){if(document.pointerLockElement)document.exitPointerLock();this.keys.clear();this.resetLook();}
+  async lock() {this.lockWanted=true;try {await this.canvas.requestPointerLock();this.lastLockError=null;}catch(error) {this.lastLockError=error instanceof Error?`${error.name}: ${error.message}`:String(error);console.warn('[Tideland] Pointer Lock request failed',this.lastLockError);}}
+  release(){this.lockWanted=false;if(document.pointerLockElement)document.exitPointerLock();this.keys.clear();this.resetLook();}
   dispose(){this.resetLook();this.handlers.forEach(fn=>fn());}
 }
