@@ -14,7 +14,7 @@ An original first-person island survival sandbox built with TypeScript, Three.js
 
 <br />
 
-[![Large Oil Rig silhouetted against snowy coastal peaks in v0.21.0 candidate](./docs/media/v0.21/large-rig-ext.webp)](./docs/media/v0.21/large-rig-ext.webp)
+[![Large Oil Rig silhouetted against snowy coastal peaks in v0.21.0](./docs/media/v0.21/large-rig-ext.webp)](./docs/media/v0.21/large-rig-ext.webp)
 
 <sub>Large Oil Rig in <code>v0.21.0 — Survival 2</code> (seed <code>731942</code>, High quality, 1280×720).</sub>
 
@@ -101,7 +101,7 @@ All comparison frames below were captured at `1280 × 720` (High graphics preset
 - **`v0.16.0` – `v0.18.0`** run world generation 5 / `worldRevision: 6` (legacy grass, low-poly trees, early Field Inventory UI). For **Landscape**, the biome sampler chose the nearest open temperate forest vantage at `(112.58, 7.28, 65.00)`.
 - **`v0.19.0`** (`worldRevision: 9`) introduced reworked terrain materials, denser flora, clouds/sky atmosphere, 3D survivor preview and the redesigned HUD/UI.
 - **`v0.20.0`** (`worldRevision: 13`) added the road/rail/metro transport network, snowfall and deep sea with submarines & laboratories.
-- **`v0.21.0` (candidate)** (`worldRevision: 14`) expands survival tools, offshore rigs, tactical firearm combat, snowy/wet footprints and a rotatable dressed 3D survivor. On `v0.19.0`–`v0.21.0`, **Landscape** is shown from the equivalent temperate forest ridge vantage `(130.0, 24.62, 0.0)` facing uphill toward `(71.5, 53.01, 0.0)`.
+- **`v0.21.0`** (`worldRevision: 14`) expands survival tools, offshore rigs, tactical firearm combat, snowy/wet footprints and a rotatable dressed 3D survivor. On `v0.19.0`–`v0.21.0`, **Landscape** is shown from the equivalent temperate forest ridge vantage `(130.0, 24.62, 0.0)` facing uphill toward `(71.5, 53.01, 0.0)`.
 
 ### Key milestones at a glance (`v0.16.0` → `v0.18.0` → `v0.20.0` → `v0.21.0`)
 
@@ -111,7 +111,7 @@ All comparison frames below were captured at `1280 × 720` (High graphics preset
     <th width="23%"><code>v0.16.0</code> (rev 6)</th>
     <th width="23%"><code>v0.18.0</code> (rev 6)</th>
     <th width="23%"><code>v0.20.0</code> (rev 13)</th>
-    <th width="23%"><code>v0.21.0</code> candidate (rev 14)</th>
+    <th width="23%"><code>v0.21.0</code> (rev 14)</th>
   </tr>
   <tr>
     <td><strong>Main Menu</strong></td>
@@ -217,7 +217,7 @@ Same island seed (`731942`) and matched camera coordinates on both builds:
 <table>
   <tr>
     <th width="50%"><code>v0.20.0</code> (Before)</th>
-    <th width="50%"><code>v0.21.0</code> candidate (After)</th>
+    <th width="50%"><code>v0.21.0</code> (After)</th>
   </tr>
   <tr>
     <td align="center"><a href="./docs/media/compare/v0.20-map.webp"><img src="./docs/media/compare/v0.20-map.webp" alt="v0.20.0 surface map" /></a></td>
@@ -312,7 +312,7 @@ npm run preview
 
 | Release | Date (UTC) | Highlights | Links |
 | --- | --- | --- | --- |
-| `v0.21.0` (candidate) | In development | Survival 2.0, Large/Small Oil Rigs, Stage T combat, 3D survivor, footprints | [Playtest guide](./docs/v0.21/WINDOWS-PLAYTEST.md) · [Changelog](./CHANGELOG.md) |
+| `v0.21.0` | In development | Survival 2.0, Large/Small Oil Rigs, Stage T combat, 3D survivor, footprints | [Playtest guide](./docs/v0.21/WINDOWS-PLAYTEST.md) · [Changelog](./CHANGELOG.md) |
 | **v0.20.0** | 2026-12-27 | World & Survival Overhaul — roads, rail, metro, snowfall, deep sea & labs | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0) · [Notes](./docs/releases/v0.20.0.md) |
 | **v0.19.0** | 2026-12-25 | Player Experience — reworked island visual overhaul, map & drawn research tree | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0) · [Notes](./docs/releases/v0.19.0.md) |
 | **v0.18.0** | 2026-12-17 | Living World — fauna, dynamic weather, coastal scavenging & salvage | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0) · [Notes](./docs/releases/v0.18.0.md) |
