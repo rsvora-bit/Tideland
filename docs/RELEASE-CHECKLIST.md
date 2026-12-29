@@ -16,6 +16,7 @@ Copy this checklist into the release review; mark only verified facts. A publish
 
 ## B. Repository and website preparation
 - [ ] README: correct version, actual development branch, links and screenshot provenance.
+- [ ] README launcher section: versions and links match the published [Tideland Launcher releases](https://github.com/rsvora-bit/Tideland-Launcher/releases) (currently Windows `v0.5.2`; macOS `v1.0` in preparation). Do not link a package before it is published.
 - [ ] CHANGELOG: correct heading/date/features and limitations, no stale current-release claims.
 - [ ] AGENTS and roadmap: correct baseline, active work, future plan.
 - [ ] Release notes, docs index, release/resume status: accurate current state, historical evidence retained.

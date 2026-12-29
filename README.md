@@ -22,16 +22,22 @@ An original first-person island survival sandbox, playable directly in your brow
 
 ---
 
-## Stažení & spuštění přes Tideland Launcher (v0.5.2)
+## Stažení & spuštění přes Tideland Launcher
 
-[**Stáhnout Tideland Launcher pro Windows 10/11**](https://github.com/rsvora-bit/Tideland-Launcher/releases/latest). Launcher nainstaluje, aktualizuje a spustí stabilní i vývojovou verzi hry.
+[**Tideland Launcher**](https://github.com/rsvora-bit/Tideland-Launcher) nainstaluje, aktualizuje a spustí stabilní i vývojovou verzi hry.
 
-1. Na [stránce vydání](https://github.com/rsvora-bit/Tideland-Launcher/releases/latest) stáhni soubor `-setup.exe`.
-2. Spusť instalátor. Není digitálně podepsaný, takže se může ozvat Windows SmartScreen.
-3. Projdi průvodce prvním spuštěním: podmínky použití, složka pro data a režim.
-4. Nainstaluj `Main` (stabilní verze) nebo `Dev` (vývojová verze) a klikni na **Hrát**.
+| Edice | Systém | Soubor |
+| --- | --- | --- |
+| **Windows `v0.5.2`** | Windows 10/11 (x64) | [`-setup.exe` nebo `.msi`](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2) |
+| **macOS `v1.0`** | macOS 11 a novější (Apple Silicon i Intel) | `.dmg` se připravuje, objeví se na [stránce vydání](https://github.com/rsvora-bit/Tideland-Launcher/releases) |
 
-Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git](https://git-scm.com/) a [Node.js 20+](https://nodejs.org/). `Dev` je dostupný v režimu **Vývojář**, který si zvolíš v průvodci. Bez instalace se dá hrát [přímo v prohlížeči](https://rsvora-bit.github.io/Tideland/).
+1. Stáhni balíček pro svůj systém. Kontrolní součet je v souboru `.sha256` vedle něj.
+2. Na Windows spusť instalátor. Na macOS otevři `.dmg` a přetáhni aplikaci do složky **Aplikace**.
+3. Balíčky nemají komerční podpis. Na Windows se proto může ozvat SmartScreen, na macOS aplikaci povolíš v **Nastavení systému → Soukromí a zabezpečení**.
+4. Projdi průvodce prvním spuštěním: podmínky použití, složka pro data a režim.
+5. Nainstaluj `Main` (stabilní verze) nebo `Dev` (vývojová verze) a klikni na **Hrát**.
+
+Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git](https://git-scm.com/) (na macOS stačí `xcode-select --install`) a [Node.js 20+](https://nodejs.org/). `Dev` je dostupný v režimu **Vývojář**, který si zvolíš v průvodci. Bez instalace se dá hrát [přímo v prohlížeči](https://rsvora-bit.github.io/Tideland/).
 
 <table>
   <tr>
