@@ -1,24 +1,32 @@
 import * as THREE from 'three';
+import {labRoomAt} from '../../world/labPlan';
+import {beaconMesh,type Beacon} from './labBeacons';
+import {seaUniforms} from './seaLight';
 import {randomSource} from '../../world/noise';
 import {LAB,LAB_DIRS,labHalf,labWayOut,type Lab,type LabDir,type LabRoom,type LabRoomKind} from '../../world/labPlan';
 import type {CollisionBox} from '../../physics/PhysicsWorld';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
 import {Kit,frame,within,type KitSlot,type UnderLight} from '../transport/kit';
-import {hullMaterial,labGlass,labMaterial,poolSurface} from './labMaterial';
+import {hullMaterial,labGlass,labMaterial,poolSurface,portGlass,type LabPlace,labUniforms} from './labMaterial';
+import {SeaProps,type PropSpot} from './seaProps';
 
 type Tint=readonly [number,number,number];
 const WHITE:Tint=[.66,.70,.68],PALE:Tint=[.52,.58,.56],TEAL:Tint=[.10,.25,.26],FLOOR:Tint=[.34,.37,.38],DARK:Tint=[.16,.18,.19],STEEL:Tint=[.48,.50,.50],YELLOW:Tint=[.66,.46,.07],RED:Tint=[.46,.08,.05],HULL:Tint=[2.3,1.95,1.02],HULL_LOW:Tint=[1.25,1.35,1.2],RUST:Tint=[.42,.36,.31],WOOD:Tint=[.62,.52,.40];
+/** Colours that lead through a laboratory: blue the water, yellow the machines, red what is locked, green work and rest. */
+const BLUE:Tint=[.035,.20,.46],SAFETY:Tint=[.66,.43,.03],LOCKED:Tint=[.52,.045,.03],GREEN:Tint=[.045,.34,.12],WAY:Tint=[.50,.53,.50];
+export const LAB_SECTION:Readonly<Record<LabRoomKind,'water'|'machines'|'secure'|'people'|'way'>>={pool:'water',technical:'machines',service:'machines',store:'secure',research:'people',living:'people',corridor:'way',stairs:'way',landing:'way'};
+const SECTION={water:{tint:BLUE,sign:'#114a86'},machines:{tint:SAFETY,sign:'#8a6206'},secure:{tint:LOCKED,sign:'#8a1c12'},people:{tint:GREEN,sign:'#14633a'},way:{tint:WAY,sign:'#2b3b3f'}} as const;
 const H=LAB.HIGH,P=LAB.PITCH,T=.2;
 interface Lamp{x:number;y:number;z:number;room:number;/** Emergency light burns without power. */always:boolean;color:Tint;power:number}
 export interface LabBoard{room:number;m:THREE.Matrix4;kind:LabRoomKind|'exit';width:number}
-export interface LabGate{room:number;/** Place of the leaf and the card reader. */m:THREE.Matrix4;reader:THREE.Matrix4}
+export interface LabGate{room:number;/** Place of the leaf and the card reader. */m:THREE.Matrix4;reader:THREE.Matrix4;/** Button inside the store, for a door that shuts by itself. */exit:THREE.Matrix4}
 export const LAB_ROOM_NAMES:Readonly<Record<LabRoomKind,readonly [string,string]>>={pool:['Moon pool','Vstupní bazén'],corridor:['Corridor','Chodba'],research:['Research','Výzkum'],technical:['Pump room','Strojovna'],store:['Secure store','Zajištěný sklad'],living:['Quarters','Ubikace'],service:['Service','Servis'],stairs:['Upper deck','Horní patro'],landing:['Lower deck','Dolní patro']};
 
 /** Builds one laboratory from its plan: rooms seen from inside, the hull seen from the sea, and everything that is solid. Local coordinates; the group stands at the place of the laboratory. */
 export class LabWorks{
   readonly root=new THREE.Group();readonly solids:CollisionBox[];readonly boards:LabBoard[]=[];readonly gates:LabGate[]=[];/** The switchboard. */board:THREE.Matrix4|null=null;readonly hums:{x:number;y:number;z:number;kind:'pump'|'air'|'buzz'}[]=[];readonly pools:{x:number;y:number;z:number}[]=[];readonly triangles:number;
   private readonly inner:THREE.Group;private readonly outer:THREE.Group;private readonly glass:THREE.Mesh;private readonly water:THREE.Mesh[]=[];private readonly leaves:THREE.Group[]=[];private readonly own:{dispose():unknown}[]=[];private signs:{canvas:HTMLCanvasElement;texture:THREE.CanvasTexture}|null=null;private readonly material:THREE.Material[]=[];
-  private readonly lamps:Lamp[]=[];private readonly at:THREE.Matrix4;private readonly panes:number[]=[];
+  private readonly lamps:Lamp[]=[];private readonly at:THREE.Matrix4;private readonly panes:number[]=[];private readonly spots:PropSpot[]=[];/** Middle and direction of the round ports. */readonly ports:THREE.Matrix4[]=[];/** Desks, frames, lamps and other fittings out of the model pack. */readonly props:SeaProps;private readonly place:LabPlace;
   constructor(readonly lab:Lab,bedAt:(x:number,z:number)=>number,seed:number){
     this.at=frame(lab.x,lab.floor,lab.z,lab.yaw);this.root.name=`Laboratory ${lab.id}`;
     const kit=new Kit(),hull=new Kit(),rand=randomSource((seed+lab.id.charCodeAt(4)*977)|0),way=labWayOut(lab.rooms);
@@ -28,17 +36,40 @@ export class LabWorks{
     this.triangles=kit.triangles+hull.triangles;this.solids=[...kit.solids,...hull.solids];
     this.inner=kit.build('lab');this.outer=hull.build('labhull');this.root.add(this.inner,this.outer);
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.panes,3));const n=this.panes.length/12,index:number[]=[];for(let i=0;i<n;i++)index.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);g.setIndex(index);g.computeVertexNormals();const gm=labGlass();this.glass=new THREE.Mesh(g,gm);this.glass.name='Portholes';this.glass.renderOrder=6;this.root.add(this.glass);this.own.push(g,gm);
+    this.portsOf();this.props=new SeaProps('Laboratory fittings',this.spots);this.root.add(this.props.root);const inverse=this.at.clone().invert();this.place={labInverse:{value:inverse},labPools:{value:[0,1].map(i=>{const p=this.pools[i];return p?new THREE.Vector3(p.x,p.y+LAB.WATER,p.z).applyMatrix4(inverse):new THREE.Vector3(0,-999,0);})}};
     const pm=poolSurface();this.own.push(pm);for(const p of this.pools){const pg=new THREE.PlaneGeometry(LAB.POOL_X*2,LAB.POOL_Z*2,14,16).rotateX(-Math.PI/2).applyMatrix4(frame(0,0,0,lab.yaw));const m=new THREE.Mesh(pg,pm);m.position.set(p.x,p.y,p.z);m.name='Moon pool';m.renderOrder=5;this.water.push(m);this.root.add(m);this.own.push(pg);}
+    this.lights=beaconMesh(this.beacons,labUniforms.labTime,seaUniforms.seaView);this.root.add(this.lights);this.own.push(this.lights.geometry,this.lights.material as THREE.Material);
     // Doors of the locked rooms: two leaves with a stripe, drawn with the materials of the rooms.
     for(const gate of this.gates){const k=new Kit();k.light=kit.light;const m=gate.m;k.box('enamel',within(m,0,1.12,0),[1.5,2.24,.10],TEAL);for(const y of [.35,1.12,1.9])k.box('steel',within(m,0,y,0),[1.44,.07,.15],STEEL);for(let i=0;i<5;i++)for(const s of [1,-1])k.box('enamel',within(m,-.56+i*.28,1.52,s*.056,0,0,.6),[.09,.34,.012],i%2?DARK:YELLOW);const leaf=k.build('lab');this.leaves.push(leaf);this.root.add(leaf);}
   }
+  private readonly beacons:Beacon[]=[];private readonly lights:THREE.Mesh;
+  /** From afar only the hull and the position lights are drawn, and further off the lights alone; those burn only in the water. */
+  showAt(whole:boolean,hull:boolean,water:boolean):void{for(const o of this.root.children)o.visible=o===this.lights?water:o===this.outer?hull:whole;}
+  /** Panes of the round ports in one draw. */
+  private portsOf():void{
+    if(!this.ports.length)return;const pos:number[]=[],nor:number[]=[],mid:number[]=[],index:number[]=[],n=24,v=new THREE.Vector3();for(const m of this.ports){const from=pos.length/3,c=new THREE.Vector3(0,0,.034).applyMatrix4(m),z=new THREE.Vector3(0,0,1).transformDirection(m);for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,k=i===n?0:.335;v.set(Math.cos(a)*k,Math.sin(a)*k,.034).applyMatrix4(m);pos.push(v.x,v.y,v.z);nor.push(z.x,z.y,z.z);mid.push(c.x,c.y,c.z);if(i<n)index.push(from+n,from+i,from+(i+1)%n);}}
+    const g=new THREE.BufferGeometry();for(const [name,data] of [['position',pos],['normal',nor],['centre',mid]] as const)g.setAttribute(name,new THREE.Float32BufferAttribute(data,3));g.setIndex(index);const m=portGlass(),mesh=new THREE.Mesh(g,m);mesh.name='Round ports';this.root.add(mesh);this.own.push(g,m);
+  }
+  /** Stands a fitting in a room, with the light that falls on it there. `glow` colours a lamp. */
+  private put(name:string,m:THREE.Matrix4,glow?:Tint):void{
+    if(glow){this.spots.push({name,m,light:[glow[0],glow[1],glow[2],2.02]});return;}const p=new THREE.Vector3(0,.3,.3).applyMatrix4(m),up=this.lightAt(p,new THREE.Vector3(0,1,0),'enamel'),front=this.lightAt(p,new THREE.Vector3(0,0,1).transformDirection(m),'enamel'),mix=(i:number)=>(up[i]!+front[i]!)*.5;this.spots.push({name,m,light:[mix(3),mix(4),mix(5),Math.min(1,(mix(0)+mix(1)+mix(2))/3)]});
+  }
+  /** A port: ring and pane inside, a lit eye in the hull outside. */
+  private port(hull:Kit,wall:THREE.Matrix4,x:number,y:number):void{const m=within(wall,x,y,.004);this.ports.push(m);this.put('porthole',m);const o=within(wall,x,y,-T-.03,0,-Math.PI/2);hull.tube('rust',o,.47,.44,.10,20,RUST);hull.tube('glow',within(o,0,.09,0),.31,.31,.02,20,[.16,.42,.36],true);}
   private m(x:number,y:number,z:number,yaw=0):THREE.Matrix4{return within(this.at,x,y,z,yaw);}
   private lampsOf(r:LabRoom):void{
     const x=r.gx*P,y=r.level*LAB.LEVEL,z=r.gz*P,put=(dx:number,dy:number,dz:number,color:Tint,power:number,always=false)=>{const p=new THREE.Vector3(x+dx,y+dy,z+dz).applyMatrix4(this.at);this.lamps.push({x:p.x,y:p.y,z:p.z,room:r.id,always,color,power});};
     const warm:Tint=[1,.84,.62],cold:Tint=[.80,.96,1],plain:Tint=[.93,1,.90];
     if(r.kind==='corridor'||r.kind==='service')put(0,H-.3,0,plain,4.2);else{const c=r.kind==='living'?warm:r.kind==='research'?cold:plain;for(const s of [-1.45,1.45])put(s,H-.25,0,c,r.kind==='technical'?3.8:4.6);}
     if(r.kind==='pool'){for(const s of [-1,1])put(0,-.9,s*.7,[.10,.62,.80],2.6,true);}
+    // What little light the deep sea sends through the panes.
+    if(r.kind!=='technical'&&r.kind!=='store')for(const d of [0,1,2,3] as LabDir[]){if(r.doors.some(o=>o.dir===d)||r.stair===d)continue;const [dx,dz]=LAB_DIRS[d]!,k=labHalf(r.kind)-.5,big=r.kind==='pool'||r.kind==='research'||r.kind==='living';if(big||r.kind==='corridor')put(dx*k,1.65,dz*k,[.07,.62,.70],big?1.5:.7,true);}
     put(labHalf(r.kind)*.55,H-.35,-labHalf(r.kind)*.55,[1,.16,.08],1.15,true);
+  }
+  /** Lamps of the room somebody stands in that burn now. */
+  lampsNear(at:{x:number;y:number;z:number},reach:number):{id:string;x:number;y:number;z:number;strength:number}[]{
+    const room=labRoomAt(this.lab,{x:at.x,y:at.y+1,z:at.z});if(room===null)return[];const lit=labUniforms.labPower.value,index=room.room;
+    return this.lamps.flatMap((l,i)=>l.room===index&&(l.always||lit>.1)&&Math.hypot(l.x-at.x,l.y-at.y,l.z-at.z)<reach?[{id:`${this.lab.id}-${i}`,x:l.x,y:l.y,z:l.z,strength:l.always?.5:lit}]:[]);
   }
   /** Light at a point of a room: lamps that always burn, and those that wait for the power. A lamp hardly reaches the next room. */
   private lightAt(p:THREE.Vector3,n:THREE.Vector3,slot:KitSlot):UnderLight{
@@ -71,9 +102,13 @@ export class LabWorks{
       const door=r.doors.find(d=>d.dir===dir),[dx,dz]=LAB_DIRS[dir]!,yaw=Math.atan2(-dx,-dz),wall=within(base,dx*h,0,dz*h,yaw),face=(x0:number,x1:number,y0:number,y1:number)=>{if(x1-x0<.01||y1-y0<.01)return;const nx=Math.max(1,Math.round((x1-x0)/.8)),low=Math.max(y0,Math.min(y1,1));
           for(const [a,b,tint] of [[y0,low,r.kind==='technical'?DARK:TEAL],[low,y1,WHITE]] as const){if(b-a<.01)continue;const ny=Math.max(1,Math.round((b-a)/.8));for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const u=x0+(x1-x0)*i/nx,v=x0+(x1-x0)*(i+1)/nx,s=a+(b-a)*j/ny,t=a+(b-a)*(j+1)/ny;kit.quad('enamel',[[u,s],[v,s],[v,t],[u,t]].map(([x,y])=>new THREE.Vector3(x,y,0).applyMatrix4(wall)),tint);}}
           const c=within(wall,(x0+x1)/2,(y0+y1)/2,-T/2);kit.solid(c,[x1-x0,y1-y0,T]);const o=within(wall,(x0+x1)/2,(y0+y1)/2,-T);hull.box('sheet',o,[x1-x0,y1-y0,.05],HULL,[1]);};
-      if(door){face(-h-T,-LAB.DOOR,0,H);face(LAB.DOOR,h+T,0,H);face(-LAB.DOOR,LAB.DOOR,LAB.LINTEL,H);this.neck(kit,hull,wall,h,door.locked&&r.kind==='store');
-        this.boards.push({room:r.id,m:within(wall,0,2.52,.09),kind:this.lab.rooms[door.to]!.kind,width:1.3});if(way[r.id]===dir)this.boards.push({room:r.id,m:within(wall,1.32,1.75,.03),kind:'exit',width:.8});
-        if(door.locked&&r.kind!=='store'){const gate=within(wall,0,0,-(4-h));this.gates.push({room:door.to,m:gate,reader:within(wall,1.05,1.3,.06)});kit.box('steel',within(wall,1.05,1.3,.05),[.24,.34,.09],DARK);kit.box('glow',within(wall,1.05,1.4,.1),[.14,.06,.02],[1,.18,.08]);kit.box('enamel',within(wall,1.05,1.24,.1),[.16,.05,.02],YELLOW);}}
+      const section=SECTION[LAB_SECTION[r.kind]].tint,band=(x0:number,x1:number)=>{if(x1-x0>.05){kit.box('enamel',within(wall,(x0+x1)/2,.87,.006),[x1-x0,.17,.014],section);kit.box('enamel',within(wall,(x0+x1)/2,.755,.006),[x1-x0,.028,.014],section);}};
+      if(door){band(-h+.12,-LAB.DOOR-.2);band(LAB.DOOR+.2,h-.12);face(-h-T,-LAB.DOOR,0,H);face(LAB.DOOR,h+T,0,H);face(-LAB.DOOR,LAB.DOOR,LAB.LINTEL,H);this.neck(kit,hull,wall,h,door.locked&&r.kind==='store');
+        this.boards.push({room:r.id,m:within(wall,0,2.57,.10),kind:this.lab.rooms[door.to]!.kind,width:1.3});if(way[r.id]===dir)this.boards.push({room:r.id,m:within(wall,1.32,1.75,.03),kind:'exit',width:.8});
+        this.put('pressureFrame',within(wall,0,0,.012));if(r.kind!=='technical')this.put('wallBox',within(wall,narrow?-1.06:-1.35,1.3,.012));
+        const lead=SECTION[LAB_SECTION[this.lab.rooms[door.to]!.kind]].tint;if(narrow){/* lines on the floor and on the frame lead to the rooms */const s=dir%2?-.42:.42;for(const o of [s,s+.13])kit.box('enamel',within(wall,o,.005,h/2-.1),[.085,.008,h-.2],lead);}for(const s of [-1,1])kit.box('enamel',within(wall,s*(LAB.DOOR+.24),1.62,.008),[.10,1.1,.014],lead);
+        if(r.kind==='technical'&&door===r.doors[0]||r.kind==='research'&&door===r.doors[0]){const b=within(wall,1.75,0,.01);this.put('gasBottles',b);kit.solid(within(b,0,.73,.17),[.92,1.46,.32]);}
+        if(door.locked&&r.kind!=='store'){const gate=within(wall,0,0,-(4-h));this.gates.push({room:door.to,m:gate,reader:within(wall,1.05,1.3,.06),exit:within(gate,1.05,1.3,-(4-LAB.HALF)-.06,Math.PI)});{const b=this.gates.at(-1)!.exit;kit.box('steel',within(b,0,0,-.01),[.2,.28,.08],DARK);kit.box('enamel',within(b,0,0,.04),[.11,.11,.03],[.12,.42,.20]);}kit.box('steel',within(wall,1.05,1.3,.05),[.24,.34,.09],DARK);kit.box('glow',within(wall,1.05,1.4,.1),[.14,.06,.02],[1,.18,.08]);kit.box('enamel',within(wall,1.05,1.24,.1),[.16,.05,.02],YELLOW);}}
       else{
         const window=!narrow&&r.kind!=='store'&&r.kind!=='technical'&&r.stair!==dir&&(pool||r.kind==='research'||r.kind==='living'?true:rand()<.6);
         if(window){const w=1.05,y0=1.12,y1=2.12;face(-h-T,-w,0,H);face(w,h+T,0,H);face(-w,w,0,y0);face(-w,w,y1,H);
@@ -84,6 +119,7 @@ export class LabWorks{
           // A lamp over the window outside.
           hull.box('steel',within(wall,0,y1+.34,-T-.2),[.5,.08,.34],DARK);hull.box('glow',within(wall,0,y1+.29,-T-.24),[.38,.03,.2],[.72,.95,1]);}
         else{face(-h-T,h+T,0,H);}
+        band(-h+.12,h-.12);if(narrow){this.port(hull,wall,0,1.62);this.put('wallValve',within(wall,.92,1.35,.012));}else if(!window&&r.stair!==dir&&(r.kind==='stairs'||r.kind==='landing'||r.kind==='service'))for(const x of h>2.5?[-1.9,1.9]:[0])if(!r.stair||h<=2.5||plainWalls.length>1)this.port(hull,wall,x,1.55);
         if(!narrow&&r.stair!==dir)plainWalls.push(dir);this.dressWall(kit,within(wall,0,0,.012),h,window,rand);}
     }
     // Ribs in the corners, a cable tray and pipes under the ceiling.
@@ -92,7 +128,8 @@ export class LabWorks{
     if(!narrow&&!stairs&&!upper){box('steel',-.62,H-.42,0,[.34,.03,h*2-.3],DARK);for(const [k,c] of [[0,[.13,.13,.14]],[1,[.4,.12,.06]],[2,[.12,.2,.3]]] as const)kit.tube('plastic',within(base,-.72+k*.1,H-.38,-h+.15,0,Math.PI/2),.03,.03,h*2-.3,6,c);}
     for(const [x,rr,c] of [[.5,.07,RUST],[.72,.045,STEEL]] as const)if(!stairs&&!upper)kit.tube('steel',within(base,x,H-.34,-h+.1,0,Math.PI/2),rr,rr,h*2-.2,9,c);
     // Tubes, their housings and the red light by the door.
-    const two=r.kind==='corridor'||r.kind==='service'?[0]:[-1.45,1.45];for(const s of two){box('enamel',s,H-.07,0,[.26,.09,1.5],[.6,.62,.6]);const c=r.kind==='living'?[1,.80,.55] as Tint:[.86,1,.95] as Tint;box('glow',s,H-.125,0,[.13,.03,1.36],c);}
+    const two=r.kind==='corridor'||r.kind==='service'?[0]:[-1.45,1.45];for(const s of two){const c=r.kind==='living'?[1,.80,.55] as Tint:[.86,1,.95] as Tint;this.put('tubeLight',within(base,s,H-.002,0),c);}
+    if(narrow){box('steel',-.72,H-.42,0,[.30,.03,h*2-.3],DARK);for(const [k,c] of [[0,[.13,.13,.14]],[1,[.4,.12,.06]],[2,[.12,.2,.3]]] as const)kit.tube('plastic',within(base,-.80+k*.08,H-.39,-h+.15,0,Math.PI/2),.028,.028,h*2-.3,6,c);}
     {const q=h*.55;kit.within(99,()=>{});kit.box('steel',within(base,q,H-.05,-q),[.2,.08,.2],DARK);kit.box('steel',within(base,q,H-.13,-q),[.14,.1,.14],[.9,.12,.06]);}
     // Hull: roof, belly, girders and what stands on top.
     const roofed=!stairs,low=!this.lab.rooms.some(o=>o.gx===r.gx&&o.gz===r.gz&&o.level<r.level);if(roofed){hull.box('sheet',within(base,0,H+.36,0),[out*2+.1,.3,out*2+.1],HULL);hull.solid(within(base,0,H+.36,0),[out*2+.1,.32,out*2+.1]);for(const s of [-1,0,1])hull.box('rust',within(base,s*out*.62,H+.55,0),[.12,.12,out*2+.2],RUST);
@@ -114,7 +151,7 @@ export class LabWorks{
     for(let i=0;i<n;i++){const a=-l*i/n,b=-l*(i+1)/n;q([[-w,0,a],[w,0,a],[w,0,b],[-w,0,b]],'steel',DARK);q([[-w,t,b],[w,t,b],[w,t,a],[-w,t,a]],'enamel',PALE);q([[-w,0,a],[-w,0,b],[-w,t,b],[-w,t,a]],'enamel',PALE);q([[w,0,b],[w,0,a],[w,t,a],[w,t,b]],'enamel',PALE);}
     kit.solid(within(wall,0,-.11,-l/2),[w*2+.4,.22,l+.02]);kit.solid(within(wall,0,t+.1,-l/2),[w*2+.4,.2,l+.02]);for(const s of [-1,1])kit.solid(within(wall,s*(w+.1),t/2,-l/2),[.2,t,l+.02]);
     // Seal in the room and in the middle: steel ring, black rubber, bolts.
-    for(const [z,f] of [[.03,.12],[-l+.05,.1]] as const){for(const s of [-1,1]){kit.box('steel',within(wall,s*(w+.03),t/2,z),[.14,t+.1,f],STEEL);kit.box('plastic',within(wall,s*(w-.03),t/2,z),[.03,t,f*.6],[.05,.05,.055]);}kit.box('steel',within(wall,0,t+.04,z),[w*2+.2,.14,f],STEEL);kit.box('plastic',within(wall,0,t-.03,z),[w*2-.06,.03,f*.6],[.05,.05,.055]);if(!quiet||z>0)for(let i=0;i<4;i++)for(const s of [-1,1])kit.tube('steel',within(wall,s*(w+.05),.35+i*.55,z+f/2,0,Math.PI/2),.022,.022,.02,6,[.62,.62,.6]);}
+    for(const [z,f] of [[.03,.12],[-l+.05,.1]] as const){for(const s of [-1,1]){kit.box('steel',within(wall,s*(w+.03),t/2,z),[.14,t+.1,f],STEEL);kit.box('plastic',within(wall,s*(w-.03),t/2,z),[.03,t,f*.6],[.05,.05,.055]);}kit.box('steel',within(wall,0,t+.04,z),[w*2+.2,.14,f],STEEL);kit.box('plastic',within(wall,0,t-.03,z),[w*2-.06,.03,f*.6],[.05,.05,.055]);if(!quiet&&z<0)for(let i=0;i<4;i++)for(const s of [-1,1])kit.tube('steel',within(wall,s*(w+.05),.35+i*.55,z+f/2,0,Math.PI/2),.022,.022,.02,6,[.62,.62,.6]);}
     kit.box('enamel',within(wall,0,.004,.12),[w*2,.012,.16],YELLOW);
     if(l>.3){hull.box('sheet',within(wall,0,t/2+.02,-l/2),[w*2+.5,t+.55,l],HULL_LOW,[0,1]);hull.solid(within(wall,0,-.3,-l/2),[w*2+.5,.2,l]);for(const s of [-1,1]){hull.box('rust',within(wall,s*(w+.31),t/2+.02,-l+.09),[.12,t+.8,.18],RUST);hull.box('rust',within(wall,0,t/2+.02+s*(t/2+.34),-l+.09),[w*2+.5,.12,.18],RUST);}if(l>1)for(const x of [-.55,.55])hull.tube('rust',within(wall,x,t+.42,-l,0,Math.PI/2),.07,.07,l,8,RUST);}
   }
@@ -124,12 +161,18 @@ export class LabWorks{
     const x=(rand()<.5?-1:1)*Math.min(h-.7,2);if(h>2){kit.box('steel',within(wall,x,2.5,.03),[.7,.36,.06],STEEL);for(let i=0;i<5;i++)kit.box('plastic',within(wall,x,2.38+i*.06,.065),[.6,.025,.02],DARK);}
   }
   private poolOf(kit:Kit,hull:Kit,base:THREE.Matrix4,X:number,Z:number):void{
-    const px=LAB.POOL_X,pz=LAB.POOL_Z,d=LAB.SKIRT,p=new THREE.Vector3(0,-LAB.WATER,0).applyMatrix4(base);this.pools.push({x:p.x,y:p.y,z:p.z});this.hums.push({x:p.x,y:p.y+.4,z:p.z,kind:'air'});void X;void Z;
+    const px=LAB.POOL_X,pz=LAB.POOL_Z,d=LAB.SKIRT,p=new THREE.Vector3(0,-LAB.WATER,0).applyMatrix4(base);this.pools.push({x:p.x,y:p.y,z:p.z});this.hums.push({x:p.x,y:p.y+.4,z:p.z,kind:'air'});
     // Shaft walls, seen from the water, and the steps out of it.
     for(const [x,z,w,l,yaw] of [[px,0,pz*2,.14,-Math.PI/2],[-px,0,pz*2,.14,Math.PI/2],[0,pz,px*2,.14,Math.PI],[0,-pz,px*2,.14,0]] as const){const side=within(base,x,0,z,yaw);for(let i=0;i<4;i++)for(let j=0;j<3;j++){const u=-w/2+w*i/4,v=-w/2+w*(i+1)/4,s=-d+d*j/3,t=-d+d*(j+1)/3;kit.quad('enamel',[[u,s],[v,s],[v,t],[u,t]].map(([a,b])=>new THREE.Vector3(a,b,0).applyMatrix4(side)),[.30,.52,.54]);}kit.solid(within(side,0,-d/2,-l/2),[w+.2,d,l]);hull.box('sheet',within(side,0,-d/2-.35,-.12),[w+.28,d-.7,.05],HULL_LOW,[1]);
       kit.box('steel',within(side,0,-d,-.05),[w+.24,.1,.22],STEEL);kit.box('glow',within(side,0,-d+.18,.012),[w*.8,.05,.02],[.22,.85,1]);
       kit.box('steel',within(side,0,.02,-.1),[w+.36,.06,.2],STEEL);for(let k=0;k<Math.floor(w/.28);k++)kit.box('enamel',within(side,-w/2+.14+k*.28,.056,-.1),[.14,.006,.19],k%2?DARK:YELLOW);}
     for(let k=0;k<5;k++){const y=-.3*(k+1),z=-pz+.15+k*.3;kit.box('steel',within(base,0,y-.05,z),[px*2-.02,.1,.3],[.40,.43,.43]);kit.solid(within(base,0,y-.2,z),[px*2-.02,.4,.3]);kit.box('enamel',within(base,0,y+.004,z+.13),[px*2-.04,.012,.04],YELLOW);}
+    // Position lights: white-green round the way in, a line of lamps that hangs down under it, and an amber flash on a mast over the roof.
+    const light=(x:number,y:number,z:number,color:Tint,size:number,flash=0)=>{const q=new THREE.Vector3(x,y,z).applyMatrix4(base);this.beacons.push({at:{x:q.x,y:q.y,z:q.z},color,size,flash});};
+    for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const){const lx=x*(px+.34),lz=z*(pz+.34);hull.tube('steel',within(base,lx,-d-.16,lz),.09,.09,.18,8,DARK);hull.tube('glow',within(base,lx,-d-.24,lz),.075,.075,.08,8,[.55,1,.92],true);light(lx,-d-.22,lz,[.55,1.25,1.15],1.15);
+      const fx=x*(LAB.HALF+.1),fz=z*(LAB.HALF+.1);hull.box('steel',within(base,fx,-.2,fz),[.2,.2,.2],DARK);hull.tube('glow',within(base,fx,-.38,fz),.07,.07,.08,8,[.3,.95,1],true);light(fx,-.36,fz,[.25,.9,1.05],.95);}
+    for(let k=0;k<3;k++){const y=-d-.75-k*.62;hull.tube('steel',within(base,0,y,pz+.34),.012,.012,.62,5,DARK);hull.tube('glow',within(base,0,y-.05,pz+.34),.05,.05,.09,7,[.75,1,.8],true);light(0,y,pz+.34,[.7,1.2,.95],.7,.02+(2-k)*.09);}
+    const top=(this.lab.rooms.some(r=>r.level===1&&r.gx*P===X&&r.gz*P===Z)?LAB.LEVEL:0)+H+.2;hull.tube('steel',within(base,px+.6,top,pz+.6),.05,.035,1.5,8,STEEL);hull.tube('glow',within(base,px+.6,top+1.5,pz+.6),.10,.10,.16,9,[1,.62,.18],true);light(px+.6,top+1.6,pz+.6,[2.1,1.05,.28],1.7,.5);
     // Hand rails beside the steps, a hoist over the water.
     for(const s of [-1,1]){const x=s*(px+.12);for(const z of [-pz-.05,-.2,pz])kit.tube('steel',within(base,x,0,z),.025,.025,1.05,7,YELLOW);kit.box('steel',within(base,x,1.05,0),[.05,.05,pz*2+.1],YELLOW);kit.box('steel',within(base,x,.55,0),[.035,.035,pz*2+.1],YELLOW);kit.solid(within(base,x,.55,.02),[.08,1.1,pz*2]);}
     kit.box('steel',within(base,0,H-.3,.6),[.18,.2,LAB.HALF*2-.4],YELLOW,[4]);kit.box('rust',within(base,0,H-.5,.6),[.36,.26,.5],RUST);kit.tube('steel',within(base,0,H-1.25,.6),.012,.012,.65,5,DARK);kit.box('steel',within(base,0,H-1.3,.6),[.1,.16,.06],YELLOW);
@@ -157,10 +200,10 @@ export class LabWorks{
     if(r.kind==='technical'){const p=new THREE.Vector3(0,1,0).applyMatrix4(base);this.hums.push({x:p.x,y:p.y,z:p.z,kind:'pump'});}
   }
   private desk(kit:Kit,m:THREE.Matrix4,rand:()=>number):void{
-    kit.box('steel',within(m,0,.88,.4),[3.1,.06,.74],[.58,.60,.58]);for(const x of [-1.15,0,1.15])kit.box('enamel',within(m,x,.43,.38),[.98,.82,.62],PALE);for(const x of [-1.15,0,1.15])for(let i=0;i<3;i++){kit.box('enamel',within(m,x,.2+i*.26,.7),[.9,.22,.02],WHITE);kit.box('steel',within(m,x,.26+i*.26,.72),[.26,.025,.03],DARK);}kit.solid(within(m,0,.46,.4),[3.1,.92,.76]);
-    // Two screens, a keyboard, a microscope, a rack of samples.
-    for(const [x,on] of [[-1.05,true],[-.35,rand()<.6]] as const){kit.box('plastic',within(m,x,1.18,.26,.1),[.58,.42,.09],DARK);kit.box(on?'glow':'plastic',within(m,x,1.18,.31,.1),[.5,.34,.012],on?[.05,.42,.40]:[.03,.04,.04]);if(on)for(let i=0;i<4;i++)kit.box('glow',within(m,x-.08+i*.05,1.08+i*.055,.32,.1),[.2-i*.03,.012,.008],[.5,1,.8]);kit.box('plastic',within(m,x,.94,.26),[.2,.1,.16],DARK);kit.box('plastic',within(m,x,.925,.56),[.44,.025,.15],[.12,.13,.13]);}
-    kit.box('steel',within(m,.42,.93,.42),[.2,.05,.26],DARK);kit.box('enamel',within(m,.42,1.1,.33),[.07,.32,.07],WHITE);kit.tube('steel',within(m,.42,1.02,.42,0,.22),.028,.034,.28,10,WHITE);kit.box('steel',within(m,.42,1.02,.44),[.16,.015,.14],DARK);
+    this.put('labDesk',m);kit.solid(within(m,0,.46,.4),[3.1,.92,.76]);
+    // Two screens or one and a meter, keyboards, a microscope, a rack of samples.
+    for(const [x,on] of [[-1.05,true],[-.35,rand()<.6]] as const){this.put(on?'monitor':'instrument',within(m,x,.912,.30));if(on)kit.box('plastic',within(m,x,.925,.60),[.44,.025,.15],[.12,.13,.13]);}
+    this.put('microscope',within(m,.42,.912,.42));
     kit.box('steel',within(m,1.08,.95,.4),[.56,.03,.16],STEEL);for(let i=0;i<6;i++){kit.tube('glass',within(m,.86+i*.09,.93,.4),.018,.018,.16,8,[.8,.9,.9]);kit.tube('glow',within(m,.86+i*.09,.94,.4),.012,.012,.05+rand()*.06,7,[[.1,.8,.5],[.9,.5,.1],[.2,.5,.95]][i%3] as unknown as Tint);}
     kit.tube('steel',within(m,-.7,0,1.12),.2,.03,.5,10,DARK);kit.tube('canvas',within(m,-.7,.5,1.12),.2,.2,.07,14,DARK);
   }
@@ -191,7 +234,8 @@ export class LabWorks{
   private console(kit:Kit,m:THREE.Matrix4):void{kit.box('enamel',within(m,0,.4,.36),[1.9,.8,.6],[.24,.31,.32]);kit.solid(within(m,0,.5,.36),[1.9,1,.62]);kit.box('steel',within(m,0,.86,.42,0,-.32),[1.9,.05,.56],[.32,.36,.36]);for(let i=0;i<9;i++)for(let k=0;k<3;k++)kit.box((i+k)%4?'plastic':'glow',within(m,-.8+i*.2,.86+k*.05,.56-k*.14,0,-.32),[.05,.03,.05],(i+k)%4?DARK:[[1,.3,.1],[.2,1,.4],[1,.75,.2]][(i*k)%3] as unknown as Tint);kit.box('plastic',within(m,0,1.32,.12),[1.5,.6,.12],DARK);kit.box('glow',within(m,-.36,1.32,.185),[.62,.46,.01],[.03,.26,.30]);for(let i=1;i<4;i++)kit.tube('glow',within(m,-.36,1.32,.186+i*.001,0,Math.PI/2),.07*i,.07*i,.002,20,i%2?[.05,.45,.45]:[.03,.26,.30]);kit.box('enamel',within(m,.42,1.32,.185),[.56,.46,.01],[.62,.61,.52]);}
 
   async dress(library:V4SurfaceLibrary):Promise<void>{
-    const inside=await library.apply([this.inner,...this.leaves],'prop',{value:0});for(const [slot,m] of inside){labMaterial(m,slot);this.material.push(m);}
+    const inside=await library.apply([this.inner,...this.leaves],'prop',{value:0});for(const [slot,m] of inside){labMaterial(m,slot,this.place);this.material.push(m);}
+    await this.props.dress('lab_props_v21',library,(m,slot)=>labMaterial(m,slot,undefined,true),false);
     const outside=await library.apply([this.outer],'prop',{value:0});for(const [slot,m] of outside){if(slot==='glow'){labMaterial(m,'lamp');}else{if(m instanceof THREE.MeshStandardMaterial){m.emissive.setRGB(.010,.022,.024);m.emissiveIntensity=1;}hullMaterial(m);}this.material.push(m);}
     for(const g of [this.inner,...this.leaves])g.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=false;}});this.outer.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=false;o.receiveShadow=false;}});
   }
@@ -200,10 +244,10 @@ export class LabWorks{
     const kinds=[...Object.keys(LAB_ROOM_NAMES),'exit'] as (LabRoomKind|'exit')[],W=512,R=80;if(!this.signs){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=R*kinds.length;const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;this.signs={canvas,texture};
       const pos:number[]=[],uv:number[]=[],index:number[]=[];for(const b of this.boards){const row=kinds.indexOf(b.kind),n=pos.length/3,hh=b.width*R/W/2;for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const){const p=new THREE.Vector3(x*b.width/2,y*hh,0).applyMatrix4(b.m);pos.push(p.x,p.y,p.z);uv.push((x+1)/2,1-(row+(1-y)/2)/kinds.length);}index.push(n,n+1,n+2,n,n+2,n+3);}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(index);const m=new THREE.MeshBasicMaterial({map:texture,name:'Laboratory signs',color:0xb8b8b8});const mesh=new THREE.Mesh(g,m);mesh.name='Laboratory signs';this.root.add(mesh);this.own.push(g,m,texture);}
-    const c=this.signs.canvas.getContext('2d')!;kinds.forEach((k,i)=>{const exit=k==='exit';c.fillStyle=exit?'#0e6a48':k==='store'?'#7a2417':'#12363d';c.fillRect(0,i*R,W,R);c.strokeStyle='#cfd6cc';c.lineWidth=4;c.strokeRect(6,i*R+6,W-12,R-12);c.fillStyle='#e9eee2';c.font="700 44px 'Barlow Condensed',sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText(exit?(cs?'↑  VÝCHOD K BAZÉNU':'↑  EXIT TO THE POOL'):LAB_ROOM_NAMES[k][cs?1:0].toUpperCase(),W/2,i*R+R/2+2,W-40);});this.signs.texture.needsUpdate=true;
+    const c=this.signs.canvas.getContext('2d')!;kinds.forEach((k,i)=>{const exit=k==='exit';c.fillStyle=exit?'#0e6a48':SECTION[LAB_SECTION[k]].sign;c.fillRect(0,i*R,W,R);c.strokeStyle='#cfd6cc';c.lineWidth=4;c.strokeRect(6,i*R+6,W-12,R-12);c.fillStyle='#e9eee2';c.font="700 44px 'Barlow Condensed',sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText(exit?(cs?'↑  VÝCHOD K BAZÉNU':'↑  EXIT TO THE POOL'):LAB_ROOM_NAMES[k][cs?1:0].toUpperCase(),W/2,i*R+R/2+2,W-40);});this.signs.texture.needsUpdate=true;
   }
   /** Shows the open or shut leaves of the locked rooms. */
   openGates(open:boolean):void{for(const leaf of this.leaves)leaf.visible=!open;}
   gateSolid(i:number):CollisionBox[]{const k=new Kit();k.solid(within(this.gates[i]!.m,0,1.12,0),[1.5,2.24,.16]);return k.solids;}
-  dispose():void{this.root.removeFromParent();this.root.traverse(o=>{if(o instanceof THREE.Mesh)(o.geometry as THREE.BufferGeometry).dispose();});for(const m of [...this.material,...this.own])m.dispose();}
+  dispose():void{this.props.dispose();this.root.removeFromParent();this.root.traverse(o=>{if(o instanceof THREE.Mesh)(o.geometry as THREE.BufferGeometry).dispose();});for(const m of [...this.material,...this.own])m.dispose();}
 }

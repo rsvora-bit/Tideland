@@ -18,7 +18,7 @@ export const airDropId=(sequence:number):string=>`${PREFIX}${sequence}`;
 export const isAirDropId=(id:string):boolean=>id.startsWith(PREFIX);
 export const releaseAt=(e:AirDrop):number=>(e.startedAt??0)+AIR_DROP.RUN/AIR_DROP.SPEED;
 export const landingAt=(e:AirDrop):number=>releaseAt(e)+Math.max(1,(e.top??0)-(e.target?.y??0)-3)/AIR_DROP.SINK;
-const LOOT:readonly (readonly [ItemId,number,number,number])[]=[['scrap',40,80,1],['techParts',1,2,.85],['machineParts',2,4,.8],['gears',2,4,.7],['sheetMetal',2,4,.7],['fuel',2,4,.75],['bandage',2,4,.8],['cannedFish',2,4,.6],['pistolAmmo',8,16,.55],['shotgunShells',4,8,.4],['wiring',3,6,.6],['tarp',1,2,.5]];
+const LOOT:readonly (readonly [ItemId,number,number,number])[]=[['scrap',40,80,1],['techParts',1,2,.85],['machineParts',2,4,.8],['gears',2,4,.7],['sheetMetal',2,4,.7],['fuel',2,4,.75],['bandage',2,4,.8],['cannedFish',2,4,.6],['pistolAmmo',8,16,.55],['shotgunShells',4,8,.4],['wiring',3,6,.6],['tarp',1,2,.5],['rifleAmmo',8,16,.45],['semiAutoBody',1,1,.2],['smgBody',1,1,.16],['rifleBody',1,1,.16]];
 function pack(station:Station,seed:number):void{const rand=randomSource(seed);for(const [item,min,max,chance] of LOOT){const roll=rand(),size=rand();if(roll<=chance)insertItem(station.inventory,item,min+Math.floor(size*(max-min+1)));}}
 const rest=(state:GameState,sequence:number):AirDrop=>({sequence,stage:'wait',since:state.elapsed,nextAt:state.elapsed+AIR_DROP.REST+Math.floor(randomSource((state.seed^Math.imul(sequence+1,0x2545f491))>>>0)()*AIR_DROP.SPREAD)});
 

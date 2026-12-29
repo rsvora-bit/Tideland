@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {Vec3} from '../core/types';
+import {StoneChips} from './StoneChips';
 
 type Particle={life:number;max:number;x:number;y:number;z:number;vx:number;vy:number;vz:number;gravity:number;drag:number;size:number;color:THREE.Color};
 
@@ -17,7 +18,9 @@ export class ImpactFX {
   private readonly colorAttribute:THREE.BufferAttribute;
   private readonly sizeAttribute:THREE.BufferAttribute;
 
-  constructor(scene:THREE.Scene){
+  readonly chips:StoneChips;
+  constructor(scene:THREE.Scene,groundAt:(x:number,z:number,top:number)=>number=(_x,_z,top)=>top-1){
+    this.chips=new StoneChips(scene,groundAt);
     const geometry=new THREE.BufferGeometry();
     this.positionAttribute=new THREE.BufferAttribute(this.positions,3);this.colorAttribute=new THREE.BufferAttribute(this.colors,3);this.sizeAttribute=new THREE.BufferAttribute(this.sizes,1);
     geometry.setAttribute('position',this.positionAttribute);geometry.setAttribute('color',this.colorAttribute);geometry.setAttribute('particleSize',this.sizeAttribute);
@@ -42,7 +45,19 @@ export class ImpactFX {
     this.positionAttribute.needsUpdate=true;this.colorAttribute.needsUpdate=true;this.sizeAttribute.needsUpdate=true;
   }
 
+  /** Where a bullet struck: sparks of steel, splinters of wood or dust of stone and soil fly off the face. */
+  spray(at:Vec3,normal:Vec3,kind:'metal'|'wood'|'stone'|'dust',strength=1){
+    const colors=kind==='metal'?[0xffd27a,0xffa53c,0xfff0c0]:kind==='wood'?[0xc7955d,0x9c6234,0xe0b77a]:kind==='stone'?[0xb9b4a6,0x8f8b82,0xd6d1c4]:[0x8c7c62,0x6f614c,0xa8977a],amount=Math.round((kind==='metal'?11:9)*strength),pace=kind==='metal'?4.6:kind==='wood'?2.6:1.7;
+    for(let i=0;i<amount;i++){
+      const index=this.next++%this.maxParticles,p=this.particles[index]!,cloud=kind!=='metal'&&i%3===0,out=(cloud?.5:.55+this.random()*.9)*pace,side=(cloud?.35:.75)*pace,s=()=>(this.random()-.5)*side;
+      p.life=p.max=cloud?.5+this.random()*.3:.16+this.random()*(kind==='metal'?.22:.3);p.x=at.x+normal.x*.03;p.y=at.y+normal.y*.03;p.z=at.z+normal.z*.03;p.vx=normal.x*out+s();p.vy=normal.y*out+s()+(cloud?.25:.5);p.vz=normal.z*out+s();
+      p.gravity=cloud?.4:6.5;p.drag=cloud?4:1.8;p.size=cloud?.13+this.random()*.09:kind==='metal'?.022+this.random()*.018:.028+this.random()*.03;p.color.set(colors[Math.floor(this.random()*colors.length)]!);if(kind==='metal')p.color.multiplyScalar(2.2);this.write(index,p);
+    }
+    this.positionAttribute.needsUpdate=true;this.colorAttribute.needsUpdate=true;this.sizeAttribute.needsUpdate=true;
+  }
+
   update(dt:number){
+    this.chips.update(dt);
     let dirty=false;
     for(let i=0;i<this.particles.length;i++){
       const p=this.particles[i]!;if(p.life<=0)continue;p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.gravity*dt;p.vx*=Math.max(0,1-dt*p.drag);p.vz*=Math.max(0,1-dt*p.drag);this.write(i,p);dirty=true;
@@ -54,5 +69,5 @@ export class ImpactFX {
     const i=index*3,alive=p.life>0;this.positions[i]=alive?p.x:0;this.positions[i+1]=alive?p.y:-1000;this.positions[i+2]=alive?p.z:0;this.colors[i]=p.color.r;this.colors[i+1]=p.color.g;this.colors[i+2]=p.color.b;this.sizes[index]=alive?p.size*(.55+.45*Math.min(1,p.life/.14)):0;
   }
 
-  dispose(){this.points.geometry.dispose();(this.points.material as THREE.Material).dispose();this.points.removeFromParent();}
+  dispose(){this.chips.dispose();this.points.geometry.dispose();(this.points.material as THREE.Material).dispose();this.points.removeFromParent();}
 }

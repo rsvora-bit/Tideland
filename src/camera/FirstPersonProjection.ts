@@ -22,9 +22,12 @@ export class FirstPersonProjection {
   /** 0 is the plain view, 1 the full magnification of the field glasses. */
   private zoom=0;zooming=false;
   static readonly MAGNIFICATION=5;
+  /** Magnification of what is looked through now: the field glasses, or the sight of a weapon. */
+  private power=FirstPersonProjection.MAGNIFICATION;
+  look(power=FirstPersonProjection.MAGNIFICATION){this.power=Math.max(1,power);this.zooming=true;}
   get zoomAmount(){return this.zoom;}
   /** How much slower the view turns while magnified. */
-  get magnification(){return 1+(FirstPersonProjection.MAGNIFICATION-1)*this.zoom;}
+  get magnification(){return 1+(this.power-1)*this.zoom;}
   private view(){const fov=normalizeFov(this.base+this.sprintOffset+this.impactOffset);return this.zoom?MathUtils.radToDeg(2*Math.atan(Math.tan(MathUtils.degToRad(fov)/2)/this.magnification)):fov;}
   constructor(readonly camera:PerspectiveCamera){this.apply();}
   setBaseFov(value:number){this.base=normalizeFov(value);this.sprintOffset=0;this.impactRemaining=0;this.impactStrength=0;this.impactOffset=0;this.apply();}

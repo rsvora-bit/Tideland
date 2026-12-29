@@ -16,10 +16,21 @@ export const DRYING:readonly ProcessRecipe[]=[
   {id:'driedMeat',inputs:[['rawMeat',2]],fuels:[],seconds:75,output:'driedMeat',amount:2},
 ];
 export const TRAPPING:readonly ProcessRecipe[]=[{id:'trap',inputs:[['bait',1]],fuels:[],seconds:240,output:'rawFish',amount:1}];
+/** Teas, pills and larger batches; the table wants a little more order than hands, and wastes less. */
+export const MIXING:readonly ProcessRecipe[]=[
+  {id:'oreTea',inputs:[['herbTea',2],['mushroom',3]],fuels:[],seconds:20,output:'oreTea',amount:2},
+  {id:'woodTea',inputs:[['herbTea',2],['berries',6]],fuels:[],seconds:20,output:'woodTea',amount:2},
+  {id:'scrapTea',inputs:[['herbTea',2],['cannedFruit',1]],fuels:[],seconds:20,output:'scrapTea',amount:2},
+  {id:'detoxPills',inputs:[['charcoal',10],['herbs',3]],fuels:[],seconds:12,output:'detoxPills',amount:3},
+  {id:'gunpowder',inputs:[['charcoal',30],['sulfur',20]],fuels:[],seconds:24,output:'gunpowder',amount:120},
+  {id:'fuel',inputs:[['animalFat',8],['cloth',3]],fuels:[],seconds:24,output:'fuel',amount:3},
+];
 export const PROCESS_LAYOUTS:Readonly<Record<string,ProcessLayout>>={
   furnace:{inputs:[0,1],fuel:2,outputs:[3,4],recipes:SMELTING,residue:{fuel:'wood',output:'charcoal',amount:2}},
   largeFurnace:{inputs:[0,1,2,3,4,5],fuel:6,outputs:[7,8,9],recipes:SMELTING,residue:{fuel:'wood',output:'charcoal',amount:2}},
   /* The trap only looks like a process: its fish come from the water, see fishing.ts. */fishTrap:{inputs:[0],fuel:null,outputs:[1,2,3],recipes:TRAPPING},
+  electricFurnace:{inputs:[0,1,2],fuel:null,outputs:[3,4],recipes:SMELTING.map(recipe=>({...recipe,fuels:[]}))},
+  mixingTable:{inputs:[0,1,2,3],fuel:null,outputs:[4,5],recipes:MIXING},
   dryingRack:{inputs:[0,1,2,3],fuel:null,outputs:[4,5,6],recipes:DRYING},
 };
 type Slots=(ItemStack|null)[];

@@ -17,11 +17,20 @@ function stripViewmodelPrototype(enabled:boolean):Plugin{
     load(id){if(id===COAST_STUB)return 'export const CoastShowcase=null;';return id===PROTOTYPE_STUB?'export const ViewmodelRig=null;':null;}};
 }
 
+// The two big libraries stay the same between versions of the game: in files of their own a browser
+// fetches them beside the game and keeps them when only the game changes. Only node_modules are
+// named here, so the order in which the modules of the game run cannot change.
+function vendorChunk(id:string):string|undefined{
+  if(id.includes('/node_modules/@dimforge/rapier3d-compat/'))return 'physics';
+  return /\/node_modules\/three\/build\//.test(id)?'three':undefined;
+}
+
 export default defineConfig(({mode})=>{
   const env={...loadEnv(mode,process.cwd(),'VITE_'),...process.env};
   return {
     base: './',
     define:{__TIDELAND_COMMIT__:JSON.stringify(`${commit}${dirty?'-dirty':''}`)},
     plugins:[stripViewmodelPrototype(env.VITE_TIDELAND_QA!=='1')],
+    build:{rollupOptions:{output:{manualChunks:vendorChunk}}},
   };
 });

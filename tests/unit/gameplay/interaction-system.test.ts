@@ -32,3 +32,21 @@ describe('interaction targeting',()=>{
     system.remove(target.id);system.trigger();expect(target.interact).not.toHaveBeenCalled();
   });
 });
+
+describe('targets with a plain shape',()=>{
+  const body=(z:number)=>{const target=entry('guard',z);target.box=new THREE.Box3(new THREE.Vector3(-.3,-1,-.2),new THREE.Vector3(.3,.8,.2));return target;};
+  it('are found by the shape and never by their triangles',()=>{
+    const system=new InteractionSystem(),target=body(-2),raycast=vi.spyOn(target.object,'raycast');system.register(target);
+    system.update(camera(),3);expect(system.current).toBe(target);
+    target.object.position.x=.6;system.update(camera(),3);expect(system.current).toBeNull();
+    target.object.rotation.y=Math.PI/2;target.object.position.x=.15;system.update(camera(),3);expect(system.current).toBe(target);
+    target.object.position.set(0,0,-3.3);system.update(camera(),3);expect(system.current).toBeNull();expect(raycast).not.toHaveBeenCalled();
+  });
+  it('follow scale, visibility, nearer targets and walls',()=>{
+    const system=new InteractionSystem(),target=body(-2),near=entry('near',-1);target.object.scale.setScalar(2);target.object.position.x=.5;system.register(target);
+    system.update(camera(),3);expect(system.current).toBe(target);
+    const wall=entry('wall',-1).object;wall.updateMatrixWorld();system.update(camera(),3,[wall]);expect(system.current).toBeNull();
+    system.register(near);system.update(camera(),3);expect(system.current).toBe(near);
+    system.remove('near');target.object.visible=false;system.update(camera(),3);expect(system.current).toBeNull();
+  });
+});

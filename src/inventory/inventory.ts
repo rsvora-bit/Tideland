@@ -13,7 +13,7 @@ export function itemCount(inventory: InventorySlots, itemId: ItemId): number {
 }
 
 /** Merge into existing stacks before occupying an empty slot. Returns uninserted units. */
-export function insertItem(inventory: InventorySlots, itemId: ItemId, count: number,condition?:number,loadedAmmo?:number): number {
+export function insertItem(inventory: InventorySlots, itemId: ItemId, count: number,condition?:number,loadedAmmo?:number,attachments?:ItemStack['attachments']): number {
   if (!Number.isSafeInteger(count) || count <= 0) return Math.max(0, count);
   const max = ITEMS[itemId].maxStack;
   let remaining = count;
@@ -27,7 +27,7 @@ export function insertItem(inventory: InventorySlots, itemId: ItemId, count: num
   for (let i = 0; i < inventory.length && remaining; i++) {
     if (inventory[i]) continue;
     const inserted = Math.min(max, remaining);
-    inventory[i] = { itemId, count: inserted,...(condition!==undefined&&max===1?{condition}:{}),...(loadedAmmo&&max===1?{loadedAmmo}:{}) };
+    inventory[i] = { itemId, count: inserted,...(condition!==undefined&&max===1?{condition}:{}),...(loadedAmmo&&max===1?{loadedAmmo}:{}),...(attachments?.length&&max===1?{attachments}:{}) };
     remaining -= inserted;
   }
   return remaining;
@@ -55,6 +55,18 @@ export function deductCosts(inventory: InventorySlots, costs: ItemCosts): boolea
 }
 
 /** Split moves half a stack (rounded up), never swaps incompatible items. */
+/** Moves a whole stack between the pack and the belt: first onto stacks of the same thing, then into a free place. */
+export function quickMove(inventory: InventorySlots, from: number, belt: number): boolean {
+  const stack = inventory[from]; if (!stack) return false;
+  const [start, end] = from < belt ? [belt, inventory.length] : [0, belt], max = ITEMS[stack.itemId].maxStack; let moved = false;
+  if (max > 1) for (let i = start; i < end && stack.count; i++) {
+    const into = inventory[i]; if (into?.itemId !== stack.itemId || into.count >= max) continue;
+    const n = Math.min(max - into.count, stack.count); into.count += n; stack.count -= n; moved = true;
+  }
+  if (!stack.count) { inventory[from] = null; return true; }
+  for (let i = start; i < end; i++) if (!inventory[i]) { inventory[i] = stack; inventory[from] = null; return true; }
+  return moved;
+}
 export function moveStack(inventory: InventorySlots, from: number, to: number, split = false): boolean {
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= inventory.length || to >= inventory.length || from === to) return false;
   const source = inventory[from];

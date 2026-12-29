@@ -2,14 +2,18 @@
  * Paints the island map from the real height grid of the terrain. Pure functions without DOM or Three.js: the worker and the
  * fallback on the main thread run the same code, and the tests can read single pixels.
  */
+import { SNOW_BANDS, coverAt, placeTemperature } from '../../world/snow';
+
 export interface MapTerrain {
   /** Edge of the island in metres and vertices along one side. */
   size: number; side: number; heights: Float32Array;
   /** Five bytes per vertex: rock, dry land, snow, forest, marsh. */
   cover: Uint8Array;
+  /** 1 where a lake or a river lies; there is no surf. */
+  fresh?: Uint8Array;
 }
 /** A window on the island: the world position of its top left corner, pixels per metre and what to paint. */
-export interface MapWindow { x: number; z: number; scale: number; width: number; height: number; /** Pixels of the picture per pixel of the page. */ density: number; relief: boolean; contours: boolean; biomes: boolean }
+export interface MapWindow { x: number; z: number; scale: number; width: number; height: number; /** Pixels of the picture per pixel of the page. */ density: number; relief: boolean; contours: boolean; biomes: boolean; /** Lying snow by temperature, a digit for each band; empty without any. */ snow?: string }
 export interface ContourLabel { x: number; z: number; height: number; /** Reading direction in radians, never upside down. */ angle: number }
 type RGB = readonly [number, number, number];
 
@@ -62,7 +66,7 @@ export function surfaceAt(t: MapTerrain, x: number, z: number): { h: number; dx:
 /** Paints rows `from` to `to` of a window into RGBA bytes of the whole window. */
 export function paintRows(t: MapTerrain, view: MapWindow, data: Uint8ClampedArray, from: number, to: number): void {
   const { width, scale, density } = view, side = t.side, half = t.size / 2, cell = t.size / (side - 1), heights = t.heights, cover = t.cover;
-  const { step, index } = contourInterval(scale / density), line = density * .5, melt = t.size * .075;
+  const { step, index } = contourInterval(scale / density), line = density * .5, melt = t.size * .075, lying = view.snow?.length === SNOW_BANDS ? [...view.snow].map(d => Number(d) / 9) : null;
   // Horizontal weights are the same for every row.
   const col = new Int32Array(width), wx = new Float64Array(width * 4), dx = new Float64Array(width * 4), fx = new Float64Array(width), inside = new Float64Array(width);
   for (let px = 0; px < width; px++) { const x = view.x + (px + .5) / scale, u = clamp((x + half) / cell, 0, side - 1), i = Math.min(side - 2, Math.floor(u)); col[px] = i; fx[px] = u - i; spline(u - i, wx, dx, px * 4); inside[px] = half - Math.abs(x); }
@@ -89,6 +93,7 @@ export function paintRows(t: MapTerrain, view: MapWindow, data: Uint8ClampedArra
         // Height keeps lifting the tone, so a high meadow never reads as a low one.
         blend(c, PALE, smooth(8, 70, h) * .2);
       }
+      if (lying && !wet) { const steep = gx * gx + gz * gz, s = coverAt(lying, placeTemperature(view.x + (px + .5) / scale, h, z, t.size)) * (1 - smooth(.7, 2.6, steep)) * smooth(.3, 1.6, h); if (s > 0) blend(c, SNOW, s * .92); }
       if (view.relief) {
         const light = hillshade(gx, gz, wet ? .6 : 1.7);
         if (light < 1) { /* Deep shade levels off, so lines and colours stay readable in it. */ const d = 1 - light, k = d / (1 + d * .75) * (wet ? .6 : 1); c[0]! *= 1 - k * .98; c[1]! *= 1 - k * .88; c[2]! *= 1 - k * .7; }

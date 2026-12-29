@@ -16,9 +16,11 @@ export const STATION_LOOPS:Partial<Record<Station['kind'],{kind:LoopEmitter['kin
   largeFurnace:{kind:'furnace',gain:.75,max:34,ref:3.5,running:s=>s.active&&(stationStatus(s)==='ON'||stationStatus(s)==='PROCESSING')},
   campStove:{kind:'fire',gain:.4,max:16,ref:2,running:s=>s.active&&stationStatus(s)!=='BLOCKED_NO_FUEL'},
   barrelFire:{kind:'fire',gain:.45,max:20,ref:2.2,running:s=>s.active&&stationStatus(s)!=='BLOCKED_NO_FUEL'},
-  waterWheel:{kind:'machine',gain:.12,max:18,ref:3,running:s=>(s.level??0)>.05},
-  windGenerator:{kind:'machine',gain:.16,max:20,ref:4,running:s=>(s.level??0)>.12},
+  waterWheel:{kind:'wheel',gain:.34,max:22,ref:3,running:s=>(s.level??0)>.05},
+  windGenerator:{kind:'blades',gain:.30,max:26,ref:4,running:s=>(s.level??0)>.12},
   generator:{kind:'machine',gain:.45,max:30,ref:3,running:s=>s.active&&stationStatus(s)==='ON'},
+  electricFurnace:{kind:'arc',gain:.42,max:20,ref:2.5,running:s=>s.active&&!!s.job&&s.job.remaining>0},
+  mixingTable:{kind:'mixing',gain:.4,max:14,ref:1.8,running:s=>!!s.job&&s.job.remaining>0},
   recycler:{kind:'recycler',gain:.5,max:24,ref:3,running:s=>s.active&&stationStatus(s)==='PROCESSING'},
 };
 
@@ -57,17 +59,21 @@ export function wildlifeVocal(species:WildlifeSpecies,previous:WildlifeState|und
   return null;
 }
 
-export interface NatureMoment {hour:number;daylight:number;rain:number;storm:number;/** 0 calm .. 1 gale */wind:number;biome:string}
+export interface NatureMoment {hour:number;daylight:number;rain:number;storm:number;/** 0 calm .. 1 gale */wind:number;biome:string;/** Snow lying here, thawing now and thick ice on the water close by, 0 to 1. */snow?:number;thaw?:number;ice?:number}
 /** How often a sound of the land itself is heard, per minute. */
 export function landSounds(m:NatureMoment):Readonly<Record<string,number>>{
-  const forest=m.biome.includes('FOREST'),marsh=m.biome.includes('WETLAND'),high=/ROCKY|ALPINE/.test(m.biome),coast=m.biome==='COAST',night=m.daylight<.22,dry=m.rain<.15;
+  const forest=m.biome.includes('FOREST'),marsh=m.biome.includes('WETLAND'),high=/ROCKY|ALPINE/.test(m.biome),coast=m.biome==='COAST',night=m.daylight<.22,dry=m.rain<.15,snow=m.snow??0,frost=snow>.25;
   return {
-    'nature.crickets':night&&dry&&!high?(coast?1.4:forest?2.2:3.4):0,
-    'nature.frog':marsh?(night?4:.7)+(m.rain>.1&&m.storm<.3?2:0):0,
+    'nature.crickets':night&&dry&&!high&&!frost?(coast?1.4:forest?2.2:3.4):0,
+    'nature.frog':marsh&&!frost?(night?4:.7)+(m.rain>.1&&m.storm<.3?2:0):0,
     'nature.creak':forest?.5+m.wind*3.2:0,
     'nature.rustle':forest?1.4+m.wind*3:marsh||coast||high?.2:.7,
     'nature.gust':high?1.6+m.wind*3.4:m.wind>.55?m.wind*1.6:0,
     'nature.wave':0,
+    'nature.snow.slip':forest?snow*(.6+m.wind*2+(m.thaw??0)*5):0,
+    'nature.snow.gust':snow>.3?m.wind*2.2:0,
+    'nature.ice.sing':(m.ice??0)*(1.6+(m.thaw??0)*2.5),
+    'weather.drip':(m.thaw??0)*(forest?16:8),
   };
 }
 
@@ -132,7 +138,7 @@ export class WorldAudio {
       if(!rate||this.random()>=rate*.5/60)continue;const max=CUES[cue]!.max,d=5+this.random()*max*.5,a=this.random()*Math.PI*2;let x=l.x+Math.cos(a)*d,z=l.z+Math.sin(a)*d;
       if(cue==='nature.wave'){const near=Math.max(4,shore!.distance),side=(this.random()-.5)*26;x=l.x+shore!.dirX*near-shore!.dirZ*side;z=l.z+shore!.dirZ*near+shore!.dirX*side;}
       const ground=frame.heightAt(x,z);if(cue!=='nature.wave'&&ground<.2)continue;
-      const at={x,y:Math.max(0,ground)+(cue==='nature.creak'||cue==='nature.rustle'?4:cue==='nature.gust'?9:.3),z};
+      const at={x,y:Math.max(0,ground)+(cue==='nature.creak'||cue==='nature.rustle'?4:cue==='nature.snow.slip'?2:cue==='nature.gust'?9:.3),z};
       if(this.mixer.emit({cueId:cue,position:at,volume:.6+this.random()*.5}))this.note(cue,'land',at,Math.hypot(x-l.x,z-l.z));
     }
   }

@@ -60,7 +60,7 @@ export function buildDevelopmentYards(host:YardHost):{root:THREE.Group;solids:Co
   const yard=DEVELOPMENT_NEW_YARD,tables=host.heightAt(yard.x,yard.tableZ);
   for(const x of yard.tables)block(timber,x,tables+.42,yard.tableZ,yard.tableWidth,.84,1.3);
   sign(38.4,196.4,44,188,'New and reworked items','Nové a předělané předměty',.9);sign(36,201.4,44,190,'New stations','Nové stanice',.9);
-  for(const [i,[en,cs]] of ([['New pieces: wood','Nové díly: dřevo'],['New pieces: stone','Nové díly: kámen'],['New pieces: metal','Nové díly: kov']] as const).entries())sign(33.6,yard.pieceZ[i]!-1,44,yard.pieceZ[i]!-10,en,cs,.9);
+  for(const [i,[en,cs]] of ([['New pieces: wood','Nové díly: dřevo'],['New pieces: stone','Nové díly: kámen'],['New pieces: metal','Nové díly: kov'],['New pieces: armour','Nové díly: pancíř']] as const).entries())sign(33.6,yard.pieceZ[i]!-1,44,yard.pieceZ[i]!-10,en,cs,.9);
 
   // B: names of the columns.
   for(const [i,[en,cs]] of ([['Stone','Kámen'],['Metal ore','Kovová ruda'],['Sulphur ore','Sirná ruda'],['High quality ore','Kvalitní ruda']] as const).entries())sign(-87.2+i*7,155,-87.2+i*7,148,en,cs,.85);

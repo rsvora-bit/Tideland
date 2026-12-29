@@ -2,7 +2,7 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {GameSimulation} from '../../../src/simulation/GameSimulation';
-import {activeLostPacks,consumeEmptyContainer,handlePlayerDeath,resolveRespawnBedroll,respawnPlayerState} from '../../../src/survival/death';
+import {activeLostPacks,builtFloor,consumeEmptyContainer,handlePlayerDeath,resolveRespawnBedroll,respawnPlayerState} from '../../../src/survival/death';
 import {createStation,takeAll,transfer,validateStations} from '../../../src/survival/stations';
 import {ensureProgression} from '../../../src/survival/progression';
 import {loadGame,saveGame,validateGameState} from '../../../src/save/storage';
@@ -42,4 +42,15 @@ describe('death persistence and v0.7.7 compatibility',()=>{
   it('round-trips a dead player, Lost Pack, and persistent death metadata',()=>{const sim=game();sim.state.inventory[8]={itemId:'metal',count:77};handlePlayerDeath(sim.state,{x:11,y:2,z:12},'qa');expect(saveGame(sim.state,1)).toBe(true);const loaded=loadGame(1)!;expect(loaded.player.stats.health).toBe(0);expect(loaded.inventory.every(x=>x===null)).toBe(true);expect(activeLostPacks(loaded)[0].inventory[8]).toEqual({itemId:'metal',count:77});expect(ensureProgression(loaded).death).toMatchObject({phase:'dead',cause:'qa'});const repeat=handlePlayerDeath(loaded,spawn);expect(repeat.processed).toBe(false);expect(activeLostPacks(loaded)).toHaveLength(1);});
   it('accepts a v0.7.7 save without death metadata and normalizes health-zero once',()=>{const legacy=game().state;legacy.player.stats.health=0;delete ensureProgression(legacy).death;expect(validateGameState(legacy)).toBe(true);const first=handlePlayerDeath(legacy,spawn,'legacy-save');expect(first.processed).toBe(true);expect(validateGameState(legacy)).toBe(true);expect(handlePlayerDeath(legacy,spawn).processed).toBe(false);});
   it('preserves v0.7.7 structure grade/health and Hammer implementation coverage',()=>{const sim=game();sim.state.structures=[{id:'structure-custom',pieceType:'foundation',position:{x:0,y:1,z:0},rotation:0,health:438,currentHealth:438,maxHealth:600,grade:'stone',createdAt:0}];expect(validateGameState(sim.state)).toBe(true);const source=readFileSync(new URL('../../../src/building/HammerMenu.ts',import.meta.url),'utf8');expect(source).toContain("data-hammer-action=\"upgrade\"");expect(source).toContain('HOLD TO DEMOLISH');});
+});
+
+describe('waking on piles over water',()=>{
+  const deck={position:{x:10,y:1.2,z:10},halfExtents:{x:1.5,y:.11,z:1.5},rotation:Math.PI/4};
+  it('finds the built floor under the feet, turned pieces too',()=>{
+    expect(builtFloor({x:10,y:1.55,z:10},[deck])).toBeCloseTo(1.31);expect(builtFloor({x:11.7,y:1.55,z:10},[deck])).toBeCloseTo(1.31);expect(builtFloor({x:11.3,y:1.55,z:11.3},[deck])).toBeNull();
+  });
+  it('refuses open water, floors under water and floors of another storey',()=>{
+    expect(builtFloor({x:20,y:1.5,z:10},[deck])).toBeNull();expect(builtFloor({x:10,y:.2,z:10},[{...deck,position:{x:10,y:-.4,z:10}}])).toBeNull();
+    expect(builtFloor({x:10,y:4.5,z:10},[deck])).toBeNull();expect(builtFloor({x:10,y:.5,z:10},[deck])).toBeNull();
+  });
 });

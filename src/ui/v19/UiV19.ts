@@ -5,6 +5,7 @@ import { ITEMS } from '../../items/definitions';
 import { activeLostPacks } from '../../survival/death';
 import { keyLabel } from '../i18n';
 import { drawCompass, type CompassMark } from './compass';
+import { SECOND_CROUCH, secondCrouch } from '../../input/Input';
 import { biomeText, CONTROLS, COPY, TIPS, type CopyKey } from './copy';
 import { bearing, follow, wrap360 } from './heading';
 import { MapView, type MapFrame, type MapSource } from './MapView';
@@ -74,10 +75,10 @@ export class UiV19 {
   }
   private inventory(): void {
     const s = this.q('.inventory-screen'), eq = this.q('.equipment-readout'), fig = this.q('.survivor-figure'), vit = this.q('.survivor-vitals');
-    const bp = this.q('.inventory-backpack'), belt = this.q('.inventory-belt'), det = this.q('.item-detail'), tabs = this.q('.craft-tabs'), grid = this.q('.recipe-grid'), near = this.q('.station-switch'), rd = this.q('.recipe-detail'), cq = this.q('.craft-queue'), use = this.q('.slot-usage'), info = this.q('.inventory-world-info');
+    const bp = this.q('.inventory-backpack'), belt = this.q('.inventory-belt'), det = this.q('.item-detail'), tabs = this.q('.craft-tabs'), grid = this.q('.recipe-grid'), near = this.q('.station-switch'), find = this.q('.recipe-search'), bagBox = this.q('.field-pack'), rd = this.q('.recipe-detail'), cq = this.q('.craft-queue'), use = this.q('.slot-usage'), info = this.q('.inventory-world-info');
     s.innerHTML = `<header class="hd">${mark}<nav class="tabs"><button class="on" aria-current="page"><span data-t="inventory"></span><kbd data-key="inventory"></kbd></button><button data-v9="openMap"><span data-t="map"></span><kbd data-key="map"></kbd></button></nav><button class="close" data-action="resume"><span data-t="close"></span><kbd>Esc</kbd><i aria-hidden="true">×</i></button></header>
       <div class="cols"><section class="pn p-eq"><header><h2 data-t="equipment"></h2></header></section><section class="pn p-bp"><header><h2 data-t="backpack"></h2></header></section><section class="pn p-cr"><header><h2 data-t="crafting"></h2></header></section></div>`;
-    const [a, b, c] = [...s.querySelectorAll<HTMLElement>('.pn')] as [HTMLElement, HTMLElement, HTMLElement]; const figure = document.createElement('div'); figure.className = 'figure'; figure.append(fig, eq); a.append(figure, vit); b.prepend(det); b.querySelector('header')!.append(use); b.append(bp); const h = document.createElement('header'); h.className = 'belt-head'; h.innerHTML = '<h2 data-t="belt"></h2><span data-t="beltKeys"></span>'; const hint = document.createElement('p'); hint.className = 'hint'; hint.innerHTML = '<span data-t="hintDrag"></span><span data-t="hintShift"></span><span data-t="hintRight"></span>'; info.hidden = true; b.append(h, belt, hint, info); c.append(tabs, near, grid, rd, cq);
+    const [a, b, c] = [...s.querySelectorAll<HTMLElement>('.pn')] as [HTMLElement, HTMLElement, HTMLElement]; const figure = document.createElement('div'); figure.className = 'figure'; figure.append(fig, eq); a.append(figure, vit); b.prepend(det); const tidy = document.createElement('button'); tidy.className = 'tidy'; tidy.dataset.action = 'sortPack'; tidy.innerHTML = '<span data-t="sortPack"></span>'; b.querySelector('header')!.append(use, tidy); b.append(bp, bagBox); const h = document.createElement('header'); h.className = 'belt-head'; h.innerHTML = '<h2 data-t="belt"></h2><span data-t="beltKeys"></span>'; const hint = document.createElement('p'); hint.className = 'hint'; hint.innerHTML = '<span data-t="hintDrag"></span><span data-t="hintShift"></span><span data-t="hintRight"></span>'; info.hidden = true; b.append(h, belt, hint, info); const list = document.createElement('div'); list.className = 'craft-list'; list.append(grid, rd, cq); const body = document.createElement('div'); body.className = 'craft-body'; body.append(tabs, list); c.querySelector('header')!.append(find); c.append(near, body);
   }
   private loadingScreen(): void {
     const s = this.q('.loading-screen'), v = s.querySelector('.loading-top small')?.textContent ?? ''; const tip = TIPS[Math.floor(Math.random() * TIPS.length)]!;
@@ -86,11 +87,12 @@ export class UiV19 {
   }
   /** The same picture from the first paint until the live world shows through. */
   setLoading(loading: boolean): void { this.busy = loading; this.picture(); }
+  private get beside(): boolean { return this.host.root.classList.contains('preparing'); }
   private busy = false;
   /** Loading always has a picture; the menu has one unless the player chose a view of the live island. */
   private picture(): void {
     const s = this.host.settings(), kind = s.menuBackdrop === 'forest' ? 'forest' as const : 'coast' as const, menu = this.host.screen() === 'menu' || (this.host.screen() === 'settings' && !this.game.active());
-    this.veil.show(this.busy ? kind : menu && !this.game.live() && !this.host.root.classList.contains('benchmark-running') && (s.menuBackdrop === 'coast' || s.menuBackdrop === 'forest') ? kind : null, this.busy);
+    this.veil.show(this.busy ? kind : menu && !this.game.live() && !this.host.root.classList.contains('benchmark-running') && (s.menuBackdrop === 'coast' || s.menuBackdrop === 'forest') ? kind : null, this.busy && !this.beside);
   }
   get menuPicture(): boolean { return this.veil.opaque; }
   refreshPicture(): void { this.picture(); }
@@ -103,7 +105,7 @@ export class UiV19 {
     r.querySelectorAll<HTMLElement>('[data-t]').forEach(e => { e.textContent = this.t(e.dataset.t as CopyKey); }); r.querySelectorAll<HTMLElement>('[data-l]').forEach(e => e.setAttribute('aria-label', this.t(e.dataset.l as CopyKey))); r.querySelectorAll<HTMLElement>('[data-tip]').forEach(e => { e.textContent = TIPS[Number(e.dataset.tip)]![cs ? 1 : 0]; });
     r.parentElement!.querySelectorAll<HTMLElement>('[data-key]').forEach(e => { e.textContent = keyLabel(s.keybinds[e.dataset.key as keyof Settings['keybinds']]); });
     this.q('.menu-screen').dataset.backdrop = s.menuBackdrop; this.q('.menu-screen').classList.toggle('no-saves', !last);
-    out('controls', CONTROLS.map(([k, en, czech]) => `<dt>${k.split(' ').map(x => `<kbd>${x.startsWith('{') ? keyLabel(s.keybinds[x.slice(1, -1) as keyof Settings['keybinds']]) : x}</kbd>`).join(' ')}</dt><dd>${cs ? czech : en}</dd>`).join(''));
+    out('controls', CONTROLS.map(([k, en, czech]) => `<dt>${k.split(' ').concat(k === '{crouch}' && secondCrouch(s.keybinds) ? keyLabel(SECOND_CROUCH) : []).map(x => `<kbd>${x.startsWith('{') ? keyLabel(s.keybinds[x.slice(1, -1) as keyof Settings['keybinds']]) : x}</kbd>`).join(' ')}</dt><dd>${cs ? czech : en}</dd>`).join(''));
     out('slots', cs ? `${used.length} z 5 pozic` : `${used.length} of 5 slots`); out('continue', last ? `${cs ? 'Svět' : 'World'} ${last.slot}, ${cs ? 'uloženo' : 'saved'} ${this.when(last.savedAt)}` : '');
     const min = Math.floor((last?.elapsed ?? 0) / 60), world = this.q('.menu-screen .world'); world.hidden = !last; out('world', last ? `<h3>${cs ? 'Svět' : 'World'} ${last.slot}</h3><p>${cs ? 'Odehráno' : 'Played'} ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`}<br>${cs ? 'Stavební díly' : 'Building parts'}: ${last.structures ?? 0}<br>Seed ${last.seed}</p>` : '');
     this.map?.setLanguage(cs); this.side(); this.panels.sync(); this.picture();

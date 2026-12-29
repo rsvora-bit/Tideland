@@ -1,3 +1,4 @@
+import {placePrizes,rigLoot} from '../world/rigPlan';
 import {ROAD_HALF} from '../world/transport';
 import * as THREE from 'three';
 import type {GameState,ItemId,ItemStack,Language,Vec3} from '../core/types';
@@ -10,10 +11,10 @@ import {siteCovers} from '../world/landmarkSites';
 import {CONTAINERS,CONTAINER_REVISION,LIDDED,PRY_WEAR,isNailed,planDrift,standsOpen,containerHealth,containerPresent,emptyContainer,planContainers,renewContainers,strikeContainer,type ContainerSpot} from '../survival/containers';
 
 export const CONTAINER_NAMES:Readonly<Record<ContainerKind,readonly [string,string]>>={barrelBlue:['Blue barrel','Modrý barel'],barrelYellow:['Yellow barrel','Žlutý barel'],scrapPile:['Junk heap','Hromada šrotu'],foodCrate:['Food crate','Bedna s jídlem'],foodBag:['Supply bag','Vak se zásobami'],redBarrel:['Fuel barrel','Barel s palivem'],supplyCrate:['Large supply crate','Velká zásobní bedna'],toolChest:['Tool chest','Dílenská skříň'],medicalCase:['Medical case','Zdravotnický kufr'],sunkenChest:['Sunken chest','Potopená truhla']};
-export interface ContainerHost {
+export interface ContainerHost {/** What the tea of the player adds to a find. */enrich(loot:readonly ItemStack[]):ItemStack[];
   scene:THREE.Scene;environment:Environment;physics:PhysicsWorld;interactions:InteractionSystem;state:()=>GameState;language:()=>Language;interactKey:()=>string;
   /** Puts items into the pack and returns how many did not fit. */
-  give:(item:ItemId,count:number)=>number;opened:(kind:ContainerKind,at:Vec3,taken:ItemStack[],left:number)=>void;dropsChanged:()=>void;blocked:()=>void;/** Wears the pry bar the player carries; false without one. */pry:(wear:number)=>boolean;canPry:()=>boolean;
+  give:(item:ItemId,count:number)=>number;opened:(kind:ContainerKind,at:Vec3,taken:ItemStack[],left:number)=>void;dropsChanged:()=>void;blocked:()=>void;/** A chest that opens by a clock: what stands under the cross, null when it is open; `use` tells whether it may be opened. */lock:{prompt(id:string):{action:string;detail:string}|null;use(id:string):boolean};/** Wears the pry bar the player carries; false without one. */pry:(wear:number)=>boolean;canPry:()=>boolean;
 }
 /** Where the containers of a world stand. The Development Island has one row with every kind. */
 /** `edition` 2 adds the containers of v0.20; islands made before keep exactly what they had. */
@@ -34,17 +35,18 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
   // What was left in the rooms of the metro. It stands on a floor, not on the ground.
   for(const p of [...environment.transportWorks?.rail?.loot??[],...environment.caveWorks?.loot??[]])plan.push({id:p.id,kind:p.id.endsWith('-barrel')?'barrelBlue':p.id.endsWith('-chest')?'toolChest':p.id.endsWith('-case')?'medicalCase':'foodCrate',x:p.x,y:p.y,z:p.z,yaw:p.yaw,floor:true});
   for(const lab of environment.labs)for(const l of lab.loot)plan.push({...l,floor:true});
-  if(environment.worldRevision>=12){plan.push(...planDrift(seed,environment.terrain.size/2,(x,z)=>environment.heightAt(x,z),plan));for(const spot of plan)if(!spot.float&&isNailed(spot.id,spot.kind))spot.nailed=true;}
+  for(const rig of environment.rigs)for(const l of rigLoot(rig))plan.push({...l,floor:true});if(environment.rig)placePrizes(plan,environment.labs,environment.rig.id,environment.largeRig?.id);
+  if(environment.worldRevision>=12){plan.push(...planDrift(seed,environment.terrain.size/2,(x,z)=>environment.heightAt(x,z),plan));for(const spot of plan)if(!spot.float&&!spot.lock&&isNailed(spot.id,spot.kind))spot.nailed=true;}
   return plan;
 }
 /** Containers of one running world: pictures, collision, blows, contents and renewal. */
 export class ContainerField {
   readonly view:LootContainers;readonly spots:ContainerSpot[];private readonly solid=new Set<string>();private readonly byId:Map<string,ContainerSpot>;
-  constructor(private readonly host:ContainerHost){this.view=new LootContainers(host.scene);this.spots=containerSpots(host.environment,host.state().seed,host.state().progression?.lootEdition??1);this.byId=new Map(this.spots.map(spot=>[spot.id,spot]));this.sync();for(const spot of this.spots)this.register(spot);}
+  constructor(private readonly host:ContainerHost){this.view=new LootContainers(host.scene,(x,z)=>host.environment.atmosphere.seaHeightAt(x,z));this.spots=containerSpots(host.environment,host.state().seed,host.state().progression?.lootEdition??1);this.byId=new Map(this.spots.map(spot=>[spot.id,spot]));this.sync();for(const spot of this.spots)this.register(spot);}
   private register(spot:ContainerSpot):void{
     const object=this.view.objectFor(spot.id);if(!object)return;const rule=CONTAINERS[spot.kind];
-    this.host.interactions.register({id:spot.id,kind:rule.hp?'barrel':'container',object,position:()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const emptied=!containerPresent(this.host.state(),spot.id),cs=this.host.language()==='cs',title=CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot);
-      return rule.hp?{title,action:cs?'ROZBÍT':'BREAK',key:'LMB',health:{current:left,max:rule.hp},progress:left/rule.hp}:emptied?{title,action:cs?'VYBRÁNO':'EMPTY',key:''}:spot.nailed?{title,action:this.host.canPry()?(cs?'VYPÁČIT':'PRY OPEN'):cs?'ZATLUČENO':'NAILED SHUT',key:this.host.interactKey(),detail:this.host.canPry()?(cs?'Páčidlem · vzácnější obsah':'With the pry bar · rarer contents'):cs?'Potřebuješ páčidlo':'Needs a pry bar'}:{title,action:cs?'PROHLEDAT':'SEARCH',key:this.host.interactKey()};},interact:()=>{if(!rule.hp)this.open(spot);}});
+    this.host.interactions.register({id:spot.id,kind:rule.hp?'barrel':'container',object,position:spot.float?()=>({x:spot.x,y:spot.y+this.view.riseOf(spot.id),z:spot.z}):()=>spot,enabled:()=>this.solid.has(spot.id),info:()=>{const emptied=!containerPresent(this.host.state(),spot.id),cs=this.host.language()==='cs',title=spot.lock?cs?'Hlavní bedna trezoru':'Main chest of the vault':CONTAINER_NAMES[spot.kind][cs?1:0],left=this.left(spot),lock=!emptied&&spot.lock?this.host.lock.prompt(spot.lock):null;
+      return rule.hp?{title,action:cs?'ROZBÍT':'BREAK',key:'LMB',health:{current:left,max:rule.hp},progress:left/rule.hp}:emptied?{title,action:cs?'VYBRÁNO':'EMPTY',key:''}:lock?{title,...lock,key:this.host.interactKey()}:spot.nailed?{title,action:this.host.canPry()?(cs?'VYPÁČIT':'PRY OPEN'):cs?'ZATLUČENO':'NAILED SHUT',key:this.host.interactKey(),detail:this.host.canPry()?(cs?'Páčidlem · vzácnější obsah':'With the pry bar · rarer contents'):cs?'Potřebuješ páčidlo':'Needs a pry bar'}:{title,action:cs?'PROHLEDAT':'SEARCH',key:this.host.interactKey()};},interact:()=>{if(!rule.hp)this.open(spot);}});
   }
   private left(spot:ContainerSpot):number{return containerHealth(this.host.state(),spot);}
   /** Shown is what is not emptied and not under something the player built. */
@@ -62,16 +64,21 @@ export class ContainerField {
     const spot=this.byId.get(id),rule=spot&&CONTAINERS[spot.kind];if(!spot||!rule?.hp||!this.solid.has(id))return null;const state=this.host.state();
     if(state.drops.length+rule.loot.length>SAVE.MAX_DROPS){this.host.blocked();return null;}
     const blow=strikeContainer(state,state.seed,spot,tool);if(!blow)return null;if(!blow.loot){this.view.hit(id);return 'hit';}
-    const loot=blow.loot;this.view.break(id);this.spill(spot,loot,.35);this.sync();this.host.dropsChanged();return 'broken';
+    const loot=this.host.enrich(blow.loot);this.view.break(id);this.spill(spot,loot,.35);this.sync();this.host.dropsChanged();return 'broken';
   }
   private open(spot:ContainerSpot):void{
     const state=this.host.state();if(state.drops.length+CONTAINERS[spot.kind].loot.length>SAVE.MAX_DROPS){this.host.blocked();return;}
-    if(!containerPresent(state,spot.id)||spot.nailed&&!this.host.pry(PRY_WEAR))return;
-    const loot=emptyContainer(state,state.seed,spot);if(!loot)return;const over:ItemStack[]=[];for(const stack of loot){const rest=this.host.give(stack.itemId,stack.count);if(rest>0)over.push({itemId:stack.itemId,count:rest});}
-    if(!LIDDED.has(spot.kind))this.view.break(spot.id);this.spill(spot,over,.2);this.sync();this.host.dropsChanged();this.host.opened(spot.kind,{x:spot.x,y:spot.y+.3,z:spot.z},loot,over.length);
+    if(!containerPresent(state,spot.id)||spot.lock&&!this.host.lock.use(spot.lock)||spot.nailed&&!this.host.pry(PRY_WEAR))return;
+    const found=emptyContainer(state,state.seed,spot);if(!found)return;const loot=this.host.enrich(found);const over:ItemStack[]=[];for(const stack of loot){const rest=this.host.give(stack.itemId,stack.count);if(rest>0)over.push({itemId:stack.itemId,count:rest});}
+    if(!LIDDED.has(spot.kind))this.view.break(spot.id);this.spill(spot,over,.2);this.sync();this.host.dropsChanged();this.host.opened(spot.kind,{x:spot.x,y:spot.y+this.view.riseOf(spot.id)+.3,z:spot.z},loot,over.length);
   }
-  private spill(spot:ContainerSpot,loot:readonly ItemStack[],radius:number):void{const state=this.host.state();loot.forEach((stack,i)=>{const a=spot.yaw+i/Math.max(1,loot.length)*Math.PI*2,x=spot.x+Math.cos(a)*radius,z=spot.z+Math.sin(a)*radius;state.drops.push({id:`drop-${state.nextId++}`,stack:{...stack},position:{x,y:spot.floor?spot.y:Math.max(spot.y,this.host.environment.heightAt(x,z))+.35+i*.06,z}});});}
-  update(dt:number,camera:THREE.Vector3):void{this.view.update(dt,camera);}
+  private spill(spot:ContainerSpot,loot:readonly ItemStack[],radius:number):void{const state=this.host.state();loot.forEach((stack,i)=>{const a=spot.yaw+i/Math.max(1,loot.length)*Math.PI*2,x=spot.x+Math.cos(a)*radius,z=spot.z+Math.sin(a)*radius;state.drops.push({id:`drop-${state.nextId++}`,stack:{...stack},position:{x,y:spot.floor?spot.y+this.view.riseOf(spot.id):Math.max(spot.y,this.host.environment.heightAt(x,z))+.35+i*.06,z}});});}
+  update(dt:number,camera:THREE.Vector3):void{
+    this.view.update(dt,camera);
+    // What is solid of a crate on the sea goes up and down with it, for whoever is near enough to touch it.
+    for(const spot of this.spots){if(!spot.float||!this.solid.has(spot.id)||Math.hypot(spot.x-camera.x,spot.z-camera.z)>14)continue;const rise=this.view.riseOf(spot.id);if(Math.abs(rise-(this.risen.get(spot.id)??0))<.05)continue;const box=this.view.box(spot.id);if(box){this.risen.set(spot.id,rise);this.host.physics.setStructure(`container:${spot.id}`,[box]);}}
+  }
+  private readonly risen=new Map<string,number>();
   renew(yaw:number):number{const p=this.host.state().player.position,back=renewContainers(this.host.state(),this.spots,{x:p.x,z:p.z,fx:-Math.sin(yaw),fz:-Math.cos(yaw)});if(back.length||this.spots.some(spot=>LIDDED.has(spot.kind)&&!containerPresent(this.host.state(),spot.id)&&this.solid.has(spot.id)!==standsOpen(this.host.state(),spot,Math.hypot(spot.x-p.x,spot.z-p.z))))this.sync();return back.length;}
   dispose():void{for(const spot of this.spots)this.host.interactions.remove(spot.id);for(const id of this.solid)this.host.physics.removeStructure(`container:${id}`);this.solid.clear();this.view.dispose();}
 }

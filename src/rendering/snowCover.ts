@@ -7,11 +7,11 @@ import {BAND_TOP,FREEZING,SNOW_BANDS} from '../world/snow';
  * numbers and one small picture of the roofs. A material that never carries snow gets the define `TIDE_NO_SNOW`.
  */
 const shared=<T extends {clone():unknown}>(value:T):T=>{/* materials copy the values of their uniforms; this one stays the same object */value.clone=()=>value;return value;};
-const state=shared(new THREE.Vector4(0,0,1/1000,0)),bands=shared(new THREE.Matrix4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)),place=shared(new THREE.Vector4(0,0,0,0));
+const state=shared(new THREE.Vector4(0,0,1/1000,0)),bands=shared(new THREE.Matrix4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)),place=shared(new THREE.Vector4(0,0,0,0)),iced=shared(new THREE.Matrix4().multiplyScalar(0)),fires=shared(new THREE.Matrix4().multiplyScalar(0));
 const roofs=new THREE.WebGLRenderTarget(1024,1024,{format:THREE.RedFormat,type:THREE.HalfFloatType,depthBuffer:true,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
 roofs.texture.name='Snow roofs';
 export const SNOW_WINDOW=128;
-export const snowUniforms={tideSnow:{value:state},tideSnowBands:{value:bands},/* A list of one: materials copy a list with the same picture in it, while the picture alone would be thrown away. */tideRoofs:{value:[roofs.texture]},tideRoofsAt:{value:place}};
+export const snowUniforms={tideSnow:{value:state},tideSnowBands:{value:bands},tideFires:{value:fires},/* A list of one: materials copy a list with the same picture in it, while the picture alone would be thrown away. */tideRoofs:{value:[roofs.texture]},tideRoofsAt:{value:place}};
 
 /** Shared by surfaces and flakes: is the point under the open sky? 1 in the open, 0 under a roof. */
 export const ROOF_GLSL=`uniform sampler2D tideRoofs[1];uniform vec4 tideRoofsAt;
@@ -22,8 +22,17 @@ float tideLying(vec3 p){float t=.62+p.z*tideSnow.z*.42-max(0.,p.y)*.006+.035*sin
 /** `tideLying(place)`: snow at a place by its temperature, for materials of their own. */
 export const SNOW_LYING_GLSL=`uniform vec4 tideSnow;uniform mat4 tideSnowBands;
 ${LYING}`;
+/** `tideIced(place)`: ice of still water at a place, for the shader of the fresh water. */
+export const ICE_GLSL=`uniform mat4 tideIce;
+float tideIceBand(int i){return tideIce[i/4][i-(i/4)*4];}
+float tideIced(vec3 p){float t=.62+p.z*tideSnow.z*.42-max(0.,p.y)*.006+.035*sin(p.x*.011+p.z*.007)+.025*sin(p.z*.017-p.x*.006+1.3),at=clamp(t/${BAND_TOP.toFixed(2)},0.,1.)*${(SNOW_BANDS-1).toFixed(1)};int i=int(min(${(SNOW_BANDS-2).toFixed(1)},floor(at)));return mix(tideIceBand(i),tideIceBand(i+1),at-float(i));}
+`;
+export const iceUniforms={tideIce:{value:iced},tideSnow:snowUniforms.tideSnow,tideSnowBands:snowUniforms.tideSnowBands};
+/** Places of burning fires: x, y, z and how far the snow melts round each. */
+export const FIRES=4;
+export function setFires(list:readonly {x:number;y:number;z:number;reach:number}[]):void{for(let i=0;i<FIRES;i++){const f=list[i];fires.elements.splice(i*4,4,f?.x??0,f?.y??0,f?.z??0,f?.reach??0);}}
 const PARS=`#ifndef TIDE_NO_SNOW
-uniform vec4 tideSnow;uniform mat4 tideSnowBands;
+uniform vec4 tideSnow;uniform mat4 tideSnowBands,tideFires;
 ${ROOF_GLSL}
 float tideH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float tideN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tideH(i),tideH(i+vec2(1,0)),f.x),mix(tideH(i+vec2(0,1)),tideH(i+1.),f.x),f.y);}
@@ -33,6 +42,7 @@ ${LYING}#endif
 const body=(physical:boolean)=>`#if !defined(TIDE_NO_SNOW)&&(defined(OPAQUE)||defined(USE_ALPHATEST)||defined(ALPHA_TO_COVERAGE))
 if(tideSnow.x>.004){vec3 tideP=cameraPosition-vViewPosition*mat3(viewMatrix);float tideS=tideLying(tideP)*smoothstep(.15,.7,tideP.y);
 if(tideS>.004){vec3 tideW=normal*mat3(viewMatrix);tideW.y=max(tideW.y,.93*(nonPerturbedNormal*mat3(viewMatrix)).y);
+for(int i=0;i<4;i++){vec4 f=tideFires[i];if(f.w>0.)tideS*=smoothstep(f.w*.4,f.w*1.15,distance(tideP,f.xyz)+(tideN(tideP.xz*2.3)-.5)*.9);}
 #ifdef TIDE_SNOW_HOLD
 tideS*=(TIDE_SNOW_HOLD);
 #endif
@@ -72,7 +82,7 @@ export function snowExpression(material:THREE.Material,share:string):void{define
 export function snowOutside(material:THREE.Material,inside:string):void{define(material,'TIDE_SNOW_INSIDE',inside);}
 
 let lying=0;
-export function setSnow(cover:readonly number[],size:number):void{lying=Math.max(...cover);state.set(lying,0,1/size,FREEZING);for(let i=0;i<SNOW_BANDS;i++)bands.elements[i]=cover[i]??0;}
+export function setSnow(cover:readonly number[],size:number,ice?:readonly number[]):void{for(let i=0;i<SNOW_BANDS;i++)iced.elements[i]=ice?.[i]??0;lying=Math.max(...cover);state.set(lying,0,1/size,FREEZING);for(let i=0;i<SNOW_BANDS;i++)bands.elements[i]=cover[i]??0;}
 /** The hand in front of the eye and other small stages are drawn without snow. */
 export function pauseSnow<T>(draw:()=>T):T{const was=state.x;state.x=0;try{return draw();}finally{state.x=was;}}
 export const snowLies=():boolean=>lying>.004;

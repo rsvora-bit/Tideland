@@ -19,7 +19,9 @@ const both=(make:(s:1|-1)=>readonly Solid[]):Solid[]=>[...make(1),...make(-1)];
 const deck=(half:number,w:number,y=1):Solid[]=>[box(-w,w,y-.24,y,-half,half),...[1,-1].map(e=>box(-.55,.55,.9,1,e*(half-.02),e*(half+.27)))];
 const rail=(x0:number,x1:number,z0:number,z1:number,y=1):Solid=>box(x0-(x0===x1?.05:0),x1+(x0===x1?.05:0),y,y+1.05,z0-(z0===z1?.05:0),z1+(z0===z1?.05:0));
 /** Walls, desk and roof of a cab like `cab` of tools/world-art/build_trains_v12.py. */
-const cab=(z0:number,z1:number,y:number,w:number,top:number,d0:number,d1:number,rear:number):Solid[]=>[box(-w,w,y,top,z1-.1,z1),box(-w,w,top,top+.14,z0-.1,z1+.1),box(-w+.12,w-.12,y,y+.95,z1-.52,z1-.1),...both(s=>[box(s*(w-.09),s*w,y,top,z0,z0+d0),box(s*(w-.09),s*w,y,top,z0+d1,z1),box(s*(w-.09),s*w,top-.24,top,z0,z1),...(rear<w-.1?[box(s*rear,s*w,y,top,z0,z0+.09)]:[])])];
+/** Free height of the doorway of a cab: a standing player and some air. */
+const HEAD=1.95;
+const cab=(z0:number,z1:number,y:number,w:number,top:number,d0:number,d1:number,rear:number):Solid[]=>[box(-w,w,y,top,z1-.1,z1),box(-w,w,top,top+.14,z0-.1,z1+.1),box(-w+.12,w-.12,y,y+.95,z1-.52,z1-.1),...both(s=>[box(s*(w-.09),s*w,y,top,z0,z0+d0),box(s*(w-.09),s*w,y,top,z0+d1,z1),box(s*(w-.09),s*w,Math.max(top-.24,y+HEAD),top,z0,z1),...(rear<w-.1?[box(s*rear,s*w,y,top,z0,z0+.09)]:[])])];
 const cabDoors=(z0:number,d0:number,d1:number,y:number,w:number):Door[]=>[1,-1].map(side=>({side:side as 1|-1,from:z0+d0,to:z0+d1,y,x:w}));
 const doors=(from:number,to:number,y=1,x=1.35):Door[]=>[1,-1].map(side=>({side:side as 1|-1,from,to,y,x}));
 const TUB:readonly Solid[]=[...deck(3.3,1.35),...both(s=>[box(s*1.08,s*1.3,1,2.4,-2.76,2.76),box(-1.3,1.3,1,2.4,s*2.66,s*2.8)])],TUB_DOORS=[...doors(2.75,3.2),...doors(-3.2,-2.75)];

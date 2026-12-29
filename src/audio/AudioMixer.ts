@@ -1,9 +1,11 @@
+import type {StructureGrade} from '../core/types';
 import type {Settings} from '../core/types';
 import {CUES,LEGACY_PLAY_CUES,type CueSpec} from './cues';
 import {clamp01,edgeFade,hashString,occlusionFilter,pickVariation,seededRandom,terrainOcclusion,type HeightSampler,type ShoreProbe,type SpatialSoundEvent,type Vec3Like} from './spatial';
 import {thunderVoice} from '../survival/storm';
 import {computeOceanFilterHz,computeRainFilterHz} from '../rendering/worldVisualEngine';
 import type {SynthLoop} from './synth';
+import {INSTRUMENT_HZ,MUSIC,MusicDirector,type MusicMoment,type MusicNote,type MusicOutput} from './music';
 import {RECORDED,isRecorded,recordingUrl,type RecordedLoop} from './recordings';
 export type LoopKind=SynthLoop|RecordedLoop;
 import {runSynthRequest,type SynthRequest,type SynthResult} from './synthJobs';
@@ -51,7 +53,7 @@ function setPannerPosition(p:PannerNode,pos:Vec3Like,t:number,tau=0){
  */
 interface RoofSound {hz:number;q:number;gain:number}
 /** Boards knock low, stone swallows most of it, sheet metal rattles bright. */
-const ROOF_SOUND:Record<'wood'|'stone'|'metal',RoofSound>={wood:{hz:520,q:.8,gain:.85},stone:{hz:210,q:.7,gain:.4},metal:{hz:2700,q:1.5,gain:.95}};
+const ROOF_SOUND:Record<StructureGrade,RoofSound>={wood:{hz:520,q:.8,gain:.85},stone:{hz:210,q:.7,gain:.4},metal:{hz:2700,q:1.5,gain:.95},armored:{hz:1500,q:1.2,gain:.6}};
 export class AudioMixer {
   private ctx:AudioContext|null=null;
   private master:GainNode|null=null;private limiter:DynamicsCompressorNode|null=null;private meter:AnalyserNode|null=null;
@@ -90,8 +92,10 @@ export class AudioMixer {
     this.limiter=ctx.createDynamicsCompressor();this.limiter.threshold.value=-6;this.limiter.knee.value=6;this.limiter.ratio.value=12;this.limiter.attack.value=.003;this.limiter.release.value=.25;
     this.master=ctx.createGain();this.master.gain.value=0;this.water=ctx.createBiquadFilter();this.water.type='lowpass';this.water.frequency.value=20000;this.water.Q.value=.5;this.master.connect(this.water);this.water.connect(this.limiter);this.limiter.connect(ctx.destination);
     this.meter=ctx.createAnalyser();this.meter.fftSize=2048;this.limiter.connect(this.meter);
-    const bus=()=>{const g=ctx.createGain();g.gain.value=0;g.connect(this.master!);return g;};
-    this.sfx=bus();this.ui=bus();this.ambience=bus();this.music=bus();this.nature=bus();this.animals=bus();
+    // What a closed cab keeps out passes through one more filter.
+    this.outside=ctx.createBiquadFilter();this.outside.type='lowpass';this.outside.frequency.value=20000;this.outside.Q.value=.4;this.outside.connect(this.master);
+    const bus=(to:AudioNode=this.master!)=>{const g=ctx.createGain();g.gain.value=0;g.connect(to);return g;};
+    this.sfx=bus();this.ui=bus();this.ambience=bus(this.outside);this.music=bus();this.nature=bus(this.outside);this.animals=bus(this.outside);this.score=bus();this.duck=ctx.createGain();this.duck.gain.value=1;this.duck.connect(this.score);
     this.beds=ctx.createGain();this.beds.connect(this.ambience);this.emitterBus=ctx.createGain();this.emitterBus.connect(this.ambience);
     this.setListenerParams(t);
     // Ambient beds (non-spatial): wind, foliage, rain and a faint distant ocean bed.
@@ -105,8 +109,8 @@ export class AudioMixer {
     const roofFilter=ctx.createBiquadFilter(),roofGain=ctx.createGain();roofFilter.type='bandpass';roofFilter.frequency.value=520;roofFilter.Q.value=.8;roofGain.gain.value=0;roofFilter.connect(roofGain);roofGain.connect(this.beds);this.roof={gain:roofGain,filter:roofFilter};
     const oceanFilter=ctx.createBiquadFilter();oceanFilter.type='lowpass';oceanFilter.frequency.value=750;oceanFilter.Q.value=.35;
     this.wind={gain:bed('wind',windFilter),filter:windFilter};this.foliage=bed('foliage');this.rain={gain:bed('rain',rainFilter,roofFilter),filter:rainFilter};this.oceanBed={gain:bed('surf',oceanFilter),filter:oceanFilter};
-    // Unchanged music pad.
-    const pad=ctx.createGain();pad.gain.value=.24;pad.connect(this.music);const low=ctx.createOscillator(),high=ctx.createOscillator(),padFilter=ctx.createBiquadFilter();padFilter.type='lowpass';padFilter.frequency.value=260;low.type='sine';high.type='sine';low.frequency.value=82.4;high.frequency.value=123.5;low.connect(padFilter);high.connect(padFilter);padFilter.connect(pad);low.start();high.start();
+    // Quiet drone of the menu; on the island the composed pieces take over.
+    const pad=ctx.createGain();pad.gain.value=.24;this.pad=pad;pad.connect(this.music);const low=ctx.createOscillator(),high=ctx.createOscillator(),padFilter=ctx.createBiquadFilter();padFilter.type='lowpass';padFilter.frequency.value=260;low.type='sine';high.type='sine';low.frequency.value=82.4;high.frequency.value=123.5;low.connect(padFilter);high.connect(padFilter);padFilter.connect(pad);low.start();high.start();
     // The browser loads its directional hearing data with the first HRTF panner and drops it with the last one; until then a near sound has no direction.
     this.directional=ctx.createPanner();this.directional.panningModel='HRTF';
     this.bindVisibility();
@@ -129,7 +133,7 @@ export class AudioMixer {
   setSettings(s:Settings){
     this.settings=s;if(!this.ctx)return;const t=this.ctx.currentTime;
     setParam(this.master?.gain,clamp01(s.masterVolume),t,.05);setParam(this.sfx?.gain,clamp01(s.effectsVolume),t,.05);setParam(this.ui?.gain,clamp01(s.effectsVolume),t,.05);
-    setParam(this.music?.gain,clamp01(s.musicVolume)*.045,t,.05);setParam(this.ambience?.gain,clamp01(s.ambientVolume),t,.05);setParam(this.nature?.gain,clamp01(s.natureVolume),t,.05);setParam(this.animals?.gain,clamp01(s.animalVolume),t,.05);
+    setParam(this.music?.gain,clamp01(s.musicVolume)*.045,t,.05);setParam(this.score?.gain,clamp01(s.musicVolume)*2,t,.05);setParam(this.ambience?.gain,clamp01(s.ambientVolume),t,.05);setParam(this.nature?.gain,clamp01(s.natureVolume),t,.05);setParam(this.animals?.gain,clamp01(s.animalVolume),t,.05);
     this.updateBeds();
   }
   setWeather(rain:number,wind?:number,storm?:number){
@@ -137,16 +141,45 @@ export class AudioMixer {
     if(Math.abs(next-this.lastRain)<.015&&Math.abs(w-this.wind01)<.02&&Math.abs(st-this.storm)<.02)return;
     this.lastRain=next;this.wind01=w;this.storm=st;this.updateBeds();
   }
+  private outside:BiquadFilterNode|null=null;private cabin=0;
+  /** Walls of a vehicle round the ears, 0 open air to 1 a closed cab: the world outside turns dull, the levers inside stay clear. */
+  setCabin(closed:number){const next=clamp01(closed);if(!this.ctx||Math.abs(next-this.cabin)<.02&&(next>0)===(this.cabin>0))return;this.cabin=next;setParam(this.outside?.frequency,next>0?20000*Math.pow(1100/20000,next):20000,this.ctx.currentTime,.18);}
+  private lying=0;
+  /** Lying snow swallows the leaves and takes the brightness off the wind. */
+  setSnow(snow:number){const next=clamp01(snow);if(Math.abs(next-this.lying)<.04&&(next>0)===(this.lying>0))return;this.lying=next;this.updateBeds();}
+
+  // --- Music
+  private score:GainNode|null=null;private duck:GainNode|null=null;private pad:GainNode|null=null;private ducked=0;private hush=0;private parts=new Map<number,{gain:GainNode;until:number}>();private notes=0;
+  private readonly musicOut:MusicOutput={
+    note:(voice,note,after)=>this.playNote(voice,note,after),
+    fade:(voice,seconds)=>{const part=this.parts.get(voice);if(!part||!this.ctx)return;setParam(part.gain.gain,0,this.ctx.currentTime,seconds/3.5);part.until=this.ctx.currentTime+seconds+1;},
+  };
+  readonly director=new MusicDirector(this.musicOut,(Date.now()%0x7fffffff)|1);
+  /** Per frame: which mood the place has. */
+  updateMusic(dt:number,moment:MusicMoment){
+    if(!this.ctx||!this.running)return;const t=this.ctx.currentTime;if(this.settings.musicVolume>0)this.director.update(dt,moment);
+    this.hush=Math.max(0,this.hush-dt);const goal=this.hush>0?1:0;if(goal!==this.ducked){this.ducked=goal;setParam(this.duck?.gain,goal?MUSIC.duck:1,t,goal?.12:.9);}
+    for(const [id,part] of this.parts)if(t>part.until){part.gain.disconnect();this.parts.delete(id);}
+  }
+  /** Loud things push the music back for a while. */
+  private loud(seconds:number){this.hush=Math.max(this.hush,seconds);}
+  private playNote(voice:number,note:MusicNote,after:number){
+    const ctx=this.ctx,pool=this.pools.get(`music.${note.instrument}`);if(!ctx||!this.duck||!pool?.length)return;const t=ctx.currentTime+after;let part=this.parts.get(voice);
+    if(!part){const gain=ctx.createGain();gain.gain.value=1;gain.connect(this.duck);part={gain,until:Infinity};this.parts.set(voice,part);}if(part.until===Infinity||part.until<t+12&&part.gain.gain.value>.5)part.until=t+20;
+    const source=ctx.createBufferSource(),gain=ctx.createGain(),nodes:AudioNode[]=[source,gain];source.buffer=pool[Math.floor(this.random()*pool.length)]!;source.playbackRate.value=note.hz/INSTRUMENT_HZ[note.instrument];gain.gain.value=note.gain;source.connect(gain);let tail:AudioNode=gain;
+    if(typeof ctx.createStereoPanner==='function'){const pan=ctx.createStereoPanner();pan.pan.value=note.pan;gain.connect(pan);tail=pan;nodes.push(pan);}tail.connect(part.gain);source.onended=()=>{for(const n of nodes)n.disconnect();};source.start(t);this.notes++;
+  }
+
   private cover:RoofSound|null=null;private closed=0;
   /** Rain on a roof: walls take the open rain away, the roof drums in the voice of what it is made of. */
-  setShelter(shelter:{roof:boolean;closed:number;cover:'wood'|'stone'|'metal'|null}){const cover=shelter.roof?ROOF_SOUND[shelter.cover??'wood']:null;if(cover===this.cover&&Math.abs(shelter.closed-this.closed)<.05)return;this.cover=cover;this.closed=shelter.roof?shelter.closed:0;this.updateBeds();}
+  setShelter(shelter:{roof:boolean;closed:number;cover:StructureGrade|null}){const cover=shelter.roof?ROOF_SOUND[shelter.cover??'wood']:null;if(cover===this.cover&&Math.abs(shelter.closed-this.closed)<.05)return;this.cover=cover;this.closed=shelter.roof?shelter.closed:0;this.updateBeds();}
   private hall:{send:GainNode;wet:GainNode;room:ConvolverNode}|null=null;private echo=0;
   /** Bare walls round the player, 0 outside to 1 deep in a tunnel: steps and engines come back from them and the weather stays outside. */
   setEcho(amount:number){
     const next=Math.max(0,Math.min(1,amount));if(!this.ctx||Math.abs(next-this.echo)<.02&&(next>0)===(this.echo>0))return;this.echo=next;const ctx=this.ctx;
     if(!this.hall&&next>0&&typeof ctx.createConvolver==='function'){
       const seconds=1.7,n=Math.round(ctx.sampleRate*seconds),tail=ctx.createBuffer(2,n,ctx.sampleRate),random=seededRandom(0x3e7a1);for(let c=0;c<2;c++){const d=tail.getChannelData(c);let low=0;for(let i=0;i<n;i++){const t=i/ctx.sampleRate;low+=((random()*2-1)-low)*(.55*Math.exp(-t*1.8)+.05);d[i]=i<ctx.sampleRate*.018?0:low*Math.exp(-t*3.6);}}
-      const room=ctx.createConvolver(),send=ctx.createGain(),wet=ctx.createGain();room.buffer=tail;wet.gain.value=0;send.gain.value=1;send.connect(room);room.connect(wet);wet.connect(this.master!);this.sfx!.connect(send);this.emitterBus!.connect(send);this.hall={send,wet,room};
+      const room=ctx.createConvolver(),send=ctx.createGain(),wet=ctx.createGain();room.buffer=tail;wet.gain.value=0;send.gain.value=1;send.connect(room);room.connect(wet);wet.connect(this.outside!);this.sfx!.connect(send);this.emitterBus!.connect(send);this.hall={send,wet,room};
     }
     setParam(this.hall?.wet.gain,.85*next,ctx.currentTime,.35);setParam(this.beds?.gain,1-.93*next,ctx.currentTime,.4);
   }
@@ -184,10 +217,10 @@ export class AudioMixer {
   private updateBeds(){
     if(!this.ctx||!this.wind)return;const t=this.ctx.currentTime,rain=this.lastRain,wind=this.wind01,storm=this.storm,layers=ambientLayerLevels(this.biome);
     const altitude=clamp01((this.listener.y-10)/45);
-    setParam(this.beds?.gain,1,t,.45);
+    /* walls of a tunnel keep the weather out */setParam(this.beds?.gain,1-.93*this.echo,t,.45);setParam(this.pad?.gain,this.worldActive?0:.24,t,1.5);
     setParam(this.wind.gain.gain,(.058+wind*.18+storm*.13)*layers.wind*(1+altitude*(.36+.34*wind)),t,.85);
-    setParam(this.wind.filter.frequency,400+wind*1050+storm*480,t,.85);
-    setParam(this.foliage?.gain,layers.foliage*(.38+wind*.75)*(this.worldActive?1:.6),t,1.4);
+    setParam(this.wind.filter.frequency,(400+wind*1050+storm*480)*(1-.22*this.lying),t,.85);
+    setParam(this.foliage?.gain,layers.foliage*(.38+wind*.75)*(1-.65*this.lying)*(this.worldActive?1:.6),t,1.4);
     setParam(this.rain?.gain.gain,Math.pow(rain,1.15)*(.52+storm*.40)*(this.cover?.72-.5*this.closed:1),t,.70);
     setParam(this.rain?.filter.frequency,computeRainFilterHz(rain,storm)*(this.cover?.7-.4*this.closed:1),t,.70);
     setParam(this.roof?.gain.gain,this.cover?Math.pow(rain,1.1)*(.8+storm*.35)*this.cover.gain:0,t,.45);
@@ -234,6 +267,7 @@ export class AudioMixer {
   private syncLoops(){
     const ctx=this.ctx!,t=ctx.currentTime,l=this.listener;
     const ranked=this.allEmitters().map(e=>({e,d:Math.hypot(e.position.x-l.x,e.position.y-l.y,e.position.z-l.z)})).filter(x=>x.d<x.e.max&&x.e.gain>0).sort((a,b)=>a.d-b.d).slice(0,MAX_LOOPS);
+    if(ranked.some(x=>(x.e.kind==='hornLow'||x.e.kind==='hornHigh'||x.e.kind==='heavyWork'||x.e.kind==='dieselWork')&&x.d<x.e.max*.3&&x.e.gain>.2))this.loud(1.2);
     const keep=new Set(ranked.map(x=>x.e.id));
     for(const {e,d} of ranked){
       let voice=this.loops.get(e.id);
@@ -386,6 +420,7 @@ export class AudioMixer {
     if(event.position){distance=Math.hypot(event.position.x-l.x,event.position.y-l.y,event.position.z-l.z);if(distance>=max){this.stats.voicesCulled++;return false;}}
     const pool=this.pool(event.cueId,cue),index=pickVariation(pool.length,this.lastVariation.get(event.cueId)??-1,this.random);this.lastVariation.set(event.cueId,index);
     // Voice limits: per cue, then globally — steal the oldest with a short fade.
+    if(/^(weapon|weather\.thunder\.(near|mid)|impact\.tree|ice\.break|ui\.alarm)/.test(event.cueId)&&distance<max*.5)this.loud(2.5);
     const same=this.voices.filter(v=>v.cue===event.cueId);if(same.length>=cue.maxVoices)this.stealVoice(same[0]);
     if(this.voices.length>=MAX_VOICES)this.stealVoice(this.voices.find(v=>!CUES[v.cue]?.keep)??this.voices[0]);
     const source=ctx.createBufferSource(),gain=ctx.createGain(),nodes:AudioNode[]=[source,gain];
@@ -399,7 +434,7 @@ export class AudioMixer {
       const panner=ctx.createPanner();panner.panningModel=distance<12?'HRTF':'equalpower';panner.distanceModel='inverse';panner.refDistance=cue.ref;panner.maxDistance=10000;panner.rolloffFactor=cue.rolloff;
       setPannerPosition(panner,event.position,t);tail.connect(panner);tail=panner;nodes.push(panner);
     }
-    tail.connect({ui:this.ui!,sfx:this.sfx,weather:this.ambience!,nature:this.nature!,animals:this.animals!}[cue.bus]);
+    tail.connect({ui:this.ui!,sfx:this.sfx,weather:this.ambience!,nature:this.nature!,animals:this.animals!,music:this.sfx}[cue.bus]);
     const voice:Voice={cue:event.cueId,source,gain,nodes,startedAt:t,released:false};
     source.onended=()=>this.releaseVoice(voice);
     source.start(t);this.voices.push(voice);this.stats.voicesStarted++;this.stats.peakVoices=Math.max(this.stats.peakVoices,this.voices.length);
@@ -473,6 +508,7 @@ export class AudioMixer {
       pools:this.pools.size,loopBuffers:this.loopBuffers.size,
       beds:{wind:+(this.wind?.gain.gain.value??0).toFixed(3),windCutoff:Math.round(this.wind?.filter.frequency.value??0),foliage:+(this.foliage?.gain.value??0).toFixed(3),rain:+(this.rain?.gain.gain.value??0).toFixed(3),roof:+(this.roof?.gain.gain.value??0).toFixed(3),roofHz:Math.round(this.roof?.filter.frequency.value??0),oceanBed:+(this.oceanBed?.gain.gain.value??0).toFixed(3)},
       buses:{master:+(this.master?.gain.value??0).toFixed(3),sfx:+(this.sfx?.gain.value??0).toFixed(3),ui:+(this.ui?.gain.value??0).toFixed(3),ambience:+(this.ambience?.gain.value??0).toFixed(3),nature:+(this.nature?.gain.value??0).toFixed(3),animals:+(this.animals?.gain.value??0).toFixed(3),music:+(this.music?.gain.value??0).toFixed(3)},
+      score:{gain:+(this.score?.gain.value??0).toFixed(3),duck:+(this.duck?.gain.value??1).toFixed(3),mood:this.director.playing,silence:+this.director.silence.toFixed(1),notes:this.notes,parts:this.parts.size},outsideHz:Math.round(this.outside?.frequency.value??0),
       shore:{...this.shore},weather:{rain:this.lastRain,wind:this.wind01,storm:this.storm},biome:this.biome,worldActive:this.worldActive,
       meter:{rmsDb:db(rms),peakDb:db(peak),limiterReductionDb:+(this.limiter?.reduction??0).toFixed(2)},
       stats:{...this.stats,updateMsAverage:this.stats.updates?this.stats.updateMs/this.stats.updates:0},
@@ -494,7 +530,7 @@ export class AudioMixer {
   async dispose(){
     for(const voice of [...this.voices])this.releaseVoice(voice);
     for(const voice of [...this.loops.values()])this.releaseLoop(voice);
-    const ctx=this.ctx;this.hall=null;this.echo=0;this.ctx=null;this.state='idle';this.ears=null;this.worker?.terminate();this.worker=null;this.jobs.clear();this.loopWaiters=[];this.pendingLoops.clear();this.pendingCues.clear();for(const source of this.bedSources){try{source.stop();}catch{/* never started */}source.disconnect();}this.bedSources=[];this.pools.clear();this.renderedVariations.clear();this.loopBuffers.clear();
+    const ctx=this.ctx;this.parts.clear();this.outside=null;this.cabin=0;this.hall=null;this.echo=0;this.ctx=null;this.state='idle';this.ears=null;this.worker?.terminate();this.worker=null;this.jobs.clear();this.loopWaiters=[];this.pendingLoops.clear();this.pendingCues.clear();for(const source of this.bedSources){try{source.stop();}catch{/* never started */}source.disconnect();}this.bedSources=[];this.pools.clear();this.renderedVariations.clear();this.loopBuffers.clear();
     if(ctx&&ctx.state!=='closed')await ctx.close();
   }
 }

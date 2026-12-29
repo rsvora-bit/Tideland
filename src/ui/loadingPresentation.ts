@@ -54,6 +54,8 @@ const czech:Record<string,string>={
   'Building navigation, station renderers and interaction data':'Příprava navigace, vykreslování stanic a interakcí',
   'Finalizing gameplay systems':'Dokončování herních systémů',
   'Syncing structures, held items, saves and the first simulation frame':'Synchronizace staveb, předmětů, uložených dat a simulace',
+  'Preparing the sea and vehicles':'Příprava moře a vozidel',
+  'Laboratories, boats, trains and their shaders':'Laboratoře, lodě, vlaky a jejich shadery',
   'Using prepared island':'Použití připraveného ostrova',
   'The menu preview already contains this seed, so the world can be reused':'Ostrov v náhledu už má požadovaný seed',
   'Compiling GPU shaders':'Kompilace GPU shaderů',

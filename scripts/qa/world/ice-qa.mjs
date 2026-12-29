@@ -1,0 +1,19 @@
+/** Ice on lakes and rivers in the running game: closed lake, walking on it, thaw that breaks it, open rivers, fishing, wading into thin ice, save.
+ *   TIDELAND_QA_URL=<QA build> node scripts/qa/world/ice-qa.mjs */
+import {openGame} from '../lib/play.mjs';
+const g=await openGame({name:'ice'}),{api}=g;await g.world(process.env.TIDELAND_QA_SEED||'731942');
+await api(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');a.setHourForTest(11);a.setWeatherForTest('clear');});
+const plan=await api(()=>{const p=window.__TIDELAND.freshForTest();return{lakes:p.lakes,streams:p.streams.map(s=>[...s])};}),l=[...plan.lakes].sort((a,b)=>b.rx*b.rz-a.rx*a.rz)[0];
+const edge=await api(l=>{const a=window.__TIDELAND;for(let k=0;k<24;k++){const q=k/24*Math.PI*2;for(let r=.8;r<1.6;r+=.03){const x=l.x+Math.cos(q)*l.rx*r,z=l.z+Math.sin(q)*l.rz*r,h=a.height(x,z);if(h>l.level+.15&&h<l.level+.9)return{x,y:h,z,dx:-Math.cos(q),dz:-Math.sin(q)};}}},l);
+const stage=s=>api(s=>window.__TIDELAND.winterForTest(s),s),me=()=>api(()=>{const a=window.__TIDELAND,p=a.sim().state.player.position,w=a.waterForTest();return{x:p.x,y:p.y,z:p.z,mode:w.mode,standing:!!a.iceForTest()?.standing};}),bank=async()=>{await api(e=>{const a=window.__TIDELAND;a.teleport({x:e.x-e.dx*3,y:a.height(e.x-e.dx*3,e.z-e.dz*3)+.2,z:e.z-e.dz*3});},edge);await g.wait(400);},over=()=>api(([e,l])=>window.__TIDELAND.lookAt({x:e.x+e.dx*14,y:l.level+.2,z:e.z+e.dz*14}),[edge,l]);
+await bank();await over();await g.wait(900);await g.shot('1-open');
+for(const [n,v] of [['2-first',.25],['3-thin',.55],['4-thick',.9]]){await stage('frozen');await api(v=>{const w=window.__TIDELAND.sim().state.progression.weather;w.ice=w.ice.map(()=>v);w.cover=w.cover.map(()=>v>.8?.35:0);},v);await over();await g.wait(700);await g.shot(n);}
+await stage('frozen');await bank();await over();await g.wait(700);await g.shot('5-snow-on-ice');
+await g.page.keyboard.down('KeyW');await g.wait(3200);await g.page.keyboard.up('KeyW');await g.wait(300);const on=await me();await g.shot('6-on-ice');g.check(on.standing&&on.mode==='dry'&&Math.abs(on.y-l.level)<.2,'thick ice carries a walker',JSON.stringify({...on,level:l.level}));
+await api(()=>window.__TIDELAND.save?.());await stage('melting');await api(()=>{const w=window.__TIDELAND.sim().state.progression.weather;w.ice=w.ice.map(()=>.6);});await g.wait(1600);const fell=await me();await g.shot('7-broken');g.check(!fell.standing&&fell.y<l.level-.3,'thawing ice gives way',JSON.stringify(fell));
+await stage('frozen');await g.wait(900);const swim=await me();g.check(!swim.standing&&swim.mode!=='dry','nobody is shut in under new ice',JSON.stringify(swim));
+const calm=plan.streams.flatMap(s=>s.slice(2,-4).map((p,i)=>({a:s[i+1],p,b:s[i+3]}))).filter(q=>q.a&&q.b&&q.p.level>2).map(q=>({...q,fall:(q.a.level-q.b.level)/Math.hypot(q.a.x-q.b.x,q.a.z-q.b.z)})).sort((a,b)=>a.fall-b.fall)[0];
+if(calm){const c=calm,d=Math.hypot(c.b.x-c.a.x,c.b.z-c.a.z);await api(([c,d])=>{const a=window.__TIDELAND,x=c.p.x-(c.b.z-c.a.z)/d*(c.p.half+1.6),z=c.p.z+(c.b.x-c.a.x)/d*(c.p.half+1.6);a.teleport({x,y:a.height(x,z)+.3,z});a.lookAt({x:c.b.x,y:c.b.level,z:c.b.z});},[c,d]);await g.wait(900);await g.shot('8-river');const k=await api(p=>window.__TIDELAND.iceForTest().at(p.x,p.z,p.level),c.p);g.check(k>0&&k<=.29,'a calm river freezes only along its banks',k);}
+const trap=await api(l=>{const s=window.__TIDELAND.sim(),shut=s.waterSpot({x:l.x,y:l.level,z:l.z});window.__TIDELAND.winterForTest('normal');return{shut,open:s.waterSpot({x:l.x,y:l.level,z:l.z})};},l);g.check(!trap.shut&&trap.open,'no fish through closed ice, again in open water',JSON.stringify(trap));
+await stage('normal');await bank();await g.wait(500);const after=await api(l=>window.__TIDELAND.iceForTest().at(l.x,l.z,l.level),l);g.check(after===0,'open water after the winter',after);
+await g.finish();await g.browser.close();

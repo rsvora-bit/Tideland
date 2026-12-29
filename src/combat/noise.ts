@@ -9,7 +9,7 @@ export function alertScavengersToNoise(actors:readonly WildlifeActor[],position:
     if(actor.species!=='islandScavenger'||actor.state==='dead')continue;
     const distance=Math.hypot(actor.position.x-position.x,actor.position.z-position.z)+Math.abs(actor.position.y-position.y)*.5;
     if(distance>radius)continue;
-    actor.alerted=true;actor.awareness=1;actor.canSeePlayer=false;
+    /* a noise shows nobody through a wall, but who is in the fight and sees the player is not blinded by his shots */if(!actor.alerted)actor.canSeePlayer=false;actor.alerted=true;actor.awareness=1;
     actor.lastKnownPlayer.x=position.x;actor.lastKnownPlayer.y=position.y;actor.lastKnownPlayer.z=position.z;
     actor.memorySeconds=Math.max(actor.memorySeconds,memorySeconds);alerted++;
   }

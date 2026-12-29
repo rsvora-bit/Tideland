@@ -48,8 +48,10 @@ describe('spatial helpers',()=>{
 });
 
 describe('procedural synthesis',()=>{
-  it('renders deterministic, finite, click-free variations below the headroom ceiling',()=>{
-    for(const [id,cue] of Object.entries(CUES)){
+  // A slow runner needs seconds for all of them at once, so every part has its own time limit.
+  const all=Object.entries(CUES),PARTS=8;
+  it.each(Array.from({length:PARTS},(_,i)=>i))('renders deterministic, finite, click-free variations below the headroom ceiling, part %i',part=>{
+    for(const [id,cue] of all.filter((_,i)=>i%PARTS===part)){
       const a=renderOneShot(cue.recipe,8000,11),b=renderOneShot(cue.recipe,8000,11),c=renderOneShot(cue.recipe,8000,12);
       expect(a,id).toEqual(b);
       expect(a.every(Number.isFinite),id).toBe(true);

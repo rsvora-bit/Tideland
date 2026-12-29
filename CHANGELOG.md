@@ -1,3 +1,48 @@
+## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)
+
+Survival 2.0: [plan](docs/V0.21.0-SURVIVAL-2-PLAN.md) · [what is done and open](docs/v0.21/BACKLOG.md).
+
+### Added
+
+- Inventory, crafting and research with search, favourites and clear reasons; seventeen survival items, blueprints, fuses and access cards.
+- Small Oil Rig and Large Oil Rig (new islands; worlds of earlier revisions stay as they are). The large rig was planned for v0.22.
+- Weapons with parts, rifle cartridges, armour, protective suit; armoured grade, barricade, trap, turret and raids. Planned for v0.22 as well.
+- Two ventilation shafts on the Large Oil Rig: open the grate with E and crawl to the next deck past the guards.
+- The inventory shows your character in 3D: drag to turn it, and what you wear is seen at once.
+- Your own shadow on the ground, from the sun and from the nearest lamp or fire at night.
+- The two oil rigs of a new island stand on opposite sides of it. Islands from before keep theirs.
+- Light switches at stops, on the petrol station and in the rooms and on the decks of both oil rigs.
+- New models of the scavengers, lookouts and guards, each with two faces. The tin helmet, the plate kilt and the metal face mask became the dockhand helmet, the plate apron and the louvred face guard.
+- Metro: doors open to technical rooms, stores and niches; each station has a light switch that the save remembers.
+- Sparks from the wheels when a train brakes hard.
+- Living map, cabs of four engines, ice, new music and sounds, crouch on C, console commands.
+
+### Final polish and Stage T
+
+- Save export/import as JSON, with an exact copy of older saves before the first overwrite.
+- Snow and mud footprints, puddle ripples, cold breath and frost on train windows.
+- Stage T adds visible ballistics and impacts, cover selection, flanking and tactical coordination. NPC aim and healing have visible interruptions.
+
+### Changed
+
+- The menu can be used at once; the island is prepared behind it with its progress shown, and a world opens when it is ready. Settings chosen meanwhile are kept.
+- A new game on the prepared island opens without waiting for laboratories, vehicles and their shaders: they are finished before.
+- Rigs and laboratories have a new look: wet and rusty legs, gratings you see through, deck numbers, a yellow helipad, pipes, tanks, steam and alarm beacons; ports into the deep, colours for each section, puddles and instruments.
+- New entrance houses and benches of the metro; concrete collars close the mouths of the tunnels; rails bend smoothly.
+- Laboratories carry position lights and are seen from much further in the water.
+- More foam on the deep sea; floating crates ride the waves.
+- Three.js and the physics engine are files of their own.
+
+### Fixed
+
+- FPS crosshair raycasts use a simple character box instead of every animated triangle and detail level.
+- SteadyBatch uploads index textures for single-piece batches; terrain and transport preparation use incremental steps.
+
+- A pack lost on a rig or in a laboratory stays there instead of moving to the coast.
+- No water effects on the stairs of a metro station below the level of the sea.
+- An open cab door leaves the way free. Flying below the ground no longer draws the island from below or prepares new shaders.
+- Steps on armoured floors sound like metal.
+
 ## v0.20.0 / EA-20.0 — World & Survival Overhaul (2026-12-27)
 
 [Release notes](docs/releases/v0.20.0.md) · [Development plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md).

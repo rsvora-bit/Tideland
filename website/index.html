@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
+  <link rel="stylesheet" href="./css/release-timeline.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -47,6 +48,11 @@
       <div class="section-footer"><a class="button button-outline" href="https://github.com/rsvora-bit/Tideland/releases">All GitHub Releases <span aria-hidden="true">↗</span></a><a class="text-link" href="https://rsvora-bit.github.io/Tideland/versions/">Open playable archive <span aria-hidden="true">↗</span></a></div>
     </section>
 
+    <section class="section-wrap" id="release-timeline" aria-labelledby="release-timeline-title">
+      <div class="section-heading"><p class="eyebrow">RELEASE RECORD</p><h2 id="release-timeline-title">Development <em>timeline</em></h2><p class="section-intro">Explore recent releases, commit activity and merged pull request changes.</p></div>
+      <div id="release-timeline-list" aria-live="polite"><p>See the <a href="https://github.com/rsvora-bit/Tideland/releases">GitHub releases</a> for the full history.</p></div>
+      <p class="timeline-method">Commit days count distinct UTC author dates between tags. They do not measure hours worked. Line changes are the final PR diff.</p>
+    </section>
     <section class="development-section section-wrap" id="development" aria-labelledby="development-title">
       <div class="development-copy"><div class="section-label"><span>03</span><span>IN THE MAKING</span></div><p class="eyebrow">A PROJECT WITH A PAPER TRAIL</p><h2 id="development-title">Made in<br><em>small steps.</em></h2><p>Tideland grows through focused checkpoints: build a feature, keep the worlds safe, test the change and record what happened. Its history includes an early Unity prototype before the browser game took shape.</p><p class="start-date">PROJECT HISTORY BEGINS <strong id="project-start">13 JUN 2026</strong></p><a class="text-link" href="https://github.com/rsvora-bit/Tideland/commits/main">Follow the source history <span aria-hidden="true">↗</span></a></div>
       <div class="stat-panel"><div class="stat-panel-head"><span>VERIFIABLE DEVELOPMENT DATA</span><span class="live-mark">● LOCAL SNAPSHOT</span></div><div class="stats-grid"><div><strong id="days-active">—</strong><span>DAYS SINCE START</span></div><div><strong id="commit-count">—</strong><span>REPOSITORY COMMITS</span></div><div><strong id="tag-count">—</strong><span>VERSION TAGS</span></div><div><strong id="capture-count">—</strong><span>HISTORICAL SCREENS</span></div></div><div class="stat-panel-foot"><span>Snapshot built from the checked-out Git history</span><span id="checkpoint-status">LOADING CHECKPOINT</span></div></div>
@@ -82,5 +88,6 @@
   <footer class="footer"><a class="wordmark" href="#home"><span class="mark" aria-hidden="true">T</span><span>TIDELAND</span></a><p>A world to survive. A shore to call home.</p><div class="footer-links"><a href="https://github.com/rsvora-bit/Tideland">GitHub</a><a href="https://github.com/rsvora-bit/Tideland/releases">Releases</a><a href="https://rsvora-bit.github.io/Tideland/">Play</a></div><small>© Tideland · Project site preview. Public game and version archive remain at their existing addresses.</small></footer>
 
   <dialog id="image-dialog" aria-label="Screenshot preview"><button class="dialog-close" type="button" aria-label="Close image preview">×</button><img id="dialog-image" alt=""><div id="dialog-caption" class="dialog-caption"></div></dialog>
+  <script type="module" src="./js/release-timeline.js"></script>
 </body>
 </html>

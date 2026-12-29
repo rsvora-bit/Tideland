@@ -6,7 +6,7 @@ import {SURVIVAL} from '../../../src/config/gameplay';
 import {validateGameState} from '../../../src/save/storage';
 import type {Structure,StructureGrade} from '../../../src/core/types';
 
-const DAY=SURVIVAL.DAY_LENGTH_SECONDS,health={wood:250,stone:600,metal:1000};
+const DAY=SURVIVAL.DAY_LENGTH_SECONDS,health={wood:250,stone:600,metal:1000,armored:2000};
 const piece=(id:string,grade:StructureGrade,x=0):Structure=>({id,pieceType:'foundation',position:{x,y:5,z:0},rotation:0,health:health[grade],maxHealth:health[grade],currentHealth:health[grade],grade}) as Structure;
 function base(stock:[string,number][]=[]){
   const sim=new GameSimulation(7,{x:0,y:5,z:0}),state=sim.state,core=createStation('core','homesteadCore',{x:2,y:5,z:0},0),chest=createStation('chest','storage',{x:4,y:5,z:0},0);

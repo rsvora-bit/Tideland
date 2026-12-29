@@ -3,6 +3,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {DepthAO,depthAOProfile} from './DepthAO';
 import {seaUniforms} from './sea/seaLight';
+import {HEAT_GLSL,HEATS,heatOnScreen,heatUniforms} from './heatHaze';
 import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
@@ -19,9 +20,10 @@ export function postColorProfile(quality:GraphicsQuality,profile:DevelopmentLigh
 
 /** Colours of the picture. Written into the output pass, so that grading, tone curve and screen colours cost one pass instead of two. */
 const grading={
-  uniforms:()=>({night:{value:0},storm:{value:0},dusk:{value:0},candidateProfile:{value:0},shaderStyle:{value:0},shafts:{value:null as THREE.Texture|null},shaftColor:{value:new THREE.Color(0,0,0)},...sunGlareUniforms()}),
+  uniforms:()=>({night:{value:0},storm:{value:0},dusk:{value:0},candidateProfile:{value:0},shaderStyle:{value:0},shafts:{value:null as THREE.Texture|null},shaftColor:{value:new THREE.Color(0,0,0)},...sunGlareUniforms(),...heatUniforms()}),
   code:`uniform float night;uniform float storm;uniform float dusk;uniform float candidateProfile,shaderStyle;uniform sampler2D shafts;uniform vec3 shaftColor;
     ${sunGlareCode}
+    ${HEAT_GLSL}
     // Cinematic Coast: cool shadows, warm lights, a soft S-curve. Vibrant Survival: weak colours gain more than strong ones, so greens live and nothing glows.
     vec3 styled(vec3 c){
       float l=dot(c,vec3(.2126,.7152,.0722)),top=max(c.r,max(c.g,c.b)),low=min(c.r,min(c.g,c.b)),rich=(top-low)/max(top,.0001),calm=1.-storm*.55;
@@ -42,7 +44,7 @@ const grading={
       }
       return max(c,0.);
     }
-    vec4 graded(){vec4 src=texture2D(tDiffuse,vUv);vec3 c=src.rgb+sunGlare(vUv);if(shaderStyle>.5){if(shaftColor.r>0.)c+=shaftColor*texture2D(shafts,vUv).r;return vec4(styled(c),src.a);}float l=dot(c,vec3(.2126,.7152,.0722));if(candidateProfile>.5){
+    vec4 graded(){vec4 src=texture2D(tDiffuse,heated(vUv));vec3 c=src.rgb+sunGlare(vUv);if(shaderStyle>.5){if(shaftColor.r>0.)c+=shaftColor*texture2D(shafts,vUv).r;return vec4(styled(c),src.a);}float l=dot(c,vec3(.2126,.7152,.0722));if(candidateProfile>.5){
       // Keep HDR highlights, avoid an additive black-level lift or another tone map.
       float saturation=1.015-storm*.12;vec3 toned=mix(vec3(l),c,saturation);
       float midtoneWeight=1.-smoothstep(.15,1.2,l);
@@ -120,6 +122,10 @@ export class WorldPostFX {
   setStyle(style:ShaderStyle):void{if(style===this.style)return;this.style=style;this.grade.shaderStyle.value=styleIndex(style);this.primed=style==='original';this.syncOcclusion();if(style==='original')this.setAir(null);}
   setAir(air:StyleAir|null,color=this.sunGlow.color,sunColor=color,clock=0):void{const on=!!air&&air.density>0;this.ssao.setAir(on?air!.density:0,air?.falloff??.05,air?.sun??0,air?.banks??0,color,sunColor,this.sunGlow.direction,clock);if(on!==this.styleAirOn){this.styleAirOn=on;this.syncPasses();}}
 
+  /** Hot air in sight, nearest first, with its width in metres. The place on the screen follows the eye of this frame. */
+  private heats:readonly {x:number;y:number;z:number;wide:number}[]=[];
+  setHeat(list:readonly {x:number;y:number;z:number;wide:number}[],clock:number):void{this.heats=list;this.grade.heatTime.value=clock%512;}
+  private syncHeat():void{const camera=this.renderPass.camera as THREE.PerspectiveCamera;this.grade.heatAspect.value=camera.aspect;for(let i=0;i<HEATS;i++){const h=this.heats[i],at=this.grade.heatAt.value[i]!;if(h)heatOnScreen(camera,h,h.wide,at);else at.set(0,0,1,0);}}
   /** Glare around the sun when the player looks towards it. `amount` already holds height, clouds and water. */
   setSun(direction:THREE.Vector3,color:THREE.Color,amount:number):void{this.sunGlow.direction.copy(direction);this.sunGlow.color.copy(color);this.sunGlow.amount=amount;}
   private syncSun():void{
@@ -133,7 +139,7 @@ export class WorldPostFX {
     this.shafts.enabled=weight>.004||!this.primed&&this.enabled;if(this.enabled)this.primed=true;color.copy(this.sunGlow.color).multiplyScalar(weight*(this.style==='ultra'?.88:.62));
   }
   render():void{
-    this.syncSun();
+    this.syncSun();this.syncHeat();
     {const fog=this.renderPass.scene.fog,view=seaUniforms.seaView.value;this.ssao.uniforms.murk!.value=view>.01&&fog instanceof THREE.FogExp2?fog.density*view:0;}
     if(this.enabled){/* The number of passes may be odd; the world is still always drawn into the same buffer. */this.composer.writeBuffer=this.composer.renderTarget1;this.composer.readBuffer=this.composer.renderTarget2;this.composer.render();this.renderedProfiles.ao=this.ssao.enabled?this.aoPreview:null;this.renderedProfiles.color=this.output.enabled?this.colorPreview:null;}
     else{this.renderer.render(this.renderPass.scene,this.renderPass.camera);this.renderedProfiles.ao=null;this.renderedProfiles.color=null;}

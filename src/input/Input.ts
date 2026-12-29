@@ -27,6 +27,12 @@ export function shouldSuppressBrowserShortcut(code:string,ctrlKey:boolean):boole
   return ctrlKey&&/^(Key[A-Z]|Digit\d)$/.test(code);
 }
 
+/** Ctrl crouches, and so does this key: with it Ctrl+W, which closes the tab before the page hears of it, is never pressed. */
+export const SECOND_CROUCH='KeyC';
+export function secondCrouch(keybinds:Readonly<Record<string,string>>):{of:string;also:string}|null{
+  return Object.values(keybinds).includes(SECOND_CROUCH)?null:{of:keybinds.crouch!,also:SECOND_CROUCH};
+}
+
 export class Input {
   readonly keys = new Set<string>();
   locked = false;
@@ -80,7 +86,9 @@ export class Input {
   private resetLook(){
     this.lookFilter.clear();
   }
-  down(...keys:string[]) {return keys.some(k=>this.keys.has(k));}
+  /** A second key for one action, for as long as the player has not given that key other work. */
+  second:{of:string;also:string}|null=null;
+  down(...keys:string[]) {const s=this.second;return keys.some(k=>this.keys.has(k)||!!s&&k===s.of&&this.keys.has(s.also));}
   async lock() {try {await this.canvas.requestPointerLock();this.lastLockError=null;}catch(error) {this.lastLockError=error instanceof Error?`${error.name}: ${error.message}`:String(error);console.warn('[Tideland] Pointer Lock request failed',this.lastLockError);}}
   release(){if(document.pointerLockElement)document.exitPointerLock();this.keys.clear();this.resetLook();}
   dispose(){this.resetLook();this.handlers.forEach(fn=>fn());}

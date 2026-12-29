@@ -1,14 +1,17 @@
 import type {Vec3} from '../core/types';
 import type {Station} from './stations';
+import {nextProcess,PROCESS_LAYOUTS} from './processing';
 
 /** Metres a switch reaches; everything inside the reach of one switch shares its power. */
 export const POWER_RANGE=11;
 /** Watts. One fuelled generator is far more than a homestead needs, so bases built before renewable power keep working. */
-export const WATTS={generator:600,windGenerator:45,solarPanel:50,waterWheel:60,lamp:5,wallLamp:4,homesteadCore:10} as const;
+export const WATTS={generator:600,windGenerator:45,solarPanel:50,waterWheel:60,lamp:5,wallLamp:4,homesteadCore:10,electricFurnace:30,autoTurret:10} as const;
 /** Watt-seconds of a full battery bank and the most it takes in or gives out: a small house for one night. */
 export const BATTERY={CAPACITY:18000,FLOW:60} as const;
 export interface PowerAir {/** Share of full power the river gives a wheel standing here. */flow?:(p:Vec3)=>number;hour:number;weather:'clear'|'rain'|'fog'|'storm'|'snow';elapsed:number}
-const SOURCES=['generator','windGenerator','solarPanel','waterWheel'],LOADS=['lamp','wallLamp','homesteadCore'];
+const SOURCES=['generator','windGenerator','solarPanel','waterWheel'],LOADS=['lamp','wallLamp','homesteadCore','electricFurnace','autoTurret'];
+/** A furnace that is off or has nothing to melt takes nothing, nor does a turret that is off. */
+const demand=(s:Station)=>s.kind==='electricFurnace'?(s.active&&(s.job||'recipe' in nextProcess(PROCESS_LAYOUTS.electricFurnace!,s.inventory))?WATTS.electricFurnace:0):s.kind==='autoTurret'&&!s.active?0:WATTS[s.kind as 'lamp'];
 export const LEVEL_KINDS:readonly string[]=['windGenerator','solarPanel','waterWheel','batteryBank','rainCollector'];
 
 export function solarOutput(air:PowerAir):number{const h=((air.hour%24)+24)%24;return Math.max(0,Math.min(1,(h-6)/2.5,(18.5-h)/2.5))*{clear:1,fog:.5,snow:.35,rain:.3,storm:.15}[air.weather];}
@@ -30,7 +33,7 @@ export function powerNetworks(stations:readonly Station[]):PowerNetwork[]{
   const root=(i:number):number=>{while(parent[i]!==i){parent[i]=parent[parent[i]!]!;i=parent[i]!;}return i;},near=(a:Vec3,b:Vec3)=>(a.x-b.x)**2+(a.z-b.z)**2<=POWER_RANGE**2;
   stations.forEach((s,i)=>{if(!SOURCES.includes(s.kind)&&!LOADS.includes(s.kind)&&s.kind!=='batteryBank')return;const k=key(cell(s.position.x),cell(s.position.z)),list=buckets.get(k);if(list)list.push(i);else buckets.set(k,[i]);});
   stations.forEach((s,i)=>{if(s.kind!=='powerSwitch'||!s.active)return;const cx=cell(s.position.x),cz=cell(s.position.z);for(let x=cx-1;x<=cx+1;x++)for(let z=cz-1;z<=cz+1;z++)for(const j of buckets.get(key(x,z))??[])if(near(stations[j]!.position,s.position)){parent[root(j)]=root(i);joined.add(j);}});
-  const nets=new Map<number,PowerNetwork>();for(const i of joined){const r=root(i),s=stations[i]!;let net=nets.get(r);if(!net)nets.set(r,net={members:[],batteries:[],supply:0,load:0,live:false});net.members.push(s);if(s.kind==='batteryBank')net.batteries.push(s);net.supply+=outputWatts(s);if(LOADS.includes(s.kind))net.load+=WATTS[s.kind as 'lamp'];}
+  const nets=new Map<number,PowerNetwork>();for(const i of joined){const r=root(i),s=stations[i]!;let net=nets.get(r);if(!net)nets.set(r,net={members:[],batteries:[],supply:0,load:0,live:false});net.members.push(s);if(s.kind==='batteryBank')net.batteries.push(s);net.supply+=outputWatts(s);if(LOADS.includes(s.kind))net.load+=demand(s);}
   for(const net of nets.values())net.live=net.supply>=net.load&&net.supply>0||net.supply+net.batteries.filter(b=>(b.level??0)>.002).length*BATTERY.FLOW>=net.load&&net.batteries.some(b=>(b.level??0)>.002);
   return [...nets.values()];
 }

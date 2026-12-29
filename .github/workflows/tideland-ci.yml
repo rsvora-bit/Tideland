@@ -26,8 +26,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Cancel superseded ordinary dev runs safely, but never cancel main or an explicit full-release validation.
-  group: tideland-ci-${{ github.ref }}-${{ (github.event_name == 'workflow_dispatch' && (inputs.tier == '' || inputs.tier == 'full-release')) && 'release-lock' || 'dev' }}
+  # Push and pull_request events for the same head commit share one run group.
+  # Never cancel main or an explicit full-release validation.
+  group: tideland-ci-${{ github.event.pull_request.head.sha || github.sha }}-${{ (github.event_name == 'workflow_dispatch' && (inputs.tier == '' || inputs.tier == 'full-release')) && 'release-lock' || 'dev' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || (inputs.tier != '' && inputs.tier != 'full-release')) }}
 
 jobs:

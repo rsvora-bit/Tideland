@@ -1,10 +1,12 @@
+import {railPoint,railWay} from './railCurve';
 import {RAIL_STEP,sidingAt,type RailLine} from './transport';
 import {COUPLER,LOAD_MASS,STOCK,VEHICLES,type VehicleKind} from './rollingStock';
 import type {ItemId,Vec3} from '../core/types';
+import {isItemId} from '../items/definitions';
 
 export type Cargo=Partial<Record<ItemId,number>>;
 /** One vehicle. `flip`: it looks against the way the line runs. `aside`: the passing track it stands on, -1 for the main line. */
-export interface Car{id:number;kind:VehicleKind;flip:boolean;aside:number;/** Engines: cans in the tank, step of the power lever (-3 back to 3 ahead, as the driver sees it) and the lamps. */fuel?:number;notch?:number;lights?:boolean;cargo?:Cargo;/** Room that is not the one of the kind: the store of the freight terminal. */room?:number}
+export interface Car{id:number;kind:VehicleKind;flip:boolean;aside:number;/** Engines: cans in the tank, step of the power lever (-3 back to 3 ahead, as the driver sees it) and the lamps. */fuel?:number;notch?:number;lights?:boolean;/** Shut half doors of the cab: 1 the left one, 2 the right one. */doors?:number;cargo?:Cargo;/** Room that is not the one of the kind: the store of the freight terminal. */room?:number}
 /** Coupled vehicles, the foremost along the line first. `at`: metres along the line of the middle of the first one. */
 export interface Rake{at:number;/** Metres a second, forward along the line. */speed:number;cars:Car[]}
 export interface RailState{version:2;next:number;rakes:Rake[];/** Points at both ends of every passing track: true leads to it. */points:[boolean,boolean][];/** Goods in the racks of the freight terminal. */store?:Cargo}
@@ -44,13 +46,17 @@ export function newRailway(line:RailLine):RailState{
 }
 const num=(v:unknown,a:number,b:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=a&&v<=b,pair=(v:unknown):boolean=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='boolean');
 const validFirst=(t:FirstTrain):boolean=>num(t.at,0,1e5)&&num(t.speed,-30,30)&&num(t.notch,-3,5)&&num(t.fuel,0,10)&&pair(t.points)&&pair(t.aside);
+/** Pieces the racks of the freight terminal hold. */
+export const STORE_ROOM=2400;
+/** Pieces of a saved load, or Infinity when it names something that is not an item or counts it wrongly. */
+const goods=(v:unknown):number=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([item,n])=>isItemId(item)&&Number.isInteger(n)&&num(n,1,1e4))?Object.values(v as Record<string,number>).reduce((a,b)=>a+b,0):Infinity;
 export function validTrain(value:unknown):value is RailState{
   if(!value||typeof value!=='object')return false;if((value as {version:unknown}).version===1)return validFirst(value as unknown as FirstTrain);const s=value as RailState;
-  if(s.version!==2||!num(s.next,1,1e6)||!Array.isArray(s.rakes)||s.rakes.length>40||!Array.isArray(s.points)||s.points.length>12||!s.points.every(pair)||s.store!==undefined&&!(s.store&&typeof s.store==='object'&&Object.values(s.store).every(v=>Number.isInteger(v)&&num(v,1,1e4))))return false;const seen=new Set<number>();
+  if(s.version!==2||!num(s.next,1,1e6)||!Array.isArray(s.rakes)||s.rakes.length>40||!Array.isArray(s.points)||s.points.length>12||!s.points.every(pair)||s.store!==undefined&&!(s.store&&goods(s.store)<=STORE_ROOM))return false;const seen=new Set<number>();
   return s.rakes.every(r=>!!r&&num(r.at,0,1e5)&&num(r.speed,-30,30)&&Array.isArray(r.cars)&&r.cars.length>0&&r.cars.length<=40&&r.cars.every(c=>{
     if(!c||!num(c.id,1,s.next-1)||seen.has(c.id)||!VEHICLES.includes(c.kind)||typeof c.flip!=='boolean'||!Number.isInteger(c.aside)||c.aside< -1||c.aside>=s.points.length)return false;seen.add(c.id);const spec=STOCK[c.kind];
-    if(spec.engine&&!(num(c.fuel,0,spec.engine.tank)&&num(c.notch,-TRAIN.STEPS,TRAIN.FAST)&&Number.isInteger(c.notch)&&typeof c.lights==='boolean'))return false;
-    return !spec.cargo||!!c.cargo&&typeof c.cargo==='object'&&Object.values(c.cargo).every(v=>Number.isInteger(v)&&num(v,1,1e4))&&loadOf(c)<=spec.cargo.room;}));
+    if(spec.engine&&!(num(c.fuel,0,spec.engine.tank)&&num(c.notch,-TRAIN.STEPS,TRAIN.FAST)&&Number.isInteger(c.notch)&&typeof c.lights==='boolean'&&(c.doors===undefined||Number.isInteger(c.doors)&&num(c.doors,0,3))))return false;
+    return !spec.cargo||goods(c.cargo)<=spec.cargo.room;}));
 }
 /** A loaded railway stands: nobody holds a lever. Vehicles that would stand in each other are moved apart, never lost. */
 export function restTrain(saved:RailState,line:RailLine):RailState{
@@ -64,9 +70,8 @@ export function restTrain(saved:RailState,line:RailLine):RailState{
 /** Metres a track lies beside the main line, signed. */
 export const trackOffset=(line:RailLine,metres:number,aside:number):number=>aside<0?0:sidingAt(line,mod(metres,line.length),aside);
 export function pointAt(line:RailLine,metres:number,aside=-1):Vec3{
-  const n=line.points.length,v=mod(metres,line.length)/RAIL_STEP,i=Math.floor(v)%n,t=v-Math.floor(v),a=line.points[i]!,b=line.points[(i+1)%n]!,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t};
-  if(aside<0)return p;const side=(k:number)=>{const q=line.points[mod(k-1,n)]!,r=line.points[mod(k+1,n)]!,l=Math.hypot(r.x-q.x,r.z-q.z)||1;return[-(r.z-q.z)/l,(r.x-q.x)/l];},s=side(i),u=side(i+1),da=sidingAt(line,i*RAIL_STEP,aside),db=sidingAt(line,mod((i+1)*RAIL_STEP,line.length),aside);
-  p.x+=s[0]!*da*(1-t)+u[0]!*db*t;p.z+=s[1]!*da*(1-t)+u[1]!*db*t;return p;
+  const v=mod(metres,line.length)/RAIL_STEP,p=railPoint(line.points,v);
+  if(aside<0)return p;const w=railWay(line.points,v),l=Math.hypot(w.x,w.z)||1,d=sidingAt(line,mod(metres,line.length),aside);p.x-=w.z/l*d;p.z+=w.x/l*d;return p;
 }
 export interface CarPose{x:number;y:number;z:number;yaw:number;pitch:number;/** Turn of the rear and the front bogie against the frame, as the vehicle looks. */bogies:[number,number]}
 const turn=(v:number)=>Math.atan2(Math.sin(v),Math.cos(v));

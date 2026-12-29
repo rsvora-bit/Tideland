@@ -1,10 +1,14 @@
+import {flashes,flashMesh} from './combat/muzzleFlash';
 import {reflectSky} from './skyReflection';
 import * as THREE from 'three';
 import {pauseSnow} from './snowCover';
+import {pauseClouds} from './cloudShade';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rockGeometry} from '../world/models';
 import {flameMaterial} from './Flame';
 import {TorchFlame} from './torchFlame';
+import {isFirearm} from '../combat/firearms';
+import type {WeaponLook} from './viewmodel/types';
 import type {ItemId} from '../core/types';
 import {metalSurfaceMaps,woodMaterial,stoneMaterial} from './materials';
 import {SwimStroke,type SwimMotion} from './viewmodel/swimStroke';
@@ -41,7 +45,7 @@ function detailedMetal(color:string,roughness:number,metalness:number,seed:numbe
   const material=new THREE.MeshStandardMaterial({color,map:baseColorMap??maps.color,roughness,metalness,roughnessMap:maps.roughness,normalMap:maps.normal,normalScale:new THREE.Vector2(.075,.075)});
   material.userData.textures=[...(baseColorMap?[baseColorMap]:[maps.color]),maps.roughness,maps.normal];reflectSky(material,'held-metal','(1.-roughnessFactor)*.8');return material;
 }
-const hiddenItems:ItemId[]=['wood','stone','metal','ore','fiber','scrap','gears','wiring','machineParts','techParts','pistolAmmo','shotgunShells','campfire','storage','furnace','bedroll','workbench1','workbench2','workbench3','generator','powerSwitch','lamp'];
+const hiddenItems:ItemId[]=['wood','stone','metal','ore','fiber','scrap','gears','wiring','machineParts','techParts','pistolAmmo','shotgunShells','rifleAmmo','campfire','storage','furnace','bedroll','workbench1','workbench2','workbench3','generator','powerSwitch','lamp'];
 
 const WARMUP_ITEMS:readonly ItemId[]=['rock','torch','hatchet','pickaxe','hammer','spear','bow','plan','salvageRevolver','fieldShotgun','docksideCleaver','quarryMaul','berries','bandage','canteen'];
 
@@ -69,6 +73,8 @@ export class HeldItem {
       const found=mesh as THREE.Mesh,p=found.geometry.getAttribute('position'),box=new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute),v=new THREE.Vector3(),tip=new THREE.Vector3(),origin=new THREE.Vector3();if(box.isEmpty())return false;let far=-1;for(let i=0;i<p.count;i++){const d=v.fromBufferAttribute(p,i).distanceToSquared(origin);if(d>far){far=d;tip.copy(v);}}this.rod={mesh:found,tip};}
     if(!this.rod.mesh.parent){this.rod=null;return false;}this.rod.mesh.updateWorldMatrix(true,false);this.camera.updateMatrixWorld();out.copy(this.rod.tip).applyMatrix4(this.rod.mesh.matrixWorld).project(this.camera);return Number.isFinite(out.x)&&out.z<1;
   }
+  /** A machine in the hands: 0 off, about .25 ticking over, 1 at work. The game sets it, the hands only shake with it. */
+  engine=0;private engineBlend=0;
   /** Burning state of the hand torch; the game decides, this only animates. */
   readonly torch=new TorchFlame();
   private flameOuter:THREE.Mesh|null=null;
@@ -76,7 +82,7 @@ export class HeldItem {
   // Kept for the session: disposing the only user of a program relinks it on every equip.
   private readonly paper=new THREE.MeshStandardMaterial({color:'#638b97',roughness:1,side:THREE.DoubleSide});
   private readonly planLine=new THREE.MeshBasicMaterial({color:'#c6d5ca'});
-  private readonly muzzleFlashes={shotgun:HeldItem.flash(0xffa94c),revolver:HeldItem.flash(0xffd17a)};
+  private readonly muzzleFlashes={shotgun:HeldItem.flash(),revolver:HeldItem.flash()};
   private readonly flameMaterials=[flameMaterial(),flameMaterial()] as const;
   private bowString:THREE.Mesh|null=null;
   private bowArrow:THREE.Group|null=null;
@@ -123,7 +129,7 @@ export class HeldItem {
     const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.frustumCulled=false;o.renderOrder=100;parent.add(o);return o;
   }
 
-  private static flash(color:number){return new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});}
+  private static flash(){return flashMesh('Muzzle flash',.15,.24).material;}
 
   private clearHand(){
     const shared=[this.skin,this.sleeve,this.glove,this.gloveWear,this.wood,this.stone,this.pickaxeStone,this.metal,this.shellCasing,this.brass,this.cylinderBore,this.wrap,this.rust,this.cleaverBlade,this.quarrySteel,this.paper,this.planLine,this.muzzleFlashes.shotgun,this.muzzleFlashes.revolver,...this.flameMaterials] as THREE.Material[];
@@ -256,7 +262,7 @@ export class HeldItem {
         const barrel=this.mesh(new THREE.CylinderGeometry(.033,.037,.31,12),this.metal,.27,.07,-.96,weapon);barrel.rotation.x=Math.PI/2;const muzzle=this.mesh(new THREE.CylinderGeometry(.038,.038,.035,10),this.wrap,.27,.07,-1.12,weapon);muzzle.rotation.x=Math.PI/2;const cylinder=this.mesh(new THREE.CylinderGeometry(.066,.066,.14,12),this.metal,.27,.035,-.55,weapon);cylinder.rotation.x=Math.PI/2;cylinder.name='Revolver cylinder';
         const chamberParts:THREE.BufferGeometry[]=[];for(let i=0;i<6;i++){const angle=i*Math.PI/3,disc=new THREE.CircleGeometry(.012,8);disc.translate(Math.cos(angle)*.044,Math.sin(angle)*.044,.071);chamberParts.push(disc);}const chamberGeometry=mergeGeometries(chamberParts,false);chamberParts.forEach(part=>part.dispose());if(!chamberGeometry)throw new Error('Could not assemble revolver cylinder chambers');const chamberFace=this.mesh(chamberGeometry,this.cylinderBore,.27,.035,-.55,weapon);chamberFace.name='Revolver six chamber face';
         const hammer=this.mesh(new THREE.BoxGeometry(.065,.085,.075),this.metal,.27,.15,-.59,weapon);hammer.rotation.x=-.25;const sight=this.mesh(new THREE.BoxGeometry(.035,.035,.045),this.rust,.27,.135,-1.08,weapon);const trigger=this.mesh(new THREE.TorusGeometry(.046,.007,6,14,Math.PI),this.wrap,.27,-.01,-.72,weapon);trigger.rotation.x=Math.PI/2;this.addArm(-1,-.13,-.13,-.59,.18,true);}
-      const flashMaterial=shotgun?this.muzzleFlashes.shotgun:this.muzzleFlashes.revolver;flashMaterial.opacity=0;this.muzzleFlash=this.mesh(new THREE.ConeGeometry(.075,.24,7),flashMaterial,shotgun?.27:.27,.08,shotgun?-1.34:-1.18,weapon);this.muzzleFlash.rotation.x=-Math.PI/2;this.muzzleFlash.renderOrder=104;this.muzzleFlash.visible=false;
+      const flashMaterial=shotgun?this.muzzleFlashes.shotgun:this.muzzleFlashes.revolver;flashMaterial.opacity=0;this.muzzleFlash=this.mesh(flashMesh('Muzzle flash',.15,.24).geometry,flashMaterial,.27,.08,shotgun?-1.22:-1.06,weapon);this.muzzleFlash.rotation.x=-Math.PI/2;this.muzzleFlash.renderOrder=104;this.muzzleFlash.visible=false;
     }else if(item==='bow'){
       const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.05,-.30,0),new THREE.Vector3(.37,.02,-.05),new THREE.Vector3(.05,.34,0));
       this.mesh(new THREE.TubeGeometry(curve,18,.018,8,false),this.wood,.20,.04,-.68);
@@ -329,7 +335,9 @@ export class HeldItem {
   private throwTarget=0;private throwDraw=0;private throwSwing=0;
   /** Contact recoil is separate from the pre-contact swing so hits feel physical. */
   impact(){this.recoil=1;if(this.overlayActive())this.overlay!.impact();}
-  firearmShot(){if(this.unequip>0)return;if(this.overlayActive())this.overlay!.fire?.();if(!this.muzzleFlash)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92;}
+  firearmShot(){if(this.unequip>0)return;if(this.overlayActive())this.overlay!.fire?.();if(!this.muzzleFlash)return;this.muzzleFlashTime=.09;this.muzzleFlash.visible=true;this.muzzleFlash.rotateY(1.9);(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=.92*flashes.gain;}
+  /** Where the flash of the last shot is seen, in screen coordinates of -1 to 1. */
+  muzzleOnScreen():THREE.Vector3|null{const flash=this.overlayActive()?this.overlay!.lit:this.muzzleFlash;if(!flash)return null;flash.updateWorldMatrix(true,false);const p=new THREE.Vector3().setFromMatrixPosition(flash.matrixWorld).project(this.camera);return Math.abs(p.x)<1&&Math.abs(p.y)<1?p:null;}
   inspect(){if(this.hand.children.length&&this.unequip<=0){this.inspectTime=1.35;this.swing=0;}}
   look(dx:number,dy:number){
     this.lookTarget.x=THREE.MathUtils.clamp(this.lookTarget.x-dx*.000075,-.045,.045);
@@ -363,14 +371,16 @@ export class HeldItem {
   }
   /** Hands go down and the tool out of sight, while waking up. */
   stowed=false;private stowBlend=0;
+  /** Fitted parts, rounds and aiming of the weapon in hand. */
+  weapon:WeaponLook={parts:[],loaded:0,aim:0};
   update(dt:number,speed:number,sprinting=false,crouching=false,bowDraw=0,reloadProgress=0){
-    this.t+=dt;this.torch.update(dt);const strike=this.active==='torch'?this.torch.gesture:0;
+    this.t+=dt;this.torch.update(dt);this.engineBlend=THREE.MathUtils.damp(this.engineBlend,this.engine,this.engine>this.engineBlend?16:7,dt);const run=this.engineBlend>.01?this.engineBlend:0,blows=this.active==='jackhammer',beat=blows?Math.abs(Math.sin(this.t*31.4)):Math.sin(this.t*91),shakeX=run*(blows?.0012:.0016)*Math.sin(this.t*77),shakeY=run*(blows?beat*.0085:beat*.0017),press=THREE.MathUtils.smoothstep(run,.35,1);const strike=this.active==='torch'?this.torch.gesture:0;
     if(this.unequip>0){this.unequip=Math.max(0,this.unequip-dt*5.8);if(this.unequip===0&&this.pending!==undefined)this.build(this.pending);}
     this.equip=Math.max(0,this.equip-dt*5.2);
     const swingRate=this.active==='quarryMaul'?2.25:this.active==='pickaxe'?2.65:this.active==='hammer'?3.35:this.active==='hatchet'?3.15:this.active==='docksideCleaver'?3.65:this.active==='rock'?3.55:4.1;
     this.swing=Math.max(0,this.swing-dt*swingRate);
     this.recoil=Math.max(0,this.recoil-dt*7.8);
-    this.muzzleFlashTime=Math.max(0,this.muzzleFlashTime-dt);if(this.muzzleFlash){this.muzzleFlash.visible=this.muzzleFlashTime>0;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=Math.min(.92,this.muzzleFlashTime*14);}
+    this.muzzleFlashTime=Math.max(0,this.muzzleFlashTime-dt);if(this.muzzleFlash){this.muzzleFlash.visible=this.muzzleFlashTime>0;(this.muzzleFlash.material as THREE.MeshBasicMaterial).opacity=Math.min(.92,this.muzzleFlashTime*14)*flashes.gain;}
     this.inspectTime=Math.max(0,this.inspectTime-dt);
     this.sprintBlend=THREE.MathUtils.damp(this.sprintBlend,sprinting?1:0,9,dt);
     this.crouchBlend=THREE.MathUtils.damp(this.crouchBlend,crouching?1:0,8,dt);
@@ -425,7 +435,7 @@ export class HeldItem {
     );
     if(this.bowString){this.bowString.position.x=.05-this.bowDraw*.21;this.bowString.scale.y=1-this.bowDraw*.12;}
     if(this.bowArrow){this.bowArrow.visible=this.bowDraw>.08;this.bowArrow.position.x=.14-this.bowDraw*.18;}
-    if((this.active==='salvageRevolver'||this.active==='fieldShotgun')&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
+    if(isFirearm(this.active)&&this.reloadProgress>0){this.hand.rotation.x-=Math.sin(this.reloadProgress*Math.PI)*.20;this.hand.rotation.z+=this.reloadProgress*.11;this.hand.position.y-=Math.sin(this.reloadProgress*Math.PI)*.035;}
 
     if(this.swimming){
       const k=this.pinned?0:.6,pose={x:this.lookSway.x*k,y:-this.stowBlend*.62+this.lookSway.y*.5*k,z:0,pitch:this.lookSway.y*k,yaw:-this.lookSway.x*k,roll:this.lookSway.x*.583*k};
@@ -434,10 +444,11 @@ export class HeldItem {
       // Same procedural feel as the legacy hand (look sway, walk bob, sprint and
       // crouch), without the procedural swing/recoil that the overlay authors itself.
       const pose=this.overlayPose;
-      pose.x=this.aspectOffset+walkX+throwX+sipX+strain+this.lookSway.x*.7;pose.y=walkY-this.stowBlend*.62+throwY+sipY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025;
+      pose.x=this.aspectOffset+shakeX-press*.03+walkX+throwX+sipX+strain+this.lookSway.x*.7;pose.y=walkY+shakeY+press*.02-this.stowBlend*.62+throwY+sipY+strike*.045-this.sprintBlend*.075-this.crouchBlend*.025;pose.z=-press*.085+throwZ+sipZ+this.lookSway.y*.48+this.sprintBlend*.025;
       pose.pitch=throwPitch*.42+sipPitch*.6-strike*.2+this.lookSway.y*.9+this.sprintBlend*.10;pose.yaw=-this.lookSway.x*.75;pose.roll=this.lookSway.x*.55-this.sprintBlend*.13;
       // Scrubbed hold straight from gameplay (undamped, so the authored clip owns the easing).
-      this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):this.active==='salvageRevolver'||this.active==='fieldShotgun'?THREE.MathUtils.clamp(reloadProgress,0,1):0);
+      this.overlay!.setHold?.(this.active==='bow'?THREE.MathUtils.clamp(bowDraw,0,1):isFirearm(this.active)?THREE.MathUtils.clamp(reloadProgress,0,1):0);
+      this.overlay!.setWeapon?.(this.weapon);
       this.overlay!.setFlame?.(this.torch.level);
       this.overlay!.update(dt,pose);
     }
@@ -460,7 +471,7 @@ export class HeldItem {
     const autoClear=renderer.autoClear;renderer.autoClear=false;
     // Cost of this pass alone (GameApp accumulates renderer.info across the frame's passes).
     const info=renderer.info?.autoReset===false?renderer.info.render:null,calls=info?.calls??0,triangles=info?.triangles??0;
-    try{renderer.clearDepth();pauseSnow(()=>renderer.render(this.scene,this.camera));}finally{renderer.autoClear=autoClear;}
+    try{renderer.clearDepth();pauseSnow(()=>pauseClouds(()=>renderer.render(this.scene,this.camera)));}finally{renderer.autoClear=autoClear;}
     if(info){this.lastPass.calls=info.calls-calls;this.lastPass.triangles=info.triangles-triangles;}
   }
 }

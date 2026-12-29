@@ -489,5 +489,414 @@
   ],
   "hand": false,
   "state": "function done"
+ },
+ "medicalSyringe": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Heals over time, short boost",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "detoxPills": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Lowers radiation and poison",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "oreTea": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "More ore for 20 minutes",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "woodTea": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "More wood for 20 minutes",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "scrapTea": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "More scrap for 20 minutes",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "electricFuse": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Feeds a locked door for four minutes",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "blueAccessCard": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Opens doors of the second level",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "redAccessCard": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Opens doors of the third level",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "sewingKit": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Repairs worn clothing",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "blueprint": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Teaches one recipe without research",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "salvagedAxe": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Felling tool of the second bench",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "salvagedIcepick": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Mining tool of the second bench",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "chainsaw": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Powered felling, burns fuel",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "jackhammer": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Powered mining",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "fieldPack": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Twelve more slots, saved with the player",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "electricFurnace": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Smelts on electricity",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "mixingTable": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Brews teas and medicine",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "gearLocker": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Keeps three outfits and swaps them",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "crossbow": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Quiet ranged weapon",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "pipeShotgun": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "pumpShotgun": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "semiAutoPistol": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "fieldSmg": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "semiAutoRifle": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "huntingRifle": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "assaultRifle": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Firearm",
+  "needs": [],
+  "hand": true,
+  "state": "new in v0.21"
+ },
+ "rifleAmmo": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Cartridges of the rifles",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "holosight": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Weapon part: sight",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21",
+  "uses": [
+   "put on a weapon"
+  ]
+ },
+ "silencer": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Weapon part: noise",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21",
+  "uses": [
+   "put on a weapon"
+  ]
+ },
+ "weaponFlashlight": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Weapon part: light",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21",
+  "uses": [
+   "put on a weapon"
+  ]
+ },
+ "semiAutoBody": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Found frame of the pistol",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "smgBody": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Found frame of the submachine gun",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "rifleBody": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Found frame of the rifles",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "coffeeCanHelmet": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Head armour",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "roadsignKilt": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Leg armour",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "metalFacemask": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Best head armour",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "hazmatSuit": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Sealed suit for four places",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "woodBarricade": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Hurts and slows whoever touches it; raiders hack through",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "shotgunTrap": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Fires shells at raiders within 5 m",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
+ },
+ "autoTurret": {
+  "grade": "A",
+  "stage": 21,
+  "priority": "P1",
+  "visual": "",
+  "work": "Takes a gun, its rounds and 10 W; watches 25 m",
+  "needs": [],
+  "hand": false,
+  "state": "new in v0.21"
  }
 }

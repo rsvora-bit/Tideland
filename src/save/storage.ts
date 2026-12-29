@@ -1,7 +1,12 @@
 import {OCEAN_HALF} from '../world/seaFloor';
 import {validAirDrop} from '../survival/airDrop';
+import {validRaids} from '../survival/raids';
 import {validPlacePower} from '../survival/placePower';
 import {validLabs} from '../survival/labs';
+import {validAccess} from '../survival/access';
+import {validBoost} from '../survival/boosts';
+import {PACK_SLOTS} from '../survival/fieldPack';
+import {validLearnt} from '../crafting/blueprints';
 import {isShaderStyle} from '../rendering/shaderStyle';
 import {validTrain} from '../world/train';
 import {validCraft} from '../world/craft';
@@ -12,7 +17,7 @@ import {VEGETATION_DISTANCES,vegetationDistanceFrom} from '../config/vegetationD
 import {cleanMarkers} from '../survival/mapMarkers';
 import {validateStations} from '../survival/stations';
 import {normalizeFov} from '../camera/FirstPersonProjection';
-import type { EquipmentSlot, GameState, ItemId, ItemStack, PlayerStats, SaveSlotSummary, Settings, Structure, Vec3 } from '../core/types';
+import type { EquipmentSlot, GameState, ItemId, ItemStack, PlayerStats, SaveSlotSummary, Settings, Structure,StructureGrade, Vec3 } from '../core/types';
 import { DEFAULT_KEYBINDS, DEFAULT_SETTINGS } from '../config/balance';
 import { BUILDING_RULES, INVENTORY, SAVE } from '../config/gameplay';
 import { ITEMS, isItemId } from '../items/definitions';
@@ -20,9 +25,10 @@ import { RECIPES } from '../crafting/recipes';
 import { PIECES, validateStructurePlacement } from '../building/rules';
 import {migrateStructure} from '../building/grades';
 import {ensureTech,validTechNode} from '../crafting/techTree';
-import {EQUIPMENT} from '../combat/equipment';
+import {outfitFits} from '../combat/equipment';
+import {attachmentsFit} from '../combat/attachments';
 import {maxDurability} from '../combat/durability';
-import {FIREARMS} from '../combat/firearms';
+import {roundsFit} from '../combat/rounds';
 
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const finite = (value: unknown, min = -1e6, max = 1e6): value is number => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
@@ -30,7 +36,7 @@ const integer = (value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value 
 const identifier = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 128 && value !== '__proto__' && value !== 'constructor' && value !== 'prototype';
 const position = (value: unknown): value is Vec3 => record(value) && finite(value.x) && finite(value.y) && finite(value.z);
 const stats = (value: unknown): value is PlayerStats => record(value) && ['health', 'hunger', 'thirst', 'stamina'].every(key => finite(value[key], 0, 100));
-const stack = (value: unknown): value is ItemStack => record(value) && isItemId(value.itemId) && integer(value.count, 1, ITEMS[value.itemId].maxStack) && (value.condition===undefined||(maxDurability(value.itemId)>0&&finite(value.condition,1,maxDurability(value.itemId)))) && (value.loadedAmmo===undefined||(Object.hasOwn(FIREARMS,value.itemId)&&value.count===1&&integer(value.loadedAmmo,0,FIREARMS[value.itemId as keyof typeof FIREARMS]!.magazineSize)));
+const stack = (value: unknown): value is ItemStack => record(value) && isItemId(value.itemId) && integer(value.count, 1, ITEMS[value.itemId].maxStack) && (value.condition===undefined||(maxDurability(value.itemId)>0&&finite(value.condition,1,maxDurability(value.itemId)))) && roundsFit(value as unknown as ItemStack) && attachmentsFit(value as unknown as ItemStack);
 const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
   if(player.equipmentCondition===undefined)return true;
   if(!record(player.equipmentCondition))return false;
@@ -44,19 +50,21 @@ const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
 
 /** Reject the whole snapshot, rather than silently discarding the player's saved items. */
 /** Half the edge of a saved world in metres, by its generation and revision. */
-function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===13?OCEAN_HALF:value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9||value.worldRevision===10||value.worldRevision===11||value.worldRevision===12?832:640):360;}
+function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===13||value.worldRevision===14?OCEAN_HALF:value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9||value.worldRevision===10||value.worldRevision===11||value.worldRevision===12?832:640):360;}
 export function validateGameState(value: unknown): value is GameState {
   // The menu accepts ten digit seeds. Keep the complete safe-integer range
   // here so a valid custom island can be saved and continued later.
   if (!record(value) || value.version !== 1 || !integer(value.seed, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER) || !finite(value.elapsed, 0, 1e10) || !finite(value.timeOfDay, 0, 24) || !integer(value.nextId, 1)) return false;
   if (value.worldGeneration !== undefined && value.worldGeneration !== 1 && value.worldGeneration !== 2 && value.worldGeneration !== 3 && value.worldGeneration !== 4 && value.worldGeneration !== 5) return false;
-  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9 && value.worldRevision !== 10 && value.worldRevision !== 11 && value.worldRevision !== 12 && value.worldRevision !== 13) return false;
-  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9 || value.worldRevision === 10 || value.worldRevision === 11 || value.worldRevision === 12 || value.worldRevision === 13) && value.worldGeneration !== 5) return false;
+  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9 && value.worldRevision !== 10 && value.worldRevision !== 11 && value.worldRevision !== 12 && value.worldRevision !== 13 && value.worldRevision !== 14) return false;
+  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9 || value.worldRevision === 10 || value.worldRevision === 11 || value.worldRevision === 12 || value.worldRevision === 13 || value.worldRevision === 14) && value.worldGeneration !== 5) return false;
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
   if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
   if(value.player.salve!==undefined&&!finite(value.player.salve,0,600)||value.player.warmth!==undefined&&!finite(value.player.warmth,0,3600))return false;
+  if(['rush','detox'].some(k=>(value.player as Record<string,unknown>)[k]!==undefined&&!finite((value.player as Record<string,unknown>)[k],0,600))||!validBoost(value.player.boost))return false;
+  const pack=value.player.pack;if(pack!==undefined&&(!Array.isArray(pack)||pack.length!==PACK_SLOTS||!pack.every(item=>item===null||stack(item))||pack.some(Boolean)&&(!record(value.player.equipment)||value.player.equipment.back!=='fieldPack')))return false;
   if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
-  if(value.player.equipment!==undefined&&(!record(value.player.equipment)||Object.entries(value.player.equipment).some(([slot,item])=>!['head','body','legs','feet','back'].includes(slot)||typeof item!=='string'||!EQUIPMENT[item as keyof typeof EQUIPMENT]||EQUIPMENT[item as keyof typeof EQUIPMENT]!.slot!==slot)||new Set(Object.values(value.player.equipment)).size!==Object.values(value.player.equipment).length))return false;
+  if(value.player.equipment!==undefined&&(!record(value.player.equipment)||!outfitFits(value.player.equipment)))return false;
   if(!equipmentConditionValid(value.player))return false;
   if (!Array.isArray(value.inventory) || value.inventory.length !== INVENTORY.SLOTS || !value.inventory.every(item => item === null || stack(item)) || !integer(value.activeSlot, 0, INVENTORY.HOTBAR_SLOTS - 1)) return false;
   if (!Array.isArray(value.structures) || value.structures.length > BUILDING_RULES.MAX_STRUCTURES || !Array.isArray(value.drops) || value.drops.length > SAVE.MAX_DROPS) return false;
@@ -66,9 +74,9 @@ export function validateGameState(value: unknown): value is GameState {
     if (!record(entry) || !identifier(entry.id) || ids.has(entry.id) || typeof entry.pieceType !== 'string' || !Object.hasOwn(PIECES, entry.pieceType) || !position(entry.position) || !finite(entry.rotation) || !finite(entry.createdAt, 0, value.elapsed)) return false;
     if ((entry.parentId !== undefined && !identifier(entry.parentId)) || (entry.socketId !== undefined && !identifier(entry.socketId)) || (entry.open !== undefined && typeof entry.open !== 'boolean') || (entry.locked !== undefined && (entry.pieceType!=='door'||typeof entry.locked!=='boolean'))) return false;
     if ((entry.parentId === undefined) !== (entry.socketId === undefined)) return false;
-    if(entry.grade!==undefined&&!['wood','stone','metal'].includes(entry.grade as string))return false;
+    if(entry.grade!==undefined&&!['wood','stone','metal','armored'].includes(entry.grade as string))return false;
     if(entry.flipped!==undefined&&(entry.pieceType!=='door'||typeof entry.flipped!=='boolean'))return false;
-    const expectedMax=({wood:250,stone:600,metal:1000}[(entry.grade??'wood') as 'wood'|'stone'|'metal']);
+    const expectedMax=({wood:250,stone:600,metal:1000,armored:2000}[(entry.grade??'wood') as StructureGrade]);
     if(entry.maxHealth!==undefined&&entry.maxHealth!==expectedMax)return false;
     const health=entry.currentHealth??entry.health??expectedMax;
     if(!finite(health,0,expectedMax)||entry.health!==undefined&&!finite(entry.health,0,expectedMax)||entry.currentHealth!==undefined&&!finite(entry.currentHealth,0,expectedMax))return false;
@@ -89,10 +97,13 @@ export function validateGameState(value: unknown): value is GameState {
     if (!record(job) || typeof job.recipeId !== 'string' || !Object.hasOwn(RECIPES, job.recipeId) || !finite(job.total, 0, 3600) || !finite(job.remaining, 0, job.total) || job.total !== RECIPES[job.recipeId].craftTime) return false;
   }
   if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm','snow'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
+    if(p.rigEdition!==undefined&&p.rigEdition!==1&&p.rigEdition!==2)return false;
+    if(p.darkStations!==undefined&&(!Array.isArray(p.darkStations)||p.darkStations.length>64||!p.darkStations.every(identifier)))return false;
     if(p.lootEdition!==undefined&&!integer(p.lootEdition,1,2))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
-    if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)))return false;
-    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;if(weather.cover!==undefined&&(!Array.isArray(weather.cover)||weather.cover.length!==16||weather.cover.some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool','flakes','force','spell','chill'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
+    if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)||!validLearnt(p.tech.recipes)))return false;
+    if(!validAccess(p.access))return false;
+    const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;for(const bands of [weather.cover,weather.ice])if(bands!==undefined&&(!Array.isArray(bands)||bands.length!==16||bands.some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool','flakes','force','spell','chill'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;
     if(p.train!==undefined&&!validTrain(p.train))return false;
@@ -109,7 +120,7 @@ export function validateGameState(value: unknown): value is GameState {
     for(const s of p.stations){if(ids.has(s.id))return false;ids.add(s.id);const generated=/^(?:station|deathbag)-(\d+)$/.exec(s.id);if(generated&&Number(generated[1])>=value.nextId)return false;}
     const washedAshore=p.washedAshore;if(record(washedAshore)&&washedAshore.position!==undefined){const id=washedAshore.sequence===undefined?'event-washed-ashore':`event-washed-ashore-${washedAshore.sequence}`,cache=p.stations.some(s=>s.id===id&&s.kind==='loot');if(cache===washedAshore.resolved)return false;}
     const radioSignal=p.radioSignal,radioCache=p.stations.some(s=>s.id==='event-radio-signal'&&s.kind==='loot');if(record(radioSignal)?radioCache===radioSignal.resolved:radioCache)return false;
-    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validLabs(p.labs))return false;
+    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validRaids(p.raids)||!validLabs(p.labs))return false;
   }
   return true;
 }
@@ -130,6 +141,36 @@ function decodeSave(raw:string|null):SaveEnvelope|null {
   } catch { /* Invalid or partial browser storage entry. */ }
   return null;
 }
+/** One copy of what every slot held before this version wrote into it. `KEPT` lists the slots that are settled; a `b` marks those with a copy. */
+const KEPT='tideland:backup:v0.21:slots',backupKey=(slot:number):string=>`tideland:backup:v0.21:slot:${slot}`;
+const kept=():Map<number,boolean>=>new Map((localStorage.getItem(KEPT)??'').split(',').filter(Boolean).map(part=>[parseInt(part,10),part.endsWith('b')]));
+const setKept=(all:ReadonlyMap<number,boolean>):void=>localStorage.setItem(KEPT,[...all].map(([slot,copy])=>`${slot}${copy?'b':''}`).join(','));
+/** False when there is no room for the copy: then the older save must not be touched. */
+function keepOlder(slot:number):boolean{
+  const all=kept();if(all.has(slot))return true;const raw=localStorage.getItem(slotKey(slot));
+  try{if(raw!==null)localStorage.setItem(backupKey(slot),raw);all.set(slot,raw!==null);setKept(all);return true;}catch{try{localStorage.removeItem(backupKey(slot));}catch{/* Nothing was written. */}return false;}
+}
+/** True when a save waits because its older version could not be copied; a file made by `exportSave` settles it. */
+export function backupMissing(slot:number):boolean{try{return !kept().has(slot)&&localStorage.getItem(slotKey(slot))!==null;}catch{return false;}}
+/** The exact text of a slot, or of the copy of its older version, for a file. */
+export function exportSave(slot:number,older=false):{name:string;text:string}|null{
+  try{
+    const text=localStorage.getItem(older?backupKey(slot):slotKey(slot)),save=decodeSave(text);if(text===null||!save)return null;
+    if(!older&&!kept().has(slot))keepOlder(slot);
+    return{name:`tideland-slot${slot}-seed${save.state.seed}${older?'-v0.20':''}-${new Date(save.savedAt||Date.now()).toISOString().slice(0,16).replace(/[:T]/g,'-')}.json`,text};
+  }catch{return null;}
+}
+/** After the player has the file, saving goes on even without a copy in the browser. */
+export function settleBackup(slot:number):void{try{const all=kept();if(!all.has(slot)){all.set(slot,false);setKept(all);}}catch{/* Storage can be unavailable. */}}
+/** Puts a save from a file into the first empty slot; nothing that is there is replaced. */
+export function importSave(text:string):{slot:number}|{error:'invalid'|'full'|'storage'}{
+  const save=decodeSave(text);if(!save)return{error:'invalid'};const slot=listSaveSlots().find(s=>!s.exists)?.slot;if(!slot)return{error:'full'};
+  try{
+    if(localStorage.getItem(slotKey(slot))!==null)return{error:'full'};
+    localStorage.setItem(slotKey(slot),save.savedAt?text:JSON.stringify({savedAt:Date.now(),state:JSON.parse(text) as GameState} satisfies SaveEnvelope));
+    /* the save in the file may be an old one, so it is copied before the first write too */const all=kept();if(all.get(slot)===false){all.delete(slot);setKept(all);}return{slot};
+  }catch{return{error:'storage'};}
+}
 function migrateLegacySave():void {
   try {
     const legacy=localStorage.getItem(SAVE.GAME_KEY);if(!legacy)return;
@@ -145,7 +186,7 @@ const summarize=(slot:number,savedAt:number,state:GameState):SaveSlotSummary=>({
 export function saveGame(state: GameState, slot=1): boolean {
   try {
     if (!validateGameState(state)) return false;
-    migrateLegacySave();
+    migrateLegacySave();if(!keepOlder(slot))return false;
     const canonical=migrateState(state);
     const savedAt=Date.now(),raw=JSON.stringify({savedAt,state:canonical} satisfies SaveEnvelope);
     localStorage.setItem(slotKey(slot), raw);
@@ -160,12 +201,12 @@ export function loadGame(slot=1): GameState | null {
 
 export function listSaveSlots():SaveSlotSummary[] {
   try {
-    migrateLegacySave();
+    migrateLegacySave();const copies=kept(),copy=(slot:number)=>copies.get(slot)?{backup:true}:{};
     return Array.from({length:SAVE.SLOT_COUNT},(_,index)=>{
-      const slot=index+1,raw=localStorage.getItem(slotKey(slot)),known=summaries.get(slot);if(raw!==null&&known?.raw===raw)return {...known.summary};
+      const slot=index+1,raw=localStorage.getItem(slotKey(slot)),known=summaries.get(slot);if(raw!==null&&known?.raw===raw)return {...known.summary,...copy(slot)};
       const decoded=decodeSave(raw);
-      if(!decoded||raw===null){summaries.delete(slot);return {slot,exists:false};}
-      const summary=summarize(slot,decoded.savedAt,decoded.state);summaries.set(slot,{raw,summary});return {...summary};
+      if(!decoded||raw===null){summaries.delete(slot);return {slot,exists:false,...copy(slot)};}
+      const summary=summarize(slot,decoded.savedAt,decoded.state);summaries.set(slot,{raw,summary});return {...summary,...copy(slot)};
     });
   } catch { return Array.from({length:SAVE.SLOT_COUNT},(_,index)=>({slot:index+1,exists:false})); }
 }
@@ -177,7 +218,7 @@ export function latestSaveSlot():number|null {
 }
 export function hasSave(slot?:number): boolean {return slot===undefined?listSaveSlots().some(save=>save.exists):loadGame(slot)!==null;}
 export function deleteSave(slot:number):void {try{migrateLegacySave();localStorage.removeItem(slotKey(slot));if(slot===1)localStorage.removeItem(SAVE.GAME_KEY);}catch{/* Storage can be unavailable. */}}
-export function resetSave(): void {try{localStorage.removeItem(SAVE.GAME_KEY);for(let slot=1;slot<=SAVE.SLOT_COUNT;slot++)localStorage.removeItem(slotKey(slot));}catch{/* Storage can be unavailable. */}}
+export function resetSave(): void {try{localStorage.removeItem(SAVE.GAME_KEY);for(let slot=1;slot<=SAVE.SLOT_COUNT;slot++){localStorage.removeItem(slotKey(slot));localStorage.removeItem(backupKey(slot));}localStorage.removeItem(KEPT);}catch{/* Storage can be unavailable. */}}
 
 export const FPS_LIMITS:readonly number[]=[0,30,60,75,90,120,144,165,240];
 /** Version 3 switched motion blur off once for everyone: the old Ultra preset had turned it on unasked. A later choice is kept. */

@@ -8,13 +8,16 @@ export const BUILDING_GRADES:Record<StructureGrade,GradeDefinition>={
   wood:{health:250,label:'Wood',resource:'wood'},
   stone:{health:600,label:'Stone',resource:'stone'},
   metal:{health:1000,label:'Metal',resource:'metal'},
+  /** Plates of high quality metal over the metal piece. */
+  armored:{health:2000,label:'Armored',resource:'hqMetal'},
 };
 
-const UPGRADE_COSTS:Record<PieceType,Record<'stone'|'metal',number>>={
-  foundation:{stone:160,metal:140},wall:{stone:100,metal:90},doorway:{stone:90,metal:80},
-  floor:{stone:120,metal:110},roof:{stone:120,metal:110},door:{stone:60,metal:55},
-  triFoundation:{stone:80,metal:70},pileFoundation:{stone:180,metal:150},triFloor:{stone:60,metal:55},window:{stone:90,metal:80},shutter:{stone:25,metal:25},
-  halfWall:{stone:50,metal:45},lowWall:{stone:35,metal:32},frame:{stone:50,metal:45},hatchFloor:{stone:105,metal:95},hatch:{stone:30,metal:30},stairs:{stone:120,metal:105},ramp:{stone:80,metal:70},
+export type UpgradeGrade=Exclude<StructureGrade,'wood'>;
+const UPGRADE_COSTS:Record<PieceType,Record<UpgradeGrade,number>>={
+  foundation:{stone:160,metal:140,armored:25},wall:{stone:100,metal:90,armored:20},doorway:{stone:90,metal:80,armored:16},
+  floor:{stone:120,metal:110,armored:22},roof:{stone:120,metal:110,armored:22},door:{stone:60,metal:55,armored:12},
+  triFoundation:{stone:80,metal:70,armored:13},pileFoundation:{stone:180,metal:150,armored:28},triFloor:{stone:60,metal:55,armored:11},window:{stone:90,metal:80,armored:16},shutter:{stone:25,metal:25,armored:5},
+  halfWall:{stone:50,metal:45,armored:10},lowWall:{stone:35,metal:32,armored:7},frame:{stone:50,metal:45,armored:9},hatchFloor:{stone:105,metal:95,armored:19},hatch:{stone:30,metal:30,armored:6},stairs:{stone:120,metal:105,armored:21},ramp:{stone:80,metal:70,armored:14},
 };
 const WOOD_REPAIR_BASE:Record<PieceType,number>={foundation:60,wall:45,doorway:35,floor:45,roof:45,door:35,
   triFoundation:30,pileFoundation:110,triFloor:25,window:40,shutter:15,halfWall:25,lowWall:18,frame:25,hatchFloor:40,hatch:20,stairs:60,ramp:35};
@@ -36,8 +39,8 @@ export function migrateStructure(structure:Structure):Structure{
   return structure;
 }
 
-export function nextGrade(structure:Structure):StructureGrade|null{const grade=structureGrade(structure);return grade==='wood'?'stone':grade==='stone'?'metal':null;}
-export function upgradeCost(structure:Structure):Partial<Record<ItemId,number>>|null{const next=nextGrade(structure);return next?{[BUILDING_GRADES[next].resource]:UPGRADE_COSTS[structure.pieceType][next as 'stone'|'metal']}:null;}
+export function nextGrade(structure:Structure):StructureGrade|null{const grade=structureGrade(structure);return grade==='wood'?'stone':grade==='stone'?'metal':grade==='metal'?'armored':null;}
+export function upgradeCost(structure:Structure):Partial<Record<ItemId,number>>|null{const next=nextGrade(structure);return next?{[BUILDING_GRADES[next].resource]:UPGRADE_COSTS[structure.pieceType][next as UpgradeGrade]}:null;}
 export function resourceCount(state:GameState,cost:Partial<Record<ItemId,number>>):{required:number;have:number;item:ItemId}{const [item,required]=Object.entries(cost)[0] as [ItemId,number];return {item,required,have:itemCount(state.inventory,item)};}
 
 /** Validate on a copy, then consume once and apply. Failed upgrades never mutate inventory or structure state. */

@@ -6,6 +6,7 @@ import type {FreshWaterPlan} from '../world/freshWater';
 export interface FishingHost {
   scene:THREE.Scene;ui:HTMLElement;camera:THREE.PerspectiveCamera;
   plan():FreshWaterPlan|null;heightAt(x:number,z:number):number;seaAt(x:number,z:number):number;
+  /** Is there ice over this water? */frozen?(x:number,z:number):boolean;
   memory():FishingMemory;elapsed():number;hour():number;rain():number;
   bait():number;useBait():void;wearRod(amount:number):void;give(portions:number):void;
   say(text:string):void;sound(cue:string,at?:Vec3,volume?:number):void;splash(at:Vec3,strength:number):void;ring(at:Vec3,size:number):void;swing():void;
@@ -34,15 +35,15 @@ export class FishingService {
     if(p==='waiting'){this.stop();this.host.swing();return;}
     this.cast();
   }
-  private aim():{x:number;z:number;spot:FishingSpot}|'far'|'shallow'{
+  private aim():{x:number;z:number;spot:FishingSpot}|'far'|'shallow'|'ice'{
     const eye=this.host.camera.position,d=this.host.camera.getWorldDirection(this.a),flat=Math.hypot(d.x,d.z)||1;let hit:number=FISHING.REACH;
     for(let s=1;s<=FISHING.REACH;s+=.4){const x=eye.x+d.x/flat*s,z=eye.z+d.z/flat*s,y=eye.y+d.y/flat*s,ground=this.host.heightAt(x,z);if(ground>y)return 'far';if(y<=this.host.seaAt(x,z)+.02){hit=s;break;}}
     // A look above the water still casts as far as the line flies.
-    const x=eye.x+d.x/flat*hit,z=eye.z+d.z/flat*hit,spot=fishingSpot(this.host.plan(),x,z,this.host.heightAt,this.host.seaAt(x,z));return spot&&hit>1.8?{x,z,spot}:'shallow';
+    const x=eye.x+d.x/flat*hit,z=eye.z+d.z/flat*hit,spot=this.host.frozen?.(x,z)?null:fishingSpot(this.host.plan(),x,z,this.host.heightAt,this.host.seaAt(x,z));return spot&&hit>1.8?{x,z,spot}:this.host.frozen?.(x,z)?'ice':'shallow';
   }
   private cast():void{
     const cs=this.host.cs();if(this.host.bait()<=0){this.host.say(cs?'Potřebuješ návnadu · vyrob ji z plodů nebo masa':'You need bait · make it from berries or meat');this.host.sound('ui.error');return;}
-    const to=this.aim();if(typeof to==='string'){this.host.say(to==='far'?(cs?'Něco stojí v cestě':'Something is in the way'):cs?'Tady je mělko · miř na hlubší vodu':'Too shallow · aim at deeper water');this.host.sound('ui.error');return;}
+    const to=this.aim();if(typeof to==='string'){this.host.say(to==='ice'?(cs?'Hladina je zamrzlá · zkus řeku nebo moře':'The water is frozen · try a river or the sea'):to==='far'?(cs?'Něco stojí v cestě':'Something is in the way'):cs?'Tady je mělko · miř na hlubší vodu':'Too shallow · aim at deeper water');this.host.sound('ui.error');return;}
     this.spot=to.spot;this.at.set(to.x,this.host.seaAt(to.x,to.z),to.z);this.host.tip(this.from);this.flight=.0001;this.host.swing();this.host.sound('foley.throw');
   }
   private pay():void{if(this.paid)return;this.paid=true;this.host.useBait();this.host.wearRod(1);}

@@ -1,0 +1,344 @@
+{
+ "medicalSyringe": {
+  "triangles": [
+   2936,
+   710,
+   240
+  ],
+  "min": [
+   -0.142,
+   0.0,
+   -0.055
+  ],
+  "max": [
+   0.148,
+   0.039,
+   0.057
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "glass",
+   "plastic",
+   "steel"
+  ]
+ },
+ "detoxPills": {
+  "triangles": [
+   1336,
+   574,
+   156
+  ],
+  "min": [
+   -0.038,
+   0.0,
+   -0.035
+  ],
+  "max": [
+   0.035,
+   0.108,
+   0.068
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "plastic"
+  ]
+ },
+ "oreTea": {
+  "triangles": [
+   2664,
+   1044,
+   172
+  ],
+  "min": [
+   -0.1,
+   0.0,
+   -0.068
+  ],
+  "max": [
+   0.096,
+   0.144,
+   0.07
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "steel",
+   "stone",
+   "wood"
+  ]
+ },
+ "woodTea": {
+  "triangles": [
+   2280,
+   920,
+   172
+  ],
+  "min": [
+   -0.1,
+   0.0,
+   -0.071
+  ],
+  "max": [
+   0.096,
+   0.145,
+   0.064
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "hide",
+   "steel",
+   "wood"
+  ]
+ },
+ "scrapTea": {
+  "triangles": [
+   2904,
+   1256,
+   172
+  ],
+  "min": [
+   -0.1,
+   0.0,
+   -0.062
+  ],
+  "max": [
+   0.096,
+   0.144,
+   0.075
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "steel",
+   "wood"
+  ]
+ },
+ "electricFuse": {
+  "triangles": [
+   2300,
+   424,
+   184
+  ],
+  "min": [
+   -0.118,
+   0.0,
+   -0.049
+  ],
+  "max": [
+   0.118,
+   0.058,
+   0.049
+  ],
+  "slots": [
+   "enamel",
+   "glass",
+   "steel"
+  ]
+ },
+ "blueAccessCard": {
+  "triangles": [
+   414,
+   216,
+   44
+  ],
+  "min": [
+   -0.089,
+   0.0,
+   -0.041
+  ],
+  "max": [
+   0.05,
+   0.006,
+   0.037
+  ],
+  "slots": [
+   "enamel",
+   "plastic",
+   "steel"
+  ]
+ },
+ "redAccessCard": {
+  "triangles": [
+   414,
+   216,
+   44
+  ],
+  "min": [
+   -0.089,
+   0.0,
+   -0.041
+  ],
+  "max": [
+   0.05,
+   0.006,
+   0.037
+  ],
+  "slots": [
+   "enamel",
+   "plastic",
+   "steel"
+  ]
+ },
+ "sewingKit": {
+  "triangles": [
+   3100,
+   788,
+   200
+  ],
+  "min": [
+   -0.082,
+   0.0,
+   -0.091
+  ],
+  "max": [
+   0.082,
+   0.135,
+   0.054
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "steel",
+   "wood"
+  ]
+ },
+ "blueprint": {
+  "triangles": [
+   4144,
+   3272,
+   1460
+  ],
+  "min": [
+   -0.165,
+   0.0,
+   -0.125
+  ],
+  "max": [
+   0.165,
+   0.014,
+   0.122
+  ],
+  "slots": [
+   "canvas",
+   "enamel"
+  ]
+ },
+ "salvagedAxe": {
+  "triangles": [
+   6214,
+   1428,
+   204
+  ],
+  "min": [
+   -0.303,
+   0.0,
+   -0.065
+  ],
+  "max": [
+   0.308,
+   0.055,
+   0.13
+  ],
+  "slots": [
+   "canvas",
+   "plastic",
+   "rust",
+   "steel"
+  ]
+ },
+ "salvagedIcepick": {
+  "triangles": [
+   4218,
+   752,
+   96
+  ],
+  "min": [
+   -0.35,
+   0.0,
+   -0.134
+  ],
+  "max": [
+   0.315,
+   0.066,
+   0.262
+  ],
+  "slots": [
+   "canvas",
+   "steel"
+  ]
+ },
+ "chainsaw": {
+  "triangles": [
+   3750,
+   1810,
+   464
+  ],
+  "min": [
+   -0.039,
+   0.0,
+   -0.067
+  ],
+  "max": [
+   0.608,
+   0.304,
+   0.063
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "leather",
+   "plastic",
+   "rust",
+   "steel"
+  ]
+ },
+ "jackhammer": {
+  "triangles": [
+   6244,
+   2848,
+   472
+  ],
+  "min": [
+   -0.06,
+   0.0,
+   -0.054
+  ],
+  "max": [
+   0.642,
+   0.244,
+   0.115
+  ],
+  "slots": [
+   "enamel",
+   "leather",
+   "plastic",
+   "steel"
+  ]
+ },
+ "fieldPack": {
+  "triangles": [
+   6916,
+   1728,
+   280
+  ],
+  "min": [
+   -0.235,
+   0.0,
+   -0.174
+  ],
+  "max": [
+   0.224,
+   0.518,
+   0.158
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "plastic",
+   "steel"
+  ]
+ }
+}

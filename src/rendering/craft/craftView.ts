@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {CRAFT,type Craft,type CraftKind} from '../../world/craft';
 import {loadModelsV6} from '../envArt/modelsV6';
 import type {V4SurfaceLibrary} from '../envArt/v4SurfaceLibrary';
+import {hullLine} from './hullLine';
 import {cabGlass,trainMaterial} from '../transport/underMaterial';
 
 interface Part{geometry:THREE.BufferGeometry;material:THREE.Material;slot:string;part:string}
@@ -35,7 +36,7 @@ export class CraftView{
     this.own.push(this.texture,this.face,this.blank,this.lens.disc,this.lens.on,this.lens.off,this.cone,this.glow);
   }
   async load(surfaces:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{
-    const scene=await loadModelsV6('craft_v15'),made=await surfaces.apply([scene],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='glass'){const glass=cabGlass();this.own.push(glass);made.set(slot,glass);}else trainMaterial(m,slot);}
+    const scene=await loadModelsV6('craft_v15'),made=await surfaces.apply([scene],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='glass'){const glass=cabGlass();this.own.push(glass);made.set(slot,glass);}else{trainMaterial(m,slot);hullLine(m);}}
     scene.updateMatrixWorld(true);scene.traverse(o=>{if(!(o instanceof THREE.Mesh))return;const [name,lod,slot,part='']=o.name.split('__') as [string,string,string,string?],geometry=o.geometry as THREE.BufferGeometry;geometry.applyMatrix4(o.matrixWorld);this.own.push(geometry);const list=this.library.get(name)??[[],[],[]];list[Number(lod.slice(3))]!.push({geometry,material:made.get(slot)!,slot,part:part.replace(/\.\d+$/,'')});this.library.set(name,list);});this.ready=true;
   }
   sync(list:readonly Craft[]):void{if(!this.ready)return;const live=new Set(list.map(c=>c.id));for(const [id,v] of this.views)if(!live.has(id)){v.root.removeFromParent();this.views.delete(id);}for(const c of list)if(!this.views.has(c.id))this.views.set(c.id,this.make(c.kind));}

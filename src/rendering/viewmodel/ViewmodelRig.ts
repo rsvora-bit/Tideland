@@ -1,3 +1,4 @@
+import {flashes,flashMesh} from '../combat/muzzleFlash';
 import * as THREE from 'three';
 import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -5,7 +6,7 @@ import type {ItemId} from '../../core/types';
 import {disposeMaterialTextures,metalMaterial,woodMaterial} from '../materials';
 import {flameMaterial} from '../Flame';
 import {ViewmodelAnimator,type ViewmodelAnyClip,type ViewmodelClip,type ViewmodelClipDurations} from './ViewmodelAnimator';
-import type {ViewmodelOverlay,ViewmodelProceduralPose} from './types';
+import type {ViewmodelOverlay,ViewmodelProceduralPose,WeaponLook} from './types';
 import type {HeldItemsV4} from '../envArt/heldItemsV4';
 import manifest from './assets/viewmodel-proto-manifest.json';
 import {faceOutwards} from './outwardFaces';
@@ -52,6 +53,8 @@ const MUZZLE=vec(REVOLVER.fxMuzzle),BORE=vec(REVOLVER.bore).normalize(),CYLINDER
 const UP=new THREE.Vector3(0,1,0);
 /** Muzzle flash on screen (seconds); one chamber step per shot (radians); reload spin (two turns). */
 const FLASH_SECONDS=.07,CHAMBER_STEP=Math.PI/3,RELOAD_SPIN=Math.PI*4;
+/** Metres from the eye to the rear sight of a raised weapon. */
+const EYE=.30;
 const smoothstep=(edge0:number,edge1:number,value:number)=>{const t=Math.min(1,Math.max(0,(value-edge0)/(edge1-edge0)));return t*t*(3-2*t);};
 
 interface BowRig {node:THREE.Object3D;arrow:THREE.Object3D;strings:[THREE.Mesh,THREE.Mesh];geometry:THREE.BufferGeometry;nock:THREE.Vector3;pull:number;arrowVisible:boolean}
@@ -177,7 +180,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
       for(const [item,entry] of held.entries()){
         grip.add(entry.object);entry.object.visible=false;
         const actions=new Map<ViewmodelAnyClip,THREE.AnimationAction>();
-        const durations=entry.armSet?toolDurations(entry.armSet as ViewmodelTool):entry.durations,clips=entry.armSet?(durations.hold?[...CLIPS,'hold' as const]:CLIPS).map(clip=>{const source=sources.arms.animations.find(animation=>animation.name===`${entry.armSet}_${clip}`);if(!source)throw new Error(`Viewmodel arms are missing clip ${entry.armSet}_${clip}`);return [clip,source] as const;}):entry.clips;
+        const durations=entry.armSet?toolDurations(entry.armSet as ViewmodelTool):entry.durations,clips=entry.armSet?(durations.hold?[...CLIPS,'hold' as const]:CLIPS).map(clip=>{const source=sources.arms.animations.find(animation=>animation.name===`${CLIP_PREFIX[entry.armSet as ViewmodelTool]}_${clip}`);if(!source)throw new Error(`Viewmodel arms are missing clip ${entry.armSet}_${clip}`);return [clip,source] as const;}):entry.clips;
         for(const [clip,source] of clips){const action=this.mixer.clipAction(source);action.setLoop(clip==='idle'?THREE.LoopRepeat:THREE.LoopOnce,Infinity);action.clampWhenFinished=true;action.enabled=false;actions.set(clip,action);}
         this.tools.set(item,{object:entry.object,animator:new ViewmodelAnimator(durations),actions,triangles:entry.triangles});
       }
@@ -193,8 +196,8 @@ export class ViewmodelRig implements ViewmodelOverlay {
   /** Compile authored hand/item variants without changing the player's selected item. */
   warmup(renderer:THREE.WebGLRenderer,camera:THREE.Camera):void{
     if(this.disposed)return;const visible=new Map([...this.tools].map(([key,slot])=>[key,slot.object.visible] as const)),rootVisible=this.root.visible;
-    try{this.root.visible=true;for(const slot of this.tools.values()){for(const other of this.tools.values())other.object.visible=false;slot.object.visible=true;renderer.compile(this.root,camera);}}
-    finally{for(const [key,slot] of this.tools)slot.object.visible=visible.get(key)??false;this.root.visible=rootVisible;}
+    try{this.held?.guns.prepare(true);this.root.visible=true;for(const slot of this.tools.values()){for(const other of this.tools.values())other.object.visible=false;slot.object.visible=true;renderer.compile(this.root,camera);}}
+    finally{this.held?.guns.prepare(false);for(const [key,slot] of this.tools)slot.object.visible=visible.get(key)??false;this.root.visible=rootVisible;}
   }
 
   setModels(source:((item:ItemId)=>THREE.Object3D|null)|null){this.held?.setModels(source);this.waiting=true;}
@@ -212,11 +215,15 @@ export class ViewmodelRig implements ViewmodelOverlay {
   unequip(){this.slot()?.animator.unequip();}
   swing(){this.slot()?.animator.swing();}
   impact(){this.slot()?.animator.impact();}
+  private look:WeaponLook={parts:[],loaded:0,aim:0};
+  /** The flash of the last shot while it is seen. */
+  get lit():THREE.Object3D|null{return this.item==='salvageRevolver'&&this.revolver&&this.revolver.flashTime>0?this.revolver.flash:this.held?.guns.lit??null;}
+  setWeapon(look:WeaponLook){this.look=look;this.held?.guns.set(look);}
   setHold(value:number){this.slot()?.animator.setHold(value);}
   fire(){
-    if(this.item==='fieldShotgun')this.held?.fire();
+    this.held?.shot(this.item);
     if(this.item!=='salvageRevolver'||!this.revolver)return;
-    this.fired++;this.revolver.flashTime=FLASH_SECONDS;this.revolver.target+=CHAMBER_STEP;
+    this.fired++;this.revolver.flashTime=FLASH_SECONDS;this.revolver.flash.rotateY(1.9);this.revolver.target+=CHAMBER_STEP;
   }
 
   /** QA: hold a clip at a time (seconds) for deterministic screenshots; null resumes. */
@@ -246,6 +253,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
     if(slot&&sample&&this.item==='bow'&&this.bow)this.updateBow(dt,slot,sample);
     if(this.revolver&&this.item==='salvageRevolver')this.updateRevolver(dt,slot,sample);
     if(slot&&sample&&this.item==='fieldShotgun')this.held?.update(dt,sample.clip==='hold'?sample.time/Math.max(1e-6,slot.animator.durations.hold??1):0);
+    if(slot&&sample&&this.held?.guns.has(this.item)){this.held.guns.update(dt,this.item!,sample.clip==='hold'?sample.time/Math.max(1e-6,slot.animator.durations.hold??1):0);this.raise(sample);}
     if(this.flameMaterials.length&&this.item==='torch'&&this.root.visible){
       // Flames rise in view space whatever the torch does: cancel the parent's world rotation.
       this.flameTime+=dt;
@@ -266,6 +274,18 @@ export class ViewmodelRig implements ViewmodelOverlay {
     }
     if(this.stroke)this.swimArms!.release();this.stroke=stroke;this.mixer.stopAllAction();
     for(const [key,slot] of this.tools)slot.object.visible=!stroke&&key===this.key(this.item);if(!stroke)this.slot()?.animator.equip();return true;
+  }
+  private readonly rest=new Map<string,{q:THREE.Quaternion;p:THREE.Vector3}>();
+  /** Turns the whole pair of arms so that the sight line of the weapon lies in the middle of the view. The calm pose is measured once, so recoil still shows. */
+  private raise(sample:{clip:ViewmodelAnyClip;blend:number}){
+    const aim=this.look.aim;if(aim<=.001||!this.gripR)return;const key=`${this.item}|${this.look.parts.includes('holosight')}`;let rest=this.rest.get(key);
+    if(!rest){
+      if(sample.clip!=='idle'||sample.blend<1)return;const line=this.held!.guns.sight(this.item,this.look.parts);if(!line)return;
+      this.root.updateWorldMatrix(true,true);const grip=new THREE.Matrix4().copy(this.root.matrixWorld).invert().multiply(this.gripR.matrixWorld),point=line.point.clone().applyMatrix4(grip),bore=line.bore.clone().transformDirection(grip),up=line.up.clone().transformDirection(grip);
+      const from=new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(bore,up).normalize(),up,bore.clone().negate()),q=new THREE.Quaternion().setFromRotationMatrix(from).invert();
+      rest={q,p:new THREE.Vector3(0,0,-EYE).sub(point.applyQuaternion(q))};this.rest.set(key,rest);
+    }
+    const t=aim*aim*(3-2*aim);this.root.quaternion.slerp(rest.q,t);this.root.position.lerp(rest.p,t);
   }
   setFlame(level:number){this.flame.visible=level>.01;this.flame.scale.setScalar(Math.max(.01,level));}
 
@@ -379,10 +399,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
   private attachRevolverParts(revolver:THREE.Object3D){
     const cylinder=revolver.getObjectByName('RevolverCylinder'),body=revolver.getObjectByName('SalvageRevolver');
     if(!cylinder||!body)throw new Error('Viewmodel revolver is missing its SalvageRevolver / RevolverCylinder nodes');
-    const geometry=new THREE.ConeGeometry(.032,.13,7,1,true);geometry.rotateX(Math.PI);geometry.translate(0,.065,0);
-    const flash=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:0xffd17a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
-    flash.name='CP03 revolver muzzle flash';flash.position.copy(MUZZLE);flash.quaternion.setFromUnitVectors(UP,BORE);
-    flash.renderOrder=104;flash.frustumCulled=false;flash.castShadow=flash.receiveShadow=false;flash.visible=false;
+    const flash=flashMesh('CP03 revolver muzzle flash',.066,.13);flash.position.copy(MUZZLE);flash.quaternion.setFromUnitVectors(UP,BORE);
     body.add(flash);
     this.revolver={cylinder,base:cylinder.quaternion.clone(),flash,angle:0,target:0,spin:0,flashTime:0};
   }
@@ -391,7 +408,7 @@ export class ViewmodelRig implements ViewmodelOverlay {
     const revolver=this.revolver!;
     revolver.flashTime=Math.max(0,revolver.flashTime-dt);
     revolver.flash.visible=revolver.flashTime>0&&this.root.visible;
-    (revolver.flash.material as THREE.MeshBasicMaterial).opacity=Math.min(.9,revolver.flashTime/FLASH_SECONDS*1.4);
+    (revolver.flash.material as THREE.MeshBasicMaterial).opacity=Math.min(1,revolver.flashTime/FLASH_SECONDS*1.4)*flashes.gain;
     revolver.flash.scale.set(1,.75+.5*revolver.flashTime/FLASH_SECONDS,1);
     revolver.angle+=(revolver.target-revolver.angle)*(1-Math.exp(-28*dt));
     // Reload: two full turns while the left hand works the cylinder (whole turns, so no snap on exit).

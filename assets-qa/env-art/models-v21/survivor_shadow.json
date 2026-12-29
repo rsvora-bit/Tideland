@@ -1,0 +1,33 @@
+{
+ "triangles": [
+  1100
+ ],
+ "bones": 23,
+ "clips": {
+  "idle": {
+   "seconds": 5.0,
+   "loop": true
+  },
+  "crouch": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "crouch_walk": {
+   "seconds": 1.3,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.1,
+   "loop": true,
+   "metresPerSecond": 0.939
+  },
+  "run": {
+   "seconds": 0.667,
+   "loop": true,
+   "metresPerSecond": 3.451
+  }
+ },
+ "nodes": {
+  "islandScavenger__lod0__skin": 1100
+ }
+}

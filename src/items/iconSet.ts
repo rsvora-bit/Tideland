@@ -9,5 +9,13 @@ export const ICONS_V7:ReadonlySet<string>=new Set<ItemId>([
 export const ICONS_V16:ReadonlySet<string>=new Set<ItemId>([
   'wood','metal','scrap','gears','machineParts','techParts','metalPipe','leather','glassPane','tarp','hatchet','pickaxe','hammer','torch','plan','docksideCleaver','arrow','pistolAmmo','shotgunShells','rawMeat','cookedFish','cannedFood','canteen','emptyCanteen','clothHeadwrap','salvageRevolver','lamp',
 ]);
+/** New things of v0.21 (`build_items_v21.py`). */
+export const ICONS_V21:ReadonlySet<string>=new Set<ItemId>([
+  'medicalSyringe','detoxPills','oreTea','woodTea','scrapTea','electricFuse','blueAccessCard','redAccessCard','sewingKit','blueprint','salvagedAxe','salvagedIcepick','chainsaw','jackhammer','fieldPack','electricFurnace','mixingTable','gearLocker','woodBarricade','shotgunTrap','autoTurret',
+]);
+/** Weapons, their parts and armour (`build_weapons_v21.py`); their pictures lie beside the ones above. */
+export const ICONS_WEAPONS_V21:ReadonlySet<string>=new Set<ItemId>([
+  'crossbow','pipeShotgun','pumpShotgun','semiAutoPistol','fieldSmg','semiAutoRifle','huntingRifle','assaultRifle','rifleAmmo','holosight','silencer','weaponFlashlight','semiAutoBody','smgBody','rifleBody','coffeeCanHelmet','roadsignKilt','metalFacemask','hazmatSuit',
+]);
 /** Path of the icon the game shows, inside the folder of the world art. */
-export const worldArtIcon=(id:string):string=>`${ICONS_V16.has(id)?'icons-v16':ICONS_V7.has(id)?'icons-v7':'icons-v4'}/${id}.webp`;
+export const worldArtIcon=(id:string):string=>`${ICONS_V21.has(id)||ICONS_WEAPONS_V21.has(id)?'icons-v21':ICONS_V16.has(id)?'icons-v16':ICONS_V7.has(id)?'icons-v7':'icons-v4'}/${id}.webp`;

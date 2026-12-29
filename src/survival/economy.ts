@@ -5,7 +5,7 @@ import {randomSource} from '../world/noise';
 import {ensureProgression} from './progression';
 
 export const ECONOMY_VERSION=1;
-export const SALVAGE_COMPONENTS=['wiring','gears','machineParts','techParts'] as const satisfies readonly ItemId[];
+export const SALVAGE_COMPONENTS=['wiring','gears','machineParts','techParts','semiAutoBody','smgBody','rifleBody'] as const satisfies readonly ItemId[];
 export type SalvageComponent=typeof SALVAGE_COMPONENTS[number];
 
 export interface RecycleRecipe {input:SalvageComponent;scrap:number;metal:number;seconds:number}
@@ -14,6 +14,9 @@ export const RECYCLE_RECIPES:Record<SalvageComponent,RecycleRecipe>={
   gears:{input:'gears',scrap:10,metal:10,seconds:2},
   machineParts:{input:'machineParts',scrap:16,metal:14,seconds:2.5},
   techParts:{input:'techParts',scrap:28,metal:8,seconds:3},
+  semiAutoBody:{input:'semiAutoBody',scrap:22,metal:18,seconds:3},
+  smgBody:{input:'smgBody',scrap:26,metal:22,seconds:3},
+  rifleBody:{input:'rifleBody',scrap:32,metal:28,seconds:3.5},
 };
 
 export const isSalvageComponent=(value:unknown):value is SalvageComponent=>typeof value==='string'&&SALVAGE_COMPONENTS.includes(value as SalvageComponent);

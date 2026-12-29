@@ -120,6 +120,17 @@ describe('three-tier CI routing', () => {
     expect(plan.subsystems.archive).toBe(false);
   });
 
+  it('runs production and archive QA for version archive changes', () => {
+    const plan = classifyCiPlan({
+      eventName: 'push',
+      ref: 'refs/heads/dev/v0.21.0-survival-2',
+      changedPaths: ['.github/workflows/tideland-release.yml', 'scripts/build-version-archive.mjs'],
+    });
+    expect(plan.subsystems.archive).toBe(true);
+    expect(plan.needsProdBuild).toBe(true);
+    expect(plan.needsQaBuild).toBe(true);
+  });
+
   it('routes material changes to material-shared, all 6 shards, and cross-cutting island-world', () => {
     const plan = classifyCiPlan({
       eventName: 'push',

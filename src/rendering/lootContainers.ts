@@ -1,7 +1,9 @@
+import {SEA_LEVEL} from '../world/oceanSurface';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {CollisionBox} from '../physics/PhysicsWorld';
 import {addModelsV6,loadModelsV6} from './envArt/modelsV6';
+import {tubeLit} from './transport/underMaterial';
 import {HINGES,Hinged,type HingedPart} from './hinged';
 import {disposeObject3DResources} from './resourceOwnership';
 
@@ -9,13 +11,13 @@ export const CONTAINER_KINDS=['barrelBlue','barrelYellow','scrapPile','foodCrate
 export type ContainerKind=typeof CONTAINER_KINDS[number];
 export interface ContainerView{id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;shown:boolean;/** Emptied, with its lid up. */open?:boolean;/** Swims on the sea. */float?:boolean}
 export interface ContainerHit{id:string;point:THREE.Vector3;normal:THREE.Vector3;distance:number}
-export interface ContainerSolid{readonly half:readonly [number,number,number];readonly centreY:number;readonly shape:'cylinder'|'box'|'heap'}
+export interface ContainerSolid{readonly half:readonly [number,number,number];readonly centreY:number;readonly shape:'cylinder'|'box'|'heap';/** Height of what cannot be walked through, when more than the body stands there. */readonly tall?:number}
 
 /** Solid size of each kind, in metres, standing on y = 0. */
 export const CONTAINER_SOLIDS:Readonly<Record<ContainerKind,ContainerSolid>>={
   barrelBlue:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},barrelYellow:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},
   scrapPile:{half:[1,.42,.86],centreY:.42,shape:'heap'},foodCrate:{half:[.39,.25,.28],centreY:.25,shape:'box'},foodBag:{half:[.30,.27,.20],centreY:.27,shape:'box'},
-  redBarrel:{half:[.3,.45,.3],centreY:.45,shape:'cylinder'},supplyCrate:{half:[.65,.44,.42],centreY:.44,shape:'box'},toolChest:{half:[.45,.38,.26],centreY:.38,shape:'box'},medicalCase:{half:[.34,.165,.21],centreY:.165,shape:'box'},sunkenChest:{half:[.50,.36,.34],centreY:.36,shape:'box'},
+  redBarrel:{half:[.3,.45,.3],centreY:.45,shape:'cylinder',tall:1.2},supplyCrate:{half:[.65,.44,.42],centreY:.44,shape:'box'},toolChest:{half:[.45,.38,.26],centreY:.38,shape:'box'},medicalCase:{half:[.34,.165,.21],centreY:.165,shape:'box'},sunkenChest:{half:[.50,.36,.34],centreY:.36,shape:'box'},
 };
 /** Metres at which a kind changes to its middle and far model, and at which it is no longer drawn. */
 const RANGE:Readonly<Record<ContainerKind,readonly [number,number,number]>>={barrelBlue:[14,42,190],barrelYellow:[14,42,190],scrapPile:[18,52,260],foodCrate:[11,30,120],foodBag:[9,26,90],redBarrel:[14,42,190],supplyCrate:[16,46,190],toolChest:[13,36,140],medicalCase:[9,28,100],sunkenChest:[12,30,90]};
@@ -26,7 +28,7 @@ const FLAT:Readonly<Record<ContainerKind,number>>={barrelBlue:0x31566f,barrelYel
 const FLAT_PIECES:Partial<Record<ContainerKind,readonly [number,number]>>={toolChest:[0x7e2a1e,0x55585a],medicalCase:[0xb9bcae,0x8a8d84],sunkenChest:[0x4a4a36,0x3a3426]};
 const SHAKE=.32,BURST=1.5,FADE=.4,GRAVITY=9.8;
 
-interface Entry extends ContainerView{hinged?:Hinged;shake:number;broken:boolean;proxy:THREE.Object3D|null}
+interface Entry extends ContainerView{hinged?:Hinged;shake:number;broken:boolean;proxy:THREE.Object3D|null;/** Metres the sea lifts it above its place in the plan, and how that water leans. */rise:number;lean:[number,number]}
 interface Level{mesh:THREE.InstancedMesh;kind:ContainerKind;lod:number}
 interface Piece{mesh:THREE.Mesh;velocity:THREE.Vector3;spin:THREE.Vector3;rest:number}
 interface Burst{group:THREE.Group;pieces:Piece[];age:number}
@@ -44,7 +46,7 @@ export class LootContainers{
   private readonly fallback=new THREE.MeshStandardMaterial({name:'container far',vertexColors:true,roughness:.88});private readonly pieceMaterial=new THREE.MeshStandardMaterial({name:'container pieces',vertexColors:true,roughness:.8,side:THREE.DoubleSide});
   private readonly eye=new THREE.Vector3();private readonly drawnFrom=new THREE.Vector3(Infinity,0,0);private dirty=true;private disposed=false;private source:THREE.Object3D|null=null;private modelled=false;private near=new Map<ContainerKind,HingedPart[]>();private clock=0;
   private readonly dummy=new THREE.Object3D();private readonly inverse=new THREE.Matrix4();private readonly local=new THREE.Ray();
-  constructor(scene:THREE.Scene){this.root.name='Loot containers';scene.add(this.root);this.useFallback();}
+  constructor(scene:THREE.Scene,/** Height of the drawn sea, for whatever swims on it. */private readonly seaAt?:(x:number,z:number)=>number){this.root.name='Loot containers';tubeLit(this.fallback);scene.add(this.root);this.useFallback();}
   /** True once the authored models replaced the plain shapes. */
   get authored():boolean{return this.modelled;}
   /** Loads the pack; `applySurfaces` gives its slots their materials. On failure the plain shapes stay, so nothing solid is ever invisible. */
@@ -56,7 +58,7 @@ export class LootContainers{
   sync(list:readonly ContainerView[]):void{
     const seen=new Set<string>();
     for(const view of list){seen.add(view.id);const entry=this.entries.get(view.id);
-      if(!entry){this.entries.set(view.id,{...view,shake:0,broken:false,proxy:null});this.dirty=true;continue;}
+      if(!entry){this.entries.set(view.id,{...view,shake:0,broken:false,proxy:null,rise:0,lean:[0,0]});this.dirty=true;continue;}
       if(!view.shown)entry.broken=false;
       if(entry.kind!==view.kind||entry.x!==view.x||entry.y!==view.y||entry.z!==view.z||entry.yaw!==view.yaw||entry.shown!==view.shown||!!entry.open!==!!view.open){Object.assign(entry,{open:false},view);if(entry.proxy)this.placeProxy(entry);this.dirty=true;}
     }
@@ -77,12 +79,19 @@ export class LootContainers{
   raycast(ray:THREE.Ray,far:number):ContainerHit|null{let best:ContainerHit|null=null;for(const entry of this.entries.values()){if(!this.visible(entry))continue;const hit=this.meet(entry,ray,best?.distance??far);if(hit)best=hit;}return best;}
   solids():Readonly<Record<ContainerKind,ContainerSolid>>{return CONTAINER_SOLIDS;}
   /** Collision of one container in world space, null while it is hidden. Physics uses the convex pieces, quick tests the box. */
-  box(id:string):CollisionBox|null{const entry=this.entries.get(id);return entry&&this.visible(entry)?containerBox(entry):null;}
+  box(id:string):CollisionBox|null{const entry=this.entries.get(id);return entry&&this.visible(entry)?containerBox({...entry,y:entry.y+entry.rise}):null;}
+  /** How high the sea carries a container now, above its place in the plan. */
+  riseOf(id:string):number{return this.entries.get(id)?.rise??0;}
+  /** Follows the swell: a crate is longer than a ripple, so it takes the height and the slope of the water over its own length, a little late. */
+  private swim(entry:Entry,dt:number):void{
+    if(!this.seaAt)return;const {x,z}=entry,r=.9,h=this.seaAt(x,z),a=(this.seaAt(x+r,z)-this.seaAt(x-r,z))/(2*r),b=(this.seaAt(x,z+r)-this.seaAt(x,z-r))/(2*r),k=entry.lean[0]===0&&entry.lean[1]===0&&entry.rise===0?1:1-Math.exp(-dt*3.5),c=Math.cos(entry.yaw),s=Math.sin(entry.yaw);
+    entry.rise+=(h-SEA_LEVEL-entry.rise)*k;entry.lean[0]+=(-(a*s+b*c)-entry.lean[0])*k;entry.lean[1]+=((a*c-b*s)-entry.lean[1])*k;if(entry.proxy)this.placeProxy(entry);
+  }
   update(dt:number,camera?:THREE.Vector3):void{
     if(camera)this.eye.copy(camera);
     for(const entry of this.entries.values())if(entry.shake>0){entry.shake=Math.max(0,entry.shake-dt);this.dirty=true;}
     this.clock+=dt;for(const entry of this.entries.values()){
-      if(entry.float&&this.visible(entry)&&Math.hypot(entry.x-this.eye.x,entry.z-this.eye.z)<90)this.dirty=true;
+      if(entry.float&&this.visible(entry)&&Math.hypot(entry.x-this.eye.x,entry.z-this.eye.z)<90){this.swim(entry,dt);this.dirty=true;}
       const wanted=!!entry.open&&this.visible(entry)&&this.modelled&&this.near.has(entry.kind);
       if(wanted&&!entry.hinged){entry.hinged=new Hinged(this.near.get(entry.kind)!,HINGES[entry.kind]!);this.root.add(entry.hinged.group);this.dirty=true;}
       else if(!wanted&&entry.hinged){entry.hinged.dispose();delete entry.hinged;this.dirty=true;}
@@ -102,7 +111,7 @@ export class LootContainers{
   }
 
   private visible(entry:Entry):boolean{return entry.shown&&!entry.broken;}
-  private placeProxy(entry:Entry):void{entry.proxy!.position.set(entry.x,entry.y,entry.z);entry.proxy!.rotation.y=entry.yaw;entry.proxy!.updateMatrixWorld(true);}
+  private placeProxy(entry:Entry):void{entry.proxy!.position.set(entry.x,entry.y+entry.rise,entry.z);entry.proxy!.rotation.y=entry.yaw;entry.proxy!.updateMatrixWorld(true);}
   private clearLevels():void{for(const {mesh} of this.levels){mesh.removeFromParent();mesh.geometry.dispose();mesh.dispose();}this.levels=[];}
   private add(kind:ContainerKind,lod:number,geometry:THREE.BufferGeometry,material:THREE.Material,shadow:boolean):void{
     const mesh=new THREE.InstancedMesh(geometry,material,16);mesh.name=`Container ${kind} lod${lod}`;mesh.count=0;mesh.visible=false;mesh.castShadow=shadow;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.raycast=()=>{};this.root.add(mesh);this.levels.push({mesh,kind,lod});
@@ -116,7 +125,7 @@ export class LootContainers{
     });
     if(CONTAINER_KINDS.some(kind=>!far.has(kind)||!near.some(part=>part[0]===kind)))throw new Error('Container pack is incomplete');
     for(const [kind,lod,geometry,material,slot] of near)if(lod===0&&HINGES[kind])this.near.set(kind,[...this.near.get(kind)??[],{geometry,material,slot,shadow:slot!=='glass'}]);
-    this.clearLevels();for(const [kind,lod,geometry,material,slot] of near){this.materials.set(slot,material);this.add(kind,lod,geometry,material,slot!=='glass'&&lod===0||slot==='enamel'||slot==='planks'||slot==='sheet'||slot==='canvas');}
+    this.clearLevels();for(const [kind,lod,geometry,material,slot] of near){this.materials.set(slot,material);tubeLit(material);this.add(kind,lod,geometry,material,slot!=='glass'&&lod===0||slot==='enamel'||slot==='planks'||slot==='sheet'||slot==='canvas');}
     for(const [kind,parts] of far){const merged=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());if(!merged)throw new Error(`Container ${kind} far model is inconsistent`);this.add(kind,2,merged,this.fallback,false);}
     source.traverse(object=>{if(object instanceof THREE.Mesh)(object.geometry as THREE.BufferGeometry).dispose();});this.modelled=true;this.dirty=true;
   }
@@ -134,12 +143,12 @@ export class LootContainers{
       list.forEach((entry,i)=>mesh.setMatrixAt(i,this.matrix(entry)));mesh.count=list.length;mesh.visible=list.length>0;mesh.instanceMatrix.needsUpdate=true;}
   }
   private matrix(entry:Entry):THREE.Matrix4{
-    const left=entry.shake/SHAKE,time=SHAKE-entry.shake,sway=entry.kind==='scrapPile'?.012:.055;this.dummy.position.set(entry.x,entry.y,entry.z);
-    this.dummy.rotation.set(Math.sin(time*58)*sway*left*left,entry.yaw,Math.cos(time*47)*sway*left*left*(left>0?1:0),'YXZ');if(entry.float){const t=this.clock,p=entry.x*.7+entry.z*.3;this.dummy.position.y+=Math.sin(t*.95+p)*.055;this.dummy.rotation.x+=.05+Math.sin(t*.8+p)*.06;this.dummy.rotation.z+=.07+Math.cos(t*.67+p*1.7)*.07;}this.dummy.updateMatrix();return this.dummy.matrix;
+    const left=entry.shake/SHAKE,time=SHAKE-entry.shake,sway=entry.kind==='scrapPile'?.012:.055;this.dummy.position.set(entry.x,entry.y+entry.rise,entry.z);
+    this.dummy.rotation.set(Math.sin(time*58)*sway*left*left,entry.yaw,Math.cos(time*47)*sway*left*left*(left>0?1:0),'YXZ');if(entry.float){const t=this.clock,p=entry.x*.7+entry.z*.3;this.dummy.position.y+=Math.sin(t*.95+p)*.055;this.dummy.rotation.x+=.05+entry.lean[0]+Math.sin(t*.8+p)*.06;this.dummy.rotation.z+=.07+entry.lean[1]+Math.cos(t*.67+p*1.7)*.07;}this.dummy.updateMatrix();return this.dummy.matrix;
   }
   private meet(entry:Entry,ray:THREE.Ray,far:number):ContainerHit|null{
-    const solid=CONTAINER_SOLIDS[entry.kind],[w,h,d]=solid.half,reach=far+Math.max(w,d)+h*2;if((entry.x-ray.origin.x)**2+(entry.y-ray.origin.y)**2+(entry.z-ray.origin.z)**2>reach*reach)return null;
-    this.dummy.position.set(entry.x,entry.y,entry.z);this.dummy.rotation.set(0,entry.yaw,0);this.dummy.updateMatrix();const matrix=this.dummy.matrix.clone();this.local.copy(ray).applyMatrix4(this.inverse.copy(matrix).invert());
+    const solid=CONTAINER_SOLIDS[entry.kind],[w,h,d]=solid.half,reach=far+Math.max(w,d)+h*2;if((entry.x-ray.origin.x)**2+(entry.y+entry.rise-ray.origin.y)**2+(entry.z-ray.origin.z)**2>reach*reach)return null;
+    this.dummy.position.set(entry.x,entry.y+entry.rise,entry.z);this.dummy.rotation.set(0,entry.yaw,0);this.dummy.updateMatrix();const matrix=this.dummy.matrix.clone();this.local.copy(ray).applyMatrix4(this.inverse.copy(matrix).invert());
     const o=this.local.origin,v=this.local.direction,normal=new THREE.Vector3();let at=Infinity;
     if(solid.shape==='box'){at=slab(o,v,[-w,0,-d],[w,h*2,d],normal);}
     else if(solid.shape==='cylinder'){
@@ -153,7 +162,7 @@ export class LootContainers{
     if(!(at<=far))return null;return {id:entry.id,point:ray.at(at,new THREE.Vector3()),normal:normal.transformDirection(matrix),distance:at};
   }
   private burst(entry:Entry):void{
-    const group=new THREE.Group(),pieces:Piece[]=[];group.name=`Container pieces ${entry.id}`;group.position.set(entry.x,entry.y,entry.z);group.rotation.y=entry.yaw;let seed=0;for(const char of entry.id)seed=(Math.imul(seed,31)+char.charCodeAt(0))>>>0;
+    const group=new THREE.Group(),pieces:Piece[]=[];group.name=`Container pieces ${entry.id}`;group.position.set(entry.x,entry.y+entry.rise,entry.z);group.rotation.y=entry.yaw;let seed=0;for(const char of entry.id)seed=(Math.imul(seed,31)+char.charCodeAt(0))>>>0;
     const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;},color=new THREE.Color();
     const piece=(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number,ry:number,speed:number)=>{color.set(hex);const shade=.75+random()*.45,mesh=new THREE.Mesh(paint(geometry,color.r*shade,color.g*shade,color.b*shade),this.pieceMaterial);mesh.position.set(x,y,z);mesh.rotation.set((random()-.5)*.5,ry,(random()-.5)*.5);mesh.castShadow=true;mesh.receiveShadow=true;mesh.raycast=()=>{};group.add(mesh);const out=Math.atan2(z,x)+(random()-.5)*.7;pieces.push({mesh,velocity:new THREE.Vector3(Math.cos(out)*speed*(.6+random()*.7),1.3+random()*2.1,Math.sin(out)*speed*(.6+random()*.7)),spin:new THREE.Vector3((random()-.5)*13,(random()-.5)*9,(random()-.5)*13),rest:.04});};
     if(entry.kind==='barrelBlue'||entry.kind==='barrelYellow'||entry.kind==='redBarrel'){const base=FLAT[entry.kind],rust=0x5a3320;
@@ -173,7 +182,7 @@ function slab(o:THREE.Vector3,v:THREE.Vector3,min:readonly [number,number,number
 }
 /** Collision of one container: a box for quick tests and an exact convex piece for physics. */
 export function containerBox(view:Pick<ContainerView,'kind'|'x'|'y'|'z'|'yaw'>):CollisionBox{
-  const solid=CONTAINER_SOLIDS[view.kind],[w,h,d]=solid.half,cos=Math.cos(view.yaw),sin=Math.sin(view.yaw),box:CollisionBox={position:{x:view.x,y:view.y+solid.centreY,z:view.z},halfExtents:{x:w,y:h,z:d},rotation:view.yaw};
+  const solid=CONTAINER_SOLIDS[view.kind],[w,,d]=solid.half,h=solid.tall?solid.tall/2:solid.half[1],cos=Math.cos(view.yaw),sin=Math.sin(view.yaw),box:CollisionBox={position:{x:view.x,y:view.y+(solid.tall?h:solid.centreY),z:view.z},halfExtents:{x:w,y:h,z:d},rotation:view.yaw};
   if(solid.shape==='box')return box;
   const points:number[]=[],n=solid.shape==='cylinder'?12:9,rings:readonly (readonly [number,number])[]=solid.shape==='cylinder'?[[1,0],[1,1]]:[[1,0],[.84,.5],[.34,1]];
   for(const [r,t] of rings)for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.cos(a)*w*r,z=Math.sin(a)*d*r;points.push(view.x+x*cos+z*sin,view.y+h*2*t,view.z-x*sin+z*cos);}

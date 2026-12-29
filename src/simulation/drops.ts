@@ -3,7 +3,7 @@ import {ITEMS} from '../items/definitions';
 import {SAVE} from '../config/gameplay';
 
 /** Loose things without wear of their own can share a pile. */
-const plain=(stack:ItemStack)=>stack.condition===undefined&&stack.loadedAmmo===undefined&&ITEMS[stack.itemId].maxStack>1;
+const plain=(stack:ItemStack)=>stack.condition===undefined&&stack.loadedAmmo===undefined&&!stack.attachments&&ITEMS[stack.itemId].maxStack>1;
 /** Frees one place among the things on the ground: the oldest small pile joins a newer one of the same item. Only when no two piles fit together does the oldest thing vanish. */
 function makeRoom(state:GameState):void{
   const drops=state.drops;

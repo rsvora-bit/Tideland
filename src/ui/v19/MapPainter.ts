@@ -1,3 +1,4 @@
+import { waveLines } from './mapLive';
 import { contourLabels, paintRows, type ContourLabel, type MapTerrain, type MapWindow } from './mapRaster';
 
 export interface MapPicture { view: MapWindow; image: CanvasImageSource }
@@ -9,7 +10,7 @@ const same = (a: MapWindow, b: MapWindow) => (Object.keys(a) as (keyof MapWindow
  * never waits. Without workers the same code paints in slices of a few milliseconds.
  */
 export class MapPainter {
-  whole: MapPicture | null = null; close: MapPicture | null = null; labels: ContourLabel[] = [];
+  whole: MapPicture | null = null; close: MapPicture | null = null; labels: ContourLabel[] = []; /** Lines of the surf, from deep to shallow water. */ waves: Float32Array[] = [];
   /** Counts finished pictures, so the map knows when to draw again. */
   version = 0;
   readonly stats = { engine: 'none', terrainMs: 0, wholeMs: 0, closeMs: 0, pictures: 0 };
@@ -21,7 +22,7 @@ export class MapPainter {
     if (this.terrain || this.disposed) return; const start = performance.now(); this.terrain = this.source(); this.stats.terrainMs = performance.now() - start;
     try {
       const worker = new Worker(new URL('./mapRaster.worker.ts', import.meta.url), { type: 'module' }); this.worker = worker; this.stats.engine = 'worker';
-      worker.onmessage = (event: MessageEvent<{ labels?: ContourLabel[]; picture?: ImageBitmap; id?: number; ms?: number }>) => { const m = event.data; if (this.disposed) { m.picture?.close(); return; } if (m.labels) { this.labels = m.labels; this.version++; } if (m.picture) this.finish(m.picture, m.ms ?? 0); };
+      worker.onmessage = (event: MessageEvent<{ labels?: ContourLabel[]; waves?: Float32Array[]; picture?: ImageBitmap; id?: number; ms?: number }>) => { const m = event.data; if (this.disposed) { m.picture?.close(); return; } if (m.labels) { this.labels = m.labels; this.version++; } if (m.waves) { this.waves = m.waves; this.version++; } if (m.picture) this.finish(m.picture, m.ms ?? 0); };
       worker.onerror = event => { event.preventDefault(); this.slices(); };
       worker.postMessage({ terrain: this.terrain });
     } catch { this.slices(); }
@@ -43,7 +44,7 @@ export class MapPainter {
   /** The worker could not start: go on here, a few milliseconds at a time. */
   private slices(): void {
     this.worker?.terminate(); this.worker = null; if (this.disposed) return; this.stats.engine = 'slices';
-    if (!this.labels.length) window.setTimeout(() => { if (!this.disposed && this.terrain) { this.labels = contourLabels(this.terrain); this.version++; } }, 0);
+    if (!this.labels.length) window.setTimeout(() => { if (!this.disposed && this.terrain) { this.labels = contourLabels(this.terrain); this.waves = waveLines(this.terrain); this.version++; } }, 0);
     if (this.busy) this.slice(this.busy.view);
   }
   private slice(view: MapWindow): void {

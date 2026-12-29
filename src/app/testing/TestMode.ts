@@ -1,7 +1,11 @@
 import {WorldSurvival} from '../../survival/WorldSurvival';
+import type {AudioMixer} from '../../audio/AudioMixer';
+import {MOOD_NAMES,type Mood} from '../../audio/music';
+import {SNOW_STAGES,snowStage} from '../../world/snow';
 import {ALL_WEATHER,Weather} from '../../survival/Weather';
 import {STATION_KINDS,type StationKind} from '../../survival/stations';
 import {ensureProgression} from '../../survival/progression';
+import {COMBAT_LINES,combatLog} from '../../combat/combatLog';
 import {DevTerminal} from '../../survival/DevTerminal';
 import * as THREE from 'three';
 import {Environment} from '../../rendering/environment';
@@ -24,6 +28,7 @@ export interface TestModeHost {
   readonly loading:boolean;
   readonly activeSaveSlot:number|null;
   readonly ui:UI;
+  readonly audio:AudioMixer;
   godMode:boolean;
   flyMode:boolean;
   timeMultiplier:number;
@@ -36,6 +41,8 @@ export interface TestModeHost {
   readonly worldStartFailed:boolean;
   save(notify?:boolean,allowCreate?:boolean):boolean;
   dev(action:string,value?:number):void;
+  damagePlayer(amount:number,cause?:string):{killed:boolean};
+  syncWorldItems():void;
   start(seed:number,saved?:GameState,slot?:number|null,testing?:boolean):Promise<void>;
   respawnCandidate(origin:Vec3):Vec3|null;
   landingPoint():Vec3;
@@ -130,6 +137,14 @@ export class TestMode {
     t.register('teleport','spawn | <biome> | <landmark> · names: places',teleport,{...fixture,suggest:places});
     t.register('tp','spawn | <biome> | <landmark> · short for teleport',teleport,{...test,suggest:places});
     t.register('places','Landmarks and biomes you can teleport to',()=>{const here=this.host.simulation.state.player.position,rows=this.host.worldSurvival.pois.map(poi=>({poi,far:Math.hypot(poi.position.x-here.x,poi.position.z-here.z)})).sort((a,b)=>a.far-b.far).map(({poi,far})=>`${poi.id}  ${poi.name} · ${far.toFixed(0)} m`);return ['spawn',`biomes: ${Object.keys(TEST_BIOMES).join(', ')}`,...rows].join('\n');},test);
+    t.register('music',`${MOOD_NAMES.join(' | ')} | off`,args=>{const mood=args[0]??'';if(mood==='off'){this.host.audio.director.stop();return 'Music off until the next piece';}if(!(MOOD_NAMES as readonly string[]).includes(mood))throw Error('Unknown mood');this.host.audio.director.play(mood as Mood,true);return `Music: ${mood}`;},{suggest:(_args,index)=>index===0?[...MOOD_NAMES,'off']:[]});
+    t.register('hud','on | off | 1 | 0 · hides everything drawn over the world',args=>{const root=document.documentElement,on=onOff(args[0]==='1'?'on':args[0]==='0'?'off':args[0],!root.classList.contains('hud-off'));root.classList.toggle('hud-off',!on);return on?'HUD on':'HUD off';},{suggest:switches});
+    t.register('combatlog','[1–60] · last hits given and taken',args=>{const n=args[0]===undefined?20:Number(args[0]);if(!Number.isInteger(n)||n<1||n>COMBAT_LINES)throw Error(`Use 1–${COMBAT_LINES}`);return combatLog(n,this.host.settings.language==='cs');},{suggest:(_args,index)=>index===0?['10','20','60']:[]});
+    t.register('kill','Ends this life; the pack stays where you fall',()=>{const cs=this.host.settings.language==='cs';if(!this.host.activeWorld||this.host.loading||!this.host.simulation)throw Error(cs?'Nejdřív vstup do světa.':'Enter a world first.');if(this.host.godMode)throw Error(cs?'Nesmrtelnost je zapnutá. Vypni ji příkazem god off.':'God mode is on. Turn it off with god off.');const stats=this.host.simulation.state.player.stats;if(stats.health<=0)throw Error(cs?'Už nežiješ.':'You are already dead.');/* a last breath first, so the clothes do not wear by a huge blow */stats.health=Math.min(stats.health,.01);this.host.terminal.close(false);this.host.damagePlayer(1,'kill');});
+    t.register('perf','0 | 1 | 2 | 3 · nothing, FPS, small panel, telemetry',args=>{const level=Number(args[0]??'');if(args[0]===undefined||![0,1,2,3].includes(level))throw Error('Use perf 0, 1, 2 or 3');this.host.ui.setPerformance(level as 0|1|2|3);},{suggest:(_args,index)=>index===0?['0','1','2','3']:[]});
+    t.register('clear.drops','Removes everything lying on the ground',()=>{const drops=this.host.simulation.state.drops,n=drops.length;drops.length=0;this.host.syncWorldItems();return this.host.settings.language==='cs'?`Odstraněno: ${n}`:`Removed: ${n}`;},test);
+    t.register('seed','Seed of this world',()=>`Seed ${this.host.environment?.seed??'—'} · world ${this.host.environment?.worldRevision??'—'}`);
+    t.register('winter',SNOW_STAGES.join(' | '),args=>{const stage=args[0]??'';if(!(SNOW_STAGES as readonly string[]).includes(stage))throw Error('Unknown stage');snowStage(ensureProgression(this.host.simulation.state).weather,stage);return `Winter: ${stage}`;});
     t.register('weather','clear | rain | fog | storm | snow',args=>{if(!ALL_WEATHER.includes(args[0] as typeof ALL_WEATHER[number]))throw Error('Unknown weather');const w=ensureProgression(this.host.simulation.state).weather;w.kind=args[0] as typeof w.kind;w.chill=1;w.remaining=300;},{...fixture,suggest:(_args,index)=>index===0?ALL_WEATHER:[]});
     t.register('heal','Restore all vitals',()=>this.host.dev('heal'),test);
     t.register('god','on | off · no damage, hunger or thirst',args=>{const on=onOff(args[0],this.host.godMode);if(on!==this.host.godMode)this.host.dev('god');return on?'God mode on':'God mode off';},{...test,suggest:switches});

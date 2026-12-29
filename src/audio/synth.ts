@@ -160,9 +160,9 @@ export function limitPeak<T extends Float32Array>(data:T,ceiling=.9):T{
 }
 
 /** Loops the game makes itself. */
-export type SynthLoop='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'rollingBridge'|'rollingTunnel'|'tyres'|'squeal'|'buzz'|'deep';
+export type SynthLoop='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'rollingBridge'|'rollingTunnel'|'tyres'|'squeal'|'buzz'|'deep'|'sawIdle'|'sawCut'|'hammering'|'arc'|'gear'|'turbo'|'compressor'|'vent'|'blades'|'wheel'|'mixing'|'bigGenerator'|'hullSea';
 
-export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,rollingBridge:4,rollingTunnel:4,tyres:4,squeal:3,buzz:2,deep:9};
+export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,rollingBridge:4,rollingTunnel:4,tyres:4,squeal:3,buzz:2,deep:9,sawIdle:2,sawCut:2,hammering:2,arc:3,gear:2,turbo:3,compressor:2,vent:6,blades:3,wheel:6,mixing:4,bigGenerator:2,hullSea:9};
 
 /** Renders a seamless loop: the tail is cross-faded into the head over 0.25 s. */
 export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32Array<ArrayBuffer>{
@@ -210,6 +210,26 @@ export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32
     case 'squeal':hum(1870,'sine',.09,t=>.6+.4*Math.sin(2*Math.PI*t/period(9)));hum(2433,'sine',.05,t=>.6+.4*Math.sin(2*Math.PI*t/period(13)));add('pink','bandpass',2100,2.2,.35);break;
     case 'torch':add('brown','lowpass',900,.5,.8);crackle(6,3200,.18);break;
     case 'machine':hum(55,'saw',.05);hum(110,'sine',.08);add('pink','bandpass',1200,.8,.05);break;
+    // Chainsaw: a small two-stroke, first ticking over, then under load with the chain in the wood.
+    case 'sawIdle':{const beat=(t:number)=>Math.exp(-((t*31)%1)*4.2);add('brown','lowpass',420,.8,2.3,beat);hum(62,'saw',.10,beat);hum(124,'triangle',.05);add('pink','bandpass',1700,1.1,.10,beat);break;}
+    case 'sawCut':{const beat=(t:number)=>.55+.45*Math.exp(-((t*104)%1)*3);hum(104,'saw',.17,beat);hum(208,'saw',.09);hum(311,'triangle',.05);add('pink','bandpass',2600,.8,.42,beat);add('white','bandpass',5200,1.4,.08);add('brown','lowpass',300,.7,1.1);break;}
+    // Jackhammer: ten dull blows a second and the ring of the chisel after each.
+    case 'hammering':{const blow=(t:number)=>Math.exp(-((t*10)%1)*9),ring=(t:number)=>Math.exp(-((t*10)%1)*5);add('brown','lowpass',240,.9,3.4,blow);add('white','bandpass',1500,1,.34,blow);hum(1180,'sine',.03,ring);hum(1930,'sine',.016,ring);add('pink','bandpass',620,.8,.12);break;}
+    // Electric furnace: the hum of the coils and a dry hiss of hot ore.
+    case 'arc':hum(50,'triangle',.09);hum(100,'saw',.05);hum(150,'sine',.03);add('pink','bandpass',2300,.7,.05,t=>.7+.3*Math.sin(2*Math.PI*t/period(2)));crackle(3,3800,.05);break;
+    // Vehicles of the railway: straight-cut gears (their pitch follows the wheels), the charger of the big engine and the air pump.
+    case 'gear':hum(310,'triangle',.07,t=>.8+.2*Math.sin(2*Math.PI*t/period(14)));hum(620,'sine',.035);hum(931,'sine',.016,t=>.6+.4*Math.sin(2*Math.PI*t/period(9)));add('pink','bandpass',760,2.4,.10);break;
+    case 'turbo':hum(1480,'sine',.05,t=>.85+.15*Math.sin(2*Math.PI*t/period(5)));hum(2961,'sine',.012);add('white','bandpass',1500,5,.16);add('pink','bandpass',3300,1.6,.10);break;
+    case 'compressor':{const beat=(t:number)=>Math.exp(-((t*7)%1)*6);add('brown','lowpass',340,.9,1.9,beat);add('white','bandpass',1900,1.3,.11,beat);add('white','bandpass',3100,1.5,.05,t=>Math.exp(-((t*7+.5)%1)*8));hum(49,'triangle',.05);break;}
+    // Air in the shafts of the metro: big slow blades somewhere above and a grille that rattles.
+    case 'vent':{const chop=(t:number)=>.72+.28*Math.sin(2*Math.PI*t/period(27));add('pink','bandpass',240,.7,.62,chop);add('brown','lowpass',130,.8,1.1);hum(58.5,'triangle',.05,chop);add('white','bandpass',2700,3.5,.035,t=>Math.max(0,Math.sin(2*Math.PI*t/period(5)))**6);break;}
+    case 'blades':{const pass=(t:number)=>.35+.65*Math.sin(Math.PI*t/period(6))**4;add('pink','bandpass',430,.8,.62,pass);add('brown','lowpass',170,.8,.9,pass);hum(147,'triangle',.028);break;}
+    // Water wheel: paddles dip one after another and the wooden shaft complains once a turn.
+    case 'wheel':{const dip=(t:number)=>Math.exp(-((t/period(9))%1)*3.4);add('pink','bandpass',640,.7,.62,dip);add('white','bandpass',2100,.8,.09,dip);add('brown','lowpass',210,.9,.9,t=>Math.exp(-((t/period(9)+.12)%1)*9));add('pink','bandpass',390,9,.9,t=>Math.max(0,Math.sin(2*Math.PI*t/period(1)))**12);break;}
+    case 'mixing':{const stir=(t:number)=>.3+.7*Math.sin(Math.PI*t/period(5))**2;add('pink','bandpass',1250,1.1,.20,stir);add('white','bandpass',3400,2,.05,stir);crackle(5,720,.22);break;}
+    case 'bigGenerator':{const beat=(t:number)=>.5+.5*Math.exp(-((t*12.5)%1)*3);add('brown','lowpass',210,.8,2.4,beat);hum(50,'saw',.10,beat);hum(100,'triangle',.07);hum(400,'sine',.012);add('pink','bandpass',980,1,.10,beat);break;}
+    // Swell between the legs of a platform.
+    case 'hullSea':{const swell=(t:number)=>Math.sin(Math.PI*t/period(3))**2;add('brown','lowpass',150,.8,1.5,t=>.35+.65*swell(t));add('pink','bandpass',520,.7,.6,t=>swell(t)**2);add('white','bandpass',2300,.7,.09,t=>swell(t+.35)**5);break;}
     case 'recycler':hum(80,'triangle',.06,t=>.7+.3*Math.sin(2*Math.PI*t/period(8)));add('brown','bandpass',1500,1.2,1.1,t=>.5+.5*Math.sin(2*Math.PI*t/period(12))**4);break;
   }
   const out=new Float32Array(length);

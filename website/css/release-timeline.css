@@ -1,0 +1,5 @@
+.release-timeline-entry { border-top: 1px solid currentColor; padding: 1rem 0; }
+.release-timeline-entry summary { cursor: pointer; font-weight: 600; }
+.release-timeline-entry summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.release-timeline-entry p, .timeline-method { line-height: 1.5; }
+.timeline-method { opacity: .8; font-size: .9rem; }

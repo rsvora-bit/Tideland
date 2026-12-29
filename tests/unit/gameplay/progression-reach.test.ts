@@ -3,7 +3,7 @@ import {RECIPES} from '../../../src/crafting/recipes';
 import {TECH_NODES,TECH_NODE_IDS} from '../../../src/crafting/techTree';
 import {GATHERING} from '../../../src/config/gameplay';
 import {DRYING,PROCESS_LAYOUTS,SMELTING} from '../../../src/survival/processing';
-import {CONTAINERS} from '../../../src/survival/containers';
+import {CONTAINERS,RARE} from '../../../src/survival/containers';
 import {createStarterInventory} from '../../../src/inventory/starter';
 import {GameSimulation} from '../../../src/simulation/GameSimulation';
 import type {ItemId} from '../../../src/core/types';
@@ -13,7 +13,7 @@ function reach(){
   const have=new Set<ItemId>(createStarterInventory().flatMap(stack=>stack?[stack.itemId]:[])),tech=new Set<string>(),order:string[]=[];let bench=0;
   for(const rule of Object.values(GATHERING))have.add(rule.itemId);have.add('rawMeat');have.add('hide');have.add('animalFat');
   // Barrels, scrap heaps, crates and bags come back.
-  for(const rule of Object.values(CONTAINERS))for(const entry of rule.loot)have.add(entry.item);
+  for(const rule of Object.values(CONTAINERS))for(const entry of rule.loot)have.add(entry.item);for(const finds of Object.values(RARE))for(const entry of finds)have.add(entry.item);
   // Scavengers, caches washed ashore after storms and island caches.
   for(const item of ['scrap','wiring','machineParts','gears','techParts'] as const)have.add(item);
   for(let changed=true;changed;){changed=false;const gain=(item:ItemId)=>{if(!have.has(item)){have.add(item);order.push(item);changed=true;}};

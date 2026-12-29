@@ -32,17 +32,25 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Package production dist and checksum
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          zip -qr dist.zip dist -x '*/node_modules/*' '*/test-results/*' '*/tests/*' '*.map'
+          sha256sum dist.zip > dist.zip.sha256
+          sha256sum --check dist.zip.sha256
+
       - name: Generate release notes
         env:
           RELEASE_NOTES_FILE: release-notes.md
         run: node scripts/release-notes.mjs "$GITHUB_REF_NAME"
 
-      - name: Create GitHub Release when missing
+      - name: Create a draft release with verified assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "Release $GITHUB_REF_NAME already exists; leaving it unchanged."
-          else
-            gh release create "$GITHUB_REF_NAME" --title "$(cat release-title.txt)" --notes-file release-notes.md --latest
+            echo "Release $GITHUB_REF_NAME already exists; refusing to alter it."
+            exit 1
           fi
+          gh release create "$GITHUB_REF_NAME" dist.zip dist.zip.sha256 --draft --title "$(cat release-title.txt)" --notes-file release-notes.md

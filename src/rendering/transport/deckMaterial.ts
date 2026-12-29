@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {snowHold} from '../snowCover';
 import {ROAD_HALF,type TransportPlan} from '../../world/transport';
+import {asphaltPatchGLSL} from '../asphalt';
 import {beside,stations} from './kit';
 import {crossingAprons,type CrossingShape} from './crossing';
 
@@ -9,6 +10,7 @@ const DECK=/* glsl */`
 float dkH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float dkN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dkH(i),dkH(i+vec2(1,0)),f.x),mix(dkH(i+vec2(0,1)),dkH(i+1.),f.x),f.y);}
 float dkCrack(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=g+vec2(dkH(i+g),dkH(i+g+17.3))-f;float d=dot(o,o);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+${asphaltPatchGLSL('dkMend','dkH')}
 `;
 /** Asphalt. Dark and smooth, it holds less snow than grass, so its lines stay readable for a while. */
 export function deckMaterial(wetness:{value:number}):THREE.MeshStandardMaterial{
@@ -18,13 +20,13 @@ export function deckMaterial(wetness:{value:number}):THREE.MeshStandardMaterial{
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform float dkWet;varying vec3 vLane;varying vec2 vDeck;${DECK}`)
       .replace('#include <map_fragment>',`vec2 g=vDeck;float viewD=length(vViewPosition),n1=dkN(g*.05),n2=dkN(g*.31),n3=dkN(g*1.7),far=smoothstep(14.,60.,viewD),fine=mix(dkN(g*31.),.5,far),grit=mix(dkN(g*83.+4.),.5,smoothstep(5.,18.,viewD));
 vec2 cp=g+vec2(n3-.5,n2-.5)*1.3+vec2(fine-.5,grit-.5)*.10;float c1=dkCrack(cp*.42),c2=dkCrack(cp*1.9+7.),net=smoothstep(.54,.68,dkN(g*.17+5.)*.6+n2*.4),crack=min(1.,(1.-smoothstep(.004,.016,c1))*.85+(1.-smoothstep(.012,.05,c2))*net*.9)*(1.-far*.6);
-float across=vLane.x,inside=vLane.y-abs(across),patchy=step(.60,dkN(floor(g*.21)+3.))*step(.5,dkH(floor(g*.42)));vec3 tar=mix(vec3(.066,.067,.069),vec3(.112,.109,.102),n2*.6+n1*.4)*(.80+fine*.26+grit*.22);tar*=1.-patchy*.24;tar=mix(tar,tar*1.13,exp(-pow((abs(across)-1.55)/.55,2.)));tar=mix(tar,vec3(.050,.047,.042),crack*.75);
+float across=vLane.x,inside=vLane.y-abs(across),patchy=0.;vec3 mend=dkMend(g,n3,.012+length(fwidth(g))*.7);patchy=mend.x;vec3 tar=mix(vec3(.066,.067,.069),vec3(.112,.109,.102),n2*.6+n1*.4)*(.80+fine*.26+grit*.22);tar*=mix(1.,mix(.66,.94,mend.z),patchy)*(1.-mend.y*.42);tar*=mix(1.,mix(1.13,.84,dkWet),exp(-pow((abs(across)-1.55)/.55,2.)));crack*=1.-patchy*.85;tar=mix(tar,vec3(.050,.047,.042),crack*.75);
 /* dust gathers along the kerb */tar=mix(tar,vec3(.20,.165,.115),smoothstep(.25,-.35,inside)*.55*(.5+n3));
 float dash=vLane.z<-.5?0.:.5+.5*cos(vLane.z/9.*6.2831853),main=step(-.5,vLane.z),px=max(.012,fwidth(across)*.75),wear=smoothstep(.30,.56,n3*.55+fine*.45),centre=(1.-smoothstep(.07,.07+px,abs(across)))*smoothstep(.45,.62,dash),side=1.-smoothstep(.055,.055+px,abs(inside-.42)),paint=max(centre,side*.9)*main*wear*(1.-crack*.8);tar=mix(tar,vec3(.50,.49,.44),paint*.78);
 diffuseColor.rgb=tar*(1.-.38*dkWet);`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.86,.72,patchy),.34,dkWet*.8);')
       .replace('#include <normal_fragment_maps>','{vec3 bump=vec3((fine-.5)*.35,0.,(grit-.5)*.35)*(1.-far);normal=normalize(normal+mat3(viewMatrix)*bump*.6);}');};
-  snowHold(m,.72);m.customProgramCacheKey=()=>'road-deck-v1';return m;
+  snowHold(m,.72);m.customProgramCacheKey=()=>'road-deck-v2';return m;
 }
 /** Top of every asphalted bridge between its kerbs and the asphalt up to the rails; null on an island without either. */
 export function roadDecks(plan:TransportPlan,rise:(road:TransportPlan['roads'][number],from:number,to:number,i:number)=>number,crossings:readonly CrossingShape[]=[]):THREE.BufferGeometry|null{
