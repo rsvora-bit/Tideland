@@ -1,6 +1,8 @@
 # Playtest na Windows (RTX 5060), v0.20
 
-Vývojová verze, není vydaná. Potřebuješ Node.js 22 a Chrome se zapnutou hardwarovou akcelerací. Testuj v nové složce, vydaná v0.19 tím není dotčena.
+Playtest vývojové verze před vydáním v0.20.0. Potřebuješ Node.js 22 a Chrome se zapnutou hardwarovou akcelerací. Testuj v nové složce, vydaná v0.19 tím není dotčena.
+
+> **Vydanou verzi** v0.20.0 spustíš pohodlněji přes [Tideland Launcher](https://github.com/rsvora-bit/Tideland-Launcher/releases): Windows `v0.5.2`, macOS `v1.0` se připravuje. Postup níže je záznam playtestu před vydáním.
 
 ## Spuštění
 

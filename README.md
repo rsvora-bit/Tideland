@@ -22,7 +22,37 @@ An original first-person island survival sandbox built with TypeScript, Three.js
 
 ---
 
-## Core systems
+## Stažení & spuštění přes Tideland Launcher
+
+[**Tideland Launcher**](https://github.com/rsvora-bit/Tideland-Launcher) nainstaluje, aktualizuje a spustí stabilní i vývojovou verzi hry.
+
+| Edice | Systém | Soubor |
+| --- | --- | --- |
+| **Windows `v0.5.2`** | Windows 10/11 (x64) | [`-setup.exe` nebo `.msi`](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2) |
+| **macOS `v1.0`** | macOS 11 a novější (Apple Silicon i Intel) | `.dmg` se připravuje, objeví se na [stránce vydání](https://github.com/rsvora-bit/Tideland-Launcher/releases) |
+
+1. Stáhni balíček pro svůj systém. Kontrolní součet je v souboru `.sha256` vedle něj.
+2. Na Windows spusť instalátor. Na macOS otevři `.dmg` a přetáhni aplikaci do složky **Aplikace**.
+3. Balíčky nemají komerční podpis. Na Windows se proto může ozvat SmartScreen, na macOS aplikaci povolíš v **Nastavení systému → Soukromí a zabezpečení**.
+4. Projdi průvodce prvním spuštěním: podmínky použití, složka pro data a režim.
+5. Nainstaluj `Main` (stabilní verze) nebo `Dev` (vývojová verze) a klikni na **Hrát**.
+
+Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git](https://git-scm.com/) (na macOS stačí `xcode-select --install`) a [Node.js 20+](https://nodejs.org/). `Dev` je dostupný v režimu **Vývojář**, který si zvolíš v průvodci. Bez instalace se dá hrát [přímo v prohlížeči](https://rsvora-bit.github.io/Tideland/).
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/home-ready.png"><img src="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/home-ready.png" alt="Hlavní obrazovka Tideland Launcheru" /></a><br /><sub><strong>Hlavní obrazovka</strong>: výběr kanálu a changelog</sub></td>
+    <td width="50%" align="center"><a href="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/first-run-wizard.png"><img src="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/first-run-wizard.png" alt="Průvodce prvním spuštěním" /></a><br /><sub><strong>Průvodce prvním spuštěním</strong></sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/versions-library.png"><img src="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/versions-library.png" alt="Knihovna verzí s GitHub Releases" /></a><br /><sub><strong>Knihovna verzí</strong>: větve, buildy a GitHub Releases</sub></td>
+    <td width="50%" align="center"><a href="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/storage-view.png"><img src="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/storage-view.png" alt="Úložiště s porovnáním Slot Diff" /></a><br /><sub><strong>Úložiště</strong>: využití disku a porovnání buildů</sub></td>
+  </tr>
+</table>
+
+---
+
+## Discover Tideland
 
 - **Explore:** Procedurally generated seeded archipelago (`1664 × 1664 m` playable terrain on world generation 5) with coastal shores, temperate woods, wetlands, alpine peaks, abandoned outposts, caves, railways, underground metro stations, deep ocean reefs, underwater laboratories and offshore oil rigs.
 - **Survive:** Manage hunger, thirst, hypothermia/wetness, snowfall and storm hazards, wildlife encounters and tactical armed scavengers with ballistics, projectiles, cover and suppression mechanics.
