@@ -279,7 +279,14 @@ const reloadToContinue = async (phaseLabel) => {
 };
 
 /** Choose a research in the tree, then press the button in its detail. */
-const research = async id => { await page.locator(`.tt-node[data-tech-node="${id}"]`).click(); await page.locator(`[data-tech-action="research"][data-tech-id="${id}"]`).click(); };
+const research = async id => {
+  // The tree is a clipped, pannable canvas. Keyboard focus reveals an off-screen node.
+  await page.keyboard.press('Tab');
+  const node = page.locator(`.tt-node[data-tech-node="${id}"]`);
+  await node.evaluate(el => el.focus({ preventScroll: true }));
+  await node.press('Enter');
+  await page.locator(`[data-tech-action="research"][data-tech-id="${id}"]`).click();
+};
 const openWorkbench = async () => {
   const station = await page.evaluate(() => window.__TIDELAND.snapshot().progression.stations.find(s => s.kind === 'workbench1'));
   await page.evaluate(s => window.__TIDELAND.stationOpen(s.id), station);
