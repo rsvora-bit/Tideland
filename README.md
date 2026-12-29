@@ -22,6 +22,30 @@ An original first-person island survival sandbox, playable directly in your brow
 
 ---
 
+## Stažení & spuštění přes Tideland Launcher (v0.5.2)
+
+[**Stáhnout Tideland Launcher pro Windows 10/11**](https://github.com/rsvora-bit/Tideland-Launcher/releases/latest). Launcher nainstaluje, aktualizuje a spustí stabilní i vývojovou verzi hry.
+
+1. Na [stránce vydání](https://github.com/rsvora-bit/Tideland-Launcher/releases/latest) stáhni soubor `-setup.exe`.
+2. Spusť instalátor. Není digitálně podepsaný, takže se může ozvat Windows SmartScreen.
+3. Projdi průvodce prvním spuštěním: podmínky použití, složka pro data a režim.
+4. Nainstaluj `Main` (stabilní verze) nebo `Dev` (vývojová verze) a klikni na **Hrát**.
+
+Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git](https://git-scm.com/) a [Node.js 20+](https://nodejs.org/). `Dev` je dostupný v režimu **Vývojář**, který si zvolíš v průvodci. Bez instalace se dá hrát [přímo v prohlížeči](https://rsvora-bit.github.io/Tideland/).
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/home-ready.png"><img src="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/home-ready.png" alt="Hlavní obrazovka Tideland Launcheru" /></a><br /><sub><strong>Hlavní obrazovka</strong>: výběr kanálu a changelog</sub></td>
+    <td width="50%" align="center"><a href="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/first-run-wizard.png"><img src="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/first-run-wizard.png" alt="Průvodce prvním spuštěním" /></a><br /><sub><strong>Průvodce prvním spuštěním</strong></sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/versions-library.png"><img src="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/versions-library.png" alt="Knihovna verzí s GitHub Releases" /></a><br /><sub><strong>Knihovna verzí</strong>: větve, buildy a GitHub Releases</sub></td>
+    <td width="50%" align="center"><a href="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/storage-view.png"><img src="https://raw.githubusercontent.com/rsvora-bit/Tideland-Launcher/main/docs/screenshots/storage-view.png" alt="Úložiště s porovnáním Slot Diff" /></a><br /><sub><strong>Úložiště</strong>: využití disku a porovnání buildů</sub></td>
+  </tr>
+</table>
+
+---
+
 ## Discover Tideland
 
 Tideland is a single-player survival sandbox set on a procedurally generated archipelago. Explore beaches, forests and mountain regions, gather resources, build a home and progress through crafting and research. Dynamic weather, a day/night cycle, wildlife and hostile scavengers make the island a place to survive rather than just a landscape to explore.
