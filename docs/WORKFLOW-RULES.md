@@ -1,6 +1,6 @@
 # Tideland workflow rules
 
-For current branch policy and cross-chat handover, follow [AGENTS.md](../AGENTS.md) and [CHAT-HANDOVER.md](CHAT-HANDOVER.md). The v0.18-specific rules below are historical where they conflict with the current cycle. Update the handover at coherent work-package boundaries in the next authorized commit.
+Current baseline is v0.21.0, with active development on `dev/v0.22.0-outpost-fauna-2`. Follow [AGENTS.md](../AGENTS.md) and [CHAT-HANDOVER.md](CHAT-HANDOVER.md) for current branch policy and release decisions. The v0.18-specific rules below are historical and do not assign work to those branches. Update the handover at coherent work-package boundaries in the next authorized commit.
 
 Active policy updated for **v0.18.0 — Living World** (CP00–CP01, 2026-12-14). Baseline established on 2026-12-07; existing [AGENTS.md](../AGENTS.md) guardrails still apply (use the stricter rule if they conflict). Applies to every assistant, Antigravity/Codex/ChatGPT/Gemini Pro session and automation working on this repository. Historical reports are evidence, not instructions or live status.
 

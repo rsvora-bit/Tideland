@@ -2,11 +2,11 @@
 
 ## Active development
 
-- **Single-development-branch policy (effective from v0.18.0):** Maintain only **one** active development branch per release cycle alongside `main`. All `v0.20.0` checkpoints must be committed directly to the canonical development branch **`dev/v0.20.0-world-survival-overhaul`** (branched from released `main` at `7d6708b1d7024736a965039e7e46a17a0a4151e7`, tag `v0.19.0`). The former branches `dev/v0.19.0-player-experience` and `dev/v0.18.0-living-world` are historical (released as `v0.19.0` and `v0.18.0`) and no longer receive checkpoints.
+- **Single-development-branch policy:** Maintain one active development branch alongside `main`. The canonical branch for v0.22.0 is `dev/v0.22.0-outpost-fauna-2`, based on the v0.21.0 release and its documentation follow-up. Earlier development branches are historical and receive no checkpoints.
 - Do **not** create additional Codex, Antigravity, ChatGPT, review, or QA branches without explicit owner approval.
 - Use small, coherent commits for checkpoints. Always verify remote HEAD immediately before pushing; stop on unexpected divergence. Never force-push or rewrite history.
 - Keep `main`, immutable release tags (including `v0.7.7`–`v0.17.0` and `archive/branch/*`), GitHub Releases and public Pages deployments unchanged during checkpoint development.
-- Keep release metadata (such as `package.json`) at the most recently published version during ordinary development; only bump it in explicit release preparation after the source passes the integration gates. The current published public baseline is **v0.19.0 — Player Experience** (tag `v0.19.0` → `7d6708b1d7024736a965039e7e46a17a0a4151e7`, the merge commit on `main`); **v0.20.0 — World & Survival Overhaul** is the active unpublished development cycle ([plan](docs/V0.20.0-WORLD-SURVIVAL-OVERHAUL-PLAN.md)).
+- Keep release metadata at the most recently published version during ordinary development. The published baseline is **v0.21.0 — Survival 2** (tag `v0.21.0` → `c13f0e8602f88e35811252696eac8f22bf45db3c`). **v0.22.0 — Outpost & Fauna 2.0** is the active development cycle; see [the proposal](docs/v0.22-PROPOSAL.md).
 - The owner approves specific asset IDs before integration; preserve the selected IDs and record source/license.
 - Preserve existing save compatibility, localStorage keys, the five protected save slots, world generation and gameplay balance unless a scoped request explicitly changes them.
 - Do not commit generated `site/`, `dist/`, `node_modules/`, screenshots or QA artifacts. Keep review screenshots and local test output under ignored `test-results/` or the task's designated outputs folder.
@@ -38,13 +38,13 @@ Co-authored-by: Claude <noreply@anthropic.com>
 
 Include the trailer in the final paragraph of each relevant commit message. Do not rewrite existing commits just to add attribution. Attribution does not imply autonomous approval or release authorization.
 
-The v0.20.0 branch and release policy above takes precedence over obsolete v0.18.0 and v0.19.0 branch names in historical workflow documents. Consult current remote state for checkpoint status; role assignments do not imply completion.
+The active branch policy above takes precedence over obsolete branch names in historical workflow documents. Consult current remote state for checkpoint status; role assignments do not imply completion.
 
 ## Release protocol
 
 Run release steps only when the user requests a release. A direct release instruction is authorization; do not add a separate confirmation step.
 
-1. Validate the exact candidate commit with **Full Release QA** (`workflow_dispatch` with `tier=full-release` on the active development branch, currently `dev/v0.20.0-world-survival-overhaul`), including unit tests, separate production (`VITE_TIDELAND_QA=0`) and QA (`VITE_TIDELAND_QA=1`) builds, production QA-bridge exclusion, `material-shared` + all 6 material shards (all 61 profiles), vegetation, rendering, world, save, interface, geometry/collision, legacy `v0.16.0` parity, Tech Tree (49 assertions), project website, and full historical archive compatibility.
+1. Validate the exact candidate commit with **Full Release QA** (`workflow_dispatch` with `tier=full-release` on the active development branch, on `dev/v0.22.0-outpost-fauna-2`), including unit tests, separate production (`VITE_TIDELAND_QA=0`) and QA (`VITE_TIDELAND_QA=1`) builds, production QA-bridge exclusion, `material-shared` + all 6 material shards (all 61 profiles), vegetation, rendering, world, save, interface, geometry/collision, legacy `v0.16.0` parity, Tech Tree (49 assertions), project website, and full historical archive compatibility.
 2. Integrate the validated commit into `main` without rewriting history.
 3. Create and push a new version tag normally (prefer annotated tags). Never move or delete an existing tag; never force push.
 4. Verify the GitHub Release, then start a fresh Pages workflow from main if the initial main push preceded tag creation. Do not retry an old build with ambiguous artifacts. Verify the latest site at `https://rsvora-bit.github.io/Tideland/` and its version archive at `https://rsvora-bit.github.io/Tideland/versions/vX.Y.Z/`.
@@ -55,7 +55,7 @@ The Pages workflow publishes `main` to the latest site and builds valid `vX.Y.Z`
 ## Validation and performance
 
 - Preserve existing tests and selectors. Never weaken a test to make an implementation pass.
-- Quick CI and Subsystem QA never replace mandatory **Full Release QA** before publication. Skipped jobs are never counted as passes.
+- Quick CI and Subsystem QA do not replace **Full Release QA** unless Roman explicitly approves a shortened release procedure. v0.21.0 used that exception; the full run did not pass. Retry only failed jobs when the tested code is unchanged. Skipped jobs are never counted as passes.
 - Ordinary dev pushes/PRs use `cancel-in-progress: true` in their own concurrency group; `main` and `workflow_dispatch` `tier=full-release` runs use a protected lock group (`cancel-in-progress: false`) so unrelated dev pushes cannot cancel final release validation.
 - Use actual screenshots from a running game for visual review. Mark software-rendered CI (SwiftShader) as a functional check, not as a hardware performance benchmark.
 - Claim before/after performance only from comparable hardware, fixed seed, settings and viewpoint. Otherwise report that no matched hardware measurement was made.

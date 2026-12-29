@@ -1,6 +1,6 @@
 # Playtest a benchmark v0.21 na Windows (RTX 5060)
 
-Kandidát, není vydaný. Potřebuješ Node.js 22 a Chrome se zapnutou hardwarovou akcelerací. Testuj v nové složce, vydané v0.20 se to nedotkne.
+Historický návod pro kandidáta. v0.21.0 je vydaná, viz [release záznam](RELEASE-CHECKLIST.md). Pro opakování původního testu potřebuješ Node.js 22 a Chrome se zapnutou hardwarovou akcelerací. Testuj v nové složce.
 
 ## Spuštění
 
@@ -16,7 +16,7 @@ Otevři `http://localhost:4173`. V menu dole má být **v0.21.0** a slovo candid
 
 ## 1. Benchmark (15 minut, jako první)
 
-Na RTX 5060 to ještě nikdo neměřil, žádné číslo z Macu ho nenahradí.
+Původní plán měření na RTX 5060. Výsledek Quick byl animation-frame benchmark s neověřenou hardwarovou klasifikací; nejde o GPU čas.
 
 1. V `chrome://gpu` ověř, že se používá RTX 5060. Zavři ostatní náročné programy.
 2. Profil High, VSync vypnutý, běžné rozlišení monitoru. Zapiš rozlišení a obnovovací frekvenci.
@@ -76,4 +76,4 @@ Chybu popiš takto: co jsi dělal, co se stalo, snímek obrazovky se zapnutým F
 
 ## Release gate
 
-Record the actual RTX 5060 results and check grates on D3D11, a train outside the metro and your own old save. Full Release QA remains pending. See the [release checklist](RELEASE-CHECKLIST.md).
+Record the actual RTX 5060 results and check grates on D3D11, a train outside the metro and your own old save. Full Release QA neprošlo. Roman schválil zkrácený postup pro v0.21.0. Viz [release záznam](RELEASE-CHECKLIST.md).
