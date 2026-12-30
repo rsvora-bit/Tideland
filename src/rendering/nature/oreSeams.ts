@@ -34,8 +34,11 @@ vSeamAt=(modelMatrix*seamP).xyz;}
 varying vec3 vSeamAt;uniform vec4 oreSeams[${SEAMS.DRAWN}];float seamGlint=0.,seamMetal=0.;
 float smH(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float smN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(smH(i),smH(i+vec3(1,0,0)),f.x),mix(smH(i+vec3(0,1,0)),smH(i+vec3(1,1,0)),f.x),f.y),mix(mix(smH(i+vec3(0,0,1)),smH(i+vec3(1,0,1)),f.x),mix(smH(i+vec3(0,1,1)),smH(i+vec3(1,1,1)),f.x),f.y),f.z);}
-void seamPaint(inout vec3 c){for(int i=0;i<${SEAMS.DRAWN};i++){vec4 o=oreSeams[i];if(o.w<.5)continue;vec3 q=vSeamAt-o.xyz;float reach=fract(o.w)*100.,d=length(q*vec3(1.,.72,1.));if(d>reach)continue;
-float turn=fract(o.x*.137+o.z*.071)*6.283,near=1.-smoothstep(reach*.45,reach,d);vec3 n=normalize(vec3(cos(turn)*.62,.78,sin(turn)*.62));float bend=(smN(vSeamAt*.55)-.5)*1.5+(smN(vSeamAt*2.6)-.5)*.34,s=dot(q,n)+bend,grain=smN(vSeamAt*13.);
+/* what is the same for every vein is worked out once: the loop is unrolled when the shader is built, and noise in it made the first start long */
+void seamPaint(inout vec3 c){float any=0.;for(int i=0;i<${SEAMS.DRAWN};i++){vec4 o=oreSeams[i];any=max(any,step(.5,o.w)*step(length((vSeamAt-o.xyz)*vec3(1.,.72,1.)),fract(o.w)*100.));}if(any<.5)return;
+float bend=(smN(vSeamAt*.55)-.5)*1.5+(smN(vSeamAt*2.6)-.5)*.34,grain=smN(vSeamAt*13.);
+for(int i=0;i<${SEAMS.DRAWN};i++){vec4 o=oreSeams[i];if(o.w<.5)continue;vec3 q=vSeamAt-o.xyz;float reach=fract(o.w)*100.,d=length(q*vec3(1.,.72,1.));if(d>reach)continue;
+float turn=fract(o.x*.137+o.z*.071)*6.283,near=1.-smoothstep(reach*.45,reach,d);vec3 n=normalize(vec3(cos(turn)*.62,.78,sin(turn)*.62));float s=dot(q,n)+bend;
 float band=abs(fract(s/3.4)-.5)*3.4,wide=(.03+.24*smoothstep(.3,.8,smN(vSeamAt*.45+o.z)))*near,vein=1.-smoothstep(wide*.55,wide*1.15,band+(grain-.5)*.07),stain=(1.-smoothstep(wide,wide*4.+.12,band))*near;
 vec3 ore=o.w<1.99?mix(vec3(.20,.075,.032),vec3(.46,.40,.36),grain):o.w<2.99?mix(vec3(.42,.34,.03),vec3(.80,.72,.12),grain):mix(vec3(.17,.23,.28),vec3(.56,.66,.72),grain),edge=o.w<1.99?vec3(.62,.36,.22):o.w<2.99?vec3(.86,.80,.46):vec3(.66,.74,.80);
 c*=mix(vec3(1.),edge,stain*.7);c=mix(c,ore,vein*.92);seamGlint=max(seamGlint,vein);seamMetal=max(seamMetal,vein*(o.w<1.99?.35:o.w<2.99?0.:.55));}}`)

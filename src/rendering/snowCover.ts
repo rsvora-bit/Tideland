@@ -47,8 +47,8 @@ ${LYING}#endif
 /** `up` is steepest slope that still holds: flat things turn white first, steep ones only under much snow, walls never. */
 const body=(physical:boolean)=>`#if !defined(TIDE_NO_SNOW)&&(defined(OPAQUE)||defined(USE_ALPHATEST)||defined(ALPHA_TO_COVERAGE))
 /* Burnt ground and charred trees: black round the foot and up the trunk, leaves and grass gone, embers in the cracks and the light of the flames on everything near. */
-if(tideGlowing[3][3]>.5){vec3 burnP=cameraPosition-vViewPosition*mat3(viewMatrix);for(int i=0;i<8;i++){vec4 o=i<4?tideScorchA[i]:tideScorchB[i-4];if(o.w<1.)continue;float size=floor(o.w)*.1,burnt=fract(o.w),fire=tideGlowing[i/4][i-(i/4)*4];vec3 q=burnP-o.xyz;float flat2=length(q.xz);if(flat2>size*4.)continue;
-float grain=tideN(burnP.xz*1.7+burnP.y*1.3),fine=tideN(burnP.xz*9.+burnP.y*7.),high=smoothstep(1.,4.,q.y),edge=flat2/(size*(1.+high*.5))+(grain-.5)*.7+(fine-.5)*.2,black=(1.-smoothstep(.62,1.05,edge))*smoothstep(0.,.25,burnt)*step(-4.,q.y);
+if(tideGlowing[3][3]>.5){vec3 burnP=cameraPosition-vViewPosition*mat3(viewMatrix);/* the same for every fire, so outside the loop: it is unrolled in every shader of the world */float grain=tideN(burnP.xz*1.7+burnP.y*1.3),fine=tideN(burnP.xz*9.+burnP.y*7.);for(int i=0;i<8;i++){vec4 o=i<4?tideScorchA[i]:tideScorchB[i-4];if(o.w<1.)continue;float size=floor(o.w)*.1,burnt=fract(o.w),fire=tideGlowing[i/4][i-(i/4)*4];vec3 q=burnP-o.xyz;float flat2=length(q.xz);if(flat2>size*4.)continue;
+float high=smoothstep(1.,4.,q.y),edge=flat2/(size*(1.+high*.5))+(grain-.5)*.7+(fine-.5)*.2,black=(1.-smoothstep(.62,1.05,edge))*smoothstep(0.,.25,burnt)*step(-4.,q.y);
 #if defined(USE_ALPHATEST)||defined(ALPHA_TO_COVERAGE)
 if(black*burnt*1.35>fine*.55+grain*.45)discard;
 #endif

@@ -64,5 +64,25 @@ Repeat: `scripts/qa/rendering/scene-cost-qa.mjs`; conditions and names of the pl
 ## Known limits
 
 - The first visit to the pier of the Harbor has one hitch of about 0.1 s some seconds after arriving. It was there before as well and does not come back on later visits. The processor waits for the graphics driver while the game creates nothing new; the cause was not found.
-- The Outpost and a crowd of animals stand at 2.6 M triangles; from the tower of the Outpost it is more. The metro still draws the surface and has 560 calls.
+- The Outpost and a crowd of animals stand at 2.6 M triangles; from the tower of the Outpost it is more. The older metro still draws the surface and has 560 calls; the deep one no longer does.
 - All numbers are from a browser without a window. A run in a window (`TIDELAND_QA_HEADED=1`) belongs to the playtest.
+
+## Hotfix of 30 December, before and after
+
+Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872cf`. Single runs of a few seconds, except where a repeat is given. The full benchmark of 53 scenes has **not** been run yet.
+
+| Place | FPS before | FPS after | Slow frames |
+| --- | --- | --- | --- |
+| Dense wood | 105 | 127 | |
+| Turning in the wood | 79 | 110 | p99 32.5 → 17.4 ms |
+| Balloon at 60 m | 51 | 79, repeat 102 | p99 52 → 16 ms |
+| Balloon at 150 m | 62 | 104, repeat 118 | |
+| Opening the Toolbox, first time | | | worst 108 → 35.5 ms |
+
+Standing at the start, the Outpost, the wreck, the containers or the entrance of the metro is **unchanged** within the noise of alternating runs; the Harbor may be 2 to 5 % slower.
+
+What helped: riding moved the whole physics world twice a step, now only the rider; clothes of guards are joined (37 to 24 draws a guard); invisible aim boxes are no longer updated every frame; the surface is left out deep below ground. The processor is the limit (7 to 12 ms), the graphics card needs 3 to 5 ms. GPU times come from the timer of the browser and are available on this PC.
+
+### Start of the game
+
+Time to the menu in a fresh browser: `v0.21.0` 22 to 27 s, this branch 47 to 49 s before and 39 to 42 s after a fix of two shader loops. Second start, with shaders kept by the browser: 15 s and 24 s. The start is still slower than in v0.21; what is left is mostly compiling shaders and planning the railways.

@@ -69,7 +69,20 @@ Vše běželo bez okna. Full Release QA **neproběhla**.
 
 ## Kontroly po fázi 2 (2026-12-30)
 
-- Jednotkové testy: 2342 prošlo, 1 přeskočený. Typy a produkční sestavení v pořádku.
+- Jednotkové testy (před hotfixem): 2342 prošlo, 1 přeskočený. Typy a produkční sestavení v pořádku.
 - Ve hře po optimalizaci prošly: vlaky, kolo, čluny, kontejnery a vaření, sběr, Harbor, nákladní loď, balon, vraky, Large Oil Rig, Outpost a úkoly, stavění, průzkum a vysílačka, jízda a uložení.
 - Neprošla: `gameplay/marks-throwing-qa.mjs`, selhává i na sestavení před fází 2. Kontrola míří na myšlenou rovinu křížku; ve vydřené síře rána dopadne 1,02 poloměru od středu místo 0,75 a hra ji správně nepočítá jako přesnou. Opravit je potřeba míření kontroly.
 - Nespuštěno: `world/old-save-qa.mjs` (potřebuje starší sestavení v `TIDELAND_QA_OLD_URL`) a Full Release QA.
+
+## Hotfix a hluboké metro: co vyzkoušet
+
+Potřebuješ **nový svět** (loď, Harbor a hluboké metro ve starších nejsou). Konzole je F1.
+
+1. `testmode on`: nesmrtelnost, všechny recepty, výroba a stavění zdarma. `craft off` vrátí skutečné ceny. Hra se v testmode neukládá, `testmode off` vrátí uložený svět.
+2. `ship dock`: loď za 12 sekund zastaví v přístavu. `ship call` ji pošle běžnou rychlostí (2 minuty). Na mapě (M) je čárkovaná trasa.
+3. Vlak: projeď výhybky na plný výkon. Má zaznít výstražný zvuk a vlak nemá zpomalit. V ostrých obloucích zpomaluje dál.
+4. Hluboké metro: sejdi z Harboru, projeď se na malý ostrov a vyjdi nahoru.
+5. Stromy zblízka, hlavně ohnuté větrem. Kontejnery v Harboru: otevřít, zavřít, projít. Okna: rozbít.
+6. Bouřka: má přicházet postupně a nemá pršet skrz koruny.
+
+Zvuky (výstraha před výhybkou, siréna lodi) nikdo zatím neposoudil sluchem.
