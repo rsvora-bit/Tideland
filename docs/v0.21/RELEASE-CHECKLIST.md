@@ -9,4 +9,4 @@ Published 2026-12-29 as [Tideland v0.21.0 — Survival 2](https://github.com/rsv
 - [Pages deployment](https://github.com/rsvora-bit/Tideland/actions/runs/52601929703) passed. The [latest game](https://rsvora-bit.github.io/Tideland/) and [v0.21.0 archive](https://rsvora-bit.github.io/Tideland/versions/v0.21.0/) show EA-21.0.
 - Development continues on `dev/v0.22.0-outpost-fauna-2` from the release commit.
 
-Launcher links currently point to [Windows v0.5.2](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.5.2). macOS v0.6.0 is in development and has no published installer. Update links and screenshots when the launcher release is available.
+The published [Tideland Launcher v0.6.1](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.6.1) provides Windows EXE and universal macOS DMG installers. See the [README](../../README.md) for download links.
