@@ -88,7 +88,7 @@ export class PhysicsWorld {
     const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,l=Math.hypot(dx,dy,dz);if(l<1e-4)return null;const d={x:dx/l,y:dy/l,z:dz/l},hit=this.world.castRayAndGetNormal(new RAPIER.Ray(from,d),l,true,undefined,WITHOUT_ITEMS,this.collider,this.body,c=>!this.bars.has(c.handle));if(!hit)return null;
     const t=hit.timeOfImpact,n=hit.normal,s=n.x*d.x+n.y*d.y+n.z*d.z>0?-1:1,id=this.names.get(hit.collider.handle);return{point:{x:from.x+d.x*t,y:from.y+d.y*t,z:from.z+d.z*t},normal:{x:n.x*s,y:n.y*s,z:n.z*s},distance:t,soil:hit.collider.handle===this.soil,...(id===undefined?{}:{id}),...(this.timber.has(hit.collider.handle)?{timber:true}:{})};
   }
-  floorBelow(from:Vec3,max:number):number|null{const hit=this.world.castRay(new RAPIER.Ray(from,{x:0,y:-1,z:0}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?from.y-hit.timeOfImpact:null;}
+  floorBelow(from:Vec3,max:number,/** A mover that does not stand on itself. */own?:string):number|null{const self=own===undefined?undefined:`mover:${own}`,hit=this.world.castRay(new RAPIER.Ray(from,{x:0,y:-1,z:0}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body,self===undefined?undefined:c=>this.names.get(c.handle)!==self);return hit?from.y-hit.timeOfImpact:null;}
   /** Takes in what was added or moved while the player is carried and does not walk. */
   refresh():void{this.world.step();this.pendingStructureColliders.clear();}
   move(delta:Vec3){

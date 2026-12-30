@@ -1,6 +1,6 @@
 # Fauna 2.0 — state and hand-over
 
-**State: done and in the game.** Twelve animals in the normal world, checked on D3D11 (RTX 5060) with `scripts/qa/world/fauna-v22-qa.mjs`. The horse has its model and clips; riding is stage F.
+**State: done and in the game.** Twelve animals in the normal world, checked on D3D11 (RTX 5060) with `scripts/qa/world/fauna-v22-qa.mjs`. Horses: [HORSES.md](HORSES.md).
 
 ## Animals
 

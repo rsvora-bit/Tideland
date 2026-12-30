@@ -1,5 +1,6 @@
 import type {Vec3} from '../core/types';
 import type {BikeSpot} from './bicycle';
+import type {HorseSpot} from './horse';
 import {CRAFT_KINDS,type CraftSpot} from './craft';
 import {labLanding,layLab,type Lab} from './labPlan';
 import {DEVELOPMENT_FRESH_WATER,carveFreshWater,freshWaterDistance} from './freshWater';
@@ -188,6 +189,9 @@ export function developmentShore(z:number,height:number):number{let x=-138;while
 export const DEVELOPMENT_LANDINGS:Readonly<Record<CraftSpot['kind'],{z:number;depth:number}>>=Object.freeze({kayak:{z:-148,depth:1},motorBoat:{z:-160,depth:1.9},speedBoat:{z:-173,depth:2.5},submarine:{z:-187,depth:3.9}});
 export const developmentCraftSpots=():CraftSpot[]=>CRAFT_KINDS.map((kind,id)=>{const {z,depth}=DEVELOPMENT_LANDINGS[kind];return{id,kind,x:developmentShore(z,-depth),z,yaw:Math.PI/2};});
 export const DEVELOPMENT_BIKES:readonly BikeSpot[]=Object.freeze([{id:'bike-0',x:121.5,z:183.5,yaw:-1.7},{id:'bike-1',x:121.5,z:180.5,yaw:-1.7},{id:'bike-2',x:-139,z:-159,yaw:1.2}]);
+
+/** Horses of the test island. */
+export const DEVELOPMENT_HORSES:readonly HorseSpot[]=Object.freeze([{id:'herd-0-0',x:112,z:176,coat:0},{id:'herd-0-1',x:107,z:180,coat:2}]);
 
 function eastHeight(x:number,z:number,height:number,ripple:number):number{
   const e=DEVELOPMENT_EAST;if(x<104)return height;const way=ease((13-Math.abs(z-e.causeway))/8)*ease((x-104)/14)*ease((316-x)/20);if(way>0)height+=(Math.max(height,4.6)-height)*way;

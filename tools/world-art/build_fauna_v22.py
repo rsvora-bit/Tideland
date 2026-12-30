@@ -136,6 +136,7 @@ def extras(sp, A, add, V):
         for bone, i in (('chest', 0), ('neck1', 1), ('neck2', 2)):
             b = bmesh.new(); p0, p1 = N[i], N[i + 1]; h0, h1 = A['neck'][i][2], A['neck'][i + 1][2]; up = (p1 - p0).cross(X).normalized(); up = up if up.z > 0 else -up
             for k in range(34): f = (k + r.random()) / 34; o = p0.lerp(p1, f) + up * ((h0 + (h1 - h0) * f) * .96); side = 1 if r.random() < .82 else -1; [strand(b, o + X * x_, V((side * r.uniform(.45, .8), -.12 + r.gauss(0, .1), .10)).normalized(), r.uniform(.12, .20), .014, r.uniform(.07, .13)) for x_ in (-.008, .008)]
+            loft(b, [(tuple(p0.lerp(p1, f) + up * ((h0 + (h1 - h0) * f) * .955 - .004)), .024, .024) for f in (-.06, .25, .5, .75, 1.04)], 7, Y) # roots of the mane: the crest is never bare
             add(b, bone, hair)
         b = bmesh.new(); [strand(b, V((r.gauss(0, .014), .585, 1.478)), V((r.gauss(0, .25), .9, .02)).normalized(), r.uniform(.10, .15), .012, r.uniform(.05, .09)) for _ in range(16)]; add(b, 'head', hair)
         T = [V(x[0]) for x in A['tail']]

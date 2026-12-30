@@ -35,6 +35,7 @@ export function labCard(lab: Lab, cs: boolean, grid: (p: { x: number; z: number 
 export function drawCraft({ c, ink }: Pen, x: number, y: number, s: number, yaw: number, kind: string): void {
   c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = ink; c.fillStyle = kind === 'submarine' ? '#e0a63c' : '#f2e3b8';
   if (kind === 'bicycle') { c.beginPath(); c.arc(0, 0, s, 0, 7); c.fillStyle = ink; c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#f2e3b8'; for (const k of [-.46, .46]) { c.beginPath(); c.arc(k * s, s * .22, s * .30, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-.46 * s, s * .22); c.lineTo(-.14 * s, -.30 * s); c.lineTo(.34 * s, -.30 * s); c.lineTo(.46 * s, s * .22); c.moveTo(.34 * s, -.30 * s); c.lineTo(.26 * s, -.52 * s); c.stroke(); }
+  else if (kind === 'horse') { c.beginPath(); c.arc(0, 0, s, 0, 7); c.fillStyle = ink; c.fill(); c.lineWidth = 2.4; c.strokeStyle = '#f2e3b8'; /* a horseshoe */ c.beginPath(); c.arc(0, -s * .06, s * .48, Math.PI * .72, Math.PI * 2.28); c.stroke(); }
   else { c.rotate(-yaw); c.beginPath(); c.moveTo(0, -s * 1.15); c.quadraticCurveTo(s * .62, -s * .35, s * .46, s * .85); c.lineTo(-s * .46, s * .85); c.quadraticCurveTo(-s * .62, -s * .35, 0, -s * 1.15); c.closePath(); c.fill(); c.stroke(); }
   c.restore();
 }

@@ -39,6 +39,5 @@ Model 128 864 / 35 428 / 8 804 triangles in three levels, 13 materials, 202 soli
 
 ## Open
 
-- The saddle is not sold until riding exists.
 - Traders use the model of the scavengers without weapons; faces and clothes of their own would help.
 - Frame times inside the post were not measured.
