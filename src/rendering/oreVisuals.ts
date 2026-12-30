@@ -2,16 +2,16 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {PackedPair} from './envArt/worldArtMaterials';
 
-/** Ores of the ordinary world: V4 host rock with its own ore body, shaded without extra textures, and four stages of being mined away. */
+/** Ores of the ordinary world (models: tools/world-art/build_ores_v22.py, high quality metal build_ores_v5.py): host rock with its own ore body, shaded without extra textures, and four stages of being mined away. */
 export type OreKind='stone'|'metal'|'sulfur'|'hqmetal';
 export const ORE_STAGES=4;
 /** 0 = untouched, 3 = last quarter. Derived from the saved amount, so nothing new is stored. */
 export const oreStage=(remaining:number,capacity:number):number=>capacity<=0?0:Math.max(0,Math.min(ORE_STAGES-1,Math.floor((1-remaining/capacity)*ORE_STAGES)));
 
 const LOOK:Record<OreKind,{rock:number;ore:number;dark:number;metal:number;rough:number;veins:number;grain:number}>={
-  stone:{rock:0x8f8b80,ore:0xb3aea0,dark:0x66635b,metal:0,rough:.8,veins:.3,grain:18},
-  metal:{rock:0x786c62,ore:0x94603a,dark:0x5a3a26,metal:.35,rough:.5,veins:.85,grain:26},
-  sulfur:{rock:0x7f796b,ore:0xc4a728,dark:0x83691a,metal:0,rough:.55,veins:.8,grain:34},
+  stone:{rock:0xa9a496,ore:0xc4beae,dark:0x77736a,metal:0,rough:.82,veins:.22,grain:18},
+  metal:{rock:0x806657,ore:0xaebac2,dark:0x7a3d1f,metal:.45,rough:.36,veins:.62,grain:26},
+  sulfur:{rock:0x8b877c,ore:0xd8cc36,dark:0x9a8a1e,metal:0,rough:.42,veins:.85,grain:34},
   hqmetal:{rock:0x5a636b,ore:0xc3d2da,dark:0x6c7f8d,metal:.62,rough:.27,veins:.7,grain:20},
 };
 

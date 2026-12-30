@@ -12,6 +12,7 @@ State of each area: [docs/v0.22](docs/v0.22/).
 
 ### Improvements
 
+- Stone, metal and sulfur ores have new models, each with a silhouette and colours of its own. They read better from a distance and at night. Yields and places are the same.
 - Wolf, boar, deer, fox, hare, goat and bear have new models with real tufts of fur and better proportions. They turn smoothly, lean with the slope, threaten or look up before they act, and fall when killed instead of vanishing.
 
 ### Performance
