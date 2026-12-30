@@ -12,6 +12,7 @@ Pracuj na `dev/v0.22.0-outpost-fauna-2` po kontrole aktuálního HEAD a stavu pr
 ## 2. Nová podzemní železnice
 - Síť pokryje celou mapu včetně okolních ostrovů. Vede po celé délce pod zemí, i pod mořským dnem. Vyhodnoť skutečnou výšku terénu a dna a potřebnou rezervu nad tunelem. Žádné otevřené úseky na povrchu.
 - Připoj existující podzemní nástupiště. Přidej vstup z Harboru a na každém okolním ostrově rozpoznatelný opuštěný vstup se schodištěm nebo rampou k hlubšímu nádraží. Vytvoř skutečně průchozí přístupy, dveře, osvětlení a orientační značení.
+- Stanice navrhni jako plnohodnotné prostory v různých hloubkách podle terénu. Přístup v Harboru má mít čitelný vstup, schody či rampu, mezipodlaží a navazující nástupiště. Doplň kabelové trasy, značení, servisní místnosti a odlišnou podobu ostrovních vstupů. Kolize a interakce musí odpovídat geometrii.
 - Dvě koleje. Místy vedou vedle sebe, jinde se rozdělují do samostatných tunelů oddělených betonovou stěnou. Navrhni výhybky, návaznost tras, nástupiště, servisní chodby a bezpečné průjezdné profily. Nevytvářej slepé nebo nedosažitelné úseky.
 - Použij deterministický seed a existující vlakové systémy. Ověř cestu mezi hlavním ostrovem, Harbor a každým vnějším ostrovem, pohyb vlaku a hráče, přechody mezi úseky a ukládání. Při načtení starého světa nepřekrývej hráčské stavby. Pokud bezpečná migrace není možná, zdokumentuj omezení a zvol bezpečný postup.
 - Geometrii, kolize, světla a obsah načítej po úsecích podle blízkosti. Celá síť nesmí být aktivně vykreslována ani simulována najednou.
