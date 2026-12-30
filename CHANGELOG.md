@@ -1,6 +1,6 @@
-## v0.22.0 / EA-22.0 — Outpost & Fauna 2.0 (in development, not released)
+## Unreleased — v0.22.0
 
-State of each area: [docs/v0.22](docs/v0.22/).
+Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.22](docs/v0.22/).
 
 ### Features
 
@@ -19,6 +19,7 @@ State of each area: [docs/v0.22](docs/v0.22/).
 ### Fixed
 
 - A new island that is full of its own crates can be saved again. With the Outpost it stood exactly at the limit, and any further supplies would have stopped saving.
+- An unreleased build shows v0.22.0 candidate instead of the published version.
 
 ### Performance
 

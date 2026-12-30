@@ -6,18 +6,22 @@ export const GAME_RELEASE_DATE='2026-12-29';
  * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
  * (`scripts/verify-release-metadata.mjs` checks that they agree), so an unreleased candidate never passes for the published version.
  */
-export const NEXT_VERSION='0.21.0';
+export const NEXT_VERSION='0.22.0';
 const RELEASED=GAME_VERSION===(NEXT_VERSION as string);
 export const DISPLAY_VERSION=NEXT_VERSION;
-export const DISPLAY_BUILD=`EA-21.0${RELEASED?'':` · candidate ${typeof __TIDELAND_COMMIT__==='string'?__TIDELAND_COMMIT__.replace(/^([0-9a-f]{8})[0-9a-f]*/,'$1'):'local'}`}`;
+export const DISPLAY_BUILD=`EA-22.0${RELEASED?'':` · candidate ${typeof __TIDELAND_COMMIT__==='string'?__TIDELAND_COMMIT__.replace(/^([0-9a-f]{8})[0-9a-f]*/,'$1'):'local'}`}`;
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
   {version:'0.21.0',date:'2026-12-29',title:'Survival 2',changes:[
-    'Explore Small and Large Oil Rigs, open ventilation grates and use station light switches.',
-    'View your dressed survivor in 3D. Follow footprints, rain ripples, cold breath and frost.',
-    'Export and import saves as JSON, with a copy retained before overwriting an older save.',
-    'Stage T adds visible impacts, cover and coordinated tactics. Crosshair raycasts and rendering batches are optimized.'
+    'Two oil rigs in the deep sea. The large one has nine rooms, a pool for the submarine and a vault that takes a fuse, a red card and three minutes under alarm.',
+    'A new look for rigs and laboratories: gratings, rust, steam, ports and section colours; two ventilation shafts lead past the guards.',
+    'Eight weapons with parts and new ammunition, armour and a protective suit; armoured walls, a turret, a trap and barricades against raids on your base.',
+    'A clearer inventory, crafting and research tree; electric furnace, mixing table, teas, syringe, field pack and rare blueprints.',
+    'A living map with the hour, clouds, snow and real outlines; cabs for all engines, ice on lakes, new music and sounds.',
+    'Metro stations with rooms behind their doors, light switches and new entrances; closed tunnel mouths and smoother rails.',
+    'Your character in 3D in the inventory with everything you wear, your own shadow, light switches on the oil rigs, and new people of the island.',
+    'The menu is there at once and the island is prepared behind it.'
   ]},
   {version:'0.20.0',date:'2026-12-27',title:'World & Survival Overhaul',changes:[
     'New islands have roads, railways, metro stations, caves, rivers and lakes. Existing saves keep their islands.',
@@ -300,13 +304,11 @@ export const CHANGELOG:ChangeEntry[]=[
   ]}
 ];
 /** Shown first in the in-game history while a version is a candidate; null once it is released. */
-export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in development',title:'Survival 2.0',changes:[
-  'Two oil rigs in the deep sea. The large one has nine rooms, a pool for the submarine and a vault that takes a fuse, a red card and three minutes under alarm.',
-  'A new look for rigs and laboratories: gratings, rust, steam, ports and section colours; two ventilation shafts lead past the guards.',
-  'Eight weapons with parts and new ammunition, armour and a protective suit; armoured walls, a turret, a trap and barricades against raids on your base.',
-  'A clearer inventory, crafting and research tree; electric furnace, mixing table, teas, syringe, field pack and rare blueprints.',
-  'A living map with the hour, clouds, snow and real outlines; cabs for all engines, ice on lakes, new music and sounds.',
-  'Metro stations with rooms behind their doors, light switches and new entrances; closed tunnel mouths and smoother rails.',
-  'Your character in 3D in the inventory with everything you wear, your own shadow, light switches on the oil rigs, and new people of the island.',
-  'The menu is there at once and the island is prepared behind it.'
+export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in development',title:'Outpost & Fauna 2.0',changes:[
+  'A walled Outpost in new worlds: traders, vending machines and public workshops. Weapons stay down inside.',
+  'Horses to tame, saddle and ride.',
+  'Seven animals with new models and five new ones: wild hens, vipers, polar bears, crocodiles and sharks.',
+  'A garden: planters, seeds, watering and harvest.',
+  'A cargo ship that anchors off new islands with crates, guards and a safe on the bridge.',
+  'New models of stone, metal and sulfur ores.'
 ]};

@@ -24,3 +24,39 @@ Zopakování: `scripts/qa/rendering/scene-cost-qa.mjs`, podmínky jsou v jeho z�
 | Rošty Large Oil Rigu, průhlednost a chůze | `large-rig-qa.mjs` | 4 z 4 |
 | 33 vypínačů včetně metra a plošin | `switches-qa.mjs` | 2 z 2 |
 | Zhasnutí vlaku se stanicí | `dark-station-qa.mjs` | 2 z 2 |
+
+## Měření po dokončení funkcí
+
+2026-12-30, stejný počítač, prohlížeč a nastavení jako výchozí stav, 3 s na místo. Sestavení QA z pracovní kopie commitu `288b0a06`.
+
+| Místo | FPS | Snímek p95 | 1% low | GPU p50 / p95 | Volání | Trojúhelníky |
+| --- | --- | --- | --- | --- | --- | --- |
+| Výchozí pláž | 114,8 | 11,3 ms | 76,8 | 3,13 / 3,62 ms | 421 | 2,39 M |
+| Nejhustší les | 115,6 | 11,0 ms | 83,5 | 3,16 / 3,81 ms | 415 | 2,01 M |
+| Large Oil Rig | 128,8 | 9,9 ms | 88,3 | 2,94 / 3,25 ms | 255 | 0,64 M |
+| Dvůr Outpostu | 97,4 | 12,9 ms | 72,1 | 3,89 / 4,57 ms | 523 | 2,59 M |
+| Paluba nákladní lodi | 124,4 | 11,1 ms | 42,9 | 2,63 / 3,45 ms | 296 | 0,88 M |
+| Metro, 6 stanic | 91–100 | 12,6–13,3 ms | 71–74 | 3,71–4,26 / 4,28–4,94 ms | 495–665 | 1,22–2,18 M |
+
+Rozdíly na původních místech jsou v rozsahu běžného kolísání, zrychlení z nich nevyvozujeme. Metro překračuje 550 volání stejně jako před v0.22. Dvůr Outpostu je těsně pod limity. Nízké 1% low na lodi vzniklo hned po načtení paluby; příčina nebyla zjišťována.
+
+## Kontroly na D3D11 po dokončení funkcí
+
+| Oblast | Skript | Výsledek |
+| --- | --- | --- |
+| Large Oil Rig: pohled, chůze z vody k trezoru, průlez v dřepu, smrt | `large-rig-qa.mjs` (`PART=look, walk, shaft, death`) | 4/4, 22/22, 10/10, 7/7 |
+| Vypínače a stanice metra | `switches-qa.mjs`, `dark-station-qa.mjs` | 2/2, 2/2 |
+| Nákladní loď | `ship-v22-qa.mjs` | 17/17 |
+
+Vše běželo bez okna. Full Release QA **neproběhla**.
+
+## Úkoly pro Codex: hraní na RTX 5060 v okně
+
+1. Nový svět, 30 minut běžné hry: pohyb, zahrada, první zvířata, plynulost.
+2. Outpost ve dne a v noci: obchod, tasení zbraně, výstraha a palba stráží.
+3. Kůň: ochočení, sedlo, cval lesem, kopec, brod, uložení a načtení v sedle.
+4. Žralok, krokodýl a zmije: je výstraha před útokem včas vidět a slyšet?
+5. Loď (první připlutí po 50 minutách hry): příjezd, člun u schodů, stráže, trezor, siréna, odplutí s hráčem na palubě. Poslechnout sirénu, motor a poplach. Zkusit jiný seed než 731942.
+6. Rošty Large Oil Rigu a pátá stanice metra v okně: blikání, průhlednost.
+7. Kopie savu z v0.21: otevřít, uložit, znovu načíst.
+8. Měření v okně: `TIDELAND_QA_HEADED=1` a `scene-cost-qa.mjs`, 3 běhy.

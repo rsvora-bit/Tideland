@@ -1,6 +1,6 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-29 (Europe/Prague), after the v0.21.0 release. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-30 (Europe/Prague), during v0.22. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
@@ -29,6 +29,10 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- 2026-12-30, **v0.22 is built except for Harbor and balloon** (assigned by Roman, not released). In the game: garden, seven reworked and five new animals, Outpost, horses, ore models, cargo ship. State, modules, limits and checks of each: [docs/v0.22](v0.22/). New worlds have revision 15; new save fields are optional. `NEXT_VERSION` is 0.22.0, package.json stays 0.21.0 until the release, and the changelog begins with `## Unreleased`.
+  - **Roman decides:** Harbor with docking ([design](v0.22/HARBOR-CARGO.md)), balloon ([design and trial](v0.22/BALLOON.md)), goods of the cargo ship and prices of the Outpost.
+  - **Codex on Windows, RTX 5060:** the list at the end of [PLAYTEST.md](v0.22/PLAYTEST.md).
+  - **Next agent:** results of that playtest, then one Full Release QA which Roman starts. Known limits: decks of the ship are dark at night, the Outpost from its tower passes 2.6 M triangles, the metro still draws the surface (`scripts/qa/rendering/draw-census.mjs`, cause not looked for).
 - 2026-12-29: [v0.21.0 — Survival 2](https://github.com/rsvora-bit/Tideland/releases/tag/v0.21.0) published at `c13f0e8602f88e35811252696eac8f22bf45db3c`. Release build and checksum passed; [Pages](https://github.com/rsvora-bit/Tideland/actions/runs/52601929703) deployed latest and archive. Full Release QA was not a passing gate; Roman approved shortened verification. Next work is the [v0.22 proposal](v0.22-PROPOSAL.md) on `dev/v0.22.0-outpost-fauna-2`.
 
 - 2026-12-28, **v0.21, final polish, is built** (assigned by Roman): save export and import with a copy of older saves, traces in snow and mud, breath, frost on train windows, no WebGL warnings at start, island made in steps. Results: end of [INTEGRATION.md](v0.21/INTEGRATION.md). Next: Roman's playtest on Windows and RTX 5060, then one Full Release QA which Roman starts. Not released.

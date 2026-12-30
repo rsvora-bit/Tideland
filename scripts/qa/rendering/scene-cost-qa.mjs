@@ -24,12 +24,16 @@ try{
     let best=null,most=-1;for(let i=0;i<tree.length;i+=9){const p=tree[i].position;let n=0;for(const q of tree)if(Math.abs(q.position.x-p.x)<40&&Math.abs(q.position.z-p.z)<40)n++;if(n>most){most=n;best=p;}}
     if(best)list.push({id:'forest',x:best.x+2.5,y:a.height(best.x+2.5,best.z)+.1,z:best.z,look:[best.x+60,best.y+3,best.z+40]});
     const rig=a.rigForTest?.(true)??a.rigForTest?.(false);if(rig)list.push({id:'large-rig',x:rig.landing?.x??rig.x,y:rig.landing?.y??30,z:rig.landing?.z??rig.z,look:[rig.x,(rig.landing?.y??20)+4,rig.z],rig:true});
+    // New in v0.22: the yard of the Outpost and the freighter at anchor, from its side and from its deck.
+    const post=a.snapshot().progression.stations.find(q=>q.id==='outpost-campfire')?.position;if(post)list.push({id:'outpost',x:post.x+2,y:post.y+.1,z:post.z+2,look:[post.x+30,post.y+3,post.z+20]});
+    const ship=a.shipForTest?.();if(ship){ship.call();const b=ship.berth,at=(x,z)=>[b.x+x*Math.cos(b.yaw)+z*Math.sin(b.yaw),b.z-x*Math.sin(b.yaw)+z*Math.cos(b.yaw)],p=at(5.8,-1),l=at(5,-40);list.push({id:'ship',ship:true,x:p[0],y:4.45,z:p[1],look:[l[0],7,l[1]]});}
     // Each underground station, seen from its light switch along the platform.
     (a.metroForTest?.()?.switches??[]).forEach((w,i)=>{const [x,y,z]=[w.m[12]+w.m[8]*1.3,w.m[13]-1.2,w.m[14]+w.m[10]*1.3];list.push({id:`metro-${i+1}`,x,y,z,look:[x+w.m[0]*20+w.m[8]*4,y+1.5,z+w.m[2]*20+w.m[10]*4]});});
     return{list};
   });console.log('PLACES',places.list.map(p=>p.id).join(' '));
   const rows=[];
   for(const place of places.list.filter(p=>!picked||picked.includes(p.id))){
+    if(place.ship){await page.evaluate(p=>{const a=window.__TIDELAND;a.shipTimeForTest(119);/* beside the hull: the ship waits for whoever is in its way */const b=a.shipForTest().berth;a.teleport({x:b.x+60*Math.cos(b.yaw),y:2,z:b.z-60*Math.sin(b.yaw)});},place);await game.until(()=>window.__TIDELAND.shipForTest().report().solid);}
     await page.evaluate(p=>{const a=window.__TIDELAND;a.teleport({x:p.x,y:p.y,z:p.z});a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});},place);await page.waitForTimeout(2500);
     await page.evaluate(p=>{const a=window.__TIDELAND;a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});a.setGpuSamplingIntervalForTest?.(8);a.resetGpuMeasurementWindowForTest?.();},place);
     const row=await page.evaluate(async ms=>{const a=window.__TIDELAND,times=[],calls=[],tris=[],start=performance.now();let last=start;while(last-start<ms){const now=await new Promise(requestAnimationFrame);times.push(now-last);last=now;const s=a.stats();calls.push(s.drawCalls);tris.push(s.triangles);}const at=a.snapshot().player.position;return{times:times.slice(2),calls,tris,gpu:a.gpuDiagnosticsForTest?.()??null,at,wildlife:a.wildlife().filter(w=>Math.hypot(w.position.x-at.x,w.position.z-at.z)<100).length};},seconds*1000);
