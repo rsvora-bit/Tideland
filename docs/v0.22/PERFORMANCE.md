@@ -69,7 +69,7 @@ Repeat: `scripts/qa/rendering/scene-cost-qa.mjs`; conditions and names of the pl
 
 ## Hotfix of 30 December, before and after
 
-Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872cf`. Single runs of a few seconds, except where a repeat is given. The full benchmark of 53 scenes has **not** been run yet.
+Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872cf`. Single runs of a few seconds, except where a repeat is given. The full benchmark of 53 scenes has **not** been run yet; 29 scenes are below.
 
 | Place | FPS before | FPS after | Slow frames |
 | --- | --- | --- | --- |
@@ -82,6 +82,44 @@ Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872
 Standing at the start, the Outpost, the wreck, the containers or the entrance of the metro is **unchanged** within the noise of alternating runs; the Harbor may be 2 to 5 % slower.
 
 What helped: riding moved the whole physics world twice a step, now only the rider; clothes of guards are joined (37 to 24 draws a guard); invisible aim boxes are no longer updated every frame; the surface is left out deep below ground. The processor is the limit (7 to 12 ms), the graphics card needs 3 to 5 ms. GPU times come from the timer of the browser and are available on this PC.
+
+## Benchmark by Roman in a window
+
+30 December 2026, RTX 5060, 2560×1369, preset and shader style **Ultra**, VSync on, seed 731942, 29 chosen scenes of 12 s, commit `e5158c8d` (marked as built with local changes). One run. The screen shows at most 165 pictures a second, so 165 means "at the limit", and a frame that misses it waits for the next one (12.2 ms). Not comparable with the headless runs on High above. The file has no GPU times.
+
+| Scene | FPS | 1% low | p95 ms | p99 ms | Worst ms |
+| --- | --- | --- | --- | --- | --- |
+| Sunrise over the Water | 162 | 80 | 6.2 | 12.1 | 18.2 |
+| Mountain Horizon | 144 | 82 | 12.2 | 12.2 | 12.3 |
+| Sunset over the Sea | 165 | 154 | 6.2 | 6.2 | 12.0 |
+| Fire and Torch at Night | 140 | 82 | 12.2 | 12.2 | 12.3 |
+| Coastal Railway | 125 | 75 | 12.2 | 12.3 | 24.2 |
+| Train Cab | 129 | 81 | 12.2 | 12.3 | 12.3 |
+| Railway Bridge | 141 | 82 | 12.2 | 12.2 | 12.3 |
+| Double Track Junction | 124 | 79 | 12.2 | 12.3 | 18.1 |
+| Road Junction | 129 | 79 | 12.2 | 12.3 | 18.1 |
+| Underground Metro | 112 | 76 | 12.2 | 12.3 | 18.2 |
+| Night Metro | 123 | 81 | 12.2 | 12.3 | 12.3 |
+| Forest Zipline | 117 | 81 | 12.2 | 12.3 | 12.3 |
+| Lighthouse Coast | 138 | 81 | 12.2 | 12.3 | 12.3 |
+| Outpost by Day | 139 | 82 | 12.2 | 12.2 | 12.3 |
+| Outpost at Night | 123 | 55 | 12.2 | 18.0 | 18.3 |
+| Harbor Yard | 156 | 82 | 12.0 | 12.2 | 12.3 |
+| Harbor Pier at Night | 124 | 79 | 12.2 | 12.3 | 18.2 |
+| Deep Wreck | 165 | 161 | 6.2 | 6.2 | 6.2 |
+| Middle Wreck | 165 | 161 | 6.2 | 6.2 | 6.3 |
+| Shallow Wreck | 165 | 147 | 6.2 | 6.2 | 12.2 |
+| Harbor Containers | 165 | 141 | 6.2 | 6.2 | 12.2 |
+| Inside the Outpost | 143 | 82 | 12.1 | 12.2 | 12.3 |
+| Inside the Outpost at Night | 146 | 82 | 12.1 | 12.2 | 12.3 |
+| Storm over Burning Trees | 107 | 81 | 12.2 | 12.3 | 12.3 |
+| Metro Entrance from Afar | 108 | 71 | 12.2 | 12.3 | 24.2 |
+| Deep Harbor Station | 165 | 147 | 6.2 | 6.2 | 12.2 |
+| Deep Island Station | 165 | 147 | 6.2 | 6.2 | 12.1 |
+| Ride under the Sea | 165 | 130 | 6.2 | 6.2 | 12.2 |
+| Arrival at an Island Station | 127 | 77 | 12.2 | 12.3 | 18.3 |
+
+No frame of the worst lists passed 25 ms. The lowest averages are the forest fire (107), the metro entrance from afar (108) and the older metro (112); the lowest 1% low is the Outpost at night (55).
 
 ### Start of the game
 
