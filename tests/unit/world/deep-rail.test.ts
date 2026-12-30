@@ -9,6 +9,7 @@ import {planTransport,RAIL_GRADE,RAIL_STEP,sidingAt} from '../../../src/world/tr
 import {DEEP_FLAT,planDeepRail,tightest} from '../../../src/world/deepRail';
 import {Underground,TUNNEL} from '../../../src/world/underground';
 import {IslandTransport} from '../../../src/rendering/transport/IslandTransport';
+import {pastTheStairs} from '../../../src/rendering/transport/surfaceUnseen';
 import {Kit} from '../../../src/rendering/transport/kit';
 
 function island(seed:number){
@@ -46,6 +47,7 @@ describe.each([731942,12345,4242,1])('deep metro of island %i',seed=>{
     expect(works.deep?.section).toBeTruthy();expect(works.deep!.levers.length).toBe(line.sidings.length*2);
     for(const s of line.stops){const at=Math.round(s.at/RAIL_STEP),kit=new Kit(),part=works.deep!.section!({from:at-10,long:20},kit),mesh=kit.build('deep');expect(kit.solids.length).toBeGreaterThan(40);expect(mesh.children.length).toBeGreaterThan(0);expect(part.loot.length).toBe(0);
       const p=line.points[at%n]!;expect(under.inDeep({x:p.x,y:p.y,z:p.z}),s.id).toBe(true);expect(under.inDeep({x:s.entrance!.x,y:p.y+4,z:s.entrance!.z}),s.id).toBe(true);
+      /* the surface is left out on the platform, never at the door */expect(pastTheStairs(line,{x:p.x,y:p.y+2.7,z:p.z}),s.id).toBe(true);if(!s.link)expect(pastTheStairs(line,{x:s.entrance!.x,y:s.entrance!.y-3,z:s.entrance!.z}),s.id).toBe(false);
       const bad=kit.solids.filter(b=>![b.position.x,b.position.y,b.position.z,b.halfExtents.x,b.halfExtents.y,b.halfExtents.z].every(Number.isFinite));expect(bad.length).toBe(0);}
       },60000);
 });

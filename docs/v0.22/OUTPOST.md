@@ -37,7 +37,9 @@ Model 128 864 / 35 428 / 8 804 triangles in three levels, 13 materials, 202 soli
 
 `tests/unit/world/trading-post.test.ts` (ten seeds: level, dry, reachable, distances, road to the gate, nothing through the walls), `tests/unit/gameplay/outpost-trade.test.ts` (offers, loop of profit, stock, peace, save, building).
 
+The panes are armoured: a shot leaves a crack, but they never break, so trade stays protected. Walls have plaster, brick and slab; those three have no KTX2 and load as WebP.
+
 ## Open
 
 - Traders use the model of the scavengers without weapons; faces and clothes of their own would help.
-- Frame times inside the post were not measured.
+- Frame times inside the post: [PERFORMANCE.md](PERFORMANCE.md).

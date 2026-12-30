@@ -40,7 +40,7 @@ export interface BenchmarkModeDefinition {
 export const BENCHMARK_MODES:Record<BenchmarkMode,BenchmarkModeDefinition>={
   quick:{id:'quick',protocol:'tideland-quick',protocolVersion:5,measurementSeconds:5,warmupSeconds:.5,transitionSeconds:1.35},
   cinematic:{id:'cinematic',protocol:'tideland-cinematic',protocolVersion:6,measurementSeconds:20,warmupSeconds:1.5,transitionSeconds:4},
-  grand:{id:'grand',protocol:'tideland-grand',protocolVersion:2,measurementSeconds:12,warmupSeconds:1.5,transitionSeconds:2.5},
+  grand:{id:'grand',protocol:'tideland-grand',protocolVersion:3,measurementSeconds:12,warmupSeconds:1.5,transitionSeconds:2.5},
   custom:{id:'custom',protocol:'tideland-custom',protocolVersion:1,measurementSeconds:12,warmupSeconds:1.5,transitionSeconds:2.5},
 };
 
@@ -97,6 +97,17 @@ export const JOURNEY_SCENES:readonly BenchmarkSceneDefinition[]=[
   {id:'wreck-deep',group:'water',motion:'walk',name:'Deep Wreck',nameCs:'Hluboký vrak',anchor:'coast',timeOfDay:11,weather:'clear',...LOW},
   {id:'wreck-middle',group:'water',motion:'walk',name:'Middle Wreck',nameCs:'Středně hluboký vrak',anchor:'coast',timeOfDay:12,weather:'clear',...LOW},
   {id:'wreck-shallow',group:'water',motion:'walk',name:'Shallow Wreck',nameCs:'Mělký vrak',anchor:'coast',timeOfDay:13,weather:'clear',...LOW},
+  {id:'harbor-containers',group:'water',motion:'walk',name:'Harbor Containers',nameCs:'Přístavní kontejnery',anchor:'coast',timeOfDay:11.4,weather:'clear',...LOW},
+  {id:'trading-post-inside',group:'events',motion:'walk',name:'Inside the Outpost',nameCs:'Uvnitř Outpostu',anchor:'coast',timeOfDay:11,weather:'clear',...LOW},
+  {id:'trading-post-inside-night',group:'events',motion:'walk',name:'Inside the Outpost at Night',nameCs:'Uvnitř Outpostu v noci',anchor:'coast',timeOfDay:23,weather:'clear',...LOW},
+  {id:'storm-fire',group:'events',motion:'walk',name:'Storm over Burning Trees',nameCs:'Bouře nad hořícími stromy',anchor:'coast',timeOfDay:16.2,weather:'storm',...LOW},
+  {id:'forest-animals',group:'day',motion:'walk',name:'Animals in Dense Forest',nameCs:'Zvířata v hustém lese',anchor:'coast',timeOfDay:10.4,weather:'clear',...LOW},
+  {id:'near-trees',group:'day',motion:'walk',name:'Trees up Close',nameCs:'Stromy zblízka',anchor:'coast',timeOfDay:11.2,weather:'clear',...LOW},
+  {id:'metro-entrance-far',group:'transport',motion:'walk',name:'Metro Entrance from Afar',nameCs:'Vchod do metra z dálky',anchor:'coast',timeOfDay:12,weather:'clear',...LOW},
+  {id:'deep-station-harbor',group:'transport',motion:'walk',name:'Deep Harbor Station',nameCs:'Hluboká stanice Přístav',anchor:'coast',timeOfDay:13,weather:'clear',...LOW},
+  {id:'deep-station-island',group:'transport',motion:'walk',name:'Deep Island Station',nameCs:'Hluboká ostrovní stanice',anchor:'coast',timeOfDay:13,weather:'clear',...LOW},
+  {id:'undersea-ride',group:'transport',motion:'ride',name:'Ride under the Sea',nameCs:'Jízda pod mořem',anchor:'coast',timeOfDay:13,weather:'clear',...LOW},
+  {id:'island-station-arrival',group:'transport',motion:'walk',name:'Arrival at an Island Station',nameCs:'Příchod k ostrovní stanici',anchor:'coast',timeOfDay:9.5,weather:'clear',...LOW},
   {id:'development-island',group:'events',motion:'walk',name:'Development Island',nameCs:'Vývojový ostrov',anchor:'settlement',timeOfDay:14.6,weather:'clear',world:'development',...LOW},
 ];
 /** Every scene there is; the one that needs another world comes last, so the island changes once. */
@@ -144,6 +155,17 @@ export const SCENE_NOTES:Readonly<Record<string,{en:string;cs:string}>>={
   'wreck-deep':{en:'Deep Wreck',cs:'Hluboký vrak'},
   'wreck-middle':{en:'Middle Wreck',cs:'Středně hluboký vrak'},
   'wreck-shallow':{en:'Shallow Wreck',cs:'Mělký vrak'},
+  'harbor-containers':{en:'Among stacked containers',cs:'Mezi naskládanými kontejnery'},
+  'trading-post-inside':{en:'From the yard into a furnished house',cs:'Z nádvoří do zařízeného domu'},
+  'trading-post-inside-night':{en:'Lamps and glass after dark',cs:'Lampy a skla po setmění'},
+  'storm-fire':{en:'Rain, wind, smoke and five burning trees',cs:'Déšť, vítr, kouř a pět hořících stromů'},
+  'forest-animals':{en:'Eight animated animals among the trees',cs:'Osm animovaných zvířat mezi stromy'},
+  'near-trees':{en:'Bark and branches at arm\'s length',cs:'Kůra a větve na dosah ruky'},
+  'metro-entrance-far':{en:'The house over the stairs grows out of the distance',cs:'Domek nad schody se blíží z dálky'},
+  'deep-station-harbor':{en:'Platform of the deep metro below the Harbor',cs:'Nástupiště hlubokého metra pod Přístavem'},
+  'deep-station-island':{en:'A train arrives below a small island',cs:'Vlak přijíždí pod malý ostrov'},
+  'undersea-ride':{en:'The tunnel below the seabed, built ahead of the train',cs:'Tunel pod mořským dnem, který vzniká před vlakem'},
+  'island-station-arrival':{en:'House, camp, trees and animals of a small island',cs:'Domek, tábor, stromy a zvířata malého ostrova'},
   'development-island':{en:'Terminal and yards of the test island',cs:'Terminál a dvory zkušebního ostrova'},
 };
 export const QUICK_SCENES:readonly BenchmarkSceneDefinition[]=CINEMATIC_SCENES.filter(scene=>scene.quick);

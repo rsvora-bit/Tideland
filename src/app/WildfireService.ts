@@ -12,7 +12,10 @@ export class WildfireService{
   constructor(scene:THREE.Scene,private readonly host:WildfireHost){
     this.view=new WildfireView(scene);this.woods={near:host.trees,stands:host.stands,building:(x,z)=>{const s=host.state();let d=host.guarded(x,z);for(const o of s.structures)d=Math.min(d,Math.hypot(o.position.x-x,o.position.z-z));for(const o of ensureProgression(s).stations)d=Math.min(d,Math.hypot(o.position.x-x,o.position.z-z));return d;}};
   }
-  private get memory():WildfireMemory|undefined{return ensureProgression(this.host.state()).wildfire;}
+  private staged:WildfireMemory|null=null;
+  /** The benchmark shows these fires instead of those of the world; null gives them back. Nothing of it is saved. */
+  stage(trees:readonly Tree[]|null):void{if(!trees&&!this.staged)return;this.staged=trees?{bolt:1,scars:[],fires:trees.map((t,k)=>({...t,heat:.95-k*.07,fuel:.9,jump:0,bolt:1,look:1}))}:null;this.shown=-1;}
+  private get memory():WildfireMemory|undefined{return this.staged??ensureProgression(this.host.state()).wildfire;}
   /** A bolt comes down here. Returns the tree it goes into, if there is one. */
   strike(at:{x:number;z:number}):{x:number;z:number}|null{
     const tree=struckTree(at,this.woods);if(!tree)return null;const s=this.host.state(),m=ensureProgression(s).wildfire??=freshWildfire(),lit=strikeTree(m,tree,this.host.air(),this.woods,s.seed);this.struck.push({id:tree.id,lit,at:s.elapsed});if(this.struck.length>12)this.struck.shift();

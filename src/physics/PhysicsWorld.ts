@@ -10,6 +10,8 @@ export interface ShotHit {point:Vec3;normal:Vec3;distance:number;id?:string;soil
 const SETTLING=8;
 /** Metres from the player beyond which the sway of a moored boat is nothing anybody could touch. */
 const AFAR=60;
+/** While the player only rides, solids that moved are taken in once in this many steps of the game. */
+const RIDING=6;
 const PLAYER_GROUPS=0x0004fffd,ITEM_GROUPS=0x00020001,WITHOUT_ITEMS=0xfffffffd;
 export interface ItemBodyState {position:Vec3;velocity:Vec3;rotation:{x:number;y:number;z:number;w:number};sleeping:boolean}
 export class PhysicsWorld {
@@ -55,7 +57,7 @@ export class PhysicsWorld {
   private changed():void{this.owed=SETTLING;}
   private step():void{this.world.step();if(this.owed>0)this.owed--;}
   /** Would a step change anything but the place of the player? Every solid of the island is fixed, so only a loose item in motion or a changed solid asks for one. */
-  get resting():boolean{if(this.owed>0)return false;for(const body of this.items.values())if(!body.isSleeping())return false;return true;}
+  get resting():boolean{return this.owed<=0&&!this.tumbling;}
   /** Rock drawn as a skin of triangles: the inside of a cave. */
   addRock(positions:Float32Array,indices:Uint32Array):void{this.changed();this.world.createCollider(RAPIER.ColliderDesc.trimesh(positions,indices,RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.9));}
   /** Solid things that stay where they are. Those with a `nodeId` go away with their resource. */
@@ -157,6 +159,18 @@ export class PhysicsWorld {
   /** Metres from a point to the nearest solid; 0 inside one. */
   distanceToSolid(p:Vec3):number{const hit=this.world.projectPoint(p,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?Math.hypot(hit.point.x-p.x,hit.point.y-p.y,hit.point.z-p.z):Infinity;}
   teleport(p:Vec3){const center={x:p.x,y:p.y+this.playerHeight/2,z:p.z};this.body.setTranslation(center,true);this.body.setNextKinematicTranslation(center);if(this.swaying.size)this.bringNear(center);this.step();this.pendingStructureColliders.clear();}
+  /**
+   * Carries the player on, sixty times a second, on something he rides. A full step looks at every solid of the island and takes about 4 ms; the way of a
+   * ride does not depend on it, since the vehicle asks about everything but itself. So a step is made only for loose items in motion and now and then
+   * for solids that moved, the vehicle among them.
+   */
+  glide(p:Vec3):void{
+    const center={x:p.x,y:p.y+this.playerHeight/2,z:p.z};this.body.setTranslation(center,true);this.body.setNextKinematicTranslation(center);if(this.swaying.size)this.bringNear(center);
+    this.glided=(this.glided+1)%RIDING;if(this.tumbling||this.owed>0&&!this.glided){this.step();this.pendingStructureColliders.clear();}else this.world.propagateModifiedBodyPositionsToColliders();
+  }
+  private glided=0;
+  /** Is a loose item still falling or rolling? */
+  private get tumbling():boolean{for(const body of this.items.values())if(!body.isSleeping())return true;return false;}
   /** A loose item: a small box that falls, bounces and comes to rest on terrain, rocks and buildings. */
   addItem(id:string,half:readonly [number,number,number],position:Vec3,velocity:Vec3,spin:Vec3,yaw=0){
     this.removeItem(id);this.changed();

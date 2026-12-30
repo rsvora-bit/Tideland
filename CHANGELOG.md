@@ -4,11 +4,13 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 
 ### Features
 
+- Test mode opens every recipe on any world: crafting, building, upgrades and repairs are free and at once. `craft off` brings the real costs back.
+- The train cab chimes before points.
 - Garden: a large and a small planter, seeds of berries, yarrow and flax, watering can, moisture, four stages of growth, frost and drought, harvest. Rain and a rain collector nearby water the plants. Herbs and berries go on into teas and pills at the mixing table.
 - Outpost: a walled trading post beside the road in new worlds. Three traders and six vending machines sell and buy for scrap, with a delivery every 40 minutes of play. Public recycler, workbench, repair bench and fire. Weapons stay down inside: after one warning the guards in the towers open fire and trade closes for five minutes.
 - Horses: wild herds on open grass. Feed one three times, saddle it and ride: trot, gallop, jumps, strength and hunger. H calls your horse. Up to four of your own, marked on the map.
 - Five new animals: wild hens, vipers, polar bears, crocodiles and sharks, each with its own model, voice and habits. Vipers, crocodiles and sharks warn before they attack.
-- Cargo ship: a freighter calls off the island in new worlds, with its place on the map. It anchors for 25 minutes; stairs lead up from the water. Seven crates, guarded decks and a safe on the bridge that needs three minutes. The horn warns before it leaves, and nobody is lost with it.
+- Cargo ship: a freighter calls off the island in new worlds, with its place on the map. It anchors for 25 minutes; stairs lead up from the water. Seven crates, guarded decks and a safe on the bridge that needs three minutes. Its lane is a dashed line on the map while it is on its way. In test mode the command `ship` calls it. The horn warns before it leaves, and nobody is lost with it.
 - Snake venom drains health for a while; detox pills stop it.
 - Harbor: new worlds get a port where the freighter docks. Cranes, containers, a warehouse and guards; a fuse and a lever make a crane set down a box of goods.
 - Hot air balloon: craft it, warm it and fly with the wind. Climb and sink to find the wind that goes your way.
@@ -18,9 +20,18 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - Animals and horses leave tracks in snow, mud and wet sand. The notebook reads them.
 - Lightning can set trees on fire. In a drought the fire spreads a little; rain puts it out. Buildings are safe.
 - Traders of the Outpost ask for small errands and pay in scrap.
+- Deep metro in new worlds: a second, closed railway with two tracks runs below the whole map, also below the sea bed. It joins the Harbor, every small island and both older metro stations. Halls with stairs, a ticket hall, signs, lamps and trains you can drive. [More](docs/v0.22/METRO.md).
+- Every small island with a metro has an abandoned entrance of its own look, trees, a few animals and a small camp you can walk through.
+- The doors of the Harbor containers open and shut; shut ones stand in the way.
+- Windows of the Harbor crack and break when hit. The armoured panes of the Outpost only crack.
+- Benchmark: eleven new scenes with the Harbor containers, the Outpost inside, a forest fire in a storm, a dense wood with animals, trees near by and the new metro. Results also show p99 and the five longest frames.
 
 ### Improvements
 
+- Trains no longer slow down before points, and all four engines are faster: metro 65 km/h (was 45), open cart 83 (61), covered 79 (58), heavy 95 (72) on the fast step. They still slow for tight curves.
+- Storms come and go in steps: clouds first, then rain, then the gale. Crowns of trees and roofs keep the rain off, and drops no longer fall through the eye.
+- Walls, sheet and floors of the Harbor and the Outpost have plaster, brick, slab and painted sheet.
+- The bed of both railways is uneven gravel with loose stones that differ in size and colour.
 - Stone, metal and sulfur ores have new models, each with a silhouette and colours of its own. They read better from a distance and at night. Yields and places are the same.
 - Wolf, boar, deer, fox, hare, goat and bear have new models with real tufts of fur and better proportions. They turn smoothly, lean with the slope, threaten or look up before they act, and fall when killed instead of vanishing.
 
@@ -30,20 +41,27 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 
 ### Fixed
 
+- Leaning and forked trees are solid along their real trunk. Nobody walks into the bark any more, where the tree looked torn; twigs right before the eye thin out.
+- Metro entrances keep their shape and materials from afar instead of turning white.
+- The first opening of the inventory no longer stops the picture for about a tenth of a second.
+- A teleport into the metro is no longer taken for a fall through the ground.
 - A new island that is full of its own crates can be saved again. With the Outpost it stood exactly at the limit, and any further supplies would have stopped saving.
 - An unreleased build shows v0.22.0 candidate instead of the published version.
 
 ### Performance
 
+- Below ground the surface is left out of the picture: the deep Harbor station draws 134 objects instead of 424.
 - Animals further away are animated in fewer steps.
 - The physics engine rests while nothing but you moves, instead of going through every solid of the island 60 times a second.
 - Shapes that only serve for aiming are no longer part of the drawn scene.
+- Riding a balloon, horse, bicycle, boat or zip line no longer makes the physics engine go through every solid of the island twice a step.
+- Guards and scavengers are drawn with about half as many calls; the picture is the same.
 - Measured before and after on an RTX 5060: [PERFORMANCE.md](docs/v0.22/PERFORMANCE.md).
 
 ### Save Compatibility
 
-- New worlds have revision 15. Worlds of earlier revisions keep their ground and places. New animals join them too, but dangerous ones on land keep 60 m from what you have built.
-- Worlds of earlier revisions do not get the Outpost, the Harbor, the cargo ship or the large wrecks, so that nothing can appear over a base. Start a new world to trade there.
+- New worlds have revision 16. Worlds of earlier revisions keep their ground and places. New animals join them too, but dangerous ones on land keep 60 m from what you have built.
+- Worlds of earlier revisions do not get the Outpost, the Harbor, the cargo ship, the large wrecks or the deep metro, so that nothing can appear over a base. Start a new world to trade there.
 - Notebook, errands, forest fires, balloons and the crane of the Harbor are optional data too. A world of an earlier development build of v0.22 gains the Harbor and the wrecks.
 - Horses are optional data as well. Herds also live on islands of revision 7 and newer.
 - Gardens are optional data of a station; older saves open unchanged. A save with items of v0.22 cannot be opened by v0.21.
@@ -55,6 +73,9 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - The hands of a rider and reins are not drawn.
 - Traders of the Outpost still wear the clothes of the scavengers.
 - The first visit to the pier of the Harbor has one hitch of about 0.1 s.
+- Doors of the containers are not remembered by the save. Containers stacked above others and those on the ship stay sealed.
+- There is no loot in the deep stations and the camps of the islands yet.
+- On a moving train the physics engine still needs about 4 ms a step.
 - A quick half turn in the densest wood gained little from the optimisation.
 
 ## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)

@@ -54,6 +54,10 @@ export class GameSimulation implements Damageable {
   testingFreeBuild = false;
   testingNoCostUpgrades = false;
   testingInstantRepair = false;
+  testingInstantCraft = false;
+  /** Test mode with the real rules of research, workbench and materials. */
+  testingRealCosts = false;
+  private get freeCraft():boolean{return this.testingMode&&!this.testingRealCosts;}
   private queueBlocked = false;
   private benchTimer=0;workbenchLevel=0;
 
@@ -407,16 +411,16 @@ export class GameSimulation implements Damageable {
 
   craftStatus(recipeId: string):{craftable:boolean;reason:'ok'|'unknown'|'locked'|'workbench'|'resources'|'inventory-space'|'queue-full';requiredTech?:TechNodeId;requiredWorkbench?:number}{
     const recipe=Object.hasOwn(RECIPES,recipeId)?RECIPES[recipeId]:undefined;if(!recipe)return {craftable:false,reason:'unknown'};
-    if(!this.testingMode&&recipe.requiredTech&&!knowsRecipe(this.state,recipeId))return {craftable:false,reason:'locked',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
-    const level=nearbyWorkbench(ensureProgression(this.state).stations,this.state.player.position);if(!this.testingMode&&(recipe.requiredWorkbenchLevel??0)>level)return {craftable:false,reason:'workbench',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    if(!this.freeCraft&&recipe.requiredTech&&!knowsRecipe(this.state,recipeId))return {craftable:false,reason:'locked',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    const level=nearbyWorkbench(ensureProgression(this.state).stations,this.state.player.position);if(!this.freeCraft&&(recipe.requiredWorkbenchLevel??0)>level)return {craftable:false,reason:'workbench',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     if(this.state.craftQueue.length>=INVENTORY.MAX_CRAFT_QUEUE)return {craftable:false,reason:'queue-full',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
-    if(!this.testingMode&&!canPay(this.state.inventory,this.stores(),recipe.ingredients))return {craftable:false,reason:'resources',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
-    const inventory=this.testingMode?copyInventory(this.state.inventory):packAfter(this.state.inventory,recipe.ingredients);if(!this.fitsQueue(inventory,[...this.state.craftQueue,{recipeId,remaining:recipe.craftTime,total:recipe.craftTime}]))return {craftable:false,reason:'inventory-space',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    if(!this.freeCraft&&!canPay(this.state.inventory,this.stores(),recipe.ingredients))return {craftable:false,reason:'resources',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    const inventory=this.freeCraft?copyInventory(this.state.inventory):packAfter(this.state.inventory,recipe.ingredients);if(!this.fitsQueue(inventory,[...this.state.craftQueue,{recipeId,remaining:recipe.craftTime,total:recipe.craftTime}]))return {craftable:false,reason:'inventory-space',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     return {craftable:true,reason:'ok',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
   }
   /** The bag on the back always counts, chests nearby only when the player wants it. */
   private stores(){const bag=packStation(this.state);return [...bag?[bag]:[],...this.useChests?nearbyStores(ensureProgression(this.state).stations,this.state.player.position):[]];}
-  testCraftingEnabled():boolean{return this.testingMode;}
+  testCraftingEnabled():boolean{return this.freeCraft;}
   canCraft(recipeId: string): boolean { return this.craftStatus(recipeId).craftable; }
 
   craft(recipeId: string): boolean {
@@ -426,8 +430,8 @@ export class GameSimulation implements Damageable {
       this.onNotify(status.reason==='locked'?`Research ${TECH_NODES[recipe.requiredTech!].displayName} first`:status.reason==='workbench'?`Requires workbench level ${recipe.requiredWorkbenchLevel}`:status.reason==='resources'?'Not enough resources':status.reason==='queue-full'?'Crafting queue is full':'Make room for the crafted item');
       return false;
     }
-    if(!this.testingMode&&!payFrom(this.state.inventory,this.stores(),recipe.ingredients))return false;
-    this.state.craftQueue.push({ recipeId, remaining: recipe.craftTime, total: recipe.craftTime, ...(this.testingMode ? { free: true } : {}) });
+    if(!this.freeCraft&&!payFrom(this.state.inventory,this.stores(),recipe.ingredients))return false;
+    const time=this.freeCraft&&this.testingInstantCraft?Math.min(.4,recipe.craftTime):recipe.craftTime;this.state.craftQueue.push({ recipeId, remaining: time, total: time, ...(this.freeCraft ? { free: true } : {}) });
     this.onNotify(`Crafting ${ITEMS[recipe.resultItemId].displayName}`);
     return true;
   }

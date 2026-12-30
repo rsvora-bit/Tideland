@@ -7,7 +7,10 @@ import {LAB,labWorld} from '../../world/labPlan';
 import {HARBOR_PLACE,TRADING_POST} from '../../world/landmarkSites';
 import {AIR_DROP,landingAt,type AirDrop} from '../../survival/airDrop';
 import {zipFeet} from '../../survival/zipline';
+import {doorsOf} from '../../world/siteFittings';
 import {snowStage} from '../../world/snow';
+import type {Tree} from '../../survival/wildfire';
+import type {RailLine} from '../../world/transport';
 import type {WorldCameraRoute} from '../../benchmark/routes';
 import type {Environment} from '../../rendering/environment';
 import type {RailService} from '../RailService';
@@ -15,10 +18,12 @@ import type {CraftService} from '../CraftService';
 import type {Station} from '../../survival/stations';
 import type {GameState,Vec3} from '../../core/types';
 
-export interface TourHost{readonly environment:Environment;readonly rail:RailService|null;readonly craft:CraftService|null;readonly sea:{lit:boolean}|null}
+export interface TourHost{readonly environment:Environment;readonly rail:RailService|null;readonly craft:CraftService|null;readonly sea:{lit:boolean}|null;/** Railway of the deep metro. */readonly deep:RailService|null;readonly doors:{hold(kind:number,open:number):void}|null;readonly fire:{stage(trees:readonly Tree[]|null):void}|null;readonly wildlife:{parade(middle:Vec3|null,seconds?:number,dt?:number,heightAt?:(x:number,z:number)=>number,eye?:Vec3):void}|null}
 type XYZ=readonly [number,number,number];
 /** One scene: where the eye is and what moves, both only by the share of the way done, so every run shows the same. */
 interface Journey{eye(t:number,eye:THREE.Vector3,look:THREE.Vector3):void;/** Before the eye is placed. */move?(t:number,dt:number):void;/** After it: what is drawn by its distance. */draw?(t:number,dt:number):void;begin?():void}
+/** Scenes of places that every island of the current revision has. */
+const DOOR=0,V22_SCENES=['harbor-containers','trading-post-inside','trading-post-inside-night','storm-fire','forest-animals','near-trees','metro-entrance-far','deep-station-harbor','deep-station-island','undersea-ride','island-station-arrival'];
 const smooth=(t:number)=>t*t*(3-2*t),mix=THREE.MathUtils.lerp,EYE=1.64;
 
 /** Journeys of the large benchmark: trains, boats, the sea, the zip line and the supply plane. They use vehicles of their own that never enter the state of a world. */
@@ -32,7 +37,7 @@ export class BenchmarkTour{
   private journeys():Map<string,Journey>{const {environment}=this.host;if(this.known?.environment!==environment)this.known={environment,journeys:this.plan()};return this.known.journeys;}
   /** The way of the eye as a curve, for the figures of the report and for previews. */
   route(scene:BenchmarkSceneDefinition,durationSeconds:number):WorldCameraRoute|null{
-    const j=this.journeys().get(scene.id);if(!j){if(['ore-stone','ore-metal','ore-sulfur','ore-hqmetal','trading-post-day','trading-post-night','harbor-yard','harbor-pier-night','wreck-deep','wreck-middle','wreck-shallow'].includes(scene.id))throw new Error('Seeded landmark unavailable: '+scene.id);return null;}const steps=80,places:THREE.Vector3[]=[],targets:THREE.Vector3[]=[],{heightAt}=this.host.environment;let low=Infinity;
+    const j=this.journeys().get(scene.id);if(!j){if([...V22_SCENES,'ore-stone','ore-metal','ore-sulfur','ore-hqmetal','trading-post-day','trading-post-night','harbor-yard','harbor-pier-night','wreck-deep','wreck-middle','wreck-shallow'].includes(scene.id))throw new Error('Seeded landmark unavailable: '+scene.id);return null;}const steps=80,places:THREE.Vector3[]=[],targets:THREE.Vector3[]=[],{heightAt}=this.host.environment;let low=Infinity;
     for(let i=0;i<=steps;i++){const p=new THREE.Vector3(),q=new THREE.Vector3();j.eye(i/steps,p,q);places.push(p);targets.push(q);low=Math.min(low,p.y-heightAt.call(this.host.environment,p.x,p.z));}
     const positions=new THREE.CatmullRomCurve3(places,false,'centripetal',.5),length=positions.getLength();return{positions,targets:new THREE.CatmullRomCurve3(targets,false,'centripetal',.5),length,speed:length/durationSeconds,minimumTerrainClearance:low,minimumObstacleClearance:9,correctedSamples:0};
   }
@@ -40,7 +45,7 @@ export class BenchmarkTour{
   private placed=false;
   /** Places everything for one picture. `t` is the share of the way, 0 to 1. */
   show(t:number,dt:number,camera:THREE.PerspectiveCamera):void{const j=this.running;if(!j)return;j.move?.(t,dt);this.placed=true;j.eye(t,this.eye,this.look);this.placed=false;camera.position.copy(this.eye);camera.lookAt(this.look);camera.updateMatrixWorld(true);j.draw?.(t,dt);}
-  leave():void{if(!this.running)return;this.running=null;this.stations=[];this.air=null;this.host.rail?.stage(null);this.host.craft?.stage(null);if(this.host.sea)this.host.sea.lit=false;}
+  leave():void{if(!this.running)return;this.running=null;this.stations=[];this.air=null;this.host.rail?.stage(null);this.host.deep?.stage(null);this.host.fire?.stage(null);this.host.doors?.hold(HARBOR_PLACE,0);this.host.wildlife?.parade(null);this.host.craft?.stage(null);if(this.host.sea)this.host.sea.lit=false;}
   dispose():void{this.leave();this.known=null;}
 
   private plan():Map<string,Journey>{
@@ -53,6 +58,7 @@ export class BenchmarkTour{
     // landscape as a substitute for a missing monument.
     const siteScenes=new Map<string,number>([
       ['trading-post-day',TRADING_POST],['trading-post-night',TRADING_POST],
+      ['harbor-containers',HARBOR_PLACE],['trading-post-inside',TRADING_POST],['trading-post-inside-night',TRADING_POST],
       ['harbor-yard',HARBOR_PLACE],['harbor-pier-night',HARBOR_PLACE],
       ['wreck-deep',25],['wreck-middle',27],['wreck-shallow',26],
     ]);
@@ -61,7 +67,14 @@ export class BenchmarkTour{
       const c=Math.cos(site.yaw),s=Math.sin(site.yaw);
       const local=(x:number,y:number,z:number):XYZ=>[site.x+x*c+z*s,site.y+y,site.z-x*s+z*c];
       let eyes:XYZ[],looks:XYZ[];
-      if(kind===TRADING_POST){
+      if(id.startsWith('trading-post-inside')){
+        eyes=[local(13.4,1.95,-4.5),local(13.5,1.95,-8.5),local(13.4,1.95,-12),local(13.2,1.95,-14)];
+        looks=[local(13.5,1.7,-12),local(14,1.6,-15),local(15.5,1.5,-17),local(17,1.4,-18)];
+      }else if(id==='harbor-containers'){
+        // Along the row to doors that swing open, and a look inside.
+        const d=doorsOf(HARBOR_PLACE)[DOOR]!,a=Math.sin(d.yaw),b=Math.cos(d.yaw),at=(x:number,y:number,z:number):XYZ=>local(d.x+x*b+z*a,y,d.z-x*a+z*b);
+        eyes=[at(3.2,1.8,-7.6),at(2.2,1.8,-6.6),at(1,1.75,-5.6),at(.2,1.75,-4.4)];looks=[at(-.6,1.6,0),at(-.3,1.5,0),at(0,1.4,.6),at(0,1.2,1.5)];
+      }else if(kind===TRADING_POST){
         eyes=[local(12,2.1,34),local(7,2.1,30),local(0,2.1,26),local(-7,2.1,30)];
         looks=[local(0,2,0),local(-4,2,-3),local(-8,2,-8),local(-12,2,-10)];
       }else if(kind===HARBOR_PLACE){
@@ -76,7 +89,7 @@ export class BenchmarkTour{
         eyes=[local(13,2.4,8),local(12,2.4,4),local(11,2.4,0),local(10,2.4,-4)];
         looks=[local(0,2,4),local(0,2,2),local(0,2,0),local(0,2,-2)];
       }
-      out.set(id,{eye:glide(eyes,looks,false),...(kind>=25?{begin:()=>{if(this.host.sea)this.host.sea.lit=true;}}:{})});
+      out.set(id,{eye:glide(eyes,looks,false),...(id==='harbor-containers'?{move:(t:number)=>this.host.doors?.hold(HARBOR_PLACE,smooth(THREE.MathUtils.clamp((t-.15)/.3,0,1)))}:{}),...(kind>=25?{begin:()=>{if(this.host.sea)this.host.sea.lit=true;}}:{})});
     }
     // Close views of real ore nodes, selected consistently on the fixed island.
     for(const kind of ['stone','metal','sulfur','hqmetal'] as const){
@@ -91,20 +104,23 @@ export class BenchmarkTour{
       }
       out.set('ore-'+kind,{eye:glide(eyes,looks,false)});
     }
-    if(line){
+    const track=(line:RailLine,rail:()=>RailService|null)=>{
       /** Beside the track: `side` metres to the right of the way the line runs. */
       const beside=(m:number,side:number,up:number):THREE.Vector3=>{const p=pointAt(line,m),a=pointAt(line,m-6),b=pointAt(line,m+6),l=Math.hypot(b.x-a.x,b.z-a.z)||1;return new THREE.Vector3(p.x-(b.z-a.z)/l*side,p.y+up,p.z+(b.x-a.x)/l*side);};
       const trackside=(from:number,to:number,side:readonly [number,number],up:readonly [number,number],target:(t:number)=>THREE.Vector3,floor=1.5):Journey['eye']=>{const points=Array.from({length:7},(_,i)=>{const k=i/6,p=beside(mix(from,to,k),mix(side[0],side[1],k),mix(up[0],up[1],k));p.y=Math.max(p.y,Math.max(0,ground(p.x,p.z))+floor);return p;}),way=new THREE.CatmullRomCurve3(points,false,'centripetal',.5);return(t,eye,look)=>{way.getPointAt(t,eye);look.copy(target(t));};};
       type Set=readonly [VehicleKind,Partial<Car>?][];
       const trains=(sets:readonly {cars:Set;at:(t:number)=>number;aside?:number}[]):Pick<Journey,'begin'|'move'|'draw'>=>({
-        begin:()=>{const state:RailState={version:2,next:90_000,rakes:[],points:line.sidings.map(()=>[false,false])};for(const s of sets)state.rakes.push({at:s.at(0),speed:0,cars:s.cars.map(([kind,more])=>makeCar(state,kind,{aside:s.aside??-1,...(STOCK[kind].engine?{fuel:STOCK[kind].engine!.tank*.8,notch:2}:{}),...more}))});this.host.rail?.stage(state);},
-        move:(t,dt)=>this.host.rail?.show(sets.map(s=>s.at(t)),dt),draw:()=>this.host.rail?.draw(1),
+        begin:()=>{const state:RailState={version:2,next:90_000,rakes:[],points:line.sidings.map(()=>[false,false])};for(const s of sets)state.rakes.push({at:s.at(0),speed:0,cars:s.cars.map(([kind,more])=>makeCar(state,kind,{aside:s.aside??-1,...(STOCK[kind].engine?{fuel:STOCK[kind].engine!.tank*.8,notch:2}:{}),...more}))});rail()?.stage(state);},
+        move:(t,dt)=>rail()?.show(sets.map(s=>s.at(t)),dt),draw:()=>rail()?.draw(1),
       });
       const freight:Set=[['heavy'],['metalOre',{cargo:{ore:300}}],['charcoal',{cargo:{charcoal:200}}],['fuelTank',{cargo:{fuel:20}}],['flat',{cargo:{wood:200}}],['service']],mixed:Set=[['covered'],['flat',{cargo:{wood:160}}],['loot']];
       const cab=(kind:VehicleKind,cars:Set,from:number,to:number):Journey=>{const at=(t:number)=>mix(from,to,t),spec=STOCK[kind].engine!.cab;
         const seat=(t:number,x:number,y:number,z:number,out:THREE.Vector3)=>{const m=at(t),p=pointAt(line,m),a=pointAt(line,m-STOCK[kind].bogie),b=pointAt(line,m+STOCK[kind].bogie),way=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize(),right=new THREE.Vector3(-way.z,0,way.x).normalize(),up=right.clone().cross(way);out.set(p.x,(a.y+b.y+p.y)/3,p.z).addScaledVector(right,-x).addScaledVector(up,y).addScaledVector(way,z);};
-        return{...trains([{cars,at}]),eye:(t,eye,look)=>{if(this.placed&&this.host.rail?.staged){const id=this.host.rail.staged.rakes[0]!.cars[0]!.id,p=this.host.rail.place(id,0,spec.floor+EYE,spec.to-.98),q=this.host.rail.place(id,0,spec.floor+EYE-1.1,spec.to+13);if(p&&q){eye.set(p.x,p.y,p.z);look.set(q.x,q.y,q.z);return;}}seat(t,0,spec.floor+EYE,spec.to-.98,eye);seat(t,0,spec.floor+EYE-1.1,spec.to+13,look);}};};
+        return{...trains([{cars,at}]),eye:(t,eye,look)=>{const on=rail();if(this.placed&&on?.staged){const id=on.staged.rakes[0]!.cars[0]!.id,p=on.place(id,0,spec.floor+EYE,spec.to-.98),q=on.place(id,0,spec.floor+EYE-1.1,spec.to+13);if(p&&q){eye.set(p.x,p.y,p.z);look.set(q.x,q.y,q.z);return;}}seat(t,0,spec.floor+EYE,spec.to-.98,eye);seat(t,0,spec.floor+EYE-1.1,spec.to+13,look);}};};
       const run=(from:number,to:number)=>(t:number)=>mix(from,to,t);
+      return{beside,trackside,trains,cab,run,freight,mixed};
+    };
+    if(line){const {beside,trackside,trains,cab,run,freight,mixed}=track(line,()=>this.host.rail);
       out.set('coastal-railway',{...trains([{cars:mixed,at:run(74,214)}]),eye:trackside(150,172,[-19,-23],[3.4,2.2],t=>beside(mix(92,186,smooth(t)),0,1.6))});
       out.set('train-cab',cab('heavy',freight,96,300));
       out.set('double-track-junction',{...trains([{cars:freight,at:run(440,610)},{cars:mixed,at:run(596,452),aside:3}]),eye:trackside(604,566,[9.5,8],[3.6,3],t=>beside(mix(560,520,t),2,1.4))});
@@ -112,6 +128,29 @@ export class BenchmarkTour{
       out.set('underground-metro',{...trains([{cars:[['metro'],['loot'],['service']],at:t=>mix(1400,1508,1-(1-t)**2.2)}]),eye:trackside(1512,1494,[3.5,4.0],[2.74,2.74],t=>beside(mix(1470,1486,t),.4,1.9),-99)});
       out.set('night-metro',cab('metro',[['metro'],['loot']],2110,2262));
     }
+    const deep=e.transport?.deep;
+    if(deep){const {beside,trackside,trains,cab}=track(deep,()=>this.host.deep);
+      const stopAt=(id:string)=>deep.stops.find(s=>s.id===id),harbor=deep.stops.find(s=>s.place==='harbor'),far=stopAt('deep-island-3')??deep.stops.find(s=>s.character);
+      if(harbor)out.set('deep-station-harbor',{eye:trackside(harbor.at-15,harbor.at-3,[harbor.side*4.4,harbor.side*4.8],[2.74,2.74],t=>beside(mix(harbor.at+2,harbor.at+12,t),harbor.side*2.4,1.9),-99)});
+      if(far){out.set('deep-station-island',{...trains([{cars:[['metro'],['service']],at:t=>mix(far.at-70,far.at+6,1-(1-t)**2.2)}]),eye:trackside(far.at+16,far.at+4,[far.side*4.0,far.side*4.6],[2.74,2.74],t=>beside(mix(far.at-22,far.at-8,t),far.side*.6,1.9),-99)});
+        const d=far.entrance!,s=Math.sin(d.yaw),c=Math.cos(d.yaw),at=(x:number,y:number,z:number):XYZ=>[d.x+x*c+z*s,y,d.z-x*s+z*c];out.set('island-station-arrival',{eye:glide([at(14,1.7,-34),at(8,1.7,-28),at(3,1.7,-21),at(0,1.7,-14)],[at(0,2.4,0),at(0,2.4,0),at(0,2.2,0),at(0,1.8,0)])});}
+      /* the deepest place of the line lies below the sea */let low=0;deep.points.forEach((p,i)=>{if(ground(p.x,p.z)<-2&&(ground(deep.points[low]!.x,deep.points[low]!.z)>=-2||p.y<deep.points[low]!.y))low=i;});const m=low/deep.points.length*deep.length;out.set('undersea-ride',cab('metro',[['metro'],['loot']],m-80,m+80));}
+    {// The entrance and the side of it that can be seen from the farthest: no hill between and the fewest trees.
+      let best:{x:number;y:number;z:number;dx:number;dz:number;hidden:number}|null=null;
+      for(const {entrance:d} of line?.stops.filter(s=>s.under&&s.entrance)??[])for(let k=0;k<32;k++){const a=k/32*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a),far=ground(d!.x+dx*84,d!.z+dz*84);if(far<1)continue;let hidden=0;
+        for(let m=8;m<84;m+=4)if(ground(d!.x+dx*m,d!.z+dz*m)>mix(d!.y+1.6,far+4,m/84))hidden+=4;for(const n of e.nodes)if(n.kind==='tree'){const u=(n.position.x-d!.x)*dx+(n.position.z-d!.z)*dz;if(u>6&&u<88&&Math.abs((n.position.x-d!.x)*dz-(n.position.z-d!.z)*dx)<4)hidden+=1;}
+        for(const c of e.colliders){const u=(c.position.x-d!.x)*dx+(c.position.z-d!.z)*dz,wide=Math.hypot(c.halfExtents.x,c.halfExtents.z);if(c.halfExtents.y>.7&&u>16&&u-wide<88&&Math.abs((c.position.x-d!.x)*dz-(c.position.z-d!.z)*dx)<wide+2)hidden+=3;}
+        if(!best||hidden<best.hidden)best={...d!,dx,dz,hidden};}
+      if(best){const b=best,at=(m:number,up:number):XYZ=>[b.x+b.dx*m,up,b.z+b.dz*m];out.set('metro-entrance-far',{eye:glide([at(84,5),at(64,4.4),at(44,3.4),at(24,2.2)],[at(0,2),at(0,2),at(0,2),at(0,2)])});}}
+    {// The thickest wood on level ground, and a tree in it that stands free enough to walk round.
+      const trees=e.nodes.filter(n=>n.kind==='tree'&&n.remaining>0&&n.position.y>4),near=(p:Vec3,r:number)=>trees.filter(q=>Math.abs(q.position.x-p.x)<r&&Math.abs(q.position.z-p.z)<r&&Math.hypot(q.position.x-p.x,q.position.z-p.z)<r);
+      const best=(score:(p:Vec3)=>number)=>{let found:Vec3|null=null,most=-Infinity;for(const t of trees){const v=score(t.position);if(v>most){most=v;found=t.position;}}return found;},level=(p:Vec3)=>Math.abs(ground(p.x+9,p.z)-ground(p.x-9,p.z))+Math.abs(ground(p.x,p.z+9)-ground(p.x,p.z-9));
+      const wood=best(p=>near(p,24).length-level(p)*2);
+      if(wood){const round=(r:readonly [number,number],from:number,turn:number,up:number,look:number,middle:Vec3):Journey['eye']=>(t,eye,to)=>{const a=from+t*turn,q=mix(r[0],r[1],t),x=middle.x+Math.cos(a)*q,z=middle.z+Math.sin(a)*q;eye.set(x,Math.max(0,ground(x,z))+up,z);to.set(middle.x,middle.y+look,middle.z);};let seconds=0;/* between the trees, not at a trunk */const open:Vec3={x:wood.x+3.2,y:0,z:wood.z+1.6};open.y=ground(open.x,open.z);
+        out.set('forest-animals',{begin:()=>{seconds=0;},draw:(_t,dt)=>{seconds+=dt;this.host.wildlife?.parade(open,seconds,dt,ground,this.eye);},eye:round([10.5,7.5],.4,.8,1.7,.6,open)});
+        out.set('storm-fire',{begin:()=>this.host.fire?.stage(e.standingTrees(wood.x,wood.z,17).sort((a,b)=>a.id<b.id?-1:1).slice(0,5)),eye:round([25,20],2.2,.6,1.7,4,wood)});}
+      const single=best(p=>{const all=near(p,13);return all.length-(all.some(q=>q.position!==p&&Math.hypot(q.position.x-p.x,q.position.z-p.z)<4.6)?99:0)-level(p)*2;});
+      if(single)out.set('near-trees',{eye:(t,eye,look)=>{const a=.6+t*2.4,r=mix(2.6,1.5,smooth(t)),x=single.x+Math.cos(a)*r,z=single.z+Math.sin(a)*r;eye.set(x,ground(x,z)+1.64,z);look.set(single.x-Math.sin(a)*.5,single.y+mix(1.4,3.2,t),single.z+Math.cos(a)*.5);}});}
     out.set('road-junction',{eye:(t,eye,look)=>{const a=-.9+t*1.5,r=mix(27,19,t),x=362+Math.cos(a)*r,z=-166+Math.sin(a)*r;eye.set(x,Math.max(ground(x,z)+2.4,18.8+mix(8,4.6,t)),z);look.set(362,19.6,-166);}});
     out.set('lighthouse-coast',{eye:glide([[262,2.6,-548],[252,2.4,-544],[241,2.4,-540],[230,2.6,-537]],[[222,12,-500],[224,13,-502],[226,14,-503],[228,15,-504]])});
     out.set('river-estuary',{eye:glide([[566,5.5,84],[580,4.6,97],[594,4,107],[610,3.6,115]],[[610,.6,112],[632,.6,122],[656,.6,132],[684,.6,142]])});

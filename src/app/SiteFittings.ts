@@ -87,6 +87,8 @@ export class SiteFittings{
   blow(eye:Vec3,way:Vec3,reach=2.1):boolean{
     const to={x:eye.x+way.x*reach,y:eye.y+way.y*reach,z:eye.z+way.z*reach},soft=this.host.physics.panesOn(eye,to)[0],hard=this.host.physics.shotHit(eye,to),blocked=hard&&(!soft||hard.distance<Math.hypot(soft.point.x-eye.x,soft.point.y-eye.y,soft.point.z-eye.z));if(blocked&&!hard.id?.startsWith('glass:')||!blocked&&!soft)return false;this.pending={left:.13,from:{...eye},to};return true;
   }
+  /** The benchmark opens the ground-level doors of a site by hand, 0 shut to 1 open; it ends with 0. */
+  hold(kind:number,open:number):void{for(const b of this.boxes)if(b.id.startsWith(`container-${kind}-`))b.at=b.goal=open;}
   update(dt:number,viewer:Vec3):void{
     this.time+=dt;if(this.pending&&(this.pending.left-=dt)<=0){const {from,to}=this.pending;this.pending=null;const hard=this.host.physics.shotHit(from,to);if(hard?.id?.startsWith('glass:'))this.crack(hard.id,hard.point);else this.shot(from,to);}
     for(const b of this.boxes){if(!b.may()){b.goal=0;b.at=0;}else if(b.at!==b.goal)b.at=b.goal>b.at?Math.min(1,b.at+dt/SWING):Math.max(0,b.at-dt/SWING);this.settle(b);this.pose(b);}

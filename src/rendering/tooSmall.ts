@@ -20,7 +20,8 @@ export function leaveOutTheSmall(scene:THREE.Scene):void{
 }
 const inView=THREE.Frustum.prototype.intersectsObject;
 THREE.Frustum.prototype.intersectsObject=function(object:THREE.Object3D):boolean{
-  if(!inView.call(this,object))return false;if(!scale)return true;const mesh=object as THREE.Mesh;if(!mesh.isMesh||(mesh as unknown as THREE.InstancedMesh).isInstancedMesh||(mesh as unknown as THREE.BatchedMesh).isBatchedMesh)return true;
+  const mesh=object as THREE.Mesh;/* boxes that only catch the look of the player are never drawn */if(mesh.isMesh&&!Array.isArray(mesh.material)&&!mesh.material.visible)return false;
+  if(!inView.call(this,object))return false;if(!scale)return true;if(!mesh.isMesh||(mesh as unknown as THREE.InstancedMesh).isInstancedMesh||(mesh as unknown as THREE.BatchedMesh).isBatchedMesh)return true;
   const own=(mesh as unknown as THREE.SkinnedMesh).isSkinnedMesh?(mesh as unknown as THREE.SkinnedMesh).boundingSphere:mesh.geometry.boundingSphere;if(!own)return true;
   ball.copy(own).applyMatrix4(mesh.matrixWorld);const seen=pixels(ball.radius,ball.center.distanceTo(eye),scale);
   return seen>=LEAST_PIXELS||seen>=LEAST_SHINING&&shines(mesh.material);

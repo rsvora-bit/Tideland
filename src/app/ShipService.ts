@@ -9,7 +9,7 @@ import {LightPools} from '../rendering/lightPools';
 import {createRaider,type WildlifeActor} from '../combat/wildlife';
 import {CARGO_SHIP,siteAnchor,siteMatrix,siteSolids,type LandmarkSite,type SiteAnchor} from '../world/landmarkSites';
 import {SHIP,shipLocal,shipWorld,type ShipBerth} from '../world/shipLane';
-import {CARGO,callCargo,cargoGuardId,cargoLeft,cargoPose,cargoWay,startCargoLock,updateCargo,type CargoHost,type CargoNews,type CrateSpot} from '../survival/cargoShip';
+import {CARGO,callCargo,cargoGuardId,cargoLeft,cargoPose,cargoWay,hurryCargo,startCargoLock,updateCargo,type CargoHost,type CargoNews,type CrateSpot} from '../survival/cargoShip';
 
 export interface ShipHost{
   /** 0 by day, 1 when the lamps burn. */night():number;scene:THREE.Scene;surfaces:V4SurfaceLibrary;wetness:{value:number};quality():'low'|'medium'|'high'|'ultra';physics:PhysicsWorld;interactions:InteractionSystem;state():GameState;cs():boolean;key():string;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;
@@ -88,11 +88,22 @@ export class ShipService{
     // A hull under way leans a little; at anchor it lies as still as its solid pieces.
     siteMatrix({...this.site,x:p.x,z:p.z},lod.matrix);if(moving){const calm=Math.min(1,Math.abs(way!)/60);lod.matrix.multiply(new THREE.Matrix4().makeRotationZ(Math.sin(elapsed*.5)*.012*calm)).multiply(new THREE.Matrix4().makeRotationX(Math.sin(elapsed*.37)*.004*calm));}lod.matrix.decompose(lod.position,lod.quaternion,lod.scale);root.updateMatrixWorld(true);
   }
-  marker():{x:number;z:number;yaw:number;kind:'freighter'}|null{const way=this.way;return way===null?null:{...cargoPose(this.berth,way),yaw:this.berth.yaw+Math.PI,kind:'freighter'};}
+  /** The ship for the map, with the lane it sails: where it comes from, where it stops, where it goes. */
+  marker():{x:number;z:number;yaw:number;kind:'freighter';route:{x:number;z:number}[]}|null{const way=this.way;return way===null?null:{...cargoPose(this.berth,way),yaw:this.berth.yaw+Math.PI,kind:'freighter',route:[-SHIP.RUN,0,SHIP.RUN].map(m=>shipWorld(this.berth,0,m))};}
   emitters():LoopEmitter[]{const way=this.way;if(way===null)return[];const p=cargoPose(this.berth,way),at=shipWorld(p,0,-39),out:LoopEmitter[]=[{id:`${ID}:engine`,kind:'heavyIdle',position:{...at,y:8},gain:way===0?.28:.7,max:way===0?90:260,ref:way===0?9:20,rate:.62},{id:`${ID}:sea`,kind:'hullSea',position:{...p,y:0},gain:.45,max:110,ref:16}];
     if(this.horn>0&&!(this.horn>1.6&&this.horn<2.1))out.push({id:`${ID}:horn`,kind:'hornLow',position:{...at,y:14},gain:1,max:1100,ref:60,rate:.58});return out;}
   /** Lamps on the decks for people and things. */
   static lamps(b:ShipBerth,on:()=>boolean):{id:string;position:Vec3;color:number;power:number;on():boolean}[]{return([[-.9,33.4,11.6],[0,4.2,12.8],[0,-22.2,12.8],[0,-34,12.4],[-4,-29.4,12.4]] as const).map(([x,z,y],i)=>({id:`ship-lamp-${i}`,position:{...shipWorld(b,x,z),y},color:i===3?0xffdba8:0xe4f1ff,power:i===3?12:26,on}));}
+  /** Console: call it, bring it to the berth, send it off, or say where it is. */
+  command(what:string):string{
+    const cs=this.host.cs(),s=this.host.state(),e=this.event,name=this.host.docked?cs?'přístavu':'the Harbor':cs?'kotviště':'its anchorage';
+    if(what==='call')return this.call()?cs?`Loď vyplula, v ${name} bude za 2 minuty. Trasa je na mapě. Rychleji: ship dock`:`The ship has set out and reaches ${name} in 2 minutes. Its route is on the map. Faster: ship dock`:cs?'Loď už je na cestě nebo kotví. Stav: ship status':'The ship is already on its way or at anchor. See: ship status';
+    if(what==='dock'){if(e?.stage==='anchored')return cs?'Loď už stojí.':'The ship already lies there.';if(e?.stage==='leaving')return cs?'Loď právě odplouvá, zavolej ji za chvíli znovu.':'The ship is leaving; call it again in a moment.';this.call();hurryCargo(s,'dock');return cs?`Loď za 12 sekund zastaví v ${name}.`:`The ship stops at ${name} in 12 seconds.`;}
+    if(what==='leave')return hurryCargo(s,'leave')?cs?'Loď odplouvá.':'The ship is leaving.':cs?'Loď teď nekotví.':'The ship is not at anchor.';
+    if(what!=='status')throw Error(cs?'Použij ship call, dock, leave nebo status':'Use ship call, dock, leave or status');
+    if(!e||e.stage==='wait'){const left=Math.max(0,(e?.nextAt??s.elapsed)-s.elapsed);return cs?`Loď není u ostrova, další připluje asi za ${Math.ceil(left/60)} min.`:`No ship near the island; the next one comes in about ${Math.ceil(left/60)} min.`;}
+    return e.stage==='anchored'?cs?`Loď kotví, odpluje za ${minutes(cargoLeft(e))}.`:`The ship lies at anchor and leaves in ${minutes(cargoLeft(e))}.`:e.stage==='coming'?cs?'Loď připlouvá.':'The ship is coming.':cs?'Loď odplouvá.':'The ship is leaving.';
+  }
   call():boolean{const sent=callCargo(this.host.state());if(sent)this.tell('coming');return sent;}
   report(){return{berth:this.berth,event:this.event?{...this.event}:null,way:this.way,solid:this.solid,crew:this.crew.map(a=>({id:a.id,state:a.state,...a.position})),crates:this.crates,model:!!this.model,shown:!!this.model?.root.visible};}
   dispose():void{this.dead=true;this.host.physics.removeStructure(ID);for(const a of this.crew)this.host.leave(a);this.crew=[];this.host.interactions.remove(`${ID}-safe`);this.safe.removeFromParent();this.safe.geometry.dispose();(this.safe.material as THREE.Material).dispose();this.pools.dispose();this.model?.dispose();this.model=null;}

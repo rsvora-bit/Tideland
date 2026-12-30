@@ -19,6 +19,12 @@ One harbour on every new island of world revision 15 that has a shore with deep 
 
 **Ship.** Same event, loot and times as offshore. A player on the pier does not stop it. A plate leads from the pier to its starboard stairs. Whoever is on board when it leaves is put on the pier.
 
+**Containers.** The doors of the containers on the ground open and shut with E. Shut and open leaves have solids of their own, and while they swing they block nobody. The save does not remember them. Boxes stacked higher and those on the ship stay sealed. `src/app/SiteFittings.ts`, `src/world/siteFittings.json`.
+
+**Glass.** A pane cracks at the first hit and breaks at the next; a broken one lets shots through.
+
+**Metro.** The house in the yard leads to the deep metro ([METRO.md](METRO.md)). In worlds of revision 15 a slab covers its place.
+
 **Not included.** Fuel pump and workbench (they would change the economy).
 
 **Checks.** `tests/unit/world/harbor-plan.test.ts` (14), `scripts/qa/world/harbor-v22-qa.mjs` (`TIDELAND_QA_PART=yard|ship`). Original, procedural assets; no external sources.

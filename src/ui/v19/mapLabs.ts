@@ -76,3 +76,8 @@ export function liveSign(items: readonly object[]): string {
   let n = 5381; const add = (v: unknown): void => { if (typeof v === 'number') n = Math.imul(n, 33) ^ Math.round(v * 10); else if (typeof v === 'string') for (let i = 0; i < v.length; i++) n = Math.imul(n, 33) ^ v.charCodeAt(i); else if (v && typeof v === 'object') Object.values(v).forEach(add); };
   items.forEach(add); return `${items.length}:${n >>> 0}`;
 }
+/** Lane of a ship: a dashed line over the sea with a ring where it stops. */
+export function drawRoute({ c, X, Y }: Pen, route: readonly { x: number; z: number }[], u: number): void {
+  c.save(); c.lineCap = 'round'; for (const [style, width] of [['rgb(8 16 14 / 70%)', 5], ['#e8863a', 2.6]] as const) { c.strokeStyle = style; c.lineWidth = width; c.setLineDash([u * .8, u * .7]); c.beginPath(); route.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); }
+  const stop = route[route.length >> 1]; if (stop) { c.setLineDash([]); c.beginPath(); c.arc(X(stop.x), Y(stop.z), u * 1.15, 0, 7); c.lineWidth = 2.4; c.stroke(); } c.restore();
+}

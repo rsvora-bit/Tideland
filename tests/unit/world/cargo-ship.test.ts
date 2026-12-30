@@ -4,7 +4,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import {GameSimulation} from '../../../src/simulation/GameSimulation';
 import {PhysicsWorld} from '../../../src/physics/PhysicsWorld';
 import {validateGameState} from '../../../src/save/storage';
-import {CARGO,callCargo,cargoCrateId,cargoWay,isCargoCrate,startCargoLock,updateCargo,validCargo,type CargoHost,type CargoNews} from '../../../src/survival/cargoShip';
+import {CARGO,callCargo,cargoCrateId,cargoWay,hurryCargo,isCargoCrate,startCargoLock,updateCargo,validCargo,type CargoHost,type CargoNews} from '../../../src/survival/cargoShip';
 import {ensureProgression} from '../../../src/survival/progression';
 import {createStation} from '../../../src/survival/stations';
 import {IslandTerrain} from '../../../src/terrain/island';
@@ -32,6 +32,7 @@ describe('the call of the freighter',()=>{
   it('comes, lies at anchor, warns, leaves and rests',()=>{
     const s=world(),news=run(s,CARGO.SAIL+CARGO.STAY+CARGO.LEAVE+5);expect(news).toEqual(['coming','anchored','warn','warn','warn','leaving','gone']);const e=s.progression!.cargoShip!;expect(e.stage).toBe('wait');expect(e.nextAt!-s.elapsed).toBeGreaterThan(CARGO.REST-20);expect(ensureProgression(s).stations.some(x=>isCargoCrate(x.id))).toBe(false);
   });
+  it('can be hurried to the berth and sent off from the console',()=>{const s=world();expect(hurryCargo(s,'dock')).toBe(false);callCargo(s);expect(hurryCargo(s,'leave')).toBe(false);expect(hurryCargo(s,'dock')).toBe(true);expect(run(s,13)).toEqual(['anchored']);expect(hurryCargo(s,'leave')).toBe(true);expect(run(s,2)).toEqual(['leaving']);});
   it('moves without a jump and ends at the berth',()=>{const s=world();callCargo(s);let last=cargoWay(s.progression!.cargoShip)!;expect(last).toBeCloseTo(-SHIP.RUN);while(s.progression!.cargoShip!.stage==='coming'){updateCargo(s,host(),1/60);const way=cargoWay(s.progression!.cargoShip)!;expect(way).toBeGreaterThanOrEqual(last);expect(way-last).toBeLessThan(.3);last=way;}expect(last).toBe(0);});
   it('waits for whoever is in its way, though not for ever',()=>{const s=world();callCargo(s);const h=host({free:false});run(s,CARGO.PATIENCE-1,h);expect(s.progression!.cargoShip!.t).toBe(0);run(s,10,h);expect(s.progression!.cargoShip!.t).toBeGreaterThan(5);});
   it('does not sail in a storm',()=>{const s=world();expect(run(s,60,host({calm:false}))).toEqual([]);expect(s.progression!.cargoShip!.stage).toBe('wait');});

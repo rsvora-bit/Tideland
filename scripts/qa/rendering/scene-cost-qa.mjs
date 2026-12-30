@@ -55,11 +55,18 @@ try{
     if(a.wildfireForTest){let wood=null;for(let x=-500;x<=500;x+=40)for(let z=0;z<=500;z+=40){const w=a.wildfireForTest({x,z,reach:16}).trees;if(w.length<4||w[0].y<4)continue;if(!wood||w.length>wood.n)wood={n:w.length,t:w[0],all:w};}if(wood){const q=wood.t;list.push({id:'storm-fire',storm:true,x:q.x+17,y:a.height(q.x+17,q.z)+.1,z:q.z,look:[q.x,q.y+4,q.z],trees:wood.all.slice(0,5)});}}
     // The whole island from the basket of a balloon, towards its middle.
     if(a.balloonForTest?.())for(const h of [60,150])list.push({id:`balloon-${h}`,balloon:h,x:s.x,y:s.y+h,z:s.z,look:[0,20,0]});
+    // New in the hotfix of v0.22: rooms and containers, a tree at arm's length, the entrance of the metro from afar, and the deep metro where the world has one.
+    const site=k=>a.placesForTest?.().find(p=>p.kind===k),from=(s,id,x,z,tx,tz,more)=>{if(!s)return;const n=Math.sin(s.yaw),c=Math.cos(s.yaw),at=(x,z)=>[s.x+x*c+z*n,s.z-x*n+z*c],p=at(x,z),l=at(tx,tz);list.push({id,x:p[0],y:s.y+.35,z:p[1],look:[l[0],s.y+1.6,l[1]],...more});};
+    from(site(24),'harbor-containers',-5,-8,-6,5);from(site(22),'outpost-inside',13.2,-13.5,17,-18);from(site(22),'outpost-inside-night',13.2,-13.5,17,-18,{hour:23});
+    if(best)list.push({id:'near-tree',x:best.x+1.6,y:a.height(best.x+1.6,best.z)+.1,z:best.z,look:[best.x,best.y+3,best.z+.6]});
+    const plan=a.transportForTest?.(),before=(e,d,up)=>({x:e.x-Math.sin(e.yaw)*d,y:Math.max(0,a.height(e.x-Math.sin(e.yaw)*d,e.z-Math.cos(e.yaw)*d))+up,z:e.z-Math.cos(e.yaw)*d,look:[e.x,e.y+1.5,e.z]});
+    const door=plan?.rail?.stops.filter(q=>q.under&&q.entrance).at(-1)?.entrance;if(door)list.push({id:'metro-entrance-far',...before(door,120,.1)});
+    for(const q of plan?.deep?.stops??[]){if(q.link)continue;const i=Math.round(q.at/4)%plan.deep.points.length,m=plan.deep.points[i],o=plan.deep.points[(i+4)%plan.deep.points.length],d=Math.hypot(o.x-m.x,o.z-m.z),u=(o.x-m.x)/d,v=(o.z-m.z)/d;list.push({id:q.id,x:m.x-v*q.side*4.4,y:m.y+1.2,z:m.z+u*q.side*4.4,look:[m.x+u*30-v*q.side*3,m.y+2.6,m.z+v*30+u*q.side*3]});if(q.character)list.push({id:q.id.replace('deep-','arrive-'),...before(q.entrance,34,.1)});}
     // Each underground station, seen from its light switch along the platform.
     (a.metroForTest?.()?.switches??[]).forEach((w,i)=>{const [x,y,z]=[w.m[12]+w.m[8]*1.3,w.m[13]-1.2,w.m[14]+w.m[10]*1.3];list.push({id:`metro-${i+1}`,x,y,z,look:[x+w.m[0]*20+w.m[8]*4,y+1.5,z+w.m[2]*20+w.m[10]*4]});});
     return{list};
   });console.log('PLACES',places.list.map(p=>p.id).join(' '));
-  if(picked){const missing=picked.filter(id=>!places.list.some(p=>p.id===id));assert.deepEqual(missing,[],'Requested scenes unavailable: '+missing.join(', '));}
+  if(picked){const missing=picked.filter(id=>id!=='toolbox'&&!places.list.some(p=>p.id===id));assert.deepEqual(missing,[],'Requested scenes unavailable: '+missing.join(', '));}
   const rows=[];
   for(const place of places.list.filter(p=>!picked||picked.includes(p.id))){
     if(place.ship){await page.evaluate(p=>{const a=window.__TIDELAND;a.shipTimeForTest(119);/* beside the hull: the ship waits for whoever is in its way */const b=a.shipForTest().berth;a.teleport({x:b.x+60*Math.cos(b.yaw),y:2,z:b.z-60*Math.sin(b.yaw)});},place);await game.until(()=>window.__TIDELAND.shipForTest().report().solid);}
@@ -71,6 +78,12 @@ try{
     const t=[...row.times].sort((x,y)=>x-y),slow=t.slice(Math.floor(t.length*.99)),mean=t.reduce((n,v)=>n+v,0)/t.length,slowMean=slow.reduce((n,v)=>n+v,0)/slow.length,g=row.gpu?.gpu;
     rows.push({id:place.id,frames:t.length,frame:{averageMs:+mean.toFixed(3),p50Ms:+quantile(t,.5).toFixed(2),p95Ms:+quantile(t,.95).toFixed(2),p99Ms:+quantile(t,.99).toFixed(2),averageFps:+(1000/mean).toFixed(1),onePercentLowFps:+(1000/slowMean).toFixed(1),longestMs:+t.at(-1).toFixed(1)},gpu:g?.supported?g:null,cpuMs:row.cpu===null?null:+row.cpu.toFixed(2),...(row.flames===undefined?{}:{flames:row.flames}),drawCalls:Math.round(row.calls.reduce((n,v)=>n+v,0)/row.calls.length),triangles:Math.round(row.tris.reduce((n,v)=>n+v,0)/row.tris.length),memory:row.gpu?.memory??null,wildlifeNear:row.wildlife,at:row.at});
     console.log(JSON.stringify({...rows.at(-1),memory:undefined}));if(process.env.TIDELAND_QA_SCREENSHOTS==='1')await game.shot(place.id);if(place.storm)await page.evaluate(()=>window.__TIDELAND.setWeatherForTest('clear'));
+  }
+  if(!picked||picked.includes('toolbox')){
+    // The Toolbox: the first opening of the session, then warm ones. The longest frames within 1.6 s of the key.
+    const s=places.list[0];await page.evaluate(p=>{const a=window.__TIDELAND;a.teleport(p);a.setHourForTest(10.5);},s);await game.lock();await page.waitForTimeout(4000);const open=[];
+    for(let i=0;i<5;i++){await page.evaluate(()=>{const w=window;w.__gaps=[];let last=performance.now();const f=()=>{const n=performance.now();w.__gaps.push(n-last);last=n;if(w.__gaps)w.__run=requestAnimationFrame(f);};w.__run=requestAnimationFrame(f);});await page.keyboard.press('Tab');await page.waitForTimeout(1600);open.push(await page.evaluate(()=>{cancelAnimationFrame(window.__run);return window.__gaps.slice(1).sort((x,y)=>y-x).slice(0,4).map(v=>+v.toFixed(1));}));await page.keyboard.press('Tab');await page.waitForTimeout(900);}
+    rows.push({id:'toolbox',cold:open[0],warm:open.slice(1)});console.log(JSON.stringify(rows.at(-1)));
   }
   const device=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo()),build=await page.evaluate(()=>window.__TIDELAND.startupProfileForTest().build);assert.ok(rows.length,'at least one place was measured');
   fs.writeFileSync(path.join(out,'scene-cost.json'),JSON.stringify({seed:731942,quality:'high',viewport:'1280x720',vsync:false,headed:process.env.TIDELAND_QA_HEADED==='1',browser:game.browser.version(),device,build,rows},null,2));console.log('DEVICE',JSON.stringify(device),JSON.stringify(build));

@@ -12,7 +12,7 @@ export interface Rake{at:number;/** Metres a second, forward along the line. */s
 export interface RailState{version:2;next:number;rakes:Rake[];/** Points at both ends of every passing track: true leads to it. */points:[boolean,boolean][];/** Goods in the racks of the freight terminal. */store?:Cargo}
 /** The one train of worlds saved during the development of revision 12. */
 interface FirstTrain{version:1;at:number;speed:number;notch:number;fuel:number;points:[boolean,boolean];aside:[boolean,boolean]}
-export const TRAIN={STEPS:3,/** One more step ahead, for long straight track. */FAST:4,/** Seconds an engine runs on after its driver has left the train. */ALONE:14,/** Lateral pull a curve allows, m/s². */LATERAL:2.1,/** Slowest approach that breaks nothing but still joins, metres a second. */JOIN:2.2,BRAKE:2.6,/** Share of real gravity on slopes: the island is steeper than a real railway. */GRAVITY:3.5,/** Two tracks nearer than this foul each other. */CLEAR:2.9,WHEEL:.38}as const;
+export const TRAIN={STEPS:3,/** One more step ahead, for long straight track. */FAST:4,/** Seconds an engine runs on after its driver has left the train. */ALONE:14,/** Lateral pull a curve allows, m/s². */LATERAL:3.2,/** Slowest approach that breaks nothing but still joins, metres a second. */JOIN:2.2,BRAKE:2.6,/** Share of real gravity on slopes: the island is steeper than a real railway. */GRAVITY:3.5,/** Two tracks nearer than this foul each other. */CLEAR:2.9,WHEEL:.38}as const;
 const mod=(v:number,n:number)=>((v%n)+n)%n;
 /** Signed way along the line from a to b, the shorter one. */
 export const along=(line:RailLine,a:number,b:number):number=>mod(b-a+line.length/2,line.length)-line.length/2;
@@ -80,10 +80,10 @@ export function carPose(line:RailLine,rake:Rake,i:number):CarPose{
   const car=rake.cars[i]!,at=carAt(rake,i),h=STOCK[car.kind].bogie,way=(m:number)=>{const p=pointAt(line,m-.6,car.aside),q=pointAt(line,m+.6,car.aside);return{x:(p.x+q.x)/2,y:(p.y+q.y)/2,z:(p.z+q.z)/2,yaw:Math.atan2(q.x-p.x,q.z-p.z)};},a=way(at-h),b=way(at+h),yaw=Math.atan2(b.x-a.x,b.z-a.z),pitch=-Math.atan2(b.y-a.y,Math.hypot(b.x-a.x,b.z-a.z)),s=car.flip?-1:1,back=turn(a.yaw-yaw),ahead=turn(b.yaw-yaw);
   return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2,yaw:turn(yaw+(car.flip?Math.PI:0)),pitch:pitch*s,bogies:car.flip?[ahead,back]:[back,ahead]};
 }
-/** Highest safe speed of a place: slower in tight curves and over points. */
-export function speedLimit(line:RailLine,at:number,top=24):number{
+/** Highest safe speed of a place: slower in tight curves. Points are taken at full speed; the cab warns before them. */
+export function speedLimit(line:RailLine,at:number,top=30):number{
   const n=line.points.length,i=Math.round(at/RAIL_STEP),p=(k:number)=>line.points[mod(i+k,n)]!,a=p(-3),b=p(0),c=p(3),u=Math.atan2(b.x-a.x,b.z-a.z),v=Math.atan2(c.x-b.x,c.z-b.z),bend=Math.abs(turn(v-u)),radius=bend<1e-3?1e4:3*RAIL_STEP/bend;
-  let limit=Math.min(top,Math.sqrt(TRAIN.LATERAL*radius));for(const s of line.sidings)for(const end of [s.from,s.to])if(Math.abs(along(line,at,end))<26)limit=Math.min(limit,6);return limit;
+  return Math.min(top,Math.sqrt(TRAIN.LATERAL*radius));
 }
 
 // ---------------------------------------------------------------- the drive
@@ -113,7 +113,7 @@ function drive(line:RailLine,state:RailState,rake:Rake,dt:number,hands:Hands,out
   if(notch!==0){const had=car.fuel!;car.fuel=Math.max(0,had-dt*engine.burn*(.12+.88*power));if(had>0&&car.fuel===0){car.notch=0;out.empty=true;}}
   rake.speed=v;
 }
-/** Speed that still leaves room to slow down for the curves and points further ahead. */
+/** Speed that still leaves room to slow down for the curves further ahead. */
 function braked(line:RailLine,head:number,s:number,v:number):number{let best=Infinity;for(let d=42;d<v*v/2+14;d+=14){const l=speedLimit(line,head+s*d);best=Math.min(best,Math.sqrt(l*l+2*d));}return best;}
 function roll(line:RailLine,state:RailState,rake:Rake,dt:number,out:RailEvents):void{
   const s=rake.speed>0?1:-1;let moved=rake.speed*dt;

@@ -50,6 +50,8 @@ export function updateCargo(state:GameState,host:CargoHost,dt:number):CargoNews|
 }
 /** Sends the ship now. */
 export function callCargo(state:GameState):boolean{const p=ensureProgression(state),last=p.cargoShip;if(last&&last.stage!=='wait')return false;p.cargoShip={sequence:(last?.sequence??0)+1,stage:'coming',t:0};return true;}
+/** For the console: brings a ship that is on its way to the last seconds before the berth, or ends its stay. */
+export function hurryCargo(state:GameState,to:'dock'|'leave'):boolean{const e=state.progression?.cargoShip;if(!e||e.stage!==(to==='dock'?'coming':'anchored'))return false;e.t=Math.max(e.t??0,to==='dock'?CARGO.SAIL-12:CARGO.STAY-1);return true;}
 /** Starts the clock of the chest; it works once in a call. */
 export function startCargoLock(state:GameState):boolean{const e=state.progression?.cargoShip;if(!e||e.stage!=='anchored'||e.lock!==undefined)return false;e.lock=CARGO.LOCK;return true;}
 

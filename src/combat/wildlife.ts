@@ -15,6 +15,7 @@ import {randomSource} from '../world/noise';
 export * from './fauna/species';
 import {SHY,SPECIES,type WildlifeSpecies} from './fauna/species';
 import {buildFallbackShape} from './fauna/fallbackShape';
+import {disposeGear,joinGear} from './fauna/joinGear';
 import {tickOwnWay,type FaunaGround} from './fauna/behaviour';
 import {blowTime,lean,turnTowards,type Bearing} from './fauna/pose';
 
@@ -294,6 +295,7 @@ export class WildlifeSystem {
     // The file holds every detail level and, for scavengers, the gear of every role: `species__lodN__slot[__role]`.
     root.traverse(object=>{object.userData.wildlifeActorId=actor.id;if(!(object instanceof THREE.Mesh))return;const [,level,,role,look]=object.name.split('__'),lod=level?Number(level.slice(3)):0;object.receiveShadow=true;object.castShadow=lod===0;
       /* only people carry gear; other fourth parts belong to the coat or the skin */if(actor.species==='islandScavenger'&&(role&&role!==(actor.archetype??'scavenger')||look&&look!==personLook(actor.id))){object.visible=false;return;}object.visible=lod===0;lods[lod]?.push(object);});
+    if(actor.species==='islandScavenger'){/* what somebody else wears need not come along */const gone:THREE.Object3D[]=[];root.traverse(o=>{if(o instanceof THREE.Mesh&&!lods.some(l=>l.includes(o)))gone.push(o);});gone.forEach(o=>o.removeFromParent());root.updateMatrixWorld(true);lods.forEach((l,k)=>{lods[k]=joinGear(l);for(const m of lods[k]!)if(m.name.split('__')[2]==='eye')m.castShadow=false;/* inside the head */});}
     const mixer=new THREE.AnimationMixer(root),actions=new Map<string,THREE.AnimationAction>();
     for(const clip of source.animations)actions.set(clip.name,mixer.clipAction(clip));
     return{root,mixer,actions,lods};
@@ -373,11 +375,18 @@ export class WildlifeSystem {
         object.visible=distance<=100;object.position.set(actor.position.x,actor.position.y-(authored?.05:0)+(authored&&!human?0:(actor.state==='attack'?Math.sin(actor.attackCooldown*7)*.018:0)+actor.hitReaction*.055+/* the simple deer has no gallop of its own */(!authored&&actor.species==='islandDeer'&&actor.state==='flee'?.025+Math.abs(Math.sin(actor.combatMoveTime*15+actor.seed*.0001))*.075:0)),actor.position.z);object.rotation.y=bearing.yaw+Math.PI;
         object.rotation.order='YXZ';object.rotation.x=bearing.pitch+(!authored&&actor.species==='islandDeer'&&actor.state==='flee'?Math.sin(actor.combatMoveTime*15+1)*.06:0)-actor.hitReaction*(authored&&!human?.05:.13)-(actor.state==='stagger'&&(!authored||human)?.2:0)+(this.tactics?.mode(actor.id)==='heal'?.24:0);object.rotation.z=actor.state==='stagger'&&(!authored||human)?((actor.seed&1)?1:-1)*.2:0;this.updateAuthored(actor,dt>0?Math.hypot(actor.position.x-beforeX,actor.position.z-beforeZ)/dt:0,dt,Math.hypot(actor.position.x-seen.x,actor.position.z-seen.z));}}
   }
+  private cast:{actor:WildlifeActor;at:Vec3;yaw:number;state:WildlifeActor['state']}[]=[];
+  /** The benchmark leads up to eight animals of the island round a place, always the same ones on the same ways; null sends them home. */
+  parade(middle:Vec3|null,seconds=0,dt=0,heightAt?:(x:number,z:number)=>number,eye?:Vec3):void{
+    if(!middle||!heightAt||!eye){for(const c of this.cast){Object.assign(c.actor.position,c.at);c.actor.yaw=c.yaw;c.actor.state=c.state;const o=this.objects.get(c.actor.id);o?.position.set(c.at.x,c.at.y,c.at.z);if(o)o.rotation.set(0,c.yaw+Math.PI,0);this.bearings.delete(c.actor.id);}this.cast=[];return;}
+    if(!this.cast.length)this.cast=this.actors.filter(a=>a.state!=='dead'&&!['islandScavenger','shark','crocodile','snake'].includes(a.species)).sort((a,b)=>a.id<b.id?-1:1).slice(0,8).map(actor=>({actor,at:{...actor.position},yaw:actor.yaw,state:actor.state}));
+    this.frame++;this.cast.forEach(({actor},k)=>{const r=1.4+k*.75,way=k%2?1:-1,pace=.8+k%3*.5,a=k*2.4+way*seconds*pace/r,x=middle.x+Math.cos(a)*r,z=middle.z+Math.sin(a)*r,o=this.objects.get(actor.id);actor.position.x=x;actor.position.z=z;actor.position.y=heightAt(x,z)+.05;actor.yaw=Math.atan2(-Math.sin(a)*way,Math.cos(a)*way);actor.state='wander';if(!o)return;o.visible=true;o.position.set(x,actor.position.y-.05,z);o.rotation.set(0,actor.yaw+Math.PI,0);this.updateAuthored(actor,pace,dt,Math.hypot(x-eye.x,z-eye.z));});
+  }
   /** The menu and the benchmark do not move the animals; those far from the eye are left out as in the game, a little later. */
   showAround(eye:Vec3):void{for(const actor of this.actors){const object=this.objects.get(actor.id);if(object)object.visible=actor.state!=='dead'&&Math.hypot(eye.x-actor.position.x,eye.y-actor.position.y,eye.z-actor.position.z)<170;}}
   dispose(){
     // Each cloned actor owns its skeleton, and with it a bone texture on the graphics card.
     for(const id of this.authored.keys())this.objects.get(id)?.traverse(object=>{if(object instanceof THREE.SkinnedMesh)object.skeleton.dispose();});
-    for(const object of this.objects.values())object.removeFromParent();for(const visual of this.authored.values())visual.mixer.stopAllAction();for(const geometry of this.geometries.values())geometry.dispose();for(const material of this.materials.values())material.dispose();if(this.authoredSources.length)disposeObject3DResources(this.authoredSources);this.authoredSources=[];this.scavengerModel=null;this.authored.clear();this.materials.clear();this.geometries.clear();this.objects.clear();this.raidAlarmSources.clear();this.bearings.clear();}
+    disposeGear();for(const object of this.objects.values())object.removeFromParent();for(const visual of this.authored.values())visual.mixer.stopAllAction();for(const geometry of this.geometries.values())geometry.dispose();for(const material of this.materials.values())material.dispose();if(this.authoredSources.length)disposeObject3DResources(this.authoredSources);this.authoredSources=[];this.scavengerModel=null;this.authored.clear();this.materials.clear();this.geometries.clear();this.objects.clear();this.raidAlarmSources.clear();this.bearings.clear();}
 }
 
