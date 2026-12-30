@@ -2,10 +2,10 @@
 type P = { x: number; z: number };
 type Name = { en: string; cs: string };
 export type MapSide = 'surface' | 'under';
-export interface MapStop extends P { id: string; at: number; under: boolean; name: Name; /** Turn-out beside the platform. */ twin: boolean; terminal: boolean; lot: boolean; /** Middle of the house over the stairs. */ entrance: P | null; /** Metres from the ground at the entrance to the rails. */ depth: number }
+export interface MapStop extends P { id: string; at: number; under: boolean; name: Name; /** Turn-out beside the platform. */ twin: boolean; terminal: boolean; lot: boolean; /** Middle of the house over the stairs. */ entrance: P | null; /** Metres from the ground at the entrance to the rails. */ depth: number; /** On the line of the deep metro. */ deep?: boolean; /** The older station its stairs begin in. */ link?: string }
 /** Built once per world from the same line the rails, the trains and the points use. */
 export interface MapRailway {
-  length: number; runs: readonly { under: boolean; bridge: boolean; points: readonly P[] }[]; sidings: readonly { under: boolean; points: readonly P[] }[];
+  length: number; /** Length of the deep metro, if the map shows both lines. */ deep?: number; runs: readonly { under: boolean; bridge: boolean; points: readonly P[] }[]; sidings: readonly { under: boolean; points: readonly P[] }[];
   /** Points: the k-th siding, its start (0) or end (1), and a spot on each of the two ways. */
   switches: readonly (P & { siding: number; end: 0 | 1; under: boolean; main: P; aside: P })[]; portals: readonly P[]; stops: readonly MapStop[];
 }
@@ -50,10 +50,11 @@ export function drawTrain({ c, ink }: Pen, x: number, y: number, s: number, t: M
 export const railDistance = (length: number, a: number, b: number): number => { const d = Math.abs(a - b) % length; return Math.min(d, length - d); };
 /** Lines of the station card. */
 export function stationCard(rail: MapRailway, stop: MapStop, cs: boolean, grid: (p: P) => string): { title: string; kind: string; rows: [string, string][]; links: { id: string; text: string }[] } {
-  const t = (a: string, b: string) => cs ? a : b, n = rail.stops.length, i = rail.stops.indexOf(stop), rows: [string, string][] = [];
+  const t = (a: string, b: string) => cs ? a : b, line = rail.stops.filter(s => !s.deep === !stop.deep), n = line.length, i = line.indexOf(stop), rows: [string, string][] = [];
   if (stop.entrance) { rows.push([t('Vchod', 'Entrance'), grid(stop.entrance)], [t('Schody dolů', 'Stairs down'), `${Math.round(stop.depth)} m`]); } else rows.push([t('Vchod', 'Entrance'), t('z povrchu', 'from the ground')]);
   const has = [stop.lot && t('parkoviště', 'car park'), stop.terminal && t('nákladový terminál', 'freight terminal'), stop.twin && t('druhá kolej', 'second track')].filter(Boolean).join(', '); if (has) rows.push([t('Je tu', 'Here'), has]);
+  const other = rail.stops.find(s => s.id === stop.link || s.link === stop.id); if (other) rows.push([t('Přestup', 'Change'), stop.deep ? t('na starou trať', 'to the older line') : t('do hlubokého metra', 'to the deep metro')]);
   // The line is a ring: one neighbour on either side.
-  const links = [...new Set([rail.stops[(i + n - 1) % n]!, rail.stops[(i + 1) % n]!])].filter(s => s !== stop).map(s => ({ id: s.id, text: `${cs ? s.name.cs : s.name.en} · ${Math.round(railDistance(rail.length, stop.at, s.at) / 10) * 10} m` }));
-  return { title: cs ? stop.name.cs : stop.name.en, kind: stop.under ? t('Stanice metra', 'Metro station') : t('Nádraží na povrchu', 'Surface station'), rows, links };
+  const links = [...new Set([line[(i + n - 1) % n]!, line[(i + 1) % n]!])].filter(s => s !== stop).map(s => ({ id: s.id, text: `${cs ? s.name.cs : s.name.en} · ${Math.round(railDistance(stop.deep && rail.deep || rail.length, stop.at, s.at) / 10) * 10} m` }));
+  return { title: cs ? stop.name.cs : stop.name.en, kind: stop.deep ? t('Hluboké metro', 'Deep metro') : stop.under ? t('Stanice metra', 'Metro station') : t('Nádraží na povrchu', 'Surface station'), rows, links };
 }

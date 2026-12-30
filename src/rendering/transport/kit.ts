@@ -56,11 +56,13 @@ export class Kit{
   /** `open`: bars that shots fly through. */
   hull(points:readonly THREE.Vector3[],open=false):void{const box=new THREE.Box3().setFromPoints(points as THREE.Vector3[]),c=box.getCenter(a),s=box.getSize(b);this.solids.push({position:{x:c.x,y:c.y,z:c.z},halfExtents:{x:s.x/2,y:s.y/2,z:s.z/2},hulls:[new Float32Array(points.flatMap(p=>[p.x,p.y,p.z]))],...(open?{open}:{}),...(this.timber?{timber:true}:{})});}
   /** Meshes named for `V4SurfaceLibrary.apply`. */
-  build(name:string):THREE.Group{
+  build(name:string):THREE.Group{const steps=this.steps(name);for(;;){const s=steps.next();if(s.done)return s.value;}}
+  /** The same in small pieces, for things that are built while somebody plays. */
+  *steps(name:string):Generator<undefined,THREE.Group>{
     const root=new THREE.Group(),pieces=new Map<KitSlot,{g:THREE.BufferGeometry;reach:number}[]>();root.name=name;
     const add=(mesh:THREE.Mesh,slot:string)=>{mesh.name=`${name}__lod0__${slot}`;mesh.castShadow=slot!=='glass'&&slot!=='glow';mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;root.add(mesh);};
     for(const [key,part] of this.parts){const [slot,reach]=key.split('|') as [KitSlot,string],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(part.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(part.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(part.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(part.col,3));g.setIndex(part.index);
-      if(this.light){lightShape(g,part.pos,part.nor,(p,m)=>this.light!(p,m,slot),this.marks?part.dry:[]);}
+      if(this.light)yield*lightSteps(g,part.pos,part.nor,(p,m)=>this.light!(p,m,slot),this.marks?part.dry:[]);
       if(!this.wide){add(new THREE.Mesh(g,new THREE.MeshStandardMaterial()),slot);continue;}const list=pieces.get(slot),piece={g,reach:Number(reach)};if(list)list.push(piece);else pieces.set(slot,[piece]);}
     // One draw for a surface: the squares of the island are pieces of one batch and still leave the picture one by one.
     for(const [slot,list] of pieces){const sum=(f:(g:THREE.BufferGeometry)=>number)=>list.reduce((n,p)=>n+f(p.g),0),mesh=batched(list.length,sum(g=>g.getAttribute('position').count),sum(g=>g.index!.count),new THREE.MeshStandardMaterial()),cells:KitCell[]=[];
@@ -76,8 +78,9 @@ export function showKit(root:THREE.Group,x:number,z:number,zoom=1):void{
   for(const mesh of root.children)if(mesh instanceof THREE.BatchedMesh)for(const c of mesh.userData.cells as KitCell[]){const near=Math.hypot(Math.max(c.x0-x,0,x-c.x1),Math.max(c.z0-z,0,z-c.z1))<c.reach*zoom;if(mesh.getVisibleAt(c.id)!==near)mesh.setVisibleAt(c.id,near);}
 }
 /** Writes the light below the ground into a shape. */
-export function lightShape(g:THREE.BufferGeometry,pos:readonly number[],nor:readonly number[],light:(p:THREE.Vector3,normal:THREE.Vector3)=>UnderLight,dry:readonly number[]=[]):void{
-  const bake=new Float32Array(pos.length),live=new Float32Array(pos.length),zone=new Float32Array(pos.length/3),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<pos.length;i+=3){const l=light(p.fromArray(pos,i),m.fromArray(nor,i));for(let k=0;k<3;k++){bake[i+k]=l[k]!;live[i+k]=l[k+3] as number;}zone[i/3]=l[6]??0;/* phases stay below 1, so the whole number is free for this mark */if(dry[i/3])live[i+1]=live[i+1]!+2*dry[i/3]!;}
+export function lightShape(g:THREE.BufferGeometry,pos:readonly number[],nor:readonly number[],light:(p:THREE.Vector3,normal:THREE.Vector3)=>UnderLight,dry:readonly number[]=[]):void{const steps=lightSteps(g,pos,nor,light,dry);while(!steps.next().done);}
+function*lightSteps(g:THREE.BufferGeometry,pos:readonly number[],nor:readonly number[],light:(p:THREE.Vector3,normal:THREE.Vector3)=>UnderLight,dry:readonly number[]):Generator<undefined,void>{
+  const bake=new Float32Array(pos.length),live=new Float32Array(pos.length),zone=new Float32Array(pos.length/3),p=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<pos.length;i+=3){if(i%1200===1197)yield;const l=light(p.fromArray(pos,i),m.fromArray(nor,i));for(let k=0;k<3;k++){bake[i+k]=l[k]!;live[i+k]=l[k+3] as number;}zone[i/3]=l[6]??0;/* phases stay below 1, so the whole number is free for this mark */if(dry[i/3])live[i+1]=live[i+1]!+2*dry[i/3]!;}
   g.setAttribute('bake',new THREE.BufferAttribute(bake,3));g.setAttribute('live',new THREE.BufferAttribute(live,3));g.setAttribute('zone',new THREE.BufferAttribute(zone,1));
 }
 /** Frame of a thing standing at a place: turned by `yaw`, its front along +Z. */

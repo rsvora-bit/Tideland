@@ -22,12 +22,12 @@ export interface Span{from:number;to:number}
 export interface Road{id:string;kind:RoadClass;points:Way[];/** Stretches of points carried by a bridge. */bridges:Span[];ends:[string,string]}
 export interface Junction{id:string;x:number;y:number;z:number;roads:number}
 export type RailBed='ground'|'bridge'|'tunnel';
-export interface RailStop{id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null;/** Small car park: its middle, and its +Z away from the station. */lot:Lot|null;/** Goods are handled here. */terminal:boolean}
+export interface RailStop{id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null;/** Small car park: its middle, and its +Z away from the station. */lot:Lot|null;/** Goods are handled here. */terminal:boolean;/** Own name, where it serves no place of the island. */name?:{cs:string;en:string};/** Older station at whose foot its stairs begin; the entrance then lies below the ground. */link?:string;/** A way to the deep metro begins at the foot of its stairs. */joined?:boolean}
 export interface Lot{x:number;y:number;z:number;yaw:number}
 export interface Crossing{at:number;road:string;point:number}
-export interface RailLine{/** Closed: the last point is followed by the first. Points lie `RAIL_STEP` apart. */points:Way[];bed:RailBed[];length:number;stops:RailStop[];portals:number[];crossings:Crossing[];/** Second tracks beside the line, each between two sets of points. */sidings:Siding[];/** Trains that wait on each second track, where the line itself says so. */stock?:readonly (readonly (readonly (readonly [VehicleKind,Cargo?])[])[])[]}
+export interface RailLine{/** Closed: the last point is followed by the first. Points lie `RAIL_STEP` apart. */points:Way[];bed:RailBed[];length:number;stops:RailStop[];portals:number[];crossings:Crossing[];/** Second tracks beside the line, each between two sets of points. */sidings:Siding[];/** Trains that wait on each second track, where the line itself says so. */stock?:readonly (readonly (readonly (readonly [VehicleKind,Cargo?])[])[])[];/** Points between which a wall stands between both tracks. */walls?:Span[];/** The deep metro, built in sections near the player. */deep?:true}
 export interface Siding{from:number;to:number;side:1|-1;/** Index of the stop it belongs to, -1 for the long stretch of double track. */stop:number}
-export interface TransportPlan{roads:Road[];junctions:Junction[];rail:RailLine|null}
+export interface TransportPlan{roads:Road[];junctions:Junction[];rail:RailLine|null;/** The deep metro of worlds since revision 16. */deep?:RailLine|null}
 
 export const ROAD_HALF:Readonly<Record<RoadClass,number>>={main:3.3,side:2.7,track:1.7};
 export const RAIL_STEP=4,RAIL_GRADE=.045,RAIL_RADIUS=42,ROAD_GRADE=.15;
@@ -231,10 +231,10 @@ export function shapeGround(plan:TransportPlan,land:{halfSize:number;step:number
   // The tracks that are cut once more leave the open line and its platforms as they are.
   if(yards&&plan.rail){const {points,bed,stops}=plan.rail;points.forEach((p,i)=>{if(bed[i]!=='ground')return;const wide=doubled(plan.rail!,i)?5.6:0,r=RAIL_HALF+2.4+wide;for(const id of [...best.keys()]){const x=id%(n+1)*land.step-land.halfSize-p.x,z=Math.floor(id/(n+1))*land.step-land.halfSize-p.z;if(Math.abs(x)<r&&Math.abs(z)<r&&hypot(x,z)<r)best.delete(id);}});}
   if(plan.rail&&!yards){const {points,bed}=plan.rail;for(let i=0;i<points.length;i++){if(bed[i]!=='ground')continue;const a=points[i]!,b=points[(i+1)%points.length]!;const wide=doubled(plan.rail,i)?5.6:0;strip({...a,y:a.y-RAIL_TOP},{...b,y:b.y-RAIL_TOP},RAIL_HALF+1+wide,.6,bed[(i+points.length-1)%points.length]==='tunnel',bed[(i+1)%points.length]==='tunnel');}
-    for(const s of plan.rail.stops)if(s.entrance){const e=s.entrance,at={x:e.x,y:e.y-.12,z:e.z};strip(at,{...at,x:at.x+.01},11.5,9);}
+    for(const s of [...plan.rail.stops,...plan.deep?.stops??[]])if(s.entrance&&!s.link){const e=s.entrance,at={x:e.x,y:e.y-.12,z:e.z};strip(at,{...at,x:at.x+.01},11.5,9);}
     park();
     // Where a yard would cut a paved road off by more than a step, the road keeps its bed and the yard ends beside it.
-    const levels=plan.rail.stops.flatMap(s=>[...s.lot?[s.lot]:[],...s.entrance?[{x:s.entrance.x,y:s.entrance.y-.12,z:s.entrance.z}]:[]]);
+    const levels=[...plan.rail.stops,...(plan.deep?.stops??[]).filter(s=>!s.link)].flatMap(s=>[...s.lot?[s.lot]:[],...s.entrance?[{x:s.entrance.x,y:s.entrance.y-.12,z:s.entrance.z}]:[]]);
     for(const road of plan.roads)if(road.kind!=='track')for(let i=1;i<road.points.length;i++){const a=road.points[i-1]!,b=road.points[i]!;if(road.bridges.some(r=>i>r.from&&i<=r.to)||!levels.some(l=>hypot(l.x-b.x,l.z-b.z)<24&&Math.abs(l.y-b.y)>.6))continue;strip(a,b,ROAD_HALF[road.kind]+1.4,20);}}
   const heights=new Map<number,number>();for(const [id,v] of best){const x=id%(n+1)*land.step-land.halfSize,z=Math.floor(id/(n+1))*land.step-land.halfSize,g=land.heights[id]!;if(land.wet(x,z))continue;const w=1-smooth(Math.max(0,v.edge)/SLOPE);heights.set(id,g+(v.y-g)*w);}
   // No bank stands over the deck of a bridge that begins on it.
@@ -251,18 +251,22 @@ export const RAIL_TOP=.52;
 export function sidingAt(line:Pick<RailLine,'sidings'|'length'>,metres:number,k=0):number{const s=line.sidings[k];if(!s)return 0;const at=((metres-s.from)%line.length+line.length)%line.length,long=((s.to-s.from)%line.length+line.length)%line.length;if(at>long)return 0;return s.side*SIDING_GAP*smooth(at/22)*smooth((long-at)/22);}
 /** What the map shows of the roads and rails, taken from the same line the trains run on. A stop carries the name of the place it serves. */
 export function transportLayers(plan:TransportPlan|null,places:readonly {id:string;kind:number}[],heightAt:(x:number,z:number)=>number=()=>0):{roads?:RoadClass[];bridges?:P2[][];rail?:MapRailway}{
-  if(!plan)return{};const roads=plan.roads.map(r=>r.kind),bridges=plan.roads.flatMap(r=>r.bridges.map(b=>r.points.slice(b.from,b.to+1).map(flat))),line=plan.rail;if(!line)return{roads,bridges};
+  if(!plan)return{};const roads=plan.roads.map(r=>r.kind),bridges=plan.roads.flatMap(r=>r.bridges.map(b=>r.points.slice(b.from,b.to+1).map(flat))),old=plan.rail?mapLine(plan.rail,places,heightAt):null,deep=plan.deep?mapLine(plan.deep,places,heightAt):null;if(!old||!deep)return{roads,bridges,...old??deep?{rail:(old??deep)!}:{}};
+  // Both lines on one map: the points and stops of the deep one follow those of the older.
+  const first=plan.rail!.sidings.length;return{roads,bridges,rail:{length:old.length,deep:deep.length,runs:[...old.runs,...deep.runs],sidings:[...old.sidings,...deep.sidings],switches:[...old.switches,...deep.switches.map(s=>({...s,siding:s.siding+first}))],portals:old.portals,stops:[...old.stops,...deep.stops.map(s=>({...s,deep:true}))]}};
+}
+function mapLine(line:RailLine,places:readonly {id:string;kind:number}[],heightAt:(x:number,z:number)=>number):MapRailway{
   const n=line.points.length,at=(metres:number)=>line.points[mod(Math.round(metres/RAIL_STEP),n)]!,below=(metres:number)=>line.bed[mod(Math.round(metres/RAIL_STEP),n)]==='tunnel',runs:{under:boolean;bridge:boolean;points:P2[]}[]=[];
   line.points.forEach((p,i)=>{const bed=line.bed[i]!,under=bed==='tunnel',bridge=bed==='bridge',q=line.points[(i+1)%n]!,last=runs.at(-1);if(last&&last.under===under&&last.bridge===bridge)last.points.push(flat(q));else runs.push({under,bridge,points:[flat(p),flat(q)]});});
   const way=(k:number,metres:number)=>beam(line,metres/RAIL_STEP).at(sidingAt(line,mod(metres,line.length),k)),sidings=line.sidings.map((s,k)=>({under:below(s.from),points:Array.from({length:Math.round(mod(s.to-s.from,line.length)/RAIL_STEP)+1},(_,j)=>way(k,s.from+j*RAIL_STEP))}));
   const switches=line.sidings.flatMap((s,k)=>([0,1] as const).map(end=>{const from=end?s.to:s.from,far=from+(end?-1:1)*RAIL_STEP*4;return{...flat(at(from)),siding:k,end,under:below(from),main:flat(at(far)),aside:way(k,far)};}));
-  const stops=line.stops.map((s,k)=>{const p=at(s.at),e=s.entrance;return{...flat(p),id:s.id,at:s.at,under:s.under,name:stopName(s,line.stops,places),twin:line.sidings.some(t=>t.stop===k),terminal:s.terminal,lot:s.lot!==null,entrance:e?flat(e):null,depth:Math.max(0,(e?e.y:heightAt(p.x,p.z))-p.y)};}).sort((a,b)=>a.at-b.at);
-  return{roads,bridges,rail:{length:line.length,runs,sidings,switches,portals:line.portals.map(m=>flat(at(m))),stops}};
+  const stops=line.stops.map((s,k)=>{const p=at(s.at),e=s.entrance;return{...flat(p),id:s.id,at:s.at,under:s.under,name:stopName(s,line.stops,places),twin:line.sidings.some(t=>t.stop===k),terminal:s.terminal,lot:s.lot!==null,...(s.link?{link:s.link}:{}),entrance:e?flat(e):null,depth:Math.max(0,(e?e.y:heightAt(p.x,p.z))-p.y)};}).sort((a,b)=>a.at-b.at);
+  return{length:line.length,runs,sidings,switches,portals:line.portals.map(m=>flat(at(m))),stops};
 }
 type P2={x:number;z:number};const flat=(p:P2):P2=>({x:p.x,z:p.z}),mod=(v:number,n:number):number=>((v%n)+n)%n;
 /** Name of a stop. Two stops at places of one kind are told apart by a number. */
 export function stopName(stop:RailStop,stops:readonly RailStop[],places:readonly {id:string;kind:number}[]):{en:string;cs:string}{
-  const kind=(s:RailStop)=>places.find(p=>p.id===s.place)?.kind??0,mine=kind(stop),same=stops.filter(s=>kind(s)===mine),k=same.indexOf(stop),no=k>0?` ${k+1}`:'';return{en:poiName('en',mine)+no,cs:poiName('cs',mine)+no};}
+  if(stop.name)return stop.name;const kind=(s:RailStop)=>places.find(p=>p.id===s.place)?.kind??0,mine=kind(stop),same=stops.filter(s=>kind(s)===mine),k=same.indexOf(stop),no=k>0?` ${k+1}`:'';return{en:poiName('en',mine)+no,cs:poiName('cs',mine)+no};}
 /** Is there room for two tracks, or a platform, beside point i of the open line? */
 const doubled=(line:RailLine,i:number):boolean=>{const n=line.points.length,near=(a:number)=>Math.abs(((i-a+n*1.5)%n)-n/2);return line.stops.some(s=>!s.under&&near(s.at/RAIL_STEP)<=STOP_FLAT)||line.sidings.some(s=>{const from=s.from/RAIL_STEP,long=((s.to-s.from)/RAIL_STEP+n)%n;return((i-from+1+n)%n)<=long+2;});};
 const beam=(line:RailLine,i:number)=>{const n=line.points.length,p=line.points[((i%n)+n)%n]!,a=line.points[(((i-1)%n)+n)%n]!,b=line.points[(((i+1)%n)+n)%n]!,l=hypot(b.x-a.x,b.z-a.z)||1;return{p,dx:(b.x-a.x)/l,dz:(b.z-a.z)/l,at:(d:number)=>({x:p.x-(b.z-a.z)/l*d,z:p.z+(b.x-a.x)/l*d})};};

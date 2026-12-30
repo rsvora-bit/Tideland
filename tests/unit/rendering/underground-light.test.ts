@@ -3,7 +3,7 @@ import {UndergroundAir,type UnderLamp} from '../../../src/rendering/transport/un
 import {below,flicker} from '../../../src/rendering/transport/underMaterial';
 
 const lamps:UnderLamp[]=[{x:0,y:3,z:0,under:true,kind:'tube',flick:0},{x:4,y:3,z:0,under:true,kind:'emergency',flick:0},{x:1,y:3,z:0,under:true,kind:'dead',flick:0}];
-const air=(sounds:string[]=[])=>new UndergroundAir(lamps,[{x:2,z:0,top:4,floor:0}],{sound:cue=>void sounds.push(cue),ring:()=>undefined});
+const air=(sounds:string[]=[])=>new UndergroundAir(lamps,()=>[{x:2,z:0,top:4,floor:0}],{sound:cue=>void sounds.push(cue),ring:()=>undefined});
 describe('light and air below the ground',()=>{
   it('lets a tired tube falter softly and rarely',()=>{
     let calm=0,changes=0,last=1;const step=1/60,n=60*240;for(let i=0;i<n;i++){const v=flicker(i*step,.31);expect(v).toBeGreaterThanOrEqual(.29);expect(v).toBeLessThanOrEqual(1);if(v===1)calm++;if(v!==last)changes++;last=v;}

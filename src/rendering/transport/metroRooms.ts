@@ -10,7 +10,7 @@ const LEAF:Tint=[.20,.27,.25],FRAME:Tint=[.34,.35,.35],RUSTY:Tint=[.36,.38,.40],
 export const DOORWAY={half:.55,high:2.1,/** Thickness of the wall it goes through. */wall:.5} as const;
 export type RoomKind='technical'|'store'|'niche'|'stairs';
 /** A room behind a door below the ground. `m` stands on the sill, X along the wall, +Z out to the hall or the tunnel. */
-export interface MetroRoom{id:string;kind:RoomKind;/** Number of the lit station it belongs to, 0 in a tunnel. */zone:number;m:THREE.Matrix4;/** From the door to both sides, metres. */left:number;right:number;deep:number;high:number}
+export interface MetroRoom{id:string;kind:RoomKind;/** Number of the lit station it belongs to, 0 in a tunnel. */zone:number;m:THREE.Matrix4;/** From the door to both sides, metres. */left:number;right:number;deep:number;high:number;/** Hall it belongs to, in the order of the line, and the point it was cut at. */hall?:number;at?:number}
 export interface MetroDoor{id:string;kind:RoomKind;/** Hinge: the leaf reaches along +X and opens towards −Z. */hinge:THREE.Matrix4;root:THREE.Group;/** Corners of the shut leaf. */solid:Float32Array;/** Middle of the way through. */x:number;y:number;z:number}
 export interface MetroSwitch{id:string;zone:number;m:THREE.Matrix4}
 /** Box of a room for everything that asks what lies below the ground. */

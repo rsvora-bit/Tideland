@@ -31,5 +31,5 @@ describe('deep sea of revision 13',()=>{
     for(const kind of ['grass','kelp','wrack','fan','sponge','anemone','urchin','star','shell','boulder0'])expect(seen.get(kind)??0,kind).toBeGreaterThan(5);
     expect(seaCell(bed,60,10)).toEqual(seaCell(bed,60,10));expect(seaCell({...bed,free:()=>false},60,10)).toEqual([]);expect(SEA_CELL).toBe(8);
   });
-  it('is part of every new world; a test build can still make the island before it',()=>{expect(LATEST_WORLD_REVISION).toBe(15);expect(newWorldRevision('?world=12',true)).toBe(12);expect(newWorldRevision('?world=12',false)).toBe(15);});
+  it('is part of every new world; a test build can still make the island before it',()=>{expect(LATEST_WORLD_REVISION).toBe(16);expect(newWorldRevision('?world=12',true)).toBe(12);expect(newWorldRevision('?world=12',false)).toBe(16);});
 });

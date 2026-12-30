@@ -35,8 +35,8 @@ const within=(line:RailLine,k:number,at:number,bogie:number)=>mod(at-line.siding
 // ---------------------------------------------------------------- making, saving, loading
 export function makeCar(state:{next:number},kind:VehicleKind,more:Partial<Car>={}):Car{const spec=STOCK[kind];return{id:state.next++,kind,flip:false,aside:-1,...(spec.engine?{fuel:Math.round(spec.engine.tank*.3),notch:0,lights:true}:{}),...(spec.cargo?{cargo:{}}:{}),...more};}
 /** Trains of a new island: one on every passing track, the first with the open workcart. */
-export function newRailway(line:RailLine):RailState{
-  const state:RailState={version:2,next:1,rakes:[],/* the first set leaves over its points; the others keep the main line free until somebody throws theirs */points:line.sidings.map((_,k)=>k?[false,false]:[true,true])};
+export function newRailway(line:RailLine,/** Number of the first vehicle. */first=1):RailState{
+  const state:RailState={version:2,next:first,rakes:[],/* the first set leaves over its points; the others keep the main line free until somebody throws theirs */points:line.sidings.map((_,k)=>k?[false,false]:[true,true])};
   const sets:readonly (readonly [VehicleKind,Cargo?][])[]=[[['open'],['flat',{wood:40}]],[['heavy'],['metalOre',{ore:60}],['service']],[['metro'],['loot',{scrap:18,rope:3,cannedFood:2}]],[['covered'],['fuelTank',{fuel:4}]]];
   // Where the second stop has no room for another track, the heavy set waits at the first one: both stand there one behind the other.
   line.sidings.forEach((siding,k)=>{const here=line.stock?line.stock[k]??[]:sets.filter((_,i)=>i===siding.stop||i===1&&siding.stop===0&&!line.sidings.some(s=>s.stop===1));if(!here.length||siding.stop<0&&!line.stock)return;

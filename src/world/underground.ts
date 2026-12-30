@@ -1,6 +1,7 @@
 import {ENTRANCE_SIDE,RAIL_STEP,sidingAt,type RailLine} from './transport';
 import type {Vec3} from '../core/types';
 import {caveDepth,type Cave} from './caves';
+import {deepRooms} from './deepRail';
 
 /** Rectangle of the ground that is taken away: middle, turn and half sizes. */
 export interface GroundHole{x:number;z:number;yaw:number;hx:number;hz:number;/** Ground above this height stays: it runs into the roof of what stands in the hole. */roof?:number;/** Ground below this height stays: only what hangs into the way is cut off. */floor?:number}
@@ -20,7 +21,7 @@ export function groundHoles(line:RailLine):GroundHole[]{
     ...portalsOf(line).map(p=>{const d=(APRON_BED.from+APRON_BED.to)/2;return{x:p.x+Math.sin(p.out)*d,z:p.z+Math.cos(p.out)*d,yaw:p.out,hx:APRON_BED.half,hz:(APRON_BED.to-APRON_BED.from)/2,roof:p.y+TUNNEL.top+.85};}),
     // A slope that has not yet risen over the lining behind the mouth must not cross the tunnel.
     ...portalsOf(line).flatMap(p=>{const n=line.points.length,step=line.bed[(p.i+1)%n]==='tunnel'?1:-1;return[0,1,2].flatMap(k=>{const a=line.points[(p.i+k*step+n)%n]!,b=line.points[(p.i+(k+1)*step+n)%n]!;return line.bed[(p.i+(k+1)*step+n)%n]!=='tunnel'?[]:[{x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:Math.atan2(b.x-a.x,b.z-a.z),hx:TUNNEL.half+.1,hz:Math.hypot(b.x-a.x,b.z-a.z)/2+.05,roof:Math.min(a.y,b.y)+TUNNEL.top+.1}];});}),
-    ...line.stops.flatMap(s=>s.entrance?[{x:s.entrance.x,z:s.entrance.z,yaw:s.entrance.yaw,hx:SHAFT.x+.1,hz:SHAFT.z+.1}]:[])];
+    ...line.stops.flatMap(s=>s.entrance&&!s.link?[{x:s.entrance.x,z:s.entrance.z,yaw:s.entrance.yaw,hx:SHAFT.x+.1,hz:SHAFT.z+.1}]:[])];
 }
 /** Takes away the triangles of the ground grid that reach into a hole. The index keeps its length: tiles are cut from it by position. */
 export function openGround(index:{getX(i:number):number;setX(i:number,v:number):unknown;count:number},positions:{getX(i:number):number;getZ(i:number):number},halfSize:number,step:number,resolution:number,holes:readonly GroundHole[],/** Gets the corners of every triangle that was taken away. */taken?:number[]):number{
@@ -60,20 +61,25 @@ export class Underground{
   /** Rooms behind the doors of the metro; known once it is built. */rooms:readonly RoomVolume[]=[];
   private readonly cells=new Map<string,number[]>();private readonly yaw:number[];private readonly reach:number[];private readonly halls:{i:number;side:number}[];
   private readonly line:RailLine;
-  constructor(rail:RailLine|null,private readonly caves:readonly Cave[]=[]){
+  /** The deep metro with its halls for tickets and its ways to older stations. */private readonly below:Underground|null;
+  constructor(rail:RailLine|null,private readonly caves:readonly Cave[]=[],deep:RailLine|null=null){
+    this.below=deep?new Underground(deep):null;if(this.below)this.below.rooms=deepRooms(deep!);
     const line=this.line=rail??{points:[],bed:[],length:0,stops:[],portals:[],crossings:[],sidings:[]};
     const n=line.points.length;this.yaw=line.points.map((_,i)=>facing(line,i));const mouths=portalsOf(line).map(p=>p.i);
     this.reach=line.points.map((_,i)=>line.bed[i]==='tunnel'?Math.min(...mouths.map(m=>{const d=Math.abs(m-i);return Math.min(d,n-d);}),1e3)*RAIL_STEP:-1);
     line.points.forEach((p,i)=>{if(this.reach[i]!<0&&this.reach[(i+1)%n]!<0)return;const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`,list=this.cells.get(key);if(list)list.push(i);else this.cells.set(key,[i]);});
     this.halls=line.stops.filter(s=>s.under).map(s=>({i:Math.round(s.at/RAIL_STEP)%n,side:s.side}));
   }
+  /** Is a place in the deep metro, its stairs and passages included? */
+  inDeep(p:Vec3):boolean{return (this.below?.depthAt(p)??-1)>=0;}
   /** Metres from the open air along the way out; -1 above the ground. */
-  depthAt(p:Vec3):number{
+  depthAt(p:Vec3):number{const own=this.ownDepth(p);return own>=0||!this.below?own:this.below.ownDepth(p);}
+  private ownDepth(p:Vec3):number{
     const cave=caveDepth(this.caves,p);if(cave>=0)return cave*1.6;
     for(const r of this.rooms)if(insideRoom(r,p))return 45;
     for(const s of this.line.stops){const e=s.entrance;if(!e)continue;const c=Math.cos(e.yaw),n=Math.sin(e.yaw),x=(p.x-e.x)*c-(p.z-e.z)*n,z=(p.x-e.x)*n+(p.z-e.z)*c,line=this.line.points[Math.round(s.at/RAIL_STEP)%this.line.points.length]!;
       // The whole shaft from the floor of the house down. A house may stand lower than the waves outside: no step of its stairs is ever the sea.
-      if(Math.abs(x)<SHAFT.x+.45&&Math.abs(z)<SHAFT.z+.45&&p.y<e.y-.6)return Math.max(1,(e.y-p.y)*3.2);if(Math.abs(x)<SHAFT.x+.45&&Math.abs(z)<SHAFT.z+.45&&p.y<Math.max(.9,e.y-.05)&&p.y>e.y-.7)return .4;
+      if(Math.abs(x)<SHAFT.x+.45&&Math.abs(z)<SHAFT.z+.45&&p.y<e.y-.6&&p.y>line.y-1)return s.link?45:Math.max(1,(e.y-p.y)*3.2);if(!s.link&&Math.abs(x)<SHAFT.x+.45&&Math.abs(z)<SHAFT.z+.45&&p.y<Math.max(.9,e.y-.05)&&p.y>e.y-.7)return .4;
       // The passage between the shaft and the platform; it reaches past the end of the shaft, as the hall bends and the stairs do not.
       if(x*-s.side<0&&Math.abs(x)<ENTRANCE_SIDE-HALL_FAR+.7&&z>PASSAGE.from&&z<PASSAGE.to&&p.y>line.y-.6&&p.y<line.y+4.4)return 42;if(Math.abs(x)<ENTRANCE_SIDE-HALL_FAR+.5&&Math.abs(z)<SHAFT.z+.15&&p.y<e.y-5)return 42;}
     const n=this.line.points.length,cx=Math.floor(p.x/16),cz=Math.floor(p.z/16);let best=-1,near=Infinity;

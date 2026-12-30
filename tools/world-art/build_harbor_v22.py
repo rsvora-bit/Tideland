@@ -39,13 +39,22 @@ def gantry(a, X=22.4):
     for y in (-11.6, 6.4): beam(a, 'enamel', (X - 3.0, y, 3.4), (X + 3.0, y, 3.4), .22, .3, tint=YEL); beam(a, 'enamel', (X - 2.7, y, 11.1), (X + 2.7, y, 11.1), .4, .5, tint=YEL); [a.tube('enamel', [(X + s * 3.0, y, 3.5), (X - s * 2.7, y, 10.9)], .06, k=1, seg=6, tint=YEL) for s in (-1, 1)]
     for x in (X - 2.1, X + 2.1): lattice(a, (x, -14.6, 11.7), (x, 8.4, 11.7), 1.0, 1.0, [14, 8, 1][a.lod], leg=.12, slot='enamel', tint=YEL, hit=False); a.box('steel', (.14, 22.6, .08), (x, -3.1, 12.25), k=1, tint=.7, bev=0)
     [beam(a, 'enamel', (X - 2.1, y, 11.7), (X + 2.1, y, 11.7), .26, tint=YEL) for y in (-14.5, 8.3)]; a.box('enamel', (1.7, 1.9, 2.0), (X + 3.6, 5.2, 9.9), tint=(1.05, 1.03, .96), bev=.05); a.box('glass', (1.4, .05, 1.0), (X + 3.6, 4.23, 10.1), k=1, tint=.6, bev=0); [a.tube('steel', [(X + 3.0, 6.75 + i * .4, 1.), (X + 2.55, 6.75 + i * .4, 10.9)], .025, k=1, seg=5, tint=.8) for i in range(2)]; flood(a, X - 1.5, -6, 11.2, 0); flood(a, X + 1.5, 1, 11.2, 0); a.blob('glow', (.2, .2, .24), (X, 8.3, 12.6), k=2, sub=2)
+# The way down to the deep metro; the game lays a slab over it in worlds that have none (HARBOR_METRO in src/world/deepRail.ts).
+METRO = (7., 10.3, 14., 23.3)
+def around(x0, y0, x1, y1):
+    """What is left of a rectangle outside the opening of the metro."""
+    a0, b0, a1, b1 = max(x0, METRO[0]), max(y0, METRO[1]), min(x1, METRO[2]), min(y1, METRO[3])
+    if a1 - a0 < .01 or b1 - b0 < .01: return [(x0, y0, x1, y1)]
+    return [q for q in ((x0, y0, a0, y1), (a1, y0, x1, y1), (a0, y0, a1, b0), (a0, b1, a1, y1)) if q[2] - q[0] > .06 and q[3] - q[1] > .06]
 def site24(a):
     r = a.r
     # ---- yard and quay: poured fields with joints; the wall goes down into the bed
     nx, ny = [8, 8, 2][a.lod], [5, 5, 1][a.lod]
     for i in range(nx):
-        for j in range(ny): w, d = 68 / nx, 42 / ny; a.box('slab', (w - .05, d - .05, .5), (-34 + w * (i + .5), -16 + d * (j + .5), -.19 + r.uniform(-.006, .006)), tint=tuple(c * r.uniform(.88, 1.06) for c in CON), bev=.015 if a.lod == 0 else 0)
-    solid(a, (68, 42, 1.0), (0, 5, -.44)); a.box('concrete', (68, 1.5, 9), (0, -15.3, -4.52), tint=DARKC, bev=.03); solid(a, (68, 1.5, 9), (0, -15.3, -4.52)); a.box('concrete', (68.1, .55, .30), (0, -15.85, .07), tint=CON, bev=.05); [a.box('concrete', (1.5, 16, 8), (s * 33.3, -8, -4.02), tint=DARKC, bev=.03) for s in (-1, 1)]; [solid(a, (1.5, 16, 8), (s * 33.3, -8, -4.02)) for s in (-1, 1)]
+        for j in range(ny):
+            w, d = 68 / nx, 42 / ny; z, tint = -.19 + r.uniform(-.006, .006), tuple(c * r.uniform(.88, 1.06) for c in CON)
+            for x0, y0, x1, y1 in around(-34 + w * i, -16 + d * j, -34 + w * (i + 1), -16 + d * (j + 1)): a.box('slab', (x1 - x0 - .05, y1 - y0 - .05, .5), ((x0 + x1) / 2, (y0 + y1) / 2, z), tint=tint, bev=.015 if a.lod == 0 else 0)
+    [solid(a, (x1 - x0, y1 - y0, 1.0), ((x0 + x1) / 2, (y0 + y1) / 2, -.44)) for x0, y0, x1, y1 in around(-34, -16, 34, 26)]; a.box('concrete', (68, 1.5, 9), (0, -15.3, -4.52), tint=DARKC, bev=.03); solid(a, (68, 1.5, 9), (0, -15.3, -4.52)); a.box('concrete', (68.1, .55, .30), (0, -15.85, .07), tint=CON, bev=.05); [a.box('concrete', (1.5, 16, 8), (s * 33.3, -8, -4.02), tint=DARKC, bev=.03) for s in (-1, 1)]; [solid(a, (1.5, 16, 8), (s * 33.3, -8, -4.02)) for s in (-1, 1)]
     fenders(a, [-30, -24, -18, -12, 9, 15, 21], -16.32); hazard(a, -33.5, -5, -15.3); hazard(a, 5, 29, -15.3); [bollard(a, x, -14.7) for x in (-28, -17, 12, 23)]
     if a.lod < 2: [a.box('enamel', (.12, 20, .012), (x, 4, .066), k=1, tint=(1.2, 1.18, 1.1), bev=0) for x in (-10.5, 16.5)]; [a.box('soil' if False else 'gravel', (r.uniform(.5, 1.4), .05, .02), (r.uniform(-30, 30), r.uniform(-12, 24), .062), (0, 0, r.uniform(0, 3)), k=0, tint=(.35, .38, .22), bev=0) for _ in range(26)]
     # stairs out of the water, east end of the quay
@@ -109,10 +118,10 @@ def site24(a):
     # ---- light and life
     for x, y, h, w in ((-11.5, 7.2, 9., (0, 0)), (17.6, 11.4, 9., (0, 0)), (32.0, -12., 8., (pi / 2, 0)), (-32., -13.5, 8., (-pi / 2, 0)), (-3.9, -40., 6., (-pi / 2,)), (-24.6, -63.2, 7., (0, 0)), (24.6, -63.2, 7., (0, 0))): mast(a, x, y, h, w)
     c = Car(a, -1.2, 20.0, .2); c.box('planks', (1.7, .07, 1.0), (0, 0, 1.55), k=2, tint=.9); [c.box('planks', (.09, .09, 2.2), (s * .8, .05, 1.0), k=1, tint=.7) for s in (-1, 1)]; [c.box('canvas', (.32, .012, .42), (-.5 + i * .48, -.045, 1.56 + .05 * (i % 2)), (0, .06 * (i - 1), 0), k=1, tint=(1.3, 1.24, 1.0), bev=0) for i in range(3)]; c.solid((1.7, .2, 2.2), (0, 0, 1.0)); anchor(a, 'note', -1.2, 20.0, .2)
-    [tyre(a, 9.6 + .1 * i, 21.6, .12 + i * .22, (0, 0, 0)) for i in range(4)]; solid(a, (.8, .8, .9), (9.7, 21.6, .45)); drum(a, 11.2, 22.2, tint=(.24, .42, .56), slot='enamel'); drum(a, 11.9, 21.7, tint=(.7, .3, .14)); crate(a, 13.6, 21.8, 1., .3); hollow(a, -23.4, -8.6, .06, pi / 2 + .06, PAINT[3], 4.45)
+    [tyre(a, -8.6 + .1 * i, 23.6, .12 + i * .22, (0, 0, 0)) for i in range(4)]; solid(a, (.8, .8, .9), (-8.5, 23.6, .45)); drum(a, -9.9, 23.4, tint=(.24, .42, .56), slot='enamel'); drum(a, -10.5, 22.7, tint=(.7, .3, .14)); crate(a, -7.0, 22.4, 1., .3); hollow(a, -23.4, -8.6, .06, pi / 2 + .06, PAINT[3], 4.45)
     a.box('planks', (.9, 5.2, .5), (27.4, 4.2, .75), k=1, tint=.7) if False else None
     gantry(a); [solid(a, (.5, .6, 4.4), (22.4 + s * 3.15, y, 2.2)) for s in (-1, 1) for y in (-11.6, 6.4)]; hollow(a, 22.4, 2.6, .06, 0, PAINT[5], 1.66)
-    anchor(a, 'recycler', 9.6, 16.4, 0); place(a, 'loot', -23.4, -8.6, pi / 2, .24); anchor(a, 'cache', 29.6, 20.6, 0)
+    anchor(a, 'recycler', -8.6, 16.0, 0); place(a, 'loot', -23.4, -8.6, pi / 2, .24); anchor(a, 'cache', 29.6, 20.6, 0)
     for i, (x, y, w) in enumerate(((-26.4, 10.2, 0), (-17.4, 14.4, .3), (-24.6, 20.6, 0))): place(a, f'crate{i}', x, y, w, .06)
     for i, (x, y) in enumerate(((0, 14.), (-14., -10.), (9.4, -9.6), (0, -66.))): place(a, f'tower{i}', x, y, 0, .06)
 exec(compile(('KINDS = [int(k)' + tail).replace('range(8)', '[24]'), 'build_sites_tail', 'exec')); fittings(24)
