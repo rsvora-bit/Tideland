@@ -160,9 +160,9 @@ export function limitPeak<T extends Float32Array>(data:T,ceiling=.9):T{
 }
 
 /** Loops the game makes itself. */
-export type SynthLoop='wind'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'rollingBridge'|'rollingTunnel'|'tyres'|'squeal'|'buzz'|'deep'|'sawIdle'|'sawCut'|'hammering'|'arc'|'gear'|'turbo'|'compressor'|'vent'|'blades'|'wheel'|'mixing'|'bigGenerator'|'hullSea';
+export type SynthLoop='wind'|'burner'|'surf'|'rain'|'foliage'|'fire'|'furnace'|'machine'|'recycler'|'torch'|'stream'|'rolling'|'rollingBridge'|'rollingTunnel'|'tyres'|'squeal'|'buzz'|'deep'|'sawIdle'|'sawCut'|'hammering'|'arc'|'gear'|'turbo'|'compressor'|'vent'|'blades'|'wheel'|'mixing'|'bigGenerator'|'hullSea';
 
-export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,rollingBridge:4,rollingTunnel:4,tyres:4,squeal:3,buzz:2,deep:9,sawIdle:2,sawCut:2,hammering:2,arc:3,gear:2,turbo:3,compressor:2,vent:6,blades:3,wheel:6,mixing:4,bigGenerator:2,hullSea:9};
+export const LOOP_SECONDS:Record<SynthLoop,number>={wind:8,burner:3,surf:9,rain:6,foliage:7,fire:5,furnace:5,machine:2,recycler:4,torch:3,stream:6,rolling:4,rollingBridge:4,rollingTunnel:4,tyres:4,squeal:3,buzz:2,deep:9,sawIdle:2,sawCut:2,hammering:2,arc:3,gear:2,turbo:3,compressor:2,vent:6,blades:3,wheel:6,mixing:4,bigGenerator:2,hullSea:9};
 
 /** Renders a seamless loop: the tail is cross-faded into the head over 0.25 s. */
 export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32Array<ArrayBuffer>{
@@ -193,6 +193,8 @@ export function renderLoop(kind:SynthLoop,sampleRate:number,seed:number):Float32
     }
     case 'rain':add('pink','bandpass',950,.55,.11);add('white','highpass',1700,.6,.16);add('pink','bandpass',4200,.9,.08);crackle(42,3400,.06);break;
     case 'foliage':add('pink','bandpass',2100,.45,.32,t=>.55+.45*Math.sin(2*Math.PI*t/period(3)+1)**2);break;
+    // Burner of a balloon: gas under pressure, a roar with a hiss on top that flutters.
+    case 'burner':{const flutter=(t:number)=>.82+.12*Math.sin(2*Math.PI*t/period(41))+.06*Math.sin(2*Math.PI*t/period(67));add('brown','lowpass',360,.7,2.9,flutter);add('pink','bandpass',760,.7,.85,flutter);add('white','bandpass',3100,.8,.16);break;}
     case 'fire':add('brown','lowpass',420,.6,1.4);crackle(11,2600,.35);crackle(3,900,.25);break;
     case 'furnace':add('brown','lowpass',260,.7,2.6);add('pink','bandpass',700,.6,.12);crackle(7,2300,.22);break;
     // Running water: a soft body, a bright ripple that comes and goes, and drops.

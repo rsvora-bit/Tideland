@@ -12,6 +12,7 @@ import {isShaderStyle} from '../rendering/shaderStyle';
 import {validTrain} from '../world/train';
 import {validCraft} from '../world/craft';
 import {validBikes} from '../world/bicycle';
+import {validBalloons} from '../world/balloon';
 import {validHorses} from '../world/horse';
 import {validCargo} from '../survival/cargoShip';
 import {validFishing} from '../survival/fishing';
@@ -117,7 +118,7 @@ export function validateGameState(value: unknown): value is GameState {
     if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&(s.kind==='bedroll'||s.kind==='fieldBed'))))return false;
     const worldHalf=savedWorldHalf(value);
     if(p.waypoint!==undefined&&(!record(p.waypoint)||!finite(p.waypoint.x,-worldHalf,worldHalf)||!finite(p.waypoint.z,-worldHalf,worldHalf)))return false;
-    if(p.bikes!==undefined&&!validBikes(p.bikes))return false;if(p.horses!==undefined&&!validHorses(p.horses,value.elapsed as number))return false;
+    if(p.balloons!==undefined&&!validBalloons(p.balloons))return false;if(p.bikes!==undefined&&!validBikes(p.bikes))return false;if(p.horses!==undefined&&!validHorses(p.horses,value.elapsed as number))return false;
     if(p.craft!==undefined&&!validCraft(p.craft,id=>id in ITEMS))return false;
     if(p.landing!==undefined&&(!position(p.landing)||!finite(p.landing.x,-worldHalf,worldHalf)||!finite(p.landing.z,-worldHalf,worldHalf)))return false;
     if(p.death!==undefined){const death=p.death;if(!record(death)||!integer(death.sequence,1)||!['dead','respawned'].includes(death.phase as string)||!position(death.position)||!finite(death.occurredAt,0,value.elapsed as number)||death.cause!==undefined&&(typeof death.cause!=='string'||death.cause.length>80)||death.packId!==undefined&&(typeof death.packId!=='string'||!p.stations.some(s=>s.id===death.packId&&s.kind==='deathbag')))return false;}
