@@ -28,8 +28,25 @@ try{
     const post=a.snapshot().progression.stations.find(q=>q.id==='outpost-campfire')?.position;if(post)list.push({id:'outpost',x:post.x+2,y:post.y+.1,z:post.z+2,look:[post.x+30,post.y+3,post.z+20]});
     const ship=a.shipForTest?.();if(ship){ship.call();const b=ship.berth,at=(x,z)=>[b.x+x*Math.cos(b.yaw)+z*Math.sin(b.yaw),b.z-x*Math.sin(b.yaw)+z*Math.cos(b.yaw)],p=at(5.8,-1),l=at(5,-40);list.push({id:'ship',ship:true,x:p[0],y:4.45,z:p[1],look:[l[0],7,l[1]]});}
     const quay=a.harborForTest?.()?.report();if(quay)for(const [id,x,z,tx,tz] of [['harbor',0,-20,6,30],['harbor-pier',0,58,-20,-6]]){const p=quay.at(x,z,.1),q=quay.at(tx,tz,3);list.push({id,...p,look:[q.x,q.y,q.z]});}
+    // Mineral surfaces in the fixed world, chosen deterministically near the spawn.
+    const nodes=a.nodes();
+    for(const kind of ['stone','metal','sulfur','hqmetal']){
+      const node=nodes.filter(n=>n.kind===kind&&n.remaining>0)
+        .sort((u,v)=>Math.hypot(u.position.x-s.x,u.position.z-s.z)-Math.hypot(v.position.x-s.x,v.position.z-s.z)||u.id.localeCompare(v.id))[0];
+      if(!node)continue;
+      const p=node.position,dx=p.x-s.x,dz=p.z-s.z,d=Math.hypot(dx,dz)||1;
+      const x=p.x-dx/d*5,z=p.z-dz/d*5;
+      list.push({id:'ore-'+kind,x,y:a.height(x,z)+.1,z,look:[p.x,p.y+.6,p.z]});
+    }
+    if(quay){const p=quay.at(0,-20,.1),q=quay.at(6,30,3);list.push({id:'harbor-night',...p,look:[q.x,q.y,q.z],hour:23});}
     // Beside and inside the largest wreck on the bed.
     const wreck=a.placesForTest?.().find(p=>p.kind===25);if(wreck){const c=Math.cos(wreck.yaw),n=Math.sin(wreck.yaw),at=(x,y,z)=>[wreck.x+x*c+z*n,wreck.y+y,wreck.z-x*n+z*c],p=at(11,1,4),l=at(0,2,4);list.push({id:'wreck',x:p[0],y:p[1],z:p[2],look:l});}
+    const wrecks=(a.placesForTest?.()??[]).filter(p=>p.kind===25).sort((u,v)=>u.x-v.x||u.z-v.z);
+    wrecks.forEach((w,i)=>{
+      const c=Math.cos(w.yaw),n=Math.sin(w.yaw),at=(x,y,z)=>[w.x+x*c+z*n,w.y+y,w.z-x*n+z*c];
+      const p=at(11,1,4),look=at(0,2,4);
+      list.push({id:'wreck-site-'+(i+1),underwater:true,x:p[0],y:p[1],z:p[2],look});
+    });
     // Half a turn in a quarter of a second, again and again, on the beach and in the wood.
     list.push({...list[0],id:'spawn-turn',turn:true});if(best)list.push({...list[1],id:'forest-turn',turn:true});
     if(post)list.push({...list.find(p=>p.id==='outpost'),id:'outpost-night',hour:23});
@@ -42,13 +59,14 @@ try{
     (a.metroForTest?.()?.switches??[]).forEach((w,i)=>{const [x,y,z]=[w.m[12]+w.m[8]*1.3,w.m[13]-1.2,w.m[14]+w.m[10]*1.3];list.push({id:`metro-${i+1}`,x,y,z,look:[x+w.m[0]*20+w.m[8]*4,y+1.5,z+w.m[2]*20+w.m[10]*4]});});
     return{list};
   });console.log('PLACES',places.list.map(p=>p.id).join(' '));
+  if(picked){const missing=picked.filter(id=>!places.list.some(p=>p.id===id));assert.deepEqual(missing,[],'Requested scenes unavailable: '+missing.join(', '));}
   const rows=[];
   for(const place of places.list.filter(p=>!picked||picked.includes(p.id))){
     if(place.ship){await page.evaluate(p=>{const a=window.__TIDELAND;a.shipTimeForTest(119);/* beside the hull: the ship waits for whoever is in its way */const b=a.shipForTest().berth;a.teleport({x:b.x+60*Math.cos(b.yaw),y:2,z:b.z-60*Math.sin(b.yaw)});},place);await game.until(()=>window.__TIDELAND.shipForTest().report().solid);}
     if(place.balloon)await page.evaluate(p=>{const a=window.__TIDELAND,b=a.balloonForTest();b.leave(true);b.flyForTest({x:p.x,y:p.y,z:p.z});},place);
     await page.evaluate(p=>{const a=window.__TIDELAND;if(!p.balloon){a.balloonForTest?.()?.leave(true);a.teleport({x:p.x,y:p.y,z:p.z});}a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});},place);
     await page.evaluate(p=>{const a=window.__TIDELAND;a.setHourForTest(p.hour??10.5);if(p.animals){const list=a.wildlife().filter(w=>w.species!=='islandScavenger'&&w.species!=='shark').slice(0,16);list.forEach((w,i)=>{const s=(i-7.5)*.09-Math.PI/4,d=14+(i%4)*7,x=p.x+Math.cos(s)*d,z=p.z+Math.sin(s)*d;a.configureWildlifeForTest(w.id,{position:{x,y:a.height(x,z),z}});});}if(p.storm){a.setWeatherForTest('storm');for(const q of p.trees)a.wildfireForTest({x:q.x,z:q.z,reach:4,id:q.id,heat:1});}},place);await page.waitForTimeout(place.animals?6000:2500);
-    await page.evaluate(p=>{const a=window.__TIDELAND;if(p.id==='wreck')a.teleport({x:p.x,y:p.y,z:p.z});a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});a.setGpuSamplingIntervalForTest?.(8);a.resetGpuMeasurementWindowForTest?.();window.__SPENT.ms=0;},place);
+    await page.evaluate(p=>{const a=window.__TIDELAND;if(p.id==='wreck'||p.underwater)a.teleport({x:p.x,y:p.y,z:p.z});a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});a.setGpuSamplingIntervalForTest?.(8);a.resetGpuMeasurementWindowForTest?.();window.__SPENT.ms=0;},place);
     const row=await page.evaluate(async([ms,place])=>{const a=window.__TIDELAND,base=Math.atan2(place.look[2]-place.z,place.look[0]-place.x),aim=t=>{const k=t/1200,n=Math.floor(k),f=Math.min(1,(k-n)*1200/250),b=base+(n+f)*Math.PI;a.lookAt({x:place.x+Math.cos(b)*80,y:place.look[1],z:place.z+Math.sin(b)*80});},times=[],calls=[],tris=[],start=performance.now();let last=start;while(last-start<ms){const now=await new Promise(requestAnimationFrame);times.push(now-last);last=now;if(place.turn)aim(now-start);const s=a.stats();calls.push(s.drawCalls);tris.push(s.triangles);}const at=a.snapshot().player.position;return{times:times.slice(2),calls,tris,hour:a.sim().state.timeOfDay,gpu:a.gpuDiagnosticsForTest?.()??null,cpu:window.__SPENT.ms/times.length,flames:place.storm?a.wildfireForTest().flames:undefined,at,wildlife:a.wildlife().filter(w=>Math.hypot(w.position.x-at.x,w.position.z-at.z)<100).length};},[seconds*1000,place]);
     const t=[...row.times].sort((x,y)=>x-y),slow=t.slice(Math.floor(t.length*.99)),mean=t.reduce((n,v)=>n+v,0)/t.length,slowMean=slow.reduce((n,v)=>n+v,0)/slow.length,g=row.gpu?.gpu;
     rows.push({id:place.id,frames:t.length,frame:{averageMs:+mean.toFixed(3),p50Ms:+quantile(t,.5).toFixed(2),p95Ms:+quantile(t,.95).toFixed(2),p99Ms:+quantile(t,.99).toFixed(2),averageFps:+(1000/mean).toFixed(1),onePercentLowFps:+(1000/slowMean).toFixed(1),longestMs:+t.at(-1).toFixed(1)},gpu:g?.supported?g:null,cpuMs:row.cpu===null?null:+row.cpu.toFixed(2),...(row.flames===undefined?{}:{flames:row.flames}),drawCalls:Math.round(row.calls.reduce((n,v)=>n+v,0)/row.calls.length),triangles:Math.round(row.tris.reduce((n,v)=>n+v,0)/row.tris.length),memory:row.gpu?.memory??null,wildlifeNear:row.wildlife,at:row.at});
