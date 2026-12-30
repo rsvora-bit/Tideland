@@ -389,7 +389,9 @@ npm run preview
 - Full change history & unreleased candidate notes: [`CHANGELOG.md`](./CHANGELOG.md)
 - Planning & stage measurements: [`docs/V0.21.0-SURVIVAL-2-PLAN.md`](./docs/V0.21.0-SURVIVAL-2-PLAN.md) · [`docs/v0.21/INTEGRATION.md`](./docs/v0.21/INTEGRATION.md)
 
-**Source version:** v0.22.0 in development (last release v0.21.0 / EA-21.0). Everything can be tried at once: press F1, type `testmode on`, then for example `ship dock`; see the [console commands](./docs/CONSOLE-COMMANDS.md).
+**Source version:** v0.21.0 / EA-21.0
+
+This branch develops v0.22.0; the version number changes with the release. Everything can be tried at once: press F1, type `testmode on`, then for example `ship dock`; see the [console commands](./docs/CONSOLE-COMMANDS.md).
 
 ## Release timeline & links
 
