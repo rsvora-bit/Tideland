@@ -40,10 +40,14 @@ export class HarborService{
     scene.traverse(o=>{if(!(o instanceof THREE.Mesh))return;const [name,lod,slot]=o.name.split('__') as [string,string,string];if(lod!=='lod0')return;const g=o.geometry as THREE.BufferGeometry;g.applyMatrix4(o.matrixWorld);this.own.push(g);let part=this.parts.get(name);if(!part){this.parts.set(name,part=new THREE.Group());part.position.x=CRANE_PATH.X;this.root.add(part);}const mesh=new THREE.Mesh(g,made.get(slot)??o.material as THREE.Material);mesh.castShadow=mesh.receiveShadow=true;part.add(mesh);});
     this.pose();this.host.shown(this.root);
   }
+  /** Where the box of the crane is, for its doors, and whether it stands on the quay. */
+  craneBox():{x:number;y:number;z:number;yaw:number}{const b=cranePose(this.host.state().progression?.harbor).box;return{...this.world(CRANE_PATH.X,b.z,b.y),yaw:this.site.yaw};}
+  get boxDown():boolean{return this.host.state().progression?.harbor?.stage==='down';}
   /** A box that stands is solid; the one in the air is not, and it does not come down on anybody. */
   private settle():void{
     const e=this.host.state().progression?.harbor,now=e?.stage==='down'?'down':e?.stage==='lift'&&(e.t??0)>CRANE.LIFT*.18?'air':'ready';if(now===this.solid)return;this.solid=now;this.host.physics.removeStructure('harbor-box');if(now==='air')return;
-    const to=now==='down'?CRANE_PATH.TO:CRANE_PATH.FROM,p=this.world(CRANE_PATH.X,to.z,to.y+1.15);this.host.physics.setStructure('harbor-box',[{position:p,halfExtents:{x:1.08,y:1.15,z:2.35},rotation:this.site.yaw}]);
+    const to=now==='down'?CRANE_PATH.TO:CRANE_PATH.FROM,part=(x:number,y:number,z:number,hx:number,hy:number,hz:number)=>({position:this.world(CRANE_PATH.X+x,to.z+z,to.y+y),halfExtents:{x:hx,y:hy,z:hz},rotation:this.site.yaw});/* it is hollow like the others: sides, the far end, floor and roof; SiteFittings hangs its doors */
+    this.host.physics.setStructure('harbor-box',[part(-1.03,1.15,0,.045,1.15,2.35),part(1.03,1.15,0,.045,1.15,2.35),part(0,1.15,2.3,1.07,1.15,.045),part(0,.06,0,1.07,.06,2.35),part(0,2.255,0,1.07,.045,2.35)]);
   }
   private man(near:boolean):void{
     if(!near){if(this.manned)for(const a of this.crew)this.host.leave(a);this.crew=[];this.manned=false;return;}if(this.manned)return;this.manned=true;const s=this.host.state(),watch=harborWatch(s.elapsed);

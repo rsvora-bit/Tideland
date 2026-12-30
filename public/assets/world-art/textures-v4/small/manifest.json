@@ -75,6 +75,18 @@
    "bytes": 15130,
    "sha256": "6c3350900ad2bfeb5d8803d89035b870bc9cdf9d95d0db342096f8d6b3d06792"
   },
+  "plaster/nr-256.webp": {
+   "bytes": 20202,
+   "sha256": "06c430592d391d45d3a7b5000b8cbbac502086c5da43bf511e9f51fad79e8bcc"
+  },
+  "brick/nr-256.webp": {
+   "bytes": 25466,
+   "sha256": "fd5b8d1339cc0b232bee81190c351f9c29e145d4a506af0cb50f7cae369f944a"
+  },
+  "slab/nr-256.webp": {
+   "bytes": 27158,
+   "sha256": "0c72b9dc0e210f85dc8925882d33f3906531126b4a44f1f4fd25a2a95c1fa9a6"
+  },
   "granite/nr-256.webp": {
    "bytes": 32368,
    "sha256": "da0af471eb28ce0ab40e2819de6e2dd74fad077af4ef32f0d5234e04c60aa863"

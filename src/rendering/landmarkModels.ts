@@ -11,7 +11,7 @@ import {seaMaterial} from './sea/seaLight';
 /** Metres at which a site drops to its middle and to its far model. */
 export const SITE_LOD:Readonly<Record<'low'|'medium'|'high'|'ultra',readonly [number,number]>>={low:[22,58],medium:[34,85],high:[50,125],ultra:[80,190]};
 /** Average colour of each surface, for the far model that is one draw without textures. */
-const FAR:Readonly<Record<string,readonly [number,number,number]>>={wood:[.20,.15,.10],planks:[.26,.19,.12],bark:[.12,.09,.065],steel:[.17,.175,.17],enamel:[.44,.44,.43],sheet:[.20,.12,.085],rust:[.19,.095,.055],canvas:[.38,.35,.27],concrete:[.28,.27,.25],stone:[.24,.24,.23],plastic:[.03,.03,.032],glow:[1.4,.9,.4],gravel:[.2,.18,.15],glass:[.16,.20,.21]};
+const FAR:Readonly<Record<string,readonly [number,number,number]>>={wood:[.20,.15,.10],planks:[.26,.19,.12],bark:[.12,.09,.065],steel:[.17,.175,.17],enamel:[.44,.44,.43],sheet:[.20,.12,.085],rust:[.19,.095,.055],canvas:[.38,.35,.27],concrete:[.28,.27,.25],plaster:[.42,.41,.38],brick:[.30,.28,.26],slab:[.36,.355,.34],stone:[.24,.24,.23],plastic:[.03,.03,.032],glow:[1.4,.9,.4],gravel:[.2,.18,.15],glass:[.16,.20,.21]};
 
 /** The weathered textures are dark; large sunlit walls need more light than small props. */
 const WRECK_SEEN=130;

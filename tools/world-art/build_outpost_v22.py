@@ -12,6 +12,20 @@ def wave(a, M, s=1., tint=CREAM):
     for r in range(2):
         for i in range(3):
             x, z = (i - 1 + (r % 2) * .5) * .62 * s, (r - .5) * .42 * s; prism(a, 'enamel', [(x - .30 * s, z - .10 * s), (x - .08 * s, z + .15 * s), (x + .12 * s, z + .17 * s), (x + .20 * s, z + .05 * s), (x + .08 * s, z + .07 * s), (x + .04 * s, z - .02 * s), (x + .30 * s, z - .10 * s)], .012, M, tint, k=1)
+class Paint(tuple):
+    """A colour that `wall` may shade by multiplying it."""
+    def __mul__(s, k): return Paint(c * k for c in s)
+FIT = {'doors': [], 'panes': []}
+def pane(a, x, y, z, w, h, yaw=0., hard=False, bars=1, frame=True):
+    """A window: its frame is part of the model, the glass itself is hung by the game (src/app/SiteFittings.ts), so that it can break. Hard panes only crack."""
+    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, 'Z'); P = lambda *p: M @ V(p)
+    if a.lod == 0: FIT['panes'].append([round(v, 3) for v in (x, -y, z, w, h, yaw)] + [1 if hard else 0])
+    if a.lod == 2: a.box('glass', (w, .03, h), P(0, 0, 0), (0, 0, yaw), bev=0, tint=.8); return
+    if frame:
+        [a.box('enamel', (.055, .07, h), P(u, 0, 0), (0, 0, yaw), k=1, tint=(.30, .34, .34), bev=0) for u in [-w / 2 + .027, w / 2 - .027] + [(i + 1) * w / (bars + 1) - w / 2 for i in range(bars)]]
+        [a.box('enamel', (w, .07, .055), P(0, 0, v), (0, 0, yaw), k=1, tint=(.30, .34, .34), bev=0) for v in (-h / 2 + .027, h / 2 - .027)]
+def fittings(k):
+    json.dump(FIT, open(os.path.join(OUT, f'fittings_{k}.json'), 'w')); print('FITTINGS', k, len(FIT['doors']), 'doors', len(FIT['panes']), 'panes')
 def panels(a, x0, y0, x1, y1, painted=()):
     """Precast wall with posts, a painted band here and there and three strands of wire on bent arms."""
     P, Q = V((x0, y0, 0)), V((x1, y1, 0)); d = Q - P; L = d.length; u = d / L; out = V((u.y, -u.x, 0)); yaw = math.atan2(u.y, u.x); n = round(L / 4); s = L / n
@@ -104,7 +118,7 @@ def site22(a):
     # paving of large plates, gravel left open in a few places
     solid(a, (2 * HX, 2 * HY, .9), (0, 0, -.39)); nx, ny = (13, 10) if a.lod == 0 else (7, 5) if a.lod == 1 else (1, 1)
     for i in range(nx):
-        for j in range(ny): w, d = 2 * HX / nx, 2 * HY / ny; g = a.lod == 0 and a.r.random() < .10; a.box('gravel' if g else 'concrete', (w - (0 if a.lod else .035), d - (0 if a.lod else .035), .5), (-HX + (i + .5) * w, -HY + (j + .5) * d, -.19 + (0 if a.lod or g else a.r.uniform(-.006, .008))), tint=(.8 if g else a.r.uniform(.70, .92) if a.lod < 2 else .8), bev=.012)
+        for j in range(ny): w, d = 2 * HX / nx, 2 * HY / ny; g = a.lod == 0 and a.r.random() < .10; a.box('gravel' if g else 'slab', (w - (0 if a.lod else .035), d - (0 if a.lod else .035), .5), (-HX + (i + .5) * w, -HY + (j + .5) * d, -.19 + (0 if a.lod or g else a.r.uniform(-.006, .008))), tint=(.8 if g else a.r.uniform(.70, .92) if a.lod < 2 else .8), bev=.012)
     for s in (-1, 1): [a.box('enamel', (.12, 1.3, .006), (s * 3.2, -19 + k * 2.6, .068), k=1, tint=(1.0, .82, .3), bev=0) for k in range(6)]
     # walls; the gate stands open to the road
     panels(a, -HX, -HY, -4.6, -HY, (1, 4)); panels(a, 4.6, -HY, HX, -HY, (1, 4)); panels(a, HX, -HY, HX, HY, (3, 7)); panels(a, HX, HY, -HX, HY, (2, 6, 10)); panels(a, -HX, HY, -HX, -HY, (3, 7))
@@ -115,7 +129,7 @@ def site22(a):
     a.box('enamel', (4.6, .10, 1.35), (0, -HY - .42, 4.85), tint=BLUE, bev=.03); a.box('enamel', (4.8, .06, 1.55), (0, -HY - .39, 4.85), tint=CREAM, bev=.03); wave(a, Matrix.Translation((0, -HY - .49, 4.85)), 1.35); [lamp(a, s * 1.6, -HY - .85, 5.78) for s in (-1, 1)]; [a.tube('steel', [(s * 1.6, -HY - .35, 5.5), (s * 1.6, -HY - .85, 5.84)], .02, k=1, seg=5) for s in (-1, 1)]
     a.box('enamel', (.34, .34, 1.1), (-3.75, -HY + 1.2, .58), tint=ORANGE, bev=.04); solid(a, (.36, .36, 1.1), (-3.75, -HY + 1.2, .58)); stripes(a, 'enamel', (-3.75, -HY + 1.2, 1.0), (-2.6, -HY + 1.2, 6.2), .10, .14, 9, ((1.1, .16, .10), CREAM)); a.box('concrete', (.5, .3, .35), (-4.0, -HY + 1.2, .62), k=1, tint=.8)
     # booth and the board with the rules
-    x, y = 6.6, -18.3; slab(a, 2.6, 2.6, (x, y), .14); a.box('enamel', (2.2, 2.2, 1.05), (x, y, .66), tint=CREAM, bev=.03); a.box('enamel', (2.24, 2.24, .22), (x, y, 1.08), k=1, tint=BLUE, bev=0); [a.box('steel', (.09, .09, 1.3), (x + sx * 1.05, y + sy * 1.05, 1.8), k=1, tint=.6) for sx in (-1, 1) for sy in (-1, 1)]; a.box('glass', (2.1, 2.1, 1.15), (x, y, 1.78), bev=0, tint=.8); a.box('enamel', (2.7, 2.7, .14), (x, y, 2.48), tint=BLUE, bev=.04); solid(a, (2.2, 2.2, 2.5), (x, y, 1.25)); a.box('glow', (1.2, .10, .05), (x, y, 2.38), k=1, bev=0)
+    x, y = 6.6, -18.3; slab(a, 2.6, 2.6, (x, y), .14); a.box('enamel', (2.2, 2.2, 1.05), (x, y, .66), tint=CREAM, bev=.03); a.box('enamel', (2.24, 2.24, .22), (x, y, 1.08), k=1, tint=BLUE, bev=0); [a.box('steel', (.09, .09, 1.3), (x + sx * 1.05, y + sy * 1.05, 1.8), k=1, tint=.6) for sx in (-1, 1) for sy in (-1, 1)]; [pane(a, x + math.sin(w) * 1.04, y - math.cos(w) * 1.04, 1.78, 2.0, 1.14, w, True, 0, False) for w in (0, pi / 2, pi, -pi / 2)]; a.box('enamel', (2.7, 2.7, .14), (x, y, 2.48), tint=BLUE, bev=.04); solid(a, (2.2, 2.2, 1.2), (x, y, .6)); solid(a, (2.7, 2.7, .2), (x, y, 2.48)); a.box('glow', (1.2, .10, .05), (x, y, 2.38), k=1, bev=0)
     x, y = -7.4, -HY - 1.0; [beam(a, 'wood', (x + s * .85, y, -.5), (x + s * .85, y, 2.5), .11, tint=.8, hit=True) for s in (-1, 1)]; a.box('enamel', (1.9, .07, 1.5), (x, y - .06, 1.7), tint=CREAM, bev=.02); solid(a, (1.9, .12, 1.5), (x, y - .06, 1.7)); a.box('enamel', (1.9, .075, .26), (x, y - .062, 2.32), k=1, tint=BLUE, bev=0)
     for i, u in enumerate((-.55, 0, .55)): # no guns, no fire on the houses, no building
         a.cyl('enamel', .23, .02, (x + u, y - .10, 1.82), 'Y', k=1, seg=24, tint=(1.1, .12, .08)); a.cyl('enamel', .18, .022, (x + u, y - .102, 1.82), 'Y', k=1, seg=24, tint=(1.3, 1.25, 1.1)); g = Matrix.Translation((x + u, y - .115, 1.82))
@@ -126,7 +140,7 @@ def site22(a):
     # market hall: blue sheet walls, open towards the square
     x0, x1, y0, y1, H = -24.4, -5.6, 11.0, 19.6, 3.9; slab(a, x1 - x0 + .6, y1 - y0 + .4, ((x0 + x1) / 2, (y0 + y1) / 2), .12); n = 5
     for i in range(n): x = x0 + .15 + i * (x1 - x0 - .3) / (n - 1); beam(a, 'steel', (x, y0, 0), (x, y0, H + .1), .16, tint=(.45, .5, .52), hit=True); beam(a, 'steel', (x, y1 - .2, 0), (x, y1 - .2, H + .9), .14, k=1, tint=.6); beam(a, 'steel', (x, y0 - .5, H + .02), (x, y1 + .1, H + .92), .10, .18, k=1, tint=.6)
-    T = dict(metal=True, tint=.9); wall(a, 'sheet', x0, y1, x1, y1, .1, H + .75, [], **T); wall(a, 'sheet', x0, y0 + .4, x0, y1, .1, H, [], **T); wall(a, 'sheet', x1, y1, x1, y0 + .4, .1, H, [(5.4, 7.6, 1.1, 2.4)], **T)
+    T = dict(metal=True, tint=Paint((.62, .66, .62))); wall(a, 'enamel', x0, y1, x1, y1, .1, H + .75, [], **T); wall(a, 'enamel', x0, y0 + .4, x0, y1, .1, H, [], **T); wall(a, 'enamel', x1, y1, x1, y0 + .4, .1, H, [(5.4, 7.6, 1.1, 2.4)], **T)
     if a.lod < 2:
         for (cx, cy, w, d) in (((x0 + x1) / 2, y1 + .05, x1 - x0, .03), (x0 - .05, (y0 + y1) / 2 + .2, .03, y1 - y0 - .4)): a.box('enamel', (w, d, 1.3), (cx, cy, .85), k=1, tint=BLUE, bev=0)
     L = math.hypot(y1 - y0 + 1.6, .95); m = [10, 5, 1][a.lod]; b = (x1 - x0 + .9) / m; [corr(a, b + .06, L, (x0 - .45 + (i + .5) * b, (y0 + y1) / 2 - .2, H + .62 + .012 * (i % 2)), (math.atan2(.95, y1 - y0 + 1.6), 0, 0), tint=((.40, .85, 1.25) if i % 4 != 2 else .95)) for i in range(m)]; solid(a, (x1 - x0 + .9, L, .1), ((x0 + x1) / 2, (y0 + y1) / 2 - .2, H + .62), (math.atan2(.95, y1 - y0 + 1.6), 0, 0))
@@ -134,14 +148,15 @@ def site22(a):
     for i, x in enumerate((-20.8, -15.0, -9.2)): stall(a, x, 13.4, 4.4, ((1.05, .22, .14), (.16, .50, .30), ORANGE)[i], i); a.box('steel', (1.3, .16, .06), (x, 14.2, 3.55), k=1, tint=.7); a.box('glow', (1.2, .09, .03), (x, 14.2, 3.51), k=1, bev=0)
     for x in (-17.9, -12.1): wall(a, 'planks', x, 13.0, x, y1 - .3, .12, 2.3, [], tint=.9)
     # brick workshop with a flat roof: workbench and repair bench inside, the recycler under a lean-to beside it
-    x0, x1, y0, y1, H = 7.4, 19.6, 11.4, 19.6, 3.5; slab(a, x1 - x0 + .4, y1 - y0 + .4, ((x0 + x1) / 2, (y0 + y1) / 2), .12); T = dict(t=.26, tint=BRICK); wall(a, 'concrete', x0, y0, x1, y0, .12, H, [(1.0, 2.8, 1.0, 2.4), (4.0, 8.2, 0, 2.9), (9.4, 11.2, 1.0, 2.4)], **T); wall(a, 'concrete', x1, y0, x1, y1, .12, H, [(1.6, 2.7, 0, 2.15), (4.8, 6.6, 1.2, 2.3)], **T); wall(a, 'concrete', x1, y1, x0, y1, .12, H, [], **T); wall(a, 'concrete', x0, y1, x0, y0, .12, H, [(2.2, 4.0, 1.2, 2.3)], **T)
-    if a.lod == 0:
+    x0, x1, y0, y1, H = 7.4, 19.6, 11.4, 19.6, 3.5; slab(a, x1 - x0 + .4, y1 - y0 + .4, ((x0 + x1) / 2, (y0 + y1) / 2), .12); T = dict(t=.26, tint=BRICK); wall(a, 'brick', x0, y0, x1, y0, .12, H, [(1.0, 2.8, 1.0, 2.4), (4.0, 8.2, 0, 2.9), (9.4, 11.2, 1.0, 2.4)], **T); wall(a, 'brick', x1, y0, x1, y1, .12, H, [(1.6, 2.7, 0, 2.15), (4.8, 6.6, 1.2, 2.3)], **T); wall(a, 'brick', x1, y1, x0, y1, .12, H, [], **T); wall(a, 'brick', x0, y1, x0, y0, .12, H, [(2.2, 4.0, 1.2, 2.3)], **T)
+    if False: # the courses are in the surface now
         for z in [.34 + .21 * k for k in range(16)]: # courses of brick, only where the player stands before them
             for u0, u1 in ((x0, x0 + 1.0), (x0 + 2.8, x0 + 4.0), (x0 + 8.2, x0 + 9.4), (x0 + 11.2, x1)) if .9 < z < 2.45 else ((x0, x0 + 4.0), (x0 + 8.2, x1)) if z < 2.95 else ((x0, x1),): a.box('concrete', (u1 - u0, .012, .018), ((u0 + u1) / 2, y0 - .134, z), k=0, tint=(.55, .46, .40), bev=0)
     for (x, y) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)): a.box('concrete', (.42, .42, H + .1), (x, y, H / 2 + .1), k=1, tint=1.15, bev=.02)
-    a.box('concrete', (x1 - x0 + .7, y1 - y0 + .7, .24), ((x0 + x1) / 2, (y0 + y1) / 2, H + .24), tint=.95, bev=.03); solid(a, (x1 - x0 + .7, y1 - y0 + .7, .24), ((x0 + x1) / 2, (y0 + y1) / 2, H + .24)); [a.box('concrete', (w, d, .42), (x, y, H + .55), k=1, tint=BRICK, bev=.02) for (w, d, x, y) in ((x1 - x0 + .5, .2, 13.5, y0 - .15), (x1 - x0 + .5, .2, 13.5, y1 + .15), (.2, y1 - y0 + .5, x0 - .15, 15.5), (.2, y1 - y0 + .5, x1 + .15, 15.5))]
+    a.box('concrete', (x1 - x0 + .7, y1 - y0 + .7, .24), ((x0 + x1) / 2, (y0 + y1) / 2, H + .24), tint=.95, bev=.03); solid(a, (x1 - x0 + .7, y1 - y0 + .7, .24), ((x0 + x1) / 2, (y0 + y1) / 2, H + .24)); [a.box('brick', (w, d, .42), (x, y, H + .55), k=1, tint=BRICK, bev=.02) for (w, d, x, y) in ((x1 - x0 + .5, .2, 13.5, y0 - .15), (x1 - x0 + .5, .2, 13.5, y1 + .15), (.2, y1 - y0 + .5, x0 - .15, 15.5), (.2, y1 - y0 + .5, x1 + .15, 15.5))]
     a.box('enamel', (5.4, .08, .62), (13.5, y0 - .30, 3.42), tint=ORANGE, bev=.02); prism(a, 'enamel', [(-.34, -.05), (-.34, .05), (.12, .05), (.16, .14), (.34, .14), (.24, .05), (.24, -.05), (.34, -.14), (.16, -.14), (.12, -.05)], .014, Matrix.Translation((13.5, y0 - .355, 3.42)), CREAM, k=1)
-    for u0, u1 in ((x0 + 1.0, x0 + 2.8), (x0 + 9.4, x0 + 11.2)): c = (u0 + u1) / 2; a.box('glass', (1.75, .03, 1.35), (c, y0, 1.82), k=2, bev=0, tint=.8); [a.box('steel', (.05, .07, 1.4), (u, y0, 1.82), k=1, tint=.6) for u in (u0 + .03, c, u1 - .03)]; a.box('steel', (1.8, .07, .05), (c, y0, 1.95), k=1, tint=.6); solid(a, (1.8, .1, 1.4), (c, y0, 1.82))
+    for u0, u1 in ((x0 + 1.0, x0 + 2.8), (x0 + 9.4, x0 + 11.2)): c = (u0 + u1) / 2; pane(a, c, y0, 1.82, 1.72, 1.34, 0, True)
+    pane(a, x1, y0 + 5.7, 1.87, 1.72, 1.04, pi / 2, True); pane(a, x0, y1 - 3.1, 1.87, 1.72, 1.04, -pi / 2, True)
     m = [7, 2, 1][a.lod]; [a.box('sheet', (4.2, .05, .16), (13.5, y0 + .06, 3.12 - k * .02), tint=.8, bev=.01) for k in range(1)]; a.cyl('steel', .17, 4.3, (13.5, y0 + .22, 3.12), 'X', seg=14, tint=.8)
     shelf(a, 8.1, 16.4, pi / 2, 2.6, 2.1, ((-.8, 0, .36, 'enamel', BLUE), (.3, 0, .4, 'planks', .9), (-.4, 1, .3, 'enamel', ORANGE), (.7, 1, .3, 'steel', .8), (.1, 2, .3, 'canvas', .8))); a.box('planks', (2.6, .06, 1.1), (13.6, y1 - .18, 1.9), tint=.85); [a.box('steel', (.05, .03, a.r.uniform(.22, .5)), (12.6 + k * .28, y1 - .23, 1.95), (0, a.r.uniform(-.2, .2), 0), k=1, tint=1.1) for k in range(8)]; [drum(a, 18.9, 18.7 - k * .75, tint=((.3, .5, .7), (1.1, .5, .2))[k]) for k in range(2)]; [a.box('glow', (1.3, .10, .04), (x, 15.5, H + .08), k=1, bev=0) for x in (10.6, 16.4)]
     a.box('enamel', (1.5, 1.1, .8), (10, 17.6, H + .78), k=2, tint=(.7, .74, .72), bev=.04); a.cyl('steel', .36, .05, (10, 17.6, H + 1.21), k=1, seg=20, tint=.5); pole(a, 'steel', (18.2, 18.4, H + .3), (18.2, 18.4, H + 6.2), .05, tint=.7); [a.tube('steel', [(18.2 - w, 18.4, H + z), (18.2 + w, 18.4, H + z)], .02, k=1, seg=5) for w, z in ((.9, 5.0), (.7, 5.5), (.5, 6.0))]; dish(a, .75, .22, (16.4, 18.4, H + 1.4), (1.0, 0, .6)); pole(a, 'steel', (16.4, 18.4, H + .3), (16.4, 18.4, H + 1.3), .05, k=1)
@@ -177,3 +192,4 @@ def site22(a):
     if a.lod < 2: [wave(a, Matrix.Translation((0, -7.2 + q, .068)) @ Matrix.Rotation(-pi / 2, 4, 'X'), 3.4, (.30, .55, .70)) for q in (0,)]
 
 exec(compile(('KINDS = [int(k)' + tail).replace('range(8)', '[22]'), 'build_sites_tail', 'exec'))
+fittings(22)

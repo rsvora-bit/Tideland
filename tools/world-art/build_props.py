@@ -12,6 +12,9 @@ class Asset:
         tmp.normal_update(); bm = s.g.get((slot, part))
         if bm is None: bm = s.g[(slot, part)] = bmesh.new(); bm.loops.layers.uv.new('UVMap'); bm.loops.layers.float_color.new('Col')
         uv, col = bm.loops.layers.uv['UVMap'], bm.loops.layers.float_color['Col']; ext = [max(v.co[i] for v in tmp.verts) - min(v.co[i] for v in tmp.verts) for i in range(3)]; lng = max(range(3), key=lambda i: ext[i]); o = (s.r.random() * 3, s.r.random() * 3); j = 1 + s.r.uniform(-.10, .10); vm = {v: bm.verts.new(M @ v.co) for v in tmp.verts}; tc = tint if isinstance(tint, tuple) else (tint,) * 3
+        if slot in ('brick', 'plaster') and not uvfn: # one pattern over all pieces of a building: along the wall and up
+            q = M.to_3x3(); inv = M.inverted()
+            def uvfn(p, f): w = M @ p; m = q @ f.normal; h = math.hypot(m.x, m.y); return (w.x, w.y) if h < .5 else ((w.y * m.x - w.x * m.y) / h, w.z)
         for f in tmp.faces:
             nf = bm.faces.new([vm[v] for v in f.verts]); nf.smooth = True; n = f.normal; ax = max(range(3), key=lambda i: abs(n[i])); a = lng if lng != ax else (ax + 1) % 3; b = 3 - a - ax
             for l, nl in zip(f.loops, nf.loops): p = l.vert.co; nl[uv].uv = uvfn(p, f) if uvfn else (p[b] + o[0], p[a] + o[1]); nl[col] = (tc[0] * j, tc[1] * j, tc[2] * j, 1)

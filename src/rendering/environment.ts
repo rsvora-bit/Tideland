@@ -961,7 +961,7 @@ export class Environment {
   /** Draws the metro only for someone who can see it: below, or near a way down. */
   showBelow(camera:Vec3,deep:number,fov=70,/** Not yet, unless somebody stands below. */wait=false,/** All of it, however far: a flight through the ground. */all=false):void{
     wait&&=deep<0;this.caveWorks?.show(camera,wait,all);this.transportWorks?.show(camera,Math.max(1,.7/Math.tan(fov*Math.PI/360))*(all?6:1));
-    const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.under.visible=!wait&&(all||deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130));
+    const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.showUnder(!wait&&(all||deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130)));
   }
   /** Metro and caves nobody can see from here. Their shaders can wait until the island is ready. */
   hiddenBelow():THREE.Object3D[]{return [this.transportWorks?.under,...this.caveWorks?.insides??[]].filter((o):o is THREE.Group=>!!o&&!o.visible);}

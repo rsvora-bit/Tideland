@@ -2,7 +2,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import { PLAYER } from '../config/balance';
 import type { Vec3 } from '../core/types';
-export interface CollisionBox {position:Vec3;halfExtents:Vec3;rotation?:number;rotationZ?:number;shape?:'cuboid'|'capsule';nodeId?:string;rainSurface?:boolean;/** Exact convex pieces in world space. Physics uses them instead of the box, which stays for quick overlap tests. */hulls?:readonly Float32Array[];/** Bars, such as a railing: nobody walks through, shots fly between them. */open?:boolean;/** Of timber, inside something of steel. */timber?:boolean}
+export interface CollisionBox {position:Vec3;halfExtents:Vec3;rotation?:number;rotationZ?:number;shape?:'cuboid'|'capsule';nodeId?:string;rainSurface?:boolean;/** Exact convex pieces in world space. Physics uses them instead of the box, which stays for quick overlap tests. */hulls?:readonly Float32Array[];/** Bars, such as a railing: nobody walks through, shots fly between them. */open?:boolean;/** Window glass: solid to whoever walks, while a shot goes through and breaks it. */glass?:boolean;/** Of timber, inside something of steel. */timber?:boolean}
 /** What a shot meets first. `id` names a building, a resource or a vehicle; `soil` is the ground. */
 export interface ShotHit {point:Vec3;normal:Vec3;distance:number;id?:string;soil:boolean;timber?:boolean}
 /** Rapier groups (member << 16 | reacts to). Loose items touch the world, never the player: they can neither block nor lift anyone. */
@@ -25,7 +25,7 @@ export class PhysicsWorld {
   private naturalColliders = new Map<string,RAPIER.Collider[]>();
   private readonly excludedRainSurfaces=new Set<number>();
   /** Names of solids by their handle, and those that are only bars. */
-  private readonly names=new Map<number,string>();private readonly bars=new Set<number>();private readonly timber=new Set<number>();
+  private readonly names=new Map<number,string>();private readonly bars=new Set<number>();private readonly timber=new Set<number>();private readonly panes=new Set<number>();
   /** Called when a building, a resource or a chest is taken away or replaced. */
   onGone:((id:string)=>void)|null=null;
   private readonly rainRay=new RAPIER.Ray({x:0,y:0,z:0},{x:0,y:-1,z:0});
@@ -67,8 +67,8 @@ export class PhysicsWorld {
     return this.world.createCollider(shape.setTranslation(box.position.x,box.position.y,box.position.z).setRotation(q).setFriction(0.8));
   }
   private createHulls(hulls:readonly Float32Array[]){this.changed();return hulls.flatMap(hull=>{const shape=RAPIER.ColliderDesc.convexHull(hull as Float32Array);return shape?[this.world.createCollider(shape.setFriction(.85))]:[];});}
-  setStructure(id:string,boxes:CollisionBox[]){this.removeStructure(id);const colliders=boxes.flatMap(b=>{const made=b.hulls?this.createHulls(b.hulls):[this.createCollider(b)];for(const c of made){this.names.set(c.handle,id);if(b.open)this.bars.add(c.handle);if(b.timber)this.timber.add(c.handle);}return made;});this.structureColliders.set(id,colliders);colliders.forEach(c=>this.pendingStructureColliders.add(c));}
-  removeStructure(id:string){if(this.structureColliders.has(id))this.changed();if(this.structureColliders.has(id))this.onGone?.(id);for(const c of this.structureColliders.get(id)??[]){this.names.delete(c.handle);this.bars.delete(c.handle);this.timber.delete(c.handle);this.pendingStructureColliders.delete(c);this.world.removeCollider(c,true);}this.structureColliders.delete(id);}
+  setStructure(id:string,boxes:CollisionBox[]){this.removeStructure(id);const colliders=boxes.flatMap(b=>{const made=b.hulls?this.createHulls(b.hulls):[this.createCollider(b)];for(const c of made){this.names.set(c.handle,id);if(b.open)this.bars.add(c.handle);if(b.timber)this.timber.add(c.handle);if(b.glass)this.panes.add(c.handle);}return made;});this.structureColliders.set(id,colliders);colliders.forEach(c=>this.pendingStructureColliders.add(c));}
+  removeStructure(id:string){if(this.structureColliders.has(id))this.changed();if(this.structureColliders.has(id))this.onGone?.(id);for(const c of this.structureColliders.get(id)??[]){this.names.delete(c.handle);this.bars.delete(c.handle);this.timber.delete(c.handle);this.panes.delete(c.handle);this.pendingStructureColliders.delete(c);this.world.removeCollider(c,true);}this.structureColliders.delete(id);}
   hasStructure(id:string){return this.structureColliders.has(id);}
   /** A mined ore became smaller: swap its solid box for the new one. */
   resizeNodeCollider(id:string,box:CollisionBox){if(!this.naturalColliders.has(id))return;this.removeNodeCollider(id);this.addProps([{...box,nodeId:id,rainSurface:false}]);}
@@ -101,8 +101,13 @@ export class PhysicsWorld {
   wallBetween(from:Vec3,to:Vec3):number{const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,l=Math.hypot(dx,dy,dz)||1,hit=this.world.castRay(new RAPIER.Ray(from,{x:dx/l,y:dy/l,z:dz/l}),l,true,undefined,WITHOUT_ITEMS,this.collider,this.body);return hit?hit.timeOfImpact:Infinity;}
   /** The first solid between two points for a shot, which flies through bars, with the way its face looks. */
   shotHit(from:Vec3,to:Vec3):ShotHit|null{
-    const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,l=Math.hypot(dx,dy,dz);if(l<1e-4)return null;const d={x:dx/l,y:dy/l,z:dz/l},hit=this.world.castRayAndGetNormal(new RAPIER.Ray(from,d),l,true,undefined,WITHOUT_ITEMS,this.collider,this.body,c=>!this.bars.has(c.handle));if(!hit)return null;
+    const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,l=Math.hypot(dx,dy,dz);if(l<1e-4)return null;const d={x:dx/l,y:dy/l,z:dz/l},hit=this.world.castRayAndGetNormal(new RAPIER.Ray(from,d),l,true,undefined,WITHOUT_ITEMS,this.collider,this.body,c=>!this.bars.has(c.handle)&&!this.panes.has(c.handle));if(!hit)return null;
     const t=hit.timeOfImpact,n=hit.normal,s=n.x*d.x+n.y*d.y+n.z*d.z>0?-1:1,id=this.names.get(hit.collider.handle);return{point:{x:from.x+d.x*t,y:from.y+d.y*t,z:from.z+d.z*t},normal:{x:n.x*s,y:n.y*s,z:n.z*s},distance:t,soil:hit.collider.handle===this.soil,...(id===undefined?{}:{id}),...(this.timber.has(hit.collider.handle)?{timber:true}:{})};
+  }
+  /** Window glass between two points, nearest first. */
+  panesOn(from:Vec3,to:Vec3):{id:string;point:Vec3}[]{
+    if(!this.panes.size)return [];const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,l=Math.hypot(dx,dy,dz),out:{id:string;point:Vec3;t:number}[]=[];if(l<1e-4)return out;const d={x:dx/l,y:dy/l,z:dz/l};
+    this.world.intersectionsWithRay(new RAPIER.Ray(from,d),l,true,hit=>{const id=this.names.get(hit.collider.handle),t=hit.timeOfImpact;if(id)out.push({id,t,point:{x:from.x+d.x*t,y:from.y+d.y*t,z:from.z+d.z*t}});return true;},undefined,WITHOUT_ITEMS,this.collider,this.body,c=>this.panes.has(c.handle));return out.sort((a,b)=>a.t-b.t);
   }
   floorBelow(from:Vec3,max:number,/** A mover that does not stand on itself. */own?:string):number|null{const self=own===undefined?undefined:`mover:${own}`,hit=this.world.castRay(new RAPIER.Ray(from,{x:0,y:-1,z:0}),max,true,undefined,WITHOUT_ITEMS,this.collider,this.body,self===undefined?undefined:c=>this.names.get(c.handle)!==self);return hit?from.y-hit.timeOfImpact:null;}
   /** Takes in what was added or moved while the player is carried and does not walk. */

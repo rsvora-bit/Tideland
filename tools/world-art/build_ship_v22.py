@@ -39,12 +39,12 @@ def flight(a, x, y0, z0, y1, z1, w=1.2, rails=(-1, 1)):
 PAINT = [tuple(min(1.9, c * 1.75) for c in p) for p in [(.62, .16, .10), (.16, .36, .52), (.92, .52, .14), (.22, .42, .30), (.55, .56, .54), (.74, .66, .44), (.30, .34, .42)]]
 def box(a, x, y, z, tint, hit=True):
     """A shipping container lying along y: ribbed sides, corner castings, two doors with bars towards the stern."""
-    W, L, H = 2.14, 4.7, 2.3; a.box('sheet' if a.lod < 2 else 'enamel', (W - .08, L - .08, H - .08), (x, y, z + H / 2), tint=tint, bev=0)
+    W, L, H = 2.14, 4.7, 2.3; a.box('enamel', (W - .08, L - .08, H - .08), (x, y, z + H / 2), tint=tint, bev=0)
     if hit: solid(a, (W, L, H), (x, y, z + H / 2))
     for s in (-1, 1):
         [a.box('enamel', (.06, L, .12), (x + s * (W / 2 - .03), y, z + h), k=1, tint=tuple(c * .8 for c in tint), bev=0) for h in (.06, H - .06)]; [a.box('enamel', (.09, .09, H), (x + s * (W / 2 - .045), y + t * (L / 2 - .045), z + H / 2), k=1, tint=tuple(c * .8 for c in tint), bev=0) for t in (-1, 1)]
-        [a.box('sheet', (.05, .17, H - .26), (x + s * (W / 2 - .045), y - L / 2 + .32 + i * .34, z + H / 2), k=1 if i % 2 else 0, tint=tint, bev=0) for i in range(13)]
-        a.box('sheet', (W / 2 - .06, .05, H - .2), (x + s * W / 4, y + L / 2 - .03, z + H / 2), k=1, tint=tint, bev=0); [a.tube('steel', [(x + s * u, y + L / 2 + .02, z + .15), (x + s * u, y + L / 2 + .02, z + H - .15)], .018, k=0, seg=5, tint=1.) for u in (.22, .8)]
+        [a.box('enamel', (.05, .17, H - .26), (x + s * (W / 2 - .045), y - L / 2 + .32 + i * .34, z + H / 2), k=1 if i % 2 else 0, tint=tint, bev=0) for i in range(13)]
+        a.box('enamel', (W / 2 - .06, .05, H - .2), (x + s * W / 4, y + L / 2 - .03, z + H / 2), k=1, tint=tint, bev=0); [a.tube('steel', [(x + s * u, y + L / 2 + .02, z + .15), (x + s * u, y + L / 2 + .02, z + H - .15)], .018, k=0, seg=5, tint=1.) for u in (.22, .8)]
 def crane(a, y, turn):
     """Deck crane: pedestal, slewing cab and a lattice jib resting over the hatch."""
     a.cyl('enamel', .85, 7.4, (0, y, MAIN + 3.7), seg=20, r2=.72, tint=BAND); solid(a, (1.5, 1.5, 7.4), (0, y, MAIN + 3.7)); a.box('enamel', (2.0, 2.3, 1.9), (0, y, MAIN + 8.3), tint=WHITE, bev=.08); a.box('glass', (1.5, .05, .8), (0, y + turn * 1.16, MAIN + 8.5), k=1, bev=0, tint=.7); a.box('steel', (2.3, 2.6, .14), (0, y, MAIN + 7.35), k=1, tint=.8)

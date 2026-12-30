@@ -30,7 +30,7 @@ export const MOTIFS:readonly Motif[]=[
 /** The same island keeps the same stations; two neighbours never look alike. */
 export const motifOf=(line:RailLine,hall:number):Motif=>MOTIFS[(Math.round(line.length/RAIL_STEP)+hall)%MOTIFS.length]!;
 
-export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,crossings:readonly CrossingShape[]=[]):RailWorks{
+export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,crossings:readonly CrossingShape[]=[],/** Takes the lining of the houses over the stairs, which is seen from far through their doors. */porch:Kit=under):RailWorks{
   const out:RailWorks={rooms:[],doors:[],switches:[],stopSwitches:[],boards:[],lamps:[],drips:[],ways:[],loot:[],store:null,levers:[],signals:[],barriers:[]},way=stations(line.points,true),n=way.length,at=(i:number)=>way[(i%n+n)%n]!,index=(m:number)=>Math.round(m/RAIL_STEP);
   const halls=line.stops.filter(s=>s.under).map(s=>({stop:s,i:index(s.at)})),hallAt=(i:number)=>halls.find(h=>Math.abs(((i-h.i+n*1.5)%n)-n/2)<=PLATFORM.points);
   /** Room for a second track: metres that the tunnel is wider to the left and to the right. */
@@ -54,6 +54,7 @@ export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,cr
       if(l.kind==='emergency'){r+=v*.34;g+=v*.075;b+=v*.022;}else if(l.flick){flick+=v;if(v>top){top=v;phase=l.flick;}}else{r+=v*.92;g+=v;b+=v*.84;}}
     let day=0;if(own===undefined){for(const m of mouths)day=Math.max(day,.7*Math.exp(-Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z)/9));for(const {at:m,much} of doors){const x=m.x-p.x,y=m.y-p.y,z=m.z-p.z,d=Math.sqrt(x*x+y*y+z*z)+.01;if(d<30)day=Math.max(day,much*.95*Math.exp(-d/4.6)*(.55+.45*Math.max(0,(x*normal.x+y*normal.y+z*normal.z)/d)));}}
     return[r,g,b,flick,phase,day,zone?zone+.98*switched/(sum+.015):0];};
+  porch.marks=true;porch.light=under.light;porch.looks=under.looks;
   // ── Track.
   /** The very way of the trains, between the points too. */
   const rail=(u:number):Station=>{const p=railPoint(line.points,u),w=railWay(line.points,u),l=Math.hypot(w.x,w.z)||1,dx=w.x/l,dz=w.z/l;return{p,dx,dz,sx:-dz,sz:dx,yaw:Math.atan2(dx,dz)};};
@@ -90,7 +91,7 @@ export function buildRailWorks(open:Kit,under:Kit,line:RailLine,land:RoadSide,cr
   // ── Lamps in the tunnels.
   for(const l of out.lamps){const i=((nearest(way,l.x,l.z)%n)+n)%n,s=l.yaw===undefined?at(i):{...at(i),yaw:l.yaw,sx:-Math.cos(l.yaw),sz:Math.sin(l.yaw)};if(l.kind==='emergency'){under.box('steel',frame(l.x,l.y+.02,l.z,s.yaw),[.16,.2,.3],RUSTY);under.box('glow',frame(l.x-s.sx*.07,l.y-.02,l.z-s.sz*.07,s.yaw),[.08,.12,.2],[1,.22,.05]);continue;}
     under.box('steel',frame(l.x,l.y+.10,l.z,s.yaw),[.24,.07,1.25],[.30,.31,.30]);for(const u of [-.05,.05])if(l.kind==='dead')under.box('plastic',frame(l.x+s.sx*u,l.y+.02,l.z+s.sz*u,s.yaw),[.045,.05,1.12],[.42,.43,.41]);else under.box('glow',frame(l.x+s.sx*u,l.y+.02,l.z+s.sz*u,s.yaw),[.045,.05,1.12],[.92,1,.84]);}
-  halls.forEach((h,k)=>hallAround(under,out,wide,way,h.stop,h.i,open,motifOf(line,k),k+1));
+  halls.forEach((h,k)=>hallAround(under,out,wide,way,h.stop,h.i,open,motifOf(line,k),k+1,porch));
   rooms.forEach((r,k)=>{const look=r.zone?motifOf(line,r.zone-1):null,upper:Tint=r.kind==='niche'?[.52,.50,.47]:[.70,.69,.63],lower:Tint=look?[look.low[0]*1.1+.03,look.low[1]*1.1+.03,look.low[2]*1.1+.03]:[.44,.43,.40];for(const {suffix,m} of buildRoom(under,r,upper,lower)){const e=m.elements;out.loot.push({id:`${r.id}-${suffix}`,x:e[12]!,y:e[13]!,z:e[14]!,yaw:Math.atan2(e[8]!,e[10]!)});}out.doors.push(hangDoor(under,r,k));if(r.kind==='technical'){const m=within(r.m,-.98,1.32,-.5,Math.PI);switchBox(under,m);out.switches.push({id:`${r.id}-switch`,zone:r.zone,m});}});
   // ── Mouths of the tunnels.
   for(const mouth of portalsOf(line)){const turn=mouth.out,f=frame(mouth.x,mouth.y,mouth.z,turn),deep=PORTAL_DEPTH;
@@ -160,7 +161,7 @@ function away(kit:Kit,slot:Parameters<Kit['quad']>[0],corners:readonly THREE.Vec
 }
 export function nearest(way:readonly Station[],x:number,z:number):number{let best=0,d=Infinity;way.forEach((s,i)=>{const v=(s.p.x-x)**2+(s.p.z-z)**2;if(v<d){d=v;best=i;}});return best;}
 
-function hallAround(kit:Kit,out:RailWorks,wide:(i:number)=>{l:number;r:number},way:readonly Station[],stop:RailStop,i:number,open:Kit,look:Motif,zone:number):void{
+function hallAround(kit:Kit,out:RailWorks,wide:(i:number)=>{l:number;r:number},way:readonly Station[],stop:RailStop,i:number,open:Kit,look:Motif,zone:number,porch:Kit):void{
   const {tile:TILE,low:BLUE}=look,doorAt=(k:number)=>k===HALL_DOORS[0]&&out.rooms.some(r=>r.id===`${stop.id}-technical`)||k===HALL_DOORS[1]&&out.rooms.some(r=>r.id===`${stop.id}-store`);for(const tint of [look.tile,look.low,look.floor])kit.looks.set(tint,look.pattern);kit.looks.set(EDGE,1);
   const n=way.length,at=(k:number)=>way[((i+k)%n+n)%n]!,P=PLATFORM,side=stop.side,far=P.far,extra=(k:number)=>side>0?wide(i+k).l:wide(i+k).r,near=(k:number)=>-side*(TUNNEL.half+extra(k)),half=P.points,x=(v:number)=>side*v,flip=<T,>(list:T[])=>side>0?list.reverse():list;
   // The door to the stairs is cut into the platform wall between these points.
@@ -189,7 +190,7 @@ function hallAround(kit:Kit,out:RailWorks,wide:(i:number)=>{l:number;r:number},w
   for(const [k,u,tilt] of [[1,5.3,.4],[3,5.4,0],[-4,3.1,1.45]] as const){const s=at(k),p=beside(s,x(u),P.height),m=frame(p.x,p.y+(tilt>1?.3:.32),p.z,s.yaw+k,tilt>1?tilt:0);kit.box('rust',m,[.6,.62,.6],RUSTY);kit.box('sheet',within(m,0,.32,0,.2),[.66,.03,.66]);kit.solid(m,[.6,.62,.6]);}
   hallFittings(kit,at,near,x(far),side,half,P.height,HALL_TOP,HALL_DOORS.filter(k=>!doorAt(k)));
   /* The light of the whole station hangs on one lever beside the way to the stairs. */{const a=beside(at(-3),x(far),P.height),b=beside(at(-2),x(far),P.height),f=wallFrame(a,b,beside(at(-3),0,P.height)),to=Math.sign(b.clone().applyMatrix4(f.clone().invert()).x),m=within(f,to*1.35,1.35,0);switchBox(kit,m);out.switches.push({id:`${stop.id}-hall-switch`,zone,m});}
-  stairs(kit,open,out,stop,e,frameHall,Y,side,/* y: how much the platform lies above or below the middle of the station there */[-2,-1].map(k=>{const p=beside(at(k),x(far),0);return p.setY(p.y-Y);}),look,zone);
+  stairs(kit,open,out,stop,e,frameHall,Y,side,/* y: how much the platform lies above or below the middle of the station there */[-2,-1].map(k=>{const p=beside(at(k),x(far),0);return p.setY(p.y-Y);}),look,zone,porch);
 }
 /** Things on the walls that belong to the motif: a painted line, timber, pilasters. They stand out a few centimetres and stop nobody. */
 function dressing(kit:Kit,look:Motif,a:Station,b:Station,k:number,side:number,near:(k:number)=>number,far:number,opening:boolean,strip:(pts:(near:number)=>[number,number][],slot:'steel'|'enamel',tint:Tint)=>void):void{
@@ -200,7 +201,7 @@ function dressing(kit:Kit,look:Motif,a:Station,b:Station,k:number,side:number,ne
   if(look.pattern===3)post('enamel',.42,.10,look.low,q=>q%2===0);
 }
 /** Two flights beside the platform and the house above them. In the frame of the shaft X points away from the line and Z along it. */
-function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailStop['entrance']>,hall:THREE.Matrix4,Y:number,side:number,opening:readonly THREE.Vector3[],look:Motif,zone:number):void{
+function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailStop['entrance']>,hall:THREE.Matrix4,Y:number,side:number,opening:readonly THREE.Vector3[],look:Motif,zone:number,porch:Kit):void{
   const {tile:TILE,low:BLUE}=look,walls=(slot:Parameters<Kit['box']>[0],tint:Tint)=>look.pattern===2&&slot==='enamel'&&(tint===TILE||tint===BLUE)?'concrete' as const:slot;
   const low=Y+PLATFORM.height,G=e.y,H=G-low,m=frame(e.x,0,e.z,e.yaw),mirror=-side,X=(v:number)=>mirror*v,box=(slot:Parameters<Kit['box']>[0],x:number,y:number,z:number,size:[number,number,number],tint:Tint,skip:number[]=[],k=kit)=>k.box(walls(slot,tint),within(m,X(x),y,z),size,tint,skip),solid=(x:number,y:number,z:number,size:[number,number,number])=>kit.solid(within(m,X(x),y,z),size);void hall;
   // Shaft: X −3…3, Z −6…6. The first flight (X −2.8…−.15) climbs to +Z, the second (X .15…2.8) back to −Z.
@@ -228,7 +229,7 @@ function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailS
   const apron=(x:number,z:number,w:number,d:number)=>{open.box('concrete',within(m,X(x),G-.27,z),[w,.6,d],[.5,.49,.46]);open.solid(within(m,X(x),G-.27,z),[w,.6,d]);};apron(-W-2.2,0,4,L*2+8);apron(W+2.2,0,4,L*2+8);apron(0,L+2.2,W*2+.4,3.6);apron(0,-L-2.2,W*2+.4,3.6);
   // Keep the entrance shell and its surfaces visible on approach. The normal
   // per-piece size rule can hide the house until the player is very close.
-  open.within(480,()=>entranceHouse(open,kit,out,stop,m,X,G,W,L,{tile:TILE,low:BLUE,line:look.line},walls,zone));
+  open.within(900,()=>entranceHouse(open,porch,out,stop,m,X,G,W,L,{tile:TILE,low:BLUE,line:look.line},walls,zone));
 }
 function surfaceStop(kit:Kit,out:RailWorks,way:readonly Station[],stop:RailStop,i:number):void{
   const n=way.length,at=(k:number)=>way[((i+k)%n+n)%n]!,P=PLATFORM,side=stop.side,x=(v:number)=>side*v,H=P.points,far=4.8,flip=<T,>(l:T[])=>side>0?l.reverse():l;
