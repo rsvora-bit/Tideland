@@ -46,7 +46,7 @@ The save has the optional `progression.cargoShip`. Older worlds never get it. Th
 
 Built since then, with changes: [HARBOR.md](HARBOR.md). It has no fuel pump and no workbench.
 
-An own industrial place on the coast, only in new worlds. 
+An own industrial place on the coast, only in new worlds.
 
 - **Place:** `src/world/harborPlan.ts`, a level shore with at least 9 m of water within 60 m, a road within 150 m, 200 m from the Outpost and the start. The berth of the ship would then lie at its pier.
 - **Shape:** quay 110 × 45 m, two piers, a warehouse, a customs house, a container yard with lanes, two gantry cranes, slipway for boats. Ways in by road, by the slipway and through a drain.
@@ -55,4 +55,3 @@ An own industrial place on the coast, only in new worlds.
 - **Docking:** at most one per call. The ship lies at the pier with two gangways and warns 60 seconds before it leaves. The hull stands still while docked, so everything learnt from the anchored ship holds.
 - **Budget:** 550 draw calls and 2.6 M triangles for the view of quay and ship together; containers as instances.
 - **Order:** plan on ten seeds, plain solids to walk through, model, puzzle, docking, goods. Each step can be stopped.
-
