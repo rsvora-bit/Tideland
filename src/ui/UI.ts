@@ -471,7 +471,7 @@ export class UI {
       if(buildHash !== this.buildHash) { this.buildHash = buildHash; this.renderBuild(hud); }
     }
     if (this.screen === 'inventory') {
-      const hash = JSON.stringify([state.inventory,state.player.pack,state.progression?.tech?.recipes,state.player.equipment,state.player.equipmentCondition,state.craftQueue.map(job => [job.recipeId,Math.ceil(job.remaining)]),this.selectedSlot,this.selectedRecipe,this.recipeCategory,this.storesKey(state)]);
+      const hash = JSON.stringify([state.inventory,state.player.pack,state.progression?.tech?.recipes,state.player.equipment,Object.entries(state.player.equipmentCondition??{}).map(([slot,value])=>[slot,Math.floor(value)]),state.craftQueue.map(job => [job.recipeId,job.remaining<=0]),this.selectedSlot,this.selectedRecipe,this.recipeCategory,this.storesKey(state)]);
       if (hash !== this.inventoryHash && this.dragSlot < 0 && !this.dragWorn) { this.inventoryHash = hash; this.renderInventory(state); }
     }
     if(this.compactRequested&&performance.now()-this.lastCompactRender>=250){this.lastCompactRender=performance.now();this.renderCompactPerformance(hud);}
