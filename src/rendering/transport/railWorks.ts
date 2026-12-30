@@ -226,7 +226,9 @@ function stairs(kit:Kit,open:Kit,out:RailWorks,stop:RailStop,e:NonNullable<RailS
   {const r=out.rooms.find(q=>q.id===`${stop.id}-stairs`)!,p=(x:number)=>new THREE.Vector3(x,-.012,0).applyMatrix4(r.m),up=G-.62-low;doorWall(kit,t=>walls('enamel',t),p(-1.55),p(1.55),new THREE.Vector3(0,0,2).applyMatrix4(r.m),[{from:0,to:1.1,tint:BLUE},{from:1.1,to:up,tint:TILE}],undefined,[-.3,up],.45);/* the end of the middle wall closes the gap beside it */box('enamel',0,low+up/2,-4.035,[.18,up,.09],TILE);}
   // Apron over the edge of the opening in the ground.
   const apron=(x:number,z:number,w:number,d:number)=>{open.box('concrete',within(m,X(x),G-.27,z),[w,.6,d],[.5,.49,.46]);open.solid(within(m,X(x),G-.27,z),[w,.6,d]);};apron(-W-2.2,0,4,L*2+8);apron(W+2.2,0,4,L*2+8);apron(0,L+2.2,W*2+.4,3.6);apron(0,-L-2.2,W*2+.4,3.6);
-  entranceHouse(open,kit,out,stop,m,X,G,W,L,{tile:TILE,low:BLUE,line:look.line},walls,zone);
+  // Keep the entrance shell and its surfaces visible on approach. The normal
+  // per-piece size rule can hide the house until the player is very close.
+  open.within(480,()=>entranceHouse(open,kit,out,stop,m,X,G,W,L,{tile:TILE,low:BLUE,line:look.line},walls,zone));
 }
 function surfaceStop(kit:Kit,out:RailWorks,way:readonly Station[],stop:RailStop,i:number):void{
   const n=way.length,at=(k:number)=>way[((i+k)%n+n)%n]!,P=PLATFORM,side=stop.side,x=(v:number)=>side*v,H=P.points,far=4.8,flip=<T,>(l:T[])=>side>0?l.reverse():l;
