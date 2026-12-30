@@ -4,6 +4,7 @@ import {makeCar,pointAt,type RailState,type Car} from '../../world/train';
 import {STOCK,type VehicleKind} from '../../world/rollingStock';
 import {type BenchmarkSceneDefinition} from '../../benchmark/protocol';
 import {LAB,labWorld} from '../../world/labPlan';
+import {HARBOR_PLACE,TRADING_POST} from '../../world/landmarkSites';
 import {AIR_DROP,landingAt,type AirDrop} from '../../survival/airDrop';
 import {zipFeet} from '../../survival/zipline';
 import {snowStage} from '../../world/snow';
@@ -31,7 +32,7 @@ export class BenchmarkTour{
   private journeys():Map<string,Journey>{const {environment}=this.host;if(this.known?.environment!==environment)this.known={environment,journeys:this.plan()};return this.known.journeys;}
   /** The way of the eye as a curve, for the figures of the report and for previews. */
   route(scene:BenchmarkSceneDefinition,durationSeconds:number):WorldCameraRoute|null{
-    const j=this.journeys().get(scene.id);if(!j)return null;const steps=80,places:THREE.Vector3[]=[],targets:THREE.Vector3[]=[],{heightAt}=this.host.environment;let low=Infinity;
+    const j=this.journeys().get(scene.id);if(!j){if(['trading-post-day','trading-post-night','harbor-yard','harbor-pier-night','wreck-deep','wreck-middle','wreck-shallow'].includes(scene.id))throw new Error('Seeded landmark unavailable: '+scene.id);return null;}const steps=80,places:THREE.Vector3[]=[],targets:THREE.Vector3[]=[],{heightAt}=this.host.environment;let low=Infinity;
     for(let i=0;i<=steps;i++){const p=new THREE.Vector3(),q=new THREE.Vector3();j.eye(i/steps,p,q);places.push(p);targets.push(q);low=Math.min(low,p.y-heightAt.call(this.host.environment,p.x,p.z));}
     const positions=new THREE.CatmullRomCurve3(places,false,'centripetal',.5),length=positions.getLength();return{positions,targets:new THREE.CatmullRomCurve3(targets,false,'centripetal',.5),length,speed:length/durationSeconds,minimumTerrainClearance:low,minimumObstacleClearance:9,correctedSamples:0};
   }
@@ -48,6 +49,35 @@ export class BenchmarkTour{
     /** A calm way over given points; `free` heights are metres above the ground or the sea. */
     const glide=(eyes:readonly XYZ[],looks:readonly XYZ[],over=true):Journey['eye']=>{const lift=(p:XYZ):XYZ=>over?[p[0],Math.max(0,ground(p[0],p[2]))+p[1],p[2]]:p,a=curve(eyes.map(lift)),b=curve(looks.map(lift));return(t,eye,look)=>{a.getPointAt(t,eye);b.getPoint(t,look);if(over)eye.y=Math.max(eye.y,ground(eye.x,eye.z)+1.5);};};
     if(e.developmentIsland){out.set('development-island',{eye:glide([[404,4.5,92],[409,3.4,82],[416,2.6,72],[424,2.6,62],[432,3,52]],[[422,2.4,52],[424,2.4,44],[428,2.4,36],[434,2.6,26],[442,3,12]])});return out;}
+    // Revision 15 landmarks. Use the actual seeded site frame, never a generic
+    // landscape as a substitute for a missing monument.
+    const siteScenes=new Map<string,number>([
+      ['trading-post-day',TRADING_POST],['trading-post-night',TRADING_POST],
+      ['harbor-yard',HARBOR_PLACE],['harbor-pier-night',HARBOR_PLACE],
+      ['wreck-deep',25],['wreck-middle',27],['wreck-shallow',26],
+    ]);
+    for(const [id,kind] of siteScenes){
+      const site=e.sites.find(p=>p.kind===kind);if(!site)continue;
+      const c=Math.cos(site.yaw),s=Math.sin(site.yaw);
+      const local=(x:number,y:number,z:number):XYZ=>[site.x+x*c+z*s,site.y+y,site.z-x*s+z*c];
+      let eyes:XYZ[],looks:XYZ[];
+      if(kind===TRADING_POST){
+        eyes=[local(12,2.1,34),local(7,2.1,30),local(0,2.1,26),local(-7,2.1,30)];
+        looks=[local(0,2,0),local(-4,2,-3),local(-8,2,-8),local(-12,2,-10)];
+      }else if(kind===HARBOR_PLACE){
+        if(id==='harbor-pier-night'){
+          eyes=[local(-2,1.8,53),local(-1,1.8,58),local(1,1.8,63),local(3,1.8,67)];
+          looks=[local(0,2,0),local(0,2,8),local(-5,2,15),local(-12,2,22)];
+        }else{
+          eyes=[local(-15,1.8,-22),local(-9,1.8,-20),local(-3,1.8,-18),local(3,1.8,-16)];
+          looks=[local(-3,3,20),local(0,3,22),local(3,3,24),local(6,3,26)];
+        }
+      }else{
+        eyes=[local(13,2.4,8),local(12,2.4,4),local(11,2.4,0),local(10,2.4,-4)];
+        looks=[local(0,2,4),local(0,2,2),local(0,2,0),local(0,2,-2)];
+      }
+      out.set(id,{eye:glide(eyes,looks,false),...(kind>=25?{begin:()=>{if(this.host.sea)this.host.sea.lit=true;}}:{})});
+    }
     if(line){
       /** Beside the track: `side` metres to the right of the way the line runs. */
       const beside=(m:number,side:number,up:number):THREE.Vector3=>{const p=pointAt(line,m),a=pointAt(line,m-6),b=pointAt(line,m+6),l=Math.hypot(b.x-a.x,b.z-a.z)||1;return new THREE.Vector3(p.x-(b.z-a.z)/l*side,p.y+up,p.z+(b.x-a.x)/l*side);};
