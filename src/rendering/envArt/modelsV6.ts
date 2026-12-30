@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {disposeObject3DResources} from '../resourceOwnership';
 
-export type ModelPackV6='stations_v6'|'containers_v6'|'items_v6'|'held_v6'|'stations_v7'|'items_v7'|'containers_v9'|'items_v11'|'items_v14'|'items_v16'|'items_v21'|'weapons_v21'|'gear_v21'|'stations_v21'|'stations_defence_v21'|'stations_v11'|'rig_props_v21'|'lab_props_v21'|'trains_v12'|'trains_v21'|'wagons_v21'|'air_v13'|'craft_v15'|'bike_v15'|'balloon_v22'|'garden_v22'|'items_v22'|'outpost_v22'|'harbor_v22'|'horse_gear_v22';
+export type ModelPackV6='stations_v6'|'containers_v6'|'items_v6'|'held_v6'|'stations_v7'|'items_v7'|'containers_v9'|'items_v11'|'items_v14'|'items_v16'|'items_v21'|'weapons_v21'|'gear_v21'|'stations_v21'|'stations_defence_v21'|'stations_v11'|'rig_props_v21'|'lab_props_v21'|'trains_v12'|'trains_v21'|'wagons_v21'|'air_v13'|'craft_v15'|'bike_v15'|'balloon_v22'|'garden_v22'|'items_v22'|'outpost_v22'|'crane_v22'|'horse_gear_v22';
 /** One pack of tools/world-art/build_stations_v6.py, build_items_v7.py or build_containers_v9.py. Its meshes carry no materials: `V4SurfaceLibrary.apply` gives every slot its surface. */
 export async function loadModelsV6(pack:ModelPackV6):Promise<THREE.Group>{
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);

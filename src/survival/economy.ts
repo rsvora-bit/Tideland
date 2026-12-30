@@ -55,7 +55,7 @@ export function fillPoiLoot(station:Station,kind:number,tier:LootTier,rand:()=>n
   const lighthouse:[ItemId,number,number,number][]=[['rope',1,3,.7],['tarp',1,2,.5],['cannedFish',1,3,.55],['glassPane',1,2,.5],['wiring',2,4,.6],['fuel',1,1,.35],['bandage',1,2,.35],['scrap',5,18,.45]];
   const petrol:[ItemId,number,number,number][]=[['fuel',1,2,.7],['cannedFruit',1,3,.6],['cannedFish',1,2,.45],['canteen',1,2,.4],['cloth',1,3,.4],['scrap',8,22,.6],['spring',1,2,.3],['bandage',1,2,.3]];
   const substation:[ItemId,number,number,number][]=[['wiring',2,5,.9],['scrap',8,26,.7],['machineParts',1,2,.45],['metalPipe',1,2,.35],['sheetMetal',1,2,.35],['techParts',1,1,.14],['gears',1,2,.3]];
-  const table=kind===19?lighthouse:kind===20?petrol:kind===21?substation:kind===15?garage:kind===16?boatShed:kind===17?clinic:kind===18?sunken:kind===1||kind===9||kind===13?relay:kind===2||kind===10?quarry:kind===3||kind===8||kind===12?camp:kind===4?stormwatch:kind===5?wreck:coast;
+  const table=kind===19?lighthouse:kind===20?petrol:kind===21?substation:kind===15?garage:kind===16?boatShed:kind===17?clinic:kind===18?sunken:kind===24?wreck:kind===1||kind===9||kind===13?relay:kind===2||kind===10?quarry:kind===3||kind===8||kind===12?camp:kind===4?stormwatch:kind===5?wreck:coast;
   const scale=tier==='lucky'?1.45:tier==='decent'?1.2:1;
   let total=0;
   for(const [item,min,max,chance] of table){if(rand()>Math.min(.97,chance*scale))continue;const amount=Math.max(1,Math.round((min+Math.floor(rand()*(max-min+1))*scale))),uninserted=insertItem(station.inventory,item,amount),inserted=amount-uninserted;if(inserted>0&&(['scrap','wiring','gears','machineParts','techParts'] as ItemId[]).includes(item))total+=inserted;}

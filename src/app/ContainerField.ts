@@ -7,11 +7,12 @@ import type {PhysicsWorld} from '../physics/PhysicsWorld';
 import type {InteractionSystem} from '../entities/InteractionSystem';
 import {LootContainers,type ContainerKind} from '../rendering/lootContainers';
 import {SAVE} from '../config/gameplay';
-import {siteCovers} from '../world/landmarkSites';
+import {HARBOR_PLACE,siteAnchor,siteCovers} from '../world/landmarkSites';
 import {CONTAINER_SOLIDS} from '../rendering/lootContainers';
 import {CargoMarks,type CargoMark} from '../rendering/CargoMarks';
 import {CARGO_WORDS,cargoCode,cargoOrigin,cargoType,type CargoType} from '../survival/cargoMarks';
 import {isCargoCrate} from '../survival/cargoShip';
+import {isHarborBox} from '../survival/harborCrane';
 import {STATIONS,type Station} from '../survival/stations';
 import {CONTAINERS,CONTAINER_REVISION,LIDDED,PRY_WEAR,isNailed,planDrift,standsOpen,peekContainer,containerHealth,containerPresent,emptyContainer,planContainers,renewContainers,strikeContainer,type ContainerSpot} from '../survival/containers';
 
@@ -39,6 +40,8 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
     ...(edition>=2?{more:{half:environment.terrain.size/2,start:environment.spawn,seaFree:(x:number,z:number,room:number)=>environment.terrain.slopeAt(x,z)<.35&&!near.get(`${Math.floor(x/cell)},${Math.floor(z/cell)}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room)}}:{})});
   // What was left in the rooms of the metro. It stands on a floor, not on the ground.
   for(const p of [...environment.transportWorks?.rail?.loot??[],...environment.caveWorks?.loot??[]])plan.push({id:p.id,kind:p.id.endsWith('-barrel')?'barrelBlue':p.id.endsWith('-chest')?'toolChest':p.id.endsWith('-case')?'medicalCase':'foodCrate',x:p.x,y:p.y,z:p.z,yaw:p.yaw,floor:true});
+  // Goods in the warehouse of the Harbor.
+  for(const site of environment.sites)if(site.kind===HARBOR_PLACE)(['toolChest','foodCrate','redBarrel'] as const).forEach((kind,i)=>{const a=siteAnchor(site,`crate${i}`);if(a)plan.push({id:`${site.id}-c${i}`,kind,x:a.x,y:site.y+a.lift,z:a.z,yaw:a.yaw,floor:true});});
   for(const lab of environment.labs)for(const l of lab.loot)plan.push({...l,floor:true});
   for(const rig of environment.rigs)for(const l of rigLoot(rig))plan.push({...l,floor:true});if(environment.rig)placePrizes(plan,environment.labs,environment.rig.id,environment.largeRig?.id);
   if(environment.worldRevision>=12){plan.push(...planDrift(seed,environment.terrain.size/2,(x,z)=>environment.heightAt(x,z),plan));for(const spot of plan)if(!spot.float&&!spot.lock&&isNailed(spot.id,spot.kind))spot.nailed=true;}
@@ -60,7 +63,7 @@ export class ContainerField {
     const state=this.host.state(),out:CargoMark[]=[];for(const spot of this.spots)if(spot.kind==='supplyCrate'&&!spot.lock&&this.solid.has(spot.id))out.push({id:spot.id,x:spot.x,y:spot.y,z:spot.z,yaw:spot.yaw,type:this.cargo(spot),origin:cargoOrigin(spot.id),half:CONTAINER_SOLIDS.supplyCrate.half,sealed:!!spot.nailed&&containerPresent(state,spot.id)});
     for(const s of this.shipCrates()){let type=this.types.get(s.id);if(!type)this.types.set(s.id,type=cargoType(s.inventory.filter((i):i is ItemStack=>!!i)));const [w,h,d]=STATIONS.loot.size;out.push({id:s.id,...s.position,yaw:s.rotation,type,origin:'ship',half:[w/2,h/2,d/2],sealed:false});}this.marks.set(out);
   }
-  private shipCrates():Station[]{return (this.host.state().progression?.stations??[]).filter(s=>isCargoCrate(s.id));}
+  private shipCrates():Station[]{return (this.host.state().progression?.stations??[]).filter(s=>isCargoCrate(s.id)||isHarborBox(s.id));}
   /** Large crates an errand may point at: whole, on dry land and a walk away. */
   errandCrates(from:{x:number;z:number}):{id:string;x:number;z:number}[]{const state=this.host.state();return this.spots.filter(s=>s.kind==='supplyCrate'&&!s.lock&&!s.float&&!s.floor&&!s.nailed&&containerPresent(state,s.id)&&Math.hypot(s.x-from.x,s.z-from.z)>120).map(({id,x,z})=>({id,x,z}));}
   get plates():number{return this.marks.drawn;}

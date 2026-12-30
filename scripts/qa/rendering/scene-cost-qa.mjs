@@ -27,6 +27,7 @@ try{
     // New in v0.22: the yard of the Outpost and the freighter at anchor, from its side and from its deck.
     const post=a.snapshot().progression.stations.find(q=>q.id==='outpost-campfire')?.position;if(post)list.push({id:'outpost',x:post.x+2,y:post.y+.1,z:post.z+2,look:[post.x+30,post.y+3,post.z+20]});
     const ship=a.shipForTest?.();if(ship){ship.call();const b=ship.berth,at=(x,z)=>[b.x+x*Math.cos(b.yaw)+z*Math.sin(b.yaw),b.z-x*Math.sin(b.yaw)+z*Math.cos(b.yaw)],p=at(5.8,-1),l=at(5,-40);list.push({id:'ship',ship:true,x:p[0],y:4.45,z:p[1],look:[l[0],7,l[1]]});}
+    const quay=a.harborForTest?.()?.report();if(quay)for(const [id,x,z,tx,tz] of [['harbor',0,-20,6,30],['harbor-pier',0,58,-20,-6]]){const p=quay.at(x,z,.1),q=quay.at(tx,tz,3);list.push({id,...p,look:[q.x,q.y,q.z]});}
     // The whole island from the basket of a balloon, towards its middle.
     if(a.balloonForTest?.())for(const h of [60,150])list.push({id:`balloon-${h}`,balloon:h,x:s.x,y:s.y+h,z:s.z,look:[0,20,0]});
     // Each underground station, seen from its light switch along the platform.

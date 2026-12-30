@@ -14,7 +14,7 @@ import {GroundCover,COVER_PLANTS} from './nature/groundCover';
 import {loadNatureParts,loadPlantParts,natureMaterials,type NatureTextures} from './nature/natureAssets';
 import {landformCollider,landformMatrix,planLandforms,type Landform,type LandformHulls} from '../world/landforms';
 import {LEAFY_TREES,TREE,TREE_KINDS,WOODS_ASSETS,plantUndergrowth,plantWoods,type PlantedShrub,type WoodsWorld} from '../world/woods';
-import {BOAT_SHED,COAST_STATION,PIER,placeLandmarkSites,siteCovers,type LandmarkSite} from '../world/landmarkSites';
+import {HARBOR_PLACE,BOAT_SHED,COAST_STATION,PIER,placeLandmarkSites,siteCovers,type LandmarkSite} from '../world/landmarkSites';
 import landformHulls from '../world/landformHulls.json';
 import {EVERYWHERE,PlantLevels,VEGETATION_REACH,fadeVegetation,fadedCopy,plantView,type PlantView,type VegetationDistance} from './vegetationDistance';
 import {DistanceInstances} from './distanceInstances';
@@ -22,7 +22,9 @@ import {NEAR_GRASS_BAND,NearGrass} from './nearGrass';
 import {GRASS_VARIANTS,UNDERSTORY_BATCHES,grassVariantForBiome,keepAuthoredNormals,understoryGeometry,understoryMaterial} from './envArt/v4Understory';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
-import {planOutposts} from '../world/outposts';
+import {OUTPOSTS,planOutposts} from '../world/outposts';
+import {HARBOR,planHarbor,type HarborPlan} from '../world/harborPlan';
+import {SHIP,shipWorld} from '../world/shipLane';
 import {planTradingPost} from '../world/outpostPlan';
 import {GATHERING} from '../config/gameplay';
 import {freshLevelAt,freshWaterDistance} from '../world/freshWater';
@@ -426,6 +428,8 @@ export class Environment {
     yield;if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=cellKey(Math.floor(p.x/16),Math.floor(p.z/16));const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
     yield;if(this.layout&&worldRevision>=OUTPOST_REVISION){const post=measureSync('env.tradingPost','world',()=>planTradingPost({halfSize:this.terrain.halfSize,heightAt:(x,z)=>this.terrain.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:(x,z)=>this.terrain.biomeAt(x,z),wet:(x,z,margin)=>this.wet(x,z,margin)},this.layout!.pois.map(p=>p.position),this.spawn,seed));if(post)this.layout.pois.push(post);}
     yield;if(this.layout&&worldRevision>=8)this.layout.pois.push(...measureSync('env.outposts','world',()=>planOutposts({halfSize:this.terrain.halfSize,heightAt:(x,z)=>this.terrain.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:(x,z)=>this.terrain.biomeAt(x,z),revision:worldRevision,wet:(x,z,margin)=>this.wet(x,z,margin)},this.layout!.pois.map(p=>p.position),this.layout!.trails,this.spawn,seed)));
+    // Last of all, so that every older place stands where it stood.
+    yield;if(this.layout&&worldRevision>=OUTPOST_REVISION&&this.terrain.sea){const plan=measureSync('env.harbor','world',()=>planHarbor({halfSize:this.terrain.halfSize,heightAt:(x,z)=>this.terrain.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:(x,z)=>this.terrain.biomeAt(x,z),wet:(x,z,margin)=>this.wet(x,z,margin)},this.layout!.pois.map(p=>p.position),this.spawn,seed,this.terrain.seaHalf));if(plan){this.harbor=plan;this.layout.pois.push({id:`outpost-${HARBOR_PLACE}`,name:OUTPOSTS[HARBOR_PLACE]!.name[0],position:{x:plan.x,y:HARBOR.LEVEL,z:plan.z},kind:HARBOR_PLACE,yaw:plan.yaw});}}
     // One planner and one way of digging for every island.
     const dig=(yards?:readonly {x:number;z:number}[])=>{const t=this.terrain;t.shape(shapeGround(this.transport!,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights,wet:(x,z)=>this.wet(x,z,.6)},yards).heights);};
     const markWays=(plan:TransportPlan)=>{const mark=(p:Vec3,wide:number)=>{const key=cellKey(Math.floor(p.x/16),Math.floor(p.z/16)),cell=this.roadCells.get(key),point={x:p.x,y:p.y,z:p.z,wide};if(cell)cell.push(point);else this.roadCells.set(key,[point]);};
@@ -438,7 +442,7 @@ export class Environment {
     if(developmentIsland){const t=this.terrain,plan=this.transport=planDevelopmentTransport({halfSize:t.halfSize,spawn:this.spawn,fresh:t.fresh,heightAt:(x,z)=>t.heightAt(x,z)});dig();markWays(plan);
       const pois=DEVELOPMENT_ALL_PLACES.map(place=>({id:place.id,kind:place.kind,name:place.id,position:{x:place.x,y:this.terrain.heightAt(place.x,place.z),z:place.z}}));
       this.sites=placeLandmarkSites(this.terrain,{pois,trails:[...pois.filter(poi=>poi.kind<19).map(poi=>[{...poi.position},{...poi.position,z:-157}]),...plan.roads.map(road=>road.points)]});this.terrain.levelSites([{x:70,z:38,y:this.terrain.heightAt(70,38),inner:22,outer:32}]);dig(this.transportYards());}
-    if(this.layout&&worldRevision>=12){const t=this.terrain,plan=this.transport=yield*transportSteps({halfSize:t.halfSize,spawn:this.spawn,fresh:t.fresh,heightAt:(x,z)=>t.heightAt(x,z)},this.layout!.pois.map(p=>({id:p.id,kind:p.kind,x:p.position.x,z:p.position.z})));yield;dig();
+    if(this.layout&&worldRevision>=12){const t=this.terrain,plan=this.transport=yield*transportSteps({halfSize:t.halfSize,spawn:this.spawn,fresh:t.fresh,heightAt:(x,z)=>t.heightAt(x,z)},this.layout!.pois.map(p=>p.kind===HARBOR_PLACE&&p.yaw!==undefined?{id:p.id,kind:p.kind,x:p.position.x+Math.sin(p.yaw)*(HARBOR.GATE-3),z:p.position.z+Math.cos(p.yaw)*(HARBOR.GATE-3),yard:{yaw:p.yaw,y:HARBOR.LEVEL}}:{id:p.id,kind:p.kind,x:p.position.x,z:p.position.z}));yield;dig();
       // The roads take the place of the old paths, in the same order as in the plan.
       this.layout.trails.splice(0,Infinity,...plan.roads.map(road=>road.points.map(p=>({...p}))));this.roadCells.clear();markWays(plan);}
     yield;if(this.layout&&worldRevision>=7)this.sites=measureSync('env.sites','world',()=>placeLandmarkSites(this.terrain,this.layout!));
@@ -1006,14 +1010,18 @@ export class Environment {
   /** Where schools of fish find no room: laboratories with their legs and necks, wrecks, piers and rocks of the bed. */
   readonly fishSpace:FishSpace={blocked:(x,z,reach)=>!labClear(this.labs,x,z,reach-LAB.PITCH/2+LAB.HALF+1.2)||this.sites.some(s=>Math.hypot(s.x-x,s.z-z)<40+reach&&siteCovers(s,x,z,reach)),
     top:(x,z,reach)=>this.terrain.deep?rockTop({noise:this.terrain.noise,heightAt:(a,b)=>this.heightAt(a,b)},x,z,reach):-Infinity};
-  get labs():readonly Lab[]{return this.labList??=this.developmentIsland?[developmentLab()]:this.terrain.sea?planLabs({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),start:this.spawn,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14}))}).labs:[];}
+  /** The Harbor of this island, or null. */
+  harbor:HarborPlan|null=null;
+  /** Everything at sea keeps clear of the places and of the way of the freighter into the Harbor. */
+  private busyAt(lane:number):{x:number;z:number;r:number}[]{const list=this.sites.map(s=>({x:s.x,z:s.z,r:14})),b=this.harbor?.berth;if(b)for(let s=-SHIP.RUN;s<=SHIP.RUN;s+=40)list.push({...shipWorld(b,0,s),r:lane+Math.max(0,90-Math.abs(s))});return list;}
+  get labs():readonly Lab[]{return this.labList??=this.developmentIsland?[developmentLab()]:this.terrain.sea?planLabs({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),start:this.spawn,busy:this.busyAt(10)}).labs:[];}
   /** Set before anything asks for the rigs: a save says how its island placed them. */rigEdition:RigEdition=RIG_EDITION;
   private rigPlan:Rig|null|undefined;private largePlan:Rig|null|undefined;
   /** The large rig in the open sea beyond the fine ground; it belongs to the same worlds as the small one. */
-  get largeRig():Rig|null{const small=this.rig;return this.largePlan!==undefined?this.largePlan:this.largePlan=!small?null:planLargeRig({seed:this.terrain.noise.seed,half:this.terrain.seaHalf,heightAt:(x,z)=>this.heightAt(x,z),labs:this.labs,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14})),start:this.spawn},small,this.rigEdition);}
+  get largeRig():Rig|null{const small=this.rig;return this.largePlan!==undefined?this.largePlan:this.largePlan=!small?null:planLargeRig({seed:this.terrain.noise.seed,half:this.terrain.seaHalf,heightAt:(x,z)=>this.heightAt(x,z),labs:this.labs,busy:this.busyAt(40),start:this.spawn},small,this.rigEdition);}
   get rigs():readonly Rig[]{return [this.rig,this.largeRig].filter(r=>!!r);}
   /** The oil rig off the coast; none in worlds before revision 14. */
-  get rig():Rig|null{return this.rigPlan!==undefined?this.rigPlan:this.rigPlan=this.developmentIsland||!this.terrain.sea||this.worldRevision<RIG_REVISION?null:planRig({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),labs:this.labs,busy:this.sites.map(s=>({x:s.x,z:s.z,r:14})),start:this.spawn});}
+  get rig():Rig|null{return this.rigPlan!==undefined?this.rigPlan:this.rigPlan=this.developmentIsland||!this.terrain.sea||this.worldRevision<RIG_REVISION?null:planRig({seed:this.terrain.noise.seed,half:this.terrain.halfSize,heightAt:(x,z)=>this.heightAt(x,z),labs:this.labs,busy:this.busyAt(40),start:this.spawn});}
   async loadTransport(library:V4SurfaceLibrary):Promise<number>{
     if(!this.transport||this.transportWorks||this.disposed)return 0;const cells=new Map<string,{x:number;z:number;r:number}[]>(),mark=(x:number,z:number,r:number)=>{for(let i=Math.floor((x-r)/8);i<=Math.floor((x+r)/8);i++)for(let j=Math.floor((z-r)/8);j<=Math.floor((z+r)/8);j++){const key=`${i},${j}`,list=cells.get(key);if(list)list.push({x,z,r});else cells.set(key,[{x,z,r}]);}};
     for(const node of this.nodes)mark(node.position.x,node.position.z,node.kind==='tree'?1.1*node.scale:.9*node.scale);for(const box of this.colliders)mark(box.position.x,box.position.z,Math.min(20,Math.hypot(box.halfExtents.x,box.halfExtents.z)));

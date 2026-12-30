@@ -5,14 +5,15 @@ import type {LoopEmitter} from '../audio/AudioMixer';
 import type {PhysicsWorld} from '../physics/PhysicsWorld';
 import type {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import {LandmarkModels} from '../rendering/landmarkModels';
+import {LightPools} from '../rendering/lightPools';
 import {createRaider,type WildlifeActor} from '../combat/wildlife';
 import {CARGO_SHIP,siteAnchor,siteMatrix,siteSolids,type LandmarkSite,type SiteAnchor} from '../world/landmarkSites';
 import {SHIP,shipLocal,shipWorld,type ShipBerth} from '../world/shipLane';
 import {CARGO,callCargo,cargoGuardId,cargoLeft,cargoPose,cargoWay,startCargoLock,updateCargo,type CargoHost,type CargoNews,type CrateSpot} from '../survival/cargoShip';
 
 export interface ShipHost{
-  scene:THREE.Scene;surfaces:V4SurfaceLibrary;wetness:{value:number};quality():'low'|'medium'|'high'|'ultra';physics:PhysicsWorld;interactions:InteractionSystem;state():GameState;cs():boolean;key():string;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;
-  calm():boolean;/** Stations came or went. */changed():void;save():void;enter(actor:WildlifeActor):void;leave(actor:WildlifeActor):void;/** Sets the player down somewhere else, out of whatever he sits in. */put(at:Vec3):void;/** Boats of the player that lie at sea. */boats():{x:number;z:number}[];shown(root:THREE.Object3D):void;
+  /** 0 by day, 1 when the lamps burn. */night():number;scene:THREE.Scene;surfaces:V4SurfaceLibrary;wetness:{value:number};quality():'low'|'medium'|'high'|'ultra';physics:PhysicsWorld;interactions:InteractionSystem;state():GameState;cs():boolean;key():string;notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;
+  /** It lies at the pier of the Harbor; whoever stands there is not in its way. */docked:boolean;calm():boolean;/** Stations came or went. */changed():void;save():void;enter(actor:WildlifeActor):void;leave(actor:WildlifeActor):void;/** Sets the player down somewhere else, out of whatever he sits in. */put(at:Vec3):void;/** Boats of the player that lie at sea. */boats():{x:number;z:number}[];shown(root:THREE.Object3D):void;
 }
 const ID='cargo-ship',SOLID=170,SEEN=1500,LOD=[95,230] as const;
 /** Free parts of the decks where the guards walk, in the metres of the hull (bow = +Z), with the height of the deck. */
@@ -31,6 +32,8 @@ export class ShipService{
       interact:()=>{if(this.event&&cargoLeft(this.event)<=CARGO.LOCK&&this.event.lock===undefined){host.notify('Loď odpluje dřív, než se trezor otevře','The ship leaves before the safe would open');return;}if(!startCargoLock(host.state()))return;host.sound('device.reader.ok',this.safe.position);host.notify('Odemykání trezoru spuštěno · tři minuty','The safe is being unlocked · three minutes');for(const a of this.crew)if(a.state!=='dead'){a.alerted=true;a.awareness=1;}host.save();}});
     this.settle();
   }
+  /** Main deck on both sides, the aisle across, the forecastle and the bridge. */
+  private readonly pools=new LightPools([...[[5.8,20],[5.8,8],[5.8,-6],[5.8,-19],[-5.8,20],[-5.8,8],[-5.8,-6],[-5.8,-19],[0,0]].map(([x,z])=>({x:x!,y:4.42,z:z!,r:7,gain:6})),{x:0,y:6.82,z:36,r:6.5,gain:6},{x:0,y:7.22,z:-29.6,r:5,gain:5,warm:true},{x:3,y:10.02,z:-35,r:6,gain:5,warm:true}]);
   private get event(){return this.host.state().progression?.cargoShip;}
   get anchored():boolean{return this.event?.stage==='anchored';}
   private get player():Vec3{return this.host.state().player.position;}
@@ -51,23 +54,25 @@ export class ShipService{
     if(this.dead){model.dispose();return;}this.model=model;model.root.name='Freighter';model.root.traverse(o=>{if(o instanceof THREE.LOD){o.levels[1]!.distance=LOD[0];o.levels[2]!.distance=LOD[1];}});model.root.visible=false;this.host.scene.add(model.root);this.host.shown(model.root);
   }
   /** Is the water ahead of the hull free of the player and his boats? */
-  private free():boolean{const way=this.way;if(way===null)return true;const at=cargoPose(this.berth,way);return ![this.player].some(p=>{const l=shipLocal(at,p);return p.y<9&&Math.abs(l.x)<SHIP.WIDE+3&&l.z>-SHIP.HALF-4&&l.z<SHIP.HALF+55;});}
+  private free():boolean{const way=this.way;if(way===null)return true;const at=cargoPose(this.berth,way);return ![this.player].some(p=>{const l=shipLocal(at,p);return p.y<9&&Math.abs(l.x)<(this.onPier(p,l.x)?SHIP.WIDE-.3:SHIP.WIDE+3)&&l.z>-SHIP.HALF-4&&l.z<SHIP.HALF+55;});}
+  private onPier(p:Vec3,x:number):boolean{return this.host.docked&&x>SHIP.WIDE-1.2&&p.y>1.5;}
   /** Whoever is still in the way of the hull is set aside, never run over. */
   private aside(way:number):void{
     const at=cargoPose(this.berth,way),move=(p:{x:number;z:number},room:number)=>{const l=shipLocal(at,p);if(Math.abs(l.x)>=SHIP.WIDE+room||Math.abs(l.z)>=SHIP.HALF+3)return null;return shipWorld(at,(l.x<0?-1:1)*(SHIP.WIDE+room+.2),l.z);};
-    const p=this.player,to=p.y<12?move(p,1):null;if(to)this.host.put({x:to.x,y:Math.min(p.y,-.4),z:to.z});for(const boat of this.host.boats()){const q=move(boat,2.5);if(q){boat.x=q.x;boat.z=q.z;}}
+    const p=this.player,pier=this.onPier(p,shipLocal(at,p).x),to=p.y<12?move(p,pier?0:1):null;if(to)this.host.put({x:to.x,y:pier?p.y:Math.min(p.y,-.4),z:to.z});for(const boat of this.host.boats()){const q=move(boat,2.5);if(q){boat.x=q.x;boat.z=q.z;}}
   }
   private bring():void{
     // Everything the player left on board is put ashore; nothing is lost with the ship.
     const s=this.host.state(),shore=this.berth.shore;let n=0;const land=()=>{const a=n++*2.4,r=.8+n*.12;return{x:shore.x+Math.cos(a)*r,y:shore.y+.1,z:shore.z+Math.sin(a)*r};},aboard=(p:Vec3)=>{const l=shipLocal(this.berth,p);return p.y>.8&&p.y<24&&Math.abs(l.x)<SHIP.WIDE&&Math.abs(l.z)<SHIP.HALF;};
-    for(const d of s.drops)if(aboard(d.position))d.position=land();for(const x of s.progression?.stations??[])if(aboard(x.position)&&!x.id.startsWith('event-cargo-'))x.position=land();if(n)this.host.notify('Věci z paluby vyložili na nejbližším břehu','Things left on deck were put ashore');
-    if(aboard(this.player)){const l=shipLocal(this.berth,this.player),to=shipWorld(this.berth,(l.x<0?-1:1)*(SHIP.WIDE+2),Math.min(38,Math.max(-40,l.z)));this.host.put({x:to.x,y:-.5,z:to.z});this.host.notify('Loď zvedla kotvy · posádka tě poslala přes palubu','The ship weighed anchor · the crew put you overboard');}
+    for(const d of s.drops)if(aboard(d.position))d.position=land();for(const x of s.progression?.stations??[])if(aboard(x.position)&&!x.id.startsWith('event-cargo-'))x.position=land();if(n)this.host.notify('Věci z paluby vyložili na nejbližším břehu','Things left on deck were put ashore on the quay');
+    if(aboard(this.player)&&this.host.docked){const to=shipWorld(this.berth,SHIP.WIDE+2.4,-4.4);this.host.put({x:to.x,y:2.72,z:to.z});this.host.notify('Loď odvazuje lana · posádka tě vysadila na molu','The ship casts off · the crew put you ashore on the pier');}
+    else if(aboard(this.player)){const l=shipLocal(this.berth,this.player),to=shipWorld(this.berth,(l.x<0?-1:1)*(SHIP.WIDE+2),Math.min(38,Math.max(-40,l.z)));this.host.put({x:to.x,y:-.5,z:to.z});this.host.notify('Loď zvedla kotvy · posádka tě poslala přes palubu','The ship weighed anchor · the crew put you overboard');}
   }
   private tell(news:CargoNews):void{
     const h=this.host,e=this.event;if(news==='warn'){const left=Math.round(cargoLeft(e!));this.horn=left<30?4:2.6;h.notify(`Nákladní loď odpluje za ${left<60?`${left} s`:`${Math.round(left/60)} min`}`,`The freighter leaves in ${left<60?`${left} s`:`${Math.round(left/60)} min`}`);return;}
     if(news==='open'){h.sound('device.gate',this.safe.position);h.notify('Lodní trezor je otevřený','The ship safe is open');h.changed();h.save();return;}
     if(news==='coming'){this.horn=4.5;h.notify('Blíží se nákladní loď · místo je na mapě','A freighter is coming · marked on the map');}
-    if(news==='anchored'){this.horn=2;h.changed();h.notify('Nákladní loď zakotvila na 25 minut · schody vedou z vody na obou bocích','The freighter lies at anchor for 25 minutes · stairs lead out of the water on both sides');h.sound('rig.chain',{x:this.berth.x,y:4,z:this.berth.z});}
+    if(news==='anchored'){this.horn=2;h.changed();if(h.docked)h.notify('Nákladní loď kotví v přístavu na 25 minut · na palubu vede můstek z mola','The freighter is docked in the Harbor for 25 minutes · a plate leads from the pier to its stairs');else h.notify('Nákladní loď zakotvila na 25 minut · schody vedou z vody na obou bocích','The freighter lies at anchor for 25 minutes · stairs lead out of the water on both sides');h.sound('rig.chain',{x:this.berth.x,y:4,z:this.berth.z});}
     if(news==='leaving'){this.horn=6;this.bring();this.settle();h.changed();}
     if(news!=='gone')h.save();
   }
@@ -79,6 +84,7 @@ export class ShipService{
   }
   draw(eye:Vec3,elapsed:number):void{
     const root=this.model?.root;if(!root)return;const way=this.way;root.visible=way!==null&&Math.hypot(eye.x-this.berth.x,eye.z-this.berth.z)<SEEN+SHIP.RUN;if(!root.visible)return;const p=cargoPose(this.berth,way!),moving=way!==0,lod=root.children[0]!;
+    if(!this.pools.mesh.parent)lod.add(this.pools.mesh);this.pools.set(this.host.night());
     // A hull under way leans a little; at anchor it lies as still as its solid pieces.
     siteMatrix({...this.site,x:p.x,z:p.z},lod.matrix);if(moving){const calm=Math.min(1,Math.abs(way!)/60);lod.matrix.multiply(new THREE.Matrix4().makeRotationZ(Math.sin(elapsed*.5)*.012*calm)).multiply(new THREE.Matrix4().makeRotationX(Math.sin(elapsed*.37)*.004*calm));}lod.matrix.decompose(lod.position,lod.quaternion,lod.scale);root.updateMatrixWorld(true);
   }
@@ -89,5 +95,5 @@ export class ShipService{
   static lamps(b:ShipBerth,on:()=>boolean):{id:string;position:Vec3;color:number;power:number;on():boolean}[]{return([[-.9,33.4,11.6],[0,4.2,12.8],[0,-22.2,12.8],[0,-34,12.4],[-4,-29.4,12.4]] as const).map(([x,z,y],i)=>({id:`ship-lamp-${i}`,position:{...shipWorld(b,x,z),y},color:i===3?0xffdba8:0xe4f1ff,power:i===3?12:26,on}));}
   call():boolean{const sent=callCargo(this.host.state());if(sent)this.tell('coming');return sent;}
   report(){return{berth:this.berth,event:this.event?{...this.event}:null,way:this.way,solid:this.solid,crew:this.crew.map(a=>({id:a.id,state:a.state,...a.position})),crates:this.crates,model:!!this.model,shown:!!this.model?.root.visible};}
-  dispose():void{this.dead=true;this.host.physics.removeStructure(ID);for(const a of this.crew)this.host.leave(a);this.crew=[];this.host.interactions.remove(`${ID}-safe`);this.safe.removeFromParent();this.safe.geometry.dispose();(this.safe.material as THREE.Material).dispose();this.model?.dispose();this.model=null;}
+  dispose():void{this.dead=true;this.host.physics.removeStructure(ID);for(const a of this.crew)this.host.leave(a);this.crew=[];this.host.interactions.remove(`${ID}-safe`);this.safe.removeFromParent();this.safe.geometry.dispose();(this.safe.material as THREE.Material).dispose();this.pools.dispose();this.model?.dispose();this.model=null;}
 }

@@ -13,7 +13,9 @@ const POST_GATE=POST.GATE;
  * The railway is one closed line, half of it on the surface and half under ground. Roads form a network with a ring as far as the coast allows.
  */
 export interface TransportLand{readonly halfSize:number;readonly spawn:{x:number;z:number};readonly fresh:FreshWaterPlan|null;heightAt(x:number,z:number):number}
-export interface TransportPlace{id:string;kind:number;x:number;z:number}
+export interface TransportPlace{id:string;kind:number;x:number;z:number;/** Only for a harbour: `x`, `z` is the gate in its back wall, the yard lies this way from it, on this height. */yard?:{yaw:number;y:number}}
+/** Is a point in the yard of a harbour, or before its quay? */
+const inYard=(p:TransportPlace,x:number,z:number,room=0):boolean=>{if(!p.yard)return false;const dx=x-p.x,dz=z-p.z,s=Math.sin(p.yard.yaw),c=Math.cos(p.yard.yaw),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<44+room&&lz>-3-room&&lz<112;};
 export interface Way{x:number;y:number;z:number}
 export type RoadClass='main'|'side'|'track';
 export interface Span{from:number;to:number}
@@ -86,7 +88,7 @@ export const PLACE_CLEAR=24;
 export const OPEN_LOW=2.2;
 function*planRail(land:TransportLand,places:readonly TransportPlace[]):Steps<RailLine|null>{
   const router=new Router(land,16),{h}=router,fresh=land.fresh,middle={x:0,z:0};
-  const lake=(x:number,z:number)=>fresh?Math.min(...fresh.lakes.map(l=>lakeEdge(l,x,z))):Infinity,near=(x:number,z:number,skip?:string)=>places.some(p=>p.id!==skip&&hypot(p.x-x,p.z-z)<(p.kind===TRADING_POST?62:34));
+  const lake=(x:number,z:number)=>fresh?Math.min(...fresh.lakes.map(l=>lakeEdge(l,x,z))):Infinity,near=(x:number,z:number,skip?:string)=>places.some(p=>p.id!==skip&&(hypot(p.x-x,p.z-z)<(p.kind===TRADING_POST?62:34)||inYard(p,x,z,14)));
   // Every place that has level ground some way off is a possible stop.
   yield;const spots=places.filter(p=>p.kind<18&&p.kind!==5&&p.kind!==6&&p.kind!==11&&p.kind!==16).flatMap(place=>{let best:{x:number;z:number;h:number;rough:number}|null=null;for(let a=0;a<24;a++)for(const d of [44,54]){const x=place.x+Math.cos(a*Math.PI/12)*d,z=place.z+Math.sin(a*Math.PI/12)*d;if(hypot(x-land.spawn.x,z-land.spawn.z)<60||near(x,z)||fresh&&freshWaterDistance(fresh,x,z)<24)continue;let low=Infinity,high=-Infinity;for(let i=0;i<8;i++)for(const r of [8,18]){const g=land.heightAt(x+Math.cos(i*Math.PI/4)*r,z+Math.sin(i*Math.PI/4)*r);low=Math.min(low,g);high=Math.max(high,g);}if(low<4||high>48)continue;const rough=high-low;if(!best||rough<best.rough)best={x,z,h:(low+high)/2,rough};}return best&&best.rough<9?[{...best,place:place.id,angle:Math.atan2(best.z-middle.z,best.x-middle.x)}]:[];});
   if(spots.length<4)return null;
@@ -130,7 +132,7 @@ function*planRail(land:TransportLand,places:readonly TransportPlace[]):Steps<Rai
   const portals:number[]=[];for(let i=0;i<n;i++)if((bed[i]==='tunnel')!==(bed[(i+1)%n]==='tunnel'))portals.push(i*RAIL_STEP+RAIL_STEP/2);
   const dirAt=(i:number)=>{const a=line[(i+n-3)%n]!,b=line[(i+3)%n]!,l=hypot(b.x-a.x,b.z-a.z)||1;return{dx:(b.x-a.x)/l,dz:(b.z-a.z)/l};};let bad=0;
   // In the open the line keeps clear of every place, also where a curve was widened or a tunnel comes up.
-  for(let i=0;i<n;i++)if(bed[i]!=='tunnel'&&places.some(p=>hypot(p.x-line[i]!.x,p.z-line[i]!.z)<(p.kind===TRADING_POST?46:PLACE_CLEAR)))bad+=40;
+  for(let i=0;i<n;i++)if(bed[i]!=='tunnel'&&places.some(p=>hypot(p.x-line[i]!.x,p.z-line[i]!.z)<(p.kind===TRADING_POST?46:PLACE_CLEAR)||inYard(p,line[i]!.x,line[i]!.z,6)))bad+=40;
   // Nothing of the open line lies near the level of the sea, and no mouth opens under a high cliff.
   for(let i=0;i<n;i++){if(bed[i]!=='tunnel'){if(y[i]!<OPEN_LOW)bad+=40;}else for(const k of [-1,1])if(bed[(i+k+n)%n]!=='tunnel')bad+=Math.max(0,ground[(i-k*2+n)%n]!-y[i]!-13)*6;}
   // Platforms in the open keep their ramps and a little track clear of tunnel mouths.
@@ -151,18 +153,18 @@ function*planRail(land:TransportLand,places:readonly TransportPlace[]):Steps<Rai
 /** Stops join the road network like small places. */
 const STOP_KIND=99;
 function planRoads(land:TransportLand,sites:readonly TransportPlace[],rail:RailLine|null):{roads:Road[];junctions:Junction[]}{
-  const places=[...sites,...rail?.stops.map(s=>{const p=rail.points[s.at/RAIL_STEP]!,q=rail.points[(s.at/RAIL_STEP+1)%rail.points.length]!,l=hypot(q.x-p.x,q.z-p.z)||1;return{id:s.id,kind:STOP_KIND,x:s.lot?.x??s.entrance?.x??p.x-(q.z-p.z)/l*s.side*9,z:s.lot?.z??s.entrance?.z??p.z+(q.x-p.x)/l*s.side*9};})??[]];
+  const places:TransportPlace[]=[...sites,...rail?.stops.map(s=>{const p=rail.points[s.at/RAIL_STEP]!,q=rail.points[(s.at/RAIL_STEP+1)%rail.points.length]!,l=hypot(q.x-p.x,q.z-p.z)||1;return{id:s.id,kind:STOP_KIND,x:s.lot?.x??s.entrance?.x??p.x-(q.z-p.z)/l*s.side*9,z:s.lot?.z??s.entrance?.z??p.z+(q.x-p.x)/l*s.side*9};})??[]];
   const router=new Router(land,CELL),{h,n}=router,fresh=land.fresh,cost=new Float32Array(h.length),railNear=new Map<number,number>();
   if(rail)rail.points.forEach((p,i)=>{if(rail.bed[i]==='tunnel')return;const id=router.id(p.x,p.z);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const q=id+dz*n+dx;if(!railNear.has(q)||dx===0&&dz===0)railNear.set(q,i);}});
   for(let i=0;i<cost.length;i++){const p=router.at(i),g=h[i]!;let low=g;for(const [dx,dz] of [[8,0],[-8,0],[0,8],[0,-8]] as const)low=Math.min(low,land.heightAt(p.x+dx,p.z+dz));let v=low<1.9?Infinity:1+Math.pow(Math.max(0,g-20)/22,2)*2+Math.max(0,1-(low-1.9)/3)*2;
     if(fresh){if(fresh.lakes.some(l=>lakeEdge(l,p.x,p.z)<12))v=Infinity;else if(freshWaterDistance(fresh,p.x,p.z)<8)v=v===Infinity?Infinity:v+9;}
-    if(places.some(q=>q.kind!==18&&hypot(q.x-p.x,q.z-p.z)<(q.kind===STOP_KIND?15:q.kind===TRADING_POST?46:25)))v=Infinity;if(rail?.stops.some(s=>s.lot&&s.entrance&&hypot(s.entrance.x-p.x,s.entrance.z-p.z)<14))v=Infinity;if(hypot(land.spawn.x-p.x,land.spawn.z-p.z)<24)v=Infinity;if(railNear.has(i)){const at=railNear.get(i)!;v+=5+Math.max(0,Math.abs(g-rail!.points[at]!.y)-1.5)*9;if(rail!.stops.some(s=>!s.under&&Math.abs(((at-s.at/RAIL_STEP+rail!.points.length*1.5)%rail!.points.length)-rail!.points.length/2)<STOP_FLAT+3)||rail!.portals.some(q=>Math.abs(q/RAIL_STEP-at)<5))v=Infinity;}cost[i]=v;}
+    if(places.some(q=>q.kind!==18&&hypot(q.x-p.x,q.z-p.z)<(q.kind===STOP_KIND?15:q.kind===TRADING_POST?46:25)||inYard(q,p.x,p.z,4)))v=Infinity;if(rail?.stops.some(s=>s.lot&&s.entrance&&hypot(s.entrance.x-p.x,s.entrance.z-p.z)<14))v=Infinity;if(hypot(land.spawn.x-p.x,land.spawn.z-p.z)<24)v=Infinity;if(railNear.has(i)){const at=railNear.get(i)!;v+=5+Math.max(0,Math.abs(g-rail!.points[at]!.y)-1.5)*9;if(rail!.stops.some(s=>!s.under&&Math.abs(((at-s.at/RAIL_STEP+rail!.points.length*1.5)%rail!.points.length)-rail!.points.length/2)<STOP_FLAT+3)||rail!.portals.some(q=>Math.abs(q/RAIL_STEP-at)<5))v=Infinity;}cost[i]=v;}
   const edges=new Map<string,{a:number;b:number;kind:RoadClass}>(),onRoad=new Uint8Array(h.length),key=(a:number,b:number)=>a<b?`${a}:${b}`:`${b}:${a}`;
   const price=(a:number,b:number,l:number,known=.3)=>{if(cost[b]===Infinity)return Infinity;const grade=Math.abs(h[b]!-h[a]!)/l;if(grade>.75)return Infinity;if(railNear.has(a)&&railNear.has(b)&&onRoad[b]===0){/* along the rails is dear, across them cheap */const i=railNear.get(b)!,p=rail!.points[i]!,q=rail!.points[(i+1)%rail!.points.length]!,u=router.at(a),v=router.at(b),dot=Math.abs((q.x-p.x)*(v.x-u.x)+(q.z-p.z)*(v.z-u.z))/(hypot(q.x-p.x,q.z-p.z)*l||1);if(dot>.72)return l*30;}
     return l*(edges.has(key(a,b))?known:(cost[a]!+cost[b]!)*.5+grade*grade*110+Math.max(0,grade-.11)*120);};
   const lay=(way:readonly number[],kind:RoadClass)=>{for(let i=1;i<way.length;i++){const k=key(way[i-1]!,way[i]!);if(!edges.has(k))edges.set(k,{a:way[i-1]!,b:way[i]!,kind});}for(const id of way)onRoad[id]=1;};
   // A car park is entered from the side away from the station.
-  const lots=new Map((rail?.stops??[]).flatMap(s=>s.lot?[[s.id,s.lot] as const]:[])),behind=(id:string,x:number,z:number)=>{const l=lots.get(id);return !!l&&(x-l.x)*Math.sin(l.yaw)+(z-l.z)*Math.cos(l.yaw)<-.15*hypot(x-l.x,z-l.z);};
+  const lots=new Map((rail?.stops??[]).flatMap(s=>s.lot?[[s.id,s.lot] as const]:[])),behind=(id:string,x:number,z:number)=>{const l=lots.get(id);if(l)return(x-l.x)*Math.sin(l.yaw)+(z-l.z)*Math.cos(l.yaw)<-.15*hypot(x-l.x,z-l.z);/* and a harbour from its land side */const p=places.find(q=>q.id===id);return !!p?.yard&&(x-p.x)*Math.sin(p.yard.yaw)+(z-p.z)*Math.cos(p.yard.yaw)>-.35*hypot(x-p.x,z-p.z);};
   // Every place has a gate: the best open cell some way in front of it. The ring joins the gates of the large places.
   const gates=new Map<string,number>(),gate=(p:TransportPlace)=>{let best=-1,v=Infinity;for(let a=0;a<32;a++)for(const d of p.kind===STOP_KIND?[19,25,31,40]:p.kind===TRADING_POST?[52,60,68]:[31,39,48,58]){const id=router.id(p.x+Math.cos(a*Math.PI/16)*d,p.z+Math.sin(a*Math.PI/16)*d);if(cost[id]===Infinity)continue;const q=router.at(id);if(behind(p.id,q.x,q.z))continue;const s=cost[id]!+Math.max(0,Math.abs(h[id]!-land.heightAt(p.x,p.z))-d*.12)*3+hypot(q.x-p.x,q.z-p.z)*.05+hypot(q.x,q.z)*.004;if(s<v){v=s;best=id;}}return best;};
   for(const p of places)if(p.kind!==18){const id=gate(p);if(id>=0)gates.set(p.id,id);}
@@ -204,7 +206,7 @@ function planRoads(land:TransportLand,sites:readonly TransportPlace[],rail:RailL
   };
   drafts.forEach(build);const junctionHeight=new Map(nodes);
   // A dirt track into every yard, from the nearest point of a road; the yard keeps its height.
-  /* the yard of an underground stop is levelled to the floor of its house */const floorOf=(p:TransportPlace)=>{const s=rail?.stops.find(s=>s.id===p.id);return s?s.lot?s.lot.y:s.entrance?s.entrance.y-.12:rail!.points[Math.round(s.at/RAIL_STEP)%rail!.points.length]!.y-RAIL_TOP:land.heightAt(p.x,p.z);};
+  /* the yard of an underground stop is levelled to the floor of its house */const floorOf=(p:TransportPlace)=>{const s=rail?.stops.find(s=>s.id===p.id);return s?s.lot?s.lot.y:s.entrance?s.entrance.y-.12:rail!.points[Math.round(s.at/RAIL_STEP)%rail!.points.length]!.y-RAIL_TOP:p.yard?.y??land.heightAt(p.x,p.z);};
   const paved=roads.slice();for(const p of places){const id=gates.get(p.id);if(id===undefined||!around.has(id))continue;let from:Way|null=null,least=Infinity;for(const road of paved)road.points.forEach((q,i)=>{if(road.bridges.some(b=>i>=b.from-2&&i<=b.to+2)||behind(p.id,q.x,q.z))return;const y=floorOf(p),d=hypot(q.x-p.x,q.z-p.z)+Math.max(0,Math.abs(q.y-y)-hypot(q.x-p.x,q.z-p.z)*.2)*4;if(d<least){least=d;from=q;}});
     const g=from as Way|null;if(!g||hypot(g.x-p.x,g.z-p.z)>90)continue;const before=drafts.length;yards.add(p.id);nodes.delete(`node-${id}`);const end=p.kind===TRADING_POST?1-POST_GATE/hypot(g.x-p.x,g.z-p.z):1,parts=p.kind===TRADING_POST?12:6;draft(Array.from({length:parts+1},(_,i)=>({x:g.x+(p.x-g.x)*end*i/parts,z:g.z+(p.z-g.z)*end*i/parts})),'track',[`node-${id}`,p.id],g.y,floorOf(p));if(drafts.length>before)build(drafts.at(-1)!);nodes.set(`node-${id}`,junctionHeight.get(`node-${id}`)!);}
   const junctions=[...around.entries()].filter(([,list])=>list.length>2).map(([id,list])=>({id:`node-${id}`,...router.at(id),y:nodes.get(`node-${id}`)??high(id),roads:list.length}));

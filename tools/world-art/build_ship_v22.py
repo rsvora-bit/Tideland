@@ -66,7 +66,11 @@ def site23(a):
     for s in (-1, 1): [solid(a, ((V(q) - V(p)).length, .12, 1.0), (s * (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, FORE + .5), (0, 0, s * math.atan2(q[1] - p[1], q[0] - p[0]) if s > 0 else -math.atan2(q[1] - p[1], q[0] - p[0]))) for p, q in zip(pts, pts[1:])]
     rail(a, [(-half(f, 6) + .2, -31.6, FORE), (-3.7, -31.6, FORE)]); rail(a, [(-2.3, -31.6, FORE), (2.3, -31.6, FORE)]); rail(a, [(3.7, -31.6, FORE), (half(f, 6) - .2, -31.6, FORE)]); [flight(a, s * 3.0, -27.9, MAIN, -31.5, FORE) for s in (-1, 1)]
     # gangways out of the water on both sides
-    for s in (-1, 1): x = s * (B + .86); flight(a, x, 14.6, -1.5, 5.7, MAIN, 1.2, (s,)); a.box('steel', (1.5, 1.9, .10), (s * (B + .72), 4.8, MAIN - .05), tint=.8, bev=0); solid(a, (1.7, 1.9, .16), (s * (B + .68), 4.8, MAIN - .08)); rail(a, [(s * (B + 1.44), 5.7, MAIN), (s * (B + 1.44), 3.9, MAIN), (s * (B - .05), 3.9, MAIN)]); place(a, f'stall{(s + 1) // 2}', x, 13.2, pi, -.5); [beam(a, 'steel', (s * (B - .2), q, z), (x, q, z), .08, k=1, tint=.6) for q, z in ((11.4, .5), (8.2, 2.6))]
+    for s in (-1, 1):
+        x = s * (B + .86); flight(a, x, 14.6, -1.5, 5.7, MAIN, 1.2, ()); at = lambda y: -1.5 + (14.6 - y) / 8.9 * (MAIN + 1.5)
+        for q0, q1 in ((14.6, 9.3), (7.4, 5.7)):   # the gap is where the plate of the Harbor pier (build_harbor_v22.py) meets the stairs
+            [a.tube('enamel', [(x + s * .6, q0, at(q0) + h), (x + s * .6, q1, at(q1) + h)], .022, k=1, seg=5, tint=WHITE) for h in (1.0, .55)]; [a.tube('enamel', [(x + s * .6, q, at(q)), (x + s * .6, q, at(q) + 1.0)], .02, k=1, seg=5, tint=WHITE) for q in (q0, (q0 + q1) / 2, q1)]; solid(a, (.06, math.hypot(q1 - q0, at(q1) - at(q0)), 1.0), (x + s * .6, (q0 + q1) / 2, (at(q0) + at(q1)) / 2 + .5), (-math.atan2(at(q1) - at(q0), q0 - q1), 0, 0))
+        a.box('steel', (1.5, 1.9, .10), (s * (B + .72), 4.8, MAIN - .05), tint=.8, bev=0); solid(a, (1.7, 1.9, .16), (s * (B + .68), 4.8, MAIN - .08)); rail(a, [(s * (B + 1.44), 5.7, MAIN), (s * (B + 1.44), 3.9, MAIN), (s * (B - .05), 3.9, MAIN)]); place(a, f'stall{(s + 1) // 2}', x, 13.2, pi, -.5); [beam(a, 'steel', (s * (B - .2), q, z), (x, q, z), .08, k=1, tint=.6) for q, z in ((11.4, .5), (8.2, 2.6))]
     # two hatches with stacked containers; the aisles beside them and the cross aisle stay free
     r = random.Random(23); n = 0
     for h, (y0, rows) in enumerate(((-26.3, 4), (6.9, 3))):

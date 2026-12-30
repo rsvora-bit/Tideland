@@ -90,10 +90,11 @@ export class IslandTerrain {
       climateWeights[i*4]=arid;climateWeights[i*4+1]=snow;climateWeights[i*4+2]=forest;climateWeights[i*4+3]=marsh;
   }
   /** Levels the yards of landmark sites into terraces that blend into the slope around them. Heights, normals and surface weights follow. */
-  levelSites(yards:readonly {x:number;z:number;y:number;inner:number;outer:number}[]):void{
+  levelSites(yards:readonly {x:number;z:number;y:number;inner:number;outer:number;/** Before a quay the ground falls to the sea bed: the way it looks, metres from the middle of the yard, half its length. */quay?:{yaw:number;at:number;wide:number}}[]):void{
     const n=this.resolution,p=this.geometry.getAttribute('position') as THREE.BufferAttribute,touched=new Set<number>();
     for(const yard of yards){const x0=Math.max(0,Math.floor((yard.x-yard.outer+this.halfSize)/this.step)),x1=Math.min(n,Math.ceil((yard.x+yard.outer+this.halfSize)/this.step)),z0=Math.max(0,Math.floor((yard.z-yard.outer+this.halfSize)/this.step)),z1=Math.min(n,Math.ceil((yard.z+yard.outer+this.halfSize)/this.step));
-      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const i=j*(n+1)+k,d=Math.hypot(p.getX(i)-yard.x,p.getZ(i)-yard.z);if(d>=yard.outer)continue;const h=this.heights[i]!,w=1-smoothstep(yard.inner,yard.outer,d);this.heights[i]=h+(yard.y-h)*w;touched.add(i);}}
+      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const i=j*(n+1)+k,d=Math.hypot(p.getX(i)-yard.x,p.getZ(i)-yard.z);if(d>=yard.outer)continue;const h=this.heights[i]!,w=1-smoothstep(yard.inner,yard.outer,d),q=yard.quay;let v=h+(yard.y-h)*w;
+        if(q){const dx=p.getX(i)-yard.x,dz=p.getZ(i)-yard.z,out=dx*Math.sin(q.yaw)+dz*Math.cos(q.yaw)-q.at,along=Math.abs(dx*Math.cos(q.yaw)-dz*Math.sin(q.yaw));if(out>0){const near=1-smoothstep(q.wide+2,q.wide+16,along),sea=Math.min(h,-1.6-out*.16);v=v+(sea-v)*near;}}this.heights[i]=v;touched.add(i);}}
     this.settle(touched);
   }
   /** Gives single corners of the ground a new height: the beds of roads and railways. */
