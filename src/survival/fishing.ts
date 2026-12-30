@@ -8,11 +8,14 @@ import {freshLevelAt,freshSheetAt,type FreshWaterPlan} from '../world/freshWater
 export const FISHING={CELL:32,FRESH:5,SEA:8,RENEW_SECONDS:420,/** Shallowest water that holds fish. */DEPTH:.35,REACH:18,LINE:24,TRAP_SECONDS:240} as const;
 export type FishingMemory=Record<string,{caught:number;at:number}>;
 export interface FishingSpot {key:string;fresh:boolean;level:number;depth:number;/** 0 in still water, 1 in rapids. */flow:number;/** Ground beside the water lies high. */high:boolean}
-export type FishName='trout'|'perch'|'pike'|'mackerel'|'flounder'|'cod';
+export type FishName='trout'|'perch'|'pike'|'mackerel'|'flounder'|'cod'|/* v0.22 */'roach'|'char'|'eel'|'zander'|'herring'|'bass'|'redfish';
+export type BaitId='bait'|'berries'|'rawMeat';
 /** Portions of raw fish, how hard it pulls and its length in metres. */
 export const CATCH:Readonly<Record<FishName,{portions:number;pull:number;size:number;en:string;cs:string}>>={
   perch:{portions:1,pull:.50,size:.26,en:'perch',cs:'okoun'},trout:{portions:1,pull:.66,size:.34,en:'trout',cs:'pstruh'},pike:{portions:3,pull:.94,size:.78,en:'pike',cs:'štika'},
   flounder:{portions:1,pull:.48,size:.3,en:'flounder',cs:'platýs'},mackerel:{portions:2,pull:.76,size:.42,en:'mackerel',cs:'makrela'},cod:{portions:3,pull:.90,size:.7,en:'cod',cs:'treska'},
+  roach:{portions:1,pull:.46,size:.24,en:'roach',cs:'plotice'},char:{portions:1,pull:.70,size:.36,en:'arctic char',cs:'siven'},eel:{portions:1,pull:.62,size:.6,en:'eel',cs:'úhoř'},zander:{portions:3,pull:.88,size:.68,en:'zander',cs:'candát'},
+  herring:{portions:2,pull:.66,size:.32,en:'herring',cs:'sleď'},bass:{portions:2,pull:.84,size:.52,en:'sea bass',cs:'mořský vlk'},redfish:{portions:3,pull:.86,size:.46,en:'redfish',cs:'okouník mořský'},
 };
 /** The water at one place, or null where nobody can fish: on land and where it is too shallow. */
 export function fishingSpot(plan:FreshWaterPlan|null|undefined,x:number,z:number,heightAt:(x:number,z:number)=>number,sea=0):FishingSpot|null{
@@ -34,6 +37,26 @@ export function takeFish(memory:FishingMemory,spot:Pick<FishingSpot,'key'|'fresh
 }
 export function validFishing(value:unknown,elapsed:number):value is FishingMemory{
   return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length<=4096&&Object.entries(value).every(([key,m])=>/^[fs]-?\d{1,4}:-?\d{1,4}$/.test(key)&&!!m&&typeof m==='object'&&Number.isInteger(m.caught)&&m.caught>0&&m.caught<=FISHING.SEA&&Number.isFinite(m.at)&&m.at>=0&&m.at<=elapsed);
+}
+/** What the player hooks on. Meat draws the big hunters but takes longer and costs a meal; berries bring small fish soon. */
+export const BAITS:Readonly<Record<BaitId,{power:number;wait:number;en:string;cs:string;note:readonly [string,string]}>>={
+  bait:{power:1,wait:1,en:'bait',cs:'návnada',note:['any fish','jakákoli ryba']},berries:{power:1.6,wait:.8,en:'berries',cs:'plody',note:['small fish, soon','menší ryby, dřív']},rawMeat:{power:.5,wait:1.25,en:'raw meat',cs:'syrové maso',note:['big hunters, slowly','velcí dravci, pomalu']},
+};
+export const BAIT_ORDER=Object.keys(BAITS) as BaitId[];
+/** The roll of `whichFish` as the bait bends it: high rolls are the big fish. */
+export const baited=(roll:number,bait:BaitId):number=>Math.pow(roll,BAITS[bait].power);
+export interface Waters{/** 0 cold to 1 warm. */warmth:number;marsh:boolean;hour:number;rain:number;storm:number}
+/** Which kind of its size bites here and now. The size, and with it the food, is settled before by `whichFish`; this only gives it a name. */
+export function kindOf(base:FishName,spot:Pick<FishingSpot,'depth'>,w:Waters,roll:number):FishName{
+  const night=w.hour<5||w.hour>20.5,dusk=night||w.hour<8||w.hour>18;
+  switch(base){
+    case 'perch':return (night||w.rain>.4)&&roll<(w.marsh?.6:.35)?'eel':(w.marsh||w.warmth>.55)&&roll>.45||roll>.8?'roach':'perch';
+    case 'trout':return roll<(w.warmth<.34?.7:.12)?'char':'trout';
+    case 'pike':return roll<(dusk||w.rain>.4?.6:.2)?'zander':'pike';
+    case 'mackerel':return roll<(w.storm>.3||w.rain>.5?.5:.15)?'bass':roll>(w.warmth<.4?.45:.78)?'herring':'mackerel';
+    case 'cod':return roll<Math.min(.65,Math.max(.12,(spot.depth-7)*.09))?'redfish':'cod';
+    default:return base;
+  }
 }
 export function whichFish(spot:FishingSpot,roll:number):FishName{
   if(spot.fresh)return spot.flow>.12||spot.high?'trout':spot.depth>1.3&&roll>.82?'pike':'perch';
