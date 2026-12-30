@@ -20,7 +20,7 @@ describe('the small oil rig',()=>{
     const at=rigWorld(r,-2.5,0,20);expect(heightAt(at.x,at.z)).toBeLessThan(-6);let land=0;for(let d=0;d<800&&!land;d+=8){const p=rigWorld(r,0,0,20+d);if(heightAt(p.x,p.z)>-1.2)land=d;}expect(land).toBeGreaterThan(90);expect(land).toBeLessThan(700);
     expect(planRig({seed,half:terrain.halfSize,heightAt,labs,busy:[],start:terrain.spawn})).toEqual(r);
   });
-  it('exists only in worlds of revision 14; a test build can make the island before it',()=>{expect(newWorldRevision('',false)).toBe(14);expect(newWorldRevision('?world=13',true)).toBe(13);expect(newWorldRevision('?world=13',false)).toBe(14);const state=new GameSimulation(5,{x:0,y:4,z:0}).state;expect(state.worldRevision).toBe(14);expect(validateGameState(state)).toBe(true);});
+  it('exists in worlds from revision 14 on; a test build can make the island before it',()=>{expect(newWorldRevision('?world=14',true)).toBe(14);expect(newWorldRevision('?world=13',true)).toBe(13);expect(newWorldRevision('?world=13',false)).toBe(15);const state=new GameSimulation(5,{x:0,y:4,z:0}).state;expect(state.worldRevision).toBe(15);expect(validateGameState(state)).toBe(true);});
   it('keeps flights, rooms and goods apart',()=>{
     for(const g of RIG_GOODS){const w=RIG_WALK[g.level]!;expect(g.x+g.w/2<=w.x0||g.x-g.w/2>=w.x1||g.z+g.d/2<=w.z0||g.z-g.d/2>=w.z1,`${g.what} on deck ${g.level}`).toBe(true);}
     for(const o of RIG_POSTS){const w=RIG_WALK[o.level]!;expect(o.x>w.x0&&o.x<w.x1&&o.z>w.z0&&o.z<w.z1).toBe(true);}for(const s of RIG_STAIRS)expect(Math.atan2(s.y1-s.y0,Math.hypot(s.x1-s.x0,s.z1-s.z0))*180/Math.PI).toBeLessThan(40);

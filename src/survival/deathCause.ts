@@ -3,6 +3,7 @@ import type {WildlifeActor,WildlifeSpecies} from '../combat/wildlife';
 
 const KILLER:Partial<Record<WildlifeSpecies,readonly [string,string]>>={
   islandWolf:['Killed by a wolf','Zabil tě vlk'],coastalBoar:['Killed by a boar','Zabil tě kanec'],brownBear:['Killed by a bear','Zabil tě medvěd'],mountainGoat:['Killed by a mountain goat','Zabila tě horská koza'],
+  polarBear:['Killed by a polar bear','Zabil tě lední medvěd'],snake:['Killed by a viper','Zabila tě zmije'],crocodile:['Killed by a crocodile','Zabil tě krokodýl'],shark:['Killed by a shark','Zabil tě žralok'],
   islandScavenger:['Killed by a scavenger','Zabil tě nájezdník'],
 };
 const REASON:Readonly<Record<string,readonly [string,string]>>={

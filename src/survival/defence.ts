@@ -25,8 +25,8 @@ const angleTo=(from:Vec3,to:Vec3)=>Math.atan2(to.x-from.x,to.z-from.z);
 export const turnBetween=(a:number,b:number):number=>{const d=(b-a)%(Math.PI*2);return d>Math.PI?d-Math.PI*2:d<-Math.PI?d+Math.PI*2:d;};
 const alive=(a:WildlifeActor)=>a.state!=='dead'&&a.health>0;
 /** Raiders and other armed people, wolves and bears, and a boar that has been hurt. Never the player, never game. */
-export const turretEnemy=(a:WildlifeActor):boolean=>alive(a)&&(a.species==='islandScavenger'||a.species==='islandWolf'||a.species==='brownBear'||a.species==='coastalBoar'&&a.angered);
-export const body=(a:WildlifeActor):Vec3=>({x:a.position.x,y:a.position.y+(a.species==='islandScavenger'?1.1:a.species==='brownBear'?.92:.62),z:a.position.z});
+export const turretEnemy=(a:WildlifeActor):boolean=>alive(a)&&(a.species==='islandScavenger'||a.species==='islandWolf'||a.species==='brownBear'||a.species==='polarBear'||a.species==='crocodile'&&!a.afloat||(a.species==='coastalBoar'||a.species==='snake')&&a.angered);
+export const body=(a:WildlifeActor):Vec3=>({x:a.position.x,y:a.position.y+(a.species==='islandScavenger'?1.1:a.species==='brownBear'||a.species==='polarBear'?.92:a.species==='crocodile'?.3:a.species==='snake'?.14:.62),z:a.position.z});
 
 export function trapTarget(s:Station,actors:readonly WildlifeActor[],clear:(from:Vec3,to:Vec3)=>boolean):WildlifeActor|null{
   let best:WildlifeActor|null=null,near:number=TRAP.REACH;const from={x:s.position.x,y:s.position.y+TRAP.MUZZLE,z:s.position.z};

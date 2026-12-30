@@ -291,7 +291,7 @@ export class GameSimulation implements Damageable {
     if (!Object.entries(effects).some(([key]) => stats[key as keyof typeof stats] < 100) && !TEAS[stack.itemId] && stack.itemId !== 'detoxPills') { this.onNotify('You do not need that right now'); return false; }
     for (const [key, amount] of Object.entries(effects)) stats[key as keyof typeof stats] = clamp(stats[key as keyof typeof stats] + (amount ?? 0));
     this.onNotify(`Used ${ITEMS[stack.itemId].displayName}`);
-    drinkTea(this.state, stack.itemId); if (stack.itemId === 'detoxPills') this.state.player.detox = LASTING.DETOX_SECONDS;
+    drinkTea(this.state, stack.itemId); if (stack.itemId === 'detoxPills') { this.state.player.detox = LASTING.DETOX_SECONDS; delete this.state.player.venom; }
     if (stack.itemId === 'herbTea') this.state.player.warmth = LASTING.TEA_SECONDS;
     // Condition 1 is an empty jug, so it never breaks.
     if (jug) { stack.condition = itemCondition(stack) - 1; return true; }
@@ -345,6 +345,8 @@ export class GameSimulation implements Damageable {
     const player = this.state.player; if (player.salve) { const used = Math.min(dt, player.salve); player.stats.health = clamp(player.stats.health + used * LASTING.SALVE_HEALTH / LASTING.SALVE_SECONDS); if ((player.salve -= used) <= 0 || player.stats.health >= 100) delete player.salve; }
     if (player.rush) { const used = Math.min(dt, player.rush); player.stats.health = clamp(player.stats.health + used * LASTING.SYRINGE_HEALTH / LASTING.SYRINGE_SECONDS); if ((player.rush -= used) <= 0) delete player.rush; }
     if (player.detox && (player.detox -= Math.min(dt, player.detox)) <= 0) delete player.detox;
+    // Venom weakens but never kills by itself.
+    if (player.venom) { const used = Math.min(dt, player.venom); if (player.stats.health > LASTING.VENOM_FLOOR) player.stats.health = Math.max(LASTING.VENOM_FLOOR, player.stats.health - used * LASTING.VENOM_HEALTH); if ((player.venom -= used) <= 0) delete player.venom; }
     const ended = tickBoost(this.state, dt); if (ended) this.onNotify('The tea has worn off');
     const doors = tickAccess(this.state, dt); if (doors.shut.length || doors.dark.length || doors.ready) this.onAccess?.(doors);
     if (player.warmth && (player.warmth -= Math.min(dt, player.warmth)) <= 0) delete player.warmth;

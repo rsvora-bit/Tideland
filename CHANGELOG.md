@@ -5,9 +5,20 @@ State of each area: [docs/v0.22](docs/v0.22/).
 ### Features
 
 - Garden: a large and a small planter, seeds of berries, yarrow and flax, watering can, moisture, four stages of growth, frost and drought, harvest. Rain and a rain collector nearby water the plants. Herbs and berries go on into teas and pills at the mixing table.
+- Five new animals: wild hens, vipers, polar bears, crocodiles and sharks, each with its own model, voice and habits. Vipers, crocodiles and sharks warn before they attack.
+- Snake venom drains health for a while; detox pills stop it.
+
+### Improvements
+
+- Wolf, boar, deer, fox, hare, goat and bear have new models with real tufts of fur and better proportions. They turn smoothly, lean with the slope, threaten or look up before they act, and fall when killed instead of vanishing.
+
+### Performance
+
+- Animals further away are animated in fewer steps.
 
 ### Save Compatibility
 
+- New worlds have revision 15. Worlds of earlier revisions keep their ground and places. New animals join them too, but dangerous ones on land keep 60 m from what you have built.
 - Gardens are optional data of a station; older saves open unchanged. A save with items of v0.22 cannot be opened by v0.21.
 
 ## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)
