@@ -59,8 +59,10 @@ const memories=(state:GameState):ContainerMemories=>ensureProgression(state).con
 export const containerPresent=(state:GameState,id:string)=>state.progression?.containers?.[id]?.emptied===undefined;
 /** Empties a container and hands out its contents once; null when it is already empty. */
 export function emptyContainer(state:GameState,seed:number,spot:ContainerSpot):ItemStack[]|null{
-  if(!containerPresent(state,spot.id))return null;const all=memories(state),cycle=all[spot.id]?.cycle??0;all[spot.id]={cycle,emptied:state.elapsed};return [...containerLoot(seed,spot.id,spot.kind,cycle),...(spot.nailed?nailedLoot(seed,spot.id,cycle):[]),...rareLoot(seed,spot.id,spot.kind,cycle),...(spot.prize??[]).map(stack=>({...stack}))];
+  if(!containerPresent(state,spot.id))return null;const loot=peekContainer(state,seed,spot),all=memories(state);all[spot.id]={cycle:all[spot.id]?.cycle??0,emptied:state.elapsed};return loot;
 }
+/** What lies in the one that stands there now, or lay in the one just opened. The plate of a crate is written from it. */
+export function peekContainer(state:GameState,seed:number,spot:ContainerSpot):ItemStack[]{const cycle=state.progression?.containers?.[spot.id]?.cycle??0;return [...containerLoot(seed,spot.id,spot.kind,cycle),...(spot.nailed?nailedLoot(seed,spot.id,cycle):[]),...rareLoot(seed,spot.id,spot.kind,cycle),...(spot.prize??[]).map(stack=>({...stack}))];}
 /** Hit points left, read from the saved state. */
 export function containerHealth(state:GameState,spot:ContainerSpot):number{const max=CONTAINERS[spot.kind].hp;return containerPresent(state,spot.id)?Math.max(0,max-(state.progression?.containers?.[spot.id]?.damage??0)):0;}
 /** One blow. A container breaks and gives its contents exactly once, however fast the blows come. */

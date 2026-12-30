@@ -22,10 +22,10 @@ export const OFFERS:ReadonlyMap<string,Offer>=new Map(SHOPS.flatMap(s=>s.offers.
 /** Seconds of play between two deliveries; peace that a broken rule costs; how long the first warning is remembered. */
 export const POST_RULES={DELIVERY:2400,HOSTILE:300,WARNED:600} as const;
 /** Moments are seconds of play. `used` counts trades of each offer since the last delivery. */
-export interface PostMemory{next:number;used?:Record<string,number>;warned?:number;hostile?:number}
+export interface PostMemory{next:number;used?:Record<string,number>;warned?:number;hostile?:number;/** Traders the player has already met. */met?:string[]}
 export function validPost(value:unknown,elapsed:number):value is PostMemory|undefined{
   if(value===undefined)return true;const v=value as PostMemory,time=(t:unknown,ahead:number)=>typeof t==='number'&&Number.isFinite(t)&&t>=0&&t<=elapsed+ahead;
-  return !!v&&typeof v==='object'&&!Array.isArray(v)&&time(v.next,POST_RULES.DELIVERY+1)&&(v.warned===undefined||time(v.warned,POST_RULES.WARNED+1))&&(v.hostile===undefined||time(v.hostile,POST_RULES.HOSTILE+1))&&(v.used===undefined||!!v.used&&typeof v.used==='object'&&!Array.isArray(v.used)&&Object.keys(v.used).length<=64&&Object.entries(v.used).every(([id,n])=>id.length<64&&Number.isSafeInteger(n)&&n>=0&&n<=1000));
+  return !!v&&typeof v==='object'&&!Array.isArray(v)&&time(v.next,POST_RULES.DELIVERY+1)&&(v.met===undefined||Array.isArray(v.met)&&v.met.length<=SHOPS.length&&v.met.every(id=>SHOPS.some(s=>s.id===id)))&&(v.warned===undefined||time(v.warned,POST_RULES.WARNED+1))&&(v.hostile===undefined||time(v.hostile,POST_RULES.HOSTILE+1))&&(v.used===undefined||!!v.used&&typeof v.used==='object'&&!Array.isArray(v.used)&&Object.keys(v.used).length<=64&&Object.entries(v.used).every(([id,n])=>id.length<64&&Number.isSafeInteger(n)&&n>=0&&n<=1000));
 }
 /** The memory of the post; a delivery that is due arrives when somebody looks. */
 export function postMemory(state:GameState):PostMemory{

@@ -1,17 +1,28 @@
 import * as THREE from 'three';
 import type {GameState,Vec3} from '../core/types';
 import type {InteractionSystem} from '../entities/InteractionSystem';
+import {ensureProgression} from '../survival/progression';
 import type {WildlifeActor,WildlifeFigure,WildlifeSystem} from '../combat/wildlife';
 import {siteAnchor,TRADING_POST,type LandmarkSite} from '../world/landmarkSites';
 import {insidePost,inSite,POST} from '../world/outpostPlan';
 import {turnTowards} from '../combat/fauna/pose';
 import {breakPeace,isHostile,postMemory,SHOPS,type ShopId} from '../survival/outpostTrade';
+import type {MissionShop} from '../survival/missions';
+import {GUARD_LINE,lineFor,type Talk} from '../survival/outpostTalk';
 
 export interface OutpostHost{
   scene:THREE.Scene;interactions:InteractionSystem;wildlife:WildlifeSystem;state():GameState;cs():boolean;key():string;notify(cs:string,en:string):void;sound(cue:string,at:Vec3):void;open(shop:ShopId):void;save():void;
-  /** Nothing solid between a tower and the eye of the player. */clear(from:Vec3,to:Vec3):boolean;eye():Vec3;/** A guard fires; the shot is seen and heard, a hit hurts. */shoot(actor:WildlifeActor,hit:boolean,roll:number):void;
+  /** What a trader knows about the player and the island. */talk(shop:MissionShop):Omit<Talk,'first'|'hostile'>;say(name:string,text:string):void;/** Nothing solid between a tower and the eye of the player. */clear(from:Vec3,to:Vec3):boolean;eye():Vec3;/** A guard fires; the shot is seen and heard, a hit hurts. */shoot(actor:WildlifeActor,hit:boolean,roll:number):void;
 }
-interface Person{figure:WildlifeFigure;yaw:number;home:number;guard:boolean;clip:string|null;wait:number;shots:number}
+/** `work`: 1 busy with the goods, 0 at rest; `wave`: seconds left of a greeting; `spoke`: when the last word fell. */
+interface Person{figure:WildlifeFigure;yaw:number;home:number;guard:boolean;clip:string|null;wait:number;shots:number;shop:MissionShop|null;bones:Map<string,THREE.Object3D>;work:number;wave:number;spoke:number;turn:number;near:boolean}
+const KEEPERS:Readonly<Record<string,MissionShop>>={trader0:'farmer',trader1:'fisher',trader2:'quartermaster'};
+const NAMES:Readonly<Record<MissionShop,readonly [string,string]>>={farmer:['Gardener','Zahradník'],fisher:['Fisher','Rybář'],quartermaster:['Quartermaster','Skladník']};
+/** The mixer writes only what has changed, so everything bent goes back before the clip moves on. */
+const unbend=(bones:Map<string,THREE.Object3D>):void=>{for(const b of bones.values())if(b.userData.rest){b.quaternion.copy(b.userData.rest as THREE.Quaternion);delete b.userData.rest;}};
+const parentTurn=new THREE.Quaternion(),spin=new THREE.Quaternion(),axisAt=new THREE.Vector3();
+/** Turns a bone about an axis of the world, whatever its own axes are. */
+function bend(bone:THREE.Object3D|undefined,axis:THREE.Vector3,angle:number):void{if(!bone?.parent||!angle)return;if(!bone.userData.rest)bone.userData.rest=bone.quaternion.clone();bone.parent.getWorldQuaternion(parentTurn);axisAt.copy(axis).applyQuaternion(parentTurn.invert());bone.quaternion.premultiply(spin.setFromAxisAngle(axisAt,angle));}
 const SIGHT=70;
 /** The trading post while the game runs: people, shops, the peace inside the walls and what follows when it is broken. */
 export class OutpostService{
@@ -34,7 +45,7 @@ export class OutpostService{
   /** Traders and guards share the model of the people of the island; without it the post is simply unmanned. */
   private settle():void{
     for(const [name,role] of [['trader0','scavenger'],['trader1','lookout'],['trader2','scavenger'],['tower0','guard'],['tower1','guard']] as const){
-      const at=siteAnchor(this.site,name);if(!at)continue;const figure=this.host.wildlife.figure(`outpost-${name}`,role,{x:at.x,y:this.site.y+at.lift,z:at.z},at.yaw,role!=='guard');if(!figure)return;this.host.scene.add(figure.root);this.people.push({figure,yaw:at.yaw,home:at.yaw,guard:role==='guard',clip:null,wait:1.2+this.people.length*.6,shots:0});}
+      const at=siteAnchor(this.site,name);if(!at)continue;const figure=this.host.wildlife.figure(`outpost-${name}`,role,{x:at.x,y:this.site.y+at.lift,z:at.z},at.yaw,role!=='guard');if(!figure)return;this.host.scene.add(figure.root);this.people.push({figure,yaw:at.yaw,home:at.yaw,guard:role==='guard',clip:null,wait:1.2+this.people.length*.6,shots:0,shop:KEEPERS[name]??null,bones:new Map(),work:0,wave:0,spoke:-1e9,turn:0,near:false});const who=this.people.at(-1)!;figure.root.traverse(o=>{if((o as THREE.Bone).isBone)who.bones.set(o.name.replace(/[^a-zA-Z]/g,'').toLowerCase(),o);});}
   }
   inside(p:{x:number;z:number},margin=0):boolean{return insidePost(this.site,p,margin);}
   /** Animals and robbers leave the player alone here, unless the player has broken the peace. */
@@ -54,17 +65,28 @@ export class OutpostService{
   };
   update(dt:number):void{
     const h=this.host,s=h.state(),p=s.player.position,away=Math.hypot(p.x-this.site.x,p.z-this.site.z),here=this.inside(p)&&Math.abs(p.y-this.site.y)<14,hostile=isHostile(s);
-    if(here!==this.was){this.was=here;if(here){postMemory(s);if(!hostile)h.notify('Outpost · bezpečná zóna. Zbraně nech dole','Outpost · safe zone. Keep your weapons down');}}
+    if(here!==this.was){this.was=here;if(here){postMemory(s);if(!hostile){h.notify('Outpost · bezpečná zóna. Zbraně nech dole','Outpost · safe zone. Keep your weapons down');const guard=this.people.filter(w=>w.guard).sort((a,b)=>a.figure.root.position.distanceToSquared(p as THREE.Vector3)-b.figure.root.position.distanceToSquared(p as THREE.Vector3))[0];if(guard&&s.elapsed-guard.spoke>240){guard.spoke=s.elapsed;guard.wave=3.2;h.say(h.cs()?'Stráž':'Guard',GUARD_LINE[h.cs()?1:0]);}}}}
     if(s.player.stats.health<=0&&hostile)delete s.progression!.outpost!.hostile;
     if(!this.people.length&&away<140)this.settle();
     const eye=h.eye();
     for(const who of this.people){const {root,actor,mixer,actions,lods}=who.figure,d=Math.hypot(p.x-actor.position.x,p.z-actor.position.z);root.visible=away<150;if(!root.visible)continue;
       const lod=d<22?0:d<60?1:2;lods.forEach((meshes,k)=>{for(const m of meshes)m.visible=k===lod;});
-      const aims=who.guard&&hostile&&d<SIGHT,looks=aims||!who.guard&&d<7;who.yaw=turnTowards(who.yaw,looks?Math.atan2(p.x-actor.position.x,p.z-actor.position.z):who.home+(who.guard?Math.sin(s.elapsed*.12+who.wait)*.9:0),dt,aims?5:2.2);actor.yaw=who.yaw;root.rotation.y=who.yaw+Math.PI;
+      const aims=who.guard&&hostile&&d<SIGHT,looks=aims||!who.guard&&d<7||who.guard&&who.wave>0;who.yaw=turnTowards(who.yaw,looks?Math.atan2(p.x-actor.position.x,p.z-actor.position.z):who.home+(who.guard?Math.sin(s.elapsed*.12+who.wait)*.9:0),dt,aims?5:2.2);actor.yaw=who.yaw;root.rotation.y=who.yaw+Math.PI;
       const rest=who.guard&&actions.has('idle_rifle')?'idle_rifle':'idle',clip=aims&&actions.has('fire_rifle')?'fire_rifle':rest;if(clip!==who.clip){actions.get(who.clip??'')?.fadeOut(.2);const next=actions.get(clip);next?.reset().setLoop(clip===rest?THREE.LoopRepeat:THREE.LoopOnce,clip===rest?Infinity:1).fadeIn(.2).play();if(next){next.clampWhenFinished=true;next.timeScale=clip===rest?1:0;}who.clip=clip;}
       if(aims){who.wait-=dt;if(who.wait<=0){who.wait=1.7+((who.shots*7)%5)*.16;const from={x:actor.position.x,y:actor.position.y+1.62,z:actor.position.z};if(s.player.stats.health>0&&h.clear(from,eye)){who.shots++;const roll=((Math.imul(who.shots,0x9e3779b1)^Math.imul(Math.round(d*10),0x85ebca6b))>>>0)/0x1_0000_0000;const shot=actions.get('fire_rifle');if(shot){shot.reset();shot.timeScale=1;shot.play();}h.shoot(actor,roll<Math.max(.25,.72-d*.008),roll);}}}
-      if(d<60)mixer.update(dt);}
+      unbend(who.bones);if(d<60)mixer.update(dt);this.greet(who,d,hostile);if(d<45&&!aims)this.gesture(who,dt,s.elapsed,looks);}
   }
-  report(){return{site:this.site,people:this.people.length,hostile:isHostile(this.host.state()),shops:this.ids};}
+  /** Somebody who comes to a stall is noticed: a hand goes up and a word falls, at most once in two minutes. */
+  private greet(who:Person,d:number,hostile:boolean):void{
+    if(!who.shop)return;const near=d<5.2,came=near&&!who.near;who.near=near||who.near&&d<7.5;const s=this.host.state(),now=s.elapsed;if(!came||now-who.spoke<120&&now>=who.spoke)return;
+    const h=this.host,seen=ensureProgression(s).outpost,first=!seen?.met?.includes(who.shop);if(seen&&first)(seen.met??=[]).push(who.shop);who.spoke=now;if(!hostile)who.wave=1.9;who.turn++;const cs=h.cs()?1:0,line=lineFor(who.shop,{...h.talk(who.shop),first,hostile},who.turn);h.say(NAMES[who.shop][cs],line[cs]);
+  }
+  /** Arms that sort the goods, a raised hand, a nod: laid over the clip of the model, only for people near enough to be seen. */
+  private gesture(who:Person,dt:number,time:number,looks:boolean):void{
+    const wished=who.shop&&!looks&&Math.sin(time*.21+who.wait*3.5)>-.45?1:0;who.work+=(wished-who.work)*Math.min(1,dt*2.4);who.wave=Math.max(0,who.wave-dt);const b=who.bones,right=new THREE.Vector3(-Math.cos(who.yaw),0,Math.sin(who.yaw)),ahead=new THREE.Vector3(Math.sin(who.yaw),0,Math.cos(who.yaw)),w=who.work,t=time*2.1+who.wait*5;
+    if(w>.01){const l=Math.sin(t),r=Math.sin(t*.83+1.7);bend(b.get('spine'),right,-.13*w);bend(b.get('head'),right,(-.30+.07*Math.sin(t*.31))*w);bend(b.get('upperarml'),right,(.42+.24*l)*w);bend(b.get('forearml'),right,(.80-.30*l)*w);bend(b.get('upperarmr'),right,(.42+.28*r)*w);bend(b.get('forearmr'),right,(.80-.34*r)*w);}
+    if(who.wave>0){const k=Math.min(1,who.wave*3,(who.guard?3.2:1.9)*3-who.wave*3+.05);bend(b.get('head'),right,-.16*Math.max(0,Math.sin(who.wave*4.2))*k);if(!who.guard){bend(b.get('upperarmr'),right,1.75*k);bend(b.get('forearmr'),right,.75*k);bend(b.get('forearmr'),ahead,.34*Math.sin(who.wave*10)*k);}}
+  }
+  report(){return{crew:this.people.map(w=>({shop:w.shop,work:w.work,wave:w.wave,bones:w.bones.size,x:w.figure.root.position.x,y:w.figure.root.position.y,z:w.figure.root.position.z,yaw:w.yaw})),site:this.site,people:this.people.length,hostile:isHostile(this.host.state()),shops:this.ids};}
   dispose():void{for(const id of this.ids)this.host.interactions.remove(id);for(const m of this.own){m.removeFromParent();m.geometry.dispose();(m.material as THREE.Material).dispose();}for(const {figure} of this.people){figure.root.removeFromParent();figure.mixer.stopAllAction();figure.root.traverse(o=>{if(o instanceof THREE.SkinnedMesh)o.skeleton.dispose();});}this.people.length=0;}
 }
