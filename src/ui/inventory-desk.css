@@ -50,3 +50,5 @@
   #ui.v19 .v9.inventory-screen .p-bp:has(.field-pack:not([hidden])) :is(.inventory-backpack, .inventory-belt) .item-slot { aspect-ratio: 1.38; }
   #ui.v19 .v9.inventory-screen .field-pack { margin-top: .4rem; padding-top: .4rem; }
 }
+/* Laid out and painted once behind the loading screen, before it is opened for the first time. */
+#ui.v19 .rehearse .v9.inventory-screen, #ui.v19.rehearse .v9.inventory-screen { display: block; pointer-events: none; }

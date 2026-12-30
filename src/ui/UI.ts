@@ -600,6 +600,12 @@ export class UI {
   }
 
   /** The living figure takes the place of the picture. */
+  /** Lays the bag out once behind the loading screen: its elements, fonts and pictures are then ready for the first opening. */
+  async rehearseInventory(state:GameState,also:()=>Promise<void>):Promise<void>{
+    const screen=this.find<HTMLElement>('.inventory-screen');this.state=state;this.root.classList.add('rehearse');
+    try{this.renderInventory(state);await also();await Promise.race([Promise.all([...screen.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))),new Promise(done=>setTimeout(done,1500))]);for(let i=0;i<2;i++)await new Promise<void>(done=>requestAnimationFrame(()=>done()));}
+    finally{this.root.classList.remove('rehearse');this.inventoryHash='';}
+  }
   showFigure(view:HTMLCanvasElement):void{const place=this.root.querySelector<HTMLElement>('.inventory-screen .figure')??this.find('.survivor-figure');view.setAttribute('aria-label',this.settings.language==='cs'?'Tvoje postava. Tažením myši ji otočíš.':'Your character. Drag to turn.');place.prepend(view);}
   private renderInventory(state: GameState): void {
     const focus=this.focusKey();

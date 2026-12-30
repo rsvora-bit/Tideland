@@ -25,13 +25,25 @@ describe('weather runtime and HUD contract',()=>{
     try{
       expect(environmentalIndicators({wetness:h.step(0).surfaceWetness,cold:0,toxic:0})).toEqual([]);
       let result=h.step(0);
-      for(let i=0;i<60;i++)result=h.step(.1);
+      // a storm builds up for most of a minute: clouds, then rain, then the gale
+      for(let i=0;i<600;i++)result=h.step(.1);
       expect(result.surfaceWetness).toBeGreaterThan(.2);
       expect(environmentalIndicators({wetness:result.surfaceWetness,cold:0,toxic:0}).find(x=>x.kind==='wet')?.intensity).toBe(result.surfaceWetness);
       const wet=result.surfaceWetness;
       expect(h.step(0).surfaceWetness).toBe(wet);
-      h.w.kind='clear';for(let i=0;i<400;i++)result=h.step(.1);
+      h.w.kind='clear';for(let i=0;i<1200;i++)result=h.step(.1);
       expect(result.surfaceWetness).toBe(0);
+    }finally{h.weather.dispose();}
+  });
+  it('brings a storm in order and never in a jump: clouds, rain, gale, and back the other way',()=>{
+    const h=harness();
+    try{
+      const reach:Record<string,number>={};let last={blend:0,rain:0,storm:0};
+      const run=(seconds:number,mark:string,done:(v:{blend:number;rain:number;storm:number})=>Record<string,boolean>)=>{for(let i=0;i<seconds*10;i++){const r=h.step(.1),v={blend:r.blend,rain:r.rain,storm:r.storm};for(const k of ['blend','rain','storm'] as const)expect(Math.abs(v[k]-last[k])).toBeLessThan(.025);last=v;for(const [k,on] of Object.entries(done(v)))if(on)reach[mark+k]??=i/10;}};
+      run(90,'in-',v=>({blend:v.blend>.5,rain:v.rain>.5,storm:v.storm>.5,full:v.storm>.9}));
+      expect(reach['in-rain']!).toBeGreaterThan(reach['in-blend']!+2);expect(reach['in-storm']!).toBeGreaterThan(reach['in-rain']!+2);expect(reach['in-full']!).toBeLessThan(75);expect(reach['in-storm']!).toBeGreaterThan(15);
+      h.w.kind='clear';h.w.remaining=300;run(90,'out-',v=>({storm:v.storm<.5,rain:v.rain<.5,blend:v.blend<.5}));
+      expect(reach['out-rain']!).toBeGreaterThan(reach['out-storm']!);expect(reach['out-blend']!).toBeGreaterThan(reach['out-rain']!);expect(last.blend).toBeLessThan(.05);
     }finally{h.weather.dispose();}
   });
   it('keeps coastal direct and ambient light from receiving the legacy weather multiplier twice',()=>{
