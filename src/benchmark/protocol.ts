@@ -40,7 +40,7 @@ export interface BenchmarkModeDefinition {
 export const BENCHMARK_MODES:Record<BenchmarkMode,BenchmarkModeDefinition>={
   quick:{id:'quick',protocol:'tideland-quick',protocolVersion:5,measurementSeconds:5,warmupSeconds:.5,transitionSeconds:1.35},
   cinematic:{id:'cinematic',protocol:'tideland-cinematic',protocolVersion:6,measurementSeconds:20,warmupSeconds:1.5,transitionSeconds:4},
-  grand:{id:'grand',protocol:'tideland-grand',protocolVersion:1,measurementSeconds:12,warmupSeconds:1.5,transitionSeconds:2.5},
+  grand:{id:'grand',protocol:'tideland-grand',protocolVersion:2,measurementSeconds:12,warmupSeconds:1.5,transitionSeconds:2.5},
   custom:{id:'custom',protocol:'tideland-custom',protocolVersion:1,measurementSeconds:12,warmupSeconds:1.5,transitionSeconds:2.5},
 };
 
@@ -86,6 +86,13 @@ export const JOURNEY_SCENES:readonly BenchmarkSceneDefinition[]=[
   {id:'underwater-lab',group:'water',motion:'walk',name:'Underwater Lab',nameCs:'Podmořská laboratoř',anchor:'coast',timeOfDay:12.6,weather:'clear',...LOW},
   {id:'mountain-snowfall',group:'events',motion:'walk',name:'Mountain Snowfall',nameCs:'Sněžení v horách',anchor:'highland',timeOfDay:13.4,weather:'snow',...LOW},
   {id:'supply-drop',group:'events',motion:'still',name:'Supply Drop',nameCs:'Shoz zásob',anchor:'settlement',timeOfDay:10.6,weather:'clear',...LOW},
+  {id:'trading-post-day',group:'events',motion:'walk',name:'Outpost by Day',nameCs:'Outpost ve dne',anchor:'coast',timeOfDay:10.5,weather:'clear',...LOW},
+  {id:'trading-post-night',group:'events',motion:'walk',name:'Outpost at Night',nameCs:'Outpost v noci',anchor:'coast',timeOfDay:23,weather:'clear',...LOW},
+  {id:'harbor-yard',group:'water',motion:'walk',name:'Harbor Yard',nameCs:'Nádvoří přístavu',anchor:'coast',timeOfDay:14,weather:'clear',...LOW},
+  {id:'harbor-pier-night',group:'water',motion:'walk',name:'Harbor Pier at Night',nameCs:'Noční přístavní molo',anchor:'coast',timeOfDay:23,weather:'clear',...LOW},
+  {id:'wreck-deep',group:'water',motion:'walk',name:'Deep Wreck',nameCs:'Hluboký vrak',anchor:'coast',timeOfDay:11,weather:'clear',...LOW},
+  {id:'wreck-middle',group:'water',motion:'walk',name:'Middle Wreck',nameCs:'Středně hluboký vrak',anchor:'coast',timeOfDay:12,weather:'clear',...LOW},
+  {id:'wreck-shallow',group:'water',motion:'walk',name:'Shallow Wreck',nameCs:'Mělký vrak',anchor:'coast',timeOfDay:13,weather:'clear',...LOW},
   {id:'development-island',group:'events',motion:'walk',name:'Development Island',nameCs:'Vývojový ostrov',anchor:'settlement',timeOfDay:14.6,weather:'clear',world:'development',...LOW},
 ];
 /** Every scene there is; the one that needs another world comes last, so the island changes once. */
@@ -122,6 +129,13 @@ export const SCENE_NOTES:Readonly<Record<string,{en:string;cs:string}>>={
   'underwater-lab':{en:'Dry rooms on the sea floor',cs:'Suché místnosti na mořském dně'},
   'mountain-snowfall':{en:'Thick snow and white slopes',cs:'Husté sněžení a bílé svahy'},
   'supply-drop':{en:'Plane, parachute and smoke',cs:'Letadlo, padák a kouř'},
+  'trading-post-day':{en:'Outpost by Day',cs:'Outpost ve dne'},
+  'trading-post-night':{en:'Outpost at Night',cs:'Outpost v noci'},
+  'harbor-yard':{en:'Harbor Yard',cs:'Nádvoří přístavu'},
+  'harbor-pier-night':{en:'Harbor Pier at Night',cs:'Noční přístavní molo'},
+  'wreck-deep':{en:'Deep Wreck',cs:'Hluboký vrak'},
+  'wreck-middle':{en:'Middle Wreck',cs:'Středně hluboký vrak'},
+  'wreck-shallow':{en:'Shallow Wreck',cs:'Mělký vrak'},
   'development-island':{en:'Terminal and yards of the test island',cs:'Terminál a dvory zkušebního ostrova'},
 };
 export const QUICK_SCENES:readonly BenchmarkSceneDefinition[]=CINEMATIC_SCENES.filter(scene=>scene.quick);
