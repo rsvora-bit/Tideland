@@ -8,6 +8,7 @@ import type {InteractionSystem} from '../entities/InteractionSystem';
 import {LootContainers,type ContainerKind} from '../rendering/lootContainers';
 import {SAVE} from '../config/gameplay';
 import {HARBOR_PLACE,siteAnchor,siteCovers} from '../world/landmarkSites';
+import {isDeepWreck} from '../world/wreckPlan';
 import {CONTAINER_SOLIDS} from '../rendering/lootContainers';
 import {CargoMarks,type CargoMark} from '../rendering/CargoMarks';
 import {CARGO_WORDS,cargoCode,cargoOrigin,cargoType,type CargoType} from '../survival/cargoMarks';
@@ -37,7 +38,7 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
     if(environment.sites.some(site=>siteCovers(site,x,z,room*.6+.1,/* nothing lies hidden below a raised floor */environment.worldRevision>=12?2.3:1.2)))return false;const cx=Math.floor(x/cell),cz=Math.floor(z/cell);
     if(near.get(`${cx},${cz}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room))return false;
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(road.get(`${cx+i},${cz+j}`)?.some(p=>Math.hypot(p.x-x,p.z-z)<2.3+room*.4))return false;return true;},
-    ...(edition>=2?{more:{half:environment.terrain.size/2,start:environment.spawn,seaFree:(x:number,z:number,room:number)=>environment.terrain.slopeAt(x,z)<.35&&!near.get(`${Math.floor(x/cell)},${Math.floor(z/cell)}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room)}}:{})});
+    ...(edition>=2?{more:{inside:environment.sites.filter(s=>isDeepWreck(s.kind)).flatMap(s=>{const a=siteAnchor(s,'safe');return a?[{id:`${s.id}-chest`,kind:'sunkenChest' as const,x:a.x,y:s.y+a.lift,z:a.z,yaw:a.yaw,floor:true}]:[];}),half:environment.terrain.size/2,start:environment.spawn,seaFree:(x:number,z:number,room:number)=>environment.terrain.slopeAt(x,z)<.35&&!near.get(`${Math.floor(x/cell)},${Math.floor(z/cell)}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room)}}:{})});
   // What was left in the rooms of the metro. It stands on a floor, not on the ground.
   for(const p of [...environment.transportWorks?.rail?.loot??[],...environment.caveWorks?.loot??[]])plan.push({id:p.id,kind:p.id.endsWith('-barrel')?'barrelBlue':p.id.endsWith('-chest')?'toolChest':p.id.endsWith('-case')?'medicalCase':'foodCrate',x:p.x,y:p.y,z:p.z,yaw:p.yaw,floor:true});
   // Goods in the warehouse of the Harbor.

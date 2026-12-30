@@ -3,6 +3,7 @@ import type {CollisionBox} from '../physics/PhysicsWorld';
 import type {IslandTerrain} from '../terrain/island';
 import type {WorldLayout} from '../survival/WorldSurvival';
 import {HARBOR} from './harborFrame';
+import {isDeepWreck} from './wreckPlan';
 import raw from './landmarkSites.json';
 
 /** Shapes measured on the models by tools/world-art/build_sites_v5.py: solid pieces and the places of saved containers. */
@@ -40,6 +41,7 @@ export function placeLandmarkSites(terrain:IslandTerrain,layout:WorldLayout):Lan
     else if(poi.kind===SUNKEN_BOAT){/* Nothing is levelled under water: the boat settles into the lowest part of the sand under it. */y=mean(x,z,3.4)-.12;yaw=Math.sin(x*12.9+z*4.1)*Math.PI;}
     else if(poi.kind===COAST_STATION||poi.kind===BOAT_SHED){const cx=x-sin*4,cz=z-cos*4;y=Math.max(1.25,Math.min(3.2,mean(cx,cz,6)));yards.push({x:cx,z:cz,y,inner:9,outer:17});}
     else if(poi.kind===TRADING_POST){/* The gate opens exactly to the road, and the road was laid for this height. */const road=layout.trails.flatMap(trail=>[trail[0],trail.at(-1)]).filter((p):p is NonNullable<typeof p>=>!!p&&Math.hypot(p.x-x,p.z-z)<30)[0];if(road)yaw=Math.atan2(road.x-x,road.z-z);y=terrain.heightAt(x,z);yards.push({x,z,y,inner:36,outer:66});}
+    else if(isDeepWreck(poi.kind)){/* on the bed as it is, a little into the sand */yaw=poi.yaw??0;y=(mean(x,z,4)+mean(x,z,9))/2-.05;}
     else if(poi.kind===HARBOR_PLACE){yaw=poi.yaw??0;y=HARBOR.LEVEL;yards.push({x:x+Math.sin(yaw)*HARBOR.YARD_Z,z:z+Math.cos(yaw)*HARBOR.YARD_Z,y,inner:HARBOR.INNER,outer:HARBOR.OUTER,quay:{yaw,at:HARBOR.QUAY-HARBOR.YARD_Z-1.4,wide:HARBOR.HALF_X}});}
     else if(poi.kind===PIER)y=Math.max(1.5,terrain.heightAt(x,z));
     else{const cx=x-sin*3.4,cz=z-cos*3.4;y=mean(cx,cz,6);yards.push({x:cx,z:cz,y,inner:10,outer:21});}

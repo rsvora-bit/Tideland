@@ -103,7 +103,7 @@ const MORE_AT_SITE:Readonly<Record<number,readonly ContainerKind[]>>={0:['toolCh
 export const CRATE_START=250,SUNKEN={COUNT:14,APART:110,SHALLOW:-3,DEEP:-6.5} as const;
 export interface ContainerGround {seed:number;heightAt(x:number,z:number):number;/** Dry, level ground without trees, rocks, buildings or road. */free(x:number,z:number,room:number):boolean;
   sites:readonly {id:string;kind:number;x:number;z:number}[];trails:readonly (readonly {x:number;z:number}[])[];/** How much wider than an old path each of them is. */verge?(trail:number):number;
-  /** Present for islands that also get the containers of v0.20. */more?:{half:number;start:{x:number;z:number};seaFree(x:number,z:number,room:number):boolean}}
+  /** Present for islands that also get the containers of v0.20. */more?:{/** Chests in the rooms of the large wrecks. Each takes the place of one that would lie loose on the sand, so there are not more of them. */inside?:readonly ContainerSpot[];half:number;start:{x:number;z:number};seaFree(x:number,z:number,room:number):boolean}}
 /** Decides once per world where containers stand. Only the generated world counts, never what the player did, so names and places stay the same in every session. */
 export function planContainers(ground:ContainerGround):ContainerSpot[]{
   const out:ContainerSpot[]=[],put=(id:string,kind:ContainerKind,x:number,z:number,yaw:number)=>{if(out.length>=MAX_CONTAINERS||!ground.free(x,z,ROOM[kind])||out.some(o=>Math.hypot(o.x-x,o.z-z)<ROOM[kind]+ROOM[o.kind]+.12))return false;
@@ -125,7 +125,8 @@ export function planContainers(ground:ContainerGround):ContainerSpot[]{
   const rand=randomSource((ground.seed+40487)|0),sunk:{x:number;z:number}[]=[];let placed=0;
   // One chest beside every sunken boat, on the sand between the spilled crates.
   for(const site of ground.sites){if(site.kind!==18)continue;const lot=randomSource((ground.seed+hash(`${site.id}:chest`))|0);for(let i=0;i<60;i++){const a=lot()*Math.PI*2,r=4.6+lot()*2.4+i*.03,x=site.x+Math.cos(a)*r,z=site.z+Math.sin(a)*r,y=ground.heightAt(x,z);if(y>-2.6||!more.seaFree(x,z,ROOM.sunkenChest))continue;out.push({id:`${site.id}-chest`,kind:'sunkenChest',x,y:y-.01,z,yaw:lot()*Math.PI*2});sunk.push({x,z});break;}}
-  for(let tries=0;tries<6000&&placed<SUNKEN.COUNT&&out.length<MAX_CONTAINERS;tries++){const x=(rand()*2-1)*more.half*.96,z=(rand()*2-1)*more.half*.96,yaw=rand()*Math.PI*2,y=ground.heightAt(x,z);if(y>SUNKEN.SHALLOW||y<SUNKEN.DEEP||sunk.some(o=>Math.hypot(o.x-x,o.z-z)<SUNKEN.APART)||!more.seaFree(x,z,ROOM.sunkenChest))continue;
+  const inside=more.inside??[],loose=SUNKEN.COUNT-inside.length;for(const chest of inside){out.push({...chest});sunk.push(chest);}
+  for(let tries=0;tries<6000&&placed<loose&&out.length<MAX_CONTAINERS;tries++){const x=(rand()*2-1)*more.half*.96,z=(rand()*2-1)*more.half*.96,yaw=rand()*Math.PI*2,y=ground.heightAt(x,z);if(y>SUNKEN.SHALLOW||y<SUNKEN.DEEP||sunk.some(o=>Math.hypot(o.x-x,o.z-z)<SUNKEN.APART)||!more.seaFree(x,z,ROOM.sunkenChest))continue;
     let shore=false;for(let i=0;i<16&&!shore;i++)for(const r of [15,30,45])if(ground.heightAt(x+Math.cos(i*.3927)*r,z+Math.sin(i*.3927)*r)>.3)shore=true;if(!shore)continue; // Within a short swim of dry land.
     out.push({id:`sunken-${placed++}`,kind:'sunkenChest',x,y:y-.01,z,yaw});sunk.push({x,z});}
   return out;
