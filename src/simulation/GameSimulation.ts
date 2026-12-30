@@ -13,6 +13,7 @@ import {layDrop} from './drops';
 import {ensureProgression} from '../survival/progression';
 import {tickPower} from '../survival/power';
 import {sleepHours} from '../survival/comfort';
+import {tickGardens,wildSeed,type GardenAir} from '../survival/garden';
 import {FILL_SECONDS} from '../survival/rainCollectors';
 import {tickUpkeep,type UpkeepDay} from '../survival/upkeep';
 import {canPay,nearbyStores,packAfter,payFrom} from '../crafting/stores';
@@ -43,7 +44,7 @@ const clamp = (value: number): number => Math.max(0, Math.min(100, value));
 const validSlot = (slot: number): boolean => Number.isInteger(slot) && slot >= 0 && slot < INVENTORY.SLOTS;
 
 /** Spent, not worn: a bench cannot put the use back. */
-const NOT_REPAIRED:ReadonlySet<ItemId>=new Set<ItemId>(['electricFuse','blueAccessCard','redAccessCard']);
+const NOT_REPAIRED:ReadonlySet<ItemId>=new Set<ItemId>(['electricFuse','blueAccessCard','redAccessCard','wateringCan']);
 
 export class GameSimulation implements Damageable {
   state: GameState;
@@ -153,6 +154,8 @@ export class GameSimulation implements Damageable {
     this.state.nodeChanges[node.id] = node.remaining;
     if (node.remaining === 0) node.depletedAt = this.state.elapsed;
     this.onNotify(`+ ${amount} ${ITEMS[rule.itemId].displayName}`);
+    const seed = node.remaining === 0 ? wildSeed(node, this.state.elapsed) : null;
+    if (seed) { this.giveOrDrop(seed); this.onNotify(`+ 1 ${ITEMS[seed].displayName}`); }
     return { amount, depleted: node.remaining === 0 };
   }
 
@@ -319,10 +322,13 @@ export class GameSimulation implements Damageable {
   }
   /** Electric furnaces with power, counted twice a second. */
   private poweredFurnaces=new Set<string>();private powerWait=0;
-  /** Rain in the collectors; sun, wind and batteries twice a second. */
+  /** Roof and frost over a planter; the game knows them, a bare simulation has open mild air. */
+  gardenAir:(s:{id:string;position:Vec3})=>GardenAir=()=>({roof:false,frost:false});private gardenWait=0;
+  /** Rain in the collectors; plants once a second; sun, wind and batteries twice a second. */
   private tickAir(dt:number):void{
     const progress=ensureProgression(this.state),weather=progress.weather.kind,wet=weather==='storm'?1.5:weather==='rain'?1:0;
     if(wet)for(const station of progress.stations)if(station.kind==='rainCollector')station.level=Math.min(1,(station.level??0)+dt*wet/FILL_SECONDS);
+    this.gardenWait+=dt;if(this.gardenWait>=1){tickGardens(progress.stations,this.gardenWait,wet,this.gardenAir);this.gardenWait=0;}
     this.powerWait+=dt;if(this.powerWait<.5)return;tickPower(progress.stations,this.powerWait,{hour:this.state.timeOfDay,weather,elapsed:this.state.elapsed,flow:this.flowAt});this.poweredFurnaces=poweredFurnaceIds(progress.stations);this.powerWait=0;
   }
   /** Night passes in bed: the world goes on, the sleeper gets hungry at half the rate and wakes up healthier. */
@@ -345,9 +351,9 @@ export class GameSimulation implements Damageable {
   }
   /** Fills a jug that is not full. Every drink costs the collector as much as one from the hand. */
   fillJug(slot: number, take: () => boolean): number {
-    const stack = validSlot(slot) ? this.state.inventory[slot] : null; if (stack?.itemId !== 'waterJug') return 0; let filled = 0;
+    const stack = validSlot(slot) ? this.state.inventory[slot] : null; if (stack?.itemId !== 'waterJug' && stack?.itemId !== 'wateringCan') return 0; const full = maxDurability(stack.itemId); let filled = 0;
     // One step of the condition stays for the empty jug.
-    while (itemCondition(stack) < maxDurability('waterJug') && take()) { stack.condition = itemCondition(stack) + 1; filled++; } if (itemCondition(stack) >= maxDurability('waterJug')) delete stack.condition; return filled;
+    while (itemCondition(stack) < full && take()) { stack.condition = itemCondition(stack) + 1; filled++; } if (itemCondition(stack) >= full) delete stack.condition; return filled;
   }
 
   /** Puts one item into the pack, or at the player's feet when the pack is full. Nothing is ever lost. */

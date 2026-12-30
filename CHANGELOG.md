@@ -1,3 +1,15 @@
+## v0.22.0 / EA-22.0 — Outpost & Fauna 2.0 (in development, not released)
+
+State of each area: [docs/v0.22](docs/v0.22/).
+
+### Features
+
+- Garden: a large and a small planter, seeds of berries, yarrow and flax, watering can, moisture, four stages of growth, frost and drought, harvest. Rain and a rain collector nearby water the plants. Herbs and berries go on into teas and pills at the mixing table.
+
+### Save Compatibility
+
+- Gardens are optional data of a station; older saves open unchanged. A save with items of v0.22 cannot be opened by v0.21.
+
 ## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)
 
 Survival 2.0: [plan](docs/V0.21.0-SURVIVAL-2-PLAN.md) · [what is done and open](docs/v0.21/BACKLOG.md).

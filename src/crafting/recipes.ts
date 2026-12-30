@@ -83,6 +83,11 @@ export const RECIPES: Record<string, RecipeDefinition> = {
   powder_cartridges:{id:'powder_cartridges',resultItemId:'pistolAmmo',resultCount:12,ingredients:{metal:18,gunpowder:6},requiredWorkbenchLevel:2,requiredTech:'materialRefining',category:'Ammunition',craftTime:4},
   powder_shells:{id:'powder_shells',resultItemId:'shotgunShells',resultCount:9,ingredients:{metal:16,gunpowder:8},requiredWorkbenchLevel:3,requiredTech:'armoryEngineering',category:'Ammunition',craftTime:5},
 
+  small_planter:{id:'small_planter',resultItemId:'smallPlanter',resultCount:1,ingredients:{wood:70,fiber:30},category:'Building',craftTime:4},
+  planter_box:{id:'planter_box',resultItemId:'planterBox',resultCount:1,ingredients:{wood:160,tarp:1,fiber:40},requiredWorkbenchLevel:1,requiredTech:'fieldWorkshop',category:'Building',craftTime:6},
+  watering_can:{id:'watering_can',resultItemId:'wateringCan',resultCount:1,ingredients:{metal:35,metalPipe:1},requiredWorkbenchLevel:1,requiredTech:'fieldWorkshop',category:'Tools',craftTime:4},
+  feather_arrows:{id:'feather_arrows',resultItemId:'arrow',resultCount:8,ingredients:{wood:20,stone:12,feather:2},category:'Tools',craftTime:3},
+  saddle:{id:'saddle',resultItemId:'saddle',resultCount:1,ingredients:{leather:8,rope:2,metal:20,cloth:4},requiredWorkbenchLevel:2,requiredTech:'materialRefining',category:'Equipment',craftTime:9},
   mixing_table:{id:'mixing_table',resultItemId:'mixingTable',resultCount:1,ingredients:{wood:160,metal:50,glassPane:2,cloth:2},requiredWorkbenchLevel:1,requiredTech:'fieldKitchen',category:'Building',craftTime:6},
   medical_syringe:{id:'medical_syringe',resultItemId:'medicalSyringe',resultCount:2,ingredients:{herbalSalve:1,glassPane:1,metal:12,cloth:1},requiredWorkbenchLevel:2,requiredTech:'fieldMedicine',category:'Survival',craftTime:5},
   salvaged_axe:{id:'salvaged_axe',resultItemId:'salvagedAxe',resultCount:1,ingredients:{metalPipe:1,sheetMetal:2,gears:1,hqMetal:6,leather:1},requiredWorkbenchLevel:2,requiredTech:'materialRefining',category:'Tools',craftTime:8},

@@ -27,6 +27,7 @@ const SOLIDS_V6:Readonly<Record<string,readonly (readonly [number,number,number,
  barrelFire:[[0,.44,0,.29,.44,.29]],waterWheel:[[0,.62,0,.60,.62,.45],[.8,.45,0,.18,.45,.24]],zipPost:[[0,1.45,0,.10,1.45,.10]],
  electricFurnace:[[0,.57,0,.53,.57,.42]],mixingTable:[[0,.45,0,.8,.45,.35],[0,1.18,-.265,.8,.28,.08]],gearLocker:[[0,.98,0,.72,.98,.27]],
  woodBarricade:[[0,.4,0,1.08,.4,.26]],shotgunTrap:[[0,.42,.02,.24,.42,.24]],autoTurret:[[0,.6,0,.24,.6,.24]],
+ planterBox:[[0,.21,0,.9,.21,.9]],smallPlanter:[[0,.21,0,.9,.21,.33]],
  wallLamp:[],woodenLadder:[],fishTrap:[],furRug:[],
 };
 /** Metres at which these stations change their level of detail, and where the stove lets out its smoke. */
@@ -91,6 +92,7 @@ export class StationRenderer {
   if(kind==='wallLamp'){this.box(g,0,.2,.05,.1,.1,.1,this.iron);const bulb=new T.Mesh(new T.SphereGeometry(.05,8,6),this.lampGlass);bulb.position.set(0,.08,.145);bulb.name='power-lamp-bulb';g.add(bulb);return;}
   if(kind==='windGenerator'){for(const x of [-.4,.4])for(const z of [-.4,.4]){const leg=this.box(g,x*.6,2.35,z*.6,.06,4.7,.06,this.iron);leg.name='leg';}this.box(g,0,4.95,0,.3,.3,.6,this.iron);return;}
   if(kind==='rainCollector'){for(const x of [-.77,.77])for(const z of [-.77,.77])this.box(g,x,.75,z,.07,1.5,.07,this.wood);this.box(g,0,1.2,0,1.5,.03,1.5,this.cloth);this.box(g,0,.31,0,.66,.62,.66,this.wood);return;}
+  if(kind==='planterBox'||kind==='smallPlanter'){this.box(g,0,h/2-.03,0,w,h-.06,d,this.wood);return;}
   if(kind==='solarPanel'){const panel=this.box(g,0,.82,0,1.48,.05,.98,this.iron);panel.rotation.x=.62;for(const x of [-.5,.5])this.box(g,x,.4,0,.07,.8,.07,this.wood);return;}
   this.box(g,0,h*.5,0,w*.85,h,d*.85,kind==='largeFurnace'?this.stone:kind==='fieldBed'?this.cloth:kind==='repairBench'?this.wood:this.iron);
  }
