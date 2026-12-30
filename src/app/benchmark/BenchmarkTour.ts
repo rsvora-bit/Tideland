@@ -32,7 +32,7 @@ export class BenchmarkTour{
   private journeys():Map<string,Journey>{const {environment}=this.host;if(this.known?.environment!==environment)this.known={environment,journeys:this.plan()};return this.known.journeys;}
   /** The way of the eye as a curve, for the figures of the report and for previews. */
   route(scene:BenchmarkSceneDefinition,durationSeconds:number):WorldCameraRoute|null{
-    const j=this.journeys().get(scene.id);if(!j){if(['trading-post-day','trading-post-night','harbor-yard','harbor-pier-night','wreck-deep','wreck-middle','wreck-shallow'].includes(scene.id))throw new Error('Seeded landmark unavailable: '+scene.id);return null;}const steps=80,places:THREE.Vector3[]=[],targets:THREE.Vector3[]=[],{heightAt}=this.host.environment;let low=Infinity;
+    const j=this.journeys().get(scene.id);if(!j){if(['ore-stone','ore-metal','ore-sulfur','ore-hqmetal','trading-post-day','trading-post-night','harbor-yard','harbor-pier-night','wreck-deep','wreck-middle','wreck-shallow'].includes(scene.id))throw new Error('Seeded landmark unavailable: '+scene.id);return null;}const steps=80,places:THREE.Vector3[]=[],targets:THREE.Vector3[]=[],{heightAt}=this.host.environment;let low=Infinity;
     for(let i=0;i<=steps;i++){const p=new THREE.Vector3(),q=new THREE.Vector3();j.eye(i/steps,p,q);places.push(p);targets.push(q);low=Math.min(low,p.y-heightAt.call(this.host.environment,p.x,p.z));}
     const positions=new THREE.CatmullRomCurve3(places,false,'centripetal',.5),length=positions.getLength();return{positions,targets:new THREE.CatmullRomCurve3(targets,false,'centripetal',.5),length,speed:length/durationSeconds,minimumTerrainClearance:low,minimumObstacleClearance:9,correctedSamples:0};
   }
@@ -77,6 +77,19 @@ export class BenchmarkTour{
         looks=[local(0,2,4),local(0,2,2),local(0,2,0),local(0,2,-2)];
       }
       out.set(id,{eye:glide(eyes,looks,false),...(kind>=25?{begin:()=>{if(this.host.sea)this.host.sea.lit=true;}}:{})});
+    }
+    // Close views of real ore nodes, selected consistently on the fixed island.
+    for(const kind of ['stone','metal','sulfur','hqmetal'] as const){
+      const node=e.nodes.filter(n=>n.kind===kind&&n.remaining>0).sort((a,b)=>
+        Math.hypot(a.position.x-e.spawn.x,a.position.z-e.spawn.z)-Math.hypot(b.position.x-e.spawn.x,b.position.z-e.spawn.z)||a.id.localeCompare(b.id)
+      )[0];if(!node)continue;
+      const p=node.position,eyes:XYZ[]=[],looks:XYZ[]=[];
+      for(let i=0;i<5;i++){
+        const angle=-.8+i*.4,x=p.x+Math.cos(angle)*5.5,z=p.z+Math.sin(angle)*5.5;
+        eyes.push([x,Math.max(ground(x,z)+1.65,p.y+1.5),z]);
+        looks.push([p.x,p.y+.6*node.scale,p.z]);
+      }
+      out.set('ore-'+kind,{eye:glide(eyes,looks,false)});
     }
     if(line){
       /** Beside the track: `side` metres to the right of the way the line runs. */
