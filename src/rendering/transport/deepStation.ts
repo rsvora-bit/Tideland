@@ -3,7 +3,8 @@ import {LINK,MEZZANINE,deepTurns,mezzanineOf} from '../../world/deepRail';
 import type {RailStop} from '../../world/transport';
 import type {UnderLamp} from './undergroundAir';
 import {away,type Motif,type RailWorks} from './railWorks';
-import {entranceHouse} from './metroEntrance';
+import {entranceHouse,type HouseStyle} from './metroEntrance';
+import type {IslandCharacter} from '../../world/islandCamps';
 import {bench,switchBox} from './metroRooms';
 import {frame,within,type Kit,type KitSlot} from './kit';
 
@@ -107,7 +108,7 @@ function mezzanine(kit:Kit,out:RailWorks,stop:RailStop,y:number,look:Motif,zone:
 export function deepHead(open:Kit,porch:Kit,out:RailWorks,stop:RailStop,look:Motif,zone:number,number:number):void{
   if(stop.link)return;const {e,m,X}=placeOf(stop),G=e.y;for(const t of [look.tile,look.low])porch.looks.set(t,look.pattern);
   if(stop.place!=='harbor'){const apron=(x:number,z:number,w:number,d:number)=>{open.box('concrete',within(m,X(x),G-.27,z),[w,.6,d],FLOOR);open.solid(within(m,X(x),G-.27,z),[w,.6,d]);};apron(-W-2.2,0,4,L*2+8);apron(W+2.2,0,4,L*2+8);apron(0,L+2.2,W*2+.4,3.6);apron(0,-L-2.2,W*2+.4,3.6);}
-  open.within(900,()=>entranceHouse(open,porch,out,stop,m,X,G,W,L,look,wallSlot(look),zone));if(stop.place==='harbor')return;
+  open.within(900,()=>entranceHouse(open,porch,out,stop,m,X,G,W,L,look,wallSlot(look),zone,stop.character&&houseStyle(stop.character,number)));if(stop.place==='harbor')return;
   const hw=W+.35,roll=(k:number)=>((number*7919+k*104729)%1000)/1000;
   for(const s of [-1,1])for(let bay=0;bay<3;bay++){if(roll(bay+s*3+5)<.3)continue;for(let k=0;k<4;k++)open.box('planks',within(m,X(s*(hw+.20)),G+1.18+k*.38,-4.2+bay*4.2,Math.PI/2,0,(roll(k+bay*4+s*20+30)-.5)*.22),[3.2,.21,.035],[.60+roll(k)*.2,.56+roll(k)*.18,.50]);}
   for(let k=0;k<14;k++){const a=roll(k+50)*6.28,r=4.6+roll(k+70)*2.6,x=Math.cos(a)*r,z=Math.sin(a)*(r+3),size=.18+roll(k+90)*.4;if(z<-4&&x>-1.5)continue;open.box('concrete',within(m,X(x),G+.02+size*.3,z,a,roll(k)*.8,roll(k+9)*.8),[size*1.5,size,size],[.55,.54,.50]);}
@@ -115,3 +116,9 @@ export function deepHead(open:Kit,porch:Kit,out:RailWorks,stop:RailStop,look:Mot
   open.box('enamel',within(m,X(-2.2),G+.55,-L-4.4,.7),[1.9,.22,.05],[.60,.12,.05]);open.box('enamel',within(m,X(-2.2),G+.93,-L-4.4,.7),[1.9,.22,.05],[.70,.68,.60]);for(const u of [-.8,.8])open.box('steel',within(m,X(-2.2)+u*Math.cos(.7),G+.5,-L-4.4-u*Math.sin(.7),.7),[.06,1.05,.4],RUSTY);
   open.box('steel',within(m,X(3.55),G+2.7,-L-1.1),[.14,.2,.2],RUSTY);open.box('glow',within(m,X(3.55),G+2.58,-L-1.1),[.10,.05,.14],GLOW);
 }
+/** Walls by the ground of the island, roof by the number of the station: two neighbours never look alike. */
+const BODY:Record<IslandCharacter,Pick<HouseStyle,'wall'|'body'|'trim'|'frame'|'sign'|'roofing'>>={
+  arid:{wall:'stone',body:[.80,.62,.42],trim:[.88,.76,.58],frame:[.36,.22,.13],sign:[.42,.14,.04],roofing:[.70,.44,.26]},coast:{wall:'planks',body:[.72,.76,.74],trim:[.86,.86,.80],frame:[.10,.20,.25],sign:[.03,.17,.23],roofing:[.30,.44,.50]},
+  forest:{wall:'wood',body:[.50,.42,.32],trim:[.62,.55,.42],frame:[.13,.18,.13],sign:[.05,.16,.08],roofing:[.24,.33,.24]},grass:{wall:'concrete',body:[.70,.64,.52],trim:[.86,.82,.70],frame:[.20,.12,.09],sign:[.28,.05,.03],roofing:[.52,.24,.16]},
+  snow:{wall:'sheet',body:[.62,.40,.24],trim:[.74,.74,.72],frame:[.14,.16,.19],sign:[.46,.20,.02],roofing:[.38,.42,.48]},marsh:{wall:'planks',body:[.48,.50,.38],trim:[.64,.64,.52],frame:[.16,.17,.10],sign:[.14,.16,.04],roofing:[.34,.38,.26]}};
+export const houseStyle=(character:IslandCharacter,number:number):HouseStyle=>({...BODY[character],roof:(['gable','tank','vault','awning'] as const)[number%4]!});

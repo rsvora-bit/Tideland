@@ -68,6 +68,7 @@ import {LAB,labClear,planLabs,type Lab} from '../world/labPlan';
 import {planLargeRig,planRig,RIG_EDITION,type Rig,type RigEdition} from '../world/rigPlan';
 import {DEEP_METRO_REVISION,OUTPOST_REVISION,RIG_REVISION} from '../core/types';
 import {deepRailSteps} from '../world/deepRail';
+import {CAMP_RADIUS,characterOf,planIslandCamps,plantIslands} from '../world/islandCamps';
 import type {FishSpace} from '../world/fishLife';
 import {rockTop} from '../world/seaLife';
 import {planCraft,type CraftSpot} from '../world/craft';
@@ -442,6 +443,7 @@ export class Environment {
       // Yards of the stops: no trees, rocks or chests on a platform or beside the stairs.
       for(const stop of plan.rail?.stops??[]){const line=plan.rail!,n=line.points.length,e=stop.entrance;if(e)for(let x=-9;x<=9;x+=3)for(let z=-12;z<=12;z+=3)mark({x:e.x+x*Math.cos(e.yaw)+z*Math.sin(e.yaw),y:e.y,z:e.z-x*Math.sin(e.yaw)+z*Math.cos(e.yaw)},2.4);else for(let k=-STOP_FLAT;k<=STOP_FLAT;k++){const i=Math.round(stop.at/RAIL_STEP)+k,p=line.points[(i+n)%n]!,q=line.points[(i+1+n)%n]!,l=Math.hypot(q.x-p.x,q.z-p.z)||1;for(const d of [-6.5,6.5])mark({x:p.x-(q.z-p.z)/l*d,y:p.y,z:p.z+(q.x-p.x)/l*d},2.6);}}
       for(const {link,entrance:e} of plan.deep?.stops??[])if(e&&!link)for(let x=-9;x<=9;x+=3)for(let z=-15;z<=12;z+=3)mark({x:e.x+x*Math.cos(e.yaw)+z*Math.sin(e.yaw),y:e.y,z:e.z-x*Math.sin(e.yaw)+z*Math.cos(e.yaw)},2.4);
+      for(const c of plan.camps??[])for(let x=-CAMP_RADIUS+1;x<CAMP_RADIUS;x+=2.6)for(let z=-CAMP_RADIUS+1;z<CAMP_RADIUS;z+=2.6)mark({x:c.x+x,y:c.y,z:c.z+z},1.4);
       for(const stop of plan.rail?.stops??[])if(stop.lot){const l=stop.lot;for(let x=-12;x<=12;x+=3)for(let z=-9;z<=9;z+=3)mark({x:l.x+x*Math.cos(l.yaw)+z*Math.sin(l.yaw),y:l.y,z:l.z-x*Math.sin(l.yaw)+z*Math.cos(l.yaw)},2.4);}
       for(const s of plan.rail?.sidings??[])if(s.stop<0){const line=plan.rail!,n=line.points.length;for(let i=s.from/RAIL_STEP;i!==s.to/RAIL_STEP;i=(i+1)%n){const p=line.points[i]!,q=line.points[(i+1)%n]!,l=Math.hypot(q.x-p.x,q.z-p.z)||1;for(const d of [3,6])mark({x:p.x-(q.z-p.z)/l*d*s.side,y:p.y,z:p.z+(q.x-p.x)/l*d*s.side},2.6);}}
     };
@@ -452,6 +454,7 @@ export class Environment {
       // The deep metro joins the old one: a way to it opens at the foot of two of its stairs.
       if(worldRevision>=DEEP_METRO_REVISION){plan.deep=yield*deepRailSteps({halfSize:t.halfSize,spawn:this.spawn,fresh:t.fresh,heightAt:(x,z)=>t.heightAt(x,z)},plan.rail,t.satellites,this.harbor);for(const s of plan.rail?.stops??[])if(plan.deep?.stops.some(d=>d.link===s.id))s.joined=true;}
       yield;dig();
+      if(plan.deep){for(const s of plan.deep.stops)if(s.entrance&&!s.link&&s.place!=='harbor')s.character=characterOf(t.biomeAt(s.entrance.x,s.entrance.z));plan.camps=planIslandCamps(plan.deep,{heightAt:(x,z)=>t.heightAt(x,z),biomeAt:(x,z)=>t.biomeAt(x,z),wet:(x,z,m)=>this.wet(x,z,m)},this.layout.pois.map(p=>p.position),seed);}
       // The roads take the place of the old paths, in the same order as in the plan.
       this.layout.trails.splice(0,Infinity,...plan.roads.map(road=>road.points.map(p=>({...p}))));this.roadCells.clear();markWays(plan);}
     yield;if(this.layout&&worldRevision>=7)this.sites=measureSync('env.sites','world',()=>placeLandmarkSites(this.terrain,this.layout!));
@@ -965,7 +968,7 @@ export class Environment {
   heightAt(x:number,z:number):number{return this.terrain.heightAt(x,z);}
   /** Draws the metro only for someone who can see it: below, or near a way down. */
   showBelow(camera:Vec3,deep:number,fov=70,/** Not yet, unless somebody stands below. */wait=false,/** All of it, however far: a flight through the ground. */all=false):void{
-    wait&&=deep<0;this.caveWorks?.show(camera,wait,all);this.transportWorks?.show(camera,Math.max(1,.7/Math.tan(fov*Math.PI/360))*(all?6:1));
+    wait&&=deep<0;this.caveWorks?.show(camera,wait,all);this.transportWorks?.show(camera,Math.max(1,.7/Math.tan(fov*Math.PI/360))*(all?6:1),deep>=0);
     const works=this.transportWorks,line=this.transport?.rail;if(!works||!line)return;works.showUnder(!wait&&(all||deep>=0||this.waysDown().some(w=>Math.hypot(w.x-camera.x,w.z-camera.z)<130)));
   }
   /** Metro and caves nobody can see from here. Their shaders can wait until the island is ready. */
@@ -1123,7 +1126,8 @@ export class Environment {
     // Revision 9 plants whole groves with glades between them; every older world keeps its own scattering below.
     const groves=g5&&this.worldRevision>=9&&!this.developmentIsland;
     if(groves)for(const tree of plantWoods(this.woodsWorld(),this.seed,treeNodes.map(t=>t.node.position)))rememberTree({node:this.addNode('tree',tree.x,tree.z,tree.scale,tree.rotation,300),species:tree.species});
-    else for(let i=0;i<treeAttempts&&treeNodes.length<treeLimit;i++){
+    if(groves&&this.transport?.camps)for(const tree of plantIslands(this.woodsWorld(),this.seed,this.transport.deep!.stops.flatMap(s=>s.character?[s.entrance!]:[]),treeNodes.map(t=>t.node.position)))rememberTree({node:this.addNode('tree',tree.x,tree.z,tree.scale,tree.rotation,300),species:tree.species});
+    if(!groves)for(let i=0;i<treeAttempts&&treeNodes.length<treeLimit;i++){
       const span=g5?this.terrain.size*.94:expanded?650:580,x=(rand()-.5)*span,z=(rand()-.5)*span,h=this.heightAt(x,z),slope=this.terrain.slopeAt(x,z),forest=this.terrain.forestAtSample(x,z,h);
       if(h<4||h>(g5?58:38)||slope>.68||Math.hypot(x-this.spawn.x,z-this.spawn.z)<30||(this.developmentIsland&&isInsideDevelopmentFernShowcase(x,z,2))||!this.roadClear(x,z,4.4))continue;
       const climate=g5&&this.worldRevision>=2?this.terrain.climateAtSample(x,z,h):undefined,biome=this.terrain.biomeAtSample(x,z,h,slope,climate);

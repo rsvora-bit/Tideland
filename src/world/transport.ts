@@ -1,3 +1,4 @@
+import type {IslandCamp,IslandCharacter} from './islandCamps';
 import {runAll,type Steps} from '../core/steps';
 import type {VehicleKind} from './rollingStock';
 import type {Cargo} from './train';
@@ -22,12 +23,12 @@ export interface Span{from:number;to:number}
 export interface Road{id:string;kind:RoadClass;points:Way[];/** Stretches of points carried by a bridge. */bridges:Span[];ends:[string,string]}
 export interface Junction{id:string;x:number;y:number;z:number;roads:number}
 export type RailBed='ground'|'bridge'|'tunnel';
-export interface RailStop{id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null;/** Small car park: its middle, and its +Z away from the station. */lot:Lot|null;/** Goods are handled here. */terminal:boolean;/** Own name, where it serves no place of the island. */name?:{cs:string;en:string};/** Older station at whose foot its stairs begin; the entrance then lies below the ground. */link?:string;/** A way to the deep metro begins at the foot of its stairs. */joined?:boolean}
+export interface RailStop{/** Ground round a station on a small island; it decides how the house over its stairs looks. */character?:IslandCharacter;id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null;/** Small car park: its middle, and its +Z away from the station. */lot:Lot|null;/** Goods are handled here. */terminal:boolean;/** Own name, where it serves no place of the island. */name?:{cs:string;en:string};/** Older station at whose foot its stairs begin; the entrance then lies below the ground. */link?:string;/** A way to the deep metro begins at the foot of its stairs. */joined?:boolean}
 export interface Lot{x:number;y:number;z:number;yaw:number}
 export interface Crossing{at:number;road:string;point:number}
 export interface RailLine{/** Closed: the last point is followed by the first. Points lie `RAIL_STEP` apart. */points:Way[];bed:RailBed[];length:number;stops:RailStop[];portals:number[];crossings:Crossing[];/** Second tracks beside the line, each between two sets of points. */sidings:Siding[];/** Trains that wait on each second track, where the line itself says so. */stock?:readonly (readonly (readonly (readonly [VehicleKind,Cargo?])[])[])[];/** Points between which a wall stands between both tracks. */walls?:Span[];/** The deep metro, built in sections near the player. */deep?:true}
 export interface Siding{from:number;to:number;side:1|-1;/** Index of the stop it belongs to, -1 for the long stretch of double track. */stop:number}
-export interface TransportPlan{roads:Road[];junctions:Junction[];rail:RailLine|null;/** The deep metro of worlds since revision 16. */deep?:RailLine|null}
+export interface TransportPlan{roads:Road[];junctions:Junction[];rail:RailLine|null;/** The deep metro of worlds since revision 16. */deep?:RailLine|null;/** What lies beside the stations of the small islands. */camps?:IslandCamp[]}
 
 export const ROAD_HALF:Readonly<Record<RoadClass,number>>={main:3.3,side:2.7,track:1.7};
 export const RAIL_STEP=4,RAIL_GRADE=.045,RAIL_RADIUS=42,ROAD_GRADE=.15;
