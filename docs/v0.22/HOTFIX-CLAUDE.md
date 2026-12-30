@@ -29,3 +29,8 @@ Launcher je samostatný repozitář `rsvora-bit/Tideland-Launcher`. Zkontroluj e
 
 ## 5. Dokončení
 Začni reprodukcí chyb a krátkým profilem. Implementuj hotfixy, potom síť po ověřitelných úsecích. Spouštěj cílené kontroly změněných částí a produkční build. Při pádu oprav příčinu a opakuj dotčenou kontrolu. Zaznamenej skutečný stav CI a neověřené ruční kontroly. Commit a push pouze na uvedené vývojové větve. Na konci vypiš SHA, změny, výsledky a zbývající práci. Nevydávej neověřené funkce za hotové.
+
+## 6. Kamery a živé ostrovy
+- Vylepši vzhled bezpečnostních kamer podél kolejí i mezi dvěma kolejemi. Umísti je přirozeně na konzoly, sloupy a stěny, s mírně odlišnou orientací a opotřebením. Ověř viditelnost, kolize a existující funkce kamer. Nezasahuj do průjezdného profilu ani bezpečné pěší trasy.
+- Každý okolní ostrov se zastávkou metra oživ podle jeho prostředí. Přidej vhodné stromy a vegetaci, místní zvířata a menší průchozí lokaci, například opuštěnou servisní boudu, přístřešek nebo pozůstatky zásobovacího místa. Neumisťuj je přímo do vstupu nebo přes hráčské stavby.
+- Vstupy i okolí odlišuj tvarem, materiály a značením. Zachovej deterministické rozmístění podle seedu a limity aktivní fauny. Ověř průchod ze vstupu na nástupiště a výkon při příchodu na ostrov.
