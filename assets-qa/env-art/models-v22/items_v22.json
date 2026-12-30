@@ -126,5 +126,101 @@
    "leather",
    "steel"
   ]
+ },
+ "prospectorKit": {
+  "triangles": [
+   2318,
+   1006,
+   252
+  ],
+  "min": [
+   -0.15,
+   0.0,
+   -0.133
+  ],
+  "max": [
+   0.15,
+   0.24,
+   0.105
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "glass",
+   "gravel",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "fieldRadio": {
+  "triangles": [
+   3678,
+   1160,
+   204
+  ],
+  "min": [
+   -0.13,
+   0.0,
+   -0.115
+  ],
+  "max": [
+   0.128,
+   0.38,
+   0.062
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "steel"
+  ]
+ },
+ "fieldNotebook": {
+  "triangles": [
+   966,
+   460,
+   88
+  ],
+  "min": [
+   -0.081,
+   0.0,
+   -0.141
+  ],
+  "max": [
+   0.082,
+   0.043,
+   0.129
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "hide",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "balloonKit": {
+  "triangles": [
+   104208,
+   29428,
+   7902
+  ],
+  "min": [
+   -0.166,
+   0.0,
+   -0.126
+  ],
+  "max": [
+   0.166,
+   0.32,
+   0.126
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel",
+   "wood"
+  ]
  }
 }

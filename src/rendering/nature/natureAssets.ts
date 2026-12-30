@@ -5,6 +5,7 @@ import {addInstanceWindResponse} from '../materials';
 import {understoryGeometry,understoryMaterial} from '../envArt/v4Understory';
 import {triplanar} from '../envArt/environmentArtOverhaul';
 import {TREAD} from '../skyReflection';
+import {withSeams} from './oreSeams';
 import {matte,surfaceMaterial,type PackedPair} from '../envArt/worldArtMaterials';
 
 export type NatureSlot='foliage'|'plain'|'moss'|'rock'|'sandstone'|'bark';
@@ -43,5 +44,5 @@ export function natureMaterials(textures:NatureTextures,host:NatureHost):Record<
   const foliage=textures.atlas?understoryMaterial(textures.atlas):new THREE.MeshLambertMaterial();addInstanceWindResponse(foliage,host.wind.time,host.wind.strength,1,.13);
   yields(foliage);yields(plain);
   const bark=surfaceMaterial('nature bark',textures.bark,{gain:2.4,normal:1.3,wet:host.wetness});
-  return{foliage,plain:matte(plain,.3),moss:matte(moss,.15),rock:matte(rock,.5),sandstone:matte(sandstone,.5),bark:matte(bark,.4)};
+  return{foliage,plain:matte(plain,.3),moss:matte(moss,.15),rock:withSeams(matte(rock,.5)),sandstone:withSeams(matte(sandstone,.5)),bark:matte(bark,.4)};
 }

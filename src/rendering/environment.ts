@@ -9,6 +9,7 @@ import {TreeImpostorLayer,resolveImpostorHysteresis,type TreeImpostorPlacement} 
 import {WorldDiversityLayer,buildDiversityScatterPlan,type DiversityFloraId,type DiversityLandmarkId,type WorldDiversityStats} from './worldDiversity';
 import {GrassCoverage} from './grassCoverage';
 import {IslandLandforms} from './nature/islandLandforms';
+import {OreSeams,seamsBeside} from './nature/oreSeams';
 import {GroundCover,COVER_PLANTS} from './nature/groundCover';
 import {loadNatureParts,loadPlantParts,natureMaterials,type NatureTextures} from './nature/natureAssets';
 import {landformCollider,landformMatrix,planLandforms,type Landform,type LandformHulls} from '../world/landforms';
@@ -305,7 +306,7 @@ export class Environment {
   /** Test equipment of the Development Island that stops the player; empty in every other world. */
   readonly yardSolids:CollisionBox[]=[];
   /** Solid landforms of revision 7; earlier worlds have none. */
-  landforms:readonly Landform[]=[];private readonly landformCells=new Map<number,Landform[]>();private islandLandforms?:IslandLandforms;private groundCover?:GroundCover;private roads?:RoadField;private readonly footprints=new Map<string,{x:number;z:number;width:number;depth:number;c:number;s:number}>();
+  landforms:readonly Landform[]=[];private readonly landformCells=new Map<number,Landform[]>();private islandLandforms?:IslandLandforms;oreSeams:OreSeams|null=null;private groundCover?:GroundCover;private roads?:RoadField;private readonly footprints=new Map<string,{x:number;z:number;width:number;depth:number;c:number;s:number}>();
   developmentIsland!:boolean;
   private readonly landformFrustum=new THREE.Frustum();private readonly landformProjection=new THREE.Matrix4();private readonly landformDirection=new THREE.Vector3();
   private readonly roadCells=new Map<number,RoadPoint[]>();
@@ -1038,7 +1039,7 @@ export class Environment {
     if(!this.landforms.length||this.islandLandforms||this.disposed)return 0;const sand=new Set(['mesa_a','arch_a','hoodoo_a']),library=await loadNatureParts(['models-v4/arid','models-v4/coastal','models-v4/mountain','models-v4/boulders','models-v4/deadwood','models-land/coastal_b'],sand);
     if(this.disposed)return 0;this.settleLandforms(library);const materials=natureMaterials(textures,{wetness:this.surfaceWetness,wind:{time:this.windUniform,strength:this.windStrengthUniform}}),drawn=new IslandLandforms(this.landforms,library,materials,(x,z)=>this.heightAt(x,z));
     for(const material of Object.values(materials))this.materials.add(material);for(const levels of library.values())for(const parts of levels)for(const part of parts)this.geometries.add(part.geometry);
-    drawn.setQuality(this.quality);this.root.add(drawn.root);this.islandLandforms=drawn;// The table of shapes decides where landforms stand and must not change with them; lying wood takes its solid pieces from the drawn trunk and branches.
+    drawn.setQuality(this.quality);this.root.add(drawn.root);this.islandLandforms=drawn;this.oreSeams=new OreSeams(seamsBeside(this.nodes,this.landforms.filter(f=>!/^(log|windthrow|stump|snag|drift)/.test(f.asset))));// The table of shapes decides where landforms stand and must not change with them; lying wood takes its solid pieces from the drawn trunk and branches.
     const heightAt=(x:number,z:number)=>this.heightAt(x,z),wood=new Map<string,Float32Array[]>(),shapes=landformHulls as LandformHulls;
     for(const form of this.landforms){let solid:CollisionBox|null=null;if(/^(log|windthrow)/.test(form.asset)){let pieces=wood.get(form.asset);if(!pieces){pieces=(library.get(form.asset)?.[0]??[]).filter(part=>!/leaf|foliage|needle|moss/i.test(part.slot)).flatMap(part=>woodPieces(part.geometry));wood.set(form.asset,pieces);}solid=placePieces(pieces,landformMatrix(form,heightAt),heightAt);}this.colliders.push(solid??landformCollider(form,shapes,heightAt));}return this.landforms.length;
   }
@@ -1917,7 +1918,7 @@ export class Environment {
     if(this.developmentDiversity?.group.visible)this.developmentDiversity.update(cameraPosition,cameraFov,camera,this.quality);
     this.vegetationEye.value.set(cameraPosition.x,cameraPosition.z);const plantsSeen=camera instanceof THREE.PerspectiveCamera?plantView(camera,this.vegetationView):null;for(const plants of this.plantLevels)plants.update(cameraPosition,plantsSeen);
     for(const instances of this.distanceInstances)instances.update(cameraPosition,plantsSeen);
-    if(this.islandLandforms){const seen=camera?this.landformFrustum.setFromProjectionMatrix(this.landformProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)):null;this.islandLandforms.update(cameraPosition,camera?camera.getWorldDirection(this.landformDirection):null,seen);}
+    this.oreSeams?.update(cameraPosition);if(this.islandLandforms){const seen=camera?this.landformFrustum.setFromProjectionMatrix(this.landformProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)):null;this.islandLandforms.update(cameraPosition,camera?camera.getWorldDirection(this.landformDirection):null,seen);}
     this.groundCover?.update(cameraPosition,1.6,plantsSeen);
     this.nearGrass?.update(cameraPosition,this.grassChunks,this.quality==='high'||this.quality==='ultra');
     this.atmosphere.update(dt,timeOfDay,cameraPosition);if(this.terrain.sea){const seen=this.atmosphere.submerged.amount>0||cameraPosition.y<-.2;if(this.seaGrowing&&(seen||dt>0))this.growSea(seen?Infinity:1.5);for(const bed of this.seaFloorMeshes)bed.visible=seen;if(this.shallows)this.shallows.visible=!seen;}this.cullClock-=dt;
@@ -1969,6 +1970,8 @@ export class Environment {
     return out;
   }
   treeStands(id:string):boolean{const tree=this.treeInstancesById.get(id);return !!tree?.active&&!tree.growth&&!this.fallingTrees.has(id);}
+  /** Whole standing trees round a place, with their height in metres. */
+  standingTrees(x:number,z:number,reach:number):{id:string;x:number;y:number;z:number;top:number}[]{const out:{id:string;x:number;y:number;z:number;top:number}[]=[];for(const t of this.treeInstancesById.values())if(t.active&&!t.growth&&Math.abs(t.x-x)<=reach&&Math.abs(t.z-z)<=reach&&Math.hypot(t.x-x,t.z-z)<=reach&&!this.fallingTrees.has(t.id))out.push({id:t.id,x:t.x,y:t.y,z:t.z,top:Math.max(3,Math.min(30,11*t.scale))});return out;}
   leafSources(x:number,z:number,reach:number):{x:number;y:number;z:number;scale:number;tint:number}[]{const out:{x:number;y:number;z:number;scale:number;tint:number}[]=[];for(const tree of this.treeInstancesById.values())if(tree.active&&!tree.growth&&LEAFY.has(tree.species)&&Math.abs(tree.x-x)<reach&&Math.abs(tree.z-z)<reach&&!this.fallingTrees.has(tree.id))out.push({x:tree.x,y:tree.y,z:tree.z,scale:tree.scale,tint:tree.species===4||tree.species===8||tree.species===TREE.ASPEN?1:0});return out;}
   syncNodes(nodeChanges:Record<string,number>):void {
     for(const node of this.nodes){
