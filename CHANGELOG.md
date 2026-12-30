@@ -10,11 +10,23 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - Five new animals: wild hens, vipers, polar bears, crocodiles and sharks, each with its own model, voice and habits. Vipers, crocodiles and sharks warn before they attack.
 - Cargo ship: a freighter calls off the island in new worlds, with its place on the map. It anchors for 25 minutes; stairs lead up from the water. Seven crates, guarded decks and a safe on the bridge that needs three minutes. The horn warns before it leaves, and nobody is lost with it.
 - Snake venom drains health for a while; detox pills stop it.
+- Harbor: new worlds get a port where the freighter docks. Cranes, containers, a warehouse and guards; a fuse and a lever make a crane set down a box of goods.
+- Hot air balloon: craft it, warm it and fly with the wind. Climb and sink to find the wind that goes your way.
+- Three large wrecks on the sea bed of new worlds: a broken coaster, a flying boat and a tipped barge. Swim through their rooms; each hides a chest.
+- Fishing: seven more kinds of fish, which bite by water, depth, hour and weather, and three baits to choose from.
+- Prospecting kit, portable radio and field notebook: find ore, hear of ships, planes and raids, and keep what you have seen.
+- Animals and horses leave tracks in snow, mud and wet sand. The notebook reads them.
+- Lightning can set trees on fire. In a drought the fire spreads a little; rain puts it out. Buildings are safe.
+- Traders of the Outpost ask for small errands and pay in scrap.
 
 ### Improvements
 
 - Stone, metal and sulfur ores have new models, each with a silhouette and colours of its own. They read better from a distance and at night. Yields and places are the same.
 - Wolf, boar, deer, fox, hare, goat and bear have new models with real tufts of fur and better proportions. They turn smoothly, lean with the slope, threaten or look up before they act, and fall when killed instead of vanishing.
+
+- Supply crates carry plates that say what kind of goods they hold and where they come from.
+- Traders and guards of the Outpost talk about the weather, the hour and the news.
+- Discs of light under lamps show the decks of the freighter and the yard of the Harbor at night.
 
 ### Fixed
 
@@ -24,19 +36,26 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 ### Performance
 
 - Animals further away are animated in fewer steps.
+- The physics engine rests while nothing but you moves, instead of going through every solid of the island 60 times a second.
+- Shapes that only serve for aiming are no longer part of the drawn scene.
+- Measured before and after on an RTX 5060: [PERFORMANCE.md](docs/v0.22/PERFORMANCE.md).
 
 ### Save Compatibility
 
 - New worlds have revision 15. Worlds of earlier revisions keep their ground and places. New animals join them too, but dangerous ones on land keep 60 m from what you have built.
-- Worlds of earlier revisions do not get the Outpost or the cargo ship, so that nothing can appear over a base. Start a new world to trade there.
+- Worlds of earlier revisions do not get the Outpost, the Harbor, the cargo ship or the large wrecks, so that nothing can appear over a base. Start a new world to trade there.
+- Notebook, errands, forest fires, balloons and the crane of the Harbor are optional data too. A world of an earlier development build of v0.22 gains the Harbor and the wrecks.
 - Horses are optional data as well. Herds also live on islands of revision 7 and newer.
 - Gardens are optional data of a station; older saves open unchanged. A save with items of v0.22 cannot be opened by v0.21.
 
 ### Known Issues
 
-- The decks of the cargo ship are dark at night; bring a light.
+- Walls of the Harbor stay fairly dark at night; bring a light.
+- Fire does not hurt the player yet.
 - The hands of a rider and reins are not drawn.
 - Traders of the Outpost still wear the clothes of the scavengers.
+- The first visit to the pier of the Harbor has one hitch of about 0.1 s.
+- A quick half turn in the densest wood gained little from the optimisation.
 
 ## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)
 

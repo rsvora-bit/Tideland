@@ -5,7 +5,7 @@
  *     node scripts/qa/rendering/scene-cost-qa.mjs
  *
  * Seed 731942, High, 1280 x 720, VSync off in the game and in the browser. Two different things are written down and must not be mixed: `frame` is the time between two
- * animation frames, `gpu` is the hardware timer (null when the browser does not offer it). TIDELAND_QA_SCENES=spawn,metro picks places.
+ * animation frames, `cpuMs` is the time the game itself worked in one of them, `gpu` is the hardware timer (null when the browser does not offer it). TIDELAND_QA_SCENES=spawn,metro picks places.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ import {openGame} from '../lib/play.mjs';
 
 const seconds=Number(process.env.TIDELAND_QA_SECONDS||4),picked=process.env.TIDELAND_QA_SCENES?.split(',');
 const game=await openGame({name:'scene-cost',args:['--disable-frame-rate-limit','--disable-gpu-vsync']}),{page,out}=game;
-await page.addInitScript(()=>{const key='tideland:settings:v1';localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)||'{}'),quality:'high',vsync:false}));});
+await page.addInitScript(()=>{const ask=window.requestAnimationFrame.bind(window),spent=window.__SPENT={ms:0};window.requestAnimationFrame=call=>ask(now=>{const from=performance.now();try{call(now);}finally{spent.ms+=performance.now()-from;}});const key='tideland:settings:v1';localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)||'{}'),quality:'high',vsync:false}));});
 const quantile=(list,q)=>list[Math.min(list.length-1,Math.floor(list.length*q))];
 try{
   await game.world();await page.evaluate(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');a.dev('time',10.5);});
@@ -28,6 +28,14 @@ try{
     const post=a.snapshot().progression.stations.find(q=>q.id==='outpost-campfire')?.position;if(post)list.push({id:'outpost',x:post.x+2,y:post.y+.1,z:post.z+2,look:[post.x+30,post.y+3,post.z+20]});
     const ship=a.shipForTest?.();if(ship){ship.call();const b=ship.berth,at=(x,z)=>[b.x+x*Math.cos(b.yaw)+z*Math.sin(b.yaw),b.z-x*Math.sin(b.yaw)+z*Math.cos(b.yaw)],p=at(5.8,-1),l=at(5,-40);list.push({id:'ship',ship:true,x:p[0],y:4.45,z:p[1],look:[l[0],7,l[1]]});}
     const quay=a.harborForTest?.()?.report();if(quay)for(const [id,x,z,tx,tz] of [['harbor',0,-20,6,30],['harbor-pier',0,58,-20,-6]]){const p=quay.at(x,z,.1),q=quay.at(tx,tz,3);list.push({id,...p,look:[q.x,q.y,q.z]});}
+    // Beside and inside the largest wreck on the bed.
+    const wreck=a.placesForTest?.().find(p=>p.kind===25);if(wreck){const c=Math.cos(wreck.yaw),n=Math.sin(wreck.yaw),at=(x,y,z)=>[wreck.x+x*c+z*n,wreck.y+y,wreck.z-x*n+z*c],p=at(11,1,4),l=at(0,2,4);list.push({id:'wreck',x:p[0],y:p[1],z:p[2],look:l});}
+    // Half a turn in a quarter of a second, again and again, on the beach and in the wood.
+    list.push({...list[0],id:'spawn-turn',turn:true});if(best)list.push({...list[1],id:'forest-turn',turn:true});
+    if(post)list.push({...list.find(p=>p.id==='outpost'),id:'outpost-night',hour:23});
+    // A crowd of animals in front of the player, and a storm over a burning wood.
+    list.push({...list[0],id:'animals',animals:true});
+    if(a.wildfireForTest){let wood=null;for(let x=-500;x<=500;x+=40)for(let z=0;z<=500;z+=40){const w=a.wildfireForTest({x,z,reach:16}).trees;if(w.length<4||w[0].y<4)continue;if(!wood||w.length>wood.n)wood={n:w.length,t:w[0],all:w};}if(wood){const q=wood.t;list.push({id:'storm-fire',storm:true,x:q.x+17,y:a.height(q.x+17,q.z)+.1,z:q.z,look:[q.x,q.y+4,q.z],trees:wood.all.slice(0,5)});}}
     // The whole island from the basket of a balloon, towards its middle.
     if(a.balloonForTest?.())for(const h of [60,150])list.push({id:`balloon-${h}`,balloon:h,x:s.x,y:s.y+h,z:s.z,look:[0,20,0]});
     // Each underground station, seen from its light switch along the platform.
@@ -38,12 +46,13 @@ try{
   for(const place of places.list.filter(p=>!picked||picked.includes(p.id))){
     if(place.ship){await page.evaluate(p=>{const a=window.__TIDELAND;a.shipTimeForTest(119);/* beside the hull: the ship waits for whoever is in its way */const b=a.shipForTest().berth;a.teleport({x:b.x+60*Math.cos(b.yaw),y:2,z:b.z-60*Math.sin(b.yaw)});},place);await game.until(()=>window.__TIDELAND.shipForTest().report().solid);}
     if(place.balloon)await page.evaluate(p=>{const a=window.__TIDELAND,b=a.balloonForTest();b.leave(true);b.flyForTest({x:p.x,y:p.y,z:p.z});},place);
-    await page.evaluate(p=>{const a=window.__TIDELAND;if(!p.balloon){a.balloonForTest?.()?.leave(true);a.teleport({x:p.x,y:p.y,z:p.z});}a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});},place);await page.waitForTimeout(2500);
-    await page.evaluate(p=>{const a=window.__TIDELAND;a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});a.setGpuSamplingIntervalForTest?.(8);a.resetGpuMeasurementWindowForTest?.();},place);
-    const row=await page.evaluate(async ms=>{const a=window.__TIDELAND,times=[],calls=[],tris=[],start=performance.now();let last=start;while(last-start<ms){const now=await new Promise(requestAnimationFrame);times.push(now-last);last=now;const s=a.stats();calls.push(s.drawCalls);tris.push(s.triangles);}const at=a.snapshot().player.position;return{times:times.slice(2),calls,tris,gpu:a.gpuDiagnosticsForTest?.()??null,at,wildlife:a.wildlife().filter(w=>Math.hypot(w.position.x-at.x,w.position.z-at.z)<100).length};},seconds*1000);
+    await page.evaluate(p=>{const a=window.__TIDELAND;if(!p.balloon){a.balloonForTest?.()?.leave(true);a.teleport({x:p.x,y:p.y,z:p.z});}a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});},place);
+    await page.evaluate(p=>{const a=window.__TIDELAND;a.setHourForTest(p.hour??10.5);if(p.animals){const list=a.wildlife().filter(w=>w.species!=='islandScavenger'&&w.species!=='shark').slice(0,16);list.forEach((w,i)=>{const s=(i-7.5)*.09-Math.PI/4,d=14+(i%4)*7,x=p.x+Math.cos(s)*d,z=p.z+Math.sin(s)*d;a.configureWildlifeForTest(w.id,{position:{x,y:a.height(x,z),z}});});}if(p.storm){a.setWeatherForTest('storm');for(const q of p.trees)a.wildfireForTest({x:q.x,z:q.z,reach:4,id:q.id,heat:1});}},place);await page.waitForTimeout(place.animals?6000:2500);
+    await page.evaluate(p=>{const a=window.__TIDELAND;if(p.id==='wreck')a.teleport({x:p.x,y:p.y,z:p.z});a.lookAt({x:p.look[0],y:p.look[1],z:p.look[2]});a.setGpuSamplingIntervalForTest?.(8);a.resetGpuMeasurementWindowForTest?.();window.__SPENT.ms=0;},place);
+    const row=await page.evaluate(async([ms,place])=>{const a=window.__TIDELAND,base=Math.atan2(place.look[2]-place.z,place.look[0]-place.x),aim=t=>{const k=t/1200,n=Math.floor(k),f=Math.min(1,(k-n)*1200/250),b=base+(n+f)*Math.PI;a.lookAt({x:place.x+Math.cos(b)*80,y:place.look[1],z:place.z+Math.sin(b)*80});},times=[],calls=[],tris=[],start=performance.now();let last=start;while(last-start<ms){const now=await new Promise(requestAnimationFrame);times.push(now-last);last=now;if(place.turn)aim(now-start);const s=a.stats();calls.push(s.drawCalls);tris.push(s.triangles);}const at=a.snapshot().player.position;return{times:times.slice(2),calls,tris,hour:a.sim().state.timeOfDay,gpu:a.gpuDiagnosticsForTest?.()??null,cpu:window.__SPENT.ms/times.length,flames:place.storm?a.wildfireForTest().flames:undefined,at,wildlife:a.wildlife().filter(w=>Math.hypot(w.position.x-at.x,w.position.z-at.z)<100).length};},[seconds*1000,place]);
     const t=[...row.times].sort((x,y)=>x-y),slow=t.slice(Math.floor(t.length*.99)),mean=t.reduce((n,v)=>n+v,0)/t.length,slowMean=slow.reduce((n,v)=>n+v,0)/slow.length,g=row.gpu?.gpu;
-    rows.push({id:place.id,frames:t.length,frame:{averageMs:+mean.toFixed(3),p50Ms:+quantile(t,.5).toFixed(2),p95Ms:+quantile(t,.95).toFixed(2),averageFps:+(1000/mean).toFixed(1),onePercentLowFps:+(1000/slowMean).toFixed(1),longestMs:+t.at(-1).toFixed(1)},gpu:g?.supported?g:null,drawCalls:Math.round(row.calls.reduce((n,v)=>n+v,0)/row.calls.length),triangles:Math.round(row.tris.reduce((n,v)=>n+v,0)/row.tris.length),memory:row.gpu?.memory??null,wildlifeNear:row.wildlife,at:row.at});
-    console.log(JSON.stringify({...rows.at(-1),memory:undefined}));if(process.env.TIDELAND_QA_SCREENSHOTS==='1')await game.shot(place.id);
+    rows.push({id:place.id,frames:t.length,frame:{averageMs:+mean.toFixed(3),p50Ms:+quantile(t,.5).toFixed(2),p95Ms:+quantile(t,.95).toFixed(2),p99Ms:+quantile(t,.99).toFixed(2),averageFps:+(1000/mean).toFixed(1),onePercentLowFps:+(1000/slowMean).toFixed(1),longestMs:+t.at(-1).toFixed(1)},gpu:g?.supported?g:null,cpuMs:row.cpu===null?null:+row.cpu.toFixed(2),...(row.flames===undefined?{}:{flames:row.flames}),drawCalls:Math.round(row.calls.reduce((n,v)=>n+v,0)/row.calls.length),triangles:Math.round(row.tris.reduce((n,v)=>n+v,0)/row.tris.length),memory:row.gpu?.memory??null,wildlifeNear:row.wildlife,at:row.at});
+    console.log(JSON.stringify({...rows.at(-1),memory:undefined}));if(process.env.TIDELAND_QA_SCREENSHOTS==='1')await game.shot(place.id);if(place.storm)await page.evaluate(()=>window.__TIDELAND.setWeatherForTest('clear'));
   }
   const device=await page.evaluate(()=>window.__TIDELAND.graphicsDeviceInfo()),build=await page.evaluate(()=>window.__TIDELAND.startupProfileForTest().build);assert.ok(rows.length,'at least one place was measured');
   fs.writeFileSync(path.join(out,'scene-cost.json'),JSON.stringify({seed:731942,quality:'high',viewport:'1280x720',vsync:false,headed:process.env.TIDELAND_QA_HEADED==='1',browser:game.browser.version(),device,build,rows},null,2));console.log('DEVICE',JSON.stringify(device),JSON.stringify(build));

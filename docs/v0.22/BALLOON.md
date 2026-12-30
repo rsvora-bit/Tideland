@@ -1,6 +1,6 @@
 # Hot air balloon — technical design
 
-**State: proposal with a trial of the flight. It is not in the game** and waits for Roman's approval. Recommended for the version after v0.22: the balloon shows the whole island from above, which is the most expensive view of the game, and it needs its own model, sounds and checks.
+**State: built and in the game** (approved with the brief of phase 2, 2026-12-30). Rules `src/world/balloon.ts`, service `src/app/BalloonService.ts`, view `src/rendering/craft/balloonView.ts`, model `tools/world-art/build_balloon_v22.py`, checks `tests/unit/world/balloon.test.ts` and `scripts/qa/world/balloon-v22-qa.mjs`. The design below was followed; the sound of the burner has not been judged by ear.
 
 ## What was looked at
 
@@ -10,7 +10,7 @@
 
 ## Trial
 
-`tests/unit/world/balloon-prototype.ts` with six tests. It is kept with the tests so that no unused code reaches the game. Shown there: cold it stays down; short burns hold 60 m within 45 to 75 m for more than three minutes; without fuel it comes down below 6 m/s; it cannot pass a wall, the ground or the edge; no start in a storm; it lands on water; 30 and 120 steps a second give the same flight within a metre. Not tried: camera, real terrain, trees, saving, looks.
+The first trial, today part of `tests/unit/world/balloon.test.ts`, showed: cold it stays down; short burns hold 60 m within 45 to 75 m for more than three minutes; without fuel it comes down below 6 m/s; it cannot pass a wall, the ground or the edge; no start in a storm; it lands on water; 30 and 120 steps a second give the same flight within a metre. Not tried: camera, real terrain, trees, saving, looks.
 
 ## Flight
 

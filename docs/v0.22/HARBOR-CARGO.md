@@ -4,7 +4,7 @@
 | --- | --- |
 | Trial of a moving deck | **done**, result below |
 | Cargo ship | **done and in the game** in new worlds (revision 15) |
-| Harbor, docking of the ship, cranes that work | **proposal only, waits for Roman's approval; nothing of it is in the game** |
+| Harbor, docking of the ship, cranes that work | **built, see [HARBOR.md](HARBOR.md)**; approved by Roman on 2026-12-30 |
 
 ## Trial of a moving deck
 
@@ -37,14 +37,16 @@ The save has the optional `progression.cargoShip`. Older worlds never get it. Th
 
 ## Open
 
-- The decks are dark at night: the floodlights glow, but light only people and things, not the steel.
+- Discs of light under the floodlights now show the decks at night (`src/rendering/lightPools.ts`); walls stay fairly dark.
 - Seen in play only on seed 731942. How the horn, engine and alarm sound has not been judged by ear.
 - The first load of the model while playing was not measured for a hitch.
 - Boats are set aside by rule; that was not tried in the running game.
 
-## Proposal: Harbor
+## First proposal of the Harbor (history)
 
-An own industrial place on the coast, only in new worlds. Nothing below is built.
+Built since then, with changes: [HARBOR.md](HARBOR.md). It has no fuel pump and no workbench.
+
+An own industrial place on the coast, only in new worlds. 
 
 - **Place:** `src/world/harborPlan.ts`, a level shore with at least 9 m of water within 60 m, a road within 150 m, 200 m from the Outpost and the start. The berth of the ship would then lie at its pier.
 - **Shape:** quay 110 × 45 m, two piers, a warehouse, a customs house, a container yard with lanes, two gantry cranes, slipway for boats. Ways in by road, by the slipway and through a drain.
@@ -54,4 +56,3 @@ An own industrial place on the coast, only in new worlds. Nothing below is built
 - **Budget:** 550 draw calls and 2.6 M triangles for the view of quay and ship together; containers as instances.
 - **Order:** plan on ten seeds, plain solids to walk through, model, puzzle, docking, goods. Each step can be stopped.
 
-To decide: whether it belongs to v0.22 at all, and the value of its goods.

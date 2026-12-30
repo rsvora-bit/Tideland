@@ -60,3 +60,16 @@ Vše běželo bez okna. Full Release QA **neproběhla**.
 6. Rošty Large Oil Rigu a pátá stanice metra v okně: blikání, průhlednost.
 7. Kopie savu z v0.21: otevřít, uložit, znovu načíst.
 8. Měření v okně: `TIDELAND_QA_HEADED=1` a `scene-cost-qa.mjs`, 3 běhy.
+9. Přístav: loď u mola, lávky, pojistka v celnici, páka jeřábu, bedna; vyložení a odplutí s hráčem na molu.
+10. Balón: výroba, start, let nad lesem, přistání na souši i na vodě, bouřka, uložení a načtení za letu. Poslechnout hořák.
+11. Vraky: potopit se s maskou a lahví, proplout strojovnu, kabinu i nádrž, najít truhlu a včas se vynořit.
+12. Bouřka: vyčkat na zásah stromu, sledovat požár, déšť a spálené místo; ověřit, že stavba neshoří.
+13. Průzkum: souprava na rudu, vysílačka, zápisník a stopy ve sněhu; tři úkoly v Outpostu.
+14. Fyzika v klidu: stát chvíli bez pohybu a pak hned skočit, položit stěnu, shodit předmět, nastoupit do člunu a jet vlakem. Nic nesmí propadnout ani se zaseknout.
+
+## Kontroly po fázi 2 (2026-12-30)
+
+- Jednotkové testy: 2342 prošlo, 1 přeskočený. Typy a produkční sestavení v pořádku.
+- Ve hře po optimalizaci prošly: vlaky, kolo, čluny, kontejnery a vaření, sběr, Harbor, nákladní loď, balon, vraky, Large Oil Rig, Outpost a úkoly, stavění, průzkum a vysílačka, jízda a uložení.
+- Neprošla: `gameplay/marks-throwing-qa.mjs`, selhává i na sestavení před fází 2. Kontrola míří na myšlenou rovinu křížku; ve vydřené síře rána dopadne 1,02 poloměru od středu místo 0,75 a hra ji správně nepočítá jako přesnou. Opravit je potřeba míření kontroly.
+- Nespuštěno: `world/old-save-qa.mjs` (potřebuje starší sestavení v `TIDELAND_QA_OLD_URL`) a Full Release QA.

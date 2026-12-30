@@ -992,8 +992,11 @@ export class Environment {
     const node:ResourceNode={id:`${kind}-${this.nodes.length}`,kind,position:{x,y:floor??this.heightAt(x,z),z},scale,rotation,capacity,remaining:capacity};this.nodes.push(node);this.nodesById.set(node.id,node);return node;
   }
   private place(object:THREE.Object3D,node:ResourceNode):void {
-    object.position.set(node.position.x,node.position.y,node.position.z);object.rotation.y=node.rotation;object.scale.setScalar(node.scale);object.userData.nodeId=node.id;object.traverse(o=>{o.userData.nodeId=node.id;});this.nodeObjects.set(node.id,object);this.resources.push(object);this.root.add(object);
+    object.position.set(node.position.x,node.position.y,node.position.z);object.rotation.y=node.rotation;object.scale.setScalar(node.scale);object.userData.nodeId=node.id;object.traverse(o=>{o.userData.nodeId=node.id;});this.nodeObjects.set(node.id,object);this.resources.push(object);(object instanceof THREE.Mesh&&object.material===this.invisible?this.pickShapes:this.root).add(object);
   }
+  /** Shapes that are only asked for by rays, such as the trunk of each tree. They are never drawn, so they stay out of the scene the renderer walks through; their matrices are looked after here, a few in each frame. */
+  private readonly pickShapes=new THREE.Group();private pickTurn=-1;
+  private refreshPicks():void{const list=this.pickShapes.children;if(this.pickTurn<0){this.pickShapes.updateMatrixWorld(true);this.pickTurn=0;return;}for(let i=0;i<24&&i<list.length;i++){this.pickTurn=(this.pickTurn+1)%list.length;list[this.pickTurn]!.updateMatrixWorld();}}
   private landformClear(x:number,z:number,margin:number):boolean{for(const form of this.landformCells.get(cellKey(Math.floor(x/16),Math.floor(z/16)))??[])if(closer(form.x-x,form.z-z,form.radius*.92+margin))return false;return true;}
   /** Climate cover sampled on a 4 m grid: neighbouring plants share it, and planning a cell stays cheap. */
   private coverClimate():(x:number,z:number)=>{arid:number;snow:number;forest:number;marsh:number}{const cache=new Map<number,{arid:number;snow:number;forest:number;marsh:number}>();return (x,z)=>{const i=Math.round(x/4),j=Math.round(z/4),key=(i+4096)*8192+j+4096;let value=cache.get(key);if(!value){if(cache.size>20000)cache.clear();const px=i*4,pz=j*4,h=this.heightAt(px,pz);value=surfaceClimate(this.terrain.climateAtSample(px,pz,h),h,this.terrain.slopeAt(px,pz),this.terrain.noise.at(px*.0071+72,pz*.0071-31));cache.set(key,value);}return value;};}
@@ -1925,7 +1928,7 @@ export class Environment {
         });
       }
     }
-    if(this.developmentDiversity?.group.visible)this.developmentDiversity.update(cameraPosition,cameraFov,camera,this.quality);
+    this.refreshPicks();if(this.developmentDiversity?.group.visible)this.developmentDiversity.update(cameraPosition,cameraFov,camera,this.quality);
     this.vegetationEye.value.set(cameraPosition.x,cameraPosition.z);const plantsSeen=camera instanceof THREE.PerspectiveCamera?plantView(camera,this.vegetationView):null;for(const plants of this.plantLevels)plants.update(cameraPosition,plantsSeen);
     for(const instances of this.distanceInstances)instances.update(cameraPosition,plantsSeen);
     this.oreSeams?.update(cameraPosition);if(this.islandLandforms){const seen=camera?this.landformFrustum.setFromProjectionMatrix(this.landformProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)):null;this.islandLandforms.update(cameraPosition,camera?camera.getWorldDirection(this.landformDirection):null,seen);}

@@ -42,6 +42,7 @@ function paint(geometry:THREE.BufferGeometry,r:number,g:number,b:number):THREE.B
 
 /** Barrels, scrap heaps and food containers of the whole island: one instanced draw per surface and level of detail. */
 export class LootContainers{
+  /** What rays meet. Nothing of it is drawn, so it stays out of the scene the renderer walks through. */private readonly proxies=new THREE.Group();
   readonly root=new THREE.Group();private readonly entries=new Map<string,Entry>();private levels:Level[]=[];private readonly materials=new Map<string,THREE.Material>();private readonly bursts:Burst[]=[];
   private readonly fallback=new THREE.MeshStandardMaterial({name:'container far',vertexColors:true,roughness:.88});private readonly pieceMaterial=new THREE.MeshStandardMaterial({name:'container pieces',vertexColors:true,roughness:.8,side:THREE.DoubleSide});
   private readonly eye=new THREE.Vector3();private readonly drawnFrom=new THREE.Vector3(Infinity,0,0);private dirty=true;private disposed=false;private source:THREE.Object3D|null=null;private modelled=false;private near=new Map<ContainerKind,HingedPart[]>();private clock=0;
@@ -73,7 +74,7 @@ export class LootContainers{
     const entry=this.entries.get(id);if(!entry)return null;if(entry.proxy)return entry.proxy;
     const proxy=new THREE.Object3D();proxy.name=`Container ${id}`;proxy.userData.containerId=id;entry.proxy=proxy;
     proxy.raycast=(caster,hits)=>{const hit=this.visible(entry)?this.meet(entry,caster.ray,caster.far):null;if(hit&&hit.distance>=caster.near)hits.push({distance:hit.distance,point:hit.point,normal:hit.normal,object:proxy});};
-    this.placeProxy(entry);this.root.add(proxy);return proxy;
+    this.placeProxy(entry);this.proxies.add(proxy);return proxy;
   }
   /** Nearest shown container along the ray. */
   raycast(ray:THREE.Ray,far:number):ContainerHit|null{let best:ContainerHit|null=null;for(const entry of this.entries.values()){if(!this.visible(entry))continue;const hit=this.meet(entry,ray,best?.distance??far);if(hit)best=hit;}return best;}
