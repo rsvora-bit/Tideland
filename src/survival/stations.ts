@@ -15,7 +15,8 @@ import {BARRICADE,defenceAccepts,defenceStatus,isDefence} from './defence';
 import {COOK_SLOTS,cookRecipe,finishMeal,isCookOutput,isIngredient,mealFits,nextMeal,startMeal} from './cooking';
 
 export const MAX_PLAYER_STATIONS=500;
-export const MAX_WORLD_STATIONS=64;
+/** What the island itself may put out. A new world of revision 15 begins with 64, and supplies from the air, the sea and the freighter come on top. */
+export const MAX_WORLD_STATIONS=112;
 const MAX_PERSISTED_STATIONS=MAX_PLAYER_STATIONS+MAX_WORLD_STATIONS+DEATH.MAX_LOST_PACKS;
 export const STATION_KINDS=['storage','furnace','workbench1','workbench2','workbench3','campfire','bedroll','loot','secureCache','deathbag','recycler','generator','powerSwitch','lamp','homesteadCore','cookingBench','largeStorage','dryingRack','repairBench','largeFurnace','campStove','fieldBed','rainCollector','windGenerator','solarPanel','batteryBank','wallLamp','woodenLadder','woodenSign','furRug','fishTrap','barrelFire','waterWheel','zipPost','electricFurnace','mixingTable','gearLocker','woodBarricade','shotgunTrap','autoTurret','planterBox','smallPlanter'] as const;
 export type StationKind=typeof STATION_KINDS[number];

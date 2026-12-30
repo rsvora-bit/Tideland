@@ -8,12 +8,17 @@ State of each area: [docs/v0.22](docs/v0.22/).
 - Outpost: a walled trading post beside the road in new worlds. Three traders and six vending machines sell and buy for scrap, with a delivery every 40 minutes of play. Public recycler, workbench, repair bench and fire. Weapons stay down inside: after one warning the guards in the towers open fire and trade closes for five minutes.
 - Horses: wild herds on open grass. Feed one three times, saddle it and ride: trot, gallop, jumps, strength and hunger. H calls your horse. Up to four of your own, marked on the map.
 - Five new animals: wild hens, vipers, polar bears, crocodiles and sharks, each with its own model, voice and habits. Vipers, crocodiles and sharks warn before they attack.
+- Cargo ship: a freighter calls off the island in new worlds, with its place on the map. It anchors for 25 minutes; stairs lead up from the water. Seven crates, guarded decks and a safe on the bridge that needs three minutes. The horn warns before it leaves, and nobody is lost with it.
 - Snake venom drains health for a while; detox pills stop it.
 
 ### Improvements
 
 - Stone, metal and sulfur ores have new models, each with a silhouette and colours of its own. They read better from a distance and at night. Yields and places are the same.
 - Wolf, boar, deer, fox, hare, goat and bear have new models with real tufts of fur and better proportions. They turn smoothly, lean with the slope, threaten or look up before they act, and fall when killed instead of vanishing.
+
+### Fixed
+
+- A new island that is full of its own crates can be saved again. With the Outpost it stood exactly at the limit, and any further supplies would have stopped saving.
 
 ### Performance
 
@@ -22,12 +27,13 @@ State of each area: [docs/v0.22](docs/v0.22/).
 ### Save Compatibility
 
 - New worlds have revision 15. Worlds of earlier revisions keep their ground and places. New animals join them too, but dangerous ones on land keep 60 m from what you have built.
-- Worlds of earlier revisions do not get the Outpost, so that nothing can appear over a base. Start a new world to trade there.
+- Worlds of earlier revisions do not get the Outpost or the cargo ship, so that nothing can appear over a base. Start a new world to trade there.
 - Horses are optional data as well. Herds also live on islands of revision 7 and newer.
 - Gardens are optional data of a station; older saves open unchanged. A save with items of v0.22 cannot be opened by v0.21.
 
 ### Known Issues
 
+- The decks of the cargo ship are dark at night; bring a light.
 - The hands of a rider and reins are not drawn.
 - Traders of the Outpost still wear the clothes of the scavengers.
 

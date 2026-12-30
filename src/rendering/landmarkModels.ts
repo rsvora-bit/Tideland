@@ -35,7 +35,7 @@ export class LandmarkModels{
   }
   static async load(sites:readonly LandmarkSite[],library:V4SurfaceLibrary,wetness:{value:number},quality:keyof typeof SITE_LOD):Promise<LandmarkModels>{
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);const models=new LandmarkModels(sites);
-    const loaded=await Promise.all(sites.map(site=>loader.loadAsync(new URL(`assets/world-art/${site.kind===TRADING_POST?'models-v22':'models-v5'}/site_${site.kind}.glb`,document.baseURI).toString())));
+    const loaded=await Promise.all(sites.map(site=>loader.loadAsync(new URL(`assets/world-art/${site.kind>=TRADING_POST?'models-v22':'models-v5'}/site_${site.kind}.glb`,document.baseURI).toString())));
     try{models.materials=await library.apply(loaded.map(gltf=>gltf.scene),'prop',wetness);for(const slot of ['sheet','rust'])mute(models.materials.get(slot));
       sites.forEach((site,index)=>{const scene=loaded[index]!.scene;scene.updateMatrixWorld(true);const groups=[new THREE.Group(),new THREE.Group()],far:THREE.BufferGeometry[]=[];
         for(const object of [...scene.children])object.traverse(mesh=>{if(!(mesh instanceof THREE.Mesh))return;const [,lod,slot]=mesh.name.split('__'),geometry=plain(mesh.geometry as THREE.BufferGeometry).applyMatrix4(mesh.matrixWorld);(mesh.geometry as THREE.BufferGeometry).dispose();

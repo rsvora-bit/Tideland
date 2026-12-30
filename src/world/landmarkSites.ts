@@ -6,7 +6,7 @@ import raw from './landmarkSites.json';
 
 /** Shapes measured on the models by tools/world-art/build_sites_v5.py: solid pieces and the places of saved containers. */
 interface SiteShape{triangles:number[];min:number[];max:number[];solids:{c:number[];h:number[];q:number[]}[];anchors:Partial<Record<SiteAnchor,number[]>>}
-export type SiteAnchor='loot'|'cache'|'recycler'|'note'|'panel'|'pump'|'bench'|'repair'|'fire'|`vend${number}`|`trader${number}`|`stall${number}`|`tower${number}`;
+export type SiteAnchor='loot'|'cache'|'recycler'|'note'|'panel'|'pump'|'bench'|'repair'|'fire'|`vend${number}`|`trader${number}`|`stall${number}`|`tower${number}`|`crate${number}`|'safe';
 export interface LandmarkSite{id:string;kind:number;x:number;y:number;z:number;/** turns the front of the model (+Z) */yaw:number}
 const SHAPES=raw as unknown as Record<string,SiteShape>;
 export const WRECK=5,PIER=6,COAST_STATION=11;
@@ -18,6 +18,8 @@ export const BOAT_SHED=16,SUNKEN_BOAT=18,NEW_PLACES:readonly number[]=[15,16,17,
 export const LIGHTHOUSE=19,PETROL_STATION=20,SUBSTATION=21,POWER_PLACES:readonly number[]=[SUBSTATION,PETROL_STATION,LIGHTHOUSE];
 /** The walled trading post (revision 15), see outpostPlan.ts. Built by tools/world-art/build_outpost_v22.py. */
 export const TRADING_POST=22;
+/** The freighter: never a place of the land, see shipLane.ts and ShipService.ts. Built by tools/world-art/build_ship_v22.py. */
+export const CARGO_SHIP=23;
 const POST_X=26,POST_Z=21;
 const wrap=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
