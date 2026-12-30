@@ -12,7 +12,7 @@ import {createStation,type Station} from './stations';
 import {randomSource} from '../world/noise';
 import {onFoot} from '../world/outposts';
 import {fillPoiLoot,fillSalvageLoot,fillSecureCacheLoot,initializeWorldEconomy,rollPoiLootTier,type LootTier} from './economy';
-import {siteAnchor,siteSolids} from '../world/landmarkSites';
+import {siteAnchor,siteCovers,siteSolids,TRADING_POST} from '../world/landmarkSites';
 import type {IslandTerrain} from '../terrain/island';
 import {TerrainRoadRouter,roadGeometry} from '../terrain/roads';
 import {addWeatherSurfaceResponse,authoredSurfaceFamilyForName,disposeMaterialTextures,fabricMaterial,materialWithSurfaceFamily,metalMaterial,woodMaterial} from '../rendering/materials';
@@ -369,16 +369,18 @@ export class WorldSurvival {
   populate(state:GameState){
     const progress=ensureProgression(state),existing=new Set(progress.stations.map(s=>s.id)),legacyEconomy=progress.lootGenerated&&progress.economyVersion===undefined;
     if(!progress.lootGenerated){
-      for(const poi of this.pois){const id=`loot-${poi.id}`,pos={x:poi.position.x+2.7,y:this.env.heightAt(poi.position.x+2.7,poi.position.z+2.4),z:poi.position.z+2.4},rand=randomSource(this.seed+8000+poi.kind*313+(poi.id.endsWith('-2')?57:0));if(!existing.has(id)){const s=createStation(id,'loot',this.atSite(poi,'loot')??pos,rand()*Math.PI*2);const turn=this.siteTurn(poi,'loot');if(turn!==null)s.rotation=turn;fillPoiLoot(s,poi.kind,rollPoiLootTier(poi.kind,rand),rand);progress.stations.push(s);existing.add(id);}}
-      if(this.env.terrain.generation===5)for(const poi of this.pois.filter(p=>p.kind===1||p.kind===2||p.kind===4||p.kind===5||p.kind===6||p.kind===7||p.kind===10||p.kind===11||p.kind>=14)){const id=`secure-cache-${poi.id}`,x=poi.position.x-3.6,z=poi.position.z+3.1,rand=randomSource(this.seed+91000+poi.kind*719);if(existing.has(id))continue;const cache=createStation(id,'secureCache',this.atSite(poi,'cache')??{x,y:this.env.heightAt(x,z)+.03,z},rand()*Math.PI*2),turn=this.siteTurn(poi,'cache');if(turn!==null)cache.rotation=turn;cache.locked=true;fillSecureCacheLoot(cache,poi.kind,rand);progress.stations.push(cache);existing.add(id);}
+      for(const poi of this.pois.filter(p=>p.kind!==TRADING_POST)){const id=`loot-${poi.id}`,pos={x:poi.position.x+2.7,y:this.env.heightAt(poi.position.x+2.7,poi.position.z+2.4),z:poi.position.z+2.4},rand=randomSource(this.seed+8000+poi.kind*313+(poi.id.endsWith('-2')?57:0));if(!existing.has(id)){const s=createStation(id,'loot',this.atSite(poi,'loot')??pos,rand()*Math.PI*2);const turn=this.siteTurn(poi,'loot');if(turn!==null)s.rotation=turn;fillPoiLoot(s,poi.kind,rollPoiLootTier(poi.kind,rand),rand);progress.stations.push(s);existing.add(id);}}
+      if(this.env.terrain.generation===5)for(const poi of this.pois.filter(p=>p.kind===1||p.kind===2||p.kind===4||p.kind===5||p.kind===6||p.kind===7||p.kind===10||p.kind===11||p.kind>=14&&p.kind!==TRADING_POST)){const id=`secure-cache-${poi.id}`,x=poi.position.x-3.6,z=poi.position.z+3.1,rand=randomSource(this.seed+91000+poi.kind*719);if(existing.has(id))continue;const cache=createStation(id,'secureCache',this.atSite(poi,'cache')??{x,y:this.env.heightAt(x,z)+.03,z},rand()*Math.PI*2),turn=this.siteTurn(poi,'cache');if(turn!==null)cache.rotation=turn;cache.locked=true;fillSecureCacheLoot(cache,poi.kind,rand);progress.stations.push(cache);existing.add(id);}
       const rand=randomSource(this.seed+12091),placed:Vec3[]=[];
       if(!this.env.developmentIsland)for(let tries=0,index=0;tries<6500&&index<16;tries++){
-        const span=this.env.terrain.generation===5?this.env.terrain.size*.92:this.env.terrain.generation>=4?640:530,x=(rand()-.5)*span,z=(rand()-.5)*span,y=this.env.heightAt(x,z);if(y<2.2||y>42||this.env.terrain.slopeAt(x,z)>.48||Math.hypot(x-this.env.spawn.x,z-this.env.spawn.z)<24)continue;if(this.env.terrain.fresh&&freshWaterDistance(this.env.terrain.fresh,x,z)<=1.5)continue;if(placed.some(p=>Math.hypot(p.x-x,p.z-z)<24))continue;
+        const span=this.env.terrain.generation===5?this.env.terrain.size*.92:this.env.terrain.generation>=4?640:530,x=(rand()-.5)*span,z=(rand()-.5)*span,y=this.env.heightAt(x,z);if(y<2.2||y>42||this.env.terrain.slopeAt(x,z)>.48||Math.hypot(x-this.env.spawn.x,z-this.env.spawn.z)<24)continue;if(this.env.terrain.fresh&&freshWaterDistance(this.env.terrain.fresh,x,z)<=1.5)continue;if(placed.some(p=>Math.hypot(p.x-x,p.z-z)<24)||this.env.sites?.some(site=>site.kind===TRADING_POST&&siteCovers(site,x,z,3)))continue;
         const pos={x,y:y+.02,z};placed.push(pos);const id=`loot-field-${index}`,lootRand=randomSource(this.seed+24000+index*977);if(!existing.has(id)){const s=createStation(id,'loot',pos,lootRand()*Math.PI*2);this.fillLoot(s,this.tier(lootRand),lootRand);progress.stations.push(s);existing.add(id);}index++;
       }
       progress.lootGenerated=true;
     }
-    this.recyclers.splice(0,this.recyclers.length,...initializeWorldEconomy(state,this.pois,(x,z)=>this.env.heightAt(x,z),this.seed,createStation,legacyEconomy,poi=>{const at=this.atSite(poi,'recycler'),turn=this.siteTurn(poi,'recycler');return at&&turn!==null?{position:at,rotation:turn}:null;}));
+    // Machines of the trading post stay where they are for the whole game, whatever was saved.
+    const post=this.env.sites?.find(site=>site.kind===TRADING_POST);if(post)for(const [anchor,kind] of [['recycler','recycler'],['bench','workbench1'],['repair','repairBench'],['fire','campfire']] as const){const id=`outpost-${kind}`,at=siteAnchor(post,anchor);if(!at||progress.stations.some(s=>s.id===id))continue;const station=createStation(id,kind,{x:at.x,y:post.y+at.lift+.01,z:at.z},at.yaw);station.public=true;progress.stations.push(station);}
+    this.recyclers.splice(0,this.recyclers.length,...initializeWorldEconomy(state,this.pois.filter(p=>p.kind!==TRADING_POST),(x,z)=>this.env.heightAt(x,z),this.seed,createStation,legacyEconomy,poi=>{const at=this.atSite(poi,'recycler'),turn=this.siteTurn(poi,'recycler');return at&&turn!==null?{position:at,rotation:turn}:null;}),...progress.stations.filter(s=>s.public&&s.kind==='recycler').map(s=>s.position));
   }
   /** Replaces only the render shell of the Revision-6 Breakwater; saved POI IDs and colliders stay authoritative. */
   useGeneratedWreckHull(asset:T.Object3D):boolean{

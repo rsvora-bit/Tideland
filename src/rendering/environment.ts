@@ -22,6 +22,7 @@ import {GRASS_VARIANTS,UNDERSTORY_BATCHES,grassVariantForBiome,keepAuthoredNorma
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from '../config/balance';
 import {planOutposts} from '../world/outposts';
+import {planTradingPost} from '../world/outpostPlan';
 import {GATHERING} from '../config/gameplay';
 import {freshLevelAt,freshWaterDistance} from '../world/freshWater';
 import {generateWorldLayout,type WorldLayout} from '../survival/WorldSurvival';
@@ -59,7 +60,7 @@ import {IslandTransport} from './transport/IslandTransport';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
 import {LAB,labClear,planLabs,type Lab} from '../world/labPlan';
 import {planLargeRig,planRig,RIG_EDITION,type Rig,type RigEdition} from '../world/rigPlan';
-import {RIG_REVISION} from '../core/types';
+import {OUTPOST_REVISION,RIG_REVISION} from '../core/types';
 import type {FishSpace} from '../world/fishLife';
 import {rockTop} from '../world/seaLife';
 import {planCraft,type CraftSpot} from '../world/craft';
@@ -422,6 +423,7 @@ export class Environment {
     const sLayout=beginSpan('env.layout','world');this.terrain.hold();
     if(!developmentIsland&&worldGeneration===5&&worldRevision>=2)this.layout=generateWorldLayout(this.terrain,this.spawn,[],seed,worldRevision);
     yield;if(this.layout)for(const trail of this.layout.trails)for(const p of trail){const key=cellKey(Math.floor(p.x/16),Math.floor(p.z/16));const cell=this.roadCells.get(key)??[];cell.push(p);this.roadCells.set(key,cell);}
+    yield;if(this.layout&&worldRevision>=OUTPOST_REVISION){const post=measureSync('env.tradingPost','world',()=>planTradingPost({halfSize:this.terrain.halfSize,heightAt:(x,z)=>this.terrain.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:(x,z)=>this.terrain.biomeAt(x,z),wet:(x,z,margin)=>this.wet(x,z,margin)},this.layout!.pois.map(p=>p.position),this.spawn,seed));if(post)this.layout.pois.push(post);}
     yield;if(this.layout&&worldRevision>=8)this.layout.pois.push(...measureSync('env.outposts','world',()=>planOutposts({halfSize:this.terrain.halfSize,heightAt:(x,z)=>this.terrain.heightAt(x,z),slopeAt:(x,z)=>this.terrain.slopeAt(x,z),biomeAt:(x,z)=>this.terrain.biomeAt(x,z),revision:worldRevision,wet:(x,z,margin)=>this.wet(x,z,margin)},this.layout!.pois.map(p=>p.position),this.layout!.trails,this.spawn,seed)));
     // One planner and one way of digging for every island.
     const dig=(yards?:readonly {x:number;z:number}[])=>{const t=this.terrain;t.shape(shapeGround(this.transport!,{halfSize:t.halfSize,step:t.step,resolution:t.resolution,heights:t.heights,wet:(x,z)=>this.wet(x,z,.6)},yards).heights);};
@@ -1063,7 +1065,7 @@ export class Environment {
     else if(!this.layout)return true;
     if(this.landformCells.size&&!this.landformClear(x,z,Math.min(1.6,margin*.3)))return false;
     const clear=this.sites.length?12.5:9;if(this.layout)for(const p of this.layout.pois)if(closer(x-p.position.x,z-p.position.z,clear))return false;
-    for(const site of this.sites)if(closer(x-site.x,z-site.z,34)&&siteCovers(site,x,z,1.8))return false;if(this.wet(x,z,.5+margin*.4))return false;
+    for(const site of this.sites)if(closer(x-site.x,z-site.z,38)&&siteCovers(site,x,z,1.8))return false;if(this.wet(x,z,.5+margin*.4))return false;
     // Only the cells of the road that the circle reaches, at most one beside its own.
     const reach=margin+1.25,near=Math.min(16,reach+(this.transport?2.6:0)),x1=Math.floor((x+near)/16),z0=Math.floor((z-near)/16),z1=Math.floor((z+near)/16);
     for(let cx=Math.floor((x-near)/16);cx<=x1;cx++)for(let cz=z0;cz<=z1;cz++){const cell=this.roadCells.get(cellKey(cx,cz));if(cell)for(const p of cell)if(closer(x-p.x,z-p.z,reach+(p.wide??0)))return false;}return true;

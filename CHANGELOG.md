@@ -5,6 +5,7 @@ State of each area: [docs/v0.22](docs/v0.22/).
 ### Features
 
 - Garden: a large and a small planter, seeds of berries, yarrow and flax, watering can, moisture, four stages of growth, frost and drought, harvest. Rain and a rain collector nearby water the plants. Herbs and berries go on into teas and pills at the mixing table.
+- Outpost: a walled trading post beside the road in new worlds. Three traders and six vending machines sell and buy for scrap, with a delivery every 40 minutes of play. Public recycler, workbench, repair bench and fire. Weapons stay down inside: after one warning the guards in the towers open fire and trade closes for five minutes.
 - Five new animals: wild hens, vipers, polar bears, crocodiles and sharks, each with its own model, voice and habits. Vipers, crocodiles and sharks warn before they attack.
 - Snake venom drains health for a while; detox pills stop it.
 
@@ -19,7 +20,12 @@ State of each area: [docs/v0.22](docs/v0.22/).
 ### Save Compatibility
 
 - New worlds have revision 15. Worlds of earlier revisions keep their ground and places. New animals join them too, but dangerous ones on land keep 60 m from what you have built.
+- Worlds of earlier revisions do not get the Outpost, so that nothing can appear over a base. Start a new world to trade there.
 - Gardens are optional data of a station; older saves open unchanged. A save with items of v0.22 cannot be opened by v0.21.
+
+### Known Issues
+
+- Traders of the Outpost still wear the clothes of the scavengers.
 
 ## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)
 

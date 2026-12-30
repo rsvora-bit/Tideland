@@ -2,6 +2,7 @@ import {OCEAN_HALF} from '../world/seaFloor';
 import {validAirDrop} from '../survival/airDrop';
 import {validRaids} from '../survival/raids';
 import {validPlacePower} from '../survival/placePower';
+import {validPost} from '../survival/outpostTrade';
 import {validLabs} from '../survival/labs';
 import {validAccess} from '../survival/access';
 import {validBoost} from '../survival/boosts';
@@ -120,7 +121,7 @@ export function validateGameState(value: unknown): value is GameState {
     for(const s of p.stations){if(ids.has(s.id))return false;ids.add(s.id);const generated=/^(?:station|deathbag)-(\d+)$/.exec(s.id);if(generated&&Number(generated[1])>=value.nextId)return false;}
     const washedAshore=p.washedAshore;if(record(washedAshore)&&washedAshore.position!==undefined){const id=washedAshore.sequence===undefined?'event-washed-ashore':`event-washed-ashore-${washedAshore.sequence}`,cache=p.stations.some(s=>s.id===id&&s.kind==='loot');if(cache===washedAshore.resolved)return false;}
     const radioSignal=p.radioSignal,radioCache=p.stations.some(s=>s.id==='event-radio-signal'&&s.kind==='loot');if(record(radioSignal)?radioCache===radioSignal.resolved:radioCache)return false;
-    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validRaids(p.raids)||!validLabs(p.labs))return false;
+    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validPost(p.outpost,value.elapsed as number)||!validRaids(p.raids)||!validLabs(p.labs))return false;
   }
   return true;
 }

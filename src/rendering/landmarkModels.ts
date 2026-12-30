@@ -4,13 +4,13 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
 import type {V4SurfaceLibrary} from './envArt/v4SurfaceLibrary';
-import {siteMatrix,siteSolids,SUNKEN_BOAT,type LandmarkSite} from '../world/landmarkSites';
+import {siteMatrix,siteSolids,SUNKEN_BOAT,TRADING_POST,type LandmarkSite} from '../world/landmarkSites';
 import {seaMaterial} from './sea/seaLight';
 
 /** Metres at which a site drops to its middle and to its far model. */
 export const SITE_LOD:Readonly<Record<'low'|'medium'|'high'|'ultra',readonly [number,number]>>={low:[22,58],medium:[34,85],high:[50,125],ultra:[80,190]};
 /** Average colour of each surface, for the far model that is one draw without textures. */
-const FAR:Readonly<Record<string,readonly [number,number,number]>>={wood:[.20,.15,.10],planks:[.26,.19,.12],bark:[.12,.09,.065],steel:[.17,.175,.17],enamel:[.44,.44,.43],sheet:[.20,.12,.085],rust:[.19,.095,.055],canvas:[.38,.35,.27],concrete:[.28,.27,.25],stone:[.24,.24,.23],plastic:[.03,.03,.032],glow:[1.4,.9,.4],glass:[.16,.20,.21]};
+const FAR:Readonly<Record<string,readonly [number,number,number]>>={wood:[.20,.15,.10],planks:[.26,.19,.12],bark:[.12,.09,.065],steel:[.17,.175,.17],enamel:[.44,.44,.43],sheet:[.20,.12,.085],rust:[.19,.095,.055],canvas:[.38,.35,.27],concrete:[.28,.27,.25],stone:[.24,.24,.23],plastic:[.03,.03,.032],glow:[1.4,.9,.4],gravel:[.2,.18,.15],glass:[.16,.20,.21]};
 
 /** The weathered textures are dark; large sunlit walls need more light than small props. */
 const GAIN:Readonly<Record<string,number>>={wood:1.75,planks:1.25,bark:1.4,steel:1.5,sheet:2,rust:1.75,stone:1.35,concrete:1.15};
@@ -35,7 +35,7 @@ export class LandmarkModels{
   }
   static async load(sites:readonly LandmarkSite[],library:V4SurfaceLibrary,wetness:{value:number},quality:keyof typeof SITE_LOD):Promise<LandmarkModels>{
     const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);const models=new LandmarkModels(sites);
-    const loaded=await Promise.all(sites.map(site=>loader.loadAsync(new URL(`assets/world-art/models-v5/site_${site.kind}.glb`,document.baseURI).toString())));
+    const loaded=await Promise.all(sites.map(site=>loader.loadAsync(new URL(`assets/world-art/${site.kind===TRADING_POST?'models-v22':'models-v5'}/site_${site.kind}.glb`,document.baseURI).toString())));
     try{models.materials=await library.apply(loaded.map(gltf=>gltf.scene),'prop',wetness);for(const slot of ['sheet','rust'])mute(models.materials.get(slot));
       sites.forEach((site,index)=>{const scene=loaded[index]!.scene;scene.updateMatrixWorld(true);const groups=[new THREE.Group(),new THREE.Group()],far:THREE.BufferGeometry[]=[];
         for(const object of [...scene.children])object.traverse(mesh=>{if(!(mesh instanceof THREE.Mesh))return;const [,lod,slot]=mesh.name.split('__'),geometry=plain(mesh.geometry as THREE.BufferGeometry).applyMatrix4(mesh.matrixWorld);(mesh.geometry as THREE.BufferGeometry).dispose();

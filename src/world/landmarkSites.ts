@@ -6,7 +6,7 @@ import raw from './landmarkSites.json';
 
 /** Shapes measured on the models by tools/world-art/build_sites_v5.py: solid pieces and the places of saved containers. */
 interface SiteShape{triangles:number[];min:number[];max:number[];solids:{c:number[];h:number[];q:number[]}[];anchors:Partial<Record<SiteAnchor,number[]>>}
-export type SiteAnchor='loot'|'cache'|'recycler'|'note'|'panel'|'pump';
+export type SiteAnchor='loot'|'cache'|'recycler'|'note'|'panel'|'pump'|'bench'|'repair'|'fire'|`vend${number}`|`trader${number}`|`stall${number}`|`tower${number}`;
 export interface LandmarkSite{id:string;kind:number;x:number;y:number;z:number;/** turns the front of the model (+Z) */yaw:number}
 const SHAPES=raw as unknown as Record<string,SiteShape>;
 export const WRECK=5,PIER=6,COAST_STATION=11;
@@ -16,6 +16,9 @@ export const OUTPOST:readonly number[]=[8,9,10,11,12,13,14];
 export const BOAT_SHED=16,SUNKEN_BOAT=18,NEW_PLACES:readonly number[]=[15,16,17,18];
 /** Places of revision 12, joined by one power line: lighthouse on a headland, petrol station by a road, substation. Built by tools/world-art/build_places_v13.py. */
 export const LIGHTHOUSE=19,PETROL_STATION=20,SUBSTATION=21,POWER_PLACES:readonly number[]=[SUBSTATION,PETROL_STATION,LIGHTHOUSE];
+/** The walled trading post (revision 15), see outpostPlan.ts. Built by tools/world-art/build_outpost_v22.py. */
+export const TRADING_POST=22;
+const POST_X=26,POST_Z=21;
 const wrap=(angle:number)=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
 /** Faces every site down its road, or out to sea, and levels a yard for it. Deterministic: only the terrain and the layout decide. */
@@ -31,6 +34,7 @@ export function placeLandmarkSites(terrain:IslandTerrain,layout:WorldLayout):Lan
     if(poi.kind===WRECK){const cx=x+sin*5,cz=z+cos*5;y=Math.max(.75,Math.min(2.2,mean(cx,cz,3)));yards.push({x:cx,z:cz,y,inner:8,outer:17});}
     else if(poi.kind===SUNKEN_BOAT){/* Nothing is levelled under water: the boat settles into the lowest part of the sand under it. */y=mean(x,z,3.4)-.12;yaw=Math.sin(x*12.9+z*4.1)*Math.PI;}
     else if(poi.kind===COAST_STATION||poi.kind===BOAT_SHED){const cx=x-sin*4,cz=z-cos*4;y=Math.max(1.25,Math.min(3.2,mean(cx,cz,6)));yards.push({x:cx,z:cz,y,inner:9,outer:17});}
+    else if(poi.kind===TRADING_POST){/* The gate opens exactly to the road, and the road was laid for this height. */const road=layout.trails.flatMap(trail=>[trail[0],trail.at(-1)]).filter((p):p is NonNullable<typeof p>=>!!p&&Math.hypot(p.x-x,p.z-z)<30)[0];if(road)yaw=Math.atan2(road.x-x,road.z-z);y=terrain.heightAt(x,z);yards.push({x,z,y,inner:36,outer:66});}
     else if(poi.kind===PIER)y=Math.max(1.5,terrain.heightAt(x,z));
     else{const cx=x-sin*3.4,cz=z-cos*3.4;y=mean(cx,cz,6);yards.push({x:cx,z:cz,y,inner:10,outer:21});}
     sites.push({id:poi.id,kind:poi.kind,x,y,z,yaw});}
@@ -53,7 +57,7 @@ export function siteAnchor(site:LandmarkSite,name:SiteAnchor):{x:number;z:number
 }
 /** Whether a plant, tree or rock of this radius would stand in a building, on a deck or on a container. A floor on posts less than `head` metres up counts, too. */
 export function siteCovers(site:LandmarkSite,x:number,z:number,margin:number,head=1.2):boolean{
-  const dx=x-site.x,dz=z-site.z;if(dx*dx+dz*dz>(32+margin)**2)return false;const sin=Math.sin(site.yaw),cos=Math.cos(site.yaw),lx=dx*cos-dz*sin,lz=dx*sin+dz*cos;
+  const dx=x-site.x,dz=z-site.z;if(site.kind===TRADING_POST){const s=Math.sin(site.yaw),c=Math.cos(site.yaw);return Math.abs(dx*c-dz*s)<POST_X+.6+margin&&Math.abs(dx*s+dz*c)<POST_Z+.6+margin;}if(dx*dx+dz*dz>(32+margin)**2)return false;const sin=Math.sin(site.yaw),cos=Math.cos(site.yaw),lx=dx*cos-dz*sin,lz=dx*sin+dz*cos;
   return footprints(site.kind,head).some(([x0,x1,z0,z1])=>lx>x0-margin&&lx<x1+margin&&lz>z0-margin&&lz<z1+margin);
 }
 const FOOT=new Map<number,[number,number,number,number][]>();

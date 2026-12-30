@@ -19,6 +19,7 @@ export const OUTPOSTS:Readonly<Record<number,{name:Text;note:Text}>>={
   18:{name:['Sunken boat','Potopená loď'],note:['','']},
   19:{name:['Lighthouse','Maják'],note:['“No current since the storm. When the light still turned, the supply pilots came in along it.”','„Od bouře nejde proud. Dokud se světlo točilo, piloti se zásobami podle něj létali.“']},
   20:{name:['Petrol station','Benzinka'],note:['“The tank still fills up drop by drop. Without the substation the pump is just furniture.”','„Nádrž se pořád po kapkách plní. Bez rozvodny je ale stojan jen nábytek.“']},
+  22:{name:['Outpost','Outpost'],note:['“No shots inside the walls. No fire on the roofs. Nobody builds within forty metres. Break the first rule twice and the towers answer.”','„Uvnitř hradeb se nestřílí. Na střechách se nerozdělává oheň. Do čtyřiceti metrů nikdo nestaví. Kdo první pravidlo poruší dvakrát, tomu odpoví věže.“']},
   21:{name:['Substation','Rozvodna'],note:['“One line fell, the rest holds. Wiring, two machine parts and a can of fuel for the starter, and the coast has light again.”','„Spadlo jedno vedení, zbytek drží. Dráty, dvě strojní součástky a kanystr paliva na rozběh a pobřeží zase svítí.“']},
 };
 /** The largest and pickiest places choose first. The camp and the guard post appear a second time, far from the first. */
