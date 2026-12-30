@@ -68,6 +68,7 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 
 ### Known Issues
 
+- Opening the Toolbox can still freeze the game for about 2 s. To be fixed next.
 - The first start takes longer than in v0.21 (about 40 s instead of 25 on the test PC), because more shaders are compiled. Later starts are quicker.
 - The full benchmark of all 53 scenes has not been run on this version yet.
 - Walls of the Harbor stay fairly dark at night; bring a light.

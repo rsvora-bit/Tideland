@@ -77,7 +77,7 @@ Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872
 | Turning in the wood | 79 | 110 | p99 32.5 → 17.4 ms |
 | Balloon at 60 m | 51 | 79, repeat 102 | p99 52 → 16 ms |
 | Balloon at 150 m | 62 | 104, repeat 118 | |
-| Opening the Toolbox, first time | | | worst 108 → 35.5 ms |
+| Opening the Toolbox, first time | | | worst 108 → 35.5 ms headless; **not solved**: in Roman's game it still freezes about 2 s |
 
 Standing at the start, the Outpost, the wreck, the containers or the entrance of the metro is **unchanged** within the noise of alternating runs; the Harbor may be 2 to 5 % slower.
 
