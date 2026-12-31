@@ -17,18 +17,22 @@ export interface Pen { c: CanvasRenderingContext2D; X: (x: number) => number; Y:
 export const RAIL_LIGHT = '#f4f1e4', METRO_BLUE = '#8fc4ea', LINK = '#e9c77b';
 const trace = ({ c, X, Y }: Pen, points: readonly P[]): void => { c.beginPath(); points.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); };
 
-/** Lines first, so every sign lies above them. On either side of the map the other one stays visible, only quieter. */
+/** Lines first, so every sign lies above them. The map of the surface shows no tunnel, the one below the ground nothing but tunnels. */
 export function drawRails(pen: Pen, rail: MapRailway, side: MapSide, show: { rail: boolean; metro: boolean }): void {
   const { c, wide, ink } = pen, below = side === 'under';
-  for (const pass of [below ? false : true, below]) for (const run of [...rail.runs, ...rail.sidings.map(s => ({ ...s, bridge: false, siding: true }))]) {
-    if (run.under !== pass || !(run.under ? show.metro : show.rail)) continue; const front = run.under === below, extra = 'siding' in run;
-    c.setLineDash([]); c.globalAlpha = front ? 1 : .5; c.strokeStyle = ink; c.lineWidth = (front ? below ? 8.4 : 5.2 : 3.6) * wide * (extra ? .72 : 1);
-    if (run.bridge && front && !below) { c.lineWidth = 9 * wide; c.strokeStyle = '#d9d3bd'; c.lineCap = 'butt'; trace(pen, run.points); c.lineWidth = 6.4 * wide; c.strokeStyle = ink; trace(pen, run.points); c.lineCap = 'round'; }
+  for (const run of [...rail.runs, ...rail.sidings.map(s => ({ ...s, bridge: false, siding: true }))]) {
+    if (run.under !== below || !(below ? show.metro : show.rail)) continue; const extra = 'siding' in run;
+    c.setLineDash([]); c.strokeStyle = ink; c.lineWidth = (below ? 8.4 : 5.2) * wide * (extra ? .72 : 1);
+    if (run.bridge && !below) { c.lineWidth = 9 * wide; c.strokeStyle = '#d9d3bd'; c.lineCap = 'butt'; trace(pen, run.points); c.lineWidth = 6.4 * wide; c.strokeStyle = ink; trace(pen, run.points); c.lineCap = 'round'; }
     else trace(pen, run.points);
-    c.strokeStyle = run.under ? METRO_BLUE : RAIL_LIGHT; c.lineWidth = (front ? below ? 5 : 2.4 : 1.6) * wide * (extra ? .72 : 1);
-    if (!front) c.setLineDash([3 * wide, 5 * wide]); else if (!run.under) c.setLineDash([8 * wide, 6 * wide]); trace(pen, run.points);
+    c.strokeStyle = run.under ? METRO_BLUE : RAIL_LIGHT; c.lineWidth = (below ? 5 : 2.4) * wide * (extra ? .72 : 1);
+    if (!below) c.setLineDash([8 * wide, 6 * wide]); trace(pen, run.points);
   }
-  c.setLineDash([]); c.globalAlpha = 1;
+  c.setLineDash([]);
+}
+/** Passages of a cave or an old mine. */
+export function drawPassages({ c, X, Y, wide, ink }: Pen, runs: readonly (readonly P[])[], k: number): void {
+  for (const [style, width] of [[ink, Math.max(7 * wide, 3.6 * k)], ['#c9a878', Math.max(4 * wide, 2.6 * k)]] as const) for (const run of runs) { c.strokeStyle = style; c.lineWidth = width; c.beginPath(); run.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); }
 }
 /** The way from a platform to the house at the surface. */
 export function drawLinks({ c, X, Y, wide, ink }: Pen, rail: MapRailway): void {

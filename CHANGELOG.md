@@ -29,6 +29,7 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 
 ### Improvements
 
+- The map follows where you stand. On the ground it shows no tunnels and nothing of the deep metro; in any tunnel, cave, station or underwater laboratory it turns dark and shows all that lies below, with the passages of caves and mines. The switch between both levels (U) is gone.
 - Trains no longer slow down before points, and all four engines are faster: metro 65 km/h (was 45), open cart 83 (61), covered 79 (58), heavy 95 (72) on the fast step. They still slow for tight curves.
 - Storms come and go in steps: clouds first, then rain, then the gale. Crowns of trees and roofs keep the rain off, and drops no longer fall through the eye.
 - Walls, sheet and floors of the Harbor and the Outpost have plaster, brick, slab and painted sheet.
@@ -42,6 +43,7 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 
 ### Fixed
 
+- Benchmark results of this build carry its version instead of 0.21.0.
 - Leaning and forked trees are solid along their real trunk. Nobody walks into the bark any more, where the tree looked torn; twigs right before the eye thin out.
 - Metro entrances keep their shape and materials from afar instead of turning white.
 - The first opening of the inventory no longer stops the picture for about a tenth of a second.
