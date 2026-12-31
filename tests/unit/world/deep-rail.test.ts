@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import {describe,expect,it} from 'vitest';
 import {IslandTerrain} from '../../../src/terrain/island';
 import {generateWorldLayout} from '../../../src/survival/WorldSurvival';
@@ -11,6 +12,7 @@ import {Underground,TUNNEL} from '../../../src/world/underground';
 import {IslandTransport} from '../../../src/rendering/transport/IslandTransport';
 import {pastTheStairs} from '../../../src/rendering/transport/surfaceUnseen';
 import {Kit} from '../../../src/rendering/transport/kit';
+import {roomBox} from '../../../src/rendering/transport/metroRooms';
 
 function island(seed:number){
   const t=new IslandTerrain(seed,5,16),layout=generateWorldLayout(t,t.spawn,[],seed,16),fresh=t.fresh!,ground={halfSize:t.halfSize,heightAt:(x:number,z:number)=>t.heightAt(x,z),slopeAt:(x:number,z:number)=>t.slopeAt(x,z),biomeAt:(x:number,z:number)=>t.biomeAt(x,z)};
@@ -44,6 +46,11 @@ describe.each([731942,12345,4242,1])('deep metro of island %i',seed=>{
   it('builds every section with something to stand on, and all of its stations are known below the ground',()=>{
     plan.deep=line;for(const s of plan.rail?.stops??[])if(line.stops.some(d=>d.link===s.id))s.joined=true;
     const works=new IslandTransport(plan,new Map(places.map(p=>[p.id,p.kind])),{...land,slopeAt:(x,z)=>t.slopeAt(x,z),free:()=>true,water:()=>null},seed,harbor),under=new Underground(plan.rail,[],line);
+    // Who steps through a door of the deep metro is still in it, as far as the back wall; otherwise the tunnel round the player is taken down.
+    under.addDeepRooms(works.deep!.rooms.map(roomBox));expect(works.deep!.rooms.some(r=>r.kind==='niche')).toBe(true);expect(works.deep!.rooms.some(r=>r.kind==='technical')).toBe(true);
+    for(const r of works.deep!.rooms)for(const z of [0,-.5,-.5-r.deep/2,-.5-r.deep+.35])for(const x of [-r.left+.35,0,r.right-.35]){if(z>-.5&&x)continue;const p=new THREE.Vector3(x,.05,z).applyMatrix4(r.m);expect(under.inDeep(p),`${r.id} ${x} ${z}`).toBe(true);}
+    // A door is opened by its name, so no name may stand for two of them.
+    const names=[...works.rail?.rooms??[],...works.deep!.rooms].map(r=>r.id);expect(new Set(names).size).toBe(names.length);
     expect(works.deep?.section).toBeTruthy();expect(works.deep!.levers.length).toBe(line.sidings.length*2);
     for(const s of line.stops){const at=Math.round(s.at/RAIL_STEP),kit=new Kit(),part=works.deep!.section!({from:at-10,long:20},kit),mesh=kit.build('deep');expect(kit.solids.length).toBeGreaterThan(40);expect(mesh.children.length).toBeGreaterThan(0);expect(part.loot.length).toBe(0);
       const p=line.points[at%n]!;expect(under.inDeep({x:p.x,y:p.y,z:p.z}),s.id).toBe(true);expect(under.inDeep({x:s.entrance!.x,y:p.y+4,z:s.entrance!.z}),s.id).toBe(true);

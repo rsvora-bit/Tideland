@@ -28,8 +28,8 @@ An original first-person island survival sandbox built with TypeScript, Three.js
 
 | Edice | Systém | Soubor |
 | --- | --- | --- |
-| **Windows v0.6.1** | Windows 10/11 (x64) | [Stáhnout EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.1/Tideland.Launcher_0.6.1_x64-setup.exe) |
-| **macOS v0.6.1** | macOS 11 a novější (Apple Silicon i Intel) | [Stáhnout DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.1/Tideland.Launcher_0.6.1_universal.dmg) |
+| **Windows v0.6.2** | Windows 10/11 (x64) | [Stáhnout EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.2/Tideland.Launcher_0.6.2_x64-setup.exe) |
+| **macOS v0.6.2** | macOS 11 a novější (Apple Silicon i Intel) | [Stáhnout DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.2/Tideland.Launcher_0.6.2_universal.dmg) |
 
 1. Stáhni balíček pro svůj systém. Kontrolní součet je v souboru `.sha256` vedle něj.
 2. Na Windows spusť instalátor. Na macOS otevři `.dmg` a přetáhni aplikaci do složky **Aplikace**.
@@ -85,7 +85,7 @@ Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git
 
 ### Launcher availability and features
 
-The latest published launcher is [v0.6.1](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.6.1). Download [Windows EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.1/Tideland.Launcher_0.6.1_x64-setup.exe) or [universal macOS DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.1/Tideland.Launcher_0.6.1_universal.dmg). Additional assets support signed updates and integrity checks.
+The latest published launcher is [v0.6.2](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.6.2). Download [Windows EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.2/Tideland.Launcher_0.6.2_x64-setup.exe) or [universal macOS DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.2/Tideland.Launcher_0.6.2_universal.dmg). Additional assets support signed updates and integrity checks.
 
 - The launcher manages isolated local builds of `main` and `dev/*`, version slots, pinning and save backups.
 - It imports local ZIP archives and lists GitHub Releases. Published game ZIP assets can be installed from releases when available.
@@ -147,6 +147,26 @@ Pictures of the development branch in **Ultra** quality with the **Ultra** shade
     <td width="50%" align="center">
       <a href="./docs/media/v0.22/map-ship-route.webp"><img src="./docs/media/v0.22/map-ship-route.webp" alt="Map with the dashed route of the freighter" /></a><br />
       <sub><strong>Map:</strong> the route of the ship, the deep metro and all new places.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/balloon.webp"><img src="./docs/media/v0.22/balloon.webp" alt="Hot-air balloon above the coast" /></a><br />
+      <sub><strong>Hot-air balloon:</strong> build one and let the wind carry you over the island.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/polar-bear.webp"><img src="./docs/media/v0.22/polar-bear.webp" alt="Polar bear on a snow field" /></a><br />
+      <sub><strong>Polar bear:</strong> the heaviest animal of the snow fields.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/crocodile.webp"><img src="./docs/media/v0.22/crocodile.webp" alt="Crocodile on the shore" /></a><br />
+      <sub><strong>Saltmarsh crocodile:</strong> basks on the bank and swims after its prey.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/fox.webp"><img src="./docs/media/v0.22/fox.webp" alt="Island fox leaping through flowers" /></a><br />
+      <sub><strong>Island fox:</strong> every land animal has a new coat and gait.</sub>
     </td>
   </tr>
 </table>

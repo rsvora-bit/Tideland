@@ -77,7 +77,7 @@ Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872
 | Turning in the wood | 79 | 110 | p99 32.5 → 17.4 ms |
 | Balloon at 60 m | 51 | 79, repeat 102 | p99 52 → 16 ms |
 | Balloon at 150 m | 62 | 104, repeat 118 | |
-| Opening the Toolbox, first time | | | worst 108 → 35.5 ms headless; **not solved**: in Roman's game it still freezes about 2 s |
+| Opening the Toolbox, first time | | | world tool chest: worst 1714 → 41 ms, medical case 156 → 12, food crate 375 → 20 (31 December). Their shaders are now made during loading. To be confirmed in Roman's game |
 
 Standing at the start, the Outpost, the wreck, the containers or the entrance of the metro is **unchanged** within the noise of alternating runs; the Harbor may be 2 to 5 % slower.
 
@@ -124,3 +124,5 @@ No frame of the worst lists passed 25 ms. The lowest averages are the forest fir
 ### Start of the game
 
 Time to the menu in a fresh browser: `v0.21.0` 22 to 27 s, this branch 47 to 49 s before and 39 to 42 s after a fix of two shader loops. Second start, with shaders kept by the browser: 15 s and 24 s. The start is still slower than in v0.21; what is left is mostly compiling shaders and planning the railways.
+
+31 December 2026, fresh browser, High, 1920×1080, time until the world is ready: `v0.21.0` 22.6 to 22.8 s, this branch in the morning 34.7 to 35.8 s, now 32.7 s. All shaders are handed to the driver before anything is drawn, the shaders of the Underwater Lab and the oil rigs follow one at a time after the menu, and planning the deep metro is faster. The menu itself is shown before that. About 10 s more than v0.21 remain; heavier shaders are the main cause. Entering the prepared island at once takes 0.95 s with a worst frame of 228 ms.

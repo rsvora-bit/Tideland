@@ -16,7 +16,8 @@ function split(geometry:THREE.BufferGeometry,belongs:(centre:THREE.Vector3)=>boo
   const make=(list:number[])=>{if(!list.length)return null;const g=new THREE.BufferGeometry();for(const [name,a] of Object.entries(geometry.attributes))g.setAttribute(name,a.clone());g.setIndex(list);return g;};return [make(inside),make(rest)];
 }
 export interface HingedPart{geometry:THREE.BufferGeometry;material:THREE.Material;slot:string;shadow:boolean}
-const EMPTY=new THREE.MeshStandardMaterial({name:'empty inside',color:0x15120e,roughness:1});
+/** The dark inside of trays and solid blocks. */
+export const EMPTY=new THREE.MeshStandardMaterial({name:'empty inside',color:0x15120e,roughness:1});
 /** One chest with a lid, or a cabinet with drawers, that opens. Built from the model that stands there and thrown away once it is shut. */
 export class Hinged{
   readonly group=new THREE.Group();private readonly movers:{object:THREE.Object3D;turn:number;slide:number}[]=[];private readonly geometries:THREE.BufferGeometry[]=[];private at=0;goal=1;

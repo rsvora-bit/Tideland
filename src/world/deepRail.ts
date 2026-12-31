@@ -91,13 +91,17 @@ function curve(a:Node,b:Node,bend:number):Flat[]{
 }
 function polyline(p:readonly Flat[]):Flat[]{let total=0;for(let i=1;i<p.length;i++)total+=hypot(p[i]!.x-p[i-1]!.x,p[i]!.z-p[i-1]!.z);const count=Math.max(1,Math.round(total/RAIL_STEP)),gap=total/count,out:Flat[]=[];let i=1,done=0;for(let k=0;k<count;k++){const want=k*gap;for(;;){const l=hypot(p[i]!.x-p[i-1]!.x,p[i]!.z-p[i-1]!.z);if(done+l>=want||i===p.length-1)break;done+=l;i++;}const a=p[i-1]!,b=p[i]!,l=hypot(b.x-a.x,b.z-a.z)||1,t=(want-done)/l;out.push({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});}return out;}
 /** Tightest bend of a way of dense points, as its radius. */
-export function tightest(p:readonly Flat[],closed=false):number{let r=Infinity;const n=p.length;for(let i=closed?0:3;i<(closed?n:n-3);i++){const a=p[mod(i-3,n)]!,b=p[i]!,c=p[mod(i+3,n)]!,u=Math.atan2(b.x-a.x,b.z-a.z),v=Math.atan2(c.x-b.x,c.z-b.z),d=Math.abs(Math.atan2(Math.sin(v-u),Math.cos(v-u)));if(d>1e-4)r=Math.min(r,(hypot(b.x-a.x,b.z-a.z)+hypot(c.x-b.x,c.z-b.z))/2/d);}return r;}
+export function tightest(p:readonly Flat[],closed=false):number{
+  // Way and heading from every point to the third one after it; each serves two bends, once as the way in and once as the way out.
+  let r=Infinity;const n=p.length,last=closed?n:n-3,long=new Float64Array(Math.max(0,last)),turn=new Float64Array(Math.max(0,last));for(let i=0;i<last;i++){const b=p[i]!,c=p[i+3<n?i+3:mod(i+3,n)]!,x=c.x-b.x,z=c.z-b.z;long[i]=Math.sqrt(x*x+z*z);turn[i]=Math.atan2(x,z);}
+  for(let i=closed?0:3;i<last;i++){const k=i<3?mod(i-3,n):i-3,e=turn[i]!-turn[k]!,d=Math.abs(e>Math.PI?e-Math.PI*2:e<-Math.PI?e+Math.PI*2:e);if(d>1e-4)r=Math.min(r,(long[k]!+long[i]!)/2/d);}return r;
+}
 interface Leg{cost:number;bend:number}
 interface Halt{goal:Goal;node:Node;bend:number}
 /** The cheapest ring through all goals; each is passed once in one of its directions. Rings that cross themselves are laid again. */
 function*order(goals:readonly Goal[]):Generator<undefined,Halt[]|null>{
   const all=goals.flatMap((goal,g)=>goal.nodes.map(node=>({goal,node,g}))),m=all.length,G=goals.length,legs:(Leg|null)[]=new Array<Leg|null>(m*m).fill(null);
-  for(let i=0;i<m;i++)for(let j=0;j<m;j++){if(all[i]!.g===all[j]!.g)continue;let best:Leg|null=null;for(const bend of BENDS){const p=polyline(curve(all[i]!.node,all[j]!.node,bend)),r=tightest(p),cost=p.length*RAIL_STEP+Math.max(0,75-r)*30+(r<46?4000:0)+all[j]!.node.v*4;if(!best||cost<best.cost)best={cost,bend};}legs[i*m+j]=best;if(j%8===7)yield;}
+  for(let i=0;i<m;i++)for(let j=0;j<m;j++){if(all[i]!.g===all[j]!.g)continue;let best:Leg|null=null;for(const bend of BENDS){const p=polyline(curve(all[i]!.node,all[j]!.node,bend));/* a longer way cannot win, however wide its bends are */if(best&&p.length*RAIL_STEP+all[j]!.node.v*4>=best.cost)continue;const r=tightest(p),cost=p.length*RAIL_STEP+Math.max(0,75-r)*30+(r<46?4000:0)+all[j]!.node.v*4;if(!best||cost<best.cost)best={cost,bend};}legs[i*m+j]=best;if(j%8===7)yield;}
   let fallback:Halt[]|null=null,least=Infinity;
   for(let round=0;round<24;round++){yield;const ring=cheapest(all.map(a=>a.g),G,(i,j)=>legs[i*m+j]!.cost);if(!ring)return fallback;const halts=ring.map((i,k)=>({goal:all[i]!.goal,node:all[i]!.node,bend:legs[i*m+ring[(k+1)%ring.length]!]!.bend})),hits=crossings(halts);
     if(!hits.size)return halts;if(hits.size<least){least=hits.size;fallback=halts;}for(const k of hits)legs[ring[k]!*m+ring[(k+1)%ring.length]!]!.cost+=900;}
@@ -106,9 +110,10 @@ function*order(goals:readonly Goal[]):Generator<undefined,Halt[]|null>{
 }
 /** Shortest ring by subsets: exact, and small because an island has at most ten goals. */
 function cheapest(group:readonly number[],G:number,cost:(i:number,j:number)=>number):number[]|null{
-  const m=group.length,full=1<<G,first=group.map((g,i)=>g===0?i:-1).filter(i=>i>=0);let best=Infinity,out:number[]|null=null;
+  // Prices in a table: they are asked for millions of times.
+  const m=group.length,full=1<<G,bits=Int32Array.from(group,g=>1<<g),price=new Float64Array(m*m);for(let i=0;i<m;i++)for(let j=0;j<m;j++)if(group[i]!==group[j])price[i*m+j]=cost(i,j);const first=group.map((g,i)=>g===0?i:-1).filter(i=>i>=0);let best=Infinity,out:number[]|null=null;
   for(const s of first){const score=new Float64Array(full*m).fill(Infinity),from=new Int16Array(full*m).fill(-1);score[1*m+s]=0;
-    for(let set=1;set<full;set++)for(let i=0;i<m;i++){const v=score[set*m+i]!;if(v===Infinity)continue;for(let j=0;j<m;j++){const bit=1<<group[j]!;if(set&bit)continue;const w=v+cost(i,j),to=(set|bit)*m+j;if(w<score[to]!){score[to]=w;from[to]=i;}}}
+    for(let set=1;set<full;set++)for(let i=0;i<m;i++){const v=score[set*m+i]!;if(v===Infinity)continue;for(let j=0;j<m;j++){const bit=bits[j]!;if(set&bit)continue;const w=v+price[i*m+j]!,to=(set|bit)*m+j;if(w<score[to]!){score[to]=w;from[to]=i;}}}
     for(let i=0;i<m;i++){if(group[i]===0)continue;const v=score[(full-1)*m+i]!+cost(i,s);if(v<best){best=v;const ring:number[]=[];let set=full-1,k=i;while(k>=0){ring.push(k);const b=from[set*m+k]!;set&=~(1<<group[k]!);k=b;}out=ring.reverse();}}}
   return out;
 }

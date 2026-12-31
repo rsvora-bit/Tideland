@@ -147,7 +147,16 @@ def extras(sp, A, add, V):
 
 base_clips = clips
 def clips(sp, A, C, legs):
+    if sp == 'crocodile':  # the shared clips lift the tail like a wolf's: keep it level and let it sweep from side to side
+        shared = C.bake; sway = dict(walk=.16, trot=.22, run=.28, attack=.12, hit=.20)
+        def level(name, sec, fn, **k):
+            w = sway.get(name)
+            def flat(t):
+                r = fn(t); a = t * tau; r[0].update(tail1=absr(eul(0, 0, w * s_(a))), tail2=rel(eul(0, 0, w * 1.2 * s_(a - .8))), tail3=rel(eul(0, 0, w * 1.4 * s_(a - 1.6)))); return r
+            shared(name, sec, flat if w else fn, **k)
+        C.bake = level
     base_clips(sp, A, C, legs)
+    if sp == 'crocodile': C.bake = shared
     def stand(extra, free=()):
         def fn(t):
             pose, loc, q = extra(t); pose['root'] = rel(q); body = lambda h: q @ h + V(loc)

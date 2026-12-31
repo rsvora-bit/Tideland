@@ -47,6 +47,8 @@ export class MetroService{
     // The tubes glow a moment after the breaker falls.
     for(let k=0;k<4;k++){underZones.value.setComponent(k,follow(underZones.value.getComponent(k),this.lit(k+1),dt));}
   }
+  /** For tests: every door that hangs now, with the frame it turns in: +X along the leaf, +Z towards whoever stands before it. */
+  get report():{id:string;kind:string;at:Vec3;hinge:number[];open:boolean;turn:number}[]{return this.leaves.map(({door,open,turn})=>({id:door.id,kind:door.kind,at:{x:door.x,y:door.y,z:door.z},hinge:door.hinge.toArray(),open,turn}));}
   /** For tests: opens or shuts a door without a hand. */
   set(id:string,open:boolean):boolean{const leaf=this.leaves.find(l=>l.door.id===id);if(!leaf)return false;if(leaf.open!==open)this.toggle(leaf);return leaf.open===open;}
   dispose():void{for(const id of this.ids)this.host.interactions.remove(id);for(const l of this.leaves){l.anchor.removeFromParent();this.host.physics.removeStructure(`metro-door:${l.door.id}`);}for(const o of this.own)o.dispose();underZones.value.set(1,1,1,1);}

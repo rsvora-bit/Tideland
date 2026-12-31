@@ -71,8 +71,8 @@ Vše běželo bez okna. Full Release QA **neproběhla**.
 
 - Jednotkové testy (před hotfixem): 2342 prošlo, 1 přeskočený. Typy a produkční sestavení v pořádku.
 - Ve hře po optimalizaci prošly: vlaky, kolo, čluny, kontejnery a vaření, sběr, Harbor, nákladní loď, balon, vraky, Large Oil Rig, Outpost a úkoly, stavění, průzkum a vysílačka, jízda a uložení.
-- Neprošla: `gameplay/marks-throwing-qa.mjs`, selhává i na sestavení před fází 2. Kontrola míří na myšlenou rovinu křížku; ve vydřené síře rána dopadne 1,02 poloměru od středu místo 0,75 a hra ji správně nepočítá jako přesnou. Opravit je potřeba míření kontroly.
-- Nespuštěno: `world/old-save-qa.mjs` (potřebuje starší sestavení v `TIDELAND_QA_OLD_URL`) a Full Release QA.
+- Opraveno 31. 12. 2026: `gameplay/marks-throwing-qa.mjs` teď míří na skutečné místo zásahu a prochází 41/41. Dřív neprošla: selhává i na sestavení před fází 2. Kontrola míří na myšlenou rovinu křížku; ve vydřené síře rána dopadne 1,02 poloměru od středu místo 0,75 a hra ji správně nepočítá jako přesnou. Opravit je potřeba míření kontroly.
+- `world/old-save-qa.mjs`: 31. 12. 2026 prošly světy z v0.20.0 i v0.21.0, každý 9/9. Nespuštěno: Full Release QA.
 
 ## Hotfix a hluboké metro: co vyzkoušet
 

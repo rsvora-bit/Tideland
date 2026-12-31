@@ -70,6 +70,8 @@ export class Underground{
     line.points.forEach((p,i)=>{if(this.reach[i]!<0&&this.reach[(i+1)%n]!<0)return;const key=`${Math.floor(p.x/16)},${Math.floor(p.z/16)}`,list=this.cells.get(key);if(list)list.push(i);else this.cells.set(key,[i]);});
     this.halls=line.stops.filter(s=>s.under).map(s=>({i:Math.round(s.at/RAIL_STEP)%n,side:s.side}));
   }
+  /** The rooms and niches of the deep line join its halls for tickets. Without them a step into a niche counted as leaving the metro, and the tunnel round the player was taken down. */
+  addDeepRooms(rooms:readonly RoomVolume[]):void{if(this.below)this.below.rooms=[...this.below.rooms,...rooms];}
   /** Is a place in the deep metro, its stairs and passages included? */
   inDeep(p:Vec3):boolean{return (this.below?.depthAt(p)??-1)>=0;}
   /** Metres from the open air along the way out; -1 above the ground. */

@@ -45,6 +45,10 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - Metro entrances keep their shape and materials from afar instead of turning white.
 - The first opening of the inventory no longer stops the picture for about a tenth of a second.
 - A teleport into the metro is no longer taken for a fall through the ground.
+- The first Toolbox, medical case or food crate you open no longer stops the game. The first Toolbox took 1.7 s in the test, now 0.04 s.
+- Stepping into a side room of the deep metro no longer counts as leaving it. The tunnel could vanish around you.
+- E at a door of the deep metro no longer controls a door of the older metro with the same name.
+- A running crocodile keeps its tail low instead of lifting it upright.
 - A new island that is full of its own crates can be saved again. With the Outpost it stood exactly at the limit, and any further supplies would have stopped saving.
 - An unreleased build shows v0.22.0 candidate instead of the published version.
 
@@ -68,8 +72,7 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 
 ### Known Issues
 
-- Opening the Toolbox can still freeze the game for about 2 s. To be fixed next.
-- The first start takes longer than in v0.21 (about 40 s instead of 25 on the test PC), because more shaders are compiled. Later starts are quicker.
+- The first start takes longer than in v0.21 (about 33 s instead of 23 until the world is ready on the test PC), because more shaders are compiled. The menu appears earlier. Later starts are quicker.
 - The full benchmark of all 53 scenes has not been run on this version yet.
 - Walls of the Harbor stay fairly dark at night; bring a light.
 - Fire does not hurt the player yet.

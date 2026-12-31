@@ -1,6 +1,6 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-30 (Europe/Prague), during v0.22. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-31 (Europe/Prague), during v0.22. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
@@ -29,6 +29,7 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- 2026-12-31, **v0.22 is finished for the review** (not released): Toolbox freeze, side rooms and doors of the deep metro, start time, crocodile, two QA scripts. Launcher v0.6.2 is the latest release. Results and what is left: [worklog](worklog/2026-12-31/V0.22-FINISH.md). **Next:** review by Gemini, bugs from Roman, hotfix, then Full Release QA which Roman starts.
 - 2026-12-30, evening, **v0.22 hotfix and deep metro are built** (assigned by Roman, not released). New worlds have revision 16 with a closed metro below the whole map. Trains are faster and no longer slow for points, a chime warns instead; the map shows the route of the ship; `testmode on` makes crafting free, `ship dock` brings the ship. Done, open and waiting for Roman: [worklog](worklog/2026-12-30/HOTFIX-METRO.md); numbers: [PERFORMANCE.md](v0.22/PERFORMANCE.md); what to try: [PLAYTEST.md](v0.22/PLAYTEST.md). **Next:** full benchmark of 53 scenes on the RTX 5060, time of the first start. The launcher work is in draft PR 3 of Tideland-Launcher.
 - 2026-12-30, **v0.22 is built, both phases** (assigned by Roman, not released). In the game: garden, seven reworked and five new animals, Outpost, horses, ore models, cargo ship, Harbor with docking, balloon, fishing 2.0, survey kit, radio, notebook, tracks, lightning fires, marked cargo, errands, three large wrecks. State, modules, limits and checks of each: [docs/v0.22](v0.22/). New worlds had revision 15 then; new save fields are optional. `NEXT_VERSION` is 0.22.0, package.json stays 0.21.0 until the release, and the changelog heading must read `Unreleased — v0.22.0`.
   - **Performance:** what was slow, what was changed and the numbers before and after: [PERFORMANCE.md](v0.22/PERFORMANCE.md). `PhysicsWorld` skips the step while `resting`: whatever adds, removes or moves a solid must go through its methods, never through `world` directly.
