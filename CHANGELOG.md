@@ -73,7 +73,7 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 ### Known Issues
 
 - The first start takes longer than in v0.21 (about 33 s instead of 23 until the world is ready on the test PC), because more shaders are compiled. The menu appears earlier. Later starts are quicker.
-- The full benchmark of all 53 scenes has not been run on this version yet.
+- In a full benchmark the Harbor and the Outpost at night run about 20 % slower than before the hotfix (still about 120 FPS or more on High, RTX 5060). Other places are about the same.
 - Walls of the Harbor stay fairly dark at night; bring a light.
 - Fire does not hurt the player yet.
 - The hands of a rider and reins are not drawn.

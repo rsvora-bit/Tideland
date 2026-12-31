@@ -69,7 +69,7 @@ Repeat: `scripts/qa/rendering/scene-cost-qa.mjs`; conditions and names of the pl
 
 ## Hotfix of 30 December, before and after
 
-Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872cf`. Single runs of a few seconds, except where a repeat is given. The full benchmark of 53 scenes has **not** been run yet; 29 scenes are below.
+Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872cf`. Single runs of a few seconds, except where a repeat is given. The full benchmark of 53 scenes follows below.
 
 | Place | FPS before | FPS after | Slow frames |
 | --- | --- | --- | --- |
@@ -82,6 +82,71 @@ Same PC, headless Chrome, D3D11, High, 1280×720, seed 731942. Before is `a58872
 Standing at the start, the Outpost, the wreck, the containers or the entrance of the metro is **unchanged** within the noise of alternating runs; the Harbor may be 2 to 5 % slower.
 
 What helped: riding moved the whole physics world twice a step, now only the rider; clothes of guards are joined (37 to 24 draws a guard); invisible aim boxes are no longer updated every frame; the surface is left out deep below ground. The processor is the limit (7 to 12 ms), the graphics card needs 3 to 5 ms. GPU times come from the timer of the browser and are available on this PC.
+
+## Full benchmark, before and after
+
+31 December 2026, RTX 5060, headless Chrome, D3D11, High, 1920×1080, VSync off, seed 731942, 12 s a scene. Before is `a58872cf` (42 scenes), after is the code of `4f5999e3` (53 scenes, 11 of them new). Both runs are complete and valid. **One run each**, and light work (builds, GitHub commands) ran on the PC during both, so differences of about 5 % mean nothing.
+
+- Over the 42 common scenes the average picture rate is **4 % lower** and 1% low **2 % higher** (geometric means).
+- **Slower:** Harbor Yard −24 %, Harbor Pier at Night −21 %, Outpost at Night −19 %, Metal Ore −13 %, Deep Wreck −13 %, Outpost by Day −11 %. All stay above 119 FPS on average. The cause was not looked for yet; this is the next place to work on.
+- **Faster:** Forest Zipline +44 % (1% low 29 → 85), Coastal Railway +13 % (1% low 46 → 88), Rain over the Wetland +11 %, Shallow Wreck +11 %.
+- The lowest 1% low is 44 FPS at Metal Ore (78 before) and 48 at Metro Entrance from Afar (new scene).
+
+| Scene | FPS before | FPS after | 1% low before | 1% low after | p95 before, ms | p95 after, ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sunrise over the Water | 180 | 176 | 71 | 93 | 8.3 | 7.6 |
+| Coastal Awakening | 162 | 148 | 107 | 85 | 8.0 | 8.7 |
+| Coast from Above | 164 | 148 | 92 | 86 | 7.7 | 8.7 |
+| Into the Wilderness | 153 | 142 | 109 | 91 | 7.8 | 8.8 |
+| Felling and Mining | 145 | 140 | 51 | 49 | 8.6 | 9.0 |
+| Abandoned Outpost | 153 | 145 | 101 | 85 | 7.8 | 8.3 |
+| Rain over the Wetland | 129 | 143 | 58 | 88 | 11.4 | 8.3 |
+| After the Rain | 158 | 153 | 98 | 101 | 7.7 | 7.8 |
+| Against the Storm | 186 | 182 | 107 | 127 | 6.6 | 6.6 |
+| Homestead | 150 | 144 | 106 | 97 | 8.3 | 8.3 |
+| Mountain Horizon | 173 | 157 | 103 | 105 | 7.5 | 7.7 |
+| Campfire Clearing | 146 | 141 | 77 | 93 | 8.2 | 8.5 |
+| Sunset over the Sea | 218 | 209 | 116 | 141 | 5.9 | 6.0 |
+| Fire and Torch at Night | 152 | 153 | 90 | 104 | 8.8 | 8.3 |
+| Coastal Railway | 117 | 132 | 46 | 88 | 12.6 | 9.2 |
+| Train Cab | 143 | 139 | 88 | 97 | 8.8 | 8.9 |
+| Railway Bridge | 153 | 149 | 99 | 95 | 7.7 | 8.0 |
+| Double Track Junction | 136 | 135 | 90 | 86 | 8.8 | 8.9 |
+| Road Junction | 140 | 140 | 79 | 78 | 8.5 | 8.5 |
+| Underground Metro | 121 | 117 | 83 | 77 | 9.7 | 10.3 |
+| Night Metro | 134 | 131 | 82 | 84 | 9.3 | 9.6 |
+| Forest Zipline | 89 | 128 | 29 | 85 | 18.8 | 9.7 |
+| River Estuary | 198 | 186 | 109 | 117 | 7.0 | 7.0 |
+| River Rapids | 128 | 125 | 79 | 83 | 9.5 | 9.4 |
+| Lighthouse Coast | 148 | 149 | 103 | 102 | 7.9 | 7.9 |
+| Boat Journey | 148 | 147 | 73 | 94 | 8.2 | 8.1 |
+| Ocean Dive | 210 | 205 | 117 | 144 | 6.9 | 6.0 |
+| Underwater Lab | 223 | 223 | 113 | 133 | 6.6 | 5.6 |
+| Mountain Snowfall | 141 | 140 | 84 | 93 | 8.9 | 8.6 |
+| Supply Drop | 133 | 123 | 80 | 69 | 8.8 | 10.1 |
+| Stone Ore | 148 | 150 | 79 | 107 | 8.6 | 7.9 |
+| Metal Ore | 145 | 126 | 78 | 44 | 9.0 | 12.0 |
+| Sulfur Ore | 152 | 144 | 84 | 79 | 8.9 | 10.0 |
+| High Quality Metal Ore | 144 | 132 | 74 | 69 | 9.2 | 10.2 |
+| Outpost by Day | 144 | 128 | 90 | 68 | 8.9 | 10.5 |
+| Outpost at Night | 153 | 124 | 101 | 69 | 8.3 | 10.6 |
+| Harbor Yard | 204 | 155 | 129 | 87 | 6.6 | 8.8 |
+| Harbor Pier at Night | 152 | 120 | 96 | 74 | 8.4 | 10.9 |
+| Deep Wreck | 255 | 222 | 128 | 110 | 5.2 | 6.6 |
+| Middle Wreck | 180 | 170 | 95 | 85 | 7.7 | 8.0 |
+| Shallow Wreck | 183 | 203 | 85 | 107 | 8.0 | 7.0 |
+| Harbor Containers (new) | – | 158 | – | 87 | – | 8.6 |
+| Inside the Outpost (new) | – | 135 | – | 82 | – | 9.7 |
+| Inside the Outpost at Night (new) | – | 137 | – | 76 | – | 9.5 |
+| Storm over Burning Trees (new) | – | 110 | – | 65 | – | 11.8 |
+| Animals in Dense Forest (new) | – | 116 | – | 68 | – | 10.9 |
+| Trees up Close (new) | – | 112 | – | 55 | – | 11.6 |
+| Metro Entrance from Afar (new) | – | 97 | – | 48 | – | 13.9 |
+| Deep Harbor Station (new) | – | 163 | – | 83 | – | 8.1 |
+| Deep Island Station (new) | – | 160 | – | 87 | – | 8.1 |
+| Ride under the Sea (new) | – | 171 | – | 90 | – | 8.2 |
+| Arrival at an Island Station (new) | – | 112 | – | 65 | – | 11.7 |
+| Development Island | 174 | 161 | 97 | 74 | 7.1 | 8.7 |
 
 ## Benchmark by Roman in a window
 
