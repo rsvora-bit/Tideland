@@ -98,6 +98,10 @@ export function buildRoom(kit:Kit,r:MetroRoom,wallTint:Tint,lowTint:Tint,shell=t
   }
   return loot;
 }
+/** What lies in the rooms of a deep station: tools beside the fuses, food in the store. The places are those `buildRoom` keeps free; they are known before the room is built. */
+export function deepLoot(rooms:readonly MetroRoom[]):{id:string;x:number;y:number;z:number;yaw:number}[]{
+  return rooms.flatMap(r=>{const mid=(r.right-r.left)/2,W=DOORWAY.wall,m=r.kind==='technical'?within(r.m,mid-.2,0,-W-r.deep+1.25,.25):r.kind==='store'?within(r.m,mid+1,0,-W-1.15,-.3):null;if(!m)return[];const e=m.elements;return[{id:`${r.id}-${r.kind==='technical'?'chest':'crate'}`,x:e[12]!,y:e[13]!,z:e[14]!,yaw:Math.atan2(e[8]!,e[10]!)}];});
+}
 /** Flat wall from `a` to `b` (its floor) with a doorway in the middle. The rows of a pattern go on from the walls beside it: `along` are the metres of the way at both ends. */
 export function doorWall(kit:Kit,slot:(tint:Tint)=>KitSlot,a:THREE.Vector3,b:THREE.Vector3,inside:THREE.Vector3,bands:readonly {from:number;to:number;tint:Tint;/** Metres it stands out. */out?:number;slot?:KitSlot}[],along:readonly [number,number]=[0,a.distanceTo(b)],solid:readonly [number,number]|null=null,thick:number=DOORWAY.wall):void{
   const D=DOORWAY,long=Math.hypot(b.x-a.x,b.z-a.z),t0=.5-D.half/long,t1=.5+D.half/long,n=new THREE.Vector3(b.z-a.z,0,a.x-b.x).normalize();if(n.dot(inside.clone().sub(a))<0)n.negate();

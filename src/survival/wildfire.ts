@@ -46,6 +46,10 @@ export function stepWildfire(m:WildfireMemory,dt:number,now:number,air:Air,woods
   }
   const kept=m.scars.filter(s=>now-s.out<WILDFIRE.SCAR&&woods.building(s.x,s.z)>6);if(kept.length!==m.scars.length){m.scars=kept;changed=true;}return changed;
 }
+/** A burning tree hurts whoever stands this near to its trunk: health a second, and how high the flames must be. */
+export const FIRE_HURT={REACH:2,EACH:3,HEAT:.2,/** Seconds between two wounds. */EVERY:.5} as const;
+/** Is this place in the flames of a tree? Several trees at once hurt no more than one. */
+export const inFlames=(m:WildfireMemory|undefined,p:{x:number;y:number;z:number}):boolean=>!!m?.fires.some(f=>f.heat>=FIRE_HURT.HEAT&&Math.hypot(f.x-p.x,f.z-p.z)<FIRE_HURT.REACH&&p.y>f.y-1.5&&p.y<f.y+f.top);
 /** How black a place still is, 1 to 0. */
 export const scarLeft=(s:Scar,now:number):number=>s.burnt*Math.min(1,Math.max(0,(WILDFIRE.SCAR-(now-s.out))/(WILDFIRE.SCAR*.45)));
 export function validWildfire(value:unknown,half:number,now:number):value is WildfireMemory|undefined{

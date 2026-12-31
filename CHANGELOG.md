@@ -18,7 +18,8 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - Fishing: seven more kinds of fish, which bite by water, depth, hour and weather, and three baits to choose from.
 - Prospecting kit, portable radio and field notebook: find ore, hear of ships, planes and raids, and keep what you have seen.
 - Animals and horses leave tracks in snow, mud and wet sand. The notebook reads them.
-- Lightning can set trees on fire. In a drought the fire spreads a little; rain puts it out. Buildings are safe.
+- Lightning can set trees on fire. In a drought the fire spreads a little; rain puts it out. Buildings are safe. Within two metres of a burning trunk you lose 3 health a second.
+- Every station of the deep metro has a tool chest and a food crate behind its doors, every island camp a food crate. Contents and renewal are those of the same crates elsewhere.
 - Traders of the Outpost ask for small errands and pay in scrap.
 - Deep metro in new worlds: a second, closed railway with two tracks runs below the whole map, also below the sea bed. It joins the Harbor, every small island and both older metro stations. Halls with stairs, a ticket hall, signs, lamps and trains you can drive. [More](docs/v0.22/METRO.md).
 - Every small island with a metro has an abandoned entrance of its own look, trees, a few animals and a small camp you can walk through.
@@ -81,10 +82,8 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 
 - The first start takes longer than in v0.21 (31 to 35 s instead of 23 until the world is ready on the test PC), because more shaders are compiled. The menu appears earlier. Later starts are quicker. After a first start the oil rigs appear on the horizon only some 10 to 20 s later.
 - The Outpost at night and the yard of the Harbor run about 15 % slower than before the hotfix (still about 145 FPS or more on High, RTX 5060), mostly because there is more to see. Other places are about the same.
-- Fire does not hurt the player yet.
 - The first visit to the pier of the Harbor has one hitch of about 0.1 s.
 - Containers stacked above others and those on the ship stay sealed.
-- There is no loot in the deep stations and the camps of the islands yet.
 - On a moving train the physics engine needs about 2 ms a step while you stand, and 4 ms while you walk about.
 
 ## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)

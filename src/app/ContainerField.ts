@@ -1,5 +1,6 @@
 import {placePrizes,rigLoot} from '../world/rigPlan';
 import {ROAD_HALF} from '../world/transport';
+import {campCrate} from '../rendering/transport/campWorks';
 import * as THREE from 'three';
 import type {GameState,ItemId,ItemStack,Language,Vec3} from '../core/types';
 import type {Environment} from '../rendering/environment';
@@ -41,6 +42,9 @@ export function containerSpots(environment:Environment,seed:number,edition=1):Co
     ...(edition>=2?{more:{inside:environment.sites.filter(s=>isDeepWreck(s.kind)).flatMap(s=>{const a=siteAnchor(s,'safe');return a?[{id:`${s.id}-chest`,kind:'sunkenChest' as const,x:a.x,y:s.y+a.lift,z:a.z,yaw:a.yaw,floor:true}]:[];}),half:environment.terrain.size/2,start:environment.spawn,seaFree:(x:number,z:number,room:number)=>environment.terrain.slopeAt(x,z)<.35&&!near.get(`${Math.floor(x/cell)},${Math.floor(z/cell)}`)?.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+room)}}:{})});
   // What was left in the rooms of the metro. It stands on a floor, not on the ground.
   for(const p of [...environment.transportWorks?.rail?.loot??[],...environment.caveWorks?.loot??[]])plan.push({id:p.id,kind:p.id.endsWith('-barrel')?'barrelBlue':p.id.endsWith('-chest')?'toolChest':p.id.endsWith('-case')?'medicalCase':'foodCrate',x:p.x,y:p.y,z:p.z,yaw:p.yaw,floor:true});
+  // The deep metro has tools and food in the rooms of every station, the camps of the small islands one crate of food each.
+  for(const p of environment.transportWorks?.deep?.loot??[])plan.push({...p,kind:p.id.endsWith('-chest')?'toolChest':'foodCrate',floor:true,deep:true});
+  for(const camp of environment.transport?.camps??[]){const {floor,...at}=campCrate(camp,(x,z)=>environment.heightAt(x,z));plan.push({...at,kind:'foodCrate',...(floor?{floor}:{})});}
   // Goods in the warehouse of the Harbor.
   for(const site of environment.sites)if(site.kind===HARBOR_PLACE)(['toolChest','foodCrate','redBarrel'] as const).forEach((kind,i)=>{const a=siteAnchor(site,`crate${i}`);if(a)plan.push({id:`${site.id}-c${i}`,kind,x:a.x,y:site.y+a.lift,z:a.z,yaw:a.yaw,floor:true});});
   for(const lab of environment.labs)for(const l of lab.loot)plan.push({...l,floor:true});
@@ -71,10 +75,10 @@ export class ContainerField {
   private left(spot:ContainerSpot):number{return containerHealth(this.host.state(),spot);}
   /** Shown is what is not emptied and not under something the player built. */
   sync():void{
-    this.stale=true;const state=this.host.state(),shown=(spot:ContainerSpot)=>containerPresent(state,spot.id)&&!state.structures.some(s=>Math.abs(s.position.x-spot.x)<2.3&&Math.abs(s.position.z-spot.z)<2.3);
+    this.stale=true;const state=this.host.state(),shown=(spot:ContainerSpot)=>containerPresent(state,spot.id)&&(!!spot.deep||!state.structures.some(s=>Math.abs(s.position.x-spot.x)<2.3&&Math.abs(s.position.z-spot.z)<2.3));
     const p=state.player.position,open=(spot:ContainerSpot)=>standsOpen(state,spot,Math.hypot(spot.x-p.x,spot.z-p.z));
     this.view.sync(this.spots.map(spot=>{const lid=open(spot);return {...spot,shown:shown(spot)||lid,open:lid};}));
-    for(const spot of this.spots){const box=this.view.box(spot.id),is=this.solid.has(spot.id);if(!!box===is)continue;if(box){this.solid.add(spot.id);this.host.physics.setStructure(`container:${spot.id}`,[box]);const room=spot.kind==='scrapPile'?2.5:1.25;this.host.environment.coverArea(`container:${spot.id}`,spot,room,room,spot.yaw);}else{this.solid.delete(spot.id);this.host.physics.removeStructure(`container:${spot.id}`);this.host.environment.uncoverArea(`container:${spot.id}`);}}
+    for(const spot of this.spots){const box=this.view.box(spot.id),is=this.solid.has(spot.id);if(!!box===is)continue;if(box){this.solid.add(spot.id);this.host.physics.setStructure(`container:${spot.id}`,[box]);const room=spot.kind==='scrapPile'?2.5:1.25;if(!spot.deep)this.host.environment.coverArea(`container:${spot.id}`,spot,room,room,spot.yaw);}else{this.solid.delete(spot.id);this.host.physics.removeStructure(`container:${spot.id}`);this.host.environment.uncoverArea(`container:${spot.id}`);}}
   }
   /** Solid shape of every container that stands there now. */
   boxes(){return [...this.solid].filter(id=>containerPresent(this.host.state(),id)).flatMap(id=>{const box=this.view.box(id);return box?[{id,box}]:[];});}

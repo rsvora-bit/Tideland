@@ -7,7 +7,7 @@ New worlds of **revision 16** get a second railway. It is one closed line below 
 - **Line.** On seed 731942 it is 5.9 km long and its bed lies 12 to 40 m below sea level, with nine stations and nine passing tracks. It is the same for the same seed.
 - **Tracks.** Two tracks. They run side by side, part into tunnels with a wall between them, and meet at points beside every station.
 - **Stations.** One below the yard of the Harbor, one below each of the six small islands and two that join the older metro. Stairs with a landing, a hall for tickets where the climb is long, platforms, signs, cables, lamps, doors to technical rooms and light switches.
-- **Entrances of the islands.** Each house has a shape, material and roof of its own. Beside it stands a camp: a hut, a shelter or a supply depot, always open on both sides. Bare islands get a few trees, and each island at most four animals more. There is no loot in the camps and stations.
+- **Entrances of the islands.** Each house has a shape, material and roof of its own. Beside it stands a camp: a hut, a shelter or a supply depot, always open on both sides. Bare islands get a few trees, and each island at most four animals more. Each camp has one food crate in a corner. A tool chest stands beside the fuses of every station and a food crate in its store, with the contents and the renewal of the same kinds on the surface (`deepLoot`, `campCrate`); approved by Roman on 2026-12-31.
 - **Trains.** The same engines, levers and brakes as on the older railway. Moving cars and what they carry are saved.
 - **Gravel.** The bed has uneven edges and loose stones near the eye, on both railways. Stones have no solids and lie outside the way of the trains.
 
@@ -33,10 +33,10 @@ Seed 731942, RTX 5060, headless Chrome:
 - `tests/unit/world/deep-rail.test.ts`: plan, rooms, bends and stations on four seeds.
 - The platform of the Harbor looks the same with the surface left out; that the surface stays at the doors and stairs is covered by a unit test, not by a picture of every station.
 - The whole ring ridden by train at a steady 18 m/s through all nine passing tracks: 6 429 m of riding, never off the line, the player moved 1.1 cm at most on the floor of the train.
+- Loot: `scripts/qa/world/deep-loot-v22-qa.mjs` opens both kinds at the Harbor and three camps; unit tests check that nothing stands in the way in all nine stations on four seeds.
 - Not checked: light switches and technical doors in every deep station.
 
 ## Open
 
 - Not played by a person yet.
 - On a moving train the physics engine needs about 2 ms a step for somebody who stands and 4 ms while he walks.
-- No loot below; that is a decision about balance.

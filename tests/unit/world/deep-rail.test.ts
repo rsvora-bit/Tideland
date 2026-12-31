@@ -13,8 +13,10 @@ import {IslandTransport} from '../../../src/rendering/transport/IslandTransport'
 import {pastTheStairs} from '../../../src/rendering/transport/surfaceUnseen';
 import {Kit} from '../../../src/rendering/transport/kit';
 import {seesDown} from '../../../src/app/DeepMetro';
-import {roomBox} from '../../../src/rendering/transport/metroRooms';
+import {standsIn} from './apart';
+import {inRoom as insideRoom,roomBox} from '../../../src/rendering/transport/metroRooms';
 
+const insideRoomOf=(b:ReturnType<typeof roomBox>,l:{x:number;y:number;z:number})=>insideRoom(b,l.x,l.y+.2,l.z);
 function island(seed:number){
   const t=new IslandTerrain(seed,5,16),layout=generateWorldLayout(t,t.spawn,[],seed,16),fresh=t.fresh!,ground={halfSize:t.halfSize,heightAt:(x:number,z:number)=>t.heightAt(x,z),slopeAt:(x:number,z:number)=>t.slopeAt(x,z),biomeAt:(x:number,z:number)=>t.biomeAt(x,z)};
   const harbor=planHarbor(ground,layout.pois.map(p=>p.position),t.spawn,seed,OCEAN_HALF);
@@ -54,6 +56,8 @@ describe.each([731942,12345,4242,1])('deep metro of island %i',seed=>{
     const names=[...works.rail?.rooms??[],...works.deep!.rooms].map(r=>r.id);expect(new Set(names).size).toBe(names.length);
     expect(works.deep?.section).toBeTruthy();expect(works.deep!.levers.length).toBe(line.sidings.length*2);
     for(const s of line.stops){const at=Math.round(s.at/RAIL_STEP),kit=new Kit(),part=works.deep!.section!({from:at-10,long:20},kit),mesh=kit.build('deep');expect(kit.solids.length).toBeGreaterThan(40);expect(mesh.children.length).toBeGreaterThan(0);expect(part.loot.length).toBe(0);
+      // One tool chest and one food crate behind the doors of every station, clear of all that stands there.
+      const mine=works.deep!.loot.filter(l=>l.id.startsWith(`${s.id}-`));expect(mine.map(l=>l.id).sort()).toEqual([`${s.id}-store-crate`,`${s.id}-technical-chest`]);for(const l of mine){expect(standsIn({...l,kind:l.id.endsWith('-chest')?'toolChest':'foodCrate'},kit.solids),l.id).toEqual([]);expect(works.deep!.rooms.some(r=>insideRoomOf(roomBox(r),l)),l.id).toBe(true);}
       const p=line.points[at%n]!;expect(under.inDeep({x:p.x,y:p.y,z:p.z}),s.id).toBe(true);expect(under.inDeep({x:s.entrance!.x,y:p.y+4,z:s.entrance!.z}),s.id).toBe(true);
       /* the surface is left out on the platform, never at the door */expect(pastTheStairs(line,{x:p.x,y:p.y+2.7,z:p.z}),s.id).toBe(true);if(!s.link)expect(pastTheStairs(line,{x:s.entrance!.x,y:s.entrance!.y-3,z:s.entrance!.z}),s.id).toBe(false);
       const bad=kit.solids.filter(b=>![b.position.x,b.position.y,b.position.z,b.halfExtents.x,b.halfExtents.y,b.halfExtents.z].every(Number.isFinite));expect(bad.length).toBe(0);}

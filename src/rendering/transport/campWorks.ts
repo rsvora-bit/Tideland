@@ -5,7 +5,12 @@ type Tint=readonly [number,number,number];type Size=[number,number,number];
 interface Look{/** Surface and colour of walls, roof and painted parts. */wall:KitSlot;wood:Tint;roof:KitSlot;roofing:Tint;paint:Tint}
 const RUSTY:Tint=[.38,.41,.42],DARK:Tint=[.14,.15,.15],GREY:Tint=[.46,.48,.47],ASH:Tint=[.16,.15,.14],STONE:Tint=[.56,.55,.51];
 const LOOKS:Record<IslandCharacter,Look>={arid:{wall:'planks',wood:[.58,.62,.62],roof:'canvas',roofing:[.62,.54,.38],paint:[.62,.30,.10]},coast:{wall:'planks',wood:[.50,.60,.68],roof:'sheet',roofing:[.44,.52,.55],paint:[.10,.28,.38]},forest:{wall:'wood',wood:[.40,.44,.44],roof:'planks',roofing:[.34,.32,.26],paint:[.16,.26,.14]},grass:{wall:'planks',wood:[.50,.55,.56],roof:'sheet',roofing:[.50,.36,.28],paint:[.42,.10,.06]},snow:{wall:'wood',wood:[.46,.50,.54],roof:'sheet',roofing:[.36,.40,.44],paint:[.56,.34,.06]},marsh:{wall:'planks',wood:[.42,.50,.46],roof:'sheet',roofing:[.36,.40,.32],paint:[.30,.34,.16]}};
-/** Everything a camp is made of. There is nothing to take here; it is a place to walk through and to hide from the rain. */
+/** Where the food crate of a camp stands: a corner that its furniture and the way through leave free. */
+export function campCrate(camp:IslandCamp,heightAt:(x:number,z:number)=>number):{id:string;x:number;y:number;z:number;yaw:number;/** It stands on boards, not on the ground. */floor:boolean}{
+  const [x,z,turn]=({hut:[-1.72,1.3,Math.PI/2],shelter:[1.75,.35,-.2],depot:[-2.45,1.4,.15]} as const)[camp.kind],e=within(frame(camp.x,camp.y,camp.z,camp.yaw),x,0,z).elements,floor=camp.kind==='hut';
+  return{id:`${camp.id}-crate`,x:e[12]!,y:floor?camp.y+.16:heightAt(e[12]!,e[14]!)-.02,z:e[14]!,yaw:camp.yaw+turn,floor};
+}
+/** Everything a camp is made of: a place to walk through and to hide from the rain. The one thing to take is its food crate. */
 export function buildCamp(kit:Kit,camp:IslandCamp,heightAt:(x:number,z:number)=>number):void{
   const look=LOOKS[camp.character],base=frame(camp.x,camp.y,camp.z,camp.yaw),box=(slot:KitSlot,x:number,y:number,z:number,size:Size,tint:Tint,yaw=0,pitch=0,roll=0)=>kit.box(slot,within(base,x,y,z,yaw,pitch,roll),size,tint),solid=(x:number,y:number,z:number,size:Size,yaw=0,pitch=0,roll=0)=>kit.solid(within(base,x,y,z,yaw,pitch,roll),size),both=(slot:KitSlot,x:number,y:number,z:number,size:Size,tint:Tint,yaw=0)=>{box(slot,x,y,z,size,tint,yaw);solid(x,y,z,size,yaw);};
   const r=(k:number)=>{const v=Math.sin((camp.roll*97+k)*12.9898)*43758.5453;return v-Math.floor(v);},shade=(t:Tint,k:number):Tint=>{const v=.84+r(k)*.32;return[t[0]*v,t[1]*v,t[2]*v];},ground=(x:number,z:number)=>{const e=within(base,x,0,z).elements;return heightAt(e[12]!,e[14]!)-camp.y;};

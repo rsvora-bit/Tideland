@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import {IslandTerrain} from '../../../src/terrain/island';
 import {CAMP_RADIUS,planIslandCamps,plantIslands,type IslandCamp} from '../../../src/world/islandCamps';
 import {BALLAST_CUTS,BallastStones,STONES_FAR,ballastRing} from '../../../src/rendering/transport/ballast';
-import {buildCamp} from '../../../src/rendering/transport/campWorks';
+import {buildCamp,campCrate} from '../../../src/rendering/transport/campWorks';
+import {standsIn} from './apart';
 import {Kit} from '../../../src/rendering/transport/kit';
 import {createWildlifePopulation} from '../../../src/combat/wildlife';
 import type {RailLine} from '../../../src/world/transport';
@@ -21,6 +22,7 @@ describe('camps of the small islands',()=>{
   it('leave the way through their middle free',()=>{for(const kind of ['hut','shelter','depot'] as const){const camp:IslandCamp={id:'c',stop:'s',kind,character:'grass',x:0,y:0,z:0,yaw:0,roll:.4,marks:[]},kit=new Kit(true);buildCamp(kit,camp,()=>0);expect(kit.solids.length).toBeGreaterThan(12);
     // A body of 0.7 m comes in from the front to the middle.
     for(let z=5;z>=-.6;z-=.2)for(const s of kit.solids){const x=kind==='depot'?.6:kind==='shelter'?-1:0,low=s.position.y-s.halfExtents.y,high=s.position.y+s.halfExtents.y;if(high<(kind==='hut'?.6:.4)||low>1.95)continue;expect(Math.abs(s.position.x-x)<s.halfExtents.x+.35&&Math.abs(s.position.z-z)<s.halfExtents.z+.35,`${kind} ${z.toFixed(1)}`).toBe(false);}}});
+  it('keep one free corner for a crate of food',()=>{for(const kind of ['hut','shelter','depot'] as const)for(const roll of [0,.2,.4,.6,.8]){const camp:IslandCamp={id:'c',stop:'s',kind,character:'grass',x:0,y:0,z:0,yaw:0,roll,marks:[]},kit=new Kit(true);buildCamp(kit,camp,()=>0);const spot={...campCrate(camp,()=>0),kind:'foodCrate' as const};expect(standsIn(spot,kit.solids),`${kind} ${roll}`).toEqual([]);expect(standsIn({...spot,x:kind==='hut'?.85:spot.x+19,z:1},kit.solids).length,'a stool is noticed').toBe(kind==='hut'?1:0);}});
   it('gives bare islands a few trees and never more than are missing',()=>{const world={halfSize:terrain.halfSize,spawn:terrain.spawn,noise:terrain.noise,heightAt:ground.heightAt,slopeAt:(x:number,z:number)=>terrain.slopeAt(x,z),climateAt:(x:number,z:number,h:number)=>terrain.climateAtSample(x,z,h),biomeAt:(x:number,z:number,h:number,slope:number,climate:Parameters<IslandTerrain['biomeAtSample']>[4])=>terrain.biomeAtSample(x,z,h,slope,climate),clear:()=>true} as Parameters<typeof plantIslands>[0],spot=line.stops[0]!.entrance!,trees=plantIslands(world,1,[spot],[]);
     expect(trees.length).toBeGreaterThan(8);expect(trees.length).toBeLessThanOrEqual(16);expect(plantIslands(world,1,[spot],Array.from({length:16},()=>({x:spot.x,z:spot.z})))).toEqual([]);for(const t of trees)expect(terrain.heightAt(t.x,t.z)).toBeGreaterThan(2);});
   it('adds at most four animals to an island and leaves all others where they were',()=>{const islands=camps.map(c=>{const e=line.stops.find(s=>s.id===c.stop)!.entrance!;return{x:e.x,z:e.z,character:c.character};}),base={seed:731942,generation:5 as const,spawn:terrain.spawn,halfSize:terrain.halfSize,heightAt:ground.heightAt,biomeAt:ground.biomeAt,slopeAt:(x:number,z:number)=>terrain.slopeAt(x,z),fauna:'all' as const},before=createWildlifePopulation(base),after=createWildlifePopulation({...base,islands});

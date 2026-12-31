@@ -9,7 +9,7 @@ import {HOMESTEAD_RADIUS,isPlayerPlaceableStationKind} from './stations';
 export const CONTAINER_REVISION=9;
 /** Which kinds a new island gets; written into its save. */
 export const LOOT_EDITION=2;
-export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;/** Stands on a built floor below the ground. */floor?:boolean;/** Nailed shut: needs a pry bar and holds more. */nailed?:boolean;/** Swims on the sea. */float?:boolean;/** Opens only by a clock, under this name in the save. */lock?:string;/** What lies in it for certain, on top of the rest. */prize?:readonly ItemStack[]}
+export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;/** Stands on a built floor below the ground. */floor?:boolean;/** Far below the island: what the player builds above does not matter to it. */deep?:boolean;/** Nailed shut: needs a pry bar and holds more. */nailed?:boolean;/** Swims on the sea. */float?:boolean;/** Opens only by a clock, under this name in the save. */lock?:string;/** What lies in it for certain, on top of the rest. */prize?:readonly ItemStack[]}
 export interface ContainerRule {/** Hit points of a whole one; 0 means it is opened by hand. */hp:number;/** Seconds of play until it is back. */renew:number;/** Things it holds at least. */least:number;loot:readonly {item:ItemId;min:number;max:number;chance:number}[]}
 export const CONTAINERS:Readonly<Record<ContainerKind,ContainerRule>>={
   barrelBlue:{hp:50,renew:1500,least:1,loot:[{item:'scrap',min:2,max:5,chance:1},{item:'metal',min:6,max:14,chance:.3},{item:'wiring',min:1,max:1,chance:.2},{item:'gears',min:1,max:1,chance:.14},{item:'rope',min:1,max:1,chance:0.1},{item:'tarp',min:1,max:1,chance:0.06}]},
@@ -77,7 +77,7 @@ export const CONTAINER_NEAR=45,CONTAINER_SEEN=200,CONTAINER_BASE=22;
 export function renewContainers(state:GameState,spots:readonly ContainerSpot[],view:Viewer):string[]{
   const all=state.progression?.containers;if(!all)return [];const back:string[]=[];
   for(const spot of spots){const memory=all[spot.id];if(memory?.emptied===undefined||state.elapsed-memory.emptied<CONTAINERS[spot.kind].renew)continue;
-    const dx=spot.x-view.x,dz=spot.z-view.z,d=Math.hypot(dx,dz);if(d<CONTAINER_NEAR||d<CONTAINER_SEEN&&(dx*view.fx+dz*view.fz)/d>-.05||insideBase(state,spot))continue;
+    const dx=spot.x-view.x,dz=spot.z-view.z,d=Math.hypot(dx,dz);if(d<CONTAINER_NEAR||d<CONTAINER_SEEN&&(dx*view.fx+dz*view.fz)/d>-.05||!spot.deep&&insideBase(state,spot))continue;
     all[spot.id]={cycle:memory.cycle+1};back.push(spot.id);}
   return back;
 }
