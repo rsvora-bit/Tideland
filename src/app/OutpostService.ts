@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {CLOTH,dyeCloth} from '../combat/fauna/traderCloth';
 import type {GameState,Vec3} from '../core/types';
 import type {InteractionSystem} from '../entities/InteractionSystem';
 import {ensureProgression} from '../survival/progression';
@@ -42,10 +43,11 @@ export class OutpostService{
         interact:()=>{if(isHostile(host.state())){host.notify('Outpost s tebou teď neobchoduje','The Outpost does not trade with you now');host.sound('ui.error',target.position);return;}host.sound(machine?'foley.crate':'foley.bag',target.position);host.open(shop.id);}});}
   }
   private minutes():number{const s=this.host.state();return Math.max(1,Math.ceil(((s.progression?.outpost?.hostile??0)-s.elapsed)/60));}
+  private readonly cloth:THREE.BufferGeometry[]=[];
   /** Traders and guards share the model of the people of the island; without it the post is simply unmanned. */
   private settle():void{
     for(const [name,role] of [['trader0','scavenger'],['trader1','lookout'],['trader2','scavenger'],['tower0','guard'],['tower1','guard']] as const){
-      const at=siteAnchor(this.site,name);if(!at)continue;const figure=this.host.wildlife.figure(`outpost-${name}`,role,{x:at.x,y:this.site.y+at.lift,z:at.z},at.yaw,role!=='guard');if(!figure)return;this.host.scene.add(figure.root);this.people.push({figure,yaw:at.yaw,home:at.yaw,guard:role==='guard',clip:null,wait:1.2+this.people.length*.6,shots:0,shop:KEEPERS[name]??null,bones:new Map(),work:0,wave:0,spoke:-1e9,turn:0,near:false});const who=this.people.at(-1)!;figure.root.traverse(o=>{if((o as THREE.Bone).isBone)who.bones.set(o.name.replace(/[^a-zA-Z]/g,'').toLowerCase(),o);});}
+      const at=siteAnchor(this.site,name);if(!at)continue;const figure=this.host.wildlife.figure(`outpost-${name}`,role,{x:at.x,y:this.site.y+at.lift,z:at.z},at.yaw,role!=='guard');if(!figure)return;const dye=CLOTH[name];if(dye)this.cloth.push(...dyeCloth(figure.lods,dye));this.host.scene.add(figure.root);this.people.push({figure,yaw:at.yaw,home:at.yaw,guard:role==='guard',clip:null,wait:1.2+this.people.length*.6,shots:0,shop:KEEPERS[name]??null,bones:new Map(),work:0,wave:0,spoke:-1e9,turn:0,near:false});const who=this.people.at(-1)!;figure.root.traverse(o=>{if((o as THREE.Bone).isBone)who.bones.set(o.name.replace(/[^a-zA-Z]/g,'').toLowerCase(),o);});}
   }
   inside(p:{x:number;z:number},margin=0):boolean{return insidePost(this.site,p,margin);}
   /** Animals and robbers leave the player alone here, unless the player has broken the peace. */
@@ -88,5 +90,5 @@ export class OutpostService{
     if(who.wave>0){const k=Math.min(1,who.wave*3,(who.guard?3.2:1.9)*3-who.wave*3+.05);bend(b.get('head'),right,-.16*Math.max(0,Math.sin(who.wave*4.2))*k);if(!who.guard){bend(b.get('upperarmr'),right,1.75*k);bend(b.get('forearmr'),right,.75*k);bend(b.get('forearmr'),ahead,.34*Math.sin(who.wave*10)*k);}}
   }
   report(){return{crew:this.people.map(w=>({shop:w.shop,work:w.work,wave:w.wave,bones:w.bones.size,x:w.figure.root.position.x,y:w.figure.root.position.y,z:w.figure.root.position.z,yaw:w.yaw})),site:this.site,people:this.people.length,hostile:isHostile(this.host.state()),shops:this.ids};}
-  dispose():void{for(const id of this.ids)this.host.interactions.remove(id);for(const m of this.own){m.removeFromParent();m.geometry.dispose();(m.material as THREE.Material).dispose();}for(const {figure} of this.people){figure.root.removeFromParent();figure.mixer.stopAllAction();figure.root.traverse(o=>{if(o instanceof THREE.SkinnedMesh)o.skeleton.dispose();});}this.people.length=0;}
+  dispose():void{for(const g of this.cloth)g.dispose();this.cloth.length=0;for(const id of this.ids)this.host.interactions.remove(id);for(const m of this.own){m.removeFromParent();m.geometry.dispose();(m.material as THREE.Material).dispose();}for(const {figure} of this.people){figure.root.removeFromParent();figure.mixer.stopAllAction();figure.root.traverse(o=>{if(o instanceof THREE.SkinnedMesh)o.skeleton.dispose();});}this.people.length=0;}
 }

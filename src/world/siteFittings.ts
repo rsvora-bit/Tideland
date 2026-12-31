@@ -19,5 +19,11 @@ export interface Leaf{/** Hinge in the frame of the container. */x:number;z:numb
 export const leavesAt=(swing:number,open:number):[Leaf,Leaf]=>[{x:-BOX.HINGE,z:BOX.FRONT,turn:swing*open,side:1},{x:BOX.HINGE,z:BOX.FRONT,turn:-swing*open,side:-1}];
 /** Middle of a leaf in the frame of the container. */
 export const leafMiddle=(l:Leaf):{x:number;z:number}=>({x:l.x+Math.cos(l.turn)*l.side*BOX.LEAF/2,z:l.z-Math.sin(l.turn)*l.side*BOX.LEAF/2});
+/** Containers of the sites whose doors the player left open, as the save keeps them. */
+export const doorId=(kind:number,index:number):string=>`container-${kind}-${index}`;
+const DOOR_IDS:ReadonlySet<string>=new Set(fittedKinds.flatMap(kind=>doorsOf(kind).map((_,i)=>doorId(kind,i))));
+export const isDoorId=(id:unknown):id is string=>typeof id==='string'&&DOOR_IDS.has(id);
+/** The list after one of the doors was moved; undefined when all are shut, so that nothing is written. */
+export function rememberDoor(open:readonly string[]|undefined,id:string,isOpen:boolean):string[]|undefined{const rest=(open??[]).filter(d=>d!==id);if(isOpen&&isDoorId(id))rest.push(id);return rest.length?rest:undefined;}
 /** Would a leaf that swings shut meet somebody who stands here (frame of the container)? */
 export const inTheWay=(p:{x:number;z:number}):boolean=>Math.abs(p.x)<BOX.HINGE+.45&&p.z>BOX.FRONT-BOX.LEAF-.4&&p.z<BOX.FRONT+.5;

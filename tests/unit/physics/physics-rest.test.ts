@@ -40,4 +40,13 @@ describe('an engine that rests while nothing moves',()=>{
     w.placeMover('boat',{x:100,y:.2,z:0},q);expect(w.resting).toBe(true);expect(solid(100)).toBeCloseTo(2);w.teleport({x:70,y:2,z:0});expect(solid(100)).toBeCloseTo(2.2);
     w.teleport({x:0,y:2,z:0});for(let i=0;i<20;i++)w.move({x:0,y:-.05,z:0});w.placeMover('boat',{x:101,y:.2,z:0},q);expect(w.resting).toBe(false);w.dispose();
   });
+  it('stands on a fast train with half of the full steps on the very same way',()=>{
+    const cab=[{p:[0,1,0] as const,half:[1.2,.08,1.1] as const},{p:[0,2,1.1] as const,half:[1.2,1,.05] as const},{p:[0,2,-1.1] as const,half:[1.2,1,.05] as const}],flat=()=>new PhysicsWorld(new THREE.PlaneGeometry(400,60).rotateX(-Math.PI/2),[],{x:0,y:1.1,z:0}),a=flat(),b=flat();
+    Object.defineProperty(b,'waited',{get:()=>false,set:()=>{}});let full=0;const world=(a as unknown as {world:{step():void}}).world,step=world.step.bind(world);world.step=()=>{full++;step();};
+    // 24 m/s along the short side of the floor, with a walk through the cab in the middle of the ride.
+    const q={x:0,y:0,z:0,w:1};let at=0;for(const w of [a,b]){w.addMover('cab',cab);for(let i=0;i<30;i++)w.move({x:0,y:-.05,z:0});}full=0;
+    for(let i=0;i<400;i++){at-=.4;const walks=i>200&&i<230,d={x:walks?.02:0,y:-.05,z:walks?.06:0};for(const w of [a,b]){w.carry={x:0,y:0,z:-.4};w.placeMover('cab',{x:0,y:0,z:at},q);w.move(d);}
+      const p=a.position(),r=b.position();expect(Math.hypot(p.x-r.x,p.y-r.y,p.z-r.z)).toBeLessThan(.004);expect(p.y).toBeGreaterThan(1.05);expect(Math.abs(p.z-at)).toBeLessThan(1.1);}
+    expect(full).toBeLessThan(260);a.dispose();b.dispose();
+  });
 });

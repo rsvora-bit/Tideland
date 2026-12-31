@@ -21,7 +21,7 @@
 - While a player is in the way ahead, the ship waits up to 75 seconds; then he and his boats are set aside, never run over.
 - No building on the ship.
 
-**For Roman to approve:** the goods of the ship are a new source in the economy. Tables: `CRATE` and `SAFE` in `src/survival/cargoShip.ts`. Existing yields were not changed. Against the proposal there are eight guards instead of nine, and the safe takes three minutes instead of ten.
+**Approved by Roman as they are on 2026-12-31:** the goods of the ship are a new source in the economy. Tables: `CRATE` and `SAFE` in `src/survival/cargoShip.ts`. Existing yields were not changed. Against the proposal there are eight guards instead of nine, and the safe takes three minutes instead of ten.
 
 ## Modules
 

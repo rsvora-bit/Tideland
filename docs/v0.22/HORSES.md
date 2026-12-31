@@ -27,5 +27,5 @@ The horse moves with rays for its hooves and a box for its body, as the bicycle 
 ## Open
 
 - Low branches without a solid touch the view.
-- The hands of the rider and reins are not drawn.
+- Bridle, reins and hands: `src/rendering/craft/horseTack.ts`. The hands are those of the bicycle rider (`tools/world-art/build_bike_v15.py`), taken apart and moved; bridle and reins are made in code. No new asset. They are seen on every saddled horse and from the saddle only.
 - Riding into the metro makes the player get off on the stairs.

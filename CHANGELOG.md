@@ -50,6 +50,11 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - E at a door of the deep metro no longer controls a door of the older metro with the same name.
 - A running crocodile keeps its tail low instead of lifting it upright.
 - A new island that is full of its own crates can be saved again. With the Outpost it stood exactly at the limit, and any further supplies would have stopped saving.
+- After the first start the game no longer freezes for up to 8 s when you first look towards an oil rig. The rig appears once the graphics driver has its shaders.
+- The save remembers which container doors you left open.
+- The walls of the containers, the warehouse and the customs house in the Harbor are lit by the lamps at night.
+- On horseback you see your hands and the reins; a saddled horse wears a bridle.
+- The three traders of the Outpost wear clothes in colours of their own.
 - An unreleased build shows v0.22.0 candidate instead of the published version.
 
 ### Performance
@@ -60,6 +65,8 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - Shapes that only serve for aiming are no longer part of the drawn scene.
 - Riding a balloon, horse, bicycle, boat or zip line no longer makes the physics engine go through every solid of the island twice a step.
 - Guards and scavengers are drawn with about half as many calls; the picture is the same.
+- From the surface the metro below the Harbor and its trains are no longer drawn: the pier at night draws 392 objects instead of 570.
+- Standing on a moving train needs half of the physics steps.
 - Measured before and after on an RTX 5060: [PERFORMANCE.md](docs/v0.22/PERFORMANCE.md).
 
 ### Save Compatibility
@@ -72,17 +79,13 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 
 ### Known Issues
 
-- The first start takes longer than in v0.21 (about 33 s instead of 23 until the world is ready on the test PC), because more shaders are compiled. The menu appears earlier. Later starts are quicker.
-- In a full benchmark the Harbor and the Outpost at night run about 20 % slower than before the hotfix (still about 120 FPS or more on High, RTX 5060). Other places are about the same.
-- Walls of the Harbor stay fairly dark at night; bring a light.
+- The first start takes longer than in v0.21 (31 to 35 s instead of 23 until the world is ready on the test PC), because more shaders are compiled. The menu appears earlier. Later starts are quicker. After a first start the oil rigs appear on the horizon only some 10 to 20 s later.
+- The Outpost at night and the yard of the Harbor run about 15 % slower than before the hotfix (still about 145 FPS or more on High, RTX 5060), mostly because there is more to see. Other places are about the same.
 - Fire does not hurt the player yet.
-- The hands of a rider and reins are not drawn.
-- Traders of the Outpost still wear the clothes of the scavengers.
 - The first visit to the pier of the Harbor has one hitch of about 0.1 s.
-- Doors of the containers are not remembered by the save. Containers stacked above others and those on the ship stay sealed.
+- Containers stacked above others and those on the ship stay sealed.
 - There is no loot in the deep stations and the camps of the islands yet.
-- On a moving train the physics engine still needs about 4 ms a step.
-- A quick half turn in the densest wood gained little from the optimisation.
+- On a moving train the physics engine needs about 2 ms a step while you stand, and 4 ms while you walk about.
 
 ## v0.21.0 / EA-21.0 — Survival 2 (2026-12-29)
 

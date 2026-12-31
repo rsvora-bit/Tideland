@@ -5,7 +5,8 @@ import type {LoopEmitter} from '../audio/AudioMixer';
 import type {PhysicsWorld} from '../physics/PhysicsWorld';
 import type {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import {loadModelsV6} from '../rendering/envArt/modelsV6';
-import {LightPools} from '../rendering/lightPools';
+import {LightPools,WallLight} from '../rendering/lightPools';
+import {harborWalls} from '../world/harborWalls';
 import {createRaider,type WildlifeActor} from '../combat/wildlife';
 import {HARBOR} from '../world/harborPlan';
 import {HARBOR_PLACE,siteAnchor,type LandmarkSite} from '../world/landmarkSites';
@@ -22,9 +23,10 @@ export class HarborService{
   readonly root=new THREE.Group();private readonly parts=new Map<string,THREE.Group>();private readonly own:(THREE.Material|THREE.BufferGeometry)[]=[];private readonly targets:THREE.Mesh[]=[];private crew:WildlifeActor[]=[];private manned=false;private dead=false;private solid='';private readonly pad:Vec3&{yaw:number};private beat=0;private moving=false;
   /** On the quay, in the warehouse, along the pier and at the ship. */
   private readonly pools=new LightPools([...[[-11.5,-5,11],[17.6,-9,11],[29,12,10],[-29,12,10],[0,-22,10],[0,8,9]].map(([x,z,r])=>({x:x!,y:.075,z:z!,r:r!,gain:7})),...[[-27,-15.5],[-17,-15.5]].map(([x,z])=>({x:x!,y:.075,z:z!,r:6.5,gain:5,warm:true})),{x:22.3,y:.175,z:-17.4,r:3,gain:5,warm:true},{x:28.4,y:.175,z:-17.4,r:3,gain:5,warm:true},...[[0,24,8],[0,40,9],[0,55,8],[-21,67,9],[-7,68,8],[8,68,8],[21,67,9]].map(([x,z,r])=>({x:x!,y:.08,z:z!,r:r!,gain:7}))]);
+  private readonly walls=new WallLight(harborWalls(),[[-11.5,-7.2,9],[17.6,-11.4,9],[32,12,8],[-32,13.5,8],[0,-25.6,4]].map(([x,z,y])=>({x:x!,y:y!,z:z!,gain:8})));
   static at(sites:readonly LandmarkSite[]):LandmarkSite|null{return sites.find(s=>s.kind===HARBOR_PLACE)??null;}
   constructor(readonly site:LandmarkSite,private readonly host:HarborHost){
-    this.root.name='Harbor crane';this.root.position.set(site.x,site.y,site.z);this.root.rotation.y=site.yaw;host.scene.add(this.root);this.root.add(this.pools.mesh);this.pad={...this.world(CRANE_PATH.X,7.7,.06),yaw:site.yaw};
+    this.root.name='Harbor crane';this.root.position.set(site.x,site.y,site.z);this.root.rotation.y=site.yaw;host.scene.add(this.root);this.root.add(this.pools.mesh,this.walls.mesh);this.pad={...this.world(CRANE_PATH.X,7.7,.06),yaw:site.yaw};
     const put=(name:'panel'|'bench',size:[number,number,number],lift:number,info:()=>{title:string;action:string;detail:string},interact:()=>void)=>{const at=siteAnchor(site,name);if(!at)return;const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshBasicMaterial({visible:false}));mesh.position.set(at.x,site.y+lift,at.z);mesh.rotation.y=at.yaw;mesh.updateMatrixWorld();host.scene.add(mesh);this.targets.push(mesh);host.interactions.register({id:`harbor-${name}`,kind:'water',object:mesh,position:()=>mesh.position,enabled:()=>true,info:()=>({...info(),key:host.key()}),interact});};
     put('panel',[1,1.4,.7],1.55,()=>{const cs=host.cs(),left=cranePower(host.state());return{title:cs?'Pojistková skříň jeřábu':'Crane fuse box',action:left>0?cs?'VYJMOUT POJISTKU':'TAKE THE FUSE OUT':cs?'VLOŽIT POJISTKU':'PUT A FUSE IN',detail:left>0?`${Math.ceil(left)} s`:host.count('electricFuse')?cs?'Zdvih trvá 44 s':'A lift takes 44 s':cs?'Chybí elektrická pojistka':'Needs an electric fuse'};},()=>{
       const s=host.state(),at=this.targets[0]!.position;if(cranePower(s)>0){const left=removeFuse(s,CRANE.ROOM);if(left)host.giveFuse(left);host.sound('device.fuse',at,.6);host.save();return;}
@@ -65,7 +67,7 @@ export class HarborService{
     const h=this.host,s=h.state(),p=s.player.position,l=this.local(p),away=Math.hypot(p.x-this.site.x,p.z-this.site.z),before=s.progression?.harbor?.t,news=updateCrane(s,this.pad,Math.abs(l.x-CRANE_PATH.X)<2.1&&Math.abs(l.z-CRANE_PATH.TO.z)<3.4&&p.y<this.site.y+4,away,dt);this.moving=before!==undefined&&s.progression?.harbor?.t!==before;
     if(news){h.changed();h.save();if(news==='down'){h.sound('device.gate',this.pad);h.notify('Kontejner stojí na nábřeží · zboží leží před vraty','The container stands on the quay · its goods lie before the doors');}}
     if(this.moving&&(this.beat-=dt)<=0){this.beat=3.4;h.sound('rig.chain',this.world(CRANE_PATH.X,0,9),.5);}
-    this.pools.set(away<420?h.night():0);this.settle();const near=away<NEAR*(this.manned?1.25:1);if(near!==this.manned)this.man(near);if(away<400)this.pose();
+    this.pools.set(away<420?h.night():0);this.walls.set(away<420?h.night():0);this.settle();const near=away<NEAR*(this.manned?1.25:1);if(near!==this.manned)this.man(near);if(away<400)this.pose();
   }
   emitters():LoopEmitter[]{return this.moving?[{id:'harbor-crane',kind:'heavyIdle',position:this.world(CRANE_PATH.X,1,12),gain:.35,max:80,ref:9,rate:1.3}]:[];}
   static lamps(site:LandmarkSite):{id:string;position:Vec3;color:number;power:number;day?:number;on():boolean}[]{
@@ -73,5 +75,5 @@ export class HarborService{
   }
   report(){return{site:this.site,crane:{...this.host.state().progression?.harbor},power:cranePower(this.host.state()),pose:cranePose(this.host.state().progression?.harbor),crew:this.crew.map(a=>({id:a.id,state:a.state,...a.position})),model:this.parts.size,pad:this.pad,at:(x:number,z:number,y=0)=>this.world(x,z,y)};}
   private free():void{for(const o of this.own)o.dispose();this.own.length=0;}
-  dispose():void{this.dead=true;this.host.physics.removeStructure('harbor-box');for(const a of this.crew)this.host.leave(a);this.crew=[];for(const n of ['panel','bench'])this.host.interactions.remove(`harbor-${n}`);for(const m of this.targets){m.removeFromParent();m.geometry.dispose();(m.material as THREE.Material).dispose();}this.pools.dispose();this.root.removeFromParent();this.free();}
+  dispose():void{this.dead=true;this.host.physics.removeStructure('harbor-box');for(const a of this.crew)this.host.leave(a);this.crew=[];for(const n of ['panel','bench'])this.host.interactions.remove(`harbor-${n}`);for(const m of this.targets){m.removeFromParent();m.geometry.dispose();(m.material as THREE.Material).dispose();}this.pools.dispose();this.walls.dispose();this.root.removeFromParent();this.free();}
 }

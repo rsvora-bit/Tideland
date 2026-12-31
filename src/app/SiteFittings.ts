@@ -5,10 +5,10 @@ import type {PhysicsWorld} from '../physics/PhysicsWorld';
 import type {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import {loadModelsV6} from '../rendering/envArt/modelsV6';
 import type {LandmarkSite} from '../world/landmarkSites';
-import {BOX,SILL_STEPS,doorsOf,fittedKinds,inTheWay,leafMiddle,leavesAt,panesOf} from '../world/siteFittings';
+import {BOX,SILL_STEPS,doorId,doorsOf,fittedKinds,inTheWay,leafMiddle,leavesAt,panesOf,rememberDoor} from '../world/siteFittings';
 
 export interface FittingsHost{
-  scene:THREE.Scene;surfaces:V4SurfaceLibrary;wetness:{value:number};physics:PhysicsWorld;interactions:InteractionSystem;cs():boolean;key():string;feet():Vec3;/** Others who could stand in a doorway. */bodies():readonly Vec3[];
+  scene:THREE.Scene;surfaces:V4SurfaceLibrary;wetness:{value:number};physics:PhysicsWorld;interactions:InteractionSystem;cs():boolean;key():string;feet():Vec3;/** Where the save keeps which doors stand open. */memory():{openDoors?:string[]}|undefined;/** Others who could stand in a doorway. */bodies():readonly Vec3[];
   notify(cs:string,en:string):void;sound(cue:string,at:Vec3,volume?:number):void;/** Broken glass is heard. */noise(radius:number):void;shown(root:THREE.Object3D):void;
 }
 interface Frame{x:number;y:number;z:number;yaw:number}
@@ -24,12 +24,12 @@ export class SiteFittings{
   constructor(sites:readonly LandmarkSite[],private readonly host:FittingsHost){
     this.root.name='Doors and glass of the sites';host.scene.add(this.root);
     for(const site of sites){if(!fittedKinds.includes(site.kind))continue;const s=Math.sin(site.yaw),c=Math.cos(site.yaw),place=(x:number,z:number,y:number,yaw:number):Frame=>({x:site.x+x*c+z*s,y:site.y+y,z:site.z-x*s+z*c,yaw:site.yaw+yaw});
-      doorsOf(site.kind).forEach((d,i)=>{const frame=place(d.x,d.z,d.y,d.yaw);this.add(`container-${site.kind}-${i}`,()=>frame,()=>true,d.swing,d.tint);});
+      doorsOf(site.kind).forEach((d,i)=>{const frame=place(d.x,d.z,d.y,d.yaw);const id=doorId(site.kind,i);this.add(id,()=>frame,()=>true,d.swing,d.tint,host.memory()?.openDoors?.includes(id));});
       panesOf(site.kind).forEach((p,i)=>{const f=place(p.x,p.z,p.y,p.yaw),w:Window={id:`glass:${site.kind}-${i}`,m:new THREE.Matrix4().compose(new THREE.Vector3(f.x,f.y,f.z),new THREE.Quaternion().setFromAxisAngle(UP,f.yaw),new THREE.Vector3(1,1,1)),w:p.w,h:p.h,p:{x:f.x,y:f.y,z:f.z},yaw:f.yaw,hard:p.hard,state:0,since:0,cracks:0,rest:null};this.windows.push(w);this.hang(w);});}
   }
   /** A container the site itself does not hold, such as the one on the hook of the crane. */
-  add(id:string,frame:()=>Frame,may:()=>boolean,swing:number,tint:readonly [number,number,number]):void{
-    const box:Container={id,frame,may,swing,tint:new THREE.Color(...tint),at:0,goal:0,solid:'',hits:[],last:''};
+  add(id:string,frame:()=>Frame,may:()=>boolean,swing:number,tint:readonly [number,number,number],open=false):void{
+    const box:Container={id,frame,may,swing,tint:new THREE.Color(...tint),at:open?1:0,goal:open?1:0,solid:'',hits:[],last:''};
     for(const side of [0,1]){const hit=new THREE.Mesh(new THREE.BoxGeometry(BOX.LEAF+.04,BOX.LEAF_H,.14),new THREE.MeshBasicMaterial({visible:false}));this.host.scene.add(hit);box.hits.push(hit);
       this.host.interactions.register({id:`${id}-${side}`,kind:'containerDoor',object:hit,position:()=>hit.position,enabled:()=>box.may(),info:()=>{const cs=this.host.cs();return{title:cs?'Vrata kontejneru':'Container doors',action:box.goal?cs?'ZAVŘÍT':'CLOSE':cs?'OTEVŘÍT':'OPEN',detail:'',key:this.host.key()};},interact:()=>this.toggle(box)});}
     this.boxes.push(box);if(this.drawn.length)this.sow();this.settle(box);this.pose(box);
@@ -40,16 +40,16 @@ export class SiteFittings{
     scene.updateMatrixWorld(true);this.glassLook=made.get('glass')??null;
     for(const o of scene.children.slice())o.traverse(m=>{if(!(m instanceof THREE.Mesh)||m===pane)return;const [name,lod]=m.name.split('__');if(lod!=='lod0')return;const g=m.geometry as THREE.BufferGeometry;g.applyMatrix4(m.matrixWorld);this.own.push(g);this.leaves.push({g,m:m.material as THREE.Material,side:name==='doorL'?0:1,tinted:/__enamel/.test(m.name)});});
     const n=Math.max(1,this.windows.length);this.glass=new THREE.InstancedMesh(pane.geometry,this.glassLook!,n);this.glass.name='Window glass';this.glass.renderOrder=4;this.own.push(pane.geometry);this.root.add(this.glass);
-    const chip=new THREE.BufferGeometry();chip.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.4,0,.5,-.25,0,.05,.55,0],3));chip.setAttribute('normal',new THREE.Float32BufferAttribute([0,0,1,0,0,1,0,0,1],3));this.own.push(chip);const look=new THREE.MeshStandardMaterial({name:'broken glass',color:0xcfe0dc,roughness:.1,transparent:true,opacity:.6,side:THREE.DoubleSide});this.own.push(look);this.pieces=new THREE.InstancedMesh(chip,look,PIECES);this.pieces.name='Falling glass';this.pieces.count=0;this.pieces.frustumCulled=false;this.root.add(this.pieces);
+    const chip=new THREE.BufferGeometry();chip.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.4,0,.5,-.25,0,.05,.55,0],3));chip.setAttribute('normal',new THREE.Float32BufferAttribute([0,0,1,0,0,1,0,0,1],3));this.own.push(chip);const look=new THREE.MeshStandardMaterial({name:'broken glass',color:0xcfe0dc,roughness:.1,transparent:true,opacity:.6,side:THREE.DoubleSide});this.own.push(look);this.pieces=new THREE.InstancedMesh(chip,look,PIECES);this.pieces.name='Falling glass';this.pieces.count=0;this.pieces.visible=false;this.pieces.frustumCulled=false;this.root.add(this.pieces);
     this.sow();this.show();this.host.shown(this.root);
   }
   private readonly leaves:{g:THREE.BufferGeometry;m:THREE.Material;side:0|1;tinted:boolean}[]=[];
   /** One draw for each surface and side holds all leaves. */
-  private sow():void{for(const d of this.drawn){d.mesh.removeFromParent();d.mesh.dispose();}this.drawn.length=0;for(const l of this.leaves){const mesh=new THREE.InstancedMesh(l.g,l.m,this.boxes.length);mesh.name=`Container doors ${l.side}`;mesh.castShadow=mesh.receiveShadow=true;if(l.tinted)this.boxes.forEach((b,i)=>mesh.setColorAt(i,b.tint));this.drawn.push({mesh,side:l.side});this.root.add(mesh);}for(const b of this.boxes){b.last='';this.pose(b);}}
+  private sow():void{for(const d of this.drawn){d.mesh.removeFromParent();d.mesh.dispose();}this.drawn.length=0;for(const l of this.leaves){const mesh=new THREE.InstancedMesh(l.g,l.m,this.boxes.length);mesh.name=`Container doors ${l.side}`;/* the panel casts the shadow of the whole leaf */mesh.castShadow=l.tinted;mesh.receiveShadow=true;if(l.tinted)this.boxes.forEach((b,i)=>mesh.setColorAt(i,b.tint));this.drawn.push({mesh,side:l.side});this.root.add(mesh);}for(const b of this.boxes){b.last='';this.pose(b);}}
   private toggle(box:Container):void{
     if(box.at!==box.goal)return;const f=box.frame(),s=Math.sin(f.yaw),c=Math.cos(f.yaw),mid={x:f.x-s*BOX.HALF_L,y:f.y+1.2,z:f.z-c*BOX.HALF_L};
     if(box.goal===1){const near=(p:Vec3)=>{const dx=p.x-f.x,dz=p.z-f.z;return Math.abs(p.y-f.y)<2.2&&inTheWay({x:dx*c-dz*s,z:dx*s+dz*c});};if(near(this.host.feet())||this.host.bodies().some(near)){this.host.notify('Vratům někdo stojí v cestě','Somebody stands in the way of the doors');return;}}
-    box.goal=box.goal?0:1;this.host.sound('device.gate',mid,.55);this.settle(box);
+    box.goal=box.goal?0:1;const memory=this.host.memory();if(memory){const doors=rememberDoor(memory.openDoors,box.id,box.goal===1);if(doors)memory.openDoors=doors;else delete memory.openDoors;}this.host.sound('device.gate',mid,.55);this.settle(box);
   }
   /** Shut leaves stop everything; while they swing nobody is pushed; open ones stand beside the way in. */
   private settle(box:Container):void{
@@ -96,7 +96,7 @@ export class SiteFittings{
     for(const w of this.windows)if((w.state||w.cracks)&&this.time-w.since>MEND.AFTER&&far(w.p)>MEND.AWAY){w.state=0;w.cracks=0;w.since=this.time;w.rest?.removeFromParent();w.rest?.geometry.dispose();w.rest=null;this.hang(w);this.show();}
     if(!this.pieces||!this.flying.length&&!this.pieces.count)return;const m=new THREE.Matrix4(),turn=new THREE.Quaternion(),scale=new THREE.Vector3();
     for(let i=this.flying.length-1;i>=0;i--){const f=this.flying[i]!;f.left-=dt;if(f.left<=0){this.flying.splice(i,1);continue;}if(f.p.y>f.floor){f.v.y-=9.8*dt;f.p.addScaledVector(f.v,dt);f.q.multiply(turn.setFromEuler(new THREE.Euler(f.spin.x*dt,f.spin.y*dt,f.spin.z*dt)));if(f.p.y<=f.floor){f.p.y=f.floor;f.q.setFromEuler(new THREE.Euler(-Math.PI/2,0,f.spin.x));}}}
-    this.flying.forEach((f,i)=>this.pieces!.setMatrixAt(i,m.compose(f.p,f.q,scale.copy(f.size).multiplyScalar(Math.min(1,f.left*1.4)))));this.pieces.count=this.flying.length;this.pieces.instanceMatrix.needsUpdate=true;
+    this.flying.forEach((f,i)=>this.pieces!.setMatrixAt(i,m.compose(f.p,f.q,scale.copy(f.size).multiplyScalar(Math.min(1,f.left*1.4)))));this.pieces.count=this.flying.length;this.pieces.visible=this.flying.length>0;this.pieces.instanceMatrix.needsUpdate=true;
   }
   report(){return{doors:this.boxes.map(b=>({id:b.id,open:b.at,goal:b.goal,solid:b.solid,...b.frame()})),windows:this.windows.map(w=>({id:w.id,broken:w.state===1,cracks:w.cracks,hard:w.hard,yaw:w.yaw,...w.p})),toggle:(id:string)=>{const b=this.boxes.find(b=>b.id===id);if(b)this.toggle(b);}};}
   private free():void{for(const o of this.own)o.dispose();this.own.length=0;}

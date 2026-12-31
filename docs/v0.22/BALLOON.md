@@ -41,4 +41,4 @@ Optional `progression.balloon`: position, heat, fuel, `riding`. Checked on load.
 1. Rules into `src/world/balloon.ts` with real terrain on ten seeds.
 2. Plain box on the Development Island: boarding, camera, landing.
 3. Measure the view from 60 and 150 m on the RTX 5060. Stop if it is over 550 draw calls or 2.6 M triangles.
-4. Model, flame, sounds. 5. Save, map, item and recipe. 6. Balance, with Roman.
+4. Model, flame, sounds. 5. Save, map, item and recipe. 6. Balance: recipe and fuel approved by Roman as they are on 2026-12-31.

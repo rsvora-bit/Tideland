@@ -38,5 +38,5 @@ Seed 731942, RTX 5060, headless Chrome:
 ## Open
 
 - Not played by a person yet.
-- On a moving train the physics engine needs about 4 ms a step, because the solids of the train move.
+- On a moving train the physics engine needs about 2 ms a step for somebody who stands and 4 ms while he walks.
 - No loot below; that is a decision about balance.

@@ -120,7 +120,8 @@ export class PhysicsWorld {
     let m=this.controller.computedMovement();const p=this.body.translation();
     if(this.standsStill(delta,m))m={x:0,y:Math.abs(m.y)<.004?0:m.y,z:0};
     const c=this.carry;this.carry=null;const next={x:p.x+m.x+(c?.x??0),y:p.y+m.y+(c?.y??0),z:p.z+m.z+(c?.z??0)};
-    if(this.resting){this.body.setTranslation(next,true);this.world.propagateModifiedBodyPositionsToColliders();}else{this.body.setNextKinematicTranslation(next);this.step();}
+    /* Whoever stands on a moving train without walking needs only its floor, which the engine still finds where it was a step ago: every other full step is enough for him. */const stands=!!c&&!this.tumbling&&Math.abs(delta.x)+Math.abs(delta.z)<1e-6&&this.controller.computedGrounded();this.waited=stands&&!this.waited;
+    if(this.resting||this.waited){this.body.setTranslation(next,true);this.body.setNextKinematicTranslation(next);this.world.propagateModifiedBodyPositionsToColliders();}else{this.body.setNextKinematicTranslation(next);this.step();}
     this.pendingStructureColliders.clear();
     return this.controller.computedGrounded();
   }
@@ -129,7 +130,7 @@ export class PhysicsWorld {
     const calm=delta.y<=0&&delta.y>-.05&&Math.hypot(delta.x,delta.z)<1e-5&&this.controller.computedGrounded()&&Math.hypot(m.x,m.z)<.001;
     this.calmSteps=calm?this.calmSteps+1:0;return this.calmSteps>8;
   }
-  private calmSteps=0;
+  private calmSteps=0;private waited=false;
   get isCrouched(){return this.playerHeight<PLAYER.HEIGHT;}
   canStand():boolean{
     if(!this.isCrouched)return true;

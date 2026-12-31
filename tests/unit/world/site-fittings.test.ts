@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import {beforeAll,describe,expect,it} from 'vitest';
 import {initPhysics,PhysicsWorld} from '../../../src/physics/PhysicsWorld';
 import {siteSolids,type LandmarkSite} from '../../../src/world/landmarkSites';
-import {BOX,SILL_STEPS,doorsOf,inTheWay,leafMiddle,leavesAt,panesOf} from '../../../src/world/siteFittings';
+import {ensureProgression} from '../../../src/survival/progression';
+import {GameSimulation} from '../../../src/simulation/GameSimulation';
+import {validateGameState} from '../../../src/save/storage';
+import {BOX,SILL_STEPS,doorId,doorsOf,inTheWay,isDoorId,leafMiddle,leavesAt,panesOf,rememberDoor} from '../../../src/world/siteFittings';
 
 const site={id:'harbor',kind:24,x:0,y:0,z:0,yaw:0} as LandmarkSite;
 describe('doors and glass of the Harbor and the Outpost',()=>{
@@ -17,6 +20,11 @@ describe('doors and glass of the Harbor and the Outpost',()=>{
         if(open)expect(deep).toBeGreaterThan(1);else expect(deep).toBeLessThan(BOX.FRONT);
       }finally{physics.dispose();floor.dispose();}
     }
+  });
+  it('remembers in the save which containers were left open',()=>{
+    const a=doorId(24,0),b=doorId(24,11);expect(isDoorId(b)).toBe(true);for(const id of [doorId(24,12),doorId(22,0),'container-hook',7])expect(isDoorId(id)).toBe(false);
+    let open=rememberDoor(undefined,a,true);open=rememberDoor(open,b,true);open=rememberDoor(open,a,true);expect(open).toEqual([b,a]);expect(rememberDoor(rememberDoor(open,a,false),b,false)).toBeUndefined();expect(rememberDoor(undefined,'container-hook',true)).toBeUndefined();
+    const s=new GameSimulation(5,{x:0,y:4,z:0}).state,p=ensureProgression(s);expect(validateGameState(s)).toBe(true);p.openDoors=[a,b];expect(validateGameState(s)).toBe(true);for(const bad of [[a,a],['container-24-99'],'x',[1]]){p.openDoors=bad as string[];expect(validateGameState(s)).toBe(false);}
   });
   it('does not shut on somebody in the doorway',()=>{expect(inTheWay({x:0,z:BOX.FRONT})).toBe(true);expect(inTheWay({x:.3,z:BOX.FRONT-.8})).toBe(true);expect(inTheWay({x:0,z:0})).toBe(false);expect(inTheWay({x:0,z:BOX.FRONT-2})).toBe(false);});
   it('stops who walks, lets a shot through and names the pane',()=>{

@@ -63,7 +63,7 @@ Repeat: `scripts/qa/rendering/scene-cost-qa.mjs`; conditions and names of the pl
 
 ## Known limits
 
-- The first visit to the pier of the Harbor has one hitch of about 0.1 s some seconds after arriving. It was there before as well and does not come back on later visits. The processor waits for the graphics driver while the game creates nothing new; the cause was not found.
+- The first visit to the pier of the Harbor has one hitch of about 0.1 s about a second after arriving. It does not come back on later visits. The profiler shows the wait inside the first `uniformMatrix4fv` of a draw, so the graphics driver finishes something of its own there; the game creates nothing new.
 - The Outpost and a crowd of animals stand at 2.6 M triangles; from the tower of the Outpost it is more. The older metro still draws the surface and has 560 calls; the deep one no longer does.
 - All numbers are from a browser without a window. A run in a window (`TIDELAND_QA_HEADED=1`) belongs to the playtest.
 
@@ -185,6 +185,24 @@ What helped: riding moved the whole physics world twice a step, now only the rid
 | Arrival at an Island Station | 127 | 77 | 12.2 | 12.3 | 18.3 |
 
 No frame of the worst lists passed 25 ms. The lowest averages are the forest fire (107), the metro entrance from afar (108) and the older metro (112); the lowest 1% low is the Outpost at night (55).
+
+### Harbor and Outpost at night, 31 December, afternoon
+
+The slowdown of the full benchmark was reproduced in alternating runs (`a58872cf` against the working tree) and traced with a count of draw calls by name. Causes: the way down in the yard switched on the whole older metro, 158 objects below the ground; the trains of the deep line were drawn through the ground; every part of a container door cast a shadow of its own. Average FPS / 1% low, draw calls:
+
+| Scene | Before the hotfix | With the slowdown | Now |
+| --- | --- | --- | --- |
+| Harbor pier at night | 190/132, 348 | 139–148 / 65–91, 570 | 177/134, 393 |
+| Harbor yard | 226/138, 169 | 187–189 / 123–126, 229 | 194/126, 223 |
+| Outpost at night | 170/114, 405 | 139–141 / 85–91, 425 | 145/101, 425 |
+
+The column Now is **one** quiet run, made before the light on the walls (one more draw call) and the bridle were added. A later repeat on the finished build is not comparable: the PC was busy, the unchanged wreck was 15 % slower too, and the browser crashed several times, with the old build as well. What is left at the Outpost and in the yard is new content: doors, windows, the houses over the stairs and more trees and roads in the picture.
+
+Two more findings of the same day:
+
+- **A freeze of up to 8 s after a first start.** Looking towards an oil rig made the game wait for each of about 15 shaders of the rigs (0.4 to 0.7 s each). Their meshes are now left out until the driver is done (`notReady` in `src/rendering/tooSmall.ts`). The same turn of 12 s has no frame above 60 ms now; the rigs are complete after about 18 s.
+- **The half turn in the densest wood** has no frame above 18 ms in 7 s (804 frames); before, the freeze above was part of it.
+- **Moving train:** 4.2 → 2.2 ms a step for a driver or a standing passenger (`trainRunForTest`, 4 × 300 steps each). Who stands needs only the floor, so every other full step is left out; a unit test compares the way with that of the full engine.
 
 ### Start of the game
 

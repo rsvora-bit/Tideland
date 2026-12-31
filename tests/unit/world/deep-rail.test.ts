@@ -12,6 +12,7 @@ import {Underground,TUNNEL} from '../../../src/world/underground';
 import {IslandTransport} from '../../../src/rendering/transport/IslandTransport';
 import {pastTheStairs} from '../../../src/rendering/transport/surfaceUnseen';
 import {Kit} from '../../../src/rendering/transport/kit';
+import {seesDown} from '../../../src/app/DeepMetro';
 import {roomBox} from '../../../src/rendering/transport/metroRooms';
 
 function island(seed:number){
@@ -57,4 +58,8 @@ describe.each([731942,12345,4242,1])('deep metro of island %i',seed=>{
       /* the surface is left out on the platform, never at the door */expect(pastTheStairs(line,{x:p.x,y:p.y+2.7,z:p.z}),s.id).toBe(true);if(!s.link)expect(pastTheStairs(line,{x:s.entrance!.x,y:s.entrance!.y-3,z:s.entrance!.z}),s.id).toBe(false);
       const bad=kit.solids.filter(b=>![b.position.x,b.position.y,b.position.z,b.halfExtents.x,b.halfExtents.y,b.halfExtents.z].every(Number.isFinite));expect(bad.length).toBe(0);}
       },60000);
+});
+describe('what is seen of the deep metro from the surface',()=>{
+  const door={x:0,y:5,z:0};
+  it('shows the stairs only to somebody near or high above them',()=>{expect(seesDown(door,{x:12,y:6.7,z:0})).toBe(true);expect(seesDown(door,{x:55,y:6.7,z:0})).toBe(false);expect(seesDown(door,{x:55,y:14,z:0})).toBe(false);expect(seesDown(door,{x:40,y:30,z:0})).toBe(true);});
 });

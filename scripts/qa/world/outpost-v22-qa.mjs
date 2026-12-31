@@ -4,7 +4,7 @@ const game=await openGame({name:'outpost-v22'}),{page}=game;
 try{
   await game.world();await game.api(()=>{const a=window.__TIDELAND;a.dev('testing');a.dev('god');a.dev('time',10.5);});
   const post=await game.api(()=>{const {builds,...r}=window.__TIDELAND.postForTest()??{};return r.site?r:null;});game.check(!!post,'a new world has the Outpost');const {site}=post,at=(u,w,up=0)=>{const s=Math.sin(site.yaw),c=Math.cos(site.yaw);return{x:site.x+u*c+w*s,y:site.y+up,z:site.z-u*s+w*c};};
-  console.log('SITE',JSON.stringify(site));game.check(post.stations.length===4,'recycler, workbench, repair bench and fire stand there',post.stations.map(s=>s.kind).join());
+  console.log('SITE',JSON.stringify(site));/* the Harbor has a recycler of its own */const here=post.stations.filter(s=>Math.hypot(s.x-site.x,s.z-site.z)<60);game.check(['recycler','workbench1','repairBench','campfire'].every(k=>here.filter(s=>s.kind===k).length===1)&&here.length===4,'recycler, workbench, repair bench and fire stand there',here.map(s=>s.kind).join());
   const clean=on=>page.evaluate(v=>document.body.classList.toggle('qa-clean',v),on);await page.addStyleTag({content:'.qa-clean .game-screen,.qa-clean .game-screen *,.qa-clean .notifications,.qa-clean .notifications *{visibility:hidden!important}'});
   // Come in through the gate with real collisions.
   const way=[at(0,44),at(0,34),at(0,18),at(0,8)];await game.api(p=>window.__TIDELAND.teleport(p),{...way[0],y:site.y+1.5});await game.wait(2500);

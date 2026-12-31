@@ -41,5 +41,5 @@ The panes are armoured: a shot leaves a crack, but they never break, so trade st
 
 ## Open
 
-- Traders use the model of the scavengers without weapons; faces and clothes of their own would help.
+- Traders use the model of the scavengers without weapons. Their clothes are dyed ochre, sea blue and wine red (`src/combat/fauna/traderCloth.ts`); faces of their own would still help.
 - Frame times inside the post: [PERFORMANCE.md](PERFORMANCE.md).

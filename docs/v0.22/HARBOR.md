@@ -28,3 +28,5 @@ One harbour on every new island of world revision 15 that has a shore with deep 
 **Not included.** Fuel pump and workbench (they would change the economy).
 
 **Checks.** `tests/unit/world/harbor-plan.test.ts` (14), `scripts/qa/world/harbor-v22-qa.mjs` (`TIDELAND_QA_PART=yard|ship`). Original, procedural assets; no external sources.
+
+**Light on walls.** The pools of light lie only on the ground; `WallLight` (`src/rendering/lightPools.ts`) gives the walls of `src/world/harborWalls.ts` the light of the same masts, by distance and slant, in one draw call without a light source. Move a container in the Blender script and its place in `YARD_STACKS` has to follow.
