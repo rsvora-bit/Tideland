@@ -28,8 +28,8 @@ An original first-person island survival sandbox built with TypeScript, Three.js
 
 | Edice | Systém | Soubor |
 | --- | --- | --- |
-| **Windows v0.6.2** | Windows 10/11 (x64) | [Stáhnout EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.2/Tideland.Launcher_0.6.2_x64-setup.exe) |
-| **macOS v0.6.2** | macOS 11 a novější (Apple Silicon i Intel) | [Stáhnout DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.2/Tideland.Launcher_0.6.2_universal.dmg) |
+| **Windows v0.7.0** | Windows 10/11 (x64) | [Stáhnout EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.7.0/Tideland.Launcher_0.7.0_x64-setup.exe) |
+| **macOS v0.7.0** | macOS 11 a novější (Apple Silicon i Intel) | [Stáhnout DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.7.0/Tideland.Launcher_0.7.0_universal.dmg) |
 
 1. Stáhni balíček pro svůj systém. Kontrolní součet je v souboru `.sha256` vedle něj.
 2. Na Windows spusť instalátor. Na macOS otevři `.dmg` a přetáhni aplikaci do složky **Aplikace**.
@@ -85,7 +85,7 @@ Launcher si `Main` i `Dev` sestavuje na tvém počítači, proto potřebuje [Git
 
 ### Launcher availability and features
 
-The latest published launcher is [v0.6.2](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.6.2). Download [Windows EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.2/Tideland.Launcher_0.6.2_x64-setup.exe) or [universal macOS DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.6.2/Tideland.Launcher_0.6.2_universal.dmg). Additional assets support signed updates and integrity checks.
+The latest published launcher is [v0.7.0](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.7.0). Download [Windows EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.7.0/Tideland.Launcher_0.7.0_x64-setup.exe) or [universal macOS DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.7.0/Tideland.Launcher_0.7.0_universal.dmg). Additional assets support signed updates and integrity checks.
 
 - The launcher manages isolated local builds of `main` and `dev/*`, version slots, pinning and save backups.
 - It imports local ZIP archives and lists GitHub Releases. Published game ZIP assets can be installed from releases when available.
