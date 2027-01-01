@@ -8,7 +8,7 @@ Explore. Gather. Craft. Build. Survive.
 
 An original first-person island survival sandbox built with TypeScript, Three.js and Rapier 3D — playable directly in the browser.
 
-**Release · v0.21.0 — Survival 2**
+**Release · v0.22.0 — Outpost & Fauna 2.0**
 
 [**PLAY TIDELAND**](https://rsvora-bit.github.io/Tideland/) · [**PROJECT WEBSITE**](https://rsvora-bit.github.io/Tideland/project/) · [**VERSION ARCHIVE**](https://rsvora-bit.github.io/Tideland/versions/) · [**TIDELAND LAUNCHER**](https://github.com/rsvora-bit/Tideland-Launcher) · [**WINDOWS PLAYTEST GUIDE**](./docs/v0.21/WINDOWS-PLAYTEST.md)
 
@@ -94,9 +94,9 @@ The latest published launcher is [v0.8.0](https://github.com/rsvora-bit/Tideland
 
 ---
 
-## New in `v0.22.0` (in development)
+## New in `v0.22.0`
 
-Pictures of the development branch in **Ultra** quality with the **Ultra** shader style, seed `731942`, 1920 × 1080. These features are not in the published release yet; most of them appear in newly created worlds only.
+Pictures in **Ultra** quality with the **Ultra** shader style, seed `731942`, 1920 × 1080. Most of these features appear in newly created worlds only.
 
 <table>
   <tr>
@@ -179,7 +179,6 @@ Every version since `v0.15.0`, none left out. Each was built from its own tag an
 
 - `v0.15.0`–`v0.18.0` share one island (world revision 6). `v0.19.0` brought a new island, so forest, coast, meadow and mountain show the matching view there, not the same spot.
 - Shader styles exist since `v0.19.0`; from there on the pictures use the style **Ultra**. Older versions have one look only.
-- `v0.22.0` is the development branch, not a release.
 
 ### Landscape
 
@@ -241,7 +240,7 @@ Every version since `v0.15.0`, none left out. Each was built from its own tag an
     <td><a href="./docs/media/versions/v0.21.0/mountain.webp"><img src="./docs/media/versions/v0.21.0/mountain.webp" alt="v0.21.0 mountain ridge" /></a></td>
   </tr>
   <tr>
-    <td align="center"><strong><code>v0.22.0</code></strong><br /><sub>rev 16<br />in development</sub></td>
+    <td align="center"><strong><code>v0.22.0</code></strong><br /><sub>rev 16</sub></td>
     <td><a href="./docs/media/versions/v0.22.0/forest.webp"><img src="./docs/media/versions/v0.22.0/forest.webp" alt="v0.22.0 forest" /></a></td>
     <td><a href="./docs/media/versions/v0.22.0/coast.webp"><img src="./docs/media/versions/v0.22.0/coast.webp" alt="v0.22.0 coast" /></a></td>
     <td><a href="./docs/media/versions/v0.22.0/meadow.webp"><img src="./docs/media/versions/v0.22.0/meadow.webp" alt="v0.22.0 meadow" /></a></td>
@@ -302,7 +301,7 @@ Every version since `v0.15.0`, none left out. Each was built from its own tag an
     <td><a href="./docs/media/versions/v0.21.0/inventory.webp"><img src="./docs/media/versions/v0.21.0/inventory.webp" alt="v0.21.0 inventory" /></a></td>
   </tr>
   <tr>
-    <td align="center"><strong><code>v0.22.0</code></strong><br /><sub>rev 16<br />in development</sub></td>
+    <td align="center"><strong><code>v0.22.0</code></strong><br /><sub>rev 16</sub></td>
     <td><a href="./docs/media/versions/v0.22.0/menu.webp"><img src="./docs/media/versions/v0.22.0/menu.webp" alt="v0.22.0 main menu" /></a></td>
     <td><a href="./docs/media/versions/v0.22.0/spawn.webp"><img src="./docs/media/versions/v0.22.0/spawn.webp" alt="v0.22.0 first view" /></a></td>
     <td><a href="./docs/media/versions/v0.22.0/inventory.webp"><img src="./docs/media/versions/v0.22.0/inventory.webp" alt="v0.22.0 inventory" /></a></td>
@@ -409,15 +408,15 @@ npm run preview
 - Full change history & unreleased candidate notes: [`CHANGELOG.md`](./CHANGELOG.md)
 - Planning & stage measurements: [`docs/V0.21.0-SURVIVAL-2-PLAN.md`](./docs/V0.21.0-SURVIVAL-2-PLAN.md) · [`docs/v0.21/INTEGRATION.md`](./docs/v0.21/INTEGRATION.md) · [`docs/v0.22/PERFORMANCE.md`](./docs/v0.22/PERFORMANCE.md)
 
-**Source version:** v0.21.0 / EA-21.0
+**Source version:** v0.22.0 / EA-22.0
 
-This branch develops v0.22.0; the version number changes with the release. Everything can be tried at once: press F1, type `testmode on`, then for example `ship dock`; see the [console commands](./docs/CONSOLE-COMMANDS.md).
+Everything can be tried at once: press F1, type `testmode on`, then for example `ship dock`; see the [console commands](./docs/CONSOLE-COMMANDS.md).
 
 ## Release timeline & links
 
 | Release | Date (UTC) | Highlights | Links |
 | --- | --- | --- | --- |
-| `v0.22.0` | In development | Outpost, Harbor, deep metro under the whole map, horses, new animals, garden, cargo ship, balloon, wrecks | [State of each area](./docs/v0.22/) · [Changelog](./CHANGELOG.md) |
+| `v0.22.0` | 2027-01-01 | Outpost, Harbor, deep metro under the whole map, horses, new animals, garden, cargo ship, balloon, wrecks | [State of each area](./docs/v0.22/) · [Changelog](./CHANGELOG.md) |
 | **v0.21.0** | 2026-12-29 | Survival 2.0, Large/Small Oil Rigs, Stage T combat, 3D survivor, footprints | [Playtest guide](./docs/v0.21/WINDOWS-PLAYTEST.md) · [Changelog](./CHANGELOG.md) |
 | **v0.20.0** | 2026-12-27 | World & Survival Overhaul — roads, rail, metro, snowfall, deep sea & labs | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0) · [Notes](./docs/releases/v0.20.0.md) |
 | **v0.19.0** | 2026-12-25 | Player Experience — reworked island visual overhaul, map & drawn research tree | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0) · [Notes](./docs/releases/v0.19.0.md) |
