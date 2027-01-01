@@ -315,7 +315,7 @@ try {
   endPhase = startPhase('tier1-workbench-research');
   await page.evaluate(() => { const a = window.__TIDELAND, g = a.sim(); g.addItem('wood', 300); g.addItem('metal', 60); a.command('spawn workbench1'); });
   await openWorkbench();
-  pass('Workbench opens straight on the research tree, without a panel in between', await page.locator('.tech-tree-overlay:not([hidden])').isVisible() && await page.locator('.station-ui').isHidden());
+  pass('Workbench opens straight on the research tree, without a panel in between', await page.locator('.tech-tree-overlay:not([hidden])').isVisible() && await page.locator('.station-ui:not([hidden])').count()===0);
   pass('Tech Tree opens with locked Tier I cards', await page.locator('.tech-tree-overlay:not([hidden])').isVisible() && await page.locator('.tech-node.locked,.tech-node.resources').count() >= 3);
   if (captureScreenshots) await page.screenshot({ path: `${out}/01-tier1-locked.png` });
   pass('Zero Scrap blocks research', await page.locator('.tech-node.resources').count() >= 1);
