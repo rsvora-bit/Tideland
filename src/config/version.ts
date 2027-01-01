@@ -1,6 +1,6 @@
-export const GAME_VERSION='0.21.0';
-export const GAME_BUILD='EA-21.0';
-export const GAME_RELEASE_DATE='2026-12-29';
+export const GAME_VERSION='0.22.0';
+export const GAME_BUILD='EA-22.0';
+export const GAME_RELEASE_DATE='2027-01-01';
 
 /**
  * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
@@ -13,6 +13,18 @@ export const DISPLAY_BUILD=`EA-22.0${RELEASED?'':` · candidate ${typeof __TIDEL
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
+  {version:'0.22.0',date:'2027-01-01',title:'Outpost & Fauna 2.0',changes:[
+    'A walled Outpost in new worlds: traders, vending machines and public workshops. Weapons stay down inside.',
+    'Horses to tame, saddle and ride.',
+    'Seven animals with new models and five new ones: wild hens, vipers, polar bears, crocodiles and sharks.',
+    'A garden: planters, seeds, watering and harvest.',
+    'A cargo ship that anchors off new islands with crates, guards and a safe on the bridge.',
+    'New models of stone, metal and sulfur ores.',
+    'A Harbor where the freighter docks, with a crane to power and containers to open.',
+    'A deep metro below the whole map and the sea bed: nine stations, two tracks and an entrance on every small island.',
+    'A hot air balloon, three large wrecks to swim through, more fish, lightning that sets trees on fire, and errands for the traders.',
+    'The map shows the underground only while you are below. Worlds from earlier versions keep their ground; most new places need a new world.'
+  ]},
   {version:'0.21.0',date:'2026-12-29',title:'Survival 2',changes:[
     'Two oil rigs in the deep sea. The large one has nine rooms, a pool for the submarine and a vault that takes a fuse, a red card and three minutes under alarm.',
     'A new look for rigs and laboratories: gratings, rust, steam, ports and section colours; two ventilation shafts lead past the guards.',
@@ -304,15 +316,4 @@ export const CHANGELOG:ChangeEntry[]=[
   ]}
 ];
 /** Shown first in the in-game history while a version is a candidate; null once it is released. */
-export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in development',title:'Outpost & Fauna 2.0',changes:[
-  'A walled Outpost in new worlds: traders, vending machines and public workshops. Weapons stay down inside.',
-  'Horses to tame, saddle and ride.',
-  'Seven animals with new models and five new ones: wild hens, vipers, polar bears, crocodiles and sharks.',
-  'A garden: planters, seeds, watering and harvest.',
-  'A cargo ship that anchors off new islands with crates, guards and a safe on the bridge.',
-  'New models of stone, metal and sulfur ores.',
-  'A Harbor where the freighter docks, with a crane to power and containers to open.',
-  'A deep metro below the whole map and the sea bed: nine stations, two tracks and an entrance on every small island.',
-  'A hot air balloon, three large wrecks to swim through, more fish, lightning that sets trees on fire, and errands for the traders.',
-  'The map shows the underground only while you are below. Worlds from earlier versions keep their ground; most new places need a new world.'
-]};
+export const UPCOMING:ChangeEntry|null=null;
