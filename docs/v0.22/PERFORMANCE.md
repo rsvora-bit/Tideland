@@ -219,3 +219,68 @@ Time to the menu in a fresh browser: `v0.21.0` 22 to 27 s, this branch 47 to 49 
 - One pass over all sections costs 0.01 to 0.08 ms a frame (36 worlds).
 
 An index of the sections and another budget for `finish()` would therefore bring nothing that can be measured, so neither was added. Not measured: a ride at the top speed of 65 km/h on a slower computer.
+
+## Full benchmark of the candidate
+
+1 January 2027, commit `d7684f64` (clean, production build, recorded as version 0.22.0), RTX 5060, headless Chrome, Direct3D 11, High, 1920×1080, seed 731942, 12 s a scene, frame limit of the browser off. 53 of 53 scenes valid, no errors. *Before* is `a58872cf` of 31 December, *hotfix* the run of the same day before the work on the Harbor at night. **One run each.** The benchmark has no GPU times; they are not available here.
+
+- Against *before*, over the 42 common scenes: average picture rate **6.7 % lower**, 1% low **9.7 % higher** (geometric means).
+- Against *hotfix*, over all 53: average 1.1 % lower, 1% low 12.7 % higher. Harbor Pier at Night +19 %, Outpost at Night +13 %; River Estuary −10 %, Underwater Lab and Ocean Dive −9 %. The causes of the slower ones were not looked for; single runs differ by several percent.
+- Slowest: Metro Entrance from Afar and Underground Metro, 107 FPS each.
+- Lowest 1% low: Felling and Mining, 41 FPS, with the longest frame of the run, 60 ms. It was 49 and 51 FPS in the earlier runs.
+
+| Scene | FPS before | FPS hotfix | FPS now | 1% low hotfix | 1% low now | p95 now, ms | p99 now, ms | Longest now, ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sunrise over the Water | 180 | 176 | 170 | 93 | 105 | 7.4 | 8.4 | 22.4 |
+| Coastal Awakening | 162 | 148 | 141 | 85 | 99 | 8.9 | 9.4 | 11.8 |
+| Coast from Above | 164 | 148 | 144 | 86 | 97 | 8.8 | 9.3 | 13.9 |
+| Into the Wilderness | 153 | 142 | 135 | 91 | 98 | 9.2 | 9.6 | 11.6 |
+| Felling and Mining | 145 | 140 | 131 | 49 | 41 | 9.3 | 13.3 | 60.1 |
+| Abandoned Outpost | 153 | 145 | 136 | 85 | 98 | 8.6 | 9.5 | 14.3 |
+| Rain over the Wetland | 129 | 143 | 132 | 88 | 84 | 8.8 | 9.9 | 30.2 |
+| After the Rain | 158 | 153 | 143 | 101 | 93 | 8.3 | 9.6 | 12.8 |
+| Against the Storm | 186 | 182 | 168 | 127 | 115 | 7.1 | 7.9 | 11.9 |
+| Homestead | 150 | 144 | 135 | 97 | 97 | 9.1 | 9.8 | 11.0 |
+| Mountain Horizon | 173 | 157 | 147 | 105 | 98 | 8.6 | 9.2 | 13.6 |
+| Campfire Clearing | 146 | 141 | 134 | 93 | 92 | 9.4 | 10.0 | 13.6 |
+| Sunset over the Sea | 218 | 209 | 193 | 141 | 126 | 6.9 | 7.5 | 8.8 |
+| Fire and Torch at Night | 152 | 153 | 143 | 104 | 106 | 8.2 | 9.0 | 9.9 |
+| Coastal Railway | 117 | 132 | 126 | 88 | 93 | 9.2 | 10.2 | 12.0 |
+| Train Cab | 143 | 139 | 129 | 97 | 94 | 9.4 | 10.4 | 11.1 |
+| Railway Bridge | 153 | 149 | 139 | 95 | 100 | 8.9 | 9.6 | 10.6 |
+| Double Track Junction | 136 | 135 | 125 | 86 | 86 | 9.5 | 10.8 | 14.3 |
+| Road Junction | 140 | 140 | 130 | 78 | 75 | 9.2 | 10.4 | 28.9 |
+| Underground Metro | 121 | 117 | 107 | 77 | 57 | 10.9 | 12.4 | 33.6 |
+| Night Metro | 134 | 131 | 121 | 84 | 81 | 10.3 | 11.7 | 13.8 |
+| Forest Zipline | 89 | 128 | 120 | 85 | 87 | 10.2 | 11.0 | 12.1 |
+| River Estuary | 198 | 186 | 168 | 117 | 93 | 7.7 | 9.0 | 17.4 |
+| River Rapids | 128 | 125 | 118 | 83 | 87 | 10.1 | 10.7 | 12.9 |
+| Lighthouse Coast | 148 | 149 | 138 | 102 | 90 | 9.0 | 9.8 | 16.9 |
+| Boat Journey | 148 | 147 | 140 | 94 | 105 | 8.7 | 9.2 | 11.0 |
+| Ocean Dive | 210 | 205 | 187 | 144 | 138 | 6.5 | 6.9 | 7.9 |
+| Underwater Lab | 223 | 223 | 203 | 133 | 148 | 6.0 | 6.4 | 7.9 |
+| Mountain Snowfall | 141 | 140 | 131 | 93 | 96 | 8.8 | 9.6 | 13.0 |
+| Supply Drop | 133 | 123 | 122 | 69 | 72 | 9.3 | 10.3 | 34.3 |
+| Stone Ore | 148 | 150 | 138 | 107 | 101 | 8.4 | 9.3 | 12.9 |
+| Metal Ore | 145 | 126 | 140 | 44 | 90 | 8.2 | 9.2 | 16.8 |
+| Sulfur Ore | 152 | 144 | 156 | 79 | 87 | 7.6 | 9.0 | 15.1 |
+| High Quality Metal Ore | 144 | 132 | 142 | 69 | 93 | 8.2 | 8.9 | 16.5 |
+| Outpost by Day | 144 | 128 | 136 | 68 | 95 | 9.0 | 10.0 | 11.5 |
+| Outpost at Night | 153 | 124 | 140 | 69 | 103 | 8.9 | 9.4 | 10.4 |
+| Harbor Yard | 204 | 155 | 169 | 87 | 99 | 7.8 | 8.7 | 13.3 |
+| Harbor Pier at Night | 152 | 120 | 142 | 74 | 93 | 8.9 | 10.0 | 12.7 |
+| Deep Wreck | 255 | 222 | 223 | 110 | 122 | 5.8 | 7.1 | 15.9 |
+| Middle Wreck | 180 | 170 | 176 | 85 | 119 | 7.6 | 8.0 | 10.0 |
+| Shallow Wreck | 183 | 203 | 206 | 107 | 132 | 6.4 | 7.3 | 9.3 |
+| Harbor Containers | – | 158 | 166 | 87 | 113 | 7.9 | 8.3 | 10.3 |
+| Inside the Outpost | – | 135 | 142 | 82 | 102 | 8.9 | 9.3 | 10.9 |
+| Inside the Outpost at Night | – | 137 | 144 | 76 | 104 | 8.7 | 9.3 | 10.0 |
+| Storm over Burning Trees | – | 110 | 119 | 65 | 72 | 10.1 | 11.1 | 25.8 |
+| Animals in Dense Forest | – | 116 | 122 | 68 | 98 | 9.3 | 9.9 | 10.9 |
+| Trees up Close | – | 112 | 123 | 55 | 98 | 9.3 | 9.8 | 11.1 |
+| Metro Entrance from Afar | – | 97 | 107 | 48 | 71 | 11.2 | 12.5 | 26.5 |
+| Deep Harbor Station | – | 163 | 167 | 83 | 112 | 7.8 | 8.4 | 10.7 |
+| Deep Island Station | – | 160 | 163 | 87 | 115 | 7.9 | 8.4 | 10.1 |
+| Ride under the Sea | – | 171 | 180 | 90 | 111 | 7.3 | 8.2 | 12.9 |
+| Arrival at an Island Station | – | 112 | 127 | 65 | 99 | 9.1 | 9.7 | 10.6 |
+| Development Island | 174 | 161 | 165 | 74 | 106 | 7.7 | 8.4 | 11.3 |
