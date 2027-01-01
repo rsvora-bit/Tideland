@@ -1,6 +1,6 @@
-## Unreleased — v0.22.0
+## v0.22.0 / EA-22.0 — Outpost & Fauna 2.0 (2027-01-01)
 
-Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.22](docs/v0.22/).
+Outpost & Fauna 2.0. State of each area: [docs/v0.22](docs/v0.22/).
 
 ### Features
 
