@@ -26,8 +26,11 @@ async function verify(viewport,name){
  const card=page.locator('.gallery-card').first();await card.click();if(!(await page.locator('#image-dialog').evaluate(el=>el.open)))throw new Error(`${name}: screenshot preview dialog did not open`);await page.keyboard.press('Escape');
  await page.locator('#gallery-filter').selectOption('ALL');await page.locator('#compare-button').click();if(await page.locator('#comparison figure').count()!==2)throw new Error(`${name}: comparable menu screenshots did not render`);
  if(!(await page.locator('#benchmark-summary').innerText()).includes('NO PUBLISHED RESULTS'))throw new Error(`${name}: empty benchmark state missing`);
+ // Pictures further down load only when the reader gets there; ask for all of them now.
+ await page.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(x=>{x.loading='eager';return x.decode().catch(()=>{});})));
  const broken=await page.locator('img').evaluateAll(imgs=>imgs.filter(x=>!x.complete||x.naturalWidth===0).map(x=>x.src));if(broken.length)throw new Error(`${name}: images failed: ${broken.join(', ')}`);
- const badLinks=await page.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href')).filter(href=>!href||(!(href.startsWith('#'))&&!/^https?:\/\//.test(href))||(href.startsWith('#')&&!document.getElementById(href.slice(1)))));
+ // A file of the site itself must really be there and of its kind; a server that answers every path with the start page does not count.
+ const badLinks=await page.locator('a').evaluateAll(async links=>{const bad=[];for(const href of new Set(links.map(a=>a.getAttribute('href')))){if(!href){bad.push(String(href));continue;}if(href.startsWith('#')){if(!document.getElementById(href.slice(1)))bad.push(href);continue;}if(/^https?:\/\//.test(href))continue;const r=/^[a-z][a-z0-9+.-]*:/i.test(href)?null:await fetch(href,{method:'HEAD'}).catch(()=>null),type=r?.headers.get('content-type')??'';if(!r?.ok||/\.(webp|png|jpe?g|svg)$/i.test(href)&&!type.startsWith('image/'))bad.push(href);}return bad;});
  if(badLinks.length)throw new Error(`${name}: invalid or unresolved links: ${badLinks.join(', ')}`);
  if(await page.evaluate(()=>localStorage.length)!==localStoreBefore)throw new Error(`${name}: project site unexpectedly changed local browser storage`);
  await page.emulateMedia({reducedMotion:'reduce'});if(await page.locator('html').evaluate(el=>getComputedStyle(el).scrollBehavior)!=='auto')throw new Error(`${name}: reduced-motion preference was not applied`);await page.emulateMedia({reducedMotion:'no-preference'});
