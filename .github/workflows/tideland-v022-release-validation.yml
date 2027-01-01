@@ -1,0 +1,24 @@
+name: Request v0.22 release validation
+on:
+  push:
+    branches:
+      - dev/v0.22.0-outpost-fauna-2
+    paths:
+      - .github/workflows/tideland-v022-release-validation.yml
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch full-release for this branch head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GH_REPO/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
+          test "$head" = "$GITHUB_SHA"
+          gh workflow run tideland-ci.yml --ref "$GITHUB_REF_NAME" -f tier=full-release
