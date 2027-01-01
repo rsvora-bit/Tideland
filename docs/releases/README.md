@@ -20,6 +20,7 @@ Each version includes its source commit and tag, publication/commit date where a
 - [v0.20.0 — World & Survival Overhaul](v0.20.0.md): release notes and validation evidence.
 
 - [v0.21.0 — Survival 2](v0.21.0.md): published 2026-12-29. See the [release record](../v0.21/RELEASE-CHECKLIST.md).
+- [v0.22.0 — Outpost & Fauna 2.0](v0.22.0.md): not published, notes of the candidate.
 
 ## Screenshot provenance
 

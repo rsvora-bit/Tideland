@@ -35,7 +35,9 @@ Seed 731942, RTX 5060, headless Chrome:
 - The platform of the Harbor looks the same with the surface left out; that the surface stays at the doors and stairs is covered by a unit test, not by a picture of every station.
 - The whole ring ridden by train at a steady 18 m/s through all nine passing tracks: 6 429 m of riding, never off the line, the player moved 1.1 cm at most on the floor of the train.
 - Loot: `scripts/qa/world/deep-loot-v22-qa.mjs` opens both kinds at the Harbor and three camps; unit tests check that nothing stands in the way in all nine stations on four seeds.
-- Not checked: light switches and technical doors in every deep station.
+- Doors and light switches of all nine stations: `scripts/qa/world/deep-metro-qa.mjs` (31 December).
+- Fast ride in real time: `scripts/qa/world/deep-ride-v22-qa.mjs`. `report.rushed` counts the sections that had to be finished at once.
+- 36 worlds: both older stations are joined in 34, one of them in 2 (seeds 12 and 14); tightest bend 46.2 m, and the spare route with bends below 45 m was never used.
 
 ## Open
 

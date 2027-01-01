@@ -209,3 +209,13 @@ Two more findings of the same day:
 Time to the menu in a fresh browser: `v0.21.0` 22 to 27 s, this branch 47 to 49 s before and 39 to 42 s after a fix of two shader loops. Second start, with shaders kept by the browser: 15 s and 24 s. The start is still slower than in v0.21; what is left is mostly compiling shaders and planning the railways.
 
 31 December 2026, fresh browser, High, 1920×1080, time until the world is ready: `v0.21.0` 22.6 to 22.8 s, this branch in the morning 34.7 to 35.8 s, now 32.7 s. All shaders are handed to the driver before anything is drawn, the shaders of the Underwater Lab and the oil rigs follow one at a time after the menu, and planning the deep metro is faster. The menu itself is shown before that. About 10 s more than v0.21 remain; heavier shaders are the main cause. Entering the prepared island at once takes 0.95 s with a worst frame of 228 ms.
+
+## Fast ride through the deep metro
+
+1 January 2027, RTX 5060, browser without a window, Direct3D 11, High, 1280×720, seed 731942, limited to 60 pictures a second. The player drives a metro train for 45 s in real time (`deep-ride-v22-qa.mjs`): 566 m, at most 47 km/h because of the bends.
+
+- All frames lie between 16.7 and 16.8 ms (p50, p95, p99 and the five longest). Geometry and solids that are built ahead did not show.
+- No section was finished in a hurry on the way. `finish()` ran twice, 85 ms at most, when the test put the player into the tunnel.
+- One pass over all sections costs 0.01 to 0.08 ms a frame (36 worlds).
+
+An index of the sections and another budget for `finish()` would therefore bring nothing that can be measured, so neither was added. Not measured: a ride at the top speed of 65 km/h on a slower computer.

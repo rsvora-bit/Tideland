@@ -405,9 +405,9 @@ npm run build
 npm run preview
 ```
 
-- Detailed Windows playtest checklist: [`docs/v0.21/WINDOWS-PLAYTEST.md`](./docs/v0.21/WINDOWS-PLAYTEST.md)
+- Playtest checklists: [`docs/v0.22/PLAYTEST.md`](./docs/v0.22/PLAYTEST.md) (Czech) · [`docs/v0.21/WINDOWS-PLAYTEST.md`](./docs/v0.21/WINDOWS-PLAYTEST.md)
 - Full change history & unreleased candidate notes: [`CHANGELOG.md`](./CHANGELOG.md)
-- Planning & stage measurements: [`docs/V0.21.0-SURVIVAL-2-PLAN.md`](./docs/V0.21.0-SURVIVAL-2-PLAN.md) · [`docs/v0.21/INTEGRATION.md`](./docs/v0.21/INTEGRATION.md)
+- Planning & stage measurements: [`docs/V0.21.0-SURVIVAL-2-PLAN.md`](./docs/V0.21.0-SURVIVAL-2-PLAN.md) · [`docs/v0.21/INTEGRATION.md`](./docs/v0.21/INTEGRATION.md) · [`docs/v0.22/PERFORMANCE.md`](./docs/v0.22/PERFORMANCE.md)
 
 **Source version:** v0.21.0 / EA-21.0
 

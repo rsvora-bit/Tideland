@@ -21,6 +21,8 @@ export function deepParts(line:RailLine):{stop:number;of:RailPart}[]{
 /** The deep metro exists only round the player: its tunnels, stations, solids and doors are built ahead and dropped behind. */
 export class DeepMetro{
   readonly root=new THREE.Group();private readonly parts:Part[];private readonly names=['',''];private readonly links:Vec3[];
+  /** Parts that had to be finished at once because they were already near: how many, and the longest of them. */
+  private readonly rushed={count:0,ms:0};
   constructor(private readonly host:DeepHost){
     const {line}=host,n=line.points.length;this.root.name='Deep metro';host.works.under.add(this.root);
     this.links=line.stops.flatMap(s=>s.link&&s.entrance?[s.entrance]:[]);this.parts=deepParts(line).map(({stop,of},k)=>{const s=line.stops[stop],spots:Vec3[]=[];for(let i=0;i<=of.long;i+=4)spots.push(line.points[(of.from+Math.min(i,of.long))%n]!);return{id:`deep-metro-${k}`,of,spots,door:s?.entrance??null,stop:s?.id??'',zone:s?deepZone(stop):0,steps:null,done:null,solid:0};});
@@ -36,7 +38,7 @@ export class DeepMetro{
     this.host.works.tunnels.visible=all||(!below?this.host.older.some(w=>Math.hypot(w.x-eye.x,w.z-eye.z)<130):!inside)||this.links.some(d=>Math.hypot(d.x-eye.x,d.y-eye.y,d.z-eye.z)<90);
     let next:Part|null=null,least=Infinity;for(const q of this.parts){const at=all?eye:player,way=inside||all?this.far(q,at):Infinity,door=q.door?Math.hypot(q.door.x-at.x,q.door.y-at.y,q.door.z-at.z):Infinity,need=Math.min(way,door<DOOR?NOW+door:Infinity);
       if(q.done||q.steps){if(need>DEEP_DROP&&door>DOOR*1.5){this.drop(q);continue;}}else if(need>DEEP_LOAD)continue;
-      if(!q.done||q.solid<q.done.solids.length){if(need<=NOW&&(inside||door<14))this.finish(q);else if(need<least){least=need;next=q;}}}
+      if(!q.done||q.solid<q.done.solids.length){if(need<=NOW&&(inside||door<14)){const began=performance.now();this.finish(q);this.rushed.count++;this.rushed.ms=Math.max(this.rushed.ms,performance.now()-began);}else if(need<least){least=need;next=q;}}}
     while(next&&performance.now()<until)if(!this.step(next))break;
     // From the surface only the way down of a near entrance is open to the eye; the rest is built, but not drawn.
     for(const q of this.parts)if(q.done)q.done.root.visible=all||below||!!q.door&&seesDown(q.door,eye);
@@ -55,6 +57,6 @@ export class DeepMetro{
   settle(player:Vec3,eye:Vec3,inside:boolean):void{this.update(player,eye,inside,false,inside,0);for(const q of this.parts)if(inside&&this.far(q,player)<DEEP_LOAD||q.door&&Math.hypot(q.door.x-player.x,q.door.y-player.y,q.door.z-player.z)<DOOR)this.finish(q);}
   /** Places where water drips, of the parts that are built. */
   get drips():{x:number;z:number;top:number;floor:number}[]{return this.parts.flatMap(q=>q.done?.works.drips??[]);}
-  get report():{parts:number;built:number;solids:number;triangles:number}{let triangles=0;for(const q of this.parts)q.done?.root.traverse(o=>{if(o instanceof THREE.Mesh)triangles+=(o.geometry.index?.count??0)/3;});return{parts:this.parts.length,built:this.parts.filter(q=>q.done).length,solids:this.parts.reduce((s,q)=>s+q.solid,0),triangles};}
+  get report():{parts:number;built:number;solids:number;triangles:number;rushed:{count:number;ms:number}}{let triangles=0;for(const q of this.parts)q.done?.root.traverse(o=>{if(o instanceof THREE.Mesh)triangles+=(o.geometry.index?.count??0)/3;});return{parts:this.parts.length,built:this.parts.filter(q=>q.done).length,solids:this.parts.reduce((s,q)=>s+q.solid,0),triangles,rushed:{...this.rushed}};}
   dispose():void{for(const q of this.parts)this.drop(q);this.root.removeFromParent();}
 }

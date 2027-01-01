@@ -36,10 +36,23 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - The bed of both railways is uneven gravel with loose stones that differ in size and colour.
 - Stone, metal and sulfur ores have new models, each with a silhouette and colours of its own. They read better from a distance and at night. Yields and places are the same.
 - Wolf, boar, deer, fox, hare, goat and bear have new models with real tufts of fur and better proportions. They turn smoothly, lean with the slope, threaten or look up before they act, and fall when killed instead of vanishing.
-
 - Supply crates carry plates that say what kind of goods they hold and where they come from.
 - Traders and guards of the Outpost talk about the weather, the hour and the news.
 - Discs of light under lamps show the decks of the freighter and the yard of the Harbor at night.
+- Below ground the surface is left out of the picture: the deep Harbor station draws 134 objects instead of 424.
+- Animals further away are animated in fewer steps.
+- The physics engine rests while nothing but you moves, instead of going through every solid of the island 60 times a second.
+- Shapes that only serve for aiming are no longer part of the drawn scene.
+- Riding a balloon, horse, bicycle, boat or zip line no longer makes the physics engine go through every solid of the island twice a step.
+- Guards and scavengers are drawn with about half as many calls; the picture is the same.
+- From the surface the metro below the Harbor and its trains are no longer drawn: the pier at night draws 392 objects instead of 570.
+- Standing on a moving train needs half of the physics steps.
+- Measured before and after on an RTX 5060: [PERFORMANCE.md](docs/v0.22/PERFORMANCE.md).
+- New worlds have revision 16. Worlds of earlier revisions keep their ground and places. New animals join them too, but dangerous ones on land keep 60 m from what you have built.
+- Worlds of earlier revisions do not get the Outpost, the Harbor, the cargo ship, the large wrecks or the deep metro, so that nothing can appear over a base. Start a new world to trade there.
+- Notebook, errands, forest fires, balloons and the crane of the Harbor are optional data too. A world of an earlier development build of v0.22 gains the Harbor and the wrecks.
+- Horses are optional data as well. Herds also live on islands of revision 7 and newer.
+- Gardens are optional data of a station; older saves open unchanged. A save with items of v0.22 cannot be opened by v0.21.
 
 ### Fixed
 
@@ -59,26 +72,6 @@ Outpost & Fauna 2.0, in development, not released. State of each area: [docs/v0.
 - On horseback you see your hands and the reins; a saddled horse wears a bridle.
 - The three traders of the Outpost wear clothes in colours of their own.
 - An unreleased build shows v0.22.0 candidate instead of the published version.
-
-### Performance
-
-- Below ground the surface is left out of the picture: the deep Harbor station draws 134 objects instead of 424.
-- Animals further away are animated in fewer steps.
-- The physics engine rests while nothing but you moves, instead of going through every solid of the island 60 times a second.
-- Shapes that only serve for aiming are no longer part of the drawn scene.
-- Riding a balloon, horse, bicycle, boat or zip line no longer makes the physics engine go through every solid of the island twice a step.
-- Guards and scavengers are drawn with about half as many calls; the picture is the same.
-- From the surface the metro below the Harbor and its trains are no longer drawn: the pier at night draws 392 objects instead of 570.
-- Standing on a moving train needs half of the physics steps.
-- Measured before and after on an RTX 5060: [PERFORMANCE.md](docs/v0.22/PERFORMANCE.md).
-
-### Save Compatibility
-
-- New worlds have revision 16. Worlds of earlier revisions keep their ground and places. New animals join them too, but dangerous ones on land keep 60 m from what you have built.
-- Worlds of earlier revisions do not get the Outpost, the Harbor, the cargo ship, the large wrecks or the deep metro, so that nothing can appear over a base. Start a new world to trade there.
-- Notebook, errands, forest fires, balloons and the crane of the Harbor are optional data too. A world of an earlier development build of v0.22 gains the Harbor and the wrecks.
-- Horses are optional data as well. Herds also live on islands of revision 7 and newer.
-- Gardens are optional data of a station; older saves open unchanged. A save with items of v0.22 cannot be opened by v0.21.
 
 ### Known Issues
 

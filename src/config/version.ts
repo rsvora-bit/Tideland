@@ -310,5 +310,9 @@ export const UPCOMING:ChangeEntry|null={version:NEXT_VERSION,date:'in developmen
   'Seven animals with new models and five new ones: wild hens, vipers, polar bears, crocodiles and sharks.',
   'A garden: planters, seeds, watering and harvest.',
   'A cargo ship that anchors off new islands with crates, guards and a safe on the bridge.',
-  'New models of stone, metal and sulfur ores.'
+  'New models of stone, metal and sulfur ores.',
+  'A Harbor where the freighter docks, with a crane to power and containers to open.',
+  'A deep metro below the whole map and the sea bed: nine stations, two tracks and an entrance on every small island.',
+  'A hot air balloon, three large wrecks to swim through, more fish, lightning that sets trees on fire, and errands for the traders.',
+  'The map shows the underground only while you are below. Worlds from earlier versions keep their ground; most new places need a new world.'
 ]};

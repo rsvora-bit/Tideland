@@ -171,7 +171,7 @@ import {V4SurfaceLibrary} from '../rendering/envArt/v4SurfaceLibrary';
 import {planMenuPreview,PREVIEW_ATTEMPT_KEY} from './menuPreview';
 import {playMode} from './playMode';
 import {MenuScene} from './menu/MenuScene';
-import {GAME_VERSION} from '../config/version';
+import {DISPLAY_VERSION} from '../config/version';
 import {saveGame,loadGame,listSaveSlots,latestSaveSlot,deleteSave,exportSave,importSave,settleBackup,backupMissing,resetSave,loadSettings,saveSettings} from '../save/storage';
 import {ITEMS,isItemId} from '../items/definitions';
 import {itemName} from '../items/localization';
@@ -2163,14 +2163,14 @@ export class GameApp {
       resetFrameIntervalsForTest:()=>this.performanceMonitor.reset(),
       renderedFramesForTest:()=>this.frameCount,
       frameIntervalsForTest:()=>this.performanceMonitor.snapshot(),
-      startupProfileForTest:()=>({build:{version:GAME_VERSION,commit:__TIDELAND_COMMIT__},precompileTimedOut:this.precompileTimedOut,precompileDurationMs:this.precompileDurationMs,stages:this.startupStages.map(stage=>({...stage})),frameCount:this.frameCount,trace:startupTraceReport()}),
+      startupProfileForTest:()=>({build:{version:DISPLAY_VERSION,commit:__TIDELAND_COMMIT__},precompileTimedOut:this.precompileTimedOut,precompileDurationMs:this.precompileDurationMs,stages:this.startupStages.map(stage=>({...stage})),frameCount:this.frameCount,trace:startupTraceReport()}),
       fallingTreeStateForTest:()=>({frameCount:this.frameCount,elapsedWorldSeconds:this.elapsed,dtCapSeconds:.1,...this.environment.fallingTreeDiagnostics}),
       resetGpuMeasurementWindowForTest:()=>this.gpuTimer?.resetWindow()??false,
       setGpuSamplingIntervalForTest:(frames:number)=>this.gpuTimer?.setSampleEveryFrames(frames)??false,
       developmentPresetForTest:(quality:Settings['quality'])=>{if(!this.developmentIslandActive)return false;if(!Object.hasOwn(GRAPHICS_PRESETS,quality))return false;this.applySettings({...this.settings,quality,...GRAPHICS_PRESETS[quality],keybinds:{...this.settings.keybinds}},false);return true;},
       renderingSnapshotForTest:()=>{
         const a=this.environment.atmosphere,shadow=a.sun.shadow,c=shadow.camera,gl=this.renderer.getContext(),info=this.renderer.info;
-        return {build:{version:GAME_VERSION,commit:__TIDELAND_COMMIT__},screen:this.screen,developmentIsland:this.developmentIslandActive,
+        return {build:{version:DISPLAY_VERSION,commit:__TIDELAND_COMMIT__},screen:this.screen,developmentIsland:this.developmentIslandActive,
           seed:this.environment.seed,worldRevision:this.environment.worldRevision,settings:graphicsSignature(this.settings),
           camera:{position:this.camera.position.toArray(),quaternion:this.camera.quaternion.toArray(),fov:this.camera.fov},
           timeOfDay:this.simulation.state.timeOfDay,weather:this.simulation.state.progression?{...this.simulation.state.progression.weather}:null,
