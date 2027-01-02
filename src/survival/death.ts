@@ -25,6 +25,7 @@ export function handlePlayerDeath(state:GameState,position:Vec3,cause?:string):D
 }
 
 export function respawnPlayerState(state:GameState):boolean{
+  delete state.player.venom;
   const death=ensureProgression(state).death;if(!death||death.phase!=='dead')return false;
   state.player.stats={...SURVIVAL.STARTING_STATS};state.inventory=createStarterInventory();state.activeSlot=0;death.phase='respawned';return true;
 }

@@ -46,6 +46,9 @@ if(publicRelease?.version==='v0.19.0'){
  dev.currentCheckpoint='v0.18.0 — Living World published on GitHub; v0.19.0 — Player Experience Overhaul planned next';
 }else if(publicRelease?.version==='v0.17.0'){
  dev.currentCheckpoint='v0.17.0 — World Overhaul published on GitHub; Living World follow-up planned';
+}else if(publicRelease){
+ const next=(await read('src/config/version.ts')).match(/NEXT_VERSION='([^']+)'/)?.[1];
+ dev.currentCheckpoint=`${publicRelease.version} — ${publicRelease.name} published on GitHub${next&&`v${next}`!==publicRelease.version?`; v${next} in development`:''}`;
 }
 dev.metrics={...dev.metrics,commitCount,semanticTagCount:tagCount,historicalCaptureCount:captures,releaseDraftCount:versions.length};
 await fs.writeFile(devPath,JSON.stringify(dev,null,2)+'\n');

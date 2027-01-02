@@ -11,7 +11,13 @@ const state=shared(new THREE.Vector4(0,0,1/1000,0)),bands=shared(new THREE.Matri
 const roofs=new THREE.WebGLRenderTarget(1024,1024,{format:THREE.RedFormat,type:THREE.HalfFloatType,depthBuffer:true,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
 roofs.texture.name='Snow roofs';
 export const SNOW_WINDOW=128;
-export const snowUniforms={tideSnow:{value:state},tideSnowBands:{value:bands},tideFires:{value:fires},/* A list of one: materials copy a list with the same picture in it, while the picture alone would be thrown away. */tideRoofs:{value:[roofs.texture]},tideRoofsAt:{value:place}};
+/** Burnt places near the eye: x, y, z of the foot and the size in whole tenths of a metre plus how black it is; the second list holds how much still glows. */
+export const SCORCHED=8;
+const scorchA=shared(new THREE.Matrix4().multiplyScalar(0)),scorchB=shared(new THREE.Matrix4().multiplyScalar(0)),glowing=shared(new THREE.Matrix4().multiplyScalar(0));
+export function setScorch(list:readonly {x:number;y:number;z:number;size:number;burnt:number;fire:number}[]):void{
+  for(let i=0;i<SCORCHED;i++){const o=list[i];(i<4?scorchA:scorchB).elements.splice(i%4*4,4,o?.x??0,o?.y??0,o?.z??0,o?Math.round(o.size*10)+Math.min(.98,Math.max(0,o.burnt)):0);glowing.elements[i]=o?.fire??0;}glowing.elements[15]=list.length?1:0;
+}
+export const snowUniforms={tideSnow:{value:state},tideSnowBands:{value:bands},tideFires:{value:fires},tideScorchA:{value:scorchA},tideScorchB:{value:scorchB},tideGlowing:{value:glowing},/* A list of one: materials copy a list with the same picture in it, while the picture alone would be thrown away. */tideRoofs:{value:[roofs.texture]},tideRoofsAt:{value:place}};
 
 /** Shared by surfaces and flakes: is the point under the open sky? 1 in the open, 0 under a roof. */
 export const ROOF_GLSL=`uniform sampler2D tideRoofs[1];uniform vec4 tideRoofsAt;
@@ -32,7 +38,7 @@ export const iceUniforms={tideIce:{value:iced},tideSnow:snowUniforms.tideSnow,ti
 export const FIRES=4;
 export function setFires(list:readonly {x:number;y:number;z:number;reach:number}[]):void{for(let i=0;i<FIRES;i++){const f=list[i];fires.elements.splice(i*4,4,f?.x??0,f?.y??0,f?.z??0,f?.reach??0);}}
 const PARS=`#ifndef TIDE_NO_SNOW
-uniform vec4 tideSnow;uniform mat4 tideSnowBands,tideFires;
+uniform vec4 tideSnow;uniform mat4 tideSnowBands,tideFires,tideScorchA,tideScorchB,tideGlowing;
 ${ROOF_GLSL}
 float tideH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float tideN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tideH(i),tideH(i+vec2(1,0)),f.x),mix(tideH(i+vec2(0,1)),tideH(i+1.),f.x),f.y);}
@@ -40,6 +46,18 @@ ${LYING}#endif
 `;
 /** `up` is steepest slope that still holds: flat things turn white first, steep ones only under much snow, walls never. */
 const body=(physical:boolean)=>`#if !defined(TIDE_NO_SNOW)&&(defined(OPAQUE)||defined(USE_ALPHATEST)||defined(ALPHA_TO_COVERAGE))
+/* Burnt ground and charred trees: black round the foot and up the trunk, leaves and grass gone, embers in the cracks and the light of the flames on everything near. */
+if(tideGlowing[3][3]>.5){vec3 burnP=cameraPosition-vViewPosition*mat3(viewMatrix);/* the same for every fire, so outside the loop: it is unrolled in every shader of the world */float grain=tideN(burnP.xz*1.7+burnP.y*1.3),fine=tideN(burnP.xz*9.+burnP.y*7.);for(int i=0;i<8;i++){vec4 o=i<4?tideScorchA[i]:tideScorchB[i-4];if(o.w<1.)continue;float size=floor(o.w)*.1,burnt=fract(o.w),fire=tideGlowing[i/4][i-(i/4)*4];vec3 q=burnP-o.xyz;float flat2=length(q.xz);if(flat2>size*4.)continue;
+float high=smoothstep(1.,4.,q.y),edge=flat2/(size*(1.+high*.5))+(grain-.5)*.7+(fine-.5)*.2,black=(1.-smoothstep(.62,1.05,edge))*smoothstep(0.,.25,burnt)*step(-4.,q.y);
+#if defined(USE_ALPHATEST)||defined(ALPHA_TO_COVERAGE)
+if(black*burnt*1.35>fine*.55+grain*.45)discard;
+#endif
+diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.012,.011,.010),vec3(.17,.165,.16),smoothstep(.55,.85,fine)*(1.-high)*.8),black*.94);
+if(fire>.01){float crack=
+#if defined(USE_ALPHATEST)||defined(ALPHA_TO_COVERAGE)
+.18*
+#endif
+smoothstep(.09,.0,abs(fine-.5))*black*(1.-smoothstep(0.,1.4,flat2-size*.35)+high);totalEmissiveRadiance+=vec3(1.4,.32,.05)*crack*fire*.8+diffuseColor.rgb*vec3(1.,.42,.13)*fire*1.5*pow(max(0.,1.-length(q)/(size*4.)),2.);}}}
 if(tideSnow.x>.004){vec3 tideP=cameraPosition-vViewPosition*mat3(viewMatrix);float tideS=tideLying(tideP)*smoothstep(.15,.7,tideP.y);
 if(tideS>.004){vec3 tideW=normal*mat3(viewMatrix);tideW.y=max(tideW.y,.93*(nonPerturbedNormal*mat3(viewMatrix)).y);
 for(int i=0;i<4;i++){vec4 f=tideFires[i];if(f.w>0.)tideS*=smoothstep(f.w*.4,f.w*1.15,distance(tideP,f.xyz)+(tideN(tideP.xz*2.3)-.5)*.9);}

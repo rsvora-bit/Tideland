@@ -75,6 +75,7 @@ describe('crafting and gathering progression', () => {
     expect(game.place(foundation)).toBeNull();game.testingFreeBuild=true;
     const placed=game.place(foundation)!;expect(placed).not.toBeNull();
     expect(game.count('wood')).toBe(0);
+    {const id=Object.values(RECIPES).find(r=>r.requiredTech&&(r.requiredWorkbenchLevel??0)>1)!.id;expect(game.canCraft(id)).toBe(true);game.testingRealCosts=true;expect(game.craftStatus(id).reason).toBe('locked');game.testingRealCosts=false;game.testingInstantCraft=true;expect(game.craft(id)).toBe(true);expect(game.state.craftQueue.pop()!.total).toBeLessThan(.5);}
     game.testingNoCostUpgrades=true;expect(game.upgradeStructure(placed.id).ok).toBe(true);expect(placed.grade).toBe('stone');expect(game.count('stone')).toBe(0);
     game.damageStructure(placed.id,120);game.testingInstantRepair=true;expect(game.repairStructure(placed.id).ok).toBe(true);expect(placed.currentHealth).toBe(placed.maxHealth);
     expect('testingMode' in game.state).toBe(false);

@@ -8,7 +8,7 @@ Explore. Gather. Craft. Build. Survive.
 
 An original first-person island survival sandbox built with TypeScript, Three.js and Rapier 3D — playable directly in the browser.
 
-**Release · v0.21.0 — Survival 2**
+**Release · v0.22.0 — Outpost & Fauna 2.0**
 
 [**PLAY TIDELAND**](https://rsvora-bit.github.io/Tideland/) · [**PROJECT WEBSITE**](https://rsvora-bit.github.io/Tideland/project/) · [**VERSION ARCHIVE**](https://rsvora-bit.github.io/Tideland/versions/) · [**TIDELAND LAUNCHER**](https://github.com/rsvora-bit/Tideland-Launcher) · [**WINDOWS PLAYTEST GUIDE**](./docs/v0.21/WINDOWS-PLAYTEST.md)
 
@@ -28,8 +28,8 @@ An original first-person island survival sandbox built with TypeScript, Three.js
 
 | Edice | Systém | Stažení |
 | --- | --- | --- |
-| **Windows v0.7.0** | Windows 10/11 (x64) | [Stáhnout EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.7.0/Tideland.Launcher_0.7.0_x64-setup.exe) |
-| **macOS v0.7.0** | macOS 11 a novější (Apple Silicon i Intel) | [Stáhnout DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.7.0/Tideland.Launcher_0.7.0_universal.dmg) |
+| **Windows v0.8.0** | Windows 10/11 (x64) | [Stáhnout EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.8.0/Tideland.Launcher_0.8.0_x64-setup.exe) |
+| **macOS v0.8.0** | macOS 11 a novější (Apple Silicon i Intel) | [Stáhnout DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.8.0/Tideland.Launcher_0.8.0_universal.dmg) |
 
 1. Stáhni instalátor pro svůj systém. Další soubory ve vydání slouží aktualizacím a kontrole integrity.
 2. Na Windows spusť EXE. Na macOS otevři DMG a přetáhni aplikaci do složky **Aplikace**.
@@ -85,7 +85,7 @@ Pro sestavování větví `Main` a `Dev` potřebuješ [Git](https://git-scm.com/
 
 ### Launcher availability and features
 
-The latest published launcher is [v0.7.0](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.7.0). Download [Windows EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.7.0/Tideland.Launcher_0.7.0_x64-setup.exe) or [universal macOS DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.7.0/Tideland.Launcher_0.7.0_universal.dmg). Additional release assets support signed updates and integrity checks.
+The latest published launcher is [v0.8.0](https://github.com/rsvora-bit/Tideland-Launcher/releases/tag/v0.8.0). Download [Windows EXE](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.8.0/Tideland.Launcher_0.8.0_x64-setup.exe) or [universal macOS DMG](https://github.com/rsvora-bit/Tideland-Launcher/releases/download/v0.8.0/Tideland.Launcher_0.8.0_universal.dmg). Additional release assets support signed updates and integrity checks.
 
 - The launcher manages isolated local builds of `main` and `dev/*`, version slots, pinning and save backups.
 - It imports local ZIP archives and lists GitHub Releases. Published game ZIP assets can be installed from releases when available.
@@ -94,115 +94,217 @@ The latest published launcher is [v0.7.0](https://github.com/rsvora-bit/Tideland
 
 ---
 
-## Visual evolution: `v0.16.0` → `v0.21.0`
+## New in `v0.22.0`
 
-All comparison frames below were captured at `1280 × 720` (High graphics preset, fixed seed `731942`, ~10:30 clear sky, camera sway paused):
-
-- **`v0.16.0` – `v0.18.0`** run world generation 5 / `worldRevision: 6` (legacy grass, low-poly trees, early Field Inventory UI). For **Landscape**, the biome sampler chose the nearest open temperate forest vantage at `(112.58, 7.28, 65.00)`.
-- **`v0.19.0`** (`worldRevision: 9`) introduced reworked terrain materials, denser flora, clouds/sky atmosphere, 3D survivor preview and the redesigned HUD/UI.
-- **`v0.20.0`** (`worldRevision: 13`) added the road/rail/metro transport network, snowfall and deep sea with submarines & laboratories.
-- **`v0.21.0`** (`worldRevision: 14`) expands survival tools, offshore rigs, tactical firearm combat, snowy/wet footprints and a rotatable dressed 3D survivor. On `v0.19.0`–`v0.21.0`, **Landscape** is shown from the equivalent temperate forest ridge vantage `(130.0, 24.62, 0.0)` facing uphill toward `(71.5, 53.01, 0.0)`.
-
-### Key milestones at a glance (`v0.16.0` → `v0.18.0` → `v0.20.0` → `v0.21.0`)
+Pictures in **Ultra** quality with the **Ultra** shader style, seed `731942`, 1920 × 1080. Most of these features appear in newly created worlds only.
 
 <table>
   <tr>
-    <th>Scene</th>
-    <th width="23%"><code>v0.16.0</code> (rev 6)</th>
-    <th width="23%"><code>v0.18.0</code> (rev 6)</th>
-    <th width="23%"><code>v0.20.0</code> (rev 13)</th>
-    <th width="23%"><code>v0.21.0</code> (rev 14)</th>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/harbor-ship.webp"><img src="./docs/media/v0.22/harbor-ship.webp" alt="Freighter docked at the pier of the Harbor" /></a><br />
+      <sub><strong>Harbor and cargo ship:</strong> the freighter docks for 25 minutes; its lane is a dashed line on the map.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/ship-sunset.webp"><img src="./docs/media/v0.22/ship-sunset.webp" alt="Freighter at sunset" /></a><br />
+      <sub><strong>Ship at sunset:</strong> seven crates, eight guards and a safe on the bridge.</sub>
+    </td>
   </tr>
   <tr>
-    <td><strong>Main Menu</strong></td>
-    <td><a href="./docs/media/history/v0.16.0/menu.webp"><img src="./docs/media/history/v0.16.0/menu.webp" alt="v0.16.0 main menu" /></a></td>
-    <td><a href="./docs/media/history/v0.18.0/menu.webp"><img src="./docs/media/history/v0.18.0/menu.webp" alt="v0.18.0 main menu" /></a></td>
-    <td><a href="./docs/media/history/v0.20.0/menu.webp"><img src="./docs/media/history/v0.20.0/menu.webp" alt="v0.20.0 main menu" /></a></td>
-    <td><a href="./docs/media/history/v0.21.0/menu.webp"><img src="./docs/media/history/v0.21.0/menu.webp" alt="v0.21.0 main menu" /></a></td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/harbor-containers.webp"><img src="./docs/media/v0.22/harbor-containers.webp" alt="Open containers in the Harbor yard" /></a><br />
+      <sub><strong>Container yard:</strong> the doors open, shut and block the way.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/outpost-gate.webp"><img src="./docs/media/v0.22/outpost-gate.webp" alt="Gate of the Outpost" /></a><br />
+      <sub><strong>Outpost:</strong> a safe zone with traders, errands and a recycler.</sub>
+    </td>
   </tr>
   <tr>
-    <td><strong>Spawn Vista</strong></td>
-    <td><a href="./docs/media/history/v0.16.0/spawn.webp"><img src="./docs/media/history/v0.16.0/spawn.webp" alt="v0.16.0 spawn" /></a></td>
-    <td><a href="./docs/media/history/v0.18.0/spawn.webp"><img src="./docs/media/history/v0.18.0/spawn.webp" alt="v0.18.0 spawn" /></a></td>
-    <td><a href="./docs/media/history/v0.20.0/spawn.webp"><img src="./docs/media/history/v0.20.0/spawn.webp" alt="v0.20.0 spawn" /></a></td>
-    <td><a href="./docs/media/history/v0.21.0/spawn.webp"><img src="./docs/media/history/v0.21.0/spawn.webp" alt="v0.21.0 spawn" /></a></td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/metro-harbor.webp"><img src="./docs/media/v0.22/metro-harbor.webp" alt="Deep metro station Harbor with a yellow metro train" /></a><br />
+      <sub><strong>Deep metro:</strong> a closed line of 5.9 km with nine stations below the whole map and the sea bed.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/metro-island.webp"><img src="./docs/media/v0.22/metro-island.webp" alt="Deep metro station Mist Island" /></a><br />
+      <sub><strong>Station Mist Island:</strong> every station has its own tiles, signs and trains you can drive.</sub>
+    </td>
   </tr>
   <tr>
-    <td><strong>Forest Landscape</strong><br /><sub>(nearest equivalent vantage across rev 6 vs rev 9+)</sub></td>
-    <td><a href="./docs/media/history/v0.16.0/landscape.webp"><img src="./docs/media/history/v0.16.0/landscape.webp" alt="v0.16.0 landscape" /></a></td>
-    <td><a href="./docs/media/history/v0.18.0/landscape.webp"><img src="./docs/media/history/v0.18.0/landscape.webp" alt="v0.18.0 landscape" /></a></td>
-    <td><a href="./docs/media/history/v0.20.0/landscape.webp"><img src="./docs/media/history/v0.20.0/landscape.webp" alt="v0.20.0 landscape" /></a></td>
-    <td><a href="./docs/media/history/v0.21.0/landscape.webp"><img src="./docs/media/history/v0.21.0/landscape.webp" alt="v0.21.0 landscape" /></a></td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/island-station.webp"><img src="./docs/media/v0.22/island-station.webp" alt="House of the metro station and a camp on a small island" /></a><br />
+      <sub><strong>Small islands:</strong> a station and a camp of its own on each island.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/horses.webp"><img src="./docs/media/v0.22/horses.webp" alt="Wild horses grazing on a meadow" /></a><br />
+      <sub><strong>Horses:</strong> wild herds you can tame and ride.</sub>
+    </td>
   </tr>
   <tr>
-    <td><strong>Inventory &amp; Crafting</strong></td>
-    <td><a href="./docs/media/history/v0.16.0/inventory.webp"><img src="./docs/media/history/v0.16.0/inventory.webp" alt="v0.16.0 inventory" /></a></td>
-    <td><a href="./docs/media/history/v0.18.0/inventory.webp"><img src="./docs/media/history/v0.18.0/inventory.webp" alt="v0.18.0 inventory" /></a></td>
-    <td><a href="./docs/media/history/v0.20.0/inventory.webp"><img src="./docs/media/history/v0.20.0/inventory.webp" alt="v0.20.0 inventory" /></a></td>
-    <td><a href="./docs/media/history/v0.21.0/inventory.webp"><img src="./docs/media/history/v0.21.0/inventory.webp" alt="v0.21.0 inventory" /></a></td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/forest-fire.webp"><img src="./docs/media/v0.22/forest-fire.webp" alt="Forest fire" /></a><br />
+      <sub><strong>Forest fires:</strong> lightning sets trees alight, rain puts the fire out.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/map-ship-route.webp"><img src="./docs/media/v0.22/map-ship-route.webp" alt="Map with the dashed route of the freighter" /></a><br />
+      <sub><strong>Map:</strong> the route of the ship, the deep metro and all new places.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/balloon.webp"><img src="./docs/media/v0.22/balloon.webp" alt="Hot-air balloon above the coast" /></a><br />
+      <sub><strong>Hot-air balloon:</strong> build one and let the wind carry you over the island.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/polar-bear.webp"><img src="./docs/media/v0.22/polar-bear.webp" alt="Polar bear on a snow field" /></a><br />
+      <sub><strong>Polar bear:</strong> the heaviest animal of the snow fields.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/crocodile.webp"><img src="./docs/media/v0.22/crocodile.webp" alt="Crocodile on the shore" /></a><br />
+      <sub><strong>Saltmarsh crocodile:</strong> basks on the bank and swims after its prey.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="./docs/media/v0.22/fox.webp"><img src="./docs/media/v0.22/fox.webp" alt="Island fox leaping through flowers" /></a><br />
+      <sub><strong>Island fox:</strong> every land animal has a new coat and gait.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Visual evolution: `v0.15.0` → `v0.22.0`
+
+Every version since `v0.15.0`, none left out. Each was built from its own tag and photographed on the same day and computer: **Ultra** preset, 1920 × 1080, seed `731942`, 10:30, clear sky.
+
+- `v0.15.0`–`v0.18.0` share one island (world revision 6). `v0.19.0` brought a new island, so forest, coast, meadow and mountain show the matching view there, not the same spot.
+- Shader styles exist since `v0.19.0`; from there on the pictures use the style **Ultra**. Older versions have one look only.
+
+### Landscape
+
+<table>
+  <tr>
+    <th width="10%">Version</th>
+    <th width="22.5%">Forest</th>
+    <th width="22.5%">Coast</th>
+    <th width="22.5%">Meadow</th>
+    <th width="22.5%">Mountain ridge</th>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.15.0</code></strong><br /><sub>rev 6</sub></td>
+    <td><a href="./docs/media/versions/v0.15.0/forest.webp"><img src="./docs/media/versions/v0.15.0/forest.webp" alt="v0.15.0 forest" /></a></td>
+    <td><a href="./docs/media/versions/v0.15.0/coast.webp"><img src="./docs/media/versions/v0.15.0/coast.webp" alt="v0.15.0 coast" /></a></td>
+    <td><a href="./docs/media/versions/v0.15.0/meadow.webp"><img src="./docs/media/versions/v0.15.0/meadow.webp" alt="v0.15.0 meadow" /></a></td>
+    <td><a href="./docs/media/versions/v0.15.0/mountain.webp"><img src="./docs/media/versions/v0.15.0/mountain.webp" alt="v0.15.0 mountain ridge" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.16.0</code></strong><br /><sub>rev 6</sub></td>
+    <td><a href="./docs/media/versions/v0.16.0/forest.webp"><img src="./docs/media/versions/v0.16.0/forest.webp" alt="v0.16.0 forest" /></a></td>
+    <td><a href="./docs/media/versions/v0.16.0/coast.webp"><img src="./docs/media/versions/v0.16.0/coast.webp" alt="v0.16.0 coast" /></a></td>
+    <td><a href="./docs/media/versions/v0.16.0/meadow.webp"><img src="./docs/media/versions/v0.16.0/meadow.webp" alt="v0.16.0 meadow" /></a></td>
+    <td><a href="./docs/media/versions/v0.16.0/mountain.webp"><img src="./docs/media/versions/v0.16.0/mountain.webp" alt="v0.16.0 mountain ridge" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.17.0</code></strong><br /><sub>rev 6</sub></td>
+    <td><a href="./docs/media/versions/v0.17.0/forest.webp"><img src="./docs/media/versions/v0.17.0/forest.webp" alt="v0.17.0 forest" /></a></td>
+    <td><a href="./docs/media/versions/v0.17.0/coast.webp"><img src="./docs/media/versions/v0.17.0/coast.webp" alt="v0.17.0 coast" /></a></td>
+    <td><a href="./docs/media/versions/v0.17.0/meadow.webp"><img src="./docs/media/versions/v0.17.0/meadow.webp" alt="v0.17.0 meadow" /></a></td>
+    <td><a href="./docs/media/versions/v0.17.0/mountain.webp"><img src="./docs/media/versions/v0.17.0/mountain.webp" alt="v0.17.0 mountain ridge" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.18.0</code></strong><br /><sub>rev 6</sub></td>
+    <td><a href="./docs/media/versions/v0.18.0/forest.webp"><img src="./docs/media/versions/v0.18.0/forest.webp" alt="v0.18.0 forest" /></a></td>
+    <td><a href="./docs/media/versions/v0.18.0/coast.webp"><img src="./docs/media/versions/v0.18.0/coast.webp" alt="v0.18.0 coast" /></a></td>
+    <td><a href="./docs/media/versions/v0.18.0/meadow.webp"><img src="./docs/media/versions/v0.18.0/meadow.webp" alt="v0.18.0 meadow" /></a></td>
+    <td><a href="./docs/media/versions/v0.18.0/mountain.webp"><img src="./docs/media/versions/v0.18.0/mountain.webp" alt="v0.18.0 mountain ridge" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.19.0</code></strong><br /><sub>rev 9</sub></td>
+    <td><a href="./docs/media/versions/v0.19.0/forest.webp"><img src="./docs/media/versions/v0.19.0/forest.webp" alt="v0.19.0 forest" /></a></td>
+    <td><a href="./docs/media/versions/v0.19.0/coast.webp"><img src="./docs/media/versions/v0.19.0/coast.webp" alt="v0.19.0 coast" /></a></td>
+    <td><a href="./docs/media/versions/v0.19.0/meadow.webp"><img src="./docs/media/versions/v0.19.0/meadow.webp" alt="v0.19.0 meadow" /></a></td>
+    <td><a href="./docs/media/versions/v0.19.0/mountain.webp"><img src="./docs/media/versions/v0.19.0/mountain.webp" alt="v0.19.0 mountain ridge" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.20.0</code></strong><br /><sub>rev 13</sub></td>
+    <td><a href="./docs/media/versions/v0.20.0/forest.webp"><img src="./docs/media/versions/v0.20.0/forest.webp" alt="v0.20.0 forest" /></a></td>
+    <td><a href="./docs/media/versions/v0.20.0/coast.webp"><img src="./docs/media/versions/v0.20.0/coast.webp" alt="v0.20.0 coast" /></a></td>
+    <td><a href="./docs/media/versions/v0.20.0/meadow.webp"><img src="./docs/media/versions/v0.20.0/meadow.webp" alt="v0.20.0 meadow" /></a></td>
+    <td><a href="./docs/media/versions/v0.20.0/mountain.webp"><img src="./docs/media/versions/v0.20.0/mountain.webp" alt="v0.20.0 mountain ridge" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.21.0</code></strong><br /><sub>rev 14</sub></td>
+    <td><a href="./docs/media/versions/v0.21.0/forest.webp"><img src="./docs/media/versions/v0.21.0/forest.webp" alt="v0.21.0 forest" /></a></td>
+    <td><a href="./docs/media/versions/v0.21.0/coast.webp"><img src="./docs/media/versions/v0.21.0/coast.webp" alt="v0.21.0 coast" /></a></td>
+    <td><a href="./docs/media/versions/v0.21.0/meadow.webp"><img src="./docs/media/versions/v0.21.0/meadow.webp" alt="v0.21.0 meadow" /></a></td>
+    <td><a href="./docs/media/versions/v0.21.0/mountain.webp"><img src="./docs/media/versions/v0.21.0/mountain.webp" alt="v0.21.0 mountain ridge" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.22.0</code></strong><br /><sub>rev 16</sub></td>
+    <td><a href="./docs/media/versions/v0.22.0/forest.webp"><img src="./docs/media/versions/v0.22.0/forest.webp" alt="v0.22.0 forest" /></a></td>
+    <td><a href="./docs/media/versions/v0.22.0/coast.webp"><img src="./docs/media/versions/v0.22.0/coast.webp" alt="v0.22.0 coast" /></a></td>
+    <td><a href="./docs/media/versions/v0.22.0/meadow.webp"><img src="./docs/media/versions/v0.22.0/meadow.webp" alt="v0.22.0 meadow" /></a></td>
+    <td><a href="./docs/media/versions/v0.22.0/mountain.webp"><img src="./docs/media/versions/v0.22.0/mountain.webp" alt="v0.22.0 mountain ridge" /></a></td>
   </tr>
 </table>
 
 <details>
-<summary><strong>Full 6-version archive (`v0.16.0`, `v0.17.0`, `v0.18.0`, `v0.19.0`, `v0.20.0`, `v0.21.0`)</strong></summary>
+<summary><strong>Menu, first view and inventory of all eight versions</strong></summary>
 
-#### `v0.16.0` (rev 6)
 <table>
   <tr>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.16.0/menu.webp"><img src="./docs/media/history/v0.16.0/menu.webp" alt="v0.16.0 menu" /></a><br /><sub>Menu</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.16.0/spawn.webp"><img src="./docs/media/history/v0.16.0/spawn.webp" alt="v0.16.0 spawn" /></a><br /><sub>Spawn</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.16.0/landscape.webp"><img src="./docs/media/history/v0.16.0/landscape.webp" alt="v0.16.0 landscape" /></a><br /><sub>Landscape (equiv.)</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.16.0/inventory.webp"><img src="./docs/media/history/v0.16.0/inventory.webp" alt="v0.16.0 inventory" /></a><br /><sub>Inventory</sub></td>
+    <th width="10%">Version</th>
+    <th width="30.0%">Main menu</th>
+    <th width="30.0%">First view</th>
+    <th width="30.0%">Inventory</th>
   </tr>
-</table>
-
-#### `v0.17.0` (rev 6)
-<table>
   <tr>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.17.0/menu.webp"><img src="./docs/media/history/v0.17.0/menu.webp" alt="v0.17.0 menu" /></a><br /><sub>Menu</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.17.0/spawn.webp"><img src="./docs/media/history/v0.17.0/spawn.webp" alt="v0.17.0 spawn" /></a><br /><sub>Spawn</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.17.0/landscape.webp"><img src="./docs/media/history/v0.17.0/landscape.webp" alt="v0.17.0 landscape" /></a><br /><sub>Landscape (equiv.)</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.17.0/inventory.webp"><img src="./docs/media/history/v0.17.0/inventory.webp" alt="v0.17.0 inventory" /></a><br /><sub>Inventory</sub></td>
+    <td align="center"><strong><code>v0.15.0</code></strong><br /><sub>rev 6</sub></td>
+    <td><a href="./docs/media/versions/v0.15.0/menu.webp"><img src="./docs/media/versions/v0.15.0/menu.webp" alt="v0.15.0 main menu" /></a></td>
+    <td><a href="./docs/media/versions/v0.15.0/spawn.webp"><img src="./docs/media/versions/v0.15.0/spawn.webp" alt="v0.15.0 first view" /></a></td>
+    <td><a href="./docs/media/versions/v0.15.0/inventory.webp"><img src="./docs/media/versions/v0.15.0/inventory.webp" alt="v0.15.0 inventory" /></a></td>
   </tr>
-</table>
-
-#### `v0.18.0` (rev 6)
-<table>
   <tr>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.18.0/menu.webp"><img src="./docs/media/history/v0.18.0/menu.webp" alt="v0.18.0 menu" /></a><br /><sub>Menu</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.18.0/spawn.webp"><img src="./docs/media/history/v0.18.0/spawn.webp" alt="v0.18.0 spawn" /></a><br /><sub>Spawn</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.18.0/landscape.webp"><img src="./docs/media/history/v0.18.0/landscape.webp" alt="v0.18.0 landscape" /></a><br /><sub>Landscape (equiv.)</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.18.0/inventory.webp"><img src="./docs/media/history/v0.18.0/inventory.webp" alt="v0.18.0 inventory" /></a><br /><sub>Inventory</sub></td>
+    <td align="center"><strong><code>v0.16.0</code></strong><br /><sub>rev 6</sub></td>
+    <td><a href="./docs/media/versions/v0.16.0/menu.webp"><img src="./docs/media/versions/v0.16.0/menu.webp" alt="v0.16.0 main menu" /></a></td>
+    <td><a href="./docs/media/versions/v0.16.0/spawn.webp"><img src="./docs/media/versions/v0.16.0/spawn.webp" alt="v0.16.0 first view" /></a></td>
+    <td><a href="./docs/media/versions/v0.16.0/inventory.webp"><img src="./docs/media/versions/v0.16.0/inventory.webp" alt="v0.16.0 inventory" /></a></td>
   </tr>
-</table>
-
-#### `v0.19.0` (rev 9)
-<table>
   <tr>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.19.0/menu.webp"><img src="./docs/media/history/v0.19.0/menu.webp" alt="v0.19.0 menu" /></a><br /><sub>Menu</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.19.0/spawn.webp"><img src="./docs/media/history/v0.19.0/spawn.webp" alt="v0.19.0 spawn" /></a><br /><sub>Spawn</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.19.0/landscape.webp"><img src="./docs/media/history/v0.19.0/landscape.webp" alt="v0.19.0 landscape" /></a><br /><sub>Landscape (equiv.)</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.19.0/inventory.webp"><img src="./docs/media/history/v0.19.0/inventory.webp" alt="v0.19.0 inventory" /></a><br /><sub>Inventory</sub></td>
+    <td align="center"><strong><code>v0.17.0</code></strong><br /><sub>rev 6</sub></td>
+    <td><a href="./docs/media/versions/v0.17.0/menu.webp"><img src="./docs/media/versions/v0.17.0/menu.webp" alt="v0.17.0 main menu" /></a></td>
+    <td><a href="./docs/media/versions/v0.17.0/spawn.webp"><img src="./docs/media/versions/v0.17.0/spawn.webp" alt="v0.17.0 first view" /></a></td>
+    <td><a href="./docs/media/versions/v0.17.0/inventory.webp"><img src="./docs/media/versions/v0.17.0/inventory.webp" alt="v0.17.0 inventory" /></a></td>
   </tr>
-</table>
-
-#### `v0.20.0` (rev 13)
-<table>
   <tr>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.20.0/menu.webp"><img src="./docs/media/history/v0.20.0/menu.webp" alt="v0.20.0 menu" /></a><br /><sub>Menu</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.20.0/spawn.webp"><img src="./docs/media/history/v0.20.0/spawn.webp" alt="v0.20.0 spawn" /></a><br /><sub>Spawn</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.20.0/landscape.webp"><img src="./docs/media/history/v0.20.0/landscape.webp" alt="v0.20.0 landscape" /></a><br /><sub>Landscape (equiv.)</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.20.0/inventory.webp"><img src="./docs/media/history/v0.20.0/inventory.webp" alt="v0.20.0 inventory" /></a><br /><sub>Inventory</sub></td>
+    <td align="center"><strong><code>v0.18.0</code></strong><br /><sub>rev 6</sub></td>
+    <td><a href="./docs/media/versions/v0.18.0/menu.webp"><img src="./docs/media/versions/v0.18.0/menu.webp" alt="v0.18.0 main menu" /></a></td>
+    <td><a href="./docs/media/versions/v0.18.0/spawn.webp"><img src="./docs/media/versions/v0.18.0/spawn.webp" alt="v0.18.0 first view" /></a></td>
+    <td><a href="./docs/media/versions/v0.18.0/inventory.webp"><img src="./docs/media/versions/v0.18.0/inventory.webp" alt="v0.18.0 inventory" /></a></td>
   </tr>
-</table>
-
-#### `v0.21.0` (rev 14)
-<table>
   <tr>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.21.0/menu.webp"><img src="./docs/media/history/v0.21.0/menu.webp" alt="v0.21.0 menu" /></a><br /><sub>Menu</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.21.0/spawn.webp"><img src="./docs/media/history/v0.21.0/spawn.webp" alt="v0.21.0 spawn" /></a><br /><sub>Spawn</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.21.0/landscape.webp"><img src="./docs/media/history/v0.21.0/landscape.webp" alt="v0.21.0 landscape" /></a><br /><sub>Landscape (equiv.)</sub></td>
-    <td width="25%" align="center"><a href="./docs/media/history/v0.21.0/inventory.webp"><img src="./docs/media/history/v0.21.0/inventory.webp" alt="v0.21.0 inventory" /></a><br /><sub>Inventory</sub></td>
+    <td align="center"><strong><code>v0.19.0</code></strong><br /><sub>rev 9</sub></td>
+    <td><a href="./docs/media/versions/v0.19.0/menu.webp"><img src="./docs/media/versions/v0.19.0/menu.webp" alt="v0.19.0 main menu" /></a></td>
+    <td><a href="./docs/media/versions/v0.19.0/spawn.webp"><img src="./docs/media/versions/v0.19.0/spawn.webp" alt="v0.19.0 first view" /></a></td>
+    <td><a href="./docs/media/versions/v0.19.0/inventory.webp"><img src="./docs/media/versions/v0.19.0/inventory.webp" alt="v0.19.0 inventory" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.20.0</code></strong><br /><sub>rev 13</sub></td>
+    <td><a href="./docs/media/versions/v0.20.0/menu.webp"><img src="./docs/media/versions/v0.20.0/menu.webp" alt="v0.20.0 main menu" /></a></td>
+    <td><a href="./docs/media/versions/v0.20.0/spawn.webp"><img src="./docs/media/versions/v0.20.0/spawn.webp" alt="v0.20.0 first view" /></a></td>
+    <td><a href="./docs/media/versions/v0.20.0/inventory.webp"><img src="./docs/media/versions/v0.20.0/inventory.webp" alt="v0.20.0 inventory" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.21.0</code></strong><br /><sub>rev 14</sub></td>
+    <td><a href="./docs/media/versions/v0.21.0/menu.webp"><img src="./docs/media/versions/v0.21.0/menu.webp" alt="v0.21.0 main menu" /></a></td>
+    <td><a href="./docs/media/versions/v0.21.0/spawn.webp"><img src="./docs/media/versions/v0.21.0/spawn.webp" alt="v0.21.0 first view" /></a></td>
+    <td><a href="./docs/media/versions/v0.21.0/inventory.webp"><img src="./docs/media/versions/v0.21.0/inventory.webp" alt="v0.21.0 inventory" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong><code>v0.22.0</code></strong><br /><sub>rev 16</sub></td>
+    <td><a href="./docs/media/versions/v0.22.0/menu.webp"><img src="./docs/media/versions/v0.22.0/menu.webp" alt="v0.22.0 main menu" /></a></td>
+    <td><a href="./docs/media/versions/v0.22.0/spawn.webp"><img src="./docs/media/versions/v0.22.0/spawn.webp" alt="v0.22.0 first view" /></a></td>
+    <td><a href="./docs/media/versions/v0.22.0/inventory.webp"><img src="./docs/media/versions/v0.22.0/inventory.webp" alt="v0.22.0 inventory" /></a></td>
   </tr>
 </table>
 
@@ -288,7 +390,7 @@ Same island seed (`731942`) and matched camera coordinates on both builds:
 Requirements: **Node.js 22** and **npm**.
 
 ```bash
-git clone --single-branch --branch dev/v0.21.0-survival-2 https://github.com/rsvora-bit/Tideland.git
+git clone --single-branch --branch dev/v0.22.0-outpost-fauna-2 https://github.com/rsvora-bit/Tideland.git
 cd Tideland
 npm ci
 npm run dev
@@ -302,22 +404,26 @@ npm run build
 npm run preview
 ```
 
-- Detailed Windows playtest checklist: [`docs/v0.21/WINDOWS-PLAYTEST.md`](./docs/v0.21/WINDOWS-PLAYTEST.md)
+- Playtest checklists: [`docs/v0.22/PLAYTEST.md`](./docs/v0.22/PLAYTEST.md) (Czech) · [`docs/v0.21/WINDOWS-PLAYTEST.md`](./docs/v0.21/WINDOWS-PLAYTEST.md)
 - Full change history & unreleased candidate notes: [`CHANGELOG.md`](./CHANGELOG.md)
-- Planning & stage measurements: [`docs/V0.21.0-SURVIVAL-2-PLAN.md`](./docs/V0.21.0-SURVIVAL-2-PLAN.md) · [`docs/v0.21/INTEGRATION.md`](./docs/v0.21/INTEGRATION.md)
+- Planning & stage measurements: [`docs/V0.21.0-SURVIVAL-2-PLAN.md`](./docs/V0.21.0-SURVIVAL-2-PLAN.md) · [`docs/v0.21/INTEGRATION.md`](./docs/v0.21/INTEGRATION.md) · [`docs/v0.22/PERFORMANCE.md`](./docs/v0.22/PERFORMANCE.md)
 
-**Source version:** v0.21.0 / EA-21.0
+**Source version:** v0.22.0 / EA-22.0
+
+Everything can be tried at once: press F1, type `testmode on`, then for example `ship dock`; see the [console commands](./docs/CONSOLE-COMMANDS.md).
 
 ## Release timeline & links
 
 | Release | Date (UTC) | Highlights | Links |
 | --- | --- | --- | --- |
-| `v0.21.0` | In development | Survival 2.0, Large/Small Oil Rigs, Stage T combat, 3D survivor, footprints | [Playtest guide](./docs/v0.21/WINDOWS-PLAYTEST.md) · [Changelog](./CHANGELOG.md) |
+| `v0.22.0` | 2027-01-02 | Outpost, Harbor, deep metro under the whole map, horses, new animals, garden, cargo ship, balloon, wrecks | [State of each area](./docs/v0.22/) · [Changelog](./CHANGELOG.md) |
+| **v0.21.0** | 2026-12-29 | Survival 2.0, Large/Small Oil Rigs, Stage T combat, 3D survivor, footprints | [Playtest guide](./docs/v0.21/WINDOWS-PLAYTEST.md) · [Changelog](./CHANGELOG.md) |
 | **v0.20.0** | 2026-12-27 | World & Survival Overhaul — roads, rail, metro, snowfall, deep sea & labs | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0) · [Notes](./docs/releases/v0.20.0.md) |
 | **v0.19.0** | 2026-12-25 | Player Experience — reworked island visual overhaul, map & drawn research tree | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0) · [Notes](./docs/releases/v0.19.0.md) |
 | **v0.18.0** | 2026-12-17 | Living World — fauna, dynamic weather, coastal scavenging & salvage | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.18.0) · [Notes](./docs/releases/v0.18.0.md) |
 | **v0.17.0** | 2026-12-14 | World Overhaul — Development Island, world survival foundations & materials | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.17.0) |
 | **v0.16.0** | 2026-12-06 | Interface & Benchmark 2.0 — reworked menus, save slots & benchmarks | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.16.0) |
+| **v0.15.0** | 2026-12-05 | First version of this comparison | [GitHub tag](https://github.com/rsvora-bit/Tideland/tree/v0.15.0) |
 
 ---
 

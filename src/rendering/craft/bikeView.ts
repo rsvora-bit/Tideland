@@ -17,6 +17,8 @@ export class BikeView{
     const scene=await loadModelsV6('bike_v15'),made=await surfaces.apply([scene],'prop',wetness);for(const [slot,m] of made){this.own.push(m);trainMaterial(m,slot);}
     scene.updateMatrixWorld(true);scene.traverse(o=>{if(!(o instanceof THREE.Mesh))return;const [,lod,slot,part='']=o.name.split('__') as [string,string,string,string?],geometry=o.geometry as THREE.BufferGeometry;geometry.applyMatrix4(o.matrixWorld);this.own.push(geometry);this.parts[Number(lod.slice(3))]!.push({geometry,material:made.get(slot)!,slot,part:part.replace(/\.\d+$/,'')});});this.ready=true;
   }
+  /** Both gloves of the rider, in the frame of the bicycle. */
+  get gloves():{geometry:THREE.BufferGeometry;material:THREE.Material}[]{return this.parts[0]!.filter(p=>p.part==='hands');}
   sync(list:readonly Bike[]):void{if(!this.ready)return;const live=new Set(list.map(b=>b.id));for(const [id,v] of this.views)if(!live.has(id)){v.root.removeFromParent();this.views.delete(id);}for(const b of list)if(!this.views.has(b.id))this.views.set(b.id,this.make());}
   private make():View{
     const root=new THREE.Group(),v:View={root,levels:[],pivots:new Map(),rider:[],shown:-1};root.name='Bicycle';

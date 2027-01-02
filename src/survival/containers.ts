@@ -9,7 +9,7 @@ import {HOMESTEAD_RADIUS,isPlayerPlaceableStationKind} from './stations';
 export const CONTAINER_REVISION=9;
 /** Which kinds a new island gets; written into its save. */
 export const LOOT_EDITION=2;
-export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;/** Stands on a built floor below the ground. */floor?:boolean;/** Nailed shut: needs a pry bar and holds more. */nailed?:boolean;/** Swims on the sea. */float?:boolean;/** Opens only by a clock, under this name in the save. */lock?:string;/** What lies in it for certain, on top of the rest. */prize?:readonly ItemStack[]}
+export interface ContainerSpot {id:string;kind:ContainerKind;x:number;y:number;z:number;yaw:number;/** Stands on a built floor below the ground. */floor?:boolean;/** Far below the island: what the player builds above does not matter to it. */deep?:boolean;/** Nailed shut: needs a pry bar and holds more. */nailed?:boolean;/** Swims on the sea. */float?:boolean;/** Opens only by a clock, under this name in the save. */lock?:string;/** What lies in it for certain, on top of the rest. */prize?:readonly ItemStack[]}
 export interface ContainerRule {/** Hit points of a whole one; 0 means it is opened by hand. */hp:number;/** Seconds of play until it is back. */renew:number;/** Things it holds at least. */least:number;loot:readonly {item:ItemId;min:number;max:number;chance:number}[]}
 export const CONTAINERS:Readonly<Record<ContainerKind,ContainerRule>>={
   barrelBlue:{hp:50,renew:1500,least:1,loot:[{item:'scrap',min:2,max:5,chance:1},{item:'metal',min:6,max:14,chance:.3},{item:'wiring',min:1,max:1,chance:.2},{item:'gears',min:1,max:1,chance:.14},{item:'rope',min:1,max:1,chance:0.1},{item:'tarp',min:1,max:1,chance:0.06}]},
@@ -59,8 +59,10 @@ const memories=(state:GameState):ContainerMemories=>ensureProgression(state).con
 export const containerPresent=(state:GameState,id:string)=>state.progression?.containers?.[id]?.emptied===undefined;
 /** Empties a container and hands out its contents once; null when it is already empty. */
 export function emptyContainer(state:GameState,seed:number,spot:ContainerSpot):ItemStack[]|null{
-  if(!containerPresent(state,spot.id))return null;const all=memories(state),cycle=all[spot.id]?.cycle??0;all[spot.id]={cycle,emptied:state.elapsed};return [...containerLoot(seed,spot.id,spot.kind,cycle),...(spot.nailed?nailedLoot(seed,spot.id,cycle):[]),...rareLoot(seed,spot.id,spot.kind,cycle),...(spot.prize??[]).map(stack=>({...stack}))];
+  if(!containerPresent(state,spot.id))return null;const loot=peekContainer(state,seed,spot),all=memories(state);all[spot.id]={cycle:all[spot.id]?.cycle??0,emptied:state.elapsed};return loot;
 }
+/** What lies in the one that stands there now, or lay in the one just opened. The plate of a crate is written from it. */
+export function peekContainer(state:GameState,seed:number,spot:ContainerSpot):ItemStack[]{const cycle=state.progression?.containers?.[spot.id]?.cycle??0;return [...containerLoot(seed,spot.id,spot.kind,cycle),...(spot.nailed?nailedLoot(seed,spot.id,cycle):[]),...rareLoot(seed,spot.id,spot.kind,cycle),...(spot.prize??[]).map(stack=>({...stack}))];}
 /** Hit points left, read from the saved state. */
 export function containerHealth(state:GameState,spot:ContainerSpot):number{const max=CONTAINERS[spot.kind].hp;return containerPresent(state,spot.id)?Math.max(0,max-(state.progression?.containers?.[spot.id]?.damage??0)):0;}
 /** One blow. A container breaks and gives its contents exactly once, however fast the blows come. */
@@ -75,7 +77,7 @@ export const CONTAINER_NEAR=45,CONTAINER_SEEN=200,CONTAINER_BASE=22;
 export function renewContainers(state:GameState,spots:readonly ContainerSpot[],view:Viewer):string[]{
   const all=state.progression?.containers;if(!all)return [];const back:string[]=[];
   for(const spot of spots){const memory=all[spot.id];if(memory?.emptied===undefined||state.elapsed-memory.emptied<CONTAINERS[spot.kind].renew)continue;
-    const dx=spot.x-view.x,dz=spot.z-view.z,d=Math.hypot(dx,dz);if(d<CONTAINER_NEAR||d<CONTAINER_SEEN&&(dx*view.fx+dz*view.fz)/d>-.05||insideBase(state,spot))continue;
+    const dx=spot.x-view.x,dz=spot.z-view.z,d=Math.hypot(dx,dz);if(d<CONTAINER_NEAR||d<CONTAINER_SEEN&&(dx*view.fx+dz*view.fz)/d>-.05||!spot.deep&&insideBase(state,spot))continue;
     all[spot.id]={cycle:memory.cycle+1};back.push(spot.id);}
   return back;
 }
@@ -101,7 +103,7 @@ const MORE_AT_SITE:Readonly<Record<number,readonly ContainerKind[]>>={0:['toolCh
 export const CRATE_START=250,SUNKEN={COUNT:14,APART:110,SHALLOW:-3,DEEP:-6.5} as const;
 export interface ContainerGround {seed:number;heightAt(x:number,z:number):number;/** Dry, level ground without trees, rocks, buildings or road. */free(x:number,z:number,room:number):boolean;
   sites:readonly {id:string;kind:number;x:number;z:number}[];trails:readonly (readonly {x:number;z:number}[])[];/** How much wider than an old path each of them is. */verge?(trail:number):number;
-  /** Present for islands that also get the containers of v0.20. */more?:{half:number;start:{x:number;z:number};seaFree(x:number,z:number,room:number):boolean}}
+  /** Present for islands that also get the containers of v0.20. */more?:{/** Chests in the rooms of the large wrecks. Each takes the place of one that would lie loose on the sand, so there are not more of them. */inside?:readonly ContainerSpot[];half:number;start:{x:number;z:number};seaFree(x:number,z:number,room:number):boolean}}
 /** Decides once per world where containers stand. Only the generated world counts, never what the player did, so names and places stay the same in every session. */
 export function planContainers(ground:ContainerGround):ContainerSpot[]{
   const out:ContainerSpot[]=[],put=(id:string,kind:ContainerKind,x:number,z:number,yaw:number)=>{if(out.length>=MAX_CONTAINERS||!ground.free(x,z,ROOM[kind])||out.some(o=>Math.hypot(o.x-x,o.z-z)<ROOM[kind]+ROOM[o.kind]+.12))return false;
@@ -123,7 +125,8 @@ export function planContainers(ground:ContainerGround):ContainerSpot[]{
   const rand=randomSource((ground.seed+40487)|0),sunk:{x:number;z:number}[]=[];let placed=0;
   // One chest beside every sunken boat, on the sand between the spilled crates.
   for(const site of ground.sites){if(site.kind!==18)continue;const lot=randomSource((ground.seed+hash(`${site.id}:chest`))|0);for(let i=0;i<60;i++){const a=lot()*Math.PI*2,r=4.6+lot()*2.4+i*.03,x=site.x+Math.cos(a)*r,z=site.z+Math.sin(a)*r,y=ground.heightAt(x,z);if(y>-2.6||!more.seaFree(x,z,ROOM.sunkenChest))continue;out.push({id:`${site.id}-chest`,kind:'sunkenChest',x,y:y-.01,z,yaw:lot()*Math.PI*2});sunk.push({x,z});break;}}
-  for(let tries=0;tries<6000&&placed<SUNKEN.COUNT&&out.length<MAX_CONTAINERS;tries++){const x=(rand()*2-1)*more.half*.96,z=(rand()*2-1)*more.half*.96,yaw=rand()*Math.PI*2,y=ground.heightAt(x,z);if(y>SUNKEN.SHALLOW||y<SUNKEN.DEEP||sunk.some(o=>Math.hypot(o.x-x,o.z-z)<SUNKEN.APART)||!more.seaFree(x,z,ROOM.sunkenChest))continue;
+  const inside=more.inside??[],loose=SUNKEN.COUNT-inside.length;for(const chest of inside){out.push({...chest});sunk.push(chest);}
+  for(let tries=0;tries<6000&&placed<loose&&out.length<MAX_CONTAINERS;tries++){const x=(rand()*2-1)*more.half*.96,z=(rand()*2-1)*more.half*.96,yaw=rand()*Math.PI*2,y=ground.heightAt(x,z);if(y>SUNKEN.SHALLOW||y<SUNKEN.DEEP||sunk.some(o=>Math.hypot(o.x-x,o.z-z)<SUNKEN.APART)||!more.seaFree(x,z,ROOM.sunkenChest))continue;
     let shore=false;for(let i=0;i<16&&!shore;i++)for(const r of [15,30,45])if(ground.heightAt(x+Math.cos(i*.3927)*r,z+Math.sin(i*.3927)*r)>.3)shore=true;if(!shore)continue; // Within a short swim of dry land.
     out.push({id:`sunken-${placed++}`,kind:'sunkenChest',x,y:y-.01,z,yaw});sunk.push({x,z});}
   return out;

@@ -1,7 +1,8 @@
 import {describe,expect,it} from 'vitest';
-import {biteDelay,CATCH,FISHING,fishingSpot,FishingLine,fishLeft,stockSize,takeFish,validFishing,whichFish,type FishingMemory,type FishingSpot,type FishName,type LineEvent} from '../../../src/survival/fishing';
+import {baited,biteDelay,CATCH,FISHING,kindOf,fishingSpot,FishingLine,fishLeft,stockSize,takeFish,validFishing,whichFish,type FishingMemory,type FishingSpot,type FishName,type LineEvent} from '../../../src/survival/fishing';
 import {GameSimulation} from '../../../src/simulation/GameSimulation';
 import {accepts,createStation,stationStatus,tickStation,validateStations} from '../../../src/survival/stations';
+import {fishFigure} from '../../../src/rendering/fishModels';
 import {freshSchools} from '../../../src/world/fishLife';
 import {carveFreshWater,DEVELOPMENT_FRESH_WATER as PLAN} from '../../../src/world/freshWater';
 import {copyInventory} from '../../../src/inventory/inventory';
@@ -61,3 +62,18 @@ describe('trap and cooking',()=>{
 describe('fish of lakes and rivers',()=>{
   it('swim between the bed and the surface',()=>{const list=freshSchools(42,PLAN,ground);expect(list.length).toBeGreaterThan(0);for(const s of list){expect(s.high).toBeGreaterThan(s.low);expect(s.low).toBeGreaterThan(ground(s.x,s.z));}expect(list).toEqual(freshSchools(42,PLAN,ground));});
 });
+describe('kinds and baits of v0.22',()=>{
+  const spots:FishingSpot[]=[lake,{...lake,depth:.8},{...lake,flow:.4},{...lake,fresh:false,depth:.8},{...lake,fresh:false,depth:3},{...lake,fresh:false,depth:14}],N=400;
+  it('a kind always feeds as much as the one it stands for, in any weather and at any hour',()=>{
+    for(const spot of spots)for(const warmth of [.1,.5,.9])for(const marsh of [true,false])for(const hour of [2,7,13,22])for(const rain of [0,1])for(let i=0;i<20;i++)for(let k=0;k<20;k++){const base=whichFish(spot,i/20),kind=kindOf(base,spot,{warmth,marsh,hour,rain,storm:rain},k/20);expect(CATCH[kind].portions,`${base} ${kind}`).toBe(CATCH[base].portions);}
+  });
+  it('every kind can be caught somewhere',()=>{
+    const seen=new Set<FishName>();for(const spot of spots)for(const warmth of [.1,.9])for(const hour of [2,13])for(const rain of [0,1])for(let i=0;i<20;i++)for(let k=0;k<20;k++)seen.add(kindOf(whichFish(spot,i/20),spot,{warmth,marsh:warmth>.5,hour,rain,storm:rain},k/20));
+    expect([...seen].sort()).toEqual(Object.keys(CATCH).sort());
+  });
+  it('no bait makes food out of nothing',()=>{
+    const mean=(spot:FishingSpot,bait:'bait'|'berries'|'rawMeat')=>{let n=0;for(let i=0;i<N;i++)n+=CATCH[whichFish(spot,baited((i+.5)/N,bait))].portions;return n/N;};
+    for(const spot of spots){expect(mean(spot,'rawMeat')).toBeGreaterThanOrEqual(mean(spot,'bait'));/* the meal on the hook is worth more than what it adds */expect(mean(spot,'rawMeat')-mean(spot,'bait')).toBeLessThan(1);expect(mean(spot,'berries')).toBeLessThanOrEqual(mean(spot,'bait'));}
+  });
+});
+describe('models',()=>{it('every kind has a sound figure of its own length',()=>{for(const name of Object.keys(CATCH) as FishName[]){const g=fishFigure(name),p=g.getAttribute('position').array;expect([...p].every(Number.isFinite),name).toBe(true);g.computeBoundingBox();const b=g.boundingBox!;expect(b.max.z-b.min.z,name).toBeGreaterThan(CATCH[name].size*.95);expect(b.max.z-b.min.z,name).toBeLessThan(CATCH[name].size*1.3);expect(g.index!.count/3).toBeLessThan(5000);}});});

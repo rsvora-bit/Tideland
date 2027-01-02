@@ -2,9 +2,9 @@
   "schema": 1,
   "projectStartDate": "2026-06-13",
   "startDateBasis": "Earliest authored commit in this repository history; the original history includes an early Unity prototype.",
-  "currentPublicVersion": "v0.19.0",
-  "activeBranch": "dev/v0.19.0-player-experience",
-  "currentCheckpoint": "v0.19.0 — Player Experience published on GitHub; v0.20.0 — World & Survival Overhaul planned next",
+  "currentPublicVersion": "v0.21.0",
+  "activeBranch": "dev/v0.22.0-outpost-fauna-2",
+  "currentCheckpoint": "v0.21.0 — Survival 2 published on GitHub; v0.22.0 in development",
   "completedCheckpoints": [
     "Checkpoint 21",
     "Checkpoint 22",
@@ -20,10 +20,10 @@
     "v0.18.0 — Living World published on GitHub (fc9b003e)"
   ],
   "metrics": {
-    "commitCount": 1720,
-    "semanticTagCount": 19,
+    "commitCount": 1740,
+    "semanticTagCount": 21,
     "historicalCaptureCount": 32,
-    "releaseDraftCount": 19
+    "releaseDraftCount": 21
   },
   "statisticsBasis": "Commit count and tag count are derived from git history at build time. Checkpoint and capture counts refer to committed project records. No estimate of hours worked is made."
 }

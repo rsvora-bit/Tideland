@@ -53,6 +53,19 @@
       "pullRequest": 27,
       "additions": 36302,
       "deletions": 1332
+    },
+    {
+      "version": "v0.21.0",
+      "title": "Survival 2",
+      "published": "2026-12-29",
+      "previousTag": "v0.20.0",
+      "commits": 53,
+      "activeCommitDays": 3,
+      "firstCommitDay": "2026-12-27",
+      "lastCommitDay": "2026-12-29",
+      "pullRequest": 28,
+      "additions": 15420,
+      "deletions": 1824
     }
   ]
 }

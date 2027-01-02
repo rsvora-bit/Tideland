@@ -2,16 +2,16 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {PackedPair} from './envArt/worldArtMaterials';
 
-/** Ores of the ordinary world: V4 host rock with its own ore body, shaded without extra textures, and four stages of being mined away. */
+/** Ores of the ordinary world (models: tools/world-art/build_ores_v22.py, high quality metal build_ores_v5.py): host rock with its own ore body, shaded without extra textures, and four stages of being mined away. */
 export type OreKind='stone'|'metal'|'sulfur'|'hqmetal';
 export const ORE_STAGES=4;
 /** 0 = untouched, 3 = last quarter. Derived from the saved amount, so nothing new is stored. */
 export const oreStage=(remaining:number,capacity:number):number=>capacity<=0?0:Math.max(0,Math.min(ORE_STAGES-1,Math.floor((1-remaining/capacity)*ORE_STAGES)));
 
 const LOOK:Record<OreKind,{rock:number;ore:number;dark:number;metal:number;rough:number;veins:number;grain:number}>={
-  stone:{rock:0x8f8b80,ore:0xb3aea0,dark:0x66635b,metal:0,rough:.8,veins:.3,grain:18},
-  metal:{rock:0x786c62,ore:0x94603a,dark:0x5a3a26,metal:.35,rough:.5,veins:.85,grain:26},
-  sulfur:{rock:0x7f796b,ore:0xc4a728,dark:0x83691a,metal:0,rough:.55,veins:.8,grain:34},
+  stone:{rock:0xa9a496,ore:0xc4beae,dark:0x77736a,metal:0,rough:.82,veins:.22,grain:18},
+  metal:{rock:0x806657,ore:0xaebac2,dark:0x7a3d1f,metal:.45,rough:.36,veins:.62,grain:26},
+  sulfur:{rock:0x8b877c,ore:0xd8cc36,dark:0x9a8a1e,metal:0,rough:.42,veins:.85,grain:34},
   hqmetal:{rock:0x5a636b,ore:0xc3d2da,dark:0x6c7f8d,metal:.62,rough:.27,veins:.7,grain:20},
 };
 
@@ -94,9 +94,9 @@ export function oreMaterial(kind:OreKind,surface:PackedPair,wetness:{value:numbe
   const look=LOOK[kind],material=new THREE.MeshStandardMaterial({name:`Ore ${kind}`,vertexColors:true,roughness:.9,metalness:0});
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{orMap:{value:surface.albedo},orNr:{value:surface.nr},orRock:{value:new THREE.Color(look.rock)},orBody:{value:new THREE.Color(look.ore)},orDark:{value:new THREE.Color(look.dark)},orLook:{value:new THREE.Vector4(look.metal,look.rough,look.veins,look.grain)},orWet:wetness});
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float ore;attribute float fresh;varying float vOre;varying float vFresh;varying vec3 vOrePos;varying vec3 vOreNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOre=ore;vFresh=fresh;vOrePos=position;vOreNormal=normal;');
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float ore;attribute float fresh;varying float vOre;varying float vFresh;varying vec3 vOrePos;varying vec3 vOreNormal;varying vec3 vOreOwn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOreOwn=fract(sin(vec3(dot(modelMatrix[3].xz,vec2(12.99,78.23)),dot(modelMatrix[3].xz,vec2(39.35,11.14)),dot(modelMatrix[3].xz,vec2(73.16,52.24))))*4375.85);vOre=ore;vFresh=fresh;vOrePos=position;vOreNormal=normal;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-varying float vOre;varying float vFresh;varying vec3 vOrePos;varying vec3 vOreNormal;uniform sampler2D orMap;uniform sampler2D orNr;uniform vec3 orRock;uniform vec3 orBody;uniform vec3 orDark;uniform vec4 orLook;uniform float orWet;float orMask;float orRough;vec3 orTilt;${NOISE}
+varying float vOre;varying float vFresh;varying vec3 vOrePos;varying vec3 vOreNormal;varying vec3 vOreOwn;uniform sampler2D orMap;uniform sampler2D orNr;uniform vec3 orRock;uniform vec3 orBody;uniform vec3 orDark;uniform vec4 orLook;uniform float orWet;float orMask;float orRough;vec3 orTilt;${NOISE}
 float orSheet(vec3 p,vec3 n,float d,float w){float wide=orNoise(p*1.9+d*7.);return 1.-smoothstep(w*.55,w*1.25,abs(dot(p,n)-d+(orNoise(p*2.7)-.5)*.34+(orNoise(p*11.)-.5)*.07)/max(.08,wide*1.5-.32));}`)
       .replace('#include <color_fragment>',`{
 vec3 orN=normalize(vOreNormal),orW=pow(abs(orN),vec3(5.));orW/=orW.x+orW.y+orW.z;vec3 orP=vOrePos*.72;
@@ -104,9 +104,9 @@ vec3 orTex=texture2D(orMap,orP.zy).rgb*orW.x+texture2D(orMap,orP.xz).rgb*orW.y+t
 vec4 orA=texture2D(orNr,orP.zy),orB=texture2D(orNr,orP.xz),orC=texture2D(orNr,orP.xy);orRough=orA.a*orW.x+orB.a*orW.y+orC.a*orW.z;
 orTilt=vec3(0.,orA.y-.5,orA.x-.5)*orW.x+vec3(orB.x-.5,0.,orB.y-.5)*orW.y+vec3(orC.x-.5,orC.y-.5,0.)*orW.z;
 float orGrain=orNoise(vOrePos*orLook.w),orWide=orNoise(vOrePos*2.6+3.1),orLum=dot(orTex,vec3(.3,.59,.11));
-float orVein=max(orSheet(vOrePos,normalize(vec3(.55,.72,.42)),.30,.052),max(orSheet(vOrePos,normalize(vec3(-.68,.61,.40)),.16,.044),orSheet(vOrePos,normalize(vec3(.12,.80,-.59)),.46,.038)))*orLook.z;
+float orVein=max(orSheet(vOrePos,normalize(vec3(.55,.72,.42)),.30+(vOreOwn.x-.5)*.5,.040+vOreOwn.y*.034),max(orSheet(vOrePos,normalize(vec3(-.68,.61,.40)),.16-(vOreOwn.y-.5)*.4,.034+vOreOwn.z*.028),orSheet(vOrePos,normalize(vec3(.12,.80,-.59)),.46,.038)))*orLook.z;
 orMask=max(smoothstep(.35,.65,vOre+(orGrain-.5)*.3),smoothstep(.42,.6,orVein*(.72+orGrain*.5)));
-vec3 orStone=orRock*mix(.5,1.5,smoothstep(.12,.62,orLum))*(.86+orWide*.28);
+/* Every deposit has a tone of its own: greyer, warmer, lighter or darker host rock. */vec3 orOwn=mix(vec3(.80,.86,.94),vec3(1.16,1.04,.86),vOreOwn.x)*(.82+.36*vOreOwn.z);vec3 orStone=orRock*orOwn*mix(.5,1.5,smoothstep(.12,.62,orLum))*(.86+orWide*.28);
 float orStain=smoothstep(.0,.5,orVein)*(1.-orMask)*.55;orStone=mix(orStone,orStone*mix(vec3(1.),orDark*3.2,.6),orStain);
 float orOld=1.-smoothstep(.2,.7,vFresh),orLichen=smoothstep(.56,.74,orNoise(vOrePos*5.3+9.)*.6+orWide*.4)*smoothstep(.1,.8,orN.y)*orOld*(1.-orMask);
 orStone=mix(orStone*(1.+vFresh*.30),vec3(.235,.26,.15)*(.6+orLum),orLichen*.62);

@@ -46,6 +46,12 @@ export class SurvivorFigure{
     this.canvas.width=w;this.canvas.height=h;this.pixels=new Uint8Array(w*h*4);this.target?.setSize(w,h);this.camera.aspect=w/h;
     /* the whole figure with a little air, in a narrow frame as well */const tall=2.12,wide=1.02,half=Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2)),far=Math.max(tall/2/half,wide/2/half/this.camera.aspect)+.25;this.camera.position.set(0,1.10,far);this.camera.lookAt(0,.93,0);this.camera.updateProjectionMatrix();return true;
   }
+  /** Loads, compiles and draws the figure once behind the loading screen, so that the first look into the bag does not wait for any of it. */
+  async prepare(equipment:PlayerEquipment|undefined):Promise<void>{
+    await this.load();if(this.gone||!this.root||!this.target)return;
+    // every piece of clothing is drawn once: what is put on later has its shader and textures as well
+    this.root.traverse(o=>{if(o instanceof THREE.Mesh)o.visible=true;});this.draw();this.outfit='\0';this.update(true,0,equipment);this.since=1;
+  }
   /** Called for every frame of the game; does nothing unless the inventory is open. */
   update(open:boolean,seconds:number,equipment:PlayerEquipment|undefined):void{
     if(!open){this.since=1;return;}

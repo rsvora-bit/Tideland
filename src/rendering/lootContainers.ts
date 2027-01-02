@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import type {CollisionBox} from '../physics/PhysicsWorld';
 import {addModelsV6,loadModelsV6} from './envArt/modelsV6';
 import {tubeLit} from './transport/underMaterial';
-import {HINGES,Hinged,type HingedPart} from './hinged';
+import {HINGES,EMPTY,Hinged,type HingedPart} from './hinged';
 import {disposeObject3DResources} from './resourceOwnership';
 
 export const CONTAINER_KINDS=['barrelBlue','barrelYellow','scrapPile','foodCrate','foodBag','redBarrel','supplyCrate','toolChest','medicalCase','sunkenChest'] as const;
@@ -42,6 +42,7 @@ function paint(geometry:THREE.BufferGeometry,r:number,g:number,b:number):THREE.B
 
 /** Barrels, scrap heaps and food containers of the whole island: one instanced draw per surface and level of detail. */
 export class LootContainers{
+  /** What rays meet. Nothing of it is drawn, so it stays out of the scene the renderer walks through. */private readonly proxies=new THREE.Group();
   readonly root=new THREE.Group();private readonly entries=new Map<string,Entry>();private levels:Level[]=[];private readonly materials=new Map<string,THREE.Material>();private readonly bursts:Burst[]=[];
   private readonly fallback=new THREE.MeshStandardMaterial({name:'container far',vertexColors:true,roughness:.88});private readonly pieceMaterial=new THREE.MeshStandardMaterial({name:'container pieces',vertexColors:true,roughness:.8,side:THREE.DoubleSide});
   private readonly eye=new THREE.Vector3();private readonly drawnFrom=new THREE.Vector3(Infinity,0,0);private dirty=true;private disposed=false;private source:THREE.Object3D|null=null;private modelled=false;private near=new Map<ContainerKind,HingedPart[]>();private clock=0;
@@ -73,7 +74,7 @@ export class LootContainers{
     const entry=this.entries.get(id);if(!entry)return null;if(entry.proxy)return entry.proxy;
     const proxy=new THREE.Object3D();proxy.name=`Container ${id}`;proxy.userData.containerId=id;entry.proxy=proxy;
     proxy.raycast=(caster,hits)=>{const hit=this.visible(entry)?this.meet(entry,caster.ray,caster.far):null;if(hit&&hit.distance>=caster.near)hits.push({distance:hit.distance,point:hit.point,normal:hit.normal,object:proxy});};
-    this.placeProxy(entry);this.root.add(proxy);return proxy;
+    this.placeProxy(entry);this.proxies.add(proxy);return proxy;
   }
   /** Nearest shown container along the ray. */
   raycast(ray:THREE.Ray,far:number):ContainerHit|null{let best:ContainerHit|null=null;for(const entry of this.entries.values()){if(!this.visible(entry))continue;const hit=this.meet(entry,ray,best?.distance??far);if(hit)best=hit;}return best;}
@@ -116,6 +117,16 @@ export class LootContainers{
   private add(kind:ContainerKind,lod:number,geometry:THREE.BufferGeometry,material:THREE.Material,shadow:boolean):void{
     const mesh=new THREE.InstancedMesh(geometry,material,16);mesh.name=`Container ${kind} lod${lod}`;mesh.count=0;mesh.visible=false;mesh.castShadow=shadow;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.raycast=()=>{};this.root.add(mesh);this.levels.push({mesh,kind,lod});
   }
+  /**
+   * Shut containers are drawn as instances, an opened chest and flying pieces as single meshes, and that is another shader of the same material.
+   * One hidden mesh of every such kind stands here from the start, so that the shaders are made while the game loads and not at the first chest: that stopped the game for up to two seconds.
+   */
+  private rehearse():void{
+    const group=new THREE.Group(),seen=new Set<string>();group.name='Containers ahead';group.visible=false;group.position.y=-4000;
+    const one=(geometry:THREE.BufferGeometry,material:THREE.Material,shadow:boolean):void=>{const key=`${material.uuid}|${shadow}|${Object.keys(geometry.attributes).sort().join()}`;if(seen.has(key))return;seen.add(key);const mesh=new THREE.Mesh(geometry,material);mesh.name='Container ahead';mesh.castShadow=shadow;mesh.receiveShadow=true;mesh.raycast=()=>{};group.add(mesh);};
+    for(const parts of this.near.values())for(const part of parts)one(part.geometry,part.material,part.shadow);
+    const plate=new THREE.BoxGeometry(.1,.1,.1);one(plate,EMPTY,false);one(paint(plate.clone(),1,1,1),this.pieceMaterial,true);this.root.add(group);
+  }
   private useModels(source:THREE.Object3D):void{
     source.updateMatrixWorld(true);const far=new Map<ContainerKind,THREE.BufferGeometry[]>(),near:[ContainerKind,number,THREE.BufferGeometry,THREE.Material,string][]=[];
     source.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const [kind,level,slot]=object.name.split('__') as [ContainerKind,string,string],lod=Number(level.slice(3)),geometry=plain(object.geometry as THREE.BufferGeometry,object.matrixWorld);
@@ -127,7 +138,7 @@ export class LootContainers{
     for(const [kind,lod,geometry,material,slot] of near)if(lod===0&&HINGES[kind])this.near.set(kind,[...this.near.get(kind)??[],{geometry,material,slot,shadow:slot!=='glass'}]);
     this.clearLevels();for(const [kind,lod,geometry,material,slot] of near){this.materials.set(slot,material);tubeLit(material);this.add(kind,lod,geometry,material,slot!=='glass'&&lod===0||slot==='enamel'||slot==='planks'||slot==='sheet'||slot==='canvas');}
     for(const [kind,parts] of far){const merged=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());if(!merged)throw new Error(`Container ${kind} far model is inconsistent`);this.add(kind,2,merged,this.fallback,false);}
-    source.traverse(object=>{if(object instanceof THREE.Mesh)(object.geometry as THREE.BufferGeometry).dispose();});this.modelled=true;this.dirty=true;
+    source.traverse(object=>{if(object instanceof THREE.Mesh)(object.geometry as THREE.BufferGeometry).dispose();});this.rehearse();this.modelled=true;this.dirty=true;
   }
   /** Plain shapes of the right size and colour; also what shows while the models load. */
   private useFallback():void{

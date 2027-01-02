@@ -13,6 +13,7 @@ import {layDrop} from './drops';
 import {ensureProgression} from '../survival/progression';
 import {tickPower} from '../survival/power';
 import {sleepHours} from '../survival/comfort';
+import {tickGardens,wildSeed,type GardenAir} from '../survival/garden';
 import {FILL_SECONDS} from '../survival/rainCollectors';
 import {tickUpkeep,type UpkeepDay} from '../survival/upkeep';
 import {canPay,nearbyStores,packAfter,payFrom} from '../crafting/stores';
@@ -43,7 +44,7 @@ const clamp = (value: number): number => Math.max(0, Math.min(100, value));
 const validSlot = (slot: number): boolean => Number.isInteger(slot) && slot >= 0 && slot < INVENTORY.SLOTS;
 
 /** Spent, not worn: a bench cannot put the use back. */
-const NOT_REPAIRED:ReadonlySet<ItemId>=new Set<ItemId>(['electricFuse','blueAccessCard','redAccessCard']);
+const NOT_REPAIRED:ReadonlySet<ItemId>=new Set<ItemId>(['electricFuse','blueAccessCard','redAccessCard','wateringCan']);
 
 export class GameSimulation implements Damageable {
   state: GameState;
@@ -53,6 +54,10 @@ export class GameSimulation implements Damageable {
   testingFreeBuild = false;
   testingNoCostUpgrades = false;
   testingInstantRepair = false;
+  testingInstantCraft = false;
+  /** Test mode with the real rules of research, workbench and materials. */
+  testingRealCosts = false;
+  private get freeCraft():boolean{return this.testingMode&&!this.testingRealCosts;}
   private queueBlocked = false;
   private benchTimer=0;workbenchLevel=0;
 
@@ -153,6 +158,8 @@ export class GameSimulation implements Damageable {
     this.state.nodeChanges[node.id] = node.remaining;
     if (node.remaining === 0) node.depletedAt = this.state.elapsed;
     this.onNotify(`+ ${amount} ${ITEMS[rule.itemId].displayName}`);
+    const seed = node.remaining === 0 ? wildSeed(node, this.state.elapsed) : null;
+    if (seed) { this.giveOrDrop(seed); this.onNotify(`+ 1 ${ITEMS[seed].displayName}`); }
     return { amount, depleted: node.remaining === 0 };
   }
 
@@ -288,7 +295,7 @@ export class GameSimulation implements Damageable {
     if (!Object.entries(effects).some(([key]) => stats[key as keyof typeof stats] < 100) && !TEAS[stack.itemId] && stack.itemId !== 'detoxPills') { this.onNotify('You do not need that right now'); return false; }
     for (const [key, amount] of Object.entries(effects)) stats[key as keyof typeof stats] = clamp(stats[key as keyof typeof stats] + (amount ?? 0));
     this.onNotify(`Used ${ITEMS[stack.itemId].displayName}`);
-    drinkTea(this.state, stack.itemId); if (stack.itemId === 'detoxPills') this.state.player.detox = LASTING.DETOX_SECONDS;
+    drinkTea(this.state, stack.itemId); if (stack.itemId === 'detoxPills') { this.state.player.detox = LASTING.DETOX_SECONDS; delete this.state.player.venom; }
     if (stack.itemId === 'herbTea') this.state.player.warmth = LASTING.TEA_SECONDS;
     // Condition 1 is an empty jug, so it never breaks.
     if (jug) { stack.condition = itemCondition(stack) - 1; return true; }
@@ -319,10 +326,13 @@ export class GameSimulation implements Damageable {
   }
   /** Electric furnaces with power, counted twice a second. */
   private poweredFurnaces=new Set<string>();private powerWait=0;
-  /** Rain in the collectors; sun, wind and batteries twice a second. */
+  /** Roof and frost over a planter; the game knows them, a bare simulation has open mild air. */
+  gardenAir:(s:{id:string;position:Vec3})=>GardenAir=()=>({roof:false,frost:false});private gardenWait=0;
+  /** Rain in the collectors; plants once a second; sun, wind and batteries twice a second. */
   private tickAir(dt:number):void{
     const progress=ensureProgression(this.state),weather=progress.weather.kind,wet=weather==='storm'?1.5:weather==='rain'?1:0;
     if(wet)for(const station of progress.stations)if(station.kind==='rainCollector')station.level=Math.min(1,(station.level??0)+dt*wet/FILL_SECONDS);
+    this.gardenWait+=dt;if(this.gardenWait>=1){tickGardens(progress.stations,this.gardenWait,wet,this.gardenAir);this.gardenWait=0;}
     this.powerWait+=dt;if(this.powerWait<.5)return;tickPower(progress.stations,this.powerWait,{hour:this.state.timeOfDay,weather,elapsed:this.state.elapsed,flow:this.flowAt});this.poweredFurnaces=poweredFurnaceIds(progress.stations);this.powerWait=0;
   }
   /** Night passes in bed: the world goes on, the sleeper gets hungry at half the rate and wakes up healthier. */
@@ -339,15 +349,17 @@ export class GameSimulation implements Damageable {
     const player = this.state.player; if (player.salve) { const used = Math.min(dt, player.salve); player.stats.health = clamp(player.stats.health + used * LASTING.SALVE_HEALTH / LASTING.SALVE_SECONDS); if ((player.salve -= used) <= 0 || player.stats.health >= 100) delete player.salve; }
     if (player.rush) { const used = Math.min(dt, player.rush); player.stats.health = clamp(player.stats.health + used * LASTING.SYRINGE_HEALTH / LASTING.SYRINGE_SECONDS); if ((player.rush -= used) <= 0) delete player.rush; }
     if (player.detox && (player.detox -= Math.min(dt, player.detox)) <= 0) delete player.detox;
+    // Venom weakens but never kills by itself.
+    if (player.venom) { const used = Math.min(dt, player.venom); if (player.stats.health > LASTING.VENOM_FLOOR) player.stats.health = Math.max(LASTING.VENOM_FLOOR, player.stats.health - used * LASTING.VENOM_HEALTH); if ((player.venom -= used) <= 0) delete player.venom; }
     const ended = tickBoost(this.state, dt); if (ended) this.onNotify('The tea has worn off');
     const doors = tickAccess(this.state, dt); if (doors.shut.length || doors.dark.length || doors.ready) this.onAccess?.(doors);
     if (player.warmth && (player.warmth -= Math.min(dt, player.warmth)) <= 0) delete player.warmth;
   }
   /** Fills a jug that is not full. Every drink costs the collector as much as one from the hand. */
   fillJug(slot: number, take: () => boolean): number {
-    const stack = validSlot(slot) ? this.state.inventory[slot] : null; if (stack?.itemId !== 'waterJug') return 0; let filled = 0;
+    const stack = validSlot(slot) ? this.state.inventory[slot] : null; if (stack?.itemId !== 'waterJug' && stack?.itemId !== 'wateringCan') return 0; const full = maxDurability(stack.itemId); let filled = 0;
     // One step of the condition stays for the empty jug.
-    while (itemCondition(stack) < maxDurability('waterJug') && take()) { stack.condition = itemCondition(stack) + 1; filled++; } if (itemCondition(stack) >= maxDurability('waterJug')) delete stack.condition; return filled;
+    while (itemCondition(stack) < full && take()) { stack.condition = itemCondition(stack) + 1; filled++; } if (itemCondition(stack) >= full) delete stack.condition; return filled;
   }
 
   /** Puts one item into the pack, or at the player's feet when the pack is full. Nothing is ever lost. */
@@ -399,16 +411,16 @@ export class GameSimulation implements Damageable {
 
   craftStatus(recipeId: string):{craftable:boolean;reason:'ok'|'unknown'|'locked'|'workbench'|'resources'|'inventory-space'|'queue-full';requiredTech?:TechNodeId;requiredWorkbench?:number}{
     const recipe=Object.hasOwn(RECIPES,recipeId)?RECIPES[recipeId]:undefined;if(!recipe)return {craftable:false,reason:'unknown'};
-    if(!this.testingMode&&recipe.requiredTech&&!knowsRecipe(this.state,recipeId))return {craftable:false,reason:'locked',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
-    const level=nearbyWorkbench(ensureProgression(this.state).stations,this.state.player.position);if(!this.testingMode&&(recipe.requiredWorkbenchLevel??0)>level)return {craftable:false,reason:'workbench',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    if(!this.freeCraft&&recipe.requiredTech&&!knowsRecipe(this.state,recipeId))return {craftable:false,reason:'locked',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    const level=nearbyWorkbench(ensureProgression(this.state).stations,this.state.player.position);if(!this.freeCraft&&(recipe.requiredWorkbenchLevel??0)>level)return {craftable:false,reason:'workbench',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     if(this.state.craftQueue.length>=INVENTORY.MAX_CRAFT_QUEUE)return {craftable:false,reason:'queue-full',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
-    if(!this.testingMode&&!canPay(this.state.inventory,this.stores(),recipe.ingredients))return {craftable:false,reason:'resources',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
-    const inventory=this.testingMode?copyInventory(this.state.inventory):packAfter(this.state.inventory,recipe.ingredients);if(!this.fitsQueue(inventory,[...this.state.craftQueue,{recipeId,remaining:recipe.craftTime,total:recipe.craftTime}]))return {craftable:false,reason:'inventory-space',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    if(!this.freeCraft&&!canPay(this.state.inventory,this.stores(),recipe.ingredients))return {craftable:false,reason:'resources',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
+    const inventory=this.freeCraft?copyInventory(this.state.inventory):packAfter(this.state.inventory,recipe.ingredients);if(!this.fitsQueue(inventory,[...this.state.craftQueue,{recipeId,remaining:recipe.craftTime,total:recipe.craftTime}]))return {craftable:false,reason:'inventory-space',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
     return {craftable:true,reason:'ok',requiredTech:recipe.requiredTech,requiredWorkbench:recipe.requiredWorkbenchLevel};
   }
   /** The bag on the back always counts, chests nearby only when the player wants it. */
   private stores(){const bag=packStation(this.state);return [...bag?[bag]:[],...this.useChests?nearbyStores(ensureProgression(this.state).stations,this.state.player.position):[]];}
-  testCraftingEnabled():boolean{return this.testingMode;}
+  testCraftingEnabled():boolean{return this.freeCraft;}
   canCraft(recipeId: string): boolean { return this.craftStatus(recipeId).craftable; }
 
   craft(recipeId: string): boolean {
@@ -418,8 +430,8 @@ export class GameSimulation implements Damageable {
       this.onNotify(status.reason==='locked'?`Research ${TECH_NODES[recipe.requiredTech!].displayName} first`:status.reason==='workbench'?`Requires workbench level ${recipe.requiredWorkbenchLevel}`:status.reason==='resources'?'Not enough resources':status.reason==='queue-full'?'Crafting queue is full':'Make room for the crafted item');
       return false;
     }
-    if(!this.testingMode&&!payFrom(this.state.inventory,this.stores(),recipe.ingredients))return false;
-    this.state.craftQueue.push({ recipeId, remaining: recipe.craftTime, total: recipe.craftTime, ...(this.testingMode ? { free: true } : {}) });
+    if(!this.freeCraft&&!payFrom(this.state.inventory,this.stores(),recipe.ingredients))return false;
+    const time=this.freeCraft&&this.testingInstantCraft?Math.min(.4,recipe.craftTime):recipe.craftTime;this.state.craftQueue.push({ recipeId, remaining: time, total: time, ...(this.freeCraft ? { free: true } : {}) });
     this.onNotify(`Crafting ${ITEMS[recipe.resultItemId].displayName}`);
     return true;
   }

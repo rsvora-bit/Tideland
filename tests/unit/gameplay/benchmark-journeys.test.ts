@@ -2,6 +2,7 @@
 import {existsSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {BENCHMARK_MODES,CINEMATIC_SCENES,GRAND_SCENES,JOURNEY_SCENES,QUICK_SCENES,SCENE_NOTES,benchmarkScenes,benchmarkSeconds} from '../../../src/benchmark/protocol';
+import {summarizeFrames} from '../../../src/benchmark/metrics';
 import {isRecord} from '../../../src/benchmark/history';
 
 const metrics={frames:100,averageFps:60,minimumFps:40,maximumFps:80,onePercentLow:45,p95FrameMs:20,averageFrameMs:16.7,graph:[16,17]};
@@ -21,5 +22,13 @@ describe('journeys of the large benchmark',()=>{
   });
   it('keeps the records of both new runs and refuses broken ones',()=>{
     const all=GRAND_SCENES.map(scene=>scene.id);expect(isRecord(record('grand',all))).toBe(true);expect(isRecord(record('grand',all.slice(1)))).toBe(false);expect(isRecord(record('custom',['ocean-dive']))).toBe(true);expect(isRecord(record('custom',['ocean-dive','ocean-dive']))).toBe(false);expect(isRecord(record('cinematic',CINEMATIC_SCENES.map(scene=>scene.id)))).toBe(true);
+  });
+  it('still reads the large runs of older versions and knows how many places they had',()=>{
+    const all=GRAND_SCENES.map(scene=>scene.id),old=(version:number,count:number)=>({...record('grand',all.slice(0,count)),protocolVersion:version});
+    expect(isRecord(old(1,31))).toBe(true);expect(isRecord(old(2,42))).toBe(true);expect(isRecord(old(2,31))).toBe(false);expect(isRecord(old(4,all.length))).toBe(false);
+  });
+  it('writes down p99 and the five longest frames, and refuses nonsense in them',()=>{
+    const m=summarizeFrames([...Array.from({length:195},()=>10),50,40,30,20,60]);expect(m.worstFramesMs).toEqual([60,50,40,30,20]);expect(m.p99FrameMs).toBe(40);expect(m.p95FrameMs).toBe(10);
+    const one=record('custom',['ocean-dive']);one.summary={...one.summary,p99FrameMs:22,worstFramesMs:[30,20]} as typeof metrics;expect(isRecord(one)).toBe(true);one.summary={...one.summary,worstFramesMs:['x']} as unknown as typeof metrics;expect(isRecord(one)).toBe(false);
   });
 });

@@ -65,8 +65,10 @@ def wall(a, slot, x0, y0, x1, y1, z0, h, holes=(), n=5, t=.05, seed=1, tint=1., 
             if o[0] < (u0 + u1) / 2 < o[1]: cuts = [c for v0, v1 in cuts for c in ((v0, min(v1, o[2])), (max(v0, o[3]), v1)) if c[1] - c[0] > .02]
         for v0, v1 in cuts:
             w, hh = u1 - u0, v1 - v0; c = at((u0 + u1) / 2, (v0 + v1) / 2); solid(a, (w, max(t, .08), hh), c, (0, 0, yaw))
-            if metal: corr(a, w, hh, c, (pi / 2, 0, yaw), tint=tint * a.r.uniform(.9, 1.1))
-            elif a.lod == 2 or slot == 'concrete': a.box(slot, (w, t, hh), c, (0, 0, yaw), tint=tint, bev=.01)
+            if metal: # painted sheets have a face on both sides
+                q = tint * a.r.uniform(.9, 1.1); corr(a, w, hh, c, (pi / 2, 0, yaw), tint=q, slot=slot)
+                if slot == 'enamel': corr(a, w, hh, c, (pi / 2, 0, yaw + pi), tint=q, slot=slot)
+            elif a.lod == 2 or slot in ('concrete', 'plaster', 'brick'): a.box(slot, (w, t, hh), c, (0, 0, yaw), tint=tint, bev=.01)
             else:
                 m = max(1, round(w / .19)); W = [1 + a.r.uniform(-.25, .25) for _ in range(m)]; e = 0
                 for q in W: b = q / sum(W) * w; p = at(u0 + e + b / 2, (v0 + v1) / 2); a.box(slot, (b - .008, t + a.r.uniform(-.006, .006), hh - a.r.uniform(0, .02)), p, (0, a.r.uniform(-.004, .004), yaw), tint=tint * a.r.uniform(.8, 1.15), bev=.005, warp=.002 if a.lod == 0 else 0); e += b

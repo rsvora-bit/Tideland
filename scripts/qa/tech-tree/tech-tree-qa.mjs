@@ -287,6 +287,18 @@ const research = async id => {
   await node.press('Enter');
   await page.locator(`[data-tech-action="research"][data-tech-id="${id}"]`).press('Enter');
 };
+const ensureCraftCapacity = async () => {
+  await page.evaluate(() => {
+    const g = window.__TIDELAND.sim();
+    const keep = new Set(['scrap','metal','machineParts','gears','techParts','fiber','hide','hqMetalOre','wood','bandage','warmJacket','protectiveHood']);
+    const free = g.state.inventory.findIndex(slot => !slot);
+    if (free >= 0) return;
+    const drop = g.state.inventory.findIndex(slot => slot && !keep.has(slot.itemId));
+    if (drop < 0) throw Error('Tech Tree QA fixture has no safe inventory slot for a queued craft');
+    g.state.inventory[drop] = null;
+  });
+};
+
 const openWorkbench = async () => {
   const station = await page.evaluate(() => window.__TIDELAND.snapshot().progression.stations.find(s => s.kind === 'workbench1'));
   await page.evaluate(s => window.__TIDELAND.stationOpen(s.id), station);
@@ -315,7 +327,7 @@ try {
   endPhase = startPhase('tier1-workbench-research');
   await page.evaluate(() => { const a = window.__TIDELAND, g = a.sim(); g.addItem('wood', 300); g.addItem('metal', 60); a.command('spawn workbench1'); });
   await openWorkbench();
-  pass('Workbench opens straight on the research tree, without a panel in between', await page.locator('.tech-tree-overlay:not([hidden])').isVisible() && await page.locator('.station-ui').isHidden());
+  pass('Workbench opens straight on the research tree, without a panel in between', await page.locator('.tech-tree-overlay:not([hidden])').isVisible() && await page.locator('.station-ui:not([hidden])').count()===0);
   pass('Tech Tree opens with locked Tier I cards', await page.locator('.tech-tree-overlay:not([hidden])').isVisible() && await page.locator('.tech-node.locked,.tech-node.resources').count() >= 3);
   if (captureScreenshots) await page.screenshot({ path: `${out}/01-tier1-locked.png` });
   pass('Zero Scrap blocks research', await page.locator('.tech-node.resources').count() >= 1);
@@ -428,6 +440,7 @@ try {
   pass('Industrial Armor research consumes Scrap and unlocks the Quarry Plate recipe', await page.evaluate(() => window.__TIDELAND.snapshot().progression.tech.unlocked.includes('industrialArmor')));
   await page.locator('[data-tech-action="close"]').press('Enter');
   await page.keyboard.press('Tab');
+  await ensureCraftCapacity();
   await page.locator('[data-recipe="quarry_plate_rig"]').click();
   pass('Quarry plate rig recipe is available from the normal crafting UI', await page.locator('.recipe-detail').innerText().then(t => t.toLowerCase().includes('quarry plate rig') && t.includes('180')));
   const armorCraft = await page.evaluate(() => window.__TIDELAND.sim().craftStatus('quarry_plate_rig'));
@@ -494,6 +507,7 @@ try {
   endPhase = startPhase('tier3-quarry-maul');
   await page.keyboard.press('Tab');
   await page.locator('[data-recipe="quarry_maul"]').click();
+  await ensureCraftCapacity();
   const maulDetail = await page.locator('.recipe-detail').innerText();
   pass('Quarry Maul exposes its high-grade metal and Tech Part costs in crafting UI', maulDetail.toLowerCase().includes('quarry maul') && maulDetail.includes('18') && maulDetail.toLowerCase().includes('tech parts'));
   const maulCraft = await page.evaluate(() => {

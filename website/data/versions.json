@@ -2,13 +2,47 @@
   "schema": 2,
   "source": "Generated at build time from CHANGELOG.md, semantic-version tags, the saved GitHub Release snapshot and the verified historical screenshot index.",
   "publicRelease": {
-    "version": "v0.19.0",
-    "name": "Player Experience",
-    "commit": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
-    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.19.0/",
-    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0"
+    "version": "v0.21.0",
+    "name": "Survival 2",
+    "commit": "c13f0e8602f88e35811252696eac8f22bf45db3c",
+    "play": "https://rsvora-bit.github.io/Tideland/versions/v0.21.0/",
+    "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.21.0"
   },
   "versions": [
+    {
+      "version": "v0.21.0",
+      "name": "Survival 2",
+      "summary": "Inventory, crafting and research with search, favourites and clear reasons; seventeen survival items, blueprints, fuses and access cards.",
+      "highlights": [
+        "Inventory, crafting and research with search, favourites and clear reasons; seventeen survival items, blueprints, fuses and access cards.",
+        "Small Oil Rig and Large Oil Rig (new islands; worlds of earlier revisions stay as they are). The large rig was planned for v0.22.",
+        "Weapons with parts, rifle cartridges, armour, protective suit; armoured grade, barricade, trap, turret and raids. Planned for v0.22 as well.",
+        "Two ventilation shafts on the Large Oil Rig: open the grate with E and crawl to the next deck past the guards."
+      ],
+      "date": "2026-12-29",
+      "commit": "c13f0e8602f88e35811252696eac8f22bf45db3c",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.21.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.21.0",
+      "published": true,
+      "screenshots": []
+    },
+    {
+      "version": "v0.20.0",
+      "name": "World & Survival Overhaul",
+      "summary": "Benchmark: seventeen new scenes with trains, the metro, a zip line, a boat, a dive, a laboratory, snowfall, a supply plane, rivers, roads and the Development Island. They run in a grand test of 31 scenes or in a choice of your own, put together by tapping previews. The quick and the cinematic test stay as they were, so older results remain comparable.",
+      "highlights": [
+        "Benchmark: seventeen new scenes with trains, the metro, a zip line, a boat, a dive, a laboratory, snowfall, a supply plane, rivers, roads and the Development Island. They run in a grand test of 31 scenes or in a choice of your own, put together by tapping previews. The quick and the cinematic test stay as they were, so older results remain comparable.",
+        "Snowfall (islands of v0.19 and later): clouds come first, flakes grow and thin out again, snow gathers on ground, rocks, roads, roofs, trees, stations and buildings and slowly melts. Mountains and the north get snow where the south gets rain, rooms stay dry, and the cover is saved.",
+        "The menu is ready sooner: hands load beside the island and the shaders of the torch are prepared behind the menu.",
+        "Sun rays fall through the waves for a diver, by the sun, the depth and the weather."
+      ],
+      "date": "2026-12-27",
+      "commit": "725ce57a38dc193bc3f33a613315306edf4fa2e4",
+      "play": "https://rsvora-bit.github.io/Tideland/versions/v0.20.0/",
+      "release": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0",
+      "published": true,
+      "screenshots": []
+    },
     {
       "version": "v0.19.0",
       "name": "Player Experience",

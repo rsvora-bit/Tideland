@@ -17,5 +17,7 @@ export const ICONS_V21:ReadonlySet<string>=new Set<ItemId>([
 export const ICONS_WEAPONS_V21:ReadonlySet<string>=new Set<ItemId>([
   'crossbow','pipeShotgun','pumpShotgun','semiAutoPistol','fieldSmg','semiAutoRifle','huntingRifle','assaultRifle','rifleAmmo','holosight','silencer','weaponFlashlight','semiAutoBody','smgBody','rifleBody','coffeeCanHelmet','roadsignKilt','metalFacemask','hazmatSuit',
 ]);
+/** New things of v0.22 (`build_garden_v22.py`). */
+export const ICONS_V22:ReadonlySet<string>=new Set<ItemId>(['planterBox','smallPlanter','wateringCan','berrySeeds','herbSeeds','flaxSeeds','feather','saddle','prospectorKit','fieldRadio','fieldNotebook','balloonKit']);
 /** Path of the icon the game shows, inside the folder of the world art. */
-export const worldArtIcon=(id:string):string=>`${ICONS_V21.has(id)||ICONS_WEAPONS_V21.has(id)?'icons-v21':ICONS_V16.has(id)?'icons-v16':ICONS_V7.has(id)?'icons-v7':'icons-v4'}/${id}.webp`;
+export const worldArtIcon=(id:string):string=>`${ICONS_V22.has(id)?'icons-v22':ICONS_V21.has(id)||ICONS_WEAPONS_V21.has(id)?'icons-v21':ICONS_V16.has(id)?'icons-v16':ICONS_V7.has(id)?'icons-v7':'icons-v4'}/${id}.webp`;

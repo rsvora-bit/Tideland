@@ -19,9 +19,11 @@ Nothing is saved between `on` and `off`; everything done in that time is discard
 | `fly` | `on`, `off`; WASD, Space up, Crouch down, Shift fast |
 | `god` | `on`, `off` |
 | `stamina` | `on`, `off` |
+| `craft` | `on`, `off`; every recipe unlocked, crafting, building, upgrades and repairs free. Test mode turns it on by itself; `off` brings the real costs back |
 | `time` | `0`–`24`, `dawn`, `day`, `noon`, `evening`, `sunset`, `night` |
 | `timespeed` | `0`–`200`; 1 is normal, 0 stops the day |
 | `weather` | `clear`, `rain`, `fog`, `storm` |
+| `ship` | `call` the cargo ship sets out and docks after 2 minutes, `dock` it is there in 12 seconds, `leave`, `status`; new worlds only |
 | `tp`, `teleport` | `spawn`, a biome (`forest`, `meadow`, `marsh`, `coast`, `arid`, `mountain`, `alpine`) or a landmark from `places` |
 | `places` | Lists landmarks with their distance |
 | `give` | `<item> [1–1000]`, `resources`, `buildkit` |

@@ -17,13 +17,14 @@ mat4 windPlace=modelMatrix;
 #ifdef USE_INSTANCING
 windPlace=modelMatrix*instanceMatrix;
 #endif
-vec3 windOrigin=windPlace[3].xyz;float windSize=max(.05,length(windPlace[1].xyz));
+vec3 windOrigin=windPlace[3].xyz;float windSize=max(.05,length(windPlace[1].xyz)),windWide=max(1e-4,length(windPlace[0].xyz)),windDeep=max(1e-4,length(windPlace[2].xyz));
+// A hidden plant has no size at all: dividing by it gave corners that are no numbers and could be drawn as huge triangles.
 // The wind blows one way over the island, whichever way a plant is turned. Small plants quiver, big ones sway slowly.
-vec3 windAlong=vec3(dot(normalize(windPlace[0].xyz),vec3(.85,0.,.527)),0.,dot(normalize(windPlace[2].xyz),vec3(.85,0.,.527))),windAside=vec3(dot(normalize(windPlace[0].xyz),vec3(-.527,0.,.85)),0.,dot(normalize(windPlace[2].xyz),vec3(-.527,0.,.85)));float windTempo=clamp(inversesqrt(windSize),.7,1.4);
+vec3 windAlong=vec3(dot(windPlace[0].xyz/windWide,vec3(.85,0.,.527)),0.,dot(windPlace[2].xyz/windDeep,vec3(.85,0.,.527))),windAside=vec3(dot(windPlace[0].xyz/windWide,vec3(-.527,0.,.85)),0.,dot(windPlace[2].xyz/windDeep,vec3(-.527,0.,.85)));float windTempo=clamp(inversesqrt(windSize),.7,1.4);
 float windHash=fract(sin(dot(windOrigin.xz,vec2(127.1,311.7)))*43758.5453);float windPhase=dot(windOrigin.xz,vec2(.031,.027))+windHash*6.2831853;float windGust=.78+windHash*.44;float windHeight=clamp(transformed.y*${heightScale.toFixed(3)},0.,1.);float windWave=sin(tidelandWindTime*1.35*windTempo+windPhase+transformed.y*.17)*tidelandWindStrength*${amplitude.toFixed(3)}*windGust;float windTurn=cos(tidelandWindTime*1.07*windTempo+windPhase*1.31+transformed.y*.11)*.56;transformed+=(windAlong+windAside*windTurn)*windWave*windHeight;float windFront=.5+.5*sin(dot(windOrigin.xz,vec2(.052,.034))-tidelandWindTime*.95)*sin(dot(windOrigin.xz,vec2(-.019,.041))-tidelandWindTime*.31+1.7);float windPush=windFront*windFront*tidelandWindStrength*(.55+tidelandWindStrength*2.6)*${amplitude.toFixed(3)}*windGust*windHeight;transformed+=windAlong*windPush*1.177;transformed.y-=windPush*.22;`;
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',sway);
   };
-  material.customProgramCacheKey=()=>`${previousCacheKey.call(material)}|tideland-instance-wind-v3-${heightScale.toFixed(3)}-${amplitude.toFixed(3)}`;
+  material.customProgramCacheKey=()=>`${previousCacheKey.call(material)}|tideland-instance-wind-v4-${heightScale.toFixed(3)}-${amplitude.toFixed(3)}`;
   material.userData.tidelandWindResponse=true;material.needsUpdate=true;
 }
 /** Shadow-depth material with the same instanced wind deformation and cutout inputs as its visible foliage material. */

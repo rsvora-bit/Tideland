@@ -35,6 +35,9 @@ export function labCard(lab: Lab, cs: boolean, grid: (p: { x: number; z: number 
 export function drawCraft({ c, ink }: Pen, x: number, y: number, s: number, yaw: number, kind: string): void {
   c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = ink; c.fillStyle = kind === 'submarine' ? '#e0a63c' : '#f2e3b8';
   if (kind === 'bicycle') { c.beginPath(); c.arc(0, 0, s, 0, 7); c.fillStyle = ink; c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#f2e3b8'; for (const k of [-.46, .46]) { c.beginPath(); c.arc(k * s, s * .22, s * .30, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-.46 * s, s * .22); c.lineTo(-.14 * s, -.30 * s); c.lineTo(.34 * s, -.30 * s); c.lineTo(.46 * s, s * .22); c.moveTo(.34 * s, -.30 * s); c.lineTo(.26 * s, -.52 * s); c.stroke(); }
+  else if (kind === 'balloon') { c.beginPath(); c.arc(0, 0, s, 0, 7); c.fillStyle = ink; c.fill(); c.fillStyle = '#e8863a'; c.beginPath(); c.arc(0, -s * .22, s * .46, Math.PI * .85, Math.PI * 2.15); c.lineTo(s * .13, s * .36); c.lineTo(-s * .13, s * .36); c.closePath(); c.fill(); c.fillStyle = '#f2e3b8'; c.fillRect(-s * .15, s * .46, s * .30, s * .22); }
+  else if (kind === 'horse') { c.beginPath(); c.arc(0, 0, s, 0, 7); c.fillStyle = ink; c.fill(); c.lineWidth = 2.4; c.strokeStyle = '#f2e3b8'; /* a horseshoe */ c.beginPath(); c.arc(0, -s * .06, s * .48, Math.PI * .72, Math.PI * 2.28); c.stroke(); }
+  else if (kind === 'freighter') { const q = s * 1.7; c.rotate(-yaw); c.fillStyle = '#e8863a'; c.beginPath(); c.moveTo(0, -q * 1.3); c.quadraticCurveTo(q * .42, -q * .8, q * .4, -q * .4); c.lineTo(q * .36, q * 1.2); c.lineTo(-q * .36, q * 1.2); c.lineTo(-q * .4, -q * .4); c.quadraticCurveTo(-q * .42, -q * .8, 0, -q * 1.3); c.closePath(); c.fill(); c.stroke(); c.fillStyle = ink; for (const [y, h] of [[-.45, .5], [.2, .4], [.8, .24]] as const) c.fillRect(-q * .2, q * y, q * .4, q * h); }
   else { c.rotate(-yaw); c.beginPath(); c.moveTo(0, -s * 1.15); c.quadraticCurveTo(s * .62, -s * .35, s * .46, s * .85); c.lineTo(-s * .46, s * .85); c.quadraticCurveTo(-s * .62, -s * .35, 0, -s * 1.15); c.closePath(); c.fill(); c.stroke(); }
   c.restore();
 }
@@ -72,4 +75,9 @@ export function nameAtSea(at: { x: number; z: number }, sea: { rigs?: readonly R
 export function liveSign(items: readonly object[]): string {
   let n = 5381; const add = (v: unknown): void => { if (typeof v === 'number') n = Math.imul(n, 33) ^ Math.round(v * 10); else if (typeof v === 'string') for (let i = 0; i < v.length; i++) n = Math.imul(n, 33) ^ v.charCodeAt(i); else if (v && typeof v === 'object') Object.values(v).forEach(add); };
   items.forEach(add); return `${items.length}:${n >>> 0}`;
+}
+/** Lane of a ship: a dashed line over the sea with a ring where it stops. */
+export function drawRoute({ c, X, Y }: Pen, route: readonly { x: number; z: number }[], u: number): void {
+  c.save(); c.lineCap = 'round'; for (const [style, width] of [['rgb(8 16 14 / 70%)', 5], ['#e8863a', 2.6]] as const) { c.strokeStyle = style; c.lineWidth = width; c.setLineDash([u * .8, u * .7]); c.beginPath(); route.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); }
+  const stop = route[route.length >> 1]; if (stop) { c.setLineDash([]); c.beginPath(); c.arc(X(stop.x), Y(stop.z), u * 1.15, 0, 7); c.lineWidth = 2.4; c.stroke(); } c.restore();
 }

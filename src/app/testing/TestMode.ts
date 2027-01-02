@@ -51,6 +51,7 @@ export interface TestModeHost {
   devGive(itemId:string,count:number):void;
   syncHeld(immediate?:boolean):void;
   dropPosition():Vec3;
+  shipCommand(what:string):string;
   placeStation(kind:StationKind,position:THREE.Vector3,rotation?:number,dev?:boolean):{id:string}|null|undefined;
   setWorldArtPreview(action:'sites'|'enable'|'disable'|'stats'):Promise<unknown>;
 }
@@ -69,8 +70,8 @@ export class TestMode {
     if(action==='on'){
       if(this.host.simulation.state.player.stats.health<=0)throw Error(cs?'Nejdřív se probuď po smrti.':'Respawn first.');
       if(!this.host.testingSessionDirty){if(this.host.activeSaveSlot!==null&&!this.host.save(false,false))throw Error(cs?'Svět se nepodařilo uložit, testovací režim nezačal.':'Your world could not be saved, so test mode did not start.');this.host.testingSessionDirty=true;}
-      this.host.simulation.testingMode=true;this.host.ui.setTestingMode(true,true);if(!this.host.godMode)this.host.dev('god');this.endlessStamina=true;
-      return cs?'Testovací režim zapnutý: nesmrtelnost a nekonečná výdrž. Létání: fly. Čas: time. Počasí: weather. Přesun: tp. Hra se teď neukládá.\nKonec: testmode off':'Test mode on: god mode and endless stamina. Flight: fly. Time: time. Weather: weather. Travel: tp. Nothing is saved now.\nEnd: testmode off';
+      this.host.simulation.testingMode=true;this.host.ui.setTestingMode(true,true);if(!this.host.godMode)this.host.dev('god');this.endlessStamina=true;this.freeCraft(true);
+      return cs?'Testovací režim zapnutý: nesmrtelnost, nekonečná výdrž, všechny recepty odemčené, výroba a stavění zdarma. Skutečné ceny: craft off. Létání: fly. Čas: time. Počasí: weather. Přesun: tp. Hra se teď neukládá.\nKonec: testmode off':'Test mode on: god mode, endless stamina, every recipe unlocked, free crafting and building. Real costs: craft off. Flight: fly. Time: time. Weather: weather. Travel: tp. Nothing is saved now.\nEnd: testmode off';
     }
     if(!this.host.testingSessionDirty)return cs?'Testovací režim už je vypnutý.':'Test mode is already off.';
     this.host.flyMode=false;this.host.godMode=false;this.endlessStamina=false;this.host.timeMultiplier=1;this.host.ui.setDevModes(false,false);
@@ -78,7 +79,9 @@ export class TestMode {
     const saved=loadGame(slot);if(!saved)throw Error(cs?'Uložený svět nejde načíst.':'The saved world could not be loaded.');
     this.host.terminal.close(false);await this.host.start(saved.seed,saved,slot);return cs?'Testovací režim vypnutý. Tvůj uložený svět je zpátky.':'Test mode off. Your saved world is back.';
   }
-  private testPowers():string{const cs=this.host.settings.language==='cs';return [this.host.godMode&&(cs?'nesmrtelnost':'god mode'),this.endlessStamina&&(cs?'nekonečná výdrž':'endless stamina'),this.host.flyMode&&(cs?'létání':'flight'),this.host.timeMultiplier!==1&&`${cs?'čas':'time'} ${this.host.timeMultiplier}×`].filter(Boolean).join(', ');}
+  /** Every recipe without research, bench, materials or waiting; building, upgrades and repairs cost nothing either. */
+  private freeCraft(on:boolean):void{const s=this.host.simulation;s.testingRealCosts=!on;s.testingInstantCraft=on;s.testingFreeBuild=on;s.testingNoCostUpgrades=on;s.testingInstantRepair=on;this.host.ui.refreshInventory();}
+  private testPowers():string{const cs=this.host.settings.language==='cs';return [this.host.godMode&&(cs?'nesmrtelnost':'god mode'),this.endlessStamina&&(cs?'nekonečná výdrž':'endless stamina'),this.host.simulation.testCraftingEnabled()&&(cs?'výroba zdarma':'free crafting'),this.host.flyMode&&(cs?'létání':'flight'),this.host.timeMultiplier!==1&&`${cs?'čas':'time'} ${this.host.timeMultiplier}×`].filter(Boolean).join(', ');}
   /** Always on screen while a session cannot be saved. */
   updateTestBadge():void{
     const on=!!this.host.activeWorld&&this.host.testingSessionDirty&&!!this.host.simulation?.testingMode&&!this.host.developmentIslandActive,cs=this.host.settings.language==='cs',text=on?`${cs?'TESTOVACÍ REŽIM':'TEST MODE'}|${cs?'neukládá se':'not saved'}${this.testPowers()?` · ${this.testPowers()}`:''}`:'';
@@ -121,6 +124,7 @@ export class TestMode {
     t.register('fly','on | off · fly with WASD, Space up, Crouch down, Shift fast',args=>{const on=onOff(args[0],this.host.flyMode);if(on!==this.host.flyMode)this.host.dev('fly');return on?'Flight on':'Flight off';},{...test,suggest:switches});
     t.register('underground','ground | line · while flying: see-through or hidden ground, metro line with names',args=>{if(args[0]!=='ground'&&args[0]!=='line')throw Error('Use ground or line');this.host.dev(args[0]==='ground'?'undergroundGround':'undergroundMarks');},{...test,suggest:(_args,index)=>index===0?['ground','line']:[]});
     t.register('stamina','on | off · endless stamina',args=>{this.endlessStamina=onOff(args[0],this.endlessStamina);return this.endlessStamina?'Endless stamina on':'Endless stamina off';},{...test,suggest:switches});
+    t.register('craft','on | off · every recipe unlocked, free and at once; building is free too',args=>{const cs=this.host.settings.language==='cs',on=onOff(args[0],this.host.simulation.testCraftingEnabled());this.freeCraft(on);return on?cs?'Všechny recepty odemčené, výroba i stavění zdarma. Otevři inventář (Tab).':'Every recipe unlocked, crafting and building are free. Open the inventory (Tab).':cs?'Platí skutečné ceny, výzkum a pracovní stoly.':'Real costs, research and workbenches apply.';},{...test,suggest:switches});
     t.register('time','0–24 | dawn | day | noon | evening | sunset | night',args=>{const hours:Record<string,number>={dawn:6.4,day:10,noon:12,evening:17.5,sunset:17.7,night:0},value=args[0]??'',hour=Object.hasOwn(hours,value)?hours[value]!:value===''?NaN:Number(value.replace(':30','.5').replace(':00',''));if(!Number.isFinite(hour)||hour<0||hour>24)throw Error('Use 0–24, dawn, day, noon, evening, sunset or night');this.host.simulation.state.timeOfDay=hour%24;},{...fixture,suggest:(_args,index)=>index===0?['dawn','day','noon','evening','sunset','night']:[]});
     t.register('timespeed','0–200 · 1 is normal, 0 stops the day',args=>{const value=Number(args[0]);if(args[0]===undefined||!Number.isFinite(value)||value<0||value>200)throw Error('Use 0–200');this.host.timeMultiplier=value;return `Day runs ${value}×`;},{...test,suggest:(_args,index)=>index===0?['0','1','20','100']:[]});
     t.register('day','Set daytime',()=>this.host.dev('day'),test);
@@ -145,6 +149,7 @@ export class TestMode {
     t.register('clear.drops','Removes everything lying on the ground',()=>{const drops=this.host.simulation.state.drops,n=drops.length;drops.length=0;this.host.syncWorldItems();return this.host.settings.language==='cs'?`Odstraněno: ${n}`:`Removed: ${n}`;},test);
     t.register('seed','Seed of this world',()=>`Seed ${this.host.environment?.seed??'—'} · world ${this.host.environment?.worldRevision??'—'}`);
     t.register('winter',SNOW_STAGES.join(' | '),args=>{const stage=args[0]??'';if(!(SNOW_STAGES as readonly string[]).includes(stage))throw Error('Unknown stage');snowStage(ensureProgression(this.host.simulation.state).weather,stage);return `Winter: ${stage}`;});
+    t.register('ship','call | dock | leave | status · the cargo ship',args=>this.host.shipCommand((args[0]??'call').toLowerCase()),{...fixture,suggest:(_args,index)=>index===0?['call','dock','leave','status']:[]});
     t.register('weather','clear | rain | fog | storm | snow',args=>{if(!ALL_WEATHER.includes(args[0] as typeof ALL_WEATHER[number]))throw Error('Unknown weather');const w=ensureProgression(this.host.simulation.state).weather;w.kind=args[0] as typeof w.kind;w.chill=1;w.remaining=300;},{...fixture,suggest:(_args,index)=>index===0?ALL_WEATHER:[]});
     t.register('heal','Restore all vitals',()=>this.host.dev('heal'),test);
     t.register('god','on | off · no damage, hunger or thirst',args=>{const on=onOff(args[0],this.host.godMode);if(on!==this.host.godMode)this.host.dev('god');return on?'God mode on':'God mode off';},{...test,suggest:switches});

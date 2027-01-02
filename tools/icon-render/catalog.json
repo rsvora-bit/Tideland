@@ -161,5 +161,17 @@
   "rifleBody",
   "autoTurret",
   "shotgunTrap",
-  "woodBarricade"
+  "woodBarricade",
+  "planterBox",
+  "smallPlanter",
+  "wateringCan",
+  "berrySeeds",
+  "herbSeeds",
+  "flaxSeeds",
+  "feather",
+  "saddle",
+  "prospectorKit",
+  "fieldRadio",
+  "fieldNotebook",
+  "balloonKit"
 ]

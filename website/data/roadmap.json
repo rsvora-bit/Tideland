@@ -65,11 +65,25 @@
       "source": "docs/ROADMAP-WEB.md"
     },
     {
+      "id": "world-survival-overhaul",
+      "title": "World & Survival Overhaul (v0.20.0)",
+      "status": "COMPLETED",
+      "summary": "Published: roads, railways, metro, caves, rivers and lakes on new islands, the deep sea with underwater laboratories, snow, and expanded building, crafting and power.",
+      "source": "docs/releases/v0.20.0.md"
+    },
+    {
       "id": "survival-2",
-      "title": "Survival 2.0",
-      "status": "IDEA",
-      "summary": "Strengthen the first-session loop around the starter shore, useful loot and progression pacing.",
-      "source": "docs/ROADMAP-WEB.md"
+      "title": "Survival 2 (v0.21.0)",
+      "status": "COMPLETED",
+      "summary": "Published: two oil rigs, a survivor in 3D, footprints and cold breath, export and import of saves, and tactics of the guards.",
+      "source": "docs/releases/v0.21.0.md"
+    },
+    {
+      "id": "outpost-fauna-2",
+      "title": "Outpost & Fauna 2.0 (v0.22.0)",
+      "status": "IN PROGRESS",
+      "summary": "Outpost and Harbor, a deep metro below the whole map, horses and new animals, garden, balloon, wrecks and forest fires. Not released.",
+      "source": "docs/v0.22/PLAYTEST.md"
     },
     {
       "id": "multiplayer-prototype",

@@ -119,6 +119,8 @@ try{
           for(const [id,remaining] of Object.entries(original.nodeChanges))assert.equal(loaded.nodeChanges[id],remaining,'Historical harvested resource changed on load: '+id);
           await page.evaluate(h=>{window.__TIDELAND.sim().state.player.stats.health=h;},health);
           assert.equal(await save(page),true,'Candidate save returned failure');
+          // Storage events between Chromium tabs may arrive after save() returns.
+          await ledger.waitForFunction(({key,health})=>{try{return JSON.parse(localStorage.getItem(key)||'null')?.state?.player?.stats?.health===health;}catch{return false;}},{key:slot(number),health},{timeout:30000,polling:100});
           const physical=await saves();
           const persisted=read(physical,slot(number));
           assert.equal(persisted.player.stats.health,health);

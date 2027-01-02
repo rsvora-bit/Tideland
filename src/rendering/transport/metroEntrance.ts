@@ -6,6 +6,8 @@ import {within,type Kit,type KitSlot} from './kit';
 
 type Tint=readonly [number,number,number];
 const PALE:Tint=[.85,.84,.79],CONCRETE:Tint=[.66,.65,.61],FRAME:Tint=[.115,.135,.14],GREY:Tint=[.44,.46,.46],RUSTY:Tint=[.36,.38,.40],BLUE:Tint=[.035,.095,.15],GOLD:Tint=[.72,.47,.09],WHITE:Tint=[.84,.82,.75],PANE:Tint=[.80,.90,.90];
+/** How the house differs from island to island: what its walls are made of, its colours and the roof over it. */
+export interface HouseStyle{wall:KitSlot;body:Tint;trim:Tint;frame:Tint;sign:Tint;roof:'gable'|'vault'|'tank'|'awning';roofing:Tint}
 /** An M of four strokes on the front of `m`. */
 function letter(kit:Kit,m:THREE.Matrix4,size:number,tint:Tint):void{
   const w=size*.17,d=.016;for(const s of [-1,1]){kit.box('enamel',within(m,s*size*.36,0,0),[w,size,d],tint);kit.box('enamel',within(m,s*size*.165,size*.12,.001,0,0,s*-.52),[w*.92,size*.74,d],tint);}
@@ -14,8 +16,8 @@ function letter(kit:Kit,m:THREE.Matrix4,size:number,tint:Tint):void{
  * The house over the stairs of the metro: a low plinth, steel frames with dirty panes, a flat roof with a clear strip over the stairs, a canopy
  * on slim posts before the door and a mast with the sign. In the frame `m` the door looks to −Z; `X` mirrors for the side of the platform.
  */
-export function entranceHouse(open:Kit,kit:Kit,out:RailWorks,stop:RailStop,m:THREE.Matrix4,X:(v:number)=>number,G:number,W:number,L:number,look:{tile:Tint;low:Tint;line:Tint},walls:(slot:KitSlot,tint:Tint)=>KitSlot,zone:number):void{
-  const hw=W+.35,hl=L+.35,tall=3.1,sill=1.02,head=2.58,box=(slot:KitSlot,x:number,y:number,z:number,size:[number,number,number],tint:Tint)=>open.box(slot,within(m,X(x),G+y,z),size,tint),inner=(slot:KitSlot,x:number,y:number,z:number,size:[number,number,number],tint:Tint)=>kit.box(walls(slot,tint),within(m,X(x),G+y,z),size,tint),solid=(x:number,y:number,z:number,size:[number,number,number],k=open)=>k.solid(within(m,X(x),G+y,z),size);
+export function entranceHouse(open:Kit,kit:Kit,out:RailWorks,stop:RailStop,m:THREE.Matrix4,X:(v:number)=>number,G:number,W:number,L:number,look:{tile:Tint;low:Tint;line:Tint},walls:(slot:KitSlot,tint:Tint)=>KitSlot,zone:number,style?:HouseStyle):void{
+  const hw=W+.35,hl=L+.35,tall=3.1,sill=1.02,head=2.58,box=(slot:KitSlot,x:number,y:number,z:number,size:[number,number,number],tint:Tint)=>open.box(style&&tint===CONCRETE?style.wall:slot,within(m,X(x),G+y,z),size,style?tint===CONCRETE?style.body:tint===PALE?style.trim:tint===FRAME?style.frame:tint===BLUE?style.sign:tint:tint),inner=(slot:KitSlot,x:number,y:number,z:number,size:[number,number,number],tint:Tint)=>kit.box(walls(slot,tint),within(m,X(x),G+y,z),size,tint),solid=(x:number,y:number,z:number,size:[number,number,number],k=open)=>k.solid(within(m,X(x),G+y,z),size);
   // Corners and piers carry the roof; between them a plinth, panes and a beam.
   const piers=[-hl,-hl/3,hl/3,hl];for(const s of [-1,1]){
     box('concrete',s*hw,sill/2-.1,0,[.3,sill+.2,hl*2],CONCRETE);box('concrete',s*hw,(head+tall)/2,0,[.3,tall-head,hl*2],CONCRETE);box('concrete',s*hw,sill+.03,0,[.40,.07,hl*2+.06],PALE);solid(s*hw,tall/2,0,[.3,tall,hl*2]);
@@ -33,6 +35,7 @@ export function entranceHouse(open:Kit,kit:Kit,out:RailWorks,stop:RailStop,m:THR
   box('concrete',0,tall+.12,0,[hw*2+.7,.24,hl*2+.7],[.58,.57,.54]);solid(0,tall+.14,0,[hw*2+.7,.28,hl*2+.7]);for(const s of [-1,1]){box('steel',s*(hw+.33),tall+.18,0,[.06,.42,hl*2+.76],FRAME);box('steel',0,tall+.18,s*(hl+.33),[hw*2+.7,.42,.06],FRAME);}
   box('concrete',0,tall+.34,1.2,[2.3,.24,6.6],PALE);for(const s of [-1,1])for(let k=0;k<6;k++)open.box('glass',within(m,X(s*.52),G+tall+.68,-1.55+k*1.1,0,0,X(s)*-.42),[1.16,.016,1.04],PANE);for(let k=0;k<=6;k++)for(const s of [-1,1])open.box('steel',within(m,X(s*.52),G+tall+.68,-2.1+k*1.1,0,0,X(s)*-.42),[1.2,.05,.05],FRAME);
   for(const z of [-3.9,5.3]){open.tube('steel',within(m,X(-2.3),G+tall+.2,z),.20,.20,.62,12,GREY);open.tube('steel',within(m,X(-2.3),G+tall+.80,z),.34,.12,.16,12,GREY);}open.tube('steel',within(m,X(-hw-.23),G+.05,hl-.75),.05,.05,tall+.1,8,GREY);
+  if(style)roofOver(open,m,X,G+tall+.24,hw,hl,style);
   // Canopy: thin plates of steel with panes, carried by two posts; it leans a little back to the house.
   {const z0=-hl-.15,deep=2.7,mid=z0-deep/2,x0=-.35,x1=3.3,c=(x0+x1)/2,w=x1-x0;for(const x of [x0+.10,x1-.10]){open.tube('steel',within(m,X(x),G-.05,z0-deep+.25),.055,.055,2.86,10,FRAME);open.tube('steel',within(m,X(x),G,z0-deep+.25),.12,.09,.07,10,GREY);solid(x,1.4,z0-deep+.25,[.14,2.8,.14]);box('steel',x,2.86,mid,[.10,.16,deep],FRAME);}
     for(const z of [z0-.05,z0-deep/3,z0-deep*2/3,z0-deep+.04])box('steel',c,2.86,z,[w,.14,.07],FRAME);box('steel',c,2.90,z0-deep-.01,[w+.08,.30,.05],BLUE);for(let k=0;k<3;k++)box('glass',c,2.965,z0-.05-(k+.5)*(deep-.1)/3,[w-.12,.016,(deep-.1)/3-.06],PANE);
@@ -56,4 +59,13 @@ export function entranceHouse(open:Kit,kit:Kit,out:RailWorks,stop:RailStop,m:THR
   kit.box('concrete',within(m,X(-1.5),G+.5,-3.95),[3,1,.18],PALE);solid(-1.5,.5,-3.95,[3,1,.18],kit);kit.box('concrete',within(m,X(-1.5),G-.15,-5),[W,.3,2],[.5,.49,.46]);solid(-1.5,-.15,-5,[W,.3,2],kit);
   {const s=within(m,X(-.35),G+1.35,-hl+.195);switchBox(kit,s);out.switches.push({id:`${stop.id}-house-switch`,zone,m:s});}
   out.boards.push({stop,m:within(m,X(1.42),G+tall-.27,-hl-.17,Math.PI),width:2.5,metro:true});for(const s of [-1,1]){const at=X(s*(hw+.156));out.boards.push({stop,m:within(m,at,G+tall-.26,0,at>0?Math.PI/2:-Math.PI/2),width:2.4,metro:true});}
+}
+/** Something of its own on every flat roof, so that a station is known from the sea. */
+function roofOver(kit:Kit,m:THREE.Matrix4,X:(v:number)=>number,y:number,hw:number,hl:number,s:HouseStyle):void{
+  const box=(slot:KitSlot,x:number,up:number,z:number,size:[number,number,number],tint:Tint,roll=0,pitch=0)=>kit.box(slot,within(m,X(x),y+up,z,0,pitch,X(1)*roll),size,tint),solid=(x:number,up:number,z:number,size:[number,number,number],roll=0)=>kit.solid(within(m,X(x),y+up,z,0,0,X(1)*roll),size);
+  if(s.roof==='gable'){const rise=1.75,half=hw+.55,pitch=Math.atan2(rise,half),span=half/Math.cos(pitch);for(const q of [-1,1]){box('sheet',q*half/2,rise/2+.10,0,[span+.05,.05,hl*2+1.2],s.roofing,-q*pitch);solid(q*half/2,rise/2+.10,0,[span,.1,hl*2+1.2],-q*pitch);}box('steel',0,rise+.14,0,[.34,.08,hl*2+1.24],s.frame);
+    for(const z of [-hl-.2,hl+.2])for(let k=0;k<8;k++){const v=(k+.5)*rise/8;box(s.wall==='concrete'?'planks':s.wall,0,v+.02,z,[Math.max(.2,2*(half-.1)*(1-v/rise)),rise/8+.01,.08],k%2?s.body:s.trim);}}
+  else if(s.roof==='vault'){const n=9,r=hw+.45,rise=1.3;for(let k=0;k<n;k++){const a=Math.PI*(k+.5)/n,b=Math.PI/n/2,x0=-Math.cos(a-b)*r,x1=-Math.cos(a+b)*r,y0=Math.sin(a-b)*rise,y1=Math.sin(a+b)*rise,long=Math.hypot(x1-x0,y1-y0),roll=Math.atan2(y1-y0,x1-x0);box('sheet',(x0+x1)/2,(y0+y1)/2+.06,0,[long+.04,.05,hl*2+.9],k%3===1?[s.roofing[0]*.86,s.roofing[1]*.86,s.roofing[2]*.86]:s.roofing,roll);solid((x0+x1)/2,(y0+y1)/2+.06,0,[long,.1,hl*2+.9],roll);for(const z of [-hl-.38,hl+.38])box('steel',(x0+x1)/2,(y0+y1)/2-.02,z,[long+.03,.12,.09],s.frame,roll);}for(const z of [-hl-.3,hl+.3])for(let k=0;k<6;k++){const v=(k+.5)*rise/6;box(s.wall,0,v,z,[2*r*Math.sqrt(1-(v/rise)**2)*.99,rise/6+.01,.07],s.body);}}
+  else if(s.roof==='tank'){for(const [x,z] of [[-1.5,2.2],[.7,2.2],[-1.5,4.6],[.7,4.6]] as const){box('steel',x,1.0,z,[.13,2.1,.13],s.frame);solid(x,1.0,z,[.15,2.1,.15]);}for(const z of [2.2,4.6])box('steel',-.4,2.0,z,[2.5,.14,.14],s.frame);const t=within(m,X(-.4),y+2.08,3.4);kit.tube('rust',t,1.35,1.35,1.9,18,s.roofing);for(const v of [.3,.95,1.6])kit.tube('steel',within(t,0,v,0),1.38,1.38,.07,18,s.frame,false);kit.tube('rust',within(t,0,1.9,0),1.42,.12,.55,18,s.sign);kit.solid(within(t,0,.95,0),[2.3,1.9,2.3]);kit.tube('rust',within(m,X(1.1),y,3.4),.06,.06,2.4,8,s.frame);box('enamel',-.4,3.05,2.02,[1.5,.5,.03],s.sign);}
+  else{for(const x of [-hw-.1,hw+.1])for(const z of [-hl+.2,0,hl-.2]){box('wood',x,.75,z,[.12,1.5,.12],s.trim);solid(x,.75,z,[.14,1.5,.14]);}for(let k=0;k<11;k++)box('planks',0,1.55+(k%2)*.02,-hl+.1+k*(hl*2-.2)/10,[hw*2+1.5,.05,.34],s.body);for(const x of [-hw-.1,hw+.1])box('wood',x,1.46,0,[.12,.12,hl*2+.4],s.trim);for(let k=0;k<4;k++)box('canvas',X(1)*(k%2?.5:-.6),1.64,-hl+1.3+k*3.1,[hw*1.3,.025,2.2],s.roofing,.02,(k%2?1:-1)*.02);solid(0,1.6,0,[hw*2+1.5,.14,hl*2+.4]);}
 }

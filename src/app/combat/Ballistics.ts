@@ -7,7 +7,7 @@ import type {PhysicsWorld,ShotHit} from '../../physics/PhysicsWorld';
 import type {ImpactFX} from '../../rendering/ImpactFX';
 import type {ShotFx} from '../../rendering/combat/ShotFx';
 
-export type Surface='stone'|'metal'|'wood'|'dust';
+export type Surface='stone'|'metal'|'wood'|'dust'|'glass';
 export interface Struck {point:Vec3;normal:Vec3;surface:Surface;/** The drawn face is where the solid says it is, so a hole can lie on it. */flat:boolean;key?:string}
 export interface BallisticsHost {
   readonly physics:PhysicsWorld|null;readonly fx:ShotFx|null;readonly impactFx:ImpactFX;readonly audio:AudioMixer;readonly camera:THREE.PerspectiveCamera;
@@ -15,16 +15,18 @@ export interface BallisticsHost {
   muzzle():THREE.Vector3|null;
   gradeOf(id:string):StructureGrade|null;nodeKind(id:string):string|null;feet():Vec3;speed():number;
   hurt(amount:number,type:DamageType,sourceId:string):void;
+  /** Window glass on the way of a shot, and hard glass that was struck. */
+  readonly glass?:{shot(from:Vec3,to:Vec3):void;crack(id:string,at:Vec3):void}|null;
 }
 const GRADE=(grade:StructureGrade):Surface=>grade==='wood'?'wood':grade==='stone'?'stone':'metal';
 /** What a solid without a picture ray is made of, by its name in the physics. */
 export function surfaceOf(hit:Pick<ShotHit,'id'|'soil'|'timber'>,gradeOf:(id:string)=>StructureGrade|null,nodeKind:(id:string)=>string|null):{surface:Surface;flat:boolean}{
-  const id=hit.id;if(hit.timber)return{surface:'wood',flat:true};if(hit.soil)return{surface:'dust',flat:false};if(!id)return{surface:'stone',flat:false};if(id.startsWith('mover:'))return{surface:'metal',flat:false};
+  const id=hit.id;if(hit.timber)return{surface:'wood',flat:true};if(hit.soil)return{surface:'dust',flat:false};if(!id)return{surface:'stone',flat:false};if(id.startsWith('glass:'))return{surface:'glass',flat:true};if(id.startsWith('mover:'))return{surface:'metal',flat:false};
   if(/^(rig-|container:|metro-door:)/.test(id))return{surface:'metal',flat:id.startsWith('rig-')||id.startsWith('container:')};if(id.startsWith('lab:'))return{surface:id.includes('gate')?'metal':'stone',flat:true};
   const grade=gradeOf(id);if(grade)return{surface:GRADE(grade),flat:true};const kind=nodeKind(id);if(kind)return{surface:kind==='tree'||kind==='wood'?'wood':'stone',flat:kind!=='tree'};return{surface:'stone',flat:false};
 }
 /** Material of a drawn thing by the names it carries. */
-export function surfaceOfNames(names:string):Surface{return /rust|steel|enamel|sheet|metal|iron|barrel|glass/i.test(names)?'metal':/wood|plank|crate|timber|driftwood/i.test(names)?'wood':'stone';}
+export function surfaceOfNames(names:string):Surface{return /glass/i.test(names)?'glass':/rust|steel|enamel|sheet|metal|iron|barrel/i.test(names)?'metal':/wood|plank|crate|timber|driftwood/i.test(names)?'wood':'stone';}
 /** Nearest distance of a point to a segment and the place on it. */
 export function passBy(from:Vec3,to:Vec3,p:Vec3):{distance:number;at:Vec3;share:number}{const x=to.x-from.x,y=to.y-from.y,z=to.z-from.z,l=x*x+y*y+z*z||1,t=Math.max(0,Math.min(1,((p.x-from.x)*x+(p.y-from.y)*y+(p.z-from.z)*z)/l)),at={x:from.x+x*t,y:from.y+y*t,z:from.z+z*t};return{distance:Math.hypot(at.x-p.x,at.y-p.y,at.z-p.z),at,share:t};}
 /** Where a miss goes: beside or above the head, never through it. `roll` 0 to 1 chooses the side. */
@@ -41,9 +43,11 @@ export class Ballistics {
   private struck(hit:ShotHit):Struck{const {surface,flat}=surfaceOf(hit,this.host.gradeOf,this.host.nodeKind);return{point:hit.point,normal:hit.normal,surface,/* the floors of the rigs are open steel */flat:flat&&!(hit.id?.startsWith('rig-')&&hit.normal.y>.7&&!hit.timber),...(hit.id?{key:hit.id}:{})};}
   /** Hole, chips and sound where something was struck. */
   strike(hit:Struck,strength=1,loud=true):void{
-    const {fx,impactFx,audio}=this.host;impactFx.spray(hit.point,hit.normal,hit.surface,strength);if(hit.flat&&hit.surface!=='dust')fx?.mark(hit.point,hit.normal,hit.surface,hit.surface==='stone'?.044:hit.surface==='wood'?.05:.042,hit.key);
-    if(loud)audio.emit({cueId:hit.surface==='metal'?'combat.ricochet':'combat.pock',position:hit.point,volume:Math.min(1,.55+strength*.4)});
+    const {fx,impactFx,audio}=this.host;impactFx.spray(hit.point,hit.normal,hit.surface==='glass'?'stone':hit.surface,hit.surface==='glass'?strength*.6:strength);if(hit.key?.startsWith('glass:')){this.host.glass?.crack(hit.key,hit.point);return;}if(hit.flat&&hit.surface!=='dust')fx?.mark(hit.point,hit.normal,hit.surface==='glass'?'stone':hit.surface,hit.surface==='stone'?.044:hit.surface==='wood'?.05:.042,hit.key);
+    if(loud)audio.emit({cueId:hit.surface==='glass'?'glass.crack':hit.surface==='metal'?'combat.ricochet':'combat.pock',position:hit.point,volume:Math.min(1,.55+strength*.4)});
   }
+  /** The panes a shot of the player flew through. */
+  through(from:Vec3,to:Vec3):void{this.host.glass?.shot(from,to);}
   /** World place that lies behind the muzzle on the screen. */
   muzzle():THREE.Vector3{const c=this.host.camera,m=this.host.muzzle(),h=Math.tan(THREE.MathUtils.degToRad(c.fov)/2),deep=.9;return new THREE.Vector3((m?.x??.24)*h*c.aspect*deep,(m?.y??-.26)*h*deep,-deep).applyQuaternion(c.quaternion).add(c.position);}
   /** The player's own shot, one call for each streak. */
@@ -61,8 +65,8 @@ export class Ballistics {
     /* behind something low only the head can be seen, so that is what he aims at */if(hit&&!free(chest)){const head={x:eye.x,y:eye.y-.04,z:eye.z};if(free(head))chest=head;}
     const aimed=hit?chest:missPoint(from,eye,roll),wall=physics?.shotHit(from,aimed)??null,blocked=!!wall&&!(hit&&wall.id==='landmarks'),to=blocked?wall!.point:aimed;
     const seconds=bow?(fx?.shoot(from,to,blocked)??0):0;this.tally.shots++;if(hit)this.tally.aimed++;if(hit&&blocked)this.tally.stopped++;this.last={id:actor.id,outcome:blocked&&hit?'stopped':bow&&hit?'flies':'hits',seconds};
-    if(!bow){fx?.flash(from,.36);fx?.tracer(from,to,1,.007);}audio.emit({cueId:bow?'combat.bow':'weapon.rifle',position:from,...(bow?{}:{volume:.8})});
-    if(blocked){const struck=this.struck(wall!);if(bow)this.host.impactFx.spray(struck.point,struck.normal,struck.surface,.5);else this.strike(struck);}
+    this.through(from,to);if(!bow){fx?.flash(from,.36);fx?.tracer(from,to,1,.007);}audio.emit({cueId:bow?'combat.bow':'weapon.rifle',position:from,...(bow?{}:{volume:.8})});
+    if(blocked){const struck=this.struck(wall!);if(bow)this.host.impactFx.spray(struck.point,struck.normal,struck.surface==='glass'?'stone':struck.surface,.5);else this.strike(struck);}
     if(!hit||blocked){const pass=passBy(from,to,eye);if(pass.distance<3.2&&pass.share>.2)audio.emit({cueId:'combat.whiz',position:pass.at,volume:Math.max(.35,1-pass.distance*.22)});}
   }
   /** Takes the damage of the shot over. True when it was stopped or is still flying; false leaves it to the caller. */

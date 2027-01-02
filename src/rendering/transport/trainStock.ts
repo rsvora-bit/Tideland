@@ -18,7 +18,7 @@ const W=1024,H=236,WIDE=1.02,HIGH=.235,DOT=W/WIDE;
 /** Angle of a needle for a value from 0 to 1, seen by the driver. */
 export const needleAngle=(v:number):number=>(225-270*Math.min(1,Math.max(0,v)))*Math.PI/180;
 /** End of the scale of the speedometer, km/h. */
-export const DIAL=90;
+export const DIAL=120;
 /** Pivot of every moving part of an engine in the frame of the vehicle; half doors and wipers follow from the walls. */
 export function cabPivots(kind:EngineKind):Record<string,[number,number,number]>{
   const {cab}=STOCK[kind].engine!,w=STOCK[kind].width,z=cab.to-.075,door=STOCK[kind].doors[0]!,mid=(door.from+door.to)/2,out:Record<string,[number,number,number]>={doorL:[w-.1,cab.floor,mid],doorR:[-w+.1,cab.floor,mid],wiperL:[.42,cab.floor+1.07,cab.to+.015],wiperR:[-.42,cab.floor+1.07,cab.to+.015]};
@@ -59,7 +59,7 @@ export class Cab{
   private paint(r:CabReading,blink:boolean,test:boolean):void{
     const c=this.canvas.getContext('2d')!,cs=r.language==='cs',look=LOOKS[this.kind],kind=this.kind,font=(px:number,weight=600)=>{c.font=`${weight} ${px}px ${FONT}`;},say=(t:string,x:number,y:number,px:number,color:string,align:CanvasTextAlign='left',weight=600)=>{font(px,weight);c.textAlign=align;c.fillStyle=color;c.fillText(t,x,y);},box=(x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
     c.clearRect(0,0,W,H);if(kind==='covered')box(0,0,W,H,'#17191a');c.textBaseline='middle';
-    const scale:Record<DialRead,{marks:readonly string[];unit:string;low:number}>={speed:{marks:['0','15','30','45','60','75','90'],unit:'km/h',low:0},fuel:{marks:cs?['0','½','P']:['E','½','F'],unit:cs?'palivo':'fuel',low:.17},pressure:{marks:['0','1','2','3','4','5','6'],unit:cs?'vzduch bar':'air bar',low:.42},effort:{marks:['0','½','1'],unit:cs?'výkon':'load',low:0}};
+    const scale:Record<DialRead,{marks:readonly string[];unit:string;low:number}>={speed:{marks:['0','20','40','60','80','100','120'],unit:'km/h',low:0},fuel:{marks:cs?['0','½','P']:['E','½','F'],unit:cs?'palivo':'fuel',low:.17},pressure:{marks:['0','1','2','3','4','5','6'],unit:cs?'vzduch bar':'air bar',low:.42},effort:{marks:['0','½','1'],unit:cs?'výkon':'load',low:0}};
     for(const d of CABS[kind].dials){const {marks,unit,low}=scale[d.read],x=W/2-d.u*DOT,y=H/2-d.v*DOT,R=d.r*DOT,k=R/94;c.fillStyle=look.face;c.beginPath();c.arc(x,y,R,0,7);c.fill();for(let i=0;i<=30;i++){const v=i/30,a=needleAngle(v),big=i%5===0,p=Math.cos(a),q=-Math.sin(a),long=(big?22:14)*k;c.strokeStyle=v<low?look.low:look.ink;c.lineWidth=(big?5:2)*k;c.beginPath();c.moveTo(x+p*(R-5),y+q*(R-5));c.lineTo(x+p*(R-long),y+q*(R-long));c.stroke();}
       marks.forEach((m,i)=>{const a=needleAngle(i/(marks.length-1));say(m,x+Math.cos(a)*(R-37*k),y-Math.sin(a)*(R-37*k)+1,24*k,look.ink,'center');});say(unit,x,y+R-22*k,20*k,look.ink,'center',500);}
     const empty=!r.engine&&r.fuel<=0,warn=r.obstacle!==null||r.stalled||r.stop,state=test?(cs?'START · KONTROLA':'STARTING · TEST'):empty?(cs?'NÁDRŽ PRÁZDNÁ':'TANK EMPTY'):r.stop?(cs?'NOUZOVÁ BRZDA':'EMERGENCY BRAKE'):r.obstacle!==null?`${cs?'PŘEKÁŽKA':'OBSTACLE'} ${Math.round(r.obstacle/5)*5} m`:r.stalled?(cs?'PŘÍLIŠ TĚŽKÁ SOUPRAVA':'TRAIN TOO HEAVY'):r.brake?(cs?'BRZDA':'BRAKE'):r.notch===0?(cs?'NEUTRÁL':'NEUTRAL'):r.notch>0?`${cs?'VPŘED':'AHEAD'} ${r.notch}/4`:`${cs?'VZAD':'BACK'} ${-r.notch}/3`;
@@ -91,12 +91,15 @@ interface View{kind:VehicleKind;root:THREE.Group;levels:THREE.Group[];cab:Cab|nu
 /** Pictures of all vehicles: one group each, bogies and axles of all of them in shared instances. */
 export class TrainStock{
   readonly root=new THREE.Group();ready=false;private readonly library=new Map<string,Part[][]>();private readonly views=new Map<number,View>();private readonly own:(THREE.Material|THREE.BufferGeometry)[]=[];private readonly gear:{mesh:THREE.InstancedMesh;lod:number;axle:boolean}[]=[];private readonly lens:{geometry:THREE.CircleGeometry;white:THREE.MeshBasicMaterial;red:THREE.MeshBasicMaterial;dark:THREE.MeshBasicMaterial};
+  private readonly samples:THREE.InstancedMesh[]=[];
   private readonly m=new THREE.Matrix4();private readonly t=new THREE.Matrix4();
   constructor(){this.root.name='Rolling stock';this.lens={geometry:new THREE.CircleGeometry(1,20),white:new THREE.MeshBasicMaterial({color:0xfff2d0,toneMapped:false}),red:new THREE.MeshBasicMaterial({color:0xff2a16,toneMapped:false}),dark:new THREE.MeshBasicMaterial({color:0x35342f})};this.own.push(this.lens.geometry,this.lens.white,this.lens.red,this.lens.dark);}
   async load(surfaces:V4SurfaceLibrary,wetness:{value:number}):Promise<void>{
     const scene=await loadModelsV6('trains_v21');await addModelsV6(scene,'wagons_v21');const made=await surfaces.apply([scene],'prop',wetness);for(const [slot,m] of made){this.own.push(m);if(slot==='glass'){const glass=cabGlass();this.own.push(glass);made.set(slot,glass);}else trainMaterial(m,slot);}
     scene.updateMatrixWorld(true);scene.traverse(o=>{if(!(o instanceof THREE.Mesh))return;const [name,lod,slot,part='']=o.name.split('__') as [string,string,string,string?],level=Number(lod.slice(3)),geometry=o.geometry as THREE.BufferGeometry;geometry.applyMatrix4(o.matrixWorld);this.own.push(geometry);inCab(geometry,name as VehicleKind);const list=this.library.get(name)??[[],[],[]];list[level]!.push({geometry,material:made.get(slot)!,slot,part:part.replace(/\.\d+$/,'')});this.library.set(name,list);});
-    for(const [name,axle] of [['bogie',false],['axle',true]] as const)this.library.get(name)?.forEach((parts,lod)=>{for(const p of parts){const mesh=new THREE.InstancedMesh(p.geometry,p.material,REACH*(axle?4:2));mesh.name=`${name} ${lod}`;mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=lod<2;mesh.receiveShadow=true;this.root.add(mesh);this.gear.push({mesh,lod,axle});}});this.ready=true;
+    for(const [name,axle] of [['bogie',false],['axle',true]] as const)this.library.get(name)?.forEach((parts,lod)=>{for(const p of parts){const mesh=new THREE.InstancedMesh(p.geometry,p.material,REACH*(axle?4:2));mesh.name=`${name} ${lod}`;mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=lod<2;mesh.receiveShadow=true;this.root.add(mesh);this.gear.push({mesh,lod,axle});}});
+    // Goods come only when a wagon is loaded. One empty sample of each surface lets their shaders be made ahead with the rest, instead of in the middle of the game.
+    const sampled=new Set<THREE.Material>();for(const [name,levels] of this.library)if(name!=='bogie'&&name!=='axle'&&!VEHICLES.includes(name as VehicleKind))for(const p of levels.flat())if(!sampled.has(p.material)){sampled.add(p.material);const mesh=new THREE.InstancedMesh(p.geometry,p.material,1);mesh.name=`Goods sample ${p.slot}`;mesh.count=0;mesh.visible=false;mesh.receiveShadow=true;this.root.add(mesh);this.samples.push(mesh);}this.ready=true;
   }
   /** Makes and removes pictures so that there is exactly one for every vehicle. */
   sync(cars:readonly Car[]):void{
@@ -129,7 +132,7 @@ export class TrainStock{
         for(const dz of [-.55,.55]){this.m.makeRotationX(g.roll);this.m.setPosition(0,TRAIN.WHEEL,dz);this.m.premultiply(this.t);const q=`a${lod}`,j=counts.get(q)??0;for(const x of this.gear)if(x.axle&&x.lod===lod)x.mesh.setMatrixAt(j,this.m);counts.set(q,j+1);}}}
     for(const x of this.gear){x.mesh.count=counts.get(`${x.axle?'a':'b'}${x.lod}`)??0;x.mesh.visible=x.mesh.count>0;x.mesh.instanceMatrix.needsUpdate=x.mesh.visible;}
   }
-  dispose():void{this.root.removeFromParent();for(const v of this.views.values()){v.cab?.dispose();v.goods.forEach(g=>g.dispose());}this.views.clear();for(const g of this.gear)g.mesh.dispose();for(const o of this.own)o.dispose();}
+  dispose():void{this.root.removeFromParent();for(const v of this.views.values()){v.cab?.dispose();v.goods.forEach(g=>g.dispose());}this.views.clear();for(const g of this.gear)g.mesh.dispose();for(const mesh of this.samples)mesh.dispose();for(const o of this.own)o.dispose();}
 }
 /** Marks what lies inside a cab: only there does the ceiling lamp shine. */
 function inCab(geometry:THREE.BufferGeometry,kind:VehicleKind):void{

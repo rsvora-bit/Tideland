@@ -1,6 +1,6 @@
 # Tideland — context for new chats
 
-Last reviewed: 2026-12-29 (Europe/Prague), after the v0.21.0 release. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
+Last reviewed: 2026-12-31 (Europe/Prague), during v0.22. This is a handover, not proof of the current branch state. Verify the live branch, recent commits and relevant CI before acting.
 
 ## Start here
 
@@ -29,6 +29,13 @@ These boundaries may change with owner approval. Do not copy Rust assets or code
 
 ## Snapshot at handover
 
+- 2026-12-31, **v0.22 is finished for the review** (not released): the list of known limits is worked off (Harbor and Outpost at night, freeze at the oil rigs after a first start, reins and hands, light on walls, trader clothes, doors in the save, physics on trains) and the values of the economy are approved as they are. Launcher v0.8.0 is the latest release. Results, checks and what is left: [worklog](worklog/2026-12-31/V0.22-FINISH.md). **Next:** review by Gemini, bugs from Roman, hotfix, then Full Release QA which Roman starts. Loot in the deep metro and camps and fire that hurts were approved and added the same afternoon. The map shows the underground only to a player who is there. State of the candidate: [RELEASE-READY](v0.22/RELEASE-READY.md), BLOCKED by the full-release CI, the release date and the approval.
+- 2026-12-30, evening, **v0.22 hotfix and deep metro are built** (assigned by Roman, not released). New worlds have revision 16 with a closed metro below the whole map. Trains are faster and no longer slow for points, a chime warns instead; the map shows the route of the ship; `testmode on` makes crafting free, `ship dock` brings the ship. Done, open and waiting for Roman: [worklog](worklog/2026-12-30/HOTFIX-METRO.md); numbers: [PERFORMANCE.md](v0.22/PERFORMANCE.md); what to try: [PLAYTEST.md](v0.22/PLAYTEST.md). The full benchmark is done (31 December); the slower Harbor and Outpost at night are open. The launcher work is in draft PR 3 of Tideland-Launcher.
+- 2026-12-30, **v0.22 is built, both phases** (assigned by Roman, not released). In the game: garden, seven reworked and five new animals, Outpost, horses, ore models, cargo ship, Harbor with docking, balloon, fishing 2.0, survey kit, radio, notebook, tracks, lightning fires, marked cargo, errands, three large wrecks. State, modules, limits and checks of each: [docs/v0.22](v0.22/). New worlds had revision 15 then; new save fields are optional. `NEXT_VERSION` is 0.22.0, package.json stays 0.21.0 until the release, and the changelog heading must read `Unreleased — v0.22.0`.
+  - **Performance:** what was slow, what was changed and the numbers before and after: [PERFORMANCE.md](v0.22/PERFORMANCE.md). `PhysicsWorld` skips the step while `resting`: whatever adds, removes or moves a solid must go through its methods, never through `world` directly.
+  - **Roman decides:** release. Rewards of the errands, goods of the ship and the Harbor, prices of the Outpost and the balloon were approved on 2026-12-31.
+  - **Codex on Windows, RTX 5060:** the list at the end of [PLAYTEST.md](v0.22/PLAYTEST.md).
+  - **Next agent:** results of that playtest, then one Full Release QA which Roman starts. Known limits: the Outpost from its tower passes 2.6 M triangles, the metro still draws the surface (`scripts/qa/rendering/draw-census.mjs`).
 - 2026-12-29: [v0.21.0 — Survival 2](https://github.com/rsvora-bit/Tideland/releases/tag/v0.21.0) published at `c13f0e8602f88e35811252696eac8f22bf45db3c`. Release build and checksum passed; [Pages](https://github.com/rsvora-bit/Tideland/actions/runs/52601929703) deployed latest and archive. Full Release QA was not a passing gate; Roman approved shortened verification. Next work is the [v0.22 proposal](v0.22-PROPOSAL.md) on `dev/v0.22.0-outpost-fauna-2`.
 
 - 2026-12-28, **v0.21, final polish, is built** (assigned by Roman): save export and import with a copy of older saves, traces in snow and mud, breath, frost on train windows, no WebGL warnings at start, island made in steps. Results: end of [INTEGRATION.md](v0.21/INTEGRATION.md). Next: Roman's playtest on Windows and RTX 5060, then one Full Release QA which Roman starts. Not released.

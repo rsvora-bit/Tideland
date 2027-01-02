@@ -11,6 +11,8 @@ function moved(o:Tracked):boolean{
 /** Hidden things take turns: each of them is looked at once in this many frames, so whoever asks for its place is never far off. */
 const TURN=16;
 let frame=0;
+/** Is this a single mesh the picture never shows: a box that catches the look of the player? It takes turns as well. */
+function unseen(o:THREE.Object3D):boolean{const m=o as THREE.Mesh;return m.isMesh&&!m.children.length&&!Array.isArray(m.material)&&!m.material.visible;}
 function update(o:Tracked,force:boolean,all:boolean):void{
   // Kinds with work of their own, such as skinned meshes and cameras, do it as they always did.
   if(o.updateMatrixWorld!==plain){o.updateMatrixWorld(force);return;}
@@ -18,7 +20,7 @@ function update(o:Tracked,force:boolean,all:boolean):void{
   if(o.matrixWorldNeedsUpdate||force){if(o.matrixWorldAutoUpdate){if(o.parent)o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);else o.matrixWorld.copy(o.matrix);}o.matrixWorldNeedsUpdate=false;force=true;}
   const children=o.children;
   for(let i=0;i<children.length;i++){const child=children[i]! as Tracked;
-    if(all||child.visible)update(child,force,all);
+    if(all||child.visible&&!unseen(child))update(child,force,all);
     else if(!child.still||(frame+child.id)%TURN===0){child.still??=new Float64Array(10).fill(NaN);update(child,force,true);}
     else if(force)child.matrixWorldNeedsUpdate=true;
   }

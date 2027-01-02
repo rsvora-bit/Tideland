@@ -65,8 +65,13 @@ export class UndergroundView{
   private clearSurface():void{const keep=new Set<THREE.Object3D>([...this.host.ground,...this.host.keep()]),walk=(o:THREE.Object3D)=>{if(keep.has(o))return;if(o.layers.isEnabled(0)&&!(o instanceof THREE.Light)){o.layers.disable(0);this.hidden.add(o);}o.children.forEach(walk);};for(const o of this.host.surface())o.children.forEach(walk);}
   private buildShells():void{
     const m=this.shellLook();this.built=true;
-    const walls:THREE.Mesh[]=[];for(const space of this.host.spaces())space.traverse(o=>{if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&/concrete|stone|enamel/.test(((o.material as THREE.Material).name+o.name).toLowerCase()))walls.push(o);});
-    for(const wall of walls){const shell=new THREE.Mesh(wall.geometry as THREE.BufferGeometry,m);shell.name='Tunnel shell';shell.renderOrder=2;shell.visible=false;this.shells.push(shell);wall.add(shell);}
+    const walls:THREE.Mesh[]=[];for(const space of this.host.spaces())this.wallsOf(space,walls);this.clad(walls,m);
+  }
+  private wallsOf(space:THREE.Object3D,walls:THREE.Mesh[]):void{space.traverse(o=>{if(o instanceof THREE.Mesh&&!(o instanceof THREE.InstancedMesh)&&/concrete|stone|enamel/.test(((o.material as THREE.Material).name+o.name).toLowerCase())&&o.name!=='Tunnel shell')walls.push(o);});}
+  /** A section of the deep metro was built, or goes. */
+  section(root:THREE.Object3D,there:boolean):void{if(!this.built)return;if(there){const walls:THREE.Mesh[]=[];this.wallsOf(root,walls);this.clad(walls,this.shellLook());return;}const gone=new Set<THREE.Object3D>();root.traverse(o=>gone.add(o));for(let i=this.shells.length-1;i>=0;i--)if(gone.has(this.shells[i]!))this.shells.splice(i,1);}
+  private clad(walls:readonly THREE.Mesh[],m:THREE.Material):void{
+    for(const wall of walls){const shell=new THREE.Mesh(wall.geometry as THREE.BufferGeometry,m);shell.name='Tunnel shell';shell.renderOrder=2;shell.visible=this.open;this.shells.push(shell);wall.add(shell);}
   }
   /** Names of the rooms, the pool as the way in, and every joint between two rooms; a locked one says so. */
   private markLab(g:THREE.Group,lab:Lab,language:'cs'|'en'):void{

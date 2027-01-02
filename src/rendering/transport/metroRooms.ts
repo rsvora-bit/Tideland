@@ -10,7 +10,7 @@ const LEAF:Tint=[.20,.27,.25],FRAME:Tint=[.34,.35,.35],RUSTY:Tint=[.36,.38,.40],
 export const DOORWAY={half:.55,high:2.1,/** Thickness of the wall it goes through. */wall:.5} as const;
 export type RoomKind='technical'|'store'|'niche'|'stairs';
 /** A room behind a door below the ground. `m` stands on the sill, X along the wall, +Z out to the hall or the tunnel. */
-export interface MetroRoom{id:string;kind:RoomKind;/** Number of the lit station it belongs to, 0 in a tunnel. */zone:number;m:THREE.Matrix4;/** From the door to both sides, metres. */left:number;right:number;deep:number;high:number}
+export interface MetroRoom{id:string;kind:RoomKind;/** Number of the lit station it belongs to, 0 in a tunnel. */zone:number;m:THREE.Matrix4;/** From the door to both sides, metres. */left:number;right:number;deep:number;high:number;/** Hall it belongs to, in the order of the line, and the point it was cut at. */hall?:number;at?:number}
 export interface MetroDoor{id:string;kind:RoomKind;/** Hinge: the leaf reaches along +X and opens towards −Z. */hinge:THREE.Matrix4;root:THREE.Group;/** Corners of the shut leaf. */solid:Float32Array;/** Middle of the way through. */x:number;y:number;z:number}
 export interface MetroSwitch{id:string;zone:number;m:THREE.Matrix4}
 /** Box of a room for everything that asks what lies below the ground. */
@@ -97,6 +97,10 @@ export function buildRoom(kit:Kit,r:MetroRoom,wallTint:Tint,lowTint:Tint,shell=t
     kit.solid(within(v,0,high/2,.05),[.3,high,.4]);box('sheet',-left+.18,1.25,-wall-.75,[.32,.03,.8],GREY);kit.tube('enamel',within(m,-left+.18,1.265,-wall-.55),.06,.06,.17,10,[.55,.42,.08]);box('wood',-left+.18,1.35,-wall-.88,[.24,.17,.32],WOOD);box('plastic',-left+.24,.13,-wall-.6,[.3,.26,.4],[.13,.16,.17]);
   }
   return loot;
+}
+/** What lies in the rooms of a deep station: tools beside the fuses, food in the store. The places are those `buildRoom` keeps free; they are known before the room is built. */
+export function deepLoot(rooms:readonly MetroRoom[]):{id:string;x:number;y:number;z:number;yaw:number}[]{
+  return rooms.flatMap(r=>{const mid=(r.right-r.left)/2,W=DOORWAY.wall,m=r.kind==='technical'?within(r.m,mid-.2,0,-W-r.deep+1.25,.25):r.kind==='store'?within(r.m,mid+1,0,-W-1.15,-.3):null;if(!m)return[];const e=m.elements;return[{id:`${r.id}-${r.kind==='technical'?'chest':'crate'}`,x:e[12]!,y:e[13]!,z:e[14]!,yaw:Math.atan2(e[8]!,e[10]!)}];});
 }
 /** Flat wall from `a` to `b` (its floor) with a doorway in the middle. The rows of a pattern go on from the walls beside it: `along` are the metres of the way at both ends. */
 export function doorWall(kit:Kit,slot:(tint:Tint)=>KitSlot,a:THREE.Vector3,b:THREE.Vector3,inside:THREE.Vector3,bands:readonly {from:number;to:number;tint:Tint;/** Metres it stands out. */out?:number;slot?:KitSlot}[],along:readonly [number,number]=[0,a.distanceTo(b)],solid:readonly [number,number]|null=null,thick:number=DOORWAY.wall):void{

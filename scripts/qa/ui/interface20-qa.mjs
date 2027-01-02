@@ -81,7 +81,7 @@ try{
       pass(`${suffix}: researched technology remains unlocked after viewport resize`,await page.evaluate(()=>window.__TIDELAND.snapshot().progression.tech.unlocked.includes('efficiencyTooling')));
     }
     await page.locator('[data-tech-action="close"]').dispatchEvent('click');
-    pass(`${suffix}: station and research transitions close cleanly`,await page.locator('.station-ui').isHidden()&&await page.locator('.tech-tree-overlay').isHidden());
+    pass(`${suffix}: station and research transitions close cleanly`,await page.locator('.station-ui:not([hidden])').count()===0&&await page.locator('.tech-tree-overlay').isHidden());
 
     const layout=await page.evaluate(()=>{
       const visible=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;

@@ -6,7 +6,7 @@ Copy this checklist into the release review; mark only verified facts. A publish
 - [ ] Owner authorized release and scope; version, title, target branch and candidate SHA recorded.
 - [ ] Main and development heads verified; no conflicting release operation or PR.
 - [ ] Full diff reviewed; no secrets, real saves, accidental generated builds, unrelated dependencies or unlicensed assets.
-- [ ] Source version, package.json, package-lock.json, src/config/version.ts, changelog and README source marker match; metadata verification passes.
+- [ ] Source version, package.json, package-lock.json, src/config/version.ts, changelog and README source marker match; metadata verification passes. `node scripts/prepare-release.mjs YYYY-MM-DD` sets all of them at once; run it only when the date of the release is known.
 - [ ] Unit tests and production build pass; security audit reviewed (not just successful audit upload).
 - [ ] Relevant browser world/save/interface and Tech Tree QA pass; full historical archive QA and copied-save migration evidence recorded. Verify release branch routing before accepting the gate.
 - [ ] Exact SHA or documented unchanged-code evidence; no skipped test represented as pass.
@@ -16,7 +16,7 @@ Copy this checklist into the release review; mark only verified facts. A publish
 
 ## B. Repository and website preparation
 - [ ] README: correct version, actual development branch, links and screenshot provenance.
-- [ ] README launcher section: versions and links match the published [Tideland Launcher releases](https://github.com/rsvora-bit/Tideland-Launcher/releases) (currently Windows `v0.5.2`; Windows and macOS `v0.6.0` in development, macOS unpublished). Do not link a package before it is published.
+- [ ] README launcher section: versions and links match the published [Tideland Launcher releases](https://github.com/rsvora-bit/Tideland-Launcher/releases/latest), including Windows EXE and macOS DMG when available. Do not link a package before it is published.
 - [ ] CHANGELOG: correct heading/date/features and limitations, no stale current-release claims.
 - [ ] AGENTS and roadmap: correct baseline, active work, future plan.
 - [ ] Release notes, docs index, release/resume status: accurate current state, historical evidence retained.

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repository": "rsvora-bit/Tideland",
-  "syncedAt": "2026-12-25T04:02:50.573Z",
+  "syncedAt": "2027-01-01T20:03:52.344Z",
   "source": "GitHub REST API, fetched at build time without an access token.",
   "offlineFallback": true,
   "repositoryStats": {
@@ -10,6 +10,18 @@
     "openIssues": 0
   },
   "releases": [
+    {
+      "tag": "v0.21.0",
+      "title": "Tideland v0.21.0 — Survival 2",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.21.0",
+      "publishedAt": "2026-12-29T19:28:10Z"
+    },
+    {
+      "tag": "v0.20.0",
+      "title": "Tideland v0.20.0 / EA-20.0 — World & Survival Overhaul",
+      "url": "https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0",
+      "publishedAt": "2026-12-27T12:48:59Z"
+    },
     {
       "tag": "v0.19.0",
       "title": "Tideland v0.19.0 / EA-19.0 — Player Experience",
@@ -108,6 +120,14 @@
     }
   ],
   "tags": [
+    {
+      "name": "v0.21.0",
+      "commit": "c13f0e8602f88e35811252696eac8f22bf45db3c"
+    },
+    {
+      "name": "v0.20.0",
+      "commit": "725ce57a38dc193bc3f33a613315306edf4fa2e4"
+    },
     {
       "name": "v0.19.0",
       "commit": "7d6708b1d7024736a965039e7e46a17a0a4151e7"
@@ -274,8 +294,8 @@
     }
   ],
   "latestCommit": {
-    "sha": "7d6708b1d7024736a965039e7e46a17a0a4151e7",
-    "date": "2026-12-25T03:31:45Z",
-    "url": "https://github.com/rsvora-bit/Tideland/commit/7d6708b1d7024736a965039e7e46a17a0a4151e7"
+    "sha": "5eae3a996de21b71abfcbaa56c32154eaf853209",
+    "date": "2026-12-31T11:35:40Z",
+    "url": "https://github.com/rsvora-bit/Tideland/commit/5eae3a996de21b71abfcbaa56c32154eaf853209"
   }
 }

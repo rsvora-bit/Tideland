@@ -20,6 +20,8 @@ export class LightSwitches{
       this.host.interactions.register({id:`light-${of.id}`,kind:'access',object:anchor,position:()=>g.position,enabled:()=>{const f=this.host.feet(),p=g.position;return Math.abs(f.x-p.x)<5&&Math.abs(f.z-p.z)<5&&Math.abs(f.y-p.y)<4;},
         info:()=>({title:of.title[this.host.cs()?0:1],action:this.lit(of.name)?this.host.cs()?'ZHASNOUT':'TURN OFF':this.host.cs()?'ROZSVÍTIT':'TURN ON',key:this.host.key()}),interact:()=>this.flip(of)});}
   }
+  /** Takes levers away again whose place is no longer built. */
+  remove(ids:ReadonlySet<string>):void{for(let i=this.levers.length-1;i>=0;i--){const {of,root}=this.levers[i]!;if(!ids.has(of.id))continue;this.host.interactions.remove(`light-${of.id}`);root.removeFromParent();this.levers.splice(i,1);}}
   lit(name:string):boolean{return !this.host.dark().includes(name);}
   /** The lever falls and with it every other lever of the same place. */
   private flip(of:LightSwitch):void{const dark=this.host.dark();this.host.keep(dark.includes(of.name)?dark.filter(n=>n!==of.name):[...dark,of.name]);const e=of.m.elements;this.host.sound('device.breaker',{x:e[12]!,y:e[13]!,z:e[14]!});}

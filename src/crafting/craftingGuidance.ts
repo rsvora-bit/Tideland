@@ -26,6 +26,7 @@ export function workbenchProximity(stations:readonly Station[],position:Vec3,req
 
 export function poiName(language:Language,kind:number):string{
   const names:Record<number,[string,string]>={
+    24:['Harbor','Přístav'],25:['Broken coaster','Zlomený parník'],26:['Sunken flying boat','Potopený hydroplán'],27:['Tipped barge','Převrácený člun'],
     0:['Coastal utility shack','Pobřežní technická bouda'],
     1:['Collapsed relay site','Zřícené rádiové stanoviště'],
     2:['Quarry outpost','Lomová základna'],

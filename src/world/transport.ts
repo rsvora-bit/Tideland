@@ -1,28 +1,34 @@
+import type {IslandCamp,IslandCharacter} from './islandCamps';
 import {runAll,type Steps} from '../core/steps';
 import type {VehicleKind} from './rollingStock';
 import type {Cargo} from './train';
 import type {MapRailway} from '../ui/v19/mapRailway';
 import {poiName} from '../crafting/craftingGuidance';
 import {freshLevelAt,freshWaterDistance,lakeEdge,type FreshWaterPlan} from './freshWater';
+import {TRADING_POST} from './landmarkSites';
+import {POST} from './outpostPlan';
+const POST_GATE=POST.GATE;
 
 /**
  * Roads and the railway of an island, planned together from its land and its places. Pure data: ground, models, map and trains all follow from it.
  * The railway is one closed line, half of it on the surface and half under ground. Roads form a network with a ring as far as the coast allows.
  */
 export interface TransportLand{readonly halfSize:number;readonly spawn:{x:number;z:number};readonly fresh:FreshWaterPlan|null;heightAt(x:number,z:number):number}
-export interface TransportPlace{id:string;kind:number;x:number;z:number}
+export interface TransportPlace{id:string;kind:number;x:number;z:number;/** Only for a harbour: `x`, `z` is the gate in its back wall, the yard lies this way from it, on this height. */yard?:{yaw:number;y:number}}
+/** Is a point in the yard of a harbour, or before its quay? */
+const inYard=(p:TransportPlace,x:number,z:number,room=0):boolean=>{if(!p.yard)return false;const dx=x-p.x,dz=z-p.z,s=Math.sin(p.yard.yaw),c=Math.cos(p.yard.yaw),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<44+room&&lz>-3-room&&lz<112;};
 export interface Way{x:number;y:number;z:number}
 export type RoadClass='main'|'side'|'track';
 export interface Span{from:number;to:number}
 export interface Road{id:string;kind:RoadClass;points:Way[];/** Stretches of points carried by a bridge. */bridges:Span[];ends:[string,string]}
 export interface Junction{id:string;x:number;y:number;z:number;roads:number}
 export type RailBed='ground'|'bridge'|'tunnel';
-export interface RailStop{id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null;/** Small car park: its middle, and its +Z away from the station. */lot:Lot|null;/** Goods are handled here. */terminal:boolean}
+export interface RailStop{/** Ground round a station on a small island; it decides how the house over its stairs looks. */character?:IslandCharacter;id:string;place:string;/** Metres along the line. */at:number;under:boolean;/** Side of the platform: 1 right of the way the line runs, -1 left. */side:1|-1;/** House over the stairs of an underground stop: its middle, the turn of its long axis and the level of its floor. */entrance:{x:number;y:number;z:number;yaw:number}|null;/** Small car park: its middle, and its +Z away from the station. */lot:Lot|null;/** Goods are handled here. */terminal:boolean;/** Own name, where it serves no place of the island. */name?:{cs:string;en:string};/** Older station at whose foot its stairs begin; the entrance then lies below the ground. */link?:string;/** A way to the deep metro begins at the foot of its stairs. */joined?:boolean}
 export interface Lot{x:number;y:number;z:number;yaw:number}
 export interface Crossing{at:number;road:string;point:number}
-export interface RailLine{/** Closed: the last point is followed by the first. Points lie `RAIL_STEP` apart. */points:Way[];bed:RailBed[];length:number;stops:RailStop[];portals:number[];crossings:Crossing[];/** Second tracks beside the line, each between two sets of points. */sidings:Siding[];/** Trains that wait on each second track, where the line itself says so. */stock?:readonly (readonly (readonly (readonly [VehicleKind,Cargo?])[])[])[]}
+export interface RailLine{/** Closed: the last point is followed by the first. Points lie `RAIL_STEP` apart. */points:Way[];bed:RailBed[];length:number;stops:RailStop[];portals:number[];crossings:Crossing[];/** Second tracks beside the line, each between two sets of points. */sidings:Siding[];/** Trains that wait on each second track, where the line itself says so. */stock?:readonly (readonly (readonly (readonly [VehicleKind,Cargo?])[])[])[];/** Points between which a wall stands between both tracks. */walls?:Span[];/** The deep metro, built in sections near the player. */deep?:true}
 export interface Siding{from:number;to:number;side:1|-1;/** Index of the stop it belongs to, -1 for the long stretch of double track. */stop:number}
-export interface TransportPlan{roads:Road[];junctions:Junction[];rail:RailLine|null}
+export interface TransportPlan{roads:Road[];junctions:Junction[];rail:RailLine|null;/** The deep metro of worlds since revision 16. */deep?:RailLine|null;/** What lies beside the stations of the small islands. */camps?:IslandCamp[]}
 
 export const ROAD_HALF:Readonly<Record<RoadClass,number>>={main:3.3,side:2.7,track:1.7};
 export const RAIL_STEP=4,RAIL_GRADE=.045,RAIL_RADIUS=42,ROAD_GRADE=.15;
@@ -83,7 +89,7 @@ export const PLACE_CLEAR=24;
 export const OPEN_LOW=2.2;
 function*planRail(land:TransportLand,places:readonly TransportPlace[]):Steps<RailLine|null>{
   const router=new Router(land,16),{h}=router,fresh=land.fresh,middle={x:0,z:0};
-  const lake=(x:number,z:number)=>fresh?Math.min(...fresh.lakes.map(l=>lakeEdge(l,x,z))):Infinity,near=(x:number,z:number,skip?:string)=>places.some(p=>p.id!==skip&&hypot(p.x-x,p.z-z)<34);
+  const lake=(x:number,z:number)=>fresh?Math.min(...fresh.lakes.map(l=>lakeEdge(l,x,z))):Infinity,near=(x:number,z:number,skip?:string)=>places.some(p=>p.id!==skip&&(hypot(p.x-x,p.z-z)<(p.kind===TRADING_POST?62:34)||inYard(p,x,z,14)));
   // Every place that has level ground some way off is a possible stop.
   yield;const spots=places.filter(p=>p.kind<18&&p.kind!==5&&p.kind!==6&&p.kind!==11&&p.kind!==16).flatMap(place=>{let best:{x:number;z:number;h:number;rough:number}|null=null;for(let a=0;a<24;a++)for(const d of [44,54]){const x=place.x+Math.cos(a*Math.PI/12)*d,z=place.z+Math.sin(a*Math.PI/12)*d;if(hypot(x-land.spawn.x,z-land.spawn.z)<60||near(x,z)||fresh&&freshWaterDistance(fresh,x,z)<24)continue;let low=Infinity,high=-Infinity;for(let i=0;i<8;i++)for(const r of [8,18]){const g=land.heightAt(x+Math.cos(i*Math.PI/4)*r,z+Math.sin(i*Math.PI/4)*r);low=Math.min(low,g);high=Math.max(high,g);}if(low<4||high>48)continue;const rough=high-low;if(!best||rough<best.rough)best={x,z,h:(low+high)/2,rough};}return best&&best.rough<9?[{...best,place:place.id,angle:Math.atan2(best.z-middle.z,best.x-middle.x)}]:[];});
   if(spots.length<4)return null;
@@ -127,7 +133,7 @@ function*planRail(land:TransportLand,places:readonly TransportPlace[]):Steps<Rai
   const portals:number[]=[];for(let i=0;i<n;i++)if((bed[i]==='tunnel')!==(bed[(i+1)%n]==='tunnel'))portals.push(i*RAIL_STEP+RAIL_STEP/2);
   const dirAt=(i:number)=>{const a=line[(i+n-3)%n]!,b=line[(i+3)%n]!,l=hypot(b.x-a.x,b.z-a.z)||1;return{dx:(b.x-a.x)/l,dz:(b.z-a.z)/l};};let bad=0;
   // In the open the line keeps clear of every place, also where a curve was widened or a tunnel comes up.
-  for(let i=0;i<n;i++)if(bed[i]!=='tunnel'&&places.some(p=>hypot(p.x-line[i]!.x,p.z-line[i]!.z)<PLACE_CLEAR))bad+=40;
+  for(let i=0;i<n;i++)if(bed[i]!=='tunnel'&&places.some(p=>hypot(p.x-line[i]!.x,p.z-line[i]!.z)<(p.kind===TRADING_POST?46:PLACE_CLEAR)||inYard(p,line[i]!.x,line[i]!.z,6)))bad+=40;
   // Nothing of the open line lies near the level of the sea, and no mouth opens under a high cliff.
   for(let i=0;i<n;i++){if(bed[i]!=='tunnel'){if(y[i]!<OPEN_LOW)bad+=40;}else for(const k of [-1,1])if(bed[(i+k+n)%n]!=='tunnel')bad+=Math.max(0,ground[(i-k*2+n)%n]!-y[i]!-13)*6;}
   // Platforms in the open keep their ramps and a little track clear of tunnel mouths.
@@ -148,20 +154,20 @@ function*planRail(land:TransportLand,places:readonly TransportPlace[]):Steps<Rai
 /** Stops join the road network like small places. */
 const STOP_KIND=99;
 function planRoads(land:TransportLand,sites:readonly TransportPlace[],rail:RailLine|null):{roads:Road[];junctions:Junction[]}{
-  const places=[...sites,...rail?.stops.map(s=>{const p=rail.points[s.at/RAIL_STEP]!,q=rail.points[(s.at/RAIL_STEP+1)%rail.points.length]!,l=hypot(q.x-p.x,q.z-p.z)||1;return{id:s.id,kind:STOP_KIND,x:s.lot?.x??s.entrance?.x??p.x-(q.z-p.z)/l*s.side*9,z:s.lot?.z??s.entrance?.z??p.z+(q.x-p.x)/l*s.side*9};})??[]];
+  const places:TransportPlace[]=[...sites,...rail?.stops.map(s=>{const p=rail.points[s.at/RAIL_STEP]!,q=rail.points[(s.at/RAIL_STEP+1)%rail.points.length]!,l=hypot(q.x-p.x,q.z-p.z)||1;return{id:s.id,kind:STOP_KIND,x:s.lot?.x??s.entrance?.x??p.x-(q.z-p.z)/l*s.side*9,z:s.lot?.z??s.entrance?.z??p.z+(q.x-p.x)/l*s.side*9};})??[]];
   const router=new Router(land,CELL),{h,n}=router,fresh=land.fresh,cost=new Float32Array(h.length),railNear=new Map<number,number>();
   if(rail)rail.points.forEach((p,i)=>{if(rail.bed[i]==='tunnel')return;const id=router.id(p.x,p.z);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const q=id+dz*n+dx;if(!railNear.has(q)||dx===0&&dz===0)railNear.set(q,i);}});
   for(let i=0;i<cost.length;i++){const p=router.at(i),g=h[i]!;let low=g;for(const [dx,dz] of [[8,0],[-8,0],[0,8],[0,-8]] as const)low=Math.min(low,land.heightAt(p.x+dx,p.z+dz));let v=low<1.9?Infinity:1+Math.pow(Math.max(0,g-20)/22,2)*2+Math.max(0,1-(low-1.9)/3)*2;
     if(fresh){if(fresh.lakes.some(l=>lakeEdge(l,p.x,p.z)<12))v=Infinity;else if(freshWaterDistance(fresh,p.x,p.z)<8)v=v===Infinity?Infinity:v+9;}
-    if(places.some(q=>q.kind!==18&&hypot(q.x-p.x,q.z-p.z)<(q.kind===STOP_KIND?15:25)))v=Infinity;if(rail?.stops.some(s=>s.lot&&s.entrance&&hypot(s.entrance.x-p.x,s.entrance.z-p.z)<14))v=Infinity;if(hypot(land.spawn.x-p.x,land.spawn.z-p.z)<24)v=Infinity;if(railNear.has(i)){const at=railNear.get(i)!;v+=5+Math.max(0,Math.abs(g-rail!.points[at]!.y)-1.5)*9;if(rail!.stops.some(s=>!s.under&&Math.abs(((at-s.at/RAIL_STEP+rail!.points.length*1.5)%rail!.points.length)-rail!.points.length/2)<STOP_FLAT+3)||rail!.portals.some(q=>Math.abs(q/RAIL_STEP-at)<5))v=Infinity;}cost[i]=v;}
+    if(places.some(q=>q.kind!==18&&hypot(q.x-p.x,q.z-p.z)<(q.kind===STOP_KIND?15:q.kind===TRADING_POST?46:25)||inYard(q,p.x,p.z,4)))v=Infinity;if(rail?.stops.some(s=>s.lot&&s.entrance&&hypot(s.entrance.x-p.x,s.entrance.z-p.z)<14))v=Infinity;if(hypot(land.spawn.x-p.x,land.spawn.z-p.z)<24)v=Infinity;if(railNear.has(i)){const at=railNear.get(i)!;v+=5+Math.max(0,Math.abs(g-rail!.points[at]!.y)-1.5)*9;if(rail!.stops.some(s=>!s.under&&Math.abs(((at-s.at/RAIL_STEP+rail!.points.length*1.5)%rail!.points.length)-rail!.points.length/2)<STOP_FLAT+3)||rail!.portals.some(q=>Math.abs(q/RAIL_STEP-at)<5))v=Infinity;}cost[i]=v;}
   const edges=new Map<string,{a:number;b:number;kind:RoadClass}>(),onRoad=new Uint8Array(h.length),key=(a:number,b:number)=>a<b?`${a}:${b}`:`${b}:${a}`;
   const price=(a:number,b:number,l:number,known=.3)=>{if(cost[b]===Infinity)return Infinity;const grade=Math.abs(h[b]!-h[a]!)/l;if(grade>.75)return Infinity;if(railNear.has(a)&&railNear.has(b)&&onRoad[b]===0){/* along the rails is dear, across them cheap */const i=railNear.get(b)!,p=rail!.points[i]!,q=rail!.points[(i+1)%rail!.points.length]!,u=router.at(a),v=router.at(b),dot=Math.abs((q.x-p.x)*(v.x-u.x)+(q.z-p.z)*(v.z-u.z))/(hypot(q.x-p.x,q.z-p.z)*l||1);if(dot>.72)return l*30;}
     return l*(edges.has(key(a,b))?known:(cost[a]!+cost[b]!)*.5+grade*grade*110+Math.max(0,grade-.11)*120);};
   const lay=(way:readonly number[],kind:RoadClass)=>{for(let i=1;i<way.length;i++){const k=key(way[i-1]!,way[i]!);if(!edges.has(k))edges.set(k,{a:way[i-1]!,b:way[i]!,kind});}for(const id of way)onRoad[id]=1;};
   // A car park is entered from the side away from the station.
-  const lots=new Map((rail?.stops??[]).flatMap(s=>s.lot?[[s.id,s.lot] as const]:[])),behind=(id:string,x:number,z:number)=>{const l=lots.get(id);return !!l&&(x-l.x)*Math.sin(l.yaw)+(z-l.z)*Math.cos(l.yaw)<-.15*hypot(x-l.x,z-l.z);};
+  const lots=new Map((rail?.stops??[]).flatMap(s=>s.lot?[[s.id,s.lot] as const]:[])),behind=(id:string,x:number,z:number)=>{const l=lots.get(id);if(l)return(x-l.x)*Math.sin(l.yaw)+(z-l.z)*Math.cos(l.yaw)<-.15*hypot(x-l.x,z-l.z);/* and a harbour from its land side */const p=places.find(q=>q.id===id);return !!p?.yard&&(x-p.x)*Math.sin(p.yard.yaw)+(z-p.z)*Math.cos(p.yard.yaw)>-.35*hypot(x-p.x,z-p.z);};
   // Every place has a gate: the best open cell some way in front of it. The ring joins the gates of the large places.
-  const gates=new Map<string,number>(),gate=(p:TransportPlace)=>{let best=-1,v=Infinity;for(let a=0;a<32;a++)for(const d of p.kind===STOP_KIND?[19,25,31,40]:[31,39,48,58]){const id=router.id(p.x+Math.cos(a*Math.PI/16)*d,p.z+Math.sin(a*Math.PI/16)*d);if(cost[id]===Infinity)continue;const q=router.at(id);if(behind(p.id,q.x,q.z))continue;const s=cost[id]!+Math.max(0,Math.abs(h[id]!-land.heightAt(p.x,p.z))-d*.12)*3+hypot(q.x-p.x,q.z-p.z)*.05+hypot(q.x,q.z)*.004;if(s<v){v=s;best=id;}}return best;};
+  const gates=new Map<string,number>(),gate=(p:TransportPlace)=>{let best=-1,v=Infinity;for(let a=0;a<32;a++)for(const d of p.kind===STOP_KIND?[19,25,31,40]:p.kind===TRADING_POST?[52,60,68]:[31,39,48,58]){const id=router.id(p.x+Math.cos(a*Math.PI/16)*d,p.z+Math.sin(a*Math.PI/16)*d);if(cost[id]===Infinity)continue;const q=router.at(id);if(behind(p.id,q.x,q.z))continue;const s=cost[id]!+Math.max(0,Math.abs(h[id]!-land.heightAt(p.x,p.z))-d*.12)*3+hypot(q.x-p.x,q.z-p.z)*.05+hypot(q.x,q.z)*.004;if(s<v){v=s;best=id;}}return best;};
   for(const p of places)if(p.kind!==18){const id=gate(p);if(id>=0)gates.set(p.id,id);}
   const large=places.filter(p=>p.kind<8&&gates.has(p.id)).sort((a,b)=>Math.atan2(a.z,a.x)-Math.atan2(b.z,b.x));
   for(let i=0;i<large.length;i++){const a=gates.get(large[i]!.id)!,b=gates.get(large[(i+1)%large.length]!.id)!;if(a===b)continue;const way=router.way(a,id=>id===b,(p,q,l)=>price(p,q,l,.8),router.at(b),.8);if(way)lay(way,'main');}
@@ -201,9 +207,9 @@ function planRoads(land:TransportLand,sites:readonly TransportPlace[],rail:RailL
   };
   drafts.forEach(build);const junctionHeight=new Map(nodes);
   // A dirt track into every yard, from the nearest point of a road; the yard keeps its height.
-  /* the yard of an underground stop is levelled to the floor of its house */const floorOf=(p:TransportPlace)=>{const s=rail?.stops.find(s=>s.id===p.id);return s?s.lot?s.lot.y:s.entrance?s.entrance.y-.12:rail!.points[Math.round(s.at/RAIL_STEP)%rail!.points.length]!.y-RAIL_TOP:land.heightAt(p.x,p.z);};
+  /* the yard of an underground stop is levelled to the floor of its house */const floorOf=(p:TransportPlace)=>{const s=rail?.stops.find(s=>s.id===p.id);return s?s.lot?s.lot.y:s.entrance?s.entrance.y-.12:rail!.points[Math.round(s.at/RAIL_STEP)%rail!.points.length]!.y-RAIL_TOP:p.yard?.y??land.heightAt(p.x,p.z);};
   const paved=roads.slice();for(const p of places){const id=gates.get(p.id);if(id===undefined||!around.has(id))continue;let from:Way|null=null,least=Infinity;for(const road of paved)road.points.forEach((q,i)=>{if(road.bridges.some(b=>i>=b.from-2&&i<=b.to+2)||behind(p.id,q.x,q.z))return;const y=floorOf(p),d=hypot(q.x-p.x,q.z-p.z)+Math.max(0,Math.abs(q.y-y)-hypot(q.x-p.x,q.z-p.z)*.2)*4;if(d<least){least=d;from=q;}});
-    const g=from as Way|null;if(!g||hypot(g.x-p.x,g.z-p.z)>90)continue;const before=drafts.length;yards.add(p.id);nodes.delete(`node-${id}`);draft(Array.from({length:7},(_,i)=>({x:g.x+(p.x-g.x)*i/6,z:g.z+(p.z-g.z)*i/6})),'track',[`node-${id}`,p.id],g.y,floorOf(p));if(drafts.length>before)build(drafts.at(-1)!);nodes.set(`node-${id}`,junctionHeight.get(`node-${id}`)!);}
+    const g=from as Way|null;if(!g||hypot(g.x-p.x,g.z-p.z)>90)continue;const before=drafts.length;yards.add(p.id);nodes.delete(`node-${id}`);const end=p.kind===TRADING_POST?1-POST_GATE/hypot(g.x-p.x,g.z-p.z):1,parts=p.kind===TRADING_POST?12:6;draft(Array.from({length:parts+1},(_,i)=>({x:g.x+(p.x-g.x)*end*i/parts,z:g.z+(p.z-g.z)*end*i/parts})),'track',[`node-${id}`,p.id],g.y,floorOf(p));if(drafts.length>before)build(drafts.at(-1)!);nodes.set(`node-${id}`,junctionHeight.get(`node-${id}`)!);}
   const junctions=[...around.entries()].filter(([,list])=>list.length>2).map(([id,list])=>({id:`node-${id}`,...router.at(id),y:nodes.get(`node-${id}`)??high(id),roads:list.length}));
   return{roads,junctions};
 }
@@ -226,10 +232,10 @@ export function shapeGround(plan:TransportPlan,land:{halfSize:number;step:number
   // The tracks that are cut once more leave the open line and its platforms as they are.
   if(yards&&plan.rail){const {points,bed,stops}=plan.rail;points.forEach((p,i)=>{if(bed[i]!=='ground')return;const wide=doubled(plan.rail!,i)?5.6:0,r=RAIL_HALF+2.4+wide;for(const id of [...best.keys()]){const x=id%(n+1)*land.step-land.halfSize-p.x,z=Math.floor(id/(n+1))*land.step-land.halfSize-p.z;if(Math.abs(x)<r&&Math.abs(z)<r&&hypot(x,z)<r)best.delete(id);}});}
   if(plan.rail&&!yards){const {points,bed}=plan.rail;for(let i=0;i<points.length;i++){if(bed[i]!=='ground')continue;const a=points[i]!,b=points[(i+1)%points.length]!;const wide=doubled(plan.rail,i)?5.6:0;strip({...a,y:a.y-RAIL_TOP},{...b,y:b.y-RAIL_TOP},RAIL_HALF+1+wide,.6,bed[(i+points.length-1)%points.length]==='tunnel',bed[(i+1)%points.length]==='tunnel');}
-    for(const s of plan.rail.stops)if(s.entrance){const e=s.entrance,at={x:e.x,y:e.y-.12,z:e.z};strip(at,{...at,x:at.x+.01},11.5,9);}
+    for(const s of [...plan.rail.stops,...plan.deep?.stops??[]])if(s.entrance&&!s.link){const e=s.entrance,at={x:e.x,y:e.y-.12,z:e.z};strip(at,{...at,x:at.x+.01},11.5,9);}
     park();
     // Where a yard would cut a paved road off by more than a step, the road keeps its bed and the yard ends beside it.
-    const levels=plan.rail.stops.flatMap(s=>[...s.lot?[s.lot]:[],...s.entrance?[{x:s.entrance.x,y:s.entrance.y-.12,z:s.entrance.z}]:[]]);
+    const levels=[...plan.rail.stops,...(plan.deep?.stops??[]).filter(s=>!s.link)].flatMap(s=>[...s.lot?[s.lot]:[],...s.entrance?[{x:s.entrance.x,y:s.entrance.y-.12,z:s.entrance.z}]:[]]);
     for(const road of plan.roads)if(road.kind!=='track')for(let i=1;i<road.points.length;i++){const a=road.points[i-1]!,b=road.points[i]!;if(road.bridges.some(r=>i>r.from&&i<=r.to)||!levels.some(l=>hypot(l.x-b.x,l.z-b.z)<24&&Math.abs(l.y-b.y)>.6))continue;strip(a,b,ROAD_HALF[road.kind]+1.4,20);}}
   const heights=new Map<number,number>();for(const [id,v] of best){const x=id%(n+1)*land.step-land.halfSize,z=Math.floor(id/(n+1))*land.step-land.halfSize,g=land.heights[id]!;if(land.wet(x,z))continue;const w=1-smooth(Math.max(0,v.edge)/SLOPE);heights.set(id,g+(v.y-g)*w);}
   // No bank stands over the deck of a bridge that begins on it.
@@ -246,18 +252,22 @@ export const RAIL_TOP=.52;
 export function sidingAt(line:Pick<RailLine,'sidings'|'length'>,metres:number,k=0):number{const s=line.sidings[k];if(!s)return 0;const at=((metres-s.from)%line.length+line.length)%line.length,long=((s.to-s.from)%line.length+line.length)%line.length;if(at>long)return 0;return s.side*SIDING_GAP*smooth(at/22)*smooth((long-at)/22);}
 /** What the map shows of the roads and rails, taken from the same line the trains run on. A stop carries the name of the place it serves. */
 export function transportLayers(plan:TransportPlan|null,places:readonly {id:string;kind:number}[],heightAt:(x:number,z:number)=>number=()=>0):{roads?:RoadClass[];bridges?:P2[][];rail?:MapRailway}{
-  if(!plan)return{};const roads=plan.roads.map(r=>r.kind),bridges=plan.roads.flatMap(r=>r.bridges.map(b=>r.points.slice(b.from,b.to+1).map(flat))),line=plan.rail;if(!line)return{roads,bridges};
+  if(!plan)return{};const roads=plan.roads.map(r=>r.kind),bridges=plan.roads.flatMap(r=>r.bridges.map(b=>r.points.slice(b.from,b.to+1).map(flat))),old=plan.rail?mapLine(plan.rail,places,heightAt):null,deep=plan.deep?mapLine(plan.deep,places,heightAt):null;if(!old||!deep)return{roads,bridges,...old??deep?{rail:(old??deep)!}:{}};
+  // Both lines on one map: the points and stops of the deep one follow those of the older.
+  const first=plan.rail!.sidings.length;return{roads,bridges,rail:{length:old.length,deep:deep.length,runs:[...old.runs,...deep.runs],sidings:[...old.sidings,...deep.sidings],switches:[...old.switches,...deep.switches.map(s=>({...s,siding:s.siding+first}))],portals:old.portals,stops:[...old.stops,...deep.stops.map(s=>({...s,deep:true}))]}};
+}
+function mapLine(line:RailLine,places:readonly {id:string;kind:number}[],heightAt:(x:number,z:number)=>number):MapRailway{
   const n=line.points.length,at=(metres:number)=>line.points[mod(Math.round(metres/RAIL_STEP),n)]!,below=(metres:number)=>line.bed[mod(Math.round(metres/RAIL_STEP),n)]==='tunnel',runs:{under:boolean;bridge:boolean;points:P2[]}[]=[];
   line.points.forEach((p,i)=>{const bed=line.bed[i]!,under=bed==='tunnel',bridge=bed==='bridge',q=line.points[(i+1)%n]!,last=runs.at(-1);if(last&&last.under===under&&last.bridge===bridge)last.points.push(flat(q));else runs.push({under,bridge,points:[flat(p),flat(q)]});});
   const way=(k:number,metres:number)=>beam(line,metres/RAIL_STEP).at(sidingAt(line,mod(metres,line.length),k)),sidings=line.sidings.map((s,k)=>({under:below(s.from),points:Array.from({length:Math.round(mod(s.to-s.from,line.length)/RAIL_STEP)+1},(_,j)=>way(k,s.from+j*RAIL_STEP))}));
   const switches=line.sidings.flatMap((s,k)=>([0,1] as const).map(end=>{const from=end?s.to:s.from,far=from+(end?-1:1)*RAIL_STEP*4;return{...flat(at(from)),siding:k,end,under:below(from),main:flat(at(far)),aside:way(k,far)};}));
-  const stops=line.stops.map((s,k)=>{const p=at(s.at),e=s.entrance;return{...flat(p),id:s.id,at:s.at,under:s.under,name:stopName(s,line.stops,places),twin:line.sidings.some(t=>t.stop===k),terminal:s.terminal,lot:s.lot!==null,entrance:e?flat(e):null,depth:Math.max(0,(e?e.y:heightAt(p.x,p.z))-p.y)};}).sort((a,b)=>a.at-b.at);
-  return{roads,bridges,rail:{length:line.length,runs,sidings,switches,portals:line.portals.map(m=>flat(at(m))),stops}};
+  const stops=line.stops.map((s,k)=>{const p=at(s.at),e=s.entrance;return{...flat(p),id:s.id,at:s.at,under:s.under,name:stopName(s,line.stops,places),twin:line.sidings.some(t=>t.stop===k),terminal:s.terminal,lot:s.lot!==null,...(s.link?{link:s.link}:{}),entrance:e?flat(e):null,depth:Math.max(0,(e?e.y:heightAt(p.x,p.z))-p.y)};}).sort((a,b)=>a.at-b.at);
+  return{length:line.length,runs,sidings,switches,portals:line.portals.map(m=>flat(at(m))),stops};
 }
 type P2={x:number;z:number};const flat=(p:P2):P2=>({x:p.x,z:p.z}),mod=(v:number,n:number):number=>((v%n)+n)%n;
 /** Name of a stop. Two stops at places of one kind are told apart by a number. */
 export function stopName(stop:RailStop,stops:readonly RailStop[],places:readonly {id:string;kind:number}[]):{en:string;cs:string}{
-  const kind=(s:RailStop)=>places.find(p=>p.id===s.place)?.kind??0,mine=kind(stop),same=stops.filter(s=>kind(s)===mine),k=same.indexOf(stop),no=k>0?` ${k+1}`:'';return{en:poiName('en',mine)+no,cs:poiName('cs',mine)+no};}
+  if(stop.name)return stop.name;const kind=(s:RailStop)=>places.find(p=>p.id===s.place)?.kind??0,mine=kind(stop),same=stops.filter(s=>kind(s)===mine),k=same.indexOf(stop),no=k>0?` ${k+1}`:'';return{en:poiName('en',mine)+no,cs:poiName('cs',mine)+no};}
 /** Is there room for two tracks, or a platform, beside point i of the open line? */
 const doubled=(line:RailLine,i:number):boolean=>{const n=line.points.length,near=(a:number)=>Math.abs(((i-a+n*1.5)%n)-n/2);return line.stops.some(s=>!s.under&&near(s.at/RAIL_STEP)<=STOP_FLAT)||line.sidings.some(s=>{const from=s.from/RAIL_STEP,long=((s.to-s.from)/RAIL_STEP+n)%n;return((i-from+1+n)%n)<=long+2;});};
 const beam=(line:RailLine,i:number)=>{const n=line.points.length,p=line.points[((i%n)+n)%n]!,a=line.points[(((i-1)%n)+n)%n]!,b=line.points[(((i+1)%n)+n)%n]!,l=hypot(b.x-a.x,b.z-a.z)||1;return{p,dx:(b.x-a.x)/l,dz:(b.z-a.z)/l,at:(d:number)=>({x:p.x-(b.z-a.z)/l*d,z:p.z+(b.x-a.x)/l*d})};};

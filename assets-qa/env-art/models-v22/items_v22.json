@@ -1,0 +1,226 @@
+{
+ "berrySeeds": {
+  "triangles": [
+   2566,
+   664,
+   216
+  ],
+  "min": [
+   -0.059,
+   0.0,
+   -0.041
+  ],
+  "max": [
+   0.055,
+   0.119,
+   0.072
+  ],
+  "slots": [
+   "canvas",
+   "enamel"
+  ]
+ },
+ "herbSeeds": {
+  "triangles": [
+   2398,
+   676,
+   216
+  ],
+  "min": [
+   -0.059,
+   0.0,
+   -0.041
+  ],
+  "max": [
+   0.054,
+   0.119,
+   0.072
+  ],
+  "slots": [
+   "canvas",
+   "enamel"
+  ]
+ },
+ "flaxSeeds": {
+  "triangles": [
+   2426,
+   704,
+   216
+  ],
+  "min": [
+   -0.059,
+   0.0,
+   -0.041
+  ],
+  "max": [
+   0.054,
+   0.119,
+   0.073
+  ],
+  "slots": [
+   "canvas",
+   "enamel"
+  ]
+ },
+ "wateringCan": {
+  "triangles": [
+   4156,
+   1398,
+   344
+  ],
+  "min": [
+   -0.177,
+   0.0,
+   -0.095
+  ],
+  "max": [
+   0.306,
+   0.274,
+   0.095
+  ],
+  "slots": [
+   "enamel",
+   "leather",
+   "steel"
+  ]
+ },
+ "feather": {
+  "triangles": [
+   1108,
+   560,
+   276
+  ],
+  "min": [
+   -0.108,
+   0.0,
+   -0.059
+  ],
+  "max": [
+   0.091,
+   0.028,
+   0.036
+  ],
+  "slots": [
+   "canvas",
+   "hide"
+  ]
+ },
+ "saddle": {
+  "triangles": [
+   6482,
+   1962,
+   428
+  ],
+  "min": [
+   -0.327,
+   0.0,
+   -0.247
+  ],
+  "max": [
+   0.287,
+   0.589,
+   0.247
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel"
+  ]
+ },
+ "prospectorKit": {
+  "triangles": [
+   2318,
+   1006,
+   252
+  ],
+  "min": [
+   -0.15,
+   0.0,
+   -0.133
+  ],
+  "max": [
+   0.15,
+   0.24,
+   0.105
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "glass",
+   "gravel",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "fieldRadio": {
+  "triangles": [
+   3678,
+   1160,
+   204
+  ],
+  "min": [
+   -0.13,
+   0.0,
+   -0.115
+  ],
+  "max": [
+   0.128,
+   0.38,
+   0.062
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "steel"
+  ]
+ },
+ "fieldNotebook": {
+  "triangles": [
+   966,
+   460,
+   88
+  ],
+  "min": [
+   -0.081,
+   0.0,
+   -0.141
+  ],
+  "max": [
+   0.082,
+   0.043,
+   0.129
+  ],
+  "slots": [
+   "canvas",
+   "enamel",
+   "hide",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ },
+ "balloonKit": {
+  "triangles": [
+   104208,
+   29428,
+   7902
+  ],
+  "min": [
+   -0.166,
+   0.0,
+   -0.126
+  ],
+  "max": [
+   0.166,
+   0.32,
+   0.126
+  ],
+  "slots": [
+   "canvas",
+   "leather",
+   "steel",
+   "wood"
+  ]
+ }
+}

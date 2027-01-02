@@ -3,6 +3,52 @@
  "license": "Original work for Tideland (procedural, no external sources)",
  "format": "albedo sRGB WebP; nr = RGB OpenGL normal + A linear roughness",
  "materials": {
+  "birch-bark-b": {
+   "group": "bark",
+   "tileMeters": 1,
+   "note": "replaces textures-v3/birch-bark in the v4 trees; generator make-birch-bark.mjs",
+   "files": {
+    "birch-bark-b/albedo-1024.webp": {
+     "bytes": 50494,
+     "sha256": "b2dd80fbc85f2c4001cc694598e23530013eeb076fb6fdf7644ace179e7ae424"
+    },
+    "birch-bark-b/nr-1024.webp": {
+     "bytes": 351546,
+     "sha256": "3d3391a420f691922189634b7376ef1425e2eccb9d538859e5678bd093ca79f8"
+    },
+    "birch-bark-b/albedo-512.webp": {
+     "bytes": 22096,
+     "sha256": "b64bf6ddd25daa77af5711c5c7430cb390ce78c047ff28b8f8f0a9ead41968b4"
+    },
+    "birch-bark-b/nr-512.webp": {
+     "bytes": 135214,
+     "sha256": "8b3d2bc99883d7d57f79011aaa8dd746f99bde5c5849dd8b3f282f5a5a83a3eb"
+    }
+   }
+  },
+  "brick": {
+   "group": "building",
+   "tileMeters": 1,
+   "note": "running bond, 4 bricks and 12 courses to the metre, neutral; tint through COLOR_0",
+   "files": {
+    "brick/albedo-1024.webp": {
+     "bytes": 40158,
+     "sha256": "eebce9017f27ad73abc14955c16ed8f0044d7812c201bb22f6ef2377528976d3"
+    },
+    "brick/nr-1024.webp": {
+     "bytes": 205440,
+     "sha256": "7d0070ac4b4ed55f931378146876e202b32c2314c825c97f9b43b38e1f8afbd0"
+    },
+    "brick/albedo-512.webp": {
+     "bytes": 17548,
+     "sha256": "69a6b7e33c23f1338ee063a8fba20c59d813f7efebd9a8d3de92e8cf1bb3cc7d"
+    },
+    "brick/nr-512.webp": {
+     "bytes": 85760,
+     "sha256": "c3e28d2bf9b3bee129ac644c0b21e62aadc09be622e4b285eb8f3982e253cbd6"
+    }
+   }
+  },
   "canvas": {
    "group": "cloth",
    "tileMeters": 0.25,
@@ -205,6 +251,29 @@
     }
    }
   },
+  "plaster": {
+   "group": "building",
+   "tileMeters": 2,
+   "note": "lime render, trowel marks, hairline cracks; tint through COLOR_0",
+   "files": {
+    "plaster/albedo-1024.webp": {
+     "bytes": 25004,
+     "sha256": "658848dd7c1e8b2e51b47cf4e3d096419b98f4c67c2242258a335d202ef8a170"
+    },
+    "plaster/nr-1024.webp": {
+     "bytes": 145084,
+     "sha256": "5d9a77b836210444ff2d4d02da8e6e76b40f9f0fd2b2f1122e7620326476c086"
+    },
+    "plaster/albedo-512.webp": {
+     "bytes": 11070,
+     "sha256": "1b47fdd57712548411dfcd81028aed0f68f6a2fd6c1b07d799ffe088a48cdae0"
+    },
+    "plaster/nr-512.webp": {
+     "bytes": 72114,
+     "sha256": "ac1d0394c40801b62ed86d01a61667113bab9e8f90c3cc6008f1fbb73aaff144"
+    }
+   }
+  },
   "sandstone": {
    "group": "rock",
    "tileMeters": 3,
@@ -250,6 +319,29 @@
     }
    }
   },
+  "slab": {
+   "group": "building",
+   "tileMeters": 3,
+   "note": "broom-finished floor concrete, faint tyre and water stains",
+   "files": {
+    "slab/albedo-1024.webp": {
+     "bytes": 46742,
+     "sha256": "55811aceecfad94a0c641ec9a76f6cad7a463ce46abf6a401c54fc504d5766a8"
+    },
+    "slab/nr-1024.webp": {
+     "bytes": 278456,
+     "sha256": "0613193c076b790d45e8c7d7e7e0ae87d9fd8c2e2f5c904d4189edd5d84a092b"
+    },
+    "slab/albedo-512.webp": {
+     "bytes": 19588,
+     "sha256": "b9aeb956dd87bb7abbf8ee269a882b343197c59a1495f6b4babf502b4fb5fb83"
+    },
+    "slab/nr-512.webp": {
+     "bytes": 109570,
+     "sha256": "3fd08a7ed48726f930b8f1c74d9784c08db8d1ef2bf370dbfdaccb62e715fd11"
+    }
+   }
+  },
   "suede": {
    "group": "cloth",
    "tileMeters": 0.12,
@@ -270,29 +362,6 @@
     "suede/nr-512.webp": {
      "bytes": 138856,
      "sha256": "c6ca1e2bf62290505ace5fb265c9ece4488f82d2c7f4260bf31f8f9140488a1d"
-    }
-   }
-  },
-  "birch-bark-b": {
-   "group": "bark",
-   "tileMeters": 1,
-   "note": "replaces textures-v3/birch-bark in the v4 trees; generator make-birch-bark.mjs",
-   "files": {
-    "birch-bark-b/albedo-1024.webp": {
-     "bytes": 50494,
-     "sha256": "b2dd80fbc85f2c4001cc694598e23530013eeb076fb6fdf7644ace179e7ae424"
-    },
-    "birch-bark-b/nr-1024.webp": {
-     "bytes": 351546,
-     "sha256": "3d3391a420f691922189634b7376ef1425e2eccb9d538859e5678bd093ca79f8"
-    },
-    "birch-bark-b/albedo-512.webp": {
-     "bytes": 22096,
-     "sha256": "b64bf6ddd25daa77af5711c5c7430cb390ce78c047ff28b8f8f0a9ead41968b4"
-    },
-    "birch-bark-b/nr-512.webp": {
-     "bytes": 135214,
-     "sha256": "8b3d2bc99883d7d57f79011aaa8dd746f99bde5c5849dd8b3f282f5a5a83a3eb"
     }
    }
   }

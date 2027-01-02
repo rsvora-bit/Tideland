@@ -1,7 +1,9 @@
+import {isDoorId} from '../world/siteFittings';
 import {OCEAN_HALF} from '../world/seaFloor';
 import {validAirDrop} from '../survival/airDrop';
 import {validRaids} from '../survival/raids';
 import {validPlacePower} from '../survival/placePower';
+import {validPost} from '../survival/outpostTrade';
 import {validLabs} from '../survival/labs';
 import {validAccess} from '../survival/access';
 import {validBoost} from '../survival/boosts';
@@ -11,7 +13,14 @@ import {isShaderStyle} from '../rendering/shaderStyle';
 import {validTrain} from '../world/train';
 import {validCraft} from '../world/craft';
 import {validBikes} from '../world/bicycle';
+import {validBalloons} from '../world/balloon';
+import {validHorses} from '../world/horse';
+import {validCargo} from '../survival/cargoShip';
+import {validHarbor} from '../survival/harborCrane';
 import {validFishing} from '../survival/fishing';
+import {validNotebook} from '../survival/fieldwork';
+import {validWildfire} from '../survival/wildfire';
+import {validMissions} from '../survival/missions';
 import {validContainerMemories} from '../survival/containers';
 import {VEGETATION_DISTANCES,vegetationDistanceFrom} from '../config/vegetationDistance';
 import {cleanMarkers} from '../survival/mapMarkers';
@@ -50,18 +59,18 @@ const equipmentConditionValid = (player:Record<string,unknown>):boolean => {
 
 /** Reject the whole snapshot, rather than silently discarding the player's saved items. */
 /** Half the edge of a saved world in metres, by its generation and revision. */
-function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===13||value.worldRevision===14?OCEAN_HALF:value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9||value.worldRevision===10||value.worldRevision===11||value.worldRevision===12?832:640):360;}
+function savedWorldHalf(value:{worldGeneration?:unknown;worldRevision?:unknown}):number{return value.worldGeneration===5?(value.worldRevision===13||value.worldRevision===14||value.worldRevision===15||value.worldRevision===16?OCEAN_HALF:value.worldRevision===6||value.worldRevision===7||value.worldRevision===8||value.worldRevision===9||value.worldRevision===10||value.worldRevision===11||value.worldRevision===12?832:640):360;}
 export function validateGameState(value: unknown): value is GameState {
   // The menu accepts ten digit seeds. Keep the complete safe-integer range
   // here so a valid custom island can be saved and continued later.
   if (!record(value) || value.version !== 1 || !integer(value.seed, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER) || !finite(value.elapsed, 0, 1e10) || !finite(value.timeOfDay, 0, 24) || !integer(value.nextId, 1)) return false;
   if (value.worldGeneration !== undefined && value.worldGeneration !== 1 && value.worldGeneration !== 2 && value.worldGeneration !== 3 && value.worldGeneration !== 4 && value.worldGeneration !== 5) return false;
-  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9 && value.worldRevision !== 10 && value.worldRevision !== 11 && value.worldRevision !== 12 && value.worldRevision !== 13 && value.worldRevision !== 14) return false;
-  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9 || value.worldRevision === 10 || value.worldRevision === 11 || value.worldRevision === 12 || value.worldRevision === 13 || value.worldRevision === 14) && value.worldGeneration !== 5) return false;
+  if (value.worldRevision !== undefined && value.worldRevision !== 1 && value.worldRevision !== 2 && value.worldRevision !== 3 && value.worldRevision !== 4 && value.worldRevision !== 5 && value.worldRevision !== 6 && value.worldRevision !== 7 && value.worldRevision !== 8 && value.worldRevision !== 9 && value.worldRevision !== 10 && value.worldRevision !== 11 && value.worldRevision !== 12 && value.worldRevision !== 13 && value.worldRevision !== 14 && value.worldRevision !== 15 && value.worldRevision !== 16) return false;
+  if ((value.worldRevision === 6 || value.worldRevision === 7 || value.worldRevision === 8 || value.worldRevision === 9 || value.worldRevision === 10 || value.worldRevision === 11 || value.worldRevision === 12 || value.worldRevision === 13 || value.worldRevision === 14 || value.worldRevision === 15 || value.worldRevision === 16) && value.worldGeneration !== 5) return false;
   if (!record(value.player) || !position(value.player.position) || !stats(value.player.stats) || !finite(value.player.yaw) || !finite(value.player.pitch, -Math.PI / 2, Math.PI / 2)) return false;
   if(value.player.oxygen!==undefined&&!finite(value.player.oxygen,0,100))return false;
   if(value.player.salve!==undefined&&!finite(value.player.salve,0,600)||value.player.warmth!==undefined&&!finite(value.player.warmth,0,3600))return false;
-  if(['rush','detox'].some(k=>(value.player as Record<string,unknown>)[k]!==undefined&&!finite((value.player as Record<string,unknown>)[k],0,600))||!validBoost(value.player.boost))return false;
+  if(['rush','detox','venom'].some(k=>(value.player as Record<string,unknown>)[k]!==undefined&&!finite((value.player as Record<string,unknown>)[k],0,600))||!validBoost(value.player.boost))return false;
   const pack=value.player.pack;if(pack!==undefined&&(!Array.isArray(pack)||pack.length!==PACK_SLOTS||!pack.every(item=>item===null||stack(item))||pack.some(Boolean)&&(!record(value.player.equipment)||value.player.equipment.back!=='fieldPack')))return false;
   if(value.player.torchLit!==undefined&&typeof value.player.torchLit!=='boolean')return false;
   if(value.player.equipment!==undefined&&(!record(value.player.equipment)||!outfitFits(value.player.equipment)))return false;
@@ -99,6 +108,7 @@ export function validateGameState(value: unknown): value is GameState {
   if(value.progression!==undefined){const p=value.progression;if(!record(p)||p.version!==1||!validateStations(p.stations)||typeof p.lootGenerated!=='boolean'||!record(p.weather)||!['clear','rain','fog','storm','snow'].includes(p.weather.kind as string)||!finite(p.weather.blend,0,1)||!finite(p.weather.remaining,0,3600))return false;
     if(p.rigEdition!==undefined&&p.rigEdition!==1&&p.rigEdition!==2)return false;
     if(p.darkStations!==undefined&&(!Array.isArray(p.darkStations)||p.darkStations.length>64||!p.darkStations.every(identifier)))return false;
+    if(p.openDoors!==undefined&&(!Array.isArray(p.openDoors)||new Set(p.openDoors).size!==p.openDoors.length||!p.openDoors.every(isDoorId)))return false;
     if(p.lootEdition!==undefined&&!integer(p.lootEdition,1,2))return false;
     if(p.economyVersion!==undefined&&!integer(p.economyVersion,1,1))return false;
     if(p.tech!==undefined&&(!record(p.tech)||p.tech.version!==1||!Array.isArray(p.tech.unlocked)||p.tech.unlocked.length>32||new Set(p.tech.unlocked).size!==p.tech.unlocked.length||!p.tech.unlocked.every(validTechNode)||!validLearnt(p.tech.recipes)))return false;
@@ -106,12 +116,12 @@ export function validateGameState(value: unknown): value is GameState {
     const weather=p.weather;if(p.water!==undefined&&(!record(p.water)||Object.keys(p.water).length>64||Object.values(p.water).some(v=>!finite(v,0,1))))return false;for(const bands of [weather.cover,weather.ice])if(bands!==undefined&&(!Array.isArray(bands)||bands.length!==16||bands.some(v=>!finite(v,0,1))))return false;if(['rain','mist','storm','soak','pool','flakes','force','spell','chill'].some(k=>weather[k]!==undefined&&!finite(weather[k],0,1)))return false;
     if(p.taken!==undefined&&(!record(p.taken)||Object.keys(p.taken).length>SAVE.MAX_NODE_CHANGES||!Object.entries(p.taken).every(([id,at])=>identifier(id)&&finite(at,0,value.elapsed as number))))return false;
     if(p.containers!==undefined&&!validContainerMemories(p.containers,value.elapsed as number))return false;
-    if(p.train!==undefined&&!validTrain(p.train))return false;
-    if(p.fishing!==undefined&&!validFishing(p.fishing,value.elapsed as number))return false;
+    if(p.train!==undefined&&!validTrain(p.train)||p.deepTrain!==undefined&&!validTrain(p.deepTrain))return false;
+    if(p.fishing!==undefined&&!validFishing(p.fishing,value.elapsed as number))return false;if(!validNotebook(p.notebook,savedWorldHalf(value))||!validMissions(p.missions,savedWorldHalf(value),value.elapsed as number)||!validWildfire(p.wildfire,savedWorldHalf(value),value.elapsed as number))return false;
     if(p.spawnId!==undefined&&(typeof p.spawnId!=='string'||!p.stations.some(s=>s.id===p.spawnId&&(s.kind==='bedroll'||s.kind==='fieldBed'))))return false;
     const worldHalf=savedWorldHalf(value);
     if(p.waypoint!==undefined&&(!record(p.waypoint)||!finite(p.waypoint.x,-worldHalf,worldHalf)||!finite(p.waypoint.z,-worldHalf,worldHalf)))return false;
-    if(p.bikes!==undefined&&!validBikes(p.bikes))return false;
+    if(p.balloons!==undefined&&!validBalloons(p.balloons))return false;if(p.bikes!==undefined&&!validBikes(p.bikes))return false;if(p.horses!==undefined&&!validHorses(p.horses,value.elapsed as number))return false;
     if(p.craft!==undefined&&!validCraft(p.craft,id=>id in ITEMS))return false;
     if(p.landing!==undefined&&(!position(p.landing)||!finite(p.landing.x,-worldHalf,worldHalf)||!finite(p.landing.z,-worldHalf,worldHalf)))return false;
     if(p.death!==undefined){const death=p.death;if(!record(death)||!integer(death.sequence,1)||!['dead','respawned'].includes(death.phase as string)||!position(death.position)||!finite(death.occurredAt,0,value.elapsed as number)||death.cause!==undefined&&(typeof death.cause!=='string'||death.cause.length>80)||death.packId!==undefined&&(typeof death.packId!=='string'||!p.stations.some(s=>s.id===death.packId&&s.kind==='deathbag')))return false;}
@@ -120,7 +130,7 @@ export function validateGameState(value: unknown): value is GameState {
     for(const s of p.stations){if(ids.has(s.id))return false;ids.add(s.id);const generated=/^(?:station|deathbag)-(\d+)$/.exec(s.id);if(generated&&Number(generated[1])>=value.nextId)return false;}
     const washedAshore=p.washedAshore;if(record(washedAshore)&&washedAshore.position!==undefined){const id=washedAshore.sequence===undefined?'event-washed-ashore':`event-washed-ashore-${washedAshore.sequence}`,cache=p.stations.some(s=>s.id===id&&s.kind==='loot');if(cache===washedAshore.resolved)return false;}
     const radioSignal=p.radioSignal,radioCache=p.stations.some(s=>s.id==='event-radio-signal'&&s.kind==='loot');if(record(radioSignal)?radioCache===radioSignal.resolved:radioCache)return false;
-    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validRaids(p.raids)||!validLabs(p.labs))return false;
+    if(!validAirDrop(p.airDrop,value.elapsed as number,worldHalf,ids)||!validCargo(p.cargoShip,ids)||!validHarbor(p.harbor,ids)||!validPlacePower(p.placePower,value.elapsed as number)||!validPost(p.outpost,value.elapsed as number)||!validRaids(p.raids)||!validLabs(p.labs))return false;
   }
   return true;
 }

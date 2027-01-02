@@ -132,7 +132,7 @@ export function rockFamily(biome: string): 'textures-v4/sandstone' | 'textures-v
 export const ORE_FAMILY: Partial<Record<MinedKind, string>> = { metal: 'textures-v4/ore-iron', sulfur: 'textures-v4/ore-sulfur', hqmetal: 'textures-v4/ore-hq' };
 
 // ---------- wildlife ----------
-export type AnimalClip = 'idle' | 'forage' | 'walk' | 'trot' | 'run' | 'attack' | 'hit' | 'death';
+export type AnimalClip = 'idle' | 'forage' | 'walk' | 'trot' | 'run' | 'attack' | 'hit' | 'death' | 'warn' | 'swim';
 export type ScavengerClip = 'idle' | 'idle_rifle' | 'walk' | 'run' | 'walk_rifle' | 'run_rifle' | 'attack_melee' | 'aim_rifle' | 'fire_rifle' | 'aim_bow' | 'draw_bow' | 'fire_bow' | 'hit' | 'death';
 /** Ground speed of each gait at timeScale 1 (metres per second), exported by the Blender scripts into <species>.json. */
 export const GAITS: Record<WildlifeSpecies, readonly { clip: 'walk' | 'trot' | 'run'; speed: number }[]> = {
@@ -144,6 +144,11 @@ export const GAITS: Record<WildlifeSpecies, readonly { clip: 'walk' | 'trot' | '
   islandHare: [{ clip: 'walk', speed: 0.348 }, { clip: 'trot', speed: 1.697 }, { clip: 'run', speed: 5.044 }],
   mountainGoat: [{ clip: 'walk', speed: 0.64 }, { clip: 'trot', speed: 3.234 }, { clip: 'run', speed: 7.457 }],
   brownBear: [{ clip: 'walk', speed: 0.74 }, { clip: 'trot', speed: 3.077 }, { clip: 'run', speed: 7.269 }],
+  polarBear: [{ clip: 'walk', speed: .808 }, { clip: 'trot', speed: 3.359 }, { clip: 'run', speed: 7.934 }],
+  snake: [{ clip: 'walk', speed: .493 }, { clip: 'trot', speed: 1.044 }, { clip: 'run', speed: 2.002 }],
+  crocodile: [{ clip: 'walk', speed: .405 }, { clip: 'trot', speed: 1.929 }, { clip: 'run', speed: 3.914 }],
+  chicken: [{ clip: 'walk', speed: .324 }, { clip: 'trot', speed: .965 }, { clip: 'run', speed: 2.023 }],
+  shark: [{ clip: 'walk', speed: 1.8 }, { clip: 'trot', speed: 3.4 }, { clip: 'run', speed: 6.4 }],
   islandScavenger: [{ clip: 'walk', speed: .939 }, { clip: 'run', speed: 3.451 }],
 };
 /** Gait whose natural speed is closest (as a ratio) to the measured actor speed; timeScale keeps the feet planted. */
@@ -155,12 +160,16 @@ export function gaitFor(species: WildlifeSpecies, metresPerSecond: number): { cl
 /** How each existing state is animated: `gait` follows the measured speed, `once` plays through and then returns to it. */
 export const STATE_ANIMATION: Record<WildlifeState, { mode: 'gait' | 'once' | 'hold'; clip?: AnimalClip; rest: AnimalClip }> = {
   wander: { mode: 'gait', rest: 'forage' }, investigate: { mode: 'gait', rest: 'idle' }, chase: { mode: 'gait', rest: 'idle' }, reposition: { mode: 'gait', rest: 'idle' }, return: { mode: 'gait', rest: 'idle' },
-  raid: { mode: 'once', clip: 'attack', rest: 'idle' }, attack: { mode: 'once', clip: 'attack', rest: 'idle' }, flee: { mode: 'gait', rest: 'idle' }, stagger: { mode: 'once', clip: 'hit', rest: 'idle' }, dead: { mode: 'hold', clip: 'death', rest: 'death' },
+  raid: { mode: 'once', clip: 'attack', rest: 'idle' }, attack: { mode: 'once', clip: 'attack', rest: 'idle' }, flee: { mode: 'gait', rest: 'idle' }, watch: { mode: 'gait', rest: 'idle' }, warn: { mode: 'once', clip: 'warn', rest: 'idle' }, stagger: { mode: 'once', clip: 'hit', rest: 'idle' }, dead: { mode: 'hold', clip: 'death', rest: 'death' },
 };
 /** Clip to play. The deer has no attack, scavengers have weapon-specific clips. */
-export function wildlifeClip(species: WildlifeSpecies, state: WildlifeState, metresPerSecond: number, weapon: 'melee' | 'rifle' | 'bow' = 'melee'): { clip: AnimalClip | ScavengerClip; timeScale: number; loop: boolean } {
+export function wildlifeClip(species: WildlifeSpecies, state: WildlifeState, metresPerSecond: number, weapon: 'melee' | 'rifle' | 'bow' = 'melee', afloat = false): { clip: AnimalClip | ScavengerClip; timeScale: number; loop: boolean } {
   const rule = STATE_ANIMATION[state], human = species === 'islandScavenger';
-  if (rule.mode !== 'gait' && !(rule.clip === 'attack' && (species === 'islandDeer' || species === 'mountainGoat'))) {
+  // A crocodile swims with its tail, and a shark that circles somebody keeps swimming.
+  if (species === 'crocodile' && afloat && (rule.mode === 'gait' || rule.clip === 'warn')) return { clip: 'swim', timeScale: Math.max(.5, metresPerSecond / 1.485), loop: true };
+  if (rule.clip === 'warn' && (species === 'shark' || species === 'islandScavenger')) return { clip: gaitFor(species, metresPerSecond).clip, timeScale: gaitFor(species, metresPerSecond).timeScale, loop: true };
+  if (rule.clip === 'warn') return { clip: 'warn', timeScale: 1, loop: true };
+  if (rule.mode !== 'gait' && !(rule.clip === 'attack' && (species === 'islandDeer' || species === 'mountainGoat' || species === 'chicken'))) {
     const clip = human && rule.clip === 'attack' ? (state === 'raid' || weapon === 'melee' ? 'attack_melee' : weapon === 'rifle' ? 'fire_rifle' : 'fire_bow') : rule.clip!; return { clip, timeScale: 1, loop: false };
   }
   const g = gaitFor(species, metresPerSecond); if (g.clip === 'idle') return { clip: human ? (weapon === 'rifle' ? 'idle_rifle' : 'idle') : rule.rest, timeScale: 1, loop: true };
@@ -183,7 +192,7 @@ export const itemAsset = (item: ItemId): string => item;
 export const PROP_SLOT: Readonly<Record<string, { family: string; tile: number; metal?: number }>> = {
   wood: { family: 'textures-v3/old-wood', tile: 1.2 }, planks: { family: 'textures-v3/building-wood', tile: 1.6 }, bark: { family: 'textures-v2/bark', tile: 1 }, steel: { family: 'textures-v4/metal-worn', tile: 1, metal: .12 }, grating: { family: 'textures-v4/metal-worn', tile: 1, metal: .12 },
   paint: { family: 'textures-v3/painted-metal', tile: 1, metal: .05 }, sheet: { family: 'textures-ind/steel-sheet-rust', tile: 1.5, metal: .08 }, rust: { family: 'textures-v3/rust-metal', tile: 1, metal: .05 }, canvas: { family: 'textures-v4/canvas', tile: .3 },
-  leather: { family: 'textures-v4/leather', tile: .45 }, concrete: { family: 'textures-ind/concrete-old', tile: 2 }, stone: { family: 'textures-v4/granite', tile: 1.2 }, gravel: { family: 'textures-v4/granite', tile: .5 }, oreiron: { family: 'textures-v4/ore-iron', tile: .5 }, oresulfur: { family: 'textures-v4/ore-sulfur', tile: .5 },
+  leather: { family: 'textures-v4/leather', tile: .45 }, concrete: { family: 'textures-ind/concrete-old', tile: 2 }, plaster: { family: 'textures-v4/plaster', tile: 2 }, brick: { family: 'textures-v4/brick', tile: 1 }, slab: { family: 'textures-v4/slab', tile: 3 }, stone: { family: 'textures-v4/granite', tile: 1.2 }, gravel: { family: 'textures-v4/granite', tile: .5 }, oreiron: { family: 'textures-v4/ore-iron', tile: .5 }, oresulfur: { family: 'textures-v4/ore-sulfur', tile: .5 },
   orehq: { family: 'textures-v4/ore-hq', tile: .5 }, fur: { family: 'textures-v4/fur', tile: .36 }, plastic: { family: 'textures-ind/plastic-dark', tile: 1 }, hide: { family: 'textures-v4/hide', tile: .5 }, poly: { family: 'textures-v4/suede', tile: .12 },
 };
 /** Skinned slots: the tile is baked into the UVs. `eye` uses vertex colour only. */

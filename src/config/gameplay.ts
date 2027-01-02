@@ -65,7 +65,7 @@ export const CONSUMABLES: Partial<Record<ItemId, Partial<PlayerStats>>> = {
   detoxPills: { health: 5, thirst: -10 },
 };
 /** Slow healing of a salve and the warmth of a hot drink. */
-export const LASTING={SALVE_SECONDS:30,SALVE_HEALTH:36,TEA_SECONDS:240,TEA_COLD:.45,SYRINGE_NOW:15,SYRINGE_HEALTH:20,SYRINGE_SECONDS:10,DETOX_SECONDS:120,DETOX_TOXIC:.3,/** Share of the full condition one sewing kit gives back. */SEWING:.6} as const;
+export const LASTING={SALVE_SECONDS:30,SALVE_HEALTH:36,TEA_SECONDS:240,TEA_COLD:.45,SYRINGE_NOW:15,SYRINGE_HEALTH:20,SYRINGE_SECONDS:10,DETOX_SECONDS:120,DETOX_TOXIC:.3,/** Health lost each second to snake venom, and the health at which it stops. */VENOM_HEALTH:.5,VENOM_FLOOR:6,/** Share of the full condition one sewing kit gives back. */SEWING:.6} as const;
 export const JUG_DRINKS=4;
 
 export const BUILDING_RULES = {

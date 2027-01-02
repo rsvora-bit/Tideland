@@ -132,7 +132,7 @@ export class CraftService{
       else{const step=stepCraft(c,u.motion,u===this.pilot?this.input:REST,this.water,dt);if(u===this.pilot)this.after(u,step);}
       u.now=pick(c,u.motion);const a=u.before,b=u.now;if(a.x!==b.x||a.y!==b.y||a.z!==b.z||a.yaw!==b.yaw||a.pitch!==b.pitch||a.roll!==b.roll){this.settle(u);if(u!==this.pilot&&this.aboard(u,p))best=u;}}
     if(best){/* somebody stands in a boat that rocks */const a=best.before,b=best.now;this.host.physics.carry={x:b.x-a.x,y:Math.max(-.02,Math.min(.02,b.y-a.y)),z:b.z-a.z};}
-    const u=this.pilot;if(!u)return false;this.host.player.turn(Math.atan2(Math.sin(u.now.yaw-u.before.yaw),Math.cos(u.now.yaw-u.before.yaw)));this.seat(u,false);this.host.physics.refresh();u.craft.last=this.now;return true;
+    const u=this.pilot;if(!u)return false;this.host.player.turn(Math.atan2(Math.sin(u.now.yaw-u.before.yaw),Math.cos(u.now.yaw-u.before.yaw)));this.seat(u,false);u.craft.last=this.now;return true;
   }
   private beside(u:Unit,p:Vec3):boolean{const s=CRAFT[u.craft.kind],f=ahead(u.now.yaw),dx=p.x-u.now.x,dz=p.z-u.now.z;return Math.abs(dx*f.x+dz*f.z)<s.half+1.1&&Math.abs(dx*f.z-dz*f.x)<s.width+1.1&&Math.abs(p.y+1-u.now.y)<2;}
   private aboard(u:Unit,p:Vec3):boolean{const s=CRAFT[u.craft.kind],f=ahead(u.now.yaw),dx=p.x-u.now.x,dz=p.z-u.now.z;return Math.abs(dx*f.x+dz*f.z)<s.half&&Math.abs(dx*f.z-dz*f.x)<s.width+.1&&p.y>u.now.y-.3&&p.y<u.now.y+1.2;}

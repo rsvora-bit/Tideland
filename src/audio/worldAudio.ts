@@ -31,7 +31,7 @@ export function stationEmitters(stations:readonly Station[]):LoopEmitter[]{
   return out;
 }
 
-const ALERT_STATES:ReadonlySet<WildlifeState>=new Set(['chase','attack','flee','investigate','raid']);
+const ALERT_STATES:ReadonlySet<WildlifeState>=new Set(['chase','attack','flee','investigate','raid','warn','watch']);
 interface Voice {
   /** Heard when the animal is startled or attacks. */
   alert?:string;
@@ -49,13 +49,20 @@ export const VOCAL:Readonly<Record<WildlifeSpecies,Voice>>={
   islandHare:{},
   mountainGoat:{alert:'wildlife.goat.bleat',idle:['wildlife.goat.bleat'],often:m=>.6*(1-m.night)},
   brownBear:{alert:'wildlife.bear.growl',idle:['wildlife.bear.huff'],often:m=>.8-m.night*.4},
+  polarBear:{alert:'wildlife.polarbear.roar',idle:['wildlife.bear.huff'],often:m=>.6-m.night*.2},
+  snake:{alert:'wildlife.snake.hiss'},
+  crocodile:{alert:'wildlife.crocodile.hiss',idle:['wildlife.crocodile.bellow'],often:m=>.18+m.dusk*.5+m.night*.2},
+  chicken:{alert:'wildlife.chicken.alarm',idle:['wildlife.chicken.cluck','wildlife.chicken.cluck','wildlife.chicken.crow'],often:m=>1.5*(1-m.night)+m.dusk*.6},
+  shark:{alert:'wildlife.shark.pass'},
   islandScavenger:{alert:'wildlife.scavenger.whistle',idle:[]},
 };
 
+/** Jaws and strikes that are heard on their own. */
+const SNAPS:Partial<Record<WildlifeSpecies,string>>={snake:'wildlife.snake.strike',crocodile:'wildlife.crocodile.snap',shark:'wildlife.shark.bite'};
 /** Cue to emit when an actor changes state, or null. Pure so it can be unit tested. */
 export function wildlifeVocal(species:WildlifeSpecies,previous:WildlifeState|undefined,next:WildlifeState){
   if(previous===undefined||previous===next||next==='dead')return null;
-  if(ALERT_STATES.has(next)&&!ALERT_STATES.has(previous))return species==='coastalBoar'&&next==='flee'?'wildlife.boar.squeal':VOCAL[species]?.alert??null;
+  if((ALERT_STATES.has(next)&&!ALERT_STATES.has(previous)||next==='attack'&&previous!=='attack'&&SNAPS[species]))return next==='attack'&&SNAPS[species]?SNAPS[species]!:species==='coastalBoar'&&next==='flee'?'wildlife.boar.squeal':VOCAL[species]?.alert??null;
   return null;
 }
 

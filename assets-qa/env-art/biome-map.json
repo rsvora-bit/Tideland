@@ -929,6 +929,39 @@
      "normalRoughness": "ktx2/textures-v4/small/concrete-old/nr-256.ktx2"
     }
    },
+   "prop:plaster": {
+    "family": "textures-v4/plaster",
+    "projection": "uv",
+    "metresPerTile": 2,
+    "albedo": "textures-v4/plaster/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/plaster/nr-256.webp",
+    "ktx2": {
+     "albedo": null,
+     "normalRoughness": null
+    }
+   },
+   "prop:brick": {
+    "family": "textures-v4/brick",
+    "projection": "uv",
+    "metresPerTile": 1,
+    "albedo": "textures-v4/brick/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/brick/nr-256.webp",
+    "ktx2": {
+     "albedo": null,
+     "normalRoughness": null
+    }
+   },
+   "prop:slab": {
+    "family": "textures-v4/slab",
+    "projection": "uv",
+    "metresPerTile": 3,
+    "albedo": "textures-v4/slab/albedo-512.webp",
+    "normalRoughness": "textures-v4/small/slab/nr-256.webp",
+    "ktx2": {
+     "albedo": null,
+     "normalRoughness": null
+    }
+   },
    "prop:stone": {
     "family": "textures-v4/granite",
     "projection": "uv",

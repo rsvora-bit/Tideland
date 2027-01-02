@@ -225,7 +225,7 @@ describe('environment visual building blocks',()=>{
     Object.assign(w,{kind:'rain',remaining:3600,blend:1,rain:0,storm:0,mist:0});
     const height=new THREE.DataTexture(new Uint8Array(64),4,4,THREE.RGBAFormat),scene=new THREE.Scene(),atmosphere=new Atmosphere(scene,height),weather=new Weather(scene),camera=new THREE.Vector3();
     try{
-      atmosphere.update(0,10,camera);const during=weather.update(5,state,atmosphere,camera,'low').surfaceWetness;expect(during).toBeGreaterThan(.65);
+      /* a shower sets in over some seconds and does not start at full strength */atmosphere.update(0,10,camera);weather.update(5,state,atmosphere,camera,'low');const during=weather.update(5,state,atmosphere,camera,'low').surfaceWetness;expect(during).toBeGreaterThan(.65);
       Object.assign(w,{kind:'clear',remaining:3600,rain:0,storm:0,mist:0});const drying=weather.update(5,state,atmosphere,camera,'low').surfaceWetness;
       expect(drying).toBeGreaterThan(0);expect(drying).toBeLessThan(during);
       expect(weather.update(30,state,atmosphere,camera,'low').surfaceWetness).toBe(0);
