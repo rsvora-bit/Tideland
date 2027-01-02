@@ -197,7 +197,7 @@ try {
     await page.waitForFunction(
       matId => {
         const s = window.__TIDELAND.developmentMaterialStats();
-        return s.candidateLoaded && s.material === matId && s.resolution === 1024 && (s.encoding === 'ktx2' || s.encoding === 'webp');
+        return s.candidateLoaded && s.material === matId && s.resolution === 1024 && s.requestedEncoding === 'prefer-ktx2' && (s.encoding === 'ktx2' || (s.encoding === 'webp' && !!s.fallbackReason));
       },
       id,
       { timeout: 120000, polling: 100 },
