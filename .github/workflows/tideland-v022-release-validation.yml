@@ -26,3 +26,4 @@ jobs:
 # Request validation after the revision-16 tree baseline and release date correction.
 
 # Validate the storage synchronization and KTX readiness checks.
+# Re-dispatch full-release after targeted Tech Tree QA fixture fix.
