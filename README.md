@@ -416,7 +416,7 @@ Everything can be tried at once: press F1, type `testmode on`, then for example 
 
 | Release | Date (UTC) | Highlights | Links |
 | --- | --- | --- | --- |
-| `v0.22.0` | 2027-01-01 | Outpost, Harbor, deep metro under the whole map, horses, new animals, garden, cargo ship, balloon, wrecks | [State of each area](./docs/v0.22/) · [Changelog](./CHANGELOG.md) |
+| `v0.22.0` | 2027-01-02 | Outpost, Harbor, deep metro under the whole map, horses, new animals, garden, cargo ship, balloon, wrecks | [State of each area](./docs/v0.22/) · [Changelog](./CHANGELOG.md) |
 | **v0.21.0** | 2026-12-29 | Survival 2.0, Large/Small Oil Rigs, Stage T combat, 3D survivor, footprints | [Playtest guide](./docs/v0.21/WINDOWS-PLAYTEST.md) · [Changelog](./CHANGELOG.md) |
 | **v0.20.0** | 2026-12-27 | World & Survival Overhaul — roads, rail, metro, snowfall, deep sea & labs | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.20.0) · [Notes](./docs/releases/v0.20.0.md) |
 | **v0.19.0** | 2026-12-25 | Player Experience — reworked island visual overhaul, map & drawn research tree | [GitHub Release](https://github.com/rsvora-bit/Tideland/releases/tag/v0.19.0) · [Notes](./docs/releases/v0.19.0.md) |

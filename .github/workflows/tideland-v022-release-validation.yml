@@ -22,3 +22,5 @@ jobs:
           head=$(gh api "repos/$GH_REPO/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
           test "$head" = "$GITHUB_SHA"
           gh workflow run tideland-ci.yml --ref "$GITHUB_REF_NAME" -f tier=full-release
+
+# Request validation after the revision-16 tree baseline and release date correction.

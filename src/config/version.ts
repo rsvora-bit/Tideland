@@ -1,6 +1,6 @@
 export const GAME_VERSION='0.22.0';
 export const GAME_BUILD='EA-22.0';
-export const GAME_RELEASE_DATE='2027-01-01';
+export const GAME_RELEASE_DATE='2027-01-02';
 
 /**
  * Version in development. The interface shows it from here until the release sets GAME_VERSION, package.json and the archive together
@@ -13,7 +13,7 @@ export const DISPLAY_BUILD=`EA-22.0${RELEASED?'':` · candidate ${typeof __TIDEL
 
 export interface ChangeEntry {version:string;date:string;title:string;changes:string[]}
 export const CHANGELOG:ChangeEntry[]=[
-  {version:'0.22.0',date:'2027-01-01',title:'Outpost & Fauna 2.0',changes:[
+  {version:'0.22.0',date:'2027-01-02',title:'Outpost & Fauna 2.0',changes:[
     'A walled Outpost in new worlds: traders, vending machines and public workshops. Weapons stay down inside.',
     'Horses to tame, saddle and ride.',
     'Seven animals with new models and five new ones: wild hens, vipers, polar bears, crocodiles and sharks.',

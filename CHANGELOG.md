@@ -1,4 +1,4 @@
-## v0.22.0 / EA-22.0 — Outpost & Fauna 2.0 (2027-01-01)
+## v0.22.0 / EA-22.0 — Outpost & Fauna 2.0 (2027-01-02)
 
 Outpost & Fauna 2.0. State of each area: [docs/v0.22](docs/v0.22/).
 
