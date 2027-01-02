@@ -27,3 +27,5 @@ jobs:
 
 # Validate the storage synchronization and KTX readiness checks.
 # Re-dispatch full-release after targeted Tech Tree QA fixture fix.
+
+# Re-dispatch full-release after transient material QA click hardening.
